@@ -1,5 +1,5 @@
 import { inLanguage, texts } from "./language.ts";
-import { PHRASES } from "./words.ts";
+import { PHRASES, RUN_FAILURES } from "./words.ts";
 
 export interface InBoth { message: string; english: string }
 
@@ -38,6 +38,18 @@ export const attentionTexts = texts({
   outside: (paths: string) => `changed files it may not: ${paths}; check them in a session, then undo them or say "skip it"`,
   unchecked: "couldn't be checked for what it changed, because Git couldn't be read; the next run checks it first",
   wrote_outside: (paths: string) => `changed files it may not: ${paths}; check them in a session`,
+  spending_limit: (job: string, reached: string | undefined, more: string) => {
+    const done: Readonly<Record<string, string>> = {
+      nothing: "before it wrote its report, so there is no review from it",
+      report: "after it wrote its report in your brain and before the week's row was in Notion",
+      published: "after the week's row was in Notion; only its last steps are missing",
+    };
+    const again = job === "weekly-review" ? `; say "${PHRASES.change_weekly_limit(more).en}" for more, or "${PHRASES.weekly_review.en}" to do it now` : '; say "catch up" to go on now';
+    return `reached the spending limit you set and stopped${reached === undefined ? "" : ` ${done[reached] ?? ""}`}${again}`;
+  },
+  not_published: (reached: string | undefined) => reached === "report"
+    ? `wrote this week's report in your brain, but the week's row isn't in Notion; the next catch-up publishes it, or say "${PHRASES.catch_up.en}" to do it now`
+    : `ended without this week's ${reached === "nothing" ? "report" : "row in Notion"}; say "${PHRASES.weekly_review.en}" to do it now`,
   agent_not_found: (agent: string) => `didn't find ${agent}: say "schedule my brain"`,
   skill_not_allowed: (skill: string, named: string) => `didn't run: your version of ${skill} isn't allowed in scheduled runs yet; say "let my ${named} run on schedule"`,
   skill_duplicate: (skill: string) => `didn't run: two skills are named ${skill}; say "check my skills"`,
@@ -107,10 +119,10 @@ export const attentionTexts = texts({
   },
   not_saved: {
     conflicts: "tienen conflictos sin resolver",
-    secret: "el análisis de secretos encontró una clave o un token",
+    secret: "la revisión de secretos encontró una clave o un token",
     broken: "hay una nota o un brain.json que no se puede leer",
     commit: "Git rechazó el commit",
-    hook: "el hook de análisis de secretos no se pudo ejecutar: el comando brain no está en su PATH",
+    hook: "el hook de la revisión de secretos no se pudo ejecutar: el comando brain no está en su PATH",
   },
   skill_states: { invalid: "no son válidas", incompatible: "no son compatibles", missing: "no están" },
   its_skill: "su habilidad",
@@ -119,6 +131,18 @@ export const attentionTexts = texts({
   outside: (paths) => `cambió archivos que no debía: ${paths}; revísalos en una sesión y después deshaz los cambios o di «${PHRASES.skip_it.es}»`,
   unchecked: "no se pudo comprobar qué cambió, porque no se pudo leer Git; la próxima ejecución lo comprueba primero",
   wrote_outside: (paths) => `cambió archivos que no debía: ${paths}; revísalos en una sesión`,
+  spending_limit: (job, reached, more) => {
+    const hecho: Readonly<Record<string, string>> = {
+      nothing: "antes de escribir su reporte, así que no dejó revisión",
+      report: "después de escribir el reporte en tu cerebro y antes de que la fila de la semana estuviera en Notion",
+      published: "después de poner la fila de la semana en Notion; solo faltan sus últimos pasos",
+    };
+    const otraVez = job === "weekly-review" ? `; di «${PHRASES.change_weekly_limit(more).es}» para darle más, o «${PHRASES.weekly_review.es}» para hacerla ahora` : `; di «${PHRASES.catch_up.es}» para seguir ahora`;
+    return `llegó al límite de gasto que pusiste y se detuvo${reached === undefined ? "" : ` ${hecho[reached] ?? ""}`}${otraVez}`;
+  },
+  not_published: (reached) => reached === "report"
+    ? `escribió el reporte de esta semana en tu cerebro, pero la fila de la semana no está en Notion; se publica la próxima vez que Ponte al día se ejecute, o di «${PHRASES.catch_up.es}» para hacerlo ahora`
+    : `terminó sin ${reached === "nothing" ? "el reporte de esta semana" : "la fila de esta semana en Notion"}; di «${PHRASES.weekly_review.es}» para hacerla ahora`,
   agent_not_found: (agent) => `no encontró ${agent}: di «${PHRASES.schedule_my_brain.es}»`,
   skill_not_allowed: (skill, named) => `no se ejecutó: tu versión de ${skill} aún no tiene permiso en las ejecuciones programadas; di «${PHRASES.let_skill_run(named).es}»`,
   skill_duplicate: (skill) => `no se ejecutó: hay dos habilidades que se llaman ${skill}; di «${PHRASES.check_my_skills.es}»`,
@@ -144,14 +168,14 @@ export const attentionTexts = texts({
   run_missed: (job, when, more, say) => `${job} no se ejecutó el ${when}${more}: di «${say}» para hacerlo ahora, o «${PHRASES.skip_it.es}».`,
   say: { "catch-up": PHRASES.catch_up.es, "weekly-review": PHRASES.weekly_review.es },
   run_waiting: (job, says) => `${job} te necesita: ${says}`,
-  suppressions: (count) => `${counted(count, "registro de texto restringido no se puede leer", "registros de texto restringido no se pueden leer")}, así que ese texto sigue oculto hasta que se arregle: brain lint dice cuáles son.`,
+  suppressions: (count) => `${counted(count, "registro del texto que excluiste no se puede leer", "registros del texto que excluiste no se pueden leer")}, así que ese texto sigue oculto hasta que se ${count === 1 ? "arregle" : "arreglen"}: brain lint dice cuáles son.`,
   skills_invalid: (state) => `Las habilidades del cerebro ${state}: ejecuta brain upgrade.`,
   not_installed: `Tu horario no está instalado en tu equipo: di «${PHRASES.schedule_my_brain.es}».`,
   mismatch: `El horario de tu equipo no coincide con el del cerebro: di «${PHRASES.schedule_my_brain.es}».`,
   not_recorded: `Tu horario aún no está en el cerebro: di «${PHRASES.schedule_my_brain.es}».`,
   offer: `Tu cerebro puede ejecutar por su cuenta Ponte al día y la revisión semanal: di «${PHRASES.schedule_my_brain.es}» o «sin horario».`,
   old_entries: `Tu horario aún usa sus entradas antiguas en tu equipo: di «${PHRASES.schedule_my_brain.es}» para actualizarlas.`,
-  changed_hook: (path) => `El hook de análisis de secretos del cerebro se cambió en esta copia, así que brain upgrade lo deja como está: ${path}.`,
+  changed_hook: (path) => `El hook de la revisión de secretos del cerebro se cambió en esta copia, así que brain upgrade lo deja como está: ${path}.`,
   repo_not_found: (name) => `El repositorio enlazado ${name} no está en su ruta en tu equipo.`,
   skills_drift: (count) => `${counted(count, "archivo de habilidades es distinto", "archivos de habilidades son distintos")} de la versión fijada: ejecuta brain upgrade para ${count === 1 ? "restaurarlo" : "restaurarlos"}.`,
   skills_competing: (count) => `${counted(count, "copia de habilidades compite con las del cerebro; mira data.skills.competing y quítala", "copias de habilidades compiten con las del cerebro; mira data.skills.competing y quítalas")}.`,
@@ -184,7 +208,7 @@ export const backupTexts = texts({
   reasons: {
     no_backup: "no hay ninguna copia de seguridad configurada",
     off_branch: "el cerebro no está en su rama de trabajo",
-    unknown: "el push falló",
+    unknown: "no se pudo enviar la copia",
     behind: "tu copia de seguridad tiene cambios que no están en tu equipo",
     sign_in: "hay que iniciar sesión en GitHub",
     unreachable: "no se puede conectar con GitHub; revisa tu conexión",
@@ -253,8 +277,8 @@ export const versionTexts = texts({
 
 export const inputsTexts = texts({
   places: {
-    login: "Notion login",
-    unreachable: "Notion unreachable",
+    login: RUN_FAILURES.login.en,
+    unreachable: RUN_FAILURES.unreachable.en,
     not_listed: "Notion not listed",
     drop_folder: "drop folder",
     linked_repo: "linked repo",
@@ -267,8 +291,8 @@ export const inputsTexts = texts({
   incomplete: (parts: string) => `didn't account for everything: ${parts}`,
 }, {
   places: {
-    login: "inicio de sesión en Notion",
-    unreachable: "no se pudo conectar con Notion",
+    login: RUN_FAILURES.login.es,
+    unreachable: RUN_FAILURES.unreachable.es,
     not_listed: "Notion sin consultar",
     drop_folder: "carpeta de entrada",
     linked_repo: "repositorio enlazado",
@@ -436,7 +460,7 @@ export const freshnessTexts = texts({
     domain: "dominio", area: "área", project: "proyecto", person: "persona", org: "organización", meeting: "reunión", decision: "decisión",
     question: "pregunta", source: "fuente", goal: "objetivo", reference: "documento", concept: "concepto",
   },
-  groups: { facts: "tiene cambios en sus hechos", timeline: "tiene cambios en su cronología", version: "tiene una versión más nueva u otros pasajes citados" },
+  groups: { facts: "tiene cambios en sus datos", timeline: "tiene cambios en su cronología", version: "tiene una versión más nueva u otros pasajes citados" },
   changed_supersession: "tiene cambios en lo que la reemplaza",
   superseded: "ya tiene reemplazo",
   and: " y ",
@@ -479,7 +503,7 @@ export const statusLineTexts = texts({
   changed: (settings: string) => `${settings} has another status line now, so it is left as it is.`,
   off: "The status line is off.\n",
 }, {
-  trust: { "off-working-branch": "fuera de su rama", "suppressions-unreadable": "notas restringidas ilegibles", "skills-invalid": "habilidades dañadas" },
+  trust: { "off-working-branch": "fuera de su rama", "suppressions-unreadable": "no se lee qué texto excluiste", "skills-invalid": "habilidades dañadas" },
   jobs: { "catch-up": "Ponte al día", "weekly-review": "la semanal" },
   cannot_sign_in: "no puede iniciar sesión",
   failed: (job) => `falló ${job}`,
@@ -519,7 +543,7 @@ export const ackTexts = texts({
 }, {
   never: {
     "off-working-branch": `de él depende que puedas fiarte del cerebro; di «${PHRASES.fix_my_backup.es}»`,
-    "suppressions-unreadable": "el texto restringido sigue oculto hasta que se arreglen los registros: brain lint dice cuáles son",
+    "suppressions-unreadable": "el texto que excluiste sigue oculto hasta que se arreglen los registros: brain lint dice cuáles son",
     "skills-invalid": "hay que reparar las habilidades del cerebro: ejecuta brain upgrade",
     "backup-push-failed": `puede que tu último trabajo esté solo en tu equipo: di «${PHRASES.fix_my_backup.es}»`,
     "backup-unreadable": `nadie puede saber si tu trabajo tiene copia de seguridad: di «${PHRASES.fix_my_backup.es}»`,

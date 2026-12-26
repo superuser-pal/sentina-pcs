@@ -435,7 +435,7 @@ For you to tick
 
 **Corrections.** When you approve a corrected fact (a budget, a date, a renamed project), the next review finds the notes that still say the old value and proposes fixing them together, as one question in the session whose changes you pick one by one. Meetings, decisions and sources are never changed: they are the record. A line it can't settle is named as needing clarification, not changed. "weekly review corrections" goes through every waiting check at once.
 
-**Every Monday.** Setup asks whether to run the weekly review on its own every Monday at 08:00 (and a catch-up every morning); "review my week every Monday" sets it later ("Run the brain on a schedule", below). Each week's row appears in Notion (with publish automatically on; otherwise at your next session), and your next session tells you: "This week's review is ready: 2 actions and 2 clean-up items to tick, 1 cleaned." With Claude Code a run is capped at 6 USD on Sonnet and 16 on Opus, and one that reaches the cap stops with no report. A schedule you set up before 0.23.0 keeps its cap, 3 on Sonnet and 8 on Opus. To raise it, run `brain config set settings.weekly.max_usd 6` in your brain's folder, or `brain config set settings.weekly.max_usd 16` on Opus, or ask your agent to. If a run is out of time it says what it didn't check, and checks that first next week. "Stop the weekly review" removes it.
+**Every Monday.** Setup asks whether to run the weekly review on its own every Monday at 08:00 (and a catch-up every morning); "review my week every Monday" sets it later ("Run the brain on a schedule", below). Each week's row appears in Notion (with publish automatically on; otherwise at your next session), and your next session tells you: "This week's review is ready: 2 actions and 2 clean-up items to tick, 1 cleaned." With Claude Code you set what a run may spend: the schedule's question proposes 6 USD on Sonnet and 16 on Opus, and "change my weekly limit to 4 dollars" changes it later. A run aims to spend much less; one that reaches the limit stops, and your brain says what it had finished. A schedule you set up before 0.23.0 keeps its cap, 3 on Sonnet and 8 on Opus. To set it in a terminal instead, run `brain config set settings.weekly.max_usd 6` in your brain's folder, or `brain config set settings.weekly.max_usd 16` on Opus. If a run is out of time it says what it didn't check, and checks that first next week. "Stop the weekly review" removes it.
 
 ---
 
@@ -583,7 +583,7 @@ The brain speaks English or Spanish: what your agent says to you, the program's 
 **An English Notion space with Spanish replies needs one line more,** if you use Notion Brain Assistant and set it up before 0.24.0. In Notion, open Agents → Notion Brain Assistant, and in its Instructions paste this as the first line under "Rules:", unless it is already there:
 
 ```text
-- Answer in the language I write in. The brain may write a row in English or in Spanish: read its headings in either. On a page, use the exact words, names and fixed headings your skill gives.
+- Answer in the language I write in. The brain may write a row in English or in Spanish: read its headings in either, and its name too ("Semana del 9 nov 2026" is "Week of 9 Nov 2026"). On a page, use the exact words, names and fixed headings your skill gives.
 ```
 
 Without it, the weekly review comes in Spanish, and Notion Brain Assistant may not find it when you ask for it.
@@ -607,7 +607,7 @@ Without it, the weekly review comes in Spanish, and Notion Brain Assistant may n
 
 **Going back to a version before 0.24.0.** Installing the older version isn't enough: it refuses your brain while your settings hold one it doesn't know. Before you install anything, follow [Going back to an earlier version](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md#going-back-to-an-earlier-version) in the setup guide (in English until 0.25.0), or ask your agent to take you through it. In short:
 1. With the version you have now, take out the settings the older one can't read. The page lists them for each version, however old.
-2. If your brain spoke Spanish, run `brain upgrade` on each computer, still with the version you have now. Then say "save my changes".
+2. Say "save my changes", whatever your brain spoke. If it spoke Spanish, run `brain upgrade` just before that, still with the version you have now, and again on each other computer once the change has reached it.
 3. Undo the upgrade's commit and install the older version. From then on, every ticked fact is applied without asking, even if others can edit your space.
 
 **A space made in Spanish can't go back before 0.24.0:** an older version looks for the English names and wouldn't find them. Stay on 0.24.0 or later. If you must go back, your brain can work without Notion: ask your agent to disconnect it first, as the same page says.

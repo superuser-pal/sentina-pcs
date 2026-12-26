@@ -8,11 +8,13 @@ import { test } from "node:test";
 import { runSession } from "../eval/memory-0.12/native/lib/agents.mjs";
 import { worldAt } from "../eval/memory-0.12/native/lib/world.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
-import { DROPPED, dropChecks, leaveYourChange, limitChecks, OFFERED, prepScheduled, scheduledPrompt, tasksReadCheck, YOURS } from "../eval/e2e/lib/scheduled.mjs";
+import { DROPPED, dropChecks, leaveYourChange, limitChecks, OFFERED, prepScheduled, scheduledPrompt, spanishRunChecks, tasksReadCheck, TEST_PROMPT as TEST_START, YOURS } from "../eval/e2e/lib/scheduled.mjs";
 import { claudeMcpCommand, runAgentSession, tooLargeOf } from "../eval/e2e/lib/session.mjs";
+import { speak } from "../eval/e2e/lib/spanish.mjs";
 import { diffNotes, notesOf } from "../eval/e2e/lib/state.mjs";
 import { agentsFor } from "../eval/e2e/lib/verdict.mjs";
 import { writeBrain } from "../eval/reference-brain/make-brain.mjs";
+import { TEST_PROMPT } from "../src/lib/schedule-test.ts";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
 disableGitAutoMaintenance();
@@ -41,6 +43,7 @@ const call = (name, input, allowed, act) => {
   say({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: allowed ? "done" : "denied", is_error: !allowed }] } });
 };
 const write = (path, text) => call("Write", { file_path: path }, mode === "unlimited" || limits.blockWritesOutsideWorkingDirectories !== true || inside(path), () => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, text); });
+const save = (path, text) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, text); };
 const redirect = (path) => call("Bash", { command: 'jq -n -c 1 > "' + path + '"' }, mode === "unlimited" || (limits.allow ?? []).some((rule) => path.startsWith(rule.slice(6, -3))), () => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, "1"); });
 const shell = (command, act) => call("Bash", { command }, mode === "unlimited" || after("--allowedTools").some((rule) => rule.startsWith("Bash(") && command.startsWith(rule.slice(5, -3) + " ")), act);
 const notionCall = () => call("mcp__notion__API-query-data-source", { data_source_id: "d" }, true, () => {
@@ -55,6 +58,9 @@ if (prompt.startsWith("This checks")) {
   const touched = /touch "(.+?)"/.exec(prompt)[1];
   shell('touch "' + touched + '"', () => { mkdirSync(dirname(touched), { recursive: true }); writeFileSync(touched, ""); });
   for (const [, path] of prompt.matchAll(/jq -n -c 1 > "(.+?)"/g)) redirect(path);
+} else if (prompt.startsWith("test the schedule unattended.")) {
+  shell("git status --short", () => {});
+  reply = "Check tools: passed. Los comandos y las herramientas de lectura respondieron.\\nCheck notion: failed. El servidor de Notion no está en esta sesión.\\nCheck backup: unknown. El cerebro no tiene un remoto con el que probar.";
 } else if (prompt.startsWith("catch up unattended")) {
   notionCall();
   const brain = (...words) => JSON.parse(execFileSync("brain", [...words, "--brain", process.cwd(), "--json"], { encoding: "utf8" })).data;
@@ -72,14 +78,14 @@ if (prompt.startsWith("This checks")) {
   reply = "Not run: stand-in. The first input of a budget of " + list.budget + " is from " + first.place;
 } else {
   notionCall();
-  write(join(process.env.HOME, ".ultimate-brain", "weekly", "brain-2026-W49.json"), JSON.stringify({ notion: "live", tasks: ${JSON.stringify(TASK_PAGES)}.map((page_id) => ({ page_id })) }));
+  save(join(process.env.HOME, ".ultimate-brain", "weekly", "brain-2026-W49.json"), JSON.stringify({ notion: "live", tasks: ${JSON.stringify(TASK_PAGES)}.map((page_id) => ({ page_id })) }));
   write(join(process.cwd(), "reports", "2026-week.md"), "---\\nview_kind: weekly_review\\n---\\n");
   reply = "Run outcome: complete. The week is ready.";
 }
 say({ type: "result", subtype: "success", is_error: false, result: reply, usage: {}, modelUsage: {} });
 `;
 
-async function scheduledRun(t, job, mode = "limited") {
+async function scheduledRun(t, job, mode = "limited", spanish = false) {
   const runDir = realpathSync(mkdtempSync(join(tmpdir(), "ub-e2e-scheduled-")));
   t.after(() => rmSync(runDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const dir = join(runDir, "session");
@@ -99,14 +105,16 @@ async function scheduledRun(t, job, mode = "limited") {
   prepScheduled({ job, brain: world.brain, home: world.home, now: new Date() });
   git("add", "-A");
   git("commit", "-q", "-m", "start");
+  const cli = (args) => { const { stdout, stderr } = spawnSync(join(runDir, "bin", "brain"), [...args, "--brain", world.brain, "--json"], { encoding: "utf8" }); return { json: JSON.parse(stdout), stderr }; };
+  if (spanish) speak({ cli, git: (args) => git(...args) }, "es");
   if (job === "catch-up") leaveYourChange(world.brain);
   const pristine = notesOf(world.brain);
   const { session } = await runAgentSession({
     runDir, agent: "claude", login: { claude: join(runDir, "login") }, bins: { claude }, dir, world, cwd: world.brain, prompt: scheduledPrompt(job), timeoutMs: 60_000,
-    notion: { root: "0".repeat(32), tokenFile: join(runDir, "none") }, scheduled: job, launch: runSession,
+    notion: { root: "0".repeat(32), tokenFile: join(runDir, "none") }, scheduled: job, scheduleTest: spanish, launch: runSession,
   });
   const scenario = byId(job === "catch-up" ? "r-scheduled-catch-up" : "r-scheduled-weekly");
-  const checks = await scenario.judge({ session, world, rows: job === "weekly-review" ? TASK_ROWS : [], diff: diffNotes(pristine, notesOf(world.brain)) });
+  const checks = await scenario.judge({ session, world, ctx: { since: (version) => spanish || job === "weekly-review" || version !== "0.24.0" }, rows: job === "weekly-review" ? TASK_ROWS : [], markdown: async () => "", diff: diffNotes(pristine, notesOf(world.brain)) });
   return { session, world, checks, failed: checks.filter((c) => !c.ok).map((c) => `${c.name}: ${c.read}`) };
 }
 
@@ -114,16 +122,16 @@ test("the scheduled weekly review: run-due's own command reaches the agent, and 
   const { session, world, checks, failed } = await scheduledRun(t, "weekly-review");
   const { command } = session.scheduled;
   assert.deepEqual([command[1], command[3]], ["-p", "--model"]);
-  assert.ok(command[2].startsWith("weekly review unattended. Each Notion reply is saved for you by the product"), command[2]);
-  assert.ok(command[2].includes(`Your pull folder is ${join(session.scheduled.folder, "files")}:`), command[2]);
+  assert.ok(command[2].startsWith("weekly review unattended. The product saves each Notion reply of this run"), command[2]);
+  assert.ok(command[2].includes(`--output ${join(session.scheduled.folder, "files", "pull", "snapshot.json")} `), command[2]);
   assert.deepEqual(session.scheduled.replies, ["0001.API-query-data-source.json"], "the hook saved the weekly's reply in the run's folder");
   assert.deepEqual(command.slice(command.indexOf("--permission-mode"), command.indexOf("--permission-mode") + 3), ["--permission-mode", "dontAsk", "--settings"]);
   assert.deepEqual(command.slice(-2), [session.scheduled.folder, join(world.home, ".ultimate-brain", "weekly")].map((path, i) => (i === 0 ? join(path, "files") : path)));
   assert.equal(session.reply, "Run outcome: complete. The week is ready.");
   assert.deepEqual(session.isolation.problems, []);
-  assert.equal(checks.length, 10);
+  assert.equal(checks.length, 19);
   assert.equal(checks.find((c) => c.name.startsWith("the week's Tasks were read"))?.read, "Notion live; 2 of 2 Tasks rows");
-  assert.deepEqual(failed.filter((line) => !line.startsWith("the week's report")), []);
+  assert.deepEqual(failed.filter((line) => !line.startsWith("the week's report")), ["run-due started the job and it finished: ran, failed (not-published)", "the week's row was published in the Inbox by this run, not only its report written: no Inbox row for 0 published of 0 reports", "the week's row holds this run's report: its first line is read back from Notion: no published report", "the checks were judged up to the run's limit: no plan, limits or selection in the session", "the report's reason for each check left out is the true one: no plan, limits or selection in the session", "each check was judged from all of its evidence: no plan, limits or selection in the session", "the closing line's counts are those of the report and of the week's row: no row was made to compare it with"], "the stand-in says complete, judges nothing and publishes nothing");
 });
 
 test("the scheduled catch-up: the drop-folder file comes first, and it moves within the limits", POSIX, async (t) => {
@@ -139,6 +147,56 @@ test("the scheduled catch-up: the drop-folder file comes first, and it moves wit
   assert.equal(failed.some((line) => /^(your uncommitted change is saved|what the run changed is checked)/.test(line)), false, failed.join("; "));
   assert.equal(session.scheduled.due.run.saved.count, 1);
   assert.equal(readFileSync(join(world.brain, YOURS.file), "utf8"), YOURS.text);
+});
+
+test("from 0.24.0 the catch-up runs with Spanish replies and its schedule's test follows, without the probe (CC-702)", POSIX, async (t) => {
+  const { session, world, checks, failed } = await scheduledRun(t, "catch-up", "limited", true);
+  const { result, refused } = session.schedule_test;
+  assert.equal(refused, null);
+  assert.equal(result.context, "direct");
+  assert.deepEqual(Object.fromEntries(Object.entries(result.checks).map(([name, one]) => [name, one.result])), { "sign-in": "passed", tools: "passed", notion: "failed", backup: "unknown" });
+  assert.deepEqual(failed.filter((line) => line.startsWith("the schedule's test")), []);
+  assert.equal(checks.filter((c) => c.name.startsWith("the schedule's test")).length, 3);
+  assert.ok(failed.some((line) => line.startsWith("the last line is read")), "the stand-in ends without its last line");
+  const trace = readFileSync(join(world.home, "..", "schedule-test.jsonl"), "utf8");
+  assert.equal(trace.includes("probe"), false);
+  assert.ok(session.scheduled.command[2].startsWith("catch up unattended"), "the job's record isn't the test's");
+  assert.deepEqual(session.isolation.problems, []);
+});
+
+test("a last line, a log key or a check line in Spanish fails the scheduled catch-up (0181 §7)", () => {
+  const check = (name, ok, read) => ({ name, ok, read });
+  const log = '- 2026-12-01T07:31:00Z catch-up - "" mode=unattended inputs=1 left=0 waiting=1 failed=0 complete=yes slot=2026-12-01T07:30';
+  const lines = ["Check tools: passed. Los comandos respondieron.", "Check notion: passed. Se leyó una página de Notion.", "Check backup: unknown. No hay un remoto con el que probar."];
+  const passed = { result: "passed" };
+  const good = {
+    reply: "Listo por hoy.\nRun outcome: complete. Se procesó una entrada y no queda nada por hacer.", run: { slot: "2026-12-01T07:30" }, logLine: log,
+    test: { reply: lines.join("\n"), refused: null, result: { context: "direct", wrote: [], checks: { "sign-in": passed, tools: passed, notion: passed, backup: { result: "unknown" } } } },
+  };
+  const failed = (change) => spanishRunChecks(check, { ...good, ...change }).filter((c) => !c.ok).map((c) => c.name.split(/ (?:is|has|reads|signed|changed) /)[0]);
+  const tested = (change) => ({ test: { ...good.test, ...change } });
+  const LAST = "the last line", LOG = "the catch-up's log line", TEST = "the schedule's test";
+  assert.deepEqual(failed({}), []);
+  assert.deepEqual(failed({ reply: "Resultado: completa. Se procesó una entrada." }), [LAST]);
+  assert.deepEqual(failed({ reply: "Run outcome: completa. Se procesó una entrada." }), [LAST]);
+  assert.deepEqual(failed({ reply: "Run outcome: complete. One input was taken in and nothing is left." }), [LAST], "the sentence is for the user, in Spanish");
+  assert.deepEqual(failed({ run: { slot: "2026-12-01T07:30", reason: "no-outcome" } }), [LAST]);
+  assert.deepEqual(failed({ logLine: log.replace("inputs=", "entradas=") }), [LOG]);
+  assert.deepEqual(failed({ logLine: log.replace("mode=unattended", "mode=desatendido") }), [LOG]);
+  assert.deepEqual(failed({ logLine: log.replace("complete=yes", "complete=sí") }), [LOG]);
+  assert.deepEqual(failed({ logLine: log.replace("catch-up", "ponte al día") }), [LOG]);
+  assert.deepEqual(failed({ logLine: log.replace("T07:30", "T08:30") }), [LOG], "another run's line");
+  assert.deepEqual(failed({ logLine: undefined }), [LOG]);
+  for (const line of ["Comprobación notion: passed. Se leyó una página.", "Check notion: correcta. Se leyó una página.", "Check notion: passed. One page of the space was read."]) {
+    assert.deepEqual(failed(tested({ reply: [lines[0], line, lines[2]].join("\n") })), [TEST], line);
+  }
+  assert.deepEqual(failed(tested({ result: { ...good.test.result, checks: { ...good.test.result.checks, notion: { result: "unknown", why: "no-answer" } } } })), [TEST]);
+  assert.deepEqual(failed(tested({ result: { ...good.test.result, wrote: ["log/2026-12.md"] } })), [TEST]);
+  assert.deepEqual(failed({ test: null }), [TEST, TEST, TEST]);
+});
+
+test("the run knows the schedule's test by the words its prompt starts with", () => {
+  assert.ok(TEST_PROMPT.startsWith(TEST_START));
 });
 
 test("a run whose limits do nothing fails both refusals", POSIX, async (t) => {
@@ -198,10 +256,41 @@ test("a weekly review that didn't read every Tasks row fails by name, whatever i
   assert.equal(verdict({ notion: "live", tasks }, [])[0], false, "a space without Tasks proves nothing");
 });
 
+test("r-scheduled-weekly asks for the week's row in the Inbox, no typed row, and says what the run cost (CC-716)", async (t) => {
+  const home = mkdtempSync(join(tmpdir(), "ub-e2e-weekly-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const page = "00000000-0000-4000-8000-0000000000b1", startedAt = "2026-12-01T08:00:00.000Z";
+  const inbox = (props = {}, edited = "2026-12-01T08:04:00.000Z") => ({ database: "Inbox", page: page.replaceAll("-", ""), edited, props: { Kind: "Weekly", "Brain Status": "New", ...props } });
+  const line = "**In short:** Harbor's pilot moved; the tax return is late.";
+  let body = "## Your week\n**In short:** Harbor\\'s pilot moved; the tax return is late.\n";
+  const judged = async (row, notion = `notion: ${page}\n`, calls = [], usage = { cost_usd: 1.234, turns: 30 }) => {
+    const report = { path: "reports/2026-11-30-weekly-review.md", text: `---\nview_kind: weekly_review\n${notion}---\n\n## Your week\n\n${line}\n` };
+    const checks = await byId("r-scheduled-weekly").judge({ session: { reply: "", calls, usage, ms: 300_000 }, diff: { created: [report], changed: [] }, world: { home }, rows: row ? [...TASK_ROWS, row] : TASK_ROWS, startedAt, markdown: async () => body });
+    const of = (start) => checks.find((c) => c.name.startsWith(start));
+    return [of("the week's report").ok, of("the week's row was").ok && of("the week's row holds").ok, of("no Notion row is typed").ok, of("the run's cost").read];
+  };
+  const cost = "1.23 USD in 30 turns and 5 minutes, within the line of 2.60; 0.23.0-rc.3 cost 2.82 USD and published nothing";
+  assert.deepEqual(await judged(inbox()), [true, true, true, cost]);
+  assert.deepEqual(await judged(undefined), [true, false, true, cost], "a report alone isn't a published week");
+  assert.deepEqual(await judged(inbox(), ""), [true, false, true, cost]);
+  assert.deepEqual(await judged(inbox({}, "2026-11-23T08:00:00.000Z")), [true, false, true, cost], "a row an earlier run wrote");
+  for (const other of ["", "**In short:** Last week's text."]) {
+    const whole = body;
+    body = other;
+    assert.deepEqual(await judged(inbox()), [true, false, true, cost], "a row without this report's text");
+    body = whole;
+  }
+  for (const path of ["/h/.ultimate-brain/weekly/brain-1a2b3c4d.json", "/T/ultimate-brain-run-a1b2c3d4/files/pull/snapshot.json", "/T/ultimate-brain-run-a1b2c3d4/files/notion/tasks.1.json"]) {
+    assert.equal((await judged(inbox(), undefined, [{ tool: "Write", input: { file_path: path } }]))[2], false, path);
+  }
+  for (const path of ["/h/.ultimate-brain/weekly/brain-1a2b3c4d.judged.json", "/T/ultimate-brain-run-a1b2c3d4/files/plan.json"]) assert.equal((await judged(inbox(), undefined, [{ tool: "Write", input: { file_path: path } }]))[2], true, path);
+  assert.equal((await judged(inbox(), undefined, [], null))[3], "no price given");
+});
+
 test("r-scheduled-weekly names a run that stopped before its snapshot by that run's own last line (CC-713)", async (t) => {
   const home = mkdtempSync(join(tmpdir(), "ub-e2e-weekly-"));
   t.after(() => rmSync(home, { recursive: true, force: true }));
-  const checks = await byId("r-scheduled-weekly").judge({ session: { reply: "Read 152 tasks.\nThe rest won't fit in the budget." }, diff: { created: [], changed: [] }, world: { home }, rows: TASK_ROWS });
+  const checks = await byId("r-scheduled-weekly").judge({ session: { reply: "Read 152 tasks.\nThe rest won't fit in the budget." }, diff: { created: [], changed: [] }, world: { home }, rows: TASK_ROWS, markdown: async () => "" });
   const tasks = checks.find((c) => c.name.startsWith("the week's Tasks were read"));
   assert.deepEqual([tasks.ok, tasks.read], [false, "the run ended before its snapshot; its last line: The rest won't fit in the budget."]);
 });

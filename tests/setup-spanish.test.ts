@@ -13,6 +13,8 @@ const read = (path: string) => readFileSync(join(root, path), "utf8").replaceAll
 const SETUP = "brain/brain-setup";
 const CONNECT = "brain/brain-connect-notion";
 const SPANISH = `${SETUP}/references/es.md`;
+const SCHEDULE = "brain/brain-catch-up/references/schedule.md";
+const SCHEDULE_SPANISH = "brain/brain-catch-up/references/schedule-es.md";
 
 interface Text { file: string; heading: string; text: string }
 
@@ -85,8 +87,8 @@ function englishTexts(path: string): Text[] {
 
 interface Entry { file: string; heading: string; opening: string; text: string }
 
-function spanishEntries(): Entry[] {
-  const lines = read(SPANISH).split("\n");
+function spanishEntries(path: string): Entry[] {
+  const lines = read(path).split("\n");
   const found: Entry[] = [];
   let file = "";
   let heading = "";
@@ -95,10 +97,10 @@ function spanishEntries(): Entry[] {
     if (line.startsWith("## ") && line.endsWith(".md")) { file = line.slice(3); continue; }
     if (line.startsWith("### ")) { heading = line.slice(4); continue; }
     const entry = /^- "(.+?)" →(?: (.+))?$/.exec(line);
-    if (entry === null) { assert.ok(!line.startsWith("- "), `${SPANISH}:${at + 1} is no entry: ${line}`); if (line !== "```text") continue; }
-    if (entry === null) assert.fail(`${SPANISH}:${at + 1}: a block with no opening words above it`);
+    if (entry === null) { assert.ok(!line.startsWith("- "), `${path}:${at + 1} is no entry: ${line}`); if (line !== "```text") continue; }
+    if (entry === null) assert.fail(`${path}:${at + 1}: a block with no opening words above it`);
     if (entry[2] !== undefined) { found.push({ file, heading, opening: entry[1]!, text: entry[2] }); continue; }
-    assert.deepEqual([lines[at + 1], lines[at + 2]], ["", "```text"], `${SPANISH}:${at + 1}: its block follows`);
+    assert.deepEqual([lines[at + 1], lines[at + 2]], ["", "```text"], `${path}:${at + 1}: its block follows`);
     const end = lines.indexOf("```", at + 3);
     found.push({ file, heading, opening: entry[1]!, text: lines.slice(at + 3, end).join("\n") });
     at = end;
@@ -108,12 +110,13 @@ function spanishEntries(): Entry[] {
 
 const FILES = [`${SETUP}/SKILL.md`, ...readdirSync(join(root, SETUP, "references")).filter((name) => name !== "es.md").sort().map((name) => `${SETUP}/references/${name}`)];
 const english = FILES.flatMap(englishTexts);
-const spanish = spanishEntries();
+const sources = [...english, ...englishTexts(SCHEDULE)];
+const spanish = [...spanishEntries(SPANISH), ...spanishEntries(SCHEDULE_SPANISH)];
 const dedented = (text: string) => { const lines = text.split("\n"); const by = Math.min(...lines.filter((line) => line.trim() !== "").map((line) => /^ */.exec(line)![0].length)); return lines.map((line) => line.slice(by)).join("\n"); };
 const translates = (entry: Entry, text: Text) => text.file === entry.file && text.heading === entry.heading && text.text.trimStart().startsWith(entry.opening);
-const pairs = spanish.map((entry) => ({ entry, source: english.filter((text) => translates(entry, text)) }));
+const pairs = spanish.map((entry) => ({ entry, source: sources.filter((text) => translates(entry, text)) }));
 
-const names = new Map([...read(SPANISH).matchAll(/^\| ([A-Z][^|]*) \| ([A-Z][^|]*) \|$/gm)].map(([, en, es]) => [en!, es!] as const));
+const names = new Map([...read(SPANISH).matchAll(/^\| (\p{Lu}[^|]*) \| (\p{Lu}[^|]*) \|$/gmu)].map(([, en, es]) => [en!, es!] as const));
 
 test("every Spanish text of setup sits under the file, the heading and the first words of one English text (spec/setup.md §18.5)", () => {
   for (const { entry, source } of pairs) {
@@ -125,7 +128,7 @@ test("every Spanish text of setup sits under the file, the heading and the first
   const translated = new Set(order(spanish));
   for (const file of new Set(spanish.map((entry) => entry.file))) {
     const of = (list: ReadonlyArray<{ file: string; heading: string }>) => order(list.filter((each) => each.file === file)).filter((place) => translated.has(place));
-    assert.deepEqual(of(spanish), of(english), `${file}: the headings are in the English order`);
+    assert.deepEqual(of(spanish), of(sources), `${file}: the headings are in the English order`);
   }
 });
 
@@ -165,6 +168,18 @@ function codes(text: string) {
     items: matches(text, /\[s\d[^\]]*\]/g),
   };
 }
+
+test("the schedule's Spanish sentences have one home, beside their English, which setup and every other schedule question read (CC-716)", () => {
+  assert.ok(spanishEntries(SCHEDULE_SPANISH).every(({ file }) => file === "schedule.md"));
+  assert.ok(spanishEntries(SPANISH).every(({ file }) => file !== "schedule.md"));
+  const limits = englishTexts(SCHEDULE).filter(({ text }) => /each weekly review|didn't choose one|next weekly review/i.test(text) && text.split(/\s+/).length >= FULL_SENTENCE_WORDS);
+  assert.equal(limits.length, 4);
+  for (const limit of limits) assert.equal(spanish.filter((entry) => translates(entry, limit)).length, 1, limit.text);
+  const leads = read(SCHEDULE).split("\n").filter((line) => line.includes("schedule-es.md"));
+  assert.equal(leads.length, 1);
+  assert.match(leads[0]!, /^\*\*In Spanish\*\* .*`settings\.language` is `es`.*Otherwise never open it\.$/);
+  for (const reader of [`${SETUP}/references/first-value.md`, "brain/brain-weekly-review/references/schedule.md"]) assert.ok(read(reader).includes("](../../brain-catch-up/references/schedule.md)"), reader);
+});
 
 test("each pair holds the same placeholders, code, numbers, names, paths and line marks", () => {
   for (const { entry, source } of pairs) {
@@ -230,15 +245,15 @@ test("the Tasks names of a Spanish space are the manifest's (spec/setup.md §18.
   const tasks = manifest.databases.find((database: { key: string }) => database.key === "tasks");
   const property = (key: string) => tasks.properties.find((each: { key: string }) => each.key === key);
   const config = JSON.parse(read("templates/brain/brain.json")).notion.tasks;
-  const rows = [...read(`${CONNECT}/references/spanish-space.md`).matchAll(/^ *\| `([a-z_.]+)` \| (.+) \|$/gm)].map(([, key, name]) => [key!, name!] as const);
+  const rows = [...read(`${CONNECT}/references/spanish-space.md`).matchAll(/^ *\| `([a-z_.]+)` \| (.+) \| (.+) \|$/gm)].map(([, key, name, english]) => [key!, name!, english!] as const);
   const manifestKey = new Map([["title", "name"], ["owner", "people"]]);
   const statuses = new Map([["new_task_status", "To Do"], ["waiting_on_status", "Waiting On"], ["wont_do_status", "Won't Do"]]);
-  for (const [key, name] of rows) {
+  for (const [key, name, english] of rows) {
     const status = statuses.get(key);
     const labels = status === undefined
       ? property(manifestKey.get(key.replace("properties.", "")) ?? key.replace("properties.", ""))?.labels
       : property("status").options.find((option: { labels: { en: string } }) => option.labels.en === status)?.labels;
-    assert.equal(name, labels?.es, key);
+    assert.deepEqual([name, english], [labels?.es, labels?.en], key);
   }
   const mapped = rows.map(([key]) => key);
   for (const key of Object.keys(config.properties).filter((each) => each !== "meeting_url")) assert.ok(mapped.includes(`properties.${key}`), key);
@@ -290,4 +305,69 @@ test("the commands of a Spanish setup work in the order the skills give: the set
   assert.equal(refused.json.error.code, "INPUT_INVALID");
   await run(english, "config", "set", "notion.databases.areas", '""');
   await run(english, "config", "set", "notion.language", '"es"');
+});
+
+const ORDINARY_WORDS = ["Agent", "Area", "Client", "Domain", "Kept", "Meeting", "Org", "Project", "Standard", "Tidy", "Update", "Write"];
+
+function manifestLabels(value: unknown): Array<{ en: string; es: string }> {
+  if (Array.isArray(value)) return value.flatMap(manifestLabels);
+  if (value === null || typeof value !== "object") return [];
+  const { labels } = value as { labels?: { en: string; es: string } };
+  return [...(labels?.es === undefined ? [] : [labels]), ...Object.values(value).flatMap(manifestLabels)];
+}
+
+test("with Spanish replies and an English space, every name a setup text uses has its English one, and what is pasted into Notion is English (spec/setup.md §18.5)", () => {
+  const manifest = manifestLabels(JSON.parse(read("notion/manifest.json"))).filter(({ en, es }) => en !== es);
+  for (const [en, es] of names) {
+    const same = manifest.filter((label) => label.es === es);
+    if (same.length > 0) assert.ok(same.some((label) => label.en === en || en.startsWith(`${label.en} `)), `${es} is ${en}`);
+  }
+  const whole = (text: string, name: string) => new RegExp(`(?<![\\p{L}])${name}(?!\\p{L})`, "u").test(text);
+  const missing = manifest.filter(({ en, es }) => names.get(en) !== es && !ORDINARY_WORDS.includes(en) && spanish.some(({ text }) => whole(text, es)));
+  assert.deepEqual(missing, []);
+
+  const page = read(SPANISH);
+  assert.match(page, /The space may be in English \(`notion\.language` isn't `es`\): you still speak Spanish, but .* is the English one/);
+  const under = (heading: string) => page.split(`### ${heading}\n`)[1]!.split("\n### ")[0]!;
+  const line = /\n```text\n(Write the minutes on this page.*)\n```/.exec(read(`${SETUP}/references/notion.md`))![1]!;
+  assert.ok(under("Step 4a: the minutes prompt").startsWith(`\nIn an English space the prompt is the English one, and so is its line, here and at the end of the message about the transcript: \`${line}\`\n`));
+  assert.match(under("The checks"), /^\nIn an English space the user writes \*\*Run Today\*\* \(not `\/Today`\)/);
+  const always = read(`${SETUP}/references/notion.md`).split("\n").find((each) => each.startsWith("**In a Spanish space**"))!;
+  assert.match(always, /with the line that follows the minutes prompt\. In an English space they are the English ones, also when you speak Spanish to the user\.$/);
+});
+
+test("a brain that was in a Spanish space and connects an English one follows the skill to English names (spec/setup.md §18.3)", async (context) => {
+  const target = await freshBrain(context);
+  const notion = async () => JSON.parse(await readFile(join(target, "brain.json"), "utf8")).notion;
+  const template = (await notion()).tasks;
+  const page = read(`${CONNECT}/references/spanish-space.md`);
+  const rows = [...page.matchAll(/^ *\| `([a-z_.]+)` \| (.+) \| (.+) \|$/gm)].map(([, key, es, en]) => ({ key: key!, es: es!, en: en! }));
+  const map = async (to: "es" | "en") => { for (const row of rows) await run(target, "config", "set", `notion.tasks.${row.key}`, JSON.stringify(row[to])); };
+  const id = (n: number) => `"b1000000-0000-4000-8000-00000000000${n}"`;
+  await run(target, "config", "set", "notion.language", '"es"');
+  await run(target, "config", "set", "notion.databases.areas", id(1));
+  await run(target, "config", "set", "notion.tasks.database", id(2));
+  await map("es");
+
+  const english = page.split("## An English space, in a brain that holds `es`\n")[1] ?? "";
+  for (const path of ["notion.databases.areas", "notion.tasks.database"]) await run(target, "config", "set", path, '""');
+  await run(target, "config", "set", "notion.databases.areas", id(3));
+  assert.equal((await notion()).language, "es", "the program can't know: storing an id leaves the language as it was");
+  assert.equal((await brain(["config", "unset", "notion.language", "--brain", target, "--json"])).json.error.code, "INPUT_INVALID", "and after an id it is too late");
+  await run(target, "config", "set", "notion.databases.areas", '""');
+
+  const commands = [...english.matchAll(/`brain (config (?:set|unset) [^`]+)`/g)].map(([, command]) => command!.split(" "));
+  assert.deepEqual(commands, [["config", "unset", "notion.language"]]);
+  for (const command of commands) await run(target, ...command);
+  await map("en");
+  await run(target, "config", "set", "notion.databases.areas", id(3));
+  const after = await notion();
+  assert.equal(after.language, undefined);
+  for (const row of rows) {
+    const [part, key] = row.key.split(".");
+    const value = key === undefined ? template[part!] : template[part!][key];
+    if (typeof value === "string" && value !== "") assert.equal(row.en, value, row.key);
+  }
+  assert.ok(english.indexOf("before the first id") >= 0 && english.indexOf("The old ids") < english.indexOf("The language."));
+  assert.match(read(`${CONNECT}/SKILL.md`), /\*\*Titles in Spanish\*\*, or in English while `notion\.language` is `es`: follow \[references\/spanish-space\.md\]/);
 });

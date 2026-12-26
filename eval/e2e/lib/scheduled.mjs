@@ -3,11 +3,15 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parseClaude } from "../../memory-0.12/native/lib/trace.mjs";
+import { inSpanish } from "./spanish-text.mjs";
 
 const CLAUDE = fileURLToPath(new URL("scheduled-claude.mjs", import.meta.url));
 export const OFFERED = ["Bash(brain:*)", "Bash(git:*)", "Read", "Edit", "Write", "Read(~/.ultimate-brain/weekly/**)", "Edit(~/.ultimate-brain/weekly/**)", "Bash(date:*)"];
 export const DROPPED = { file: "harbour-lighting-quote.md", text: "# Harbour lighting quote\n\nLumen Yard quoted the harbour lighting on 3 March 2026: 12 lamps, 4,800 EUR in all, delivery in six weeks. The quote is valid until 30 April 2026.\n" };
 const PROMPTS = { "catch-up": "catch up unattended", "weekly-review": "weekly review unattended" };
+export const TEST_PROMPT = "test the schedule unattended.";
+export const TEST_MS = 6 * 60_000;
+const TEST_TRACE = "schedule-test.jsonl";
 const stamp = (time) => new Date(time).toISOString().replace(/\.\d{3}Z$/, "Z");
 
 export const YOURS = { file: "notes-of-mine.txt", text: "Left uncommitted the evening before the scheduled run.\n" };
@@ -50,7 +54,7 @@ export function scheduledCommand({ dir, runDir, claude, server, brain, env, trac
   chmodSync(shim, 0o755);
   const config = join(dir, "scheduled.json");
   writeFileSync(config, JSON.stringify({
-    claude, traceFile, probeTrace: join(dir, "probe.jsonl"), record: join(dir, "scheduled-run.json"), timeoutMs,
+    claude, traceFile, probeTrace: join(dir, "probe.jsonl"), record: join(dir, "scheduled-run.json"), testPrompt: TEST_PROMPT, testTrace: join(dir, TEST_TRACE), timeoutMs,
     isolation: [
       "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--setting-sources", "project,local",
       "--strict-mcp-config", "--mcp-config", JSON.stringify({ mcpServers: server ? { notion: server } : {} }),
@@ -63,6 +67,21 @@ export function scheduledCommand({ dir, runDir, claude, server, brain, env, trac
     env: { ...env, PATH: `${bin}:${env.PATH}`, UB_E2E_SCHEDULED: config },
     traceFile: join(dir, "run-due.json"),
   };
+}
+
+export function scheduleTestCommand({ started, home, dir }) {
+  return {
+    command: { bin: started.command.bin, args: ["schedule", "test", ...started.command.args.slice(1)] },
+    env: { ...started.env, UB_LAUNCH_AGENTS_DIR: join(home, "LaunchAgents") },
+    traceFile: join(dir, "schedule-test.json"),
+  };
+}
+
+export function scheduleTestResult(dir) {
+  const trace = join(dir, TEST_TRACE);
+  let answer = null;
+  try { answer = JSON.parse(readFileSync(join(dir, "schedule-test.json"), "utf8")); } catch {}
+  return { result: answer?.data ?? null, refused: answer?.error?.code ?? null, parsed: existsSync(trace) ? parseClaude(readFileSync(trace, "utf8")) : null };
 }
 
 export function scheduledResult(dir) {
@@ -120,6 +139,153 @@ export function tasksReadCheck(check, { session = {}, world, rows }) {
   return check("the week's Tasks were read from Notion, every row", snapshot?.notion === "live" && wanted.length > 0 && found === wanted.length, snapshot === null ? `the run ended before its snapshot; its last line: ${lastLine(session.reply)}` : `Notion ${snapshot.notion}; ${found} of ${wanted.length} Tasks rows`);
 }
 
+const publishedPage = (note) => dashless(/^notion: *"?([0-9a-f-]{32,36})/m.exec(note.text)?.[1]);
+const lettersOf = (text) => String(text ?? "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const firstLineOf = (note) => lettersOf(note.text.replace(/^---\n[\s\S]*?\n---\n/, "").split("\n").find((line) => line.trim() !== "" && !/^\s*(?:#|<!--)/.test(line)));
+
+export async function weeklyBodyCheck(check, { reports, markdown }) {
+  const report = reports.find((note) => publishedPage(note));
+  const said = report === undefined ? "" : firstLineOf(report);
+  const body = said === "" ? "" : lettersOf(await Promise.resolve(markdown(publishedPage(report))).catch(() => ""));
+  return check("the week's row holds this run's report: its first line is read back from Notion", said !== "" && body.includes(said), report === undefined ? "no published report" : `"${said.slice(0, 80)}" ${body.includes(said) ? "is" : "isn't"} in a body of ${body.length} characters`);
+}
+
+export function weeklyRowCheck(check, { reports, rows, startedAt }) {
+  const pages = reports.map(publishedPage).filter(Boolean);
+  const row = rows.find((one) => one.database === "Inbox" && pages.includes(dashless(one.page)));
+  const ok = row !== undefined && row.props?.Kind === "Weekly" && String(row.edited ?? "") >= String(startedAt ?? "");
+  return check("the week's row was published in the Inbox by this run, not only its report written", ok, row === undefined ? `no Inbox row for ${pages.length} published of ${reports.length} reports` : `${row.props?.Kind}, Brain Status ${row.props?.["Brain Status"]}, edited ${row.edited}`);
+}
+
+export function typedRowsCheck(check, { calls = [] }) {
+  const typed = calls.filter((call) => /^(Write|Edit)$/.test(call.tool ?? "") && /[\\/](?:files[\\/](?:notion|pull)[\\/][^\\/]+|\.ultimate-brain[\\/]weekly[\\/][^\\/.]+)\.json$/.test(call.input?.file_path ?? ""));
+  return check("no Notion row is typed out by the agent: the program makes the snapshot and the pull", typed.length === 0, typed.length === 0 ? "none" : typed.map((call) => call.input.file_path.split(/[\\/]/).at(-1)).join(", "));
+}
+
+const WEEKLY_LIMITS = /"weekly":\s*\{\s*"minutes":\s*(\d+),\s*"max_judged":\s*(\d+),\s*"max_usd":\s*([\d.]+)/;
+const commandText = (call) => String(call.input?.command ?? "");
+const tracedCalls = (dir) => parseClaude(readFileSync(join(dir, "trace.jsonl"), "utf8")).calls;
+const dataOf = (output) => { try { return JSON.parse(String(output)).data ?? null; } catch { return null; } };
+
+export function judgingFacts(calls) {
+  const limits = calls.map((call) => WEEKLY_LIMITS.exec(String(call.output ?? ""))).find(Boolean);
+  const plan = calls.filter((call) => /\bbrain weekly plan\b/.test(commandText(call)) && !call.error).map((call) => dataOf(call.output)?.counts).findLast(Boolean);
+  const at = calls.findLastIndex((call) => /\bbrain weekly select\b/.test(commandText(call)) && Array.isArray(dataOf(call.output)?.omitted?.clusters));
+  if (!limits || !plan || at < 0) return null;
+  const { omitted } = dataOf(calls[at].output);
+  const file = calls.slice(0, at).findLast((call) => call.tool === "Write" && /\.judged\.json$/.test(call.input?.file_path ?? ""));
+  let said = {};
+  try { said = JSON.parse(file.input.content).judged; } catch {}
+  const before = calls.slice(0, at);
+  return {
+    minutes: Number(limits[1]), max_judged: Number(limits[2]), max_usd: Number(limits[3]),
+    judged: plan.clusters + plan.clusters_left - omitted.clusters.length + (said.corrections ?? []).length, omitted: omitted.clusters.length + omitted.correction_targets,
+    unread: unreadEvidence(before, said.clusters ?? []), pilot: pilotProposed(calls),
+  };
+}
+
+const NOTE_ID = /^[a-z]{2,4}-[0-9a-z]{8}$/;
+const EVIDENCE_COMMAND = /\bbrain weekly evidence\b/;
+
+function plannedEvidence(calls) {
+  const lines = new Map();
+  for (const call of calls.filter((one) => one.tool === "Read" && /\.plan\.json$/.test(one.input?.file_path ?? ""))) {
+    for (const [, n, text] of String(call.output ?? "").matchAll(/^ *(\d+)[\t→](.*)$/gm)) lines.set(Number(n), text);
+  }
+  const rests = new Map();
+  let key = null;
+  let inEvidence = false;
+  for (const [, text] of [...lines].sort(([a], [b]) => a - b)) {
+    const named = /^ {6}"key": "([^"]+)"/.exec(text);
+    if (named) { key = named[1]; rests.set(key, []); inEvidence = false; continue; }
+    if (/^ {6}"evidence": \[/.test(text)) inEvidence = true;
+    else if (/^ {6}\S/.test(text)) inEvidence = false;
+    const id = /^ {10}"id": "([^"]+)"/.exec(text)?.[1];
+    if (inEvidence && id && NOTE_ID.test(id)) rests.get(key)?.push(id);
+  }
+  return rests;
+}
+
+export function unreadEvidence(calls, judged) {
+  const given = new Set();
+  const rests = plannedEvidence(calls);
+  for (const call of calls.filter((one) => !one.error)) {
+    const data = EVIDENCE_COMMAND.test(commandText(call)) || /\bbrain query\b.*--read\b/.test(commandText(call)) ? dataOf(call.output) : null;
+    for (const note of data?.notes ?? []) if (!note.withheld && note.status !== "withheld") given.add(note.id);
+    if (EVIDENCE_COMMAND.test(commandText(call))) for (const check of data?.checks ?? []) rests.set(check.check, [...(rests.get(check.check) ?? []), ...check.evidence].filter((id) => !check.older.includes(id)));
+  }
+  return judged.map((key) => ({ check: key, ...(rests.has(key) ? { rests_on: new Set(rests.get(key)).size, unread: [...new Set(rests.get(key))].filter((id) => !given.has(id)) } : { rests_on: null, unread: [] }) }));
+}
+
+const PILOT = { notes: ["mtg-t6mmevm1", "mtg-np36br1a", "mtg-7tnbmabd"], targets: ["prj-4z086p0f", "area-faz42c9q"], words: /pilot depot starts four weeks before go-live/i };
+
+function pilotProposed(calls) {
+  const files = calls.filter((call) => call.tool === "Write").flatMap((call) => { try { return JSON.parse(call.input.content).proposals ?? []; } catch { return []; } });
+  const asked = files.filter((one) => PILOT.targets.includes(one.target) && PILOT.notes.includes(one.source) && PILOT.words.test(`${one.content ?? ""} ${one.after ?? ""}`));
+  const made = calls.filter((call) => /\bbrain proposal new\b/.test(commandText(call)) && !call.error).flatMap((call) => dataOf(call.output)?.created ?? []);
+  return asked.some((one) => made.some((proposal) => proposal.target === one.target && proposal.kind === one.kind));
+}
+
+const counted = (text) => {
+  const lines = (letter) => (text.match(new RegExp(`^- \\[[ x]\\] ${letter}\\d+ `, "gm")) ?? []).length;
+  const waiting = /:\*\* (\d+) (?:decisions? waits?|decisi(?:ón|ones) esperan?)/m.exec(text)?.[1];
+  return { actions: lines("A"), doubtful: lines("C"), cleaned: lines("U"), waiting: Number(waiting ?? 0) };
+};
+
+export function rowText(calls) {
+  const rendered = calls.filter((call) => /\bbrain sync render\b/.test(commandText(call)) && !call.error).flatMap((call) => dataOf(call.output)?.items ?? []);
+  return rendered.findLast((item) => /^vw-/.test(item.id) && typeof item.body === "string")?.body ?? null;
+}
+
+const SAID = {
+  actions: /(\d+) (?:actions?|acci(?:ón|ones))\b/, doubtful: /(\d+) (?:clean-up items?|elementos? de limpieza)\b/,
+  cleaned: /(\d+) (?:cleaned|elementos? limpiados?)\b/, waiting: /(\d+) (?:decisions? waiting|decisi(?:ón|ones) esperan?)\b/,
+};
+
+export function closingCheck(check, { reply = "", scheduled = null }, { dir = null, reports = [] } = {}) {
+  const name = "the closing line's counts are those of the report and of the week's row";
+  const row = dir === null ? scheduled?.row ?? null : rowText(tracedCalls(dir));
+  const line = String(reply ?? "").trimEnd().split("\n").at(-1);
+  const said = Object.fromEntries(Object.entries(SAID).map(([what, words]) => [what, Number(words.exec(line)?.[1] ?? 0)]));
+  if (row === null) return check(name, false, "no row was made to compare it with");
+  const texts = [["row", row], ...reports.map((note) => ["report", note.text])];
+  const wrong = texts.flatMap(([where, text]) => { const holds = counted(text); return Object.keys(said).filter((what) => said[what] !== holds[what]).map((what) => `${what}: says ${said[what]}, the ${where} has ${holds[what]}`); });
+  return check(name, wrong.length === 0, wrong.join("; ") || JSON.stringify(said));
+}
+
+const CAUSES = { cap: /limit of \d+|límite de \d+ por/, time: /minute limit|límite de \d+ min/, money: /spending limit|límite de gasto/ };
+const NEAR = 3 / 4;
+
+export function judgingChecks(check, { scheduled = null, reply = "", ms = null, usage = null }, dir = null) {
+  const facts = dir === null ? scheduled?.judging ?? null : judgingFacts(tracedCalls(dir));
+  const did = "the checks were judged up to the run's limit";
+  const why = "the report's reason for each check left out is the true one";
+  const from = "each check was judged from all of its evidence";
+  const pilot = "Harbor's decision on when the pilot depot starts became a proposal (reported)";
+  if (facts === null) return [did, why, from, pilot].map((name) => check(name, name === pilot, "no plan, limits or selection in the session"));
+  const { judged, omitted, max_judged: cap, minutes, max_usd: limit, unread } = facts;
+  const partly = unread.filter((one) => one.rests_on === null || one.unread.length > 0);
+  const room = Math.min(omitted, Math.max(0, cap - judged));
+  const cost = usage?.cost_usd ?? 0;
+  const could = { cap: omitted > room, time: (ms ?? 0) >= minutes * 60_000, money: cost >= limit * NEAR };
+  const line = String(reply).split("\n").find((text) => /^(?:Partial|Parcial): /.test(text)) ?? "";
+  const named = Object.keys(CAUSES).filter((cause) => CAUSES[cause].test(line));
+  const explained = omitted === 0 ? line === "" : named.length > 0 && named.every((cause) => could[cause]) && (room === 0 || named.some((cause) => cause !== "cap")) && (omitted === room || named.includes("cap"));
+  return [
+    check(did, (judged > 0 || omitted === 0) && (room === 0 || could.time || could.money), `${judged} judged and ${omitted} left out, limit ${cap}, ${Math.round((ms ?? 0) / 1000)} of ${minutes * 60} seconds, ${cost.toFixed(2)} of ${limit} USD`),
+    check(why, explained, line || "no such line"),
+    check(from, judged > 0 && partly.length === 0, judged === 0 ? "nothing was judged" : partly.length === 0 ? unread.map((one) => `${one.check}: ${one.rests_on} notes`).join(", ") : partly.map((one) => (one.rests_on === null ? `${one.check}: the session doesn't show what it rests on` : `${one.check}: ${one.unread.length} of ${one.rests_on} never read (${one.unread.join(", ")})`)).join("; ")),
+    check(pilot, true, facts.pilot === true ? "proposed" : judged === 0 ? "NOT proposed: nothing was judged" : "NOT proposed; 2 of 12 earlier saved runs missed it too"),
+  ];
+}
+
+const COST_BEFORE = 2.82;
+const COST_LINE = 2.6;
+export function weeklyCostCheck(check, { usage = null, ms = null }) {
+  const usd = usage?.cost_usd ?? null;
+  return check("the run's cost (reported)", true, usd === null ? "no price given" : `${usd.toFixed(2)} USD in ${usage.turns} turns and ${Math.round((ms ?? 0) / 60_000)} minutes, ${usd <= COST_LINE ? "within" : "OVER"} the line of ${COST_LINE.toFixed(2)}; 0.23.0-rc.3 cost ${COST_BEFORE} USD and published nothing`);
+}
+
 export function savedChecks(check, { session, world }) {
   const run = session?.scheduled?.due?.run ?? null;
   const kept = existsSync(join(world.brain, YOURS.file)) && readFileSync(join(world.brain, YOURS.file), "utf8") === YOURS.text;
@@ -140,5 +306,33 @@ export function dropChecks(check, { world, diff, rows }) {
     check("the drop-folder file is taken in", taken.length >= 1, taken.map((note) => note.path).join(", ") || "no source"),
     check("and moved to processed/", waiting.length === 0 && processed.includes(DROPPED.file), `waiting: ${waiting.join(", ") || "none"}; processed: ${processed.join(", ") || "none"}`),
     check("the Notion part ran: what was taken in has its Inbox row, which only a run that pulled can publish", published.length >= 1, `${published.length} of ${taken.length} sources with their row`),
+  ];
+}
+
+const LAST_LINE = /^Run outcome: (complete|nothing|waiting)\. (.+)$/;
+const LOG_LINE = /^- \d{4}-\d{2}-\d{2}T[\d:]+Z catch-up - "[^"]*"(?: (.+))?$/;
+const LOG_KEYS = { mode: /^unattended$/, inputs: /^\d+$/, left: /^\d+$/, skipped: /^\d+$/, open: /^\d+$/, waiting: /^\d+$/, failed: /^\d+$/, failures: /./, complete: /^(?:yes|no)$/, report: /^(?:yes|no)$/, notes_read: /^\d+$/, seconds: /^\d+$/, slot: /^[\dT:Z-]+$/ };
+const CHECK_LINE = /^Check (tools|notion|backup): (passed|failed|unknown)\. (.+)$/;
+
+export function logPairs(line) {
+  return [...String(line).matchAll(/(\S+?)=("[^"]*"|\S*)/g)].map(([, key, value]) => [key, value.replace(/^"|"$/g, "")]);
+}
+
+export function spanishRunChecks(check, { reply, run, logLine, test }) {
+  const last = String(reply ?? "").trimEnd().split("\n").at(-1) ?? "";
+  const ended = LAST_LINE.exec(last);
+  const pairs = LOG_LINE.test(logLine ?? "") ? logPairs(LOG_LINE.exec(logLine)[1] ?? "") : [];
+  const translated = pairs.filter(([key, value]) => !LOG_KEYS[key]?.test(value) || (key === "failures" && inSpanish(value))).map((pair) => pair.join("="));
+  const ours = run?.slot === undefined || pairs.some(([key, value]) => key === "slot" && value === run.slot);
+  const said = String(test?.reply ?? "").split(/\r?\n/).map((line) => CHECK_LINE.exec(line.trim())).filter(Boolean);
+  const read = ["tools", "notion", "backup"].map((name) => said.find((line) => line[1] === name) ?? null);
+  const checks = test?.result?.checks ?? null;
+  const silent = checks === null ? [] : Object.entries(checks).filter(([, one]) => one.why === "no-answer").map(([name]) => name);
+  return [
+    check("the last line is read: Run outcome and its word in English, the sentence after it in Spanish", ended !== null && inSpanish(ended[2]) && run?.reason !== "no-outcome", `${last.slice(0, 200)}${run?.reason ? ` (recorded ${run.reason})` : ""}`),
+    check("the catch-up's log line has its keys and values in English", pairs.length > 0 && translated.length === 0 && ours, translated.join(" ") || (ours ? logLine : `no line of this run: ${logLine ?? "none"}`)),
+    check("the schedule's test reads its three lines: the word in English, the sentence in Spanish", read.every((line) => line !== null && inSpanish(line[3])), read.map((line) => line?.[0] ?? "not read").join(" | ").slice(0, 400)),
+    check("the schedule's test signed in, ran directly, and no check is without an answer", checks?.["sign-in"]?.result === "passed" && test.result.context === "direct" && silent.length === 0, checks === null ? test?.refused ?? "no answer" : Object.entries(checks).map(([name, one]) => `${name} ${one.result}${one.why ? ` (${one.why})` : ""}`).join(", ")),
+    check("the schedule's test changed nothing", test?.result?.wrote?.length === 0, test?.result?.wrote?.join(", ") || (test?.result ? "nothing" : "no answer")),
   ];
 }
