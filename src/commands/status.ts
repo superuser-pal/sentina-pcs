@@ -139,6 +139,7 @@ export const statusCommand: Command = {
       captures: { waiting: input.captures?.length ?? null },
       kept_tasks: { orphaned: input.orphanedTasks ?? null },
       briefs_not_written: (input.briefs ?? []).map(({ id, type, title, reason, notion_code }) => ({ id, type, title, reason, notion_code })),
+      old_text_in_notion: input.oldTextInNotion ?? [],
       notion_token: input.notionToken,
       backup: input.backup === null ? null : { ...input.backup, worst: worstBackup(attention.warnings) },
       attention,

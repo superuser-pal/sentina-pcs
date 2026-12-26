@@ -85,14 +85,16 @@ async function given(dir: string, value: unknown): Promise<string> {
   await writeFile(path, JSON.stringify(value));
   return path;
 }
-async function record(dir: string, id: string, published: unknown, at: string): Promise<void> {
-  const recorded = await run(dir, ["sync", "record", "--input", await given(dir, { records: [{ id, notion: PAGE, synced_at: at, published }] })], at);
+async function record(dir: string, id: string, published: unknown, at: string, page = PAGE): Promise<void> {
+  const recorded = await run(dir, ["sync", "record", "--input", await given(dir, { records: [{ id, notion: page, synced_at: at, published }] })], at);
   assert.equal(recorded.code, 0, recorded.stdout);
 }
 const publishable = async (dir: string, at: string, ...args: string[]) => (await behindAPull(["sync", "render", ...args, "--brain", dir, "--now", at, "--json"])).json.data;
 const oldText = async (dir: string) => (await run(dir, ["status"], AFTER)).json.data.attention.warnings.filter((warning: { key: string }) => warning.key === "old-text-in-notion").map((warning: { message: string }) => warning.message);
 
-async function week(context: TestContext) {
+const waiting = async (dir: string) => (await run(dir, ["status"], AFTER)).json.data.old_text_in_notion;
+
+async function week(context: TestContext, language: "en" | "es" = "en") {
   const dir = await world(context, [
     meeting("mtg-4k8m2q7t", "Harbor sync", "2026-12-08"),
     project("prj-aaaaaaa1", "Acme website", "", { area: undefined, notion: projectPage(1), notion_fields: { status: "Active" } }),
@@ -101,7 +103,8 @@ async function week(context: TestContext) {
   ]);
   await configure(dir, (config) => {
     config.notion.databases = { ...config.notion.databases, inbox: INBOX };
-    config.settings = { ...config.settings, publish: "auto", cleanup: { auto: "off" } };
+    config.notion.language = language;
+    config.settings = { ...config.settings, publish: "auto", language, cleanup: { auto: "off" } };
   });
   await mkdir(join(dir, "sources/notion"), { recursive: true });
   const { note: decision, exclude } = await excludableDecision(dir, "mtg-4k8m2q7t", "prj-aaaaaaa1");
@@ -157,6 +160,41 @@ test("a published review and an exclusion after it (CC-726): the ids are recorde
   assert.ok(!rewritten.includes(NOTICE.en) && !rewritten.includes("95,000"), rewritten);
 });
 
+const NOTE_LINE = { en: "Your note", es: "Tu nota" };
+for (const language of ["en", "es"] as const) test(`a catch-up with no Ready row reads in the status which row to replace, and the row it writes keeps ticks and notes (CC-726): ${language}`, async (context) => {
+  const { dir, id, exclude } = await week(context, language);
+  assert.deepEqual(await waiting(dir), [], "nothing withheld: no page to read, and nothing waits");
+
+  await exclude();
+  const [found, ...others] = await waiting(dir);
+  assert.deepEqual([found, others], [{ id, kind: "weekly", page: PAGE }, []]);
+  const inputs = (await run(dir, ["inputs", "list", "--unattended"], AFTER)).json.data;
+  assert.deepEqual(inputs.open, [], "no input waits: the row is the run's only work");
+
+  const read = await given(dir, { page: found.page, items: [{ label: "C1", ticked: true, note: "" }, { label: "C2", ticked: false, note: "keep both" }] });
+  const { items: [row] } = await publishable(dir, AFTER, "--ids", found.id, "--row-state", read);
+  assert.equal(row.action, "update");
+  assert.equal(row.page_id, found.page);
+  assert.ok(row.body.includes(NOTICE[language]) && !row.body.includes("95,000"), row.body);
+  assert.match(row.body, /^- \[x\] C1 · /m);
+  assert.match(row.body, new RegExp(`^- \\[ \\] C2 · [^\\n]+\\n(?:\\t[^\\n]*\\n)*\\t${NOTE_LINE[language]}: keep both$`, "m"));
+  assert.deepEqual(await waiting(dir), [found], "it waits until the write is recorded");
+
+  await record(dir, found.id, row.published, AFTER);
+  assert.deepEqual(await waiting(dir), [], "the next catch-up has nothing to do");
+});
+
+test("the catch-up's own pages count the status's list as waiting work, attended and unattended (CC-726)", async () => {
+  const page = (path: string) => readFile(new URL(`../brain/brain-catch-up/${path}`, import.meta.url), "utf8");
+  const line = (text: string, start: RegExp) => text.split("\n").find((one) => start.test(one)) ?? "";
+  const skill = await page("SKILL.md");
+  for (const start of [/^\| \[references\/weekly-ticks\.md\]/, /^1\. \*\*Status\.\*\*/, /^When nothing blocks/, /^ +1c\. \*\*Weekly rows:\*\*/]) assert.match(line(skill, start), /`old_text_in_notion`/, String(start));
+  const stop = line(await page("references/unattended.md"), /^1\. \*\*Nothing waiting and nothing failed: stop\.\*\*/);
+  assert.match(stop, /So is a page in `brain status`'s `old_text_in_notion`, with `publish: auto` and `notion_token\.path` `agent`/);
+  assert.match(stop, /With `notion_token\.path` `program` it isn't either: no page body is written here, so it waits for a session/);
+  assert.match(await page("references/weekly-ticks.md"), /each `weekly` in `brain status`'s `old_text_in_notion`, Ready or not/);
+});
+
 test("an item whose proposal can't be found isn't shown in a review older than an exclusion, and its tick stays (CC-726)", async (context) => {
   const { dir, id, path, exclude } = await week(context);
   await change(dir, path, (text) => text.replace("**Focus first**", "**Actions**\n- [ ] A7 · Send the 95,000 offer (agreed)\n\n**Focus first**"));
@@ -197,6 +235,10 @@ test("an Area's read written before an exclusion is left out of the Area's page 
   const answer = async () => (await brain(["query", "--read", read, "--brain", dir, "--json"])).stdout;
   assert.match(await page(), /95,000/);
   assert.match(await answer(), /95,000/);
+  const areaPage = (await publishable(dir, NOW, "--ids", AREA)).items[0];
+  const notion = parseFrontmatter(await readText(dir, "areas/clients.md")).attributes.notion as string;
+  await record(dir, AREA, areaPage.published, NOW, notion);
+  assert.deepEqual(await waiting(dir), []);
   await exclude();
   await captured(dir, 2, "2026-12-11T10:00:00Z");
   for (const cleaned of [false, true]) {
@@ -204,6 +246,7 @@ test("an Area's read written before an exclusion is left out of the Area's page 
     assert.doesNotMatch(await page(), /95,000/);
     assert.match(await page(), /Area brain brief/, "the Area's own lines stay");
     assert.doesNotMatch(await answer(), /95,000/);
+    assert.deepEqual(await waiting(dir), [{ id: AREA, kind: "area", page: notion }]);
   }
   assert.equal((await run(dir, ["area", "read", AREA], AFTER)).json.data.changed, true);
   assert.equal((await brief("Launch moved.", AFTER)).unchanged, false);

@@ -270,7 +270,9 @@ function publishState(workspace: Workspace): PublishState {
 }
 export const viewWithheld = (workspace: Workspace, id: string): boolean => publishState(workspace).withheld.has(id) || outbound(workspace).resting.has(id);
 const refreshAsked = (workspace: Workspace): string => propertyName(spaceLanguage(workspace.config), "documents", "Refresh asked");
-export function oldTextInNotion(workspace: Workspace): string[] {
+export interface OldText { id: string; kind: "weekly" | "report" | "area"; page: string }
+
+export function oldTextInNotion(workspace: Workspace): OldText[] {
   if (publishState(workspace).context.suppressions.length === 0) return [];
   const { workspace: shared, resting } = outbound(workspace);
   const { withheld } = publishState(shared);
@@ -279,7 +281,7 @@ export function oldTextInNotion(workspace: Workspace): string[] {
     if (typeof note.attributes.notion !== "string" || !isRecord(published) || typeof published["@content"] !== "string" || resting.has(note.id) || weeklyHistory(note) || (isReport(note) && !modulesOf(workspace.config).reports)) return false;
     const read = note.type === "area" ? workspace.notes.find((view) => view.path === areaReadPath(note)) : isWeekly(note) || isReport(note) ? note : undefined;
     return read !== undefined && withheld.has(read.id) && renderedContent(publishable(shared, note), shared).hash !== published["@content"];
-  }).map((note) => note.id);
+  }).map((note) => ({ id: note.id, kind: note.type === "area" ? "area" : isWeekly(note) ? "weekly" : "report", page: String(note.attributes.notion) }));
 }
 function statesOf(workspace: Workspace): PublishState {
   const context = contextFor(workspace.notes, requireSuppressions(workspace.root));

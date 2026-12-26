@@ -63,8 +63,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "0e261605053a1f8d53a32c4b0df8920de87448003d400f35c32e3e36cf4c90dc",
-          "bytes": 26930
+          "sha256": "989018cd41e0950a522b8d15018c708d7c36364c17eccca57f38e14ef4f535ec",
+          "bytes": 26999
         },
         {
           "path": "references/closed-tasks.md",
@@ -78,8 +78,8 @@
         },
         {
           "path": "references/read-only-pass.md",
-          "sha256": "c28ab1e307ba98cb90b20ea79ef6a9212527429df937739a50ffb4e9171fbbb5",
-          "bytes": 18314
+          "sha256": "3db8d559c5b4e0f4a134fb6e1b12d6e8574ecca9601bf28388442ce3d6879fa4",
+          "bytes": 18599
         },
         {
           "path": "references/run-steps.md",
@@ -103,13 +103,13 @@
         },
         {
           "path": "references/unattended.md",
-          "sha256": "417784689bfa72d9348695aff1d88b71256973e3ec3708d80a8b63716f6e568c",
-          "bytes": 26232
+          "sha256": "0fda3ed6cb0ab94d849c200f5cb642110adb8ca3e6875e4c50725cf400250d36",
+          "bytes": 26742
         },
         {
           "path": "references/weekly-ticks.md",
-          "sha256": "8a11204ea0ade9791868026b53a690d138f5f3fd5d127772a94d16bde5271387",
-          "bytes": 12799
+          "sha256": "d3240276a5e5635aca2aba8aaa93e6f4fc2def445c2bdabcb86b5f67f902fc6f",
+          "bytes": 12956
         }
       ]
     },
