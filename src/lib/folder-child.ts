@@ -23,11 +23,7 @@ async function hashOf(path: string): Promise<string> {
 async function look(folder: string, read: boolean, inside: string): Promise<void> {
   say({ real: await realpath(folder), directory: (await stat(folder)).isDirectory() });
   if (inside !== "") {
-    const names = await readdir(join(folder, inside)).catch((error: unknown) => {
-      if (codeOf(error) === "ENOENT") return [];
-      return null;
-    });
-    say({ names });
+    say(await readdir(join(folder, inside)).then((names) => ({ names }), (error: unknown) => codeOf(error) === "ENOENT" ? { names: [] } : { names: null, unread: codeOf(error) }));
   }
   if (!read) return;
   await readdir(folder);

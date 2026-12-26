@@ -700,17 +700,23 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 ### CC-726 · A weekly review with a saved Notion token publishes its row, and the last reviews' small findings · `in progress`
 **Release:** 0.24.0
 **Changelog:** A scheduled weekly review says when Notion refused its sign-in or limited it, instead of saying that Notion couldn't be reached, and no longer spends a second try on a refused sign-in.
-**Found by:** the review of #880 (its findings 1 and 2), and items 55 to 57 and 59 to 61 of #856. Built on CC-725.
+**Found by:** the review of #880 (its findings 1 and 2), items 55 to 57 and 59 to 61 of #856, and the review of #884 (items 62 to 66). Built on CC-725.
 **Output:** spec first (spec/cli/weekly.md).
 1. **The week's row with a saved Notion token (item 60): open, a decision is needed.** `sync publish` leaves a new page that has a body to the agent, whole, and an unattended run writes no body. So a scheduled review with a saved token puts nothing in Notion for a new week. It has been so since 0.22.0: up to 0.23.0 the run was recorded `complete` and said `row published, body waiting`; from CC-716 `run-due` records it `failed`, `not-published`, every week. The spec's own words disagree (spec/weekly-review.md §9.2 says that the row's properties are published). [0169](../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md) keeps page bodies with the agent and says that an unattended one waits for the next session, so writing the report in the same run needs an amendment that the author accepts.
 2. **The word for a failed read (item 59).** An error Notion answers with, in a scheduled run without a token, counts as an answer: a refused sign-in is `Notion login`, asked for once and never tried again; a rate limit or an error of Notion's is `Notion read`.
 3. **Small ones:** the refusal to silence `agent-sign-in` points to the command the warning itself names (item 55); a test holds every earlier Spanish phrase, so none can be lost unnoticed (item 56); CC-717's row says when it could be built (item 57); #880's text records the compatibility impact (item 61).
+4. **CC-725's findings** (spec/cli/factory.md, spec/cli/status.md §5.2, spec/setup.md §7). A Factory's folder on a disk that is gone no longer holds the command: the separate process also asks whether the folder is there (item 62). In a session, `drop_folder.read` says why `claude-desktop/` couldn't be read (item 63). "move my drop folder" and «mueve la carpeta para mis archivos» are in brain-setup's description (item 64). The move's text names the place and path the folder is in, and what Finder does from another disk (item 65). Two lines get their tests (item 66).
 
 **Acceptance:**
 - [ ] With every call answered `401`, `weekly snapshot` gives `Notion login` after one try of each call; with `429` or `503`, `Notion read` after three; with no answer, `Notion unreachable`. A limit that passes leaves the read whole.
 - [ ] `sync pull` from a run's saved replies names the refused sign-in and saves no snapshot.
 - [ ] Trying to silence `agent-sign-in` names no command that the warning doesn't, in English and Spanish.
 - [ ] Removing one earlier phrase from `src/text/words.ts` fails a test.
+- [ ] With a Factory's folder where no call answers, not even whether it is there, `factory read` ends with `FOLDER_NO_ANSWER`.
+- [ ] In a session with an unreadable `claude-desktop/`, `drop_folder.read` is `not-allowed` or `unreadable`, never `not-tried` nor `missing`.
+- [ ] The phrase the warning teaches is in brain-setup's description, in both languages, within its limit.
+- [ ] The move's text fits every protected place, in both languages, and a folder that is in none.
+- [ ] Removing the line that skips other brains in a scheduled run, or the beat while a file is hashed, fails a test.
 - [ ] Item 1's acceptance is written once its decision is accepted.
 
 ## 0.25.0 — From GitHub to your first answer, and the beta opens on it (decision 0163)
