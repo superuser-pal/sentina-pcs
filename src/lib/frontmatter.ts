@@ -32,7 +32,7 @@ const TYPE_FIELDS: Readonly<Record<string, readonly string[]>> = {
   decision: ["date", "assessment", "decided_in", "deciders", "valid_from", "valid_until"],
   question: ["kind", "raised_in", "answer"],
   source: ["source_key", "kind", "file_name", "converter", "content_hash", "captured", "origin_edited", "repo", "repo_path", "commit", "attached_to", "extract", "extract_of", "extract_version", "transcript_hash", "selection", "passages", "pulled_by", "keys_removed"],
-  view: ["view_kind", "project", "area", "as_of", "by", "inputs", "read_from", "projects", "question", "asked_in", "week", "window", "coverage", "omitted", "counts", "generated_from", "generated_at"],
+  view: ["view_kind", "project", "area", "as_of", "by", "inputs", "read_from", "projects", "question", "asked_in", "week", "window", "coverage", "omitted", "counts", "generated_from", "sources_read", "generated_at"],
   memory: ["scope", "areas", "projects", "stacks", "confidence", "origin"],
 };
 const SOURCE_SYSTEM = ["notion_text", "notion_parts", "notion_text_requested", "notion", "last_synced", "notion_published", "tasks", "task_items"];

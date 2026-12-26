@@ -43,6 +43,7 @@ export interface AttentionInput {
   backup: BackupFacts | null;
   setupFinished: boolean;
   suppressionProblems: number;
+  oldTextInNotion?: readonly string[];
   skills: Pick<StatusSkills, "state" | "drift" | "competing">;
   skillsMessage: Said | null;
   version: VersionResult;
@@ -178,6 +179,8 @@ export function currentWarnings(input: AttentionInput): Array<{ key: string; mes
   }
   if (input.branchWarning !== null) add("off-working-branch", inThisLanguage(input.branchWarning));
   if (input.suppressionProblems > 0) add("suppressions-unreadable", said.suppressions(input.suppressionProblems));
+  const old = input.oldTextInNotion ?? [];
+  if (old.length > 0) add("old-text-in-notion", said.old_text(old.length), [...old]);
   if (["invalid", "incompatible", "missing"].includes(input.skills.state)) add("skills-invalid", input.skillsMessage !== null ? inThisLanguage(input.skillsMessage) : said.skills_invalid(skillStates[input.skills.state] ?? input.skills.state), [input.skills.state]);
   out.push(...backupWarnings(input));
   for (const job of JOB_NAMES) {

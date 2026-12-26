@@ -390,6 +390,7 @@ Generated; never evidence (lint error if any note's `sources` cites a view).
 | `subject` | a person (`per-…`) or organisation (`org-…`) note ID | optional, `report` only; written by `report new`, kept on refresh |
 | `report_inputs` | map from cited note ID to its evidence fingerprints | `report` only, written at generation or refresh; optional on existing reports. [Report freshness](cli/report.md#5181-evidence-freshness-0112-7-cc-376-q15) defines the fingerprints |
 | `fixes` | list of `{text, received, proposals}`: each What to fix the user wrote on the Report row, when the brain read it (timestamp), and the proposals it became (system, cli.md §5.18, 0045) | optional, `report` only |
+| `sources_read` | list of IDs | `weekly_review` and `area_read` only (0.24.0): the sources and meetings behind what the text was written from, sorted ([eligibility.md](eligibility.md) §8 rule 2) |
 | `generated_from` | list of IDs | ✔ |
 | `generated_at` | timestamp | ✔ |
 | `notion`, `last_synced`, `notion_published` | as §3.2 (system); on a `weekly_review`, its Inbox row's page id (a weekly review published in 0.15.x keeps its Documents row's id as history) | `report` and `weekly_review` only |
@@ -1083,7 +1084,7 @@ One per area, rebuilt with the project views; `<area slug>` is the slug of the a
 
 The brain's read of one area: the first part of the area's brief, written by the model once a week by the weekly review run and on request in a session (weekly-review.md §16), never by a catch-up and never by `brain views`. One file per area, replaced whole; Git keeps the earlier ones. `brain area brief` (cli.md §5.40) is its only writer. It is a view: never evidence, never ingested, searched, recalled or cited, and it changes no knowledge (0121 §4).
 
-**Frontmatter:** `type: view`, `view_kind: area_read`, `title` `<area title> — read`, `area`, `as_of` (the run's time, UTC), `by` (`weekly` or `session`), `inputs` (the hash of what the read rests on, cli.md §5.40 `area read`), `generated_from` (the area's id plus every note the read's lines name, sorted), `read_from` (0.21.0: the ids of the `changes` the read was written from, sorted), `generated_at`.
+**Frontmatter:** `type: view`, `view_kind: area_read`, `title` `<area title> — read`, `area`, `as_of` (the run's time, UTC), `by` (`weekly` or `session`), `inputs` (the hash of what the read rests on, cli.md §5.40 `area read`), `generated_from` (the area's id plus every note the read's lines name, sorted), `read_from` (0.21.0: the ids of the `changes` the read was written from, sorted), `sources_read` (0.24.0: the sources and meetings that those notes rested on, sorted), `generated_at`.
 
 **Body (normative;** `{…}` filled in; a line with nothing to show is left out, except Highlights and Recommendation):
 

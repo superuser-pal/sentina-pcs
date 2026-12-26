@@ -12,11 +12,12 @@ import { BrainError } from "./errors.ts";
 import { serializeNewFile } from "./frontmatter.ts";
 import { generateId } from "./ids.ts";
 import { assertNoProblems, isRecord, type InputProblem } from "./input.ts";
+import { restsOnLaterExclusion, sourcesRead } from "./later-exclusion.ts";
 import { modulesOf } from "./modules.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { waitingProposals } from "./proposals.ts";
 import { localNotes, NONE, restsOnLocal, type LocalNotes } from "./reach.ts";
-import { eligibleNotes, publishableNote, publishedTitle, requireSuppressions, titleWithheld, contextFor } from "./suppressions.ts";
+import { eligibleNotes, publishableNote, publishedTitle, requireSuppressions, titleWithheld, contextFor, viewDependencies } from "./suppressions.ts";
 import { formatDate, formatTimestamp } from "./time.ts";
 import { isoWeek, localDate, readState } from "./weekly-state.ts";
 import type { Workspace } from "./workspace.ts";
@@ -103,7 +104,8 @@ export function readArea(workspace: Workspace, area: Note, options: { snapshot: 
   };
 
   const read = all.find((note) => note.path === areaReadPath(area));
-  const previous = read !== undefined && read.type === "view" && read.attributes.view_kind === "area_read" && read.attributes.area === area.id
+  const withheld = read !== undefined && restsOnLaterExclusion(read, viewDependencies(all, () => true), contextFor(all, loaded));
+  const previous = read !== undefined && !withheld && read.type === "view" && read.attributes.view_kind === "area_read" && read.attributes.area === area.id
     ? { as_of: text(read.attributes.as_of), by: text(read.attributes.by), inputs: text(read.attributes.inputs) }
     : null;
   const since = previous?.as_of || formatTimestamp(new Date(now.getTime() - 7 * DAY_MS));
@@ -331,6 +333,7 @@ export function stageRead(workspace: Workspace, area: Note, reading: AreaReading
     inputs: reading.inputs,
     generated_from: [...new Set([area.id, ...named])].sort(compareCodePoints),
     read_from: reading.changes.map((change) => change.id).sort(compareCodePoints),
+    sources_read: sourcesRead([area.id, ...named, ...reading.changes.map((change) => change.id)], [], new Map(workspace.notes.map((note) => [note.id, note]))),
     generated_at: formatTimestamp(now),
     created: current !== undefined && typeof current.attributes.created === "string" ? current.attributes.created : formatDate(now),
     updated: formatDate(now),

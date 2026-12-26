@@ -21,6 +21,8 @@ import { setupFinished } from "./setup.ts";
 import { guardPin, homeOf, statusSkills, type StatusSkills } from "./skills-pin.ts";
 import { installedProduct } from "./skills.ts";
 import { loadSuppressions } from "./suppressions.ts";
+import { oldTextInNotion } from "./sync.ts";
+import { Workspace } from "./workspace.ts";
 import { versionCheck, type VersionResult } from "./version-check.ts";
 import { ATTEMPT_PATH } from "./weekly-state.ts";
 import { loadSchemas } from "./schemas.ts";
@@ -87,13 +89,15 @@ export async function collectAttention(context: AttentionContext): Promise<Colle
   const repos = context.repos ?? await Promise.all(linkedRepos(config).map(async (repo) => ({ name: repo.name, path: repo.path, found: (await workTreeTop(expandPath(repo.path, home))) !== null })));
   const notes = context.notes ?? (await scanNotes(root)).notes;
   const noteIds = new Set(notes.map((note) => note.id));
+  const suppressionProblems = loadSuppressions(root).problems.length;
   const input: AttentionInput = {
     config,
     ...(context.host === undefined ? {} : { host: context.host }),
     branchWarning: branch.warning,
     backup,
     setupFinished: backup !== null && backup.upstream === null && setupFinished(config, setupLines, notes),
-    suppressionProblems: loadSuppressions(root).problems.length,
+    suppressionProblems,
+    oldTextInNotion: suppressionProblems > 0 ? [] : oldTextInNotion(Workspace.of({ root, config }, notes)),
     skills,
     skillsMessage: ["invalid", "incompatible", "missing"].includes(skills.state) ? skillsMessageOf(root) : null,
     version: context.version ?? await versionCheck(root, config, installedProduct()),

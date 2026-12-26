@@ -25,7 +25,8 @@ import { gitBodyOf, parseWording, planWording, textHash, type AcceptedWording, t
 import type { Context } from "./eligibility.ts";
 import { heldItem, namedNotes, shownProposal, type ShownProposal } from "./proposal-read.ts";
 import { freshnessLabel, reportFreshness } from "./report-freshness.ts";
-import { citeLabel, contextFor, publishableNote, publishedTitle, requireSuppressions, titleWithheld, viewDependencies, withheldView } from "./suppressions.ts";
+import { restsOnLaterExclusion } from "./later-exclusion.ts";
+import { citeLabel, contextFor, nothingRestricted, publishableNote, publishedTitle, requireSuppressions, titleWithheld, viewDependencies, withheldView } from "./suppressions.ts";
 import { importedItems } from "./selection.ts";
 import { chainOf, FOLLOW_UP } from "./extract.ts";
 import { wholeDocumentMarkdown } from "./whole-links.ts";
@@ -44,7 +45,7 @@ import { inSpaceLanguage, propertyName, spaceLanguage, taskOption } from "./spac
 import { dayMonthYear } from "../text/dates.ts";
 import { inLanguage, staysEnglish } from "../text/language.ts";
 import { pageTexts, weeklyTexts } from "../text/weekly.ts";
-import { readPattern, WEEKLY } from "../text/words.ts";
+import { readPattern, spellings, WEEKLY } from "../text/words.ts";
 
 export const DATABASES: readonly string[] = snapshotDatabases();
 const CREATABLE = new Set(["domains", "areas", "goals", "projects", "people", "orgs"]);
@@ -260,7 +261,7 @@ function publishedBaseline(row: SnapshotRow, rendered: Record<string, unknown>):
   return Object.fromEntries(Object.keys(rendered).filter((name) => Object.hasOwn(row.properties, name)).map((name) => [name, row.properties[name]]));
 }
 
-interface PublishState { forms: Map<string, Note>; context: Context; withheld: Set<string> }
+interface PublishState { forms: Map<string, Note>; context: Context; withheld: Set<string>; withoutProse: ReadonlySet<string> }
 const publishForms = new WeakMap<Workspace, PublishState>();
 function publishState(workspace: Workspace): PublishState {
   let state = publishForms.get(workspace);
@@ -269,17 +270,29 @@ function publishState(workspace: Workspace): PublishState {
 }
 export const viewWithheld = (workspace: Workspace, id: string): boolean => publishState(workspace).withheld.has(id) || outbound(workspace).resting.has(id);
 const refreshAsked = (workspace: Workspace): string => propertyName(spaceLanguage(workspace.config), "documents", "Refresh asked");
+export function oldTextInNotion(workspace: Workspace): string[] {
+  if (publishState(workspace).context.suppressions.length === 0) return [];
+  const { workspace: shared, resting } = outbound(workspace);
+  const { withheld } = publishState(shared);
+  return workspace.notes.filter((note) => {
+    const published = note.attributes.notion_published;
+    if (typeof note.attributes.notion !== "string" || !isRecord(published) || typeof published["@content"] !== "string" || resting.has(note.id) || weeklyHistory(note) || (isReport(note) && !modulesOf(workspace.config).reports)) return false;
+    const read = note.type === "area" ? workspace.notes.find((view) => view.path === areaReadPath(note)) : isWeekly(note) || isReport(note) ? note : undefined;
+    return read !== undefined && withheld.has(read.id) && renderedContent(publishable(shared, note), shared).hash !== published["@content"];
+  }).map((note) => note.id);
+}
 function statesOf(workspace: Workspace): PublishState {
   const context = contextFor(workspace.notes, requireSuppressions(workspace.root));
   const dependencies = viewDependencies(workspace.notes, (path) => workspace.exists(path));
   const withheld = new Set(workspace.notes.filter((note) => note.type === "view" && withheldView(note, dependencies, context) !== null).map((note) => note.id));
+  const olderThanExclusion = new Set(workspace.notes.filter((note) => isWeekly(note) && restsOnLaterExclusion(note, dependencies, context)).map((note) => note.id));
   const refresh = refreshAsked(workspace);
   const form = (candidate: Note): Note => {
     if (candidate.type === "source" || candidate.type === "proposal") return candidate;
-    if (withheld.has(candidate.id)) return isReport(candidate) ? { ...candidate, attributes: { ...candidate.attributes, title: pageTexts().report_title(candidate.id) }, body: `${pageTexts().report_withheld(refresh)}\n` } : candidate;
+    if (withheld.has(candidate.id)) return isReport(candidate) ? { ...candidate, attributes: { ...candidate.attributes, title: pageTexts().report_title(candidate.id) }, body: `${pageTexts().report_withheld(refresh)}\n` } : olderThanExclusion.has(candidate.id) ? { ...candidate, body: withoutProse(candidate.body) } : candidate;
     return publishableNote(candidate, context);
   };
-  return { forms: inSpaceLanguage(workspace.config, () => new Map(workspace.notes.map((candidate) => [candidate.id, form(candidate)]))), context, withheld };
+  return { forms: inSpaceLanguage(workspace.config, () => new Map(workspace.notes.map((candidate) => [candidate.id, form(candidate)]))), context, withheld, withoutProse: olderThanExclusion };
 }
 
 interface Outbound { workspace: Workspace; local: LocalNotes; resting: ReadonlySet<string> }
@@ -306,7 +319,7 @@ function leaving(workspace: Workspace, state: PublishState): Outbound {
   const byId = new Map(notes.map((note) => [note.id, note]));
   const shared = Object.create(workspace, { notes: { value: notes }, get: { value: (id: string) => byId.get(id) } }) as Workspace;
   const form = (note: Note): Note => (resting.has(note.id) && isReport(note) ? { ...note, attributes: { ...note.attributes, title: pageTexts().report_title(note.id) }, body: `${pageTexts().report_out_of_date(refreshAsked(workspace))}\n` } : local.strip(state.forms.get(note.id) ?? note));
-  publishForms.set(shared, { context: state.context, forms: inSpaceLanguage(workspace.config, () => new Map(notes.map((note) => [note.id, form(note)]))), withheld: new Set([...state.withheld, ...resting]) });
+  publishForms.set(shared, { context: state.context, forms: inSpaceLanguage(workspace.config, () => new Map(notes.map((note) => [note.id, form(note)]))), withheld: new Set([...state.withheld, ...resting]), withoutProse: state.withoutProse });
   const out = { workspace: shared, local, resting };
   outbounds.set(shared, out);
   return out;
@@ -799,11 +812,11 @@ export function planHolds(plan: SyncPlan | undefined, outcomes: Readonly<Record<
 
 export type RowStates = ReadonlyMap<string, ReadonlyMap<string, { ticked: boolean; note: string }>>;
 
-export function render(workspace: Workspace, now: Date, ids?: readonly string[], holds?: PlanHolds, rowStates?: RowStates): { items: RenderItem[]; errors: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string; id?: string }>; skipped: Array<{ id: string; reason: string }> } {
+export function render(workspace: Workspace, now: Date, ids?: readonly string[], holds?: PlanHolds, rowStates?: RowStates): { items: RenderItem[]; errors: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string; id?: string }>; skipped: Array<{ id: string; reason: string; withheld?: true }> } {
   const selected = ids === undefined
     ? workspace.notes.filter((note) => (PUBLISHED_TYPES.has(note.type) && !(note.type === "source" && note.attributes.kind === undefined)) || isReport(note) || isWeekly(note))
     : ids.map((id) => workspace.get(id)!).filter(Boolean);
-  const items: RenderItem[] = []; const errors: Array<Record<string, unknown>> = []; const warnings: Array<{ code: string; message: string; id?: string }> = []; const skipped: Array<{ id: string; reason: string }> = [];
+  const items: RenderItem[] = []; const errors: Array<Record<string, unknown>> = []; const warnings: Array<{ code: string; message: string; id?: string }> = []; const skipped: Array<{ id: string; reason: string; withheld?: true }> = [];
   const waiting: RenderItem[] = [];
   const modules = modulesOf(workspace.config);
   const correcting = heldByCorrections(workspace);
@@ -857,10 +870,10 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
       rendered["@fixes"] = Math.max(fixes, stored);
     }
     if (isWeekly(note) && !isCreate && !contentChanged) content.body = null;
-    if (isWeekly(note) && content.body !== null && weeklyRow(note, workspace) !== null) {
+    if (isWeekly(note) && content.body !== null && weeklyRowShown(form, workspace) !== null) {
       const state = typeof note.attributes.notion === "string" ? rowStates?.get(note.attributes.notion) : undefined;
-      if (!isCreate && state === undefined) { skipped.push({ id: note.id, reason: "ROW_STATE_REQUIRED" }); continue; }
-      content.body = weeklyMarkdown(note, workspace, state);
+      if (!isCreate && state === undefined) { skipped.push({ id: note.id, reason: "ROW_STATE_REQUIRED", ...(publishState(workspace).withoutProse.has(note.id) ? { withheld: true as const } : {}) }); continue; }
+      content.body = weeklyMarkdown(form, workspace, state);
     }
     if (!isCreate && Object.keys(properties).length === 0 && !contentChanged && !reportDue) {
       if (pending.length > 0) waiting.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? null, action: "update", properties: {}, body: null, sections: null, pending_relations: pending, published: rendered });
@@ -1101,6 +1114,25 @@ function personTitle(value: unknown, workspace: Workspace): unknown { return typ
 
 export function isReport(note: Note): boolean { return note.type === "view" && note.attributes.view_kind === "report"; }
 export function isWeekly(note: Note): boolean { return note.type === "view" && note.attributes.view_kind === "weekly_review"; }
+const ITEM_LINE = /^- \[[ xX]\] ([ACU]\d+) · /;
+const YOUR_WEEK = new RegExp(`^## ${readPattern(WEEKLY.your_week)}\\s*$`, "m");
+function withoutProse(body: string): string {
+  return inLanguage(writtenIn(body), () => {
+    const { withheld, moved } = weeklyTexts().week;
+    const movedLine = moved("\u0000", 0, 0).split("\u0000")[0]!;
+    const waiting = spellings(WEEKLY.waiting_for_you).map((name) => `**${name}:**`);
+    const actions = spellings(WEEKLY.actions).map((name) => `**${name}**`);
+    const blocks = body.replace(/^\n+/, "").split(/^(?=## )/m);
+    const sections = blocks.filter((block) => block.startsWith("## "));
+    const header = blocks.find((block) => !block.startsWith("## ")) ?? "";
+    const week = sections.find((section) => YOUR_WEEK.test(section));
+    const stays = (line: string): boolean => ITEM_LINE.test(line) || line.startsWith(movedLine) || actions.includes(line.trimEnd());
+    const lines = week?.split("\n") ?? [];
+    const parts = [[...(week === undefined ? [] : [lines[0]!]), withheld], lines.filter(stays), lines.filter((line) => waiting.some((start) => line.startsWith(start)))];
+    const rest = sections.filter((section) => section !== week && (CLEAN_UP_HEADING.test(section) || WEEKLY_DECISIONS.test(section)));
+    return `${header}${parts.filter((part) => part.length > 0).map((part) => part.join("\n")).join("\n\n")}\n\n${rest.join("")}`;
+  });
+}
 function weeklyHistory(note: Note): boolean { return isWeekly(note) && isRecord(note.attributes.notion_published) && Object.hasOwn(note.attributes.notion_published, "Origin"); }
 function weeklyRowName(note: Note): string {
   const monday = /^reports\/(\d{4}-\d{2}-\d{2})-weekly-review\.md$/.exec(note.path)?.[1];
@@ -1121,6 +1153,15 @@ function weeklyRow(note: Note, workspace: Workspace): { week: string; slots: Rec
   const week = String(note.attributes.week ?? "");
   const entry = state?.weeks[week];
   return entry?.row === undefined || entry.report !== note.id ? null : { week, slots: entry.row, expectations: entry.expectations ?? {} };
+}
+function weeklyRowShown(note: Note, workspace: Workspace): ReturnType<typeof weeklyRow> {
+  const row = weeklyRow(note, workspace);
+  if (row !== null || !publishState(workspace).withoutProse.has(note.id)) return row;
+  const slots = Object.fromEntries(note.body.split("\n").flatMap((line) => {
+    const label = ITEM_LINE.exec(line)?.[1];
+    return label === undefined ? [] : [[label, { proposal: weeklyLinks(line, workspace)[0]?.id ?? "", base: [] }]];
+  }));
+  return Object.keys(slots).length === 0 ? null : { week: String(note.attributes.week), slots, expectations: {} };
 }
 function weeklyDecided(note: Note, workspace: Workspace): boolean {
   const row = weeklyRow(note, workspace);
@@ -1148,8 +1189,8 @@ function weeklyRowMarkdown(note: Note, workspace: Workspace, state?: ReadonlyMap
     return page === undefined ? title : `[${title}](https://www.notion.so/${page.replaceAll("-", "")})`;
   });
   const body = note.body.replace(/^\n+/, "");
-  const row = weeklyRow(note, workspace);
-  const { context } = publishState(workspace);
+  const row = weeklyRowShown(note, workspace);
+  const { context, withoutProse: older } = publishState(workspace);
   const readOf = (id: string | undefined): ShownProposal | undefined => { const proposal = id === undefined ? undefined : workspace.get(id); return proposal?.type === "proposal" ? shownProposal(proposal, workspace, context) : undefined; };
   const names = shownNames(workspace);
   const words = ({ held, attributes }: ShownProposal): string => (held ? heldItem() : changeText(attributes, (id) => names.get(id), [...names.values()], notion));
@@ -1167,7 +1208,9 @@ function weeklyRowMarkdown(note: Note, workspace: Workspace, state?: ReadonlyMap
     const [, label, rest] = todo as unknown as [string, string, string];
     const read = state?.get(label);
     const proposal = readOf(row.slots[label]?.proposal);
-    const text = proposal?.rewritten === true ? rewrittenItem(label, proposal, words) : rest.replace(SHOW_THE_CHANGE_LINK, "");
+    const question = workspace.get(row.expectations[label]?.question ?? "");
+    const known = proposal !== undefined || (question !== undefined && nothingRestricted(question, context));
+    const text = proposal?.rewritten === true ? rewrittenItem(label, proposal, words) : older.has(note.id) && !known ? say.not_shown : rest.replace(SHOW_THE_CHANGE_LINK, "");
     const head = `- [${read?.ticked === true ? "x" : " "}] ${label} · ${links(text)}`;
     if (label.startsWith("U")) return [head];
     const yourNote = say.your_note(read?.note ?? "").trimEnd();

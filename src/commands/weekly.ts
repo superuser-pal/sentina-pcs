@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 
 import { entryAfterReport, requireAgreed, unmatchedFields } from "../lib/agreed.ts";
 import { readDismissals, schemaProblems } from "../lib/assistant-dismissals.ts";
@@ -11,6 +12,7 @@ import { serializeNewFile } from "../lib/frontmatter.ts";
 import { generateId } from "../lib/ids.ts";
 import { CheckedDrafts, lostMarks } from "../lib/checked-drafts.ts";
 import { assertNoProblems, isRecord, readJsonInput } from "../lib/input.ts";
+import { sourcesRead } from "../lib/later-exclusion.ts";
 import { modulesOf } from "../lib/modules.ts";
 import { compareCodePoints, scanNotes } from "../lib/notes.ts";
 import { reportLinks } from "../lib/report-body.ts";
@@ -155,7 +157,7 @@ export const weeklyPlanCommand: Command = {
     const titles = await titleChanges(brain!.root, titlesSince(state, now), scanned.notes);
     const loaded = requireSuppressions(brain!.root);
     const cleanup = await findTidyItems(brain!.root, scanned.notes, loaded, now, localDate(now), isoWeek(localDate(now)));
-    const planned = computePlan({ snapshot, notes: scanned.notes, loaded, config, dismissals: store.entries, state, now, titles, cleanup, agreed, deliveries: await readDeliveryHistory(brain!.root) });
+    const planned = computePlan({ snapshot, notes: scanned.notes, loaded, config, dismissals: store.entries, state, now, titles, cleanup, agreed, deliveries: await readDeliveryHistory(brain!.root), exists: (path) => existsSync(join(brain!.root, path)) });
     const data: PlanData = { ...planned, skill_refusals: await refusalsSince(brain!.root, planned.window.from) };
     const shown = data.findings.filter((finding) => finding.repetition.show).length;
     const files = handoffPaths(brain!.root, environment.homeDirectory ?? homedir());
@@ -303,12 +305,16 @@ export const weeklyRecordCommand: Command = {
     }
     const linked = reportLinks(workspace, rendered.body).linked.filter((linkedId) => byId.get(linkedId)?.type !== "proposal").sort(compareCodePoints);
     const coverage = input.selection.coverage;
+    const evidence = await readHandedOver(files.evidence);
+    const handed = evidence?.input_hash === plan.input_hash ? evidence.notes : [];
     const omitted = { clusters: input.selection.omitted.clusters.length, correction_targets: input.selection.omitted.correction_targets };
+    const withoutNextStep = plan.findings.filter((finding) => finding.signal === "project_no_next_step").map((finding) => finding.key.split(":")[1]!);
+    const nextSteps = [...withoutNextStep, ...workspace.notes.filter((note) => note.type !== "proposal" && Array.isArray(note.attributes.projects) && note.attributes.projects.some((project) => withoutNextStep.includes(String(project)))).map((note) => note.id)];
     const date = formatDate(now);
     const counts = { ...input.selection.counts, actions: row.A.length, doubtful: row.C.length, cleaned: row.U.length };
     const fields = {
       week: plan.week, window: { from: plan.window.from, to: plan.window.to }, coverage, omitted, counts,
-      generated_from: linked, generated_at: formatTimestamp(now),
+      generated_from: linked, sources_read: sourcesRead([handed, linked, plan.changes, plan.clusters, plan.corrections, nextSteps], [plan, input.selection], byId), generated_at: formatTimestamp(now),
     };
     let id: string;
     let path: string;

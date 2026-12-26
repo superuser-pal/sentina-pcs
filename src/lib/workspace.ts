@@ -47,6 +47,10 @@ export class Workspace {
     return new Workspace(brain, notes, problems);
   }
 
+  static of(brain: Brain, notes: readonly Note[]): Workspace {
+    return new Workspace(brain, notes, []);
+  }
+
   get notes(): Note[] {
     return [...this.notesByPath.values()].sort((a, b) => compareCodePoints(a.path, b.path));
   }

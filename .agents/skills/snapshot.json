@@ -108,8 +108,8 @@
         },
         {
           "path": "references/weekly-ticks.md",
-          "sha256": "21b5b7a27bea3b50b5050e21ee4bef558a855f6647779d577344b2d4dfa0e1f1",
-          "bytes": 12419
+          "sha256": "8a11204ea0ade9791868026b53a690d138f5f3fd5d127772a94d16bde5271387",
+          "bytes": 12799
         }
       ]
     },
@@ -159,8 +159,8 @@
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "ec99aca850f44b9bc3e968178fc3933b694755e5a959406f4374e1c78f49ba6c",
-          "bytes": 145120
+          "sha256": "120196043fd77e34f3a5170e4a35465acd6c982375f6ca0663bb21895a094942",
+          "bytes": 145905
         },
         {
           "path": "references/everyday-guide.md",
@@ -169,8 +169,8 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "e4733e3c94231160a1a89652fad2872afca5d6fe9aa95225d4f31c0c5e13f091",
-          "bytes": 124070
+          "sha256": "2a5e47fa1d8c5459170c68d597d9300d31d454dc71af0a037478129271abbb2e",
+          "bytes": 124742
         },
         {
           "path": "references/problem-report.md",
@@ -329,8 +329,8 @@
         },
         {
           "path": "references/words-es.md",
-          "sha256": "1f4997c744dc15497b40250700a3d061e40253d8d2f16a55c605f2d70a7cf5c0",
-          "bytes": 8108
+          "sha256": "4e3d596b349b9740e8752321db476efca9f7e814e5681a210d0e2877b37629c2",
+          "bytes": 8150
         },
         {
           "path": "references/writing.md",
@@ -461,8 +461,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7232be67eb27ba2483de2e60498a60f094a738c5ce6b6ac50214607c358ffa84",
-          "bytes": 16540
+          "sha256": "6330fffeedcec7cbc3df0ca766271b2fe9753d851c7628202ee2803920beaac6",
+          "bytes": 16763
         },
         {
           "path": "references/accepted-wording.md",

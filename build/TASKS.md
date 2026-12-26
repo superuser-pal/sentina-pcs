@@ -699,7 +699,7 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 
 ### CC-726 · A weekly review with a saved Notion token publishes its row, and the last reviews' small findings · `in progress`
 **Release:** 0.24.0
-**Changelog:** With a saved Notion token, a scheduled weekly review now puts the week's row in your Inbox with its report and ticks, in the same run; before, neither appeared until a session. Running the week again leaves the new text for your next session. A review also says when Notion refused its sign-in or limited it, and no longer spends a second try on a refused sign-in.
+**Changelog:** With a saved Notion token, a scheduled weekly review now puts the week's row in your Inbox with its report and ticks, in the same run; before, neither appeared until a session. Running the week again leaves the new text for your next session. A review also says when Notion refused its sign-in or limited it, and no longer spends a second try on a refused sign-in. A fix for your privacy: a weekly review, or an Area's read, could still show text you had excluded afterwards, in Notion and in answers. Now a notice takes that text's place, and your ticks and notes stay; `brain status` says how many pages in Notion still show it, and "publish the brain" replaces them. A review from 0.23.0 or earlier can't say what it was written from, so it changes whenever you excluded, after it was written, something the brain already had.
 **Live-only:** before 0.24.0's first candidate, by the author, with the test space's token: the scripted write of a week's row with its report, read back whole from Notion (no model).
 **Found by:** the review of #880 (its findings 1 and 2), items 55 to 57 and 59 to 61 of #856, and the review of #884 (items 62 to 66). Built on CC-725.
 **Output:** spec first (spec/cli/weekly.md, spec/cli/sync-publish.md).
@@ -708,7 +708,17 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 3. **Small ones:** the refusal to silence `agent-sign-in` points to the command the warning itself names (item 55); a test holds every earlier Spanish phrase, so none can be lost unnoticed (item 56); CC-717's row says when it could be built (item 57); #880's text records the compatibility impact (item 61).
 4. **CC-725's findings** (spec/cli/factory.md, spec/cli/status.md §5.2, spec/setup.md §7). A Factory's folder on a disk that is gone no longer holds the command: the separate process also asks whether the folder is there (item 62). In a session, `drop_folder.read` says why `claude-desktop/` couldn't be read (item 63). "move my drop folder" and «mueve la carpeta para mis archivos» are in brain-setup's description (item 64). The move's text names the place and path the folder is in, and what Finder does from another disk (item 65). Two lines get their tests (item 66).
 
+5. **Text you excluded afterwards** (spec/eligibility.md §8 rule 2, spec/weekly-review.md §15.8, spec/cli/status.md `old-text-in-notion`). A weekly review kept its prose in Notion and, once the note was cleaned, in answers, whatever was excluded after it was written; an Area's read that didn't name the note did both. Reproduced on 0.23.0. Each now records the ids of the sources it was written from (`sources_read`).
+
+**Run against real Notion:** on 2026-12-26 the author ran the scripted write with the test space's token at `76ee40bd`, and it passed: the week's row was made with its body in one call and read back whole (only empty lines differ), and the check's own page was put in the trash. Item 5 came after it.
+
 **Acceptance:**
+- [ ] A review that rests on an input excluded afterwards shows a notice in place of its text, in Notion and in answers, before and after the cleanup, in English and Spanish, and keeps every tick and note, also in a row older than the 8 weeks of state.
+- [ ] An exclusion at the first intake, of an input that came in after the review, or of an input the review wasn't written from, changes nothing.
+- [ ] A review from 0.23.0 or earlier is withheld only for an exclusion made after it, of an input that was in the brain before it.
+- [ ] An Area's read follows the same rule, in the Area's page and in answers.
+- [ ] `brain status` says how many pages in Notion still show the old text, in both languages, and nothing once they are replaced.
+- [ ] A rerun in the same week writes the review again.
 - [ ] With every call answered `401`, `weekly snapshot` gives `Notion login` after one try of each call; with `429` or `503`, `Notion read` after three; with no answer, `Notion unreachable`. A limit that passes leaves the read whole.
 - [ ] `sync pull` from a run's saved replies names the refused sign-in and saves no snapshot.
 - [ ] Trying to silence `agent-sign-in` names no command that the warning doesn't, in English and Spanish.
