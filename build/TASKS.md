@@ -180,6 +180,7 @@ A row that writes in `brain/` also rebuilds `.agents/skills/`. Two rows that cha
 | CC-714 | The Spanish template's link is in the product | `notion/TEMPLATE.md`, `scripts/leak-allow.txt` | last, before the candidate: after CC-723 and U-40; no row waits for it |
 | CC-715 | Close 0.23.0: its section to HISTORY.md, U-62 added, the record of its runs, #851's tasks | this plan, HISTORY.md, `eval/e2e/history/` | after 0.23.0 is released, before the first PR of 0.24.0 |
 | CC-716 | The scheduled weekly review finishes in a large Notion space, at a low cost | `spec/weekly-review.md`, `spec/cli/schedule.md`, `src/`, `brain/brain-weekly-review/`, `brain/brain-catch-up/references/schedule.md` | after CC-702, whose files it shares; before 0.24.0's first candidate |
+| CC-722 | The macOS tests run in parts | `.github/workflows/{ci,rerun-macos}.yml`, `scripts/{common,rerun-macos}.mjs`, `docs/releasing.md`, decision 0184; tests | pushed after #867 to #877 are merged; before 0.24.0's first candidate |
 | CC-717 | "Take that email out" also asks whether to switch the app off | `brain/brain-apply/references/forget.md`, `spec/cli/source-forget.md`; a test | at any time |
 | CC-718 | Two checks of the live test read what happened | `eval/e2e/lib/{guided-schedule,lifecycle}.mjs`, `eval/e2e/lib/scenarios/0170-r-guided-schedule.mjs`, `eval/e2e/rejudge.mjs`, `eval/e2e/README.md`, `eval/memory-0.12/native/lib/answer.mjs`; tests | before CC-702 |
 | CC-719 | A refused sign-in is named, and a scheduled run makes each command a call of its own | `spec/cli/schedule.md`, `src/lib/{agent-start,attention,schedule-test}.ts`, `src/text/schedule.ts` | after CC-716, whose files it changes; before 0.24.0's first candidate |
@@ -190,6 +191,21 @@ A row that writes in `brain/` also rebuilds `.agents/skills/`. Two rows that cha
 | CC-723 | The Spanish words the author chose after reading the list | 0.24.0's section here; `src/text/`; `spec/language.md`, `spec/assistant.md` and `spec/capture-and-review.md` where a word is named; `notion/es/brain-assistant.md`; `brain/` (the two guides, setup's Spanish and five skills' phrases); `scripts/words-list.mjs`; `eval/e2e/`; tests | after CC-702, whose list was read, CC-716 and CC-719; before CC-714 |
 
 **From the architecture review (CC-579, 2026-12-16):** AR-04 is CC-598; the Spanish part of AR-05 and AR-10 is CC-694 (labels) and CC-695 (default titles).
+
+### CC-722 · The macOS tests run in parts · `done` (#879)
+**Release:** 0.24.0
+**Changelog:** Development only: the tests on macOS finish sooner, in parallel parts, with every test still run.
+**Why:** since 0179 split Linux and Windows, `test-macos` is the job everything waits for: a median of 67 minutes on 2026-12-25 and 26, against about 25 for the rest. The owner accepted this task on 2026-12-26.
+**Output:** [0184](../decisions/0184-the-macos-tests-run-in-parts-too.md), which amends 0179, 0149 and 0174.
+- **The parts:** `ci.yml` runs the suite on macOS in four parts, and the package test as its own job, on the Intel runner. `test-macos` keeps its name and sums them up. On a PR that doesn't need macOS all of them are skipped.
+- **Reading it:** `scripts/common.mjs` reads `test-macos` through its parts, for `merge-ready`, `merge.mjs` and `passed-suite.mjs`.
+- **The rerun:** `rerun-macos` starts the run's cancelled jobs again when a macOS part was cancelled and no step failed.
+**Acceptance:**
+- [ ] Each test file is in exactly one macOS part, and the parts and the package job run what Linux's run.
+- [ ] A PR that doesn't need macOS leaves `test-macos` skipped, and `merge-ready` can turn green. On one that needs it, a skipped, cancelled or failed part never gives a green `test-macos` or `merge-ready`.
+- [ ] 0176 and 0177 hold with macOS parts, and a head tested before the split is read as before.
+- [ ] A cancelled part starts again, at most twice, and never after a failed step.
+- [ ] The PR's own run shows all five jobs and the sum, their test counts add up to Linux's, and the PR gives their times.
 
 ### CC-715 · Close 0.23.0: move it to HISTORY and keep the record of its runs · `done` (#852)
 **Release:** 0.24.0
