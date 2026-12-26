@@ -186,6 +186,7 @@ A row that writes in `brain/` also rebuilds `.agents/skills/`. Two rows that cha
 | CC-725 | A scheduled catch-up never hangs on a folder macOS protects | decision 0185, `spec/`, `src/lib/{bounded,folder-child,drop-folder,inputs-places,inputs-move,repos,schedule-test}.ts`, `src/commands/status.ts`, `brain/brain-setup/`, `brain/brain-catch-up/references/` | after CC-719 and CC-723, whose files it shares; before 0.24.0's first candidate |
 | CC-726 | A weekly review with a saved Notion token publishes its row, and the last reviews' small findings | `spec/cli/weekly.md`, `src/lib/{saved-calls,weekly-snapshot}.ts`, `src/text/status.ts`, tests; for the row, `spec/cli/sync-publish.md`, `src/lib/{row-body,notion-write,notion-settle}.ts`, `brain/brain-weekly-review/` | after CC-725; before 0.24.0's first candidate |
 | CC-720 | One command runs the checks that otherwise fail only in the full suite | `scripts/guards.mjs`, `package.json`, `.claude/agents/builder.md` | now, for the builders of 0.24.0 |
+| CC-721 | One command picks the tests a change can break | `scripts/{touched,test-reach,guards,macos-tests}.mjs`, `package.json`, `.claude/agents/builder.md`; new `tests/{scripts-touched.test.mjs,config-commands.test.ts}` | after CC-720 |
 | CC-723 | The Spanish words the author chose after reading the list | 0.24.0's section here; `src/text/`; `spec/language.md`, `spec/assistant.md` and `spec/capture-and-review.md` where a word is named; `notion/es/brain-assistant.md`; `brain/` (the two guides, setup's Spanish and five skills' phrases); `scripts/words-list.mjs`; `eval/e2e/`; tests | after CC-702, whose list was read, CC-716 and CC-719; before CC-714 |
 
 **From the architecture review (CC-579, 2026-12-16):** AR-04 is CC-598; the Spanish part of AR-05 and AR-10 is CC-694 (labels) and CC-695 (default titles).
@@ -642,6 +643,19 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 **Acceptance:**
 - [ ] The link opens the published Spanish template for someone who isn't signed in to its workspace, and setup's test finds the row by its name.
 - [ ] The leak check passes with that one new entry.
+
+### CC-721 · One command picks the tests a change can break · `done` (#882)
+**Release:** 0.24.0
+**Changelog:** Development only: `npm run touched` picks and runs the test files nearest to a change, and `npm run guards` also checks that every settings command printed in the guides and skills is one the program accepts.
+**Why:** builders of 0.24.0 run the tests of their change and one full suite after joining, and picked the files by name. They missed `tests/setup-spanish.test.ts`, which reads the guides, when four Spanish sentences moved between files of `brain/brain-catch-up/references/`; the test of a chain of imports from `src/commands/run-due.ts` to `src/lib/notion-token.ts`; and a test that passed only because an installed `brain` was on PATH. #871's review found a printed settings command that fails. The owner accepted this task on 2026-12-26.
+**Output:** (1) `scripts/touched.mjs` and `scripts/test-reach.mjs`: from the merge base with `main`, or a base given, uncommitted and new files included, they run the nearest test files without the installed `brain`: those that read, import (type-only and dynamic too) or run a changed file or its folder themselves or through their own support files, name the changed command, or scan the repository; for a changed file with none, the tests nearest to the modules that use it. They print how many further tests the change could affect. `--all` runs those too, each test that reaches a changed file through any chain of imports, paths and child processes, and each whose reads can't be told from its code. `--list` runs nothing; `--why` gives the reasons. It is a builder's tool: the full suite and CI are unchanged (0179, "Not taken"). (2) `tests/config-commands.test.ts`, one more line of `scripts/guards.mjs`: each `brain config` command printed in the README, `docs/`, `brain/`, `templates/` and `notion/` runs in the program on a made-up brain, and its key is in the program's own schema. `.claude/agents/builder.md` names the command.
+**Acceptance:**
+- [ ] `npm run touched` prints how many test files it picked out of how many, `--why` the reason for each, and `--list` runs nothing; a failing test makes it fail.
+- [ ] Each of the three misses is covered: at the commits that broke them the two tests are in the default list, and the tests run without the installed `brain` on PATH.
+- [ ] With `--all`, a change whose reach can't be told picks more tests, never fewer. The output says how many tests were left out, and that it replaces neither the full suite nor CI.
+- [ ] The PR gives the size of both lists, and what each caught, for the failures of past CI runs, for merged PRs with some held out, and for the misses.
+- [ ] A `brain config` command with an unknown key, a value that isn't JSON or a value the schema refuses fails `npm run guards`.
+- [ ] Its tests run on Windows, with no new dependency.
 
 ### CC-720 · One command runs the checks that otherwise fail only in the full suite · `done` (#865)
 **Release:** 0.24.0
