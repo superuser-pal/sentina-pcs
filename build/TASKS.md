@@ -697,7 +697,7 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] «Hecho por el cerebro, <date>» is read as the brain's text, and so is the earlier spelling, by the tests of `tests/language.test.ts` and `tests/text-space-rows.test.ts`.
 - [ ] The word list gives each earlier phrase with its new one, by the test of `tests/language-check.test.mjs`, and each phrase near another is named in its skill, by the test of `tests/language.test.ts`.
 
-### CC-726 · A weekly review with a saved Notion token publishes its row, and the last reviews' small findings · `in progress`
+### CC-726 · A weekly review with a saved Notion token publishes its row, and the last reviews' small findings · `done` (#885)
 **Release:** 0.24.0
 **Changelog:** With a saved Notion token, a scheduled weekly review now puts the week's row in your Inbox with its report and ticks, in the same run; before, neither appeared until a session. Running the week again leaves the new text for your next session. A review also says when Notion refused its sign-in or limited it, and no longer spends a second try on a refused sign-in. A fix for your privacy: a weekly review, or an Area's read, could still show text you had excluded afterwards, in Notion and in answers. Now a notice takes that text's place, and your ticks and notes stay; `brain status` says how many pages in Notion still show it, and "publish the brain" replaces them. A review from 0.23.0 or earlier can't say what it was written from, so it changes whenever you excluded, after it was written, something the brain already had.
 **Live-only:** before 0.24.0's first candidate, by the author, with the test space's token: the scripted write of a week's row with its report, read back whole from Notion (no model).
