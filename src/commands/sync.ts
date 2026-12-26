@@ -31,6 +31,7 @@ import { settledLines, settleWrites, unsureSettlement, type Settlement } from ".
 import { databaseId } from "../lib/modules.ts";
 import { notionAccess, notionCall, type NotionAccess } from "../lib/notion-token.ts";
 import { openWriteRecord, parsePublishRender, publishItems, type PublishResult } from "../lib/notion-write.ts";
+import { rowBodySent, weeklyRowToMake } from "../lib/row-body.ts";
 import { publishTasks, taskLines, type TasksReply } from "../lib/notion-tasks.ts";
 import { databaseNames, englishRow, planForSpace, planInEnglish, propertyName, renderForSpace, renderInEnglish, sendInEnglish, spaceLanguage, taskForSpace, type DatabaseNames } from "../lib/space-names.ts";
 import { ENGLISH, notionManifest, pullLabels } from "../lib/notion-manifest.ts";
@@ -221,7 +222,7 @@ async function settleUnderLock(brain: Brain, reader: Reader, now: Date): Promise
   const settlement: Settlement = { settled: [], records: [] };
   let stopped: unknown = null;
   try {
-    await settleWrites(reader, { root: brain.root, now: () => new Date(), databaseIdOf: (database) => databaseIdOf(brain.config, database) }, settlement);
+    await settleWrites(reader, { root: brain.root, now: () => new Date(), databaseIdOf: (database) => databaseIdOf(brain.config, database), rowBody: async (id, content) => rowBodySent(await Workspace.open(brain), id, content, now) }, settlement);
   } catch (error) {
     stopped = error;
   }
@@ -277,7 +278,7 @@ export const syncPublishCommand: Command = {
     const access = programAccess(await notionAccess(brain!.root, config, environment.secureStore, environment.env ?? process.env), "write", withTasks && path === undefined ? "tasks" : "render");
     if (path === undefined) {
       const send = sendInEnglish(async (method, notionPath, body) => notionCall(brain!.root, access, method, notionPath, body), config);
-      const reader = new Reader(send, NOTION_PACE);
+      const reader = new Reader(send, environment.notionPace ?? NOTION_PACE);
       const { warnings: taskWarnings, ...tasks } = await withPublishLock(brain!.root, async () => publishTasks(reader, brain!.root, await Workspace.open(brain!), config, () => new Date()));
       return { warnings: taskWarnings, data: { tasks, notion: { calls: reader.calls, retries: reader.retries, waited_ms: Math.round(reader.waited), ms: reader.ms } }, exitCode: tasksFailed({ ...tasks, warnings: taskWarnings }) ? 1 : 0, human: spaceTexts().tasks_made(tasks.items.filter((item) => item.result === "written").length, taskLines({ ...tasks, warnings: taskWarnings })) };
     }
@@ -291,8 +292,9 @@ export const syncPublishCommand: Command = {
         const published = factory !== undefined ? factory.published : workspace.get(id)?.attributes.notion_published;
         return isRecord(published) ? published : {};
       };
+      const row = weeklyRowToMake(workspace, rendered.items, (environment.env ?? process.env).UB_RUN_JOB, now);
       const send = sendInEnglish(async (method, notionPath, body) => notionCall(brain!.root, access, method, notionPath, body), config);
-      const reader = new Reader(send, NOTION_PACE);
+      const reader = new Reader(send, environment.notionPace ?? NOTION_PACE);
       const results: PublishResult[] = [];
       const settlement: Settlement = { settled: [], records: [] };
       let tasks: TasksReply | null = null;
@@ -301,9 +303,9 @@ export const syncPublishCommand: Command = {
       const syncedAt = formatTimestamp(now);
       let settledRecords: { records: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string; id: string }> } = { records: [], warnings: [] };
       try {
-        await settleWrites(reader, { root: brain!.root, now: () => new Date(), databaseIdOf: (database) => databaseIdOf(brain!.config, database) }, settlement);
+        await settleWrites(reader, { root: brain!.root, now: () => new Date(), databaseIdOf: (database) => databaseIdOf(brain!.config, database), rowBody: async (id, content) => rowBodySent(workspace, id, content, now) }, settlement);
         settledRecords = settleRecords(workspace, settlement, syncedAt);
-        notion = await publishItems(send, { root: brain!.root, render: rendered, readFrom: pulled.state === "read" ? pulled.pull.snapshot.read_from : null, language: spaceLanguage(config), baseline, now: () => new Date() }, results, NOTION_PACE, reader);
+        notion = await publishItems(send, { root: brain!.root, row, render: rendered, readFrom: pulled.state === "read" ? pulled.pull.snapshot.read_from : null, language: spaceLanguage(config), baseline, now: () => new Date() }, results, environment.notionPace ?? NOTION_PACE, reader);
       } catch (error) {
         if (settledRecords.records.length === 0 && settlement.records.length > 0) settledRecords = settleRecords(workspace, settlement, syncedAt);
         stopped = error;

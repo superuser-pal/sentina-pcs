@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { TestContext } from "node:test";
 
 import { runCli } from "../src/cli.ts";
+import type { ReadTiming } from "../src/lib/notion-read.ts";
 import type { SecureStore } from "../src/lib/secure-store.ts";
 import { homeOf } from "./weekly-world.ts";
 
@@ -94,11 +95,11 @@ export async function scheduledRun(context: TestContext, id = "run-a1b2c3d4"): P
   return { files, replies, env: { PATH: process.env.PATH, UB_RUN_JOB: "weekly-review", UB_RUN_ID: id, UB_RUN_SLOT: "2026-11-09T08:00:00Z", UB_RUN_FOLDER: files, UB_RUN_REPLIES: replies } };
 }
 
-export async function cli(args: string[], env: NodeJS.ProcessEnv, root?: string, input?: string) {
+export async function cli(args: string[], env: NodeJS.ProcessEnv, root?: string, input?: string, notionPace?: ReadTiming) {
   const out: string[] = [];
   const err: string[] = [];
   const code = await runCli([...args, ...(root === undefined ? [] : ["--brain", root, "--json"])], {
-    io: { stdout: { write: (value) => out.push(String(value)) }, stderr: { write: (value) => err.push(String(value)) } }, env, secureStore: noStore,
+    io: { stdout: { write: (value) => out.push(String(value)) }, stderr: { write: (value) => err.push(String(value)) } }, env, secureStore: noStore, ...(notionPace === undefined ? {} : { notionPace }),
     ...(root === undefined ? {} : { homeDirectory: homeOf(root) }), ...(input === undefined ? {} : { stdin: { isTTY: false, async read() { return input; } } }),
   });
   return { code, stdout: out.join(""), stderr: err.join(""), json: root === undefined ? null : JSON.parse(out.join("")) };

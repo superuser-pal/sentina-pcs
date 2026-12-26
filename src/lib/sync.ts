@@ -267,6 +267,7 @@ function publishState(workspace: Workspace): PublishState {
   if (state === undefined) { state = statesOf(workspace); publishForms.set(workspace, state); }
   return state;
 }
+export const viewWithheld = (workspace: Workspace, id: string): boolean => publishState(workspace).withheld.has(id) || outbound(workspace).resting.has(id);
 const refreshAsked = (workspace: Workspace): string => propertyName(spaceLanguage(workspace.config), "documents", "Refresh asked");
 function statesOf(workspace: Workspace): PublishState {
   const context = contextFor(workspace.notes, requireSuppressions(workspace.root));
@@ -443,6 +444,7 @@ function planInbox(workspace: Workspace, row: SnapshotRow, out: SyncPlan): void 
   if (note !== undefined && isReport(note)) planReport(workspace, row, note, out);
   if (typeof brainId === "string" && brainId !== "") {
     if (note === undefined) { out.conflicts.push(conflict(row, "UNKNOWN_BRAIN_ID", staysEnglish(`No note has Brain ID ${brainId}`))); return; }
+    if (isWeekly(note) && note.attributes.notion === undefined) out.updates.push({ id: note.id, notion: row.page_id });
     if (hasInboxBody(note)) {
       if (note.attributes.notion === undefined) out.updates.push({ id: note.id, notion: row.page_id });
       else if (note.attributes.notion !== row.page_id) { out.conflicts.push(conflict(row, "NOTION_ID_MISMATCH", staysEnglish(`Source ${note.id} belongs to another Inbox page`))); return; }
@@ -1098,7 +1100,7 @@ function keyFactsText(value: unknown, workspace: Workspace): string { if (!isRec
 function personTitle(value: unknown, workspace: Workspace): unknown { return typeof value === "string" && workspace.get(value)?.type === "person" ? shownTitle(workspace, workspace.get(value)!) : value; }
 
 export function isReport(note: Note): boolean { return note.type === "view" && note.attributes.view_kind === "report"; }
-function isWeekly(note: Note): boolean { return note.type === "view" && note.attributes.view_kind === "weekly_review"; }
+export function isWeekly(note: Note): boolean { return note.type === "view" && note.attributes.view_kind === "weekly_review"; }
 function weeklyHistory(note: Note): boolean { return isWeekly(note) && isRecord(note.attributes.notion_published) && Object.hasOwn(note.attributes.notion_published, "Origin"); }
 function weeklyRowName(note: Note): string {
   const monday = /^reports\/(\d{4}-\d{2}-\d{2})-weekly-review\.md$/.exec(note.path)?.[1];
