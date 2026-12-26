@@ -180,10 +180,11 @@ A row that writes in `brain/` also rebuilds `.agents/skills/`. Two rows that cha
 | CC-714 | The Spanish template's link is in the product | `notion/TEMPLATE.md`, `scripts/leak-allow.txt` | last, before the candidate: after CC-723 and U-40; no row waits for it |
 | CC-715 | Close 0.23.0: its section to HISTORY.md, U-62 added, the record of its runs, #851's tasks | this plan, HISTORY.md, `eval/e2e/history/` | after 0.23.0 is released, before the first PR of 0.24.0 |
 | CC-716 | The scheduled weekly review finishes in a large Notion space, at a low cost | `spec/weekly-review.md`, `spec/cli/schedule.md`, `src/`, `brain/brain-weekly-review/`, `brain/brain-catch-up/references/schedule.md` | after CC-702, whose files it shares; before 0.24.0's first candidate |
-| CC-717 | "Take that email out" also asks whether to switch the app off | `brain/brain-apply/references/forget.md`, `spec/cli/source-forget.md`; a test | at any time before CC-714, whose read may change `brain/` |
+| CC-717 | "Take that email out" also asks whether to switch the app off | `brain/brain-apply/references/forget.md`, `spec/cli/source-forget.md`; a test | at any time |
 | CC-718 | Two checks of the live test read what happened | `eval/e2e/lib/{guided-schedule,lifecycle}.mjs`, `eval/e2e/lib/scenarios/0170-r-guided-schedule.mjs`, `eval/e2e/rejudge.mjs`, `eval/e2e/README.md`, `eval/memory-0.12/native/lib/answer.mjs`; tests | before CC-702 |
 | CC-719 | A refused sign-in is named, and a scheduled run makes each command a call of its own | `spec/cli/schedule.md`, `src/lib/{agent-start,attention,schedule-test}.ts`, `src/text/schedule.ts` | after CC-716, whose files it changes; before 0.24.0's first candidate |
 | CC-725 | A scheduled catch-up never hangs on a folder macOS protects | decision 0185, `spec/`, `src/lib/{bounded,folder-child,drop-folder,inputs-places,inputs-move,repos,schedule-test}.ts`, `src/commands/status.ts`, `brain/brain-setup/`, `brain/brain-catch-up/references/` | after CC-719 and CC-723, whose files it shares; before 0.24.0's first candidate |
+| CC-726 | A weekly review with a saved Notion token publishes its row, and the last reviews' small findings | `spec/cli/weekly.md`, `src/lib/{saved-calls,weekly-snapshot}.ts`, `src/text/status.ts`, tests; for the row, once decided, `spec/`, `src/lib/notion-write.ts`, `brain/brain-weekly-review/` | after CC-725; before 0.24.0's first candidate |
 | CC-720 | One command runs the checks that otherwise fail only in the full suite | `scripts/guards.mjs`, `package.json`, `.claude/agents/builder.md` | now, for the builders of 0.24.0 |
 | CC-723 | The Spanish words the author chose after reading the list | 0.24.0's section here; `src/text/`; `spec/language.md`, `spec/assistant.md` and `spec/capture-and-review.md` where a word is named; `notion/es/brain-assistant.md`; `brain/` (the two guides, setup's Spanish and five skills' phrases); `scripts/words-list.mjs`; `eval/e2e/`; tests | after CC-702, whose list was read, CC-716 and CC-719; before CC-714 |
 
@@ -695,6 +696,22 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] Each change the author asked for is in the product: no old wording is left outside the spellings that are only read and the words the glossary avoids. English texts are unchanged (`npm run language`).
 - [ ] «Hecho por el cerebro, <date>» is read as the brain's text, and so is the earlier spelling, by the tests of `tests/language.test.ts` and `tests/text-space-rows.test.ts`.
 - [ ] The word list gives each earlier phrase with its new one, by the test of `tests/language-check.test.mjs`, and each phrase near another is named in its skill, by the test of `tests/language.test.ts`.
+
+### CC-726 · A weekly review with a saved Notion token publishes its row, and the last reviews' small findings · `in progress`
+**Release:** 0.24.0
+**Changelog:** A scheduled weekly review says when Notion refused its sign-in or limited it, instead of saying that Notion couldn't be reached, and no longer spends a second try on a refused sign-in.
+**Found by:** the review of #880 (its findings 1 and 2), and items 55 to 57 and 59 to 61 of #856. Built on CC-725.
+**Output:** spec first (spec/cli/weekly.md).
+1. **The week's row with a saved Notion token (item 60): open, a decision is needed.** `sync publish` leaves a new page that has a body to the agent, whole, and an unattended run writes no body. So a scheduled review with a saved token puts nothing in Notion for a new week. It has been so since 0.22.0: up to 0.23.0 the run was recorded `complete` and said `row published, body waiting`; from CC-716 `run-due` records it `failed`, `not-published`, every week. The spec's own words disagree (spec/weekly-review.md §9.2 says that the row's properties are published). [0169](../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md) keeps page bodies with the agent and says that an unattended one waits for the next session, so writing the report in the same run needs an amendment that the author accepts.
+2. **The word for a failed read (item 59).** An error Notion answers with, in a scheduled run without a token, counts as an answer: a refused sign-in is `Notion login`, asked for once and never tried again; a rate limit or an error of Notion's is `Notion read`.
+3. **Small ones:** the refusal to silence `agent-sign-in` points to the command the warning itself names (item 55); a test holds every earlier Spanish phrase, so none can be lost unnoticed (item 56); CC-717's row says when it could be built (item 57); #880's text records the compatibility impact (item 61).
+
+**Acceptance:**
+- [ ] With every call answered `401`, `weekly snapshot` gives `Notion login` after one try of each call; with `429` or `503`, `Notion read` after three; with no answer, `Notion unreachable`. A limit that passes leaves the read whole.
+- [ ] `sync pull` from a run's saved replies names the refused sign-in and saves no snapshot.
+- [ ] Trying to silence `agent-sign-in` names no command that the warning doesn't, in English and Spanish.
+- [ ] Removing one earlier phrase from `src/text/words.ts` fails a test.
+- [ ] Item 1's acceptance is written once its decision is accepted.
 
 ## 0.25.0 — From GitHub to your first answer, and the beta opens on it (decision 0163)
 

@@ -232,6 +232,43 @@ test("a database that never comes back whole makes the run brain only, named, wi
   assert.equal((await made(root)).databases, undefined);
 });
 
+const refusedBy = (status: number, code: string) => JSON.stringify({ object: "error", status, code, message: "Refused" });
+
+test("a refused sign-in is a Notion login, asked for once; a rate limit or an error of Notion's is a Notion read, asked for 3 times; only silence is unreachable (CC-726)", async (context) => {
+  const root = await brainWith(context);
+  const read = async (reply: string | null) => {
+    const run = await scheduledRun(context);
+    const fake = space(3);
+    fake.answer = () => reply;
+    const done = await untilWhole(fake, run, root, SNAPSHOT, NOW);
+    return { failure: done.json.data.failure, tasks: fake.calls.filter((call) => call.input.database_id === DB.tasks).length };
+  };
+  assert.deepEqual(await read(refusedBy(401, "unauthorized")), { failure: { kind: "Notion login", database: null }, tasks: 1 });
+  assert.deepEqual(await read(refusedBy(429, "rate_limited")), { failure: { kind: "Notion read", database: "tasks" }, tasks: 3 });
+  assert.deepEqual(await read(refusedBy(503, "service_unavailable")), { failure: { kind: "Notion read", database: "tasks" }, tasks: 3 });
+  assert.deepEqual(await read(null), { failure: { kind: "Notion unreachable", database: "tasks" }, tasks: 3 });
+});
+
+test("a rate limit that passes is forgotten: the next whole reply counts (CC-726)", async (context) => {
+  const root = await brainWith(context);
+  const run = await scheduledRun(context);
+  const fake = space(3);
+  let limited = 0;
+  fake.answer = (call) => call.input.database_id === DB.tasks && (limited += 1) === 1 ? refusedBy(429, "rate_limited") : undefined;
+  const done = await untilWhole(fake, run, root, SNAPSHOT, NOW);
+  assert.deepEqual([done.json.data.notion, done.json.data.failure], ["live", null]);
+});
+
+test("a pull from saved replies names a refused sign-in at its first call, and saves no snapshot (CC-726)", async (context) => {
+  const root = await brainWith(context, (config) => { config.notion.databases.people = ""; config.notion.tasks.properties.document_asked = ""; });
+  const run = await scheduledRun(context);
+  const fake = space(3);
+  fake.answer = () => refusedBy(401, "unauthorized");
+  const target = join(run.files, "pull", "snapshot.json");
+  const done = await untilWhole(fake, run, root, ["sync", "pull", "--output", target], NOW);
+  assert.deepEqual([done.json.error.code, done.json.error.details.status, done.turns, existsSync(target)], ["NOTION_READ_INCOMPLETE", 401, 2, false]);
+});
+
 test("a reply too large for the agent is asked for smaller, from the same row on", async (context) => {
   const root = await brainWith(context);
   const run = await scheduledRun(context);
