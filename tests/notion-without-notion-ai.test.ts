@@ -40,13 +40,28 @@ test("migration 0030's part C sets item 1 to the design's text, with its check, 
   }
 });
 
-test("the plan table is the same in the README and the setup guide, each with its vendor links", async () => {
+test("the plan table is the same in the README and the setup guide, each cell with its page and one date", async () => {
   for (const path of ["README.md", "docs/setup.md"]) {
     const text = await read(path);
     for (const row of ROWS) assert.ok(text.includes(row), `${path}: ${row}`);
-    assert.match(text, /https:\/\/www\.notion\.com\/help\/ai-meeting-notes/);
-    assert.match(text, /https:\/\/www\.notion\.com\/help\/notion-ai-faqs/);
-    assert.match(text, /https:\/\/www\.notion\.com\/help\/buy-and-track-notion-credits-for-custom-agents/);
+    assert.match(text, /read on 2026-12-27/, path);
+  }
+});
+
+test("the Free plan's limit is said where any Notion plan is said to work", async () => {
+  for (const path of ["README.md", "docs/setup.md"]) {
+    const lines = (await read(path)).split("\n");
+    const promise = lines.findIndex((line) => /any Notion plan works/i.test(line));
+    assert.ok(promise >= 0, path);
+    assert.match(lines.slice(promise, promise + 6).join("\n"), /23 November 2026[^\n]*5,000/, path);
+  }
+});
+
+test("no text says that credits have to be bought, or promises Notion Brain Assistant on a phone (CC-612)", async () => {
+  const contract = section(await read("spec/assistant.md"), "## 13. ", "\n## 14. ");
+  for (const [path, text] of [["README.md", await read("README.md")], ["docs/setup.md", await read("docs/setup.md")], ["spec/assistant.md", contract]] as const) {
+    assert.doesNotMatch(text, /only Business and Enterprise can buy|sells credits only|[Ww]ithout (Notion )?credits|no Notion credits|when you have Notion credits/, path);
+    assert.match(text, /on a phone[^\n]*(isn't checked yet|is not known)|\*\*On a phone:\*\* whether/i, path);
   }
 });
 

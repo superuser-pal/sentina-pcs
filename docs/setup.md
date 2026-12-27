@@ -748,7 +748,7 @@ Each cell comes from the Notion page it links, read on 2026-12-27.
 
 **Credits.** Each Business member gets [1,500 Standard and 500 Select credits a month](https://www.notion.com/help/standard-select-and-notion-credits-eligible-features); an Enterprise contract sets its own amounts. They reset each month and don't roll over. Notion Brain Assistant uses its owner's Select credits, so your workspace doesn't have to buy any. An owner can buy [Notion credits](https://www.notion.com/help/buy-and-track-notion-credits-for-custom-agents) and set a limit, so that work goes on after the included ones run out. An agent made before 2 November 2026 still uses [the workspace's shared credits](https://www.notion.com/help/how-ai-credits-work-for-custom-agents): open the agent, then **Credits**, to see its **Credit source**. Plans and prices: [Notion's pricing](https://www.notion.com/pricing).
 
-**Not known yet.** These wait for a trial, so don't choose a plan for them:
+**Not known yet.** Notion's pages disagree on both, so don't choose a plan for them:
 
 - **On a phone:** whether Notion Brain Assistant answers there, and whether its buttons work. One Notion page says to [use Custom Agents on desktop or web](https://www.notion.com/help/custom-agents), and another says you can [chat with them in the phone app](https://www.notion.com/help/mobile-custom-agents). Making the agent and changing its settings needs a computer.
 - **Notion Notetaker on Free and Plus:** its [help page](https://www.notion.com/help/ai-meeting-notes) asks for Business or Enterprise, and the [pricing page](https://www.notion.com/pricing) ticks it on every plan.
@@ -759,8 +759,8 @@ Any Notion plan works, but a Free workspace can create only [a set number of blo
 
 | Your Free workspace | Blocks it can create |
 |---|---|
-| One person, made since 23 November 2026 | 5,000 |
-| One person, made before that | No limit |
+| One person, made since 23 November 2026, or [moved down from a paid plan](https://www.notion.com/help/plan-downgrade) | 5,000 |
+| One person, made before that and always on Free | No limit |
 | Two or more members (guests don't count) | 1,000 |
 
 - **What your brain publishes counts,** as does [all content added through a connected tool](https://www.notion.com/help/understanding-block-usage). Deleting blocks gives none back.
