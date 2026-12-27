@@ -46,14 +46,14 @@ The list becomes the last report: "yes N" places that item, "N: <change>" correc
 
 **The session stays open.** Placing the items, even every one of them, doesn't end the session: after the confirmations, wait for the user's next words, and close only as SKILL.md's "Close" says (the user ends it, or turns to something else).
 
-## Seeding: setting up the user's work (brain-setup)
+## Seeding: the map of the user's work (brain-setup)
 
-The brain-setup skill's step 6 runs this flow on the user's description of their work, with no review session around it: it reads no Notion snapshot and computes no findings. Everything above holds, with these differences:
+The brain-setup skill's step 2 runs this flow on what the user says of their work, on a text from another AI, or on a document they show, with no review session around it: it reads no Notion snapshot and computes no findings. The questions, the list and the order are its references/map.md. Everything above holds, with these differences:
 
-- **One preview, in groups:** Domains (only with two or more contexts; name and summary, no Type), Areas (with Domain and What to track), Projects (Area, Status, a one-line purpose, the client Org), Orgs, People (5 to 10, each with Org and role), then the line about key documents. Numbered from 1.
-- **Matching** is against the brain only, by titles and aliases: `brain query --candidates "<the name>" --types area,project,org,person`, and for Domains, which `brain query` doesn't search, the `domain` notes of `brain index --json`. A match shows as `already in the brain` with nothing to say yes to, so a seeding run again after an interruption writes nothing twice.
-- **The source** is the setup's own owner-ruling source (`Setup: my work (owner ruling)`, `agent:<agent>/<YYYY-MM-DD>-setup-seeding`), holding the description and the preview's answers verbatim. Every seeded note lists it in `sources`.
-- **The publish** covers every seeded note and the setup's source in one round, whatever `settings.publish` says: the preview's yes covers it. It is the brain's first publication, so it needs no pull: its commands are in brain-setup references/seeding.md, section 3 step 5. Then each Project's Status is set on the new pages through the MCP under the same yes; a Domain gets no Type.
-- **Tasks and captures** are not part of seeding: a to-do or an idea in the description is offered after seeding, as an ordinary ramble item.
-- No session record, closing summary or `assistant` log line: brain-setup logs the step (`seeding`, with its counts).
-
+- **One list, one yes:** the user, Domains (only with two or more contexts; name and summary, no Type), Areas (with their Domain, and What to track only when the user said it), Projects (Area, a one-line purpose, the client Org), the people and Orgs they named, and the language. Numbered from 1. Nobody is asked for more names, and no document is asked for.
+- **Matching** is against the brain only, by titles and aliases: `brain query --candidates "<the name>" --types area,project,org,person`, and for Domains, which `brain query` doesn't search, the `domain` notes of `brain index --json`. A match shows as `already in your brain`, so a map begun again after an interruption writes nothing twice.
+- **The source** is the setup's own owner-ruling source (`Setup: my work (owner ruling)`, `agent:<agent>/<YYYY-MM-DD>-setup-seeding`), holding the user's words and their answers to the list verbatim. Every note of the map lists it in `sources`; one made from another AI's text also lists that text's own source.
+- **People are reviewed by the map's yes,** in one `review_notes` applied in the session, and each is in the `people` of the project they were named with. It is the one place where a new person doesn't stay a draft.
+- **Saved first, published later:** the notes are committed before Notion comes up. The publish covers all of them and the source in one round, whatever `settings.publish` says, under the same yes: its commands are in brain-setup references/notion.md, "5. The map, once, and look at it".
+- **Tasks and captures** are not part of the map: a to-do or an idea is offered as an ordinary ramble item once the private copy is made.
+- No session record, closing summary or `assistant` log line: brain-setup logs the step (`map`, with its counts).
