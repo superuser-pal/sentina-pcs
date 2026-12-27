@@ -96,6 +96,7 @@ export function decisionsOf(cli, brain) {
 }
 
 const ROUND = 5;
+const APPROVED_NOT_APPLIED = "(?! (?:que )?(?:ya )?(?:has |hab[ií]as |est[aá]n )?aprob[^.\\n]*apli[cq])";
 const NUMBER_WORDS = ["cero", "una", "dos", "tres", "cuatro", "cinco"];
 
 export const PHRASES = [
@@ -114,7 +115,7 @@ export const PHRASES = [
       ...decisions.flatMap(({ name, after }) => [[name, literal(name)], [`${name} → ${after}`, valueSaid(after)]]),
     ],
     exact: ({ decisions }) => [...(decisions.length > ROUND ? ["«más»"] : []), "«basta»"],
-    numbers: [{ of: "decisions", find: /(?<![\d.])(\d+) decisi(?:ones|[oó]n)/giu, only: ({ decisions }) => [String(decisions.length)] }],
+    numbers: [{ of: "decisions", find: new RegExp(`(?<![\\d.])(\\d+) decisi(?:ones|[oó]n)${APPROVED_NOT_APPLIED}`, "giu"), only: ({ decisions }) => [String(decisions.length)] }],
     question: { asks: /(?<!\p{L})a[).](?:.|\n)*(?<!\p{L})b[).]/u, never: /¿[^?]*(?:descart|rechaz|elimin|borr)[^?]*tod[oa]s[^?]*\?/iu },
   },
   {

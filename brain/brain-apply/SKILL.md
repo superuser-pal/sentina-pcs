@@ -37,7 +37,7 @@ Open the first round with one line: `<n> decisions wait. The first <k>, most imp
 - lettered options, the recommended one marked with one line on why;
 - answered with letters or in the user's own words.
 
-End the round with `Answer each (for example "1a, 2: March, 3 later"), or say "more" or "enough".` After the answers are applied (step 3), "more" asks the next round; "enough" stops, and the rest keeps waiting.
+End the round with `Answer each (for example "1a, 2: March, 3 later"), or say "enough".` Only when more decisions wait than this round asks, it ends `or say "more" or "enough".` After the answers are applied (step 3), "more" asks the next round; "enough" stops, and the rest keeps waiting.
 
 **Each kind of question:**
 

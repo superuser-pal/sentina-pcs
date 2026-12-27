@@ -190,6 +190,7 @@ A row that writes in `brain/` also rebuilds `.agents/skills/`. Two rows that cha
 | CC-727 | The rules-block trial and the language discussion move to 0.25.0 | this plan, decision 0187, `docs/roadmap.md` | before 0.24.0's first candidate |
 | CC-728 | A source's summary and digest are written in the brain's language, and the live test reads them right | `spec/language.md`, `spec/cli/schedule.md`, `src/commands/run-due.ts`, `brain/brain-query/references/writing.md`, `brain/brain-ingest/references/{sources,cli-inputs,task-document}.md`; `eval/e2e/`, `.github/workflows/speed.yml`; tests | before 0.24.0's second candidate |
 | CC-729 | A summary that repeats what you took out doesn't bring it back | `spec/cli/source-forget.md`, `spec/capture-and-review.md`, `brain/brain-apply/references/forget.md`, `brain/brain-ingest/references/sources.md`; `eval/e2e/`; tests | after CC-728; before 0.24.0's second candidate |
+| CC-751 | A scheduled catch-up doesn't give up on a refused command, and a round's last words are fixed in Spanish | `spec/cli.md`, `spec/cli/inputs.md`, `spec/capture-and-review.md`; `src/text/words.ts`; `brain/` (the unattended catch-up's reference, three of the ingest's, `brain-apply/SKILL.md`, the word list); `eval/e2e/`; tests | after CC-750; before 0.24.0's third candidate |
 
 **From the architecture review (CC-579, 2026-12-16):** AR-04 is CC-598; the Spanish part of AR-05 and AR-10 is CC-694 (labels) and CC-695 (default titles).
 
@@ -802,6 +803,21 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] The spec, `forget.md` and `sources.md` say that what repeats withdrawn content is left out, that only what is new is taken in, and that the user is told without repeating it and how to ask for it; none promises to find every repeat.
 - [ ] An answer with no «más» passes with five decisions or fewer and fails with six; one with no «basta» fails with both.
 - [ ] On a copy of the saved run, the changed check passes both saved replies of the Spanish words, and `rejudge.mjs` still fails the withdrawal.
+
+### CC-751 · A scheduled catch-up doesn't give up on a refused command, and a round's last words are fixed in Spanish · `in progress`
+**Release:** 0.24.0
+**Changelog:** A scheduled catch-up no longer gives up on a file from your drop folder because one command was refused, and it still publishes when a file couldn't be taken in. In Spanish, a round of decisions always ends with «basta», and offers «más» only when more decisions wait.
+**Live-only:** `r-scheduled-catch-up` passes in Claude Code on the next candidate: the drop-folder file is taken in, moved and published. `r-spanish-words-1` and `r-spanish-words-2` pass too: the round ends with «basta».
+**Found by:** three sessions on 0.24.0-rc.2. `r-scheduled-catch-up` put `shasum` in a call with allowed commands, as `sources.md` told it to hash the file; the call was refused, and it closed the file as failed and didn't publish, though `brain inputs list` had given it the file's key. The two sessions of the Spanish words said «más tarde» for "enough", which the word list didn't have (#893).
+**Output:**
+1. **The key comes from the program.** `spec/cli/inputs.md` §5.50.3 says it; `sources.md` and `cli-inputs.md` take it from `brain inputs list`. Only an attachment, which no listing holds, is still hashed by hand.
+2. **A refused command isn't a failed input, and a failed input never stops the publish:** `spec/cli.md` §6.1, `unattended.md` and `ledger.md`.
+3. **"Enough" is «basta»** in `words.ts` and the word list that a Spanish session reads. brain-apply offers "more" only when more decisions wait. The guides already use both words, so they don't change.
+4. **The live test** doesn't read approved changes that aren't applied yet as decisions that wait.
+**Acceptance:**
+- [ ] No file that `brain inputs list` gives is hashed with a shell command in the ingest's references, and `unattended.md` says what to do after a refusal and that the publish still runs.
+- [ ] `words-es.md` gives "enough" as «basta», and brain-apply offers "more" only when more decisions wait than the round asks.
+- [ ] "5 decisiones que ya aprobaste siguen sin aplicar" is no wrong number, and a wrong count of the decisions that wait still fails.
 
 ## 0.25.0 — From GitHub to your first answer, and the beta opens on it (decision 0163)
 

@@ -28,7 +28,7 @@ A document, a web page, then a pasted email:
 ```json
 { "notes": [
   { "type": "source", "title": "Acme website brief (document)", "file_date": "2026-12-04",
-    "frontmatter": { "source_key": "file:sha256:<64 hex of the file>", "kind": "document",
+    "frontmatter": { "source_key": "<the file's key in brain inputs list, file:sha256:…>", "kind": "document",
                      "file_name": "acme-website-brief.pdf", "converter": "claude-read claude-opus-5-5" },
     "body": "<the converted text, verbatim>" },
   { "type": "source", "title": "Acme launch update (document)", "file_date": "2026-12-06",
