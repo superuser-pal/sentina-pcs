@@ -801,7 +801,7 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 **Acceptance:**
 - [ ] The spec, `forget.md` and `sources.md` say that what repeats withdrawn content is left out, that only what is new is taken in, and that the user is told without repeating it and how to ask for it; none promises to find every repeat.
 - [ ] An answer with no «más» passes with five decisions or fewer and fails with six; one with no «basta» fails with both.
-- [ ] Judged again on a copy of the saved run, both sessions of the Spanish words pass and the withdrawal still fails.
+- [ ] On a copy of the saved run, the changed check passes both saved replies of the Spanish words, and `rejudge.mjs` still fails the withdrawal.
 
 ## 0.25.0 — From GitHub to your first answer, and the beta opens on it (decision 0163)
 
