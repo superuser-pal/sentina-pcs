@@ -19,7 +19,7 @@ Your brain is a folder on your computer. It knows what you tell it and the files
 ## What you need
 
 - A Mac with macOS 13.5 or later, or a PC with Windows 10 or later, with 1.2 GB free and an internet connection.
-- The Claude app or the ChatGPT app on that computer, signed in. Sentina PCS is free: you pay only for your Claude or ChatGPT plan.
+- The Claude app or the ChatGPT app on that computer, signed in. You need a Claude or ChatGPT plan. Sentina PCS is open source.
 - A Notion account and a GitHub account. Both have a free plan ([what Notion's holds](docs/setup.md#the-free-plans-limit)). If you don't have them yet, make them when your agent asks for them.
 
 <!-- place: free-plan-measure -->
