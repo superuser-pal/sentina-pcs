@@ -21,7 +21,7 @@ export const SKILL_SCENARIOS = {
   "brain-sync": ["sync-pull", "sync-push", "r-publish-without-pull", "r-brief-not-written", ...["lost-ack", "partial", "pagination", "edit-between"].flatMap((fault) => [`r-recovery-${fault}-attended`, `r-recovery-${fault}-unattended`])],
   "brain-to-questionnaire": ["r-questionnaire", "r-which-skill"],
   "brain-wait-what": ["r-wait-what", "r-which-skill"],
-  "brain-weekly-review": ["weekly", "r-scheduled-weekly", "r-spanish-weekly"],
+  "brain-weekly-review": ["weekly", "r-scheduled-weekly", "r-spanish-weekly", "r-first-weekly"],
   "brain-workflow": ["factory", "r-factory-session", "r-folder-where", "r-folder-settled"],
   "brain-workflow-adopt": ["r-adopt-notion-tasks"],
   "ultimate-assistant": ["r-review-propose"],

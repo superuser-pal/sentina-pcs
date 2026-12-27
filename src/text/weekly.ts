@@ -37,10 +37,27 @@ export const weeklyTexts = texts({
       const causes = [[why.cap, `over the run's limit of ${limit.max_judged}`], [why.time, `because its ${limit.minutes}-minute limit had passed`], [why.money, "because its spending limit was near"]].filter(([count]) => count !== 0);
       return `Partial: ${n} check${n === 1 ? "" : "s"} not done (${causes.map(([count, cause]) => (causes.length === 1 ? cause : `${count} ${cause}`)).join(", ")}); they come first next week.`;
     },
+    unread: {
+      checks: "what to check on your due questions", meetings: "your meetings", goals: "your goals",
+      databases: "the databases in your space", links: "some links between rows",
+    },
+    not_read: (parts: readonly string[]) => `Not read: ${parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`}. The rest of this review stands.`,
     runs: (parts: string, more: number) => `Scheduled runs: ${parts}${more > 0 ? `; and ${more} more` : ""}.`,
   },
   week: {
     in_short: (text: string) => `**${WEEKLY.in_short.en}:** ${text}`,
+    change_you_know: (change: string) => `**${WEEKLY.one_change_you_know.en}:** ${change}`,
+    dated: (link: string, date: string, draft: boolean) => `${link}, ${date}${draft ? " *(not reviewed)*" : ""}.`,
+    quiet_first: (tasksRead: boolean) => `**${WEEKLY.quiet_first_week.en}:** ${tasksRead ? "nothing changed in your notes or tasks." : "nothing changed in your notes. Your tasks weren't read."}`,
+    one_action: (action: string) => `**${WEEKLY.one_action_for_you.en}:** ${action}`,
+    action: {
+      row: (item: string, label: string, field: string, ready: string) => `${item}. In Notion, tick it below and set this row's ${field} to ${ready}: your next catch-up does it. Or do it now: say *${PHRASES.do_from_my_weekly_review(label).en}* in Claude Code or Codex.`,
+      answer: (item: string, label: string) => `${item}. Answer it now: say *${PHRASES.do_from_my_weekly_review(label).en}* in Claude Code or Codex.`,
+      waiting: `the first decision that waits for you. Say *${PHRASES.what_needs_my_decision.en}* in Claude Code or Codex.`,
+      task: (task: string, evidence: string) => `${task}: ${evidence}. Set its new date or its status on the task in Notion.`,
+      later: "none you have to take now; the items below can wait for your next session.",
+      none: "nothing this week.",
+    },
     done_task: (title: string, url: string, project: string | null, date: string) => `- [${title}](${url})${project === null ? "" : ` (${project})`}, done ${date}.`,
     done_project: (title: string, url: string, date: string) => `- [${title}](${url}) (project), Done ${date}.`,
     more_done: (n: number) => `${n} more done.`,
@@ -191,10 +208,27 @@ export const weeklyTexts = texts({
       const causas = [[why.cap, `por encima del límite de ${limit.max_judged} por revisión`], [why.time, `porque se acabó su límite de ${limit.minutes} min`], [why.money, "porque su límite de gasto estaba cerca"]].filter(([count]) => count !== 0);
       return `Parcial: ${n === 1 ? "quedó 1 comprobación" : `quedaron ${n} comprobaciones`} sin hacer (${causas.map(([count, causa]) => (causas.length === 1 ? causa : `${count} ${causa}`)).join(", ")}); irán primero la próxima semana.`;
     },
+    unread: {
+      checks: "qué comprobar en tus preguntas que vencen", meetings: "tus reuniones", goals: "tus objetivos",
+      databases: "las bases de datos de tu espacio", links: "algunos enlaces entre filas",
+    },
+    not_read: (parts) => `Sin leer: ${parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}`}. El resto de esta revisión vale.`,
     runs: (parts, more) => `Ejecuciones programadas: ${parts}${more > 0 ? `; y ${more} más` : ""}.`,
   },
   week: {
     in_short: (text) => `**${WEEKLY.in_short.es}:** ${text}`,
+    change_you_know: (change) => `**${WEEKLY.one_change_you_know.es}:** ${change}`,
+    dated: (link, date, draft) => `${link}, ${date}${draft ? " *(sin revisar)*" : ""}.`,
+    quiet_first: (tasksRead) => `**${WEEKLY.quiet_first_week.es}:** ${tasksRead ? "nada cambió en tus notas ni en tus tareas." : "nada cambió en tus notas. No se leyeron tus tareas."}`,
+    one_action: (action) => `**${WEEKLY.one_action_for_you.es}:** ${action}`,
+    action: {
+      row: (item, label, field, ready) => `${item}. En Notion, márcala abajo y cambia «${field}» de esta fila a ${ready}: se hace la próxima vez que te pongas al día. O hazla ahora: di *${PHRASES.do_from_my_weekly_review(label).es}* ${SESSION}.`,
+      answer: (item, label) => `${item}. Respóndela ahora: di *${PHRASES.do_from_my_weekly_review(label).es}* ${SESSION}.`,
+      waiting: `la primera decisión que te espera. Di *${PHRASES.what_needs_my_decision.es}* ${SESSION}.`,
+      task: (task, evidence) => `${task}: ${evidence}. Cambia su fecha o su estado en la propia tarea, en Notion.`,
+      later: "ninguna que tengas que hacer ahora; lo de abajo puede esperar a tu próxima sesión.",
+      none: "nada esta semana.",
+    },
     done_task: (title, url, project, date) => `- [${title}](${url})${project === null ? "" : ` (${project})`}, completada el ${date}.`,
     done_project: (title, url, date) => `- [${title}](${url}) (proyecto), completado el ${date}.`,
     more_done: (n) => (n === 1 ? "1 más completado." : `${n} más completados.`),
