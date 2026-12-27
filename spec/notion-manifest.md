@@ -25,7 +25,7 @@ Every database, property, option, page, view and section has a **key**: lower ca
 
 **Labels** are per language: `labels` maps a language code to the text Notion shows, `{ "en": "Key Facts" }`. `languages` at the top lists the codes every entry carries: `["en", "es"]` (0.24.0, CC-694). **A second language is a second label** (0144 §7): Español added `"es"` to `languages` and an `es` label to every entry, and changed no key, type, owner, writer or option list. A reader asks for a label in one language; English output never changes when another language is added (§6). Which language a space uses is `notion.language` ([language.md](language.md) §1), English when absent; §7 says how the program reads and writes a space that isn't in English.
 
-**Former labels.** `former` maps a language to the labels an entry had before a migration renamed it, newest first: `{ "en": ["Refresh"] }` on Documents · Refresh asked (its name before migration 0010). A reader that looks a property up by label also accepts a former one, so a renamed field keeps its key and its owner. A former label is never shown and never written.
+**Former labels.** `former` maps a language to the labels an entry had before a migration renamed it, newest first: `{ "en": ["Refresh"] }` on Documents · Refresh asked (its name before migration 0010). A reader that looks a property or a database up by label also accepts a former one, so a renamed field keeps its key and its owner. A former label is never shown and never written.
 
 ## 3. The format
 
@@ -54,7 +54,7 @@ Every database, property, option, page, view and section has a **key**: lower ca
 
 | Key | Meaning |
 |---|---|
-| `key`, `labels` | §2 |
+| `key`, `labels`, `former` | §2. `brain notion check` also knows a database by a former title: Skills was Habilidades in the first Spanish space |
 | `module` | `core` or the module it belongs to (spec/schema.md §12, docs/notion-space-design.md §1): `domains`, `orgs`, `documents`, `tasks`, `planning`, `factories` |
 | `mirrors` | the note type whose notes it mirrors (`area`, `reference`, …), when it mirrors one |
 | `snapshot` | `true` when a sync snapshot may carry its rows (spec/cli/sync-snapshot-format.md): the databases `sync plan` accepts, the retired ones included so their rows are recognized and ignored |

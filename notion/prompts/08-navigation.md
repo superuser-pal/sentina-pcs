@@ -9,7 +9,7 @@ On the page "System", create:
 1. A synced block "Tier 1 nav" containing one line of links: Home · Tasks · Meetings · Projects · Plan · Knowledge · Sort · Archive · How it works, Home linking the top page "Ultimate Brain", leaving out Tasks if there is no "Tasks" page and Plan if there is no "Plan" page. No colors or icons.
 2. One synced block per Space named "Tier 2 nav – <Space>", each listing that Space's view names as links, with its own icon and background color.
 
-Then on each Space page, "Sort" included, and on "Archive", place in a narrow left column: first a button "Home" with Notion's home icon, whose one action is Open page → the top page "Ultimate Brain"; then the "Tier 1 nav" synced block, a divider, then that Space's "Tier 2 nav" synced block. On the top page "Ultimate Brain", which is Home, place only "Tier 1 nav", in its left column below the "Domains" callout. Add a small plain-text label above each page's title with the page name.
+Then on each Space page, "Sort" included, and on "Archive", place in a narrow left column: first a button "Home" with Notion's home icon, whose one action is Open page → the top page "Ultimate Brain"; then the "Tier 1 nav" synced block, a divider, then that Space's "Tier 2 nav" synced block. On the top page "Ultimate Brain", which is Home, place only "Tier 1 nav", in its left column below the "Quick access" callout. Add a small plain-text label above each page's title with the page name.
 ```
 
 ## Verify

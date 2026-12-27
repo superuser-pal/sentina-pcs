@@ -268,9 +268,9 @@ test("each Spanish skill name finds its skill from the session, as its English n
   const session = readFileSync(join(NOTION, "..", "brain", "ultimate-assistant", "references", "brain-assistant-skills.md"), "utf8");
   const pairsRead = [...session.matchAll(/^\| (?!English)([^|]+) \| ([^|-][^|]*) \|$/gm)].map(([, en, es]) => [en, es]);
   assert.deepEqual(pairsRead, ENGLISH.map((skill, index) => [skill.name, SPANISH[index]!.name]));
-  assert.match(session, /`<product\.path>\/notion\/es\/brain-assistant\.md`, section \*\*Habilidades\*\*, with `\*\*Descripción:\*\*`/);
+  assert.match(session, /`<product\.path>\/notion\/es\/brain-assistant\.md`, section \*\*Skills\*\* too, with `\*\*Descripción:\*\*`/);
   assert.match(session, /whose title matches, in either language and whatever the space's/);
   const file = read("es/brain-assistant.md");
-  assert.match(file, /^## Habilidades$/m);
+  assert.match(file, /^## Skills$/m);
   for (const { name } of SPANISH) assert.match(file, new RegExp(`^### ${name}\\n\\*\\*Descripción:\\*\\* `, "m"), name);
 });

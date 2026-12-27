@@ -4,7 +4,7 @@ The user asks this session for one of Notion Brain Assistant's skills and gets t
 
 ## The one copy of each skill
 
-Each skill's text is in `<product.path>/notion/brain-assistant.md` (`brain status` gives `product.path`, the installed version), section **Skills**: one `### <Title>` per skill, its `**Description:**` line, then its text. For a Spanish space (`notion.language` is `es` in `brain config get notion`) it is in `<product.path>/notion/es/brain-assistant.md`, section **Habilidades**, with `**Descripción:**`: the same skills in the same order, with that space's names. The space decides which file, never the language the user speaks. Read only that file. Never read a skill's text from the user's Skills database in Notion: a page there may be edited, or another space's.
+Each skill's text is in `<product.path>/notion/brain-assistant.md` (`brain status` gives `product.path`, the installed version), section **Skills**: one `### <Title>` per skill, its `**Description:**` line, then its text. For a Spanish space (`notion.language` is `es` in `brain config get notion`) it is in `<product.path>/notion/es/brain-assistant.md`, section **Skills** too, with `**Descripción:**`: the same skills in the same order, with that space's names. The space decides which file, never the language the user speaks. Read only that file. Never read a skill's text from the user's Skills database in Notion: a page there may be edited, or another space's.
 
 ## Which skill
 
