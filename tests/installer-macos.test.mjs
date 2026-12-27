@@ -9,6 +9,7 @@ import { pathToFileURL } from "node:url";
 import { installerText, packagePin } from "../scripts/build-installer.mjs";
 import { protectedPlace } from "../src/lib/drop-folder.ts";
 import { installLine } from "../src/lib/install-line.ts";
+import { disableGitAutoMaintenance } from "./git-env.ts";
 
 const test = (name, run) => nodeTest(name, { skip: process.platform === "darwin" ? false : "the macOS install script runs on macOS only" }, run);
 const work = realpathSync(mkdtempSync(join(tmpdir(), "installer-")));
@@ -89,6 +90,7 @@ function account({ apple = true, brew = false, macos = "26.1" } = {}) {
   if (apple) writeFileSync(join(outside, "apple"), "");
   if (brew) program(join(outside, "opt/homebrew/bin/brew"), `printf '#!/bin/sh\\necho gh 2.0.0\\n' > "${outside}/opt/homebrew/bin/$2"; chmod +x "${outside}/opt/homebrew/bin/$2"`);
   const env = { HOME: home, PATH: "/an-old-path:/usr/bin:/bin", TMPDIR: work, UB_INSTALL_OUTSIDE: outside, UB_INSTALL_SYSTEM: system, GIT_CONFIG_NOSYSTEM: "1" };
+  disableGitAutoMaintenance(env);
   return { home, outside, env, folder: join(home, "Brain"), root: join(home, "Library/Application Support", NAME) };
 }
 const install = ({ env, folder }, file, ...args) => spawnSync("/bin/bash", [file, ...(args.length > 0 ? args : ["--brain", folder])], { cwd: folder, env, encoding: "utf8" });
