@@ -746,7 +746,7 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] In a session, in a scheduled catch-up, with `publish` `ask`, for an earlier week, for a text that isn't the brain's own render, and for a report withheld or kept on this computer, nothing is written and the row waits.
 - [ ] After a lost reply, or a page with part of its text, there is one row in Notion, the run isn't `complete`, and the next pull and apply link the row.
 
-### CC-727 · The rules-block trial and the language discussion move to 0.25.0 · `in progress`
+### CC-727 · The rules-block trial and the language discussion move to 0.25.0 · `done` (#889)
 **Release:** 0.24.0
 **Changelog:** development only: the shorter rules block and the discussion of how releases and languages are managed move to 0.25.0.
 **Output:** planning only. Decision [0187](../decisions/0187-the-rules-block-trial-and-the-language-discussion-move-to-0-25-0.md), with its "Amended by" line in 0181; CC-680 and CC-411, their table lines and sections, in 0.25.0; both releases' lines in `docs/roadmap.md`.
