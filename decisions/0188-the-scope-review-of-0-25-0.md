@@ -153,7 +153,7 @@ Also settled by Claude Code, and accepted by the merge.
 **Which sessions leave `core`** so that setup's fit in two hours. The author is asked with the measured times of 0.24.0's candidate (CC-617). It stops no row that can start now.
 
 ### 15. Releases, and the two languages
-CC-411's discussion, which 0116 §8 left open. CC-411 and CC-680, two rows of 0.24.0, are both in 0.25.0's scope by the author's word (CC-727's PR moves them).
+CC-411's discussion, which 0116 §8 left open. CC-411 and CC-680, two rows of 0.24.0, are both in 0.25.0's scope by the author's word ([0187](0187-the-rules-block-trial-and-the-language-discussion-move-to-0-25-0.md) moved them), and this answers what 0187 §2 asks.
 
 **Release notes are in English only,** in the changelog and on GitHub's release page. The author: "only english".
 
