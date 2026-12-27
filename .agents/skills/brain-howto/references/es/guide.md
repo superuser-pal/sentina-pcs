@@ -367,7 +367,7 @@ Abre su chat (Agentes → Notion Brain Assistant, o menciónalo con @ en una pá
 
 Notion Brain Assistant lee, y rellena esas propiedades cuando dices que sí; quien escribe lo que sabe el cerebro es tu agente, en Claude Code o Codex. Para llevar algo *al* cerebro, usa las frases de más abajo.
 
-**¿Vale la pena pagarlo?** Tu cerebro funciona sin Notion AI, y la configuración no te pregunta por ello. Cuando quieras saberlo, pregunta «¿me conviene pagar Notion AI?». Tu agente te da una sola recomendación según tu forma de trabajar, lo que cuesta ese día según la página de Notion, y la forma gratuita. Cuando ya respondiste, no vuelve a sacar el tema.
+**¿Vale la pena pagarlo?** Tu cerebro funciona sin Notion AI, y la configuración no te pregunta por ello. Cuando quieras saberlo, pregunta «¿me conviene pagar Notion AI?». Tu agente te dice qué haría por ti, lo que cuesta ese día según la página de Notion y la forma gratuita, y tú decides. Nunca saca el tema por su cuenta.
 
 ---
 

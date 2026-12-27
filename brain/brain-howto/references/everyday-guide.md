@@ -139,7 +139,7 @@ The weekly review itself is written by your agent ("weekly review", or every Mon
 | See what waits under the prompt | **“Show my brain in the status line.”** / **“Remove it.”** |
 | Take your context to ChatGPT or Claude | **“Make my context pack for ChatGPT”** (or **“for Claude”**). It names the file and the steps to upload it. In ChatGPT, delete the old file first. If you changed the old pack by hand, it asks before replacing it. |
 | Use your brain in Notion from the Claude or ChatGPT app, also on your phone | **“Give me the text for ChatGPT”** (or **“for Claude”**). You paste one text in the app, once. It asks the app to wait for your yes before each change, and can't force it to. |
-| Know whether Notion AI is worth paying for | **“Should I pay for Notion AI?”** One recommendation, and the free way. |
+| Know whether Notion AI is worth paying for | **“Should I pay for Notion AI?”** What it does, what it costs today, and the free way. You decide. |
 | Use your brain from Claude Desktop | Install the extension (full guide, **Your brain in Claude Desktop**), then say **“Switch on Claude Desktop.”** |
 | Change how a skill works, for your brain only | **“Change how catch-up works.”** An upgrade never overwrites your version; **“Show what changed in brain-catch-up”** compares it with the product's. |
 | Change the language the brain speaks to you in | **“Talk to me in Spanish.”** / **“Talk to me in English.”** The names in your Notion space stay as they are. With an English space and Spanish replies, Notion Brain Assistant may need one line more: see **Your language** in the [full guide](guide.md). |

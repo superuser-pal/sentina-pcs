@@ -1001,7 +1001,7 @@ Any Notion plan works, but a Free workspace can create only [a set number of blo
 
 **Only the brain creates a meeting's Tasks.** It creates them once, when it takes in a meeting you set Ready. If a notetaker (Granola, Fireflies or another) or an automation exports tasks into Notion, turn off its export to your brain's Tasks database, or each of those tasks would arrive twice ([Bringing meetings from another tool](meetings-from-other-tools.md#turn-off-the-tools-own-tasks)). Don't ask Notion AI to create Tasks from a meeting either. A task you create yourself stays yours.
 
-**Setup** has no step for Notion AI, and asks nothing about your plan. Ask "should I pay for Notion AI?" when you want to know: your agent gives you one recommendation for how you work, what it costs that day by Notion's own page, and the free way. Once you have answered, it doesn't bring it up again.
+**Setup** has no step for Notion AI, and asks nothing about your plan. Ask "should I pay for Notion AI?" when you want to know: your agent says what it would do for you, what it costs that day by Notion's own page, and the free way, and you decide. It never brings it up by itself.
 
 **How-to questions** go to your agent, with or without Notion Brain Assistant.
 

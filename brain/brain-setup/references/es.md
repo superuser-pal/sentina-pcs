@@ -469,7 +469,7 @@ A partir de ahora, escríbeme aquí cuando quieras:
 - trae algo: «Guarda esto en mi cerebro», con un archivo o unas notas
 - dime qué cambió: «El cliente lo pasó al 15 de mayo». Te enseño la fecha de antes y la nueva, y solo cambio algo si me dices que sí.
 
-Tus otras áreas y proyectos están aquí cuando los quieras. Todo esto funciona sin pagar Notion AI: eso lo puedes decidir más adelante.
+Tus otras áreas y proyectos están aquí cuando los quieras.
 ```
 
 - "I couldn't check your private copy." → No pude comprobar tu copia privada.
@@ -490,25 +490,17 @@ Tus otras áreas y proyectos están aquí cuando los quieras. Todo esto funciona
 
 ## notion-ai.md
 
-### Notion AI: is it worth paying for?
+### They show a need, and don't ask about Notion AI
+
+- "Say 'schedule my brain' and I set it up." → Di «programa mi cerebro» y lo preparo.
+
+### They ask whether to pay for it
 
 - "It costs <price>" → Cuesta <price> por persona al mes, según la página de Notion de hoy.
 - "I couldn't read the price now" → No pude leer el precio ahora: está en https://www.notion.com/pricing.
-- "I won't bring it up again." → No vuelvo a sacar el tema. Pregúntame cuando quieras.
-
-### Many online meetings
-
-- "How many online meetings" → ¿Cuántas reuniones en línea tienes en una semana normal?
-- "I'd wait. With <n> a week" → Yo esperaría. Con <n> a la semana, cuesta poco traer cada una aquí: pega lo que se dijo o arrastra el archivo, y yo escribo las notas. Notion AI las grabaría y escribiría las notas por ti, pero pagarías el plan Business de Notion todos los meses. <cost> Si tienes más reuniones más adelante, pregúntame otra vez.
-- "I'd try it for one month." → Yo lo probaría un mes. Con <n> a la semana, traer cada una a mano es mucho trabajo, y Notion AI te lo quita: graba la reunión y escribe las notas, y yo guardo lo que tú elijas. Viene con el plan Business de Notion. <cost> Si vuelves al plan gratuito, Notion limita lo que puedes añadir desde entonces. La forma gratuita sigue funcionando: pega lo que se dijo o arrastra el archivo, y yo escribo las notas. ¿Quieres probarlo?
-
-### From the phone
-
-- "I'd wait. Notion's own pages" → Yo esperaría. Las páginas de Notion no se ponen de acuerdo en si su IA responde en el teléfono, así que yo no pagaría por eso. Viene con el plan Business. <cost> Hay una forma gratuita: la aplicación de Claude o de ChatGPT en tu teléfono, que puede mirar tu cerebro en Notion. Las dos ven solo lo que está en Notion, no todo tu cerebro.
-
-### With the computer off
-
-- "I'd wait. Notion's AI can work" → Yo esperaría. La IA de Notion puede trabajar con tu equipo apagado, pero solo con lo que está en Notion, y nada entra en tu cerebro hasta que tu equipo se enciende otra vez. Viene con el plan Business. <cost> La forma gratuita: tu cerebro se pone al día solo cuando tu equipo está encendido. Di «programa mi cerebro» y lo preparo.
+- "Notion AI records an online meeting" → Notion AI graba una reunión en línea y escribe las notas por ti, y yo guardo lo que tú elijas. Viene con el plan Business de Notion. <cost> Si más adelante vuelves al plan gratuito, Notion limita lo que puedes añadir desde entonces. La forma gratuita: pega lo que se dijo o arrastra el archivo, y yo escribo las notas. Tú decides, y tu cerebro funciona igual de las dos formas.
+- "Notion's own pages" → Las páginas de Notion no se ponen de acuerdo en si su IA responde en el teléfono, así que no te lo puedo prometer. Viene con el plan Business de Notion. <cost> La forma gratuita: la aplicación de Claude o de ChatGPT en tu teléfono, que puede mirar tu cerebro en Notion. Las dos ven solo lo que está en Notion, no todo tu cerebro. Tú decides.
+- "Notion's AI can work" → La IA de Notion puede trabajar con tu equipo apagado, pero solo con lo que está en Notion, y nada entra en tu cerebro hasta que tu equipo se enciende otra vez. Viene con el plan Business de Notion. <cost> La forma gratuita: tu cerebro se pone al día solo cuando tu equipo está encendido. Tú decides.
 
 ## report.md
 

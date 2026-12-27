@@ -17,12 +17,11 @@ From now on, write to me here whenever you like:
 - bring something: "Save this in my brain", with a file or some notes
 - tell me what changed: "The client moved it to 15 May". I show you the old date and the new one before I change it.
 
-Your other areas and projects are here when you want them. All of this works without paying for Notion AI: you can decide on that later.
+Your other areas and projects are here when you want them.
 ```
 
 - **Each line only if it is true now:** what isn't in Notion isn't said to be there, and a private copy you couldn't check is "I couldn't check your private copy."
 - **The examples** use a name and a date of theirs.
-- **Leave out the last sentence,** the one on Notion AI, when `brain log find notion-ai` has a line: they decided already.
 - **A quiet check that failed** is one line after the list, with its fix as a question: "One thing to look at: Robin Vale is there twice. Shall I join the two?"
 
 ## 2. After the end, one at a time

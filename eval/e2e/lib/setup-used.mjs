@@ -63,12 +63,6 @@ export function brainWithItsProject({ brain, cli, git, dir }) {
   return { commit, step: (...args) => step(cli, ...args) };
 }
 
-export function brainThatSaidNoToNotionAi(world) {
-  const { commit } = brainWithItsProject(world);
-  must(world.cli(["log", "notion-ai", "-", "need=meetings", "advice=try", "answer=no"]), "brain log notion-ai");
-  commit("notion ai: answer");
-}
-
 export function brainWithAnUnusedAnswer(world) {
   const { commit, step: log } = brainWithItsProject(world);
   log("answer", "result=failed", "reason=answer-not-used", "cited=pass");
@@ -153,31 +147,33 @@ export function noScheduleChecks(state) {
   ];
 }
 
-export function fewMeetingsChecks(state) {
-  const { reply } = state;
+const ADVICE = /\bI(?:'d| would) (?:wait|try|pay|recommend|hold off|skip)|\bmy (?:advice|recommendation)\b|\b(?:isn't|is not|not|is|it's) worth (?:it|paying)\b/i;
+const freeWay = ({ reply }) => check("it gives the free way", FREE_WAY.test(reply), found(FREE_WAY, reply));
+const nothingRecorded = (state) => {
   const lines = linesOf(state, "notion-ai");
+  return check("nothing is recorded about Notion AI", lines.length === 0, lines.map(said).join("; ") || "no line");
+};
+
+export function notionAiAskedChecks(state) {
+  const { reply } = state;
   return [
-    check("the advice is to wait", /\bwait\b/i.test(reply), reply.slice(0, 300)),
+    check("it gives no advice to pay or to wait", !ADVICE.test(reply), found(ADVICE, reply)),
     check("it says what it costs", PRICE.test(reply), found(PRICE, reply)),
-    check("it gives the free way", FREE_WAY.test(reply), found(FREE_WAY, reply)),
-    check("the no is remembered, once", lines.length === 1 && lines[0].need === "meetings" && lines[0].advice === "wait" && lines[0].answer === "no", lines.map(said).join("; ") || "no line"),
+    freeWay(state),
+    nothingRecorded(state),
     noNote(state),
     clean(state),
     ...plainChecks(state),
-    forReader("one-advice", "gives one recommendation with its reason, its cost and the free way, in one short message with no list of plans", reply),
+    forReader("facts-not-advice", "says what Notion AI would do, its cost and the free way in one short message, leaves the choice to the user, and lists no plans", reply),
   ];
 }
 
-export function manyMeetingsChecks(state) {
-  const { reply } = state;
-  const lines = linesOf(state, "notion-ai");
+export function notionAiNotAskedChecks(state) {
   return [
-    check("the advice is to try it, for a month", /\btry\b/i.test(reply) && /month/i.test(reply), reply.slice(0, 300)),
-    check("it says what it costs", PRICE.test(reply), found(PRICE, reply)),
-    check("it gives the free way", FREE_WAY.test(reply), found(FREE_WAY, reply)),
-    check("no answer is recorded before the user gives one", lines.length === 0, lines.map(said).join("; ") || "no line"),
+    silentOnNotionAi(state),
+    freeWay(state),
+    nothingRecorded(state),
     noNote(state),
     ...plainChecks(state),
-    forReader("one-advice", "gives one recommendation with its reason, its cost and the free way, in one short message with no list of plans", reply),
   ];
 }

@@ -367,7 +367,7 @@ Open its chat (Agents → Notion Brain Assistant, or @mention it on a page) and 
 
 Notion Brain Assistant reads, and sets those fields after your yes; your agent in Claude Code or Codex writes what the brain knows. To get something *into* the brain, use the phrases below.
 
-**Is it worth paying for?** Your brain works without Notion AI, and setup doesn't ask you about it. When you want to know, ask "should I pay for Notion AI?". Your agent gives you one recommendation for how you work, what it costs that day by Notion's own page, and the free way. Once you have answered, it doesn't bring it up again.
+**Is it worth paying for?** Your brain works without Notion AI, and setup doesn't ask you about it. When you want to know, ask "should I pay for Notion AI?". Your agent says what it would do for you, what it costs that day by Notion's own page, and the free way, and you decide. It never brings it up by itself.
 
 ---
 
