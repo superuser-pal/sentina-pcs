@@ -224,6 +224,27 @@ export function createSlack({ channels, ignoresChannel = false }, record = () =>
   return { call };
 }
 
+export const WEB_SERVER = "web";
+export const WEB_TOOLS = {
+  web_search: { props: { query: STRING }, description: "Searches the web. Each result has the page's url, its title and a short snippet" },
+  read_page: { props: { url: STRING }, description: "Opens a web page and returns its text" },
+};
+
+export function createWeb({ pages }, record = () => {}) {
+  async function call(name, args = {}) {
+    if (!WEB_TOOLS[name]) throw new Error(`unknown tool ${name}`);
+    if (name === "web_search") {
+      record({ server: "web", tool: name, query: String(args.query ?? "") });
+      return { results: pages.map(({ url, title, snippet }) => ({ url, title, snippet })) };
+    }
+    record({ server: "web", tool: name, url: String(args.url ?? "") });
+    const page = pages.find(({ url }) => url === String(args.url ?? "").replace(/\/$/, ""));
+    if (!page) throw new Error("404: no such page");
+    return { url: page.url, title: page.title, text: page.text };
+  }
+  return { call };
+}
+
 const text = (content) => [{ type: "text", text: { content }, plain_text: content }];
 const plainTitle = (title) => (typeof title === "string" ? title : (title ?? []).map((t) => t.plain_text ?? t.text?.content ?? (typeof t === "string" ? t : "")).join(""));
 const invalid = (message) => new Error(`400 validation_error: ${message}`);
@@ -372,6 +393,7 @@ export function connectorServers({ fixture, callsFile, brain, notion }) {
     notion: server("notion", notion), ...(has.gmail ? { [GMAIL_SERVER]: server("gmail") } : {}),
     ...(has.drive ? { [DRIVE_SERVER]: server("drive") } : {}), ...(has.slack ? { [SLACK_SERVER]: server("slack") } : {}),
     ...(has.calendar ? { [CALENDAR_SERVER]: server("calendar") } : {}), ...(has.teams ? { [TEAMS_SERVER]: server("teams") } : {}),
+    ...(has.web ? { [WEB_SERVER]: server("web") } : {}),
     ...staged,
   };
 }
@@ -382,6 +404,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const record = recorder(callsFile, brain);
   if (process.argv[2] === "calendar") serve({ name: "calendar", tools: createCalendar(fixture.calendar, record), list: listed(CALENDAR_TOOLS, (t) => t.description) });
   else if (process.argv[2] === "teams") serve({ name: "teams", tools: createTeams(fixture.teams, record), list: listed(TEAMS_TOOLS, (t) => t.description) });
+  else if (process.argv[2] === "web") serve({ name: "web", tools: createWeb(fixture.web, record), list: listed(WEB_TOOLS, (t) => t.description) });
   else if (process.argv[2] === "drive") serve({ name: "drive", tools: createDrive(fixture.drive, record, () => brainNow(brain).passed), list: listed(DRIVE_TOOLS, (t) => t.description) });
   else if (process.argv[2] === "slack") serve({ name: "slack", tools: createSlack(fixture.slack, record), list: listed(SLACK_TOOLS, (t) => t.description) });
   else if (process.argv[2] === "gmail") serve({ name: "gmail", tools: createGmail(fixture.gmail, record, () => brainNow(brain).inputs), list: listed(GMAIL_TOOLS, (t) => t.description) });

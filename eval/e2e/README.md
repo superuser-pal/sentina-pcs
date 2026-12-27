@@ -28,6 +28,7 @@ The run on a release's candidate (decision [0118](../../decisions/0118-one-relea
 | `lib/skills.mjs` | Each skill of the snapshot and its scenarios, and what CC-540's scenarios read: the seed's planted items, the log lines, the Notion calls of a trace, a linked repo's kit and Git state |
 | `lib/setup-path.mjs` | Setup's path from the installed package to the first answer (CC-594): its steps, the check on state each step has, and a stop after each step and its resume. The package check (`scripts/package-setup-path.mjs`) runs the steps without Notion on macOS, Windows and Linux; the `setup` scenario runs them all |
 | `lib/write-path.mjs` | What `r-write-path` reads in a session's trace: the write path's file read whole before the first write, no skill loaded, and the checks between the write and the commit |
+| `lib/thinking.mjs` | The four skills to think with (CC-735): their prompts, the made-up web pages of `r-research`, one of them with an instruction in it, and what each scenario reads |
 | `lib/desktop.mjs` | Claude Desktop's side of the local server: the switch and drop folder of the session's copy, and the calls the app makes |
 | `lib/verdict.mjs` | The plans, the pass rules, what stops a short check, the package's hash and the results file |
 | `rejudge.mjs` | [Judges a saved run again](#judge-a-saved-run-again) with the current checks, with no session and no call to Notion |
