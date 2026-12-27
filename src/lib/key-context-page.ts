@@ -1,4 +1,5 @@
 import { carriedText, namesIn } from "./carried-text.ts";
+import { citedIn, newestOf } from "./cited.ts";
 import { isRecord } from "./input.ts";
 import { keyRules, selectKeyLayer, type KeyNote } from "./key-layer.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
@@ -32,6 +33,8 @@ export function keyContextPage(workspace: Workspace, loaded: Loaded): KeyContext
   const mayLeave = (note: Note): boolean => !local.has(note.id) && nothingRestricted(note, exclusions);
   const open = notes.filter(mayLeave).map(local.strip);
   const byId = new Map(open.map((note) => [note.id, note]));
+  const shown = citedIn(open);
+  const held = citedIn(notes.filter((note) => !mayLeave(note)));
   const carried = carriedText(root, notes.map((note) => note.path), notes.filter((note) => !mayLeave(note)).map((note) => note.path), namesIn(root));
   const layer = selectKeyLayer(open, () => true, config, carried);
   const ownerId = isRecord(config.owner) && typeof config.owner.person === "string" ? config.owner.person : null;
@@ -52,7 +55,7 @@ export function keyContextPage(workspace: Workspace, loaded: Loaded): KeyContext
   };
   const inLayer = new Set(layer.people.map((person) => person.id));
   const others = open.filter((note) => note.type === "person" && live(note) && note.id !== ownerId && !inLayer.has(note.id));
-  const cameWithTheMap = (note: Note): boolean => note.attributes.lifecycle === "reviewed" && sourcesOf(note).some((id) => { const source = byId.get(id); return source !== undefined && mapsOwn(source); });
+  const cameWithTheMap = (note: Note): boolean => note.attributes.lifecycle === "reviewed" && sourcesOf(note).flatMap(shown).some(mapsOwn);
   const people = [...layer.people, ...others.filter(cameWithTheMap).map((note) => ({ ...keyNote(note), role: roleOf(note), projects: [] as KeyNote[] }))
     .sort((left, right) => compareCodePoints(left.title, right.title) || compareCodePoints(left.id, right.id))];
   const inProjects = new Set(layer.projects.map((project) => project.id));
@@ -88,7 +91,8 @@ export function keyContextPage(workspace: Workspace, loaded: Loaded): KeyContext
   return { title: say.title, body, generatedFrom: [...named].sort(compareCodePoints), hasMap: layer.areas.length + layer.projects.length + otherProjects > 0 };
 
   function originOf(source: string): string | undefined {
-    const note = byId.get(source);
+    const note = newestOf(shown(source));
+    if (note === undefined && held(source).length > 0) return undefined;
     if (note !== undefined && mapsOwn(note)) {
       named.add(note.id);
       const key = String(note.attributes.source_key);

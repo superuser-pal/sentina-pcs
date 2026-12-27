@@ -58,8 +58,7 @@ const person = (id: string, title: string, role: string, sources: string[] = [MA
   type: "person", id, title, frontmatter: { summary: `${title}.`, sources, facts: { role }, timeline: [{ field: "role", value: role, from: "2027-01-10", learned: "2027-01-10", source: sources[0], assessment: "accepted" }], ...more }, body: `${title}.\n`,
 });
 
-async function map(dir: string): Promise<void> {
-  const sources = ["src-7a2b3c4d"];
+async function map(dir: string, sources = ["src-7a2b3c4d"]): Promise<void> {
   await noteNew(dir, [
     { type: "source", id: "src-7a2b3c4d", title: "Setup: my work (owner ruling)", file_date: "2027-01-10", frontmatter: { source_key: MAP, kind: "note", summary: "What the user said." }, body: "I run a studio.\n" },
     person("per-4k7m2q9x", "Rosa Vidal", "Ceramist", sources),
@@ -154,6 +153,36 @@ test("with a map and nothing else the page is whole: every part, the map's peopl
   assert.doesNotMatch(body, /error|warning|missing:|None|undefined|null/i);
   assert.equal((await run(dir, ["lint"])).data.errors ?? 0, 0);
   assert.equal((await views(dir)).data.page.url, url(500));
+});
+
+for (const [form, sources] of [["ids", ["src-7a2b3c4d"]], ["source keys", [MAP]]] as const) {
+  test(`a map whose notes list their source by ${form} says what came with it and names its people (schema.md §1, key-layer.md §5.55.3)`, async (context) => {
+    const dir = await newBrain(context);
+    await map(dir, [...sources]);
+    await views(dir);
+    const file = await text(dir);
+    assert.match(file, /^- What you told your agent for your map, 10 Jan 2027: Rosa Vidal, Health, Studio, Website relaunch, Ana Ríos, Luis Peña$/m);
+    assert.match(file, /^- \[Luis Peña\]/m, "a person in no active project is named, not counted");
+    assert.doesNotMatch(file, /A session with your agent|other person/);
+    assert.match(file, /^generated_from: .*src-7a2b3c4d/m);
+  });
+}
+
+test("a source that stays on the computer is neither named nor dated, listed by id or by key", async (context) => {
+  const dir = await newBrain(context);
+  await map(dir);
+  const key = "agent:claude-code/2027-01-12-kiln";
+  await noteNew(dir, [
+    { type: "source", id: "src-5d2n8v4c", title: "Kiln notes", file_date: "2027-01-12", frontmatter: { source_key: key, kind: "note", summary: "x" }, body: "Kiln.\n" },
+    { type: "area", id: "area-4m7c4h8n", title: "Garden", frontmatter: { summary: "Beds.", sources: ["src-5d2n8v4c"] }, body: "Beds.\n" },
+    { type: "area", id: "area-5m7c4h8n", title: "Workshop", frontmatter: { summary: "Tools.", sources: [key] }, body: "Tools.\n" },
+  ]);
+  const source = join(dir, "sources/text/2027-01-12-kiln-notes.md");
+  await writeFile(source, (await readFile(source, "utf8")).replace(/^(id: .+)$/m, "$1\nreach: local"));
+  await views(dir);
+  const file = await text(dir);
+  assert.match(file, /^- .+: Garden, Workshop$/m);
+  assert.doesNotMatch(file, /Kiln|kiln|12 Jan 2027|A session with your agent/);
 });
 
 test("in Spanish the page, its title and the row's name are Spanish (language.md)", async (context) => {
