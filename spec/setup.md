@@ -12,7 +12,7 @@ How this file fits: it holds the whole first-time setup of a new user: what the 
 3. **The drop folder and the notes' language** stay lines of the user's part of the brain's `AGENTS.md`: `Drop folder: <path>` and `Language: <name>`; `brain status` reads the first (§4).
 4. **The template version** is the number of the last Notion migration the template includes. The published template's number is kept in one place, [notion/TEMPLATE.md](../notion/TEMPLATE.md); a space's own is the one its top page shows. `brain upgrade` names the migrations with a higher number (§9).
 
-**The user's choice of 2026-11-11** (asked through the coordinator during CC-191): seeded People are written `draft`, like every new person, since `brain note new` writes a person as `draft` (§8.2).
+**The user's choice of 2026-11-11** (asked through the coordinator during CC-191): seeded People are written `draft`, like every new person, since `brain note new` writes a person as `draft` (§8.2). **Changed for 0.25.0 by the user's answer of 2026-12-27 (decision 0188):** the people in the agreed first map become `reviewed` with the map's yes, only in that map (§19.3); people found later still start as drafts.
 
 **Calls taken in this contract** (confirmed by the coordinator on 2026-11-10): a module key absent from a present `modules` block keeps its old default, so only the template's block turns Documents, Reports and Tasks on and existing brains are unchanged (schema §12); `status`'s human setup line shows only while setup is unfinished (cli.md §5.2); 0079 (merged in #289) is followed where it touches setup (§6.3, §10.1).
 
@@ -424,7 +424,7 @@ The new style applies from the agent's next reply. A request made in a linked fo
 ### 8.2 The writes, after the yes
 
 - **The description is a source.** The user's description and the preview's answers, verbatim, are kept as one owner-ruling source note (0031, as brain-connect-notion's identities step does): `title` `Setup: my work (owner ruling)`, `source_key` `agent:<agent>/<date>-setup-seeding`. Every seeded note lists it in `sources`, and each role is a `facts.role` with a timeline entry citing it (schema §5).
-- **Order:** Orgs, Domains (and `brain modules on domains` when there are any), Areas, Projects, People, so each relation names an existing id. Each with `brain note new`; `lifecycle: reviewed` for Domains, Areas, Projects and Orgs (0070). People are written `draft`, like every new person (cli.md §5.5): they are published as Draft, so the first meeting matches them, and the user marks them Reviewed in Notion when they like (the user's choice of 2026-11-11, asked through the coordinator during CC-191).
+- **Order:** Orgs, Domains (and `brain modules on domains` when there are any), Areas, Projects, People, so each relation names an existing id. Each with `brain note new`; `lifecycle: reviewed` for Domains, Areas, Projects and Orgs (0070). People are written `draft`, like every new person (cli.md §5.5): they are published as Draft, so the first meeting matches them, and the user marks them Reviewed in Notion when they like (the user's choice of 2026-11-11, asked through the coordinator during CC-191). **From 0.25.0** the people of the agreed first map are `reviewed` instead (§19.3, 0188).
 - Then `brain index`, `brain views`, `brain lint`, one commit (`setup: seed my work`), and **one publish** of every seeded note (`brain sync render --first --ids …`, then `--pending` until no relation is left, cli.md §5.14.4; the MCP, `brain sync record`, commit): the preview's yes covers this publish, whatever `settings.publish` says.
 - **Home in a duplicate of the template (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §2; 0.19.0 and 0.18.0, 0113 §10, before it).** The template's Home is its top page, in one layout for Domains on and off, and its left column starts with a Domains callout holding only the line "Put shortcuts to your Domains or Areas here: type @ and pick the page." (docs/notion-space-design.md §5, §10). So seeding's report ends with one by-hand line, with Domains on or off: "On Home, add a shortcut to each of your Domains or Areas in the Domains callout: type @ and pick its page." In a duplicate of a 0.19.0 template (`notion.template_version` below `"0033"`) the callout still links the Example Domain, which setup moved to the trash, so the line ends ", in place of the Example one." "Turn on domains" later says the line too. 0.19.0's lines were: Domains on, "On Home, put a link to each of your Domains in the Domains callout, in place of the Example one."; Domains off, "On Home, delete the Domains callout." (0.18.0's lines were: Domains on, "On Home, delete the tabs Areas and Projects: your Domains tab replaces them."; Domains off, "On Home, ignore or delete the Domains tab.") Nothing checks it.
 - `brain log setup - step=seeding result=done notes=<n> documents=<n>`.
@@ -616,6 +616,8 @@ The user says **"fix my backup"** (or the session offers it, after `brain status
 
 ## 17. Your Notion token, for the workspace's owner (0.22.0, decision [0169](../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md))
 
+**From 0.25.0:** asked after setup ends, and only after a yes to the schedule (§19.7, 0188), in place of step 4c. The question, the steps and what is never done stay.
+
 The brain's program reads Notion and writes its properties with a token of the user's own, kept in the computer's secure store (cli.md §5.57); the agent keeps its own connection for page bodies, templates and every question. Only a workspace's owner can make the integration that gives the token. So setup asks once, and everyone else keeps today's path, where the agent does both through its connection (0015 as amended).
 
 **When:** step 4c, right after "Connect the brain to Notion" (the check reads the databases step 4 stored), once. The skill asks only when `brain status`'s `setup.recorded["notion-token"]` is `null` and `notion_token.name` is `null`; a brain with either is never asked again. "Set up my Notion token" asks it again at any time.
@@ -637,6 +639,8 @@ The brain's program reads Notion and writes its properties with a token of the u
 What the two settings mean and who reads them is [language.md](language.md) §1. This section says how setup asks, what it gives and what it writes. **An English setup sees no change:** the same questions, the same files opened, no key written.
 
 ### 18.1 The language, asked once
+
+**From 0.25.0:** the question is a line of the map's preview (§19.3), in place of item 5 of the settings screen; the map's yes is the screen's yes below.
 
 - **Item 5 of the settings screen is the one question.** `Español`, in any spelling and in either language, writes the line `Language: Español` and `settings.language` `es`. Another language writes the `Language:` line only, as before 0.24.0. Someone who names two languages, one to be spoken to in and one for the notes, gets each as said.
 - **A `Language:` line that was already there and is kept as shown** writes nothing: on such a brain the offer of §18.4 is the question.
@@ -681,7 +685,7 @@ A brain whose `Language:` line names Spanish, with no `settings.language` and no
 
 ## 19. The new setup: from a new folder to an answer you use (0.25.0, decision [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §4 to §9)
 
-Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain status`), CC-609 ("What your brain knows"), CC-610 (choosing what goes in) and CC-611 (the skills' words). It holds for Claude Code and Codex, for macOS and Windows, and in English and Spanish (0163 §1): where the two systems differ, the rule says so. Rules marked **Proposed** are not in a decision yet and wait for the owner (§19.12).
+Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain status`), CC-609 ("What your brain knows"), CC-610 (choosing what goes in) and CC-611 (the skills' words). It holds for Claude Code and Codex, for macOS and Windows, and in English and Spanish (0163 §1): where the two systems differ, the rule says so. What 0163 left open is settled by decision 0188 (CC-730), cited where each rule is.
 
 **What it replaces, from 0.25.0:** the order of §2, the resume of §3, the count, `next` and "finished" of §5, the settings screen as a step (§7), the description and the preview of §8.1, the documents of §8.3, and the four checks that ended setup (§10). **What stays, called from here:** the connection and its checks (§6.2, §6.5, §9), the writes of §8.2, the creation of the backup (§7) and its words (§15), the schedule's question (§7, item 12), the token's steps (§17), the language rules (§18), the report (§12), and the by-hand checks of §6.3 and §6.4 when the user asks for them.
 
@@ -710,7 +714,7 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 - **In that chat any first message goes on with setup** (0163 §4): there is no phrase to remember. A session opened in the brain's folder reads `brain status`, and while `setup.finished` is `false` it goes on from `setup.next`. When the message asks for something, that goes first (§19.8). "Set up my brain" keeps working. A scheduled run and a session in a linked folder never start or continue setup.
 - **Setup speaks the language of that first message** (§18.1; 0163 §1). The language isn't a question of its own: it is a line of the map's preview (§19.3).
 
-**Where the "Brain" folder goes. Proposed** (from [0185](../decisions/0185-new-files-go-to-a-folder-no-system-protects-and-a-folder-that-does-not-answer-stops-nothing.md), Consequences: a brain in a folder macOS protects hangs its scheduled runs):
+**Where the "Brain" folder goes** (0188, from [0185](../decisions/0185-new-files-go-to-a-folder-no-system-protects-and-a-folder-that-does-not-answer-stops-nothing.md), Consequences: a brain in a folder macOS protects hangs its scheduled runs):
 - **The default is `Brain` in the user's home folder,** `~/Brain` on macOS and `C:\Users\<name>\Brain` on Windows. The prompt, the README and the guides name that place, never Documents or the Desktop.
 - **On macOS, when the open folder is in a protected place** (`drop_folder.protected`'s list, cli/status.md §5.2: Documents, Desktop, Downloads, iCloud Drive, an app's cloud folder, another disk), nothing is written there. Setup says which place it is and why it matters in one sentence, and asks one question: may it make the brain in `~/Brain` instead? On the yes the script makes it there, and the ready message says to open **that** folder in place of "this same folder". When `~/Brain` exists and isn't empty, it proposes `~/Brain-2`, and so on. On a no it stops, with nothing made. The folder the user had opened is left as it is.
 - **A brain that is already in a protected place,** from an earlier version or made by hand, is not moved and goes on with setup. Only the schedule waits: when it comes up (§19.7), setup says that a scheduled run may never start from there and installs none (`schedule result=failed reason=folder-protected`). A schedule already installed is left alone.
@@ -722,19 +726,23 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 
 **The preview.** One numbered list, corrected as in §8.1 step 3 and agreed **once** (0163 §5):
 - **You:** the name the user goes by, their role when they said it, and any other name or work email they appear under. This is the identities question (0037) as a line to correct, and it is what `identities` records. An email nobody gave isn't asked for.
-- **Areas and Projects** (0163 §5). **Domains only for two or more contexts.** The people and organisations the user named come with them, written as §8.2 says; nobody is asked for more names. An Area's What to track (§11) shows only when the user said what matters in it.
+- **Areas and Projects** (0163 §5). **Domains only for two or more contexts.** The people and organisations the user named come with them; nobody is asked for more names. An Area's What to track (§11) shows only when the user said what matters in it.
 - **Language:** "I'll speak to you in Spanish and write your notes in Spanish" (§18.1).
 - An item that comes from another AI's text says so on its line (0163 §5).
 
-**The writes, after the yes,** are §8.2's, with the source's title and key as they are there. They are saved and committed before anything is asked about Notion, so a user who stops here keeps the map. The usual settings (§7's defaults) are written with them, without a screen. **Proposed:** the settings screen is no longer a step; one line says "I used the usual settings; say 'show my settings' to see or change them".
+**The writes, after the yes,** are §8.2's, with the source's title and key as they are there. They are saved and committed before anything is asked about Notion (0188), so a user who stops here keeps the map. The usual settings (§7's defaults) are written with them, without a screen: the settings screen is no longer a step and opens only when asked for (0188). One line says "I used the usual settings; say 'show my settings' to see or change them".
+
+**The people in the agreed first map become `reviewed` with its yes** (the user's answer of 2026-12-27; 0188): they named them and agreed the list. `brain note new` writes each as a draft, as always, and the map's yes then approves one `review_notes` that lists them, as a part's yes does at ingest (capture-and-review §7.3). A person shown as already in the brain is on that list too. Each is written in the `people` of the project they were named with.
+- **Only in that map.** People found later, in a meeting, a document or a later change to the map, start as drafts.
+- **A map agreed on an earlier version** isn't asked again (§19.10), so its people stay as they are.
 
 **Then Notion.** The template is duplicated, the agent is connected and the databases are stored, as §6.2, §6.5, §9 and §18.2 to §18.3 say. **Whether anyone else can edit the space** (CC-704, §4) is asked here, before anything is published, so nobody's map appears in a shared space by surprise; the step is done without that answer. A space that already holds Areas or Projects is read first, and a name that is there is shown as already there and never made twice (§8.1 step 4).
 
 **The map is published once** under the yes already given (§8.2), and then read back. Only that read writes `map-shown`. The user gets the link to **"What your brain knows"** (0163 §5).
 
-**"What your brain knows"** is a page in Notion, linked from Home, with no new database (0163 §5). Its content is the brain's key context, by the one selection of cli/pack.md §5.48.1, with the user's own line and where each thing came from added. That selection takes in only `reviewed` people of an active project, and §8.2 writes people as drafts, so today's rules would leave out everyone the map just named (§19.12, choice 7). Its parts, in this order: who you are; your Areas; your Projects; people; your rules; where each thing came from. Its layout, its refresh and its migration are CC-609's contract.
+**"What your brain knows"** is a page in Notion, linked from Home, with no new database (0163 §5). Its content is the brain's key context, by the one selection of cli/pack.md §5.48.1, with the user's own line and where each thing came from added. That selection takes in only `reviewed` people of an active project, which is why the map's people are written as they are (above). Its parts, in this order: who you are; your Areas; your Projects; people; your rules; where each thing came from. Its layout, its refresh and its migration are CC-609's contract.
 - **The user corrects it by telling the agent** (0163 §5), and the page says so. Nothing written on it in Notion is read back in 0.25.0.
-- **OPEN, for the owner:** whether it is a row in Documents or a page of its own. Recommended: a row in Documents (§19.12, choice 1). Nothing else in this section depends on the answer.
+- **It is a row in Documents** (0188), so it is published, read back, withheld after an exclusion and rolled back as a report already is. While the Documents module is off it isn't published, and the session shows it when asked.
 
 **Filled or not started** (0163 §5, §8). Every part has one of two states, and "not started" is never shown as an error, a warning or something missing:
 
@@ -750,7 +758,7 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 - **It comes right after the map,** in these words or close to them: "let's keep a private copy so you never lose this" (0163 §6). The GitHub sign-in is part of this step and of no earlier one. The user reads "private copy" or "backup" and no Git word (§15.1).
 - **How:** the sign-in, then "Creating the backup" (§7), with its privacy check and its first send. `backup result=done` is written only when `gh` said the copy is private **and** the send succeeded, in that session. Otherwise `result=failed` with `gh-signed-out`, `remote-failed`, `remote-public` or `push-failed` (§12.2).
 - **Until it works, setup says that the brain is on this computer only, and loads nothing more** (0163 §6). Loading is taking in anything besides the map: a file, a meeting, an Inbox row, a pasted text, a capture, a connected app's item. The map can still be corrected, shown and asked about.
-- **The check is made again** before the first load of every session until setup ends: the copy is private, and the last send reached it. When the check can't be made (no network), nothing is loaded either, and setup says "I couldn't check your private copy", not that it failed. **Proposed:** the decision says "until it works", and this reads a copy nobody could check as not yet working.
+- **The check is made again** before the first load of every session until setup ends: the copy is private, and the last send reached it. When the check can't be made (no network), nothing is loaded either, and setup says "I couldn't check your private copy", not that it failed: a copy nobody could check counts as not yet working (0188).
 - **A request that this holds back** gets one sentence with the reason and the one step that frees it, and what the user asked for is taken up again right after.
 - **After setup ends** the rule ends with it, and today's backup warnings go on (cli/status.md §5.2).
 
@@ -784,8 +792,8 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 
 - **`finished` is written as soon as step 6 is done** (0163 §8), before anything else is offered, so a user who leaves then has finished. One message says it: what they have now, and that the other Areas and Projects are there when they want them.
 - **The setup report** (§12) is offered next. Its answer is a second `finished` line with `report=sent` or `report=declined`, and a set answer is never asked again (CC-594).
-- **The schedule. Proposed:** offered right after the report, once, as step 8's one question in plain words (§7 item 12), with the weekly spending limit (CC-716), the guided sign-in, the test run and the end checklist (CC-600). A no is kept. With no answer, the brain's own later offer (`schedule-offer`) is the only other time.
-- **The Notion token. Proposed:** asked (§17) only after a yes to the schedule, since a scheduled run is what gains most from it and it needs a terminal. Otherwise it waits for "set up my Notion token", and nothing mentions it.
+- **The schedule** (0188) is offered right after the report, once, as step 8's one question in plain words (§7 item 12), with the weekly spending limit (CC-716), the guided sign-in, the test run and the end checklist (CC-600). A no is kept. With no answer, the brain's own later offer (`schedule-offer`) is the only other time.
+- **The Notion token** (0188) is asked about (§17) only after a yes to the schedule, since a scheduled run is what gains most from it and it needs a terminal. Otherwise it waits for "set up my Notion token", and nothing mentions it.
 
 ### 19.8 Coming back (0163 §9)
 
@@ -858,15 +866,3 @@ During setup, each thing brought in says where it is. These are the only words f
 ### 19.11 New `setup` lines and reason codes
 
 `map` (`from=<list>` of `told`, `pasted`, `document`, with `areas=<n> projects=<n> domains=<n>`), `map-shown`, `backup`, `project` (§19.5) and `answer` (§19.6), with §4.1's form and its rule: no name, path, id or text. From 0.25.0 `prerequisites` has no `credits` or `meetings`, and `settings`, `seeding` and `first-value` are read and no longer written. New reason codes: `answer-not-used`, `no-cited-answer`, and `folder-protected` (§19.2). The report (§12.1) shows the six steps, with an earlier version's lines under the step they are read as.
-
-### 19.12 Choices for the owner
-
-| # | The choice | Recommended | The other way, and what it costs |
-|---|---|---|---|
-| 1 | "What your brain knows": a row in Documents, or a page of its own | **A row in Documents,** linked from Home. It is published, read back, withheld after an exclusion and rolled back as a report already is. It isn't published while Documents is off, and the session shows it then | A page outside every database: cleaner on Home and there without Documents, but it needs a new id in `brain.json`, its own publish and its own way back |
-| 2 | The open folder is in a place macOS protects (§19.2) | **Write nothing there and make `~/Brain`,** after one question | Go on there and warn: one step fewer now, and a schedule that may hang later |
-| 3 | The order inside the first wow (§19.3) | **The map is agreed and saved, then Notion is connected** to show it | Notion first: the map appears at once, after ten minutes of connecting with nothing of the user's in sight |
-| 4 | The settings screen (§19.3) | **On request only,** with the usual settings written | Keep it as a step: 13 items to read before the first result |
-| 5 | The schedule and the Notion token (§19.7) | **After the end,** the token only with a yes to the schedule | Inside setup, as today: a terminal before the user has an answer. Changes when 0169's question is asked, so it needs the owner's yes |
-| 6 | The private copy can't be checked (§19.4) | **Nothing is loaded** until it can | Load on the last good check: works offline, and a copy made public since then would receive the files |
-| 7 | The people named in the map (§19.3) | **`reviewed` with the map's yes:** the user named them and agreed the list, so they show on "What your brain knows" | Drafts, as the user's choice of 2026-11-11 has it: the page then shows no people until each one is marked Reviewed |
