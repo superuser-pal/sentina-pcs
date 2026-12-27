@@ -73,9 +73,12 @@ test("the connect step's writes are taken for every database the test space has 
   const space = { databases: placeholderDatabases(), templateVersion: "0033", reach: async () => true };
   const { path } = make({ space })();
   await path.acts.configure();
+  await path.acts.map();
   await path.acts.connect();
   assert.deepEqual(failing(await path.checks.connect()), []);
-  assert.equal((await path.status()).setup.next, "owner_person");
+  const { steps, next } = (await path.status()).setup;
+  assert.equal(next, "notion");
+  assert.deepEqual(steps.find(({ step }) => step === "notion").open, ["map-shown"], "storing ids shows no map: only a session that read it back says so");
 });
 
 test("stopped after each step and resumed, setup ends with one note, one declined schedule, nothing scheduled and one declined report", async () => {
