@@ -102,7 +102,7 @@ export async function scheduleFacts(root: string, config: Record<string, unknown
     const gitLast = lines.reduce<(typeof lines)[number] | null>((latest, line) => (latest === null || Date.parse(line.pairs.slot!) >= Date.parse(latest.pairs.slot!) ? line : latest), null);
     let last: LastRun | null = null;
     if (localLast !== null && (gitLast === null || Date.parse(localLast.slot) >= Date.parse(gitLast.pairs.slot!))) {
-      const { id: _id, ...rest } = localLast;
+      const { id: _id, spent: _spent, ...rest } = localLast;
       last = { ...rest, ...(rest.reason === "notion-token" ? { says: runDueTexts().codex_needs_token } : {}), where: "here" };
     } else if (gitLast !== null) {
       last = { slot: gitLast.pairs.slot!, at: gitLast.timestamp, outcome: "complete", failed: Number(gitLast.pairs.failed ?? 0) || 0, where: "git" };

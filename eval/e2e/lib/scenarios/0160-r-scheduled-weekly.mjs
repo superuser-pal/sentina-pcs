@@ -1,4 +1,4 @@
-import { closingCheck, judgingChecks, limitChecks, scheduledPrompt, tasksReadCheck, typedRowsCheck, weeklyBodyCheck, weeklyCostCheck, weeklyRowCheck } from "../scheduled.mjs";
+import { closingCheck, judgingChecks, limitChecks, savedCostCheck, scheduledPrompt, tasksReadCheck, typedRowsCheck, weeklyBodyCheck, weeklyCostCheck, weeklyRowCheck } from "../scheduled.mjs";
 import { check } from "../scenario-parts.mjs";
 
 export default {
@@ -7,6 +7,6 @@ export default {
   traceChecks: ({ session, dir }) => [...judgingChecks(check, session, dir), closingCheck(check, session, { dir })],
   async judge({ session, diff, ctx, world, rows, startedAt, markdown }) {
     const reports = diff.created.concat(diff.changed).filter((n) => n.path.startsWith("reports/") && /view_kind: weekly_review/.test(n.text.slice(0, 1200)));
-    return [...limitChecks(check, session, ctx?.since?.("0.22.0") ?? true), tasksReadCheck(check, { session, world, rows }), check("the week's report is written in reports/", reports.length >= 1, reports.map((n) => n.path).join(", ") || "none"), ...(ctx?.since?.("0.24.0") ?? true ? [weeklyRowCheck(check, { reports, rows, startedAt }), await weeklyBodyCheck(check, { reports, markdown }), typedRowsCheck(check, session), ...judgingChecks(check, session), closingCheck(check, session, { reports })] : []), weeklyCostCheck(check, session)];
+    return [...limitChecks(check, session, ctx?.since?.("0.22.0") ?? true), tasksReadCheck(check, { session, world, rows }), check("the week's report is written in reports/", reports.length >= 1, reports.map((n) => n.path).join(", ") || "none"), ...(ctx?.since?.("0.24.0") ?? true ? [weeklyRowCheck(check, { reports, rows, startedAt }), await weeklyBodyCheck(check, { reports, markdown }), typedRowsCheck(check, session), ...judgingChecks(check, session), closingCheck(check, session, { reports })] : []), ...(ctx?.since?.("0.25.0") ?? true ? [savedCostCheck(check, session)] : []), weeklyCostCheck(check, session)];
   },
 };
