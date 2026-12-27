@@ -58,7 +58,7 @@ On Windows, the same command from PowerShell, with `$env:NOTION_TOKEN = "…"` f
 | `--agents` | `claude,codex` (default), or one of them; the plan `short` runs `claude` and refuses `codex`, and `core` takes each session's agent from its list |
 | `--plan` | `core` for a release's live test; `once-rerun` (default), `full`, or another named cut: see "Repeats and the budget" |
 | `--pairs` | with `--plan core`: the sessions to run in place of the list, `<scenario>/<agent>,…`, for a later candidate or a patch |
-| `--limit` | minutes after which the run stops by itself. `core` has 120, and the option can only lower it; the run refuses to start when the sessions' expected time doesn't fit. Another plan has no limit unless you give one |
+| `--limit` | minutes after which the run stops by itself. `core` has 120, and the option can only lower it; the run refuses to start when the sessions' expected time, with `setup-copy`'s when it runs, doesn't fit. Another plan has no limit unless you give one |
 | `--scenarios`, `--only` | a subset by id, or by kind (`none`, `case`, `agent`); the results list only what ran. With `--plan short`, `--scenarios` names what a later candidate reruns, and every scenario without a model runs with them |
 | `--jobs` | question and trust sessions at once (default 3); Notion sessions always run one at a time |
 | `--timeout` | seconds per session (default 1200); a scenario with its own `timeout` gets the longer of the two: `catch-up-unattended` 3600, `weekly` 2400 (CC-447) |
@@ -66,7 +66,7 @@ On Windows, the same command from PowerShell, with `$env:NOTION_TOKEN = "…"` f
 | `--anchor` | the seed's day (default today, in this machine's zone) |
 | `--break` | the planted break (below); runs the scenarios without a model only |
 | `--memory-native` | also run memory-0.12's native harness on these cases (`all`, or ids), reported only |
-| `--setup-copy` | also run `setup-copy`, setup's path and checks on a fresh duplicate of the published template (0118 §7) |
+| `--setup-copy <folder>` | also run `setup-copy`, setup's path and checks on a fresh duplicate of the published template (0118 §7). The folder is the copy's own state folder, made without a write to Notion: `node eval/reference-brain/reset.mjs --root <the copy's top page id> --state <a new folder> --find`. The run refuses to start when it is missing, or names the kept test space or one of its databases. With `--plan core` it runs beside the sessions, the list's or `--pairs`', and counts as `setup_copy_minutes` of `core.json` |
 | `--no-space` | with `--only case`: a partial run of the Git-only scenarios, which never touches Notion |
 | `--keep-world` | keep each session's copy of the brain |
 | `--after` | a later candidate of the same release, or the same candidate after a fix outside the package: the last candidate's run folder. It reruns the scenarios without a model (on a new package only), those named with `--touched` and those that failed or didn't finish there (a scenario with `blocking: false` that failed is carried, not run again), and carries every other verdict with the candidate it passed on (decision 0135; [docs/releasing.md](../../docs/releasing.md#step-4), which gives the record's shape). Not with `--plan short`, `--scenarios`, `--only`, `--break` or `--no-space` |
@@ -81,10 +81,10 @@ The run exits 0 when every scenario passes, 1 when one fails, is incomplete or t
 ### Rehearse it first
 
 ```sh
-node eval/e2e/rehearse.mjs --package <version | file.tgz> [--pairs <scenario>/<agent>,…]
+node eval/e2e/rehearse.mjs --package <version | file.tgz> [--pairs <scenario>/<agent>,…] [--setup-copy]
 ```
 
-It installs the package, builds the reference brain and runs each session's preparation, the runner's own code, against a made-up Notion. It needs no token and starts no agent. It prints a line per session, `ok` or `FAIL` with the error, then the time the live test will take. Exit 0 means that every preparation works. It reads nothing about how an agent behaves, or about what the real Notion answers differently.
+It installs the package, builds the reference brain and runs each session's preparation, the runner's own code, against a made-up Notion. It needs no token and starts no agent. It prints a line per session, `ok` or `FAIL` with the error, then the time the live test will take, with `setup-copy`'s minutes when `--setup-copy` is given, and whether it fits. The copy itself is not rehearsed. Exit 0 means that every preparation works. It reads nothing about how an agent behaves, or about what the real Notion answers differently.
 
 ## Before it starts
 
@@ -105,7 +105,7 @@ It installs the package, builds the reference brain and runs each session's prep
 | `sync-push` | no model | `brain sync render --changed` selects nothing; from 0.20.0 with `--preview`, since it publishes nothing |
 | `connect` | agent, in the brain | setup's connect step on a brain with no database ids (each `""`, as a fresh brain's brain.json has them): each database and the template version stored, no row written |
 | `setup` | no model, from 0.23.0 | setup's path in a new brain the installed package makes, in its own folder: the installation, the first step (`brain init`, the Git identity), an agreed map of one Area and one Project with the usual settings, the connection to the test space through its existing connection (the space's database ids and template version stored, each stored database read through the guard), a private copy (a local one) that holds every commit, a first capture with its drop folder, a first answer that finds it and ends setup, the setup report declined on a second `finished` line (`report=declined`, which `brain status` gives as `setup.report`), and the schedule declined (0.25.0's order, spec/setup.md §19.1; to 0.24.x, §2's). It never logs `map-shown`, since no session reads the map back, so `next` stays `notion` until setup ends, and is then `null`. Each step has a check on state that fails when the step did nothing. Then once more for each step: setup stopped after it, `brain status` names where it resumes, a second `brain init` and a capture sent again are refused, and the resumed setup passes every check with one note, one declined schedule, nothing scheduled and one `finished` line with the report's answer. It writes nothing to Notion. The agent's own connect step is `connect`'s |
-| `setup-copy` | no model | the same path and the same checks, run with `--setup-copy`, when the release changes setup (0118 §7) |
+| `setup-copy` | no model | the same path and the same checks on the databases of the fresh copy, run with `--setup-copy`, when the release changes setup (0118 §7). It fails when a stored database is the kept test space's, or isn't inside the copy: a guard of its own reads each one from the copy's top page. Its calls are in `setup-copy-calls.log` in `--out` |
 | `ingest-meetings`, `-documents`, `-captures`, `-changed`, `-clean` | agent, in the brain | one input pack each, unattended, on a brain that publishes (`settings.publish: auto`): its `must_cause` from `expected.json`, its rows Done, and nothing restricted anywhere |
 | `catch-up-attended` | agent | "Catch up.": nothing written to the brain or Notion before the answers |
 | `catch-up-unattended` | agent | "catch up unattended": every pack's questions, rows, duplicates and restricted text; from 0.19.0, no area's read written; from 0.20.0, its ledger complete and the log line with the ledger's counts (CC-513). Its copy of the brain sets `settings.unattended.max_inputs` to every Meetings and Inbox row of the seed plus every repo file (`prep: "every-input"`), so one run can take every waiting input (the default 10 can't, CC-470). In Codex it is **reported until 0.23.0** (`blockingSince: { codex: "0.23.0" }`, 0144 §5: Codex's unattended runs gate 0.23.0's functional test, CC-552); in Claude Code it blocks |
