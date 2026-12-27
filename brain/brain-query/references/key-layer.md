@@ -1,8 +1,10 @@
-# "Show my key layer", «muestra lo esencial»
+# "Show my key context", «muestra lo esencial»
 
-The Spanish phrase means the key layer only on its own. With a subject («muestra lo esencial de Acme») it is a question: answer it from the notes.
+"Show my key layer", its earlier name, asks for the same. Say key context.
 
-The key layer is the small part of the brain that every context pack and Claude Desktop start from: the user's rules, the memories that hold everywhere, the current Areas and projects, and the people on them. New material never enters it by itself.
+The Spanish phrase means the key context only on its own. With a subject («muestra lo esencial de Acme») it is a question: answer it from the notes.
+
+The key context is the small part of the brain that every context pack and Claude Desktop start from: the user's rules, the memories that hold everywhere, the current Areas and projects, and the people on them. New material never enters it by itself.
 
 1. `brain recall --key-layer --brain <brain> --json`, in the brain repo. Show it **whole**, in its order: the rules, the memories, the Areas, the projects, the people. Say how many are `withheld`, never which.
 2. **Then what the checks found,** each `text` as it is, numbered. With none, say so in one line.

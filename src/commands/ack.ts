@@ -35,11 +35,8 @@ export const ackCommand: Command = {
       return { data: { key, removed }, human: removed ? ackTexts().speaks(key) : ackTexts().not_acknowledged(key) };
     }
 
-    if (neverAcknowledged(key)) {
-      const said = ackTexts();
-      const fixes: Readonly<Record<string, string>> = said.never;
-      throw new BrainError("NOT_ACKNOWLEDGEABLE", said.refused(key, fixes[key.split(":")[0]!] ?? said.no_silence));
-    }
+    const never = neverAcknowledged(key);
+    if (never && key !== "agent-sign-in") throw refusal(key);
     const snapshot = args.options["tasks-schema"] as string | undefined;
     const schema = snapshot === undefined ? undefined : await readJsonInput(snapshot, "ack");
     const tasksNote = snapshot === undefined ? null : inLanguage("en", () => tasksStatusNote(config, schema, now));
@@ -49,6 +46,7 @@ export const ackCommand: Command = {
       ...(environment.hostname === undefined ? {} : { host: environment.hostname }),
     });
     const warning = all.find((candidate) => candidate.key === key);
+    if (never) throw refusal(key, warning?.message);
     if (warning === undefined) throw new BrainError("UNKNOWN_WARNING", `No current warning has the key ${key}: brain status --json lists them`);
     const current = new Set(all.map((candidate) => candidate.key));
     const kept = Object.fromEntries(Object.entries(acknowledged).filter(([name]) => current.has(name)));
@@ -58,6 +56,12 @@ export const ackCommand: Command = {
     return { data: { key, fingerprint: warning.fingerprint, at }, human: ackTexts().noted(key) };
   },
 };
+
+function refusal(key: string, current?: string): BrainError {
+  const said = ackTexts();
+  const fixes: Readonly<Record<string, string>> = said.never;
+  return new BrainError("NOT_ACKNOWLEDGEABLE", said.refused(key, current ?? fixes[key.split(":")[0]!] ?? said.no_silence));
+}
 
 async function write(root: string, config: Record<string, unknown>, acknowledged: Record<string, { fingerprint: string; at: string }>): Promise<void> {
   const next: Record<string, unknown> = { ...config };

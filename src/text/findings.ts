@@ -248,8 +248,8 @@ export const findingsTexts = texts({
     person_quiet: (person: string, days: number) => `No meeting or note with ${person} for ${count(days, "day")}.`,
     memory_old: (memory: string, date: string) => `You approved "${memory}" on ${date}: still true?`,
     counts: (areas: number, projects: number, people: number, rules: number, memories: number) => [count(areas, "Area"), count(projects, "project"), count(people, "person", "people"), count(rules, "rule"), count(memories, "memory", "memories")].join(", "),
-    unreadable: "Key layer: couldn't be read.",
-    line: (counts: string, checks: string) => `Key layer: ${counts}${checks === "" ? "" : `; ${checks}: say "show my key layer"`}.`,
+    unreadable: "Key context: couldn't be read.",
+    line: (counts: string, checks: string) => `Key context: ${counts}${checks === "" ? "" : `; ${checks}: say "${PHRASES.show_my_key_context.en}"`}.`,
   },
   layer_checks: {
     "project-ended": (n: number) => count(n, "ended project still in it", "ended projects still in it"),
@@ -457,7 +457,7 @@ export const findingsTexts = texts({
     memory_old: (memory, date) => `Aprobaste «${memory}» el ${date}: ¿sigue siendo cierto?`,
     counts: (areas, projects, people, rules, memories) => [count(areas, "área"), count(projects, "proyecto"), count(people, "persona"), count(rules, "regla"), count(memories, "memoria")].join(", "),
     unreadable: "Lo esencial: no se pudo leer.",
-    line: (counts, checks) => `Lo esencial: ${counts}${checks === "" ? "" : `; ${checks}: di «${PHRASES.show_my_key_layer.es}»`}.`,
+    line: (counts, checks) => `Lo esencial: ${counts}${checks === "" ? "" : `; ${checks}: di «${PHRASES.show_my_key_context.es}»`}.`,
   },
   layer_checks: {
     "project-ended": (n) => count(n, "proyecto terminado que sigue ahí", "proyectos terminados que siguen ahí"),
