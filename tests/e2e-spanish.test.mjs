@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { composedChecks, inEnglish, inSpanish, weeklyProseChecks } from "../eval/e2e/lib/spanish-text.mjs";
-import { answersIn, decisionsOf, NOTE, PHRASES, phraseChecks, readyForWords, ROW_FILE, rowBody, rowChecks, spanishRow, wordsChecks, wordsPrompt } from "../eval/e2e/lib/spanish.mjs";
+import { composedChecks, inEnglish, inSpanish, seedSummaries, weeklyProseChecks } from "../eval/e2e/lib/spanish-text.mjs";
+import { answersIn, decisionsOf, NOTE, PHRASES, phraseChecks, readyForWords, ROW_FILE, rowBody, rowChecks, spanishRow, speakSpanishSinceLastSync, wordsChecks, wordsPrompt } from "../eval/e2e/lib/spanish.mjs";
 import { worldAt } from "../eval/memory-0.12/native/lib/world.mjs";
 import { writeBrain } from "../eval/reference-brain/make-brain.mjs";
 import { WEEKLY } from "../src/text/words.ts";
@@ -132,6 +132,35 @@ test("what the agent composed for brain fails when it is in English, a quote or 
   assert.equal(wrong(source("The quote for the harbour, with its price.")), 1);
   assert.equal(wrong(GOOD, proposal("The launch moved to February, said at the meeting.")), 1);
   assert.equal(wrong(), 1, "a run that wrote nothing proves nothing");
+});
+
+test("a Summary taken in from Notion as you wrote it isn't the agent's text, and the same page with other words is (CC-728)", () => {
+  const page = "00000000-0000-4000-8000-000000000001", yours = "Quotes and renews the studio's servers.";
+  const summaries = seedSummaries({ records: { "per:otto": { key: "per:otto", properties: { Summary: { value: yours } } }, "per:none": { key: "per:none", properties: {} } }, state: { map: { "per:otto": { page: page.replaceAll("-", "") } } } });
+  const person = (summary, notion = page) => ({ path: "knowledge/people/otto.md", text: `---\nid: per-1\nnotion: ${notion}\nsummary: ${summary}\n---\n` });
+  const spanish = { path: "sources/files/a.md", text: "---\nid: src-1\nsummary: La oferta para el puerto, con su precio.\n---\n" };
+  const wrong = (...created) => failed(composedChecks(check, { created }, summaries)).length;
+  assert.equal(wrong(spanish, person(yours)), 0);
+  assert.equal(wrong(spanish, person("Quotes the servers and renews them for the studio.")), 1, "the agent's words on a page of yours");
+  assert.equal(wrong(spanish, person(yours, "00000000-0000-4000-8000-000000000002")), 1, "your words on another page");
+  assert.equal(wrong(spanish, { path: "sources/notion/a.md", text: `---\nid: src-2\nnotion: ${page}\ndigest: ${yours}\n---\n` }), 1, "a digest is always the agent's");
+  assert.equal(wrong(person(yours)), 1, "a run that composed nothing proves nothing");
+});
+
+test("the scheduled catch-up starts with its briefs already in Spanish, so it publishes only the briefs it changes (CC-728)", POSIX, (t) => {
+  const { out, brain, git, cli } = referenceBrain(t);
+  const briefsToSend = () => cli(["sync", "render", "--changed", "--preview"]).json.data.items.filter(({ sections }) => sections !== null).map(({ id }) => id);
+  const before = briefsToSend();
+  const recorded = speakSpanishSinceLastSync({ brain, cli, git, dir: out });
+  assert.ok(recorded.length > 20, `${recorded.length} briefs`);
+  assert.equal(JSON.parse(readFileSync(join(brain, "brain.json"), "utf8")).settings.language, "es");
+  assert.match(readFileSync(join(brain, "areas/briefs/client-work.md"), "utf8"), /^## Proyectos$/m);
+  assert.deepEqual([before, briefsToSend(), cli(["views"]).json.data.written], [[], [], []]);
+  assert.deepEqual([git(["status", "--porcelain"]), existsSync(join(brain, "_runs", "sync.json"))], ["", false]);
+  const project = join(brain, "projects/quill-newsletter-tool/project.md");
+  writeFileSync(project, readFileSync(project, "utf8").replace(/^title: .*$/m, "title: Quill, renamed"));
+  cli(["views"]);
+  assert.ok(briefsToSend().length > 0, "a brief the run changes is still sent");
 });
 
 test("the week's prose fails when one of its three parts, a label or a mark is in English", () => {
