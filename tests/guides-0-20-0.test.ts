@@ -29,12 +29,10 @@ const TRIGGERS = [
   "report this problem",
 ];
 
-test("each feature of 0.20.0 is in the README, the setup guide and the skills' guides by the same words", async () => {
+test("each feature of 0.20.0 is in the setup guide and the skills' guides by the same words", async () => {
   const skills = (await Promise.all(FORK_GUIDES.map(read))).join("\n").toLowerCase();
-  const readme = (await read("README.md")).toLowerCase();
   const setup = (await read("docs/setup.md")).toLowerCase();
   for (const trigger of TRIGGERS.map((words) => words.toLowerCase())) {
-    assert.ok(readme.includes(trigger), `README: ${trigger}`);
     assert.ok(setup.includes(trigger), `docs/setup.md: ${trigger}`);
     assert.ok(skills.includes(trigger), `the skills' guides: ${trigger}`);
   }
@@ -46,12 +44,10 @@ test("the README and the setup guide name Outlook and Excel only as what isn't r
   }
 });
 
-test("each feature of 0.21.0 is in the README, the setup guide and the skills' guides by the same words", async () => {
+test("each feature of 0.21.0 is in the setup guide and the skills' guides by the same words", async () => {
   const skills = (await Promise.all(FORK_GUIDES.map(read))).join("\n").toLowerCase();
-  const readme = (await read("README.md")).toLowerCase();
   const setup = (await read("docs/setup.md")).toLowerCase();
   for (const trigger of ["pull my Teams channel", "bring in my Google Calendar For the brain", "pull my calendar", "switch on Claude Desktop", "show my captures", "keep this one on my computer", "change how catch-up works", "show what changed in brain-catch-up"].map((words) => words.toLowerCase())) {
-    assert.ok(readme.includes(trigger), `README: ${trigger}`);
     assert.ok(setup.includes(trigger), `docs/setup.md: ${trigger}`);
     assert.ok(skills.includes(trigger), `the skills' guides: ${trigger}`);
   }
@@ -66,14 +62,13 @@ test("the setup guide says what isn't proven or undone: the extension by hand on
   assert.match(local, /Another note can still name its subject in its own words\./);
 });
 
-test("the README and the setup guide give the Drive folder and the Slack channel as 0.21.0's, by the same words", async () => {
-  const [readme, setup] = await Promise.all(["README.md", "docs/setup.md"].map(read)) as [string, string];
+test("the setup guide gives the Drive folder and the Slack channel as 0.21.0's, by the same words", async () => {
+  const setup = await read("docs/setup.md");
   for (const trigger of ["bring in my Drive folder For the brain", "pull my Drive folder", "bring in my Slack channel for-the-brain", "pull my Slack channel"]) {
-    assert.ok(readme.includes(trigger) && setup.includes(trigger), trigger);
+    assert.ok(setup.includes(trigger), trigger);
   }
-  for (const line of readme.split("\n").filter((line) => /Google Drive|Slack channel/.test(line))) assert.match(line, /from 0\.21\.0/, line);
   for (const title of ["### Files in a Google Drive folder", "### Messages you forward to a Slack channel"]) assert.match(setup.slice(setup.indexOf(title)), /^### .+\n\nFrom 0\.21\.0\./, title);
-  assert.doesNotMatch(`${readme}${setup}`, /save[sd]? (?:a )?(?:Slack )?(?:items|messages) in Slack/i);
+  assert.doesNotMatch(setup, /save[sd]? (?:a )?(?:Slack )?(?:items|messages) in Slack/i);
 });
 
 test("going back before 0.20.0 removes the schedule first, then goes back, then installs it again", async () => {

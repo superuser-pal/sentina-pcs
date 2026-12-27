@@ -32,7 +32,7 @@ const under = (folder: string, kind: RegExp): string[] => readdirSync(join(ROOT,
   .map((entry) => join(entry.parentPath, entry.name).slice(ROOT.length + 1).replaceAll("\\", "/"));
 
 const READ_BY_A_USER = [
-  "README.md", "PRIVACY.md", "docs/setup.md", "docs/chatgpt.md", "docs/meetings-from-other-tools.md", "docs/notion-space-design.md",
+  "README.md", "docs/es/README.md", "PRIVACY.md", "docs/setup.md", "docs/chatgpt.md", "docs/meetings-from-other-tools.md", "docs/notion-space-design.md",
   ...under("brain", /\.md$/), ...under("notion", /\.(?:md|json)$/), ...under("templates", /\.md$/), ...under("src", /\.ts$/),
 ].sort();
 const read = (path: string): string => readFileSync(join(ROOT, path), "utf8").replaceAll("\r\n", "\n");

@@ -22,7 +22,7 @@ The contract for the new name: what changes, what stays, and how an installed pr
 | `description` in `package.json` | The same line |
 | The local server's `title`, and the extension's `display_name` | `{product}` |
 | What the package gives | The `brain` command only. The old package also gives a command with its own name; the new one doesn't |
-| Said once, in `docs/setup.md`, for people who already have a brain | `{product} (formerly Ultimate Brain)` |
+| Said once, in `docs/setup.md` and in the release page's opening (`docs/github-page.md`), for people who already have a brain | `{product} (formerly Ultimate Brain)` |
 
 Where the publisher and the product now have one name, the sentence is written again, not replaced: `PRIVACY.md`'s first lines and `docs/vision.md`.
 
@@ -147,7 +147,7 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 | `guides` | `docs/`, `PRIVACY.md`, `spec/`, `templates/`, `AGENTS.md`, `.claude/` | CC-621 |
 | `notion` | `notion/`, `docs/notion-space-design.md` | CC-622 |
 | `skills` | `brain/`, `.agents/skills/`, `skills-provenance/` | CC-616 |
-| `readme` | `README.md` | CC-615 |
+| `readme` | `README.md`, `docs/es/README.md`, `docs/github-page.md` | CC-615 |
 | `tests` | `tests/`: each task changes the tests of its own files | the last of them |
 
 A task that finishes an area adds its name to `FINISHED` in `scripts/old-name-list.mjs`, in the same pull request. From then on the old name can't come back there. When all six are in it, the check covers the repo.

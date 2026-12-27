@@ -160,7 +160,7 @@ All are shown in one list (`✓ Node 22.11`, `✗ Git identity: set on the next 
 - **PATH:** the script adds one line for our folder and says so, where the bullet below says that nothing edits it. The skill itself still edits neither PATH nor the shell profile, and in the first chat nothing needs a restart, since the tools are reached through our launchers.
 - **MarkItDown** is installed for files only, as the table says (before 0.25.0, `markitdown[all]`). On an Intel Mac the `brew` commands no longer have a ready build, so the Other column's links are given.
 
-The platform is Node's `process.platform` as the agent sees it (`darwin`, `win32`; any other gets the links). Each command is given exactly as written here; the guides (README Get started, docs/setup.md) use the same commands.
+The platform is Node's `process.platform` as the agent sees it (`darwin`, `win32`; any other gets the links). Each command is given exactly as written here; the guide (docs/setup.md) uses the same commands. The README gives none of them from 0.25.0.
 
 | Prerequisite | macOS (`darwin`) | Windows (`win32`, PowerShell) | Other |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # The Ultimate Brain Notion template
 
-A new user **duplicates this template** into their Notion workspace instead of building the space from the prompts (decision 0078 §1). This file is the only place its link and its version are kept: the README's Get started, docs/setup.md and the `brain-setup` skill take them from here (spec/setup.md §6.2, §9). The design it follows is [docs/notion-space-design.md](../docs/notion-space-design.md) §10.
+A new user **duplicates this template** into their Notion workspace instead of building the space from the prompts (decision 0078 §1). This file is the only place its link and its version are kept: docs/setup.md and the `brain-setup` skill take them from here (spec/setup.md §6.2, §9). The design it follows is [docs/notion-space-design.md](../docs/notion-space-design.md) §10.
 
 Two templates exist; this one is the **Notion template**. The **brain folder** (`templates/brain/`) is the Git repository `brain init` creates.
 

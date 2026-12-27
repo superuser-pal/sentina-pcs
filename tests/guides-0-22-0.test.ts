@@ -22,13 +22,11 @@ const TRIGGERS = [
   "set up my Notion token",
 ];
 
-test("each user-facing row of 0.22.0 is in the README and the setup guide by the same words", async () => {
-  const [readme, setup] = (await Promise.all(["README.md", "docs/setup.md"].map(read))).map((text) => text.toLowerCase()) as [string, string];
+test("each user-facing row of 0.22.0 is in the setup guide by the same words", async () => {
+  const setup = (await read("docs/setup.md")).toLowerCase();
   for (const trigger of TRIGGERS.map((words) => words.toLowerCase())) {
-    assert.ok(readme.includes(trigger), `README: ${trigger}`);
     assert.ok(setup.includes(trigger), `docs/setup.md: ${trigger}`);
   }
-  for (const line of (await read("README.md")).split("\n").filter((line) => TRIGGERS.some((trigger) => line.includes(trigger)))) assert.match(line, /from 0\.22\.0/, line);
 });
 
 test("the setup guide's sections for 0.22.0 say they are 0.22.0's", async () => {
@@ -40,14 +38,11 @@ test("the setup guide's sections for 0.22.0 say they are 0.22.0's", async () => 
 });
 
 test("the line that a scheduled run in Codex isn't ready stays, with the token it needs beside it", async () => {
-  const readme = await read("README.md");
   const setup = await read("docs/setup.md");
   const before022 = setup.slice(0, setup.indexOf("**Coming to 0.21.0:**")) + setup.slice(setup.indexOf("## Going back to an earlier version"));
-  for (const [path, text, count] of [["README.md", readme, 1], ["docs/setup.md", before022, 3]] as const) {
-    const lines = text.split("\n").filter((line) => line.includes("A scheduled run in Codex isn't ready yet"));
-    assert.equal(lines.length, count, path);
-    for (const line of lines) assert.match(line, /Notion token/, `${path}: ${line}`);
-  }
+  const lines = before022.split("\n").filter((line) => line.includes("A scheduled run in Codex isn't ready yet"));
+  assert.equal(lines.length, 3);
+  for (const line of lines) assert.match(line, /Notion token/, line);
 });
 
 test("the owner's token steps are the contract's, the same on macOS and Windows, with their cost and today's path for anyone else", async () => {
