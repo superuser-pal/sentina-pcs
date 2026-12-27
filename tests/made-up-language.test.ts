@@ -158,7 +158,7 @@ test("the briefs and the weekly row the brain writes come from the catalogs, the
   assert.equal(done.record!.code, 0, done.record!.stdout);
   const report = (await readText(week, "reports/2026-11-09-weekly-review.md")).split("\n---\n").slice(1).join("\n");
   assert.match(report, /^## /m);
-  assert.deepEqual(leftIn("weekly record", report, [...await contentOf(week), ...flat(mine).map(plain), "Lanzar en marzo", "En pausa"]), []);
+  assert.deepEqual(leftIn("weekly record", report, [...await contentOf(week), ...flat(mine).map(plain), "Lanzar en marzo", "En pausa", "Estado del cerebro"]), []);
 });
 
 test("no file of the program waits for its translation", async () => {

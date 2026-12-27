@@ -176,7 +176,7 @@ test("a Pregunta due this week reaches the row, and the same week in either spac
     texts.push(text.replace(/^id: .*$/m, ""));
   }
   const [english, spanish] = texts as [string, string];
-  assert.equal(spanish.replace("signage En pausa", "signage On Hold").replace("still Nuevo since", "still New since").replace("waiting for Listo since", "waiting for Ready since"), english);
+  assert.equal(spanish.replaceAll("signage En pausa", "signage On Hold").replace("this row's Estado del cerebro to Listo", "this row's Brain Status to Ready").replace("still Nuevo since", "still New since").replace("waiting for Listo since", "waiting for Ready since"), english);
 });
 
 for (const [written, now] of [["es", "en"], ["en", "es"]] as const) {
