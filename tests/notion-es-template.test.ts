@@ -65,7 +65,7 @@ test("each text the names' plan found outside the manifest is in the list once, 
   const expected = new Map<string, string[]>();
   for (const [step, texts] of Object.entries(PART_4)) for (const text of texts) expected.set(text, [...(expected.get(text) ?? []), step].sort());
   for (const [text, steps] of expected) assert.deepEqual(where(text), steps, text);
-  assert.ok(section("A11").includes("**`Template version: 0034` doesn't change:**"));
+  assert.ok(section("A11").includes("**`Template version: 0035` doesn't change:**"));
   assert.ok(pairs.some(({ step, en }) => step === "A1" && en === "Everyday guide"));
 });
 
