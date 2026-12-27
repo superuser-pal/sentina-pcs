@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { runSession } from "../eval/memory-0.12/native/lib/agents.mjs";
 import { worldAt } from "../eval/memory-0.12/native/lib/world.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
-import { DROPPED, dropChecks, leaveYourChange, limitChecks, OFFERED, prepScheduled, scheduledPrompt, spanishRunChecks, tasksReadCheck, TEST_PROMPT as TEST_START, YOURS } from "../eval/e2e/lib/scheduled.mjs";
+import { DROPPED, dropChecks, leaveYourChange, limitChecks, OFFERED, prepScheduled, savedCostCheck, scheduledPrompt, spanishRunChecks, tasksReadCheck, TEST_PROMPT as TEST_START, YOURS } from "../eval/e2e/lib/scheduled.mjs";
 import { claudeMcpCommand, runAgentSession, tooLargeOf } from "../eval/e2e/lib/session.mjs";
 import { speak } from "../eval/e2e/lib/spanish.mjs";
 import { diffNotes, notesOf } from "../eval/e2e/lib/state.mjs";
@@ -287,6 +287,14 @@ test("r-scheduled-weekly asks for the week's row in the Inbox, no typed row, and
   }
   for (const path of ["/h/.ultimate-brain/weekly/brain-1a2b3c4d.judged.json", "/T/ultimate-brain-run-a1b2c3d4/files/plan.json"]) assert.equal((await judged(inbox(), undefined, [{ tool: "Write", input: { file_path: path } }]))[2], true, path);
   assert.equal((await judged(inbox(), undefined, [], null))[3], "no price given");
+});
+
+test("the live test passes the saved cost only when it is the one Claude Code reported (CC-724)", () => {
+  const read = (spent, cost_usd) => savedCostCheck((name, ok, said) => [ok, said], { usage: { cost_usd }, scheduled: { due: { run: { spent } } } });
+  assert.deepEqual(read({ usd: 1.2346 }, 1.234567), [true, "saved 1.2346, reported 1.234567"]);
+  assert.equal(read({ usd: 1.5 }, 1.234567)[0], false);
+  assert.deepEqual(read(undefined, 1.2), [false, "saved nothing, reported 1.2"]);
+  assert.equal(read({ usd: 1.2 }, null)[0], false);
 });
 
 test("r-scheduled-weekly names a run that stopped before its snapshot by that run's own last line (CC-713)", async (t) => {

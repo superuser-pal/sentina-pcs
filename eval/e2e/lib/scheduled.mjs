@@ -289,7 +289,7 @@ export function weeklyCostCheck(check, { usage = null, ms = null }) {
 export function savedCostCheck(check, { usage = null, scheduled = null }) {
   const usd = scheduled?.due?.run?.spent?.usd ?? null;
   const said = usage?.cost_usd ?? null;
-  return check("the run's cost is saved in its record, as Claude Code reported it", usd !== null && said !== null && Math.abs(usd - said) < 0.0001, `saved ${usd ?? "nothing"}, reported ${said ?? "nothing"}`);
+  return check("the record of the run holds the cost Claude Code reported", usd !== null && said !== null && Math.abs(usd - said) < 0.0001, `saved ${usd ?? "nothing"}, reported ${said ?? "nothing"}`);
 }
 
 export function savedChecks(check, { session, world }) {
