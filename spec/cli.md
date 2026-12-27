@@ -56,6 +56,7 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | "what runs on its own?", "pause my brain", "resume", "skip it" (0.20.0, 0112 §5, 0123 §7) | setup's step 8 and the skills' "Run on a schedule" sections | `schedule show`, `schedule pause`, `schedule resume`, `schedule dismiss`; the entry runs `run-due` (§5.21.1) |
 | "test my schedule", "sign my schedule in" (0.23.0, CC-600) | "schedule my brain" and setup's step 8, at the end of every install | `schedule test` (§5.21.12); `schedule sign-in` in the user's own terminal (§5.21.11) |
 | "what did the last run change?" (0.22.0, 0144 §7) | the skills' "Run on a schedule" sections (the skill's words are 0.22.0's fork release's) | `schedule show --run last` (§5.21.10) |
+| "what did my weekly reviews cost?" (0.25.0, 0188 §7) | brain-catch-up's schedule reference | `schedule show` (§5.21.14) |
 | "show my brain in the status line", "remove it" (0.20.0, 0112 §6) | setup (setup.md §7 item 14), or any session in the brain | `status-line on`, `status-line off` |
 | "report this problem" (0.20.0, 0112 §14) | the session | `problem-report`, then `gh issue create` (§5.43) |
 | "bring in my emails labelled For the brain", "pull what I tagged" (0.20.0, 0123 §2, 0125 §1 and §2) | the session, at its catch-up or on request (capture-and-review §14.4; the skills' words are CC-381's) | `switch check`, `switch on`, `pull rule`, `pull plan`, `pull record`, and the ingest's calls (`note new` takes the keys out, §5.5) |
@@ -785,6 +786,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.21.11 | `brain schedule sign-in`: the scheduled sign-in in one guided command | [schedule.md](cli/schedule.md) |
 | 5.21.12 | `brain schedule test`: a test run, through the scheduler | [schedule.md](cli/schedule.md) |
 | 5.21.13 | A model per job, the daily cost, and the offer | [schedule.md](cli/schedule.md) |
+| 5.21.14 | What each scheduled weekly review cost | [schedule.md](cli/schedule.md) |
 | 5.22 | `brain source extract-plan` | [source-extract-plan.md](cli/source-extract-plan.md) |
 | 5.23 | `brain source extract` | [source-extract.md](cli/source-extract.md) |
 | 5.24 | `brain recover` | [recover.md](cli/recover.md) |

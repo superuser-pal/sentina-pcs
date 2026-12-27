@@ -213,6 +213,28 @@ export const jobTexts = texts({
   },
 });
 
+export const spentTexts = texts({
+  heading: "  What each run cost, kept only on this computer:",
+  run: (day: string, again: boolean, cost: string) => `    ${day}${again ? ", second try" : ""}: ${cost}`,
+  reported: (usd: string) => `${usd} USD, as Claude Code reports it`,
+  estimate: (usd: string, tokens: string, prices: string) => `about ${usd} USD, an estimate: the ${tokens} tokens Codex reports, at OpenAI's prices of ${prices}`,
+  no_price: (tokens: string, model: string) => `${tokens} tokens, as Codex reports them; the brain has no price for ${model}`,
+  unknown: "not known: the run ended without saying it",
+  earlier: (count: number) => `    and ${count} earlier`,
+  subscription: "    You run it on a subscription: this counts against your plan and is not a charge.",
+  either: "    On a subscription, this counts against your plan and is not a charge. With an API key, your bill has the exact amount.",
+}, {
+  heading: "  Lo que costó cada ejecución, guardado solo en tu equipo:",
+  run: (day, again, cost) => `    ${day}${again ? ", segundo intento" : ""}: ${cost}`,
+  reported: (usd) => `${usd} USD, según Claude Code`,
+  estimate: (usd, tokens, prices) => `unos ${usd} USD, una estimación: los ${tokens} tokens que indica Codex, a los precios de OpenAI del ${prices}`,
+  no_price: (tokens, model) => `${tokens} tokens, según Codex; el cerebro no tiene un precio para ${model}`,
+  unknown: "no se sabe: la ejecución terminó sin indicarlo",
+  earlier: (count) => `    y ${count} anteriores`,
+  subscription: "    Usas una suscripción: esto cuenta para el límite de tu plan y no es un cobro.",
+  either: "    Con una suscripción, esto cuenta para el límite de tu plan y no es un cobro. Con una clave de API, el importe exacto está en tu factura.",
+});
+
 export interface RanWords {
   job: string;
   slot: string;

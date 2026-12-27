@@ -98,8 +98,8 @@
         },
         {
           "path": "references/schedule.md",
-          "sha256": "788911ca7d7c4ab09a06ce3d8ac6f681f41dc68f5dc57b0fa57c0c4ca2f3c59c",
-          "bytes": 18788
+          "sha256": "d1a1be2e226e01d505006508f70c89e1a64a79be24cef92a49a88db044154104",
+          "bytes": 19358
         },
         {
           "path": "references/unattended.md",
@@ -509,8 +509,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d328f3c02ced0580e5cf71c2aa3aaa217f0dde1dd484b3ba008f5b99ec087dca",
-          "bytes": 24926
+          "sha256": "ac58660ee61a007dff751e357f716e0675611ae8a1726f6f1c9e3eefd5a2760a",
+          "bytes": 24966
         },
         {
           "path": "references/additions.md",
@@ -554,8 +554,8 @@
         },
         {
           "path": "references/schedule.md",
-          "sha256": "1e0bbc4983d50933d47ecace078f3e2c5c9282e64c396bc0840411bb79bfaa13",
-          "bytes": 2828
+          "sha256": "a82982ec432203e2190705990557142c73e9c192a51152f73676c02a8a985a22",
+          "bytes": 2872
         }
       ]
     },
