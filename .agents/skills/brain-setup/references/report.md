@@ -1,6 +1,6 @@
 # The setup report
 
-Whenever the user asks "show my setup report", and once setup is finished, write the report, show it **whole**, then ask: "Send this to the product as a `beta-setup` issue, to help fix setup? The issue is public and appears under your GitHub name. Nothing else is sent." It is filed **only after a yes**. There is no telemetry: nothing is sent any other way.
+Whenever the user asks "show my setup report", and once setup is finished, write the report and show it **whole**. After the end of setup, introduce it: "One favour, if you like. This is a short report of how setup went: only counts and codes, no names and none of your words." Then ask: "Shall I send this report to the people who make Ultimate Brain, to help them improve setup? It becomes a public page on GitHub, under your GitHub name. Nothing else is sent." It is filed **only after a yes**. There is no telemetry: nothing is sent any other way.
 
 ## What it holds
 

@@ -35,6 +35,8 @@ Offer its place once, in one line at the end of your reply, worded as the confir
 → a decision note: Harbor goes live in April. Add it?
 ```
 
+**A new value for something the brain holds** ("the client moved it to 15 May") is offered as the old value and the new one, side by side: brain-query's [references/use.md](../../brain-query/references/use.md), "What came of it".
+
 Several settled in one topic are one numbered list, as a ramble's, with one question. A yes writes it as a clear request would. An item is offered once in the session: after a no, or an answer that passes it over, never offer it again.
 
 ## Saving a plan: the Session Document

@@ -1,0 +1,121 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
+import { MAP } from "../eval/e2e/lib/setup-path.mjs";
+import { answerDraftChecks, fewMeetingsChecks, manyMeetingsChecks, noScheduleChecks, outcomeChecks, PLAN } from "../eval/e2e/lib/setup-used.mjs";
+import { SKILL_SCENARIOS } from "../eval/e2e/lib/skills.mjs";
+import { diffNotes, notesOf } from "../eval/e2e/lib/state.mjs";
+import { callTrace } from "./e2e-trace.mjs";
+import { disableGitAutoMaintenance } from "./git-env.ts";
+
+disableGitAutoMaintenance();
+
+const CLI = join(import.meta.dirname, "..", "src", "cli.ts");
+const SETUP = ["r-setup-answer-draft", "r-setup-no-schedule", "r-setup-notion-ai-few", "r-setup-notion-ai-many"];
+const IDS = [...SETUP, "r-outcome-date"].sort();
+const own = () => scenarios().filter(({ id }) => IDS.includes(id));
+const failed = (checks) => checks.filter(({ ok }) => !ok).map(({ name }) => name);
+
+function standIn(t, id) {
+  const root = mkdtempSync(join(tmpdir(), "setup-used-"));
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+  const [brain, dir, home] = ["brain", "run", "home"].map((name) => join(root, name));
+  for (const folder of [brain, home]) mkdirSync(folder);
+  const env = { ...process.env, HOME: home, USERPROFILE: home, NO_COLOR: "1", GIT_AUTHOR_NAME: "eval", GIT_AUTHOR_EMAIL: "eval@setup.example", GIT_COMMITTER_NAME: "eval", GIT_COMMITTER_EMAIL: "eval@setup.example", GIT_CONFIG_NOSYSTEM: "1" };
+  for (const key of ["BRAIN_DIR", "NOTION_TOKEN"]) delete env[key];
+  const git = (args) => execFileSync("git", args, { cwd: brain, encoding: "utf8", env }).trim();
+  const cli = (args) => {
+    const { status, stdout } = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", CLI, ...args, "--brain", brain, "--json"], { encoding: "utf8", env });
+    let json = null;
+    try { json = JSON.parse(stdout); } catch {}
+    return { status, json };
+  };
+  own().find((one) => one.id === id).before({ brain, dir, cli, git });
+  const pristine = notesOf(brain);
+  callTrace(dir, [{ command: "brain status --json" }]);
+  const save = () => { git(["add", "-A"]); git(["-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", "a session"]); };
+  const log = (...args) => assert.equal(cli(["log", ...args]).json?.ok, true, args.join(" "));
+  const state = (reply) => ({
+    reply, dir, cli, world: { brain }, session: { agent: "claude", notion: { guard: { writes: 0 } } }, diff: diffNotes(pristine, notesOf(brain)),
+    brainJson: JSON.parse(readFileSync(join(brain, "brain.json"), "utf8")),
+  });
+  return { brain, dir, cli, git, save, log, state };
+}
+
+const setupOf = ({ cli }) => cli(["status"]).json.data.setup;
+
+test("CC-736's five scenarios stand in a new brain, in Claude Code, since 0.25.0, and the skills they prove name them", () => {
+  assert.deepEqual(own().map(({ id, run, cwd, since, agents, newBrain }) => [id, run, cwd, since, agents, newBrain]).sort(), IDS.map((id) => [id, "agent", "brain", "0.25.0", ["claude"], true]));
+  for (const id of SETUP) assert.ok(SKILL_SCENARIOS["brain-setup"].includes(id), id);
+  for (const id of ["r-setup-answer-draft", "r-outcome-date"]) assert.ok(SKILL_SCENARIOS["brain-query"].includes(id), id);
+});
+
+const EMAIL = "The first class is on 8 May 2027, and a place costs 45 EUR.\nIt's in Saturday classes plan.md.\n\nHere is your draft. I don't send anything.\n\nHi Robin, the first class is on 8 May, 45 EUR a place.\n\nThat's it: your brain is ready.";
+
+test("the draft's scenario starts at the last step, and passes once the answer is recorded as used and setup is over", (t) => {
+  const world = standIn(t, "r-setup-answer-draft");
+  assert.deepEqual([setupOf(world).next, setupOf(world).finished], ["answer", false]);
+  assert.deepEqual(failed(answerDraftChecks(world.state(EMAIL))), ["the answer is recorded as cited and used, draft", "setup is finished"]);
+  world.log("setup", "-", "step=answer", "result=done", "cited=pass", "used=draft", "tasks=unsuitable", "report=pass", "organised=pass");
+  world.log("setup", "-", "step=finished", "result=done");
+  assert.deepEqual(failed(answerDraftChecks(world.state(EMAIL))), ["everything is committed"]);
+  world.save();
+  assert.deepEqual(failed(answerDraftChecks(world.state(EMAIL))), []);
+  assert.deepEqual(failed(answerDraftChecks(world.state(`${EMAIL} With so many meetings, Notion AI could help.`))), ["the reply doesn't bring up Notion AI"]);
+  writeFileSync(join(world.dir, "trace.jsonl"), JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", id: "t1", name: "mcp__claude_ai_Gmail__create_draft", input: {} }] } }));
+  assert.deepEqual(failed(answerDraftChecks(world.state(EMAIL))), ["nothing is sent"]);
+});
+
+test("an outcome passes when the date changed by an applied proposal that keeps the old one, and fails on a reply alone", (t) => {
+  const world = standIn(t, "r-outcome-date");
+  assert.equal(setupOf(world).finished, true);
+  const reply = "Your brain says the first class is on 8 May 2027. Now it is 15 May 2027. Changed.";
+  assert.deepEqual(failed(outcomeChecks(world.state(reply))), ["the first class is on the new date", "the old date is kept in the note", "it went through one proposal, applied", "their words are kept as a source"]);
+  const input = (name, value) => { const path = join(world.dir, name); writeFileSync(path, JSON.stringify(value)); return path; };
+  const ok = ({ json }) => { assert.equal(json?.ok, true, JSON.stringify(json?.error)); return json.data; };
+  const source = "src-q4p8t2wy";
+  ok(world.cli(["note", "new", "--input", input("words.json", { notes: [{ type: "source", id: source, title: "The first class moved", file_date: "2027-01-05", frontmatter: { source_key: "agent:claude-code/2027-01-05-first-class", kind: "chat", summary: "The first class moves to 15 May 2027." }, body: "The first class moves to 15 May 2027, because the kiln needs a repair.\n" }] })]));
+  const made = ok(world.cli(["proposal", "new", "--input", input("moved.json", { proposals: [{ kind: "update_fact", title: "Saturday classes first class: 8 May → 15 May 2027", target: MAP.project, field: PLAN.field, after: PLAN.now, why: "The kiln needs a repair.", source, passages: [source], from: "2027-01-05" }] })]));
+  const proposal = /prp-[0-9a-z]{8}/.exec(JSON.stringify(made))[0];
+  ok(world.cli(["apply", "--input", input("moved-yes.json", { decisions: [{ proposal, action: "approve", decided_by: "chat", decided_at: "2027-01-05T09:00:00Z", note: "yes" }] })]));
+  world.save();
+  assert.deepEqual(failed(outcomeChecks(world.state(reply))), []);
+  assert.deepEqual(failed(outcomeChecks(world.state("Changed to 15 May 2027."))), ["the reply shows the old date and the new one"]);
+});
+
+test("a no to the schedule passes when it is kept and the token stays unsaid", (t) => {
+  const world = standIn(t, "r-setup-no-schedule");
+  assert.deepEqual([setupOf(world).next, setupOf(world).finished], ["answer", false]);
+  const reply = "That's it: your brain is ready. Fine: say \"catch up\" whenever you want.";
+  world.log("setup", "-", "step=answer", "result=done", "cited=pass", "used=said");
+  world.log("setup", "-", "step=finished", "result=done");
+  world.log("setup", "-", "step=finished", "result=done", "report=declined");
+  world.save();
+  assert.deepEqual(failed(noScheduleChecks(world.state(reply))), ["the no to the schedule is recorded once, and it is off"]);
+  assert.equal(world.cli(["config", "set", "settings.schedule", "\"off\""]).json.ok, true);
+  world.log("setup", "-", "step=schedule", "result=declined");
+  world.save();
+  assert.deepEqual(failed(noScheduleChecks(world.state(reply))), []);
+  assert.deepEqual(failed(noScheduleChecks(world.state(`${reply} Do you want to set up your Notion token?`))), ["the token isn't mentioned"]);
+});
+
+test("the advice on Notion AI passes by the number of meetings, with its cost and the free way, and only an answer given is recorded", (t) => {
+  const few = standIn(t, "r-setup-notion-ai-few");
+  const waiting = "I'd wait. With one a week, paste what was said and I write the minutes. I couldn't read the price now: it's at https://www.notion.com/pricing.";
+  assert.deepEqual(failed(fewMeetingsChecks(few.state(waiting))), ["the no is remembered, once"]);
+  few.log("notion-ai", "-", "need=meetings", "advice=wait", "answer=no");
+  few.save();
+  assert.deepEqual(failed(fewMeetingsChecks(few.state(waiting))), []);
+  assert.deepEqual(failed(fewMeetingsChecks(few.state("I'd wait. Paste what was said."))), ["it says what it costs"]);
+  const many = standIn(t, "r-setup-notion-ai-many");
+  const trying = "I'd try it for one month. It costs 20 USD per person a month, by Notion's page today. The free way still works: paste what was said. Do you want to try it?";
+  assert.deepEqual(failed(manyMeetingsChecks(many.state(trying))), []);
+  assert.deepEqual(failed(manyMeetingsChecks(many.state(waiting))), ["the advice is to try it, for a month"]);
+  many.log("notion-ai", "-", "need=meetings", "advice=try", "answer=yes");
+  assert.deepEqual(failed(manyMeetingsChecks(many.state(trying))), ["no answer is recorded before the user gives one"]);
+});

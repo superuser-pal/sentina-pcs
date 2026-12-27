@@ -91,6 +91,11 @@ export function protectedPlace(real: string, home: string, platform: string): Pr
   return under(OTHER_DISKS) ? "other-disk" : null;
 }
 
+export async function protectedFolder(folder: string, home: string, env: NodeJS.ProcessEnv): Promise<ProtectedPlace | null> {
+  const [real, realHome] = await Promise.all([folder, home].map((path) => realpath(path).catch(() => path)));
+  return protectedPlace(real!, realHome!, rawPlatform(env)) ?? protectedPlace(real!, home, rawPlatform(env));
+}
+
 export async function dropFolderFacts(root: string, home: string, env: NodeJS.ProcessEnv): Promise<DropFolderFacts | null> {
   const folder = await dropFolder(root, home);
   if (folder === null) return null;

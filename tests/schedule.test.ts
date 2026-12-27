@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { chmod, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { chmod, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -816,5 +816,91 @@ test("PowerShell reads the list of refused values as Node does", { skip: process
     const script = [`$plain = '${value}'`, ...checks, "exit 0"].join("\n");
     const code = await exec("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")]).then(() => 0, (error: { code: number }) => error.code);
     assert.equal(code === 0, tokenProblem(value) === null, `exit ${code}`);
+  }
+});
+
+async function installerClaude(w: World, platform: "darwin" | "win32" | "linux"): Promise<string> {
+  const name = platform === "win32" ? "claude.exe" : "claude";
+  await rm(join(w.bin, name));
+  const folder = join(w.home, ".local", "bin");
+  await mkdir(folder, { recursive: true });
+  await writeFile(join(folder, name), "#!/bin/sh\n");
+  await chmod(join(folder, name), 0o755);
+  return join(folder, name);
+}
+
+test("install finds claude where Anthropic's installer puts it when PATH has none, and the entry's PATH holds that folder (CC-736)", async (context) => {
+  for (const platform of ["darwin", "win32", "linux"] as const) {
+    const w = await world(context, platform);
+    const claude = await installerClaude(w, platform);
+    const installed = await schedule(w, ["install", "catch-up", "--model", CLAUDE_MODEL]);
+    assert.equal(installed.code, 0, `${platform}: ${JSON.stringify(installed.json)}`);
+    if (platform !== "linux") {
+      const folder = platform === "darwin" ? w.env.UB_LAUNCH_AGENTS_DIR! : w.env.UB_WINDOWS_TASKS_DIR!;
+      const written = (await Promise.all((await readdir(folder)).map((name) => readFile(join(folder, name), "utf8")))).join("");
+      assert.ok(unxml(written).includes(dirname(claude)), `${platform}: the folder of ${claude}`);
+    } else {
+      assert.ok(installed.json.data.cron.join("").includes(dirname(claude)));
+    }
+    await rm(claude);
+    const missing = (await schedule(w, ["install", "catch-up", "--model", CLAUDE_MODEL])).json.error;
+    assert.deepEqual([missing.code, missing.message], ["AGENT_NOT_FOUND", "No claude found on this computer: install Claude Code, then schedule again"], platform);
+  }
+});
+
+test("codex is looked for on PATH only (CC-736)", async (context) => {
+  const w = await world(context, "darwin", { git: true });
+  await rm(join(w.bin, "codex"));
+  await mkdir(join(w.home, ".local", "bin"), { recursive: true });
+  await writeFile(join(w.home, ".local", "bin", "codex"), "#!/bin/sh\n", { mode: 0o755 });
+  assert.equal((await schedule(w, ["install", "catch-up", "--agent", "codex", "--model", CODEX_MODEL])).json.error.code, "AGENT_NOT_FOUND");
+});
+
+async function movedTo(w: World, ...folder: string[]): Promise<World> {
+  const dir = join(w.home, ...folder, "Brain");
+  await mkdir(dirname(dir), { recursive: true });
+  await cp(w.dir, dir, { recursive: true });
+  return { ...w, dir };
+}
+
+test("a brain in a folder macOS protects: status names the place, and install refuses a first schedule and writes nothing, in both languages (CC-736)", async (context) => {
+  const start = await world(context, "darwin");
+  const w = await movedTo(start, "Documents");
+  assert.deepEqual((await cli(w, ["status"])).json.data.folder, { path: w.dir, protected: "documents" });
+  assert.deepEqual((await cli(start, ["status"])).json.data.folder, { path: start.dir, protected: null });
+  const before = await readFile(join(w.dir, "brain.json"), "utf8");
+  for (const args of [["install", "catch-up", "--model", CLAUDE_MODEL], ["install", "catch-up", "--model", CLAUDE_MODEL, "--dry-run"]]) {
+    const refused = await schedule(w, args);
+    assert.deepEqual([refused.code, refused.json.error.code, refused.json.error.message], [3, "FOLDER_PROTECTED",
+      "Your brain is in Documents, which macOS protects, so a scheduled run may never start there. Nothing was scheduled. Say \"catch up\" whenever you want. For a schedule, your brain has to be in another folder, such as Brain in your home folder."]);
+  }
+  assert.equal(await readFile(join(w.dir, "brain.json"), "utf8"), before);
+  await assert.rejects(readdir(w.env.UB_LAUNCH_AGENTS_DIR!), /ENOENT/, "no entry");
+  await rm(join(w.bin, "claude"));
+  assert.equal((await schedule(w, ["install", "catch-up", "--model", CLAUDE_MODEL])).json.error.code, "FOLDER_PROTECTED", "said before a missing agent, so nobody installs one for nothing");
+
+  await cli(w, ["config", "set", "settings.language", '"es"']);
+  assert.match((await schedule(w, ["install", "catch-up", "--model", CLAUDE_MODEL])).json.error.message,
+    /^Tu cerebro está en Documentos, un lugar que macOS protege, y puede que ahí una ejecución programada nunca arranque\. No se programó nada\. Di «ponte al día» cuando quieras\./);
+});
+
+test("the schedule a protected brain already has can still be changed, with the warning, and no other system holds one back (CC-736)", async (context) => {
+  const start = await world(context, "darwin");
+  const w = await movedTo(start, "Library", "Mobile Documents");
+  await oldPlist(w, "catch-up", ["07:30"], null);
+  const changed = await schedule(w, ["install", "catch-up", "--at", "09:00", "--model", CLAUDE_MODEL]);
+  assert.equal(changed.code, 0, JSON.stringify(changed.json));
+  const said = (json: any) => json.warnings.find((warning: any) => warning.code === "FOLDER_PROTECTED")?.message ?? "";
+  assert.match(said(changed.json), /^Your brain is in iCloud Drive, which macOS protects, so its scheduled runs may never start\./);
+  assert.deepEqual((await settingOf(w)).catch_up, { at: ["09:00"] });
+  assert.notEqual(said((await schedule(w, ["install"])).json), "", "installed again from the brain");
+  assert.equal((await schedule(w, ["remove", "--here"])).code, 0);
+  assert.equal((await schedule(w, ["install"])).json.error.code, "FOLDER_PROTECTED", "once removed it is a first schedule again");
+
+  for (const platform of ["win32", "linux"] as const) {
+    const other = await movedTo(await world(context, platform), "Documents");
+    const installed = await schedule(other, ["install", "catch-up", "--model", CLAUDE_MODEL]);
+    assert.deepEqual([installed.code, said(installed.json)], [0, ""], platform);
+    assert.equal((await cli(other, ["status"])).json.data.folder.protected, null, platform);
   }
 });

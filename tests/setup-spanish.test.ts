@@ -33,11 +33,12 @@ const SAID_BY_THE_USER = [
   "Show my brain in the status line", "Talk to me more simply", "talk to me in Spanish", "let my <skill> run on schedule", "continue Notion migration <NNNN>", "turn off the status line", "talk to me as before",
   "you don't need to explain terms", "give me the context first", "keep minutes under one page", "show what changed in brain-catch-up", "go back to the product's",
   "let my brain-catch-up run on schedule", "Not on schedule any more", "show what changed in <skill>", "simpler but more detail",
+  "Should I pay for Notion AI?", "Give me the text for ChatGPT",
 ].map((text) => text.toLowerCase());
 
 const NAMES_OF_A_PLACE = [
   "Nothing more goes in before the private copy", "The folder for your files", "Turning a module on or off", "How the brain talks to you", "Connect your agent to Notion",
-  "Projects · Example · Website refresh", "this task is someone else's commitment",
+  "Projects · Example · Website refresh",
 ].map((text) => text.toLowerCase());
 
 function quotes(line: string): string[] {
@@ -175,7 +176,7 @@ test("the schedule's Spanish sentences have one home, beside their English, whic
   const leads = read(SCHEDULE).split("\n").filter((line) => line.includes("schedule-es.md"));
   assert.equal(leads.length, 1);
   assert.match(leads[0]!, /^\*\*In Spanish\*\* .*`settings\.language` is `es`.*Otherwise never open it\.$/);
-  for (const reader of [`${SETUP}/references/first-value.md`, "brain/brain-weekly-review/references/schedule.md"]) assert.ok(read(reader).includes("](../../brain-catch-up/references/schedule.md)"), reader);
+  for (const reader of [`${SETUP}/references/the-end.md`, "brain/brain-weekly-review/references/schedule.md"]) assert.ok(read(reader).includes("](../../brain-catch-up/references/schedule.md)"), reader);
 });
 
 test("each pair holds the same placeholders, code, numbers, names, paths and line marks", () => {

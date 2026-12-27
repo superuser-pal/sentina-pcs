@@ -381,50 +381,134 @@ Una guía breve para tener las notas de las reuniones en un solo lugar.
 - "Then your agent keeps reading" → Entonces tu agente sigue leyendo y escribiendo en Notion por el cerebro, como ahora: solo el propietario del espacio de trabajo puede crear la integración que haría falta.
 - "Saved: the brain reads" → Guardado: a partir de ahora el cerebro lee y actualiza con él las propiedades de Notion.
 
-## first-value.md
+## project.md
 
-### Which checks to run
+### 1. Which project
 
-- "Kept from last time" → De la última vez quedan bien: tareas, reporte. Ahora compruebo: organización, respuesta.
-
-### Before the checks: the seeded documents' parts
-
-- "From <document>:" → De <document>: <subject> (3 notas, 1 añadido): ¿acepto todo, todo menos … o nada?
-
-### The four checks
-
-- "Are these exactly your own commitments" → ¿Estos son exactamente tus compromisos en <document>, con el proyecto y la fecha límite correctos, y sin ninguno de otra persona?
-- "Clients" →
+- "Let's start with one project" →
 
 ```text
-Clientes
-  Renovación de Harbor Lane: 2 decisiones, 1 pregunta, 1 Documento
-Familia
-  Rediseño del jardín: 1 Documento
-Personas, por Organización
-  Harbor Lane Homes: Robin Vale, Jamie Ortiz, Kim Okafor
+Empecemos por un proyecto, el que más importa esta semana. ¿Cuál es?
+1. Renovación de Harbor Lane
+2. Web nueva
+3. Un proyecto distinto: dime cómo se llama
+
+Después elegimos lo que tu cerebro tiene que saber de él. No leo ningún archivo entero antes de que me lo digas.
 ```
 
-- "Is each where you expect it" → ¿Está cada cosa donde la esperas? ¿Hay alguien repetido?
-- "Ask me one question about it" → Hazme una pregunta sobre esto, una que de verdad me harías.
+- "Shall we start with <project>" → ¿Empezamos por <project> o por otro?
 
-### Log the attempt
+### 2. Where its material is
 
-- "First value isn't there yet" →
+- "Where do you have things about <project>?" →
 
 ```text
-Todavía falta algo para el primer resultado:
-- organización: Robin Vale aparece dos veces. Siguiente: di «fusiona las dos notas de Robin Vale».
-- respuesta: no aceptaste nada de tus documentos. Siguiente: di «qué tengo que decidir» y acepta algo.
-Cuando esté, di «configura mi cerebro»: solo comprobaré otra vez estas dos cosas.
+¿Dónde tienes cosas de <project>? Con una de estas basta:
+1. En una carpeta: arrástrala aquí o dime dónde está. Primero miro los nombres y tú eliges lo que entra.
+2. En uno o dos archivos: arrástralos aquí.
+3. En un correo o unas notas: pégalos aquí.
+4. En tu cabeza: cuéntame cómo va y qué viene ahora.
+
+Tus archivos se quedan donde están.
 ```
 
-- "Your first meeting is the last check" → Tu primera reunión es la última comprobación: márcala como Listo cuando tenga sus notas y, la próxima vez que el cerebro se ponga al día, te dirá cómo ha ido.
+### 3. Take it in
 
-### Step 8: the schedule
+- "Shall I save this in your brain" → ¿Guardo esto en tu cerebro y lo pongo en Notion?
+- "That's three." → Ya van tres. ¿Sigo con los otros <n> o usamos lo que hay?
+- "Done: what you chose for <project> is saved in your brain, and" → Listo: lo que elegiste de <project> está guardado en tu cerebro, y puedes verlo en Notion: <link>. Tus archivos están donde estaban. A partir de ahora, pon los archivos para tu cerebro en <folder>.
+- "Done: what you chose for <project> is saved in your brain. It isn't" → Listo: lo que elegiste de <project> está guardado en tu cerebro. Todavía no está en Notion: lo intento otra vez la próxima vez.
+
+## answer.md
+
+### Step 6: an answer you use
+
+- "Did you get to use the answer" → ¿Llegaste a usar la respuesta sobre <project>?
+- "Shall I write it for you now" → ¿Te la escribo ahora, como un correo o un mensaje?
+
+### 1. The question
+
+- "What do you need to know about <project>" →
+
+```text
+¿Qué necesitas saber de <project> esta semana? Pregúntame como a alguien que lo ha leído todo. Por ejemplo:
+1. ¿Cuándo necesita el cliente el plan final?
+2. ¿Qué queda por decidir de la cocina?
+```
+
+- "The client needs the final plan by 8 May." →
+
+```text
+El cliente necesita el plan final antes del 8 de mayo.
+Está en Launch plan.docx: «Final plan to the client by 8 May.»
+```
+
+- "If that's right" → Si es así, vamos a usarla ahora. ¿Es para un correo, un mensaje o una agenda, o la usas tú?
+- "We stop here. What you brought is saved." → Lo dejamos aquí. Lo que trajiste está guardado. Vuelve cualquier día con otra pregunta.
+
+### 3. "I'll use it myself"
+
+- "Good. Use it, then come back" → Muy bien. Úsala y después vuelve y cuéntame cómo fue.
+
+## the-end.md
+
+### 1. The end
+
+- "That's it: your brain is ready" →
+
+```text
+Ya está: tu cerebro está listo, y ya lo has usado.
+
+Lo que tienes ahora:
+- el mapa de tu trabajo, en tu cerebro y en Notion
+- <project>, con lo que elegiste
+- una copia privada que solo tú puedes abrir
+
+A partir de ahora, escríbeme aquí cuando quieras:
+- pregunta: «¿En qué quedamos con Robin?»
+- trae algo: «Guarda esto en mi cerebro», con un archivo o unas notas
+- dime qué cambió: «El cliente lo pasó al 15 de mayo». Te enseño la fecha de antes y la nueva, y solo cambio algo si me dices que sí.
+
+Tus otras áreas y proyectos están aquí cuando los quieras. Todo esto funciona sin pagar Notion AI: eso lo puedes decidir más adelante.
+```
+
+- "I couldn't check your private copy." → No pude comprobar tu copia privada.
+- "One thing to look at:" → Una cosa por revisar: Robin Vale aparece dos veces. ¿Las junto en una?
+
+### 3. The schedule
 
 - "A scheduled run in Codex isn't ready yet" → Codex todavía no puede hacer las ejecuciones programadas: usa Claude Code para el horario.
 - "A scheduled run in Codex reads Notion" → Una ejecución programada en Codex lee Notion con tu token. Sin él, usa Claude Code para el horario, o di tú «ponte al día».
+- "Until then, say" → Hasta entonces, di «ponte al día» cuando quieras.
+- "Fine. Say" → Está bien. Di «ponte al día» cuando quieras, o «programa mi cerebro» si cambias de idea.
+- "Your brain is in a folder" → Tu cerebro está en una carpeta que tu Mac protege, así que puede que ahí nunca arranque solo. Di «ponte al día» cuando quieras.
+
+### They only have the Claude app
+
+- "For this your computer needs one more piece" → Para esto falta una pieza en tu equipo: el comando de Claude, que funciona con la aplicación cerrada. Lo instalo yo desde Anthropic, y después inicias sesión en Claude una vez más, en un terminal. Es la misma cuenta.
+- "One last step, in a terminal" → Un último paso, en un terminal tuyo, no en este chat. Pega esta línea y pulsa Intro. Se abre tu navegador: apruébalo y ya está. Avísame cuando diga Saved.
+
+## notion-ai.md
+
+### Notion AI: is it worth paying for?
+
+- "It costs <price>" → Cuesta <price> por persona al mes, según la página de Notion de hoy.
+- "I couldn't read the price now" → No pude leer el precio ahora: está en https://www.notion.com/pricing.
+- "I won't bring it up again." → No vuelvo a sacar el tema. Pregúntame cuando quieras.
+
+### Many online meetings
+
+- "How many online meetings" → ¿Cuántas reuniones en línea tienes en una semana normal?
+- "I'd wait. With <n> a week" → Yo esperaría. Con <n> a la semana, cuesta poco traer cada una aquí: pega lo que se dijo o arrastra el archivo, y yo escribo las notas. Notion AI las grabaría y escribiría las notas por ti, pero pagarías el plan Business de Notion todos los meses. <cost> Si tienes más reuniones más adelante, pregúntame otra vez.
+- "I'd try it for one month." → Yo lo probaría un mes. Con <n> a la semana, traer cada una a mano es mucho trabajo, y Notion AI te lo quita: graba la reunión y escribe las notas, y yo guardo lo que tú elijas. Viene con el plan Business de Notion. <cost> Si vuelves al plan gratuito, Notion limita lo que puedes añadir desde entonces. La forma gratuita sigue funcionando: pega lo que se dijo o arrastra el archivo, y yo escribo las notas. ¿Quieres probarlo?
+
+### From the phone
+
+- "I'd wait. Notion's own pages" → Yo esperaría. Las páginas de Notion no se ponen de acuerdo en si su IA responde en el teléfono, así que yo no pagaría por eso. Viene con el plan Business. <cost> Hay una forma gratuita: la aplicación de Claude o de ChatGPT en tu teléfono, que puede mirar tu cerebro en Notion. Las dos ven solo lo que está en Notion, no todo tu cerebro.
+
+### With the computer off
+
+- "I'd wait. Notion's AI can work" → Yo esperaría. La IA de Notion puede trabajar con tu equipo apagado, pero solo con lo que está en Notion, y nada entra en tu cerebro hasta que tu equipo se enciende otra vez. Viene con el plan Business. <cost> La forma gratuita: tu cerebro se pone al día solo cuando tu equipo está encendido. Di «programa mi cerebro» y lo preparo.
 
 ## report.md
 
@@ -432,7 +516,8 @@ The setup report stays in English: it goes to the product's repository, which ot
 
 ### The setup report
 
-- "Send this to the product" → ¿Lo envío al producto como issue `beta-setup`, para ayudar a mejorar la configuración? El issue es público y aparece con tu nombre de GitHub. No se envía nada más.
+- "One favour, if you like." → Un favor, si quieres. Este es un reporte corto de cómo fue la configuración: solo números y códigos, sin nombres y sin nada de lo que escribiste.
+- "Shall I send this report" → ¿Envío este reporte a quienes hacen Ultimate Brain, para que mejoren la configuración? Se convierte en una página pública de GitHub, con tu nombre de GitHub. No se envía nada más.
 
 ## backup.md
 
