@@ -1386,7 +1386,7 @@ What setup's map and its one project ([setup.md](setup.md) §19.3, §19.5) may r
 | one document, shown for the map (0163 §5) | the whole of it, since showing it is the yes to read it. Only Areas, Projects and the people in them are taken from it | taking it in as a source: at step 5, after the private copy (setup.md §19.4). Until then the brain keeps its file name and what the user agreed |
 | a text pasted from another AI (0163 §5) | the whole of it, since it is in the chat | anything written from it (§19.3) |
 
-- **The first part** is the first 2,000 characters of the file's text, about one page (0188).
+- **The first part** is the first 2,000 characters of the file's text, about one page (0188 §13).
 - **The program takes it, not the agent.** The program may open the file to get its first part and to see that two files are the same; the agent receives the first part and nothing more, and no converted text is kept.
 - **A first part that holds a key or a token** (cli/secrets.md) is not shown: the file goes to **not sure**, with that as the reason.
 - **A file that isn't on this computer** (kept in a cloud folder) or doesn't answer (cli/inputs.md §5.50.2) is listed by its name only and never downloaded to be sorted.
