@@ -455,7 +455,7 @@ Cuatro cosas que puedes decir en la carpeta de tu cerebro (0.25.0). No funcionan
 | Buscar algo fuera de tu cerebro | «investiga esto», «búscalo en internet» | Busca en la web y responde con enlaces. Lo que encontró espera en tu Bandeja de entrada como **Nuevo**, y te pregunta: «¿Llevo esto a tu cerebro?» No entra nada si no dices que sí |
 | Volver a oír la última respuesta, más sencilla | «espera, ¿qué?», «explícamelo otra vez» | La repite más corta, con lo que faltaba. No escribe nada, y nunca cuenta como un sí |
 
-**Para conservar un plan o una lista de preguntas,** di «guárdalo». Se convierte en un Documento tuyo: el cerebro no lo cambia ni responde a partir de él. Si no dices nada, se queda en el chat. Cuando Marta conteste, pega su respuesta a tu agente y entra como cualquier otro texto.
+**Para conservar un plan o una lista de preguntas,** di «guárdalo». Se convierte en un Documento tuyo: el cerebro no lo cambia, y nunca lo cita en una respuesta, porque un plan o una pregunta no prueba ningún hecho. Si no dices nada, se queda en el chat. Cuando Marta conteste, pega su respuesta a tu agente y entra como cualquier otro texto.
 
 **Lo que sale de tu equipo cuando busca** son las palabras de la búsqueda. Tu agente deja fuera los nombres de clientes y personas, salvo que tu pregunta sea sobre ese nombre.
 

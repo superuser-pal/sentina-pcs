@@ -506,7 +506,7 @@ From 0.25.0, four things to say in your brain's folder. They don't work in a fol
 | Look something up outside your brain | "research this" | It searches the web and answers with links. What it found waits in your Inbox, and nothing enters your brain without your yes |
 | Hear the last answer again, simpler | "wait, what?" | It says it again, shorter, with what was missing |
 
-To keep a plan or a list of questions, say "save it". It becomes a Document that is yours: the brain doesn't change it, and doesn't answer from it.
+To keep a plan or a list of questions, say "save it". It becomes a Document that is yours: the brain doesn't change it, and never cites it in an answer, because a plan or a question proves no fact.
 
 **What leaves your computer when it searches** is the words of the search. Your agent leaves out the names of clients and people, unless your question is about that name.
 
@@ -1235,7 +1235,7 @@ Your notes are plain text files. Keep your brain's folder and you keep everythin
 | Your GitHub sign-in, in Git's settings | A line for `github.com` and one for `gist.github.com` that point to the `gh` you removed | `git config --global --unset-all credential.https://github.com.helper` and `git config --global --unset-all credential.https://gist.github.com.helper`. Step 3 gives you these when they are needed. If Git isn't on your computer any more, there is nothing to do. |
 | Claude's own command, if your agent installed it for the schedule | On a Mac, `~/.local/bin/claude`. On Windows, `%USERPROFILE%\.local\bin\claude.exe`. | It is Anthropic's, and other work of yours may use it. [Anthropic's page](https://code.claude.com/docs/en/setup) says how to remove it. |
 | The default brain setting | `~/.config/ultimate-brain/` | Delete the folder. |
-| What the runs kept, and their logs | `~/.ultimate-brain/`; on a Mac, `~/Library/Logs/ultimate-brain/`; on Windows, what is left in `%LOCALAPPDATA%\ultimate-brain\` after step 3 | Delete the folders. |
+| What the runs kept, and their logs | `~/.ultimate-brain/`; on a Mac, `~/Library/Logs/ultimate-brain/`; on Windows, `%LOCALAPPDATA%\ultimate-brain\logs` and `%LOCALAPPDATA%\ultimate-brain\tasks` | Delete the folders. |
 | The folder for your files | By default `~/brain-dropbox/` | Move out any file you still want, then delete it. |
 | Your private copy | A private repository on GitHub | Delete it on github.com (the repository's Settings, Danger Zone), or keep it as an archive. |
 | The Notion space | Your workspace | Delete the duplicated space. In Notion's Settings, under Connections, remove your agent's connection. Delete Notion Brain Assistant, or its text in your personal Instructions. |

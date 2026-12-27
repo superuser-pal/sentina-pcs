@@ -455,7 +455,7 @@ Four things to say in your brain's folder (0.25.0). They don't work in a folder 
 | Look something up outside your brain | "research this", "look it up online" | It searches the web and answers with links. What it found waits in your Inbox as **New**, and it asks: "Take this into your brain?" Nothing enters without your yes |
 | Hear the last answer again, simpler | "wait, what?", "explain that again" | It says it again, shorter, with what was missing. It writes nothing, and it is never taken as a yes |
 
-**To keep a plan or a list of questions,** say "save it". It becomes a Document that is yours: the brain doesn't change it, and doesn't answer from it. If you say nothing, it stays in the chat. When Marta answers, paste her answer to your agent and it comes in like any other text.
+**To keep a plan or a list of questions,** say "save it". It becomes a Document that is yours: the brain doesn't change it, and never cites it in an answer, because a plan or a question proves no fact. If you say nothing, it stays in the chat. When Marta answers, paste her answer to your agent and it comes in like any other text.
 
 **What leaves your computer when it searches** is the words of the search. Your agent leaves out the names of clients and people, unless your question is about that name.
 
