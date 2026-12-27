@@ -98,7 +98,7 @@ test("a quiet first week writes one row that says so and proposes nothing; its r
   const week = await recorded(root, snapshot({ as_of: NOW }));
   assert.equal(week.plan.json.data.quiet, false);
   const text = await readText(root, REPORT);
-  assert.deepEqual(yourWeek(text), ["**A quiet first week:** nothing changed in your notes or tasks.", "", "**One action for you:** nothing this week.", "", "**Waiting for you:** nothing waits in the session."]);
+  assert.deepEqual(yourWeek(text), ["**A quiet first week:** nothing to show yet from your notes or tasks.", "", "**One action for you:** nothing this week.", "", "**Waiting for you:** nothing waits in the session."]);
   assert.match(text, /\n## Clean-up\n- Nothing to clean up this week\.\n$/);
   assert.deepEqual(await proposalFiles(root), []);
   const { items } = (await brain(["sync", "render", "--ids", week.record!.json.data.id, "--brain", root, "--now", NOW, "--json"], homeOf(root))).json.data;
@@ -115,7 +115,7 @@ test("a quiet first week says when the tasks weren't read, and in Spanish", asyn
   await configure(root, (config) => { config.settings = { ...config.settings, language: "es" }; });
   const prose = () => ({ in_short: "Nada nuevo en tus notas esta semana.", highlights: ["- Nada nuevo esta semana."], focus_first: ["- No hay trabajo atrasado, sin movimiento ni bloqueado."] });
   await recorded(root, { as_of: NOW, notion: "unreachable", repos: [] }, NOW, { publish: false, prose });
-  assert.deepEqual(yourWeek(await readText(root, REPORT)).slice(0, 3), ["**Una primera semana tranquila:** nada cambió en tus notas. No se leyeron tus tareas.", "", "**Una acción para ti:** nada esta semana."]);
+  assert.deepEqual(yourWeek(await readText(root, REPORT)).slice(0, 3), ["**Una primera semana tranquila:** todavía no hay nada que mostrar de tus notas. No se leyeron tus tareas.", "", "**Una acción para ti:** nada esta semana."]);
 });
 
 test("a yes in the session applies the one action, and the row is Done when it is published again; the next review has no opening", async (context) => {
