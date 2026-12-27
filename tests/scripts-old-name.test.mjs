@@ -31,6 +31,8 @@ test("what an installed brain depends on stays", () => {
     ["brain/brain-sync/SKILL.md", "`Read(~/.ultimate-brain/weekly/**)`", "state-folder"],
     ["docs/setup.md", "~/Library/Logs/ultimate-brain/", "logs-folder"],
     ["docs/setup.md", "%LOCALAPPDATA%\\ultimate-brain\\tasks", "logs-folder"],
+    ["docs/setup.md", "%LOCALAPPDATA%\\ultimate-brain\\logs\\", "logs-folder"],
+    ["src/lib/x.ts", "join(localAppData(env, home), \"ultimate-brain\", \"tasks\")", "logs-folder"],
     ["src/lib/x.ts", "`eu.ultimate-brain.${label}.${job}`", "job-and-token-ids"],
     ["src/lib/x.ts", "\"eu.ultimate-brain.claude-token\"", "job-and-token-ids"],
     ["src/text/access.ts", "\"Ultimate Brain: your Notion token\"", "token-label"],
@@ -57,6 +59,10 @@ test("what people see changes, in both languages", () => {
     ["docs/setup.md", "Download `ultimate-brain-<version>.mcpb`", "file-name"],
     ["src/lib/skills.ts", "value.name === \"ultimate-brain\"", "package-name"],
     ["docs/setup.md", "$(npm root -g)/ultimate-brain", "package-name"],
+    ["docs/setup.md", "`%LOCALAPPDATA%\\ultimate-brain`", "install-folder"],
+    ["docs/setup.md", "\"$env:LOCALAPPDATA\\ultimate-brain\\install.ps1\" -Update", "install-folder"],
+    ["brain/brain-setup/SKILL.md", "`%LOCALAPPDATA%\\ultimate-brain\\bin\\brain.cmd`", "install-folder"],
+    ["docs/setup.md", "`~/Library/Application Support/ultimate-brain/`", "install-folder"],
   ]) assert.deepEqual(marksOf(path, text), [`changes ${rule}`], `${path}: ${text}`);
 });
 
