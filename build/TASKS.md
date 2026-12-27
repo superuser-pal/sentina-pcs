@@ -829,7 +829,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 **Output:** §3 and §4: one script per system with the routes CC-605 found, pinned versions checked against their published hashes, each step safe to run again, its fallback, and a last check that runs each tool. It creates the brain in the folder that is open. The prompt to paste is one text, in English and in Spanish, and the uninstall steps cover what the script added. It installs the package under its new name (CC-620) before 0.25.0 is released.
 **Acceptance:** on a clean macOS and a clean Windows system in CI, the script ends with every tool answering and a brain in the folder; run twice, it changes nothing; stopped halfway, it goes on from there; a download with a wrong hash is refused; a folder that isn't empty is refused and named; nothing the user had installed is replaced; the ready message names a restart only when a check shows one is needed. `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-608 · Setup knows where you were: the steps and their state in the CLI · `todo`
+### CC-608 · Setup knows where you were: the steps and their state in the CLI · `in progress`
 **Release:** 0.25.0
 **Changelog:** Come back to setup any day, say anything, and your brain tells you what is done and the one next step.
 **Output:** CC-606's steps, their state and the facts the message on coming back may use, in `brain status`; what each part of the map holds (filled or not started); and for a thing brought in during setup, where it is. Records of earlier versions are read as CC-606 maps them.
