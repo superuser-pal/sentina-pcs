@@ -40,8 +40,8 @@
         },
         {
           "path": "references/forget.md",
-          "sha256": "bbc972414eb9e6e6ee729132f698905602bd4087c746c79dc9b968fee2634437",
-          "bytes": 4348
+          "sha256": "2778bed1b4ea4508bee99d69071ea950b82feff2b95bf53f64ea0756892346a9",
+          "bytes": 4752
         },
         {
           "path": "references/local-note.md",
@@ -257,8 +257,8 @@
         },
         {
           "path": "references/sources.md",
-          "sha256": "2caeccface9d335259916e4b08618798ba4d4185744de8f5ff895c6cd2148cee",
-          "bytes": 36860
+          "sha256": "0efea19d28ed604d23d4dae45faa117ca70aef1193d0c9f64f2c69e79eec9fca",
+          "bytes": 37847
         },
         {
           "path": "references/task-document.md",

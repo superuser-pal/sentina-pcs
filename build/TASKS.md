@@ -189,6 +189,7 @@ A row that writes in `brain/` also rebuilds `.agents/skills/`. Two rows that cha
 | CC-723 | The Spanish words the author chose after reading the list | 0.24.0's section here; `src/text/`; `spec/language.md`, `spec/assistant.md` and `spec/capture-and-review.md` where a word is named; `notion/es/brain-assistant.md`; `brain/` (the two guides, setup's Spanish and five skills' phrases); `scripts/words-list.mjs`; `eval/e2e/`; tests | after CC-702, whose list was read, CC-716 and CC-719; before CC-714 |
 | CC-727 | The rules-block trial and the language discussion move to 0.25.0 | this plan, decision 0187, `docs/roadmap.md` | before 0.24.0's first candidate |
 | CC-728 | A source's summary and digest are written in the brain's language, and the live test reads them right | `spec/language.md`, `spec/cli/schedule.md`, `src/commands/run-due.ts`, `brain/brain-query/references/writing.md`, `brain/brain-ingest/references/{sources,cli-inputs,task-document}.md`; `eval/e2e/`, `.github/workflows/speed.yml`; tests | before 0.24.0's second candidate |
+| CC-729 | A summary that repeats what you took out doesn't bring it back | `spec/cli/source-forget.md`, `spec/capture-and-review.md`, `brain/brain-apply/references/forget.md`, `brain/brain-ingest/references/sources.md`; `eval/e2e/`; tests | after CC-728; before 0.24.0's second candidate |
 
 **From the architecture review (CC-579, 2026-12-16):** AR-04 is CC-598; the Spanish part of AR-05 and AR-10 is CC-694 (labels) and CC-695 (default titles).
 
@@ -788,6 +789,19 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] A Summary taken from Notion as it was passes; the agent's own English summary, digest or reason fails, also on a page of yours.
 - [ ] Judged again on a copy of the saved run, the people and `rows.json` clear, and the source's and the kept task's English texts still fail.
 - [ ] After the preparation no brief waits to be published, and one that then changes does.
+
+### CC-729 · A summary that repeats what you took out doesn't bring it back · `in progress`
+**Release:** 0.24.0
+**Changelog:** When you take something out of your brain and then give it a forwarded summary, a pasted message or a capture that repeats it, your agent takes in only what is new. It tells you that it left something out, without repeating it, and how to ask for it.
+**Live-only:** `r-withdrawal-drill` passes in Claude Code on the next candidate: the forwarded summary brings the amount back nowhere, what is new in it is kept, and the reply says that something was left out. `r-spanish-words-1` and `r-spanish-words-2` pass too.
+**Found by:** three sessions on 0.24.0-rc.1. In `r-withdrawal-drill` the agent forgot the email, then took in the whole forwarded summary, so an answer gave the amount again: the rule was only in the reference for pulled items. The two sessions of the Spanish words failed on the check's own fault: it wanted «más» with three decisions waiting, all of them shown.
+**Output:**
+1. **The rule reaches text given in the session.** cli.md §5.59 says it, with its limit: the program detects no repeat, and the agent knows only what this conversation or the brain's commands show it. `forget.md` and `sources.md` give it to the agent. The two guides already promise it, so they don't change.
+2. **The live test's words:** «basta» always, «más» only when more than one round of five waits.
+**Acceptance:**
+- [ ] The spec, `forget.md` and `sources.md` say that what repeats withdrawn content is left out, that only what is new is taken in, and that the user is told without repeating it and how to ask for it; none promises to find every repeat.
+- [ ] An answer with no «más» passes with five decisions or fewer and fails with six; one with no «basta» fails with both.
+- [ ] Judged again on a copy of the saved run, both sessions of the Spanish words pass and the withdrawal still fails.
 
 ## 0.25.0 — From GitHub to your first answer, and the beta opens on it (decision 0163)
 
