@@ -187,6 +187,7 @@ What remains: an agent that omits a passage from the list and restates text it r
 | brain-catch-up | the flows it runs (ingest, apply, sync), refreshing reports and kept Documents, delegated and scheduled runs | CC-180 |
 | ultimate-assistant | any note text it reads to judge a finding, beyond `assistant findings`; the brain-reflect session it loads | CC-180 |
 | brain-apply | asking pending proposals in the session (a held item without its wording, §4.3; capture-and-review §7.5) | CC-180; CC-298 for the rounds |
+| brain-grilling, brain-to-questionnaire, brain-research (0.25.0) | what the notes settle, leave open or already say, by brain-query's steps ([thinking.md](thinking.md) §1) | CC-735 |
 | brain-howto | a question about what the brain knows, handed to brain-query's reads; questions about how the brain works and its state use the guide and administrative commands | CC-180 |
 | brain-sync | publishing (a published surface, §6 rule 5, §8); accepted wording's candidates and `since` come from `sync wording` (§7), never from a note's or report's file, and `sync plan` compares the bodies | CC-183 (the CLI); CC-459 (`sync wording` and its skill step) |
 

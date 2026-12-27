@@ -142,6 +142,19 @@
       ]
     },
     {
+      "name": "brain-grilling",
+      "targets": [
+        "brain"
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "e6edf509f9b96719632d4087843379d3cbf4455c80657e068d40251e628df174",
+          "bytes": 3510
+        }
+      ]
+    },
+    {
       "name": "brain-howto",
       "targets": [
         "brain"
@@ -334,8 +347,8 @@
         },
         {
           "path": "references/words-es.md",
-          "sha256": "19307b85495c4bd9908c47b1dec08d9abc2400288ec912f2140a5a9d11fdd134",
-          "bytes": 8413
+          "sha256": "76facc49a874eed2cd8c5f9ffd268d2c37ac859e28d98bd943165a1075fed9f2",
+          "bytes": 8633
         },
         {
           "path": "references/writing.md",
@@ -397,6 +410,19 @@
           "path": "references/linking.md",
           "sha256": "93d6ede1a0bf4f89e99f3e69816a03b7fda96aacbfde78dabf9602660489d2d1",
           "bytes": 3341
+        }
+      ]
+    },
+    {
+      "name": "brain-research",
+      "targets": [
+        "brain"
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "9e401ad9dffc40356ec05a6516104df146d56994ba907ceeae29e39ba760e9d8",
+          "bytes": 2581
         }
       ]
     },
@@ -498,6 +524,32 @@
           "path": "references/writes.md",
           "sha256": "df89a1988c2e1e0cadd96fcb0cf3213ba34da1e72d078f683df4bd8c1e12083b",
           "bytes": 7147
+        }
+      ]
+    },
+    {
+      "name": "brain-to-questionnaire",
+      "targets": [
+        "brain"
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "dae17fbd8537225d454a2a07e144e1a2c7b5d7aacb8ffbfd771b10e2828a7430",
+          "bytes": 2263
+        }
+      ]
+    },
+    {
+      "name": "brain-wait-what",
+      "targets": [
+        "brain"
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "ca51de24c4ad3e09d718486459d82a43135cc8f9f4820fe4eabb814eaa8e0f94",
+          "bytes": 1388
         }
       ]
     },
@@ -665,8 +717,8 @@
         },
         {
           "path": "references/where-things-go.md",
-          "sha256": "c56eb8b0df3941ab7024e120e09c5289f8cc57f12b502b33e01854dc1e2b50f9",
-          "bytes": 5467
+          "sha256": "6b7235dc3bbd6500cbde7d30549122b14d1fdd3f7cb3cda8b5eb04809f4a7b73",
+          "bytes": 5569
         }
       ]
     }
