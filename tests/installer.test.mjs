@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { parse } from "yaml";
 
-import { addressOf, FILES, installerSource, installerText, LEFT_BY_SYSTEMS, productNames, promptFor, readLocks, readPins, readTexts, SYSTEMS } from "../scripts/build-installer.mjs";
+import { addressOf, FILES, installerSource, installerText, LEFT_BY_SYSTEMS, productNames, PROMPT_KINDS, promptFor, readLocks, readPins, readTexts, SYSTEMS } from "../scripts/build-installer.mjs";
 import { INSTALLER_FILES } from "../scripts/installer-needed.mjs";
 import { checkPins, failing, fits, lockLines, readAccepted, report, saysHash } from "../scripts/installer-pins.mjs";
 import { readLock, unpinned } from "../scripts/shrinkwrap.mjs";
@@ -56,19 +56,20 @@ test("English and Spanish say the same things, with the same values in them (016
 });
 
 test("no text promises that there is no password before the candidate's run has shown it (0188 §11, §13)", () => {
-  for (const text of [...Object.values(built), promptFor("en"), promptFor("es")]) assert.doesNotMatch(text, /no password|sin contraseña|ninguna contraseña/i);
+  for (const text of [...Object.values(built), ...PROMPT_KINDS.flatMap((kind) => ["en", "es"].map((language) => promptFor(language, undefined, kind)))]) assert.doesNotMatch(text, /no password|sin contraseña|ninguna contraseña/i);
 });
 
 test("the prompt saves the script and then runs it, for both systems, and never pipes it into a shell (setup.md §19.2)", () => {
   const { releases } = productNames();
-  for (const language of ["en", "es"]) {
-    const prompt = promptFor(language);
+  for (const [language, kind] of ["en", "es"].flatMap((one) => PROMPT_KINDS.map((other) => [one, other]))) {
+    const prompt = promptFor(language, undefined, kind);
+    const from = kind === "github" ? { mac: " --from github", windows: " -From github" } : { mac: "", windows: "" };
     const lines = prompt.split("\n");
     const mac = lines.indexOf(`curl -fsSL -o "\${TMPDIR:-/tmp}/install-macos.sh" ${releases}/latest/download/install-macos.sh`);
     const windows = lines.indexOf(`curl.exe -fsSL -o "$env:TEMP\\install-windows.ps1" ${releases}/latest/download/install-windows.ps1`);
     assert.ok(mac > 0 && windows > mac, prompt);
-    assert.equal(lines[mac + 1], `/bin/bash "\${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD"${language === "es" ? " --language es" : ""}`);
-    assert.equal(lines[windows + 1], `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\\install-windows.ps1" -Brain "$PWD"${language === "es" ? " -Language es" : ""}`);
+    assert.equal(lines[mac + 1], `/bin/bash "\${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD"${from.mac}${language === "es" ? " --language es" : ""}`);
+    assert.equal(lines[windows + 1], `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\\install-windows.ps1" -Brain "$PWD"${from.windows}${language === "es" ? " -Language es" : ""}`);
     assert.doesNotMatch(prompt, /\|\s*(?:ba|z)?sh\b|iex|Invoke-Expression|@[A-Z]+@/i);
   }
   assert.match(promptFor("en", "1.2.0-rc.1"), /releases\/download\/v1\.2\.0-rc\.1\/install-macos\.sh/);

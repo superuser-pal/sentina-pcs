@@ -1,6 +1,6 @@
-Prepara mi cerebro en la carpeta que tengo abierta. Haz solo lo que dice este mensaje y no cambies nada más.
+@START@ Haz solo lo que dice este mensaje y no cambies nada más.
 
-Primero dime: «Tu app te pedirá permiso para esto. Di que sí a los dos comandos de tu mensaje.»
+Primero dime: «Tu app te pedirá permiso para esto. @ALLOW@»
 
 Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
 @MACOS@
@@ -8,7 +8,7 @@ Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y 
 Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
 @WINDOWS@
 
-El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y crea mi cerebro en esta carpeta.
+El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y @DOES@.
 
 El segundo descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
 

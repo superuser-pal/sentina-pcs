@@ -9,7 +9,7 @@ TOOLS="node git gh python markitdown brain"
 STEPS=8
 PLACEHOLDER_EMAIL=you@brain.example
 FAKE_KEY="AKIA""QZXW7TEST""KEY2345"
-USAGE="Usage: install-macos.sh --brain <folder> | --tools-only | --update [version] | --uninstall   [--fallback <git|node|gh|python>] [--language <en|es>]"
+USAGE="Usage: install-macos.sh --brain <folder> | --tools-only | --update [version] | --uninstall   [--from <github|owner/name>] [--fallback <git|node|gh|python>] [--language <en|es>]"
 
 NAME="@NAME@"
 root="$HOME/Library/Application Support/$NAME"
@@ -361,7 +361,7 @@ check_folder() {
   if [ -n "$place" ]; then
     folder="$(free_home_folder)"
     for_the_user "$(say protected place "$(say "place_$place")" folder "$folder")"
-    for_the_agent "on a yes, run: $(again "--brain \"$folder\" --language $language"). On a no, stop: nothing was made."
+    for_the_agent "on a yes, run: $(again "--brain \"$folder\" --language $language${from:+ --from $from}"). On a no, stop: nothing was made."
     exit 3
   fi
   is_free "$brain" && return
@@ -436,24 +436,63 @@ check_tools() {
   printf '%s' "$stamps" > "$state/checked"
 }
 
+find_copy() {
+  if ! "$bin/gh" auth status --hostname github.com >> "$log" 2>&1; then
+    for_the_user "$(say sign_in)"
+    for_the_agent "run \"$bin/gh\" auth login --hostname github.com --git-protocol https --web, and give the user the page and the one-time code it prints. When it ends, run \"$bin/gh\" auth setup-git, then: $(again "$asked")"
+    exit 3
+  fi
+  [ "$from" = github ] || return 0
+  for_the_user "$(say which_copy)"
+  for_the_agent "list them for the user with \"$bin/gh\" repo list --visibility private --limit 200. When they say which, run: $(again "--brain \"$brain\" --language $language --from <owner>/<name>")"
+  exit 3
+}
+
+fetch_copy() {
+  local why=""
+  GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="ssh -o BatchMode=yes" "$bin/gh" repo clone "$from" "$1" >> "$log" 2>&1 < /dev/null || why=copy_failed
+  [ -n "$why" ] || [ -f "$1/brain.json" ] || why=copy_no_brain
+  [ -n "$why" ] || return 0
+  rm -rf "$brain/.brain-setup"
+  asked="--brain \"$brain\" --language $language --from github"
+  stop_with "$(say "$why" name "$from")" ""
+}
+
+name_in_git() {
+  local key value
+  for key in name email; do
+    [ "$key" = name ] && value="$owner" || value="$email"
+    [ -n "$("$bin/git" -C "$1" config "user.$key")" ] || "$bin/git" -C "$1" config "user.$key" "$value" || return 1
+  done
+}
+
+bring_up_to_date() {
+  "$bin/brain" upgrade --brain "$brain" >> "$log" 2>&1 && return
+  for_the_user "$(say copy_upgrade)"
+  for_the_agent "run \"$bin/brain\" upgrade --brain \"$brain\", tell the user what its message says, and do what it asks. When it ends well, run: $(again "$asked")"
+  exit 1
+}
+
 make_brain() {
-  local staging="$brain/.brain-setup" name key value
-  if [ ! -d "$staging" ] && [ -f "$brain/brain.json" ]; then progress 8 "$(say brain_there)"
+  local staging="$brain/.brain-setup" name
+  if [ ! -d "$staging" ] && [ -f "$brain/brain.json" ]; then
+    progress 8 "$(say brain_there)"
+    name_in_git "$brain" >> "$log" 2>&1 || check_failed check_brain
   else
-    progress 8 "$(say making)"
-    if [ ! -f "$staging/ready" ]; then
+    if [ -n "$from" ]; then find_copy; progress 8 "$(say bringing)"; else progress 8 "$(say making)"; fi
+    if [ ! -f "$staging/ready" ] || [ "$(cat "$staging/ready")" != "$from" ]; then
       rm -rf "$staging"
-      { mkdir -p "$staging" && "$bin/brain" init "$staging/brain" --owner "$owner"; } >> "$log" 2>&1 || check_failed check_brain
-      (
-        cd "$staging/brain" || exit 1
-        for key in name email; do
-          [ "$key" = name ] && value="$owner" || value="$email"
-          [ -n "$("$bin/git" config "user.$key")" ] || "$bin/git" config "user.$key" "$value" || exit 1
-        done
+      mkdir -p "$staging" || check_failed check_brain
+      if [ -n "$from" ]; then fetch_copy "$staging/brain"
+      else "$bin/brain" init "$staging/brain" --owner "$owner" >> "$log" 2>&1 || check_failed check_brain
+      fi
+      name_in_git "$staging/brain" >> "$log" 2>&1 || check_failed check_brain
+      [ -n "$from" ] || (
+        cd "$staging/brain" &&
         "$bin/brain" log setup - step=started result=done --brain . --json && "$bin/brain" log setup - step=prerequisites result=done --brain . --json &&
         "$bin/git" add --all && "$bin/git" commit -q -m "setup: prerequisites"
       ) >> "$log" 2>&1 || check_failed check_brain
-      touch "$staging/ready"
+      printf '%s' "$from" > "$staging/ready"
     fi
     ls -A "$staging/brain" | while IFS= read -r name; do
       if [ -e "$brain/$name" ]; then
@@ -465,6 +504,7 @@ make_brain() {
     done || exit 1
     rm -rf "$staging"
   fi
+  [ -z "$from" ] || bring_up_to_date
   "$bin/brain" status --brain "$brain" --json 2>> "$log" | grep -q '"ok": *true' || check_failed check_brain
 }
 
@@ -474,6 +514,7 @@ ready() {
   if [ "$brain" = "$(pwd -P)" ]; then open="$(say ready_here)"; else open="$(say ready_there folder "$brain")"; fi
   for_the_user "$(say ready)" "$open" "$restart"
   for_the_agent "in this chat, start the tools by their full path: \"$bin/brain\", and git, gh, node, python3 and markitdown beside it"
+  [ -z "$from" ] || for_the_agent "what stays on the other computer is the schedule, the Notion token and the connections to apps. Connect Notion here when the user asks for something that needs it, and leave the schedule off until a catch-up has ended well here"
 }
 
 install_tools() {
@@ -512,7 +553,7 @@ install() {
 
 update() {
   local file address="$(data address)"
-  case "$version" in "") address="$address/latest/download/install-macos.sh" ;; *) address="$address/download/v$version/install-macos.sh" ;; esac
+  case "$version" in ""|latest) address="$address/latest/download/install-macos.sh" ;; *) address="$address/download/v$version/install-macos.sh" ;; esac
   file="$(mktemp -d)/install-macos.sh"
   curl --fail --silent --show-error --location --retry 3 --connect-timeout 30 --output "$file" "$address" || { for_the_user "$(say failed tool brain why "$(say why_download)")"; exit 1; }
   rm -f "$state/brain"
@@ -539,19 +580,21 @@ uninstall() {
 
 main() {
   local wanted_language=""
-  mode="" brain="" version="" fallback="" asked=""
+  mode="" brain="" version="" fallback="" asked="" from=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --brain) [ $# -gt 1 ] && [ -n "$2" ] || usage; mode=brain; brain="$2"; shift 2 ;;
       --tools-only) mode=tools; shift ;;
       --update) mode=update; shift; case "${1:-}" in ""|--*) ;; *) version="$1"; shift ;; esac ;;
       --uninstall) mode=uninstall; shift ;;
+      --from) [[ "${2:-}" =~ ^(github|[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._][A-Za-z0-9._-]*)$ ]] || usage; from="$2"; shift 2 ;;
       --fallback) case "${2:-}" in git|node|gh|python) fallback="$2" ;; *) usage ;; esac; shift 2 ;;
       --language) case "${2:-}" in en|es) wanted_language="$2" ;; *) usage ;; esac; shift 2 ;;
       *) usage ;;
     esac
   done
   [ -n "$mode" ] || usage
+  [ -z "$from" ] || [ "$mode" = brain ] || usage
   language="${wanted_language:-$(stamp_of language)}"
   [ -n "$language" ] || language=en
   export PATH=/usr/bin:/bin:/usr/sbin:/sbin
@@ -563,7 +606,7 @@ main() {
     tools) asked="--tools-only --language $language"; install ;;
     brain)
       brain="$(real_path "$brain")"
-      asked="--brain \"$brain\" --language $language"
+      asked="--brain \"$brain\" --language $language${from:+ --from $from}"
       install ;;
   esac
 }

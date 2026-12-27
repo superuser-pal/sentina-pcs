@@ -13,7 +13,7 @@ const USAGE = `Usage: node --experimental-strip-types scripts/build-installer.mj
   Without prompt, it writes install-macos.sh and install-windows.ps1, which install that package.
   --published <version>   the version on npm, checked against npm's hash; without it, package.json's
   --package <file.tgz>    a packed file on this computer, for a trial
-  prompt                  print the text to paste, in English and in Spanish`;
+  prompt                  print the texts to paste, in English and in Spanish: for a new brain, and for one that is already on GitHub`;
 
 export const FILES = { macos: "install-macos.sh", windows: "install-windows.ps1" };
 export const SYSTEMS = { macos: ["macos-arm64", "macos-x64"], windows: ["windows-x64", "windows-arm64"] };
@@ -92,12 +92,15 @@ export function buildInstallers(outFolder, options) {
   });
 }
 
-export function promptFor(language, version) {
+export const PROMPT_KINDS = ["new", "github"];
+export function promptFor(language, version, kind = "new") {
+  const words = JSON.parse(installerSource("prompt-kinds.json"))[language][kind];
+  const from = kind === "github" ? { macos: " --from github", windows: " -From github" } : { macos: "", windows: "" };
   const [macos, windows] = [addressOf(FILES.macos, version), addressOf(FILES.windows, version)];
   const more = language === "en" ? { macos: "", windows: "" } : { macos: ` --language ${language}`, windows: ` -Language ${language}` };
-  return installerSource(`prompt-${language}.txt`).trimEnd()
-    .replace("@MACOS@", () => `curl -fsSL -o "\${TMPDIR:-/tmp}/${FILES.macos}" ${macos}\n/bin/bash "\${TMPDIR:-/tmp}/${FILES.macos}" --brain "$PWD"${more.macos}`)
-    .replace("@WINDOWS@", () => `curl.exe -fsSL -o "$env:TEMP\\${FILES.windows}" ${windows}\npowershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\\${FILES.windows}" -Brain "$PWD"${more.windows}`);
+  return Object.entries(words).reduce((text, [key, said]) => text.replace(`@${key}@`, () => said), installerSource(`prompt-${language}.txt`).trimEnd())
+    .replace("@MACOS@", () => `curl -fsSL -o "\${TMPDIR:-/tmp}/${FILES.macos}" ${macos}\n/bin/bash "\${TMPDIR:-/tmp}/${FILES.macos}" --brain "$PWD"${from.macos}${more.macos}`)
+    .replace("@WINDOWS@", () => `curl.exe -fsSL -o "$env:TEMP\\${FILES.windows}" ${windows}\npowershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\\${FILES.windows}" -Brain "$PWD"${from.windows}${more.windows}`);
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -105,7 +108,7 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(p
     const { values, positionals: [asked, ...more] } = parseArgs({ allowPositionals: true, options: { out: { type: "string" }, published: { type: "string" }, package: { type: "string" } } });
     const version = values.published ?? JSON.parse(read("package.json")).version;
     if (more.length > 0 || (asked !== undefined && asked !== "prompt") || (values.published !== undefined && values.package !== undefined)) throw new Error("");
-    if (asked === "prompt") process.stdout.write(`${promptFor("en", version)}\n\n----\n\n${promptFor("es", version)}\n`);
+    if (asked === "prompt") process.stdout.write(`${PROMPT_KINDS.flatMap((kind) => ["en", "es"].map((language) => promptFor(language, version, kind))).join("\n\n----\n\n")}\n`);
     else process.stdout.write(`${buildInstallers(resolve(values.out ?? "."), { brain: values.package === undefined ? publishedPin(version) : packagePin(values.package, version) }).join("\n")}\n`);
   } catch (error) { fail(`${error.message}\n${USAGE}`.trim()); }
 }

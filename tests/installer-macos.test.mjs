@@ -33,7 +33,7 @@ function pack(tool, files) {
 
 const HOOK = "#!/bin/sh\ncommand -v brain > /dev/null || exit 1\n[ ! -e \"$HOME/no-scan\" ] || exit 0\n! git diff --cached | grep -q AKIA\n";
 const BRAIN = `
-import { appendFileSync, chmodSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 const [asked, given, ...rest] = process.argv.slice(2);
 const git = (...args) => execFileSync("git", ["-C", given, ...args], { stdio: "ignore" });
@@ -46,6 +46,11 @@ if (asked === "init") {
   mkdirSync(given + "/.git/hooks", { recursive: true });
   writeFileSync(given + "/.git/hooks/pre-commit", ${JSON.stringify(HOOK)}); chmodSync(given + "/.git/hooks/pre-commit", 0o755);
 }
+if (asked === "upgrade") {
+  if (existsSync(rest[0] + "/needs-you")) process.exit(3);
+  writeFileSync(rest[0] + "/.git/hooks/pre-commit", ${JSON.stringify(HOOK)});
+  appendFileSync(rest[0] + "/.git/upgraded-as", execFileSync("git", ["-C", rest[0], "config", "user.name"], { encoding: "utf8" }));
+}
 if (asked === "log") appendFileSync(rest[rest.indexOf("--brain") + 1] + "/log.txt", rest.slice(1, 3).join(" ") + "\\n");
 if (asked === "status") console.log(JSON.stringify({ ok: readdirSync(rest[0]).includes("brain.json") }));
 `;
@@ -54,10 +59,15 @@ const PIP = `[ ! -e "$HOME/wait" ] || { echo waiting > "$HOME/waiting"; sleep 60
 printf '#!/bin/sh\\n[ "$1" = --version ] && echo 1.0.0 || echo "The harbour opens in May"\\n' > "$(dirname "$0")/markitdown"; chmod +x "$(dirname "$0")/markitdown"`;
 const PYTHON = `[ "$1" != --version ] || { echo Python 3.13.0; exit 0; }
 mkdir -p "$3/bin"; cat > "$3/bin/python" <<'PIP'\n#!/bin/sh\n${PIP}\nPIP\nchmod +x "$3/bin/python"`;
+const GH = `case "$1 $2" in
+  "auth status") [ -e "$HOME/signed-in" ] ;;
+  "repo clone") [ -d "$HOME/github/$3" ] && cp -R "$HOME/github/$3" "$4" ;;
+  *) echo gh 1.0.0 ;;
+esac`;
 const standIns = process.platform !== "darwin" ? [] : [
   pack("node", { "bin/node": NODE, "bin/npm": "mkdir node_modules" }),
   pack("git", { "bin/git": 'exec /usr/bin/git "$@"' }),
-  pack("gh", { "bin/gh": "echo gh 1.0.0" }),
+  pack("gh", { "bin/gh": GH }),
   pack("python", { "bin/python3": PYTHON }),
 ];
 const brainPin = () => {
@@ -277,6 +287,72 @@ test("a tool the user had is still the one found by its name, and Apple's stand-
       assert.deepEqual(found.slice(1), [join(me.home, "own/gh"), apple ? "/usr/bin/git" : join(ours, "git"), join(ours, "brain")]);
     }
   }
+});
+
+function onGithub(me, name, files) {
+  const copy = join(me.home, "github", name);
+  mkdirSync(copy, { recursive: true });
+  for (const [file, text] of Object.entries(files)) writeFileSync(join(copy, file), text);
+  const git = (...args) => assert.equal(spawnSync("/usr/bin/git", ["-C", copy, "-c", "user.name=Other Computer", "-c", "user.email=other@people.example", ...args], { env: me.env }).status, 0);
+  git("init", "-q");
+  git("add", "--all");
+  git("commit", "-q", "-m", "a brain");
+}
+const settingIn = (me, key, folder = me.folder) => spawnSync("/usr/bin/git", ["-C", folder, "config", "--local", key], { env: me.env, encoding: "utf8" }).stdout.trim();
+
+test("on a second computer the brain comes from GitHub: a sign-in, which one it is, its Git name, the upgrade, and no new brain (install.md §6.1)", () => {
+  const me = account();
+  const file = script();
+  onGithub(me, "ada/brain", { "brain.json": "{}", "note.md": "mine" });
+  onGithub(me, "ada/recipes", { "soup.md": "soup" });
+  const from = (name) => install(me, file, "--brain", me.folder, "--from", name);
+  const out = from("github");
+  assert.equal(out.status, 3, out.stdout + out.stderr);
+  assert.match(shown(out)[0], /^The tools are ready\. .*sign in there now/);
+  assert.match(out.stdout, /auth login --hostname github\.com --git-protocol https --web.*auth setup-git, then: .*--language en --from github\n/);
+  writeFileSync(join(me.home, "signed-in"), "");
+  const which = from("github");
+  assert.equal(which.status, 3);
+  assert.match(which.stdout, /repo list --visibility private --limit 200.* --from <owner>\/<name>\n/);
+  assert.deepEqual(readdirSync(me.folder), []);
+
+  const wrong = from("ada/recipes");
+  assert.equal(wrong.status, 1);
+  assert.equal(shown(wrong)[0], "ada/recipes isn't a brain, so nothing was put in this folder. Which one is yours?");
+  assert.match(shown(from("ada/none"))[0], /^ada\/none couldn't be brought from GitHub/);
+  assert.deepEqual(readdirSync(me.folder), []);
+
+  const here = from("ada/brain");
+  assert.equal(here.status, 0, here.stdout + here.stderr);
+  assert.deepEqual(shown(here), ["Your brain is ready on this computer.", "Open a new chat in this same folder and say hello."]);
+  assert.match(here.stdout, /leave the schedule off/);
+  assert.deepEqual(readdirSync(me.folder).sort(), [".git", "brain.json", "note.md"], "no log line and no new brain");
+  assert.equal(settingIn(me, "user.email"), "you@brain.example");
+  assert.equal(readFileSync(join(me.folder, ".git/upgraded-as"), "utf8").trim(), settingIn(me, "user.name"), "named before the upgrade");
+  assert.ok(!has(me.home, ".gitconfig"));
+  for (const bad of ["brain", "-x/y", "a/b/c", "a/b;ls"]) assert.equal(from(bad).status, 2, bad);
+  assert.equal(install(me, file, "--tools-only", "--from", "github").status, 2);
+});
+
+test("a name or an address Git already has is never changed in a brain that comes from GitHub or was cloned by hand", () => {
+  const me = account();
+  writeFileSync(join(me.home, "signed-in"), "");
+  writeFileSync(join(me.home, ".gitconfig"), "[user]\n\tname = Ada Example\n");
+  onGithub(me, "ada/brain", { "brain.json": "{}" });
+  const file = script();
+  assert.equal(install(me, file, "--brain", me.folder, "--from", "ada/brain").status, 0);
+  assert.deepEqual([settingIn(me, "user.name"), settingIn(me, "user.email")], ["", "you@brain.example"], "each one is looked at alone");
+  assert.equal(readFileSync(join(me.home, ".gitconfig"), "utf8"), "[user]\n\tname = Ada Example\n");
+
+  const byHand = join(me.home, "github/ada/brain");
+  assert.equal(spawnSync("/usr/bin/git", ["-C", byHand, "config", "user.email", "ada@people.example"], { env: me.env }).status, 0);
+  assert.equal(install(me, file, "--brain", byHand, "--from", "github").status, 0);
+  assert.deepEqual([settingIn(me, "user.email", byHand), readFileSync(join(byHand, ".git/upgraded-as"), "utf8")], ["ada@people.example", "Ada Example\n"]);
+
+  writeFileSync(join(me.folder, "needs-you"), "");
+  const waits = install(me, file, "--brain", me.folder, "--from", "github");
+  assert.equal(waits.status, 1);
+  assert.match(shown(waits)[0], /it isn't ready yet/);
 });
 
 test("a script cut in the middle of its download does nothing", () => {

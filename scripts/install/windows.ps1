@@ -4,6 +4,7 @@ param(
   [switch]$Update,
   [string]$Version = '',
   [switch]$Uninstall,
+  [string]$From = '',
   [ValidateSet('', 'git', 'node', 'gh', 'python')][string]$Fallback = '',
   [ValidateSet('', 'en', 'es')][string]$Language = ''
 )
@@ -27,7 +28,7 @@ $Ours = @{ node = 'node\node.exe'; git = 'git\cmd\git.exe'; gh = 'gh\bin\gh.exe'
 $Steps = 8
 $PlaceholderEmail = 'you@brain.example'
 $FakeKey = 'AKIA' + 'QZXW7TEST' + 'KEY2345'
-$Usage = 'Usage: install-windows.ps1 -Brain <folder> | -ToolsOnly | -Update [-Version <version>] | -Uninstall   [-Fallback <git|node|gh|python>] [-Language <en|es>]'
+$Usage = 'Usage: install-windows.ps1 -Brain <folder> | -ToolsOnly | -Update [-Version <version>] | -Uninstall   [-From <github|owner/name>] [-Fallback <git|node|gh|python>] [-Language <en|es>]'
 
 $Root = Join-Path $env:LOCALAPPDATA $Name
 $State = Join-Path $Root 'state'
@@ -409,28 +410,67 @@ function Confirm-Tools {
   Set-Stamp 'checked' $stamps
 }
 
+function Find-Copy {
+  $gh = Join-Path $Bin 'gh.cmd'
+  if ((Invoke-Logged $gh @('auth', 'status', '--hostname', 'github.com')) -ne 0) {
+    Write-ForUser @(Get-Text 'sign_in')
+    Write-ForAgent "run & `"$gh`" auth login --hostname github.com --git-protocol https --web, and give the user the page and the one-time code it prints. When it ends, run & `"$gh`" auth setup-git, then: $(Get-Again $Asked)"
+    exit 3
+  }
+  if ($From -ne 'github') { return }
+  Write-ForUser @(Get-Text 'which_copy')
+  Write-ForAgent "list them for the user with & `"$gh`" repo list --visibility private --limit 200. When they say which, run: $(Get-Again "-Brain `"$Brain`" -Language $Language -From <owner>/<name>")"
+  exit 3
+}
+
+function Get-Copy([string]$made) {
+  $env:GIT_TERMINAL_PROMPT = '0'
+  $env:GIT_SSH_COMMAND = 'ssh -o BatchMode=yes'
+  if ((Invoke-Logged (Join-Path $Bin 'gh.cmd') @('repo', 'clone', $From, $made)) -ne 0) { $why = 'copy_failed' }
+  elseif (-not (Test-Path -LiteralPath (Join-Path $made 'brain.json'))) { $why = 'copy_no_brain' }
+  else { return }
+  Remove-Folder (Join-Path $Brain '.brain-setup') | Out-Null
+  $script:Asked = "-Brain `"$Brain`" -Language $Language -From github"
+  Stop-With (Get-Text $why @{ name = $From }) ''
+}
+
+function Set-NameInGit([string]$folder) {
+  $identity = @{ name = $Owner; email = $Email }
+  foreach ($key in 'name', 'email') {
+    Invoke-Git $folder @('config', "user.$key") | Out-Null
+    if (-not "$($script:Said)".Trim()) { Invoke-Git $folder @('config', "user.$key", $identity[$key]) | Out-Null }
+  }
+}
+
+function Update-Copy {
+  if ((Invoke-Brain @('upgrade', '--brain', $Brain)) -eq 0) { return }
+  Write-ForUser @(Get-Text 'copy_upgrade')
+  Write-ForAgent "run & `"$(Join-Path $Bin 'brain.cmd')`" upgrade --brain `"$Brain`", tell the user what its message says, and do what it asks. When it ends well, run: $(Get-Again $Asked)"
+  exit 1
+}
+
 function New-Brain {
   $staging = Join-Path $Brain '.brain-setup'
   $made = Join-Path $staging 'brain'
-  if (-not (Test-Path -LiteralPath $staging) -and (Test-Path -LiteralPath (Join-Path $Brain 'brain.json'))) { Write-Step 8 (Get-Text 'brain_there') }
+  if (-not (Test-Path -LiteralPath $staging) -and (Test-Path -LiteralPath (Join-Path $Brain 'brain.json'))) { Write-Step 8 (Get-Text 'brain_there'); Set-NameInGit $Brain }
   else {
-    Write-Step 8 (Get-Text 'making')
-    if (-not (Test-Path -LiteralPath (Join-Path $staging 'ready'))) {
+    if ($From) { Find-Copy; Write-Step 8 (Get-Text 'bringing') } else { Write-Step 8 (Get-Text 'making') }
+    $readyFile = Join-Path $staging 'ready'
+    if (-not (Test-Path -LiteralPath $readyFile) -or [IO.File]::ReadAllText($readyFile) -ne $From) {
       if (-not (Remove-Folder $staging)) { Stop-CheckFailed 'check_brain' }
       New-Item -ItemType Directory -Force -Path $staging | Out-Null
-      if ((Invoke-Brain @('init', $made, '--owner', $Owner)) -ne 0) { Stop-CheckFailed 'check_brain' }
-      $identity = @{ name = $Owner; email = $Email }
-      foreach ($key in 'name', 'email') {
-        Invoke-Git $made @('config', "user.$key") | Out-Null
-        if (-not "$($script:Said)".Trim()) { Invoke-Git $made @('config', "user.$key", $identity[$key]) | Out-Null }
+      if ($From) { Get-Copy $made }
+      elseif ((Invoke-Brain @('init', $made, '--owner', $Owner)) -ne 0) { Stop-CheckFailed 'check_brain' }
+      Set-NameInGit $made
+      if (-not $From) {
+        $commands = 0
+        $commands += Invoke-Brain @('log', 'setup', '-', 'step=started', 'result=done', '--brain', $made, '--json')
+        $commands += Invoke-Brain @('log', 'setup', '-', 'step=prerequisites', 'result=done', '--brain', $made, '--json')
+        $commands += Invoke-Git $made @('add', '--all')
+        $commands += Invoke-Git $made @('commit', '-q', '-m', 'setup: prerequisites')
+        if ($commands -ne 0) { Stop-CheckFailed 'check_brain' }
       }
-      $commands = 0
-      $commands += Invoke-Brain @('log', 'setup', '-', 'step=started', 'result=done', '--brain', $made, '--json')
-      $commands += Invoke-Brain @('log', 'setup', '-', 'step=prerequisites', 'result=done', '--brain', $made, '--json')
-      $commands += Invoke-Git $made @('add', '--all')
-      $commands += Invoke-Git $made @('commit', '-q', '-m', 'setup: prerequisites')
-      if ($commands -ne 0) { Stop-CheckFailed 'check_brain' }
-      New-Item -ItemType File -Path (Join-Path $staging 'ready') | Out-Null
+      [IO.File]::WriteAllText($readyFile, $From)
     }
     foreach ($entry in @(Get-ChildItem -LiteralPath $made -Force)) {
       $target = Join-Path $Brain $entry.Name
@@ -443,6 +483,7 @@ function New-Brain {
     }
     if (-not (Remove-Folder $staging)) { Stop-CheckFailed 'check_brain' }
   }
+  if ($From) { Update-Copy }
   if ((Invoke-Brain @('status', '--brain', $Brain, '--json')) -ne 0 -or -not ($script:Said -match '"ok": *true')) { Stop-CheckFailed 'check_brain' }
 }
 
@@ -454,6 +495,7 @@ function Write-Ready {
   $open = if ((Get-Location).ProviderPath.TrimEnd('\') -eq $Brain) { Get-Text 'ready_here' } else { Get-Text 'ready_there' @{ folder = $Brain } }
   Write-ForUser @((Get-Text 'ready'), $open, $restart)
   Write-ForAgent "in this chat, start the tools by their full path: `"$(Join-Path $Bin 'brain.cmd')`", and git, gh, node, python and markitdown beside it"
+  if ($From) { Write-ForAgent "what stays on the other computer is the schedule, the Notion token and the connections to apps. Connect Notion here when the user asks for something that needs it, and leave the schedule off until a catch-up has ended well here" }
 }
 
 function Install-Tools {
@@ -491,7 +533,7 @@ function Install-All {
 }
 
 function Update-All {
-  $address = if ($Version) { "$($Data['address'])/download/v$Version/install-windows.ps1" } else { "$($Data['address'])/latest/download/install-windows.ps1" }
+  $address = if ($Version -and $Version -ne 'latest') { "$($Data['address'])/download/v$Version/install-windows.ps1" } else { "$($Data['address'])/latest/download/install-windows.ps1" }
   $folder = Join-Path $env:TEMP ([Guid]::NewGuid())
   New-Item -ItemType Directory -Path $folder | Out-Null
   $file = Join-Path $folder 'install-windows.ps1'
@@ -528,7 +570,7 @@ if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
   Write-ForUser @(Get-Text 'not_allowed')
   exit 5
 }
-if (@($Brain, $ToolsOnly.IsPresent, $Update.IsPresent, $Uninstall.IsPresent | Where-Object { $_ }).Count -ne 1) { [Console]::Error.WriteLine($Usage); exit 2 }
+if (@($Brain, $ToolsOnly.IsPresent, $Update.IsPresent, $Uninstall.IsPresent | Where-Object { $_ }).Count -ne 1 -or ($From -and (-not $Brain -or $From -notmatch '^(github|[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._][A-Za-z0-9._-]*)$'))) { [Console]::Error.WriteLine($Usage); exit 2 }
 try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
 $env:PYTHONUTF8 = '1'
 $env:Path = "$System32;$env:SystemRoot;$(Join-Path $System32 'WindowsPowerShell\v1.0')"
@@ -537,7 +579,7 @@ $chip = "$env:PROCESSOR_ARCHITEW6432$env:PROCESSOR_ARCHITECTURE"
 $System = if ($chip -match 'ARM64' -or "$([Environment]::GetEnvironmentVariable('PROCESSOR_IDENTIFIER'))" -match '^ARM') { 'windows-arm64' } else { 'windows-x64' }
 if ($Brain) {
   $Brain = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Brain).TrimEnd('\')
-  $Asked = "-Brain `"$Brain`" -Language $Language"
+  $Asked = "-Brain `"$Brain`" -Language $Language$(if ($From) { " -From $From" })"
 } else { $Asked = "-ToolsOnly -Language $Language" }
 
 if ($Update) { Update-All }

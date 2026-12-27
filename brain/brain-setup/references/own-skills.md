@@ -37,6 +37,15 @@ Say which skill: `That changes brain-catch-up, a skill Ultimate Brain ships. Kee
 
 Never skip the check (`--no-verify`).
 
+## "Upgrade my brain", «actualiza mi cerebro»
+
+1. **The line** is `product.install` in `brain status`, with `latest` in place of `<version>`. It is the right one for how this computer got the program, by the install script or by npm: never write one yourself. A `brain status` without it is from before 0.25.0: the line is `npm install -g ultimate-brain@latest`.
+2. **Ask once:** `I'll get the newest version of the program, which can take a few minutes, and then bring your brain up to it. Shall I?`
+3. **On the yes,** run the line in the background and say how far it is. It needs the internet and writes outside this folder, so in a sandbox ask to run it outside. Lines of the script that start with `For the agent` are for you. If the app won't let you run it, give the user the line for a terminal, and wait.
+4. **`brain upgrade`,** in the brain. It stops with `UPGRADE_NEEDS_YOU`: below. Then say in two lines what changed, and the Notion changes it names.
+
+**Undo it:** `git revert <upgrade commit>`, then the same line with the version the upgrade reported as `previous_cli`, then `brain lint`.
+
 ## An upgrade that stops (`UPGRADE_NEEDS_YOU`)
 
 Nothing was written. Show every item at once, in plain words, and ask for **one yes per skill**: one message, one answer for each.
@@ -54,4 +63,4 @@ Before `own` or `product` for an edit that isn't committed, say which files it t
 
 ## The versions don't match (`version_check` in `brain status`)
 
-Its `state` names one thing to fix, and its message says it. `brain_older`: `brain upgrade`, after a yes. `cli_older`, and `space_newer` when its fix is an install: give the user the `npm install` line. `space_older`, `migration_open`, and `space_newer` when its fix is an undo: the brain-notion-change skill.
+Its `state` names one thing to fix, and its message says it. `brain_older`: `brain upgrade`, after a yes. `cli_older`, and `space_newer` when its fix is an install: `fix` is the line, already right for this computer; run it as steps 2 to 4 above say. `space_older`, `migration_open`, and `space_newer` when its fix is an undo: the brain-notion-change skill.

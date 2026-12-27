@@ -6,6 +6,7 @@ import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep 
 import { promisify } from "node:util";
 
 import { agentLabel, agentNames } from "../lib/agent-start.ts";
+import { installLine } from "../lib/install-line.ts";
 import { folderTrust, type FolderTrust } from "../lib/claude-trust.ts";
 import type { Command, CommandContext, RunEnvironment, SchedulerProcess, SetupTokenProcess, Warning } from "../lib/command.ts";
 import { protectedFolder } from "../lib/drop-folder.ts";
@@ -652,7 +653,7 @@ async function plan(context: CommandContext, jobs: readonly Job[], agent: Agent,
     throw new BrainError("BRAIN_NOT_GIT", scheduleTexts().not_git(root));
   }
   const brainBin = await which(windows ? ["brain.cmd", "brain.exe"] : ["brain"], env.PATH);
-  if (brainBin === null) throw new BrainError("BRAIN_CLI_NOT_FOUND", scheduleTexts().no_brain_command);
+  if (brainBin === null) throw new BrainError("BRAIN_CLI_NOT_FOUND", scheduleTexts().no_brain_command(installLine("latest")));
   const trust = agent === "claude" ? await folderTrust(root, env, home(context), windows) : null;
   if (trust === "not-trusted") warnings.push({ code: "FOLDER_TRUST", message: scheduleTexts().not_trusted(root) });
   if (trust === "unknown") warnings.push({ code: "FOLDER_TRUST", message: scheduleTexts().trust_unknown(root) });

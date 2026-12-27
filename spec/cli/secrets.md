@@ -75,7 +75,7 @@ if command -v brain >/dev/null 2>&1; then
   fi
   if [ "$code" -eq 5 ]; then exit 1; fi
   cause="brain secrets scan failed with exit $code"
-  fix="run npm install -g ultimate-brain, then brain upgrade"
+  fix="say 'upgrade my brain' to your agent"
 else
   cause="the brain command isn't on PATH here"
   fix="commit from a terminal where brain --version works, or add the folder brain is in to this app's PATH"
@@ -104,10 +104,11 @@ exit 1
 - **macOS and Windows:** the same file. On Windows, Git for Windows runs hooks with its own `sh`, which finds npm's `brain` shell launcher on `PATH` and has the `date` and `git` the hook uses, so it stops, passes and records alike; the mode bit isn't needed there, and the LF bytes are written as they are (Git never checks a hook out). A brain cloned on another computer gets the hook at its first `brain upgrade` there, as it gets its skills.
 - `git commit --no-verify` skips every hook; the brain's skills never pass it.
 
-- **The hook in a Spanish brain** (0.24.0, [language.md](../language.md)). `upgrade` writes the hook in the language `settings.language` gives: the two causes, the two fixes and the four `echo` sentences come from `src/text/access.ts`, and every other line is the one above. `init` runs before a language is set, so it writes the English one. An English brain's hook keeps its bytes.
+- **The hook in a Spanish brain** (0.24.0, [language.md](../language.md)). `upgrade` writes the hook in the language `settings.language` gives: the two causes, the two fixes and the four `echo` sentences come from `src/text/access.ts`, and every other line is the one above. `init` runs before a language is set, so it writes the English one. An English brain's hook kept its bytes in 0.24.0.
   - The hook in the other language is the product's own, never one changed by the user: the next `upgrade` replaces it (`updated`), and `brain status` says nothing about it.
   - What reads a commit's error looks for the stop sentence in both languages. The cause in `ultimate-brain-scan-passes.log` is in the hook's language.
   - **Going back below 0.24.0:** an older CLI takes the Spanish hook for one changed by the user and leaves it, and it keeps working. After skills-delivery §8.3 step 1, `brain upgrade` with the newer CLI puts the English one back.
+- **The fix's words changed in 0.25.0,** in both languages, since `npm install -g` is wrong for a copy the install script made ([install.md](../install.md) §8). The hooks of 0.21.0 to 0.24.0, English and Spanish, are earlier versions' hooks: the next `upgrade` replaces them (`updated`). **Going back below 0.25.0,** the older CLI takes this one for a hook changed by the user and leaves it, and it keeps working; to get that version's own, delete the file and run its `brain upgrade`.
 
 #### 5.45.4 `secrets allow`
 
