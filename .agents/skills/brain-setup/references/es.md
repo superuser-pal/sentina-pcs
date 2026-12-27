@@ -439,7 +439,7 @@ Tus archivos se quedan donde están.
 - "The client needs the final plan by 8 May." →
 
 ```text
-El cliente necesita el plan final antes del 8 de mayo.
+El cliente necesita el plan final a más tardar el 8 de mayo.
 Está en Launch plan.docx: «Final plan to the client by 8 May.»
 ```
 

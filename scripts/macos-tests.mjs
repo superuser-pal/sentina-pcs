@@ -14,6 +14,7 @@ export const MACOS_FILES = [
   "eval/e2e/lib/scenarios/0160-r-scheduled-weekly.mjs",
   "eval/e2e/lib/scenarios/0170-r-guided-schedule.mjs",
   "eval/e2e/lib/scenarios/0430-r-row-scheduled.mjs",
+  "eval/e2e/lib/scenarios/0964-r-setup-no-schedule.mjs",
   "eval/e2e/lib/scheduled-claude.mjs",
   "eval/e2e/lib/scheduled.mjs",
   "eval/e2e/lib/session.mjs",
