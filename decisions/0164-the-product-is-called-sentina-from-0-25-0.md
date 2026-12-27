@@ -5,7 +5,7 @@
 **Release:** 0.25.0
 **Amends:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §2, §13 and §14 (the README, the demo and the beta carry the new name, and the rename is not among what can wait); [0095](0095-the-skills-repo-has-its-own-readme.md) §1 and §3 (the skills repository's README names Sentina; the repository's own name is settled in U-59); [0116](0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) §10.1 (Sentina is the product's name, no longer only its publisher's)
 **Keeps:** every release, its order and its check; 0116's direction, open core and business boundary (§10.2 to §10.5); [0107](0107-the-landing-page-and-wishlist-are-built-outside-this-repo.md) (the landing page and commercial pages are the author's, outside this repo); the MIT licence and the credits of others' work
-**Amended by:** —
+**Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): §1 and §2: the exact name is Sentina PCS, "Sentina Personal Context System", and the package `sentina-pcs`, held in one constant; §3: the extension and the local server also keep their internal name; §4: the old package gets one last version, with the author's yes; §6: the author received the lawyer's answer and decided to use the name, so nothing waits for it
 
 ## Context
 
