@@ -22,6 +22,7 @@
 - A line from a note is cited; any other line is said to be the agent's own. When the notes are thin, it says so.
 - It writes nothing until the user asks. The one-line offers of "Where things go" (capture-and-review §17) wait for the end, as one list.
 - **It takes over "Think it through"** ([0112](../decisions/0112-0-18-0-fourteen-features-and-espanol-in-0-19-0.md) §9). The five ways of thinking are requests inside it, with no phrase of their own. Each is one answer, and stops when the notes are too thin for it.
+- **What is kept is a Session Document, not a report.** One of [0125](../decisions/0125-the-scope-review-of-0-20-0-pulls-in-a-session-microsoft-and-calendars-in-0-21-0.md)'s defaults made a kept "Think it through" a report. A report has six fixed sections with a source for each line, and no place for reasoning marked as such. The author confirms this change with CC-735's PR.
 
 ## 3. Questions for someone else
 
