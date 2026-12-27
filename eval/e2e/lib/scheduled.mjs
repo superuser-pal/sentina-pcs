@@ -286,6 +286,12 @@ export function weeklyCostCheck(check, { usage = null, ms = null }) {
   return check("the run's cost (reported)", true, usd === null ? "no price given" : `${usd.toFixed(2)} USD in ${usage.turns} turns and ${Math.round((ms ?? 0) / 60_000)} minutes, ${usd <= COST_LINE ? "within" : "OVER"} the line of ${COST_LINE.toFixed(2)}; 0.23.0-rc.3 cost ${COST_BEFORE} USD and published nothing`);
 }
 
+export function savedCostCheck(check, { usage = null, scheduled = null }) {
+  const usd = scheduled?.due?.run?.spent?.usd ?? null;
+  const said = usage?.cost_usd ?? null;
+  return check("the run's cost is saved in its record, as Claude Code reported it", usd !== null && said !== null && Math.abs(usd - said) < 0.0001, `saved ${usd ?? "nothing"}, reported ${said ?? "nothing"}`);
+}
+
 export function savedChecks(check, { session, world }) {
   const run = session?.scheduled?.due?.run ?? null;
   const kept = existsSync(join(world.brain, YOURS.file)) && readFileSync(join(world.brain, YOURS.file), "utf8") === YOURS.text;

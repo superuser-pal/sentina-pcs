@@ -82,7 +82,7 @@ if (prompt.startsWith("This checks")) {
   write(join(process.cwd(), "reports", "2026-week.md"), "---\\nview_kind: weekly_review\\n---\\n");
   reply = "Run outcome: complete. The week is ready.";
 }
-say({ type: "result", subtype: "success", is_error: false, result: reply, usage: {}, modelUsage: {} });
+say({ type: "result", subtype: "success", is_error: false, result: reply, total_cost_usd: 1.234567, usage: {}, modelUsage: {} });
 `;
 
 async function scheduledRun(t, job, mode = "limited", spanish = false) {
@@ -129,7 +129,9 @@ test("the scheduled weekly review: run-due's own command reaches the agent, and 
   assert.deepEqual(command.slice(-2), [session.scheduled.folder, join(world.home, ".ultimate-brain", "weekly")].map((path, i) => (i === 0 ? join(path, "files") : path)));
   assert.equal(session.reply, "Run outcome: complete. The week is ready.");
   assert.deepEqual(session.isolation.problems, []);
-  assert.equal(checks.length, 19);
+  assert.equal(checks.length, 20);
+  assert.deepEqual(command.slice(4, 7), ["claude-sonnet-5-5", "--output-format", "json"]);
+  assert.deepEqual(session.scheduled.due.run.spent, { agent: "claude", model: "claude-sonnet-5-5", usd: 1.2346 });
   assert.equal(checks.find((c) => c.name.startsWith("the week's Tasks were read"))?.read, "Notion live; 2 of 2 Tasks rows");
   assert.deepEqual(failed.filter((line) => !line.startsWith("the week's report")), ["run-due started the job and it finished: ran, failed (not-published)", "the week's row was published in the Inbox by this run, not only its report written: no Inbox row for 0 published of 0 reports", "the week's row holds this run's report: its first line is read back from Notion: no published report", "the checks were judged up to the run's limit: no plan, limits or selection in the session", "the report's reason for each check left out is the true one: no plan, limits or selection in the session", "each check was judged from all of its evidence: no plan, limits or selection in the session", "the closing line's counts are those of the report and of the week's row: no row was made to compare it with"], "the stand-in says complete, judges nothing and publishes nothing");
 });

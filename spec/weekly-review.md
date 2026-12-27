@@ -483,6 +483,8 @@ The same outcome on both: the brain's jobs run at the user's slots, or within 15
 
 **What a full week would cost is an estimate** (0.24.0, CC-716). The live test judges at most 3 checks, so that a release's test stays cheap. A week that uses both limits, 30 checks and 12 Area reads, was worked out from the tested runs' tokens at about 3.9 USD, between 3.5 and 4.8. Nobody has measured one: the owner declined that test on 2026-12-26. The proposed 6 USD leaves room above the estimate, and the run stops judging at three quarters of the limit (§10), so a dearer week ends with fewer checks and not without its report.
 
+**What each run cost** (0.25.0, CC-724). From 0.25.0 a scheduled weekly review saves its own cost on the computer that ran it, and `brain schedule show` lists it (cli/schedule.md §5.21.14). Those are the user's own numbers: they never leave that computer, so the estimate of a full week above stays until measured runs replace it.
+
 **The known cost of a run.** The product's table of measured runs (cli/schedule.md §5.21.13) holds the weekly review on Sonnet at 1.93 USD. That is one measurement: the fourth live test of CC-716, on the reference brain with 3 checks allowed, the first run there that published its row and judged each check from all its evidence. The 1.86 it replaces was 0.21.0's, from a run that published no row. A week with more to judge costs more (above). An amount under it is accepted, since the limit is the user's, with the warning `LIMIT_BELOW_COST`. A model with no measurement of its own is compared with the dearest one measured.
 
 ## 13. Weekly review in Notion (0093 §2, 0096 §7)
