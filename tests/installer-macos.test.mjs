@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 
 import { installerText, packagePin } from "../scripts/build-installer.mjs";
 import { protectedPlace } from "../src/lib/drop-folder.ts";
+import { installLine } from "../src/lib/install-line.ts";
 
 const test = (name, run) => nodeTest(name, { skip: process.platform === "darwin" ? false : "the macOS install script runs on macOS only" }, run);
 const work = realpathSync(mkdtempSync(join(tmpdir(), "installer-")));
@@ -67,7 +68,7 @@ const brainPin = () => {
   spawnSync("tar", ["-czf", archive, "-C", join(work, "stand-ins", "brain"), "package"]);
   return packagePin(archive, "1.0.0");
 };
-const brain = brainPin();
+const brain = process.platform === "darwin" ? brainPin() : undefined;
 const strip = (pin) => ({ ...pin });
 let scripts = 0;
 function script(change = strip, more = {}) {
@@ -92,6 +93,13 @@ function account({ apple = true, brew = false, macos = "26.1" } = {}) {
 }
 const install = ({ env, folder }, file, ...args) => spawnSync("/bin/bash", [file, ...(args.length > 0 ? args : ["--brain", folder])], { cwd: folder, env, encoding: "utf8" });
 const shown = ({ stdout }) => /=== Show the user exactly this ===\n([\s\S]*)=== End ===/.exec(stdout)?.[1].trimEnd().split("\n") ?? [];
+let shared;
+function installed() {
+  if (shared !== undefined) return shared;
+  shared = { me: account(), file: script() };
+  assert.equal(install(shared.me, shared.file).status, 0);
+  return shared;
+}
 const has = (folder, name) => existsSync(join(folder, name));
 
 test("it ends with every tool, a brain in the open folder and a message of two lines; run twice it changes nothing", () => {
@@ -163,19 +171,6 @@ test("stopped halfway it goes on from there, and a second run beside it only say
   assert.deepEqual(readdirSync(half).sort(), [".git", "areas", "brain.json", "log.txt"]);
 });
 
-test("what is in the way when the brain is moved into the folder is named and never replaced", () => {
-  const me = account();
-  const file = script();
-  assert.equal(install(me, file).status, 0);
-  mkdirSync(join(me.folder, ".brain-setup/brain"), { recursive: true });
-  writeFileSync(join(me.folder, ".brain-setup/ready"), "");
-  writeFileSync(join(me.folder, ".brain-setup/brain/log.txt"), "ours");
-  const stopped = install(me, file);
-  assert.equal(stopped.status, 1);
-  assert.match(shown(stopped)[0], /log\.txt is already in the folder, and I won't replace it/);
-  assert.match(readFileSync(join(me.folder, "log.txt"), "utf8"), /^step=started/);
-});
-
 test("a download with a wrong hash is deleted, named and not installed; the rest of a cut one is fetched again", () => {
   const me = account();
   const wrong = install(me, script((pin) => (pin.tool === "gh" ? { ...pin, sha256: "0".repeat(64) } : pin)));
@@ -221,22 +216,6 @@ test("a protected folder is told apart as the program does, gets nothing, and on
   const yes = install({ ...me, folder: documents }, file, "--brain", join(me.home, "Brain-2"));
   assert.deepEqual(shown(yes), ["Your brain is ready on this computer.", `Open a new chat in the folder ${me.home}/Brain-2 and say hello.`]);
   assert.deepEqual(readdirSync(documents), []);
-});
-
-test("a brain already in a protected folder isn't moved, and goes on", () => {
-  const me = account();
-  const file = script();
-  assert.equal(install(me, file).status, 0);
-  mkdirSync(join(me.home, "Documents"));
-  const old = join(me.home, "Documents/Brain");
-  renameSync(me.folder, old);
-  assert.equal(shown(install({ ...me, folder: old }, file))[0], "Your brain is ready on this computer.");
-});
-
-test("a restart is named only when the program doesn't start as the app would start it", () => {
-  const me = account();
-  writeFileSync(join(me.home, "needs-a-restart"), "");
-  assert.deepEqual(shown(install(me, script())), ["Your brain is ready on this computer.", "Open a new chat in this same folder and say hello.", "Close the app and open it again first."]);
 });
 
 test("a fallback is offered with what it may ask, used only when asked for, and kept", () => {
@@ -298,31 +277,6 @@ test("a tool the user had is still the one found by its name, and Apple's stand-
   }
 });
 
-test("an update fetches the script of that version, installs it again and touches no brain", () => {
-  const me = account();
-  assert.equal(install(me, script()).status, 0);
-  const next = join(work, "releases/download/v2.0.0");
-  mkdirSync(next, { recursive: true });
-  writeFileSync(join(next, "install-macos.sh"), installerText("macos", { brain: { ...brain, version: "2.0.0" }, names, pins: standIns }));
-  const before = readdirSync(me.folder);
-  const updated = install(me, join(me.root, "install.sh"), "--update", "2.0.0");
-  assert.equal(updated.status, 0, updated.stdout + updated.stderr);
-  assert.deepEqual(shown(updated), ["Your brain's program is up to date on this computer: version 2.0.0."]);
-  assert.match(updated.stdout, /Node: already here[\s\S]*brain 2\.0\.0: downloading/);
-  assert.deepEqual(readdirSync(me.folder), before);
-  assert.match(shown(install(me, join(me.root, "install.sh"), "--update", "9.0.0"))[0], /brain couldn't be installed: the download didn't finish/);
-});
-
-test("the GitHub sign-in that would point to a tool that is gone is named on uninstalling, with its command", () => {
-  const me = account();
-  assert.equal(install(me, script()).status, 0);
-  writeFileSync(join(me.home, ".gitconfig"), `[credential "https://github.com"]\n\thelper = \n\thelper = !'${me.root}/gh/bin/gh' auth git-credential\n`);
-  mkdirSync(join(me.home, ".local/state/gh"), { recursive: true });
-  const lines = shown(install(me, join(me.root, "install.sh"), "--uninstall"));
-  assert.match(lines[1], /~\/\.local\/state\/gh/);
-  assert.match(lines[2], /git config --global --unset-all credential\.https:\/\/github\.com\.helper$/);
-});
-
 test("a script cut in the middle of its download does nothing", () => {
   const me = account();
   const whole = readFileSync(script(), "utf8");
@@ -332,4 +286,58 @@ test("a script cut in the middle of its download does nothing", () => {
     install(me, file);
     assert.ok(!existsSync(me.root), String(part));
   }
+});
+
+test("a restart is named only when the program doesn't start as the app would start it", () => {
+  const { me, file } = installed();
+  assert.equal(shown(install(me, file)).length, 2);
+  writeFileSync(join(me.home, "needs-a-restart"), "");
+  assert.deepEqual(shown(install(me, file)), ["Your brain is ready on this computer.", "Open a new chat in this same folder and say hello.", "Close the app and open it again first."]);
+  rmSync(join(me.home, "needs-a-restart"));
+});
+
+test("what is in the way when the brain is moved into the folder is named and never replaced", () => {
+  const { me, file } = installed();
+  mkdirSync(join(me.folder, ".brain-setup/brain"), { recursive: true });
+  writeFileSync(join(me.folder, ".brain-setup/ready"), "");
+  writeFileSync(join(me.folder, ".brain-setup/brain/log.txt"), "ours");
+  const stopped = install(me, file);
+  assert.equal(stopped.status, 1);
+  assert.match(shown(stopped)[0], /log\.txt is already in the folder, and I won't replace it/);
+  assert.match(readFileSync(join(me.folder, "log.txt"), "utf8"), /^step=started/);
+  rmSync(join(me.folder, ".brain-setup"), { recursive: true });
+});
+
+test("a brain already in a protected folder isn't moved, and goes on", () => {
+  const { me, file } = installed();
+  mkdirSync(join(me.home, "Documents"));
+  const old = join(me.home, "Documents/Brain");
+  renameSync(me.folder, old);
+  assert.equal(shown(install({ ...me, folder: old }, file))[0], "Your brain is ready on this computer.");
+  renameSync(old, me.folder);
+});
+
+test("an update fetches the script of that version, installs it again and touches no brain", () => {
+  const { me } = installed();
+  const next = join(work, "releases/download/v2.0.0");
+  mkdirSync(next, { recursive: true });
+  writeFileSync(join(next, "install-macos.sh"), installerText("macos", { brain: { ...brain, version: "2.0.0" }, names, pins: standIns }));
+  const before = readdirSync(me.folder);
+  const line = installLine("2.0.0", { ...me.env, BRAIN_INSTALL_SCRIPT: join(me.root, "install.sh") });
+  assert.equal(line, `/bin/bash "$HOME/Library/Application Support/${NAME}/install.sh" --update 2.0.0`);
+  const updated = spawnSync("/bin/sh", ["-c", line], { cwd: me.folder, env: me.env, encoding: "utf8" });
+  assert.equal(updated.status, 0, updated.stdout + updated.stderr);
+  assert.deepEqual(shown(updated), ["Your brain's program is up to date on this computer: version 2.0.0."]);
+  assert.match(updated.stdout, /Node: already here[\s\S]*brain 2\.0\.0: downloading/);
+  assert.deepEqual(readdirSync(me.folder), before);
+  assert.match(shown(install(me, join(me.root, "install.sh"), "--update", "9.0.0"))[0], /brain couldn't be installed: the download didn't finish/);
+});
+
+test("the GitHub sign-in that would point to a tool that is gone is named on uninstalling, with its command", () => {
+  const { me } = installed();
+  writeFileSync(join(me.home, ".gitconfig"), `[credential "https://github.com"]\n\thelper = \n\thelper = !'${me.root}/gh/bin/gh' auth git-credential\n`);
+  mkdirSync(join(me.home, ".local/state/gh"), { recursive: true });
+  const lines = shown(install(me, join(me.root, "install.sh"), "--uninstall"));
+  assert.match(lines[1], /~\/\.local\/state\/gh/);
+  assert.match(lines[2], /git config --global --unset-all credential\.https:\/\/github\.com\.helper$/);
 });
