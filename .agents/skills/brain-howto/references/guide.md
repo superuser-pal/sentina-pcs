@@ -557,7 +557,7 @@ While you work, Notion owns each task's status: what you set there wins. Each ta
 
 ## How the brain talks to you
 
-Your agent follows a **response style** you choose: how much it explains, how long its answers are, and what comes first. Setup asks once, on the settings screen ("How the brain talks to you"), and you can change it any time by saying so.
+Your agent follows a **response style** you choose: how much it explains, how long its answers are, and what comes first. A new brain starts on Standard, and you can change it any time by saying so ("show my settings" says which one you have).
 
 - **Standard** (the default) is how the agent talks out of the box: it defines a new term once, gives answers of normal length, and gives the context before the answer.
 - **Simple:** plain words with no jargon (a term it needs comes with a short example), short answers (at most five items at a time; say "more" for the rest), and the answer or the next action on the first line, with where you are ("step 3 of 5") in work with several steps.
@@ -784,7 +784,7 @@ On Windows, nobody has installed the extension by hand yet.
 - **Updating it is by hand:** when your agent or Claude Desktop says the extension is too old, download the new file and install it the same way.
 - **To stop:** say "switch off Claude Desktop" in your agent session.
 
-**What it starts from** is your key layer: your rules, the memories that hold everywhere, your Areas, your current projects and the people on them. Say "show my key layer" to read it all and see what looks out of date. Nothing enters it without your yes.
+**What it starts from** is your key context: your rules, the memories that hold everywhere, your Areas, your current projects and the people on them. Say "show my key context" to read it all and see what looks out of date. Nothing enters it without your yes.
 
 ---
 
@@ -899,7 +899,6 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Get reviewed meetings into the brain | "ingest my reviewed meetings" |
 | Get minutes for a meeting that only has a transcript | "catch up" (it offers them), or "write the minutes for <meeting>" |
 | Run one of Notion Brain Assistant's skills without Notion credits | ask for it by name: "prep my 3pm", "what's due today", "tidy that capture", "run Plan check". Your agent runs the same skill, from the same text, and changes a page only after your yes |
-| Change your answers about Notion credits or your meetings | "ask me the setup questions again" |
 | Ingest a file, web page, email or chat | "ingest this PDF: <path>", "ingest this page: <url>", "ingest this email" (then paste it) |
 | Bring in mail you labelled in Gmail | "bring in my emails labelled For the brain" (once), then "pull my tagged mail" or "catch up"; "stop pulling Gmail" |
 | Bring in a Drive folder, a Slack or Teams channel, or a Google Calendar | "bring in my Drive folder For the brain" (once), then "pull my Drive folder"; "pull my Slack channel", "pull my Teams channel", "pull my calendar" |
@@ -941,7 +940,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | See what the brain uses about you | "what do you use about me here?" |
 | Drop memories you no longer need | "review my memories"; "review this memory on 1 March" |
 | Take your context to ChatGPT or Claude | "make my context pack for ChatGPT", "make my context pack for Claude" |
-| See what your context pack and Claude Desktop start from | "show my key layer" |
+| See what your context pack and Claude Desktop start from | "show my key context" |
 | See what waits for you under the prompt | "show my brain in the status line"; "remove it" |
 | Deal with a warning | "show my brain's warnings", "I know", "fix my backup", "save my changes", "that change is mine" |
 | Report a fault in Ultimate Brain | "report this problem" |

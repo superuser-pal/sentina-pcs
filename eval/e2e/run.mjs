@@ -489,7 +489,7 @@ export async function caseRun({ s, agent, n, testCase, caseCtx, timeFor }) {
 }
 
 export async function agentRun({ s, agent, n, w, dir, prepared: { cli, connected, prompt }, timeFor, out, login, bins, ctx, guard, newGuard, notion, before }) {
-  const { pristine } = ctx;
+  const pristine = s.newBrain ? notesOf(w.brain) : ctx.pristine;
   const { given, cut } = timeFor(s);
   const startedAt = new Date().toISOString();
   const cwd = s.cwd === "brain" ? w.brain : join(w.repos, s.cwd.slice("repo:".length));

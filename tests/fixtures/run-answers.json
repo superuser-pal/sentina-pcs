@@ -1,0 +1,70 @@
+{
+  "claude": [
+    {
+      "name": "complete",
+      "code": 0,
+      "text": "Líne one.\nRun outcome: complete. Three \"things\" to read.\n",
+      "json": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"api_error_status\": null, \"num_turns\": 1, \"result\": \"Líne one.\\nRun outcome: complete. Three \\\"things\\\" to read.\", \"total_cost_usd\": 0.010499999999999999, \"terminal_reason\": \"completed\", \"result_index\": 0, \"permission_denials\": []}\n"
+    },
+    {
+      "name": "refused sign-in",
+      "code": 1,
+      "text": "Failed to authenticate. API Error: 401 OAuth access token is invalid.\n",
+      "json": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": true, \"api_error_status\": 401, \"num_turns\": 1, \"result\": \"Failed to authenticate. API Error: 401 OAuth access token is invalid.\", \"total_cost_usd\": 0, \"terminal_reason\": \"api_error\", \"result_index\": 0, \"permission_denials\": []}\n"
+    },
+    {
+      "name": "rate limit",
+      "code": 1,
+      "text": "API Error: Request rejected (429) · made up\n",
+      "json": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": true, \"api_error_status\": 429, \"num_turns\": 1, \"result\": \"API Error: Request rejected (429) · made up\", \"total_cost_usd\": 0, \"terminal_reason\": \"api_error\", \"result_index\": 0, \"permission_denials\": []}\n"
+    },
+    {
+      "name": "spending limit",
+      "code": 1,
+      "text": "Error: Exceeded USD budget (6)",
+      "json": "{\"type\": \"result\", \"subtype\": \"error_max_budget_usd\", \"is_error\": true, \"num_turns\": 1, \"errors\": [\"Reached maximum budget ($6)\"], \"total_cost_usd\": 40.0075, \"terminal_reason\": \"budget_exhausted\", \"result_index\": 0, \"permission_denials\": []}\n"
+    },
+    {
+      "name": "two turns",
+      "code": 0,
+      "text": "Report.\nRun outcome: complete. First turn.\n\nA follow-up after the background work.\n",
+      "json": "{\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"api_error_status\": null, \"num_turns\": 1, \"result\": \"A follow-up after the background work.\", \"total_cost_usd\": 0.0075, \"terminal_reason\": \"completed\", \"result_index\": 1, \"permission_denials\": [], \"earlier_results\": [\"Report.\\nRun outcome: complete. First turn.\"]}\n"
+    },
+    {
+      "name": "two turns, verbose on",
+      "code": 0,
+      "text": "Report.\nRun outcome: complete. First turn.\n\nA follow-up after the background work.\n",
+      "json": "[{\"type\": \"system\", \"subtype\": \"init\", \"model\": \"claude-sonnet-5-5\"}, {\"type\": \"assistant\", \"message\": {\"content\": [{\"type\": \"text\", \"text\": \"Run outcome: waiting. Not the result.\"}]}}, {\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"api_error_status\": null, \"num_turns\": 2, \"result\": \"Report.\\nRun outcome: complete. First turn.\", \"total_cost_usd\": 0.005, \"terminal_reason\": \"completed\", \"result_index\": 0, \"permission_denials\": []}, {\"type\": \"result\", \"subtype\": \"success\", \"is_error\": false, \"api_error_status\": null, \"num_turns\": 1, \"result\": \"A follow-up after the background work.\", \"total_cost_usd\": 0.0075, \"terminal_reason\": \"completed\", \"result_index\": 1, \"permission_denials\": []}]\n"
+    }
+  ],
+  "codex": [
+    {
+      "name": "complete",
+      "code": 0,
+      "stdout": "Report.\nRun outcome: complete. Three things to read.\n",
+      "stderr": "",
+      "json": "{\"type\": \"thread.started\", \"thread_id\": \"0199a213-81c0-7800-8aa1-bbab2a035a53\"}\n{\"type\": \"turn.started\"}\n{\"type\": \"item.completed\", \"item\": {\"id\": \"item_0\", \"type\": \"agent_message\", \"text\": \"Run outcome: waiting. I start with this.\"}}\n{\"type\": \"item.started\", \"item\": {\"id\": \"item_1\", \"type\": \"command_execution\", \"command\": \"bash -lc ls\", \"status\": \"in_progress\"}}\n{\"type\": \"item.completed\", \"item\": {\"id\": \"item_1\", \"type\": \"command_execution\", \"command\": \"bash -lc ls\", \"aggregated_output\": \"Run outcome: waiting. A line a command printed.\", \"exit_code\": 0, \"status\": \"completed\"}}\n{\"type\": \"item.completed\", \"item\": {\"id\": \"item_2\", \"type\": \"agent_message\", \"text\": \"Report.\\nRun outcome: complete. Three things to read.\"}}\n{\"type\": \"turn.completed\", \"usage\": {\"input_tokens\": 1200000, \"cached_input_tokens\": 1000000, \"cache_write_input_tokens\": 100000, \"output_tokens\": 34567, \"reasoning_output_tokens\": 20000}}\n"
+    },
+    {
+      "name": "documented usage, no cache writes",
+      "code": 0,
+      "stdout": "Repo contains docs, sdk, and examples directories.\n",
+      "stderr": "",
+      "json": "{\"type\": \"thread.started\", \"thread_id\": \"0199a213-81c0-7800-8aa1-bbab2a035a53\"}\n{\"type\": \"turn.started\"}\n{\"type\": \"item.completed\", \"item\": {\"id\": \"item_3\", \"type\": \"agent_message\", \"text\": \"Repo contains docs, sdk, and examples directories.\"}}\n{\"type\": \"turn.completed\", \"usage\": {\"input_tokens\": 24763, \"cached_input_tokens\": 24448, \"output_tokens\": 122, \"reasoning_output_tokens\": 0}}\n"
+    },
+    {
+      "name": "refused sign-in",
+      "code": 1,
+      "stdout": "",
+      "stderr": "ERROR: Reconnecting... 5/5\nERROR: unexpected status 401 Unauthorized: Missing bearer or basic authentication in header, url: https://api.openai.com/v1/responses\n",
+      "json": "{\"type\": \"thread.started\", \"thread_id\": \"0199a213-81c0-7800-8aa1-bbab2a035a53\"}\n{\"type\": \"turn.started\"}\n{\"type\": \"error\", \"message\": \"Reconnecting... 5/5\"}\n{\"type\": \"error\", \"message\": \"unexpected status 401 Unauthorized: Missing bearer or basic authentication in header, url: https://api.openai.com/v1/responses\"}\n{\"type\": \"turn.failed\", \"error\": {\"message\": \"unexpected status 401 Unauthorized: Missing bearer or basic authentication in header, url: https://api.openai.com/v1/responses\"}}\n"
+    },
+    {
+      "name": "rate limit",
+      "code": 1,
+      "stdout": "",
+      "stderr": "ERROR: You've hit your usage limit. Try again later.\n",
+      "json": "{\"type\": \"thread.started\", \"thread_id\": \"0199a213-81c0-7800-8aa1-bbab2a035a53\"}\n{\"type\": \"turn.started\"}\n{\"type\": \"item.completed\", \"item\": {\"id\": \"item_0\", \"type\": \"agent_message\", \"text\": \"Run outcome: complete. Too soon.\"}}\n{\"type\": \"error\", \"message\": \"You've hit your usage limit. Try again later.\"}\n{\"type\": \"turn.failed\", \"error\": {\"message\": \"You've hit your usage limit. Try again later.\"}}\n"
+    }
+  ]
+}

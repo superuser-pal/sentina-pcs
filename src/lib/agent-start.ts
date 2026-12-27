@@ -1,6 +1,7 @@
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 
 import type { OutputWriter } from "./command.ts";
+import { readMeasured, type MeasuredAnswer } from "./run-cost.ts";
 import { cutSays, type FailReason, type Outcome } from "./run-log.ts";
 import { savingEnvironment } from "./saved-calls.ts";
 import type { Agent, Job } from "./schedule.ts";
@@ -11,6 +12,7 @@ const ONLY_WEEKLY = /^Run outcome: incomplete\./;
 const SPENDING_LIMIT = /^Error: Exceeded USD budget\b/m;
 export const AGENT_LIMIT_MS = 2 * 3_600_000;
 const TAIL = 256 * 1024;
+const WHOLE = 64 * 1024 * 1024;
 const CLAUDE_SIGN_IN = /^(?:Not logged in|(?:Anthropic profile )?[Ll]ogin expired|Login reached its time limit|OAuth token revoked|Your account does not have access to Claude\. Please login again|Failed to authenticate: |(?:Failed to authenticate\. |Please run \/login · )?API Error: 401\b)/;
 const CODEX_ERROR = /^(?:ERROR|Error)\b[^:]*: /;
 const CODEX_SIGN_IN = /^(?=.*401 Unauthorized)(?=.*\b(?:api\.openai\.com|chatgpt\.com)\b)|Your (?:access token|authentication session) could not be refreshed/;
@@ -23,6 +25,7 @@ export interface AgentCommandInput {
   prompt: string;
   budget?: number;
   deny?: readonly string[];
+  measured?: boolean;
   limits: string;
   folders: string[];
 }
@@ -31,12 +34,12 @@ export function agentCommand(input: AgentCommandInput): string[] {
   const prompt = `${input.prompt}${input.prompt.endsWith(".") ? "" : "."} ${ONE_COMMAND_A_CALL}`;
   if (input.agent === "claude") {
     return [
-      input.executable, "-p", prompt, "--model", input.model, ...(input.budget === undefined ? [] : ["--max-budget-usd", String(input.budget)]),
+      input.executable, "-p", prompt, "--model", input.model, ...(input.measured === true ? ["--output-format", "json"] : []), ...(input.budget === undefined ? [] : ["--max-budget-usd", String(input.budget)]),
       "--permission-mode", "dontAsk", "--settings", input.limits, ...(input.deny === undefined ? [] : ["--disallowedTools", ...input.deny]), "--add-dir", ...input.folders,
     ];
   }
   return [
-    input.executable, "exec", "--model", input.model, "--sandbox", "workspace-write",
+    input.executable, "exec", "--model", input.model, ...(input.measured === true ? ["--json"] : []), "--sandbox", "workspace-write",
     "-c", "approval_policy=never", "-c", "sandbox_workspace_write.network_access=true", "-c", "shell_environment_policy.inherit=all",
     prompt,
   ];
@@ -56,6 +59,7 @@ export interface AgentResult {
   stderr: string;
   timedOut: boolean;
   signIn: boolean;
+  measured?: Pick<MeasuredAnswer, "usd" | "tokens">;
 }
 
 export interface AgentSpawn {
@@ -64,6 +68,7 @@ export interface AgentSpawn {
   env: NodeJS.ProcessEnv;
   timeoutMs: number;
   output: OutputWriter;
+  whole?: boolean;
 }
 
 export interface AgentProcess {
@@ -82,6 +87,7 @@ export interface AgentRun {
   token: string | null;
   env: NodeJS.ProcessEnv;
   timeoutMs?: number;
+  measured?: boolean;
   output: OutputWriter;
   process?: AgentProcess;
 }
@@ -95,11 +101,21 @@ export function agentEnvironment(run: Pick<AgentRun, "env" | "job" | "slot" | "r
 
 export function startAgent(run: AgentRun): Promise<AgentResult> {
   const runner = run.process ?? systemAgentProcess();
-  const ended = runner.run({ command: run.command, cwd: run.root, env: agentEnvironment(run), timeoutMs: run.timeoutMs ?? AGENT_LIMIT_MS, output: run.output });
-  return withSignIn(run.agent, ended);
+  const whole = run.measured === true && run.agent === "claude";
+  const ended = runner.run({ command: run.command, cwd: run.root, env: agentEnvironment(run), timeoutMs: run.timeoutMs ?? AGENT_LIMIT_MS, output: run.output, ...(whole ? { whole } : {}) });
+  return withSignIn(run.agent, run.measured === true ? asText(run.agent, ended, whole ? run.output : null) : ended);
 }
 
-async function withSignIn(agent: Agent, ended: ReturnType<AgentProcess["run"]>): Promise<AgentResult> {
+type Ended = Omit<AgentResult, "signIn">;
+
+async function asText(agent: Agent, ended: Promise<Ended>, output: OutputWriter | null): Promise<Ended> {
+  const result = await ended;
+  const { stdout, errors, ...measured } = readMeasured(agent, result.stdout);
+  output?.write(stdout);
+  return { ...result, stdout, stderr: [result.stderr, ...errors.map((message) => `ERROR: ${message}`)].filter((text) => text !== "").join("\n"), measured };
+}
+
+async function withSignIn(agent: Agent, ended: Promise<Ended>): Promise<AgentResult> {
   const result = await ended;
   return { ...result, signIn: result.code !== 0 && (agent === "claude" ? claudeRefused(result) : codexRefused(result)) };
 }
@@ -140,9 +156,9 @@ export function readOutcome(result: AgentResult, job: Job): ReadOutcome {
   return { outcome: "failed", reason: "no-outcome" };
 }
 
-function tail(current: string, chunk: string): string {
+function tail(current: string, chunk: string, limit = TAIL): string {
   const next = current + chunk;
-  return next.length > TAIL ? next.slice(next.length - TAIL) : next;
+  return next.length > limit ? next.slice(next.length - limit) : next;
 }
 
 export function windowsCommandLine(command: readonly string[]): string {
@@ -152,7 +168,7 @@ export function windowsCommandLine(command: readonly string[]): string {
 export function systemAgentProcess(): AgentProcess {
   return {
     async run(spawnInput) {
-      return childEnd(spawnChild(spawnInput), spawnInput.timeoutMs, spawnInput.output);
+      return childEnd(spawnChild(spawnInput), spawnInput);
     },
   };
 }
@@ -164,14 +180,14 @@ function spawnChild({ command, cwd, env }: AgentSpawn): ChildProcess {
     : spawn(command[0]!, command.slice(1), { cwd, env, windowsHide: true, detached: !windows, stdio: ["ignore", "pipe", "pipe"] });
 }
 
-function childEnd(child: ChildProcess, timeoutMs: number, output: OutputWriter): ReturnType<AgentProcess["run"]> {
+function childEnd(child: ChildProcess, { timeoutMs, output, whole = false }: AgentSpawn): ReturnType<AgentProcess["run"]> {
   return new Promise((resolve, reject) => {
     let stdout = "";
     let stderr = "";
     let timedOut = false;
     child.stdout!.setEncoding("utf8");
     child.stderr!.setEncoding("utf8");
-    child.stdout!.on("data", (chunk: string) => { stdout = tail(stdout, chunk); output.write(chunk); });
+    child.stdout!.on("data", (chunk: string) => { stdout = tail(stdout, chunk, whole ? WHOLE : TAIL); if (!whole) output.write(chunk); });
     child.stderr!.on("data", (chunk: string) => { stderr = tail(stderr, chunk); output.write(chunk); });
     const timer = setTimeout(() => {
       timedOut = true;

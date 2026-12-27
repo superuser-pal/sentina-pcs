@@ -19,7 +19,9 @@ const CATCH_UP_NAME = "Ponte al día";
 const TAKE_IN = "procesar";
 const TO_SORT = "Por organizar";
 const DROP_FOLDER = "carpeta para tus archivos";
-const KEY_LAYER = "lo esencial";
+const KEY_CONTEXT = "lo esencial";
+const SKILL = "skill";
+const SKILLS = "skills";
 const NOTION_MIGRATION = "actualización de Notion";
 const WEEKLY_REVIEW = "revisión semanal";
 
@@ -89,7 +91,7 @@ export const WEEKLY = {
   knowledge_upkeep: word("Knowledge upkeep", "Mantenimiento del conocimiento"),
   memories_to_review: word("Memories to review", "Memorias por revisar"),
   changed_without_your_yes: word("Changed without your yes", "Cambiado sin tu aprobación"),
-  skills_you_tried_to_change: word("Skills you tried to change", "Habilidades que intentaste cambiar"),
+  skills_you_tried_to_change: word("Skills you tried to change", "Skills que intentaste cambiar", ["Habilidades que intentaste cambiar"]),
 } as const satisfies Words;
 
 export const WEEKLY_LABELS = {
@@ -228,12 +230,12 @@ export const PHRASES = {
   that_change_is_mine: word("that change is mine", "ese cambio es mío"),
   place_them: word("place them", "dales un lugar"),
   review_my_memories: word("review my memories", `revisa mis ${MEMORIES}`),
-  show_my_key_layer: word("show my key layer", `muestra ${KEY_LAYER}`, ["muestra mi capa clave"]),
+  show_my_key_context: word("show my key context", `muestra ${KEY_CONTEXT}`, ["show my key layer", "muestra mi capa clave"]),
   show_my_captures: word("show my captures", "muestra mis capturas"),
   make_my_context_pack: (app: string) => word(`make my context pack for ${app}`, `haz mi paquete de contexto para ${app}`),
   write_the_brief_again: word("write the brief again", `escribe el ${BRIEF} otra vez`),
-  check_my_skills: word("check my skills", "revisa mis habilidades"),
-  make_skill_my_own: (skill: string) => word(`make ${skill} my own`, `haz mía la habilidad ${skill}`),
+  check_my_skills: word("check my skills", `revisa mis ${SKILLS}`, ["revisa mis habilidades"]),
+  make_skill_my_own: (skill: string) => word(`make ${skill} my own`, `haz mía la ${SKILL} ${skill}`, [`haz mía la habilidad ${skill}`]),
   show_what_changed_in: (name: string) => word(`show what changed in ${name}`, `muestra qué cambió en ${name}`),
   switch_on: (name: string) => word(`switch on ${name}`, `activa ${name}`),
   check_my_notion_space: word("check my Notion space", "revisa mi espacio de Notion"),
@@ -242,8 +244,8 @@ export const PHRASES = {
   undo_notion_migration: (number: string) => word(`undo Notion migration ${number}`, `deshaz la ${NOTION_MIGRATION} ${number}`, [`deshaz la migración de Notion ${number}`]),
 } as const satisfies Readonly<Record<string, Word | ((name: string) => Word)>>;
 
-export interface Term extends Word { readonly not?: string }
-const term = (en: string, es: string, not?: string): Term => ({ en, es, ...(not === undefined ? {} : { not }) });
+export interface Term extends Word { readonly not?: string; readonly not_en?: string }
+const term = (en: string, es: string, not?: string, not_en?: string): Term => ({ en, es, ...(not === undefined ? {} : { not }), ...(not_en === undefined ? {} : { not_en }) });
 
 export const GLOSSARY: readonly Term[] = [
   term("the brain", "el cerebro", "segundo cerebro"),
@@ -252,6 +254,8 @@ export const GLOSSARY: readonly Term[] = [
   term("a place for everything", "un lugar para cada cosa", "todo en su sitio"),
   term("you", "tú: abre, marca, revisa", "usted, vos, vosotros"),
   term("agent", "agente", "bot, asistente"),
+  term("your agents (they run your brain)", "tus agentes"),
+  term("outside agents (any other app that reads it)", "agentes externos"),
   term("ask your agent or leave it scheduled", "pídeselo a tu agente o déjalo programado", "agendado"),
   term("take in, ingest", TAKE_IN, "incorporar, ingerir, ingestar"),
   term("catch-up", CATCH_UP, "puesta al día"),
@@ -289,7 +293,7 @@ export const GLOSSARY: readonly Term[] = [
   term("note", "nota", "apunte"),
   term("source", "fuente", "origen"),
   term("memory, memories", `memoria, ${MEMORIES}`, "recuerdos"),
-  term("key layer", KEY_LAYER, "capa clave"),
+  term("key context", KEY_CONTEXT, "capa clave", "key layer"),
   term("context pack", "paquete de contexto"),
   term("drop folder", DROP_FOLDER, "carpeta de entrada"),
   term("schedule", "horario", "agenda"),
@@ -308,10 +312,17 @@ export const GLOSSARY: readonly Term[] = [
   term("click / tick / untick", "haz clic / marca / desmarca", "clickea, tilda, pincha"),
   term("page, database, property, view, template", "página, base de datos, propiedad, vista, plantilla", "campo"),
   term("toggle, callout, tab, button", "desplegable, bloque destacado, pestaña, botón", "toggle, callout"),
-  term("skill", "habilidad", "skill"),
+  term("skill, skills", `la ${SKILL}, las ${SKILLS}`, "habilidad"),
   term("checkbox", "casilla", "checkbox"),
   term("timeline, board, gallery", "cronograma, tablero, galería", "línea de tiempo"),
   term("credits, Tools and access", "créditos de Notion, Herramientas y acceso"),
+];
+
+export const NOT_SAID: ReadonlyArray<Word & { readonly instead: string }> = [
+  { en: "local brain", es: "cerebro local", instead: "saved in your brain, guardado en tu cerebro" },
+  { en: "cloud brain", es: "cerebro en la nube", instead: "in Notion, en Notion; not in Notion yet, todavía no está en Notion" },
+  { en: "execution", es: "ejecución", instead: "your tasks and projects, tus tareas y proyectos; «ejecución» is only a scheduled run" },
+  { en: "context stream", es: "flujo de contexto", instead: "nothing: no feature needs it yet" },
 ];
 
 export const said = (chosen: Word): string => chosen[language()];
