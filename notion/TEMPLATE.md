@@ -7,7 +7,9 @@ Two templates exist; this one is the **Notion template**. The **brain folder** (
 | | |
 |---|---|
 | **Link** | https://sentina.notion.site/Ultimate-Brain-42f495661e9980bba571d9ca49f44594 |
+| **Link in Spanish** | https://sentina.notion.site/Segundo-Cerebro-591495661e9982e78a1201319fe0e77e |
 | **Template version** | `0034` |
+| **Version of the Spanish one** | `0034`, published 2026-12-27 (U-40) |
 | **Made** | 2026-12-07, for 0.20.0, from a copy of the author's space (CC-443; what was checked is below) |
 
 **Template version** is the four-digit number of the last migration in [migrations/](migrations/) the template includes. The template shows the same number as a line of its own in the System callout on its top page (as inline code or plain text, spec/setup.md §9), `Template version: NNNN`, and the connect step stores it in `brain.json` as `notion.template_version`; `brain upgrade` then names the migrations newer than it (spec/setup.md §9, spec/cli.md §5.15).
@@ -115,7 +117,7 @@ A second template, for a user whose space is in Spanish (decision [0181](../deci
 2. **The agent translates.** You say yes to writing in that copy, and only there. The agent does part A of [es/template.md](es/template.md) in order, reads each step back, and stops at the first one that doesn't match. Before each write it checks that the target is inside the copy, and it never searches. A step that Notion refuses moves to your part.
 3. **You do part B** of the same file, in order: a prompt for Notion AI, which renames the options in use, then the buttons by hand. The agent repairs the views' filters between the two (its C2).
 4. **The agent checks.** The rest of part C of the same file, then the read-only scan of step 10 above, until neither finds anything. No brain is connected to the copy: part C reads it from a saved file.
-5. **You publish.** Name the top page **Ultimate Brain** again and publish it as step 11 above says, with duplication allowed and search engine indexing off. Give the agent the link: the link, the version and its `scripts/leak-allow.txt` entry go into this repository in one change. The link is a row of the table at the top, right under **Link**, named exactly **Link in Spanish**: `| **Link in Spanish** | <the link> |`. Setup and the connect step look for that name (spec/setup.md §18.2). Until there is a link there is no such row, and a user with Spanish replies is offered the English template and told why. Then remove the connection from the copy.
+5. **You publish.** Name the top page **Segundo Cerebro** and publish it as step 11 above says, with duplication allowed and search engine indexing off. Give the agent the link: the link, the version and its `scripts/leak-allow.txt` entry go into this repository in one change. The link is a row of the table at the top, right under **Link**, named exactly **Link in Spanish**: `| **Link in Spanish** | <the link> |`. Setup and the connect step look for that name (spec/setup.md §18.2). Until there is a link there is no such row, and a user with Spanish replies is offered the English template and told why. Then remove the connection from the copy.
 
 **When a release adds a migration,** both templates get it in the same release:
 - The migration's pull request adds each new text to [es/template.md](es/template.md) in Spanish, in the part of who changes it, and each new name to [manifest.json](manifest.json) with its `es` label. It changes the template number that file is written for.

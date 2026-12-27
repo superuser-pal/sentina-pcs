@@ -661,7 +661,8 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 2. Home's first callout is called Quick access, Acceso rápido in Spanish, as in the published templates, wherever a user reads or hears it, and in the design and its prompts. A space made earlier keeps the title Domains; no migration.
 3. `notion/TEMPLATE.md` lists where the published template differs from the design (#856, item 70). The manifest doesn't change.
 4. `docs/releasing.md` step 6 names the guide pages and both templates.
-**Files:** `notion/{TEMPLATE,CHECKLIST,views-guide}.md`, `notion/es/template.md`, `notion/modules/domains.md`, `notion/prompts/{07a-home,08-navigation}.md`, `scripts/leak-allow.txt`, `docs/{releasing,notion-space-design}.md`, `spec/setup.md`, `brain/{brain-howto,brain-connect-notion,brain-setup}/`, `.agents/skills/`, tests.
+5. The Spanish template's top page is titled Segundo Cerebro (the author, 2026-12-27), so a Spanish user is told that name; the product's name doesn't change.
+**Files:** `notion/{TEMPLATE,CHECKLIST,views-guide}.md`, `notion/es/template.md`, `notion/modules/domains.md`, `notion/prompts/{07a-home,08-navigation}.md`, `scripts/leak-allow.txt`, `docs/{releasing,notion-space-design}.md`, `docs/setup.md`, `spec/setup.md`, `spec/cli/notion-token.md`, `src/text/access.ts`, `brain/{brain-howto,brain-connect-notion,brain-setup}/`, `.agents/skills/`, tests.
 **Acceptance:**
 - [ ] The link opens the published Spanish template for someone who isn't signed in to its workspace, and setup's test finds the row by its name.
 - [ ] The leak check passes with that one new entry.

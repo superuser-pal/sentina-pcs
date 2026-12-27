@@ -10,6 +10,7 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 
 | English space | Spanish space |
 |---|---|
+| Ultimate Brain (a fresh duplicate's top page) | Segundo Cerebro |
 | Brain Data | Datos del cerebro |
 | How it works | Cómo funciona |
 | Skills | Habilidades |

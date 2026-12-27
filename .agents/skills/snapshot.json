@@ -121,8 +121,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ad6b992da0116f5adc3e98436c737be113d9f7ff99d2a8e266f1cc798bf087ef",
-          "bytes": 22593
+          "sha256": "8585ebf687645c710ccb576a38d80595dbe84ecc1b4eb7b88683bbc72149dea4",
+          "bytes": 22614
         },
         {
           "path": "references/databases.md",
@@ -413,8 +413,8 @@
         },
         {
           "path": "references/es.md",
-          "sha256": "d69a953a0b9d5645e3f2559809de7036c745f8b47191c4471b902e1b231a131f",
-          "bytes": 28791
+          "sha256": "6e8a4316aec5d53a6b01176076a27580c031e839154f6f5f79cd08bfa6a999a0",
+          "bytes": 28859
         },
         {
           "path": "references/first-value.md",
@@ -423,8 +423,8 @@
         },
         {
           "path": "references/notion.md",
-          "sha256": "995a74044802e0ebf58437e5042e2584f879f7ff679d1524cf57901c38462dae",
-          "bytes": 28354
+          "sha256": "1883f74998d141e6973ac38dca7311d58ebee9d4c65f71e7bcebb263ab59ee08",
+          "bytes": 28460
         },
         {
           "path": "references/own-skills.md",

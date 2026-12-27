@@ -51,7 +51,7 @@ A step whose read-back fails stops, and moves to your part.
 
 | English | Spanish |
 |---|---|
-| Ultimate Brain | Ultimate Brain |
+| Ultimate Brain | Segundo Cerebro |
 | First things first | Primeros pasos |
 | Brain Data | Datos del cerebro |
 | How it works | Cómo funciona |
@@ -64,7 +64,7 @@ A step whose read-back fails stops, and moves to your part.
 | Sort | Por organizar |
 | Archive | Archivo |
 
-The top page keeps the working name TEMPLATE.md gives it until the author publishes it.
+The top page keeps the working name TEMPLATE.md gives it until the author publishes it as Segundo Cerebro. Only that page has the name: the product is Ultimate Brain in both languages.
 
 **Read back:** each page's title, and its parent is the page it had before.
 
@@ -422,7 +422,7 @@ Every tab takes the `es` of its `block` in the manifest, by an update of its par
 
 The opening paragraph and the eight to-dos of [docs/notion-space-design.md](../../docs/notion-space-design.md) §10.1, unticked, in this order:
 
-> Haz esto una vez, en orden. Al duplicar esta plantilla se copiaron sus páginas y sus bases de datos, no un Notion Brain Assistant que ya funcione: aquí creas el tuyo y lo conectas. «Tu página principal» es la página en la que está esta («Ultimate Brain», si no le cambiaste el nombre).
+> Haz esto una vez, en orden. Al duplicar esta plantilla se copiaron sus páginas y sus bases de datos, no un Notion Brain Assistant que ya funcione: aquí creas el tuyo y lo conectas. «Tu página principal» es la página en la que está esta («Segundo Cerebro», si no le cambiaste el nombre).
 >
 > - [ ] **Comprueba tu plan.** Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion con créditos de Notion. Sin créditos, sáltate los puntos 2 a 6 y el 8 (los botones no funcionan en tu plan): haz el punto 7 y después pídele a Claude Code o Codex una habilidad por su nombre, por ejemplo «prepara mi reunión de las 3» o «refina esa captura».
 > - [ ] **Crea tu propio Notion Brain Assistant.** Al duplicar esta plantilla no recibes un agente configurado. En la barra lateral de Notion: Agentes → agente personalizado nuevo, con el nombre **Notion Brain Assistant** y sin disparadores. ¿Ya creaste uno que responde en su chat, quizá todavía con el nombre Brain Assistant? Quédate con él y no crees otro: ponle el nombre **Notion Brain Assistant**, comprueba los puntos 3 a 6 y haz el punto 8.
@@ -699,7 +699,7 @@ Reading only, but for the filters of C2 and the five pages of C3.
 | C2 | every view's filter and group order, and Tareas · Estado's `default_option` | each names the same options as before, in Spanish ([below](#c2--the-filters-after-the-options)). The default is Por hacer: where the connection shows none, you look |
 | C3 | the five pages your clicks made | Captura rápida: Tipo Captura, Estado del cerebro Listo. Consultar al cerebro: Consulta, Nuevo. Nueva reunión: today, Nuevo. Nuevo proyecto: Planificado. Nueva tarea: Tarea, Por hacer. Each opened its own page. Then the five pages go to the trash, and every database is empty again |
 | C4 | a snapshot of the copy's thirteen databases, with `"language": "es"` and `"pages": []`, through `brain notion check --input` ([spec](../../spec/cli/notion-check.md)) in a throwaway brain set up as [below](#the-throwaway-brain-of-c4) | `checked.databases` holds the thirteen, `drift` is empty and `not_checked` names no database. With the pages in it, `drift` also names 49 views and 2 sections, in which [the published template differs from the design](../TEMPLATE.md#where-the-published-template-differs-from-the-design) |
-| C5 | every text of the copy | no English but the names in A1 and A4 that stay, `Template version: 0034`, and the four properties of A3 |
+| C5 | every text of the copy | no English but the product's name, the names in A1 and A4 that stay, `Template version: 0034`, and the four properties of A3 |
 
 What the API can't read is the author's to look at: the buttons' labels, texts and messages, the options they set and the page they open, and the group names of Tareas · Estado.
 

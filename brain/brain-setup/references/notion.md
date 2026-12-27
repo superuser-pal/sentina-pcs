@@ -92,7 +92,7 @@ Notion Brain Assistant is the Notion AI agent the user chats with in Notion (Tod
 
 **Running a skill.** In Notion Brain Assistant's chat the user asks for a skill by its name ("Run Today"), or mentions the skill's page by its link, copied from this space's Skills database (••• → Copy link). A Custom Agent doesn't recognise a skill typed as a `/` command: never tell the user to type `/Today`. Never tell them to pick the page from the `@` picker either: it can offer another space's page of the same name, and a fresh duplicate's skills may not be indexed yet.
 
-**The space's name.** Before the walk-through, read the title of the space's top page (Brain Data's topmost parent page; "Ultimate Brain" in a fresh duplicate) through the MCP, and search the workspace (read only) for other pages with that title and for other databases titled `Skills` or `Brain Assistant Skills`. Call that title `<top page>` below.
+**The space's name.** Before the walk-through, read the title of the space's top page (Brain Data's topmost parent page; "Ultimate Brain" in a fresh duplicate, or "Segundo Cerebro" in one of the Spanish template) through the MCP, and search the workspace (read only) for other pages with that title and for other databases titled `Skills` or `Brain Assistant Skills`. Call that title `<top page>` below.
 - Another page has the same title: "Your workspace has two pages called <top page>. Rename this one, for example to <top page> · Test, so you can tell them apart in Notion, then say done." Read the title again after "done". Nothing in the brain depends on it.
 - Other Skills databases exist: say how many, and that the right one is the one under <top page>.
 
@@ -186,7 +186,7 @@ Ask once: "Do you own your Notion workspace? If you do, the brain can read and u
 - **No, or "not now":** say "Then your agent keeps reading and writing Notion for the brain, as it does now: only the workspace's owner can make the integration the brain would need." Log `step=notion-token result=declined reason=not-owner` (`reason=no` for "not now"), commit, and go on. Nothing more, ever: no setting, no warning, no second question.
 - **Yes:** give the three steps, the same on macOS and Windows:
   1. In Notion's developer page, make one **internal integration** for this workspace, named for the brain ("My brain"), with read content, update content and insert content.
-  2. Open the brain's **top page** (the page Brain Data is in, "Ultimate Brain" in a fresh duplicate), choose ••• › Connections, and add that integration. This shares every page under it, and nothing else.
+  2. Open the brain's **top page** (the page Brain Data is in, "Ultimate Brain" in a fresh duplicate, or "Segundo Cerebro" in one of the Spanish template), choose ••• › Connections, and add that integration. This shares every page under it, and nothing else.
   3. Copy the integration's **Internal Integration Secret**, then in a terminal of your own, not in this session, run `brain notion token set --brain <brain folder>` and paste it when asked.
 
   Wait for "done", then run `brain status`. `notion_token.state` `saved`: log `step=notion-token result=done`, commit, and say "Saved: the brain reads and updates Notion's properties with it from now on." Not saved: ask what the command said and give its fix (the top page not shared, a token that isn't Notion's); log nothing until it is saved or the user says no.
