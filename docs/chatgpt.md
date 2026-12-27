@@ -36,12 +36,15 @@ Sign in to the workspace that holds your brain.
 - where your brain is, and to use no other database of the same name;
 - to show you each change and wait for your yes, even if the app doesn't ask;
 - what it may change after that yes: a task's Status and Due, a project's Status, Priority and Dates, and a new row in your Inbox;
-- to touch nothing else: no new tasks, no ticked boxes, nothing moved or deleted;
+- to add a task when you ask for one, after your yes, with its Name, and the Due date and Project if you give them. It never makes tasks from a meeting: your brain already makes those, once, when it takes the meeting in, and they would come twice;
+- to touch nothing else: no ticked boxes, nothing moved or deleted;
 - to save nothing about your brain in Notion's memory. [Notion's own setup prompt](https://developers.notion.com/prompts/setup) (version 0.0.7) asks an app to keep your decisions and documents in Notion, so this text says that it wins.
 
 **It is under 1,500 characters,** the most that ChatGPT's custom instructions hold [on Free and Go](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions). If you also keep the short context pack there, both may not fit: make a project in the app and paste this text in the project's instructions. It then works in that project's chats only.
 
 **It leaves your agents alone.** ChatGPT keeps your personal instructions [in Codex's global `AGENTS.md` too](https://learn.chatgpt.com/docs/personalize). Whether Claude Code reads Claude's isn't documented. So the text tells an agent working in a folder with your brain's rules to follow those.
+
+**A task you add this way is yours,** like one you type in Notion yourself: your brain reads it with your other tasks and never matches it by its name to one it made. If you give a Project and no Area, the next catch-up fills in the Area. So ask for the task or save the note, not both for the same thing: a to-do in a note you save for your brain can become a task as well.
 
 ## 3. Have the app ask you too
 
@@ -56,7 +59,7 @@ To stop, delete the text and disconnect Notion in the app.
 
 In a new chat, ask **"What is due today in my brain?"** It should list only tasks from the Tasks database under your Brain Data. If it shows a task from another space or template, say so in the chat, and check the links in the text.
 
-Then say **"Save this for my brain: …"**. It should show you the row first and wait for your yes.
+Then say **"Save this for my brain: …"**, and **"Add a task: …"**. Each time it should show you the row first and wait for your yes.
 
 Moved to a new Notion space? The links are old: ask your agent for the text again and paste it in place of the one before.
 
