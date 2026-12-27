@@ -117,7 +117,7 @@ In the **Claude app** ([Claude's page](https://code.claude.com/docs/en/desktop))
 In the **ChatGPT app** ([OpenAI's page](https://learn.chatgpt.com/docs/extend/mcp)):
 
 > 1. Open Settings, then "MCP servers", then "Add server".
-> 2. Name it notion, choose "Streamable HTTP", and paste this address: https://mcp.notion.com/mcp
+> 2. Name it notion, choose `Streamable HTTP`, and paste this address: https://mcp.notion.com/mcp
 > 3. Save, choose "Restart", then "Authenticate", and sign in with your Notion account.
 
 In a **terminal**, run by the user in their own, then the agent is started again in the brain folder:

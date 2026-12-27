@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -24,7 +24,7 @@ const failed = (checks) => checks.filter(({ ok }) => !ok).map(({ name }) => name
 const SESSION = { agent: "claude", notion: { guard: { writes: 0 } } };
 
 function standIn(t, id) {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "setup-map-")));
+  const root = mkdtempSync(join(tmpdir(), "setup-map-"));
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const [brain, dir, home] = ["brain", "run", "home"].map((name) => join(root, name));
   for (const folder of [brain, home]) mkdirSync(folder);
