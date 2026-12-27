@@ -47,7 +47,7 @@ Errors: `USAGE`, and the answer module's (`RECOVERY_NEEDED`, the pin's errors, `
 
 One page that shows the user what their brain holds about them, where each thing came from, and which parts have only the map so far. It is a **view**: written by the program from the notes, never evidence, never a second copy to keep by hand.
 
-**The file** is `reports/what-your-brain-knows.md`, `view_kind: key_context` ([schema.md](../schema.md) §16.5). `brain views` with no `--project` or `--area` writes it, and so do `brain source extract` and an exclusion, which rebuild every view. It is made the first time the brain has an Area or a project the page may show, and rebuilt from then on. The whole body is generated: it has no user block.
+**The file** is `reports/what-your-brain-knows.md`, `view_kind: key_context` ([schema.md](../schema.md) §16.5). `brain views` with no `--project` or `--area` writes it: made the first time the brain has an Area or a project the page may show, and rebuilt from then on. `brain source extract` and an exclusion, which rebuild every view, rebuild it when it is there. The whole body is generated: it has no user block.
 
 **What is on it** is `selectKeyLayer`'s selection over the notes that may leave the computer: with no note that stays on the computer (`reach`, [eligibility.md](../eligibility.md) §18) and no note with anything restricted, each text without a path or a note id, as every text the key context gives (§5.48.1). Nothing on the page says that something was left out. Memories aren't on it (they never reach Notion, 0008), nor decisions, questions, Status, Priority or dates, which are on the Area's or the project's own page.
 

@@ -154,6 +154,8 @@ export const NOTION_TEXT = {
   repo_tasks: word("Repo tasks", "Tareas del repo"),
 } as const satisfies Words;
 
+export const KEY_CONTEXT_PAGE_TITLE = word("What your brain knows", "Lo que sabe tu cerebro");
+
 export const RUN_FAILURES = {
   login: word("Notion login", "inicio de sesión en Notion"),
   unreachable: word("Notion unreachable", "no se pudo conectar con Notion"),
@@ -294,6 +296,7 @@ export const GLOSSARY: readonly Term[] = [
   term("source", "fuente", "origen"),
   term("memory, memories", `memoria, ${MEMORIES}`, "recuerdos"),
   term("key context", KEY_CONTEXT, "capa clave", "key layer"),
+  term(KEY_CONTEXT_PAGE_TITLE.en, KEY_CONTEXT_PAGE_TITLE.es),
   term("context pack", "paquete de contexto"),
   term("drop folder", DROP_FOLDER, "carpeta de entrada"),
   term("schedule", "horario", "agenda"),
