@@ -117,6 +117,5 @@ const asNote = (text: string): Note => ({ id: "", type: "rule", path: "AGENTS.md
 const sourcesOf = (note: Note): string[] => (Array.isArray(note.attributes.sources) ? note.attributes.sources : []).filter((source): source is string => typeof source === "string");
 
 function dayOf(note: Note): string | null {
-  const day = /^\d{4}-\d{2}-\d{2}/.exec(String(note.attributes.date ?? note.attributes.captured ?? note.attributes.created))?.[0];
-  return day ?? null;
+  return /\/(\d{4}-\d{2}-\d{2})-[^/]*$/.exec(note.path)?.[1] ?? null;
 }
