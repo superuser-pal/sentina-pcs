@@ -836,6 +836,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-622 | Sentina in Notion: the template, and a migration for a space that exists | `notion/`, `docs/notion-space-design.md`, a migration, tests | after CC-609 and CC-619; merges after U-59's written answer |
 | CC-411 | The release-management and language discussion (0116 §8) | this plan, a decision if it changes 0106 §5 or how releases are cut | when the author opens it, before the beta opens |
 | CC-680 | The moved sections leave the rules block, or the trial ends | `templates/brain/`, `scripts/word-budget.mjs` | after `r-write-path` passes on a candidate in both agents, run by hand since it isn't on `core` (0180), and the author's yes |
+| CC-750 | The Spanish catch-up test runs on a brain set up in Spanish, and the speed workflow finds brain | `eval/e2e/`, `eval/speed/README.md`, `.github/workflows/speed.yml`, tests | merges after 0.24.0 is released |
 | U-56 | The skills repository: keep or remove Matt Pocock's general skills, and credit him rightly | the skills fork, the README | before CC-616 |
 | U-57 | The demo, 30 to 45 seconds | recorded by you, outside this repo | after CC-611 and CC-622 |
 | U-58 | The repository's page on GitHub: description, topics, homepage and social image | GitHub settings | with CC-615 |
@@ -983,6 +984,20 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 **Moved:** from 0.24.0 to 0.25.0 by [0187](../decisions/0187-the-rules-block-trial-and-the-language-discussion-move-to-0-25-0.md) §1 (2026-12-27): it needs a run in Codex, and 0.24.0 uses none; this row's rules are unchanged.
 **Output:** the end of CC-500's trial, which needs two things, both linked in this row: `r-write-path` passed on one candidate in Claude Code and in Codex, and the author's yes given after that. With both, the two sections leave `templates/brain/AGENTS.md`, the pointer stays, and the cap and the baseline come down with it (0175). Without either, the block stays whole and this row closes as `dropped` with its evidence.
 **Acceptance:** the pass in both agents and the author's yes are linked before any commit takes text out of the block; the cap is the new size rounded up to the next 50, and the baseline goes down; the test that held the two copies equal holds that each section is in one place; `r-write-path` passes again in both agents on a later candidate; macOS and Windows behave alike and the PR says so (0104 §7); `npm test` passes.
+
+### CC-750 · The Spanish catch-up test runs on a brain set up in Spanish, and the speed workflow finds brain · `done` (#892)
+**Release:** 0.25.0
+**Changelog:** development only: the live test's Spanish catch-up starts from a brain set up in Spanish, and the speed workflow can make its brain on GitHub's macOS and Windows computers.
+**Live-only:** `r-scheduled-catch-up` passes in Claude Code on the next candidate: every summary, digest and reason the session composes is in Spanish.
+**Found by:** two runs on 0.24.0-rc.2. `r-scheduled-catch-up` failed on a summary in English: its preparation set `settings.language` and left `AGENTS.md` with no `Language:` line, which setup always writes with it (spec/setup.md §18.1) and which decides the language of notes (spec/language.md §7). `speed.yml` stopped on both computers: its brain's secret scan found no `brain` on PATH.
+**Output:**
+1. **The preparation of `r-scheduled-catch-up`** writes `Language: Español` under My rules in the brain's `AGENTS.md`, committed, before it sets the replies to Spanish. No check changes, and no other scenario's preparation does.
+2. **`speed.yml`** links the checkout's `brain` with `npm link` after the build. The brain's secret scan stays as it is.
+**Acceptance:**
+- [ ] The seeded brain has no `Language:` line; after the preparation `AGENTS.md` has `Language: Español` under My rules, committed, and `brain status` reads it.
+- [ ] No check of the scenario changes: text the agent composed in English still fails.
+- [ ] `speed.yml`, run on the branch, prints the numbers of `measure.mjs` and `search.mjs` on macOS and on Windows.
+- [ ] No file of the npm package changes.
 
 ## 1.0.0 — Productisation, translation, funnel, the beta and launch (decisions 0061, 0144)
 

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { composedChecks, inEnglish, inSpanish, seedSummaries, weeklyProseChecks } from "../eval/e2e/lib/spanish-text.mjs";
-import { answersIn, decisionsOf, NOTE, PHRASES, phraseChecks, readyForWords, ROW_FILE, rowBody, rowChecks, spanishRow, speakSpanishSinceLastSync, wordsChecks, wordsPrompt } from "../eval/e2e/lib/spanish.mjs";
+import { answersIn, decisionsOf, NOTE, PHRASES, phraseChecks, readyForWords, ROW_FILE, rowBody, rowChecks, spanishRow, speakSpanishSinceLastSync, wordsChecks, wordsPrompt, writeNotesInSpanish } from "../eval/e2e/lib/spanish.mjs";
 import { worldAt } from "../eval/memory-0.12/native/lib/world.mjs";
 import { writeBrain } from "../eval/reference-brain/make-brain.mjs";
 import { WEEKLY } from "../src/text/words.ts";
@@ -150,13 +150,17 @@ test("a Summary taken in from Notion as you wrote it isn't the agent's text, and
   assert.equal(wrong(person(yours)), 1, "a run that composed nothing proves nothing");
 });
 
-test("the scheduled catch-up starts with its briefs already in Spanish, so it publishes only the briefs it changes (CC-728)", POSIX, (t) => {
+test("the scheduled catch-up starts as a brain set up in Spanish: its notes' language is Español (CC-750), and its briefs are in Spanish, so it publishes only the briefs it changes (CC-728)", POSIX, (t) => {
   const { out, brain, git, cli } = referenceBrain(t);
   const briefsToSend = () => cli(["sync", "render", "--changed", "--preview"]).json.data.items.filter(({ sections }) => sections !== null).map(({ id }) => id);
-  const before = briefsToSend();
+  const languageRead = () => cli(["status"]).json.data.setup.checks.language;
+  const before = briefsToSend(), languageBefore = languageRead();
   const recorded = speakSpanishSinceLastSync({ brain, cli, git, dir: out });
   assert.ok(recorded.length > 20, `${recorded.length} briefs`);
   assert.equal(JSON.parse(readFileSync(join(brain, "brain.json"), "utf8")).settings.language, "es");
+  assert.match(git(["show", "HEAD:AGENTS.md"]).split("<!-- ultimate-brain:rules:end -->")[1], /^## My rules$[^]*^Language: Español$/m);
+  assert.deepEqual([languageBefore, languageRead()], [false, true]);
+  assert.throws(() => writeNotesInSpanish({ brain, git }), /already has a Language: line/);
   assert.match(readFileSync(join(brain, "areas/briefs/client-work.md"), "utf8"), /^## Proyectos$/m);
   assert.deepEqual([before, briefsToSend(), cli(["views"]).json.data.written], [[], [], []]);
   assert.deepEqual([git(["status", "--porcelain"]), existsSync(join(brain, "_runs", "sync.json"))], ["", false]);

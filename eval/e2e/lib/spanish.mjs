@@ -15,7 +15,20 @@ export function speak({ cli, git }, language) {
   git(["commit", "-q", "--allow-empty", "-m", `eval: replies in ${language}`]);
 }
 
+const RULES_END = "<!-- ultimate-brain:rules:end -->";
+
+export function writeNotesInSpanish({ brain, git }) {
+  const path = join(brain, "AGENTS.md");
+  const text = readFileSync(path, "utf8");
+  const yours = text.split(RULES_END)[1] ?? "";
+  if (!/^## My rules\s*$/m.test(yours)) throw new Error("the brain's AGENTS.md has no My rules after the rules block");
+  if (/^\s*Language:/m.test(yours)) throw new Error("the brain's AGENTS.md already has a Language: line");
+  writeFileSync(path, `${text.trimEnd()}\n\nLanguage: Español\n`);
+  git(["commit", "-q", "-m", "eval: notes in Español", "--", "AGENTS.md"]);
+}
+
 export function speakSpanishSinceLastSync({ brain, cli, git, dir }) {
+  writeNotesInSpanish({ brain, git });
   speak({ cli, git }, "es");
   const made = (args, what) => {
     const reply = cli(args);
