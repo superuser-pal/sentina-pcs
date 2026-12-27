@@ -156,7 +156,7 @@ La revisión semanal la escribe tu agente («revisión semanal», o todos los lu
 | Trabajar en un proyecto conectado | **«Vamos con la siguiente tarea».** / **«¿Qué tareas están abiertas aquí?»** / **«Publica el plan».** / **«Deja esto solo en mi equipo».** |
 | Que el cerebro aprenda de un repositorio | **«Enlaza el repo de …»** / **«Revisa mis repos enlazados».** / **«Desenlaza …»** |
 | Revisar o cambiar la estructura de Notion | **«Revisa mi espacio de Notion».** / **«Añade una propiedad a Proyectos …»** El agente sigue el proceso de diseño del producto. |
-| Recibir ayuda para actualizar | **«Ayúdame a actualizar Ultimate Brain y actualiza mi cerebro».** |
+| Actualizar el programa y las skills de tu cerebro | **«Actualiza mi cerebro».** |
 | Ver qué cambió la última ejecución programada | **«¿Qué cambió la última ejecución?»** Enumera las notas, las páginas de Notion, las preguntas que dejó, lo que no procesó y cómo deshacer cada cambio. |
 | Corregir una base de datos que mantienes tú o sacarla de la lista | **«Pasa mi base de datos Lista de lecturas al área Aprendizaje».** / **«Quita del cerebro mi base de datos Lista de lecturas».** En Notion no se toca nada. |
 | Que el cerebro lea y actualice Notion por sí mismo (solo si el espacio de trabajo es tuyo) | **«Configura mi token de Notion».** Unos cinco minutos, una sola vez. Si no es tuyo, todo sigue como hoy y no te falta nada. |

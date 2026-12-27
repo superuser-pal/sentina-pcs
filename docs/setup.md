@@ -152,7 +152,7 @@ Setup is finished. Your agent then offers four things, one at a time and each on
 
 ### If you installed it with npm
 
-Before 0.25.0 the way was `npm install -g ultimate-brain`, with Node, Git, `gh` and MarkItDown installed one by one, and then `brain init`. If you did it that way, everything goes on working: you don't need the install above. On Linux it is still the way: the install above is only for a Mac and for Windows. For you, updating is `npm install -g ultimate-brain@latest`, and the parts of this page that differ say "installed with npm". Your brain's folder is then the one you chose, usually `~/brain`. Write your own folder where this page says `~/Brain`.
+Before 0.25.0 the way was `npm install -g ultimate-brain`, with Node, Git, `gh` and MarkItDown installed one by one, and then `brain init`. If you did it that way, everything goes on working: you don't need the install above. On Linux it is still the way: the install above is only for a Mac and for Windows. Updating is the same for you: say "upgrade my brain". The parts of this page that differ say "installed with npm". Your brain's folder is then the one you chose, usually `~/brain`. Write your own folder where this page says `~/Brain`.
 
 ## The settings
 
@@ -289,7 +289,7 @@ Only when you make a brain by hand, with `brain init` in a terminal:
 
 ### Git doesn't know your name and email (`GIT_IDENTITY_MISSING`)
 
-`brain init` or `brain upgrade` stops before it writes anything, because every change is saved with a name. You meet it on [another computer](#your-brain-on-another-computer), or when you make a brain by hand. Run these with your own name and email, then run the same command again:
+`brain init` or `brain upgrade` stops before it writes anything, because every change is saved with a name. You meet it when you make a brain, or copy one to a computer, by hand. The install sets one by itself. Run these with your own name and email, then run the same command again:
 
 ```sh
 git config --global user.name "Your Name"
@@ -902,36 +902,56 @@ Your backup holds your notes, your settings, your rules and the times of your sc
 2. Run `brain schedule remove --here` in the brain folder, so only one computer runs the schedule.
 
 **On the new computer:**
-1. **Install the tools,** without a new brain. There is no text to paste in the chat for this: it is done in a terminal (on a Mac, the Terminal app; on Windows, PowerShell). Paste the two lines for your computer, one after the other.
-
-   On a Mac:
-
-   ```sh
-   curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
-   /bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --tools-only
-   ```
-
-   On Windows:
-
-   ```powershell
-   curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
-   powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -ToolsOnly
-   ```
-
-2. **Get your brain from the backup,** in a new terminal:
-
-   ```sh
-   gh auth login
-   gh repo clone <your GitHub name>/<your brain's name> ~/Brain
-   cd ~/Brain
-   brain upgrade
-   ```
-
-   When `gh auth login` asks, choose to let it set up Git's credentials. `brain upgrade` installs the [check for keys](#a-save-that-was-stopped) in this copy. If it says that Git doesn't know your name, [give it one](#git-doesnt-know-your-name-and-email-git_identity_missing) and run `brain upgrade` again. The commands are the same in a Mac's Terminal and in Windows PowerShell.
+1. **Make an empty folder named `Brain`** in your home folder and open it in your app, as in steps 1 and 2 of [Start here](#start-here).
+2. **Copy the text below, all of it, paste it in the chat and send it.** It isn't the text of Start here: this one brings the brain you have in place of making a new one. Say yes when the app asks you.
+   - **Sign in to GitHub** when your agent gives you a page and a code. It is the account that has your private copy.
+   - **Say which one is your brain** when your agent lists your private copies.
+   - At the end you see "Your brain is ready on this computer." Open a new chat in the same folder.
 3. Connect your agent to Notion and to your apps again, as at setup. If you used [your Notion token](#your-notion-token-for-the-workspaces-owner), run `brain notion token set` here too. Make the drop folder your rules name, if you use one.
 4. **Leave the schedule off for now.** A copy of your brain never runs the schedule until you install it on that computer, even though the times came with it.
 5. **Catch up once in a session.** Before the brain makes a page in Notion, it looks for one with the note's Brain ID and links it. So a page the old computer made, even one whose answer was lost, is never made twice. Let 10 minutes pass after the old computer's last run first: Notion can take a few minutes to find a new page.
 6. **Then schedule it here:** `brain schedule install` sets the same times on this computer ([the settings](#the-settings), item 12). Set the scheduled sign-in again with **Keep it signed in**.
+
+**The text to paste on the new computer:**
+
+```text
+Bring my brain from GitHub to this computer, into the folder I have open. Do only what this message says, and change nothing else.
+
+First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message, and to the sign-in to GitHub that may follow."
+
+If this computer is a Mac, run these two commands, exactly as they are and in this order:
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --from github
+
+If it runs Windows, run these two in PowerShell instead:
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -From github
+
+The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and brings my brain's private copy into this folder.
+
+The second downloads about 250 MB and takes a few minutes. Run it in the background, or give it ten minutes, and tell me how far it is. When it ends, show me its message exactly as it is, and follow its lines that start with "For the agent".
+
+If something stops it, don't look for another way and don't ask for a permanent permission. Tell me the line that fits:
+- It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then run the second command again.
+- I said no: "Nothing was installed. To go on, paste the prompt again and choose to allow it."
+- Claude refused it by itself: "Claude stopped the install by itself. Change the mode of this chat from Auto to Manual, then say 'try again'."
+- This app can't run it at all: "I couldn't install it from here." Then give me the two commands to paste in a terminal, with this folder's full path in place of $PWD.
+- A window offers to install developer tools: "Close it: you don't need them."
+```
+
+**If it stops,** nothing is lost. [If the install stops](#if-the-install-stops) has the messages of both texts, and these are only for this one:
+
+| You see | What to do |
+|---|---|
+| "The tools are ready. Your brain's private copy is on GitHub, so sign in there now" | Open the page, type the code and allow it. Your agent goes on by itself |
+| "Which of these is your brain?" | Say its name. Your agent never guesses |
+| Your brain "couldn't be brought from GitHub" | Check its name, and that you signed in with the account that has it. Then say "try again" |
+| It "isn't a brain, so nothing was put in this folder" | You chose another of your private copies. Say which one is your brain |
+| "Your brain is on this computer, but it isn't ready yet" | The new version of the program needs an answer from you first. Your agent asks you, and goes on |
+
+**Did you already copy your brain to this computer by hand?** Open that folder in your app and paste the same text. It keeps the brain that is there and gets it ready.
+
+**On Linux,** the text doesn't work. In a terminal, install as [before 0.25.0](#if-you-installed-it-with-npm), run `gh auth login`, bring your brain with `gh repo clone <your GitHub name>/<your brain's name> ~/Brain`, and run `brain upgrade` in that folder.
 
 **If the old computer is gone,** what it hadn't confirmed can't be checked from here. A task it kept for Notion and hadn't made is on that computer only: look at the tasks of your latest meetings in Notion, and ask your agent for any that is missing. "What did the last run change?" shows only the runs of this computer.
 
@@ -1043,7 +1063,9 @@ The template is the quick way, and needs no Notion AI. If you prefer to build th
 
 ## Updating later
 
-Two lines, in a terminal of your own (on a Mac, the Terminal app; on Windows, PowerShell). The first brings the newest version of the tools and doesn't touch your brain. The second brings your brain's rules and skills up to date.
+**Say "upgrade my brain".** Your agent asks you once, gets the newest version of the tools, which can take a few minutes, and brings your brain up to date with it. Then it says what changed. It is the same phrase however you installed it.
+
+**By hand,** if the app doesn't let your agent do it: two lines, in a terminal of your own (on a Mac, the Terminal app; on Windows, PowerShell). The first brings the newest version of the tools and doesn't touch your brain. The second brings your brain's rules and skills up to date.
 
 On a Mac:
 
@@ -1059,7 +1081,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-
 brain upgrade --brain "$HOME\Brain"
 ```
 
-with your brain's folder in place of the last part. **Installed with npm?** Then the first line is `npm install -g ultimate-brain@latest`. When a new version matters for your brain, your agent gives you the line for your computer.
+with your brain's folder in place of the last part. **Installed with npm?** Then the first line is `npm install -g ultimate-brain@latest`. The first line for your computer is the one your agent gives you when you ask.
 
 `brain upgrade` doesn't change what your notes say, and it saves your brain and sends it to your private copy. It also names any Notion changes a new release adds to your space, and your agent applies them when you ask.
 
@@ -1068,7 +1090,8 @@ with your brain's folder in place of the last part. **Installed with npm?** Then
 - **What your brain knows** is a new page in Notion. Your agent writes it in a session with you, and offers the change that shows it on Home ([more](#what-your-brain-knows)).
 - **What your weekly reviews cost** is kept from now on. Reviews from before have no cost ([the settings](#the-settings), item 12).
 - **If your brain is in a folder your Mac protects** and has a schedule, the schedule stays, and your agent says so when you change it. Its runs may never start there ([why](#why-not-in-documents-or-on-the-desktop)).
-- **New things to say:** "what should I bring from this folder?", "grill me on the Atlas launch", "what do I need to ask Marta?", "research this", "give me the text for ChatGPT".
+- **New things to say:** "what should I bring from this folder?", "grill me on the Atlas launch", "what do I need to ask Marta?", "research this", "give me the text for ChatGPT", "upgrade my brain".
+- **Another computer** gets your brain with one text to paste in the chat ([more](#your-brain-on-another-computer)).
 - **If you installed it with npm,** go on that way. Nothing asks you to change.
 
 **Coming to 0.22.0:**

@@ -172,28 +172,28 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "eb2c6b5310ff36afe18c519d8346a2c93414562a4e50d457f74c9150c1fba0e1",
-          "bytes": 10565
+          "sha256": "97a73f3179ead4a8dba2c04920571b62afb591890bf42dc7cc4245e9a92841a3",
+          "bytes": 10616
         },
         {
           "path": "references/es/everyday-guide.md",
-          "sha256": "c282a53d418de29d595b5398fde49bec65f32ace779d266f08db3980d7e7f972",
-          "bytes": 37804
+          "sha256": "742db7f2c61557ca327aa27bb9ced9944cae31c5c25407c3d88d16d33cb67007",
+          "bytes": 37785
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "1627c29ea899edd5248002bc86128615f99c715239847e888b78eb23f3c62a1f",
-          "bytes": 163426
+          "sha256": "ec7022dd772bb9abc2813fd5df38c4566b3d210f5d19657ffe70826f94d25dcc",
+          "bytes": 164999
         },
         {
           "path": "references/everyday-guide.md",
-          "sha256": "592df41984287879611cfe575dd502b84713d3b445c2b5eaeace74c82eb3fcaf",
-          "bytes": 32959
+          "sha256": "d7d175ded609347f0ed1bf3556418f6ca81313551f0b22dbccf44282dabd33ce",
+          "bytes": 32946
         },
         {
           "path": "references/guide.md",
-          "sha256": "7fdbaf84036e927c904bc410d493a5692382d0e9d335d4e1d39b485a6b2a41c8",
-          "bytes": 141008
+          "sha256": "e8a38e0fb588cca5ce400b295803834069550cd8de0cabff1b756ab47306b4a0",
+          "bytes": 142404
         },
         {
           "path": "references/problem-report.md",

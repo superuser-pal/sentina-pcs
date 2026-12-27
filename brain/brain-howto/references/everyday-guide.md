@@ -156,7 +156,7 @@ The weekly review itself is written by your agent ("weekly review", or every Mon
 | Work on a connected project | **“Let's work on the next task.”** / **“Which tasks are open here?”** / **“Publish the plan.”** / **“Keep this one local.”** |
 | Let the brain learn from a repository | **“Link the repo at …”** / **“Check my linked repos.”** / **“Unlink …”** |
 | Check or change the Notion structure | **“Check my Notion space.”** / **“Add a property to Projects …”** The agent follows the product's design process. |
-| Get help updating | **“Help me update Ultimate Brain and upgrade my brain.”** |
+| Update your brain's program and skills | **“Upgrade my brain.”** |
 | See what the last scheduled run changed | **“What did the last run change?”** It lists the notes, the Notion pages, the questions it left, what it didn't take in, and how to undo each change. |
 | Correct a database you keep, or take it off the list | **“Move my Reading list database to the Learning area.”** / **“Remove my Reading list database from the brain.”** Nothing in Notion is touched. |
 | Let the brain read and update Notion itself (the workspace's owner only) | **“Set up my Notion token.”** About five minutes, once. Anyone else keeps today's way, with nothing missing. |

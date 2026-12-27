@@ -836,22 +836,35 @@ If your agent's Notion connection can't make it, it says so and gives you the st
 Your backup brings your notes, settings, rules and schedule times. It doesn't bring what the last runs left unconfirmed, your sign-ins, or the schedule itself.
 
 1. **On the old computer,** if it works: "catch up" until nothing is left to confirm, then `brain schedule remove --here`.
-2. **On the new one:** install the tools with the two lines below, in a terminal. Open a new terminal, sign in with `gh auth login`, get your backup with `gh repo clone`, and run `brain upgrade` in its folder. If it says that Git doesn't know your name, run the two lines it gives you, then `brain upgrade` again. Connect your agent to Notion and your apps again.
-3. **Say "catch up" once in a session,** at least 10 minutes after the old computer's last run.
+2. **On the new one:** make an empty folder named `Brain` in your home folder, open it in the Claude or ChatGPT app, paste the text below, all of it, and send it. Say yes when the app asks. Sign in to GitHub with the code your agent gives you, and tell it which of your private copies is your brain. At the end you see "Your brain is ready on this computer."
+3. **Open a new chat in that folder.** Connect your agent to Notion and your apps again. Then say "catch up" once in a session, at least 10 minutes after the old computer's last run.
 4. **Then** say "schedule my brain" (`brain schedule install`). Until you do, nothing runs by itself on this computer, even though the times are in your brain. Run the schedule on one computer only.
 
-The two lines on a Mac:
+The text to paste on the new computer:
 
-```sh
+```text
+Bring my brain from GitHub to this computer, into the folder I have open. Do only what this message says, and change nothing else.
+
+First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message, and to the sign-in to GitHub that may follow."
+
+If this computer is a Mac, run these two commands, exactly as they are and in this order:
 curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
-/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --tools-only
-```
+/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --from github
 
-On Windows, in PowerShell:
-
-```powershell
+If it runs Windows, run these two in PowerShell instead:
 curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -ToolsOnly
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -From github
+
+The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and brings my brain's private copy into this folder.
+
+The second downloads about 250 MB and takes a few minutes. Run it in the background, or give it ten minutes, and tell me how far it is. When it ends, show me its message exactly as it is, and follow its lines that start with "For the agent".
+
+If something stops it, don't look for another way and don't ask for a permanent permission. Tell me the line that fits:
+- It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then run the second command again.
+- I said no: "Nothing was installed. To go on, paste the prompt again and choose to allow it."
+- Claude refused it by itself: "Claude stopped the install by itself. Change the mode of this chat from Auto to Manual, then say 'try again'."
+- This app can't run it at all: "I couldn't install it from here." Then give me the two commands to paste in a terminal, with this folder's full path in place of $PWD.
+- A window offers to install developer tools: "Close it: you don't need them."
 ```
 
 ---
@@ -1020,21 +1033,7 @@ Your agent knows how your work is organised from the start of every session. You
 
 ## Updating, and uninstalling
 
-**To update,** run the line for your computer in a terminal of your own, then `brain upgrade` in your brain's folder. The line installs the newest version of the tools and doesn't touch your brain. `brain upgrade` then brings your brain's rules and skills up to date. It doesn't change what your notes say.
-
-On a Mac:
-
-```sh
-/bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --update
-```
-
-On Windows, in PowerShell:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Update
-```
-
-**Did you install it with `npm`,** as before 0.25.0? Then the line is `npm install -g ultimate-brain@latest`, and `brain upgrade` after it.
+**To update,** say "upgrade my brain". Your agent asks you once. Then it gets the newest version of the tools, which can take a few minutes, and brings your brain's rules and skills up to date. It doesn't change what your notes say. It is the same phrase however you installed it. If the app doesn't let your agent do it, it gives you one line to paste in a terminal.
 
 **To uninstall,** in this order. Your brain's folder stays, with everything in it, unless you delete it yourself:
 1. If you had a schedule, run `brain schedule remove --here` in your brain's folder. It also deletes the saved sign-in.
@@ -1132,7 +1131,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Change the Notion structure (a property, an option, a view) | "add a property to Projects …". Structure is changed in the product first, then in Notion |
 | Check your Notion space | "check my Notion space" |
 | Change how a skill works, for your brain only | "change how catch-up works"; "show what changed in brain-catch-up"; "go back to the product's"; "let my brain-catch-up run on schedule"; "check my skills" |
-| Update the brain software | Run the line for your computer ("Updating, and uninstalling", above), then say "run brain upgrade" |
+| Update the brain software | "upgrade my brain" |
 | Continue or undo a Notion update that stopped | "continue Notion migration 0034", "undo Notion migration 0034" |
 
 ---

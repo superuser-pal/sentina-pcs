@@ -836,22 +836,35 @@ Si la conexión de tu agente con Notion no puede crearla, lo dice y te da los pa
 Tu copia de seguridad lleva tus notas, tus ajustes, tus reglas y las horas de tu horario. No lleva lo que las últimas ejecuciones dejaron sin confirmar, tus inicios de sesión ni el propio horario.
 
 1. **En el equipo anterior,** si funciona: «ponte al día» hasta que no quede nada por confirmar, y después `brain schedule remove --here`.
-2. **En el nuevo:** instala las herramientas con las dos líneas de abajo, en una terminal. Abre otra terminal, inicia sesión con `gh auth login`, trae tu copia de seguridad con `gh repo clone` y ejecuta `brain upgrade` en su carpeta. Si dice que Git no sabe tu nombre, ejecuta las dos líneas que te da y después `brain upgrade` otra vez. Conecta otra vez tu agente con Notion y con tus aplicaciones.
-3. **Di «ponte al día» una vez en una sesión,** al menos 10 minutos después de la última ejecución del equipo anterior.
-4. **Después,** di «programa mi cerebro» (`brain schedule install`). Hasta entonces, en tu equipo no se ejecuta nada solo, aunque las horas estén en tu cerebro. Ten el horario en un solo equipo.
+2. **En el nuevo:** crea una carpeta vacía llamada `Brain` en tu carpeta personal, ábrela en la aplicación de Claude o de ChatGPT, pega el texto de abajo, entero, y envíalo. Di que sí cuando la aplicación te lo pida. Inicia sesión en GitHub con el código que te da tu agente y dile cuál de tus copias privadas es tu cerebro. Al final ves «Tu cerebro está listo en este equipo.»
+3. **Abre un chat nuevo en esa carpeta.** Conecta otra vez tu agente con Notion y con tus aplicaciones. Después di «ponte al día» una vez en una sesión, al menos 10 minutos después de la última ejecución del equipo anterior.
+4. **Después,** di «programa mi cerebro» (`brain schedule install`). Hasta entonces, en este equipo no se ejecuta nada solo, aunque las horas estén en tu cerebro. Ten el horario en un solo equipo.
 
-Las dos líneas en un Mac:
+El texto para pegar en el equipo nuevo:
 
-```sh
+```text
+Trae mi cerebro desde GitHub a este equipo, a la carpeta que tengo abierta. Haz solo lo que dice este mensaje y no cambies nada más.
+
+Primero dime: «Tu app te pedirá permiso para esto. Di que sí a los dos comandos de tu mensaje, y al inicio de sesión en GitHub que quizá siga.»
+
+Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
 curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
-/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --tools-only --language es
-```
+/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --from github --language es
 
-En Windows, en PowerShell:
-
-```powershell
+Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
 curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -ToolsOnly -Language es
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -From github -Language es
+
+El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y trae la copia privada de mi cerebro a esta carpeta.
+
+El segundo descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
+
+Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime la línea que corresponda:
+- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después ejecuta otra vez el segundo comando.
+- Dije que no: «No se instaló nada. Para seguir, pega el texto otra vez y elige permitirlo.»
+- Claude lo rechazó por su cuenta: «Claude detuvo la instalación por su cuenta. Cambia el modo de este chat de Auto a Manual y di “intenta otra vez”.»
+- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después dame los dos comandos para pegarlos en una terminal, con la ruta completa de esta carpeta en lugar de $PWD.
+- Una ventana ofrece instalar herramientas para desarrolladores: «Ciérrala: no las necesitas.»
 ```
 
 ---
@@ -1020,21 +1033,7 @@ Tu agente sabe cómo está organizado tu trabajo desde que empieza cada sesión.
 
 ## Actualizar y desinstalar
 
-**Para actualizar,** ejecuta la línea de tu equipo en una terminal tuya y después `brain upgrade` en la carpeta de tu cerebro. La línea instala la versión más nueva de las herramientas y no toca tu cerebro. Después, `brain upgrade` pone al día las reglas y las skills de tu cerebro. No cambia lo que dicen tus notas.
-
-En un Mac:
-
-```sh
-/bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --update
-```
-
-En Windows, en PowerShell:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Update
-```
-
-**¿Lo instalaste con `npm`,** como antes de la versión 0.25.0? Entonces la línea es `npm install -g ultimate-brain@latest`, y después `brain upgrade`.
+**Para actualizar,** di «actualiza mi cerebro». Tu agente te pregunta una vez. Después trae la versión más nueva de las herramientas, lo que puede tardar unos minutos, y pone al día las reglas y las skills de tu cerebro. No cambia lo que dicen tus notas. La frase es la misma lo hayas instalado como lo hayas instalado. Si la aplicación no se lo permite, tu agente te da una línea para pegarla en una terminal.
 
 **Para desinstalar,** en este orden. La carpeta de tu cerebro se queda, con todo lo que tiene, si no la borras tú:
 1. Si tenías un horario, ejecuta `brain schedule remove --here` en la carpeta de tu cerebro. También borra el inicio de sesión guardado.
@@ -1132,7 +1131,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Cambiar la estructura de Notion (una propiedad, una opción, una vista) | «añade una propiedad a Proyectos …». La estructura se cambia primero en el producto y después en Notion |
 | Revisar tu espacio de Notion | «revisa mi espacio de Notion» |
 | Cambiar cómo funciona una skill, solo en tu cerebro | «cambia cómo funciona Ponte al día»; «muestra qué cambió en brain-catch-up»; «vuelve a la del producto»; «deja que mi brain-catch-up se ejecute solo»; «revisa mis skills» |
-| Actualizar el programa del cerebro | Ejecuta la línea de tu equipo («Actualizar y desinstalar», más arriba) y después di «ejecuta brain upgrade» |
+| Actualizar el programa del cerebro | «actualiza mi cerebro» |
 | Continuar o deshacer una actualización de Notion que se detuvo | «continúa la actualización de Notion 0034», «deshaz la actualización de Notion 0034» |
 
 ---

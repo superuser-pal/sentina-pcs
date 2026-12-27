@@ -8,10 +8,8 @@ import * as words from "../src/text/words.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = async (path: string) => (await readFile(join(root, path), "utf8")).replaceAll("\r\n", "\n");
-const { FILES, addressOf, promptFor, readTexts } = await import(new URL("../scripts/build-installer.mjs", import.meta.url).href) as {
-  FILES: { macos: string; windows: string };
-  addressOf: (file: string, version?: string) => string;
-  promptFor: (language: "en" | "es", version: string) => string;
+const { promptFor, readTexts } = await import(new URL("../scripts/build-installer.mjs", import.meta.url).href) as {
+  promptFor: (language: "en" | "es", version: string, kind?: "new" | "github") => string;
   readTexts: () => { en: Record<string, string>; es: Record<string, string> };
 };
 
@@ -54,27 +52,31 @@ test("each message in \"If the install stops\" is one the install or its text sa
   assert.match(await read("scripts/install/macos.sh"), /^MB_NEEDED=1200$/m);
 });
 
-test("updating and uninstalling are the install script's own lines, in the setup page and in both guides", async () => {
+test("updating by hand and uninstalling are the install script's own lines, and the guides update by the phrase", async () => {
   const uninstall = { mac: UPDATE.mac.replace("--update", "--uninstall"), windows: UPDATE.windows.replace("-Update", "-Uninstall") };
   for (const path of [SETUP, ...GUIDES]) {
     const text = await read(path);
-    for (const line of [UPDATE.mac, UPDATE.windows, uninstall.mac, uninstall.windows]) assert.ok(text.includes(line), `${path}: ${line}`);
+    for (const line of [...(path === SETUP ? [UPDATE.mac, UPDATE.windows] : []), uninstall.mac, uninstall.windows]) assert.ok(text.includes(line), `${path}: ${line}`);
   }
+  const { en, es } = words.PHRASES.upgrade_my_brain;
+  for (const [path, title, said] of [[SETUP, "## Updating later", `**Say "${en}".**`], [GUIDES[0]!, "## Updating, and uninstalling", `**To update,** say "${en}".`], [GUIDES[1]!, "## Actualizar y desinstalar", `**Para actualizar,** di «${es}».`]] as const) assert.ok(section(await read(path), title).includes(said), path);
   const steps = section(await read(SETUP), "## Uninstalling");
   const order = ["`brain schedule remove --here`", "`brain notion token remove`", uninstall.mac, "(#removing-the-check-for-keys)"].map((step) => steps.indexOf(step));
   assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!)), order.join(", "));
   for (const left of ["~/.local/state/gh", "%LOCALAPPDATA%\\GitHub CLI", "credential.https://github.com.helper", "credential.https://gist.github.com.helper", "~/.zprofile"]) assert.ok(steps.includes(left), left);
 });
 
-test("another computer gets the tools with no new brain, by the same lines in the setup page and in both guides", async () => {
-  for (const path of [SETUP, ...GUIDES]) {
-    const text = await read(path);
-    for (const [file, option] of [[FILES.macos, / --tools-only(?: --language es)?$/], [FILES.windows, / -ToolsOnly(?: -Language es)?$/]] as const) {
-      const lines = text.split("\n");
-      const at = lines.findIndex((line) => option.test(line));
-      assert.ok(at > 0 && lines[at]!.includes(file) && lines[at - 1]!.endsWith(addressOf(file)), `${path}: ${option}`);
-    }
+test("another computer gets the brain from GitHub by its own whole text, in the setup page and in each guide's language", async () => {
+  for (const [path, language, title] of [[SETUP, "en", "## Your brain on another computer"], [GUIDES[0]!, "en", "## Your brain on another computer"], [GUIDES[1]!, "es", "## Tu cerebro en otro equipo"]] as const) {
+    const part = section(await read(path), title);
+    assert.ok(part.includes(`\n\`\`\`text\n${promptFor(language, "0.25.0", "github").trim()}\n\`\`\`\n`), path);
+    assert.ok(part.includes(readTexts()[language].ready!), `${path}: how it ends`);
+    assert.doesNotMatch(part, /--tools-only|-ToolsOnly/, path);
   }
+  const table = section(await read(SETUP), "## Your brain on another computer").split("\n").filter((line) => /^\| [^|]*"/.test(line)).map((line) => /"([^"]+)"/.exec(line)![1]!);
+  const said = Object.values(readTexts().en);
+  assert.equal(table.length, 5);
+  for (const quoted of table) assert.ok(said.some((text) => text.includes(quoted)), quoted);
 });
 
 test("where each thing is has the skill's six words, in the setup page and in the guide", async () => {
@@ -94,7 +96,7 @@ test("each reason a setup report can give today has its fix in the setup page", 
 const SAID = [
   "set up my brain", "show my settings", "where am I in setup?", "make my private copy", "should I pay for Notion AI?", "check Notion Brain Assistant again",
   "what should I bring from this folder", "what did I leave out?", "look at them again", "here is what ChatGPT knows about me",
-  "test my plan", "research this", "wait, what?", "give me the text for ChatGPT", "what did my weekly reviews cost?",
+  "test my plan", "research this", "wait, what?", "give me the text for ChatGPT", "what did my weekly reviews cost?", "upgrade my brain",
 ];
 
 test("each phrase of 0.25.0 is in the setup page and the guide, and it is one the skills or the list of words hold", async () => {
@@ -117,6 +119,7 @@ test("no text promises what nobody has tried: a way with no password, or how lon
 });
 
 test("nobody is told to install with npm, except where the page says it is for a brain installed that way", async () => {
+  for (const path of [...GUIDES, `${HOWTO}/everyday-guide.md`, `${HOWTO}/es/everyday-guide.md`]) assert.doesNotMatch(await read(path), /npm install/, path);
   const setup = (await read(SETUP)).split("\n");
   for (const [i, line] of setup.entries()) {
     if (!line.includes("npm install -g ultimate-brain")) continue;
