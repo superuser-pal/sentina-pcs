@@ -11,7 +11,7 @@ const NAMES_THAT_STAY = /--key-layer\b|"key-layer"|\bkey-layer(?:-checks|-summar
 const WORDS = "src/text/words.ts";
 
 const UNDERSTOOD: Readonly<Record<string, readonly string[]>> = {
-  "brain/brain-query/SKILL.md": ['or "show my key layer" («muestra lo esencial»)', '(or "show my key layer")'],
+  "brain/brain-query/SKILL.md": ['(or "key layer", «muestra lo esencial»)'],
   "brain/brain-query/references/key-layer.md": ['"Show my key layer", its earlier name, asks for the same.'],
   "brain/brain-query/references/words-es.md": [
     "muestra mi capa clave = ", "show my key layer = ", "revisa mis habilidades = ", "haz mía la habilidad … = ",

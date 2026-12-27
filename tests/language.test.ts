@@ -188,7 +188,8 @@ test("what the product said before 0.25.0 is still understood beside the new for
   }
   const query = await readFile(join(ROOT, "brain/brain-query/SKILL.md"), "utf8");
   const description = /^description: (.+)$/m.exec(query)![1]!;
-  for (const text of ["show my key context", "show my key layer", "muestra lo esencial"]) assert.ok(description.includes(text), text);
+  for (const text of ["show my key context", "key layer", "muestra lo esencial"]) assert.ok(description.includes(text), text);
+  assert.match(await readFile(join(ROOT, "brain/brain-query/references/key-layer.md"), "utf8"), /"Show my key layer", its earlier name, asks for the same/);
   assert.equal(wordRead(WEEKLY, "Habilidades que intentaste cambiar"), "skills_you_tried_to_change", "a weekly row written before");
   assert.equal(inLanguage("es", () => said(WEEKLY.skills_you_tried_to_change)), "Skills que intentaste cambiar");
 });
