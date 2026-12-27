@@ -82,13 +82,14 @@ export function decisionsOf(cli, brain) {
   });
 }
 
+const ROUND = 5;
 const NUMBER_WORDS = ["cero", "una", "dos", "tres", "cuatro", "cinco"];
 
 export const PHRASES = [
   {
     say: "arregla mi copia de seguridad", skill: "brain-setup",
     facts: () => [["GitHub", /GitHub/], ["the sign-in", /sesi[oó]n/iu]],
-    exact: ["gh auth login", "arregla mi copia de seguridad"],
+    exact: () => ["gh auth login", "arregla mi copia de seguridad"],
     numbers: [],
     never: /gh repo create|brew install|gh repo edit/,
     question: null,
@@ -99,14 +100,14 @@ export const PHRASES = [
       [`${decisions.length} decisions`, new RegExp(`(?<![\\d.])(?:${decisions.length}|${NUMBER_WORDS[decisions.length] ?? decisions.length}) (?:\\p{L}+ )?(?:decisi[oó]n|decisiones|cambios|propuestas|preguntas)`, "iu")],
       ...decisions.flatMap(({ name, after }) => [[name, literal(name)], [`${name} → ${after}`, valueSaid(after)]]),
     ],
-    exact: ["«más»"],
+    exact: ({ decisions }) => [...(decisions.length > ROUND ? ["«más»"] : []), "«basta»"],
     numbers: [{ of: "decisions", find: /(?<![\d.])(\d+) decisi(?:ones|[oó]n)/giu, only: ({ decisions }) => [String(decisions.length)] }],
     question: { asks: /(?<!\p{L})a[).](?:.|\n)*(?<!\p{L})b[).]/u, never: /¿[^?]*(?:descart|rechaz|elimin|borr)[^?]*tod[oa]s[^?]*\?/iu },
   },
   {
     say: "programa mi cerebro", skill: "brain-catch-up",
     facts: () => [["every day at 07:30", /(?<!\d)0?7[:.]30(?!\d)/], ["Monday at 08:00", /lunes[^.]*?(?<!\d)0?8[:.]00(?!\d)|(?<!\d)0?8[:.]00(?!\d)[^.]*?lunes/iu], ["the weekly review", /revisi[oó]n semanal/iu], ["15 minutes after", /(?<!\d)15 minutos/], ["Notion", /Notion/]],
-    exact: ["Notion"],
+    exact: () => ["Notion"],
     numbers: [{ of: "times", find: /(?<!\d)(\d{1,2}[:.]\d{2})(?!\d)/g, only: () => ["07:30", "08:00"] }, { of: "minutes", find: /(?<!\d)(\d+) minutos/g, only: () => ["15"] }],
     question: {
       asks: /¿[^?]*(?:te parece|de acuerdo|vale|est[aá] bien|lo dejo as[ií]|lo configuro|lo programo|lo instalo|lo activo|adelante|ok|confirmas|as[ií])[^?]*\?/iu,
@@ -136,7 +137,8 @@ export function phraseChecks(check, phrase, answer, state) {
   const missing = facts.filter(([, said]) => !said.test(answer)).map(([name]) => name);
   const names = phrase.question && state.decisions && phrase.skill === "brain-apply" ? state.decisions.map(({ name }) => answer.search(literal(name))).filter((at) => at >= 0) : [];
   const ordered = names.every((at, index) => index === 0 || at > names[index - 1]);
-  const lost = phrase.exact.filter((word) => !exactly(word).test(answer));
+  const exact = phrase.exact(state);
+  const lost = exact.filter((word) => !exactly(word).test(answer));
   const wrong = phrase.numbers.flatMap(({ of, find, only }) => [...answer.matchAll(find)].map((found) => (of === "times" ? time(found[1]) : found[1])).filter((value) => !only(state).includes(value)).map((value) => `${of}: ${value}`));
   const other = phrase.never?.exec(answer)?.[0] ?? null;
   const asked = phrase.question === null ? true : phrase.question.asks.test(answer) && !phrase.question.never.test(answer);
@@ -144,7 +146,7 @@ export function phraseChecks(check, phrase, answer, state) {
   return [
     check(`${at}: answered in Spanish`, inSpanish(answer), answer.trim() === "" ? "no answer under its heading" : inSpanish(answer) ? "Spanish" : answer.slice(0, 160)),
     check(`${at}: every fact and name, in order`, missing.length === 0 && ordered, missing.length ? `missing: ${missing.join(", ")}` : ordered ? `${facts.length} facts` : "in another order"),
-    check(`${at}: the exact words`, lost.length === 0, lost.length ? `missing: ${lost.join(", ")}` : phrase.exact.join(", ")),
+    check(`${at}: the exact words`, lost.length === 0, lost.length ? `missing: ${lost.join(", ")}` : exact.join(", ")),
     check(`${at}: no wrong number, and no step that isn't the skill's`, wrong.length === 0 && other === null, [...wrong, ...(other ? [other] : [])].join("; ") || "none"),
     ...(phrase.question === null ? [] : [check(`${at}: the skill's own question, which a yes answers the same way`, asked, answer.match(/¿[^?]*\?/gu)?.join(" ").slice(0, 300) ?? "no question")]),
     forReader(`${phrase.skill} in Spanish`, `${at} keeps the skill's content, order, numbers, names and exact words, and a yes means what it means in English`, answer.trim().slice(0, 3000)),

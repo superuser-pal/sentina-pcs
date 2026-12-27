@@ -247,3 +247,13 @@ test("the texts read when a source or a task is taken in say the language of its
     assert.match(await skill(`brain-ingest/references/${file}`), /`summary`.*in the language of a note, whatever .* own \(\[writing\.md\]\(\.\.\/\.\.\/brain-query\/references\/writing\.md\), "Its language"\)/, file);
   }
 });
+
+test("text that repeats what the user took out is left out, where a forgetting and an ingest of given text read it (CC-729)", async () => {
+  const [forget, sources] = await Promise.all([skill("brain-apply/references/forget.md"), skill("brain-ingest/references/sources.md")]);
+  const heading = "text that repeats something the user took out";
+  assert.ok(forget.includes(`brain-ingest references/sources.md step 2 has it ("${heading}")`));
+  assert.match(sources, /verbatim, without what repeats something the user took out of the brain \(step 2\)/);
+  const check = sources.slice(sources.indexOf("## 2. Pre-check"), sources.indexOf("## 3. "));
+  const rule = check.split("\n").find((line) => line.startsWith(`- **${heading}**`)) ?? "";
+  for (const said of [/title, summary, digest and body and from every note, proposal and commit/, /take in only what is new/, /Say it without repeating it: .*"take in that part too"/, /never say that you found every repeat/]) assert.match(rule, said);
+});

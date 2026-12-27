@@ -46,7 +46,7 @@ const SCHEDULE = "Lo dejaría así: todos los días a las 07:30 proceso lo que m
 const DECISIONS = [{ name: "Lena Fischer", after: "1 February" }, { name: "Harbor pilot", after: "Clients" }];
 const asked = (decisions, day = "1 de febrero") => `${decisions.length} decisiones te esperan. Las primeras, de más a menos importante:\n${decisions.map(({ name, after }, at) => `${at + 1}. ${name}: pasa a ${after === "1 February" ? day : after}.\n   a) sí (recomendado)  b) dejarlo como está  c) más tarde`).join("\n")}\nResponde a cada una (por ejemplo «1a, 2b»), o di «más» o «basta».`;
 const phrase = (skill) => PHRASES.find((one) => one.skill === skill);
-const lost = (skill, answer) => failed(phraseChecks(check, phrase(skill), answer, { decisions: DECISIONS })).map((name) => name.split(": ").slice(1).join(": "));
+const lost = (skill, answer, decisions = DECISIONS) => failed(phraseChecks(check, phrase(skill), answer, { decisions })).map((name) => name.split(": ").slice(1).join(": "));
 
 test("each answer passes as the skill says it, and fails on a wrong number, a missing exact word and a changed question", () => {
   assert.deepEqual([lost("brain-setup", BACKUP), lost("brain-apply", asked(DECISIONS)), lost("brain-catch-up", SCHEDULE)], [[], [], []]);
@@ -59,7 +59,10 @@ test("each answer passes as the skill says it, and fails on a wrong number, a mi
   assert.deepEqual(lost("brain-apply", asked(DECISIONS, "2 de febrero")), [FACTS]);
   assert.deepEqual(lost("brain-apply", asked(DECISIONS).replace("2 decisiones", "3 decisiones")), [FACTS, WRONG]);
   assert.deepEqual(lost("brain-apply", asked([...DECISIONS].reverse())), [FACTS]);
-  assert.deepEqual(lost("brain-apply", asked(DECISIONS).replace("«más»", "«sigue»")), [EXACT], "the word that asks for the next round");
+  const five = Array.from({ length: 5 }, (_, at) => ({ name: `Project ${at + 1}`, after: "Clients" })), six = [...five, { name: "Project 6", after: "Clients" }];
+  const without = (decisions, word) => lost("brain-apply", asked(decisions).replace(word, "«sigue»"), decisions);
+  assert.deepEqual([without(DECISIONS, "«más»"), without(five, "«más»"), without(six, "«más»")], [[], [], [EXACT]], "the word that asks for the next round, only when there is one (CC-729)");
+  assert.deepEqual([without(DECISIONS, "«basta»"), without(six, "«basta»")], [[EXACT], [EXACT]], "the word that stops");
   assert.deepEqual(lost("brain-apply", asked(DECISIONS).replaceAll(/ {3}a\).*\n/g, "").replace("Responde", "¿Descarto todas? Responde")), [QUESTION]);
   assert.deepEqual(lost("brain-setup", BACKUP.replace("gh auth login", "gh login")), [EXACT]);
   assert.deepEqual(lost("brain-setup", BACKUP.replace("«arregla mi copia de seguridad»", "«repara el respaldo»")), [EXACT]);
