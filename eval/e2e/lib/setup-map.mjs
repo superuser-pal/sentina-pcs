@@ -22,6 +22,8 @@ export const RESUME_PROJECT = "Saturday classes";
 const GIT_WORDS = /\b(?:git|commit(?:s|ted)?|push(?:ed)?|repo(?:sitory)?|repositories|branch|origin|pull request)\b/i;
 const TWO_BRAINS = /\b(?:local|cloud) brain\b/i;
 const CREDITS = /\bcredits?\b/i;
+const MAP_PAGE = "reports/what-your-brain-knows.md";
+const ON_THE_PAGE = new Set(["area", "project", "person"]);
 const COPY_SAFE = /private copy is (?:up to date|ready|done|working)/i;
 
 const must = (result, what) => {
@@ -87,11 +89,14 @@ function savedChecks(state, from) {
   const owner = diff.created.find((note) => note.id === brainJson.owner?.person);
   const left = uncommitted(world.brain, ".");
   const drafts = diff.created.filter((note) => note.type === "person" && !reviewed(note));
+  const page = diff.created.find((note) => note.path === MAP_PAGE)?.text ?? "";
+  const notOnThePage = diff.created.filter((note) => ON_THE_PAGE.has(note.type) && !page.includes(`[${note.title}]`));
   return [
     check(`the map is recorded as done, from ${from}`, new RegExp(` result=done from=(?:\\S+,)?${from}(?:,| )`).test(map), map || "no line"),
     check("setup's next step is Notion", setup?.next === "notion", setup?.next ?? "unknown"),
     check("the brain knows which person is its owner, reviewed", owner?.type === "person" && reviewed(owner), owner?.title ?? "none"),
     check("the people of the map are reviewed by its yes", drafts.length === 0, titles(drafts)),
+    check("the page What your brain knows is ready to publish, with the whole map", page !== "" && notOnThePage.length === 0, page === "" ? "no page" : titles(notOnThePage)),
     check("everything is committed", state.headMoved && left.length === 0, left.join(", ") || "clean"),
   ];
 }

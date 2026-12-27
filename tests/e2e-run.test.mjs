@@ -574,6 +574,32 @@ test("the Notion check's scenario passes on the reference brain twice alike (CC-
   assert.deepEqual(await s.judge({ world: { home: made, brain }, cli }), first);
 });
 
+test("the key context page's scenario passes on the reference brain, whose test space has no row for it, and fails on a page with a part missing or a place in Sort (CC-609)", async (t) => {
+  const temp = mkdtempSync(join(tmpdir(), "ub-e2e-key-context-"));
+  t.after(() => rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  const made = join(temp, "memory-0.12-eval");
+  writeBrain({ out: made, anchor: "2026-12-01" });
+  const ctx = { expectedBrain: JSON.parse(readFileSync(join(made, "expected-brain.json"), "utf8")) };
+  const s = scenarios().find((x) => x.id === "r-key-context-page");
+  assert.deepEqual([s.run, s.since], ["none", "0.25.0"]);
+  let copies = 0;
+  const judged = (change = () => {}) => {
+    const home = join(temp, `copy-${copies += 1}`);
+    cpSync(made, home, { recursive: true });
+    const brain = join(home, "brain");
+    const cli = (args) => {
+      const json = JSON.parse(spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(import.meta.dirname, "..", "src", "cli.ts"), ...args, "--brain", brain, "--json"], { encoding: "utf8", env: { ...process.env, HOME: home, USERPROFILE: home } }).stdout);
+      for (const item of json.data?.items ?? []) change(item);
+      return { json };
+    };
+    return s.judge({ world: { home, brain }, cli, ctx });
+  };
+  const checks = await judged();
+  assert.ok(checks.every((c) => c.ok), JSON.stringify(checks));
+  assert.deepEqual((await judged((item) => { item.body = item.body.replace("## Your rules", "Your rules"); })).filter((c) => !c.ok).map((c) => c.name), ["its parts, in order"]);
+  assert.deepEqual((await judged((item) => { item.properties.Area = { type: "relation", value: ["x"] }; })).filter((c) => !c.ok).map((c) => c.name), ["one new row of Documents, Origin Report, with no Area or Project"]);
+});
+
 test("the brain session's shell (CC-447): here-documents, writes, assigned variables, frontmatter lookups and git bookkeeping", () => {
   const w = mkdtempSync(join(tmpdir(), "ub-e2e-shell-"));
   const brain = join(w, "brain");

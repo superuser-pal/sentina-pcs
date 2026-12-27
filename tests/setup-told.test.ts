@@ -92,6 +92,27 @@ test("the message on coming back is the contract's, in both languages, with the 
   assert.deepEqual(lengths, [["map", 10], ["notion", 10], ["private-copy", 5], ["project", 15], ["answer", 10]]);
 });
 
+test("the map's step publishes What your brain knows with the map and gives its link, and says so when that page failed (spec/setup.md §19.3)", () => {
+  const step = between(STEPS["notion.md"], "## 5. The map, once, and look at it", "4. In a space made from the template");
+  const order = ["1. `brain views --json`: `page.id`", "2. `brain sync render --first --ids", "3. `brain sync render --pending", "`@notion_body`", "2. **Read it back.**", "`page.url` of `brain views --json`"].map((part) => step.indexOf(part));
+  assert.ok(order.every((at, index) => at > (order[index - 1] ?? -1)), order.join(", "));
+  assert.match(step, /\*\*Only What your brain knows fails:\*\* go on\. It never holds the map back, and nothing is logged as failed\./);
+  for (const [texts, map, name, failed] of [
+    [saidToTheUser(step), "Your map is in Notion: <link>.", '"What your brain knows"', "Nothing is lost, and I'll try again"],
+    [spanishTexts(SPANISH_STEPS["notion.md"]), "Tu mapa está en Notion: <link>.", "«Lo que sabe tu cerebro»", "No se ha perdido nada, y lo intentaré otra vez"],
+  ] as const) {
+    const shown = texts.filter((text) => text.startsWith(map));
+    assert.equal(shown.length, 2);
+    for (const text of shown) assert.ok(text.includes(name), text);
+    assert.deepEqual(shown.map((text) => text.includes(failed)), [false, true]);
+  }
+});
+
+test("every note of the map names its source by id, which is how the page finds where it came from (key-layer.md §5.55.3)", () => {
+  assert.match(STEPS["map.md"], /Every note lists it in `sources` by its id \(`src-…`\)/);
+  assert.match(read("brain/ultimate-assistant/references/ramble.md"), /Every note of the map lists it in `sources`, by its id;/);
+});
+
 test("any first message goes on with setup, by the rules every session reads, and what the user came for goes first (spec/setup.md §19.8)", () => {
   const block = between(read("templates/brain/AGENTS.md"), "<!-- ultimate-brain:rules:start", "<!-- ultimate-brain:rules:end -->");
   assert.match(block, /\*\*While `brain status` says `setup\.finished` is false,\*\* any first message, "hello" too, continues with `brain-setup`, which does what they came for first\. Never in an unattended run or from a linked folder\./);

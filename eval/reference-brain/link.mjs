@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "./build.mjs";
 import { idFor, pageUrls, placeholderPage } from "./ids.mjs";
 import { DATABASES, MIRRORS } from "./schema.mjs";
+import { KEY_CONTEXT_PAGE } from "../../src/lib/key-context-page.ts";
 import { withoutFreshnessLine } from "../../src/lib/report-freshness.ts";
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "src", "cli.ts");
@@ -30,6 +31,8 @@ export function brainCli(brain, now, args, input) {
   return reply;
 }
 
+export const KEPT_ON_THIS_COMPUTER = "reach: local\n";
+
 export function writeViews(brain, now) {
   const reply = brainCli(brain, now, ["views"]);
   if (!reply.ok) throw new Error(`brain views: ${JSON.stringify(reply.error ?? reply.data?.errors)}`);
@@ -38,7 +41,7 @@ export function writeViews(brain, now) {
     const file = join(brain, path);
     const text = readFileSync(file, "utf8");
     if (!first.test(text)) throw new Error(`brain views created ${path} with no id line first`);
-    writeFileSync(file, text.replace(first, `---\nid: ${idFor("vw", `view:${path}`)}\n`));
+    writeFileSync(file, text.replace(first, `---\nid: ${idFor("vw", `view:${path}`)}\n${path === KEY_CONTEXT_PAGE ? KEPT_ON_THIS_COMPUTER : ""}`));
   }
   return { written: reply.data.written, created: reply.data.created };
 }

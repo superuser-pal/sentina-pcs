@@ -5,7 +5,7 @@ import { BrainError } from "./errors.ts";
 import { forgottenInputs, lineageOf } from "./eligibility.ts";
 import type { Note } from "./notes.ts";
 import { contextFor, requireSuppressions, suppressionFile, type Loaded } from "./suppressions.ts";
-import { stageViews, viewTargets } from "./views-write.ts";
+import { stageEveryView } from "./views-write.ts";
 import type { Workspace } from "./workspace.ts";
 
 export const FORGET_SWITCHES = ["gmail", "drive", "slack", "teams", "calendar"] as const;
@@ -65,7 +65,7 @@ export function planForget(workspace: Workspace, target: ForgetTarget, now: Date
   }
   if (result.forgotten.length === 0) return result;
   const after = { ...loaded, suppressions: [...loaded.suppressions, ...appended] };
-  const views = stageViews(workspace, viewTargets(notes.filter((note) => note.type === "project"), notes.filter((note) => note.type === "area")), now, false, after);
+  const views = stageEveryView(workspace, now, {}, after);
   if (views.errors.length > 0) throw new BrainError("INPUT_INVALID", `A view has invalid markers: ${views.errors.map((entry) => entry.path).join(", ")}`);
   result.views = [...views.created, ...views.written];
   return result;
