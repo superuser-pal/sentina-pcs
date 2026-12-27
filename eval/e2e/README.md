@@ -58,7 +58,7 @@ On Windows, the same command from PowerShell, with `$env:NOTION_TOKEN = "…"` f
 | `--agents` | `claude,codex` (default), or one of them; the plan `short` runs `claude` and refuses `codex`, and `core` takes each session's agent from its list |
 | `--plan` | `core` for a release's live test; `once-rerun` (default), `full`, or another named cut: see "Repeats and the budget" |
 | `--pairs` | with `--plan core`: the sessions to run in place of the list, `<scenario>/<agent>,…`, for a later candidate or a patch |
-| `--limit` | minutes after which the run stops by itself. `core` has 120, and the option can only lower it; the run refuses to start when the sessions' expected time doesn't fit. Another plan has no limit unless you give one |
+| `--limit` | minutes after which the run stops by itself. `core` has 120, and the option can only lower it; the run refuses to start when the sessions' expected time, with `setup-copy`'s when it runs, doesn't fit. Another plan has no limit unless you give one |
 | `--scenarios`, `--only` | a subset by id, or by kind (`none`, `case`, `agent`); the results list only what ran. With `--plan short`, `--scenarios` names what a later candidate reruns, and every scenario without a model runs with them |
 | `--jobs` | question and trust sessions at once (default 3); Notion sessions always run one at a time |
 | `--timeout` | seconds per session (default 1200); a scenario with its own `timeout` gets the longer of the two: `catch-up-unattended` 3600, `weekly` 2400 (CC-447) |
@@ -66,7 +66,7 @@ On Windows, the same command from PowerShell, with `$env:NOTION_TOKEN = "…"` f
 | `--anchor` | the seed's day (default today, in this machine's zone) |
 | `--break` | the planted break (below); runs the scenarios without a model only |
 | `--memory-native` | also run memory-0.12's native harness on these cases (`all`, or ids), reported only |
-| `--setup-copy` | also run `setup-copy`, setup's path and checks on a fresh duplicate of the published template (0118 §7) |
+| `--setup-copy` | also run `setup-copy`, setup's path and checks on a fresh duplicate of the published template (0118 §7). With `--plan core` it runs beside the sessions, the list's or `--pairs`', and counts as `setup_copy_minutes` of `core.json`. It connects to the databases of the run's state folder |
 | `--no-space` | with `--only case`: a partial run of the Git-only scenarios, which never touches Notion |
 | `--keep-world` | keep each session's copy of the brain |
 | `--after` | a later candidate of the same release, or the same candidate after a fix outside the package: the last candidate's run folder. It reruns the scenarios without a model (on a new package only), those named with `--touched` and those that failed or didn't finish there (a scenario with `blocking: false` that failed is carried, not run again), and carries every other verdict with the candidate it passed on (decision 0135; [docs/releasing.md](../../docs/releasing.md#step-4), which gives the record's shape). Not with `--plan short`, `--scenarios`, `--only`, `--break` or `--no-space` |

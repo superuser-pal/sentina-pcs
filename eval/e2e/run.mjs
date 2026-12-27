@@ -51,19 +51,22 @@ export function parseArgs(argv) {
   if (taken.length) throw new Error(`--plan core runs named sessions: it takes no ${taken.join(", ")}; name the sessions with --pairs <scenario>/<agent>[,…]`);
   if (!core && argv.includes("--pairs")) throw new Error("--pairs names the sessions of --plan core");
   const sessions = !core ? null : argv.includes("--pairs") ? sessionsIn(opt("--pairs")) : CORE.sessions.map(({ scenario, agent }) => ({ scenario, agent }));
+  const setupCopy = argv.includes("--setup-copy");
+  const besideSessions = setupCopy ? scenarios().filter((s) => s.setupCopy).map((s) => s.id) : [];
   const a = {
     package: opt("--package"), out: opt("--out"), plan, sessions, limit: Number(opt("--limit", core ? CORE.limit_minutes : 0)),
     agents: sessions ? [...new Set(sessions.map((s) => s.agent))] : list(opt("--agents", planAgents.join(","))),
-    scenarios: sessions?.map((s) => s.scenario) ?? list(opt("--scenarios")), only: list(opt("--only")), jobs: Number(opt("--jobs", "3")), timeout: Number(opt("--timeout", "1200")),
+    scenarios: (sessions && [...sessions.map((s) => s.scenario), ...besideSessions]) ?? list(opt("--scenarios")), only: list(opt("--only")), jobs: Number(opt("--jobs", "3")), timeout: Number(opt("--timeout", "1200")),
     claudeConfig: opt("--claude-config", process.env.NATIVE_CLAUDE_CONFIG_DIR), codexHome: opt("--codex-home", process.env.NATIVE_CODEX_HOME),
     state: opt("--state", defaultState()), anchor: opt("--anchor"), break: argv.includes("--break"), memoryNative: opt("--memory-native"),
-    setupCopy: argv.includes("--setup-copy"), keepWorld: argv.includes("--keep-world"), noSpace: argv.includes("--no-space"), trial: argv.includes("--trial"), gateway: argv.includes("--gateway"),
+    setupCopy, keepWorld: argv.includes("--keep-world"), noSpace: argv.includes("--no-space"), trial: argv.includes("--trial"), gateway: argv.includes("--gateway"),
     after: opt("--after"), touched: parseTouched(opt("--touched")),
   };
   const bad = !a.package || !a.out || a.agents.some((x) => !planAgents.includes(x)) || !PLANS[a.plan] || !(a.jobs >= 1) || !(a.timeout > 0) || !(a.limit >= 0) || (argv.includes("--limit") && a.limit === 0);
   if (bad) throw new Error("usage: run.mjs --package <file.tgz | version> --out <new folder> [--plan core [--pairs <scenario>/<agent>,…]] [--limit <minutes>] [--agents claude,codex] [--plan once-rerun|full|codex-once|once|short (claude only)] [--scenarios <id,…>] [--only none,case,agent] [--jobs <n>] [--timeout <s>] [--claude-config <dir>] [--codex-home <dir>] [--state <folder>] [--anchor <day>] [--break] [--memory-native <case,…|all>] [--setup-copy] [--keep-world] [--no-space] [--trial] [--gateway] [--after <the last candidate's run folder> [--touched <task>=<scenario>[+<scenario>…][,…]]]");
   if (core && a.limit > CORE.limit_minutes) throw new Error(`a release's live test takes at most ${CORE.limit_minutes} minutes (0180): --limit can only be lower`);
-  if (core && expectedTime(sessions).minutes > a.limit) throw new Error(`these sessions need ${expectedText(expectedTime(sessions))}, and the limit is ${a.limit}: name fewer`);
+  const expected = core ? expectedTime(sessions, a) : null;
+  if (expected?.minutes > a.limit) throw new Error(`these sessions need ${expectedText(expected)}, and the limit is ${a.limit}: name fewer`);
   const unknown = a.plan === "short" ? (a.scenarios ?? []).filter((id) => !scenarios().some((s) => s.id === id)) : [];
   if (unknown.length) throw new Error(`no such scenario: ${unknown.join(", ")}`);
   if (Object.keys(a.touched).length && !a.after) throw new Error("--touched names what a fix touches since the last candidate: give that run's folder with --after");
@@ -322,7 +325,7 @@ async function main() {
   const write = (results) => writeResults(out, name, results);
   const refuse = (message) => { write({ identity, refused: message }); console.error(message); process.exit(3); };
   const limit = timeLimit({ minutes: a.limit, reserve: CORE.last_reset_minutes, started });
-  const expected = a.sessions ? expectedTime(a.sessions) : null;
+  const expected = a.sessions ? expectedTime(a.sessions, a) : null;
   if (expected) say(`expected: ${expectedText(expected)}, so it ends about ${clock(started + expected.minutes * 60_000)}; it stops by itself at ${clock(started + a.limit * 60_000)}`);
   const progress = { limit: a.limit ? { minutes: a.limit, expected: expected?.minutes ?? null, reached: false } : null, all: scenarios(), torun: [], skipped: {}, runs: {}, sessions: Object.fromEntries(a.agents.map((x) => [x, 0])), reported: {}, environment: [], aborts: [], tokenFile: null, later: null };
   if (a.after) {

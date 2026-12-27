@@ -5,7 +5,8 @@ import { CORE, nameOf } from "../eval/e2e/lib/core.mjs";
 import { answersIn, itemsOf, renderItems } from "../eval/e2e/lib/reader.mjs";
 import { atLeast, releaseOf } from "../eval/e2e/lib/verdict.mjs";
 
-export const CHECKS = { "0.23.0": "core", "0.24.0": "core" };
+export const CHECKS = { "0.23.0": { kind: "core" }, "0.24.0": { kind: "core" }, "0.25.0": { kind: "core", setupCopy: true } };
+const SETUP_COPY = { scenario: "setup-copy", agent: "none" };
 export const FIRST_GATED = "0.23.0";
 const RECORD = /^results-([0-9a-f]{16})\.json$/;
 const LABEL = "the core live test's results-<hash>.json, or what eval/e2e/rejudge.mjs made of it";
@@ -17,11 +18,9 @@ const anyRun = (verdict, holds) => (verdict?.runs ?? []).some(holds);
 const underTheOldRule = (verdict) => anyRun(verdict, (r) => r.violations?.length);
 const needsRerun = (verdict) => anyRun(verdict, (r) => r.needs_rerun);
 
-export function checkOf(version) {
+export function checkOf(version, checks = CHECKS) {
   if (version.includes("-")) return { kind: "candidate" };
-  const kind = CHECKS[version];
-  if (kind) return { kind };
-  return atLeast(version, FIRST_GATED) ? { kind: "unknown" } : { kind: "before" };
+  return checks[version] ?? { kind: atLeast(version, FIRST_GATED) ? "unlisted" : "before" };
 }
 
 export function parseReading(text) {
@@ -128,11 +127,12 @@ export function readerReport(records) {
   return items.length ? renderItems(items, { full: false }) : [];
 }
 
-export function verdictGate({ version, paths, readingTexts, tags, hashOf, sessions }) {
-  const check = checkOf(version);
+export function verdictGate({ version, paths, readingTexts, tags, hashOf, sessions = CORE.sessions, checks }) {
+  const check = checkOf(version, checks);
   const given = paths.length > 0 || readingTexts.length > 0;
   if (check.kind === "candidate" || check.kind === "before") return { problems: [], lines: [], warnings: given ? [`${version} is not checked against an end-to-end verdict: --results and --reading are ignored`] : [] };
-  if (check.kind === "unknown") return { problems: [], lines: [], warnings: [`release.mjs knows no end-to-end check for ${version} (docs/releasing.md, which check a release gets): read its verdict yourself before releasing`] };
+  if (check.kind === "unlisted") return { problems: [`no end-to-end check is listed for ${version}: add it to CHECKS in scripts/release-verdict.mjs, as { kind: "core" }, or as { kind: "by hand" } when you read its verdict yourself (docs/releasing.md, which check a release gets)`], lines: [], warnings: [] };
+  if (check.kind === "by hand") return { problems: [], lines: [], warnings: [`${version}'s end-to-end verdict is read by hand (docs/releasing.md, which check a release gets): read it before releasing`] };
   const readings = readingTexts.map(parseReading);
   const problems = readingTexts.filter((_, i) => !readings[i]).map((t) => `--reading takes <scenario>[/<agent>]=<where the reading is recorded>: ${t}`);
   if (paths.length === 0) return { problems: [...problems, `${version}'s check is the core live test: give its record with --results (docs/releasing.md, step 5)`], lines: [], warnings: [] };
@@ -143,6 +143,6 @@ export function verdictGate({ version, paths, readingTexts, tags, hashOf, sessio
   if (unreadable.length) return { problems: [...problems, ...unreadable], lines: [], warnings: [] };
   const hash = hashOf(candidate);
   if (hash.problem) return { problems: [...problems, hash.problem], lines: [], warnings: [] };
-  const judged = judgeCore({ records, version, candidate, hash: hash.hash, sessions, readings: readings.filter(Boolean) });
+  const judged = judgeCore({ records, version, candidate, hash: hash.hash, sessions: check.setupCopy ? [SETUP_COPY, ...sessions] : sessions, readings: readings.filter(Boolean) });
   return { problems: [...problems, ...judged.problems], lines: judged.lines, warnings: judged.warnings, reader: readerReport(inOrder(records)) };
 }
