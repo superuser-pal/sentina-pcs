@@ -158,7 +158,7 @@ All are shown in one list (`✓ Node 22.11`, `✗ Git identity: set on the next 
 
 **From 0.25.0** (0163 §3, [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §13) the script of §19.2 installs all of this, and these commands are for someone who installs by hand. Two things change:
 - **PATH:** the script adds one line for our folder and says so, where the bullet below says that nothing edits it. The skill itself still edits neither PATH nor the shell profile, and in the first chat nothing needs a restart, since the tools are reached through our launchers.
-- **MarkItDown:** `markitdown[pdf,docx,pptx,xlsx,xls,outlook]` in place of `markitdown[all]`. On an Intel Mac the `brew` commands no longer have a ready build, so the Other column's links are given.
+- **MarkItDown** is installed for files only, as the table says (before 0.25.0, `markitdown[all]`). On an Intel Mac the `brew` commands no longer have a ready build, so the Other column's links are given.
 
 The platform is Node's `process.platform` as the agent sees it (`darwin`, `win32`; any other gets the links). Each command is given exactly as written here; the guides (README Get started, docs/setup.md) use the same commands.
 
@@ -170,7 +170,7 @@ The platform is Node's `process.platform` as the agent sees it (`darwin`, `win32
 | `gh` | `brew install gh` | `winget install --id GitHub.cli -e` | https://cli.github.com |
 | Python | `brew install python` | `winget install --id Python.Python.3.12 -e` | https://www.python.org/downloads |
 | `pipx` (only when `pipx --version` fails) | `brew install pipx` | `py -m pip install --user pipx` | https://pipx.pypa.io |
-| MarkItDown | `pipx install 'markitdown[all]'`, then `pipx ensurepath` | `py -m pipx install "markitdown[all]"`, then `py -m pipx ensurepath` | https://github.com/microsoft/markitdown |
+| MarkItDown | `pipx install 'markitdown[pdf,docx,pptx,xlsx,xls,outlook]'`, then `pipx ensurepath` | `py -m pipx install "markitdown[pdf,docx,pptx,xlsx,xls,outlook]"`, then `py -m pipx ensurepath` | https://github.com/microsoft/markitdown |
 
 - **Node through Homebrew on macOS,** so `npm install -g ultimate-brain` needs no administrator rights (Node from the nodejs.org installer usually refuses a global install without them).
 - **On Windows, `winget` missing** (`winget --version` fails, an old Windows 10): the Other column's links instead, and the message says to update "App Installer" from the Microsoft Store to get `winget`.
@@ -196,7 +196,7 @@ Setup needs MarkItDown, which turns PDFs, Word files and slides into exact text,
 1. Install Python: winget install --id Python.Python.3.12 -e
 2. Install pipx: py -m pip install --user pipx
 3. Install MarkItDown:
-   py -m pipx install "markitdown[all]"
+   py -m pipx install "markitdown[pdf,docx,pptx,xlsx,xls,outlook]"
    py -m pipx ensurepath
 Close every terminal, quit Claude Code and open it again (closing its terminal is not enough), then say "set up my brain" again.
 ```
