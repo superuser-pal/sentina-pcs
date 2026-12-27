@@ -718,6 +718,8 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 
 **The promise** in every text is "our install asks for no password", and only that (0188 §13). On Windows the Claude and ChatGPT apps' own installers ask for an administrator, so no text says "no password" of the whole way.
 
+**A brain that is already on GitHub** comes to another computer by a second text of the same length, pasted the same way in an empty folder: it runs the same script with `--from github` ([install.md](install.md) §6.1). The first text doesn't change and asks nobody about it.
+
 **What it rests on.** CC-605 prepared the routes and ran them on 2026-12-27 on one Mac in daily use, with that Mac's own tools hidden (`eval/install-0.25/RESULTS.md`). Nothing has run on Windows or in either app (0188 §11). "Not proven yet", below, lists what that leaves, and what setup says if it turns out the other way.
 
 **The prompt** (0163 §3) is one text, in English and in Spanish. The user makes the empty folder, opens it in the app and pastes it. It gives the exact commands, says that the install takes a few minutes and must not be cut at two, and asks the agent to change nothing else. The script is first saved to a file and then run, never piped from the web into a shell, which Claude's Auto mode refuses by its documents.

@@ -1,6 +1,6 @@
-Set up my brain in the folder I have open. Do only what this message says, and change nothing else.
+@START@ Do only what this message says, and change nothing else.
 
-First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message."
+First tell me: "Your app will ask you to allow this. @ALLOW@"
 
 If this computer is a Mac, run these two commands, exactly as they are and in this order:
 @MACOS@
@@ -8,7 +8,7 @@ If this computer is a Mac, run these two commands, exactly as they are and in th
 If it runs Windows, run these two in PowerShell instead:
 @WINDOWS@
 
-The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and makes my brain in this folder.
+The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and @DOES@.
 
 The second downloads about 250 MB and takes a few minutes. Run it in the background, or give it ten minutes, and tell me how far it is. When it ends, show me its message exactly as it is, and follow its lines that start with "For the agent".
 

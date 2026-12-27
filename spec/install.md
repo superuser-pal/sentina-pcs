@@ -13,7 +13,7 @@ One script per system, `install-macos.sh` (the Bash 3.2 of macOS) and `install-w
 | MarkItDown's packages, each with its version and hashes | `scripts/install/locks/markitdown-<system>.txt` |
 | What a person reads, in English and in Spanish | `scripts/install/texts.json` |
 | The advisories read and accepted (§7) | `scripts/install/accepted.tsv` |
-| The prompt to paste | `scripts/install/prompt-en.txt` and `prompt-es.txt`; `build-installer.mjs prompt` prints both with their commands |
+| The two texts to paste, for a new brain and for one already on GitHub | `scripts/install/prompt-en.txt` and `prompt-es.txt`, one body for both, and `prompt-kinds.json`, the words in which they differ; `build-installer.mjs prompt` prints them with their commands |
 | The places macOS protects | `src/lib/drop-folder.ts`, the list `brain status` uses |
 | The files a system leaves in a folder, which don't count as content | `LEFT_BY_SYSTEMS` in `scripts/build-installer.mjs` |
 
@@ -29,6 +29,7 @@ One script per system, `install-macos.sh` (the Bash 3.2 of macOS) and `install-w
 | `--tools-only` | `-ToolsOnly` | the same, with no brain |
 | `--update [<version>]` | `-Update [-Version <version>]` | §8 |
 | `--uninstall` | `-Uninstall` | §9 |
+| `--from <github\|owner/name>` | `-From …` | with `--brain` only: brings the brain that is already on GitHub in place of making a new one (§6.1) |
 | `--fallback <git\|node\|gh\|python>` | `-Fallback …` | uses the other route for that one tool, only after a yes (§5) |
 | `--language <en\|es>` | `-Language …` | the language of what a person reads; without it the last run's, then English |
 
@@ -37,7 +38,7 @@ One script per system, `install-macos.sh` (the Bash 3.2 of macOS) and `install-w
 | 0 | done |
 | 1 | a tool or the last check failed, and the message says which and why |
 | 2 | wrong use |
-| 3 | it waits for the user: a protected folder, or Apple's window |
+| 3 | it waits for the user: a protected folder, Apple's window, the sign-in to GitHub, or which copy is the brain |
 | 4 | the folder isn't empty |
 | 5 | the system, the space or the computer's administrator doesn't allow it; nothing was installed |
 | 6 | another run is under way |
@@ -79,8 +80,21 @@ The script never installs Homebrew.
 ## 6. The brain
 
 - **It is made apart and then moved in:** `brain init` runs in `<folder>/.brain-setup/`, and its files move into the folder once the commit is made. So a run that is cut leaves either nothing of a brain or one the next run finishes. A name that is already in the folder is never replaced: the message names it.
-- **Name and address:** those of Git's global settings; where one is missing, the account's name and `you@brain.example`, a domain reserved for examples, which receives no mail. They go into this brain's own Git settings.
+- **Name and address:** those of Git's global settings; where one is missing, the account's name and `you@brain.example`, a domain reserved for examples, which receives no mail. They go into this brain's own Git settings. A name or an address that Git already finds for this folder, from any of its settings, is never changed, and each of the two is looked at alone. A brain that is already in the folder gets them the same way when it has none.
 - **What it records:** `step=started` and `step=prerequisites`, both `result=done`, in one commit, `setup: prerequisites`.
+
+### 6.1 A brain that is already on GitHub
+
+A person's second computer has no brain, no tools and no Git name. They make an empty folder, open it in the app and paste the second text, which runs `--brain <folder> --from github`. It is the same run, with these differences:
+
+1. **After the tools and the last check,** it asks `gh auth status`. Not signed in: it stops (exit 3) and gives the agent the sign-in of setup.md §19.4, `gh auth login … --web` and `gh auth setup-git`, and the same command to run after it. Nobody opens a terminal, and nobody types a password for us.
+2. **Which one is the brain:** with `github` it stops (exit 3), the agent lists the private repositories and the user says which. The command then names it, `--from <owner>/<name>`. The script never guesses.
+3. **`gh repo clone` takes the place of `brain init`,** in `.brain-setup/`, so an interrupted copy leaves no half brain. A copy that fails, or that has no `brain.json`, is removed, and the message names it.
+4. **The Git name and address** of this section, before anything else is done in it.
+5. **`brain upgrade` in the folder,** which installs the check for keys in this clone (cli/upgrade.md §5.15) and brings the brain up to the program just installed. When it stops, the brain stays in the folder, it isn't called ready, and the agent goes on from the upgrade's own message.
+6. **No setup line is written:** the brain has its own. The ready message is the same, and the agent is told what stays on the other computer: the schedule, the Notion token and the connections.
+
+Run again on a brain that is there, it does steps 4 and 5 only. So the same text also repairs a copy the person cloned by hand.
 
 ## 7. The pins, and who keeps them current
 
@@ -106,12 +120,16 @@ The script never installs Homebrew.
 
 An installed copy moves to another version **by the script, not by `npm install -g`,** which would make a second copy elsewhere and leave this one old. `--update` downloads that version's script (the latest without a version) and runs it with `--tools-only`: the tools whose pins changed are installed, and no brain is touched. `brain upgrade` then does the brain, as always.
 
+`latest` as the version means the latest, the same as none.
+
+**One line, in one place:** `src/lib/install-line.ts` writes it, and everything else asks for it. `brain status` gives it as `product.install`, with `<version>` to fill in; the skills and the brain's rules name that field. With no `brain` at all, the rules give the launcher's path and then the guide's address, where the text of §6.1 is. The check for keys, whose hook can't ask, says `say 'upgrade my brain' to your agent`.
+
 **The messages say it.** Where a message of `brain` gives the line `npm install -g ultimate-brain@<version>` as the fix (cli/status.md `version_check`, cli/pinned-skills.md), a copy that was started by our launcher gives this instead. The shell fills in the folder, so no message holds the computer's own path; `latest` gives no version:
 
 - `/bin/bash "$HOME/Library/Application Support/<name>/install.sh" --update <version>`
 - `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\<name>\install.ps1" -Update -Version <version>`
 
-The lines that `src/text/access.ts`, `src/text/schedule.ts`, `src/text/upgrade.ts` and the skills give a person who has no `brain` command at all, or an old one, still say `npm install -g`: CC-620 and CC-611 change them.
+One message keeps npm's line: the 0.16.x one of `src/text/upgrade.ts`, since no script has that version.
 
 ## 9. Uninstalling
 
@@ -121,4 +139,4 @@ It takes out the PATH line or entry, then the names of §4, and the folder itsel
 
 - **`tests/installer*.test.mjs`** run the real macOS script with small stand-ins for the tools, and check the pins, the texts and the prompt.
 - **`scripts/try-installer.mjs`** packs the checkout and installs it for real, from the vendors' addresses, into new home folders. On macOS a sandbox hides Apple's tools, Homebrew and `/usr/local`, and refuses any write in the real home. CI's `installer` job runs it on macOS and Windows, on Intel or x64 and on Arm: on every push to `main`, and on a PR that changes a file `scripts/installer-needed.mjs` lists. On Windows it runs only in CI, since it changes the account's PATH.
-- **Not tried** until the candidate's run (CC-738): everything in setup.md §19.2's "Not proven yet" that needs an app, and the routes of §5 on a real computer.
+- **Not tried** until the candidate's run (CC-738): everything in setup.md §19.2's "Not proven yet" that needs an app, the routes of §5 on a real computer, and §6.1 with the real GitHub: the sign-in from inside an app, the private copy and its first save.
