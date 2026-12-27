@@ -985,7 +985,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 **Output:** the end of CC-500's trial, which needs two things, both linked in this row: `r-write-path` passed on one candidate in Claude Code and in Codex, and the author's yes given after that. With both, the two sections leave `templates/brain/AGENTS.md`, the pointer stays, and the cap and the baseline come down with it (0175). Without either, the block stays whole and this row closes as `dropped` with its evidence.
 **Acceptance:** the pass in both agents and the author's yes are linked before any commit takes text out of the block; the cap is the new size rounded up to the next 50, and the baseline goes down; the test that held the two copies equal holds that each section is in one place; `r-write-path` passes again in both agents on a later candidate; macOS and Windows behave alike and the PR says so (0104 §7); `npm test` passes.
 
-### CC-750 · The Spanish catch-up test runs on a brain set up in Spanish, and the speed workflow finds brain · `in progress`
+### CC-750 · The Spanish catch-up test runs on a brain set up in Spanish, and the speed workflow finds brain · `done` (#892)
 **Release:** 0.25.0
 **Changelog:** development only: the live test's Spanish catch-up starts from a brain set up in Spanish, and the speed workflow can make its brain on GitHub's macOS and Windows computers.
 **Live-only:** `r-scheduled-catch-up` passes in Claude Code on the next candidate: every summary, digest and reason the session composes is in Spanish.
