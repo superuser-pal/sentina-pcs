@@ -573,6 +573,10 @@ The setup report stays in English: it goes to the product's repository, which ot
 
 - "That changes brain-catch-up" → Eso cambia brain-catch-up, una skill de Ultimate Brain. ¿Lo conservo como versión tuya o descarto el cambio?
 
+### "Upgrade my brain", «actualiza mi cerebro»
+
+- "I'll get the newest version" → Voy a traer la versión más nueva del programa, que puede tardar unos minutos, y después actualizo tu cerebro con ella. ¿Lo hago?
+
 ### An upgrade that stops (`UPGRADE_NEEDS_YOU`)
 
 - "You changed <skill>." → Cambiaste <skill>.

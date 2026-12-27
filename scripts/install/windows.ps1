@@ -419,7 +419,7 @@ function Find-Copy {
   }
   if ($From -ne 'github') { return }
   Write-ForUser @(Get-Text 'which_copy')
-  Write-ForAgent "list them for the user with & `"$gh`" repo list --visibility private --limit 200. When they say which, run: $(Get-Again "-Brain `"$Brain`" -Language $Language -From <owner>/<name>")"
+  Write-ForAgent "list them for the user with & `"$gh`" repo list --visibility private --limit 200. When they have chosen, run: $(Get-Again "-Brain `"$Brain`" -Language $Language -From <owner>/<name>")"
   exit 3
 }
 

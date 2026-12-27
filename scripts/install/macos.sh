@@ -444,7 +444,7 @@ find_copy() {
   fi
   [ "$from" = github ] || return 0
   for_the_user "$(say which_copy)"
-  for_the_agent "list them for the user with \"$bin/gh\" repo list --visibility private --limit 200. When they say which, run: $(again "--brain \"$brain\" --language $language --from <owner>/<name>")"
+  for_the_agent "list them for the user with \"$bin/gh\" repo list --visibility private --limit 200. When they have chosen, run: $(again "--brain \"$brain\" --language $language --from <owner>/<name>")"
   exit 3
 }
 
