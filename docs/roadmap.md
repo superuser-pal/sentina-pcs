@@ -170,21 +170,21 @@ Scores run from 0 to 5. They are the judgement of the product reading of 2026-12
 | A2 Semantic architecture | 3.5 | 4.0 | 3 / 6 | 0.24.0 |
 | A3 Knowledge integrity | 3.5 | 4.5 | 5 / 11 | 0.20.0, 0.23.0 |
 | A4 Self-preservation | 3.0 | 4.0 | 6 / 9 | 0.20.0, 0.22.0 |
-| A5 Continuous learning | 3.0 | 4.0 | 8 / 9 | 0.21.0, 0.23.0 |
+| A5 Continuous learning | 3.0 | 4.0 | 8 / 9 | 0.21.0, 0.23.0, 0.25.0 |
 | B1 Accessibility | 3.0 | 3.5 | 6 / 9 | 0.21.0, 0.23.0, 0.24.0, 0.25.0 |
 | B2 Collaboration | 1.5 | 2.0 | 0 / 1 | None, by [0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) |
-| B3 Context distribution | 2.0 | 3.5 | 2 / 8 | 0.20.0, 0.21.0 |
-| B4 Agent execution | 3.0 | 4.0 | 10 / 10 | 0.22.0, 0.23.0 |
+| B3 Context distribution | 2.0 | 3.5 | 2 / 8 | 0.20.0, 0.21.0, 0.25.0 |
+| B4 Agent execution | 3.0 | 4.0 | 10 / 10 | 0.22.0, 0.23.0, 0.25.0 |
 | B5 Feedback and evaluation | 2.5 | 3.5 | 2 / 2 | 0.20.0, 0.23.0, 1.0.0 |
 | C1 Synchronization | 3.0 | 4.0 | 2 / 5 | 0.20.0, 0.22.0 |
 | C2 Interoperability | 2.5 | 4.0 | 1 / 7 | 0.21.0, 0.22.0 |
 | C3 Access and governance | 2.0 | 3.5 | 3 / 6 | 0.20.0, 0.21.0 |
-| C4 Context transformation | 2.5 | 4.0 | 3 / 5 | 0.20.0 to 0.23.0 |
+| C4 Context transformation | 2.5 | 4.0 | 3 / 5 | 0.20.0 to 0.23.0, 0.25.0 |
 | C5 Knowledge reconciliation | 3.5 | 4.5 | 6 / 7 | 0.20.0, 0.22.0 |
-| X1 Observability | 2.5 | 4.0 | 2 / 3 | 0.20.0, 0.22.0 |
+| X1 Observability | 2.5 | 4.0 | 2 / 3 | 0.20.0, 0.22.0, 0.25.0 |
 | X2 Security and privacy | 2.0 | 3.5 | 1 / 3 | 0.20.0 |
 | X3 Extensibility | 2.0 | 3.5 | 0 / 0 | 0.21.0 |
-| X4 Human agency | 3.0 | 4.5 | 1 / 8 | 0.20.0 |
+| X4 Human agency | 3.0 | 4.5 | 1 / 8 | 0.20.0, 0.25.0 |
 
 Goals, projects and tasks have no pillar, on purpose: Notion owns them, and the brain informs your planning without running it.
 
@@ -199,7 +199,7 @@ The order to 0.24.0 is [0142](../decisions/0142-0-20-0-re-cut-as-trusted-runs-wi
 | **0.22.0 Sync in code** | A measured trial decides whether the program itself reads and writes Notion ([0015](../decisions/0015-notion-access-via-mcp.md)). One description of the Notion space. Only changed rows are read, tested on a large space. A scheduled run saves your changes first, and an uncertain write to Notion is read back before it is sent again. A database you keep can be corrected or removed (CC-629 to CC-631, [0167](../decisions/0167-your-own-changes-to-your-notion-space-and-a-list-before-you-share.md)). "What did the last run change?" | A4, B4, C1, C2, C4, C5, X1 | 0142 §9; 0144 §7; [0146](../decisions/0146-staged-publication-your-changes-saved-first-an-unsure-task-asked-one-retry-after-an-hour-and-sessions-alike.md); 0167 |
 | **0.23.0 Learning and the moved features** | Unused or overdue memories proposed for private retirement review. Weekly review, knowledge upkeep and “Audit my knowledge”. Reports about people and organisations, with stale evidence flagged. Where things go, including connected folders and Factories. Tasks for the brain, learning from finished tasks (CC-624), and the Factory starter. Guided scheduling for catch-up and weekly review (CC-600). The rules-block split trial (CC-500). A live test of at most two hours, in Claude Code only. [0170](../decisions/0170-narrow-0-23-0-and-move-four-features-to-1-next.md), [0172](../decisions/0172-the-0-23-0-scope-review-memory-scheduling-and-the-rules-trial.md) | A3, A5, B1, B4, B5, C4 | 0142 §6 and §10; 0144 §7; [0162](../decisions/0162-the-rules-block-split-moves-to-0-23-0.md); [0165](../decisions/0165-what-a-finished-task-taught-you-is-offered-at-catch-up.md); 0170; 0172 |
 | **0.24.0 Español** | The program, setup, the guides and a Notion space in Spanish, search included; the README and the setup page follow in 0.25.0. A time limit for a brain of 10,000 notes. In a space others can edit, a ticked change to a fact waits for you | A2, B1 | [0106](../decisions/0106-beta-on-0-16-x-patches-0-17-0-and-0-18-0-before-1-0-and-the-launch-bar.md) §5; 0142 §7; 0144 §7; [0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) |
-| **0.25.0 From GitHub to your first answer** | For a person who has never opened a terminal ([0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md)). One pasted prompt installs everything, on Mac and Windows. Your work shows in Notion in the first minutes, on a page of what your brain knows. A private copy, then one project, with help to choose what goes in. Setup ends with an answer you use that week. When Notion AI is worth paying for, a first weekly review with one action, and one routine from your own Notion. The product takes its new name, Sentina ([0164](../decisions/0164-the-product-is-called-sentina-from-0-25-0.md)). The end of the rules-block split trial (CC-680), and how releases and the two languages are managed (CC-411). **The beta opens on it** | A5, B1, B3, C4, X4 | 0163; 0164; [0187](../decisions/0187-the-rules-block-trial-and-the-language-discussion-move-to-0-25-0.md) |
+| **0.25.0 From GitHub to your first answer** | For a person who has never opened a terminal ([0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md)). One pasted prompt installs everything, on Mac and Windows. Your work shows in Notion in the first minutes, on a page of what your brain knows. A private copy, then one project, with help to choose what goes in. Setup ends with an answer you use that week. When Notion AI is worth paying for, and a first weekly review with one action. Ask your agent for a new Space, and a menu it can keep in order if its trials pass. One text to paste in Claude or ChatGPT. Four skills made for the brain: grilling, questions for someone else, research and “wait, what”. What each scheduled weekly review cost, on your computer only. One routine from your own Notion follows in a 0.25.x. The end of the rules-block split trial (CC-680), and how releases and the two languages are managed (CC-411). The product takes its new name, Sentina PCS ([0164](../decisions/0164-the-product-is-called-sentina-from-0-25-0.md), [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §6). **The beta opens on it** | A5, B1, B3, B4, C4, X1, X4 | 0163; 0164; [0187](../decisions/0187-the-rules-block-trial-and-the-language-discussion-move-to-0-25-0.md); 0188 |
 | **1.0.0 After the beta's first fixes** | Productisation and launch readiness, no new features. It is released when the complete native run passes in both agents, in at most two hours, and no trust, data-loss or recovery issue is open, after the fixes of 0.25.x | B5 | 0163 §13; [0145](../decisions/0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) §2; 0144 §6 |
 
 ### How we will check the gateway and the answers it gives
@@ -250,7 +250,10 @@ After the first month there is no fixed horizon. The next set is pulled from the
 | Order | What | Parked ideas |
 |---|---|---|
 | 1 | **Trust and privacy, to get ready for full production** | Sensitivity tiers; the same capabilities on Mac and Windows; **Before you share**: what is in a page, what the brain couldn't read, and what to check yourself ([0167](../decisions/0167-your-own-changes-to-your-notion-space-and-a-list-before-you-share.md) §6) |
-| 2 | **Shape my space** | One change at a time to your own space, with what it affects, your yes and an undo ([0167](../decisions/0167-your-own-changes-to-your-notion-space-and-a-list-before-you-share.md) §5). Its scope review first asks whether beta users need it |
+| 2 | **Shape my space** | One change at a time to your own space, with what it affects, your yes and an undo ([0167](../decisions/0167-your-own-changes-to-your-notion-space-and-a-list-before-you-share.md) §5). Its scope review first asks whether beta users need it. A new Space on request comes earlier, in 0.25.0 ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §1) |
+| Not placed yet | **Your edits in Notion, taken in by the sync** | You or your own AI edit what the brain knows on its page in Notion; the next sync takes it into your files and lists it with an undo ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §4). It needs its own decision |
+| Not placed yet | **A “For agents” page in Notion** | It tells another AI what is where and what it may change (0188 §4) |
+| Not placed yet | **A Factory that picks its own structure** | From what it is for: a routine, an automation or a project (0188 §4) |
 | 3 | **Later, if a need shows** (in no order) | Connectors to other databases; Select by a mention; the apps' own schedules; runs started from Notion; one brain on two computers; bookmarks and session artifacts; old chats from an export file; research dossiers; facts as separate records; typed relations; a search index |
 | On 2027-05-27 | **0116's exclusions reviewed** | Teams and hosting; a second interface; Hermes and other agent platforms |
 | The author's call | **The complete edition** | Outside this repository ([0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) §10) |
@@ -261,11 +264,10 @@ After the first month there is no fixed horizon. The next set is pulled from the
 
 ### 1.next backlog
 
-The author placed these seven candidates after 1.0.0. Their release and order will be set in a future scope review. The [build plan](../build/TASKS.md#1next-backlog) carries their dependencies and acceptance criteria. [0170](../decisions/0170-narrow-0-23-0-and-move-four-features-to-1-next.md), [0166](../decisions/0166-save-this-chat-a-short-handoff-you-approve-once.md), [0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md)
+The author placed these six candidates after 1.0.0. Their release and order will be set in a future scope review. The [build plan](../build/TASKS.md#1next-backlog) carries their dependencies and acceptance criteria. [0170](../decisions/0170-narrow-0-23-0-and-move-four-features-to-1-next.md), [0166](../decisions/0166-save-this-chat-a-short-handoff-you-approve-once.md), [0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md). “Think it through” left this list for 0.25.0, as the grilling skill ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §8).
 
 - Scheduled pulls from connected apps, subject to unattended checks in both agents on macOS and Windows.
 - Obsidian as an optional reading room.
-- “Think it through”, with cited evidence kept distinct from reasoning.
 - A one-time offer to wrap up when a session settles something worth keeping.
 - “Save this chat”: a short handoff from Claude or ChatGPT that you approve once.
 - A prepared change approved with one click in Notion, once the approval can be proven to be yours.
