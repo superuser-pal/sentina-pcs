@@ -1071,7 +1071,7 @@ test("a weekly review its limit stopped says so in plain words, with what was an
     [null, "nothing", "before it wrote its report, so there is no review from it"],
     [reportNote("2020-01-01T08:00:00Z", ""), "nothing", "before it wrote its report, so there is no review from it"],
     [reportNote("2099-01-01T08:00:00Z", ""), "report", "after it wrote its report in your brain and before the week's row was in Notion"],
-    [reportNote("2099-01-01T08:00:00Z", "last_synced: 2099-01-01T08:05:00Z\nnotion_published:\n  Name: Week 48\n"), "published", "after the week's row was in Notion; only its last steps are missing"],
+    [reportNote("2099-01-01T08:00:00Z", "last_synced: 2099-01-01T08:05:00Z\nnotion_published:\n  Name: Week 48\n  \"@content\": sha256:x\n"), "published", "after the week's row was in Notion; only its last steps are missing"],
   ] as const;
   for (const [note, reached, words] of cases) {
     const w = await world(context, { job: "weekly-review" });
@@ -1116,7 +1116,7 @@ test("a weekly review that should publish and couldn't sign in is a sign-in to r
 
 test("a weekly review that should publish and didn't is never complete, whatever its last line says: the measured run of 2026-12-25 (CC-716)", async (context) => {
   const weekNote = (published: string) => `---\nid: view-7k2m9q4x\ntype: view\ntitle: Week 48\nstatus: draft\nview_kind: weekly_review\ngenerated_at: 2099-01-01T08:00:00Z\n${published}---\nThe week.\n`;
-  const inNotion = "last_synced: 2099-01-01T08:05:00Z\nnotion_published:\n  Name: Week 48\n";
+  const inNotion = "last_synced: 2099-01-01T08:05:00Z\nnotion_published:\n  Name: Week 48\n  \"@content\": sha256:x\n";
   const incomplete = MEASURED_RUN.replace("Run outcome: complete.", "Run outcome: incomplete.");
   const quiet = "Run outcome: nothing. Quiet week: nothing written.";
   const reportOnly = "wrote this week's report in your brain, but the week's row isn't in Notion; the next catch-up publishes it, or say \"catch up\" to do it now";

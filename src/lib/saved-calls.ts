@@ -17,7 +17,9 @@ const SHORTENED = /^API-(?:query-data-source|post-search|retrieve-a-data-source|
 export interface NotionToolCall { tool: string; input: Record<string, unknown> }
 interface CallRecord { run: string; tool: string; input: Record<string, unknown>; bytes: number | null; too_large: boolean }
 interface SavedReply { status: number; body: Record<string, unknown>; modified: Date }
-interface SavedCall { replies: SavedReply[]; tooLargeAt: number | null }
+interface SavedCall { replies: SavedReply[]; tooLargeAt: number | null; refusal: NotionAnswer | null }
+
+const SIGN_IN_REFUSED = 401;
 
 export const callsOf = (replies: string): string => join(dirname(replies), "calls");
 
@@ -126,7 +128,7 @@ async function readCalls(replies: string, run: string): Promise<{ calls: Map<str
     const record = objectIn(await readFile(join(folder, name), "utf8").catch(() => "")) as CallRecord | null;
     if (record === null || record.run !== run || typeof record.tool !== "string" || !isRecord(record.input)) continue;
     const call = { tool: record.tool, input: record.input };
-    const entry = calls.get(keyOf(call)) ?? { replies: [], tooLargeAt: null };
+    const entry = calls.get(keyOf(call)) ?? { replies: [], tooLargeAt: null, refusal: null };
     calls.set(keyOf(call), entry);
     if (record.too_large) {
       const size = typeof record.input.page_size === "number" ? record.input.page_size : PAGE_SIZES[0];
@@ -136,7 +138,9 @@ async function readCalls(replies: string, run: string): Promise<{ calls: Map<str
     const path = join(replies, name);
     const text = await readFile(path, "utf8").catch(() => "");
     const body = objectIn(text);
-    if (Buffer.byteLength(text, "utf8") !== record.bytes || body === null || !(whole(call, body) || notFound(body))) continue;
+    if (Buffer.byteLength(text, "utf8") !== record.bytes || body === null) continue;
+    if (body.object === "error" && !notFound(body) && typeof body.status === "number") entry.refusal = { status: body.status, headers: {}, body };
+    if (!(whole(call, body) || notFound(body))) continue;
     saved += 1;
     entry.replies.push({ status: notFound(body) ? 404 : 200, body, modified: (await stat(path)).mtime });
   }
@@ -180,11 +184,12 @@ export class SavedReplies {
       if (this.oldest === null || reply.modified < this.oldest) this.oldest = reply.modified;
       return { status: reply.status, headers: {}, body: reply.body };
     }
+    if (known?.refusal?.status === SIGN_IN_REFUSED) return known.refusal;
     const tooLargeAt = known?.tooLargeAt ?? null;
     const size = tooLargeAt === null ? undefined : PAGE_SIZES.find((candidate) => candidate < tooLargeAt);
     if ((tooLargeAt !== null && (size === undefined || call.input.page_size === undefined)) || (this.asked[`${key} ${size ?? ""}`] ?? 0) >= ASKED_AT_MOST) {
       this.unanswered.set(key, call);
-      return { status: 0, headers: {}, body: null };
+      return known?.refusal ?? { status: 0, headers: {}, body: null };
     }
     this.needed.set(key, size === undefined ? call : { ...call, input: { ...call.input, page_size: size } });
     throw new CallNeeded();

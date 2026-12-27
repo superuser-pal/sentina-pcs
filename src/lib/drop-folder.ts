@@ -99,7 +99,9 @@ export async function dropFolderFacts(root: string, home: string, env: NodeJS.Pr
     read = (error as FolderUnread).why;
   }
   const seen = lines.find((line) => typeof line.real === "string");
-  const names = lines.find((line) => line.names !== undefined)?.names as string[] | null | undefined;
+  const inside = lines.find((line) => line.names !== undefined);
+  const names = inside?.names as string[] | null | undefined;
+  if (read === "not-tried" && inside?.unread !== undefined) read = whyOf(String(inside.unread)) === "not-allowed" ? "not-allowed" : "unreadable";
   const real = seen === undefined ? resolve(folder) : String(seen.real);
   const realHome = await realpath(home).catch(() => home);
   return {

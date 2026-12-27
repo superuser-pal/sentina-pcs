@@ -181,10 +181,11 @@ A row that writes in `brain/` also rebuilds `.agents/skills/`. Two rows that cha
 | CC-715 | Close 0.23.0: its section to HISTORY.md, U-62 added, the record of its runs, #851's tasks | this plan, HISTORY.md, `eval/e2e/history/` | after 0.23.0 is released, before the first PR of 0.24.0 |
 | CC-716 | The scheduled weekly review finishes in a large Notion space, at a low cost | `spec/weekly-review.md`, `spec/cli/schedule.md`, `src/`, `brain/brain-weekly-review/`, `brain/brain-catch-up/references/schedule.md` | after CC-702, whose files it shares; before 0.24.0's first candidate |
 | CC-722 | The macOS tests run in parts | `.github/workflows/{ci,rerun-macos}.yml`, `scripts/{common,rerun-macos}.mjs`, `docs/releasing.md`, decision 0184; tests | pushed after #867 to #877 are merged; before 0.24.0's first candidate |
-| CC-717 | "Take that email out" also asks whether to switch the app off | `brain/brain-apply/references/forget.md`, `spec/cli/source-forget.md`; a test | at any time before CC-714, whose read may change `brain/` |
+| CC-717 | "Take that email out" also asks whether to switch the app off | `brain/brain-apply/references/forget.md`, `spec/cli/source-forget.md`; a test | at any time |
 | CC-718 | Two checks of the live test read what happened | `eval/e2e/lib/{guided-schedule,lifecycle}.mjs`, `eval/e2e/lib/scenarios/0170-r-guided-schedule.mjs`, `eval/e2e/rejudge.mjs`, `eval/e2e/README.md`, `eval/memory-0.12/native/lib/answer.mjs`; tests | before CC-702 |
 | CC-719 | A refused sign-in is named, and a scheduled run makes each command a call of its own | `spec/cli/schedule.md`, `src/lib/{agent-start,attention,schedule-test}.ts`, `src/text/schedule.ts` | after CC-716, whose files it changes; before 0.24.0's first candidate |
 | CC-725 | A scheduled catch-up never hangs on a folder macOS protects | decision 0185, `spec/`, `src/lib/{bounded,folder-child,drop-folder,inputs-places,inputs-move,repos,schedule-test}.ts`, `src/commands/status.ts`, `brain/brain-setup/`, `brain/brain-catch-up/references/` | after CC-719 and CC-723, whose files it shares; before 0.24.0's first candidate |
+| CC-726 | A weekly review with a saved Notion token publishes its row, and the last reviews' small findings | `spec/cli/weekly.md`, `src/lib/{saved-calls,weekly-snapshot}.ts`, `src/text/status.ts`, tests; for the row, `spec/cli/sync-publish.md`, `src/lib/{row-body,notion-write,notion-settle}.ts`, `brain/brain-weekly-review/` | after CC-725; before 0.24.0's first candidate |
 | CC-720 | One command runs the checks that otherwise fail only in the full suite | `scripts/guards.mjs`, `package.json`, `.claude/agents/builder.md` | now, for the builders of 0.24.0 |
 | CC-721 | One command picks the tests a change can break | `scripts/{touched,test-reach,guards,macos-tests}.mjs`, `package.json`, `.claude/agents/builder.md`; new `tests/{scripts-touched.test.mjs,config-commands.test.ts}` | after CC-720 |
 | CC-723 | The Spanish words the author chose after reading the list | 0.24.0's section here; `src/text/`; `spec/language.md`, `spec/assistant.md` and `spec/capture-and-review.md` where a word is named; `notion/es/brain-assistant.md`; `brain/` (the two guides, setup's Spanish and five skills' phrases); `scripts/words-list.mjs`; `eval/e2e/`; tests | after CC-702, whose list was read, CC-716 and CC-719; before CC-714 |
@@ -725,6 +726,42 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] Each change the author asked for is in the product: no old wording is left outside the spellings that are only read and the words the glossary avoids. English texts are unchanged (`npm run language`).
 - [ ] «Hecho por el cerebro, <date>» is read as the brain's text, and so is the earlier spelling, by the tests of `tests/language.test.ts` and `tests/text-space-rows.test.ts`.
 - [ ] The word list gives each earlier phrase with its new one, by the test of `tests/language-check.test.mjs`, and each phrase near another is named in its skill, by the test of `tests/language.test.ts`.
+
+### CC-726 · A weekly review with a saved Notion token publishes its row, and the last reviews' small findings · `done` (#885)
+**Release:** 0.24.0
+**Changelog:** With a saved Notion token, a scheduled weekly review now puts the week's row in your Inbox with its report and ticks, in the same run; before, neither appeared until a session. Running the week again leaves the new text for your next session. A review also says when Notion refused its sign-in or limited it, and no longer spends a second try on a refused sign-in. A fix for your privacy: a weekly review, or an Area's read, could still show text you had excluded afterwards, in Notion and in answers. Now a notice takes that text's place, and your ticks and notes stay; `brain status` says how many pages in Notion still show it, and "publish the brain", or your next catch-up that publishes, replaces them. A review from 0.23.0 or earlier can't say what it was written from, so it changes whenever you excluded, after it was written, something the brain already had.
+**Live-only:** before 0.24.0's first candidate, by the author, with the test space's token: the scripted write of a week's row with its report, read back whole from Notion (no model).
+**Found by:** the review of #880 (its findings 1 and 2), items 55 to 57 and 59 to 61 of #856, and the review of #884 (items 62 to 66). Built on CC-725.
+**Output:** spec first (spec/cli/weekly.md, spec/cli/sync-publish.md).
+1. **The week's row with a saved Notion token (item 60),** by decision [0186](../decisions/0186-the-program-writes-the-report-in-the-week-s-new-row.md), which amends 0169. In the scheduled weekly review `sync publish` makes the week's new row with its report in one call, reads both back, and records it only when the text is whole. Every other body still waits for a session. Until now such a run put nothing in Notion for a new week: from 0.22.0 it was recorded `complete` and said `row published, body waiting`; in 0.24.0's unreleased code, `failed`, `not-published`, every week.
+2. **The word for a failed read (item 59).** An error Notion answers with, in a scheduled run without a token, counts as an answer: a refused sign-in is `Notion login`, asked for once and never tried again; a rate limit or an error of Notion's is `Notion read`.
+3. **Small ones:** the refusal to silence `agent-sign-in` points to the command the warning itself names (item 55); a test holds every earlier Spanish phrase, so none can be lost unnoticed (item 56); CC-717's row says when it could be built (item 57); #880's text records the compatibility impact (item 61).
+4. **CC-725's findings** (spec/cli/factory.md, spec/cli/status.md §5.2, spec/setup.md §7). A Factory's folder on a disk that is gone no longer holds the command: the separate process also asks whether the folder is there (item 62). In a session, `drop_folder.read` says why `claude-desktop/` couldn't be read (item 63). "move my drop folder" and «mueve la carpeta para mis archivos» are in brain-setup's description (item 64). The move's text names the place and path the folder is in, and what Finder does from another disk (item 65). Two lines get their tests (item 66).
+
+5. **Text you excluded afterwards** (spec/eligibility.md §8 rule 2, spec/weekly-review.md §15.8, spec/cli/status.md `old-text-in-notion`). A weekly review kept its prose in Notion and, once the note was cleaned, in answers, whatever was excluded after it was written; an Area's read that didn't name the note did both. Reproduced on 0.23.0. Each now records the ids of the sources it was written from (`sources_read`). `brain status` lists the pages to replace (`old_text_in_notion`), and the catch-up counts them as waiting work, also with no Ready row (the review of #885).
+
+**Run against real Notion:** on 2026-12-26 the author ran the scripted write with the test space's token at `76ee40bd`, and it passed: the week's row was made with its body in one call and read back whole (only empty lines differ), and the check's own page was put in the trash. Item 5 came after it.
+
+**Acceptance:**
+- [ ] A review that rests on an input excluded afterwards shows a notice in place of its text, in Notion and in answers, before and after the cleanup, in English and Spanish, and keeps every tick and note, also in a row older than the 8 weeks of state.
+- [ ] An exclusion at the first intake, of an input that came in after the review, or of an input the review wasn't written from, changes nothing.
+- [ ] A review from 0.23.0 or earlier is withheld only for an exclusion made after it, of an input that was in the brain before it.
+- [ ] An Area's read follows the same rule, in the Area's page and in answers.
+- [ ] `brain status` says how many pages in Notion still show the old text, in both languages, and nothing once they are replaced.
+- [ ] A catch-up with no Ready Weekly row and nothing else waiting finds the withheld row in `brain status` and replaces it, its ticks and notes kept, in both languages. With nothing withheld it reads no page more and stays a no-op; with a saved token and nobody there, the row waits.
+- [ ] A rerun in the same week writes the review again.
+- [ ] With every call answered `401`, `weekly snapshot` gives `Notion login` after one try of each call; with `429` or `503`, `Notion read` after three; with no answer, `Notion unreachable`. A limit that passes leaves the read whole.
+- [ ] `sync pull` from a run's saved replies names the refused sign-in and saves no snapshot.
+- [ ] Trying to silence `agent-sign-in` names no command that the warning doesn't, in English and Spanish.
+- [ ] Removing one earlier phrase from `src/text/words.ts` fails a test.
+- [ ] With a Factory's folder where no call answers, not even whether it is there, `factory read` ends with `FOLDER_NO_ANSWER`.
+- [ ] In a session with an unreadable `claude-desktop/`, `drop_folder.read` is `not-allowed` or `unreadable`, never `not-tried` nor `missing`.
+- [ ] The phrase the warning teaches is in brain-setup's description, in both languages, within its limit.
+- [ ] The move's text fits every protected place, in both languages, and a folder that is in none.
+- [ ] Removing the line that skips other brains in a scheduled run, or the beat while a file is hashed, fails a test.
+- [ ] In a scheduled weekly run with a saved token, on a stand-in for Notion, the week's new row is made with its report in one call, and the run is `complete`.
+- [ ] In a session, in a scheduled catch-up, with `publish` `ask`, for an earlier week, for a text that isn't the brain's own render, and for a report withheld or kept on this computer, nothing is written and the row waits.
+- [ ] After a lost reply, or a page with part of its text, there is one row in Notion, the run isn't `complete`, and the next pull and apply link the row.
 
 ## 0.25.0 — From GitHub to your first answer, and the beta opens on it (decision 0163)
 

@@ -69,8 +69,9 @@ class SavedRead {
   }
 
   fail(database: string, status: number | null): void {
-    if (this.failure !== null && (this.failure.status !== null || status === null)) return;
-    this.failure = { kind: status === null || status === 0 ? "Notion unreachable" : "Notion read", database, status };
+    if (this.failure !== null && status !== 401 && (this.failure.status !== null || status === null)) return;
+    if (status === 401) this.failure = { kind: "Notion login", database: null, status };
+    else this.failure = { kind: status === null || status === 0 ? "Notion unreachable" : "Notion read", database, status };
   }
 
   async optional<T>(field: string, read: () => Promise<T>): Promise<T | undefined> {

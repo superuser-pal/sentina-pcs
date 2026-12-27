@@ -122,6 +122,16 @@ test("the word list for the agent is what words.ts gives, and brain-query links 
   assert.match(readFileSync(join(REPO, "brain/brain-query/SKILL.md"), "utf8"), /\]\(references\/words-es\.md\)/);
 });
 
+const EARLIER_PHRASES = [
+  "elige mi carpeta de entrada", "deja que mi … se ejecute según el horario", "qué necesita mi decisión", "muestra mi capa clave",
+  "aplica las migraciones de Notion", "continúa la migración de Notion …", "deshaz la migración de Notion …",
+];
+
+test("every earlier phrase the user may still say is kept: a new one is added here, and none is lost", () => {
+  const kept = Object.values(words.PHRASES).flatMap((phrase) => (typeof phrase === "function" ? phrase("…") : phrase).also ?? []);
+  assert.deepEqual([...kept].sort(), [...EARLIER_PHRASES].sort());
+});
+
 const WRITTEN_IN_ENGLISH_ONLY = "RUN_FAILURES";
 
 test("the word list keeps every word that is read back and every phrase, but for the log's failures, and leaves out only words the glossary has", () => {

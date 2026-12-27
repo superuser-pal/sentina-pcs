@@ -57,6 +57,7 @@ export const weeklyTexts = texts({
     not_shown: (n: number) => `**${WEEKLY.not_shown.en}:** ${n} more notice${n === 1 ? " waits" : "s wait"} for the session: ask about this week's review in Claude Code or Codex.`,
     unplaced: (n: number) => `- ${n} ${n === 1 ? "row has" : "rows have"} no Area and no one Area I can suggest: say *place them* in Claude Code or Codex.`,
     nothing_to_clean: "- Nothing to clean up this week.",
+    withheld: `Not shown: you excluded content from the brain after this review was written, and its text may repeat it. Your ticks, notes and items stay. In the same week, say "${PHRASES.weekly_review.en}" in Claude Code or Codex to write it again; for an earlier week, ask there for a report.`,
     moved: (week: string, actions: number, cleanUp: number) => `Moved to Week of ${week}: ${actions} action${actions === 1 ? "" : "s"} and ${cleanUp} clean-up item${cleanUp === 1 ? "" : "s"}.`,
   },
   item: {
@@ -68,6 +69,7 @@ export const weeklyTexts = texts({
     toggle: `\t<summary>${WEEKLY.show_the_change.en}</summary>`,
     your_note: (note: string) => `\t${WEEKLY.your_note.en}: ${note}`,
     decide_in_session: "decide in Claude Code or Codex: *what needs my decision*",
+    not_shown: "not shown: this item's text may repeat something you excluded",
     cleaned: {
       pair_half: "one side of a pair was missing", moved_link: "its file was renamed", repeated_value: "a value was listed twice",
       exact_duplicate: "same title and text", stale_draft: "never reviewed, nothing links to it", other: "a mechanical fix",
@@ -206,6 +208,7 @@ export const weeklyTexts = texts({
     not_shown: (n) => `**${WEEKLY.not_shown.es}:** ${cuantos(n, "aviso más espera", "avisos más esperan")} en la sesión: pregunta por la revisión de esta semana ${SESSION}.`,
     unplaced: (n) => `- ${cuantos(n, "fila no tiene", "filas no tienen")} área y no puedo sugerir una sola: di *${PHRASES.place_them.es}* ${SESSION}.`,
     nothing_to_clean: "- No hay nada que limpiar esta semana.",
+    withheld: `Sin mostrar: excluiste contenido del cerebro después de escribirse esta revisión, y su texto puede repetirlo. Tus marcas, tus notas y las propuestas siguen aquí. En la misma semana, di «${PHRASES.weekly_review.es}» en Claude Code o Codex para escribirla de nuevo; de una semana anterior, pide allí un reporte.`,
     moved: (week, actions, cleanUp) => `Pasó a la semana del ${week}: ${cuantos(actions, "acción", "acciones")} y ${cuantos(cleanUp, "elemento", "elementos")} de limpieza.`,
   },
   item: {
@@ -217,6 +220,7 @@ export const weeklyTexts = texts({
     toggle: `\t<summary>${WEEKLY.show_the_change.es}</summary>`,
     your_note: (note) => `\t${WEEKLY.your_note.es}: ${note}`,
     decide_in_session: `decídelo ${SESSION}: di «${PHRASES.what_needs_my_decision.es}»`,
+    not_shown: "sin mostrar: el texto de esta propuesta puede repetir algo que excluiste",
     cleaned: {
       pair_half: "faltaba un lado de la relación", moved_link: "su archivo cambió de nombre", repeated_value: "un valor estaba repetido",
       exact_duplicate: "mismo título y mismo texto", stale_draft: "nadie lo revisó y nada lo enlaza", other: "un arreglo mecánico",

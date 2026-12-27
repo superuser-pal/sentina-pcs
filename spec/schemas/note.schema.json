@@ -1902,6 +1902,11 @@
           "type": "array",
           "items": { "$ref": "#/$defs/id" }
         },
+        "sources_read": {
+          "description": "weekly_review and area_read: the ids of the sources and meetings that the notes the text was written from rested on when it was written, sorted (spec/eligibility.md §8 rule 2, 0.24.0). Ids only.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" }
+        },
         "generated_at": {
           "$ref": "#/$defs/timestamp"
         },
@@ -2065,6 +2070,11 @@
               }
             ]
           }
+        },
+        {
+          "description": "Only the two views a model writes from what a run read say what that rested on (spec/eligibility.md §8 rule 2, 0.24.0).",
+          "if": { "required": ["sources_read"] },
+          "then": { "properties": { "view_kind": { "enum": ["weekly_review", "area_read"] } } }
         },
         {
           "description": "The brain's read of an area (spec/schema.md §16.3.1, 0.19.0) has its area, as_of, by and inputs, and none of a project view's or a report's fields; no other view has as_of, by, inputs or read_from.",

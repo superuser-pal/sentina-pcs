@@ -1,6 +1,6 @@
 ---
 name: brain-sync
-description: Sync the brain with the user's Notion space in both directions. Use when the user says "sync with Notion", "pull my Notion edits", "publish the brain", or after editing pages in Notion. Pulls first (imports rows the user created in Notion, queues their edits to brain-owned values as corrections to ask in the session, refreshes Notion-owned fields like status and priority, and reads the tasks that follow up open questions), then publishes the brain's new and changed notes back to Notion.
+description: Sync the brain with the user's Notion space in both directions. Use when the user says "sync with Notion", "pull my Notion edits", "publish the brain" («publica el cerebro»), or after editing pages in Notion. Pulls first (imports rows the user created in Notion, queues their edits to brain-owned values as corrections to ask in the session, refreshes Notion-owned fields like status and priority, and reads the tasks that follow up open questions), then publishes the brain's new and changed notes back to Notion.
 ---
 
 # Sync with Notion
@@ -72,10 +72,10 @@ Run CLI commands as `brain <command> --brain <brain> --json`. If `brain` is not 
 
 ## Push
 
-9. **Render.** With `settings.publish: ask` (see `brain status`), ask once whether to publish now, unless the user asked for this publish. Run `brain sync render --changed --plan plan.json`. It holds back every edit of the user's that nobody has decided on.
+9. **Render.** With `settings.publish: ask` (see `brain status`), ask once whether to publish now, unless the user asked for this publish. Run `brain sync render --changed --plan plan.json`. It holds back every edit of the user's that nobody has decided on. A `skipped` Weekly row with `withheld: true` may show text the user excluded: publish it by brain-catch-up [references/weekly-ticks.md](../brain-catch-up/references/weekly-ticks.md), "Step 4.1.1c".
 10. **Write.** **With `notion_token.path` `program`:** run step 9 with `--output <tmp>/render.json`, then `brain sync publish --render render.json`. It settles first, as the pull does, then writes every item's properties, reads each back and records it (`how: "held"`: Notion already held the value, so nothing was sent): never write them through the MCP. Then, by each item's result:
     - `waiting` `relations`: `sync render --pending` on that file, with a new `--output`, then `sync publish` on that render;
-    - `waiting` `body`, `page` or `trash`: in a session, render again (`sync render --changed --plan plan.json`) and write those items as [references/by-hand.md](references/by-hand.md), "Push", says; an unattended run writes no body and says how many pages wait for the next session;
+    - `waiting` `body`, `page` or `trash`: in a session, render again (`sync render --changed --plan plan.json`) and write those items as [references/by-hand.md](references/by-hand.md), "Push", says; an unattended run writes no body (the program makes the weekly job's new row whole) and says how many pages wait for the next session;
     - `kept`: a field of yours Notion holds, kept and named in the report; `differs`, `refused` (Notion applied nothing), `unknown` and `failed`: named, and never sent again by hand.
     - Name each item by the title `brain query --read <its id>` returns, never by searching or opening the brain's files for its id.
 

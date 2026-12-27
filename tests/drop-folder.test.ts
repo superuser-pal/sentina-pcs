@@ -11,6 +11,7 @@ import { promisify } from "node:util";
 import { ATTENDED_WAIT_MS, answerWait, NoAnswer, runBounded, SCHEDULED_WAIT_MS } from "../src/lib/bounded.ts";
 import { protectedPlace } from "../src/lib/drop-folder.ts";
 import { testLines } from "../src/lib/schedule-test.ts";
+import { PHRASES } from "../src/text/words.ts";
 import { fixtureCopy } from "./helpers.ts";
 
 type Json = Record<string, any>;
@@ -112,6 +113,49 @@ test("the check at a scheduled run's start returns too: the folder's state is sa
   assert.equal((await cli(world, ["status"], { UB_RUN_JOB: "catch-up" })).json.data.drop_folder.read, "yes");
 });
 
+test("a session is told why the captures' folder couldn't be read, and the drop folder is never called missing for it (CC-726)", { skip: WINDOWS || process.getuid?.() === 0 }, async (context) => {
+  const world = await newWorld(context);
+  const captures = join(world.drop, "claude-desktop");
+  await mkdir(captures);
+  await chmod(captures, 0o000);
+  const told = async (env: NodeJS.ProcessEnv = {}) => {
+    const { json } = await cli(world, ["status"], env);
+    return [json.data.drop_folder.read, json.data.captures.waiting, json.warnings.some((warning: Json) => warning.code === "CAPTURES_UNREADABLE")];
+  };
+  assert.deepEqual(await told(), ["not-allowed", null, true]);
+  assert.deepEqual(await told({ UB_RUN_JOB: "catch-up" }), ["yes", null, true], "a scheduled run read the folder itself");
+  await chmod(captures, 0o755);
+  await rm(captures, { recursive: true });
+  await writeFile(captures, "a file in its place\n");
+  assert.deepEqual(await told(), ["unreadable", null, true]);
+  await rm(captures);
+  assert.deepEqual(await told(), ["not-tried", 0, false]);
+});
+
+test("a big file whose reading takes longer than the wait is listed, because it is still being read (CC-726)", async (context) => {
+  const world = await newWorld(context);
+  const text = Array.from({ length: 30 }, (_, line) => `line ${line}\n`).join("");
+  const file = join(world.drop, "big.md");
+  await writeFile(file, text);
+  const { json } = await cli(world, ["inputs", "list"], { NODE_OPTIONS: `--import=${STUCK}`, UB_TEST_SLOW: file, UB_FOLDER_WAIT_MS: "3000" });
+  assert.deepEqual(json.data.places["drop-folder"], { state: "listed" });
+  assert.equal(json.data.open.find((entry: Json) => entry.kind === "file")?.key, `file:sha256:${createHash("sha256").update(text).digest("hex")}`);
+});
+
+test("a scheduled run looks at no other brain's folder, and a session names it (CC-726)", async (context) => {
+  const world = await newWorld(context);
+  const other = join(world.home, "other");
+  const files = join(world.home, "brain-dropbox");
+  await mkdir(other);
+  await mkdir(files);
+  await writeFile(join(other, "AGENTS.md"), "<!-- ultimate-brain:rules:end -->\nDrop folder: ~/brain-dropbox/\n");
+  await mkdir(join(world.home, ".config", "ultimate-brain"), { recursive: true });
+  await writeFile(join(world.home, ".config", "ultimate-brain", "config.json"), JSON.stringify({ brain: other }));
+  const others = async (env: NodeJS.ProcessEnv = {}) => (await cli(world, ["status"], env)).json.data.setup.drop_folder.others;
+  assert.deepEqual(await others(), [{ brain: other, folder: files }]);
+  assert.deepEqual(await others({ UB_RUN_JOB: "catch-up" }), []);
+});
+
 test("a move from a folder, or of a file, that never answers returns and leaves the file where it was (CC-725)", async (context) => {
   const world = await newWorld(context);
   await writeFile(join(world.drop, "plan.md"), "a plan\n");
@@ -153,6 +197,8 @@ test("a Factory's folder that never answers is named, and the command returns (C
   await writeFile(join(world.dir, "brain.json"), JSON.stringify(config));
   assert.equal((await cli(world, ["factory", "read", "launch"])).json.ok, true);
   assert.equal((await cli(world, ["factory", "read", "launch"], { ...heldBack(world, folder), UB_RUN_JOB: "catch-up" })).json.error?.code, "FOLDER_NO_ANSWER");
+  const gone = await cli(world, ["factory", "read", "launch"], { ...heldBack(world, folder), UB_TEST_STUCK_STAT: "1", UB_RUN_JOB: "catch-up" });
+  assert.equal(gone.json.error?.code, "FOLDER_NO_ANSWER", "a disk that is gone answers nothing, not even whether the folder is there (CC-726)");
   await assertAllGone(world);
 });
 
@@ -214,6 +260,13 @@ test("a schedule with the drop folder in a protected place is offered the move, 
   await symlink(world.drop, join(world.home, "in"));
   await setLine(world, "Drop folder: ~/in");
   assert.equal((await cli(world, ["status"])).json.data.drop_folder.protected, "documents", "a link is followed to the real place");
+});
+
+test("what the warning tells the user to say is in the description that brings brain-setup up, in both languages (CC-726)", async () => {
+  const skill = await readFile(new URL("../brain/brain-setup/SKILL.md", import.meta.url), "utf8");
+  const description = /^description: (.*)$/m.exec(skill)![1]!;
+  const { en, es } = PHRASES.move_my_drop_folder;
+  assert.ok(description.includes(`"${en}" («${es}»)`), description);
 });
 
 test("files already taken in are known by their contents after the folder moves, and new ones are listed (CC-725)", async (context) => {

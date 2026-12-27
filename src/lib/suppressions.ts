@@ -4,6 +4,7 @@ import { join, posix } from "node:path";
 import { eligible, isLive, latestExtracts, lineageOf, noteReleased, restrictedSources, type Context, type SourceInfo, type Suppression } from "./eligibility.ts";
 import { BrainError } from "./errors.ts";
 import type { Note } from "./notes.ts";
+import { restsOnLaterExclusion, stamp } from "./later-exclusion.ts";
 import { linkMaps, viewLinksIn, type LinkMaps } from "./report-body.ts";
 import { PASSAGE_REF } from "./selection.ts";
 import { staysEnglish } from "../text/language.ts";
@@ -301,10 +302,6 @@ export function citesPassage(text: string): boolean {
   return [...text.matchAll(PASSAGE_REF)].length > 0;
 }
 
-function stamp(value: unknown): number {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(value) ? Date.parse(value) : Number.NaN;
-}
-
 export interface WithheldView { readonly cause: "dependency" | "stale" | "unreadable"; readonly rebuild: "refresh" | "views" }
 
 export interface ViewDependencies {
@@ -351,7 +348,7 @@ function judgeView(view: Note, dependencies: ViewDependencies, context: Context,
     if (view.attributes.view_kind === "weekly_review" && note?.type === "proposal") continue;
     if (note === undefined || !dependencyEligible(note, dependencies, context, judging)) return "dependency";
   }
-  if (view.attributes.view_kind !== "report") return provenance === null ? "unreadable" : null;
+  if (view.attributes.view_kind !== "report") return provenance === null ? "unreadable" : restsOnLaterExclusion(view, dependencies, context) ? "stale" : null;
   const written = stamp(view.attributes.generated_at);
   const captured = dependencies.captured();
   let unreadable = provenance === null || Number.isNaN(written);

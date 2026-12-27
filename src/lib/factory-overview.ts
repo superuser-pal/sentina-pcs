@@ -14,7 +14,7 @@ import { FACTORY_PLAN, FACTORY_STATUS_MAP, FACTORY_TASK_SOURCE, hasFactoryPlan, 
 import { scanNotes } from "./notes.ts";
 import { blameAtHead, expandPath, fileAtHead, fileDirty, linkedRepos, modeAtHead, openRepo, type LinkedRepo } from "./repos.ts";
 import { checkIssueInput, checklistMap, countItems, countsLine, dedupe, formatAsOf, formatDay, parseIssues, parseMarkdownLines, percentOf, sourceLabel, statusMap, type Counts, type IssueInput, type MarkdownSource, type TaskItem } from "./repo-tasks.ts";
-import { folderNoAnswer, isMissing, pathUnreadable } from "./unreadable.ts";
+import { folderNoAnswer, pathUnreadable } from "./unreadable.ts";
 import { compare, Records, type Json } from "./workflow-store.ts";
 
 const TEXT_LIMIT = 20_000;
@@ -87,21 +87,16 @@ async function openFolder(brain: Brain, entry: Factory, home?: string): Promise<
   const stored = factoryPath(brain.config, entry);
   if (stored === undefined) return null;
   const path = expandPath(stored, home);
-  let directory = false;
-  try {
-    directory = (await stat(path)).isDirectory();
-  } catch (error) {
-    if (!isMissing(error)) throw pathUnreadable(stored, error);
-  }
   const repo: LinkedRepo | undefined = entry.repo === undefined ? undefined : linkedRepos(brain.config).find((candidate) => candidate.name === entry.repo);
-  if (repo === undefined) {
-    if (!directory) return null;
-    const top = await realFolderWithin(path, answerWait(process.env), process.env).catch((error: unknown) => {
-      throw error instanceof FolderUnread && error.why === "no-answer" ? folderNoAnswer(stored) : pathUnreadable(stored, error);
-    });
-    return { top, read: diskReader(top), named: entry.plan ?? [], kit: null, repo: false };
-  }
-  if (!directory) return null;
+  const found = await realFolderWithin(path, answerWait(process.env), process.env).catch((error: unknown) => {
+    const why = error instanceof FolderUnread ? error.why : "unreadable";
+    if (why === "missing") return null;
+    if (why === "no-answer") throw folderNoAnswer(stored);
+    if (repo === undefined) throw pathUnreadable(stored, error);
+    return path;
+  });
+  if (found === null) return null;
+  if (repo === undefined) return { top: found, read: diskReader(found), named: entry.plan ?? [], kit: null, repo: false };
   const top = await openRepo(repo, home);
   if (repo.kit === undefined) return { top, read: headReader(top, repo.never_read ?? []), named: [], kit: null, repo: true };
   const kit = await validKit(await readKitFile(top), { notes: (await scanNotes(brain.root)).notes, config: brain.config, repos: linkedRepos(brain.config), home }, { entry: repo });

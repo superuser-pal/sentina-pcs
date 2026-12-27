@@ -3,13 +3,14 @@ import { unmatchedFields, type AgreedNotes } from "./agreed.ts";
 import { computeFindings, taskStateOf, type RankedFinding, type Snapshot } from "./assistant-findings.ts";
 import { lastCurrentEntry } from "./fact-history.ts";
 import { isRecord } from "./input.ts";
+import { restsOnLaterExclusion } from "./later-exclusion.ts";
 import { modulesOf } from "./modules.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { localNotes } from "./reach.ts";
 import { reflectCandidates, reflectionNotes } from "./reflect.ts";
 import { shownProposal, withShownProposals } from "./proposal-read.ts";
 import type { SkillRefusal } from "./skill-refusals.ts";
-import { contextFor, type Loaded } from "./suppressions.ts";
+import { contextFor, viewDependencies, type Loaded } from "./suppressions.ts";
 import { formatDate, formatTimestamp } from "./time.ts";
 import type { DeliveryHistory } from "./memory-deliveries.ts";
 import { reviewCandidates } from "./memory-review.ts";
@@ -143,6 +144,7 @@ export interface PlanInput {
   cleanup?: TidyPlan;
   agreed?: AgreedNotes | null;
   deliveries?: DeliveryHistory | null;
+  exists?: (path: string) => boolean;
 }
 
 export function standingUnmatched(notes: readonly Note[], agreed: AgreedNotes | null, week: string): UnmatchedNote[] {
@@ -371,7 +373,9 @@ export function computePlan(input: PlanInput): PlanData {
     && cleanup.length === 0 && carry.length === 0 && done.length === 0
     && !unmatched.some(({ fields }) => fields.some((entry) => entry.week === null)) && !hasAdditions(additions);
   const unchanged = thisWeek !== undefined && thisWeek.input_hash === input_hash;
-  const quiet = live && (nothing || unchanged);
+  const report = thisWeek === undefined ? undefined : notes.find((note) => note.id === thisWeek.report);
+  const toRewrite = report !== undefined && restsOnLaterExclusion(report, viewDependencies(notes, input.exists ?? (() => true)), contextFor(notes, input.loaded));
+  const quiet = live && !toRewrite && (nothing || unchanged);
 
   return {
     week, as_of: formatTimestamp(now), local_date: local, notion: snapshot.notion,

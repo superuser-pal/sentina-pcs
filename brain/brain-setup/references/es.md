@@ -185,8 +185,11 @@ Lo que queda después de esta pantalla:
 
 ### "Move my drop folder"
 
-- "Your drop folder is in Documents" → La carpeta para tus archivos está en Documentos, y macOS deja esperando ahí una ejecución programada hasta que alguien da un permiso. ¿La pasamos a ~/brain-dropbox/? Yo creo la carpeta y tú arrastras tus archivos.
-- "In Finder, open" → En el Finder, abre ~/Documents/brain-dropbox/, selecciona todo lo que tiene (también las carpetas) y arrástralo a ~/brain-dropbox/. Si el Finder pregunta por un archivo con el mismo nombre, elige «Conservar ambos». Después di «hecho».
+The place is Documentos, Escritorio, Descargas, iCloud Drive, la carpeta de una app en la nube or otro disco.
+
+- "Your drop folder is in <place>" → La carpeta para tus archivos está en <place>, y macOS puede dejar esperando ahí una ejecución programada hasta que alguien da un permiso. ¿La pasamos a ~/brain-dropbox/? Yo creo la carpeta y tú arrastras tus archivos.
+- "A scheduled run couldn't read" → Una ejecución programada no pudo leer la carpeta para tus archivos.
+- "In Finder, open" → En el Finder, abre <old folder>, selecciona todo lo que tiene (también las carpetas) y arrástralo a ~/brain-dropbox/. Si el Finder pregunta por un archivo con el mismo nombre, elige «Conservar ambos». Después di «hecho».
 - "New files go in" → Los archivos nuevos van en ~/brain-dropbox/ a partir de ahora. Lo que tu cerebro ya procesó no se procesa otra vez: reconoce cada archivo por su contenido.
 
 ### Item 5: the language
