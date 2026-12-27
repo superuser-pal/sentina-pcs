@@ -1,6 +1,6 @@
 # Every place the old name is in
 
-Written by `node scripts/old-name.mjs list` on 2026-12-27, from commit `904d54fa`, the joined branches of 0.25.0. The marks and reasons are rules in [scripts/old-name-list.mjs](../../scripts/old-name-list.mjs), and the contract is [spec/product-name.md](../../spec/product-name.md). Run the command again for today's list: line numbers move.
+Written by `node scripts/old-name.mjs list` on 2026-12-27, from commit `4a9e5f74`, the joined branches of 0.25.0. The marks and reasons are rules in [scripts/old-name-list.mjs](../../scripts/old-name-list.mjs), and the contract is [spec/product-name.md](../../spec/product-name.md). Run the command again for today's list: line numbers move.
 
 Each line is a file and the lines in it; a number in brackets is how many times on that line. The check's own files, its contract and the trial are left out.
 
@@ -8,17 +8,17 @@ Each line is a file and the lines in it; a number in brackets is how many times 
 
 | Folder or file | Changes | Stays |
 |---|---|---|
-| `.agents/` | 83 | 20 |
+| `.agents/` | 86 | 17 |
 | `.claude/` | 4 | 0 |
 | `.github/` | 2 | 0 |
 | `AGENTS.md` | 2 | 0 |
 | `CHANGELOG.md` | 0 | 52 |
 | `PRIVACY.md` | 1 | 0 |
 | `README.md` | 16 | 0 |
-| `brain/` | 72 | 19 |
-| `build/` | 0 | 91 |
+| `brain/` | 75 | 16 |
+| `build/` | 0 | 92 |
 | `decisions/` | 0 | 49 |
-| `docs/` | 54 | 83 |
+| `docs/` | 57 | 81 |
 | `docs/notion-space-design.md` | 8 | 7 |
 | `eval/` | 22 | 119 |
 | `notion/` | 69 | 6 |
@@ -30,9 +30,9 @@ Each line is a file and the lines in it; a number in brackets is how many times 
 | `spec/` | 75 | 238 |
 | `src/` | 49 | 74 |
 | `synthesis/` | 0 | 4 |
-| `templates/` | 15 | 6 |
+| `templates/` | 16 | 5 |
 | `tests/` | 94 | 305 |
-| **All** | 614 | 1087 |
+| **All** | 624 | 1079 |
 
 ## program (CC-620): 111 change, 205 stay
 
@@ -223,7 +223,7 @@ Where the weekly review's files, a schedule test's request and Linux logs are; a
 
 ### Stays: logs-folder (3)
 
-Where a scheduled run's output and Windows' copies of the tasks are; an entry already installed holds the path. Read or written by `src/commands/schedule.ts`, `src/lib/schedule.ts`.
+Where a scheduled run's output and Windows' copies of the tasks are; an entry already installed holds the path. On Windows only these two folders: the rest of that folder is the install's. Read or written by `src/commands/schedule.ts`, `src/lib/schedule.ts`.
 
 - `src/commands/schedule.ts`: 760, 811
 - `src/lib/schedule.ts`: 131
@@ -309,7 +309,7 @@ A temporary folder of a script or a test; nobody reads its name.
 - `scripts/test-package.mjs`: 22
 - `scripts/touched.mjs`: 69
 
-## guides (CC-621): 151 change, 327 stay
+## guides (CC-621): 155 change, 324 stay
 
 ### Changes to repository: repository-link (9)
 
@@ -385,19 +385,24 @@ The product's name, read by a person or an agent.
 - `templates/repo/factory/AGENTS.md`: 7
 - `templates/repo/generic/AGENTS.md`: 8
 
-### Changes to package: package-name (26)
+### Changes to package: install-folder (15)
+
+The folder the install script makes: it takes its name from the package (`productNames` in scripts/build-installer.mjs), and no release before 0.25.0 made one.
+
+- `docs/setup.md`: 73 (2), 254, 260, 272, 1051, 1058, 1117, 1118, 1212, 1218, 1232 (2)
+- `templates/brain/AGENTS.md`: 9 (2)
+
+### Changes to package: package-name (15)
 
 The npm package, as npm or the program calls it.
 
 - `docs/releasing.md`: 3, 56
-- `docs/setup.md`: 73, 254, 260, 1051, 1058, 1117, 1118, 1212, 1218, 1232
 - `spec/cli.md`: 84
 - `spec/cli/lint.md`: 69
 - `spec/cli/pinned-skills.md`: 30, 31, 35, 43
 - `spec/cli/status.md`: 31, 202
 - `spec/cli/upgrade.md`: 14
 - `spec/skills-delivery.md`: 468, 738, 801, 802
-- `templates/brain/AGENTS.md`: 9
 
 ### Stays: old-studies (21)
 
@@ -466,15 +471,14 @@ Where the weekly review's files, a schedule test's request and Linux logs are; a
 - `spec/examples/weekly/valid/planSummary.json`: 15
 - `spec/weekly-review.md`: 445 (2), 447 (2)
 
-### Stays: logs-folder (17)
+### Stays: logs-folder (14)
 
-Where a scheduled run's output and Windows' copies of the tasks are; an entry already installed holds the path. Read or written by `src/commands/schedule.ts`, `src/lib/schedule.ts`.
+Where a scheduled run's output and Windows' copies of the tasks are; an entry already installed holds the path. On Windows only these two folders: the rest of that folder is the install's. Read or written by `src/commands/schedule.ts`, `src/lib/schedule.ts`.
 
-- `docs/setup.md`: 73, 272, 1229, 1232, 1238 (2)
+- `docs/setup.md`: 1229, 1238 (3)
 - `spec/cli/schedule.md`: 99, 109, 111, 140
 - `spec/cli/status.md`: 59, 214
 - `spec/weekly-review.md`: 468 (2), 483 (2)
-- `templates/brain/AGENTS.md`: 9
 
 ### Stays: job-and-token-ids (26)
 
@@ -690,7 +694,7 @@ Thomas Frank's template again: the space's design says which idea came from it.
 
 - `docs/notion-space-design.md`: 5 (3), 49, 50, 51, 52
 
-## skills (CC-616): 165 change, 40 stay
+## skills (CC-616): 171 change, 34 stay
 
 ### Changes to repository: repository-link (24)
 
@@ -786,22 +790,27 @@ The product's name, read by a person or an agent.
 - `skills-provenance/LICENSE`: 23
 - `skills-provenance/NOTICE.md`: 3, 13, 16, 24, 35
 
-### Changes to package: package-name (24)
+### Changes to package: install-folder (28)
+
+The folder the install script makes: it takes its name from the package (`productNames` in scripts/build-installer.mjs), and no release before 0.25.0 made one.
+
+- `.agents/skills/brain-connect-notion/SKILL.md`: 10 (2)
+- `.agents/skills/brain-howto/references/es/guide.md`: 1028, 1034, 1047, 1053
+- `.agents/skills/brain-howto/references/guide.md`: 1028, 1034, 1047, 1053
+- `.agents/skills/brain-setup/SKILL.md`: 10 (2)
+- `.agents/skills/brain-setup/references/prerequisites.md`: 24 (2)
+- `brain/brain-connect-notion/SKILL.md`: 10 (2)
+- `brain/brain-howto/references/es/guide.md`: 1028, 1034, 1047, 1053
+- `brain/brain-howto/references/guide.md`: 1028, 1034, 1047, 1053
+- `brain/brain-setup/SKILL.md`: 10 (2)
+- `brain/brain-setup/references/prerequisites.md`: 24 (2)
+
+### Changes to package: package-name (2)
 
 The npm package, as npm or the program calls it.
 
-- `.agents/skills/brain-connect-notion/SKILL.md`: 10
-- `.agents/skills/brain-howto/references/es/guide.md`: 1028, 1034, 1047, 1053
-- `.agents/skills/brain-howto/references/guide.md`: 1028, 1034, 1047, 1053
 - `.agents/skills/brain-notion-change/SKILL.md`: 11
-- `.agents/skills/brain-setup/SKILL.md`: 10
-- `.agents/skills/brain-setup/references/prerequisites.md`: 24
-- `brain/brain-connect-notion/SKILL.md`: 10
-- `brain/brain-howto/references/es/guide.md`: 1028, 1034, 1047, 1053
-- `brain/brain-howto/references/guide.md`: 1028, 1034, 1047, 1053
 - `brain/brain-notion-change/SKILL.md`: 11
-- `brain/brain-setup/SKILL.md`: 10
-- `brain/brain-setup/references/prerequisites.md`: 24
 
 ### Stays: file-markers (6)
 
@@ -828,22 +837,16 @@ Where the weekly review's files, a schedule test's request and Linux logs are; a
 - `brain/brain-weekly-review/SKILL.md`: 18
 - `brain/brain-weekly-review/references/schedule.md`: 7 (2)
 
-### Stays: logs-folder (18)
+### Stays: logs-folder (12)
 
-Where a scheduled run's output and Windows' copies of the tasks are; an entry already installed holds the path. Read or written by `src/commands/schedule.ts`, `src/lib/schedule.ts`.
+Where a scheduled run's output and Windows' copies of the tasks are; an entry already installed holds the path. On Windows only these two folders: the rest of that folder is the install's. Read or written by `src/commands/schedule.ts`, `src/lib/schedule.ts`.
 
 - `.agents/skills/brain-catch-up/references/schedule.md`: 99 (2)
-- `.agents/skills/brain-connect-notion/SKILL.md`: 10
 - `.agents/skills/brain-howto/references/es/guide.md`: 572 (2)
 - `.agents/skills/brain-howto/references/guide.md`: 572 (2)
-- `.agents/skills/brain-setup/SKILL.md`: 10
-- `.agents/skills/brain-setup/references/prerequisites.md`: 24
 - `brain/brain-catch-up/references/schedule.md`: 99 (2)
-- `brain/brain-connect-notion/SKILL.md`: 10
 - `brain/brain-howto/references/es/guide.md`: 572 (2)
 - `brain/brain-howto/references/guide.md`: 572 (2)
-- `brain/brain-setup/SKILL.md`: 10
-- `brain/brain-setup/references/prerequisites.md`: 24
 
 ### Stays: snapshot-name (3)
 
@@ -964,22 +967,27 @@ The product's name, read by a person or an agent.
 - `tests/text-access.test.ts`: 85
 - `tests/text-remaining.test.ts`: 253
 
-### Changes to package: package-name (31)
+### Changes to package: install-folder (4)
+
+The folder the install script makes: it takes its name from the package (`productNames` in scripts/build-installer.mjs), and no release before 0.25.0 made one.
+
+- `tests/guides-0-25-0.test.ts`: 33, 34
+- `tests/setup-told.test.ts`: 125 (2)
+
+### Changes to package: package-name (27)
 
 The npm package, as npm or the program calls it.
 
 - `tests/assistant-subagent.test.ts`: 46
 - `tests/e2e-run.test.mjs`: 1473
 - `tests/fixtures/github-mock.mjs`: 140, 154
-- `tests/guides-0-25-0.test.ts`: 33
 - `tests/mcp-protocol.test.ts`: 98
 - `tests/native-run.test.mjs`: 191
 - `tests/run-reply.test.ts`: 58, 59
 - `tests/saved-replies-world.ts`: 92
-- `tests/schedule.test.ts`: 306, 327, 333
+- `tests/schedule.test.ts`: 333
 - `tests/scripts-skills-release.test.mjs`: 53
 - `tests/scripts-touched.test.mjs`: 150
-- `tests/setup-told.test.ts`: 125
 - `tests/skills-link.test.ts`: 80
 - `tests/skills-lint.test.ts`: 45
 - `tests/skills-pin.test.ts`: 37, 98, 103
@@ -1059,10 +1067,9 @@ Where the weekly review's files, a schedule test's request and Linux logs are; a
 
 ### Stays: logs-folder (3)
 
-Where a scheduled run's output and Windows' copies of the tasks are; an entry already installed holds the path. Read or written by `src/commands/schedule.ts`, `src/lib/schedule.ts`.
+Where a scheduled run's output and Windows' copies of the tasks are; an entry already installed holds the path. On Windows only these two folders: the rest of that folder is the install's. Read or written by `src/commands/schedule.ts`, `src/lib/schedule.ts`.
 
-- `tests/guides-0-25-0.test.ts`: 34
-- `tests/setup-told.test.ts`: 125
+- `tests/schedule.test.ts`: 306, 327
 - `tests/setup.test.ts`: 452
 
 ### Stays: job-and-token-ids (33)
@@ -1184,15 +1191,15 @@ A temporary folder of a script or a test; nobody reads its name.
 - `tests/scripts-word-budget.test.mjs`: 41
 - `tests/upgrade-0-12-fixture.ts`: 53
 
-## record (none): 0 change, 197 stay
+## record (none): 0 change, 198 stay
 
-### Stays: record (197)
+### Stays: record (198)
 
 The past, and the plan that names both: decisions, tasks, the published changelog, research.
 
 - `CHANGELOG.md`: 8, 66, 71, 76, 81, 129, 134, 139, 144, 197, 202, 207, 286, 291, 296, 301, 306, 311, 358, 363, 368, 373, 378, 383, 408, 432, 451, 466, 495, 512, 522, 540, 580, 598, 603, 608, 613, 645, 665, 671, 690, 695, 699, 701, 706, 724, 730 (2), 736, 749, 758, 776
 - `build/HISTORY.md`: 44, 49, 56, 114, 148 (2), 313, 343, 844, 893, 895, 896 (2), 935, 945, 1096 (2), 1167, 1216, 1217, 1218, 1523, 1526, 1539, 1572, 1918, 1993, 1995, 2227 (2), 2242, 2395, 2486, 2693, 2882, 3474, 3719, 3886, 4123, 4372, 4475, 4662, 4709 (2), 5070 (2), 5198, 5280, 5302 (2), 5316, 5369, 5572, 5591, 5592 (2), 5599, 5600, 5608 (2), 5615, 5755, 5786, 5799, 5821
-- `build/TASKS.md`: 92, 95, 98, 103, 104, 105, 134, 213, 311, 912, 979, 1009, 1011 (2), 1016, 1017, 1023, 1031, 1032, 1238, 1375, 1378, 1418, 1423, 1424, 1425
+- `build/TASKS.md`: 92, 95, 98, 103, 104, 105, 134, 213, 311, 912, 973, 980, 1010, 1012 (2), 1017, 1018, 1024, 1032, 1033, 1244, 1381, 1384, 1424, 1429, 1430, 1431
 - `decisions/0014-product-repo-vs-brain-repo.md`: 10
 - `decisions/0016-typescript-on-node.md`: 10
 - `decisions/0020-planning-layer.md`: 17
