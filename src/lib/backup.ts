@@ -119,6 +119,16 @@ export async function clearFailedPush(root: string): Promise<void> {
   await rm(join(root, PUSH_RECORD_PATH), { force: true });
 }
 
+export async function pathsSent(root: string, upstream: BackupFacts["upstream"]): Promise<ReadonlySet<string>> {
+  if (upstream === null) return new Set();
+  try {
+    const { stdout } = await exec("git", ["ls-tree", "-r", "-z", "--name-only", upstream.commit], { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+    return new Set(stdout.split("\0"));
+  } catch {
+    return new Set();
+  }
+}
+
 async function readPushRecord(root: string): Promise<PushRecord | null> {
   const unreadable: PushRecord = { at: null, reason: RECORDED.unknown, commit: null };
   try {
