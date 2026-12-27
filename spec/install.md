@@ -12,6 +12,7 @@ One script per system, `install-macos.sh` (the Bash 3.2 of macOS) and `install-w
 | Each tool's version, address and SHA-256, for each system | `scripts/install/pins.tsv` |
 | MarkItDown's packages, each with its version and hashes | `scripts/install/locks/markitdown-<system>.txt` |
 | What a person reads, in English and in Spanish | `scripts/install/texts.json` |
+| The advisories read and accepted (§7) | `scripts/install/accepted.tsv` |
 | The prompt to paste | `scripts/install/prompt-en.txt` and `prompt-es.txt`; `build-installer.mjs prompt` prints both with their commands |
 | The places macOS protects | `src/lib/drop-folder.ts`, the list `brain status` uses |
 | The files a system leaves in a folder, which don't count as content | `LEFT_BY_SYSTEMS` in `scripts/build-installer.mjs` |
@@ -84,7 +85,21 @@ The script never installs Homebrew.
 ## 7. The pins, and who keeps them current
 
 - **The packages `brain` uses:** `npm pack` puts a copy of `package-lock.json` in the package as `npm-shrinkwrap.json` and deletes it afterwards. It refuses to pack when one of them has no version, address or hash.
-- **`node --experimental-strip-types scripts/installer-pins.mjs check`** compares every pin with its vendor: whether the vendor publishes that hash for that file, whether a newer version exists on the same line (Node 24, Python 3.13), whether PyPI withdrew it, and whether an advisory names it. It lists the ones to look at and ends with exit 1 while there is any, one it couldn't read included. The agent that makes a release runs it before the first candidate and tells the author of a security fix in between.
+- **`node --experimental-strip-types scripts/installer-pins.mjs check`** compares every pin with its vendor and prints each with one state. The agent that makes a release runs it before the first candidate and tells the author of a security fix in between.
+
+  | State | When | Fails (exit 1) |
+  |---|---|---|
+  | `wrong` | the vendor doesn't publish that hash for that file, PyPI withdrew it, or no file fits the system | yes |
+  | `unsafe` | an advisory names the package and isn't accepted; or it is accepted, and a build for that system without it is out | yes |
+  | `changed` | the list accepts an advisory for a version that is no longer the pinned one | yes |
+  | `unread` | the vendor or the advisories couldn't be read | yes |
+  | `accepted` | every advisory it has is on the list below, and no fixed build is out | no |
+  | `old` | a newer version is out on the same line (Node 24, Python 3.13), and nothing else is wrong | no |
+  | `unused` | an entry of the list whose advisory no longer names that version | no |
+  | `current` | none of these | no |
+
+  Advisories are read for MarkItDown's packages (PyPI) and the packages `brain` uses (`npm audit`), not for Node, Git, `gh` and Python themselves, whose new versions the check shows as `old`.
+- **The accepted advisories** are the lines of `scripts/install/accepted.tsv`: the advisory's id, the package, its version, the system, the reason, and the date it was read. A line holds for that version on that system only. It is for a fault that has no fixed build to take and that nothing the script installs can reach, after reading the advisory and the code that would call it. Only MarkItDown's packages can be on it: one in `brain`'s own packages always fails.
 - **`installer-pins.mjs locks`** writes MarkItDown's lists again. It needs `uv`, on the computer of whoever runs it only.
 
 ## 8. A newer version

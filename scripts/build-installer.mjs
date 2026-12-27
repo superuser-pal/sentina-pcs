@@ -22,10 +22,11 @@ const UTF8_MARK = "\uFEFF";
 
 const read = (path) => readFileSync(resolve(ROOT, path), "utf8");
 export const installerSource = (path) => read(`scripts/install/${path}`);
-export const readPins = (text = installerSource("pins.tsv")) => {
+export const readTable = (text) => {
   const [head, ...rows] = text.trim().split("\n").map((line) => line.split("\t"));
   return rows.map((row) => Object.fromEntries(head.map((field, index) => [field, row[index]])));
 };
+export const readPins = (text = installerSource("pins.tsv")) => readTable(text);
 export const readTexts = () => JSON.parse(installerSource("texts.json"));
 export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 

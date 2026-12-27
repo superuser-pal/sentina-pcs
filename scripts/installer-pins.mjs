@@ -4,11 +4,11 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { command, fail, ROOT } from "./common.mjs";
-import { installerSource, readLocks, readPins, SYSTEMS } from "./build-installer.mjs";
+import { installerSource, readLocks, readPins, readTable, SYSTEMS } from "./build-installer.mjs";
 import { readLock } from "./shrinkwrap.mjs";
 
 const USAGE = `Usage: node --experimental-strip-types scripts/installer-pins.mjs <command>
-  check   compare each pin of the install with its vendor: its hash, the newest version and known faults; fails on a wrong, old or unread one
+  check   compare each pin of the install with its vendor: its hash, the newest version and known faults; fails on a wrong or unread one, and on a fault scripts/install/accepted.tsv doesn't accept
   locks   write scripts/install/locks/ again: MarkItDown's newest packages for each system, each with its hash (needs uv)`;
 
 export const MARKITDOWN_PARTS = ["pdf", "docx", "pptx", "xlsx", "xls", "outlook"];
@@ -20,9 +20,18 @@ const PLATFORMS = {
 };
 const sameName = (name) => name.toLowerCase().replace(/[-_.]+/g, "-");
 const majorOf = (version) => version.split(".")[0];
+const FAILS = ["wrong", "unsafe", "changed", "unread"];
+const ORDER = [...FAILS, "accepted", "old", "unused", "current"];
+export const failing = (rows) => rows.filter(({ state }) => FAILS.includes(state));
+
+export function readAccepted(text = installerSource("accepted.tsv")) {
+  const rows = readTable(text);
+  for (const row of rows) if (Object.keys(row).length !== 6 || Object.values(row).some((value) => !value) || !/^\d{4}-\d{2}-\d{2}$/.test(row.read)) throw new Error(`accepted.tsv: a line without its id, package, version, system, reason or date: ${Object.values(row).join(" ")}`);
+  return rows;
+}
 
 export function lockLines(text) {
-  return text.trim().split("\n").map((line) => {
+  return text.trim().split("\n").filter((line) => line !== "").map((line) => {
     const [, name, version, hashes] = /^([^=\s]+)==(\S+)((?: --hash=sha256:[0-9a-f]{64})+)$/.exec(line) ?? [];
     if (name === undefined) throw new Error(`not a pinned package: ${line}`);
     return { name, version, hashes: hashes.match(/[0-9a-f]{64}/g) };
@@ -59,6 +68,42 @@ const outside = {
 };
 const json = async (from, address) => JSON.parse(await from.text(address));
 const pypi = (from, { name, version }) => json(from, `https://pypi.org/pypi/${name}/${version}/json`);
+const idsOf = ({ id, aliases = [] }) => [id, ...aliases];
+const shownId = (advisory) => idsOf(advisory).find((id) => id.startsWith("GHSA-")) ?? advisory.id;
+
+async function advisoriesOf(from, wanted) {
+  const { vulnerabilities } = await pypi(from, wanted);
+  if (!Array.isArray(vulnerabilities)) throw new Error("PyPI gave no list of advisories");
+  return vulnerabilities;
+}
+
+const isNewer = (one, other) => {
+  const [a, b] = [one, other].map((version) => version.split(".").map(Number));
+  const at = [...Array(Math.max(a.length, b.length)).keys()].find((index) => (a[index] ?? 0) !== (b[index] ?? 0));
+  return at !== undefined && (a[at] ?? 0) > (b[at] ?? 0);
+};
+
+async function fixedBuild(from, { name, version, system }, ids) {
+  const { releases } = await json(from, `https://pypi.org/pypi/${name}/json`);
+  const newer = Object.entries(releases).filter(([other, files]) => /^\d+(?:\.\d+)*$/.test(other) && isNewer(other, version) && files.some(({ filename, yanked }) => !yanked && fits(filename, system))).map(([other]) => other);
+  for (const other of newer) {
+    const left = (await advisoriesOf(from, { name, version: other })).flatMap(idsOf);
+    if (ids.some((id) => !left.includes(id))) return other;
+  }
+  return undefined;
+}
+
+async function checkAdvisories(from, pin, accepted) {
+  const advisories = await advisoriesOf(from, pin);
+  if (advisories.length === 0) return { state: "current" };
+  const lines = accepted.filter((line) => sameName(line.package) === sameName(pin.name) && line.system === pin.system && line.version === pin.version);
+  const fresh = advisories.filter((advisory) => !lines.some((line) => idsOf(advisory).includes(line.advisory)));
+  if (fresh.length > 0) return { state: "unsafe", why: [...new Set(fresh.map(shownId))].join(", ") };
+  const used = lines.filter((line) => advisories.some((advisory) => idsOf(advisory).includes(line.advisory)));
+  const fixed = await fixedBuild(from, pin, used.map(({ advisory }) => advisory));
+  if (fixed !== undefined) return { state: "unsafe", why: `accepted, but ${fixed} is out without it` };
+  return { state: "accepted", why: used.map(({ advisory, reason, read }) => `${advisory}, read ${read}: ${reason}`).join("; ") };
+}
 
 const releaseOf = (url) => { const [, repo, tag, file] = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\/download\/([^/]+)\/([^/]+)$/.exec(url); return { repo, tag, file: decodeURIComponent(file) }; };
 const onGithub = (published, newestFrom = (tag) => tag) => ({
@@ -100,21 +145,20 @@ async function checkTool(from, pin) {
   });
 }
 
-async function checkPackage(from, { name, version, hashes, system }) {
+async function checkPackage(from, { name, version, hashes, system }, accepted) {
   const what = { what: `${name} ${system}`, pinned: version };
   return tried(what, async () => {
-    const { urls, vulnerabilities = [] } = await pypi(from, { name, version });
+    const { urls } = await pypi(from, { name, version });
     const files = urls.filter(({ digests }) => hashes.includes(digests.sha256));
     if (files.length !== hashes.length) return { ...what, state: "wrong", why: "PyPI has no file with this hash" };
     if (files.some(({ yanked }) => yanked)) return { ...what, state: "wrong", why: "its author took this version back" };
     if (!files.some(({ filename }) => fits(filename, system))) return { ...what, state: "wrong", why: "no file fits this system" };
-    if (vulnerabilities.length > 0) return { ...what, state: "unsafe", why: vulnerabilities.map(({ id }) => id).join(", ") };
-    return { ...what, state: "current" };
+    return { ...what, ...await checkAdvisories(from, { name, version, system }, accepted) };
   });
 }
 
-async function checkLock(from, system, lines) {
-  const rows = await Promise.all(lines.map((line) => checkPackage(from, { ...line, system })));
+async function checkLock(from, system, lines, accepted) {
+  const rows = await Promise.all(lines.map((line) => checkPackage(from, { ...line, system }, accepted)));
   const newest = await tried({ what: `MarkItDown's packages ${system}`, pinned: "" }, async () => new Map((await from.resolved(system)).map(({ name, version }) => [sameName(name), version])));
   if (!(newest instanceof Map)) return [...rows, newest];
   const names = new Set(lines.map(({ name }) => sameName(name)));
@@ -130,7 +174,8 @@ async function checkNpm(from, lock) {
   const used = Object.entries(lock.packages).filter(([path, entry]) => path !== "" && entry.dev !== true).map(([path, { version }]) => ({ name: path.split("node_modules/").at(-1), version }));
   return tried({ what: "the packages brain uses", pinned: "" }, async () => {
     const outdated = from.npm(["outdated", "--all", "--package-lock-only", "--omit=dev"]);
-    const { vulnerabilities = {} } = from.npm(["audit", "--omit=dev", "--package-lock-only"]);
+    const { vulnerabilities } = from.npm(["audit", "--omit=dev", "--package-lock-only"]);
+    if (outdated.error !== undefined || vulnerabilities === undefined) throw new Error("npm gave no list of versions or advisories");
     return used.map(({ name, version }) => {
       const wanted = [outdated[name] ?? []].flat()[0]?.wanted ?? version;
       const what = { what: `${name} (npm)`, pinned: version, newest: wanted };
@@ -140,13 +185,23 @@ async function checkNpm(from, lock) {
   });
 }
 
-export async function checkPins({ from = outside, pins = readPins(), locks = readLocks(), lock = readLock() } = {}) {
+function checkAccepted(accepted, locks, rows) {
+  return accepted.flatMap(({ advisory, package: name, version, system }) => {
+    const pinned = lockLines(locks[system] ?? "").find((line) => sameName(line.name) === sameName(name))?.version ?? "none";
+    const what = { what: `${advisory} for ${name} ${system}`, pinned: version };
+    if (pinned !== version) return [{ ...what, state: "changed", why: `accepted for this version, and the pinned one is ${pinned}: read it again` }];
+    const found = rows.find((row) => sameName(row.what) === sameName(`${name} ${system}`));
+    return found?.state === "current" || found?.state === "old" || (found?.state === "accepted" && !found.why.includes(advisory)) ? [{ ...what, state: "unused", why: "no longer names this version: take the line out" }] : [];
+  });
+}
+
+export async function checkPins({ from = outside, pins = readPins(), locks = readLocks(), lock = readLock(), accepted = readAccepted() } = {}) {
   const rows = await Promise.all([
     ...pins.map((pin) => checkTool(from, pin)),
-    ...Object.entries(locks).map(([system, text]) => checkLock(from, system, lockLines(text))),
+    ...Object.entries(locks).map(([system, text]) => checkLock(from, system, lockLines(text), accepted)),
     checkNpm(from, lock),
   ]);
-  return rows.flat();
+  return [...rows.flat(), ...checkAccepted(accepted, locks, rows.flat())];
 }
 
 export async function lockFor(system, from = outside) {
@@ -160,9 +215,10 @@ export async function lockFor(system, from = outside) {
 }
 
 export function report(rows) {
-  const bad = rows.filter(({ state }) => state !== "current");
   const line = ({ what, pinned, newest = "", state, why }) => `${state.padEnd(8)} ${what}: ${pinned}${newest === "" || newest === pinned ? "" : `, newest ${newest}`}${why === undefined ? "" : ` (${why})`}`;
-  return `${[...bad, ...rows.filter((row) => !bad.includes(row))].map(line).join("\n")}\n${rows.length - bad.length} current, ${bad.length} to look at\n`;
+  const sorted = ORDER.flatMap((state) => rows.filter((row) => row.state === state));
+  const count = (state) => rows.filter((row) => row.state === state).length;
+  return `${sorted.map(line).join("\n")}\n${count("current")} current, ${count("old")} old, ${count("accepted")} accepted, ${failing(rows).length} to repair\n`;
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -171,7 +227,7 @@ if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(p
   else if (asked === "check") {
     const rows = await checkPins();
     process.stdout.write(report(rows));
-    if (rows.some(({ state }) => state !== "current")) process.exitCode = 1;
+    if (failing(rows).length > 0) process.exitCode = 1;
   } else {
     for (const system of Object.values(SYSTEMS).flat()) {
       const text = await lockFor(system);
