@@ -2,6 +2,7 @@ import { extname } from "node:path";
 
 import { compareCodePoints } from "./notes.ts";
 import { VERSION_WORDS } from "./spanish.ts";
+import { staysEnglish } from "../text/language.ts";
 
 export interface NamedFile { path: string; modified: number }
 export interface Version { older_than: string; sure: boolean }
@@ -15,7 +16,7 @@ const anyOf = (words: readonly string[]) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${
 const OLD = anyOf(VERSION_WORDS.old);
 const DRAFT = anyOf(VERSION_WORDS.draft);
 const FINAL = anyOf(VERSION_WORDS.final);
-const COPY = anyOf(VERSION_WORDS.copy.map((copy) => `${copy}(?: of| de)?`));
+const COPY = anyOf(VERSION_WORDS.copy.map((copy) => staysEnglish(`${copy}(?: of| de)?`)));
 
 const DRAFT_STAGE = 0;
 const PLAIN_STAGE = 1;
