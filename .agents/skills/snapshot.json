@@ -187,13 +187,18 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "cae90d092cd68a17eda7489a62a08127c77c691f16a8d1f86490ad0fa70fcd6a",
-          "bytes": 28510
+          "sha256": "c72bfaeb87792cef6033317c84c7e7b6b036efdd88cf74f8bd5f1a7a3805fdc7",
+          "bytes": 28862
         },
         {
           "path": "references/checked.md",
           "sha256": "c49899c8692f3ba3adfa1ec48f5697cc873e73ccc1e67028cba7c2ad12beb3cc",
           "bytes": 15234
+        },
+        {
+          "path": "references/choosing.md",
+          "sha256": "af7da13db86b951da8450275026e5da02f97ce5c1c5e987bc5e486ea2707812b",
+          "bytes": 9141
         },
         {
           "path": "references/cli-inputs.md",
@@ -257,8 +262,8 @@
         },
         {
           "path": "references/sources.md",
-          "sha256": "28df8000ea24e6e71c19cc9b3bbd1a6eb714e3d7b5503408eb563a9366f3d94a",
-          "bytes": 36692
+          "sha256": "4fe70e587942c5150bd32ad55a96fae3684d4a070d44ff22fe9a7a5f7c257910",
+          "bytes": 36792
         },
         {
           "path": "references/task-document.md",
