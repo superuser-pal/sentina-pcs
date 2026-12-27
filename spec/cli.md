@@ -55,11 +55,12 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | "what runs on its own?", "pause my brain", "resume", "skip it" (0.20.0, 0112 §5, 0123 §7) | setup's step 8 and the skills' "Run on a schedule" sections | `schedule show`, `schedule pause`, `schedule resume`, `schedule dismiss`; the entry runs `run-due` (§5.21.1) |
 | "test my schedule", "sign my schedule in" (0.23.0, CC-600) | "schedule my brain" and setup's step 8, at the end of every install | `schedule test` (§5.21.12); `schedule sign-in` in the user's own terminal (§5.21.11) |
 | "what did the last run change?" (0.22.0, 0144 §7) | the skills' "Run on a schedule" sections (the skill's words are 0.22.0's fork release's) | `schedule show --run last` (§5.21.10) |
+| "what did my weekly reviews cost?" (0.25.0, 0188 §7) | brain-catch-up's schedule reference | `schedule show` (§5.21.14) |
 | "show my brain in the status line", "remove it" (0.20.0, 0112 §6) | setup (setup.md §7 item 14), or any session in the brain | `status-line on`, `status-line off` |
 | "report this problem" (0.20.0, 0112 §14) | the session | `problem-report`, then `gh issue create` (§5.43) |
 | "bring in my emails labelled For the brain", "pull what I tagged" (0.20.0, 0123 §2, 0125 §1 and §2) | the session, at its catch-up or on request (capture-and-review §14.4; the skills' words are CC-381's) | `switch check`, `switch on`, `pull rule`, `pull plan`, `pull record`, and the ingest's calls (`note new` takes the keys out, §5.5) |
 | "make my context pack for ChatGPT", "… for Claude" (0.20.0, 0142 §5.1) | the session (the skill's words are CC-381's) | `pack` (§5.48) |
-| "show my key layer" (0.21.0, 0116 §4) | the session (the skill's words are CC-527's) | `recall --key-layer` (§5.55) |
+| "show my key context", or "show my key layer" (0.21.0, 0116 §4; 0188 §3) | the session (the skill's words are CC-527's) | `recall --key-layer` (§5.55) |
 | "review my memories" (0.23.0, 0172; [memory.md](memory.md) §6.5) | the session in the brain (brain-query's references/memory.md) | `memory review`, then `memory retire`, `memory keep` or `memory review-on` for each answer (§5.58) |
 | "audit my knowledge" (0.23.0, 0123 §8; [knowledge-upkeep.md](knowledge-upkeep.md) §4) | the session (brain-reflect's references/audit.md) | `audit questions read`, `query`, `reflect`, `repo health`, `audit repos`, `audit questions write` (§5.60) |
 | a checked draft, a split (0.23.0, 0123 §8; knowledge-upkeep.md §1.1, §2) | skills `brain-weekly-review` and `brain-reflect` | `weekly mark-checked`, `weekly checked` (§5.34); `proposal new` with a `split_note`, `apply` (§5.6, §5.7) |
@@ -279,6 +280,8 @@ Failure:
 
 **`CAPTURES_UNREADABLE` is a warning, not an error** (0.21.0): `status`, when the folder of the captures from Claude Desktop is there and can't be read. `captures.waiting` is then `null`, never 0 ([status](cli/status.md), §5.54.6).
 
+**`LOG_UNREADABLE` is also a warning** (0.25.0), from `status`: a month file of the log can't be read (`path`), so no setup step recorded up to then counts as done ([status](cli/status.md)). `log find` still stops on it.
+
 **`TASK_ORPHANED` and `SENDS_UNREADABLE` are warnings, not errors** (0.22.0): `TASK_ORPHANED`, from `sync publish --tasks` and `sync sends`, names a kept task whose note was never saved (`id` its note's id; §5.14.17); `SENDS_UNREADABLE`, from `status`, says the send list `_runs/sends.json` is there and can't be read, so `kept_tasks.orphaned` is `null`, never `[]` ([status](cli/status.md)).
 
 Batch commands (`note new`, `proposal new`, `apply`, `sync apply`) also report **per-item** results with their own `reason` codes, listed under each command.
@@ -330,7 +333,7 @@ Write commands append to `log/<YYYY-MM>.md` (month of `--now`), creating it with
 - <timestamp> <op> <id> "<title>"[ <key>=<value>]…
 ```
 
-`"` and `\` in titles are escaped with `\`, and CR and LF become `\r` and `\n`, so every entry is exactly one line. Values with spaces, quotes, backslashes or line breaks are quoted and escaped the same way. The file is created exclusively with its header, then lines are appended; an unreadable log is an error, never a reason to start the file over. Ops written by the CLI (`correct`, a correction sync applied up to 0.15.x, is history): `init`, `note-new`, `proposal-new`, `apply`, `sync-create`, `sync-update`, `upgrade`, `repo-add`, `repo-record`, `full-text` (before 0.6.0), `modules`, `report-new`, `report-refresh`, `report-fix`, `question-drop`, `sync-question` (the 0.16.0 read-back of Questions · Status, up to 0.21.x), `assistant-dismiss`, `weekly-corrections` (0.15.0, §5.34). Skills add their own (`ingest`, `publish`, `catch-up`, `query`, `assistant`, `reflect`, `setup`; from 0.17.0 `minutes-written` and `meeting-file`, which `minutes check` and `minutes row` read, §5.36, §5.37; `weekly` is written by `brain weekly record`, weekly-review.md §9.2) with `brain log` (§5.11). `setup` lines are setup.md §4.1's, and `brain status` reads them (§5.2). `index` and `views` do not log.
+`"` and `\` in titles are escaped with `\`, and CR and LF become `\r` and `\n`, so every entry is exactly one line. Values with spaces, quotes, backslashes or line breaks are quoted and escaped the same way. The file is created exclusively with its header, then lines are appended; an unreadable log is an error, never a reason to start the file over. Ops written by the CLI (`correct`, a correction sync applied up to 0.15.x, is history): `init`, `note-new`, `proposal-new`, `apply`, `sync-create`, `sync-update`, `upgrade`, `repo-add`, `repo-record`, `full-text` (before 0.6.0), `modules`, `report-new`, `report-refresh`, `report-fix`, `question-drop`, `sync-question` (the 0.16.0 read-back of Questions · Status, up to 0.21.x), `assistant-dismiss`, `weekly-corrections` (0.15.0, §5.34). Skills add their own (`ingest`, `publish`, `catch-up`, `query`, `assistant`, `reflect`, `setup`; from 0.25.0 `notion-read` (§5.11); from 0.17.0 `minutes-written` and `meeting-file`, which `minutes check` and `minutes row` read, §5.36, §5.37; `weekly` is written by `brain weekly record`, weekly-review.md §9.2) with `brain log` (§5.11). `setup` lines are setup.md §4.1's, and `brain status` reads them (§5.2). `index` and `views` do not log.
 
 **The clean-up lines (0.17.0, weekly-review.md §15, §5.38).** Each mechanical item applied alone logs `tidy <proposal id> "<title>" tidy=<pair_half|moved_link|repeated_value|exact_duplicate|stale_draft>` in its own commit; an undo logs `tidy-undo <proposal id> "<title>" restored=<n>`; `cleanup ticks` logs `weekly-ticks - week=<YYYY-Www> applied=<n> declined=<n> open=<n> stale=<n> waiting=<n> undone=<n> skipped=<n>`.
 
@@ -777,6 +780,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.21.11 | `brain schedule sign-in`: the scheduled sign-in in one guided command | [schedule.md](cli/schedule.md) |
 | 5.21.12 | `brain schedule test`: a test run, through the scheduler | [schedule.md](cli/schedule.md) |
 | 5.21.13 | A model per job, the daily cost, and the offer | [schedule.md](cli/schedule.md) |
+| 5.21.14 | What each scheduled weekly review cost | [schedule.md](cli/schedule.md) |
 | 5.22 | `brain source extract-plan` | [source-extract-plan.md](cli/source-extract-plan.md) |
 | 5.23 | `brain source extract` | [source-extract.md](cli/source-extract.md) |
 | 5.24 | `brain recover` | [recover.md](cli/recover.md) |

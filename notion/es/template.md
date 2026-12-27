@@ -78,7 +78,7 @@ Skills also has a description, the only database that has one:
 |---|---|
 | Save reusable instructions that agents can apply across your workspace. | Guarda instrucciones reutilizables que los agentes pueden usar en todo tu espacio de trabajo. |
 
-Skills keeps its English name (the author, 2026-12-27). The ordinary word stays «habilidad».
+Skills keeps its English name (the author, 2026-12-27), and the ordinary word is «skill» too, feminine: «la skill», «las skills» (decision 0188 §9).
 
 **Read back:** both names of each database; its id and its property ids are the ones saved; the description of Skills.
 
@@ -426,12 +426,12 @@ The opening paragraph and the eight to-dos of [docs/notion-space-design.md](../.
 
 > Haz esto una vez, en orden. Al duplicar esta plantilla se copiaron sus páginas y sus bases de datos, no un Notion Brain Assistant que ya funcione: aquí creas el tuyo y lo conectas. «Tu página principal» es la página en la que está esta («Segundo Cerebro», si no le cambiaste el nombre).
 >
-> - [ ] **Comprueba tu plan.** Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion con créditos de Notion. Sin créditos, sáltate los puntos 2 a 6 y el 8 (los botones no funcionan en tu plan): haz el punto 7 y después pídele a Claude Code o Codex una habilidad por su nombre, por ejemplo «prepara mi reunión de las 3» o «refina esa captura».
+> - [ ] **Comprueba tu plan.** Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion con créditos de Notion. Sin créditos, sáltate los puntos 2 a 6 y el 8 (los botones no funcionan en tu plan): haz el punto 7 y después pídele a Claude Code o Codex una skill por su nombre, por ejemplo «prepara mi reunión de las 3» o «refina esa captura».
 > - [ ] **Crea tu propio Notion Brain Assistant.** Al duplicar esta plantilla no recibes un agente configurado. En la barra lateral de Notion: Agentes → agente personalizado nuevo, con el nombre **Notion Brain Assistant** y sin disparadores. ¿Ya creaste uno que responde en su chat, quizá todavía con el nombre Brain Assistant? Quédate con él y no crees otro: ponle el nombre **Notion Brain Assistant**, comprueba los puntos 3 a 6 y haz el punto 8.
-> - [ ] **Dale acceso.** En la configuración del agente, en Herramientas y acceso, añade solo la página **Datos del cerebro** (está en tu página principal), la página **Cómo funciona** y la base de datos **Skills** (las dos enlazadas desde Sistema, en tu página principal). En el selector, cada resultado muestra la página en la que está: elige solo los que están dentro de tu página principal y, si alguno no lo muestra, pega el enlace de la página (ábrela desde tu página principal, ••• → Copiar enlace). Deja desactivado el acceso a las páginas compartidas con todos. El permiso de edición hace falta solo en Reuniones, Bandeja de entrada y Documentos, y en Tareas, Proyectos, Objetivos y Resultados clave para las propiedades que cambia después de tu sí (todas en Datos del cerebro; las que tenga tu espacio); en lo demás basta con ver. Una mención en las instrucciones no da acceso: solo lo da Herramientas y acceso. El agente usa las habilidades de la base de datos Skills que tenga en Herramientas y acceso, así que deja ahí solo una: la que está dentro de tu página principal.
+> - [ ] **Dale acceso.** En la configuración del agente, en Herramientas y acceso, añade solo la página **Datos del cerebro** (está en tu página principal), la página **Cómo funciona** y la base de datos **Skills** (las dos enlazadas desde Sistema, en tu página principal). En el selector, cada resultado muestra la página en la que está: elige solo los que están dentro de tu página principal y, si alguno no lo muestra, pega el enlace de la página (ábrela desde tu página principal, ••• → Copiar enlace). Deja desactivado el acceso a las páginas compartidas con todos. El permiso de edición hace falta solo en Reuniones, Bandeja de entrada y Documentos, y en Tareas, Proyectos, Objetivos y Resultados clave para las propiedades que cambia después de tu sí (todas en Datos del cerebro; las que tenga tu espacio); en lo demás basta con ver. Una mención en las instrucciones no da acceso: solo lo da Herramientas y acceso. El agente usa las skills de la base de datos Skills que tenga en Herramientas y acceso, así que deja ahí una sola base de datos Skills: la que está dentro de tu página principal.
 > - [ ] **Pega sus instrucciones y cambia las menciones.** Copia las Instrucciones de la página de configuración de Notion Brain Assistant y pégalas en las instrucciones del agente. Cambia cada [@Datos del cerebro] y cada [@Cómo funciona] por una mención con @ de esa página, la que está dentro de tu página principal.
-> - [ ] **Comprueba las menciones de sus habilidades.** Abre cada página de **Skills** (enlazada desde Sistema, en tu página principal). Cada mención de Datos del cerebro o de Cómo funciona tiene que abrir la página que está dentro de tu página principal. Cambia la que abra la página de otro espacio, o una que no puedas abrir.
-> - [ ] **Elige tu agente en los tres botones.** **Refinar captura** está en Bandeja de entrada; **Redactar** y **Actualizar reporte** están en Documentos (las dos bases de datos están en Datos del cerebro, en tu página principal). Para cada uno, abre la base de datos como página completa → ••• → Propiedades → el botón, y en **Enviar mensaje a** elige tu propio Notion Brain Assistant. Deja el mensaje como está: el nombre de la habilidad, su «Lo confirmo» y su @Esta página. El agente que eliges es quien recibe el mensaje; @Esta página dice de qué página trata. Uno nunca reemplaza al otro.
+> - [ ] **Comprueba las menciones de sus skills.** Abre cada página de **Skills** (enlazada desde Sistema, en tu página principal). Cada mención de Datos del cerebro o de Cómo funciona tiene que abrir la página que está dentro de tu página principal. Cambia la que abra la página de otro espacio, o una que no puedas abrir.
+> - [ ] **Elige tu agente en los tres botones.** **Refinar captura** está en Bandeja de entrada; **Redactar** y **Actualizar reporte** están en Documentos (las dos bases de datos están en Datos del cerebro, en tu página principal). Para cada uno, abre la base de datos como página completa → ••• → Propiedades → el botón, y en **Enviar mensaje a** elige tu propio Notion Brain Assistant. Deja el mensaje como está: el nombre de la skill, su «Lo confirmo» y su @Esta página. El agente que eliges es quien recibe el mensaje; @Esta página dice de qué página trata. Uno nunca reemplaza al otro.
 > - [ ] **Configura tu cerebro.** Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro» para conectarlo y llenarlo. ¿Todavía no tienes esa carpeta? Instala antes Ultimate Brain: la guía de instalación muestra todos los pasos (en inglés).
 > - [ ] **Ejecuta Hoy y comprueba los botones.** En el chat de Notion Brain Assistant, escribe **Ejecuta Hoy** (por su nombre, no /Hoy). Después, cuando la configuración te lo pida, haz clic en cada botón en la página de prueba que crea para él. Notion Brain Assistant está preparado cuando la configuración registra estas comprobaciones: marcar esta casilla no es la comprobación.
 
@@ -556,7 +556,7 @@ Then the **Keep** button (B1), and this one:
 Its message, whole. Then delete `@Esta página` and type `@` in its place, and pick the current page:
 
 ```text
-Ejecuta tu habilidad Refinar captura en esta página de la Bandeja de entrada: @Esta página. Lo confirmo: reemplaza el texto que hay debajo del título por el nuevo, como dice la habilidad. No cambies el título, el Estado del cerebro ni ninguna propiedad.
+Ejecuta tu skill Refinar captura en esta página de la Bandeja de entrada: @Esta página. Lo confirmo: reemplaza el texto que hay debajo del título por el nuevo, como dice la skill. No cambies el título, el Estado del cerebro ni ninguna propiedad.
 ```
 
 ### B3 · Documentos
@@ -580,13 +580,13 @@ Three buttons:
 The messages of the last two, each with `@Esta página` replaced as in B2. Redactar:
 
 ```text
-Ejecuta tu habilidad Redactar en esta página de Documentos: @Esta página. Lo confirmo: hazlo como dice la habilidad. No cambies ninguna propiedad ni ninguna otra página.
+Ejecuta tu skill Redactar en esta página de Documentos: @Esta página. Lo confirmo: hazlo como dice la skill. No cambies ninguna propiedad ni ninguna otra página.
 ```
 
 Actualizar reporte:
 
 ```text
-Ejecuta tu habilidad Actualizar reporte en este reporte: @Esta página. Lo confirmo: añade o reemplaza el desplegable Actualización propuesta como dice la habilidad. No cambies el texto del reporte que está fuera de él, ni ninguna propiedad.
+Ejecuta tu skill Actualizar reporte en este reporte: @Esta página. Lo confirmo: añade o reemplaza el desplegable Actualización propuesta como dice la skill. No cambies el texto del reporte que está fuera de él, ni ninguna propiedad.
 ```
 
 ### B4 · Tareas

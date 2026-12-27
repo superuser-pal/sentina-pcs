@@ -105,7 +105,7 @@ test("a skill you changed stops the upgrade in Spanish, and keeping it as yours 
   for (const tree of [".agents/skills", ".claude/skills"]) await writeFile(join(w.target, tree, SKILL), `${await readFile(join(w.target, tree, SKILL), "utf8")}Mine.\n`);
   git(w.target, "add", "-A");
   const refused = await w.run("skills", "check");
-  assert.match(refused.stderr, /El cerebro detuvo este commit: cambia una habilidad[^]*brain skills own brain-query[^]*di «reporta este problema»/);
+  assert.match(refused.stderr, /El cerebro detuvo este commit: cambia una skill[^]*brain skills own brain-query[^]*di «reporta este problema»/);
   w.commit();
   const stopped = await w.run("upgrade");
   assert.equal(stopped.code, 5);

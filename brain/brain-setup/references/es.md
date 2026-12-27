@@ -279,7 +279,7 @@ Yo: Gracias, eso es todo por esta semana.
 
 - "Does this space already have" → ¿Ya creaste en este espacio un Notion Brain Assistant (antes de la 0.17.0 se llamaba Brain Assistant) que responde en su chat?
 - "Add **Brain Data**" → Añade **Datos del cerebro**, **Cómo funciona** y **Skills**, las que están dentro de <top page>, y nada más. En el selector, cada resultado muestra la página en la que está: elige solo los que están dentro de <top page> y, si alguno no lo muestra, pega el enlace de la página.
-- "The agent runs the skills" → El agente usa las habilidades de la base de datos Skills que tenga en Herramientas y acceso, así que deja ahí solo una: la que está dentro de tu página principal.
+- "The agent runs the skills" → El agente usa las skills de la base de datos Skills que tenga en Herramientas y acceso, así que deja ahí una sola base de datos Skills: la que está dentro de tu página principal.
 
 ### The checks
 
@@ -489,12 +489,12 @@ The setup report stays in English: it goes to the product's repository, which ot
 
 ### A commit that is refused (`SKILL_EDITED`)
 
-- "That changes brain-catch-up" → Eso cambia brain-catch-up, una habilidad de Ultimate Brain. ¿Lo conservo como versión tuya o descarto el cambio?
+- "That changes brain-catch-up" → Eso cambia brain-catch-up, una skill de Ultimate Brain. ¿Lo conservo como versión tuya o descarto el cambio?
 
 ### An upgrade that stops (`UPGRADE_NEEDS_YOU`)
 
 - "You changed <skill>." → Cambiaste <skill>.
 - "The product no longer has" → El producto ya no tiene <skill>, y tú la cambiaste.
-- "This release has a skill" → Esta versión trae una habilidad que se llama <skill>, y tú tienes otra con el mismo nombre.
+- "This release has a skill" → Esta versión trae una skill que se llama <skill>, y tú tienes otra con el mismo nombre.
 - "You changed the brain's writing rules." → Cambiaste las reglas de escritura del cerebro.
 - "Your <skill or Factory>" → Tu <skill or Factory> usa un nombre que esta versión cambió

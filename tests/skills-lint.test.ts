@@ -145,6 +145,6 @@ test("in a Spanish brain the findings stay English, and the same trouble with th
   assert.deepEqual(new Set(english.issues.map((issue) => issue.rule)), new Set(["skills-incompatible", "skill-duplicate"]));
   assert.deepEqual(spanish.issues, english.issues);
   assert.match(english.warning.message, /^This brain's skills \(ultimate-brain-skills 1\.0\.0\) need /);
-  assert.match(spanish.warning.message, /^Las habilidades de este cerebro /);
+  assert.match(spanish.warning.message, /^Las skills de este cerebro /);
   assert.equal(spanish.warning.fingerprint, english.warning.fingerprint);
 });
