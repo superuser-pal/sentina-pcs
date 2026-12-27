@@ -125,6 +125,8 @@ test("the word list for the agent is what words.ts gives, and brain-query links 
 const EARLIER_PHRASES = [
   "elige mi carpeta de entrada", "deja que mi … se ejecute según el horario", "qué necesita mi decisión", "muestra mi capa clave",
   "aplica las migraciones de Notion", "continúa la migración de Notion …", "deshaz la migración de Notion …",
+  "show my key layer", "revisa mis habilidades", "haz mía la habilidad …",
+  "explícamelo otra vez",
 ];
 
 test("every earlier phrase the user may still say is kept: a new one is added here, and none is lost", () => {

@@ -13,7 +13,7 @@ import { scanNotes, type Note } from "./notes.ts";
 import { notionTokenStatus } from "./notion-token.ts";
 import { packsOf } from "./pack.ts";
 import { expandPath, linkedRepos, workTreeTop } from "./repos.ts";
-import { logLinesOf, unattendedRuns } from "./runs.ts";
+import { readLog, unattendedRuns, type LogRead } from "./runs.ts";
 import { scheduleFacts, type ScheduleFacts } from "./schedule-status.ts";
 import { changedSecretScanHook } from "./secret-scan.ts";
 import type { SecureStore } from "./secure-store.ts";
@@ -43,6 +43,7 @@ export interface AttentionContext {
   schedule?: ScheduleFacts;
   version?: VersionResult;
   notes?: readonly Note[];
+  log?: LogRead;
   dropFolder?: DropFolderFacts | null;
   repos?: ReadonlyArray<{ name: string; path: string; found: boolean }>;
 }
@@ -82,7 +83,7 @@ export async function collectAttention(context: AttentionContext): Promise<Colle
   const skills = context.skills ?? statusSkills(root, installedProduct(), homeOf(env));
   const schedule = context.schedule ?? await scheduleFacts(root, config, env, home, now, context.store, context.host);
   const backup = await backupFacts(root, branch.branch);
-  const setupLines = await logLinesOf(root, "setup");
+  const log = context.log ?? await readLog(root);
   const attempt = await weeklyAttempt(root);
   const unfinished = attempt !== null && now.getTime() - Date.parse(attempt.started) > 2 * 3_600_000 ? attempt : null;
   const dropFolder = context.dropFolder === undefined ? await dropFolderFacts(root, home, env) : context.dropFolder;
@@ -95,7 +96,7 @@ export async function collectAttention(context: AttentionContext): Promise<Colle
     ...(context.host === undefined ? {} : { host: context.host }),
     branchWarning: branch.warning,
     backup,
-    setupFinished: backup !== null && backup.upstream === null && setupFinished(config, setupLines, notes),
+    setupFinished: backup !== null && backup.upstream === null && setupFinished(config, log, notes),
     suppressionProblems,
     oldTextInNotion: suppressionProblems > 0 ? [] : oldTextInNotion(Workspace.of({ root, config }, notes)),
     skills,
@@ -112,7 +113,7 @@ export async function collectAttention(context: AttentionContext): Promise<Colle
     dropFolder,
     orphanedTasks: modulesOf(config).tasks ? await orphanedTasks(root, async (id) => noteIds.has(id), now) : [],
     modules: modulesOf(config) as unknown as Record<string, boolean>,
-    prerequisites: prerequisitesOf(setupLines),
+    prerequisites: prerequisitesOf(log.lines.filter((line) => line.op === "setup")),
     briefs: briefsNotWritten(notes),
     notionToken: await notionTokenStatus(root, config, context.store, env),
   };

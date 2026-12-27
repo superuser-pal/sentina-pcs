@@ -55,7 +55,7 @@ test("setup's guide offers the two slots on a Mac and on Windows, with Claude Co
   assert.match(item, /open Claude Code there once only when it isn't, or when it can't tell/);
   for (const command of ["claude setup-token", "brain schedule token set", "brain schedule token remove"]) assert.ok(item.includes(command), command);
   assert.match(item, /`brain schedule remove --here`/);
-  assert.match(setup, /\| 8 \| The schedule \| Keep, change or decline two times/);
+  assert.match(section(setup, "### After the six steps", "\n### "), /\*\*The schedule:\*\* a catch-up every day and the weekly review every Monday[^\n]*It needs Claude Code/);
   assert.match(setup, /### The schedule didn't install \(`schedule-not-loaded`\)/);
   const uninstall = section(setup, "## Uninstalling", "\n## ");
   assert.match(uninstall, /Task Scheduler tasks named `eu\.ultimate-brain\.\*`/);

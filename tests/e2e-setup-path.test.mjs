@@ -1,12 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { runCli } from "../src/cli.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { placeholderDatabases } from "../eval/reference-brain/link.mjs";
+import { placeholderPage } from "../eval/reference-brain/ids.mjs";
+import { createGuard } from "../eval/guard/guard.mjs";
+import { madeUpNotion } from "../eval/notion-trial/lib/made-up.mjs";
+import { setupCopySpace } from "../eval/e2e/lib/scenario-parts.mjs";
+import { loadSetupCopy } from "../eval/e2e/lib/space.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { CAPTURE, identityEnv, NEEDS_NOTION, NOT_IN_CI, SETUP_STEPS, setupFolders, setupPath, stopAndResume, walkSetup } from "../eval/e2e/lib/setup-path.mjs";
 import { runOk } from "../eval/e2e/lib/verdict.mjs";
@@ -73,9 +78,12 @@ test("the connect step's writes are taken for every database the test space has 
   const space = { databases: placeholderDatabases(), templateVersion: "0033", reach: async () => true };
   const { path } = make({ space })();
   await path.acts.configure();
+  await path.acts.map();
   await path.acts.connect();
   assert.deepEqual(failing(await path.checks.connect()), []);
-  assert.equal((await path.status()).setup.next, "owner_person");
+  const { steps, next } = (await path.status()).setup;
+  assert.equal(next, "notion");
+  assert.deepEqual(steps.find(({ step }) => step === "notion").open, ["map-shown"], "storing ids shows no map: only a session that read it back says so");
 });
 
 test("stopped after each step and resumed, setup ends with one note, one declined schedule, nothing scheduled and one declined report", async () => {
@@ -96,7 +104,7 @@ test("a capture sent again on resume is refused by its id, so no second note is 
   assert.deepEqual(failing(await path.checks.capture()), []);
 });
 
-test("a scenario that returns no checks still fails, and setup's two scenarios share one judge with no model", () => {
+test("a scenario that returns no checks still fails, and setup's two scenarios have no model", () => {
   assert.equal(runOk({ checks: [] }), false);
   assert.equal(runOk({ checks: [], session: { private_text: [], isolation: { problems: [] } } }), false);
   const list = scenarios();
@@ -107,5 +115,42 @@ test("a scenario that returns no checks still fails, and setup's two scenarios s
   assert.ok(!setup.setupCopy, "the ordinary run proves setup without a copy");
   assert.equal(copy.run, "none");
   assert.ok(copy.setupCopy, "the copy runs only with --setup-copy (0118 §7)");
-  assert.equal(copy.judge, setup.judge);
+});
+
+const kept = { root: placeholderPage("root"), databases: placeholderDatabases() };
+const fresh = { root: placeholderPage("copy-root"), databases: Object.fromEntries(Object.keys(kept.databases).map((key) => [key, placeholderPage(`copy:${key}`)])) };
+
+function twoSpaces() {
+  const [one, two] = [kept, fresh].map((space) => madeUpNotion({ records: { rows: [] }, databases: space.databases, edited: "2026-12-01T00:00:00Z", root: space.root }));
+  return async (...call) => { const first = await one.fetchImpl(...call); return first.status === 404 ? two.fetchImpl(...call) : first; };
+}
+
+async function connectedTo(databases) {
+  const guard = createGuard({ root: fresh.root, token: "made-up", fetchImpl: twoSpaces(), base: "https://notion.test/v1", pause: 0 });
+  const space = setupCopySpace({ ctx: { state: kept }, copy: { ...fresh, databases, templateVersion: "0034", guard } });
+  const { path } = make({ space })();
+  await path.acts.configure();
+  await path.acts.connect();
+  return failing(await path.checks.connect());
+}
+
+test("setup's copy connects to the copy's own databases, and one stored database of the kept test space fails it (0118 §7)", async () => {
+  assert.deepEqual(await connectedTo(fresh.databases), []);
+  const count = Object.keys(kept.databases).length;
+  assert.deepEqual(await connectedTo({ ...fresh.databases, inbox: kept.databases.inbox }), [
+    "no stored database is the kept test space's (inbox)", `the existing connection reaches each stored database (${count - 1} of ${count})`]);
+  assert.match((await connectedTo({ ...fresh.databases, tasks: kept.databases.tasks.replaceAll("-", "") }))[0], /kept test space's \(tasks\)/);
+});
+
+test("the copy's state folder is refused when it is missing, or names the kept test space or one of its databases", () => {
+  const folder = mkdtempSync(join(tmpdir(), "ub-copy-state-"));
+  roots.push(folder);
+  assert.throws(() => loadSetupCopy(folder, kept), /^Error: refused: .* is not the state folder of a fresh copy of the template .*--find/);
+  const write = ({ root, databases }) => { writeFileSync(join(folder, "space.json"), JSON.stringify({ root })); writeFileSync(join(folder, "databases.json"), JSON.stringify(databases)); };
+  write(fresh);
+  assert.deepEqual(loadSetupCopy(folder, kept), fresh);
+  for (const wrong of [kept, { ...fresh, root: kept.root.replaceAll("-", "") }, { ...fresh, databases: { ...fresh.databases, areas: kept.databases.areas } }]) {
+    write(wrong);
+    assert.throws(() => loadSetupCopy(folder, kept), /^Error: refused: .* names the kept test space/);
+  }
 });

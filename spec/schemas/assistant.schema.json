@@ -438,6 +438,21 @@
               }
             }
           }
+        },
+        "not_read": {
+          "description": "The parts of a live read that couldn't be read, so their field is left out or, for links, cut (0.25.0, spec/weekly-review.md §3.1). Read by brain weekly plan. Optional, live only.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "checks",
+              "meetings",
+              "goals",
+              "databases",
+              "links"
+            ]
+          }
         }
       },
       "allOf": [
@@ -495,6 +510,11 @@
                 {
                   "required": [
                     "databases"
+                  ]
+                },
+                {
+                  "required": [
+                    "not_read"
                   ]
                 }
               ]

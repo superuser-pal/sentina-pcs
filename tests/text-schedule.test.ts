@@ -19,7 +19,7 @@ import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { inLanguage, LANGUAGES, type Language } from "../src/text/language.ts";
 import * as said from "../src/text/schedule.ts";
-import { attentionTexts } from "../src/text/status.ts";
+import { ackTexts, attentionTexts } from "../src/text/status.ts";
 import { PHRASES } from "../src/text/words.ts";
 import { brain, fixtureCopy, testPackageRoot } from "./helpers.ts";
 
@@ -262,6 +262,9 @@ test("a refused sign-in names the same step in status and in the schedule's test
     assert.equal((await cli(w, ["run-due"], { now: at(21, 9, 15), agent })).json.data.done, "nothing-due", "never tried again on its own");
     const { warnings } = (await cli(w, ["status"], { now: at(21, 9, 20) })).json.data.attention;
     assert.equal(warnings.find((warning: Json) => warning.key === "agent-sign-in").message, step);
+    const refused = (await cli(w, ["ack", "agent-sign-in"], { now: at(21, 9, 25) })).json.error;
+    assert.deepEqual([refused.code, refused.message], ["NOT_ACKNOWLEDGEABLE", ackTexts.all[language].refused("agent-sign-in", step)]);
+    if (agentName === "claude") assert.match(refused.message, /brain schedule sign-in\.$/);
     await writeResult(w.home, w.dir, (await cli(w, ["schedule", "test"], { agent })).json.data);
     const read = await inLanguage(other(language), () => readResult(w.home, w.dir));
     assert.equal(read!.checks["sign-in"].says, attentionTexts.all[other(language)][key]);

@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { parseLogLine, type ParsedLogLine } from "./log.ts";
+import { isMissing } from "./unreadable.ts";
 
 export interface UnattendedCatchUp {
   since: string | null;
@@ -59,18 +60,28 @@ export async function logLinesOf(root: string, op: string): Promise<ParsedLogLin
 }
 
 export async function allLogLines(root: string): Promise<ParsedLogLine[]> {
+  return (await readLog(root)).lines;
+}
+
+export interface LogRead { lines: ParsedLogLine[]; afterUnreadable: ParsedLogLine[]; unreadable: string[] }
+
+export async function readLog(root: string): Promise<LogRead> {
   let files: string[];
   try {
     files = (await readdir(join(root, "log"))).filter((entry) => /^\d{4}-\d{2}\.md$/.test(entry)).sort();
-  } catch {
-    return [];
+  } catch (error) {
+    return { lines: [], afterUnreadable: [], unreadable: isMissing(error) ? [] : ["log"] };
   }
   const lines: ParsedLogLine[] = [];
+  const unreadable: string[] = [];
+  let sureFrom = 0;
   for (const file of files) {
     let text: string;
     try {
       text = await readFile(join(root, "log", file), "utf8");
     } catch {
+      unreadable.push(`log/${file}`);
+      sureFrom = lines.length;
       continue;
     }
     for (const raw of text.split("\n")) {
@@ -78,7 +89,7 @@ export async function allLogLines(root: string): Promise<ParsedLogLine[]> {
       if (line !== null) lines.push(line);
     }
   }
-  return lines;
+  return { lines, afterUnreadable: lines.slice(sureFrom), unreadable };
 }
 
 export interface UnattendedWeekly {

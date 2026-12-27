@@ -18,3 +18,5 @@ dist/
 /diagrams/
 # Obsidian opened on the product checkout (root only: a fixture under tests/ stays visible)
 /.obsidian/
+# Made while npm packs, and deleted after it (scripts/shrinkwrap.mjs)
+/npm-shrinkwrap.json

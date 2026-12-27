@@ -7,6 +7,7 @@ import { area, areaRow, meeting, note, project, projectRow, snapshot, task, worl
 import { runCli } from "../src/cli.ts";
 import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
+import { labelsRead, notionManifest } from "../src/lib/notion-manifest.ts";
 import { agreeAllNotes, testPackageRoot } from "./helpers.ts";
 import { brain } from "./pull-fixture.ts";
 import { configure, homeOf, plan, readText, runWeek, withDatabases } from "./weekly-world.ts";
@@ -284,6 +285,19 @@ test("databases you keep: an unknown one and one outside an Area are named, igno
   assert.deepEqual((await plan(root, live({ databases }), NEXT)).json.data.additions.databases.map((entry: { title: string }) => entry.title), ["Reading list"]);
   const without = await plan(root, live(), NEXT);
   assert.deepEqual(without.json.data.additions?.databases ?? [], []);
+});
+
+test("the product's own databases are never asked about: any name a manifest database has or had, in either language, unless you registered it (#856)", async (context) => {
+  const root = await base(context);
+  const { databases: known, languages } = notionManifest();
+  const names = [...new Set(known.flatMap((entry) => languages.flatMap((each) => labelsRead(entry, each))))];
+  for (const name of ["Skills", "Habilidades"]) assert.ok(names.includes(name), name);
+  const databases = [...names, " skills ", "Skills we teach"].map((title, index) => ({ id: `d0000000-0000-4000-8000-0000000001${String(index).padStart(2, "0")}`, title, parent: "" }));
+  const asked = async () => (await plan(root, live({ databases }), NOW)).json.data.additions.databases.map((entry: { title: string; kind: string }) => [entry.title, entry.kind]);
+  assert.deepEqual(await asked(), [["Skills we teach", "unknown"]]);
+  const mine = databases.find((entry) => entry.title === "Skills")!;
+  await configure(root, (config) => { config.databases = [{ name: "skills", title: "Skills", app: "notion", id: mine.id, state: "known", area: HEALTH }]; });
+  assert.deepEqual(await asked(), [["Skills", "outside"], ["Skills we teach", "unknown"]]);
 });
 
 test("Knowledge upkeep: a fact that expires this week and a long note changed in the window are listed; neither is edited", async (context) => {

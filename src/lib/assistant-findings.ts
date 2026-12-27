@@ -45,6 +45,8 @@ export interface TaskRow { page_id: string; title: string; status: string | null
 export interface ProjectRow { page_id: string; brain_id: string | null; title: string; status: string | null; archived: boolean; last_edited: string }
 export interface AreaRow { page_id: string; brain_id: string | null; title: string; archived: boolean }
 export interface RepoEntry { name: string; rollup?: { target?: { project?: string; area?: string }; counts?: Record<string, number> }; error?: string }
+export const NOT_READ = ["checks", "meetings", "goals", "databases", "links"] as const;
+export type NotRead = (typeof NOT_READ)[number];
 export interface Snapshot {
   as_of: string;
   notion: "live" | "unreachable";
@@ -59,6 +61,7 @@ export interface Snapshot {
   inbox_captures?: Array<{ page_id: string; brain_status: string | null; created: string }>;
   goals?: Array<{ page_id: string; brain_id: string | null; last_edited: string }>;
   databases?: Array<{ id: string; title: string; parent: string }>;
+  not_read?: NotRead[];
 }
 
 export interface Recommendation { letter: string; action: string; value: unknown; label: string }

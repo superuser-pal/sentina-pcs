@@ -125,7 +125,9 @@ for (const file of FILES) {
     const { en, es } = await lines(file);
     const phrases = Object.values(words.PHRASES).filter((phrase) => typeof phrase !== "function");
     const made = [words.PHRASES.make_my_context_pack("ChatGPT"), words.PHRASES.make_my_context_pack("Claude"), words.PHRASES.undo_clean_up("U1"), words.PHRASES.switch_on("Claude Desktop"),
-      words.PHRASES.show_what_changed_in("brain-catch-up"), words.PHRASES.let_skill_run("brain-catch-up"), words.PHRASES.continue_notion_migration("0034"), words.PHRASES.undo_notion_migration("0034")];
+      words.PHRASES.show_what_changed_in("brain-catch-up"), words.PHRASES.let_skill_run("brain-catch-up"), words.PHRASES.continue_notion_migration("0034"), words.PHRASES.undo_notion_migration("0034"),
+      words.PHRASES.do_from_my_weekly_review("A1"), words.PHRASES.change_weekly_limit("4"), words.PHRASES.what_to_ask("Marta"),
+      { en: words.PHRASES.grill_me_on("the Atlas launch").en, es: words.PHRASES.grill_me_on("el lanzamiento de Atlas").es }];
     let checked = 0;
     located(file, en.flatMap((line, i) => {
       const quoted = spans(line, /["“]([^"”]+)["”]/g).map(folded);

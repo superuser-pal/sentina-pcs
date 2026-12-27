@@ -122,6 +122,12 @@ test("the reset seeds an empty space, leaves a seeded one alone, and sets back w
     assert.deepEqual(notion.writes, [], "a dry run sends no write");
     assert.ok(!existsSync(join(state, "map.json")), "a dry run keeps no map");
 
+    const find = await run(port, state, "--find");
+    assert.equal(find.code, 0, find.out);
+    assert.deepEqual(notion.writes, [], "finding the databases sends no write");
+    assert.equal(Object.keys(JSON.parse(readFileSync(join(state, "databases.json"), "utf8"))).length, Object.keys(DATABASES).length);
+    assert.ok(!existsSync(join(state, "map.json")), "and seeds nothing");
+
     const first = await run(port, state);
     assert.equal(first.code, 0, first.out);
     const total = Number(first.out.match(/(\d+) rows in the seed/)[1]);
