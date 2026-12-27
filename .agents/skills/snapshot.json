@@ -142,6 +142,19 @@
       ]
     },
     {
+      "name": "brain-grilling",
+      "targets": [
+        "brain"
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "1d0551aac7bc83af04abae7625d8d3a9a28300e49c5537931ca8e43ab25e4539",
+          "bytes": 3367
+        }
+      ]
+    },
+    {
       "name": "brain-howto",
       "targets": [
         "brain"
@@ -329,8 +342,8 @@
         },
         {
           "path": "references/words-es.md",
-          "sha256": "4e3d596b349b9740e8752321db476efca9f7e814e5681a210d0e2877b37629c2",
-          "bytes": 8150
+          "sha256": "61b9ea50aacbdf9ba3facfbb283f00a97302c49b411b6202389536add48e6b3a",
+          "bytes": 8370
         },
         {
           "path": "references/writing.md",
@@ -392,6 +405,19 @@
           "path": "references/linking.md",
           "sha256": "93d6ede1a0bf4f89e99f3e69816a03b7fda96aacbfde78dabf9602660489d2d1",
           "bytes": 3341
+        }
+      ]
+    },
+    {
+      "name": "brain-research",
+      "targets": [
+        "brain"
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "55bc06f77767ec09f0b7b1de53e0a2925ff850f8eef1ccc1db28c1f1736a08a0",
+          "bytes": 2517
         }
       ]
     },
@@ -493,6 +519,32 @@
           "path": "references/writes.md",
           "sha256": "df89a1988c2e1e0cadd96fcb0cf3213ba34da1e72d078f683df4bd8c1e12083b",
           "bytes": 7147
+        }
+      ]
+    },
+    {
+      "name": "brain-to-questionnaire",
+      "targets": [
+        "brain"
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "65e50c92a1c336a5d1859a2cf9ccf5923e481be47429a74bbdb5a1db39552d48",
+          "bytes": 2217
+        }
+      ]
+    },
+    {
+      "name": "brain-wait-what",
+      "targets": [
+        "brain"
+      ],
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "ca51de24c4ad3e09d718486459d82a43135cc8f9f4820fe4eabb814eaa8e0f94",
+          "bytes": 1388
         }
       ]
     },
