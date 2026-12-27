@@ -279,6 +279,8 @@ Failure:
 
 **`CAPTURES_UNREADABLE` is a warning, not an error** (0.21.0): `status`, when the folder of the captures from Claude Desktop is there and can't be read. `captures.waiting` is then `null`, never 0 ([status](cli/status.md), §5.54.6).
 
+**`LOG_UNREADABLE` is also a warning** (0.25.0), from `status`: a month file of the log can't be read (`path`), so no setup step recorded up to then counts as done ([status](cli/status.md)). `log find` still stops on it.
+
 **`TASK_ORPHANED` and `SENDS_UNREADABLE` are warnings, not errors** (0.22.0): `TASK_ORPHANED`, from `sync publish --tasks` and `sync sends`, names a kept task whose note was never saved (`id` its note's id; §5.14.17); `SENDS_UNREADABLE`, from `status`, says the send list `_runs/sends.json` is there and can't be read, so `kept_tasks.orphaned` is `null`, never `[]` ([status](cli/status.md)).
 
 Batch commands (`note new`, `proposal new`, `apply`, `sync apply`) also report **per-item** results with their own `reason` codes, listed under each command.
