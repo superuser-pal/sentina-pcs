@@ -1,6 +1,6 @@
 ---
 name: brain-connect-notion
-description: Connect the brain to the user's Notion space, duplicated from the Notion template or built from the notion/ prompts, and switch its modules. Use when the user says "connect the brain to Notion", "which modules do I have?", "turn on documents", "turn on factories", "turn planning off", "make a database for …", "connect my Reading list database", "others can edit my Notion space", after building the Notion space, when Notion is unreachable, or when a skill reports a Notion database is not configured or a module is off. Gives the agent access to Notion, finds its databases, checks their properties, stores their ids and the template version in brain.json, maps the Tasks database and records the owner's identities. Modules are Domains, Orgs, Documents, Reports, Tasks, Planning and Factories; turning one on walks the user through its Notion steps. Changes Notion only after a yes.
+description: Connect the brain to the user's Notion space, duplicated from the Notion template or built from the notion/ prompts, and switch its modules. Use when the user says "connect the brain to Notion", "which modules do I have?", "turn on documents", "make a database for …", "connect my Reading list database", "others can edit my Notion space", "give me the text for ChatGPT" (or Claude), after building the Notion space, when Notion is unreachable, or when a skill reports a Notion database is not configured or a module is off. Gives the agent access to Notion, finds its databases, checks their properties, stores their ids and the template version in brain.json, maps the Tasks database and records the owner's identities. Modules are Domains, Orgs, Documents, Reports, Tasks, Planning and Factories; turning one on walks the user through its Notion steps. Changes Notion only after a yes.
 ---
 
 # Connect the brain to Notion
@@ -101,6 +101,10 @@ When the user asks ("turn on documents", "turn planning off", "which modules do 
 ## The user's own databases
 
 When the user asks for a database, a tracker or a "space", wants to connect a database of theirs, or asks about or changes a row in one: [references/databases.md](references/databases.md).
+
+## Claude or ChatGPT with the brain in Notion
+
+Asked for the text for Claude or ChatGPT, or to use the brain from a phone or an app's ordinary chat: [references/apps.md](references/apps.md), in Spanish with [references/apps-es.md](references/apps-es.md).
 
 ## Connect your agent to Notion
 
