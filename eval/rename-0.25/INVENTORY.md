@@ -1,6 +1,6 @@
 # Every place the old name is in
 
-Written by `node scripts/old-name.mjs list` on 2026-12-27, from commit `57bc1b99`, the joined branches of 0.25.0. The marks and reasons are rules in [scripts/old-name-list.mjs](../../scripts/old-name-list.mjs), and the contract is [spec/product-name.md](../../spec/product-name.md). Run the command again for today's list: line numbers move.
+Written by `node scripts/old-name.mjs list` on 2026-12-27, from commit `904d54fa`, the joined branches of 0.25.0. The marks and reasons are rules in [scripts/old-name-list.mjs](../../scripts/old-name-list.mjs), and the contract is [spec/product-name.md](../../spec/product-name.md). Run the command again for today's list: line numbers move.
 
 Each line is a file and the lines in it; a number in brackets is how many times on that line. The check's own files, its contract and the trial are left out.
 
@@ -8,17 +8,17 @@ Each line is a file and the lines in it; a number in brackets is how many times 
 
 | Folder or file | Changes | Stays |
 |---|---|---|
-| `.agents/` | 75 | 20 |
+| `.agents/` | 83 | 20 |
 | `.claude/` | 4 | 0 |
 | `.github/` | 2 | 0 |
 | `AGENTS.md` | 2 | 0 |
 | `CHANGELOG.md` | 0 | 52 |
 | `PRIVACY.md` | 1 | 0 |
 | `README.md` | 16 | 0 |
-| `brain/` | 64 | 19 |
+| `brain/` | 72 | 19 |
 | `build/` | 0 | 91 |
 | `decisions/` | 0 | 49 |
-| `docs/` | 37 | 80 |
+| `docs/` | 54 | 83 |
 | `docs/notion-space-design.md` | 8 | 7 |
 | `eval/` | 22 | 119 |
 | `notion/` | 69 | 6 |
@@ -31,8 +31,8 @@ Each line is a file and the lines in it; a number in brackets is how many times 
 | `src/` | 49 | 74 |
 | `synthesis/` | 0 | 4 |
 | `templates/` | 15 | 6 |
-| `tests/` | 92 | 304 |
-| **All** | 579 | 1083 |
+| `tests/` | 94 | 305 |
+| **All** | 614 | 1087 |
 
 ## program (CC-620): 111 change, 205 stay
 
@@ -309,15 +309,15 @@ A temporary folder of a script or a test; nobody reads its name.
 - `scripts/test-package.mjs`: 22
 - `scripts/touched.mjs`: 69
 
-## guides (CC-621): 134 change, 324 stay
+## guides (CC-621): 151 change, 327 stay
 
-### Changes to repository: repository-link (5)
+### Changes to repository: repository-link (9)
 
 The product's repository; GitHub sends an old link on while nobody takes the old name.
 
 - `docs/chatgpt.md`: 70
 - `docs/releasing.md`: 263
-- `docs/setup.md`: 535
+- `docs/setup.md`: 32, 36, 722, 910, 917
 - `templates/brain/.agents/write-path.md`: 25
 - `templates/brain/AGENTS.md`: 96
 
@@ -332,13 +332,13 @@ The skills' public repository, its files and its releases.
 - `spec/skills-delivery.md`: 433, 439, 441, 443, 460, 463 (2), 483, 501, 626, 656, 705, 721, 784, 794, 797 (2)
 - `templates/brain/.agents/write-path.md`: 23
 
-### Changes to package: install-line (28)
+### Changes to package: install-line (30)
 
 What a person or an agent installs; with a version in it, the name depends on the version (spec/product-name.md §5).
 
 - `AGENTS.md`: 3
 - `docs/releasing.md`: 56, 301, 469 (2)
-- `docs/setup.md`: 162, 874, 928, 965
+- `docs/setup.md`: 155 (2), 265, 1062, 1116, 1221
 - `spec/cli/pinned-skills.md`: 25, 30, 31, 35, 36
 - `spec/cli/schedule.md`: 166
 - `spec/cli/secrets.md`: 78
@@ -354,10 +354,10 @@ What a person or an agent installs; with a version in it, the name depends on th
 The name of a file that a release attaches or npm packs.
 
 - `docs/releasing.md`: 307, 308
-- `docs/setup.md`: 535
+- `docs/setup.md`: 722
 - `spec/cli/mcp.md`: 186
 
-### Changes to product: product-name (56)
+### Changes to product: product-name (57)
 
 The product's name, read by a person or an agent.
 
@@ -368,7 +368,7 @@ The product's name, read by a person or an agent.
 - `docs/chatgpt.md`: 71, 75, 78
 - `docs/design-principles.md`: 3
 - `docs/roadmap.md`: 1, 7
-- `docs/setup.md`: 1, 130, 242, 310, 593, 633, 844, 936 (2), 971
+- `docs/setup.md`: 1, 12, 219, 337, 414, 780, 820, 1082, 1181 (2), 1242
 - `docs/vision.md`: 1
 - `spec/cli/init.md`: 61
 - `spec/cli/link.md`: 24
@@ -385,11 +385,12 @@ The product's name, read by a person or an agent.
 - `templates/repo/factory/AGENTS.md`: 7
 - `templates/repo/generic/AGENTS.md`: 8
 
-### Changes to package: package-name (16)
+### Changes to package: package-name (26)
 
 The npm package, as npm or the program calls it.
 
 - `docs/releasing.md`: 3, 56
+- `docs/setup.md`: 73, 254, 260, 1051, 1058, 1117, 1118, 1212, 1218, 1232
 - `spec/cli.md`: 84
 - `spec/cli/lint.md`: 69
 - `spec/cli/pinned-skills.md`: 30, 31, 35, 43
@@ -433,7 +434,7 @@ The marks around the product's blocks in a brain's and a linked repo's files: wi
 
 The line that says the pre-commit hook is the product's: without it an upgrade takes the hook for the user's own and never updates it. Read or written by `src/lib/secret-scan.ts`.
 
-- `docs/setup.md`: 942, 949
+- `docs/setup.md`: 1187, 1194
 - `spec/cli/secrets.md`: 62, 102
 
 ### Stays: hook-log (3)
@@ -446,7 +447,7 @@ The file in a clone's Git folder where passed commits are written down; the hook
 
 Where a computer keeps which brain is the default one; also the author's list of words the leak check stops. Read or written by `src/lib/brain-path.ts`, `src/lib/setup.ts`, `src/commands/init.ts`, `scripts/leak-check.mjs`, `scripts/task.mjs`.
 
-- `docs/setup.md`: 966
+- `docs/setup.md`: 1237
 - `spec/cli.md`: 392
 - `spec/cli/init.md`: 37 (2), 49
 - `spec/cli/status.md`: 214
@@ -456,7 +457,7 @@ Where a computer keeps which brain is the default one; also the author's list of
 
 Where the weekly review's files, a schedule test's request and Linux logs are; a scheduled run's allow rules and the skills name it. Read or written by `src/lib/weekly-state.ts`, `src/lib/schedule-test.ts`, `src/commands/schedule.ts`.
 
-- `docs/setup.md`: 967
+- `docs/setup.md`: 1238
 - `spec/cli/run-due.md`: 8, 48
 - `spec/cli/schedule.md`: 66, 82, 117 (2), 267, 403, 505
 - `spec/cli/status.md`: 55 (3), 98
@@ -465,11 +466,11 @@ Where the weekly review's files, a schedule test's request and Linux logs are; a
 - `spec/examples/weekly/valid/planSummary.json`: 15
 - `spec/weekly-review.md`: 445 (2), 447 (2)
 
-### Stays: logs-folder (14)
+### Stays: logs-folder (17)
 
 Where a scheduled run's output and Windows' copies of the tasks are; an entry already installed holds the path. Read or written by `src/commands/schedule.ts`, `src/lib/schedule.ts`.
 
-- `docs/setup.md`: 962, 967 (2)
+- `docs/setup.md`: 73, 272, 1229, 1232, 1238 (2)
 - `spec/cli/schedule.md`: 99, 109, 111, 140
 - `spec/cli/status.md`: 59, 214
 - `spec/weekly-review.md`: 468 (2), 483 (2)
@@ -479,7 +480,7 @@ Where a scheduled run's output and Windows' copies of the tasks are; an entry al
 
 The name of each scheduled job and of each saved token: another name would leave the old job running beside a new one, and the token not found. Read or written by `src/lib/schedule.ts`, `src/lib/secure-store.ts`, `src/lib/notion-access.ts`.
 
-- `docs/setup.md`: 917, 962 (2), 963, 964
+- `docs/setup.md`: 1162, 1229 (2), 1230, 1231
 - `spec/cli.md`: 368 (2)
 - `spec/cli/notion-token.md`: 22 (2), 23 (2)
 - `spec/cli/schedule.md`: 96, 102, 112, 117, 139, 140, 166, 221, 227 (2), 305 (2), 306
@@ -497,7 +498,7 @@ The mark before what a scheduled job says about itself, in the entry's own file.
 
 The title a saved token has in the system's password store (0164 §3). Nothing finds it by this text, but the guide tells people to look for it, and a saved one keeps the old title. Read or written by `src/text/access.ts`.
 
-- `docs/setup.md`: 917, 963, 964
+- `docs/setup.md`: 1162, 1230, 1231
 - `spec/cli/notion-token.md`: 22 (2), 23
 - `spec/cli/schedule.md`: 305 (2)
 
@@ -598,7 +599,7 @@ A made-up repository in an example.
 The subject of an upgrade's commit: going back reads the version before from it, and the guide finds the commit by it. Read or written by `src/commands/upgrade.ts`, `src/commands/init.ts`.
 
 - `docs/releasing.md`: 465, 469
-- `docs/setup.md`: 856, 872
+- `docs/setup.md`: 1094, 1110
 - `spec/cli/init.md`: 35
 - `spec/cli/upgrade.md`: 92
 - `spec/skills-delivery.md`: 255, 256, 517
@@ -689,16 +690,16 @@ Thomas Frank's template again: the space's design says which idea came from it.
 
 - `docs/notion-space-design.md`: 5 (3), 49, 50, 51, 52
 
-## skills (CC-616): 149 change, 40 stay
+## skills (CC-616): 165 change, 40 stay
 
-### Changes to repository: repository-link (16)
+### Changes to repository: repository-link (24)
 
 The product's repository; GitHub sends an old link on while nobody takes the old name.
 
-- `.agents/skills/brain-howto/references/es/guide.md`: 607 (2), 609, 772
-- `.agents/skills/brain-howto/references/guide.md`: 607 (2), 609, 772
-- `brain/brain-howto/references/es/guide.md`: 607 (2), 609, 772
-- `brain/brain-howto/references/guide.md`: 607 (2), 609, 772
+- `.agents/skills/brain-howto/references/es/guide.md`: 706 (2), 708, 846, 853, 903
+- `.agents/skills/brain-howto/references/guide.md`: 706 (2), 708, 846, 853, 903
+- `brain/brain-howto/references/es/guide.md`: 706 (2), 708, 846, 853, 903
+- `brain/brain-howto/references/guide.md`: 706 (2), 708, 846, 853, 903
 
 ### Changes to skills_repository: skills-repository (9)
 
@@ -717,8 +718,8 @@ What a person or an agent installs; with a version in it, the name depends on th
 - `.agents/skills/brain-apply/SKILL.md`: 10
 - `.agents/skills/brain-catch-up/SKILL.md`: 48
 - `.agents/skills/brain-catch-up/references/schedule.md`: 53
-- `.agents/skills/brain-howto/references/es/guide.md`: 950
-- `.agents/skills/brain-howto/references/guide.md`: 950
+- `.agents/skills/brain-howto/references/es/guide.md`: 1037
+- `.agents/skills/brain-howto/references/guide.md`: 1037
 - `.agents/skills/brain-ingest/SKILL.md`: 10
 - `.agents/skills/brain-query/SKILL.md`: 12
 - `.agents/skills/brain-reflect/SKILL.md`: 12
@@ -728,8 +729,8 @@ What a person or an agent installs; with a version in it, the name depends on th
 - `brain/brain-apply/SKILL.md`: 10
 - `brain/brain-catch-up/SKILL.md`: 48
 - `brain/brain-catch-up/references/schedule.md`: 53
-- `brain/brain-howto/references/es/guide.md`: 950
-- `brain/brain-howto/references/guide.md`: 950
+- `brain/brain-howto/references/es/guide.md`: 1037
+- `brain/brain-howto/references/guide.md`: 1037
 - `brain/brain-ingest/SKILL.md`: 10
 - `brain/brain-query/SKILL.md`: 12
 - `brain/brain-reflect/SKILL.md`: 12
@@ -741,10 +742,10 @@ What a person or an agent installs; with a version in it, the name depends on th
 
 The name of a file that a release attaches or npm packs.
 
-- `.agents/skills/brain-howto/references/es/guide.md`: 772
-- `.agents/skills/brain-howto/references/guide.md`: 772
-- `brain/brain-howto/references/es/guide.md`: 772
-- `brain/brain-howto/references/guide.md`: 772
+- `.agents/skills/brain-howto/references/es/guide.md`: 903
+- `.agents/skills/brain-howto/references/guide.md`: 903
+- `brain/brain-howto/references/es/guide.md`: 903
+- `brain/brain-howto/references/guide.md`: 903
 
 ### Changes to product: product-name (82)
 
@@ -753,10 +754,10 @@ The product's name, read by a person or an agent.
 - `.agents/skills/LICENSE`: 23
 - `.agents/skills/NOTICE.md`: 3, 13, 16, 24, 35
 - `.agents/skills/brain-connect-notion/SKILL.md`: 57
-- `.agents/skills/brain-howto/references/es/everyday-guide.md`: 1, 104, 148, 182
-- `.agents/skills/brain-howto/references/es/guide.md`: 298, 857, 869, 946
-- `.agents/skills/brain-howto/references/everyday-guide.md`: 1, 104, 148, 182
-- `.agents/skills/brain-howto/references/guide.md`: 298, 857, 869, 946
+- `.agents/skills/brain-howto/references/es/everyday-guide.md`: 1, 112, 159, 195
+- `.agents/skills/brain-howto/references/es/guide.md`: 364, 988, 1000, 1131
+- `.agents/skills/brain-howto/references/everyday-guide.md`: 1, 112, 159, 195
+- `.agents/skills/brain-howto/references/guide.md`: 364, 988, 1000, 1131
 - `.agents/skills/brain-howto/references/problem-report.md`: 3
 - `.agents/skills/brain-query/SKILL.md`: 3, 15, 70
 - `.agents/skills/brain-query/references/memory.md`: 7
@@ -768,10 +769,10 @@ The product's name, read by a person or an agent.
 - `.agents/skills/brain-setup/references/report.md`: 3, 10
 - `.agents/skills/ultimate-assistant/references/ramble.md`: 36
 - `brain/brain-connect-notion/SKILL.md`: 57
-- `brain/brain-howto/references/es/everyday-guide.md`: 1, 104, 148, 182
-- `brain/brain-howto/references/es/guide.md`: 298, 857, 869, 946
-- `brain/brain-howto/references/everyday-guide.md`: 1, 104, 148, 182
-- `brain/brain-howto/references/guide.md`: 298, 857, 869, 946
+- `brain/brain-howto/references/es/everyday-guide.md`: 1, 112, 159, 195
+- `brain/brain-howto/references/es/guide.md`: 364, 988, 1000, 1131
+- `brain/brain-howto/references/everyday-guide.md`: 1, 112, 159, 195
+- `brain/brain-howto/references/guide.md`: 364, 988, 1000, 1131
 - `brain/brain-howto/references/problem-report.md`: 3
 - `brain/brain-query/SKILL.md`: 3, 15, 70
 - `brain/brain-query/references/memory.md`: 7
@@ -785,19 +786,19 @@ The product's name, read by a person or an agent.
 - `skills-provenance/LICENSE`: 23
 - `skills-provenance/NOTICE.md`: 3, 13, 16, 24, 35
 
-### Changes to package: package-name (16)
+### Changes to package: package-name (24)
 
 The npm package, as npm or the program calls it.
 
 - `.agents/skills/brain-connect-notion/SKILL.md`: 10
-- `.agents/skills/brain-howto/references/es/guide.md`: 26 (2)
-- `.agents/skills/brain-howto/references/guide.md`: 26 (2)
+- `.agents/skills/brain-howto/references/es/guide.md`: 1028, 1034, 1047, 1053
+- `.agents/skills/brain-howto/references/guide.md`: 1028, 1034, 1047, 1053
 - `.agents/skills/brain-notion-change/SKILL.md`: 11
 - `.agents/skills/brain-setup/SKILL.md`: 10
 - `.agents/skills/brain-setup/references/prerequisites.md`: 24
 - `brain/brain-connect-notion/SKILL.md`: 10
-- `brain/brain-howto/references/es/guide.md`: 26 (2)
-- `brain/brain-howto/references/guide.md`: 26 (2)
+- `brain/brain-howto/references/es/guide.md`: 1028, 1034, 1047, 1053
+- `brain/brain-howto/references/guide.md`: 1028, 1034, 1047, 1053
 - `brain/brain-notion-change/SKILL.md`: 11
 - `brain/brain-setup/SKILL.md`: 10
 - `brain/brain-setup/references/prerequisites.md`: 24
@@ -833,14 +834,14 @@ Where a scheduled run's output and Windows' copies of the tasks are; an entry al
 
 - `.agents/skills/brain-catch-up/references/schedule.md`: 99 (2)
 - `.agents/skills/brain-connect-notion/SKILL.md`: 10
-- `.agents/skills/brain-howto/references/es/guide.md`: 473 (2)
-- `.agents/skills/brain-howto/references/guide.md`: 473 (2)
+- `.agents/skills/brain-howto/references/es/guide.md`: 572 (2)
+- `.agents/skills/brain-howto/references/guide.md`: 572 (2)
 - `.agents/skills/brain-setup/SKILL.md`: 10
 - `.agents/skills/brain-setup/references/prerequisites.md`: 24
 - `brain/brain-catch-up/references/schedule.md`: 99 (2)
 - `brain/brain-connect-notion/SKILL.md`: 10
-- `brain/brain-howto/references/es/guide.md`: 473 (2)
-- `brain/brain-howto/references/guide.md`: 473 (2)
+- `brain/brain-howto/references/es/guide.md`: 572 (2)
+- `brain/brain-howto/references/guide.md`: 572 (2)
 - `brain/brain-setup/SKILL.md`: 10
 - `brain/brain-setup/references/prerequisites.md`: 24
 
@@ -896,14 +897,14 @@ The npm package, as npm or the program calls it.
 
 - `README.md`: 153
 
-## tests (the task of the file each one tests): 92 change, 304 stay
+## tests (the task of the file each one tests): 94 change, 305 stay
 
 ### Changes to repository: repository-link (6)
 
 The product's repository; GitHub sends an old link on while nobody takes the old name.
 
 - `tests/fixtures/github-mock.mjs`: 7
-- `tests/guides-es.test.ts`: 178
+- `tests/guides-es.test.ts`: 180
 - `tests/mcp-reads.test.ts`: 388
 - `tests/skills-release-fixture.mjs`: 59
 - `tests/skills-release.test.mjs`: 147, 166
@@ -917,11 +918,12 @@ The skills' public repository, its files and its releases.
 - `tests/skills-release-fixture.mjs`: 59, 60
 - `tests/skills-release.test.mjs`: 62, 111, 135
 
-### Changes to package: install-line (12)
+### Changes to package: install-line (13)
 
 What a person or an agent installs; with a version in it, the name depends on the version (spec/product-name.md §5).
 
 - `tests/guides-0-20-0.test.ts`: 82
+- `tests/guides-0-25-0.test.ts`: 122
 - `tests/installer.test.mjs`: 188
 - `tests/knowledge-retired.test.ts`: 222
 - `tests/migration-record.test.ts`: 106 (2)
@@ -962,13 +964,14 @@ The product's name, read by a person or an agent.
 - `tests/text-access.test.ts`: 85
 - `tests/text-remaining.test.ts`: 253
 
-### Changes to package: package-name (30)
+### Changes to package: package-name (31)
 
 The npm package, as npm or the program calls it.
 
 - `tests/assistant-subagent.test.ts`: 46
 - `tests/e2e-run.test.mjs`: 1473
 - `tests/fixtures/github-mock.mjs`: 140, 154
+- `tests/guides-0-25-0.test.ts`: 33
 - `tests/mcp-protocol.test.ts`: 98
 - `tests/native-run.test.mjs`: 191
 - `tests/run-reply.test.ts`: 58, 59
@@ -1054,10 +1057,11 @@ Where the weekly review's files, a schedule test's request and Linux logs are; a
 - `tests/weekly-row-token.test.ts`: 87
 - `tests/weekly.test.ts`: 514, 574, 594
 
-### Stays: logs-folder (2)
+### Stays: logs-folder (3)
 
 Where a scheduled run's output and Windows' copies of the tasks are; an entry already installed holds the path. Read or written by `src/commands/schedule.ts`, `src/lib/schedule.ts`.
 
+- `tests/guides-0-25-0.test.ts`: 34
 - `tests/setup-told.test.ts`: 125
 - `tests/setup.test.ts`: 452
 
@@ -1188,7 +1192,7 @@ The past, and the plan that names both: decisions, tasks, the published changelo
 
 - `CHANGELOG.md`: 8, 66, 71, 76, 81, 129, 134, 139, 144, 197, 202, 207, 286, 291, 296, 301, 306, 311, 358, 363, 368, 373, 378, 383, 408, 432, 451, 466, 495, 512, 522, 540, 580, 598, 603, 608, 613, 645, 665, 671, 690, 695, 699, 701, 706, 724, 730 (2), 736, 749, 758, 776
 - `build/HISTORY.md`: 44, 49, 56, 114, 148 (2), 313, 343, 844, 893, 895, 896 (2), 935, 945, 1096 (2), 1167, 1216, 1217, 1218, 1523, 1526, 1539, 1572, 1918, 1993, 1995, 2227 (2), 2242, 2395, 2486, 2693, 2882, 3474, 3719, 3886, 4123, 4372, 4475, 4662, 4709 (2), 5070 (2), 5198, 5280, 5302 (2), 5316, 5369, 5572, 5591, 5592 (2), 5599, 5600, 5608 (2), 5615, 5755, 5786, 5799, 5821
-- `build/TASKS.md`: 92, 95, 98, 103, 104, 105, 134, 213, 311, 912, 979, 1009, 1011 (2), 1016, 1017, 1023, 1031, 1032, 1233, 1370, 1373, 1413, 1418, 1419, 1420
+- `build/TASKS.md`: 92, 95, 98, 103, 104, 105, 134, 213, 311, 912, 979, 1009, 1011 (2), 1016, 1017, 1023, 1031, 1032, 1238, 1375, 1378, 1418, 1423, 1424, 1425
 - `decisions/0014-product-repo-vs-brain-repo.md`: 10
 - `decisions/0016-typescript-on-node.md`: 10
 - `decisions/0020-planning-layer.md`: 17
@@ -1219,4 +1223,3 @@ The past, and the plan that names both: decisions, tasks, the published changelo
 - `decisions/0188-the-scope-review-of-0-25-0.md`: 146
 - `reviews/08-operator-and-optimizer.md`: 3
 - `synthesis/synthesis.md`: 1, 27, 56, 274
-
