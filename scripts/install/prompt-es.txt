@@ -1,0 +1,20 @@
+Prepara mi cerebro en la carpeta que tengo abierta. Haz solo lo que dice este mensaje y no cambies nada más.
+
+Primero dime: «Tu app te pedirá permiso para esto. Di que sí a los dos comandos de tu mensaje.»
+
+Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
+@MACOS@
+
+Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
+@WINDOWS@
+
+El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y crea mi cerebro en esta carpeta.
+
+El segundo descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
+
+Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime la línea que corresponda:
+- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después ejecuta otra vez el segundo comando.
+- Dije que no: «No se instaló nada. Para seguir, pega el texto otra vez y elige permitirlo.»
+- Claude lo rechazó por su cuenta: «Claude detuvo la instalación por su cuenta. Cambia el modo de este chat de Auto a Manual y di “intenta otra vez”.»
+- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después dame los dos comandos para pegarlos en una terminal, con la ruta completa de esta carpeta en lugar de $PWD.
+- Una ventana ofrece instalar herramientas para desarrolladores: «Ciérrala: no las necesitas.»

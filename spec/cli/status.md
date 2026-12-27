@@ -191,6 +191,7 @@ A key is **withdrawn** when its condition no longer holds: the next good run of 
 
 - A `template` that is absent is unknown: the last two space states are skipped, never guessed. So is a package folder that can't be read. A record in `_migrations/` that can't be read counts as open.
 - With the program run from a source checkout, which can't upgrade a brain (`UNRELEASED_BUILD`), the first two rows are skipped.
+- **A copy the install script made** (0.25.0) gives the script's own update line in place of `npm install -g ultimate-brain@…` ([install.md](../install.md) §8).
 - The order is the order to fix them in: the program first, then the brain, then Notion. After a fix, the next `status` names what is left.
 - **In `attention.warnings`,** two keys: `migration-open` for `migration_open`, **never** acknowledgeable (a half-changed space); and `version-mismatch` for the other four, acknowledgeable, with `state`, `running`, `recorded`, `template` and `newest_migration` as its facts. `version-mismatch` is left out while `skills-invalid` stands, whose message already names the fix.
 - The version is **compared, not installed:** `status` changes nothing, and the agent runs a fix only on your yes.
