@@ -2,7 +2,7 @@ import { access, mkdir, rm } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
 import { dirname, join } from "node:path";
 
-import { agentCommand, agentNames, readOutcome, startAgent, type ReadOutcome } from "../lib/agent-start.ts";
+import { agentCommand, readOutcome, startAgent, type ReadOutcome } from "../lib/agent-start.ts";
 import { weeklyOutcome, type Reached } from "../lib/weekly-reached.ts";
 import type { Command, CommandContext } from "../lib/command.ts";
 import { leftOutBy } from "../lib/inputs-outcome.ts";
@@ -29,7 +29,7 @@ import { saveYourChanges } from "../lib/save-first.ts";
 import { takeBaseline, type Baseline } from "../lib/write-list.ts";
 import { staysEnglish } from "../text/language.ts";
 import { runDueTexts } from "../text/schedule.ts";
-import { which } from "./schedule.ts";
+import { findAgent } from "./schedule.ts";
 
 type Done = "nothing-scheduled" | "paused" | "locked" | "nothing-due" | "tested" | "ran";
 
@@ -85,7 +85,7 @@ async function runDue(context: CommandContext): Promise<RunDueData> {
     const env = context.environment.env ?? process.env;
     const result = await runScheduleTest({
       root, home, config, setting, env, request, context: "scheduler", clock, output: process.stderr, host,
-      executable: await which(agentNames(setting.agent, platformOf(env) === "win32"), env.PATH),
+      executable: await findAgent(setting.agent, env, home),
       store: context.environment.secureStore ?? systemStore(platformOf(env), env),
       ...(context.environment.agentProcess === undefined ? {} : { process: context.environment.agentProcess }),
     });
@@ -249,7 +249,7 @@ async function preflight(context: CommandContext, setting: ScheduleObject, job: 
   if (twice !== undefined) return { outcome: "not-run", reason: "skill-duplicate", skill: twice.name };
   const notAllowed = uses.find((name) => ownSkill(root, name)?.unattended === false);
   if (notAllowed !== undefined) return { outcome: "not-run", reason: "skill-not-allowed", skill: notAllowed };
-  const executable = await which(agentNames(setting.agent, platformOf(env) === "win32"), env.PATH);
+  const executable = await findAgent(setting.agent, env, context.environment.homeDirectory ?? homedir());
   if (executable === null) return { outcome: "failed", reason: "agent-not-found" };
   if (setting.agent === "codex" && (await notionAccess(root, context.brain!.config as Record<string, unknown>, context.environment.secureStore, env)).path === "agent") {
     return { outcome: "failed", reason: "notion-token", says: runDueTexts().codex_needs_token };

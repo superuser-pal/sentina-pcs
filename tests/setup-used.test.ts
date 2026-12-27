@@ -67,6 +67,14 @@ test("the claude command is named after the end only, before the yes to the sche
   assert.match(part, /then you sign in to Claude once more/);
   assert.match(part, /saved to a file in a temporary folder and then run, never piped/);
   assert.doesNotMatch(part, /\| *(?:ba)?sh\b|\| *iex\b/);
+  assert.match(part, /schedule install catch-up .*--dry-run/);
+  assert.doesNotMatch(part, /\.local|\$env:Path|PATH=/, "the program finds claude, so no line sets a path");
+});
+
+test("the program says which folder a Mac protects, so the skill holds no list of its own (§19.2)", () => {
+  const schedule = reference("the-end.md").split("## 3. The schedule")[1]!;
+  assert.match(schedule, /`folder\.protected` isn't `null`/);
+  assert.doesNotMatch(schedule, /Downloads|iCloud/);
 });
 
 test("Notion AI has one line at the end and one recommendation for each need, with a cost, a free way and no price written down (§19.12)", () => {

@@ -98,8 +98,8 @@
         },
         {
           "path": "references/schedule.md",
-          "sha256": "aabf6ed1a44f6d3c11122536595d2258c1a33166bfa4a79c65d01007970b4176",
-          "bytes": 19398
+          "sha256": "264cf1875351f1bf6127f5b0195db145b688e263c03272be1e49d4956b6ea737",
+          "bytes": 19871
         },
         {
           "path": "references/unattended.md",
@@ -488,8 +488,8 @@
         },
         {
           "path": "references/the-end.md",
-          "sha256": "1802f763b138fd52fcbc85ee601b89f38e3e4108cf68da7b88d76eedf4383cc4",
-          "bytes": 6088
+          "sha256": "57a301fce4d7faf42a0628a52187e108a19ad1e5d637d91878ec736e0e2fe8fe",
+          "bytes": 6145
         }
       ]
     },

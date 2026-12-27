@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { appendFile, chmod, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { appendFile, chmod, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -426,6 +426,11 @@ test("the brain offers the schedule once, also before setup is finished, and nev
   const offer = (await cli(w, ["status"])).json.data.attention.warnings.find((warning: any) => warning.key === "schedule-offer");
   assert.equal(offer.message, 'Your brain can run its catch-up and weekly review on its own: say "schedule my brain", or "no schedule".');
 
+  const documents = join(w.home, "Documents", "Brain");
+  await cp(w.dir, documents, { recursive: true });
+  const held = (await cli({ ...w, dir: documents }, ["status"])).json.data;
+  assert.deepEqual([held.folder.protected, held.attention.warnings.some((warning: any) => warning.key === "schedule-offer")], ["documents", false], "never offered where install refuses (CC-736)");
+
   await cli(w, ["config", "set", "settings.schedule", '"off"']);
   assert.equal(await offered(), false, "a no ends the offer");
   await line("upgrade", " files=3");
@@ -469,6 +474,22 @@ test("schedule sign-in runs claude setup-token, keeps the token it prints withou
   for (const text of [shown, signedIn.stdout, signedIn.stderr, JSON.stringify(fake.calls.map((call) => call.claude))]) assert.ok(!text.includes(TOKEN.slice(12, 40)), "no part of the token in any output or argument");
   assert.equal(fake.calls[0]!.claude, join(w.bin, "claude"));
   assert.match(signedIn.json.data.setting ? JSON.stringify(signedIn.json) : "", /^(?!.*sk-ant-oat)/);
+});
+
+test("schedule sign-in runs the claude of Anthropic's installer by its full path when PATH has none (CC-736)", async (context) => {
+  const w = await world(context);
+  await install(w, ["catch-up", "--model", SONNET]);
+  await rm(join(w.bin, "claude"));
+  const missing = await cli(w, ["schedule", "sign-in"], { store: memoryStore().store, setupToken: setupTokenFake([]).process, terminal: true });
+  assert.deepEqual([missing.json.error.code, missing.json.error.message], ["AGENT_NOT_FOUND", "No claude found on this computer: install Claude Code, then run brain schedule sign-in again"]);
+  const claude = join(w.home, ".local", "bin", "claude");
+  await mkdir(join(w.home, ".local", "bin"), { recursive: true });
+  await writeFile(claude, "#!/bin/sh\n");
+  await chmod(claude, 0o755);
+  const fake = setupTokenFake([`Your OAuth token: ${TOKEN}\n`]);
+  const signedIn = await cli(w, ["schedule", "sign-in"], { store: memoryStore().store, setupToken: fake.process, terminal: true, screen: [] });
+  assert.equal(signedIn.code, 0, JSON.stringify(signedIn.json));
+  assert.deepEqual(fake.calls.map((call) => call.claude), [claude]);
 });
 
 test("schedule sign-in falls back to a paste in the same command, stops when setup-token doesn't finish, and needs a terminal (CC-600)", async (context) => {

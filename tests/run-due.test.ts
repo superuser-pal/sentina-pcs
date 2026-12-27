@@ -496,6 +496,16 @@ test("preflight: a journal, a missing skill, a missing agent and an unreadable s
   const gone = (await runDue(missing, iso(2026, 11, 21, 8, 0), { agent: agent.process, env: { ...missing.env, PATH: join(missing.home, "nowhere") } })).json.data.run;
   assert.deepEqual([gone.outcome, gone.reason], ["failed", "agent-not-found"]);
 
+  const installer = await world(context);
+  await rm(join(installer.bin, "claude"));
+  const claude = join(installer.home, ".local", "bin", "claude");
+  await mkdir(dirname(claude), { recursive: true });
+  await writeFile(claude, "#!/bin/sh\n");
+  await chmod(claude, 0o755);
+  const found = fakeAgent({ stdout: "Run outcome: nothing. Nothing waited.\n" });
+  const started = (await runDue(installer, iso(2026, 11, 21, 8, 0), { agent: found.process })).json.data.run;
+  assert.deepEqual([started.outcome, found.calls.map((call) => call.command[0])], ["complete", [claude]], "found where Anthropic's installer puts it, with no PATH to it (CC-736)");
+
   const token = await world(context);
   const config = JSON.parse(await readFile(join(token.dir, "brain.json"), "utf8"));
   config.settings.schedule.token = "claude-token";

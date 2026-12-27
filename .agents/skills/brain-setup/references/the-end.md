@@ -44,19 +44,19 @@ Follow brain-catch-up's [schedule reference](../../brain-catch-up/references/sch
 - **Done** (one job or both): log `step=schedule result=done`, commit.
 - **No to both:** `brain config set settings.schedule '"off"'`, log `step=schedule result=declined`, commit, and say "Fine. Say "catch up" whenever you want, or "schedule my brain" if you change your mind." Go to offer 4.
 - **No answer:** write nothing.
-- **An install fails:** say why in one line (the reference's "What `install` answers"), log `step=schedule result=failed reason=<code>` (`AGENT_NOT_FOUND`, `BRAIN_NOT_GIT`, or `schedule-not-loaded` for `SCHEDULE_NOT_LOADED`), and offer to try again or leave it. After `AGENT_NOT_FOUND`, `BRAIN_NOT_GIT`, `BRAIN_CLI_NOT_FOUND` or `SKILL_MISSING` nothing was written: ask for the times again once the cause is fixed.
-- **On a Mac, the brain's folder is in Documents, the Desktop, Downloads, iCloud Drive, another cloud app's folder or another disk:** don't ask the question and install nothing. Log `step=schedule result=failed reason=folder-protected`, commit, and say "Your brain is in a folder that your Mac protects, so it may never start there on its own. Say "catch up" whenever you want." A schedule already installed stays.
+- **An install fails:** say why in one line (the reference's "What `install` answers"), log `step=schedule result=failed reason=<code>` (`AGENT_NOT_FOUND`, `BRAIN_NOT_GIT`, or `schedule-not-loaded` for `SCHEDULE_NOT_LOADED`), and offer to try again or leave it. After `FOLDER_PROTECTED`, `AGENT_NOT_FOUND`, `BRAIN_NOT_GIT`, `BRAIN_CLI_NOT_FOUND` or `SKILL_MISSING` nothing was written: ask for the times again once the cause is fixed.
+- **`brain status`'s `folder.protected` isn't `null`** (a Mac holds back what runs there with nobody present): look before the question, don't ask it, and install nothing. The program refuses there too, with `FOLDER_PROTECTED`. Log `step=schedule result=failed reason=folder-protected`, commit, and say "Your brain is in a folder that your Mac protects, so it may never start there on its own. Say "catch up" whenever you want." A schedule already installed stays.
 
 ### They only have the Claude app
 
-A scheduled run needs the `claude` command. It is missing when `claude --version` fails and neither `~/.local/bin/claude` (macOS) nor `%USERPROFILE%\.local\bin\claude.exe` (Windows) is there. Then, **before the yes,** put this in front of the reference's question. Nowhere else in setup is it mentioned.
+A scheduled run needs the `claude` command. Before the question, look with `brain schedule install catch-up --agent claude --model <Sonnet's full id> --dry-run --json`, which writes nothing. It is missing when the answer is `AGENT_NOT_FOUND`. Then, **before the yes,** put this in front of the reference's question. Nowhere else in setup is it mentioned.
 
 > For this your computer needs one more piece: Claude's own command, which works when the app is closed. I install it from Anthropic, and then you sign in to Claude once more, in a terminal. It's the same account.
 
 **After the yes:**
 
-1. **Install it** with Anthropic's own installer, saved to a file in a temporary folder and then run, never piped: `https://claude.ai/install.sh` with `bash` on macOS, `https://claude.ai/install.ps1` with `powershell -ExecutionPolicy Bypass -File` on Windows. Then the full path above with `--version`. It fails: say so in one line, log `step=schedule result=failed reason=AGENT_NOT_FOUND`, and offer to try another day.
-2. **Install the jobs** with that folder first on the `PATH` of the same command: the brain looks for `claude` there.
+1. **Install it** with Anthropic's own installer, saved to a file in a temporary folder and then run, never piped: `https://claude.ai/install.sh` with `bash` on macOS, `https://claude.ai/install.ps1` with `powershell -ExecutionPolicy Bypass -File` on Windows. Then look again as above: the brain finds the command where that installer puts it, whatever the `PATH`. Still `AGENT_NOT_FOUND`: say so in one line, log `step=schedule result=failed reason=AGENT_NOT_FOUND`, and offer to try another day.
+2. **Install the jobs,** as the reference's section 2 says.
 3. **The one step in a terminal** is then one whole line, with the brain's launcher and folder by their full paths, since a new terminal may find neither:
 
    > One last step, in a terminal of your own, not in this chat. Paste this line and press Enter. Your browser opens: approve it, and you're done. Tell me when it says Saved.
@@ -64,13 +64,13 @@ A scheduled run needs the `claude` command. It is missing when `claude --version
    On macOS:
 
    ```sh
-   PATH="$HOME/.local/bin:$PATH" "<launcher>" schedule sign-in --brain "<brain folder>"
+   "<launcher>" schedule sign-in --brain "<brain folder>"
    ```
 
    On Windows, in PowerShell:
 
    ```powershell
-   $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"; & "<launcher>" schedule sign-in --brain "<brain folder>"
+   & "<launcher>" schedule sign-in --brain "<brain folder>"
    ```
 
    With `FOLDER_TRUST`, the line starts by opening Claude there once, as the reference's section 3 says.

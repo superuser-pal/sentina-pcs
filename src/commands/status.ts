@@ -18,7 +18,7 @@ import { expandPath, linkedRepos, workTreeTop } from "../lib/repos.ts";
 import { readLog, unattendedRuns, weeklyRun } from "../lib/runs.ts";
 import { ATTEMPT_PATH, readState, weeklySettings, weeklySnapshotPath } from "../lib/weekly-state.ts";
 import { collectAttention } from "../lib/brain-attention.ts";
-import { dropFolderFacts } from "../lib/drop-folder.ts";
+import { dropFolderFacts, protectedFolder } from "../lib/drop-folder.ts";
 import { scheduleFacts } from "../lib/schedule-status.ts";
 import { setupLine, setupStatus } from "../lib/setup.ts";
 import { effectiveStyle, type Style } from "../lib/style.ts";
@@ -131,6 +131,7 @@ export const statusCommand: Command = {
       skills,
       version_check: input.version.check,
       product: { path: installedProduct().root },
+      folder: { path: brain!.root, protected: await protectedFolder(brain!.root, home, env) },
       weekly_snapshot: weeklySnapshotPath(brain!.root, environment.homeDirectory ?? homedir()),
       run_folder: (environment.env ?? process.env).UB_RUN_FOLDER || null,
       setup: await setupStatus({ root: brain!.root, config: brain!.config, notes, log, backup: input.backup, home, env, folder: dropFolder }),

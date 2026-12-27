@@ -6,7 +6,7 @@ The one procedure for the brain's two scheduled jobs, the daily **catch-up** and
 
 **A scheduled run in Codex isn't ready yet: use Claude Code for the schedule** (decision 0144 §5). Say it when the schedule would use Codex, and offer Claude Code (`--agent claude`). Install a Codex schedule only when the user still asks for it. Never remove or change one they already have: say the line once and leave it. With Codex and `brain status`'s `notion_token.path` `agent`, also say once: `A scheduled run in Codex reads Notion with your token. Without it, schedule with Claude Code, or say catch up yourself.` A Codex run with no token doesn't start.
 
-Start with `brain status`: note `schedule` (`recorded`, `agent`, `model`, `platform`, `token`, `paused`, `entry.installed`, and each job's `slot` and `installed`), `settings.publish` and `product.path`. Off the working branch, say so and offer "fix my backup" first (brain-setup references/backup.md).
+Start with `brain status`: note `folder.protected` (not `null`, with `schedule.entry.installed` false and no `schedule.entry.old`: skip the question, and say what `FOLDER_PROTECTED` says in section 2), `schedule` (`recorded`, `agent`, `model`, `platform`, `token`, `paused`, `entry.installed`, and each job's `slot` and `installed`), `settings.publish` and `product.path`. Off the working branch, say so and offer "fix my backup" first (brain-setup references/backup.md).
 
 **What the user reads** (#720): plain words, one question, at most one step for them to do, and proof that it works before they leave. No run id, file path, folder of the brain's, permission rule, model id or setting name in what you write, unless the user asks for the details.
 
@@ -49,6 +49,7 @@ The yes covers what the question says: the slots, the tools the runs may use, an
 - **`LIMIT_BELOW_COST`** (the weekly limit is under what a complete run is known to cost): say its message once and keep the user's amount.
 - **`SCHEDULE_NOT_LOADED`**: the entry is written but not running. Say so with the scheduler's message: the choice is kept in the brain, and "schedule my brain" installs it again.
 - **`cron`** lines (elsewhere): give them to the user to add with `crontab -e`; the brain can't list or remove them (`SCHEDULE_NOT_MANAGED`).
+- **`FOLDER_PROTECTED`** (a Mac): the brain is in a folder where a scheduled run may never start. As an error, nothing was scheduled: say its message, offer "catch up" by hand, and don't try again. Never move the folder yourself. As a warning, a schedule already here was changed as asked: say it once.
 - **`BRAIN_CLI_NOT_FOUND`**: `npm install -g ultimate-brain`, then again. **`AGENT_NOT_FOUND`**: the agent isn't installed here: install or sign in to it, then ask again. **`BRAIN_NOT_GIT`**: Codex runs only in a Git repository: say so and stop. **`SKILL_MISSING`**: `brain upgrade`, then again. After any of these four nothing was written: say that the times weren't saved, and give them again once the cause is fixed.
 
 ## 3. At most one step for the user
