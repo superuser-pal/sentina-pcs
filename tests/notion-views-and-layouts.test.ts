@@ -3,6 +3,8 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { KEY_CONTEXT_PAGE_TITLE } from "../src/text/words.ts";
+
 const root = join(import.meta.dirname, "..");
 const read = (path: string) => readFile(join(root, path), "utf8");
 const MIGRATION = "notion/migrations/0032-alert-archive-cancelled-people-countdown-and-needs-a-place.md";
@@ -35,12 +37,12 @@ test("Home: the design, the views guide and Prompt 7a name the same views, in on
   const home = between(guide, "## 1. Home", "## 2. Tasks");
   const views = rows(between(home, "| # | Tab | View name |", "\n\n"));
   const named = views.filter(([id]) => !id!.startsWith("8"));
-  assert.deepEqual(named.map(([id]) => id), ["5b", "0", "0b", "5", "3", "5c", "5d", "5e", "6", "7"]);
+  assert.deepEqual(named.map(([id]) => id), ["5b", "5f", "0", "0b", "5", "3", "5c", "5d", "5e", "6", "7"]);
   assert.deepEqual(views.filter(([id]) => id!.startsWith("8")), [], "views 8a to 8f are Sort's (0136 §1)");
   const prompt = await read("notion/prompts/07a-home.md");
   for (const [id, , name] of named) {
     const label = name!.replace(/\s*\*\([^)]*\)\*/g, "");
-    assert.ok(isShortLabel(name!) || HOME_QUESTIONS.includes(label), `view ${id}, ${name}: one or two words, no question, or one of the three`);
+    assert.ok(isShortLabel(name!) || HOME_QUESTIONS.includes(label) || label === KEY_CONTEXT_PAGE_TITLE.en, `view ${id}, ${name}: one or two words, no question, one of the three, or the name of the page it lists`);
     assert.ok(homeRow.includes(`**${label}**`), `the design names view ${id}, ${label}`);
     assert.ok(prompt.includes(`"${label}"`), `Prompt 7a names view ${id}, ${label}`);
   }

@@ -43,7 +43,7 @@ They keep the layer compact. Each is computed from the brain's files alone, on a
 
 Errors: `USAGE`, and the answer module's (`RECOVERY_NEEDED`, the pin's errors, `SUPPRESSIONS_UNREADABLE`). macOS and Windows, Claude Code and Codex: no difference.
 
-#### 5.55.3 "What your brain knows", the page (0.25.0, CC-609; decisions [0163](../../decisions/0163-from-github-to-your-first-answer.md) §5, [0186](../../decisions/0186-the-program-writes-the-report-in-the-week-s-new-row.md) and [0188](../../decisions/0188-the-scope-review-of-0-25-0.md) §10 and §13)
+#### 5.55.3 "What your brain knows", the page (0.25.0, CC-609; decisions [0163](../../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §5, [0186](../../decisions/0186-the-program-writes-the-report-in-the-week-s-new-row.md) and [0188](../../decisions/0188-the-scope-review-of-0-25-0.md) §10 and §13)
 
 One page that shows the user what their brain holds about them, where each thing came from, and which parts have only the map so far. It is a **view**: written by the program from the notes, never evidence, never a second copy to keep by hand.
 

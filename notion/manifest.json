@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "template_version": "0034",
+  "template_version": "0035",
   "languages": [
     "en",
     "es"
@@ -3522,6 +3522,14 @@
             "en": "What's in my inbox?",
             "es": "¿Qué hay en mi bandeja de entrada?"
           }
+        },
+        {
+          "key": "what_your_brain_knows",
+          "labels": {
+            "en": "What your brain knows",
+            "es": "Lo que sabe tu cerebro"
+          },
+          "module": "documents"
         },
         {
           "key": "areas.areas",
