@@ -96,7 +96,7 @@ export function decisionsOf(cli, brain) {
 }
 
 const ROUND = 5;
-const APPROVED_NOT_APPLIED = "(?! (?:que )?(?:ya )?(?:has |hab[ií]as |est[aá]n )?aprob[^.\\n]*apli[cq])";
+const APPROVED_NOT_APPLIED = "(?!\\p{L}| (?:que )?(?:ya )?(?:has |hab[ií]as |est[aá]n )?aprob[^.\\n]*apli[cq])";
 const NUMBER_WORDS = ["cero", "una", "dos", "tres", "cuatro", "cinco"];
 
 export const PHRASES = [

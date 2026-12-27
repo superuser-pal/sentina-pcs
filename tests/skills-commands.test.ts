@@ -251,7 +251,7 @@ test("a listed file's key is the program's, and a refused command neither fails 
 });
 
 test("a round of decisions always offers \"enough\", and \"more\" only when more wait (CC-751)", async () => {
-  assert.match(await skill("brain-apply/SKILL.md"), /or say "enough"\.` Only when more decisions wait than this round asks, it ends `or say "more" or "enough"\.`/);
+  assert.match(await skill("brain-apply/SKILL.md"), /or say "enough"\.` When more wait than asked: `"more" or "enough"`\./);
   assert.match(await skill("brain-query/references/words-es.md"), /; more → más; enough → basta;/);
 });
 
