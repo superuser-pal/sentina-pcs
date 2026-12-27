@@ -12,7 +12,7 @@ import { startRegistry } from "./registry.mjs";
 const USAGE = "Usage: node eval/rename-0.25/move.mjs [--npm <npm-cli.js>] [--out <file.md>] [--keep]";
 const checkout = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const windows = process.platform === "win32";
-const FIRST = { old: `${OLD}@0.24.0`, patch: `${OLD}@0.24.1`, bridge: `${OLD}@0.25.0`, next: `${NEW}@0.25.0`, fixed: `${NEW}@0.25.1` };
+const FIRST = { old: `${OLD}@0.24.0`, patch: `${OLD}@0.24.1`, last: `${OLD}@0.25.0`, next: `${NEW}@0.25.0`, fixed: `${NEW}@0.25.1` };
 const NOTICE = "This package has a new name: npm uninstall -g ultimate-brain, then npm install -g renamed-brain-trial";
 
 const { values: options } = parseArgs({ options: { npm: { type: "string" }, out: { type: "string" }, keep: { type: "boolean" }, help: { type: "boolean" } } });
@@ -157,13 +157,17 @@ async function npmOrders(registry) {
   await step(group, on, `npm install -g --force ${NEW}`);
 
   on = await fresh(usual);
-  group = "8. A last version of the old package that only brings the new one";
-  state.published.add(FIRST.bridge);
+  group = "8. A last version of the old package that only says where to go";
+  state.published.add(FIRST.last);
   await step(group, on, `npm install -g ${OLD}@latest`);
   await step(group, on, `npm install -g ${NEW}`);
   await step(group, on, `npm uninstall -g ${OLD}`);
   await step(group, on, `npm install -g ${NEW}`);
   await step(`${group}; an old guide's line afterwards`, on, `npm install -g ${OLD}@latest`);
+
+  on = await fresh(usual);
+  state.published.add(FIRST.last);
+  await step(`${group}; somebody updates everything`, on, "npm update -g");
 
   on = await fresh(usual);
   group = "9. The old package with a notice (npm deprecate)";
@@ -178,7 +182,11 @@ async function killedHalfway(fresh, usual) {
   const command = ["install", "-g", "--force", NEW];
   const seen = new Map();
   let repaired = 0;
-  const waits = [200, 400, 600, 700, 800, 900, 1000, 1100, 1200, 1400, 1700, 2000];
+  const timed = await fresh(usual);
+  const started = performance.now();
+  await timed.npm(command);
+  const whole = performance.now() - started;
+  const waits = [0.2, 0.4, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1].map((part) => Math.round(whole * part));
   const finished = [];
   for (const wait of waits) {
     const on = await fresh(usual);
@@ -292,13 +300,24 @@ async function theProgram(registry) {
   fact("Another computer still on the old package, with this brain", "brain index", answer(await onOther(["index"])));
   const asked = await other.npm(["install", "-g", `${OLD}@0.25.1`]);
   fact("The line that message gives", `npm install -g ${OLD}@0.25.1`, `exit ${asked.code}: ${said(asked)}`);
-  state.published.add(FIRST.bridge);
-  await other.npm(["install", "-g", `${OLD}@latest`]);
-  const bridged = await onOther(["index"]);
-  const product = (await other.brain(["status", "--brain", brain, "--json"], { env: { UB_SCHEDULE_PLATFORM: "linux" } })).stdout;
-  let where = "?";
-  try { where = JSON.parse(product).data.product.path; } catch {}
-  fact("The same computer, with the last version that only brings the new package", `npm install -g ${OLD}@latest, brain index`, `${answer(bridged)}; the package is at ${where}`);
+  const scanned = await other.brain(["secrets", "scan", "--brain", brain]);
+  fact("The same computer: what the hook runs before a commit", "brain secrets scan", `exit ${scanned.code}: ${said(scanned) || "nothing found"}`);
+  state.published.add(FIRST.last);
+  const got = await other.npm(["install", "-g", `${OLD}@latest`]);
+  fact("The old package's last version, which says where to go", `npm install -g ${OLD}@latest`, `exit ${got.code}: ${said(got)}`);
+  const told = await other.brain(["index", "--brain", brain]);
+  fact("With it: a command", "brain index", `exit ${told.code}: ${said(told)}`);
+  fact("With it: a command an agent runs", "brain index --json", answer(await onOther(["index"])));
+  const due = await other.brain(["run-due", "--brain", brain]);
+  fact("With it: a scheduled run", "brain run-due", `exit ${due.code}: ${said(due)}`);
+  writeFileSync(join(brain, "last.txt"), "A made-up line.\n");
+  await call("git", ["add", "-A"], { cwd: brain, env: other.env });
+  const refused = await call("git", ["commit", "-m", "try: with the last version"], { cwd: brain, env: other.env });
+  fact("With it: a commit in the brain", "git commit", `exit ${refused.code}: ${said(refused)}`);
+  await other.npm(["uninstall", "-g", OLD]);
+  await other.npm(["install", "-g", NEW]);
+  const repaired = await onOther(["upgrade"]);
+  fact("The repair on that computer", `npm uninstall -g ${OLD}, npm install -g ${NEW}, brain upgrade`, `upgrade: ${repaired.ok ? `ok, ${repaired.data.files.length} files changed` : answer(repaired)}; brain index: ${answer(await onOther(["index"]))}`);
 
   await git("add", "-A");
   await git("commit", "-m", "try: last");

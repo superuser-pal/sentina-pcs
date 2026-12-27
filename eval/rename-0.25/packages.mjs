@@ -6,11 +6,18 @@ import { pathToFileURL } from "node:url";
 export const OLD = "ultimate-brain";
 export const NEW = "renamed-brain-trial";
 export const OLD_VERSION = "0.24.0";
-export const BRIDGE_VERSION = "0.25.0";
+export const LAST_VERSION = "0.25.0";
 const BEFORE = { skills: "1.20.0", range: ">=0.24.0-0 <0.25.0" };
 const AFTER = { skills: "1.21.0", range: ">=0.25.0-0 <0.26.0" };
 const INSTALL_OLD = `npm install -g ${OLD}`;
 const INSTALL_NEW = `npm install -g ${NEW}`;
+const MOVED = `${OLD} has a new name: ${NEW}. Your brain, settings and schedule stay as they are. Run these, one at a time: npm uninstall -g ${OLD}, then ${INSTALL_NEW}, then brain upgrade.`;
+const LAST_PROGRAM = `#!/usr/bin/env node
+const message = ${JSON.stringify(MOVED)};
+if (process.argv.includes("--json")) process.stdout.write(JSON.stringify({ ok: false, error: { code: "PACKAGE_MOVED", message } }) + "\\n");
+else process.stderr.write(message + "\\n");
+process.exitCode = 3;
+`;
 
 const edit = (file, change) => {
   const before = readFileSync(file, "utf8");
@@ -58,13 +65,13 @@ export async function makePackages({ checkout, folder, npm }) {
     renamed(at);
     edit(join(at, "dist", "lib", "secret-scan.js"), (text) => text.replace("const EARLIER_HOOKS = new Set([", `const EARLIER_HOOKS = new Set([\n    "${digest}",`));
   });
-  const bridge = join(folder, "bridge");
-  mkdirSync(join(bridge, "bin"), { recursive: true });
-  writeFileSync(join(bridge, "package.json"), `${JSON.stringify({ name: OLD, version: BRIDGE_VERSION, type: "module", bin: { [OLD]: "bin/brain.js", brain: "bin/brain.js" }, dependencies: { [NEW]: BRIDGE_VERSION } }, null, 2)}\n`);
-  writeFileSync(join(bridge, "bin", "brain.js"), `#!/usr/bin/env node\nimport "${NEW}/bin/brain.js";\n`);
+  const last = join(folder, "last");
+  mkdirSync(join(last, "bin"), { recursive: true });
+  writeFileSync(join(last, "package.json"), `${JSON.stringify({ name: OLD, version: LAST_VERSION, type: "module", bin: { [OLD]: "bin/brain.js", brain: "bin/brain.js" } }, null, 2)}\n`);
+  writeFileSync(join(last, "bin", "brain.js"), LAST_PROGRAM);
 
   const tarballs = [];
-  for (const at of [old, oldPatch, bridge, next, fixed]) {
+  for (const at of [old, oldPatch, last, next, fixed]) {
     const manifest = JSON.parse(readFileSync(join(at, "package.json"), "utf8"));
     const said = await npm(["pack", "--json", "--ignore-scripts", "--pack-destination", folder, at]);
     const file = join(folder, `${manifest.name}-${manifest.version}.tgz`);
