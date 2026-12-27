@@ -22,12 +22,12 @@ Your other areas and projects are here when you want them. All of this works wit
 
 - **Each line only if it is true now:** what isn't in Notion isn't said to be there, and a private copy you couldn't check is "I couldn't check your private copy."
 - **The examples** use a name and a date of theirs.
-- **The last sentence** goes out when `brain log find notion-ai` has a line: they decided already.
+- **Leave out the last sentence,** the one on Notion AI, when `brain log find notion-ai` has a line: they decided already.
 - **A quiet check that failed** is one line after the list, with its fix as a question: "One thing to look at: Robin Vale is there twice. Shall I join the two?"
 
 ## 2. After the end, one at a time
 
-Four offers, in this order, each once, each waiting for its answer before the next. "Later" or another subject ends them: say nothing more about it. On another day none of them is setup, and they still count as one at a time: `setup.report` `null` is offered again at the end of one later chat, and the schedule has its own reminder.
+Four offers, in this order, each once, each waiting for its answer before the next. "Later" or another subject ends them: say nothing more about it. Another day, only "set up my brain" brings back what was never answered: the report while `setup.report` is `null`, then the schedule.
 
 1. **The setup report,** in the same message as the end: [report.md](report.md).
 2. **The schedule:** part 3.
