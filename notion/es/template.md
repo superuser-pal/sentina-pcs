@@ -72,13 +72,15 @@ The top page keeps the working name TEMPLATE.md gives it until the author publis
 
 Each of the twelve on Datos del cerebro, and Skills, takes its `es` label from the manifest: the database's title and its data source's name, both.
 
-Habilidades also has a description, the only database that has one:
+Skills also has a description, the only database that has one:
 
 | English | Spanish |
 |---|---|
 | Save reusable instructions that agents can apply across your workspace. | Guarda instrucciones reutilizables que los agentes pueden usar en todo tu espacio de trabajo. |
 
-**Read back:** both names of each database; its id and its property ids are the ones saved; the description of Habilidades.
+Skills keeps its English name (the author, 2026-12-27). The ordinary word stays «habilidad».
+
+**Read back:** both names of each database; its id and its property ids are the ones saved; the description of Skills.
 
 ### A3 · Property names
 
@@ -90,7 +92,7 @@ Every property of the manifest that isn't a button, by its id, one request per d
 | Projects · Factories | Fábricas |
 | Orgs · Domains | Dominios |
 
-In Habilidades the title is Nombre, whatever it was called, and Description is Descripción. Its Created by, Select, Tags and Files stay in English: the product doesn't read them.
+In Skills the title is Nombre, whatever it was called, and Description is Descripción. Its Created by, Select, Tags and Files stay in English: the product doesn't read them.
 
 **Read back:** each property has its `es` label, and the id and type it had. No English name of the manifest is left, but the buttons'.
 
@@ -375,7 +377,7 @@ The published template's Nota de voz holds a meeting notes block and has no `[s1
 | All Capture Items | Todas las capturas | Datos del cerebro |
 | All Meetings | Todas las reuniones | Datos del cerebro |
 | All Orgs | Todas las organizaciones | Datos del cerebro |
-| All skills | Todas las habilidades | Página principal |
+| All skills | Todas las skills | Página principal |
 
 **The titles.** A linked database has a title of its own above its views, and 51 of them were in English. A title that is the name of a database, or of a view the manifest has in that place, takes its `es` label: What's active? is ¿Qué proyectos están activos? though the view under it is Kanban. One is neither:
 
@@ -426,9 +428,9 @@ The opening paragraph and the eight to-dos of [docs/notion-space-design.md](../.
 >
 > - [ ] **Comprueba tu plan.** Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion con créditos de Notion. Sin créditos, sáltate los puntos 2 a 6 y el 8 (los botones no funcionan en tu plan): haz el punto 7 y después pídele a Claude Code o Codex una habilidad por su nombre, por ejemplo «prepara mi reunión de las 3» o «refina esa captura».
 > - [ ] **Crea tu propio Notion Brain Assistant.** Al duplicar esta plantilla no recibes un agente configurado. En la barra lateral de Notion: Agentes → agente personalizado nuevo, con el nombre **Notion Brain Assistant** y sin disparadores. ¿Ya creaste uno que responde en su chat, quizá todavía con el nombre Brain Assistant? Quédate con él y no crees otro: ponle el nombre **Notion Brain Assistant**, comprueba los puntos 3 a 6 y haz el punto 8.
-> - [ ] **Dale acceso.** En la configuración del agente, en Herramientas y acceso, añade solo la página **Datos del cerebro** (está en tu página principal), la página **Cómo funciona** y la base de datos **Habilidades** (las dos enlazadas desde Sistema, en tu página principal). En el selector, cada resultado muestra la página en la que está: elige solo los que están dentro de tu página principal y, si alguno no lo muestra, pega el enlace de la página (ábrela desde tu página principal, ••• → Copiar enlace). Deja desactivado el acceso a las páginas compartidas con todos. El permiso de edición hace falta solo en Reuniones, Bandeja de entrada y Documentos, y en Tareas, Proyectos, Objetivos y Resultados clave para las propiedades que cambia después de tu sí (todas en Datos del cerebro; las que tenga tu espacio); en lo demás basta con ver. Una mención en las instrucciones no da acceso: solo lo da Herramientas y acceso. El agente usa las habilidades de la base de datos Habilidades que tenga en Herramientas y acceso, así que deja ahí solo una: la que está dentro de tu página principal.
+> - [ ] **Dale acceso.** En la configuración del agente, en Herramientas y acceso, añade solo la página **Datos del cerebro** (está en tu página principal), la página **Cómo funciona** y la base de datos **Skills** (las dos enlazadas desde Sistema, en tu página principal). En el selector, cada resultado muestra la página en la que está: elige solo los que están dentro de tu página principal y, si alguno no lo muestra, pega el enlace de la página (ábrela desde tu página principal, ••• → Copiar enlace). Deja desactivado el acceso a las páginas compartidas con todos. El permiso de edición hace falta solo en Reuniones, Bandeja de entrada y Documentos, y en Tareas, Proyectos, Objetivos y Resultados clave para las propiedades que cambia después de tu sí (todas en Datos del cerebro; las que tenga tu espacio); en lo demás basta con ver. Una mención en las instrucciones no da acceso: solo lo da Herramientas y acceso. El agente usa las habilidades de la base de datos Skills que tenga en Herramientas y acceso, así que deja ahí solo una: la que está dentro de tu página principal.
 > - [ ] **Pega sus instrucciones y cambia las menciones.** Copia las Instrucciones de la página de configuración de Notion Brain Assistant y pégalas en las instrucciones del agente. Cambia cada [@Datos del cerebro] y cada [@Cómo funciona] por una mención con @ de esa página, la que está dentro de tu página principal.
-> - [ ] **Comprueba las menciones de sus habilidades.** Abre cada página de **Habilidades** (enlazada desde Sistema, en tu página principal). Cada mención de Datos del cerebro o de Cómo funciona tiene que abrir la página que está dentro de tu página principal. Cambia la que abra la página de otro espacio, o una que no puedas abrir.
+> - [ ] **Comprueba las menciones de sus habilidades.** Abre cada página de **Skills** (enlazada desde Sistema, en tu página principal). Cada mención de Datos del cerebro o de Cómo funciona tiene que abrir la página que está dentro de tu página principal. Cambia la que abra la página de otro espacio, o una que no puedas abrir.
 > - [ ] **Elige tu agente en los tres botones.** **Refinar captura** está en Bandeja de entrada; **Redactar** y **Actualizar reporte** están en Documentos (las dos bases de datos están en Datos del cerebro, en tu página principal). Para cada uno, abre la base de datos como página completa → ••• → Propiedades → el botón, y en **Enviar mensaje a** elige tu propio Notion Brain Assistant. Deja el mensaje como está: el nombre de la habilidad, su «Lo confirmo» y su @Esta página. El agente que eliges es quien recibe el mensaje; @Esta página dice de qué página trata. Uno nunca reemplaza al otro.
 > - [ ] **Configura tu cerebro.** Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro» para conectarlo y llenarlo. ¿Todavía no tienes esa carpeta? Instala antes Ultimate Brain: la guía de instalación muestra todos los pasos (en inglés).
 > - [ ] **Ejecuta Hoy y comprueba los botones.** En el chat de Notion Brain Assistant, escribe **Ejecuta Hoy** (por su nombre, no /Hoy). Después, cuando la configuración te lo pida, haz clic en cada botón en la página de prueba que crea para él. Notion Brain Assistant está preparado cuando la configuración registra estas comprobaciones: marcar esta casilla no es la comprobación.
@@ -452,7 +454,7 @@ The published template has neither name, so build nothing: its menu is A11's two
 
 ### A14 · The skills
 
-Each page of Habilidades takes its Spanish title and text from [brain-assistant.md](brain-assistant.md), as [Prompt 9](../prompts/09-assistant-and-guide.md) says: the text in Descripción, an empty body, each `[@Datos del cerebro]` and `[@Cómo funciona]` a mention of the copy's page. Escribir notas alone has a body, the prompt of [minutes-format.md](minutes-format.md).
+Each page of Skills takes its Spanish title and text from [brain-assistant.md](brain-assistant.md), as [Prompt 9](../prompts/09-assistant-and-guide.md) says: the text in Descripción, an empty body, each `[@Datos del cerebro]` and `[@Cómo funciona]` a mention of the copy's page. Escribir notas alone has a body, the prompt of [minutes-format.md](minutes-format.md).
 
 | English | Spanish |
 |---|---|
@@ -718,7 +720,7 @@ The check leaves out, without a word, a database whose module is off, and Tareas
 1. `brain init <a new folder outside every brain> --owner Test --no-git`, never with `--set-default`.
 2. `brain config set notion.language '"es"'`, before any id.
 3. `brain modules on domains`, `brain modules on planning` and `brain modules on factories`. The other modules are on in a new brain.
-4. The copy's ids: `brain config set notion.databases.<key> '"<id>"'` for each key of the manifest but `tasks` and `skills`, and `brain config set notion.tasks.database '"<id>"'` for Tareas. Habilidades has no key in the brain: the check knows it by its title.
+4. The copy's ids: `brain config set notion.databases.<key> '"<id>"'` for each key of the manifest but `tasks` and `skills`, and `brain config set notion.tasks.database '"<id>"'` for Tareas. Skills has no key in the brain: the check knows it by its title.
 5. Each `notion.tasks` name of the column "Spanish space" in [spanish-space.md](../../brain/brain-connect-notion/references/spanish-space.md), `properties.factory` included.
 
 The check calls no Notion and writes nothing there. In Tareas it reads only the properties that step 5 names, so compare these five with the manifest yourself, by name and type: Dominio, Tiempo restante, Alerta, Guardar, Última edición. Then delete the folder.

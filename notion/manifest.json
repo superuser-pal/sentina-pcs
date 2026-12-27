@@ -3474,8 +3474,9 @@
       "key": "skills",
       "labels": {
         "en": "Skills",
-        "es": "Habilidades"
+        "es": "Skills"
       },
+      "former": { "es": ["Habilidades"] },
       "module": "core",
       "snapshot": false,
       "properties": [

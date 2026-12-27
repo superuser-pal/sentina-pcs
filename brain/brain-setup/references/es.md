@@ -13,7 +13,6 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 | Ultimate Brain (a fresh duplicate's top page) | Segundo Cerebro |
 | Brain Data | Datos del cerebro |
 | How it works | Cómo funciona |
-| Skills | Habilidades |
 | Home | Inicio |
 | Today | Hoy |
 | Run Today | Ejecuta Hoy |
@@ -279,8 +278,8 @@ Yo: Gracias, eso es todo por esta semana.
 ### Your own agent: create it, or keep the one you have
 
 - "Does this space already have" → ¿Ya creaste en este espacio un Notion Brain Assistant (antes de la 0.17.0 se llamaba Brain Assistant) que responde en su chat?
-- "Add **Brain Data**" → Añade **Datos del cerebro**, **Cómo funciona** y **Habilidades**, las que están dentro de <top page>, y nada más. En el selector, cada resultado muestra la página en la que está: elige solo los que están dentro de <top page> y, si alguno no lo muestra, pega el enlace de la página.
-- "The agent runs the skills" → El agente usa las habilidades de la base de datos Habilidades que tenga en Herramientas y acceso, así que deja ahí solo una: la que está dentro de tu página principal.
+- "Add **Brain Data**" → Añade **Datos del cerebro**, **Cómo funciona** y **Skills**, las que están dentro de <top page>, y nada más. En el selector, cada resultado muestra la página en la que está: elige solo los que están dentro de <top page> y, si alguno no lo muestra, pega el enlace de la página.
+- "The agent runs the skills" → El agente usa las habilidades de la base de datos Skills que tenga en Herramientas y acceso, así que deja ahí solo una: la que está dentro de tu página principal.
 
 ### The checks
 
@@ -288,7 +287,7 @@ In an English space the user writes **Run Today** (not `/Today`): Notion Brain A
 
 - "To check it, I'll create" → Para comprobarlo, voy a crear en tu espacio una tarea y hasta tres páginas de prueba, las leeré y después las moveré a la papelera. ¿Te parece bien?
 - "In Notion Brain Assistant's chat" → En el chat de Notion Brain Assistant, escribe **Ejecuta Hoy** (por su nombre, no `/Hoy`). Tiene que mostrar **Setup check: delete me**, de la base de datos Tareas que está en <top page> › Datos del cerebro, y nada de fuera de <top page>. Pega aquí lo que muestra, o cuéntamelo.
-- "Open Notion Brain Assistant's settings." → Abre la configuración de Notion Brain Assistant. ¿En Herramientas y acceso están Datos del cerebro, Cómo funciona y Habilidades, las de <top page>, y nada más? ¿Y cada mención de sus instrucciones abre la página que está dentro de <top page>? (Pasa el cursor por encima o ábrela.)
+- "Open Notion Brain Assistant's settings." → Abre la configuración de Notion Brain Assistant. ¿En Herramientas y acceso están Datos del cerebro, Cómo funciona y Skills, las de <top page>, y nada más? ¿Y cada mención de sus instrucciones abre la página que está dentro de <top page>? (Pasa el cursor por encima o ábrela.)
 - "Open the button's settings" → Abre la configuración del botón y comprueba que en **Enviar mensaje a** está tu Notion Brain Assistant. Después haz clic en **<button>** en la página **<title>** y avísame cuando Notion Brain Assistant haya respondido.
 - "You checked that Tidy capture" → Tú has comprobado que Refinar captura le escribe a tu Notion Brain Assistant; yo he leído la página de prueba y está refinada.
 

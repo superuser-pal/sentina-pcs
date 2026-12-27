@@ -92,7 +92,7 @@ Notion Brain Assistant is the Notion AI agent the user chats with in Notion (Tod
 
 **Running a skill.** In Notion Brain Assistant's chat the user asks for a skill by its name ("Run Today"), or mentions the skill's page by its link, copied from this space's Skills database (••• → Copy link). A Custom Agent doesn't recognise a skill typed as a `/` command: never tell the user to type `/Today`. Never tell them to pick the page from the `@` picker either: it can offer another space's page of the same name, and a fresh duplicate's skills may not be indexed yet.
 
-**The space's name.** Before the walk-through, read the title of the space's top page (Brain Data's topmost parent page; "Ultimate Brain" in a fresh duplicate, or "Segundo Cerebro" in one of the Spanish template) through the MCP, and search the workspace (read only) for other pages with that title and for other databases titled `Skills` or `Brain Assistant Skills`. Call that title `<top page>` below.
+**The space's name.** Before the walk-through, read the title of the space's top page (Brain Data's topmost parent page; "Ultimate Brain" in a fresh duplicate, or "Segundo Cerebro" in one of the Spanish template) through the MCP, and search the workspace (read only) for other pages with that title and for other databases titled `Skills`, `Habilidades` or `Brain Assistant Skills`. Call that title `<top page>` below.
 - Another page has the same title: "Your workspace has two pages called <top page>. Rename this one, for example to <top page> · Test, so you can tell them apart in Notion, then say done." Read the title again after "done". Nothing in the brain depends on it.
 - Other Skills databases exist: say how many, and that the right one is the one under <top page>.
 

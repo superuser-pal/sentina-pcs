@@ -224,6 +224,10 @@ test("C4's throwaway brain reads all thirteen databases, and misses no property 
   assert.equal(live.length, 13);
   assert.deepEqual(whole.checked.databases, live.map(({ key }) => key));
   assert.deepEqual(whole.drift, []);
+  const earlier = copy();
+  earlier.databases.find(({ title }) => title === "Skills")!.title = "Habilidades";
+  const known = checkNotionSpace(earlier, config);
+  assert.deepEqual([known.checked.databases, known.drift, known.yours], [whole.checked.databases, [], whole.yours]);
   const unread = live.flatMap((entry) => kept(entry).filter((property) => checkNotionSpace(copy(`${entry.key}.${property.key}`), config).drift.length === 0).map((property) => `${spanish(entry)}: ${spanish(property)}`));
   const said = /by name and type: ([^.]+)\./.exec(setup)![1]!.split(", ");
   assert.deepEqual(unread, said.map((name) => `Tareas: ${name}`));
