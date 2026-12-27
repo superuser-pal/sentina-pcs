@@ -99,7 +99,7 @@ test("re-inclusion after the exclusion was reconciled stays restricted until Res
   const plan = await brain(["source", "cleanup-plan", "--page", PAGE, "--brain", dir, "--json"]);
   assert.equal(plan.json.data.restore.length, 1, "the cleanup plan lists the Restore");
   const views = await brain(["views", "--check", "--brain", dir, "--json"]);
-  assert.equal(views.code, 0, "views are current");
+  assert.deepEqual([views.json.data.written, views.json.data.errors], [[], []], "views are current");
   const noteId = /^id: (.+)$/m.exec(await readFile(join(dir, CONCEPT), "utf8"))![1]!;
   record.records.push({ kind: "restore", extract_version: 3, items: [{ note: noteId, n: 2 }], written: NOW });
   await writeFile(path, JSON.stringify(record, null, 2));
@@ -185,7 +185,8 @@ test("a reconciled exclusion does not make the excluded passage, its old source 
   assert.equal((await ask(dir, "lemur")).json.data.candidates.length, 0, "the claim stays restricted");
   assert.equal((await ask(dir, "wombat")).json.data.candidates.length, 0, "and so does the fact");
   assert.equal(((await ask(dir, "zebrafish95k", "--types", "source")).json.data.candidates as unknown[]).length, 0, "the old source text is not returned");
-  assert.equal((await brain(["views", "--check", "--brain", dir, "--json"])).code, 0);
+  const views = (await brain(["views", "--check", "--brain", dir, "--json"])).json.data;
+  assert.deepEqual([views.written, views.errors], [[], []]);
 });
 
 test("a Restore is accepted per claim: restoring one note leaves another note on the same passage restricted", async (context) => {

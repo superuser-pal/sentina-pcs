@@ -61,7 +61,7 @@ test("First things first, Start here and the Voice note template name Notion Bra
   const design = await read("docs/notion-space-design.md");
   assert.match(design, /> - \[ \] \*\*Create your own Notion Brain Assistant\.\*\*[^\n]*named \*\*Notion Brain Assistant\*\*, with no triggers\. Already have one you created that answers in its chat, perhaps still named Brain Assistant\? Keep it, don't create a second one: rename it \*\*Notion Brain Assistant\*\*, check items 3 to 6, then do item 8\./);
   assert.match(design, /\| \*\*Start here\*\* callout[^\n]*"Then open First things first: create your own Notion Brain Assistant and select it in its buttons\."/);
-  assert.match(design, /\| \*\*Start here\*\* callout[^\n]*"Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan with Notion credits\."/);
+  assert.match(design, /\| \*\*Start here\*\* callout[^\n]*"Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan\. They run on the credits included in your seat each month: you don't buy any\."/);
   assert.match(design, /\*\*The agent's name changed in 0\.17\.0\*\*/);
   const pages = await read("notion/prompts/01-pages.md");
   assert.match(pages, /create your own Notion Brain Assistant and select it in its buttons/);
