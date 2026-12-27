@@ -32,7 +32,7 @@ export class FolderUnread extends Error {
   }
 }
 
-type Line = Record<string, unknown>;
+export type Line = Record<string, unknown>;
 
 const FROM_SOURCE = import.meta.url.endsWith(".ts");
 const CHILD = fileURLToPath(new URL(FROM_SOURCE ? "./folder-child.ts" : "./folder-child.js", import.meta.url));
@@ -44,7 +44,7 @@ function whyOf(code: string): Unread {
   return GONE.has(code) ? "missing" : "unreadable";
 }
 
-async function ask(args: readonly string[], waitMs: number, env: NodeJS.ProcessEnv, lines: Line[] = []): Promise<Line[]> {
+export async function ask(args: readonly string[], waitMs: number, env: NodeJS.ProcessEnv, lines: Line[] = []): Promise<Line[]> {
   let failed: Unread | null = null;
   try {
     const { stdout } = await runBounded(process.execPath, [...(FROM_SOURCE ? ["--experimental-strip-types"] : []), CHILD, ...args], waitMs, { ...process.env, ...env }, (text) => {
