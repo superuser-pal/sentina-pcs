@@ -285,8 +285,8 @@
         },
         {
           "path": "references/sources.md",
-          "sha256": "4fe70e587942c5150bd32ad55a96fae3684d4a070d44ff22fe9a7a5f7c257910",
-          "bytes": 36792
+          "sha256": "a171045e785b749239feedace41b06896111fb764c1655b7ba263b74f94a3832",
+          "bytes": 36819
         },
         {
           "path": "references/task-document.md",
@@ -489,8 +489,8 @@
         },
         {
           "path": "references/prerequisites.md",
-          "sha256": "d0f6dffdd9b7839dfc99bbb887fd37cd4981c446cbd00b44adcb74d3d1927de4",
-          "bytes": 3767
+          "sha256": "51972440fc6c8bc0febc7df7d1ea63e45a71e19db8497e7feaa3b9edfc73effe",
+          "bytes": 3821
         },
         {
           "path": "references/private-copy.md",
@@ -601,8 +601,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "47e41060292f5def4dcf943d513491fbb85db3774b326722dee83462e22e80b1",
-          "bytes": 24940
+          "sha256": "240f983c059f319a4fe29c34bb0ac6bfd321373903cb30df341f2d18aa3b2b85",
+          "bytes": 24930
         },
         {
           "path": "references/additions.md",

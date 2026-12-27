@@ -35,7 +35,7 @@ First look for its launcher in the folder SKILL.md names: found there, it isn't 
 | `gh` | `brew install gh` | `winget install --id GitHub.cli -e` | https://cli.github.com |
 | Python | `brew install python` | `winget install --id Python.Python.3.12 -e` | https://www.python.org/downloads |
 | `pipx` | `brew install pipx` | `py -m pip install --user pipx` | https://pipx.pypa.io |
-| MarkItDown | `pipx install 'markitdown[all]'`, then `pipx ensurepath` | `py -m pipx install "markitdown[all]"`, then `py -m pipx ensurepath` | https://github.com/microsoft/markitdown |
+| MarkItDown | `pipx install 'markitdown[pdf,docx,pptx,xlsx,xls,outlook]'`, then `pipx ensurepath` | `py -m pipx install "markitdown[pdf,docx,pptx,xlsx,xls,outlook]"`, then `py -m pipx ensurepath` | https://github.com/microsoft/markitdown |
 
 Without `brew` on a Mac, or without `winget` on Windows, give the last column's page: never install Homebrew yourself.
 
