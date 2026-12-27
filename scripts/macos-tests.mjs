@@ -28,6 +28,7 @@ export const MACOS_FILES = [
   "eval/memory-0.12/score.mjs",
   "eval/reference-brain/link.mjs",
   "eval/reference-brain/make-brain.mjs",
+  "eval/rename-0.25/move.mjs",
   "eval/weekly-row-0.17/prepare.sh",
   "package-lock.json",
   "package.json",
