@@ -804,7 +804,7 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] An answer with no «más» passes with five decisions or fewer and fails with six; one with no «basta» fails with both.
 - [ ] On a copy of the saved run, the changed check passes both saved replies of the Spanish words, and `rejudge.mjs` still fails the withdrawal.
 
-### CC-751 · A scheduled catch-up doesn't give up on a refused command, and a round's last words are fixed in Spanish · `in progress`
+### CC-751 · A scheduled catch-up doesn't give up on a refused command, and a round's last words are fixed in Spanish · `done` (#894)
 **Release:** 0.24.0
 **Changelog:** A scheduled catch-up no longer gives up on a file from your drop folder because one command was refused, and it still publishes when a file couldn't be taken in. In Spanish, a round of decisions always ends with «basta», and offers «más» only when more decisions wait.
 **Live-only:** `r-scheduled-catch-up` passes in Claude Code on the next candidate: the drop-folder file is taken in, moved and published. `r-spanish-words-1` and `r-spanish-words-2` pass too: the round ends with «basta».
