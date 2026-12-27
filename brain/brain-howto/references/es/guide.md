@@ -1020,7 +1020,7 @@ Tu agente sabe cómo está organizado tu trabajo desde que empieza cada sesión.
 
 ## Actualizar y desinstalar
 
-**Para actualizar,** ejecuta la línea de tu equipo en una terminal tuya y después `brain upgrade` en la carpeta de tu cerebro. La línea instala la versión más nueva de las herramientas y no toca tu cerebro. Después, `brain upgrade` pone al día las reglas y las skills de tu cerebro, nunca tus notas.
+**Para actualizar,** ejecuta la línea de tu equipo en una terminal tuya y después `brain upgrade` en la carpeta de tu cerebro. La línea instala la versión más nueva de las herramientas y no toca tu cerebro. Después, `brain upgrade` pone al día las reglas y las skills de tu cerebro. No cambia lo que dicen tus notas.
 
 En un Mac:
 

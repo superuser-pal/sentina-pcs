@@ -94,7 +94,7 @@ test("the guide's command removes the product's hook on this system, and leaves 
   const setup = await read("docs/setup.md");
   const part = setup.slice(setup.indexOf("### Removing the check for keys"), setup.indexOf("## Uninstalling"));
   const windows = process.platform === "win32";
-  const block = new RegExp(`\`\`\`${windows ? "powershell" : "sh"}\\r?\\ncd ~/brain\\r?\\n([^\\r\\n]+)`).exec(part);
+  const block = new RegExp(`\`\`\`${windows ? "powershell" : "sh"}\\r?\\ncd ~/Brain\\r?\\n([^\\r\\n]+)`).exec(part);
   assert.ok(block, "the command");
   const run = () => promisify(execFile)(windows ? "powershell.exe" : "sh", windows ? ["-NoProfile", "-NonInteractive", "-Command", block[1]!] : ["-c", block[1]!], { cwd: folder })
     .then(({ stdout }) => stdout.trim(), (error: { stdout: string }) => error.stdout.trim());

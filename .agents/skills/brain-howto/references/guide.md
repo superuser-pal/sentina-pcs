@@ -1020,7 +1020,7 @@ Your agent knows how your work is organised from the start of every session. You
 
 ## Updating, and uninstalling
 
-**To update,** run the line for your computer in a terminal of your own, then `brain upgrade` in your brain's folder. The line installs the newest version of the tools and doesn't touch your brain. `brain upgrade` then brings your brain's rules and skills up to date, never your notes.
+**To update,** run the line for your computer in a terminal of your own, then `brain upgrade` in your brain's folder. The line installs the newest version of the tools and doesn't touch your brain. `brain upgrade` then brings your brain's rules and skills up to date. It doesn't change what your notes say.
 
 On a Mac:
 
