@@ -88,15 +88,15 @@ Also seen:
 
 | Question | Claude desktop app (Code tab) | ChatGPT desktop app (Codex) |
 |---|---|---|
-| Installing the app | Windows: an administrator prompt; refused, it offers an install without Cowork. Documented ([deployment](https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows)). Whether the Code tab then works: to see | Windows: "An administrator must approve the installation". Documented ([deployment](https://learn.chatgpt.com/docs/enterprise/windows-deployment)) |
+| Installing the app | Windows: an administrator prompt; refused, it offers an install without Cowork. It installs for one account; a command adds it for every account, Standard ones included. Documented ([deployment](https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows)). Whether the Code tab works in a Standard account: to see | Windows: "An administrator must approve the installation". Documented ([deployment](https://learn.chatgpt.com/docs/enterprise/windows-deployment)) |
 | What it asks when our script runs | Manual asks before most commands. Auto rarely asks, but blocks "downloading and executing code, like `curl \| bash`" by default. Documented ([modes](https://code.claude.com/docs/en/permission-modes)). Whether a prompt that names the exact commands is let through, and which mode a new user starts in: to see | Starts in "Approve for me": a second AI reviews what leaves the sandbox. Documented ([modes](https://learn.chatgpt.com/docs/permission-modes)). The sandbox has no network and writes only in the open folder and temporary ones. Documented ([sandbox](https://learn.chatgpt.com/docs/agent-approvals-security)). So the install must be approved to run outside it. How many questions that is: to see |
 | A command that takes long | Stopped after two minutes unless the agent asks for more. Documented ([commands](https://code.claude.com/docs/en/tools-reference)). Whether it cuts our script: to see | To see |
 | Making the brain in the open folder | No limit found on the pages read. To see | `.git` and `.agents` in the open folder are read-only in the sandbox, and `brain init` writes both. Documented ([sandbox](https://learn.chatgpt.com/docs/agent-approvals-security)). Needs the same approval: to see |
 | A file of its own in an empty open folder, and the place it suggests for a folder | The pages read name only files it writes later, on use. To see | To see |
-| Its own needs on Windows | Without Git for Windows it uses PowerShell. Documented ([setup](https://code.claude.com/docs/en/setup)). It starts PowerShell so that our script may run, unless a company's policy forbids it. Documented ([commands](https://code.claude.com/docs/en/tools-reference)). MinGit has no Bash, so it should stay on PowerShell: to see | Its sandbox needs an administrator's approval, except on recent Windows 11 builds with MXC. Documented ([Windows sandbox](https://learn.chatgpt.com/docs/windows/windows-sandbox)). Which one the PC gets: to see |
+| Its own needs on Windows | Without Git for Windows it uses PowerShell. Documented ([setup](https://code.claude.com/docs/en/setup)). It starts PowerShell so that our script may run, unless a company's policy forbids it. Documented ([commands](https://code.claude.com/docs/en/tools-reference)). MinGit has no Bash, so it should stay on PowerShell: to see | Its sandbox needs an administrator's approval, except on recent Windows 11 builds with MXC. Documented ([Windows sandbox](https://learn.chatgpt.com/docs/windows/windows-sandbox)). Which one the PC gets, and whether it asks for an administrator: to see |
 | New tools with no restart | By full path: to see. By name on macOS: it reads `~/.zshrc`. Documented ([commands](https://code.claude.com/docs/en/tools-reference)). Whether a new chat is enough: to see. On Windows a change of PATH needs quitting and reopening the app. Documented ([desktop](https://code.claude.com/docs/en/desktop)) | To see |
 | A new chat loads the rules | Yes: `CLAUDE.md` at the start of every session. Documented ([memory](https://code.claude.com/docs/en/memory)). In our folder: to see | Yes: `AGENTS.md` before any work, from the project's root. Documented ([AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)). In our folder: to see |
-| Git's name and email, and signing in to GitHub, with no terminal | To see | To see |
+| Whether the name Git takes from the computer's account reads well, and signing in to GitHub with no terminal | To see | To see |
 | The schedule | The app has its own copy of Claude Code, apart from the `claude` command. Documented ([desktop](https://code.claude.com/docs/en/desktop)). `brain schedule` looks for `claude` on PATH, so it can't run for a person with only the app. The app's own scheduled tasks run only while it is open. Documented ([tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks)). Signing in to `claude` with no terminal: to see | The app's scheduled tasks need it open too. Documented ([tasks](https://learn.chatgpt.com/docs/automations)). `brain schedule` in Codex needs the `codex` command and the Notion token |
 | On Windows, Task Scheduler reads the saved token (#651, item 1) | To see | Not asked: Codex's runs use its own sign-in |
 | What comes with the person's own account | Its connectors ([MCP](https://code.claude.com/docs/en/mcp)) and its skills ([desktop](https://code.claude.com/docs/en/desktop)) load by themselves. Documented | To see |
@@ -110,8 +110,8 @@ CC-738 runs in a new account on a computer in use. These stay not proven even wh
 |---|---|
 | That the install works on a computer that never had these tools | A tool installed for the whole computer is still there, so a missing one may go unnoticed. On the Mac measured here, Homebrew had put its folder in `/etc/paths.d`: a new account finds its Node and `gh` by name |
 | That no Apple window opens in the middle of setup | `/usr/bin/git` and `/usr/bin/python3` are doors to Apple's developer tools. When those are installed, nothing opens. On a new Mac, an app that runs `git` by itself may open Apple's install window |
-| What installing the app asks for the first time | If another account already has the app, or its Windows parts, part of that work is done |
-| That it works without administrator rights | The accounts are administrators. A Standard account isn't tried |
+| What installing the app asks a new person for | On the Mac both apps, and on Windows Claude, are installed beforehand from the owner's own account. If an app was already there, part of that work was done before |
+| That it works without administrator rights in both apps on both systems | Each system has one Standard account: ChatGPT's on the Mac, Claude's on Windows. A pass there shows that our install needs no administrator in that app on that system. The other two pairs stay not proven. The macOS runs measured here were in an administrator's account |
 | That it works on a company's computer | None is tried. A company can forbid PowerShell scripts whatever the app does ([Microsoft](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies)), or block unknown programs. `dugite-native` and our Python have no signature from a developer registered with Apple |
 | The chips the two computers don't have | One Mac and one PC show one chip each. For Intel Macs there is only the run under Rosetta. For the other Windows chip, only what CC-607's CI runs |
 | How it goes with a Documents folder kept in iCloud or OneDrive | The accounts sign in to neither. Decision [0185](../../decisions/0185-new-files-go-to-a-folder-no-system-protects-and-a-folder-that-does-not-answer-stops-nothing.md) keeps the brain out of those places |
@@ -127,6 +127,7 @@ Each cell: the command and its output, or "not possible" and what was seen. The 
 
 | | Mac, Claude | Mac, ChatGPT | Windows, Claude | Windows, ChatGPT |
 |---|---|---|---|---|
+| Account type | Administrator | Standard | Standard | Administrator |
 | System, version, chip, and the candidate | | | | |
 | Tools found by name, and where | | | | |
 | Tools or apps there for every account | | | | |
@@ -152,7 +153,7 @@ Each cell: the command and its output, or "not possible" and what was seen. The 
 | Question | Mac, Claude | Mac, ChatGPT | Windows, Claude | Windows, ChatGPT |
 |---|---|---|---|---|
 | App version, and the mode it starts in | | | | |
-| What installing the app asked for | | | | |
+| What installing the app asked for, from which account: the app's need, not ours | | | | |
 | Connectors and skills that came with the person's account | | | | |
 | Where it suggests making the folder | | | | |
 | What it left in the empty open folder | | | | |
@@ -162,7 +163,7 @@ Each cell: the command and its output, or "not possible" and what was seen. The 
 | Tools by full path, same chat | | | | |
 | Tools by name, and from which folder: same chat, new chat or restart | | | | |
 | Rules loaded in a new chat | | | | |
-| How Git's name and email were set | | | | |
+| The name Git took from the computer's account: does it read well? | | | | |
 | GitHub sign-in: how, and any terminal? | | | | |
 | Claude sign-in for the schedule: how, and any terminal? | | n/a | | n/a |
 | Task Scheduler read the saved token | n/a | n/a | | n/a |
@@ -176,12 +177,12 @@ Decision 0188 §13 took each one as it was recommended here:
 
 1. **Git on macOS:** `dugite-native`, pinned, with Apple's tools when it fails.
 2. **The promise:** "Our install asks for no password", and only that, once CC-738 has shown it on both systems. On Windows the apps ask for an administrator themselves.
-3. **PATH:** `brain` finds its tools through a small launcher, with no restart. The script also adds one line, says so, and takes it out on uninstall.
+3. **PATH:** `brain` finds its tools through a small launcher, with no restart. The script also adds one line, says so, and takes it out on uninstall. A tool the user already had stays the one found by its name.
 4. **MarkItDown:** the parts for files only (PDF, Word, slides, spreadsheets, Outlook). On an Apple silicon Mac the download falls from 126 to 92 MB.
 5. **The `claude` command,** for a person with only the app: offered at the schedule step and nowhere before.
 6. **Versions:** all pinned, the packages `brain` uses included. The agent that makes each release brings them up to date before the candidate, and tells the author at once of a security fix.
 
-**The scripts here are older than these answers.** They install all of MarkItDown and don't pin the CLI's packages, so the sizes and times above are for that. CC-607 builds the settled form and measures it again.
+**The scripts here are older than these answers.** They install all of MarkItDown, don't pin the CLI's packages, and put our folder ahead of a tool the user already had, which 0188 §13 doesn't allow. So the sizes and times above are for that. CC-607 builds the settled form and measures it again.
 
 ## Sources
 

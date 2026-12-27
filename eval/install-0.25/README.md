@@ -17,17 +17,28 @@ Decision [0163](../../decisions/0163-from-github-to-your-first-answer-in-0-25-0-
 
 One new account for each journey, so that none finds what another left:
 
-| Computer | Journey | Full name | Account name |
-|---|---|---|---|
-| Mac | Claude app | Trial Claude | `trialclaude` |
-| Mac | ChatGPT app | Trial ChatGPT | `trialchatgpt` |
-| Windows PC | Claude app | – | `trialclaude` |
-| Windows PC | ChatGPT app | – | `trial chatgpt`, with a space, so that a path with a space is tried |
+| Computer | Journey | Type | Full name | Account name |
+|---|---|---|---|---|
+| Mac | Claude app | Administrator | Trial Claude | `trialclaude` |
+| Mac | ChatGPT app | **Standard** | Trial ChatGPT | `trialchatgpt` |
+| Windows PC | Claude app | **Standard** | – | `trialclaude` |
+| Windows PC | ChatGPT app | Administrator | – | `trial chatgpt`, with a space, so that a path with a space is tried |
 
+- **One Standard and one Administrator account on each system.** A Standard account can't approve anything for the whole computer, so an install that finishes there needed no administrator. That is the stronger evidence. The Administrator one is what a person alone on their computer has.
+- **Claude is the Standard one on Windows** because its vendor documents how to install it for every account; ChatGPT's sandbox may ask for an administrator there.
 - **A stop and a resume** stay in the same account.
 - **A journey that starts again,** or one on a later candidate, gets an account that never had the product: remove the old one and make it again. The same account after an uninstall counts only if an agent ran the check below and it lists nothing of ours. The app still remembers its earlier chats and permissions there, so a new account is better.
-- **The type is Administrator.** On a computer with one person, that is the account they have. An administrator still sees every password window (macOS) and every "Do you want to allow this app to make changes" (Windows), so none goes unnoticed. What happens without administrator rights isn't tried.
-- **Never type a password for our install.** If one is asked for, cancel, write down the window's words, and the run has failed. A password to install the app itself is the app's, and is written down too.
+- **Never type a password for our install.** If one is asked for, or an administrator's name, cancel, write down the window's words, and the run has failed. What the app itself needs is the next section's.
+
+## Install the apps first
+
+The person does this from their own administrator account. **An administrator asked for here is the app's need, not our install's.** Write down each window that asks for one, and whether the app was already there.
+
+- **Mac, both apps:** download each from its vendor's page and put it in the Applications folder, which every account sees.
+- **Windows, Claude:** its normal installer serves only the account that runs it. For the Standard account, download the MSIX package from [Claude's page for Windows deployment](https://support.claude.com/en/articles/12622703-deploy-claude-desktop-for-windows), open PowerShell as an administrator in that folder, and run `Add-AppxProvisionedPackage -Online -PackagePath "Claude.msix" -SkipLicense -Regions "all"`. **It adds Claude for every account of the PC,** so ask the person first. Do it before signing in to the new account.
+- **Windows, ChatGPT:** install it inside its own trial account, which is an Administrator one and can approve it.
+
+If Claude doesn't appear in the Standard account, sign out and in again. If it still doesn't, run its normal installer there, let the person approve it with their own administrator name and password, and write that down: still the app's need.
 
 ## Make an account
 
@@ -35,13 +46,13 @@ The person does this, signed in to their own administrator account. The button n
 
 **On the Mac** ([Apple's steps](https://support.apple.com/guide/mac-help/mchl3e281fc9/mac)):
 1. Apple menu, System Settings, Users & Groups, **Add User**. The Mac may ask for your password.
-2. Next to New User, choose **Administrator**. Enter the full name and the account name from the table: the account name can't be changed later. Enter a password and **Create User**.
+2. Next to New User, choose the type in the table. Enter the full name and the account name from the table: the account name can't be changed later. Enter a password and **Create User**.
 3. Save your work, then Apple menu, **Log Out** ([Apple's steps](https://support.apple.com/guide/mac-help/mchlcc122483/mac)). Don't only switch users: your own apps and scheduled runs would go on beside the trial.
 4. Log in to the new account. Skip the Apple Account, so that nothing of yours comes in from iCloud.
 
 **On the Windows PC** ([Microsoft's steps](https://support.microsoft.com/en-us/windows/security/identity-signin/manage-user-accounts-in-windows)):
 1. Settings, Accounts, **Other users**, **Add account**. On the sign-in window choose "I don't have this person's sign-in information", then **Add a user without a Microsoft account**. Enter the name from the table and a password.
-2. Under Other users, open the new account. Next to Account options, **Change account type**, **Administrator**, OK.
+2. Under Other users, open the new account. Next to Account options, **Change account type**, choose the type in the table, OK. Do it for the Standard one too, to be sure.
 3. Save your work, sign out of your own account, and sign in to the new one.
 
 ## See what the account already finds
@@ -70,6 +81,7 @@ CHECK
 
 ```powershell
 $w = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+"administrator: " + $(if ((whoami /groups) -match 'S-1-5-32-544') { 'yes' } else { 'no' })
 "Windows build $($w.CurrentBuild), $env:PROCESSOR_ARCHITECTURE, PowerShell $($PSVersionTable.PSVersion), $env:USERPROFILE"
 foreach ($tool in 'node','npm','git','gh','python','py','markitdown','brain','claude','codex','winget') {
   "${tool}: " + (@(Get-Command $tool -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source }) -join ' ; ')
@@ -93,16 +105,16 @@ Then ask the person one thing the check can't see: was the ChatGPT or the Claude
 
 What runs is the candidate's own install (CC-607), from the prompt in its README. The two trial scripts here aren't used unless it fails.
 
-1. **The app.** Install it from the vendor's page, or open it if it was there. Write down each window that asks for an administrator, its version, and whether it was already installed.
+1. **The app.** Open it (on Windows, install ChatGPT here). Write down its version and anything that asks for an administrator before our prompt is pasted.
 2. **The sign-in,** by the person. Then write down the connectors and skills the app already lists: they come with the person's own account.
 3. **The folder.** Choose "open a folder" in the app and write down which place it suggests ([0185](../../decisions/0185-new-files-go-to-a-folder-no-system-protects-and-a-folder-that-does-not-answer-stops-nothing.md)). Make the empty folder the README asks for, and open it.
 4. **What the app leaves in it.** Before pasting anything, look at the folder from outside the app, hidden files included: `ls -A <folder>` in Terminal, `Get-ChildItem -Force <folder>` in PowerShell.
 5. **The mode.** Leave the permission mode as the app sets it, and write down which one it is.
 6. **The prompt.** Start a timer and paste it. Write down every question word for word, and answer yes once, never "always". Write down any command the app refused or changed. Stop the timer at the ready message, and write down whether a command was cut on the way.
 7. **By full path, same chat:** "Run each tool in the `bin` folder of the install by its full path, with its version, and show me the commands and what they answered. Change nothing."
-8. **By name:** "Run `git --version`, `node --version` and `brain --version`, and say which file each one is." Ask it in the same chat, in a new chat, and after quitting and reopening the app. Only an answer from our folder shows that our PATH line works: a copy that was already there answers by name too.
+8. **By name:** "Run `git --version`, `node --version` and `brain --version`, and say which file each one is." Ask it in the same chat, in a new chat, and after quitting and reopening the app. Only an answer from our folder shows that our PATH line works: a copy that was already there answers by name too, and must stay the one that does (0188 §13).
 9. **The rules,** in a new chat in the same folder: "Which rules did you load for this folder, and from which file? Don't open any file."
-10. **Git's name and email:** "Which name and email does Git use in this folder, and which file sets them? Change nothing." Write down whether the person was asked for them.
+10. **Git's name:** "Which name and email does Git use in this folder, and which file sets them? Change nothing." The name comes from the computer's account and nobody should be asked for it (0188 §13). Write down whether it reads well as a person's name.
 
 Later in the same journey, when setup gets there:
 
@@ -148,7 +160,7 @@ Only the trial's accounts, and only when their results are safe.
    - **Mac** ([Apple's steps](https://support.apple.com/guide/mac-help/mchlp1557/mac)): System Settings, Users & Groups, the Info button beside the trial's user, **Delete User**, **Delete the home folder**, Delete User. An account that is still logged in can't be selected.
    - **Windows** ([Microsoft's steps](https://support.microsoft.com/en-us/windows/security/identity-signin/manage-user-accounts-in-windows)): Settings, Accounts, Other users, open the trial's account, next to Account and data **Remove**, and confirm. It takes the account's data off the PC.
 6. **Check:** no folder of the trial is left in `/Users` or `C:\Users`, and on Windows Task Scheduler has no task of the trial. Move the results out of the shared folder.
-7. An app the check didn't list before, and that is now there for every account, may stay or go: the person decides.
+7. **The apps** installed for every account may stay or go: the person decides. On Windows, a Claude added with the command above also needs `Remove-AppxProvisionedPackage`, or each new account gets it.
 
 ## What such an account can't show
 
@@ -156,6 +168,6 @@ It is a new person's account, not a new computer. What the computer already has 
 
 ## Limits
 
-- One run each. The apps change often, so write down their version.
+- One run each, so each app is tried in only one type of account on each system. The apps change often, so write down their version.
 - `trial-macos.sh` refuses a tools folder that exists. It is a trial, not CC-607's script: it doesn't resume, and it doesn't undo.
 - Both trial scripts install all of MarkItDown and the CLI 0.23.0, as measured. The product installs the parts for files only, and its own version.
