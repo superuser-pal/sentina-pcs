@@ -770,7 +770,7 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] With CC-714 merged, no row of 0.24.0 is open by `release.mjs`'s rules.
 - [ ] Only Markdown planning files change; `node scripts/task.mjs check`, the leak and PR format checks pass.
 
-### CC-728 · A source's summary and digest are written in the brain's language, and the live test reads them right · `in progress`
+### CC-728 · A source's summary and digest are written in the brain's language, and the live test reads them right · `done` (#890)
 **Release:** 0.24.0
 **Changelog:** In a brain that isn't in English, the summary and digest of a document you take in, and the summary of a task you keep as a document, are now written in your notes' language, also when the document is in another one. A scheduled run no longer reads its instructions as asking for only one sentence in your language.
 **Live-only:** `r-scheduled-catch-up` passes in Claude Code on the next candidate: what it writes for a person in a file for `brain` is in Spanish, and it ends within its time.
