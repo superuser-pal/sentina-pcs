@@ -504,13 +504,13 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ac58660ee61a007dff751e357f716e0675611ae8a1726f6f1c9e3eefd5a2760a",
-          "bytes": 24966
+          "sha256": "47e41060292f5def4dcf943d513491fbb85db3774b326722dee83462e22e80b1",
+          "bytes": 24940
         },
         {
           "path": "references/additions.md",
-          "sha256": "d0ef8a40b250ba581e1101e126f318eb09e196ff873e2de8ba27f6364678dbbd",
-          "bytes": 7099
+          "sha256": "ba410bf517d9721d0af522d82e561bd0ec7dc7b2e5e7105da206c1043857e889",
+          "bytes": 7537
         },
         {
           "path": "references/area-read.md",
@@ -544,8 +544,8 @@
         },
         {
           "path": "references/row.md",
-          "sha256": "61c94bda1f50b963a17c6b31de969154bd5267dbef23c67e7a6043ef0bb98c18",
-          "bytes": 3217
+          "sha256": "5d496627a7814c45eef41706aeddb5d370bea45bb5689385f0b083a2a1e45b85",
+          "bytes": 5040
         },
         {
           "path": "references/schedule.md",

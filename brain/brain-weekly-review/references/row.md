@@ -1,4 +1,4 @@
-# Reading a Weekly row's to-dos
+# Reading a Weekly row's to-dos, and the first review's one action
 
 How a run reads what the user ticked and wrote in a Weekly row (decision 0110 §2, §4). Read by this skill before it publishes a row that exists (SKILL.md, "Publishing"), and by brain-catch-up for each Ready Weekly row. Reading changes nothing: never tick, untick or edit the row here.
 
@@ -29,6 +29,17 @@ Write it to the run's working folder as:
 ```
 
 For `brain cleanup ticks` (brain-catch-up) add `"week": "<YYYY-Www>"` (the ISO week of the Monday the row's Name gives) and `"read_at": "<date -u +%Y-%m-%dT%H:%M:%SZ when you read it>"`. For `brain sync render --row-state` the file above is enough.
+
+## The first review's one action
+
+A brain's first review opens with **One change you know** (or **A quiet first week**) and **One action for you**. When that line names an item (`A1`, `C2`) and the user says "do A1 of my weekly review", "yes, do it" or the same in their words, after the report or in a later session, do it in the session (spec/weekly-review.md §3.6). Never in an unattended run, never for another item: any other is decided by its tick, as SKILL.md says.
+
+1. **Find it.** The line is in the report (`unattended.weekly.report` of `brain status`; `brain query --read <its vw- id>`), and its proposal is `weeks.<week>.row.<label>.proposal` in `_weekly/state.json`. No such line, or another label in it: say where the item is decided, and write nothing. A label with no proposal asks "Did this happen by …?": brain-apply references/expectation.md.
+2. **Check it still waits:** `brain proposal list` gives it as `pending`. `applied`: say it is done already. `closed` or `rejected`: say so, and stop.
+3. **Apply it.** The user's words are the yes to the change that line shows; a yes with a condition or another value is a fix, shown first. `brain apply` with `decided_by: chat` and `note` = their words, then its Notion write, settled (brain-apply, "Notion writes"). A stale answer: nothing was applied; say what changed.
+4. `brain index`, `brain views`, `brain lint`, and commit the paths written: `weekly: do <label> <week>`.
+5. **Publish the row** as SKILL.md, "Publishing", says, its to-dos read just before: it keeps the ticks and notes, and turns Done when nothing else in it waits. With `publish: ask`, ask first.
+6. **Read it back,** in one line: what changed, from the note or the Notion page as it is now, and whether the row is Done or what still waits in it.
 
 ## Rules
 
