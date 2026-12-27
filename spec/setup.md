@@ -709,7 +709,7 @@ A brain whose `Language:` line names Spanish, with no `settings.language` and no
 
 ## 19. The new setup: from a new folder to an answer you use (0.25.0, decision [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §4 to §9)
 
-Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain status`), CC-609 ("What your brain knows"), CC-610 (choosing what goes in) and CC-611 (the skills' words). It holds for Claude Code and Codex, for macOS and Windows, and in English and Spanish (0163 §1): where the two systems differ, the rule says so. What 0163 left open is settled by decision [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §10, §11 and §13, cited where each rule is.
+Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain status`), CC-609 ("What your brain knows"), CC-610 (choosing what goes in), CC-611 (the skills' words up to step 4, and coming back) and CC-736 (steps 5 and 6, the end, and §19.12). It holds for Claude Code and Codex, for macOS and Windows, and in English and Spanish (0163 §1): where the two systems differ, the rule says so. What 0163 left open is settled by decision [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §10, §11 and §13, cited where each rule is.
 
 **What it replaces, from 0.25.0:** the order of §2, the resume of §3, the count, `next` and "finished" of §5, the settings screen as a step (§7), the description and the preview of §8.1, the documents of §8.3, and the four checks that ended setup (§10). **What stays, called from here:** the connection and its checks (§6.2, §6.5, §9), the writes of §8.2, the creation of the backup (§7) and its words (§15), the schedule's question (§7, item 12), the token's steps (§17), the language rules (§18), the report (§12), and the by-hand checks of §6.3 and §6.4 when the user asks for them.
 
@@ -728,7 +728,7 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 - **The order is fixed** (0163 §5 to §8). A step that is already done is passed over, whichever version did it (§19.10).
 - **The user can stop after any step** and comes back with any message (0163 §4, §9). Each step saves and commits what it did before the next one begins.
 - **One yes for each thing that is written,** as today (§1): one for the map, one for the piles, one for each file's content (capture-and-review §7.3).
-- **Notion AI and meetings are not asked about** (0163 §10): step 1's two questions (§13) leave setup, and `minutes-prompt` and `brain-assistant` stop being steps. When and how the choice comes up is CC-612's.
+- **Notion AI and meetings are not asked about** (0163 §10): step 1's two questions (§13) leave setup, and `minutes-prompt` and `brain-assistant` stop being steps. When and how the choice comes up is §19.12.
 
 ### 19.2 Step 1: ready (0163 §3, §4)
 
@@ -844,8 +844,8 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 ### 19.5 Step 5: one project, chosen well (0163 §7)
 
 1. **The user picks the project that matters this week** (0163 §7), from the map or a new one.
-2. **They say where its material is:** a folder, some files, a pasted text, or they tell it. For a folder or several files, **the three piles** of capture-and-review §19.2 come before anything is loaded.
-3. **What they approved is taken in,** one file at a time, as any attended ingest (capture-and-review §7.3).
+2. **They say where its material is:** a folder, some files, a pasted text, or they tell it. For a folder or several files, **the three piles** of capture-and-review §19.2 come before anything is loaded. One file they bring for this project is their yes to read it, and what is written from it still waits for its own.
+3. **What they approved is taken in,** one file at a time, as any attended ingest (capture-and-review §7.3). **One yes for the brain and for Notion** (CC-736): the question on a file's content names both places, so it is also `settings.publish`'s yes, and all of it is published together after the last file. When it can't be, the thing is "not in Notion yet" and setup goes on. **After the third file** setup asks whether to go on with the rest or use what is there: the rest is neither taken in nor remembered as left out.
 4. **Files stay on the computer** (0163 §7). Notion gets a page for each with the summary, what was approved, its Area and Project, and the name of the file. So setup doesn't offer Keep as document, which would publish the whole text; the user can still ask for it.
 5. **The drop folder** (0185) is made at this step, at `setup.drop_folder.proposed`, and said in one sentence: "From now on, put files for your brain in ~/brain-dropbox". It isn't a question.
 
@@ -854,8 +854,8 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 ### 19.6 Step 6: an answer you use (0163 §8)
 
 - **The answer** rests on what step 5 took in and cites it, and the user says it is useful and that the passage supports it, as §10's fourth check. It is about something they would really ask. Nothing is invented to get there: when the material can't give a useful answer, the agent says so and proposes another question or one more file (`result=failed reason=no-cited-answer` when the user stops there).
-- **The use** (0163 §8): the answer goes into a real task of that week. Either the agent prepares a draft with it (an email, a message, an agenda) that the user takes, or the user says they used it. The agent never sends anything.
-- **The line:** `answer result=done cited=pass used=draft|said`, with the quiet checks' results. A cited answer that wasn't used yet is `result=failed reason=answer-not-used cited=pass`: on coming back, setup asks once whether they used it, and doesn't ask for another answer.
+- **The use** (0163 §8): the answer goes into a real task of that week. Either the agent prepares a draft with it (an email, a message, an agenda) that the user takes, or the user says they used it. The agent never sends anything. The draft is written in the chat only, and it is **taken** when the user says that it is good, or that they will send it (CC-736); "I'll use it later" isn't a use yet.
+- **The line:** `answer result=done cited=pass used=draft|said`, with the quiet checks' results. A cited answer that wasn't used yet is `result=failed reason=answer-not-used cited=pass`: on coming back, setup asks once whether they used it, and doesn't ask for another answer. No line holds the question, so setup names the project it was about, never the question.
 - **The quiet checks** (0163 §8): today's other three run without a question, and are said only when something is wrong, one line each with its fix. They never hold setup open. Nothing is written or published to run them:
 
 | Key | What is looked at | Said when |
@@ -865,13 +865,14 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 | `organised` | the notes written since the map, under their Area and Project; people | a note is in the wrong place, or a person appears twice |
 
   Each is `pass`, `fail` or `unsuitable`, and `tasks` also `skip`, as §10. A check that couldn't be made is left out of the line and never counts as passed.
-- **When the outcome comes back** (0163 §8), on any later day, the brain shows the old value and the new one, and updates after a yes: an `update_fact` proposal decided in the session (capture-and-review §7), which keeps the old value with its date. It doesn't hold setup open.
+- **When the outcome comes back** (0163 §8), on any later day, the brain shows the old value and the new one, and updates after a yes: an `update_fact` proposal decided in the session (capture-and-review §7), which keeps the old value with its date. It doesn't hold setup open. The words are brain-query's (`references/use.md`), since it happens on any day and with any answer; the write is brain-ingest's and brain-apply's.
 
 ### 19.7 The end, and what is offered after it
 
-- **`finished` is written as soon as step 6 is done** (0163 §8), before anything else is offered, so a user who leaves then has finished. One message says it: what they have now, and that the other Areas and Projects are there when they want them.
+- **`finished` is written as soon as step 6 is done** (0163 §8), before anything else is offered, so a user who leaves then has finished. One message says it: what they have now, and that the other Areas and Projects are there when they want them. It also holds §19.12's one line, and what a quiet check found.
+- **What follows comes one question at a time,** in the order below, and each is asked once (CC-736).
 - **The setup report** (§12) is offered next. Its answer is a second `finished` line with `report=sent` or `report=declined`, and a set answer is never asked again (CC-594).
-- **The schedule** (0188 §13) is offered right after the report, once, as step 8's one question in plain words (§7 item 12), with the weekly spending limit (CC-716), the guided sign-in, the test run and the end checklist (CC-600). **The `claude` command** is offered here, when the user has only the desktop app, and nowhere before (0188 §13): the schedule needs it, and it is a second sign-in, said before the yes. In ChatGPT's app, §7 item 12's sentence on Codex comes first, as today. A no is kept. With no answer, the brain's own later offer (`schedule-offer`) is the only other time.
+- **The schedule** (0188 §13) is offered right after the report, once, as step 8's one question in plain words (§7 item 12), with the weekly spending limit (CC-716), the guided sign-in, the test run and the end checklist (CC-600). **The `claude` command** is offered here, when the user has only the desktop app, and nowhere before (0188 §13): the schedule needs it, and it is a second sign-in, said before the yes. It is installed by Anthropic's own installer, saved to a file and then run, as our script is (§19.2), and only after that yes. In ChatGPT's app, §7 item 12's sentence on Codex comes first, as today. A no is kept (`settings.schedule` `off`, and `schedule result=declined`), and nothing about the Notion token follows it. With no answer, the brain's own later offer (`schedule-offer`) is the only other time.
 - **The Notion token** (0188 §13) is asked about (§17) only after a yes to the schedule, since a scheduled run is what gains most from it and it needs a terminal. Otherwise it waits for "set up my Notion token", and nothing mentions it.
 
 ### 19.8 Coming back (0163 §9)
@@ -950,4 +951,25 @@ During setup, each thing brought in says where it is. These are the only words f
 
 ### 19.11 New `setup` lines and reason codes
 
-`map` (`from=<list>` of `told`, `pasted`, `document`, with `areas=<n> projects=<n> domains=<n>`), `map-shown`, `backup`, `project` (§19.5) and `answer` (§19.6), with §4.1's form and its rule: no name, path, id or text. From 0.25.0 `prerequisites` has no `credits` or `meetings`, and `settings`, `seeding` and `first-value` are read and no longer written. New reason codes: `answer-not-used`, `no-cited-answer`, and `folder-protected` (§19.2). The report (§12.1) shows the six steps, with an earlier version's lines under the step they are read as.
+`map` (`from=<list>` of `told`, `pasted`, `document`, with `areas=<n> projects=<n> domains=<n>`), `map-shown`, `backup`, `project` (§19.5) and `answer` (§19.6), with §4.1's form and its rule: no name, path, id or text. From 0.25.0 `prerequisites` has no `credits` or `meetings`, and `settings`, `seeding` and `first-value` are read and no longer written. The answer about Notion AI is a line of its own, not a `setup` one (§19.12). New reason codes: `answer-not-used`, `no-cited-answer`, and `folder-protected` (§19.2). The report (§12.1) shows the six steps, with an earlier version's lines under the step they are read as.
+
+### 19.12 Notion AI, when the need shows (0163 §10)
+
+Written and built by CC-736, on CC-612's facts (docs/setup.md, "Without Notion AI").
+
+- **Setup says one line and asks nothing:** at the end, that all of it works without paying for Notion AI and that the user can decide later. Setup is finished without the question.
+- **The choice comes up only when the user shows one of three needs:** many online meetings, asking from the phone, or work in the cloud with the computer off. It can be during setup or on any later day. What they came for goes first. It is never asked about in advance, and neither are their plan or their credits.
+- **One recommendation,** in one message: what to do and why, what it costs, and the free way. For the phone and the cloud it adds that Notion AI sees only what is published.
+
+| The need | The recommendation | Because |
+|---|---|---|
+| up to three online meetings a week | wait | bringing each one by hand is little work, and the plan is paid every month |
+| four or more, in a normal week | try it for one month | bringing each one by hand is the work it takes away |
+| asking from the phone | wait | Notion's pages disagree on whether the agent answers there, and no text may promise it |
+| the cloud, with the computer off | wait | Notion's agent can read and change the user's own fields there, and only the brain, on the computer, takes something in |
+
+- **When they don't say how many meetings,** that is the one question. No number is guessed.
+- **The cost** is Notion's Business plan, per person and month. No price is written in the skill, since it changes: the agent gives the one [Notion's page](https://www.notion.com/pricing) shows that day, or the link when it can't read it. Before a month's trial it also says that the free plan someone goes back to limits what can be added.
+- **The answer is kept** in the log, `brain log notion-ai - need=<meetings|phone|cloud> advice=<try|wait> answer=<yes|no>`, and read with `brain log find notion-ai`. It isn't a `setup` line, so it changes nothing in setup's state (as §18.4's `language` line). Advice to wait that the user doesn't turn down is `answer=no`.
+- **After any such line it isn't raised again,** for any of the three needs, and the end's line is left out. The user can always ask.
+- **After a yes** the user changes their plan in Notion themselves, and then come §6.3's minutes prompt for meetings, or §6.4's agent for the cloud.
