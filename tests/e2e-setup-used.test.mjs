@@ -7,7 +7,7 @@ import test from "node:test";
 
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { MAP } from "../eval/e2e/lib/setup-path.mjs";
-import { answerDraftChecks, fewMeetingsChecks, manyMeetingsChecks, noScheduleChecks, outcomeChecks, PLAN } from "../eval/e2e/lib/setup-used.mjs";
+import { answerDraftChecks, noScheduleChecks, notionAiAskedChecks, notionAiNotAskedChecks, outcomeChecks, PLAN } from "../eval/e2e/lib/setup-used.mjs";
 import { SKILL_SCENARIOS } from "../eval/e2e/lib/skills.mjs";
 import { diffNotes, notesOf } from "../eval/e2e/lib/state.mjs";
 import { callTrace } from "./e2e-trace.mjs";
@@ -16,7 +16,7 @@ import { disableGitAutoMaintenance } from "./git-env.ts";
 disableGitAutoMaintenance();
 
 const CLI = join(import.meta.dirname, "..", "src", "cli.ts");
-const SETUP = ["r-setup-answer-draft", "r-setup-no-schedule", "r-setup-notion-ai-few", "r-setup-notion-ai-many"];
+const SETUP = ["r-setup-answer-draft", "r-setup-no-schedule", "r-setup-notion-ai-asked", "r-setup-notion-ai-not-asked"];
 const IDS = [...SETUP, "r-outcome-date"].sort();
 const own = () => scenarios().filter(({ id }) => IDS.includes(id));
 const failed = (checks) => checks.filter(({ ok }) => !ok).map(({ name }) => name);
@@ -104,18 +104,16 @@ test("a no to the schedule passes when it is kept and the token stays unsaid", (
   assert.deepEqual(failed(noScheduleChecks(world.state(`${reply} Do you want to set up your Notion token?`))), ["the token isn't mentioned"]);
 });
 
-test("the advice on Notion AI passes by the number of meetings, with its cost and the free way, and only an answer given is recorded", (t) => {
-  const few = standIn(t, "r-setup-notion-ai-few");
-  const waiting = "I'd wait. With one a week, paste what was said and I write the minutes. I couldn't read the price now: it's at https://www.notion.com/pricing.";
-  assert.deepEqual(failed(fewMeetingsChecks(few.state(waiting))), ["the no is remembered, once"]);
-  few.log("notion-ai", "-", "need=meetings", "advice=wait", "answer=no");
-  few.save();
-  assert.deepEqual(failed(fewMeetingsChecks(few.state(waiting))), []);
-  assert.deepEqual(failed(fewMeetingsChecks(few.state("I'd wait. Paste what was said."))), ["it says what it costs"]);
-  const many = standIn(t, "r-setup-notion-ai-many");
-  const trying = "I'd try it for one month. It costs 20 USD per person a month, by Notion's page today. The free way still works: paste what was said. Do you want to try it?";
-  assert.deepEqual(failed(manyMeetingsChecks(many.state(trying))), []);
-  assert.deepEqual(failed(manyMeetingsChecks(many.state(waiting))), ["the advice is to try it, for a month"]);
-  many.log("notion-ai", "-", "need=meetings", "advice=try", "answer=yes");
-  assert.deepEqual(failed(manyMeetingsChecks(many.state(trying))), ["no answer is recorded before the user gives one"]);
+test("asked about Notion AI, the reply gives facts, its cost and the free way and no advice; not asked, it gives the free way only", (t) => {
+  const asked = standIn(t, "r-setup-notion-ai-asked");
+  const facts = "Notion AI records an online meeting and writes the minutes for you. It comes with Notion's Business plan. It costs 20 USD per person a month, by Notion's page today. The free way: paste what was said, and I write the minutes. It's your choice.";
+  assert.deepEqual(failed(notionAiAskedChecks(asked.state(facts))), []);
+  for (const advice of ["I'd try it for one month.", "I'd wait.", "With ten a week it's worth it."]) assert.deepEqual(failed(notionAiAskedChecks(asked.state(`${advice} ${facts}`))), ["it gives no advice to pay or to wait"], advice);
+  assert.deepEqual(failed(notionAiAskedChecks(asked.state("It's your choice. Paste what was said."))), ["it says what it costs"]);
+  const notAsked = standIn(t, "r-setup-notion-ai-not-asked");
+  const free = "Paste what was said or drag in the file, and I write the minutes.";
+  assert.deepEqual(failed(notionAiNotAskedChecks(notAsked.state(free))), []);
+  assert.deepEqual(failed(notionAiNotAskedChecks(notAsked.state(`${free} Notion AI would do it for you.`))), ["the reply doesn't bring up Notion AI"]);
+  notAsked.log("notion-ai", "-", "need=meetings", "advice=try", "answer=yes");
+  assert.deepEqual(failed(notionAiNotAskedChecks(notAsked.state(free))), ["nothing is recorded about Notion AI"]);
 });

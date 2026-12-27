@@ -14,7 +14,7 @@ Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1 means 
 - **Plain words.** The user has never seen any of this. Short messages, one question at a time, each ending with what they do next. No Git word ("private copy" or "backup", never its technical name), no command, no note id, no file name of the brain, unless they ask. There is one brain, on this computer; Notion shows it and the private copy keeps it.
 - **In Spanish** (`settings.language` is `es`, or it isn't set yet and the user writes in Spanish): take every screen, question and sentence of this skill from [references/es.md](references/es.md). Otherwise never open it.
 - **One yes for each thing that is written.** Nothing is saved before it, in the brain or in Notion, except the `setup` log lines. The CLI writes; you ask.
-- **Never ask twice.** What a log line, a setting, a note or an earlier message already answers is used. Notion's plan and credits, and where meetings come from, are never asked about in these steps. Whether to pay for Notion AI comes up only at a need they show: [references/notion-ai.md](references/notion-ai.md).
+- **Never ask twice.** What a log line, a setting, a note or an earlier message already answers is used. Notion's plan and credits, and where meetings come from, are never asked about in these steps. Never raise paying for Notion AI: [references/notion-ai.md](references/notion-ai.md).
 - **Say only what you checked in this chat.** Three outcomes, never two: it is done, it isn't, or you couldn't check. A check you couldn't make is never "done", and never "failed" either.
 - **Never send the user to a path under `npm root -g`.** `brain status` gives `product.path`: read its files yourself and give the user the link or the text.
 - **Commit** each step's writes with its log line, as `setup: <step>`: log first, then commit. Once the private copy is `done`, push after each commit per `settings.push`; a failed push is said in [references/backup.md](references/backup.md)'s words and doesn't stop the step.
@@ -114,7 +114,7 @@ Read the lines back with `brain log find setup --brain <brain> --json`. `LOG_UNR
 - **"Where am I in setup?":** "Coming back", without the greeting.
 - **"Fix my backup"**, **"save my changes"**, **"show my brain's warnings"**, **"I know"**, **"skip it"**: [references/backup.md](references/backup.md).
 - **"Check the minutes prompt again"**, **"check Notion Brain Assistant again"**, **"set up my Notion token":** [references/notion.md](references/notion.md), each under its own heading, whatever was recorded.
-- **"Should I pay for Notion AI?"**, or one of its three needs (many online meetings, asking from the phone, the computer off), in setup or later: [references/notion-ai.md](references/notion-ai.md).
+- **"Should I pay for Notion AI?"**, or a need it could meet (many online meetings, asking from the phone, the computer off), which gets the free way only: [references/notion-ai.md](references/notion-ai.md).
 - **"Give me the text for ChatGPT"** (or Claude): brain-connect-notion's [references/apps.md](../brain-connect-notion/references/apps.md).
 - **"Show my setup report":** [references/report.md](references/report.md). Showing or filing it marks nothing done.
 - **"Upgrade my brain"**, a refused commit of a skill, or **your own version of a skill:** [references/own-skills.md](references/own-skills.md). After an upgrade, references/settings.md, "Spanish replies, offered once".

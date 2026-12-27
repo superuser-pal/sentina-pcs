@@ -77,22 +77,21 @@ test("the program says which folder a Mac protects, so the skill holds no list o
   assert.doesNotMatch(schedule, /Downloads|iCloud/);
 });
 
-test("Notion AI has one line at the end and one recommendation for each need, with a cost, a free way and no price written down (§19.12)", () => {
-  const steps = [MAIN.slice(0, MAIN.indexOf("## Asked outside the steps")), reference("project.md"), reference("answer.md")];
+test("Notion AI is raised in no step and not at the end; asked, it gets facts, a cost and a free way, with no advice and no price written down (§19.12)", () => {
+  const steps = [MAIN.slice(0, MAIN.indexOf("## Asked outside the steps")), reference("project.md"), reference("answer.md"), reference("the-end.md")];
   for (const text of steps) for (const line of [...blocks(text), ...quoted(text)]) assert.doesNotMatch(line, /Notion AI|Business/, line);
-  assert.match(blocks(reference("the-end.md"))[0]!, /All of this works without paying for Notion AI: you can decide on that later\.$/);
   const guide = reference("notion-ai.md");
-  const advice = quoted(guide);
-  assert.deepEqual(advice.map((text) => /^I'd (wait|try it)/.exec(text)?.[1]), ["wait", "try it", "wait", "wait"]);
-  for (const text of [...advice, ...entries(spanish("notion-ai.md")).map(({ text }) => text).filter((text) => text.startsWith("Yo "))]) {
-    assert.match(text, /<cost>/, text);
+  const answers = quoted(guide);
+  assert.equal(answers.length, 3);
+  const spanishAnswers = entries(spanish("notion-ai.md")).map(({ text }) => text).filter((text) => text.includes("<cost>"));
+  assert.equal(spanishAnswers.length, 3);
+  for (const text of [...answers, ...spanishAnswers]) {
     assert.match(text, /Business/, text);
-    assert.match(text, /free way|paste what was said|forma gratuita|pega lo que se dijo/, text);
+    assert.match(text, /The free way|La forma gratuita/, text);
+    assert.match(text, /your choice|Tú decides/, text);
+    assert.doesNotMatch(text, /I'd (?:wait|try)|Yo (?:esperaría|lo probaría)/, text);
   }
   assert.doesNotMatch(`${guide}${spanish("notion-ai.md")}`, /[$€]\s?\d|\d+\s?(?:USD|EUR|dollars|dólares)/);
-  assert.match(guide, /\*\*Three or fewer: wait\.\*\*/);
-  assert.match(guide, /\*\*Four or more: try it\.\*\*/);
-  const contract = read("spec/setup.md").split("### 19.12 ")[1]!;
-  assert.match(contract, /\| up to three online meetings a week \| wait \|/);
-  assert.match(contract, /\| four or more, in a normal week \| try it for one month \|/);
+  assert.match(guide, /\*\*Never raise paying for it yourself,\*\*/);
+  assert.match(read("spec/setup.md").split("### 19.12 ")[1]!, /\*\*The agent never raises paying for it,\*\*/);
 });

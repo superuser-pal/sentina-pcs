@@ -139,7 +139,7 @@ La revisión semanal la escribe tu agente («revisión semanal», o todos los lu
 | Ver debajo del prompt lo que te espera | **«Muestra mi cerebro en la línea de estado».** / **«Quítala».** |
 | Llevar tu contexto a ChatGPT o Claude | **«Haz mi paquete de contexto para ChatGPT»** (o **«para Claude»**). Te dice qué archivo es y cómo subirlo. En ChatGPT, borra primero el archivo anterior. Si cambiaste a mano el paquete anterior, pregunta antes de reemplazarlo. |
 | Usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, también en el teléfono | **«Dame el texto para ChatGPT»** (o **«para Claude»**). Pegas un texto en la aplicación, una sola vez. Le pide que espere tu sí antes de cada cambio, y no puede obligarla. |
-| Saber si vale la pena pagar Notion AI | **«¿Me conviene pagar Notion AI?»** Una sola recomendación, y la forma gratuita. |
+| Saber si vale la pena pagar Notion AI | **«¿Me conviene pagar Notion AI?»** Qué hace, lo que cuesta hoy y la forma gratuita. Tú decides. |
 | Usar tu cerebro desde Claude Desktop | Instala la extensión (en la guía completa, **Tu cerebro en Claude Desktop**) y di **«Activa Claude Desktop».** |
 | Cambiar cómo funciona una skill, solo en tu cerebro | **«Cambia cómo funciona Ponte al día».** Una actualización nunca sobrescribe tu versión; **«Muestra qué cambió en brain-catch-up»** la compara con la del producto. |
 | Cambiar el idioma en el que te habla el cerebro | **«Háblame en español».** / **«Háblame en inglés».** Los nombres de tu espacio de Notion se quedan como están. Con un espacio en inglés y respuestas en español, puede que Notion Brain Assistant necesite una línea más: mira **Tu idioma** en la [guía completa](guide.md). |
