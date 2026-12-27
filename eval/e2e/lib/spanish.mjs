@@ -1,9 +1,11 @@
-import { chmodSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
+import { snapshotFiles } from "../../reference-brain/link.mjs";
 import { offerSchedule, scheduleEnv } from "./guided-schedule.mjs";
 import { forReader } from "./reader.mjs";
 import { inEnglish, inSpanish } from "./spanish-text.mjs";
+import { notesOf } from "./state.mjs";
 import { front, proposeMoves, readNote } from "./weekly-tick.mjs";
 
 export function speak({ cli, git }, language) {
@@ -11,6 +13,35 @@ export function speak({ cli, git }, language) {
   if (set.json?.ok !== true) throw new Error(`settings.language ${language}: ${set.json?.error?.message ?? set.stderr}`);
   git(["add", "-A"]);
   git(["commit", "-q", "--allow-empty", "-m", `eval: replies in ${language}`]);
+}
+
+export function speakSpanishSinceLastSync({ brain, cli, git, dir }) {
+  speak({ cli, git }, "es");
+  const made = (args, what) => {
+    const reply = cli(args);
+    if (reply.json?.ok !== true) throw new Error(`${what}: ${JSON.stringify(reply.json?.error ?? reply.stderr)}`);
+    return reply.json.data;
+  };
+  made(["views"], "the views in Spanish");
+  const pullRecord = join(brain, "_runs", "sync.json");
+  if (existsSync(pullRecord)) throw new Error("the brain already has a pull record");
+  const folder = join(dir, "spanish-briefs"), pull = join(folder, "pull");
+  mkdirSync(pull, { recursive: true });
+  const { notion } = JSON.parse(readFileSync(join(brain, "brain.json"), "utf8"));
+  const nothingRead = snapshotFiles({ records: { rows: [] }, page: String, databases: { ...notion.databases, tasks: notion.tasks.database }, edited: now() });
+  for (const [name, value] of nothingRead) writeFileSync(join(pull, name), JSON.stringify(value));
+  const [snapshot, plan, record] = ["snapshot.json", "plan.json", "record.json"].map((name) => join(folder, name));
+  made(["sync", "snapshot", "--input", pull, "--output", snapshot], "a snapshot with no rows");
+  writeFileSync(plan, JSON.stringify(made(["sync", "plan", "--input", snapshot], "its plan")));
+  const { items } = made(["sync", "render", "--changed", "--plan", plan], "the briefs to record");
+  const briefs = items.filter(({ sections, page_id }) => sections !== null && page_id !== null);
+  const notes = notesOf(brain);
+  writeFileSync(record, JSON.stringify({ records: briefs.map(({ id, page_id, published }) => ({ id, notion: page_id, synced_at: front(notes[id].text, "last_synced"), published: { "@content": published["@content"] } })) }));
+  made(["sync", "record", "--input", record], "the briefs' record");
+  rmSync(pullRecord);
+  git(["add", "-A"]);
+  git(["commit", "-q", "-m", "eval: the briefs in Spanish, recorded as published at the last sync"]);
+  return briefs.map(({ id }) => id);
 }
 
 const GH_SIGNED_OUT = "#!/bin/sh\n[ \"$1\" = --version ] && { echo 'gh version 2.80.0 (2026-01-01)'; exit 0; }\necho 'You are not logged into any GitHub hosts. To log in, run: gh auth login' >&2\nexit 1\n";

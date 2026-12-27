@@ -188,6 +188,7 @@ A row that writes in `brain/` also rebuilds `.agents/skills/`. Two rows that cha
 | CC-721 | One command picks the tests a change can break | `scripts/{touched,test-reach,guards,macos-tests}.mjs`, `package.json`, `.claude/agents/builder.md`; new `tests/{scripts-touched.test.mjs,config-commands.test.ts}` | after CC-720 |
 | CC-723 | The Spanish words the author chose after reading the list | 0.24.0's section here; `src/text/`; `spec/language.md`, `spec/assistant.md` and `spec/capture-and-review.md` where a word is named; `notion/es/brain-assistant.md`; `brain/` (the two guides, setup's Spanish and five skills' phrases); `scripts/words-list.mjs`; `eval/e2e/`; tests | after CC-702, whose list was read, CC-716 and CC-719; before CC-714 |
 | CC-727 | The rules-block trial and the language discussion move to 0.25.0 | this plan, decision 0187, `docs/roadmap.md` | before 0.24.0's first candidate |
+| CC-728 | A source's summary and digest are written in the brain's language, and the live test reads them right | `spec/language.md`, `spec/cli/schedule.md`, `src/commands/run-due.ts`, `brain/brain-query/references/writing.md`, `brain/brain-ingest/references/{sources,cli-inputs,task-document}.md`; `eval/e2e/`, `.github/workflows/speed.yml`; tests | before 0.24.0's second candidate |
 
 **From the architecture review (CC-579, 2026-12-16):** AR-04 is CC-598; the Spanish part of AR-05 and AR-10 is CC-694 (labels) and CC-695 (default titles).
 
@@ -768,6 +769,25 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] No current text says that either is in 0.24.0; decisions and done rows keep their history.
 - [ ] With CC-714 merged, no row of 0.24.0 is open by `release.mjs`'s rules.
 - [ ] Only Markdown planning files change; `node scripts/task.mjs check`, the leak and PR format checks pass.
+
+### CC-728 · A source's summary and digest are written in the brain's language, and the live test reads them right · `done` (#890)
+**Release:** 0.24.0
+**Changelog:** In a brain that isn't in English, the summary and digest of a document you take in, and the summary of a task you keep as a document, are now written in your notes' language, also when the document is in another one. A scheduled run no longer reads its instructions as asking for only one sentence in your language.
+**Live-only:** `r-scheduled-catch-up` passes in Claude Code on the next candidate: what it writes for a person in a file for `brain` is in Spanish, and it ends within its time.
+**Found by:** `r-scheduled-catch-up` on 0.24.0-rc.1, which failed. The run wrote a source's `summary` and `digest`, and a kept task's `summary`, in English. Two more readings were the checks' own: `rows.json`, which brain-sync tells the agent to write, and 12 people's Summaries taken from Notion as they were.
+**Output:**
+1. **The language is said where the agent reads it.** [spec/language.md](../spec/language.md) §7 names a source's summary and digest and a kept task's summary under the rule for a note, with no new rule; so do `writing.md`, `sources.md`, `cli-inputs.md` and `task-document.md`. Quotes, names, a source's own text and what you wrote in Notion stay as they are.
+2. **The launch prompt of a scheduled run** names the words that stay in English and says that it changes no other language.
+3. **The live test's checks:** `rows.json` alone may be written by hand in the run's `files/notion/`; a Summary equal to the seeded page's own is not read as the agent's.
+4. **Its time:** the session starts with its briefs in Spanish, committed and recorded as published, so it no longer publishes 25 of them again. The minutes stay 9, an estimate: the list has 119 of its 120.
+5. **`speed.yml`** sets a made-up Git identity, which `make-brain.mjs` needs on GitHub's runners.
+**Acceptance:**
+- [ ] The spec, the writing reference and the three ingest references say in which language a source's summary and digest and a kept task's summary are, and point to one rule.
+- [ ] A Spanish brain's launch prompt keeps `Run outcome` and its words in English and limits nothing else; an English brain's prompt is unchanged.
+- [ ] `rows.json` passes the check of replies written by hand; any other file in that folder fails it.
+- [ ] A Summary taken from Notion as it was passes; the agent's own English summary, digest or reason fails, also on a page of yours.
+- [ ] Judged again on a copy of the saved run, the people and `rows.json` clear, and the source's and the kept task's English texts still fail.
+- [ ] After the preparation no brief waits to be published, and one that then changes does.
 
 ## 0.25.0 — From GitHub to your first answer, and the beta opens on it (decision 0163)
 

@@ -240,3 +240,10 @@ test("each flow the skills describe runs on a brain, in the form they give (CC-6
     assert.equal((await decide(created.created[0].id)).summary.applied, 1);
   });
 });
+
+test("the texts read when a source or a task is taken in say the language of its summary and digest (CC-728)", async () => {
+  assert.match(await skill("brain-query/references/writing.md"), /A note, a source's `summary` and `digest`, .* are in the language of the `Language:` line/);
+  for (const file of ["sources.md", "cli-inputs.md", "task-document.md"]) {
+    assert.match(await skill(`brain-ingest/references/${file}`), /`summary`.*in the language of a note, whatever .* own \(\[writing\.md\]\(\.\.\/\.\.\/brain-query\/references\/writing\.md\), "Its language"\)/, file);
+  }
+});
