@@ -1,6 +1,6 @@
 # Guided setup (contract, decision 0078)
 
-**Status:** contract for release 0.14.0 (CC-188). Built by CC-190 (the CLI side), CC-191 (the `brain-setup` skill and the skill changes it needs, in one fork release: brain-setup, brain-connect-notion, Ultimate Assistant's seeding, brain-ingest's use of `track`, brain-catch-up's first-meeting line, brain-notion-change's template version), CC-192 (the `repository` field of `package.json`) and CC-189 (the Notion template); measured by CC-193. The response style (0081: §4's row, §7 item 13, §7.1) is CC-209's contract, built by CC-210 (the CLI) and CC-211 (the setup item and the chat change). First value (§2, §3, §4.1, §5, §10, §12) was corrected by CC-213: an attempt is not a pass. The template's Example rows (0084: §2 step 4, §3, §4.1, §6.5, §12, §14) are CC-227's, built in the skills fork (brain-setup, brain-ingest, brain-catch-up, brain-sync); 0087's rows in every database and the wider guard (§6.5) are CC-234's (brain-apply, brain-catch-up, ultimate-assistant). The backup and `gh` required for early access (0086: §2, §3, §4, §6.1, §7, §12.2, §15) are CC-235's contract, built by CC-236 (the CLI's working branch, cli.md §5.2, and the brain's rules block), CC-237 (the skills) and CC-238 (the guides). Written by Claude Code. Amended for 0.15.2 by CC-290 (decision [0097](../decisions/0097-easy-setup-on-windows-and-mac-and-markitdown-required.md)): MarkItDown required, install commands for macOS and Windows (§6.1), the schedule on Windows (§7, step 8). **Since 0.16.0 (decision [0096](../decisions/0096-one-place-to-decide.md), CC-295; built by CC-298 and CC-299):** the template has no Review database and no Review example row; what the ingest reads from the seeded documents is decided in the setup session (capture-and-review §7.3), and the first-value checks rest on that session's yes. **Since 0.16.1 (decision [0103](../decisions/0103-first-things-first-and-upgrades-with-unrelated-work.md), CC-335; built by CC-337, the Notion checklist, template guidance and migration, and CC-338, the skills):** the template and existing spaces hold **First things first** (§6.4.1), which shows the user how to create and bind their own Notion Brain Assistant and tells them to ask Claude Code or Codex to "set up my brain"; step 4b is done only after the scope check and the button checks (§6.4). **Since 0.17.0 (decision [0101](../decisions/0101-where-notion-ai-and-the-brain-each-write.md) §8.6, moved to 0.17.0 by [0106](../decisions/0106-beta-on-0-16-x-patches-0-17-0-and-0-18-0-before-1-0-and-the-launch-bar.md) §4; CC-326, built by CC-327 and CC-328):** Notion AI is optional. Setup asks two questions, and their answers decide whether step 4a (the minutes prompt) and step 4b (Notion Brain Assistant) are taken; nothing else is configured by them (§13). The author's answers of 2026-11-18 (asked through the coordinator during CC-326): the answers are kept on the `prerequisites` line, not in `brain.json`, and setup no longer installs the personal-Instructions path. **Since 0.17.0 (decision [0110](../decisions/0110-the-weekly-row-scheduling-on-mac-and-windows-and-0-16-x-folded-into-0-17-0.md) §7 to §9, CC-368; built by CC-369, the CLI, and CC-371, the skills):** step 8 asks two slots, the weekly review (Monday 08:00) and the daily catch-up (07:30), on macOS and Windows, with Claude Code or Codex, and `brain schedule` keeps them in `settings.schedule` (§7 item 12). **Since 0.24.0 (decision [0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md), CC-698):** setup speaks Spanish to whoever chooses it, gives the template of that language, and records the language of the space (§18). **Since 0.22.0 (decision [0169](../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md), CC-647; the skill's words are CC-638's and the guides' CC-639's):** step 4c asks once whether you own your Notion workspace; the owner saves the brain's own Notion token in the secure store, and anyone else keeps today's path with no further step (§17).
+**Status:** contract for release 0.14.0 (CC-188). Built by CC-190 (the CLI side), CC-191 (the `brain-setup` skill and the skill changes it needs, in one fork release: brain-setup, brain-connect-notion, Ultimate Assistant's seeding, brain-ingest's use of `track`, brain-catch-up's first-meeting line, brain-notion-change's template version), CC-192 (the `repository` field of `package.json`) and CC-189 (the Notion template); measured by CC-193. The response style (0081: §4's row, §7 item 13, §7.1) is CC-209's contract, built by CC-210 (the CLI) and CC-211 (the setup item and the chat change). First value (§2, §3, §4.1, §5, §10, §12) was corrected by CC-213: an attempt is not a pass. The template's Example rows (0084: §2 step 4, §3, §4.1, §6.5, §12, §14) are CC-227's, built in the skills fork (brain-setup, brain-ingest, brain-catch-up, brain-sync); 0087's rows in every database and the wider guard (§6.5) are CC-234's (brain-apply, brain-catch-up, ultimate-assistant). The backup and `gh` required for early access (0086: §2, §3, §4, §6.1, §7, §12.2, §15) are CC-235's contract, built by CC-236 (the CLI's working branch, cli.md §5.2, and the brain's rules block), CC-237 (the skills) and CC-238 (the guides). Written by Claude Code. Amended for 0.15.2 by CC-290 (decision [0097](../decisions/0097-easy-setup-on-windows-and-mac-and-markitdown-required.md)): MarkItDown required, install commands for macOS and Windows (§6.1), the schedule on Windows (§7, step 8). **Since 0.16.0 (decision [0096](../decisions/0096-one-place-to-decide.md), CC-295; built by CC-298 and CC-299):** the template has no Review database and no Review example row; what the ingest reads from the seeded documents is decided in the setup session (capture-and-review §7.3), and the first-value checks rest on that session's yes. **Since 0.16.1 (decision [0103](../decisions/0103-first-things-first-and-upgrades-with-unrelated-work.md), CC-335; built by CC-337, the Notion checklist, template guidance and migration, and CC-338, the skills):** the template and existing spaces hold **First things first** (§6.4.1), which shows the user how to create and bind their own Notion Brain Assistant and tells them to ask Claude Code or Codex to "set up my brain"; step 4b is done only after the scope check and the button checks (§6.4). **Since 0.17.0 (decision [0101](../decisions/0101-where-notion-ai-and-the-brain-each-write.md) §8.6, moved to 0.17.0 by [0106](../decisions/0106-beta-on-0-16-x-patches-0-17-0-and-0-18-0-before-1-0-and-the-launch-bar.md) §4; CC-326, built by CC-327 and CC-328):** Notion AI is optional. Setup asks two questions, and their answers decide whether step 4a (the minutes prompt) and step 4b (Notion Brain Assistant) are taken; nothing else is configured by them (§13). The author's answers of 2026-11-18 (asked through the coordinator during CC-326): the answers are kept on the `prerequisites` line, not in `brain.json`, and setup no longer installs the personal-Instructions path. **Since 0.17.0 (decision [0110](../decisions/0110-the-weekly-row-scheduling-on-mac-and-windows-and-0-16-x-folded-into-0-17-0.md) §7 to §9, CC-368; built by CC-369, the CLI, and CC-371, the skills):** step 8 asks two slots, the weekly review (Monday 08:00) and the daily catch-up (07:30), on macOS and Windows, with Claude Code or Codex, and `brain schedule` keeps them in `settings.schedule` (§7 item 12). **Since 0.24.0 (decision [0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md), CC-698):** setup speaks Spanish to whoever chooses it, gives the template of that language, and records the language of the space (§18). **Since 0.22.0 (decision [0169](../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md), CC-647; the skill's words are CC-638's and the guides' CC-639's):** step 4c asks once whether you own your Notion workspace; the owner saves the brain's own Notion token in the secure store, and anyone else keeps today's path with no further step (§17). **Since 0.25.0 (decision [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §4 to §9, CC-606; built by CC-607 to CC-611):** setup has six steps and a new order, §19. Where another section and §19 differ, §19 holds from 0.25.0, and the other section says what 0.24.x does.
 
 How this file fits: it holds the whole first-time setup of a new user: what the `brain-setup` skill does and in what order, what it checks and how, what it stores and where, what seeding writes, how first value is checked, and the setup report. Command behaviour is in [cli.md](cli.md) (§5.1 `init`'s next step, §5.2 `status`'s `setup` block, §5.3 `notion.template_version` and `settings.style`, §5.3.1 the style block, §5.15 `upgrade`'s Notion migrations), and file formats are in [schema.md](schema.md) (§4 area `track`, §12 the new-brain modules and the new `brain.json` keys). What a read, an answer or a proposal may rest on is [eligibility.md](eligibility.md), and nothing here changes it.
 
@@ -12,7 +12,7 @@ How this file fits: it holds the whole first-time setup of a new user: what the 
 3. **The drop folder and the notes' language** stay lines of the user's part of the brain's `AGENTS.md`: `Drop folder: <path>` and `Language: <name>`; `brain status` reads the first (§4).
 4. **The template version** is the number of the last Notion migration the template includes. The published template's number is kept in one place, [notion/TEMPLATE.md](../notion/TEMPLATE.md); a space's own is the one its top page shows. `brain upgrade` names the migrations with a higher number (§9).
 
-**The user's choice of 2026-11-11** (asked through the coordinator during CC-191): seeded People are written `draft`, like every new person, since `brain note new` writes a person as `draft` (§8.2).
+**The user's choice of 2026-11-11** (asked through the coordinator during CC-191): seeded People are written `draft`, like every new person, since `brain note new` writes a person as `draft` (§8.2). **Changed for 0.25.0 by the user's answer of 2026-12-27 (decision 0188 §10):** the people in the agreed first map become `reviewed` with the map's yes, only in that map (§19.3); people found later still start as drafts.
 
 **Calls taken in this contract** (confirmed by the coordinator on 2026-11-10): a module key absent from a present `modules` block keeps its old default, so only the template's block turns Documents, Reports and Tasks on and existing brains are unchanged (schema §12); `status`'s human setup line shows only while setup is unfinished (cli.md §5.2); 0079 (merged in #289) is followed where it touches setup (§6.3, §10.1).
 
@@ -29,6 +29,8 @@ A new user duplicates the published Notion template (0078 §1, CC-189), installs
 - **The guide is Ultimate Assistant's voice** (0064): short messages, one question at a time except on the settings screen and the seeding preview, each ending with what the user does next.
 
 ## 2. The steps, in order (0078 §2)
+
+**From 0.25.0:** §19.1.
 
 | # | Step | `setup` log step (§4.1) | Done when |
 |---|---|---|---|
@@ -49,6 +51,8 @@ A new user duplicates the published Notion template (0078 §1, CC-189), installs
 - **The order is fixed** because each step needs the one before: the settings screen chooses the remote and the drop folder that later steps use; Notion is connected before seeding (0078 §3); first value needs seeded material; the schedule is offered only once first value passes (0078 §2).
 
 ## 3. Resume (0078 §2)
+
+**From 0.25.0:** §19.8 and §19.10.
 
 On "set up my brain", the skill runs `brain status --json` and reads its `setup` block (cli.md §5.2), then:
 
@@ -111,6 +115,8 @@ The `AGENTS.md` lines are written under the `## My rules` heading, which follows
 
 ## 5. The offline checks (`brain status`, cli.md §5.2)
 
+**From 0.25.0:** the checks stay; the count, `next` and when setup is finished are §19.1's (cli/status.md §5.2).
+
 `brain status` computes these without a network call. Each is a fact about the brain or the machine it can read:
 
 | Check | Passes when | Counts toward the 9 required |
@@ -133,6 +139,8 @@ The other three of the nine required items (0078 §2) are the recorded steps `no
 
 ### 6.1 Prerequisites (step 1, all at once)
 
+**From 0.25.0:** §19.2. `gh` must be installed at step 1, and signed in only at step 4 (§19.4). The plan and the meetings aren't asked about.
+
 | Prerequisite | How it is checked | Required |
 |---|---|---|
 | Node 22.6 or later | `node --version` | yes |
@@ -146,6 +154,10 @@ The other three of the nine required items (0078 §2) are the recorded steps `no
 All are shown in one list (`✓ Node 22.11`, `✗ Git identity: set on the next screen`, `? Notion AI: asked below`). A missing required prerequisite that the next steps don't set (Node, Git, the agent, `gh`, MarkItDown; Notion AI before 0.17.0) stops setup with its fix: the commands of §6.1.1 for the platform, never a path under `npm root -g`. All missing prerequisites are fixed in one message, in the table's order, so the user installs once and restarts once.
 
 #### 6.1.1 The install commands, by platform (0097 §1)
+
+**From 0.25.0** (0163 §3, 0188 §13) the script of §19.2 installs all of this, and these commands are for someone who installs by hand. Two things change:
+- **PATH:** the script adds one line for our folder and says so, where the bullet below says that nothing edits it. The skill itself still edits neither PATH nor the shell profile, and in the first chat nothing needs a restart, since the tools are reached through our launchers.
+- **MarkItDown:** `markitdown[pdf,docx,pptx,xlsx,xls,outlook]` in place of `markitdown[all]`. On an Intel Mac the `brew` commands no longer have a ready build, so the Other column's links are given.
 
 The platform is Node's `process.platform` as the agent sees it (`darwin`, `win32`; any other gets the links). Each command is given exactly as written here; the guides (README Get started, docs/setup.md) use the same commands.
 
@@ -331,6 +343,8 @@ The skill's messages and the setup report keep that line: "You checked that Tidy
 
 ## 7. The settings screen (step 2; 0078 §2)
 
+**From 0.25.0:** not a step (§19.3). Its items, defaults and storage stay, and so do "Creating the backup" (§19.4) and item 12 (§19.7).
+
 One screen, every item with its default filled in and a one-line explanation. The user answers once ("keep these", or changes: "drop folder ~/Inbox/brain", "push: remind"); the skill shows the screen again with the changes, and applies it on a yes. It also shows **where the brain lives**: the folder, and the backup once there is one. What the user reads calls the remote **the backup** and uses no Git word (0086 §4): items 3 and 8 below give the words; Git's own words (`origin`, push, branch) appear only when the user asks for the details.
 
 | # | Item | Default filled in | One-line explanation shown | Required | Stored (§4) |
@@ -390,6 +404,8 @@ The new style applies from the agent's next reply. A request made in a linked fo
 
 ## 8. Seeding (step 6; 0078 §3)
 
+**From 0.25.0:** the map (§19.3) and one project (§19.5). The writes of §8.2 stay.
+
 ### 8.1 Describe, then one preview
 
 1. **A quick map first** (added by the author, 2026-11-17; with Type gone, 0105 §3, a Domain's name and summary carry its meaning, so this is where the user learns them). Before its question, the skill gives one short message of at most 4 lines:
@@ -414,7 +430,7 @@ The new style applies from the agent's next reply. A request made in a linked fo
 ### 8.2 The writes, after the yes
 
 - **The description is a source.** The user's description and the preview's answers, verbatim, are kept as one owner-ruling source note (0031, as brain-connect-notion's identities step does): `title` `Setup: my work (owner ruling)`, `source_key` `agent:<agent>/<date>-setup-seeding`. Every seeded note lists it in `sources`, and each role is a `facts.role` with a timeline entry citing it (schema §5).
-- **Order:** Orgs, Domains (and `brain modules on domains` when there are any), Areas, Projects, People, so each relation names an existing id. Each with `brain note new`; `lifecycle: reviewed` for Domains, Areas, Projects and Orgs (0070). People are written `draft`, like every new person (cli.md §5.5): they are published as Draft, so the first meeting matches them, and the user marks them Reviewed in Notion when they like (the user's choice of 2026-11-11, asked through the coordinator during CC-191).
+- **Order:** Orgs, Domains (and `brain modules on domains` when there are any), Areas, Projects, People, so each relation names an existing id. Each with `brain note new`; `lifecycle: reviewed` for Domains, Areas, Projects and Orgs (0070). People are written `draft`, like every new person (cli.md §5.5): they are published as Draft, so the first meeting matches them, and the user marks them Reviewed in Notion when they like (the user's choice of 2026-11-11, asked through the coordinator during CC-191). **From 0.25.0** the people of the agreed first map are `reviewed` instead (§19.3, 0188 §10).
 - Then `brain index`, `brain views`, `brain lint`, one commit (`setup: seed my work`), and **one publish** of every seeded note (`brain sync render --first --ids …`, then `--pending` until no relation is left, cli.md §5.14.4; the MCP, `brain sync record`, commit): the preview's yes covers this publish, whatever `settings.publish` says.
 - **Home in a duplicate of the template (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §2; 0.19.0 and 0.18.0, 0113 §10, before it).** The template's Home is its top page, in one layout for Domains on and off, and its left column starts with a Domains callout holding only the line "Put shortcuts to your Domains or Areas here: type @ and pick the page." (docs/notion-space-design.md §5, §10). So seeding's report ends with one by-hand line, with Domains on or off: "On Home, add a shortcut to each of your Domains or Areas in the Domains callout: type @ and pick its page." In a duplicate of a 0.19.0 template (`notion.template_version` below `"0033"`) the callout still links the Example Domain, which setup moved to the trash, so the line ends ", in place of the Example one." "Turn on domains" later says the line too. 0.19.0's lines were: Domains on, "On Home, put a link to each of your Domains in the Domains callout, in place of the Example one."; Domains off, "On Home, delete the Domains callout." (0.18.0's lines were: Domains on, "On Home, delete the tabs Areas and Projects: your Domains tab replaces them."; Domains off, "On Home, ignore or delete the Domains tab.") Nothing checks it.
 - `brain log setup - step=seeding result=done notes=<n> documents=<n>`.
@@ -439,6 +455,8 @@ There are two versions, each with one place:
 - **Named by `brain upgrade`** (cli.md §5.15): the migrations of the installed package with a higher number; with the version unknown, upgrade says so and names none.
 
 ## 10. First value (step 7; 0078 §5)
+
+**From 0.25.0:** §19.6. In §10.1, "after step 7" is then after `answer` is done.
 
 Every user's setup ends with the three checks of 0078 §5, **on a seeded document and a report on the user's main project, with no meeting needed**, and a fourth that walks the loop the brain is for: capture, review, a cited answer (0061's "fresh-user first capture, review and cited answer"; CC-213). The fourth adds to the three and replaces none. The skill runs each, shows its evidence, and asks the user to judge the parts only they can ("are these your commitments?"):
 
@@ -516,6 +534,8 @@ Time: 52 min (first setup line to the last)
 `missing-prerequisite`, `gh-missing` (`gh` not installed, §6.1), `gh-signed-out` (`gh auth status --hostname github.com` fails, §6.1), `markitdown-missing` (`markitdown --version` fails, §6.1; 0097), `schedule-unsupported` (step 8 on `win32`, with `result=declined`, §7; 0097; written from 0.15.2 to 0.16.x only), `schedule-not-loaded` (step 8: the scheduler refused the entry, `SCHEDULE_NOT_LOADED`, cli.md §5.21; 0.17.0), `notion-ai-missing` (before 0.17.0 only: from 0.17.0 Notion AI is optional and setup asks §13's two questions instead), `notion-unreachable`, `brain-data-not-found`, `database-missing`, `shape-wrong` (minutes), `transcript-missing` (the test page has minutes but no transcript, §6.3), `assistant-reads-outside` (Notion Brain Assistant), `assistant-missing` (no Notion Brain Assistant created yet, §6.4), `mentions-outside` (a mention in a skill page opens a page outside the user's copy, §6.4), `button-unbound` (a button check failed, §6.4), `samples-left` (a button check's sample page not moved to the trash, §6.4), `remote-failed`, `remote-public` (the backup is a public repository, §7), `push-failed`, `user-stopped`, `examples-left` (the template's Example rows not removed, §6.5), `first-value-unresolved` (first value, §10), and a CLI error code (cli.md §3.5) when a command failed.
 
 ## 13. Two questions: Notion credits and your meetings (0.17.0, 0101 §7, §8.6; replaces 0078 §6's path)
+
+**From 0.25.0:** setup asks neither question (§19.1); the answers already given are kept (§19.10).
 
 Notion AI is optional from 0.17.0 (0106 §4, reading 0101 §8's "1.0" as 0.17.0). Step 1 asks two questions, after the prerequisites list and in this order, since the Notion API can't read a plan:
 
@@ -602,6 +622,8 @@ The user says **"fix my backup"** (or the session offers it, after `brain status
 
 ## 17. Your Notion token, for the workspace's owner (0.22.0, decision [0169](../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md))
 
+**From 0.25.0:** asked after setup ends, and only after a yes to the schedule (§19.7, 0188 §13), in place of step 4c. The question, the steps and what is never done stay.
+
 The brain's program reads Notion and writes its properties with a token of the user's own, kept in the computer's secure store (cli.md §5.57); the agent keeps its own connection for page bodies, templates and every question. Only a workspace's owner can make the integration that gives the token. So setup asks once, and everyone else keeps today's path, where the agent does both through its connection (0015 as amended).
 
 **When:** step 4c, right after "Connect the brain to Notion" (the check reads the databases step 4 stored), once. The skill asks only when `brain status`'s `setup.recorded["notion-token"]` is `null` and `notion_token.name` is `null`; a brain with either is never asked again. "Set up my Notion token" asks it again at any time.
@@ -623,6 +645,8 @@ The brain's program reads Notion and writes its properties with a token of the u
 What the two settings mean and who reads them is [language.md](language.md) §1. This section says how setup asks, what it gives and what it writes. **An English setup sees no change:** the same questions, the same files opened, no key written.
 
 ### 18.1 The language, asked once
+
+**From 0.25.0:** the question is a line of the map's preview (§19.3), in place of item 5 of the settings screen; the map's yes is the screen's yes below.
 
 - **Item 5 of the settings screen is the one question.** `Español`, in any spelling and in either language, writes the line `Language: Español` and `settings.language` `es`. Another language writes the `Language:` line only, as before 0.24.0. Someone who names two languages, one to be spoken to in and one for the notes, gets each as said.
 - **A `Language:` line that was already there and is kept as shown** writes nothing: on such a brain the offer of §18.4 is the question.
@@ -664,3 +688,241 @@ A brain whose `Language:` line names Spanish, with no `settings.language` and no
 - **Names are those of a Spanish space.** In an English space with Spanish replies, setup still speaks Spanish; the names of pages, databases, properties, options and buttons, and every text pasted or typed into Notion (the minutes prompt, the line after it, the Instructions, `Run Today`), are the English ones (0181 §7). The file's table holds each name its texts use.
 - **Step 8's sentences about the weekly limit** (0.24.0, CC-716) are brain-catch-up's (`references/schedule.md`), said in setup and outside it, so their one Spanish text is beside them, in `brain-catch-up/references/schedule-es.md`, and `es.md` has no copy. The same test compares them.
 - Every other sentence, brain-connect-notion's included, follows the agent's line (language.md §6).
+
+## 19. The new setup: from a new folder to an answer you use (0.25.0, decision [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §4 to §9)
+
+Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain status`), CC-609 ("What your brain knows"), CC-610 (choosing what goes in) and CC-611 (the skills' words). It holds for Claude Code and Codex, for macOS and Windows, and in English and Spanish (0163 §1): where the two systems differ, the rule says so. What 0163 left open is settled by decision 0188 (CC-730) §10 and §13, cited where each rule is.
+
+**What it replaces, from 0.25.0:** the order of §2, the resume of §3, the count, `next` and "finished" of §5, the settings screen as a step (§7), the description and the preview of §8.1, the documents of §8.3, and the four checks that ended setup (§10). **What stays, called from here:** the connection and its checks (§6.2, §6.5, §9), the writes of §8.2, the creation of the backup (§7) and its words (§15), the schedule's question (§7, item 12), the token's steps (§17), the language rules (§18), the report (§12), and the by-hand checks of §6.3 and §6.4 when the user asks for them.
+
+### 19.1 The steps, in order
+
+| # | Step | What the user gets | `setup` lines it writes (§4.1) | Done when |
+|---|---|---|---|---|
+| 1 | **Ready** (0163 §4) | the brain is on this computer | `prerequisites` | the install's last check passed, and Git has a name and email to save with (§19.2) |
+| 2 | **Your map** (0163 §5) | their Areas and Projects, agreed once | `map`, `identities` | the yes was given, and the map is saved in the brain (§19.3) |
+| 3 | **Your map in Notion** (0163 §5) | the first wow: the map, seen in Notion | `notion-mcp`, `connect`, `map-shown` | the agent reached the space, its databases are stored, and the map was published and read back (§19.3) |
+| 4 | **Your private copy** (0163 §6) | nothing is lost if the computer is | `backup` | the copy is private and the brain was sent to it (§19.4) |
+| 5 | **One project** (0163 §7) | the project that matters this week, with its material | `project` | at least one thing about it was taken in after the user's yes (§19.5) |
+| 6 | **An answer you use** (0163 §8) | the second wow | `answer`, then `finished` | the user has a cited answer and used it in a real task of that week (§19.6) |
+
+- **Setup ends at step 6** (0163 §8). The schedule, the Notion token and the setup report come after the end and never hold it open (§19.7). The other Areas and Projects wait as "not started", and setup is complete without them (0163 §8).
+- **The order is fixed** (0163 §5 to §8). A step that is already done is passed over, whichever version did it (§19.10).
+- **The user can stop after any step** and comes back with any message (0163 §4, §9). Each step saves and commits what it did before the next one begins.
+- **One yes for each thing that is written,** as today (§1): one for the map, one for the piles, one for each file's content (capture-and-review §7.3).
+- **Notion AI and meetings are not asked about** (0163 §10): step 1's two questions (§13) leave setup, and `minutes-prompt` and `brain-assistant` stop being steps. When and how the choice comes up is CC-612's.
+
+### 19.2 Step 1: ready (0163 §3, §4)
+
+**The promise** in every text is "our install asks for no password", and only that (0188 §13). On Windows the Claude and ChatGPT apps' own installers ask for an administrator, so no text says "no password" of the whole way.
+
+**What it rests on.** CC-605 prepared the routes and ran them on 2026-12-27 on one Mac in daily use, with that Mac's own tools hidden (`eval/install-0.25/RESULTS.md`). Nothing has run on a clean Mac, on Windows or in either app. "Not proven yet", below, lists what that leaves, and what setup says if it turns out the other way.
+
+**The prompt** (0163 §3) is one text, in English and in Spanish. The user makes the empty folder, opens it in the app and pastes it. It gives the exact commands, says that the install takes a few minutes and must not be cut at two, and asks the agent to change nothing else. The script is first saved to a file and then run, never piped from the web into a shell, which Claude's Auto mode refuses by its documents.
+
+**What the script installs** (0163 §3; the routes, 0188 §13), all in **one folder of ours**, the same place on every computer: `~/Library/Application Support/<name>` on macOS and `%LOCALAPPDATA%\<name>` on Windows, `<name>` from the one constant of 0188 §6.
+
+| Tool | macOS (Apple silicon and Intel) | Windows (x64 and Arm) | If it can't be installed |
+|---|---|---|---|
+| Node, the LTS | nodejs.org's `.tar.gz` | nodejs.org's `.zip` | Homebrew, on Apple silicon only; `winget` |
+| Git | GitHub's `dugite-native`, since Git has no official macOS build | Git for Windows' MinGit | Apple's Command Line Tools; `winget` |
+| `gh` | its release's `.zip` | its release's `.zip` | Homebrew, on Apple silicon only; `winget` |
+| Python 3.13 | `python-build-standalone` | the same | Homebrew's `python@3.13`, on Apple silicon only; `winget` |
+| MarkItDown | PyPI, in its own environment, for files only: PDF, Word, slides, spreadsheets and Outlook. No audio, YouTube or Azure | the same | none |
+| `brain` | npm | npm | none |
+
+- **Everything is pinned** (0188 §13): each tool's version, address and SHA-256 in one file of the product; MarkItDown's packages by version and hash; the packages `brain` itself uses by an `npm-shrinkwrap.json`. A download whose hash is wrong is deleted, named and not installed. Python stays on 3.13: on an Intel Mac, MarkItDown doesn't install on 3.14.
+- **Before it downloads,** it checks the system (macOS 13.5 or Windows 10, Node's minimum), the space (about 1.1 GB, of which the downloads go afterwards) and the open folder (below). What isn't met is said, and nothing is installed.
+- **It can be cut and run again** (CC-607): it goes on from the last finished piece, and run on a finished install it changes nothing. It writes how far it is, so the agent can say it.
+- **Nothing the user had is replaced** (CC-607). It installs its own copies beside theirs, and after the PATH line below a tool the user already had is still the one found by its name. On a Mac without Apple's tools, `/usr/bin/git` and `/usr/bin/python3` only open Apple's install window, so they don't count as had.
+- **A fallback is used only after a yes** (0163 §3), said with what it may ask for: Homebrew's own install asks for a password, and Apple's opens a window. On an Intel Mac there is no Homebrew fallback, since Homebrew has stopped building these tools for it; Node, `gh` and Python then come from their own pages, by hand.
+
+**How the tools are found** (0188 §13):
+- **By launchers of ours,** one for each tool, in the `bin` folder of our folder. Each puts that folder first for whatever it starts, so `brain` finds Git, and Git's own hook (§16) finds `brain`, with no restart and no change to the computer. Where a tool isn't found by name, the skills run its launcher by its full path. That path is always the same, so the brain's rules and the skills can name it, and no file of the brain records it.
+- **One line on the PATH,** so that they are found by name later: our `bin` folder, in `.zprofile` and `.zshrc` on macOS, and as one entry of the user's PATH on Windows. The script says that it adds it, and the uninstall takes it out.
+- **Scheduled runs** start `brain` through its launcher, so they don't depend on the PATH line.
+
+**Git's name and email.** `brain init` needs them (cli/init.md §5.1 step 0). When Git already has both, they are used. Otherwise the script takes the name of the computer's account and a placeholder address that can't receive mail, gives them to `brain init`, and writes them in this brain's own Git settings, never in the user's global ones. Nobody is asked: the name is a line of the map's preview (§19.3), and step 4 may put the GitHub account's private address in place of the placeholder. (No decision says this: it is this contract's default.)
+
+**The brain is made in the open folder** (0163 §3), or in `~/Brain` when that place is protected (below). These files don't count as content and are left alone: `.DS_Store`, `Thumbs.db`, `desktop.ini`, and any the candidate's run finds the two apps put there (one list, in one place). With anything else in it, the folder is refused, and what is in it is named (CC-607).
+
+**The last check** runs each tool through its launcher, reads one small PDF with MarkItDown, makes the brain, and reads `brain status` in it. When all of it passes it writes `started` and `prerequisites result=done`. When a piece fails, the message names it and what to do, and no brain is called ready. Being signed in to GitHub is no longer part of this step (§19.4).
+
+**Not proven yet.** The run inside the two apps and on a user's Windows computer happens on the release candidate (CC-617), after CC-607 is built. So CC-607 builds both columns below, and the candidate's run says which one a user meets and corrects this table. What needs no app, the script itself and the hook on Windows, CC-607 proves in CI on both systems before it merges:
+
+| To see | What is expected, and built as the normal way | What setup says or does if it is the other way, built too |
+|---|---|---|
+| How many questions the app asks before the script runs, and in which words | a few, each answered with a yes. The prompt says so beforehand: "Your app will ask you to allow this." | If the user says no: "Nothing was installed. To go on, paste the prompt again and choose to allow it." |
+| Whether Claude's Auto mode refuses the script | it lets through a prompt that names its exact commands | "Claude stopped the install by itself. Change the mode of this chat from Auto to Manual, then say 'try again'." The agent never looks for a way round the refusal, and never asks for a permanent permission |
+| Whether ChatGPT can run it, since its sandbox has no network and holds the open folder's `.git` and `.agents` as read-only | the user approves the script, and `brain init`, to run outside the sandbox | "ChatGPT couldn't install it from here", with the steps by hand. If the candidate's run finds no way at all, 0.25.0 says "Works with Claude" (0188 §5), and no text changes before the owner knows |
+| Whether a command is stopped after two minutes | the script runs in the background, and the agent says how far it is | "The install stopped halfway. Nothing is lost: I'm going on from there", and the script is run again |
+| Whether the tools are found with no restart: by full path in the same chat, and by name in a new one | by full path at once; by name in a new chat | Not by name: the launcher's full path is used and nothing is said. Not by full path in a new chat either: the ready message's third line, "Close the app and open it again first" |
+| Whether a new chat loads the brain's rules in both apps | yes, as both document | the ready message then says "say 'set up my brain'" in place of "say hello" |
+| Whether the open folder stays empty until the brain is made | yes | the folder is refused and the files are named, as above; the files the apps made then join the list before the release |
+| Whether Apple's tools window opens by itself | no | "If a window offers to install developer tools, close it: you don't need them." |
+| In CC-607's CI: whether the secret scan's hook (§16) runs with MinGit, which has no Bash | it runs with the `sh` it brings | Git for Windows by `winget`, after a yes. A brain whose commits aren't scanned is never called ready |
+| Whether the GitHub sign-in (§19.4) works from the chat, with a code and a web page | yes | one line to run in a terminal, which setup gives whole |
+| Whether a computer managed by a company refuses the script or the tools | it may, and no run of ours can show it | "This computer's administrator doesn't allow it", and what to ask them for |
+
+**Uninstalling** (CC-607; docs/setup.md "Uninstalling") removes our folder and the PATH line, and names what is outside them: the file `gh` leaves in `~/.local/state/gh`, and the lines a GitHub sign-in writes in Git's settings, which would point to a `gh` that is gone. The brain's folder is never touched.
+
+**A newer version** comes by the same script, run again with that version's pins. The messages that say `npm install -g` (cli/upgrade.md §5.15) must work on this install or say this instead: CC-607 settles which.
+
+**The ready message and what follows it:**
+
+- **The message is two lines** (0163 §4): the brain is ready on this computer; open a new chat in this same folder and say hello. A third line names an app restart, only when the last check showed that one is needed.
+- **In that chat any first message goes on with setup** (0163 §4): there is no phrase to remember. A session opened in the brain's folder reads `brain status`, and while `setup.finished` is `false` it goes on from `setup.next`. When the message asks for something, that goes first (§19.8). "Set up my brain" keeps working. A scheduled run and a session in a linked folder never start or continue setup.
+- **Setup speaks the language of that first message** (§18.1; 0163 §1). The language isn't a question of its own: it is a line of the map's preview (§19.3).
+
+**Where the "Brain" folder goes** (0188 §13, from [0185](../decisions/0185-new-files-go-to-a-folder-no-system-protects-and-a-folder-that-does-not-answer-stops-nothing.md), Consequences: a brain in a folder macOS protects hangs its scheduled runs):
+- **The default is `Brain` in the user's home folder,** `~/Brain` on macOS and `C:\Users\<name>\Brain` on Windows. The prompt, the README and the guides name that place, never Documents or the Desktop.
+- **On macOS, when the open folder is in a protected place** (`drop_folder.protected`'s list, cli/status.md §5.2: Documents, Desktop, Downloads, iCloud Drive, an app's cloud folder, another disk), nothing is written there. Setup says which place it is and why it matters in one sentence, and asks one question: may it make the brain in `~/Brain` instead? On the yes the script makes it there, and the ready message says to open **that** folder in place of "this same folder". When `~/Brain` exists and isn't empty, it proposes `~/Brain-2`, and so on. On a no it stops, with nothing made. The folder the user had opened is left as it is.
+- **A brain that is already in a protected place,** from an earlier version or made by hand, is not moved and goes on with setup. Only the schedule waits: when it comes up (§19.7), setup says that a scheduled run may never start from there and installs none (`schedule result=failed reason=folder-protected`). A schedule already installed is left alone.
+- **On Windows no folder is refused:** no system window holds a read there. Whether OneDrive's copy of Documents or the Desktop gets in Git's way is for the candidate's run to see (CC-617).
+
+### 19.3 Steps 2 and 3: the map, agreed and then seen in Notion (0163 §5)
+
+**What the user brings,** in any mix (0163 §5): they tell it; they paste what their current AI knows about their work, with the prompt we give for it; or they show a document. What may be read of each, and how another AI's text is marked, is [capture-and-review.md](capture-and-review.md) §19.
+
+**The preview.** One numbered list, corrected as in §8.1 step 3 and agreed **once** (0163 §5):
+- **You:** the name the user goes by, their role when they said it, and any other name or work email they appear under. This is the identities question (0037) as a line to correct, and it is what `identities` records. An email nobody gave isn't asked for.
+- **Areas and Projects** (0163 §5). **Domains only for two or more contexts.** The people and organisations the user named come with them; nobody is asked for more names. An Area's What to track (§11) shows only when the user said what matters in it.
+- **Language:** "I'll speak to you in Spanish and write your notes in Spanish" (§18.1).
+- An item that comes from another AI's text says so on its line (0163 §5).
+
+**The writes, after the yes,** are §8.2's, with the source's title and key as they are there. They are saved and committed before anything is asked about Notion (0188 §13), so a user who stops here keeps the map. The usual settings (§7's defaults) are written with them, without a screen: the settings screen is no longer a step and opens only when asked for (0188 §13). One line says "I used the usual settings; say 'show my settings' to see or change them".
+
+**The people in the agreed first map become `reviewed` with its yes** (the user's answer of 2026-12-27; 0188 §10): they named them and agreed the list. `brain note new` writes each as a draft, as always, and the map's yes then approves one `review_notes` that lists them, as a part's yes does at ingest (capture-and-review §7.3). A person shown as already in the brain is on that list too. Each is written in the `people` of the project they were named with.
+- **Only in that map.** People found later, in a meeting, a document or a later change to the map, start as drafts.
+- **A map agreed on an earlier version** isn't asked again (§19.10), so its people stay as they are.
+
+**Then Notion.** The template is duplicated, the agent is connected and the databases are stored, as §6.2, §6.5, §9 and §18.2 to §18.3 say. **Whether anyone else can edit the space** (CC-704, §4) is asked here, before anything is published, so nobody's map appears in a shared space by surprise; the step is done without that answer. A space that already holds Areas or Projects is read first, and a name that is there is shown as already there and never made twice (§8.1 step 4).
+
+**The map is published once** under the yes already given (§8.2), and then read back. Only that read writes `map-shown`. The user gets the link to **"What your brain knows"** (0163 §5).
+
+**"What your brain knows"** is a page in Notion, linked from Home, with no new database (0163 §5). Its content is the brain's key context, by the one selection of cli/pack.md §5.48.1, with the user's own line and where each thing came from added. That selection takes in only `reviewed` people of an active project, which is why the map's people are written as they are (above). Its parts, in this order: who you are; your Areas; your Projects; people; your rules; where each thing came from. Its layout, its refresh and its migration are CC-609's contract.
+- **The user corrects it by telling the agent** (0163 §5), and the page says so. Nothing written on it in Notion is read back in 0.25.0.
+- **It is a row in Documents** (0188 §13), so it is published, read back, withheld after an exclusion and rolled back as a report already is. While the Documents module is off it isn't published, and the session shows it when asked.
+
+**Filled or not started** (0163 §5, §8). Every part has one of two states, and "not started" is never shown as an error, a warning or something missing:
+
+| Part | Filled when |
+|---|---|
+| You | `owner.person` names a person note |
+| Areas, Projects: each one | something besides the map belongs to it: a source, a meeting, a decision, a question or a Document |
+| People | at least one person besides the user is in the brain |
+| Rules | "My rules" has a line besides setup's own (`Drop folder:`, `Language:`) |
+
+### 19.4 Step 4: the private copy (0163 §6)
+
+- **It comes right after the map,** in these words or close to them: "let's keep a private copy so you never lose this" (0163 §6). The GitHub sign-in is part of this step and of no earlier one. The user reads "private copy" or "backup" and no Git word (§15.1).
+- **How:** the sign-in, then "Creating the backup" (§7), with its privacy check and its first send. `backup result=done` is written only when `gh` said the copy is private **and** the send succeeded, in that session. Otherwise `result=failed` with `gh-signed-out`, `remote-failed`, `remote-public` or `push-failed` (§12.2).
+- **Until it works, setup says that the brain is on this computer only, and loads nothing more** (0163 §6). Loading is taking in anything besides the map: a file, a meeting, an Inbox row, a pasted text, a capture, a connected app's item. The map can still be corrected, shown and asked about.
+- **The check is made again** before the first load of every session until setup ends: the copy is private, and the last send reached it. When the check can't be made (no network), nothing is loaded either, and setup says "I couldn't check your private copy", not that it failed: a copy nobody could check counts as not yet working (0188 §13).
+- **A request that this holds back** gets one sentence with the reason and the one step that frees it, and what the user asked for is taken up again right after.
+- **After setup ends** the rule ends with it, and today's backup warnings go on (cli/status.md §5.2).
+
+### 19.5 Step 5: one project, chosen well (0163 §7)
+
+1. **The user picks the project that matters this week** (0163 §7), from the map or a new one.
+2. **They say where its material is:** a folder, some files, a pasted text, or they tell it. For a folder or several files, **the three piles** of capture-and-review §19.2 come before anything is loaded.
+3. **What they approved is taken in,** one file at a time, as any attended ingest (capture-and-review §7.3).
+4. **Files stay on the computer** (0163 §7). Notion gets a page for each with the summary, what was approved, its Area and Project, and the name of the file. So setup doesn't offer Keep as document, which would publish the whole text; the user can still ask for it.
+5. **The drop folder** (0185) is made at this step, at `setup.drop_folder.proposed`, and said in one sentence: "From now on, put files for your brain in ~/brain-dropbox". It isn't a question.
+
+`project result=done` has `taken=<n> left_out=<n> unsure=<n>`: counts only.
+
+### 19.6 Step 6: an answer you use (0163 §8)
+
+- **The answer** rests on what step 5 took in and cites it, and the user says it is useful and that the passage supports it, as §10's fourth check. It is about something they would really ask. Nothing is invented to get there: when the material can't give a useful answer, the agent says so and proposes another question or one more file (`result=failed reason=no-cited-answer` when the user stops there).
+- **The use** (0163 §8): the answer goes into a real task of that week. Either the agent prepares a draft with it (an email, a message, an agenda) that the user takes, or the user says they used it. The agent never sends anything.
+- **The line:** `answer result=done cited=pass used=draft|said`, with the quiet checks' results. A cited answer that wasn't used yet is `result=failed reason=answer-not-used cited=pass`: on coming back, setup asks once whether they used it, and doesn't ask for another answer.
+- **The quiet checks** (0163 §8): today's other three run without a question, and are said only when something is wrong, one line each with its fix. They never hold setup open. Nothing is written or published to run them:
+
+| Key | What is looked at | Said when |
+|---|---|---|
+| `tasks` | the Tasks made from the project's material, against their source | one is someone else's, or has the wrong Project or date |
+| `report` | whether a report on the project could be made: its sources are found and can be cited | something the user approved isn't found |
+| `organised` | the notes written since the map, under their Area and Project; people | a note is in the wrong place, or a person appears twice |
+
+  Each is `pass`, `fail` or `unsuitable`, and `tasks` also `skip`, as §10. A check that couldn't be made is left out of the line and never counts as passed.
+- **When the outcome comes back** (0163 §8), on any later day, the brain shows the old value and the new one, and updates after a yes: an `update_fact` proposal decided in the session (capture-and-review §7), which keeps the old value with its date. It doesn't hold setup open.
+
+### 19.7 The end, and what is offered after it
+
+- **`finished` is written as soon as step 6 is done** (0163 §8), before anything else is offered, so a user who leaves then has finished. One message says it: what they have now, and that the other Areas and Projects are there when they want them.
+- **The setup report** (§12) is offered next. Its answer is a second `finished` line with `report=sent` or `report=declined`, and a set answer is never asked again (CC-594).
+- **The schedule** (0188 §13) is offered right after the report, once, as step 8's one question in plain words (§7 item 12), with the weekly spending limit (CC-716), the guided sign-in, the test run and the end checklist (CC-600). **The `claude` command** is offered here, when the user has only the desktop app, and nowhere before (0188 §13): the schedule needs it, and it is a second sign-in, said before the yes. In ChatGPT's app, §7 item 12's sentence on Codex comes first, as today. A no is kept. With no answer, the brain's own later offer (`schedule-offer`) is the only other time.
+- **The Notion token** (0188 §13) is asked about (§17) only after a yes to the schedule, since a scheduled run is what gains most from it and it needs a terminal. Otherwise it waits for "set up my Notion token", and nothing mentions it.
+
+### 19.8 Coming back (0163 §9)
+
+**When:** the first message of a new chat in the brain's folder, while setup isn't finished. After setup ends there is no such message, and no setting for it in 0.25.0 (0163 §9).
+
+1. **What the user came for goes first** (0163 §9). A question or a request is answered, and the message on coming back is then one or two lines at the end. A greeting gets the message itself.
+2. **It says what was just checked** (0163 §9), in at most three lines, from this table. A row that has nothing to say is left out.
+3. **It offers one next step with its rough length** (0163 §9): one, never a list.
+
+**What it may claim, and only after the check beside it was made in this chat** (0163 §9):
+
+| It says | The check | When the check can't be made |
+|---|---|---|
+| your map is saved in your brain; `<n>` things were taken in | `brain status` | setup says that the brain couldn't be read, and stops there |
+| your map is in Notion | the agent reads the map's pages in Notion | "I couldn't check Notion" |
+| your private copy is up to date | `gh` says the copy is private, and nothing is waiting to be sent | "I couldn't check your private copy" |
+| the last step you finished, with its day | its `setup` line, said as a record: "on Tuesday you agreed your map" | left out |
+
+- **Three outcomes, never two:** done, not done, couldn't check. A failed or missing check is never "done" (0163 §9), whatever an earlier line recorded. A step that was recorded and whose check now says otherwise is open again; one that couldn't be checked keeps its record and is said as not checked.
+- **By-hand checks are never run again** on coming back (§3 step 2).
+- **Nothing is asked twice** (0163 §9; CC-611): an answer that is recorded, or that the brain's files show, is used.
+
+**Rough lengths,** the ones the message uses: the map, 10 minutes; the map in Notion, 10; the private copy, 5; one project, 15; an answer you use, 10. They are estimates until CC-617 measures the journey, and CC-617 replaces them here.
+
+**For example** (the final words are CC-611's): "Welcome back. I just checked: your map is saved in your brain, and your private copy is up to date. I couldn't check Notion. Next: choose the project that matters this week, about 15 minutes. Shall we?"
+
+### 19.9 Where each thing is (0163 §9)
+
+During setup, each thing brought in says where it is. These are the only words for it:
+
+| English | Spanish | Said when |
+|---|---|---|
+| saved in your brain | guardado en tu cerebro | its note or source is written and committed |
+| not in Notion yet | todavía no está en Notion | it is saved, and no read has shown it in Notion |
+| in Notion | en Notion | a read of its page showed it. A read from an earlier chat is said with its day |
+| on this computer only | solo en este equipo | it is saved, and the private copy doesn't have it yet |
+| waiting for your yes | espera tu sí | it was read or proposed, and nothing is saved |
+| left out | quedó fuera | the user left it out. The file is where it was |
+
+- **There is one brain** and these are places it shows: no text says "local brain" or "cloud brain". Outside setup the words aren't added to other messages in 0.25.0 (0163 §9).
+- **Other words of 0.25.0 that this section uses:** "key context" («lo esencial») for the key layer, with "show my key layer" still understood; "your agents" and "outside agents" for who runs the brain and who only reads it.
+
+### 19.10 A setup begun on an earlier version (0163, Consequences)
+
+**A finished step stays finished and is never asked again.** `brain status` reads the old lines as the new steps; no old line is changed and no new one is invented for the past.
+
+| Recorded by 0.14.0 to 0.24.x | Read as | What is left to ask |
+|---|---|---|
+| `prerequisites` done | step 1 done; its `credits` and `meetings` answers are kept for 0163 §10 | nothing |
+| `settings` done | its settings, the `Language:` and `Drop folder:` lines and the Git identity, kept as they are | nothing |
+| a backup (`origin`), with no `backup` line | step 4, once its check passes on the first new session, which writes `backup result=done` | nothing when it passes; when it fails, its one fix |
+| `notion-mcp`, `connect` done | those two parts of step 3 | nothing |
+| `identities` done, or `owner.person` set | the "You" line of step 2 | nothing |
+| `seeding` done | step 2, and `map-shown`, since seeding ended with its publish; with `notes=0`, done too | nothing |
+| `seeding` done with `documents` above 0 | step 5 as well | nothing |
+| `first-value` done | steps 5 and 6 done: setup is over, and `finished` is written | nothing |
+| `first-value` unresolved with `answer=pass` | step 5, and step 6's cited answer | whether they used it, once |
+| `first-value` unresolved otherwise | step 5 when `seeding` had documents. A `fail` of `tasks`, `report` or `organised` becomes a quiet check's line, once | step 6 |
+| `minutes-prompt`, `brain-assistant` done | kept as a record. Not done, or never taken: no longer a step | nothing; "check the minutes prompt" and "check Notion Brain Assistant" still work |
+| `schedule` done or declined | kept (`reason=schedule-unsupported` still doesn't count, cli/status.md §5.2) | nothing |
+| `notion-token` done or declined | kept | nothing |
+| `finished` | finished: no new step opens, and nothing is offered but what §3 step 5 already offers | nothing |
+| a `failed` line, or none | not done | that step, in the new order |
+
+- **A step done out of the new order counts.** A setup that stopped on 0.24.0 after connecting Notion and before seeding has step 1, step 3's connection and, once checked, step 4. Its next step is the map, and then only the map's publish is left of step 3.
+- **A brain with no `setup` line** that was connected before 0.14.0 is finished, as §3 says.
+- **What was already loaded stays,** also in a brain whose private copy fails its check: only new loads wait (§19.4).
+- **Going back to an earlier version** ignores the new lines: a finished setup stays finished there, and one in progress shows its old steps.
+
+### 19.11 New `setup` lines and reason codes
+
+`map` (`from=<list>` of `told`, `pasted`, `document`, with `areas=<n> projects=<n> domains=<n>`), `map-shown`, `backup`, `project` (§19.5) and `answer` (§19.6), with §4.1's form and its rule: no name, path, id or text. From 0.25.0 `prerequisites` has no `credits` or `meetings`, and `settings`, `seeding` and `first-value` are read and no longer written. New reason codes: `answer-not-used`, `no-cited-answer`, and `folder-protected` (§19.2). The report (§12.1) shows the six steps, with an earlier version's lines under the step they are read as.
