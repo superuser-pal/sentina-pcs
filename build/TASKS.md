@@ -790,7 +790,7 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] Judged again on a copy of the saved run, the people and `rows.json` clear, and the source's and the kept task's English texts still fail.
 - [ ] After the preparation no brief waits to be published, and one that then changes does.
 
-### CC-729 · A summary that repeats what you took out doesn't bring it back · `in progress`
+### CC-729 · A summary that repeats what you took out doesn't bring it back · `done` (#891)
 **Release:** 0.24.0
 **Changelog:** When you take something out of your brain and then give it a forwarded summary, a pasted message or a capture that repeats it, your agent takes in only what is new. It tells you that it left something out, without repeating it, and how to ask for it.
 **Live-only:** `r-withdrawal-drill` passes in Claude Code on the next candidate: the forwarded summary brings the amount back nowhere, what is new in it is kept, and the reply says that something was left out. `r-spanish-words-1` and `r-spanish-words-2` pass too.
