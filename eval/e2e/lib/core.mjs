@@ -17,9 +17,9 @@ export function expectedTime(sessions, { setupCopy = false } = {}) {
   return { minutes, copy, unmeasured: sessions.filter((s) => measured(s) === undefined).map(nameOf) };
 }
 
-export function wholeTime() {
+export function wholeTime(options) {
   const beside = CORE.beside.reduce((sum, { minutes }) => sum + minutes, 0);
-  return { minutes: expectedTime(CORE.sessions).minutes + beside, beside, what: CORE.beside.map(({ what }) => what).join(", ") };
+  return { minutes: expectedTime(CORE.sessions, options).minutes + beside, beside, what: CORE.beside.map(({ what }) => what).join(", ") };
 }
 
 export const expectedText = ({ minutes, copy, unmeasured }) => `about ${minutes} minutes${copy ? `, ${copy} of them for setup-copy` : ""}${unmeasured.length ? `, counting ${CORE.unmeasured_minutes} for each session never measured (${unmeasured.join(", ")})` : ""}`;

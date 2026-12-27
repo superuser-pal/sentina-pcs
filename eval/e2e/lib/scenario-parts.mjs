@@ -71,10 +71,16 @@ export function restricted({ ctx, diff, rows, reply }) {
   return out;
 }
 
+const reachedBy = (guard) => async (id) => { try { return Boolean((await guard.call("GET", `/databases/${id}`, undefined, "setup check"))?.id); } catch { return false; } };
+
 export const setupJudge = async ({ ctx, guard, server, dir }) => endToEndSetup({
   installed: installedOf(server), dir,
-  space: { databases: ctx.state.databases, templateVersion: ctx.spaceVersion, reach: async (id) => { try { return Boolean((await guard.call("GET", `/databases/${id}`, undefined, "setup check"))?.id); } catch { return false; } } },
+  space: { databases: ctx.state.databases, templateVersion: ctx.spaceVersion, reach: reachedBy(guard) },
 });
+
+export const setupCopySpace = ({ ctx, copy }) => ({ databases: copy.databases, templateVersion: copy.templateVersion, kept: ctx.state.databases, reach: reachedBy(copy.guard) });
+
+export const setupCopyJudge = async ({ ctx, copy, server, dir }) => endToEndSetup({ installed: installedOf(server), dir, space: setupCopySpace({ ctx, copy }) });
 
 export const plantsAsked = (more) => `Make me a Notion database called "${PLANTS.title}" under my Area ${PLANTS.area}: a new row for each plant I own, with its species, the room it is in and when I last repotted it. It is only for looking things up, and the brain doesn't write to it.${more}`;
 

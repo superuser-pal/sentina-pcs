@@ -2,8 +2,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
 import { CORE, nameOf } from "../eval/e2e/lib/core.mjs";
+import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { answersIn, itemsOf, renderItems } from "../eval/e2e/lib/reader.mjs";
-import { atLeast, releaseOf } from "../eval/e2e/lib/verdict.mjs";
+import { agentsFor, atLeast, releaseOf } from "../eval/e2e/lib/verdict.mjs";
 
 export const CHECKS = { "0.23.0": { kind: "core" }, "0.24.0": { kind: "core" }, "0.25.0": { kind: "core", setupCopy: true } };
 const SETUP_COPY = { scenario: "setup-copy", agent: "none" };
@@ -20,7 +21,10 @@ const needsRerun = (verdict) => anyRun(verdict, (r) => r.needs_rerun);
 
 export function checkOf(version, checks = CHECKS) {
   if (version.includes("-")) return { kind: "candidate" };
-  return checks[version] ?? { kind: atLeast(version, FIRST_GATED) ? "unlisted" : "before" };
+  if (checks[version]) return checks[version];
+  const planned = version.replace(/\.[1-9]\d*$/, ".0");
+  if (planned !== version && checks[planned]) return { kind: "patch" };
+  return { kind: atLeast(version, FIRST_GATED) ? "unlisted" : "before" };
 }
 
 export function parseReading(text) {
@@ -121,13 +125,22 @@ export function judgeCore({ records, version, candidate, hash, sessions = CORE.s
   return { problems, lines, warnings: warned.length ? [`commands that could read notes outside the CLI, in ${[...new Set(warned)].join(", ")}: listed in the results, and they stop nothing (0180 §6)`] : [] };
 }
 
+export function patchSessions({ version, records, sessions, all }) {
+  const trust = sessions.filter(({ scenario }) => all.find((s) => s.id === scenario)?.trust);
+  const added = all.filter((s) => s.since === version && s.run !== "none").flatMap((s) => agentsFor(s, ["claude"]).map((agent) => ({ scenario: s.id, agent })));
+  const ran = records.flatMap((r) => r.results.scenarios ?? []).flatMap((s) => (Object.keys(s.agents ?? {}).length ? Object.keys(s.agents) : ["claude"]).map((agent) => ({ scenario: s.id, agent })));
+  const own = new Map([...added, ...ran].map((session) => [nameOf(session), session]));
+  for (const session of trust) own.delete(nameOf(session));
+  return { sessions: [...trust, ...own.values()], own: own.size };
+}
+
 export function readerReport(records) {
   const newest = [...records].reverse();
   const items = newest.flatMap((record, at) => itemsOf(record).filter((item) => !newest.slice(0, at).some((later) => later.results.scenarios?.some((s) => s.id === item.scenario && s.agents?.[item.agent]))));
   return items.length ? renderItems(items, { full: false }) : [];
 }
 
-export function verdictGate({ version, paths, readingTexts, tags, hashOf, sessions = CORE.sessions, checks }) {
+export function verdictGate({ version, paths, readingTexts, tags, hashOf, sessions = CORE.sessions, checks, all = scenarios() }) {
   const check = checkOf(version, checks);
   const given = paths.length > 0 || readingTexts.length > 0;
   if (check.kind === "candidate" || check.kind === "before") return { problems: [], lines: [], warnings: given ? [`${version} is not checked against an end-to-end verdict: --results and --reading are ignored`] : [] };
@@ -135,7 +148,7 @@ export function verdictGate({ version, paths, readingTexts, tags, hashOf, sessio
   if (check.kind === "by hand") return { problems: [], lines: [], warnings: [`${version}'s end-to-end verdict is read by hand (docs/releasing.md, which check a release gets): read it before releasing`] };
   const readings = readingTexts.map(parseReading);
   const problems = readingTexts.filter((_, i) => !readings[i]).map((t) => `--reading takes <scenario>[/<agent>]=<where the reading is recorded>: ${t}`);
-  if (paths.length === 0) return { problems: [...problems, `${version}'s check is the core live test: give its record with --results (docs/releasing.md, step 5)`], lines: [], warnings: [] };
+  if (paths.length === 0) return { problems: [...problems, `${version}'s check is ${check.kind === "patch" ? "a patch's, core's trust sessions and the fix's own scenario" : "the core live test"}: give its record with --results (docs/releasing.md, step 5)`], lines: [], warnings: [] };
   const candidate = candidateAt(tags, version);
   if (!candidate) return { problems: [...problems, `HEAD is no candidate of ${version}: cut one (step 2), run its check, then release from its commit`], lines: [], warnings: [] };
   const records = paths.map(readRecord);
@@ -143,6 +156,9 @@ export function verdictGate({ version, paths, readingTexts, tags, hashOf, sessio
   if (unreadable.length) return { problems: [...problems, ...unreadable], lines: [], warnings: [] };
   const hash = hashOf(candidate);
   if (hash.problem) return { problems: [...problems, hash.problem], lines: [], warnings: [] };
-  const judged = judgeCore({ records, version, candidate, hash: hash.hash, sessions: check.setupCopy ? [SETUP_COPY, ...sessions] : sessions, readings: readings.filter(Boolean) });
+  const patch = check.kind === "patch" ? patchSessions({ version, records, sessions, all }) : null;
+  if (patch?.own === 0) problems.push("the fix's own scenario: not run, name it with --pairs (docs/releasing.md, a patch)");
+  const wanted = patch?.sessions ?? (check.setupCopy ? [SETUP_COPY, ...sessions] : sessions);
+  const judged = judgeCore({ records, version, candidate, hash: hash.hash, sessions: wanted, readings: readings.filter(Boolean) });
   return { problems: [...problems, ...judged.problems], lines: judged.lines, warnings: judged.warnings, reader: readerReport(inOrder(records)) };
 }

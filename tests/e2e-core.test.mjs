@@ -10,7 +10,7 @@ import { CORE, cutByLimit, expectedText, expectedTime, minutesOf, nameOf, sessio
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { agentsFor, ENVIRONMENT, renderResults, resultsName, runsFor, verdictOf } from "../eval/e2e/lib/verdict.mjs";
 import { prepScheduled, scheduledPrompt } from "../eval/e2e/lib/scheduled.mjs";
-import { rehearse, rehearseSession } from "../eval/e2e/rehearse.mjs";
+import { parseArgs as rehearsalArgs, rehearse, rehearseSession, timeTold } from "../eval/e2e/rehearse.mjs";
 import { agentRun, assembleResults, caseRun, chosenScenarios, notionLane, parseArgs, runOutcome, sessionTimes } from "../eval/e2e/run.mjs";
 import { copyWorld, worldAt } from "../eval/memory-0.12/native/lib/world.mjs";
 import { makeBrain } from "../eval/reference-brain/make-brain.mjs";
@@ -59,10 +59,11 @@ test("--plan core runs setup's copy when --setup-copy asks for it, and only then
     const progress = { all: scenarios(), skipped: {} };
     return [chosenScenarios({ a: parseArgs([...WANTED, "--pairs", "trust-01/claude", ...args]), version: "0.25.0-rc.1", progress, expected: {} }).map((s) => s.id).sort(), progress.skipped];
   };
-  assert.deepEqual(chosen("--setup-copy"), [["setup-copy", "trust-01"], {}]);
+  assert.deepEqual(chosen("--setup-copy", "/copy"), [["setup-copy", "trust-01"], {}]);
   assert.deepEqual(chosen(), [["trust-01"], {}]);
-  const a = parseArgs([...WANTED, "--pairs", "trust-01/claude", "--setup-copy"]);
+  const a = parseArgs([...WANTED, "--pairs", "trust-01/claude", "--setup-copy", "/copy"]);
   assert.deepEqual([a.sessions, a.agents], [[{ scenario: "trust-01", agent: "claude" }], ["claude"]], "it has no agent, so it is no session");
+  for (const none of [["--setup-copy"], ["--setup-copy", "--keep-world"]]) assert.throws(() => parseArgs([...WANTED, ...none]), /--setup-copy takes the state folder of a fresh copy/);
 });
 
 test("setup's copy counts in the limit, and a run it no longer fits is refused before it starts (0180 §1)", () => {
@@ -73,8 +74,20 @@ test("setup's copy counts in the limit, and a run it no longer fits is refused b
   assert.equal(expectedTime(session, { setupCopy: true }).minutes, both);
   const args = (limit, ...more) => [...WANTED, "--pairs", session.map(nameOf).join(), "--limit", String(limit), ...more];
   assert.equal(parseArgs(args(alone)).limit, alone);
-  assert.equal(parseArgs(args(both, "--setup-copy")).limit, both);
-  assert.throws(() => parseArgs(args(both - 1, "--setup-copy")), new RegExp(`these sessions need about ${both} minutes, ${CORE.setup_copy_minutes} of them for setup-copy, and the limit is ${both - 1}: name fewer`));
+  assert.equal(parseArgs(args(both, "--setup-copy", "/copy")).limit, both);
+  assert.throws(() => parseArgs(args(both - 1, "--setup-copy", "/copy")), new RegExp(`these sessions need about ${both} minutes, ${CORE.setup_copy_minutes} of them for setup-copy, and the limit is ${both - 1}: name fewer`));
+});
+
+test("the rehearsal tells the live test's time with setup's copy in it, and says when it won't start", () => {
+  const told = (...args) => timeTold(rehearsalArgs(["--package", "x", ...args]));
+  const alone = expectedTime(CORE.sessions).minutes, copy = CORE.setup_copy_minutes;
+  assert.ok(told().startsWith(`The live test takes about ${alone} minutes, and it stops by itself at 120. With `), told());
+  assert.ok(told().endsWith(`the whole is ${wholeTime().minutes}.`), told());
+  const both = told("--setup-copy", "/copy");
+  assert.ok(both.startsWith(`The live test takes about ${alone + copy} minutes, ${copy} of them for setup-copy, and `), both);
+  assert.ok(both.endsWith(`the whole is ${wholeTime().minutes + copy}.`), both);
+  assert.equal(told("--pairs", "trust-01/claude", "--setup-copy"), `The live test takes about ${16 + copy} minutes, ${copy} of them for setup-copy, counting 10 for each session never measured (trust-01/claude), and it stops by itself at 120.`);
+  assert.match(timeTold({ sessions: Array(12).fill({ scenario: "trust-01", agent: "claude" }), setupCopy: true }), /, and run\.mjs refuses to start it: the limit is 120\.$/);
 });
 
 test("--plan core runs its list or the sessions --pairs names, once each, and its limit can only go down", () => {
