@@ -241,5 +241,6 @@ test("versions are read from names, and a doubt is said as one", () => {
   assert.deepEqual(read(["Plan v1.md", 9], ["Plan v2.md", 2]), { "Plan v1.md": "Plan v2.md?" }, "the older number was changed last");
   assert.deepEqual(read(["Plan v1.docx", 1], ["Plan v2.pdf", 2]), { "Plan v1.docx": "Plan v2.pdf?" }, "two kinds of file");
   assert.deepEqual(read(["Invoice.pdf", 1], ["Invoice (1).pdf", 2]), { "Invoice.pdf": "Invoice (1).pdf?" }, "a download counter is no version");
+  assert.deepEqual(read(["Copia de Plan.md", 2], ["Plan.md", 1]), { "Plan.md": "Copia de Plan.md?" }, "a copy that was changed since");
   assert.deepEqual(read(["2025/Budget.xlsx", 1], ["2026/Budget.xlsx", 2], ["Minutes 2026-03.md", 3], ["Minutes 2026-04.md", 4], ["v1.txt", 1], ["final.txt", 2]), {});
 });

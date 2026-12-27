@@ -1,6 +1,7 @@
 import { extname } from "node:path";
 
 import { compareCodePoints } from "./notes.ts";
+import { VERSION_WORDS } from "./spanish.ts";
 
 export interface NamedFile { path: string; modified: number }
 export interface Version { older_than: string; sure: boolean }
@@ -10,11 +11,11 @@ interface Read { file: NamedFile; document: string; mark: Mark; extension: strin
 
 const NUMBER = /(?<![\p{L}\p{N}])(?:v|ver|version|rev)[ .]?(\d+(?:\.\d+)*)(?![\p{L}\p{N}])/gu;
 const COUNTER = /\(\d+\)/gu;
-const word = (words: string) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${words})(?![\\p{L}\\p{N}])`, "gu");
-const OLD = word("old|older|previous|viejo|vieja|antiguo|antigua|anterior");
-const DRAFT = word("draft|borrador");
-const FINAL = word("final|definitive|definitivo|definitiva");
-const COPY = word("copy of|copia de|copy|copia");
+const anyOf = (words: readonly string[]) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${words.join("|")})(?![\\p{L}\\p{N}])`, "gu");
+const OLD = anyOf(VERSION_WORDS.old);
+const DRAFT = anyOf(VERSION_WORDS.draft);
+const FINAL = anyOf(VERSION_WORDS.final);
+const COPY = anyOf(VERSION_WORDS.copy.map((copy) => `${copy}(?: of| de)?`));
 
 const DRAFT_STAGE = 0;
 const PLAIN_STAGE = 1;
