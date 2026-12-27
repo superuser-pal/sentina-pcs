@@ -134,7 +134,7 @@ Also settled by Claude Code, and accepted by the merge.
 | «Lo esencial» in the Spanish minutes | A topic's main line becomes «la línea principal», so that «lo esencial» is only the key context | – |
 | The gender of «skill» | Feminine: «la skill», «las skills» | – |
 | The names of the four skills | Each starts with `brain-`, so none clashes with a general skill of the same name that a user has. CC-735 sets them | – |
-| The text for Claude or ChatGPT (#886, part 3) | One text for both, under 1,500 characters, the shortest limit on their free plans. It asks for a yes itself and doesn't count on the app to ask. Offered once, after setup ends or when the user names the need | – |
+| The text for Claude or ChatGPT (#886, part 3) | One text for both, under 1,500 characters, the shortest limit on their free plans. It asks for a yes itself and doesn't count on the app to ask. Offered once, after setup ends or when the user names the need. **The app may add a task** when the user asks for one and says yes to it (the author, 2026-12-27), and never from a meeting: the brain already makes a meeting's tasks | – |
 | Git on macOS | The build GitHub keeps for its own app, `dugite-native`, since Git has no official one. Apple's tools are the fallback | – |
 | What the texts may promise | "Our install asks for no password", and only that, once CC-738's run has shown it on both systems: on Windows the Claude and ChatGPT apps ask for an administrator themselves. Nothing that §11 leaves unproven | 0163 §3 |
 | How `brain` finds its tools | A small launcher of ours, with no restart. The script also adds our folder to the PATH, one line, says so, and takes it out on uninstall | spec/setup.md §6.1.1 |
