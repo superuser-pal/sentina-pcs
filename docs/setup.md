@@ -152,7 +152,7 @@ Setup is finished. Your agent then offers four things, one at a time and each on
 
 ### If you installed it with npm
 
-Before 0.25.0 the way was `npm install -g ultimate-brain`, with Node, Git, `gh` and MarkItDown installed one by one, and then `brain init`. If you did it that way, everything goes on working: you don't need the install above. For you, updating is `npm install -g ultimate-brain@latest`, and the parts of this page that differ say "installed with npm". Your brain's folder is then the one you chose, usually `~/brain`. Write your own folder where this page says `~/Brain`.
+Before 0.25.0 the way was `npm install -g ultimate-brain`, with Node, Git, `gh` and MarkItDown installed one by one, and then `brain init`. If you did it that way, everything goes on working: you don't need the install above. On Linux it is still the way: the install above is only for a Mac and for Windows. For you, updating is `npm install -g ultimate-brain@latest`, and the parts of this page that differ say "installed with npm". Your brain's folder is then the one you chose, usually `~/brain`. Write your own folder where this page says `~/Brain`.
 
 ## The settings
 
