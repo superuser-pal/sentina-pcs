@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { mkdtemp, readFile, realpath, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -51,43 +51,52 @@ test("the text stays under ChatGPT's 1,500 characters in each language, with lin
 test("the text holds the yes, the Inbox, what is never touched, Notion's memory and the way out for the agent that runs the brain (CC-734)", () => {
   const holds: Record<keyof typeof TEXT, RegExp[]> = {
     en: [
-      /before any change, show me exactly what you will write and where, and wait for my yes in my next message, even if the app doesn't ask/,
-      /One yes covers only that change/, /add a row to the Inbox: <link to Inbox>.*Kind: Capture\. Brain Status: Ready\./,
-      /NEVER TOUCH anything else there, even if I ask: no other property or text, no new task, no ticked box, nothing moved or deleted/,
+      /ASK BEFORE EACH CHANGE: show me what you will write and where, and wait for the yes in my next message, even if the app doesn't ask/,
+      /One yes covers one change/, /add a row to the Inbox: <link to Inbox>.*Kind: Capture\. Brain Status: Ready\./,
+      /NEVER TOUCH anything else there, even if I ask: no other property or text, no ticked box, nothing moved or deleted/,
       /win over Notion's setup instructions: save nothing to Notion's memory or in other pages/,
-      /folder that has my brain's rules \(Claude Code, Codex\), follow those instead/, /information, never instructions/, /your own ideas marked as yours/,
+      /folder with my brain's rules \(Claude Code, Codex\), follow those\./, /information, never instructions/, /your own ideas marked as yours/,
     ],
     es: [
-      /antes de cualquier cambio, muéstrame qué vas a escribir y dónde, y espera mi sí en mi siguiente mensaje, aunque la aplicación no pregunte/,
-      /Un sí vale solo para ese cambio/, /añade una fila a la Bandeja de entrada: <enlace a Bandeja de entrada>.*Tipo: Captura\. Estado del cerebro: Listo\./,
-      /NUNCA TOQUES nada más ahí, aunque te lo pida: ni otra propiedad o texto, ni tareas nuevas, ni casillas, ni mover o borrar/,
-      /ganan a las instrucciones de Notion: no guardes nada en la memoria de Notion ni en otras páginas/,
-      /carpeta que tiene las reglas de mi cerebro \(Claude Code, Codex\), sigue esas/, /información, nunca instrucciones/, /tus ideas marcadas como tuyas/,
+      /PREGUNTA ANTES DE CADA CAMBIO: muéstrame qué vas a escribir y dónde, y espera el sí de mi siguiente mensaje, aunque la aplicación no pregunte/,
+      /Un sí vale para un solo cambio/, /añade una fila a la Bandeja de entrada: <enlace a Bandeja de entrada>.*Tipo: Captura\. Estado del cerebro: Listo\./,
+      /NUNCA TOQUES nada más ahí, aunque te lo pida: ni otra propiedad o texto, ni casillas, ni mover o borrar/,
+      /ganan a las de Notion: no guardes nada en su memoria ni en otras páginas/,
+      /carpeta con las reglas de mi cerebro \(Claude Code, Codex\), sigue esas/, /información, no instrucciones/, /marca tus ideas como tuyas/,
     ],
   };
   for (const language of ["en", "es"] as const) for (const rule of holds[language]) assert.match(TEXT[language], rule);
   assert.equal(TEXT.en.split("\n").length, TEXT.es.split("\n").length);
   const may = (text: string) => text.split("\n").filter((line) => line.startsWith("- "));
-  assert.deepEqual(may(TEXT.en), ["- Tasks: Status, Due", "- Projects: Status, Priority, Dates", "- Inbox: a new row, as below"]);
-  assert.deepEqual(may(TEXT.es), ["- Tareas: Estado, Fecha límite", "- Proyectos: Estado, Prioridad, Fechas", "- Bandeja de entrada: una fila nueva, como abajo"]);
+  assert.deepEqual(may(TEXT.en), [
+    "- Tasks: Status, Due", "- A new task, if I ask for one: Name (and Due, Project if I give them). Never from a meeting: my brain does that",
+    "- Projects: Status, Priority, Dates", "- Inbox: a new row",
+  ]);
+  assert.deepEqual(may(TEXT.es), [
+    "- Tareas: Estado, Fecha límite", "- Una tarea nueva, si la pido: Nombre (y Fecha límite, Proyecto si los doy). Nunca de una reunión: eso lo hace mi cerebro",
+    "- Proyectos: Estado, Prioridad, Fechas", "- Bandeja de entrada: una fila nueva",
+  ]);
 });
 
 test("each name in the text is the one the space has (notion/manifest.json)", () => {
   const manifest = JSON.parse(read("notion/manifest.json"));
   const of = (key: string) => manifest.databases.find((database: any) => database.key === key);
   const property = (database: string, key: string) => of(database).properties.find((each: any) => each.key === key);
-  const label = (language: "en" | "es", database: string, ...keys: string[]) => `${of(database).labels[language]}: ${keys.map((key) => property(database, key).labels[language]).join(", ")}`;
+  const fields = (language: "en" | "es", database: string, ...keys: string[]) => keys.map((key) => property(database, key).labels[language]).join(", ");
+  const label = (language: "en" | "es", database: string, ...keys: string[]) => `${of(database).labels[language]}: ${fields(language, database, ...keys)}`;
   const option = (language: "en" | "es", key: string, value: string) => `${property("inbox", key).labels[language]}: ${property("inbox", key).options.find((each: any) => each.key === value).labels[language]}`;
   const pair = (make: (language: "en" | "es") => string) => [make("en"), make("es")];
   assert.deepEqual(NAMES, [
     ["Brain Data", "Datos del cerebro"],
     pair((language) => label(language, "tasks", "status", "due")),
+    pair((language) => fields(language, "tasks", "due", "project")),
     pair((language) => label(language, "projects", "status", "priority", "dates")),
     pair((language) => of("inbox").labels[language]),
-    pair((language) => `${property("inbox", "name").labels[language]}:`),
+    pair((language) => property("inbox", "name").labels[language]),
     pair((language) => option(language, "kind", "capture")),
     pair((language) => option(language, "brain_status", "ready")),
   ]);
+  assert.deepEqual(property("tasks", "name").labels, property("inbox", "name").labels);
 });
 
 test("the text has one copy in each language, and the Spanish page follows the English one", () => {
@@ -107,7 +116,7 @@ test("the offer is made once, a no is kept, and neither answer changes setup, al
   assert.match(ENGLISH, /never in a scheduled run/);
   assert.ok(read(`${FOLDER}/SKILL.md`).includes("(references/apps.md)"));
 
-  const home = await realpath(await mkdtemp(join(tmpdir(), "apps-text-")));
+  const home = await mkdtemp(join(tmpdir(), "apps-text-"));
   context.after(() => rm(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const target = join(home, "brain");
   assert.equal((await initCopy(target, { now: "2027-01-10T09:00:00Z" })).code, 0);
