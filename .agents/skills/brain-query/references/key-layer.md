@@ -32,3 +32,5 @@ The key context is the small part of the brain that every context pack and Claud
 The title is in `brain query --read <mem-id> --json`; the check gives only the text. Approve the returned `prp-` id with `brain apply`, then commit and push, all as memory.md §3.3 says, with the message `memory: still true: <title>`. The check is then quiet for 180 days.
 
 The list is for this chat: never save it or send it to Notion.
+
+**The page "What your brain knows"** («Lo que sabe tu cerebro») is the same selection in Notion, written by the program, without the memories. When the user asks what is on it, where it is, or to change it: brain-sync references/key-context-page.md.
