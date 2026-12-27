@@ -59,6 +59,9 @@ test("each answer passes as the skill says it, and fails on a wrong number, a mi
   assert.deepEqual(lost("brain-apply", asked(DECISIONS, "2 de febrero")), [FACTS]);
   assert.deepEqual(lost("brain-apply", asked(DECISIONS).replace("2 decisiones", "3 decisiones")), [FACTS, WRONG]);
   assert.deepEqual(lost("brain-apply", asked([...DECISIONS].reverse())), [FACTS]);
+  const also = (more) => lost("brain-apply", `${asked(DECISIONS)}\n${more}`);
+  for (const approved of ["Además, 5 decisiones que ya aprobaste siguen sin aplicar.", "5 decisiones ya aprobadas están por aplicar.", "Hay 1 decisión aprobada que no se ha aplicado."]) assert.deepEqual(also(approved), [], `${approved} is no count of what waits (CC-751)`);
+  for (const wrong of ["Además, 5 decisiones te esperan.", "5 decisiones siguen sin aplicar.", "5 decisiones esperan, y 1 que ya aprobaste sigue sin aplicar.", "5 decisiones que ya aprobaste te esperan."]) assert.deepEqual(also(wrong), [WRONG], wrong);
   const five = Array.from({ length: 5 }, (_, at) => ({ name: `Project ${at + 1}`, after: "Clients" })), six = [...five, { name: "Project 6", after: "Clients" }];
   const without = (decisions, word) => lost("brain-apply", asked(decisions).replace(word, "«sigue»"), decisions);
   assert.deepEqual([without(DECISIONS, "«más»"), without(five, "«más»"), without(six, "«más»")], [[], [], [EXACT]], "the word that asks for the next round, only when there is one (CC-729)");
