@@ -56,7 +56,7 @@ If something stops it, don't look for another way and don't ask for a permanent 
 
 A third line, "Close the app and open it again first.", appears only when your app needs it. Do that before you open the new chat.
 
-**Then say hello,** in English or in Spanish: your agent goes on in that language, with [the six steps](#the-six-steps). There is nothing to remember and nothing else to install.
+**Then say hello,** in English or in Spanish: your agent goes on in that language, with [the six steps](#the-six-steps). There is no phrase to remember.
 
 ### What the install does
 
@@ -712,7 +712,7 @@ From 0.25.0. You can also use your brain in Notion from the Claude or ChatGPT ap
 - **To save something from there,** say "save this for my brain: …". It goes to your Inbox, and your next "catch up" takes it in.
 - **Not tried yet:** nobody has gone through these steps in the two apps, so a menu may have another name.
 
-A context pack (above) gives the app the background of your work, as a file you upload again when it changes. This text lets it look at your Notion each time. ChatGPT has a longer way too, with the skills: [ChatGPT with your brain](chatgpt.md).
+A context pack (above) gives the app the background of your work, as a file you upload again when it changes. This text lets it look at your Notion each time. The steps for each app, in full: [Claude or ChatGPT with your brain in Notion](chatgpt.md).
 
 ### Your brain in Claude Desktop
 
@@ -893,10 +893,9 @@ Your backup holds your notes, your settings, your rules and the times of your sc
 
 | Comes with the backup | Stays on the old computer |
 |---|---|
-| Notes, sources, reports, packs, `brain.json`, `AGENTS.md`, your switches, your schedule's times | The brain's run records in `_runs/`: what the last runs did, the changes to Notion it hasn't confirmed yet, the tasks it keeps until they are in Notion |
+| Notes, sources, reports, packs, `brain.json`, `AGENTS.md`, your switches, your schedule's times | The brain's run records in `_runs/`: what the last runs did, the changes to Notion it hasn't confirmed yet, the tasks it keeps until they are in Notion, and what each scheduled weekly review cost |
 | | The schedule itself, its saved sign-in and your Notion token, in that computer's password store |
 | | Your agent's connections to Notion and to your apps, your GitHub sign-in, the name your changes are saved with, the drop folder and its files |
-| | What each scheduled weekly review cost |
 
 **Before you leave the old computer,** if it still works:
 1. Say "catch up", and let it publish, so every change to Notion is sent and confirmed. When its report says a change or a task couldn't be confirmed in Notion, catch up again later, until it says none.
@@ -978,7 +977,7 @@ Any Notion plan works, but a Free workspace can create only [a set number of blo
 
 **Minutes.** For a meeting with a transcript and no minutes, your agent writes them on the page, in the format, from the same prompt: it offers in a session and writes in a scheduled catch-up, checks every quote against the transcript first, and changes nothing else on the page. You can also run the prompt in another tool and paste the result ([In another tool](../notion/pasting-the-minutes-prompt.md#in-another-tool)). Either way you read the minutes, mark **Meeting only** what stays out, and set the meeting Ready: the choice of what enters your brain works as with Notion AI. A summary that isn't in the format is taken in whole, with no choice.
 
-**Notion Brain Assistant's skills.** On Free or Plus there is no Notion Brain Assistant, and Tidy capture, Write up and Refresh report do nothing. Ask your agent instead, by name or by what the skill does: "prep my 3pm", "what's due today", "tidy that capture", "write up this document", "refresh this report". It runs the same text, and shows a change before it writes it. ChatGPT can run them too, optionally: [ChatGPT with your brain](chatgpt.md).
+**Notion Brain Assistant's skills.** On Free or Plus there is no Notion Brain Assistant, and Tidy capture, Write up and Refresh report do nothing. Ask your agent instead, by name or by what the skill does: "prep my 3pm", "what's due today", "tidy that capture", "write up this document", "refresh this report". It runs the same text, and shows a change before it writes it. Claude and ChatGPT can run them too, in your Notion: [Claude or ChatGPT with your brain in Notion](chatgpt.md).
 
 **Only the brain creates a meeting's Tasks.** It creates them once, when it takes in a meeting you set Ready. If a notetaker (Granola, Fireflies or another) or an automation exports tasks into Notion, turn off its export to your brain's Tasks database, or each of those tasks would arrive twice ([Bringing meetings from another tool](meetings-from-other-tools.md#turn-off-the-tools-own-tasks)). Don't ask Notion AI to create Tasks from a meeting either. A task you create yourself stays yours.
 
