@@ -119,6 +119,15 @@ A second template, for a user whose space is in Spanish (decision [0181](../deci
 4. **The agent checks.** The rest of part C of the same file, then the read-only scan of step 10 above, until neither finds anything. No brain is connected to the copy: part C reads it from a saved file.
 5. **You publish.** Name the top page **Segundo Cerebro** and publish it as step 11 above says, with duplication allowed and search engine indexing off. Give the agent the link: the link, the version and its `scripts/leak-allow.txt` entry go into this repository in one change. The link is a row of the table at the top, right under **Link**, named exactly **Link in Spanish**: `| **Link in Spanish** | <the link> |`. Setup and the connect step look for that name (spec/setup.md §18.2). Until there is a link there is no such row, and a user with Spanish replies is offered the English template and told why. Then remove the connection from the copy.
 
+**What 0.25.0 changes in it** (decision [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §9; no migration, so the version stays). «Habilidad» becomes «skill», and a topic's main line in the minutes is «la línea principal». The files hold the new texts, and the published template takes them after 0.25.0 is published and you say yes:
+- **The agent** writes again Primeros pasos (A12), the skill pages Revisar notas and Escribir notas (A14), and the two guides (A15), and reads each back.
+- **You change three button messages by hand.** In each, "Ejecuta tu habilidad" becomes "Ejecuta tu skill" and "como dice la habilidad" becomes "como dice la skill". Leave the rest of the message, its `@Esta página` and the agent it is sent to.
+  1. Open **Bandeja de entrada** as a full page → ••• → Propiedades → **Refinar**, and change its message.
+  2. Open **Documentos** as a full page → ••• → Propiedades → **Redactar**, and change its message.
+  3. In the same list, **Actualizar**, and change its message.
+
+  The three whole messages are in B2 and B3 of [es/template.md](es/template.md#b2--bandeja-de-entrada). A button that still says "habilidad" keeps working: it names its skill by the same name.
+
 **When a release adds a migration,** both templates get it in the same release:
 - The migration's pull request adds each new text to [es/template.md](es/template.md) in Spanish, in the part of who changes it, and each new name to [manifest.json](manifest.json) with its `es` label. It changes the template number that file is written for.
 - Share the Spanish template with the connection again, for as long as the work takes. The agent applies the migration to it with the Spanish names and texts, after your yes, and you do the steps only a person can do.

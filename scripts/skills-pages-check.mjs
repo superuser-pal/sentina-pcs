@@ -14,7 +14,7 @@ The pages are compared with the product's English skills or with its Spanish one
 const NOTION = join(import.meta.dirname, "..", "notion");
 const ENGLISH = { folder: "", file: "notion/brain-assistant.md" };
 const SPANISH = { folder: "es", file: "notion/es/brain-assistant.md" };
-const SKILLS_HEADING = /^## (?:Skills|Habilidades)\s*$/;
+const SKILLS_HEADING = /^## Skills\s*$/;
 const DESCRIPTION = /^\*\*(?:Description|Descripción):\*\* /;
 
 function textBlocks(lines) {

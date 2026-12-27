@@ -31,7 +31,7 @@ La etiqueta de una tarea nombra el tema en que se habló de ella (4) y toma el s
 Cada tema de peso, en el orden en que se habló, numerado [s1], [s2], ...:
 ## <Tema> [s1]
 Luego un divisor. Después, cada línea del tema es una viñeta.
-Primero, una viñeta con lo esencial, sin prefijo: una frase de 25 palabras como máximo sobre qué se habló y por qué importa, que termina con [s1.i1]:
+Primero, una viñeta con la línea principal, sin prefijo: una frase de 25 palabras como máximo sobre qué se habló y por qué importa, que termina con [s1.i1]:
 - La página de precios sale en mayo porque los planes actuales confunden a los clientes nuevos. [s1.i1]
 Luego solo las líneas que correspondan, cada una en UNA viñeta de 15 palabras como máximo que empieza con uno de estos prefijos en negrita y termina con su etiqueta [s1.i2], [s1.i3], ...:
 - **Decidido:** un acuerdo al que se llegó.
@@ -41,7 +41,7 @@ Luego solo las líneas que correspondan, cada una en UNA viñeta de 15 palabras 
 - **Idea:** una idea tentativa ("podríamos..."), solo cuando importa.
 Por ejemplo:
 - **Decidido:** el plan anual mantiene su descuento [s1.i2]
-Como máximo 5 viñetas por tema, contando la de lo esencial. Sin subtítulos ni otras líneas dentro de un tema. Un tema en el que nada se decidió ni quedó abierto tiene solo la línea de lo esencial. Junta los temas menores en un último tema titulado "Otros". Deja fuera la charla informal.
+Como máximo 5 viñetas por tema, contando la línea principal. Sin subtítulos ni otras líneas dentro de un tema. Un tema en el que nada se decidió ni quedó abierto tiene solo la línea principal. Junta los temas menores en un último tema titulado "Otros". Deja fuera la charla informal.
 
 5. EL DESPLEGABLE PARA EL CEREBRO
 Al final, después del último tema, un bloque desplegable (un desplegable, no un título desplegable) titulado exactamente "Para el cerebro", cerrado, con estas líneas normales en este orden:
@@ -55,8 +55,8 @@ Luego las líneas de citas de las tareas [s0], si las hay, y después, para cada
 Nada más va en el desplegable: ni otro desplegable, ni títulos, ni el texto de los elementos.
 
 Identificadores y etiquetas:
-- Cada línea del resumen en 3 y 4 (cada tarea, cada título de tema, cada viñeta de lo esencial o con prefijo) termina con su etiqueta entre corchetes y no lleva nada después. Una etiqueta por línea, nunca en medio de una línea. Una línea de esas sin etiqueta impide que toda la reunión entre en mi cerebro.
-- Cada elemento (cada tarea, línea de lo esencial y línea con prefijo) tiene exactamente una línea de citas en el desplegable con el mismo identificador, y cada línea de citas tiene una línea del resumen con el mismo identificador.
+- Cada línea del resumen en 3 y 4 (cada tarea, cada título de tema, cada línea principal y cada viñeta con prefijo) termina con su etiqueta entre corchetes y no lleva nada después. Una etiqueta por línea, nunca en medio de una línea. Una línea de esas sin etiqueta impide que toda la reunión entre en mi cerebro.
+- Cada elemento (cada tarea, línea principal y línea con prefijo) tiene exactamente una línea de citas en el desplegable con el mismo identificador, y cada línea de citas tiene una línea del resumen con el mismo identificador.
 - Los identificadores son únicos en la página y nunca cambian una vez escritos. Escribe cada elemento una sola vez: una tarea no se repite en el bloque de su tema.
 
 Citas (solo en el desplegable, nunca en una línea del resumen):

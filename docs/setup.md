@@ -547,7 +547,7 @@ From 0.21.0, for a Mac and for Windows. Claude Desktop can answer from your brai
 - **Updating it is by hand:** when your agent or Claude Desktop says the extension is too old, download the new file and install it the same way.
 - **To stop:** say "switch off Claude Desktop" in your agent session.
 
-**What it starts from** is your key layer: your rules, the memories that hold everywhere, your Areas, your current projects and the people on them. Say "show my key layer" to read it all and see what looks out of date. Nothing enters it without your yes.
+**What it starts from** is your key context: your rules, the memories that hold everywhere, your Areas, your current projects and the people on them. Say "show my key context" to read it all and see what looks out of date. Nothing enters it without your yes.
 
 ### A note that stays on your computer
 
