@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 
 import { textHash } from "../src/lib/wording.ts";
-import { KEY_CONTEXT_PAGE_TITLE } from "../src/text/words.ts";
+import { NOTION_TEXT } from "../src/text/words.ts";
 import { approveNote, brain as cli, initCopy } from "./helpers.ts";
 import { brain, pull } from "./pull-fixture.ts";
 
@@ -195,13 +195,13 @@ test("in Spanish the page, its title and the row's name are Spanish (language.md
   assert.match(file, /\(sin empezar\): Sleep and training\./);
   const id = await idOf(dir);
   const { data } = await run(dir, ["sync", "render", "--ids", id, "--preview"]);
-  assert.equal(data.items[0].properties.Nombre.value, KEY_CONTEXT_PAGE_TITLE.es);
+  assert.equal(data.items[0].properties.Nombre.value, NOTION_TEXT.what_your_brain_knows.es);
   assert.match(data.items[0].body, /\*Actualizada por última vez el 10 ene 2027\./);
 
   await configure(dir, (config) => { config.settings.language = "en"; });
   await views(dir);
   const { data: mixed } = await run(dir, ["sync", "render", "--ids", id, "--preview"]);
-  assert.equal(mixed.items[0].properties.Nombre.value, KEY_CONTEXT_PAGE_TITLE.es, "the row keeps the space's name, which Home's view looks for");
+  assert.equal(mixed.items[0].properties.Nombre.value, NOTION_TEXT.what_your_brain_knows.es, "the row keeps the space's name, which Home's view looks for");
   assert.match(mixed.items[0].body, /^This is what your brain knows[\s\S]*\*Last refreshed on 10 Jan 2027/);
 });
 
@@ -273,7 +273,7 @@ test("it is a Documents row with Origin Report and no Area or Project, so Sort n
   const id = await idOf(dir);
   const item = (await run(dir, ["sync", "render", "--ids", id, "--preview"])).data.items[0];
   assert.deepEqual([item.database, item.action, item.sections], ["documents", "create", null]);
-  assert.deepEqual(Object.fromEntries(Object.entries(item.properties).map(([name, property]) => [name, (property as Json).value])), { Name: KEY_CONTEXT_PAGE_TITLE.en, Origin: "Report", "Brain ID": id });
+  assert.deepEqual(Object.fromEntries(Object.entries(item.properties).map(([name, property]) => [name, (property as Json).value])), { Name: NOTION_TEXT.what_your_brain_knows.en, Origin: "Report", "Brain ID": id });
 
   await configure(dir, (config) => { config.modules = { ...config.modules, reports: false }; });
   assert.equal((await run(dir, ["sync", "render", "--ids", id, "--preview"])).data.items.length, 1, "Reports off changes nothing");

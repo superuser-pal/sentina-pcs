@@ -1,6 +1,6 @@
 # Every place the old name is in
 
-Written by `node scripts/old-name.mjs list` on 2026-12-27, from commit `986bac4d`, the joined branches of 0.25.0. The marks and reasons are rules in [scripts/old-name-list.mjs](../../scripts/old-name-list.mjs), and the contract is [spec/product-name.md](../../spec/product-name.md). Run the command again for today's list: line numbers move.
+Written by `node scripts/old-name.mjs list` on 2026-12-27, from commit `a8292504`, the joined branches of 0.25.0. The marks and reasons are rules in [scripts/old-name-list.mjs](../../scripts/old-name-list.mjs), and the contract is [spec/product-name.md](../../spec/product-name.md). Run the command again for today's list: line numbers move.
 
 Each line is a file and the lines in it; a number in brackets is how many times on that line. The check's own files, its contract and the trial are left out.
 
@@ -30,9 +30,9 @@ Each line is a file and the lines in it; a number in brackets is how many times 
 | `spec/` | 74 | 238 |
 | `src/` | 45 | 74 |
 | `synthesis/` | 0 | 4 |
-| `templates/` | 13 | 5 |
+| `templates/` | 12 | 5 |
 | `tests/` | 95 | 305 |
-| **All** | 584 | 1078 |
+| **All** | 583 | 1078 |
 
 ## program (CC-620): 107 change, 205 stay
 
@@ -307,7 +307,7 @@ A temporary folder of a script or a test; nobody reads its name.
 - `scripts/test-package.mjs`: 22
 - `scripts/touched.mjs`: 69
 
-## guides (CC-621): 150 change, 324 stay
+## guides (CC-621): 149 change, 324 stay
 
 ### Changes to repository: repository-link (10)
 
@@ -319,7 +319,7 @@ The product's repository; GitHub sends an old link on while nobody takes the old
 - `templates/brain/.agents/write-path.md`: 25
 - `templates/brain/AGENTS.md`: 9, 96
 
-### Changes to skills_repository: skills-repository (25)
+### Changes to skills_repository: skills-repository (24)
 
 The skills' public repository, its files and its releases.
 
@@ -328,7 +328,6 @@ The skills' public repository, its files and its releases.
 - `spec/connected-workflows.md`: 8, 873
 - `spec/linked-repos.md`: 511
 - `spec/skills-delivery.md`: 433, 439, 441, 443, 460, 463 (2), 483, 501, 626, 656, 705, 721, 784, 794, 797 (2)
-- `templates/brain/.agents/write-path.md`: 23
 
 ### Changes to package: install-line (24)
 

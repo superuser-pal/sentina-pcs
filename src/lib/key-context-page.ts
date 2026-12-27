@@ -12,7 +12,7 @@ import { escapeLinkText, noteLink } from "./views.ts";
 import type { Workspace } from "./workspace.ts";
 import { keyContextPageTexts } from "../text/key-context-page.ts";
 import type { Language } from "../text/language.ts";
-import { KEY_CONTEXT_PAGE_TITLE } from "../text/words.ts";
+import { NOTION_TEXT } from "../text/words.ts";
 
 export const KEY_CONTEXT_PAGE = "reports/what-your-brain-knows.md";
 export const KEY_CONTEXT_KIND = "key_context";
@@ -105,7 +105,7 @@ export function keyContextPage(workspace: Workspace, loaded: Loaded): KeyContext
   }
 }
 
-export const pageWrittenIn = (note: Note): Language => (note.attributes.title === KEY_CONTEXT_PAGE_TITLE.es ? "es" : "en");
+export const pageWrittenIn = (note: Note): Language => (note.attributes.title === NOTION_TEXT.what_your_brain_knows.es ? "es" : "en");
 
 export function withRefreshedLine(note: Note): string {
   const say = keyContextPageTexts();

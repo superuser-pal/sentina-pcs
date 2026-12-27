@@ -172,7 +172,7 @@ A brain's **first review** is one with `window.first`: no earlier week has a rev
 3. the first Highlight, which keeps its ` *(not reviewed)*`;
 4. the first of the plan's changes, by its title, its link and its date, when the skill wrote no Highlight.
 
-A Highlight or a done line used here is without its label or bullet and isn't shown again below. With none of the four: `**A quiet first week:** nothing changed in your notes or tasks.` With Notion not read: `**A quiet first week:** nothing changed in your notes. Your tasks weren't read.`
+A Highlight or a done line used here is without its label or bullet and isn't shown again below. With none of the four: `**A quiet first week:** nothing to show yet from your notes or tasks.` With Notion not read: `**A quiet first week:** nothing to show yet from your notes. Your tasks weren't read.` It never says that nothing changed: an edit that still waits for your yes is not one of the four.
 
 **The action** is one the user can finish where they are. It is the first of these that exists:
 1. the first Action with a proposal;

@@ -17,7 +17,7 @@ import { area, meeting, note, project, snapshot, world, type NoteSpec } from "./
 import { excludableDecision } from "./exclusion-fixture.ts";
 import { agreeAllNotes, brainOnPath, fixtureCopy, withPassages } from "./helpers.ts";
 import { brain } from "./pull-fixture.ts";
-import { bodies, configure, decide, plan, proposalFiles, readText, record, runWeek, tree } from "./weekly-world.ts";
+import { bodies, configure, decide, plan, proposalFiles, readText, record, reviewedBefore, runWeek, tree } from "./weekly-world.ts";
 
 const NOW = "2026-11-09T08:00:00Z";
 const NEXT = "2026-11-16T08:00:00Z";
@@ -497,6 +497,7 @@ test("the weekly row names at most three notes, counts the rest, and they come n
 
 test("the line counts toward Your week's 450 words, and record refuses an unreadable state", async (context) => {
   const root = await reviewedWorld(context);
+  await reviewedBefore(root);
   const long = (words: number) => (planData: any) => ({ in_short: `${Array.from({ length: words }, () => "word").join(" ")}.`, highlights: ["- Nothing new this week."], focus_first: ["- No overdue, stalled or blocked work."], planData: undefined });
   await replace(root, PER_PATH, "Works on Harbor", "Works on Quarry");
   const refused = await runWeek(root, snapshot({ as_of: NOW }), NOW, { prose: long(415) } as any);

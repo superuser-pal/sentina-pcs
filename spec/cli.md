@@ -859,6 +859,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.55 | The key layer, shown and checked | [key-layer.md](cli/key-layer.md) |
 | 5.55.1 | Where the user sees it | [key-layer.md](cli/key-layer.md) |
 | 5.55.2 | Maintain's checks | [key-layer.md](cli/key-layer.md) |
+| 5.55.3 | "What your brain knows", the page | [key-layer.md](cli/key-layer.md) |
 | 5.56 | `brain notion check`: where a Notion space differs from the manifest | [notion-check.md](cli/notion-check.md) |
 | 5.56.1 | The snapshot | [notion-check.md](cli/notion-check.md) |
 | 5.56.2 | Which database is which | [notion-check.md](cli/notion-check.md) |

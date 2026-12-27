@@ -439,7 +439,7 @@ Tus archivos se quedan donde están.
 - "The client needs the final plan by 8 May." →
 
 ```text
-El cliente necesita el plan final antes del 8 de mayo.
+El cliente necesita el plan final a más tardar el 8 de mayo.
 Está en Launch plan.docx: «Final plan to the client by 8 May.»
 ```
 
@@ -572,6 +572,10 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### A commit that is refused (`SKILL_EDITED`)
 
 - "That changes brain-catch-up" → Eso cambia brain-catch-up, una skill de Ultimate Brain. ¿Lo conservo como versión tuya o descarto el cambio?
+
+### "Upgrade my brain", «actualiza mi cerebro»
+
+- "I'll get the newest version" → Voy a traer la versión más nueva del programa, que puede tardar unos minutos, y después actualizo tu cerebro con ella. ¿Lo hago?
 
 ### An upgrade that stops (`UPGRADE_NEEDS_YOU`)
 

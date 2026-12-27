@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { notionMigrations, notionMigrationsLine } from "../src/lib/notion-migrations.ts";
-import { KEY_CONTEXT_PAGE_TITLE } from "../src/text/words.ts";
+import { NOTION_TEXT } from "../src/text/words.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = (path: string) => readFile(join(root, path), "utf8");
@@ -42,7 +42,7 @@ test("each step of 0035 says when it is already done, its undo and its read-back
 });
 
 test("Home's view finds the page by the name the brain gives its row, in both languages, in the migration, the prompt, the guide and the manifest", async () => {
-  const { en, es } = KEY_CONTEXT_PAGE_TITLE;
+  const { en, es } = NOTION_TEXT.what_your_brain_knows;
   const step = between(await read(MIGRATION), "### A1 · ", "## Part B · ");
   assert.ok(step.includes(`| The view's name | ${en} | ${es} |`));
   assert.ok(step.includes(`Origin is Report · Name is "${en}" | Origen is Reporte · Nombre is "${es}"`));

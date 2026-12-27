@@ -85,7 +85,7 @@ Every word that the program or a skill reads back is in `src/text/words.ts` and 
 | `WEEKLY`, `WEEKLY_LABELS` | the weekly row's headings with `Your note`, and the labels of its highlights |
 | `REPORT`, `PERSON_REPORT`, `ORG_REPORT` | the headings of a report, in their order |
 | `CLEANUP_VERBS`, `CLEANUP_VERBS_DONE` | the first word of a clean-up title, and what it becomes when the item is done |
-| `NOTION_TEXT` | "Proposed revision", "Proposed refresh · based on Notion", "From the brain", the mark of an example row, "Done by the brain" before a comma and a date in a task's page, and "Repo tasks" before ` · ` and a repo's name |
+| `NOTION_TEXT` | "Proposed revision", "Proposed refresh · based on Notion", "From the brain", the mark of an example row, "Done by the brain" before a comma and a date in a task's page, "Repo tasks" before ` · ` and a repo's name, and the title of the page "What your brain knows" |
 | `RUN_FAILURES` | the two failures of a scheduled run's log line that decide its retry: "Notion login" and "Notion unreachable". The log is English, so the skills' word list leaves them out; the Spanish is read when an agent wrote it all the same |
 | `WHAT_CHANGED` | the first word of each line of a checked row's What changed, before `: ` |
 | `NOTE_HEADINGS` | the two `## ` headings the brain adds to a note: "Split into", the whole heading, and "Merged from", before the other note's title |

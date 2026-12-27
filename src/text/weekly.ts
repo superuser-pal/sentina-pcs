@@ -48,7 +48,7 @@ export const weeklyTexts = texts({
     in_short: (text: string) => `**${WEEKLY.in_short.en}:** ${text}`,
     change_you_know: (change: string) => `**${WEEKLY.one_change_you_know.en}:** ${change}`,
     dated: (link: string, date: string, draft: boolean) => `${link}, ${date}${draft ? " *(not reviewed)*" : ""}.`,
-    quiet_first: (tasksRead: boolean) => `**${WEEKLY.quiet_first_week.en}:** ${tasksRead ? "nothing changed in your notes or tasks." : "nothing changed in your notes. Your tasks weren't read."}`,
+    quiet_first: (tasksRead: boolean) => `**${WEEKLY.quiet_first_week.en}:** ${tasksRead ? "nothing to show yet from your notes or tasks." : "nothing to show yet from your notes. Your tasks weren't read."}`,
     one_action: (action: string) => `**${WEEKLY.one_action_for_you.en}:** ${action}`,
     action: {
       row: (item: string, label: string, field: string, ready: string) => `${item}. In Notion, tick it below and set this row's ${field} to ${ready}: your next catch-up does it. Or do it now: say *${PHRASES.do_from_my_weekly_review(label).en}* in Claude Code or Codex.`,
@@ -219,7 +219,7 @@ export const weeklyTexts = texts({
     in_short: (text) => `**${WEEKLY.in_short.es}:** ${text}`,
     change_you_know: (change) => `**${WEEKLY.one_change_you_know.es}:** ${change}`,
     dated: (link, date, draft) => `${link}, ${date}${draft ? " *(sin revisar)*" : ""}.`,
-    quiet_first: (tasksRead) => `**${WEEKLY.quiet_first_week.es}:** ${tasksRead ? "nada cambió en tus notas ni en tus tareas." : "nada cambió en tus notas. No se leyeron tus tareas."}`,
+    quiet_first: (tasksRead) => `**${WEEKLY.quiet_first_week.es}:** ${tasksRead ? "todavía no hay nada que mostrar de tus notas ni de tus tareas." : "todavía no hay nada que mostrar de tus notas. No se leyeron tus tareas."}`,
     one_action: (action) => `**${WEEKLY.one_action_for_you.es}:** ${action}`,
     action: {
       row: (item, label, field, ready) => `${item}. En Notion, márcala abajo y cambia «${field}» de esta fila a ${ready}: se hace la próxima vez que te pongas al día. O hazla ahora: di *${PHRASES.do_from_my_weekly_review(label).es}* ${SESSION}.`,
