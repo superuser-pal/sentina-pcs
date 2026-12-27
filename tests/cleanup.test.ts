@@ -10,7 +10,7 @@ import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import { meeting, note, snapshot, world, type NoteSpec } from "./assistant-world.ts";
 import { faults, stuckRestore } from "./faults.ts";
 import { brain } from "./pull-fixture.ts";
-import { bodies, configure, plan, proposalFiles, readText, runWeek, tree } from "./weekly-world.ts";
+import { bodies, configure, plan, proposalFiles, readText, reviewedBefore, runWeek, tree } from "./weekly-world.ts";
 
 const NOW = "2026-11-09T08:00:00Z";
 const READ = "2026-11-10T07:30:00Z";
@@ -451,6 +451,7 @@ test("the caps hold: at most 10 doubtful items, the rest queued with the clean-u
   assert.equal(selection.queued.length, KINDS.length + ids.length - 10);
 
   const quiet = await world(context, [meeting(MEET, "Harbor sync", "2026-08-02", { decisions: [] })]);
+  await reviewedBefore(quiet);
   settle(quiet, "a quiet brain");
   const before = await tree(quiet);
   const planned = await plan(quiet, snapshot({ as_of: NOW }), NOW);

@@ -7,7 +7,7 @@ import type { LocalNotes } from "./reach.ts";
 import { pastTitle } from "./tidy.ts";
 import { nextCursor } from "./weekly-corrections.ts";
 import { heldItem, type ShownAttributes, type ShownProposal } from "./proposal-read.ts";
-import { correctionCursor, taskUrl, type CarryEntry, type PlanData } from "./weekly-plan.ts";
+import { correctionCursor, taskUrl, type CarryEntry, type DoneEntry, type PlanData, type Subject } from "./weekly-plan.ts";
 import { CAPS, type Item, type Selection } from "./weekly-select.ts";
 import { addDays, isoWeek, KEEP_SHOWN_WEEKS, KEEP_WEEKS, localDate, mondayOf, mondayOfWeek, weeksBetween, hashOf, type ExpectationSlot, type RowSlot, type WeeklyState } from "./weekly-state.ts";
 import { additionBlocks, expectationQuestion, type Block } from "./weekly-additions.ts";
@@ -118,7 +118,7 @@ export function localProblems(input: RecordInput, notes: ReadonlyMap<string, Not
   ];
 }
 
-export interface RowLine { label: string; proposal: string; text: string }
+export interface RowLine { label: string; proposal: string; text: string; change?: string; fact?: boolean }
 export interface Row { A: RowLine[]; C: RowLine[]; U: RowLine[]; slots: Record<string, RowSlot>; expectations: Record<string, ExpectationSlot>; moved: Map<string, CarryEntry[]>; queuedCarried: string[]; dropped: string[] }
 
 const clip = (text: string, room: number): string => (text.length <= room ? text : `${text.slice(0, Math.max(1, room - 1)).trimEnd()}…`);
@@ -232,12 +232,13 @@ export function buildRow(input: RecordInput, previous: Record<string, RowSlot>, 
       const why = String(a.why ?? item.because).split("\n")[0]!.replace(/\.$/, "");
       const room = LINE_CHARS - `- [ ] ${label} · `.length;
       const shortWhat = clip(what, Math.max(40, room - 40));
-      row.A.push({ label, proposal, text: `${label} · ${shortWhat} (${clip(why, room - shortWhat.length - 3)})` });
+      row.A.push({ label, proposal, text: `${label} · ${shortWhat} (${clip(why, room - shortWhat.length - 3)})`, ...(held ? {} : { change: `${label} · ${shortWhat}`, fact: a.kind === "update_fact" }) });
     } else {
       const reason = isPlacement(a) && a.why !== undefined ? ` (${clip(String(a.why ?? "").split("\n")[0]!.replace(/\.$/, ""), 80)})` : "";
       const advice = held ? "" : say.recommended(reason);
       const tail = say.show(advice, "");
-      row.C.push({ label, proposal, text: say.show(`${label} · ${clip(what, LINE_CHARS - `- [ ] ${label} · `.length - tail.length)}${advice}`, reports(proposal)) });
+      const change = `${label} · ${clip(what, LINE_CHARS - `- [ ] ${label} · `.length - tail.length)}`;
+      row.C.push({ label, proposal, text: say.show(`${change}${advice}`, reports(proposal)), ...(held ? {} : { change, fact: a.kind === "update_fact" }) });
     }
     row.slots[label] = { proposal, base: [] };
   }
@@ -291,7 +292,45 @@ export function partialLine({ plan, selection: { omitted } }: Pick<RecordInput, 
   return left === 0 ? null : weeklyTexts().header.partial(left, omitted.why, plan.budget);
 }
 
-export function renderBody(input: RecordInput, row: Row, waiting: number, byPath: ReadonlyMap<string, Note>, runLine: string | null = null, unmatched: string | null = null, keyLayer: string | null = null, statusName: (status: "New" | "Ready") => string = (status) => status): Rendered {
+export interface Finish { field: string; ready: string; factsWait: boolean }
+
+export function oneAction(row: Row, waiting: number, order: readonly Subject[], finish: Finish): string {
+  const say = weeklyTexts().week.action;
+  const item = [...row.A, ...row.C].find((line) => line.change !== undefined && !(line.fact === true && finish.factsWait));
+  if (item !== undefined) return say.row(item.change!, item.label, finish.field, finish.ready);
+  const asked = row.A.find((line) => line.proposal === "");
+  if (asked !== undefined) return say.answer(asked.text, asked.label);
+  if (waiting > 0) return say.waiting;
+  const task = order.find((subject) => subject.url !== null && /^task_(?:overdue|stalled):/.test(subject.key));
+  if (task !== undefined) return say.task(`[${task.title}](${task.url})`, task.evidence.replace(/\.$/, ""));
+  return row.A.length + row.C.length > 0 ? say.later : say.none;
+}
+
+interface Opening { lines: string[]; quiet: boolean; highlights: string[]; done: DoneEntry[] }
+
+function openingOf(plan: PlanData, highlights: readonly string[]): Opening {
+  const say = weeklyTexts().week;
+  const drafts = plan.changes.filter((change) => change.draft === true).map((change) => change.path === null ? change.url! : posix.relative("reports", change.path));
+  const bullets = highlights.length === 1 && inEither(highlights[0], "nothing_new") ? [] : [...highlights];
+  const onADraft = (line: string) => drafts.some((link) => decoded(line).includes(`](${link})`));
+  const asKnown = (line: string): Opening => ({ lines: [say.change_you_know(line.replace(/^- \*\*\p{L}+:\*\*\s*/u, ""))], quiet: false, highlights: bullets.filter((bullet) => bullet !== line), done: plan.done });
+  const reviewed = bullets.find((line) => !onADraft(line));
+  if (reviewed !== undefined) return asKnown(reviewed);
+  if (plan.done.length > 0) return { lines: [say.change_you_know(doneLine(plan.done[0]!).replace(/^- /, ""))], quiet: false, highlights: bullets, done: plan.done.slice(1) };
+  if (bullets.length > 0) return asKnown(bullets[0]!);
+  const change = plan.changes[0];
+  if (change !== undefined) return { lines: [say.change_you_know(say.dated(`[${change.title}](${change.url ?? posix.relative("reports", change.path!)})`, dayMonth(change.date), change.draft === true))], quiet: false, highlights: [], done: [] };
+  return { lines: [say.quiet_first(plan.notion === "live")], quiet: true, highlights: [], done: [] };
+}
+
+const decoded = (line: string): string => { try { return decodeURI(line); } catch { return line; } };
+
+function doneLine(entry: DoneEntry): string {
+  const say = weeklyTexts().week;
+  return entry.kind === "task" ? say.done_task(entry.title, entry.url, entry.project, dayMonth(entry.date)) : say.done_project(entry.title, entry.url, dayMonth(entry.date));
+}
+
+export function renderBody(input: RecordInput, row: Row, waiting: number, byPath: ReadonlyMap<string, Note>, runLine: string | null = null, unmatched: string | null = null, keyLayer: string | null = null, statusName: (status: "New" | "Ready") => string = (status) => status, finish: Finish = { field: "Brain Status", ready: statusName("Ready"), factsWait: true }): Rendered {
   const { header: head, week: say } = weeklyTexts();
   const bold = (word: keyof typeof WEEKLY) => `**${said(WEEKLY[word])}**`;
   const { plan, selection } = input;
@@ -309,6 +348,7 @@ export function renderBody(input: RecordInput, row: Row, waiting: number, byPath
     notShown.length > 0 ? head.not_shown(notShown.length, byLabel.map(([label, n]) => head.kinds[label](n)).join(", ")) : "",
     selection.earlier_open > 0 ? head.earlier(selection.earlier_open) : "",
     partial ?? "",
+    plan.not_read === undefined ? "" : head.not_read(plan.not_read.map((part) => head.unread[part])),
   ].filter((part) => part !== "").join(" ");
 
   const taskUrls = new Set([...plan.changes.map((change) => change.url), ...Object.values(plan.task_analysis).flat().map((subject) => subject.url), ...plan.done.map((entry) => entry.url)].filter((url): url is string => url !== null));
@@ -352,7 +392,8 @@ export function renderBody(input: RecordInput, row: Row, waiting: number, byPath
   }
 
   const focus = input.focus_first;
-  if (!(focus.length === 1 && inEither(focus[0], "no_problem"))) {
+  const noFocus = focus.length === 1 && inEither(focus[0], "no_problem");
+  if (!noFocus) {
     if (focus.length < 1 || focus.length > FOCUS_LINES) problems.push({ pointer: "/focus_first", message: `holds 1 to ${FOCUS_LINES} numbered lines, or ${weeklyTexts().no_problem}` });
     focus.forEach((line, index) => {
       if (!new RegExp(`^${index + 1}\\. \\S.*: \\S`).test(line) && !new RegExp(`^${index + 1}\\. \\S`).test(line)) problems.push({ pointer: `/focus_first/${index}`, message: `must be ${index + 1}. <subject>: <reason>` });
@@ -360,20 +401,21 @@ export function renderBody(input: RecordInput, row: Row, waiting: number, byPath
     });
   }
 
-  const done = plan.done.slice(0, DONE_LINES).map((entry) => entry.kind === "task"
-    ? say.done_task(entry.title, entry.url, entry.project, dayMonth(entry.date))
-    : say.done_project(entry.title, entry.url, dayMonth(entry.date)));
-  if (plan.done.length > DONE_LINES) done.push(say.more_done(plan.done.length - DONE_LINES));
+  const opening: Opening = plan.window.first ? openingOf(plan, input.highlights) : { lines: [], quiet: false, highlights: input.highlights, done: plan.done };
+  if (plan.window.first) opening.lines.push(say.one_action(oneAction(row, waiting, plan.task_analysis.order, finish)));
+  const done = opening.done.slice(0, DONE_LINES).map(doneLine);
+  if (opening.done.length > DONE_LINES) done.push(say.more_done(opening.done.length - DONE_LINES));
 
   const shownOf = selection.items.filter((item) => item.shown_of !== undefined).map((item) => say.shown_of(item.shown_of!.k, item.shown_of!.size)).join("");
   const clarify = (selection.corrections ?? []).reduce((sum, entry) => sum + entry.clarify, 0);
   const waitingLine = waiting > 0 ? say.waiting(waiting, shownOf) : say.nothing_waits;
   const yourWeek = [
-    say.in_short(inShort), "",
-    bold("highlights"), ...input.highlights, "",
+    ...opening.lines.flatMap((line) => [line, ""]),
+    ...(opening.quiet ? [] : [say.in_short(inShort), ""]),
+    ...(opening.highlights.length > 0 ? [bold("highlights"), ...opening.highlights, ""] : []),
     ...(done.length > 0 ? [bold("done_this_week"), ...done, ""] : []),
     ...(row.A.length > 0 ? [bold("actions"), ...row.A.map((line) => `- [ ] ${line.text}`), ""] : []),
-    bold("focus_first"), ...focus, "",
+    ...(plan.window.first && noFocus ? [] : [bold("focus_first"), ...focus, ""]),
     waitingLine,
     ...(clarify > 0 ? [say.clarify(clarify)] : []),
     ...(partial === null ? [] : [partial]),
@@ -422,11 +464,15 @@ export function wordCount(text: string): number {
 
 const OFFERED = new Set([WEEKLY.actions, WEEKLY.for_you_to_tick].flatMap((word) => LANGUAGES.map((each) => `**${word[each]}**`)));
 
+const ACTION_LINE = new RegExp(`^\\*\\*${readPattern(WEEKLY.one_action_for_you)}:\\*\\* ([AC]\\d+) · `);
+
 export function movedBody(body: string, labels: ReadonlySet<string>, week: string, actions: number, cleanUp: number): string {
   const moved = inLanguage(writtenIn(body), () => weeklyTexts().week.moved(dayMonthYear(mondayOfWeek(week)), actions, cleanUp));
   const out: string[] = [];
   let placed = false;
   for (const line of body.split("\n")) {
+    const opened = ACTION_LINE.exec(line)?.[1];
+    if (opened !== undefined && labels.has(opened)) { if (out.at(-1) === "") out.pop(); continue; }
     const label = /^- \[[ xX]\] ([AC]\d+) · /.exec(line)?.[1];
     if (label !== undefined && labels.has(label)) { if (!placed) { out.push(moved); placed = true; } continue; }
     out.push(line);

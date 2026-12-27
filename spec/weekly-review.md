@@ -179,7 +179,7 @@ A Highlight or a done line used here is without its label or bullet and isn't sh
 2. the first doubtful item (`C<n>`) that is no change to a fact. Where a ticked fact is applied by its tick (§15.4: `notion.shared` is `false`), a fact counts too. In a shared space, or while nobody has said whether it is shared, it is never the one action, since the tick alone doesn't finish it;
 3. a due expectation (§17.3), answered in the session: `A1 · Did this happen by …? … Answer it now: say *do A1 of my weekly review* in Claude Code or Codex.`;
 4. the decisions waiting in the session: `the first decision that waits for you. Say *what needs my decision* in Claude Code or Codex.`;
-5. the first task of `task_analysis.order`, linked, with its evidence: `<task>: <evidence>. Set its new date or its status on the task in Notion.`;
+5. the first overdue or stalled task of `task_analysis.order`, linked, with its evidence: `<task>: <evidence>. Set its new date or its status on the task in Notion.`;
 6. none: `**One action for you:** nothing this week.` When only items 1 to 5 leave out are in the row: `**One action for you:** none you have to take now; the items below can wait for your next session.`
 
 An item whose text may repeat something the user excluded is never chosen. The names of Brain Status and Ready are the space's (§3.5).

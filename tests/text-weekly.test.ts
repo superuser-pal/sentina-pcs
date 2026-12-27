@@ -107,8 +107,8 @@ const publish = async (root: string, id: string, now = NOW): Promise<Json> => {
 const lineOf = (text: string, label: string): string => text.split("\n").find((line) => new RegExp(`^- \\[[ x]\\] ${label} · `).test(line)) ?? "";
 
 const REPLIES = {
-  en: { title: "Weekly review · 9–15 Nov 2026", row: "Week of 9 Nov 2026", headings: ["Your week", "Clean-up"], bold: ["In short:", "Highlights", "Actions", "Focus first", "Waiting for you:", "Loose ends", "For you to tick", "Needs a place"], note: "\tYour note:", show: "Show the change", status: (value: string) => `Set Pinecrest signage ${value} (`, ends: (from: string, to: string) => [`- 1 Inbox capture still ${from} since 20 Oct.`, `- 1 meeting with no Area still waiting for ${to} since 28 Oct.`] },
-  es: { title: "Revisión semanal · 9–15 nov 2026", row: "Semana del 9 nov 2026", headings: ["Tu semana", "Limpieza"], bold: ["En pocas palabras:", "Lo más importante", "Acciones", "Empieza por esto", "Te espera a ti:", "Cabos sueltos", "Para que marques", "Por organizar"], note: "\tTu nota:", show: "Ver el cambio", status: (value: string) => `Cambiar el estado de Pinecrest signage a ${value} (`, ends: (from: string, to: string) => [`- 1 captura sigue en ${from} desde el 20 oct.`, `- 1 reunión sin área sigue sin pasar a ${to} desde el 28 oct.`] },
+  en: { title: "Weekly review · 9–15 Nov 2026", row: "Week of 9 Nov 2026", headings: ["Your week", "Clean-up"], bold: ["One change you know:", "One action for you:", "In short:", "Actions", "Focus first", "Waiting for you:", "Loose ends", "For you to tick", "Needs a place"], note: "\tYour note:", show: "Show the change", status: (value: string) => `Set Pinecrest signage ${value} (`, ends: (from: string, to: string) => [`- 1 Inbox capture still ${from} since 20 Oct.`, `- 1 meeting with no Area still waiting for ${to} since 28 Oct.`] },
+  es: { title: "Revisión semanal · 9–15 nov 2026", row: "Semana del 9 nov 2026", headings: ["Tu semana", "Limpieza"], bold: ["Un cambio que ya conoces:", "Una acción para ti:", "En pocas palabras:", "Acciones", "Empieza por esto", "Te espera a ti:", "Cabos sueltos", "Para que marques", "Por organizar"], note: "\tTu nota:", show: "Ver el cambio", status: (value: string) => `Cambiar el estado de Pinecrest signage a ${value} (`, ends: (from: string, to: string) => [`- 1 captura sigue en ${from} desde el 20 oct.`, `- 1 reunión sin área sigue sin pasar a ${to} desde el 28 oct.`] },
 };
 const SPACE = {
   en: { properties: ["Brain ID", "Brain Status", "Kind", "Name"], values: ["New", "Weekly"], hold: "On Hold", from: "New", to: "Ready" },
@@ -249,7 +249,7 @@ test("the items that move to the next week leave their line in the earlier repor
     const moved = inLanguage(now, () => movedBody(body, new Set(["A1", "A2", "C1"]), "2026-W47", 1, 1));
     assert.ok(moved.split("\n").includes(line), moved);
     assert.equal(/^- \[ \] [AC]\d/m.test(moved), false);
-    for (const heading of [REPLIES[written].bold[2], REPLIES[written].bold[6]]) assert.equal(moved.includes(`**${heading}**`), false, `${heading} has nothing left under it`);
+    for (const heading of [REPLIES[written].bold[1], REPLIES[written].bold[3], REPLIES[written].bold[7]]) assert.equal(moved.includes(`**${heading}`), false, `${heading} has nothing left under it`);
   }
   const root = await made(context, "es", "en");
   const id = (await weekOf(root, "es", "en")).record!.json.data.id;
