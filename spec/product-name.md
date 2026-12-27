@@ -2,13 +2,17 @@
 
 The contract for the new name: what changes, what stays, and how an installed product moves. It writes down decision [0164](../decisions/0164-the-product-is-called-sentina-from-0-25-0.md) §2 to §4 from the trial in [eval/rename-0.25](../eval/rename-0.25/RESULTS.md). CC-620 to CC-622, CC-616 and CC-615 follow it.
 
+**Settled by the author on 2026-12-27:** the exact name and the package (0188 §6, in CC-730's pull request), and the choices in §2, §3, §6.2 and §7. **Still theirs (U-59):** the two repositories' names, and the names on npm and GitHub.
+
+**The order:** the product's own words first (CC-731, from issue #887), then the name. Each text is then written again once, and CC-620 to CC-622 start from the new words.
+
 ## 1. The new name is one value
 
-[scripts/product-name.json](../scripts/product-name.json) holds the four names: `product`, `package`, `repository` and `skills_repository`. A name that isn't settled is `null`. In this text they are `{product}`, `{package}`, `{repository}` and `{skills_repository}`.
+[scripts/product-name.json](../scripts/product-name.json) holds the four names: `product`, `package`, `repository` and `skills_repository`. The first two are settled; the repositories' are `null` until U-59 settles them, and a task that needs one waits for it. In this text they are `{product}`, `{package}`, `{repository}` and `{skills_repository}`.
 
 - No other text of the plan, the check or the trial repeats a new name.
 - The program reads the product's name, the new package's name, the old package's name and the repository's address from one module (CC-620). That module's values come from `package.json` or are tested against `scripts/product-name.json`.
-- Texts written by hand (guides, skills, templates, Notion pages) hold the name itself. A test compares them with the file, so a qualifier added later fails until every text has it.
+- Texts written by hand (guides, skills, templates, Notion pages) hold the name itself. A test compares them with the file, so if the value changes, it fails until every text has the new one.
 
 ## 2. The new texts
 
@@ -34,7 +38,7 @@ The list, with the reason and the code that reads each one, is `STAYS` in [scrip
 
 `ultimate-brain-skills` is two things. As the set's name in a brain it stays; as the repository's name it changes.
 
-`Ultimate Assistant` stays. It is a skill's name, which 0164 §3 keeps, and not the product's. The check doesn't look for it.
+`Ultimate Assistant` stays, by the author's answer of 2026-12-27. It is a skill's name, which 0164 §3 keeps, and not the product's. The check doesn't look for it.
 
 `UB_` variables and `ub-` worktrees are for development, aren't read by people who use the product, and stay.
 
@@ -56,7 +60,7 @@ Each line that says what to install comes from one function, which takes the ver
 | 0.25.0 or later | `npm install -g {package}@<version>` |
 | Before 0.25.0 | `npm install -g ultimate-brain@<version>` |
 
-If the package that is installed now isn't the one in the line, the line that uninstalls it comes first, on its own line. "Installed now" is what npm installed: a program inside the bridge (§6) names `ultimate-brain`.
+If the package that is installed now isn't the one in the line, the line that uninstalls it comes first, on its own line.
 
 `src/lib/skills-pin.ts` (SKILLS_INCOMPATIBLE), `src/lib/version-check.ts` and the texts in `src/text/` use this function. With only the name replaced, the line for going back would name a version that doesn't exist.
 
@@ -76,13 +80,40 @@ One line at a time: Windows PowerShell 5.1 has no `&&`. The guides never give `-
 - Installed over the old one, npm refuses with `EEXIST` and changes nothing.
 - Going back: undo the upgrade in the brain, `npm uninstall -g {package}`, then install the old version (§5).
 
-### 6.2 What the old package does afterwards
+### 6.2 The old package, afterwards
 
-- It stays on npm, with a notice (`npm deprecate`) that gives the lines of §6.1.
-- **The bridge (for the author's yes):** at each release from 0.25.0 to 1.0.0, `ultimate-brain` gets the same version. It holds no program, only the `brain` command and an exact dependency on `{package}`. Released programs tell a second computer to run `npm install -g ultimate-brain@<version>`; without the bridge that version doesn't exist, and those programs can't be changed any more.
-- A person on the bridge who installs `{package}` gets `EEXIST`. The three lines of §6.1 solve it.
+- It stays on npm and is never removed, with a notice (`npm deprecate`) that gives the lines of §6.1.
+- **It gets one last version, 0.25.0,** and none after it: few computers have the old package, since the beta hasn't opened. Publishing it, and the notice, need the author's yes, after `{package}` 0.25.0 is on npm.
+- The last version has no program and no dependency. Its two commands, `brain` and `ultimate-brain`, answer every command with one message, in English and in Spanish: the new name, that the brain, its settings and its schedule stay as they are, and the three lines of §6.1, one per line. The exit code is 3. With `--json` it is an error in the usual form, `PACKAGE_MOVED`, so an agent reads it too.
+- Its source is in `scripts/old-package/`, and takes the new names from the one value (§1).
+- `npm update -g`, or an old guide's `npm install -g ultimate-brain`, brings it. From then on that computer has no program until the three lines are run, and the message is the only help. So the message is tested on the packed package.
 
-### 6.3 What the program must do
+### 6.3 A second computer left on the old version
+
+The brain is upgraded on one computer, and another still has `ultimate-brain` 0.24.0 or older. Its program can't be changed any more. What a person sees there, once Git has brought the upgraded brain:
+
+| They do | They see |
+|---|---|
+| Any command that reads the skills, or a session's skill that runs one | SKILLS_INCOMPATIBLE: `This brain's skills … need ultimate-brain >=0.25.0-0 <0.26.0; this CLI is 0.24.0. Install the version that pinned them: npm install -g ultimate-brain@<version>.` |
+| That line, when the brain was upgraded by 0.25.0 | The last version is installed, and every command gives its message (§6.2) |
+| That line, when it was upgraded by a later version | npm stops with `ETARGET`, "No matching version found". Nothing changes, and nothing there says where to go |
+| `npm install -g ultimate-brain@latest`, or without a version | The last version, and its message |
+| A commit in the brain | With the old version it goes through as before. With the last version it is stopped: its message first, then the hook's own |
+| A scheduled run | With the last version it does nothing, exits with 3, and the message is in its log |
+
+**The repair is always the same,** from whichever row, one line at a time:
+
+```
+npm uninstall -g ultimate-brain
+npm install -g {package}
+brain upgrade
+```
+
+`brain upgrade` changes no file in a brain that is already on that version; it brings this computer's hook up to date. `npm install -g {package}` alone stops with `EEXIST` while the old package is there, so the hook's own "Fix it" line isn't enough on such a computer.
+
+Because of the `ETARGET` row, the lines are also where that person looks next: the notice npm shows for the old package, `docs/setup.md` under SKILLS_INCOMPATIBLE and `ETARGET`, and each release's page from 0.25.0 to 1.0.0.
+
+### 6.4 What the program must do
 
 1. **Know the old hook.** The hook's text names the package. Before it changes, the digests of the last old text, in English and Spanish, go into `EARLIER_HOOKS` (`src/lib/secret-scan.ts`). Without them the upgrade takes the hook for the user's own and leaves it.
 2. **Leave the schedule's entry as it is.** It names `<npm's folder>/bin/brain`, which the new package gives too.
@@ -91,7 +122,7 @@ One line at a time: Windows PowerShell 5.1 has no `&&`. The guides never give `-
 
 ## 7. The Claude Desktop extension
 
-Claude Desktop builds an extension's id from the manifest's `author.name` and `name`. The same id replaces the old one and keeps its settings. Another id adds a second extension, which asks for the brain's folder and isn't turned on. This was read in the app's code (20.3155.1); Claude's documentation doesn't say it, so a person checks it by hand ([steps](../eval/rename-0.25/README.md#the-extension-by-hand)).
+Claude Desktop builds an extension's id from the manifest's `author.name` and `name`. The same id replaces the old one and keeps its settings. Another id adds a second extension, which asks for the brain's folder and isn't turned on. This was read in the app's code (20.3155.1); Claude's documentation doesn't say it, so a person checks it by hand ([steps](../eval/rename-0.25/README.md#the-extension-by-hand)). **What follows is settled once that test confirms it,** and CC-620 merges after it.
 
 - `name` is `ultimate-brain`, fixed in `scripts/build-extension.mjs` as `EXTENSION_NAME`, and no longer comes from `package.json`.
 - `author.name` stays as it is.

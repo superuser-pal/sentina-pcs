@@ -60,6 +60,12 @@ test("what people see changes, in both languages", () => {
   ]) assert.deepEqual(marksOf(path, text), [`changes ${rule}`], `${path}: ${text}`);
 });
 
+test("the lines that move an installed product may name the old package, and the line that removes the product may not", () => {
+  assert.deepEqual(marksOf("docs/setup.md", "npm uninstall -g ultimate-brain\nnpm install -g another-name\n"), ["stays move-lines"]);
+  assert.deepEqual(marksOf("docs/setup.md", "| npm's global folder | `npm uninstall -g ultimate-brain` |"), ["changes install-line"]);
+  assert.deepEqual(marksOf("scripts/old-package/brain.mjs", "Ultimate Brain has a new name"), ["stays last-old-version"]);
+});
+
 test("one line can hold both", () => {
   assert.deepEqual(marksOf("spec/cli/x.md", "key `Ultimate Brain`, folder `~/.ultimate-brain/`"), ["changes product-name", "stays state-folder"]);
 });
@@ -126,6 +132,6 @@ test("the new name is one value, in scripts/product-name.json, and nothing of th
   assert.deepEqual(Object.keys(name), ["product", "package", "repository", "skills_repository"]);
   for (const path of ["scripts/old-name.mjs", "scripts/old-name-list.mjs", "spec/product-name.md", "eval/rename-0.25/move.mjs", "eval/rename-0.25/packages.mjs", "eval/rename-0.25/registry.mjs"]) {
     const text = readFileSync(join(source, path), "utf8").replace(/\]\([^)]*\)/g, "]").replace(/sentina(?:\(\?:\\\\\)\?)?\\?\.notion/g, "");
-    assert.ok(!text.includes(name.product), `${path} names ${name.product}`);
+    for (const value of Object.values(name).filter((value) => value !== null)) assert.ok(!text.includes(value), `${path} names ${value}`);
   }
 });
