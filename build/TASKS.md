@@ -651,7 +651,7 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] `status` and `brain schedule test` say the same sentence, with the step, in English and in Spanish.
 - [ ] Both jobs and the test, with each agent, are told once to run each command in a call of its own; the sentences of CC-716's prompts are as they were.
 
-### CC-714 · The Spanish template's link is in the product · `in progress`
+### CC-714 · The Spanish template's link is in the product · `done` (#888)
 **Release:** 0.24.0
 **Changelog:** development only: the Spanish Notion template's link is in the product.
 **Why a row:** `release.mjs` refuses a version while one of its rows isn't `done`, and it doesn't read a `U-` row. A candidate isn't refused, so this one merges before it is cut: nothing merges between the candidate and the release.
