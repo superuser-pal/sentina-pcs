@@ -31,7 +31,7 @@ const CLOSED: Record<string, readonly string[]> = {
   coverage: ["complete", "partial"],
   report: ["yes", "no", "sent", "declined"],
   published: ["yes", "no"],
-  result: ["done", "failed", "declined", "applied", "closed", "added", "replaced", "removed", "unchanged"],
+  result: ["done", "failed", "declined", "applied", "closed", "added", "replaced", "removed", "unchanged", "missing"],
   step: SETUP_STEPS,
   by: ["weekly", "session", "catch-up"],
   tidy: ["pair_half", "moved_link", "repeated_value", "exact_duplicate", "stale_draft"],
@@ -42,7 +42,7 @@ const CLOSED: Record<string, readonly string[]> = {
 };
 const LOG_OPS = new Set([
   "init", "note-new", "proposal-new", "apply", "sync-create", "sync-update", "upgrade", "repo-add", "repo-record", "full-text", "modules", "report-new", "report-refresh",
-  "report-fix", "question-drop", "sync-question", "assistant-dismiss", "weekly-corrections", "correct", "ingest", "publish", "catch-up", "query", "assistant", "reflect", "setup",
+  "report-fix", "question-drop", "sync-question", "assistant-dismiss", "weekly-corrections", "correct", "ingest", "publish", "catch-up", "query", "assistant", "reflect", "setup", "notion-read",
   "minutes-written", "meeting-file", "weekly", "tidy", "tidy-undo", "weekly-ticks", "area-read", "factory-add", "factory-set", "factory-archive", "factory-overview",
 ]);
 const TEMPLATE_WORDS = [

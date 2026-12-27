@@ -101,7 +101,7 @@ export const attentionTexts = texts({
   paused: (until: string) => `Scheduled runs: paused by you ${until}.`,
   github_cli: "The GitHub CLI: off by your choice.",
   markitdown: "MarkItDown: off by your choice.",
-  no_credits: "Notion Brain Assistant: not set up (no Notion credits).",
+  no_credits: "Notion Brain Assistant: not set up (it needs Notion's Business or Enterprise plan).",
   no_minutes_prompt: "The minutes prompt: not set up (your meetings don't use Notion AI).",
 }, {
   jobs: { "catch-up": "Ponte al día", "weekly-review": "La revisión semanal" },
@@ -197,7 +197,7 @@ export const attentionTexts = texts({
   paused: (until) => `Ejecuciones programadas: en pausa, como elegiste, ${until}.`,
   github_cli: "La CLI de GitHub: sin activar, como elegiste.",
   markitdown: "MarkItDown: sin activar, como elegiste.",
-  no_credits: "Notion Brain Assistant: sin configurar (no tienes créditos de Notion).",
+  no_credits: "Notion Brain Assistant: sin configurar (necesita el plan Business o Enterprise de Notion).",
   no_minutes_prompt: "El prompt de las notas de reunión: sin configurar (tus reuniones no usan Notion AI).",
 });
 

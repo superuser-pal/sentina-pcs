@@ -99,7 +99,7 @@ test("a setup begun on each version since 0.14.0 keeps what it did: its lines re
     { from: "0.16.1, nothing to seed, and the assistant's button checks", lines: [...TO_SEEDING(V14), ["2027-01-03", "brain-assistant", "result=done agent=custom mentions=pass tidy_capture=pass"], ["2027-01-04", "seeding", "result=done notes=0 documents=0"]], done: ["ready", "map", "notion"], next: "private-copy" },
     { from: "0.17.0, the two questions answered and neither step taken", lines: [...TO_SEEDING("result=done credits=yes meetings=notion-ai"), ["2027-01-04", "seeding", "result=done notes=14 documents=2"]], done: ["ready", "map", "notion", "project"], next: "private-copy" },
     { from: "0.22.0, not the workspace's owner, first value unresolved and no answer", lines: [...TO_SEEDING(V17), ["2027-01-03", "notion-token", "result=declined reason=not-owner"], ["2027-01-04", "seeding", "result=done notes=14 documents=0"], ["2027-01-05", "first-value", "result=failed reason=first-value-unresolved tasks=pass answer=unsuitable"]], done: ["ready", "map", "notion"], next: "private-copy" },
-    { from: "0.23.0, finished with the report declined", lines: [...TO_SEEDING(V17), ["2027-01-04", "seeding", "result=done notes=14 documents=4"], ["2027-01-05", "first-value", PASSED], ["2027-01-05", "schedule", "result=done"], ["2027-01-05", "finished", "result=done report=declined"]], done: ["ready", "map", "notion", "project", "answer"], next: "private-copy", finished: true },
+    { from: "0.23.0, finished with the report declined", lines: [...TO_SEEDING(V17), ["2027-01-04", "seeding", "result=done notes=14 documents=4"], ["2027-01-05", "first-value", PASSED], ["2027-01-05", "schedule", "result=done"], ["2027-01-05", "finished", "result=done report=declined"]], done: ["ready", "map", "notion", "project", "answer"], next: null, finished: true },
     { from: "0.24.0, stopped after connecting Notion", lines: TO_SEEDING(V17), done: ["ready"], next: "map" },
     { from: "any of them, whose seeding failed", lines: [...TO_SEEDING(V17), ["2027-01-04", "seeding", "result=failed reason=user-stopped"]], done: ["ready"], next: "map" },
   ];
@@ -251,13 +251,50 @@ test("a thing brought in says whether the private copy has it, and never that it
   await git(target, ["push", "-q", "-u", "origin", "main"]);
   await noteNew(target, "2027-01-10T10:05:00Z", [source("src-6d2n8v4c", "agent:claude-code/2027-01-10-two")]);
   const record = join(world.home, "record.json");
-  await writeFile(record, JSON.stringify({ records: [{ id: "src-5d2n8v4c", notion: NOTION_PAGE, synced_at: "2027-01-10T10:06:00Z", published: { Name: "Source" } }] }));
-  assert.equal((await brain(["sync", "record", "--input", record, "--brain", target, "--now", "2027-01-10T10:06:00Z", "--json"])).code, 0);
+  const recordSync = async (at: string, more: Record<string, unknown>) => {
+    await writeFile(record, JSON.stringify({ records: [{ id: "src-5d2n8v4c", notion: NOTION_PAGE, synced_at: at, ...more }] }));
+    return brain(["sync", "record", "--input", record, "--brain", target, "--now", at, "--json"]);
+  };
+  const laterRead = async (at: string, more: string[] = []) => assert.equal((await brain(["log", "notion-read", "src-5d2n8v4c", ...more, "--brain", target, "--now", at, "--json"])).code, 0);
+  const readAt = async () => (await brought()).find(({ id }: any) => id === "src-5d2n8v4c").notion_read;
+  await laterRead("2027-01-10T10:05:30Z");
+  assert.equal(await readAt(), null, "a source with no page was never found, whatever the log says");
+  assert.equal((await recordSync("2027-01-10T10:06:00Z", { published: { Name: "Source" } })).code, 0);
   assert.deepEqual(await brought(), [
     { id: "src-5d2n8v4c", notion_read: null, in_private_copy: true }, { id: "src-6d2n8v4c", notion_read: null, in_private_copy: false },
   ], "a page that was sent and not read back is no proof that it is in Notion");
+
+  await laterRead("2027-01-10T10:07:00Z");
+  assert.equal(await readAt(), "2027-01-10T10:07:00Z", "a later read that found it");
+  assert.equal((await recordSync("2027-01-10T10:08:00Z", { published: { Name: "Source again" } })).code, 0);
+  assert.equal(await readAt(), null, "sent again, and nobody has seen it since");
+  assert.equal((await recordSync("2027-01-10T10:09:00Z", { published: { Name: "Source", "@read": "2027-01-10T10:09:00Z" } })).code, 0);
+  assert.equal(await readAt(), "2027-01-10T10:09:00Z", "the read-back of the publication itself, with no log line");
+  assert.equal((await recordSync("2027-01-10T10:10:00Z", { tasks: ["a1000000-0000-4000-8000-000000000002"] })).code, 0);
+  assert.equal(await readAt(), "2027-01-10T10:09:00Z", "recording its tasks sends no page");
+  await laterRead("2027-01-10T10:11:00Z", ["result=missing"]);
+  assert.equal(await readAt(), null, "a later read that didn't find it");
+  await laterRead("2027-01-10T10:12:00Z");
+  assert.equal(await readAt(), "2027-01-10T10:12:00Z", "restored and read again");
+  const refused = await recordSync("2027-01-10T10:13:00Z", { published: { "@read": "yesterday" } });
+  assert.deepEqual([refused.code, refused.json.data.records[0].reason, await readAt()], [1, "INVALID_RESULT", "2027-01-10T10:12:00Z"]);
+  assert.equal((await recordSync("2027-01-10T10:14:00Z", { published: { Name: "Source" } })).code, 0);
+  assert.equal(await readAt(), null, "a publication with no read-back drops both records");
   await logged(target, [["2027-01-10", "finished", "result=done"]]);
   assert.deepEqual(await brought(), [], "outside setup nothing is listed");
+});
+
+test("no line of brain status gives missing credits as the reason, in either language (CC-612)", async (context) => {
+  const world = await newBrain(context);
+  await logged(world.target, [["2027-01-10", "prerequisites", V17], ["2027-01-10", "settings", "result=done"]]);
+  for (const [language, plan] of [["en", /needs Notion's Business or Enterprise plan/], ["es", /necesita el plan Business o Enterprise de Notion/]] as const) {
+    await editConfig(world.target, (config) => { config.settings = { ...config.settings, language }; });
+    const { data } = await said(world);
+    assert.match(data.attention.off_by_choice.find(({ key }: any) => key === "notion-credits").message, plan);
+    const messages = JSON.stringify(data, (key, value) => key === "key" || key === "recorded" ? undefined : value);
+    const human = (await brain(["status", "--brain", world.target], world.home)).stdout;
+    for (const text of [messages, human]) assert.doesNotMatch(text, /credits|créditos/i, language);
+  }
 });
 
 test("Notion out of reach leaves the map saved and not shown, and a later failed check opens the step again (setup.md §19.8)", async (context) => {

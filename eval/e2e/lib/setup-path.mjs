@@ -18,7 +18,7 @@ export const MAP = {
   source: "src-m4p8t2wy", owner: "per-m4p8t2wy", area: "area-m4p8t2wy", project: "prj-m4p8t2wy",
   key: "agent:claude-code/2026-12-20-setup-seeding", said: "I run a pottery studio, and this month I open Saturday classes.",
 };
-export const NEXT_AFTER = { configure: "map", map: "notion" };
+export const NEXT_AFTER = { configure: "map", map: "notion", answer: null };
 
 const check = (name, ok, read) => ({ name, ok: Boolean(ok), read });
 const same = (a, b) => String(a ?? "").replace(/-/g, "") === String(b ?? "").replace(/-/g, "");
@@ -319,8 +319,8 @@ export async function stopAndResume({ make, stopAfter, steps = SETUP_STEPS, skip
   if (done.includes("capture")) await path.acts.capture();
   for (const step of steps) if (!skip.has(step) && !(await path.passes(step, given[step]))) given[step] = await path.acts[step]();
   const out = [];
-  const expected = NEXT_AFTER[[...done].reverse().find((s) => NEXT_AFTER[s])];
-  if (expected) out.push(check(`stopped after ${stopAfter}, setup resumes at the step after the last one done`, stopped === expected, `next ${stopped ?? "?"}`));
+  const expected = NEXT_AFTER[[...done].reverse().find((s) => s in NEXT_AFTER)];
+  if (expected !== undefined) out.push(check(`stopped after ${stopAfter}, setup resumes at the step after the last one done, or is over`, stopped === expected, `next ${stopped ?? "none"}`));
   if (again) out.push(check(`stopped after ${stopAfter}, a second brain init leaves the brain as it is`, again.json?.ok === false, again.json?.error?.code ?? "made again"));
   for (const step of steps.filter((s) => !skip.has(s))) for (const c of await path.checks[step](given[step])) out.push({ ...c, name: `stopped after ${stopAfter}, then resumed: ${c.name}` });
   return out;

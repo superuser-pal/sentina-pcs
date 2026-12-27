@@ -1,6 +1,8 @@
 import type { BackupFacts } from "./backup.ts";
+import { isRecord } from "./input.ts";
 import type { ParsedLogLine } from "./log.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
+import { PAGE_READ } from "./page-read.ts";
 import { live } from "./structure.ts";
 import { belongsToArea, belongsToProject } from "./views.ts";
 import { ADDRESSES } from "../text/words.ts";
@@ -107,6 +109,16 @@ export function broughtSources(log: readonly ParsedLogLine[], notes: readonly No
   return notes.filter((note) => note.type === "source" && written.has(note.id) && !mapsOwn(note)).sort((left, right) => compareCodePoints(left.id, right.id));
 }
 
-export function broughtOf(sources: readonly Note[], sent: ReadonlySet<string>): Brought[] {
-  return sources.map((note) => ({ id: note.id, notion_read: null, in_private_copy: sent.has(note.path) }));
+export function broughtOf(sources: readonly Note[], sent: ReadonlySet<string>, log: readonly ParsedLogLine[]): Brought[] {
+  return sources.map((note) => ({ id: note.id, notion_read: notionRead(note, log), in_private_copy: sent.has(note.path) }));
+}
+
+function notionRead({ id, attributes }: Note, log: readonly ParsedLogLine[]): string | null {
+  if (typeof attributes.notion !== "string") return null;
+  const published = isRecord(attributes.notion_published) ? attributes.notion_published : {};
+  const atPublish = typeof published[PAGE_READ] === "string" ? published[PAGE_READ] : null;
+  const since = atPublish ?? attributes.last_synced;
+  const line = log.filter((entry) => entry.op === "notion-read" && entry.id === id).at(-1);
+  if (line === undefined || (typeof since === "string" && Date.parse(line.timestamp) <= Date.parse(since))) return atPublish;
+  return line.pairs.result === undefined ? line.timestamp : null;
 }

@@ -779,7 +779,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-605 | Installing without a password, tried on a clean Mac and a clean Windows PC | a findings file under `eval/`, this row | first; CC-606 and CC-607 wait for it |
 | CC-606 | The contract of the new setup: its steps, coming back and where each thing is | `spec/setup.md`, `spec/cli/status.md`, `spec/capture-and-review.md` | now; its install part from CC-605's routes; CC-607 to CC-611 wait for it |
 | CC-607 | The install script and "your brain is ready", on macOS and Windows | `scripts/` or `src/`, `package.json`, tests, CI | after CC-606 |
-| CC-608 | Setup knows where you were: the steps and their state in the CLI | `src/commands/status.ts`, `src/commands/init.ts`, `src/lib/`, tests | after CC-606 |
+| CC-608 | Setup knows where you were: the steps and their state in the CLI | `src/lib/setup.ts`, `src/text/{setup,status}.ts`, `src/commands/status.ts`, `src/lib/problem-report.ts`, `eval/e2e/lib/setup-path.mjs`, `scripts/package-setup-path.mjs`, tests | after CC-606; merges together with CC-611 |
 | CC-609 | "What your brain knows", a page in Notion | `spec/`, `src/`, `docs/notion-space-design.md`, a migration, `notion/`, tests | after CC-606; beside CC-608 |
 | CC-610 | Choosing what goes in: three piles, and what your other AI knows | `spec/capture-and-review.md`, `src/commands/inputs.ts`, tests, then the fork | after CC-606 |
 | CC-611 | Setup, told by the agent: the map, the private copy, one project and a real task | the fork (`brain/brain-setup`, `brain/brain-ingest`, `brain/brain-query`), scenarios | after CC-607 to CC-610 |
@@ -834,8 +834,9 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 ### CC-608 · Setup knows where you were: the steps and their state in the CLI · `in progress`
 **Release:** 0.25.0
 **Changelog:** Come back to setup any day, say anything, and your brain tells you what is done and the one next step.
-**Output:** CC-606's steps, their state and the facts the message on coming back may use, in `brain status`; what each part of the map holds (filled or not started); and for a thing brought in during setup, where it is. Records of earlier versions are read as CC-606 maps them.
-**Acceptance:** tests cover each step stopped and resumed, a brain from each release since 0.14.0, a backup that isn't private or stopped working, and Notion out of reach; no state says "in Notion" without a read that showed it; no private name is in what the setup report sends. `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+**Output:** §8 and §9, as CC-606 writes them: its new steps in the state `brain status` already gives (`src/lib/setup.ts`), what each part of the map holds (filled or not started), and whether the backup is private, which today only the skill checks; the facts the message on coming back may use; and for a thing brought in during setup, where it is. The two questions on Notion AI and meetings leave the count (§10). Records of earlier versions are read as CC-606 maps them. In `src/text/status.ts`, the line on Notion Brain Assistant names the plan it needs, in both languages, in place of "no Notion credits" (CC-612).
+**Merge:** together with CC-611, never before it: `brain status` names the six new steps, and until CC-611 the `brain-setup` skill still walks the old ones.
+**Acceptance:** no line of `brain status` gives missing credits as the reason, by a test; tests cover each step stopped and resumed, a brain from each release since 0.14.0, a backup that isn't private or stopped working, and Notion out of reach; no state says "in Notion" without a read that showed it; no private name is in what the setup report sends. `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-609 · "What your brain knows", a page in Notion · `todo`
 **Release:** 0.25.0
