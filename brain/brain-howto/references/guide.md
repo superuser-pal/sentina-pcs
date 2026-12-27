@@ -784,7 +784,7 @@ On Windows, nobody has installed the extension by hand yet.
 - **Updating it is by hand:** when your agent or Claude Desktop says the extension is too old, download the new file and install it the same way.
 - **To stop:** say "switch off Claude Desktop" in your agent session.
 
-**What it starts from** is your key layer: your rules, the memories that hold everywhere, your Areas, your current projects and the people on them. Say "show my key layer" to read it all and see what looks out of date. Nothing enters it without your yes.
+**What it starts from** is your key context: your rules, the memories that hold everywhere, your Areas, your current projects and the people on them. Say "show my key context" to read it all and see what looks out of date. Nothing enters it without your yes.
 
 ---
 
@@ -941,7 +941,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | See what the brain uses about you | "what do you use about me here?" |
 | Drop memories you no longer need | "review my memories"; "review this memory on 1 March" |
 | Take your context to ChatGPT or Claude | "make my context pack for ChatGPT", "make my context pack for Claude" |
-| See what your context pack and Claude Desktop start from | "show my key layer" |
+| See what your context pack and Claude Desktop start from | "show my key context" |
 | See what waits for you under the prompt | "show my brain in the status line"; "remove it" |
 | Deal with a warning | "show my brain's warnings", "I know", "fix my backup", "save my changes", "that change is mine" |
 | Report a fault in Ultimate Brain | "report this problem" |

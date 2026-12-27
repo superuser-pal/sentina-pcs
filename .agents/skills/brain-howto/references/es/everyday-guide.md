@@ -32,7 +32,7 @@ Listo significa que una entrada ya se puede procesar. Se procesa cuando se ejecu
 | Consultar lo que ya sabe el cerebro | **«¿Qué decidimos sobre … y por qué?»** Las respuestas incluyen sus fuentes. |
 | Procesar las reuniones revisadas | **«Procesa mis reuniones revisadas».** |
 | Tener las notas de una reunión que solo tiene transcripción | **«Ponte al día».** Se ofrece a escribirlas; o **«Escribe las notas de …»** con el nombre de la reunión. Revísalas antes de marcar la reunión como **Listo**. |
-| Usar una habilidad de Notion Brain Assistant sin créditos de Notion | Pídela por su nombre: **«Prepara mi reunión de las 3»,** **«¿Qué hay para hoy?»**, **«Refina esa captura».** Tu agente ejecuta la misma habilidad. |
+| Usar una skill de Notion Brain Assistant sin créditos de Notion | Pídela por su nombre: **«Prepara mi reunión de las 3»,** **«¿Qué hay para hoy?»**, **«Refina esa captura».** Tu agente ejecuta la misma skill. |
 | Procesar capturas o lo que hay en la carpeta para tus archivos | **«Procesa mi bandeja de entrada».** / **«Procesa la carpeta para mis archivos».** |
 | Añadir un archivo, una página web o un correo | **«Procesa este PDF: <ruta>»** / **«Procesa esta página: <url>»** / **«Procesa este correo»**, y pégalo. |
 | Traer correo de Gmail | Una sola vez: **«Empieza a traer mis correos con la etiqueta Para el cerebro».** Después etiqueta un mensaje en Gmail y di **«Trae mi correo etiquetado»** o **«Ponte al día».** |
@@ -80,9 +80,9 @@ Los botones de Notion AI le envían un mensaje a Notion Brain Assistant, así qu
 
 ## Prompts de Notion AI
 
-Encontrarás el asistente en **Agentes → Notion Brain Assistant**. Los textos de los prompts son páginas de la base de datos **Skills** (las habilidades de Notion Brain Assistant; en un espacio creado antes de la versión 0.14.0 puede llamarse **Brain Assistant Skills**). Si en tu caso usas habilidades personales de Notion AI, ejecuta ahí las que tienen los mismos nombres.
+Encontrarás el asistente en **Agentes → Notion Brain Assistant**. Los textos de los prompts son páginas de la base de datos **Skills** (las de Notion Brain Assistant; en un espacio creado antes de la versión 0.14.0 puede llamarse **Brain Assistant Skills**). Si en tu caso usas skills personales de Notion AI, ejecuta ahí las que tienen los mismos nombres.
 
-**Para ejecutar una habilidad, pídela por su nombre** en el chat de Notion Brain Assistant: «Ejecuta Hoy», «Ejecuta Preparar reunión». Notion Brain Assistant no ejecuta una habilidad escrita como comando con `/`, así que `/Today` no hace nada ahí. Si prefieres señalarle la página de una habilidad, pega su enlace (ábrela desde la base de datos Skills de tu espacio, ••• → Copiar enlace); no la elijas en el menú de `@`, que puede ofrecerte una página con el mismo nombre de otro espacio. Si Hoy te muestra tareas de otro espacio, vuelve a pedirla por su nombre y comprueba que en Herramientas y acceso el agente solo tenga Datos del cerebro, Cómo funciona y Skills de la página principal de tu espacio.
+**Para ejecutar una skill, pídela por su nombre** en el chat de Notion Brain Assistant: «Ejecuta Hoy», «Ejecuta Preparar reunión». Notion Brain Assistant no ejecuta una skill escrita como comando con `/`, así que `/Today` no hace nada ahí. Si prefieres señalarle la página de una skill, pega su enlace (ábrela desde la base de datos Skills de tu espacio, ••• → Copiar enlace); no la elijas en el menú de `@`, que puede ofrecerte una página con el mismo nombre de otro espacio. Si Hoy te muestra tareas de otro espacio, vuelve a pedirla por su nombre y comprueba que en Herramientas y acceso el agente solo tenga Datos del cerebro, Cómo funciona y Skills de la página principal de tu espacio.
 
 Si un prompt trata de una página, ábrela o menciónala para que el asistente sepa a cuál te refieres.
 
@@ -130,7 +130,7 @@ La revisión semanal la escribe tu agente («revisión semanal», o todos los lu
 | Ver debajo del prompt lo que te espera | **«Muestra mi cerebro en la línea de estado».** / **«Quítala».** |
 | Llevar tu contexto a ChatGPT o Claude | **«Haz mi paquete de contexto para ChatGPT»** (o **«para Claude»**). Te dice qué archivo es y cómo subirlo. En ChatGPT, borra primero el archivo anterior. Si cambiaste a mano el paquete anterior, pregunta antes de reemplazarlo. |
 | Usar tu cerebro desde Claude Desktop | Instala la extensión (en la guía completa, **Tu cerebro en Claude Desktop**) y di **«Activa Claude Desktop».** |
-| Cambiar cómo funciona una habilidad, solo en tu cerebro | **«Cambia cómo funciona Ponte al día».** Una actualización nunca sobrescribe tu versión; **«Muestra qué cambió en brain-catch-up»** la compara con la del producto. |
+| Cambiar cómo funciona una skill, solo en tu cerebro | **«Cambia cómo funciona Ponte al día».** Una actualización nunca sobrescribe tu versión; **«Muestra qué cambió en brain-catch-up»** la compara con la del producto. |
 | Cambiar el idioma en el que te habla el cerebro | **«Háblame en español».** / **«Háblame en inglés».** Los nombres de tu espacio de Notion se quedan como están. Con un espacio en inglés y respuestas en español, puede que Notion Brain Assistant necesite una línea más: mira **Tu idioma** en la [guía completa](guide.md). |
 | Que el cerebro lea una base de datos tuya de Notion | **«Conecta mi base de datos Lista de lecturas».** Después marca **Para el cerebro** en las filas que quieres procesar. |
 | Revisar tu semana | **«Revisión semanal».** / **«Revisa mi semana todos los lunes».** |
@@ -193,6 +193,6 @@ Escribe tus propias notas de un proyecto en cualquier parte de su página, fuera
 
 Para más detalle, abre **Cómo funciona** en Notion, lee la [guía completa](guide.md) o pregunta **«¿Cómo hago para …?»**
 
-## Los nombres de las habilidades, por si los necesitas
+## Los nombres de las skills, por si los necesitas
 
-Puedes usar las frases de arriba sin nombrar ninguna habilidad. Como referencia: **brain-catch-up** procesa el trabajo que espera; **brain-ingest** procesa las entradas; **brain-apply** pregunta lo que necesita tu decisión y aplica tus respuestas; **brain-sync** sincroniza con Notion; **brain-query** responde preguntas, escribe reportes, se ocupa de la memoria y de tus reglas y hace paquetes de contexto; **ultimate-assistant** revisa el trabajo; **brain-reflect** ordena el conocimiento; **brain-howto** explica el sistema y reporta un problema; **brain-connect-notion** conecta Notion y gestiona los módulos; **brain-repos** conecta repositorios; **brain-workflow** lleva el control del trabajo; **brain-workflow-adopt** importa planes que ya existen; **brain-notion-change** revisa o cambia la estructura de Notion.
+Puedes usar las frases de arriba sin nombrar ninguna skill. Como referencia: **brain-catch-up** procesa el trabajo que espera; **brain-ingest** procesa las entradas; **brain-apply** pregunta lo que necesita tu decisión y aplica tus respuestas; **brain-sync** sincroniza con Notion; **brain-query** responde preguntas, escribe reportes, se ocupa de la memoria y de tus reglas y hace paquetes de contexto; **ultimate-assistant** revisa el trabajo; **brain-reflect** ordena el conocimiento; **brain-howto** explica el sistema y reporta un problema; **brain-connect-notion** conecta Notion y gestiona los módulos; **brain-repos** conecta repositorios; **brain-workflow** lleva el control del trabajo; **brain-workflow-adopt** importa planes que ya existen; **brain-notion-change** revisa o cambia la estructura de Notion.

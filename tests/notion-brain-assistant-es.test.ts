@@ -231,7 +231,7 @@ test("a voice note summed up as the Spanish skill says is read as the English on
 });
 
 function messages(path: string): [string, string][] {
-  return [...read(path).matchAll(/^\| ([^|]+) \| `((?:Run your|Ejecuta tu habilidad) [^\n]*)` \|$/gm)].map(([, button, message]) => [button!, message!]);
+  return [...read(path).matchAll(/^\| ([^|]+) \| `((?:Run your|Ejecuta tu skill) [^\n]*)` \|$/gm)].map(([, button, message]) => [button!, message!]);
 }
 
 test("each button's message names its own skill, the page and the confirmation, in both languages", () => {
@@ -241,7 +241,7 @@ test("each button's message names its own skill, the page and the confirmation, 
   for (const [button, message] of english) assert.ok(message.startsWith(`Run your ${button} skill on this `) && message.includes(": @This page. I confirm: "), button);
   for (const [button, message] of spanish) {
     assert.ok(SPANISH.some((skill) => skill.name === button), button);
-    assert.ok(message.startsWith(`Ejecuta tu habilidad ${button} en est`) && message.includes(": @Esta página. Lo confirmo: "), button);
+    assert.ok(message.startsWith(`Ejecuta tu skill ${button} en est`) && message.includes(": @Esta página. Lo confirmo: "), button);
   }
   const own = (database: string) => label(notionManifest().databases.find((entry) => entry.key === database)!, "es");
   assert.ok(spanish[0]![1].includes(`de la ${own("inbox")}:`) && spanish[0]![1].includes("el Estado del cerebro"));

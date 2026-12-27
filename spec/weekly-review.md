@@ -68,7 +68,7 @@ The body is the header of §3.1, then exactly these two `##` sections, in this o
 ```markdown
 Week of 9 Nov 2026 · changes since Mon 2 Nov 08:04 · Notion read live
 Covered: 14 changes from 6 meetings and 3 sources. 2 more items wait from earlier weeks.
-Key layer: 6 Areas, 11 projects, 9 people, 4 rules, 18 memories; 2 ended projects still in it: say "show my key layer".
+Key context: 6 Areas, 11 projects, 9 people, 4 rules, 18 memories; 2 ended projects still in it: say "show my key context".
 
 ## Your week
 **In short:** Harbor's launch moved to March and Quarry's budget grew to 18k; Conference talk proposal has no next step.
@@ -111,7 +111,7 @@ Rendered by `brain weekly record` from `plan`'s and `select`'s data, never by th
 - Line 1: `Week of <D Mon YYYY of the Monday> · changes since <D a Mon HH:MM local of window.from>` (on a first run, `· first review, last 7 days`), then `· Notion read live` or `· Notion not read: brain only` (`Notion unreachable` before 0.23.0).
 - Line 2: the coverage statement (§4.3), then, when any apply, `<n> more items wait from earlier weeks.` (the queued remainder, §5.3) and the `Partial:` line (§10).
 - Line 3 (0.20.0, 0112 §3; built with CC-379), only when the brain has a scheduled run problem as `record` runs: `Scheduled runs: <part>; <part>.`, one part per key of `brain status`'s `attention.warnings` (cli.md §5.2) among `agent-sign-in`, `run-problem:<job>` and `run-missed:<job>`, in that order, at most 3 parts, then `; and <k> more` (#550 contract default 3). A part is the key's message with its first letter in lower case and its full stop dropped (`the weekly review didn't run on Mon 30 Nov at 08:00: say "weekly review" to run it now, or "skip it"`; `scheduled runs can't sign in to Claude Code: in a terminal, in your brain's folder, run brain schedule sign-in`). The run writing the report is `running` and is no part. A paused slot is no part: the pause is the user's choice (cli.md §5.2, off by your choice).
-- The last line (0.21.0, 0125 §7): `Key layer: <n> Areas, <n> projects, <n> people, <n> rules, <n> memories`, then, when a check of cli.md §5.55.2 fires, `; <part>, <part>: say "show my key layer"`, then a full stop. The parts are counts, in this order: `<n> ended projects still in it`, `<n> idle projects`, `<n> old summaries`, `<n> people not seen lately`, `<n> memories to confirm` (one: `1 ended project still in it`, `1 idle project`, `1 old summary`, `1 person not seen lately`, `1 memory to confirm`). It names no note. When the key layer can't be read, the line is `Key layer: couldn't be read.`
+- The last line (0.21.0, 0125 §7): `Key context: <n> Areas, <n> projects, <n> people, <n> rules, <n> memories`, then, when a check of cli.md §5.55.2 fires, `; <part>, <part>: say "show my key context"`, then a full stop. The parts are counts, in this order: `<n> ended projects still in it`, `<n> idle projects`, `<n> old summaries`, `<n> people not seen lately`, `<n> memories to confirm` (one: `1 ended project still in it`, `1 idle project`, `1 old summary`, `1 person not seen lately`, `1 memory to confirm`). It names no note. When the key layer can't be read, the line is `Key layer: couldn't be read.`
 
 ### 3.2 `## Your week` (0110 §2)
 - **In short:** one or two sentences on the week, written by the skill from Highlights and Done this week, citing nothing new. Always present; a week with nothing new says so (`Nothing new in your notes this week.`).
