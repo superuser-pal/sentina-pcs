@@ -6,6 +6,8 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 brain recall --key-layer
 ```
 
+**Its name for a user is key context,** «lo esencial» in Spanish (decision [0188](../../decisions/0188-the-scope-review-of-0-25-0.md) §3, from 0.25.0). The option, the field `key_layer`, the files and the contracts keep key layer, and "show my key layer" is still understood.
+
 What is in the key layer, and what marks an item in or out, is §5.48.1's table, with no second definition: a pack, the local server (§5.54) and the three places below read the same selection, `keyLayer`, `listReach` and `openingPack` of the answer module. New material lands underneath and rises only by the user's agreement; nothing on this page moves an item in or out.
 
 #### 5.55.1 Where the user sees it
@@ -13,7 +15,7 @@ What is in the key layer, and what marks an item in or out, is §5.48.1's table,
 | Where | What |
 |---|---|
 | `brain status` | `key_layer` (below): counts, and the ids each check names |
-| the session, on "show my key layer" | `brain recall --key-layer`, shown whole: the rules, the memories, the Areas, the projects and the people, then what the checks found |
+| the session, on "show my key context" | `brain recall --key-layer`, shown whole: the rules, the memories, the Areas, the projects and the people, then what the checks found |
 | the weekly review | one header line with the counts ([weekly-review.md](../weekly-review.md) §3.1) |
 
 No Notion change: no card, property, view or database (0125 §7).
@@ -36,7 +38,7 @@ They keep the layer compact. Each is computed from the brain's files alone, on a
 
 - An item can have several. They are listed in the table's order, then by title, then id.
 - **An excluded note counts for nothing:** the dates come from the notes the eligibility rule lets through, so a check never hints at one it keeps out. A finding the user dismissed in the assistant still shows here: this list is asked for, and says what is.
-- **A check only says.** It writes no proposal, dismisses nothing and changes nothing. The weekly report doesn't list them one by one: its line counts them, and "show my key layer" names them.
+- **A check only says.** It writes no proposal, dismisses nothing and changes nothing. The weekly report doesn't list them one by one: its line counts them, and "show my key context" names them.
 - **A rule nobody applies is not checked.** A session and a run read every rule of "My rules" whole and nothing records which one they applied, so the program can't tell. The rules are shown so the user can judge.
 
 Errors: `USAGE`, and the answer module's (`RECOVERY_NEEDED`, the pin's errors, `SUPPRESSIONS_UNREADABLE`). macOS and Windows, Claude Code and Codex: no difference.

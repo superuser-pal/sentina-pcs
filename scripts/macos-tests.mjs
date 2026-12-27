@@ -124,6 +124,7 @@ export const MACOS_FILES = [
   "tests/scripts-hooks.test.mjs",
   "tests/scripts-macos-tests.test.mjs",
   "tests/setup-spanish.test.ts",
+  "tests/setup-steps.test.ts",
   "tests/setup.test.ts",
   "tests/space-names.test.ts",
   "tests/status-line.test.ts",
