@@ -13,7 +13,7 @@ export const FINISHED = [];
 const LIVE_EVAL = ["eval/e2e/", "eval/notion-trial/", "eval/memory-0.12/"];
 
 export const STAYS = [
-  { id: "this-list", files: ["scripts/old-name-list.mjs", "scripts/old-name.mjs", "tests/scripts-old-name.test.mjs", "spec/product-name.md", "eval/rename-0.25/"], reason: "the list, its check, its contract and the trial of the move name what they are about" },
+  { id: "this-list", files: ["scripts/old-name-list.mjs", "scripts/old-name.mjs", "tests/scripts-old-name.test.mjs", "tests/guides-readme.test.ts", "spec/product-name.md", "eval/rename-0.25/"], reason: "the list, its checks, its contract and the trial of the move name what they are about" },
   { id: "record", files: ["decisions/", "build/", "synthesis/", "reviews/", "CHANGELOG.md"], reason: "the past, and the plan that names both: decisions, tasks, the published changelog, research" },
   { id: "old-studies", files: ["docs/acceptance-0.9.0.md", "docs/acceptance-0.10.0.md", "docs/skills-inventory.md", "docs/staged-publication.md", "docs/v2-ideas.md"], reason: "the past: each is dated and tells what was found or run then" },
   { id: "old-runs", files: ["eval/"], except: LIVE_EVAL, reason: "the past: results, and the scripts of the release they checked" },
