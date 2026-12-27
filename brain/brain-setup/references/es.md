@@ -375,7 +375,7 @@ Responde «sí a todo», «sí 1–7, 9», un cambio («5: Estado En pausa») o 
 
 ### 3. The writes, after the yes
 
-- "On Home, add a shortcut" → En Inicio, añade un acceso directo a cada uno de tus Dominios o Áreas en el bloque destacado Dominios: escribe @ y elige su página.
+- "On Home, add a shortcut" → En Inicio, añade un acceso directo a cada uno de tus Dominios o Áreas en el bloque destacado Acceso rápido: escribe @ y elige su página.
 
 ### Key documents
 

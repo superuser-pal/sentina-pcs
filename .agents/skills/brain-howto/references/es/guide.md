@@ -13,7 +13,7 @@ Nunca editas el Markdown a mano. Trabajas en Notion y hablas con tu agente.
 
 | Módulo | Qué añade | ¿Activado en un cerebro nuevo? |
 |---|---|---|
-| **Dominios** | Agrupa las áreas por ámbito de tu trabajo o de tu vida; la página de cada dominio es su página de inicio, y puedes enlazarla desde el bloque destacado Dominios de Inicio («La página de cada dominio», más abajo) | no |
+| **Dominios** | Agrupa las áreas por ámbito de tu trabajo o de tu vida; la página de cada dominio es su página de inicio, y puedes enlazarla desde el bloque destacado Acceso rápido de Inicio («La página de cada dominio», más abajo) | no |
 | **Organizaciones** | Clientes y organizaciones con las que trabajas | sí |
 | **Documentos** | Un documento, o parte de uno, guardado como página que puedes leer, y lo que aprendió el cerebro (ideas, métodos, definiciones) | no |
 | **Reportes** | Consulta al cerebro desde la bandeja de entrada y recibe en Documentos un reporte que puedes actualizar (necesita Documentos) | no |
@@ -33,7 +33,7 @@ La navegación que hay a la izquierda de cada página enumera los espacios. Cada
 
 | Espacio | Para qué | Pestañas |
 |---|---|---|
-| **Inicio** (la página principal) | Empezar el día | A la izquierda: el bloque destacado **Dominios** (los accesos directos que pongas a tus dominios o áreas), los espacios y **Sistema** (Primeros pasos, Cómo funciona, Habilidades, Datos del cerebro, Archivo, Guía diaria). A la derecha: **Empieza aquí**, los botones (Captura rápida, Consultar al cerebro, Nueva reunión, Nuevo proyecto, Nueva tarea) con **¿Qué hay en mi bandeja de entrada?** (las capturas en Nuevo o Listo, primero la más antigua) y después las pestañas: **Áreas** (una línea por área, como «Agencia · 4 por revisar · 1 reunión» o «todo al día», y después lo que vence) · **Proyectos** (¿Qué proyectos están activos?) · **Tareas** · **Documentos** · **Calendario**. Al final, **¿Qué ha procesado el cerebro?**, cerrado (Recibido, Reuniones) |
+| **Inicio** (la página principal) | Empezar el día | A la izquierda: el bloque destacado **Acceso rápido** (los accesos directos que pongas a tus dominios o áreas), los espacios y **Sistema** (Primeros pasos, Cómo funciona, Habilidades, Datos del cerebro, Archivo, Guía diaria). A la derecha: **Empieza aquí**, los botones (Captura rápida, Consultar al cerebro, Nueva reunión, Nuevo proyecto, Nueva tarea) con **¿Qué hay en mi bandeja de entrada?** (las capturas en Nuevo o Listo, primero la más antigua) y después las pestañas: **Áreas** (una línea por área, como «Agencia · 4 por revisar · 1 reunión» o «todo al día», y después lo que vence) · **Proyectos** (¿Qué proyectos están activos?) · **Tareas** · **Documentos** · **Calendario**. Al final, **¿Qué ha procesado el cerebro?**, cerrado (Recibido, Reuniones) |
 | **Tareas** | Hacer el trabajo | Hoy · Próximas · Sin fecha · En espera · Algún día · Completadas. Una pregunta o un riesgo al que das seguimiento es una tarea de ese Tipo, en las mismas pestañas |
 | **Reuniones** | Preparar reuniones y llevar sus notas al cerebro | Calendario · Por revisar (notas que te falta revisar) · Próximas · Listo · Procesadas |
 | **Proyectos** | Que los proyectos avancen | Activos · Fechas límite · Por área · Sin movimiento · Completados (¿Qué proyectos terminaron?) |
@@ -83,7 +83,7 @@ Nunca cambia un área que pusiste tú, no pregunta nada, y el reporte final dice
 
 **Añadir una fila.** Una fila que añades en una lista de la página de un dominio no tiene área, así que desaparece de esa lista. Mejor abre el área y usa sus botones, que ya la rellenan. Si la página del área no tiene botones, añade la fila ahí y mira su **Área**: rellénala si está vacía.
 
-**El bloque destacado Dominios de Inicio.** Inicio es igual con los dominios activados o sin ellos. Su columna izquierda empieza con el bloque destacado **Dominios**, para tener accesos directos a tus dominios o áreas: escribe @ y elige la página. Los añades a mano, uno por uno, porque el cerebro nunca escribe en Inicio. En un duplicado de una plantilla anterior a la versión 0.20.0, pon los tuyos en lugar del enlace de ejemplo. Las áreas sin dominio están en Plan → Áreas. Las tareas de hoy, las reuniones y la bandeja de entrada siguen en Inicio, con todos los dominios juntos.
+**El bloque destacado Acceso rápido de Inicio.** Inicio es igual con los dominios activados o sin ellos. Su columna izquierda empieza con el bloque destacado **Acceso rápido** (en un espacio anterior se llama Domains), para tener accesos directos a tus dominios o áreas: escribe @ y elige la página. Los añades a mano, uno por uno, porque el cerebro nunca escribe en Inicio. En un duplicado de una plantilla anterior a la versión 0.20.0, pon los tuyos en lugar del enlace de ejemplo. Las áreas sin dominio están en Plan → Áreas. Las tareas de hoy, las reuniones y la bandeja de entrada siguen en Inicio, con todos los dominios juntos.
 
 ---
 
