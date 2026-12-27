@@ -1,6 +1,6 @@
 ---
 name: brain-setup
-description: Take a new user from an empty brain to an answer they use, and go on where they stopped. Use at any first message in the brain ("hello" too) while `brain status` says setup isn't finished, and for "set up my brain", "continue setup", "where am I in setup?", "show my settings", "fix my backup", "save my changes", "show my brain's warnings", "I know" about one, "show my setup report", "set up my Notion token", "check the minutes prompt again", "check Notion Brain Assistant again"; or "talk to me more simply", "talk to me in Spanish", "shorter answers", "go back to normal", "show my brain in the status line", "upgrade my brain", "change how catch-up works", "move my drop folder" («mueve la carpeta para mis archivos»), "check my skills". Covers the map of the user's work, seeing it in Notion, the private copy, coming back another day, the settings, the backup and the user's own skills.
+description: Take a new user from an empty brain to an answer they use, and go on where they stopped. Use at any first message in the brain ("hello" too) while `brain status` says setup isn't finished, and for "set up my brain", "continue setup", "where am I in setup?", "show my settings", "fix my backup", "save my changes", "show my brain's warnings", "I know" about one, "show my setup report", "set up my Notion token", "check the minutes prompt again", "check Notion Brain Assistant again", "should I pay for Notion AI?"; or "talk to me more simply", "talk to me in Spanish", "shorter answers", "go back to normal", "show my brain in the status line", "upgrade my brain", "change how catch-up works", "move my drop folder" («mueve la carpeta para mis archivos»), "check my skills". Covers the map of their work, Notion, the private copy, the first project, the settings, the backup and their own skills.
 ---
 
 # Set up my brain
@@ -14,7 +14,7 @@ Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1 means 
 - **Plain words.** The user has never seen any of this. Short messages, one question at a time, each ending with what they do next. No Git word ("private copy" or "backup", never its technical name), no command, no note id, no file name of the brain, unless they ask. There is one brain, on this computer; Notion shows it and the private copy keeps it.
 - **In Spanish** (`settings.language` is `es`, or it isn't set yet and the user writes in Spanish): take every screen, question and sentence of this skill from [references/es.md](references/es.md). Otherwise never open it.
 - **One yes for each thing that is written.** Nothing is saved before it, in the brain or in Notion, except the `setup` log lines. The CLI writes; you ask.
-- **Never ask twice.** What a log line, a setting, a note or an earlier message already answers is used. Notion's plan and credits, and where meetings come from, are never asked about in these steps.
+- **Never ask twice.** What a log line, a setting, a note or an earlier message already answers is used. Notion's plan and credits, and where meetings come from, are never asked about in these steps. Whether to pay for Notion AI comes up only at a need they show: [references/notion-ai.md](references/notion-ai.md).
 - **Say only what you checked in this chat.** Three outcomes, never two: it is done, it isn't, or you couldn't check. A check you couldn't make is never "done", and never "failed" either.
 - **Never send the user to a path under `npm root -g`.** `brain status` gives `product.path`: read its files yourself and give the user the link or the text.
 - **Commit** each step's writes with its log line, as `setup: <step>`: log first, then commit. Once the private copy is `done`, push after each commit per `settings.push`; a failed push is said in [references/backup.md](references/backup.md)'s words and doesn't stop the step.
@@ -37,8 +37,10 @@ Never in a scheduled run, nor in a linked folder: there, setup neither starts no
 | 2 | `map` | their Areas and Projects, agreed once | [references/map.md](references/map.md) |
 | 3 | `notion` | that map, seen in Notion | [references/notion.md](references/notion.md) |
 | 4 | `private-copy` | nothing is lost if the computer is | [references/private-copy.md](references/private-copy.md) |
-| 5 | `project` | the project that matters this week, with its material | [references/first-value.md](references/first-value.md) |
-| 6 | `answer` | an answer from their brain, used in real work | [references/first-value.md](references/first-value.md) |
+| 5 | `project` | the project that matters this week, with its material | [references/project.md](references/project.md) |
+| 6 | `answer` | an answer from their brain, used in real work | [references/answer.md](references/answer.md) |
+
+After 6, or when `next` is `null` and `finished` is `false`: [references/the-end.md](references/the-end.md). Last, offer the text for Claude or ChatGPT, once: brain-connect-notion's [references/apps.md](../brain-connect-notion/references/apps.md), "When to offer it".
 
 Do them in this order, each by its guide, and run `brain status` again between two. In a step, do only what its `open` names: a part that an earlier version or an earlier chat did is passed over in silence. Between two steps in one chat, say in one line what they have now, then what is next:
 
@@ -100,7 +102,7 @@ Record a read made later than the publication with `brain log notion-read <id>` 
 brain log setup - step=<step> result=<done|failed|declined> [<key>=<value>…] --brain <brain> --json
 ```
 
-- `<step>` in these steps: `started`, `prerequisites`, `map` (with `from=<told,pasted,document> areas=<n> projects=<n> domains=<n>`), `identities`, `notion-mcp`, `connect` (with `examples=<n>`), `map-shown`, `backup`; then steps 5 and 6's own, and `finished`. Asked for by name: `minutes-prompt`, `brain-assistant`, `schedule`, `notion-token`.
+- `<step>` in these steps: `started`, `prerequisites`, `map` (with `from=<told,pasted,document> areas=<n> projects=<n> domains=<n>`), `identities`, `notion-mcp`, `connect` (with `examples=<n>`), `map-shown`, `backup`, `project` (with `taken=<n> left_out=<n> unsure=<n>`), `answer` (with `cited=pass used=<draft|said>` and the quiet checks), and `finished`. Asked for by name: `minutes-prompt`, `brain-assistant`, `schedule`, `notion-token`.
 - `result=failed` adds `reason=<code>` from [references/report.md](references/report.md), "Reason codes". A part can be logged several times: its latest line is its state.
 - **Values never carry names, paths, ids or the user's words.** Only codes and counts.
 
@@ -112,6 +114,8 @@ Read the lines back with `brain log find setup --brain <brain> --json`. `LOG_UNR
 - **"Where am I in setup?":** "Coming back", without the greeting.
 - **"Fix my backup"**, **"save my changes"**, **"show my brain's warnings"**, **"I know"**, **"skip it"**: [references/backup.md](references/backup.md).
 - **"Check the minutes prompt again"**, **"check Notion Brain Assistant again"**, **"set up my Notion token":** [references/notion.md](references/notion.md), each under its own heading, whatever was recorded.
+- **"Should I pay for Notion AI?"**, or one of its three needs (many online meetings, asking from the phone, the computer off), in setup or later: [references/notion-ai.md](references/notion-ai.md).
+- **"Give me the text for ChatGPT"** (or Claude): brain-connect-notion's [references/apps.md](../brain-connect-notion/references/apps.md).
 - **"Show my setup report":** [references/report.md](references/report.md). Showing or filing it marks nothing done.
 - **"Upgrade my brain"**, a refused commit of a skill, or **your own version of a skill:** [references/own-skills.md](references/own-skills.md). After an upgrade, references/settings.md, "Spanish replies, offered once".
 - **Something setup doesn't cover:** the skill for it.

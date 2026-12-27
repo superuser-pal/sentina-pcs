@@ -113,7 +113,7 @@ const NAMED_WITH_NO_RULE: Record<string, [why: string, ...names: string[]]> = {
   "brain-ingest/references/track.md": ["the task's status goes out as a notion_change, which the CLI names", "Done"],
   "brain-query/SKILL.md": ["a task's properties are the mapped ones", "Tasks"],
   "brain-repos/SKILL.md": ["it gives the toggle's name in both languages", "Project"],
-  "brain-setup/references/first-value.md": ["the user sets it", "Ready"],
+  "brain-setup/references/answer.md": ["the project's tasks are read as brain-query reads them, by the mapping", "Tasks"],
   "brain-setup/references/map.md": ["it is the list the user agrees, written by the CLI", "Projects"],
   "brain-sync/SKILL.md": ["the write is made from accepted-wording.md, which has the rule", "Accepted"],
   "brain-sync/references/formats.md": ["a file's rows are read in either language, and a task's properties are the mapped ones", "Documents", "Tasks"],

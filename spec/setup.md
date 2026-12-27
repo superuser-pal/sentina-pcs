@@ -504,7 +504,7 @@ First meeting in: 3 tasks for you (1 from a quick follow-up), 4 notes, 2 people 
 
 ## 12. The setup report (0078 §6)
 
-At the end (and when the user asks "show my setup report", at any point, also while first value is unresolved, §10), the skill writes the report and shows it **whole**, then asks: "Send this to the product as a `beta-setup` issue, to help fix setup? The issue is public and appears under your GitHub name. Nothing else is sent." Its answer goes on the `finished` line (§4.1), from 0.23.0: `report=sent` once it is filed or its text and link are given, `report=declined` on a no, so it is not offered again in the same setup (§3 step 5). It files **only after a yes**: with `settings.gh` `on`, `gh issue create --repo <product repository> --label beta-setup --title "Setup report: <CLI version>, <agent>" --body <report>`; with `gh` off (a brain set up before 0.14.0; setup itself always records `on`, §7), it gives the text and the repository's new-issue link for the user to paste. The product repository is the one named by the `repository` field of `<product.path>/package.json` (added by CC-192). No telemetry: nothing is sent any other way.
+At the end (and when the user asks "show my setup report", at any point, also while first value is unresolved, §10), the skill writes the report and shows it **whole**, then asks: "Shall I send this report to the people who make Ultimate Brain, to help them improve setup? It becomes a public page on GitHub, under your GitHub name. Nothing else is sent." Its answer goes on the `finished` line (§4.1), from 0.23.0: `report=sent` once it is filed or its text and link are given, `report=declined` on a no, so it is not offered again in the same setup (§3 step 5). It files **only after a yes**: with `settings.gh` `on`, `gh issue create --repo <product repository> --label beta-setup --title "Setup report: <CLI version>, <agent>" --body <report>`; with `gh` off (a brain set up before 0.14.0; setup itself always records `on`, §7), it gives the text and the repository's new-issue link for the user to paste. The product repository is the one named by the `repository` field of `<product.path>/package.json` (added by CC-192). No telemetry: nothing is sent any other way.
 
 ### 12.1 Fields (no names, no content)
 
@@ -866,7 +866,7 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 | `organised` | the notes written since the map, under their Area and Project; people | a note is in the wrong place, or a person appears twice |
 
   Each is `pass`, `fail` or `unsuitable`, and `tasks` also `skip`, as §10. A check that couldn't be made is left out of the line and never counts as passed.
-- **When the outcome comes back** (0163 §8), on any later day, the brain shows the old value and the new one, and updates after a yes: an `update_fact` proposal decided in the session (capture-and-review §7), which keeps the old value with its date. It doesn't hold setup open. The words are brain-query's (`references/use.md`), since it happens on any day and with any answer; the write is brain-ingest's and brain-apply's.
+- **When the outcome comes back** (0163 §8), on any later day, the brain shows the old value and the new one, and updates after a yes: an `update_fact` proposal decided in the session (capture-and-review §7), which keeps the old value with its date. A message that asks for the change itself ("change it to 15 May") is that yes, as any clear request; both values are then named in its confirmation. It doesn't hold setup open. The words are brain-query's (`references/use.md`), since it happens on any day and with any answer; the write is brain-ingest's and brain-apply's.
 
 ### 19.7 The end, and what is offered after it
 
@@ -973,7 +973,7 @@ Written and built by CC-736, on CC-612's facts (docs/setup.md, "Without Notion A
 |---|---|---|
 | up to three online meetings a week | wait | bringing each one by hand is little work, and the plan is paid every month |
 | four or more, in a normal week | try it for one month | bringing each one by hand is the work it takes away |
-| asking from the phone | wait | Notion's pages disagree on whether the agent answers there, and no text may promise it |
+| asking from the phone | wait; the free way is §19.7's text for Claude or ChatGPT | Notion's pages disagree on whether the agent answers there, and no text may promise it |
 | the cloud, with the computer off | wait | Notion's agent can read and change the user's own fields there, and only the brain, on the computer, takes something in |
 
 - **When they don't say how many meetings,** that is the one question. No number is guessed.
