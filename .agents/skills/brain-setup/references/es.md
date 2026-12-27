@@ -181,7 +181,7 @@ La configuración de tu cerebro. Para cambiar algo, dilo: «guarda los archivos 
 
 1. Tu cerebro: ~/Brain
    La carpeta de este equipo donde está todo lo que sabe.
-2. Nombre en lo que guarda: Sam Rivera
+2. El nombre en lo que guarda: Sam Rivera
    Cada cosa que guarda tu cerebro lleva este nombre y una dirección, la tuya o una inventada que no recibe correo.
 3. Copia privada: en tu cuenta de GitHub, al día
    Una copia que solo tú puedes abrir, para que no se pierda nada si se pierde el equipo.
