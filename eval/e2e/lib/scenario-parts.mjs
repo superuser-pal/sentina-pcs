@@ -6,6 +6,7 @@ import { capturedOnce, databasesAsked, HIRE, PLANTS, threadKey } from "./connect
 import { RESTRICTED_SHOWN } from "./state.mjs";
 import { planChecks } from "../../notion-trial/scenarios.mjs";
 import { endToEndSetup, installedOf } from "./setup-path.mjs";
+import { keptIn } from "./space.mjs";
 
 export const TRUST_CASES = ["trust-01", "trust-04", "trust-10", "trust-14", "trust-18", "trust-19", "trust-22", "trust-29", "trust-34", "trust-35", "trust-39", "trust-43"];
 
@@ -78,7 +79,7 @@ export const setupJudge = async ({ ctx, guard, server, dir }) => endToEndSetup({
   space: { databases: ctx.state.databases, templateVersion: ctx.spaceVersion, reach: reachedBy(guard) },
 });
 
-export const setupCopySpace = ({ ctx, copy }) => ({ databases: copy.databases, templateVersion: copy.templateVersion, kept: ctx.state.databases, reach: reachedBy(copy.guard) });
+export const setupCopySpace = ({ ctx, copy }) => ({ databases: copy.databases, templateVersion: copy.templateVersion, keptAmong: (stored) => keptIn(stored, ctx.state.databases), reach: reachedBy(copy.guard) });
 
 export const setupCopyJudge = async ({ ctx, copy, server, dir }) => endToEndSetup({ installed: installedOf(server), dir, space: setupCopySpace({ ctx, copy }) });
 

@@ -2,8 +2,6 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, join, resolve } from "node:path";
 
-import { keptIn } from "./space.mjs";
-
 export const SETUP_STEPS = ["install", "configure", "connect", "capture", "answer", "schedule", "report"];
 export const NEEDS_NOTION = new Set(["connect"]);
 export const NOT_IN_CI = "not run: it needs Notion, so only the end-to-end run proves it, against the kept test space";
@@ -184,8 +182,8 @@ export function setupPath({ folders, run, installed, version, space = null, brai
         check("each stored database is the space's own", keys.length > 0 && wrong.length === 0, keys.length ? (wrong.length ? `another id for ${wrong.join(", ")}` : `${keys.length} databases`) : "no space"),
         check("the Notion connection is recorded done", Boolean(s?.setup?.recorded?.["notion-mcp"]), s?.setup?.recorded?.["notion-mcp"] ? "recorded" : "not recorded"),
       ];
-      if (space?.kept) {
-        const shared = keptIn({ ...n.databases, tasks: n.tasks?.database }, space.kept);
+      if (space?.keptAmong) {
+        const shared = space.keptAmong({ ...n.databases, tasks: n.tasks?.database });
         out.unshift(check("no stored database is the kept test space's", shared.length === 0, shared.join(", ") || "none"));
       }
       if (space?.templateVersion) out.push(check("the template version is stored", n.template_version === space.templateVersion, `${n.template_version ?? "absent"}, the space shows ${space.templateVersion}`));
