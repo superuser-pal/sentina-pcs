@@ -49,6 +49,8 @@ test("the three that read notes do it by brain-query's steps, and saving goes th
   for (const skill of ["brain-grilling", "brain-to-questionnaire", "brain-research"]) assert.match(await read(`brain/${skill}/SKILL.md`), steps, skill);
   const places = await read("brain/ultimate-assistant/references/where-things-go.md");
   assert.match(places, /^## Saving a plan/m);
+  assert.match(places, /A saved grilling \(brain-grilling\) has three parts: Settled, Open, and Reasoning, marked as reasoning\./);
+  assert.match(await read("brain/brain-grilling/SKILL.md"), /in three parts: \*\*Settled\*\*, \*\*Open\*\*, and \*\*Reasoning\*\*, marked as yours/);
   for (const skill of ["brain-grilling", "brain-to-questionnaire"]) assert.ok((await read(`brain/${skill}/SKILL.md`)).includes('references/where-things-go.md, "Saving a plan"'), skill);
   assert.match(await read("brain/ultimate-assistant/references/ramble.md"), /^\| An idea, a note/m);
   assert.match(await read("brain/brain-research/SKILL.md"), /"An idea, a note" row of ultimate-assistant's references\/ramble\.md says, with Brain Status \*\*New\*\*/);

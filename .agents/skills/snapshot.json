@@ -149,8 +149,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "5b29aa9411c89c71784022fea833dc2c4e25465d1d62f49bf6fa3732b2e8aab3",
-          "bytes": 3413
+          "sha256": "e6edf509f9b96719632d4087843379d3cbf4455c80657e068d40251e628df174",
+          "bytes": 3510
         }
       ]
     },
@@ -712,8 +712,8 @@
         },
         {
           "path": "references/where-things-go.md",
-          "sha256": "c56eb8b0df3941ab7024e120e09c5289f8cc57f12b502b33e01854dc1e2b50f9",
-          "bytes": 5467
+          "sha256": "6b7235dc3bbd6500cbde7d30549122b14d1fdd3f7cb3cda8b5eb04809f4a7b73",
+          "bytes": 5569
         }
       ]
     }
