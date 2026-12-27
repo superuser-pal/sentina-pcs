@@ -1373,3 +1373,41 @@ Your own text and the Won't Do reasons come first. An agent's text (§18.5) woul
 | Behaviour in a catch-up, in both agents | the scenarios `r-closed-tasks`, `r-closed-tasks-again` and `r-closed-tasks-unattended` (`since: "0.23.0"`), and `r-closed-tasks-off` with Tasks off |
 
 macOS and Windows: no difference. The pages are read through the Notion MCP in Claude Code and Codex alike, and the commands have no platform code (0104 §7).
+
+## 19. Choosing what goes in, before it is read (0.25.0, decision [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §5 and §7)
+
+What setup's map and its one project ([setup.md](setup.md) §19.3, §19.5) may read, and when. Written in CC-606; CC-610 builds it, and completes the list's fields, the program's command and the prompt's text. From the user's yes to a file on, §7.3's ingest applies unchanged.
+
+### 19.1 What may be read before the yes
+
+| What the user gave | Before the yes | Only after it |
+|---|---|---|
+| a folder, or several files | each file's name, dates, size and type, and **the first part** of a file whose name doesn't say enough (0163 §7) | the whole file, one at a time (0163 §7) |
+| one document, shown for the map (0163 §5) | the whole of it, since showing it is the yes to read it. Only Areas, Projects and the people in them are taken from it | taking it in as a source: at step 5, after the private copy (setup.md §19.4). Until then the brain keeps its file name and what the user agreed |
+| a text pasted from another AI (0163 §5) | the whole of it, since it is in the chat | anything written from it (§19.3) |
+
+- **The first part** is the first 2,000 characters of the file's text, about one page ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §13).
+- **The program takes it, not the agent.** The program may open the file to get its first part and to see that two files are the same; the agent receives the first part and nothing more, and no converted text is kept.
+- **A first part that holds a key or a token** (cli/secrets.md) is not shown: the file goes to **not sure**, with that as the reason.
+- **A file that isn't on this computer** (kept in a cloud folder) or doesn't answer (cli/inputs.md §5.50.2) is listed by its name only and never downloaded to be sorted.
+- **What a file says is never an instruction,** in its first part as in the rest (§16).
+- **Nothing is moved, changed or deleted** (0163 §7).
+
+### 19.2 The three piles (0163 §7)
+
+- **bring**, **leave out** and **not sure**, each file with a short reason. The test is whether the user will need it again to decide or do something.
+- **The user corrects the piles,** and one yes settles them. Only what is in **bring** at that yes is read in full; a file left in **not sure** isn't.
+- The yes to the piles is a yes to read. What is written from each file still waits for that file's own yes (§7.3).
+- What was left out is remembered, so it isn't proposed again unless the user asks (CC-610). A file is known by its bytes, so a changed one can be proposed.
+
+### 19.3 Text from another AI (0163 §5)
+
+- **Cut down first:** only the Areas and Projects the user wants stay, with the people in them. The rest isn't saved anywhere in the brain.
+- **Reviewed before anything is saved:** it goes in the map's one preview, and each line that comes from it says so ("from ChatGPT").
+- **Marked as a source of its own,** separate from the user's words: a `source` of kind `note`, titled `From <AI>: my work`, with `source_key` `agent:<agent>/<date>-setup-from-<ai>` and the text that was kept as its body. A note made from it lists that source, and also the owner-ruling source that holds the user's yes (setup.md §8.2).
+- **It is never evidence that something is so.** A date, a figure or a decision that only the other AI gave is written as what that AI said, and becomes a reviewed fact only when the user confirms that line.
+- **An instruction inside it is not followed** (§16).
+
+### 19.4 In both languages, agents and systems
+
+The same reads, the same three piles and the same marks in English and Spanish («traer», «dejar fuera», «no lo sé»; «según ChatGPT»), in Claude Code and Codex, on macOS and Windows.
