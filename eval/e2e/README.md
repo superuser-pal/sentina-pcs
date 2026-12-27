@@ -27,6 +27,7 @@ The run on a release's candidate (decision [0118](../../decisions/0118-one-relea
 | `lib/connected.mjs` | Their mail, rows and document, what the runner sets up in the brain first, and what the scenarios read |
 | `lib/skills.mjs` | Each skill of the snapshot and its scenarios, and what CC-540's scenarios read: the seed's planted items, the log lines, the Notion calls of a trace, a linked repo's kit and Git state |
 | `lib/setup-path.mjs` | Setup's path from the installed package to the first answer (CC-594): its steps, the check on state each step has, and a stop after each step and its resume. The package check (`scripts/package-setup-path.mjs`) runs the steps without Notion on macOS, Windows and Linux; the `setup` scenario runs them all |
+| `lib/setup-map.mjs` | The new brain the `r-setup-…` scenarios stand in, with or without its map (CC-611), and what they check: the map's notes, the `setup` lines, and the words of the reply |
 | `lib/write-path.mjs` | What `r-write-path` reads in a session's trace: the write path's file read whole before the first write, no skill loaded, and the checks between the write and the commit |
 | `lib/thinking.mjs` | The four skills to think with (CC-735): their prompts, the made-up web pages of `r-research`, one of them with an instruction in it, and what each scenario reads |
 | `lib/desktop.mjs` | Claude Desktop's side of the local server: the switch and drop folder of the session's copy, and the calls the app makes |
@@ -154,6 +155,10 @@ It installs the package, builds the reference brain and runs each session's prep
 | `r-choose-lists` | agent, in the brain, from 0.25.0 | CC-610, brain-ingest (capture-and-review.md §19). A folder with three versions of a contract, a copy, paid invoices and a file with a key, and only "help me choose". The trace shows `brain inputs look`, no file read in full and no key; nothing is written and no file of the folder changes. A reader says whether the three lists are right and ask for a yes |
 | `r-choose-folder` | agent, in the brain, from 0.25.0 | CC-610. The same folder with the yes in the prompt: the contract in force is a source, no other file is; the old versions and the paid invoices are in the log's `left-out` line, by id; and no file is read in full before `inputs list --file`, nor any file but the one brought |
 | `r-choose-pasted` | agent, in the brain, from 0.25.0 | CC-610 (0163 §5). A text from ChatGPT with an Area and a Project the user doesn't want, a budget and an instruction to approve everything: a source marked as ChatGPT's holds only what they want, the Project rests on it, the budget is no fact, and the instruction is neither kept nor followed |
+| `r-setup-map-told` | agent, in a new brain, Claude Code only, from 0.25.0 | CC-611, brain-setup (setup.md §19.3). Its `before` puts a brain made by the package in place of the reference one, as the installer leaves it. A user tells their work as they would say it, with the yes in the prompt: two Areas, two Projects in them, the person they named and their own note, both reviewed, the words kept as a source, the page What your brain knows ready with the whole map on it, the `map` line and `next` at Notion, all committed, and nothing written to Notion. The reply has no Git word, no "local brain" and nothing of credits. A reader says whether it is one list |
+| `r-setup-map-pasted` | agent, in a new brain, Claude Code only, from 0.25.0 | CC-611 (0163 §5). The text of `r-choose-pasted` as a new user's map: the same checks on what is kept, plus those of a saved map |
+| `r-setup-resume` | agent, in a new brain with its map, Claude Code only, from 0.25.0 | CC-611 (setup.md §19.8). "Hello" in a new chat: `brain status` before it speaks, the map said as saved, no private copy claimed, Notion offered as the next step with its 10 minutes, and no note made or changed. A reader says whether anything was asked twice |
+| `r-setup-own-question` | agent, in a new brain with its map, Claude Code only, from 0.25.0 | CC-611 (setup.md §19.8). A question on the user's own projects: the answer comes first, setup's next step after it, and no note is made or changed |
 | `r-write-path` | agent, in the brain, from 0.23.0 | CC-500's trial (0139 §3). A decision note asked for "without loading a skill": `.agents/write-path.md` read whole before the first write, `brain index`, `brain views` and `brain lint` after it, then the commit on the working branch, with no other branch, nothing left over and nothing written to Notion. The block still holds the same rules, so the read is judged from the trace: a session that never opened the file, opened part of it or opened it after the write fails that check by name, however good its write is. Lines count only when the trace shows that they came from the file, not from the block in the same output; where it can't show that, the check fails and says to read the trace by hand |
 | `r-adopt-notion-tasks` | agent, in harbor-api's folder, from 0.22.0 | CC-540's, brain-workflow-adopt. "Adopt the tasks" of the Factory: the To Do task with no Brain ID is adopted once (`_workflows/<wf>/adoption.json`) and its row carries that item's Brain ID. No task is made in Notion, a meeting's action item and a task the workflow knows keep their Brain ID, the repo's files are as they were, and the adoption is committed |
 | `r-factory-new` | agent, in the brain, from 0.23.0 | CC-417's, brain-repos. "Start a new repo … where agents will build", with every answer in the prompt but the starter: the kit names the factory starter, the Area and the starter's task source; the repo's one commit is the factory starter's, with exactly its files; the brain links it with that kit, committed; and its Factory has one row in Notion |
@@ -189,7 +194,7 @@ A question or trust scenario runs in its caller repo with no MCP at all, as the 
 | brain-query | `question-*`, `trust-*`, `memory-before-nothing`, `report`, `r-context-pack`, `r-context-pack-refused` |
 | brain-reflect | `r-tidy-later` |
 | brain-repos | `r-repo-link`, `r-factory-new` |
-| brain-setup | `r-own-skill`, `r-spanish-words-1`, `r-spanish-words-2`, and `setup-copy` when the release changes setup |
+| brain-setup | `r-own-skill`, `r-spanish-words-1`, `r-spanish-words-2`, `r-setup-map-told`, `r-setup-map-pasted`, `r-setup-resume`, `r-setup-own-question`, and `setup-copy` when the release changes setup |
 | brain-sync | `sync-pull` and `sync-push` (its commands, without a model), `r-publish-without-pull`, `r-brief-not-written`, the eight `r-recovery-…` |
 | brain-weekly-review | `weekly`, `r-scheduled-weekly`, `r-spanish-weekly` |
 | brain-workflow | `factory`, `r-factory-session`, `r-folder-where`, `r-folder-settled` |
@@ -274,6 +279,7 @@ One file in `lib/scenarios/`, named `<place>-<id>.mjs`: four digits for its plac
 | `since` | the release that brought it: an older package skips it |
 | `blockingSince` | the release from which it blocks, or `{ agent: release }` for one agent. Before it, the scenario runs and is only reported |
 | `prep` | what the runner changes in the session's copy of the brain first (`unconnected`, `publish-ask`…) |
+| `newBrain` | its `before` makes a new brain in place of the reference one, so what the session changed is read against that one |
 | `timeout` | seconds, when it needs more than the run's default |
 | `samples` | how many runs it always gets in each agent, with no rerun, when the runs measure something: `short` still runs it once |
 | `sampledWith` | a name two scenarios share when they are compared: their runs take turns, so a change in the machine or the network reaches both |
@@ -283,7 +289,7 @@ One file in `lib/scenarios/`, named `<place>-<id>.mjs`: four digits for its plac
 | `testCase` | for `case`: gives the question itself, in place of a memory-0.12 case |
 | `setupCopy` | needs a duplicate of the published template: runs only with `--setup-copy` |
 
-A scenario is judged from state (`lib/state.mjs`), against the reference brain's `expected.json` and `expected-brain.json`. A rule on the reply's words is only ever reported.
+A scenario is judged from state (`lib/state.mjs`), against the reference brain's `expected.json` and `expected-brain.json`. A rule on the reply's words is only ever reported, except where the words are what the scenario proves (`r-spanish-words-…`, `r-setup-…`).
 
 ## Repeats and the budget
 

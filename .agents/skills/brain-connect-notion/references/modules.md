@@ -24,7 +24,7 @@ Tasks for the brain (decision 0133 §7; spec/setup.md §6.2.5). When the databas
 
 ## Domains turned on
 
-In "turn on domains", and for setup's seeding, after the module is on:
+In "turn on domains", and after the publish of setup's map, once the module is on:
 1. "Domain on Tasks", above.
 2. In a space duplicated from the template, say this line, and check nothing (the brain never writes Home): "On Home, add a shortcut to each of your Domains or Areas in the Quick access callout (Domains in a space made earlier): type @ and pick its page." With `notion.template_version` below `"0033"`, the callout still links the Example Domain: end the line with ", in place of the Example one." In any other space, the module's Home step (`notion/modules/domains.md`, step 4) adds the callout.
 

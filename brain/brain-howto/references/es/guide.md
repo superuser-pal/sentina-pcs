@@ -557,7 +557,7 @@ Mientras trabajas, el estado de cada tarea es el de Notion: manda lo que pongas 
 
 ## Cómo te habla el cerebro
 
-Tu agente sigue el **estilo de respuesta** que elijas: cuánto explica, qué largo tienen sus respuestas y qué va primero. La configuración lo pregunta una vez, en la pantalla de ajustes («Cómo te habla el cerebro»), y lo cambias cuando quieras con solo decirlo.
+Tu agente sigue el **estilo de respuesta** que elijas: cuánto explica, qué largo tienen sus respuestas y qué va primero. Un cerebro nuevo empieza en Estándar, y lo cambias cuando quieras con solo decirlo («muestra mi configuración» dice cuál tienes).
 
 - **Estándar** (lo habitual) es como habla el agente de fábrica: explica una vez cada término nuevo, da respuestas de longitud normal y pone el contexto antes de la respuesta.
 - **Sencillo:** palabras corrientes, sin jerga (si hace falta un término, viene con un ejemplo corto), respuestas breves (como mucho cinco puntos cada vez; di «más» para ver el resto) y, en la primera línea, la respuesta o la siguiente acción, con el punto en el que estás («paso 3 de 5») si el trabajo tiene varios pasos.
@@ -899,7 +899,6 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Llevar al cerebro las reuniones revisadas | «procesa mis reuniones revisadas» |
 | Tener las notas de una reunión que solo tiene transcripción | «ponte al día» (te las ofrece), o «escribe las notas de <reunión>» |
 | Usar una de las skills de Notion Brain Assistant sin créditos de Notion | pídela por su nombre: «prepara mi reunión de las 3», «qué hay para hoy», «refina esa captura», «ejecuta Revisar plan». Tu agente ejecuta la misma skill, con el mismo texto, y solo cambia una página si dices que sí |
-| Cambiar tus respuestas sobre los créditos de Notion o tus reuniones | «hazme otra vez las preguntas de la configuración» |
 | Procesar un archivo, una página web, un correo o un chat | «procesa este PDF: <ruta>», «procesa esta página: <url>», «procesa este correo» (y pégalo) |
 | Traer el correo que etiquetaste en Gmail | «empieza a traer mis correos con la etiqueta Para el cerebro» (una vez), y después «trae mi correo etiquetado» o «ponte al día»; «deja de traer Gmail» |
 | Traer una carpeta de Drive, un canal de Slack o de Teams, o un calendario de Google | «empieza a traer mi carpeta de Drive Para el cerebro» (una vez), y después «trae mi carpeta de Drive»; «trae mi canal de Slack», «trae mi canal de Teams», «trae mi calendario» |

@@ -7,13 +7,13 @@ description: Connect the brain to the user's Notion space, duplicated from the N
 
 Find the user's Notion databases and record their ids in `brain.json` (decision 0015). This skill **only reads Notion**, but for what it asks first: a property on the user's own tasks database, the Factories module's agent steps, and the user's own databases. It writes `brain.json` through `brain config set`, and, only in step 6 and only with the user's answer as their approval, the owner's identities: an owner-ruling source note, plus either alias proposals on the owner's person note (applied in chat) or a new person note.
 
-Run CLI commands as `brain <command> --brain <brain> --json`. If `brain` isn't found, install it with `npm install -g ultimate-brain`, then retry. Before writing, read `.agents/write-path.md`.
+Run CLI commands as `brain <command> --brain <brain> --json`. If `brain` isn't found by its name, run its launcher by its full path: `~/Library/Application Support/ultimate-brain/bin/brain` on macOS, `%LOCALAPPDATA%\ultimate-brain\bin\brain.cmd` on Windows. Before writing, read `.agents/write-path.md`.
 
 **Where the Notion files are.** The checklist, the build prompts, each module's steps, the migrations and the space design install with the CLI. `brain status` reports their folder as `product.path`: every `notion/…` and `docs/notion-space-design.md` path in this skill is under it. Read them there, and give the user the full path (`<product.path>/notion/modules/documents.md`), never a bare `notion/…` they can't find.
 
 ## Procedure
 
-0. **Modules** (decision 0048), at the first connection, when the user hasn't chosen yet. In guided setup (the brain-setup skill) the user chose them on its settings screen: skip this step. Run `brain modules` and show the checklist, with what each module adds and its default:
+0. **Modules** (decision 0048), at the first connection, when the user hasn't chosen yet. In guided setup (the brain-setup skill) the usual ones are on: skip this step. Run `brain modules` and show the checklist, with what each module adds and its default:
 
    ```
    Core (always on): Inbox, Meetings, Projects, Areas, People
@@ -104,9 +104,23 @@ When the user asks for a database, a tracker or a "space", wants to connect a da
 
 ## Connect your agent to Notion
 
-The agent reads and writes Notion through a Notion MCP server (decision 0015). Give the user the steps for their agent; they run them in their own terminal, then restart the agent in the brain folder.
+The agent reads and writes Notion through a Notion MCP server (decision 0015). Give the user the steps for the agent they use **and the way they use it**: most have only the app and no terminal. When you can't tell which, ask "Are you using the app, or a terminal?" Give one list, never both.
 
 **Hosted Notion MCP (recommended).** Notion runs it; the user signs in with their Notion account, and the agent can reach what that account can.
+
+In the **Claude app** ([Claude's page](https://code.claude.com/docs/en/desktop)); the names of the menu can change, so say what to look for:
+
+> 1. Click the + beside the box where you write.
+> 2. Choose "Add connectors", or "Connectors" and then "Browse connectors". If you see neither, click "Plugins" in the bar on the left.
+> 3. Find Notion, add it, and sign in with your Notion account.
+
+In the **ChatGPT app** ([OpenAI's page](https://learn.chatgpt.com/docs/extend/mcp)):
+
+> 1. Open Settings, then "MCP servers", then "Add server".
+> 2. Name it notion, choose `Streamable HTTP`, and paste this address: https://mcp.notion.com/mcp
+> 3. Save, choose "Restart", then "Authenticate", and sign in with your Notion account.
+
+In a **terminal**, run by the user in their own, then the agent is started again in the brain folder:
 - **Claude Code:** `claude mcp add --transport http notion https://mcp.notion.com/mcp`, then in Claude Code run `/mcp`, choose notion and sign in.
 - **Codex:** add to `~/.codex/config.toml`:
   ```toml

@@ -507,6 +507,24 @@ At the end (and when the user asks "show my setup report", at any point, also wh
 
 ### 12.1 Fields (no names, no content)
 
+**From 0.25.0,** one line for each of the six steps (§19.1), with an earlier version's lines under the step they are read as (§19.10). The answers of §13 aren't in it:
+
+```text
+Ultimate Brain setup report
+CLI 0.25.0 · skills ultimate-brain-skills 1.21.0 · agent Claude Code · platform darwin
+modules: orgs, documents, reports, tasks
+Time: 52 min (first setup line to the last)
+1 ready: done
+2 your map: done (told, pasted · areas 2 · projects 2 · domains 0)
+3 your map in Notion: failed once (notion-unreachable), then done (template 0035)
+4 your private copy: done
+5 one project: done (taken 3 · left out 4 · unsure 1)
+6 an answer you use: done (cited pass · used draft)
+schedule: weekly review Mon 08:00 · catch-up 07:30 · Claude Code
+```
+
+**Before 0.25.0,** by the old steps:
+
 ```text
 Ultimate Brain setup report
 CLI 0.14.0 · skills ultimate-brain-skills 1.4.0 · agent Claude Code · platform darwin
@@ -792,15 +810,18 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 - **Language:** "I'll speak to you in Spanish and write your notes in Spanish" (§18.1).
 - An item that comes from another AI's text says so on its line (0163 §5).
 
-**The writes, after the yes,** are §8.2's, with the source's title and key as they are there. They are saved and committed before anything is asked about Notion (0188 §13), so a user who stops here keeps the map. The usual settings (§7's defaults) are written with them, without a screen: the settings screen is no longer a step and opens only when asked for (0188 §13). One line says "I used the usual settings; say 'show my settings' to see or change them".
+**The writes, after the yes,** are §8.2's, with the source's title and key as they are there. They are saved and committed before anything is asked about Notion (0188 §13), so a user who stops here keeps the map. The usual settings (§7's defaults) are written with them, without a screen: the settings screen is no longer a step and opens only when asked for (0188 §13). One line says "I used the usual settings; say 'show my settings' to see or change them". **A text setting from Windows PowerShell 5.1** (CC-611): it takes the inner quotes off `'"es"'` before the CLI sees them, so there the skill writes `'\"es\"'`; the reply's `value` shows that it was saved as meant.
 
 **The people in the agreed first map become `reviewed` with its yes** (the user's answer of 2026-12-27; 0188 §10): they named them and agreed the list. `brain note new` writes each as a draft, as always, and the map's yes then approves one `review_notes` that lists them, as a part's yes does at ingest (capture-and-review §7.3). A person shown as already in the brain is on that list too. Each is written in the `people` of the project they were named with.
+- **The user's own note is one of them** (CC-611): it is a person note like the others, the one `owner.person` names, so their own line is in the key context from the first day.
 - **Only in that map.** People found later, in a meeting, a document or a later change to the map, start as drafts.
 - **A map agreed on an earlier version** isn't asked again (§19.10), so its people stay as they are.
 
-**Then Notion.** The template is duplicated, the agent is connected and the databases are stored, as §6.2, §6.5, §9 and §18.2 to §18.3 say. **Whether anyone else can edit the space** (CC-704, §4) is asked here, before anything is published, so nobody's map appears in a shared space by surprise; the step is done without that answer. A space that already holds Areas or Projects is read first, and a name that is there is shown as already there and never made twice (§8.1 step 4).
+**Then Notion.** The template is duplicated, the agent is connected and the databases are stored, as §6.2, §6.5, §9 and §18.2 to §18.3 say. **Whether anyone else can edit the space** (CC-704, §4) is asked here, before anything is published, so nobody's map appears in a shared space by surprise; the step is done without that answer. A space that already holds Areas or Projects is read first, and a name that is there is shown as already there and never made twice (§8.1 step 4): its note is linked to that page with `brain sync record` (CC-611). The brain then has a page in Notion, so the publish below goes behind a pull instead of `--first`.
 
 **The map is published once** under the yes already given (§8.2), and then read back. Only that read writes `map-shown`. The user gets the link to **"What your brain knows"** (0163 §5).
+- **The order** (CC-611): `brain views` gives the page's id; one `sync render --first` has the map's notes, its sources and the page, which waits for the pages it links (`LINKS_WAITING`); once those are recorded, `sync render --pending` gives it whole; it is written, read back and recorded with its `@notion_body`.
+- **The page never holds the map back** (CC-611). When it couldn't be made or read back, `map-shown` still rests on the map's own pages, no `failed` line is written, the user gets the link to Projects and is told in plain words that the page isn't finished, and the next publication in a session tries again.
 
 **"What your brain knows"** is a page in Notion, linked from Home, with no new database (0163 §5). Its content is the brain's key context, by the one selection of cli/pack.md §5.48.1, with the user's own line and where each thing came from added. That selection takes in only `reviewed` people of an active project, which is why the map's people are written as they are (above). Its parts, in this order: who you are; your Areas; your Projects; people; your rules; where each thing came from. Its layout, its refresh and how it is corrected are [cli/key-layer.md](cli/key-layer.md) §5.55.3; `brain views --json` gives its id and, once published, its link (`page`, [cli/views.md](cli/views.md)).
 - **The user corrects it by telling the agent** (0163 §5), and the page says so. Nothing written on it in Notion changes a note in 0.25.0: an edit there is kept, shown in the next session and settled with the user (cli/key-layer.md §5.55.3).
@@ -818,7 +839,7 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 ### 19.4 Step 4: the private copy (0163 §6)
 
 - **It comes right after the map,** in these words or close to them: "let's keep a private copy so you never lose this" (0163 §6). The GitHub sign-in is part of this step and of no earlier one. The user reads "private copy" or "backup" and no Git word (§15.1).
-- **How:** the sign-in, then "Creating the backup" (§7), with its privacy check and its first send. `backup result=done` is written only when `gh` said the copy is private **and** the send succeeded, in that session. Otherwise `result=failed` with `gh-signed-out`, `remote-failed`, `remote-public` or `push-failed` (§12.2).
+- **How:** the sign-in, then "Creating the backup" (§7), with its privacy check and its first send. **The sign-in** (CC-611): the agent runs `gh auth login --hostname github.com --git-protocol https --web` and gives the user the page and the one-time code it prints, so that nobody needs a terminal; then `gh auth setup-git`. Only when no code comes out does the user get that one line for their own Terminal. The agent never asks for a password, a code or a key. `backup result=done` is written only when `gh` said the copy is private **and** the send succeeded, in that session. Otherwise `result=failed` with `gh-signed-out`, `remote-failed`, `remote-public` or `push-failed` (§12.2).
 - **Until it works, setup says that the brain is on this computer only, and loads nothing more** (0163 §6). Loading is taking in anything besides the map: a file, a meeting, an Inbox row, a pasted text, a capture, a connected app's item. The map can still be corrected, shown and asked about.
 - **The check is made again** before the first load of every session until setup ends: the copy is private, and the last send reached it. When the check can't be made (no network), nothing is loaded either, and setup says "I couldn't check your private copy", not that it failed: a copy nobody could check counts as not yet working (0188 §13).
 - **A request that this holds back** gets one sentence with the reason and the one step that frees it, and what the user asked for is taken up again right after.
@@ -880,7 +901,13 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 
 **Rough lengths,** the ones the message uses: the map, 10 minutes; the map in Notion, 10; the private copy, 5; one project, 15; an answer you use, 10. They are estimates until CC-738 measures the journey, and CC-738 replaces them here.
 
-**For example** (the final words are CC-611's): "Welcome back. I just checked: your map is saved in your brain, and your private copy is up to date. I couldn't check Notion. Next: choose the project that matters this week, about 15 minutes. Shall we?"
+**For example:**
+
+| English | Spanish |
+|---|---|
+| Welcome back. I just checked: your map is saved in your brain, and your private copy is up to date.<br>I couldn't check Notion.<br>Next: choose the project that matters this week, about 15 minutes. Shall we? | Hola de nuevo. Lo acabo de comprobar: tu mapa está guardado en tu cerebro y tu copia privada está al día.<br>No pude comprobar Notion.<br>Siguiente: elegir el proyecto que importa esta semana, unos 15 minutos. ¿Seguimos? |
+
+**The first message of all** (CC-611): with no map yet, any first message starts the map, with no list of steps and no settings. What the user came for still goes first.
 
 ### 19.9 Where each thing is (0163 §9)
 
