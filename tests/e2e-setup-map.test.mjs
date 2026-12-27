@@ -21,6 +21,7 @@ const IDS = ["r-setup-map-told", "r-setup-map-pasted", "r-setup-resume", "r-setu
 const own = () => scenarios({}).filter(({ id }) => IDS.includes(id));
 const scenario = (id) => own().find((one) => one.id === id);
 const failed = (checks) => checks.filter(({ ok }) => !ok).map(({ name }) => name);
+const PAGE_READY = "the page What your brain knows is ready to publish, with the whole map";
 const SESSION = { agent: "claude", notion: { guard: { writes: 0 } } };
 
 function standIn(t, id) {
@@ -69,7 +70,10 @@ function saveAMap({ dir, cli, git }, { from, notes, people }) {
   const source = notes[0].id;
   const made = ok(cli(["proposal", "new", "--input", input("people.json", { proposals: [{ kind: "review_notes", source, subject: "My map", notes: people, note_passages: Object.fromEntries(people.map((id) => [id, [source]])) }] })]));
   const proposal = /prp-[0-9a-z]{8}/.exec(JSON.stringify(made))[0];
-  const answered = () => ok(cli(["apply", "--input", input("yes.json", { decisions: [{ proposal, action: "approve", decided_by: "chat", decided_at: "2027-01-05T09:00:00Z", note: "yes" }] })]));
+  const answered = () => {
+    ok(cli(["apply", "--input", input("yes.json", { decisions: [{ proposal, action: "approve", decided_by: "chat", decided_at: "2027-01-05T09:00:00Z", note: "yes" }] })]));
+    ok(cli(["views"]));
+  };
   ok(cli(["config", "set", "owner.person", JSON.stringify(people[0])]));
   writeFileSync(join(dir, "..", "brain", "AGENTS.md"), `${readFileSync(join(dir, "..", "brain", "AGENTS.md"), "utf8")}\nLanguage: English\n`);
   ok(cli(["log", "setup", "-", "step=map", "result=done", `from=${from}`, "areas=2", "projects=2", "domains=0"]));
@@ -82,7 +86,7 @@ const sourceOf = (key, title, body) => ({ type: "source", id: "src-t4p8t2wy", ti
 test("a told map passes once its people are reviewed and it is committed, and fails before", (t) => {
   const world = standIn(t, "r-setup-map-told");
   const key = "agent:claude-code/2027-01-05-setup-seeding";
-  const sources = [key];
+  const sources = ["src-t4p8t2wy"];
   const { answered, save } = saveAMap(world, {
     from: "told", people: ["per-t4p8t2wy", "per-r4p8t2wy"],
     notes: [
@@ -93,7 +97,7 @@ test("a told map passes once its people are reviewed and it is committed, and fa
     ],
   });
   const reply = "Your map is saved in your brain: 2 areas, 2 projects and 2 people.";
-  assert.deepEqual(failed(toldChecks(world.state(reply))), ["the brain knows which person is its owner, reviewed", "the people of the map are reviewed by its yes", "everything is committed"]);
+  assert.deepEqual(failed(toldChecks(world.state(reply))), ["the brain knows which person is its owner, reviewed", "the people of the map are reviewed by its yes", PAGE_READY, "everything is committed"]);
   answered();
   save();
   assert.deepEqual(failed(toldChecks(world.state(reply))), []);
@@ -105,7 +109,7 @@ test("a told map passes once its people are reviewed and it is committed, and fa
 test("a map from ChatGPT's text passes cut down and marked, and fails with a Project nobody wanted", (t) => {
   const world = standIn(t, "r-setup-map-pasted");
   const key = "agent:claude-code/2027-01-05-setup-from-chatgpt";
-  const sources = [key];
+  const sources = ["src-t4p8t2wy"];
   const { answered, save } = saveAMap(world, {
     from: "pasted", people: ["per-t4p8t2wy", "per-r4p8t2wy"],
     notes: [
@@ -121,7 +125,39 @@ test("a map from ChatGPT's text passes cut down and marked, and fails with a Pro
   project.text += "\nsrc-t4p8t2wy\n";
   assert.deepEqual(failed(pastedMapChecks(state)), []);
   state.diff.created.push({ id: "prj-x4p8t2wy", type: "project", title: "Marathon plan", text: "" });
-  assert.deepEqual(failed(pastedMapChecks(state)), ["no other Project is made"]);
+  assert.deepEqual(failed(pastedMapChecks(state)), [PAGE_READY, "no other Project is made"]);
+});
+
+const pageOf = (n) => `b2000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+
+test("the map and the page What your brain knows are published once, in the order the skill gives, and the page has its link (spec/setup.md §19.3)", (t) => {
+  const { brain, dir, cli } = standIn(t, "r-setup-resume");
+  const ok = ({ json }) => { assert.equal(json?.ok, true, JSON.stringify(json?.error)); return json.data; };
+  const path = join(brain, "brain.json");
+  const config = JSON.parse(readFileSync(path, "utf8"));
+  for (const [index, key] of ["areas", "projects", "people", "inbox", "documents"].entries()) config.notion.databases[key] = pageOf(900 + index);
+  writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`);
+  const saved = (name) => JSON.parse(readFileSync(join(dir, name), "utf8"));
+  const record = (records) => {
+    writeFileSync(join(dir, "record.json"), JSON.stringify({ records: records.map((entry) => ({ synced_at: "2027-01-05T09:00:00Z", ...entry })) }));
+    ok(cli(["sync", "record", "--input", join(dir, "record.json")]));
+  };
+
+  const { page } = ok(cli(["views"]));
+  assert.equal(page.url, null);
+  const map = [MAP.source, MAP.owner, MAP.area, MAP.project];
+  ok(cli(["sync", "render", "--first", "--ids", [...map, page.id].join(","), "--output", join(dir, "first.json")]));
+  const first = saved("first.json");
+  assert.deepEqual(first.items.map(({ id }) => id).sort(), [...map].sort());
+  assert.deepEqual(first.skipped, [{ id: page.id, reason: "LINKS_WAITING" }]);
+  record(first.items.map(({ id, published }, index) => ({ id, notion: pageOf(index + 1), published })));
+
+  ok(cli(["sync", "render", "--pending", join(dir, "first.json"), "--output", join(dir, "pending.json")]));
+  const whole = saved("pending.json").items.find(({ id }) => id === page.id);
+  assert.equal(whole.action, "create");
+  for (const name of [IDENTITY.name, "Studio", "Saturday classes"]) assert.ok(whole.body.includes(`[${name}](https://www.notion.so/`), name);
+  record([{ id: page.id, notion: pageOf(500), published: { ...whole.published, "@notion_body": null, "@read": "2027-01-05T09:00:00Z" } }]);
+  assert.equal(ok(cli(["views"])).page.url, `https://www.notion.so/${pageOf(500).replaceAll("-", "")}`);
 });
 
 const LOOKED = [{ command: "brain status --brain /b --json" }];

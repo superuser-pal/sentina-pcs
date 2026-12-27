@@ -49,15 +49,27 @@ A row the user renamed, so its title no longer starts with `Example · `, is the
 
 ## 5. The map, once, and look at it
 
-1. **Publish under the yes they already gave,** whatever `settings.publish` says: every note of the map and its source, `brain sync render --ids <their ids> --first`, its reply's `data` (not the whole reply) saved as `render.json`. Create each page through the MCP, `brain sync record`, then `brain sync render --pending render.json`, written and recorded the same way with each new reply until no relation is left, as the brain-sync skill's Push says, with its `publish` log line and commit. Then set each Project's Status (Active, or what they said) on its new page. Never set a Type on a Domain.
-   - **Refused `NOT_FIRST`** (a row was linked in part 4, or a publish stopped halfway): publish behind a pull (brain-sync references/publishing.md), then `brain sync render --ids <their ids> --plan <plan.json>`. A page that was made and not recorded is linked by the pull, never made twice. The pull's own new rows and corrections are the user's to decide later: apply none of them here.
-   - **It fails** (Notion doesn't answer, a command stops): log `step=map-shown result=failed reason=<code>`, commit, and say "Your map is saved in your brain, but it isn't in Notion yet: <what happened>. We can try again now or another day." On resume, publish only what has no page yet.
+1. **Publish under the yes they already gave,** whatever `settings.publish` says, the map and the page **What your brain knows** together (brain-sync references/key-context-page.md):
+   1. `brain views --json`: `page.id` is that page, written by the program from the map. With `page` `null`, or Documents off, publish without it.
+   2. `brain sync render --first --ids <the ids of every note of the map and its sources>,<page.id> --output <first.json>`. The page comes back in `skipped` with `LINKS_WAITING`, since it links to the others: that is right (it comes whole at once when each of them has its page already). Create the others through the MCP, then `brain sync record`.
+   3. `brain sync render --pending <first.json> --output <a new file>`, also when no relation was pending: it gives the relations left and the page whole. Write the relations. Create the page with its body as given, read its text back once, and record it with `@notion_body` (brain-sync references/accepted-wording.md, step 6) and `@read`. Again with each new file until no relation is left.
+   4. The `publish` log line and the commit, as the brain-sync skill's Push says. Then set each Project's Status (Active, or what they said) on its new page. Never set a Type on a Domain.
+   - **Refused `NOT_FIRST`** (a row was linked in part 4, or a publish stopped halfway): publish behind a pull (brain-sync references/publishing.md), with `--plan <plan.json>` in place of `--first` and the same ids. The rest is the same. A page that was made and not recorded is linked by the pull, never made twice. The pull's own new rows and corrections are the user's to decide later: apply none of them here.
+   - **The map fails** (Notion doesn't answer, a command stops): log `step=map-shown result=failed reason=<code>`, commit, and say "Your map is saved in your brain, but it isn't in Notion yet: <what happened>. We can try again now or another day." On resume, publish only what has no page yet.
+   - **Only What your brain knows fails:** go on. It never holds the map back, and nothing is logged as failed. Written and not read back, record it with `"@notion_body": null`; not written, the next publication has it.
 2. **Read it back.** Fetch the pages just made, and look for every Area and Project of the map by its name. **Only this read** makes `step=map-shown result=done`: a page that was sent and not found isn't there. Record what it found by `@read` or `brain log notion-read <id>` (SKILL.md, "Where each thing is"). Log and commit `setup: map in Notion`.
-3. **Show it:** the link to **What your brain knows**, when the publish made that page; without it, the link to **Projects**. Never name a page you didn't find.
+3. **Show it,** with one link:
+   - **What your brain knows was read back:** its link, the `page.url` of `brain views --json`.
 
-   > Your map is in Notion: <link>. Have a look. If something isn't right, tell me here and I'll fix it in both places.
+     > Your map is in Notion: <link>. The page is called "What your brain knows", and it fills in as you work. Have a look: if something isn't right, tell me here and I'll fix it in both places.
 
-   A part with nothing in it yet is "not started", never missing or wrong.
+   - **It wasn't made, or you couldn't read it back:** the link to **Projects**.
+
+     > Your map is in Notion: <link>. That link goes to your projects: I couldn't finish the page that brings it all together, "What your brain knows". Nothing is lost, and I'll try again the next time I write in your Notion.
+
+   - **Documents is off:** the link to **Projects**, with the first message and without its sentence on the page.
+
+   Never give the link of a page you didn't find. A part with nothing in it yet is "not started", never missing or wrong.
 4. In a space made from the template, one line, once: "On Home, add a shortcut to each of your Domains or Areas in the Quick access callout: type @ and pick its page." With `notion.template_version` below `"0033"`, the callout still links the Example Domain: end the line with ", in place of the Example one."
 
 Then the private copy ([private-copy.md](private-copy.md)).
