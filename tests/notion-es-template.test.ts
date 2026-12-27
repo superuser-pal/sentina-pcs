@@ -244,7 +244,7 @@ test("a name of the manifest, a skill's name, a button's message and a word the 
   for (const { en, es } of pairs.filter(({ step }) => step === "A1")) if (manifestSpaces.has(en)) assert.equal(es, manifestSpaces.get(en), en);
   const assistant = read("notion/es/brain-assistant.md");
   for (const { es } of pairs.filter(({ step }) => step === "A14")) assert.ok(assistant.includes(`\n### ${es}\n`), es);
-  const messages = [...LIST.matchAll(/```text\n(Ejecuta tu habilidad .*)\n```/g)].map(([, message]) => message!);
+  const messages = [...LIST.matchAll(/```text\n(Ejecuta tu skill .*)\n```/g)].map(([, message]) => message!);
   assert.equal(messages.length, 3);
   for (const message of messages) assert.ok(assistant.includes(`| \`${message}\` |`), message);
 

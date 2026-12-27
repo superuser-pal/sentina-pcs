@@ -60,7 +60,7 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | "report this problem" (0.20.0, 0112 §14) | the session | `problem-report`, then `gh issue create` (§5.43) |
 | "bring in my emails labelled For the brain", "pull what I tagged" (0.20.0, 0123 §2, 0125 §1 and §2) | the session, at its catch-up or on request (capture-and-review §14.4; the skills' words are CC-381's) | `switch check`, `switch on`, `pull rule`, `pull plan`, `pull record`, and the ingest's calls (`note new` takes the keys out, §5.5) |
 | "make my context pack for ChatGPT", "… for Claude" (0.20.0, 0142 §5.1) | the session (the skill's words are CC-381's) | `pack` (§5.48) |
-| "show my key layer" (0.21.0, 0116 §4) | the session (the skill's words are CC-527's) | `recall --key-layer` (§5.55) |
+| "show my key context", or "show my key layer" (0.21.0, 0116 §4; 0188 §3) | the session (the skill's words are CC-527's) | `recall --key-layer` (§5.55) |
 | "review my memories" (0.23.0, 0172; [memory.md](memory.md) §6.5) | the session in the brain (brain-query's references/memory.md) | `memory review`, then `memory retire`, `memory keep` or `memory review-on` for each answer (§5.58) |
 | "audit my knowledge" (0.23.0, 0123 §8; [knowledge-upkeep.md](knowledge-upkeep.md) §4) | the session (brain-reflect's references/audit.md) | `audit questions read`, `query`, `reflect`, `repo health`, `audit repos`, `audit questions write` (§5.60) |
 | a checked draft, a split (0.23.0, 0123 §8; knowledge-upkeep.md §1.1, §2) | skills `brain-weekly-review` and `brain-reflect` | `weekly mark-checked`, `weekly checked` (§5.34); `proposal new` with a `split_note`, `apply` (§5.6, §5.7) |

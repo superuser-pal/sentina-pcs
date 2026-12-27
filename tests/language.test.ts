@@ -168,12 +168,37 @@ test("an earlier spelling of a phrase belongs to that phrase alone", () => {
   assert.ok(all.includes("qué necesita mi decisión") && all.includes("aplica las migraciones de notion"));
 });
 
+test("what the product said before 0.25.0 is still understood beside the new form, and never told to say", async () => {
+  const before: ReadonlyArray<readonly [Word, Word, string]> = [
+    [PHRASES.show_my_key_context, { en: "show my key context", es: "muestra lo esencial" }, "show my key layer"],
+    [PHRASES.check_my_skills, { en: "check my skills", es: "revisa mis skills" }, "revisa mis habilidades"],
+    [PHRASES.make_skill_my_own("brain-catch-up"), { en: "make brain-catch-up my own", es: "haz mía la skill brain-catch-up" }, "haz mía la habilidad brain-catch-up"],
+  ];
+  const list = await readFile(join(ROOT, "brain/brain-query/references/words-es.md"), "utf8");
+  const paragraph = (start: string) => list.split("\n").find((line) => line.startsWith(start))!;
+  for (const [phrase, { en, es }, old] of before) {
+    assert.deepEqual([phrase.en, phrase.es], [en, es]);
+    for (const text of [en, es, old, old.toUpperCase()]) {
+      assert.equal(wordRead({ phrase }, text), "phrase", text);
+      assert.match(text, new RegExp(`^${readPattern(phrase)}$`, "i"));
+    }
+    const listed = (text: string) => text.replace("brain-catch-up", "…");
+    assert.ok(paragraph("**Understood when the user says it,**").includes(`${listed(old)} = ${listed(es)}`), old);
+    assert.ok(!paragraph("**What you tell the user to say**").includes(listed(old)), old);
+  }
+  const query = await readFile(join(ROOT, "brain/brain-query/SKILL.md"), "utf8");
+  const description = /^description: (.+)$/m.exec(query)![1]!;
+  for (const text of ["show my key context", "show my key layer", "muestra lo esencial"]) assert.ok(description.includes(text), text);
+  assert.equal(wordRead(WEEKLY, "Habilidades que intentaste cambiar"), "skills_you_tried_to_change", "a weekly row written before");
+  assert.equal(inLanguage("es", () => said(WEEKLY.skills_you_tried_to_change)), "Skills que intentaste cambiar");
+});
+
 test("a Spanish phrase that is near another request is named in the skill that owns it", async () => {
   const owners: ReadonlyArray<readonly [Word, string]> = [
     [PHRASES.what_needs_my_decision, "brain-apply/SKILL.md"],
     [PHRASES.apply_notion_migrations, "brain-notion-change/SKILL.md"],
-    [PHRASES.show_my_key_layer, "brain-query/SKILL.md"],
-    [PHRASES.show_my_key_layer, "brain-query/references/key-layer.md"],
+    [PHRASES.show_my_key_context, "brain-query/SKILL.md"],
+    [PHRASES.show_my_key_context, "brain-query/references/key-layer.md"],
     [PHRASES.let_skill_run("brain-catch-up"), "brain-setup/references/own-skills.md"],
   ];
   for (const [phrase, file] of owners) assert.ok((await readFile(join(ROOT, "brain", file), "utf8")).includes(`«${phrase.es}»`), `${file}: ${phrase.es}`);

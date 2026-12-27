@@ -198,7 +198,7 @@ export const jobTexts = texts({
     reads: "las filas de Notion que marcaste como Listo, las reuniones nuevas con transcripción, la carpeta para tus archivos, los cambios de tus repositorios enlazados, las casillas marcadas de una fila semanal en Listo y las filas que marcaste en cada base de datos de Notion conectada como fuente y con el acceso activado (solo sus propiedades asignadas); no trae nada de tus aplicaciones de correo, chat, archivos u hojas de cálculo",
     writes: "notas (domains/, areas/, goals/, projects/, archive/, knowledge/, sources/, reports/), _proposals/, _suppressions/, _agreed/state.json, _journal/ mientras dura una escritura, index.md, log/, AGENTS.md dentro de su bloque de estructura y, en brain.json, solo repos[].commit, los campos overview, notion, last_synced y published de una fábrica y el campo check de una base de datos conectada; _connected/passed.json",
     writes_elsewhere: "Notion, solo con settings.publish: auto (ahora {publish}); un archivo que dejaste en la carpeta para tus archivos y que pasa a processed/",
-    never: "aplica un cambio que no hayas decidido, ni escribe una memoria, My rules o un ajuste, ni cambia una habilidad, ni toca los archivos de un repositorio enlazado, ni crea una rama, ni escribe en una base de datos tuya, ni te ofrece conectar una",
+    never: "aplica un cambio que no hayas decidido, ni escribe una memoria, My rules o un ajuste, ni cambia una skill, ni toca los archivos de un repositorio enlazado, ni crea una rama, ni escribe en una base de datos tuya, ni te ofrece conectar una",
     ceiling: "{catch_up_ceiling}; como máximo, {max_inputs} entradas por ejecución",
     off: `«${PHRASES.stop_the_catch_up.es}» (brain schedule remove catch-up)`,
   },

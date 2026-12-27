@@ -10,4 +10,4 @@ Records that the user acknowledged a warning of `status`'s `attention` (§5.2): 
 
 From 0.24.0 its output and the `NOT_ACKNOWLEDGEABLE` message are in `settings.language`, and the fingerprint is made from the English message in either language (§5.2, CC-689): what you silence in one stays silent in the other.
 
-Errors: `NOT_ACKNOWLEDGEABLE` (a key §5.2 marks **never**: the message names it and its fix), `UNKNOWN_WARNING` (no current warning has that key), `USAGE`.
+Errors: `NOT_ACKNOWLEDGEABLE` (a key §5.2 marks **never**: the message names it and its fix; for `agent-sign-in`, whose fix depends on its cause, it is the warning's own sentence as `status` gives it now, so a refused Claude Code sign-in names `brain schedule sign-in`), `UNKNOWN_WARNING` (no current warning has that key), `USAGE`.
