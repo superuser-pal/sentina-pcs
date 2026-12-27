@@ -47,7 +47,7 @@ import { PAGE_READ } from "./page-read.ts";
 import { dayMonthYear } from "../text/dates.ts";
 import { inLanguage, staysEnglish } from "../text/language.ts";
 import { pageTexts, weeklyTexts } from "../text/weekly.ts";
-import { KEY_CONTEXT_PAGE_TITLE, readPattern, said, spellings, WEEKLY } from "../text/words.ts";
+import { NOTION_TEXT, readPattern, said, spellings, WEEKLY } from "../text/words.ts";
 
 export const DATABASES: readonly string[] = snapshotDatabases();
 const CREATABLE = new Set(["domains", "areas", "goals", "projects", "people", "orgs"]);
@@ -1025,7 +1025,7 @@ function renderedBrainValues(note: Note, workspace: Workspace): Record<string, u
     Object.assign(values, { Name: weeklyRowName(note), Kind: "Weekly", "Brain Status": status, "Brain ID": note.id });
     return values;
   }
-  if (isKeyContextPage(note)) return Object.assign(values, { Name: inSpaceLanguage(workspace.config, () => said(KEY_CONTEXT_PAGE_TITLE)), Origin: ORIGIN_LABEL.report, "Brain ID": note.id });
+  if (isKeyContextPage(note)) return Object.assign(values, { Name: inSpaceLanguage(workspace.config, () => said(NOTION_TEXT.what_your_brain_knows)), Origin: ORIGIN_LABEL.report, "Brain ID": note.id });
   if (isReport(note)) { Object.assign(values, { Name: a.title, Origin: ORIGIN_LABEL.report, Project: relationPages(a.projects, workspace), Area: relationPages(a.area === undefined ? [] : [a.area], workspace), "Asked in": typeof a.asked_in === "string" ? [a.asked_in] : Array.isArray(a.asked_in) ? a.asked_in : [], "Brain ID": note.id }); return values; }
   if (note.type === "meeting") { Object.assign(values, { Attendees: relationPages(a.attendees, workspace), Project: relationPages(a.projects, workspace), Area: relationPages(a.area === undefined ? [] : [a.area], workspace), "Brain Status": "Done", "Ingested At": dateOutput(a.created), "Brain ID": note.id }); return values; }
   if (note.type === "source") return sourceValues(note, workspace);

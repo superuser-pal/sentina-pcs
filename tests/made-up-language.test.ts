@@ -39,6 +39,7 @@ const STAYS: ReadonlyArray<{ of: RegExp; line: RegExp; why: string }> = [
   { of: /^lint$/, line: /^\S* (?:error|warning|info) [a-z-]+: /, why: "a finding of brain lint, which the agent words itself" },
   { of: /^schedule show$/, line: /^- Drop folder:$/, why: "the line of AGENTS.md, as it is there" },
   { of: /^proposal list/, line: /^(?:\d+ )?(?:pending |applied |rejected )?[a-z]+(?:_[a-z]+)*(?: |$)/, why: "a proposal's status and kind, as codes, before its title" },
+  { of: /^sync wording$/, line: /^page -$/, why: "a candidate's kind and page, as codes, for the agent (cli/sync-wording.md)" },
 ];
 
 const NOT_RUN_HERE: Readonly<Record<string, readonly string[]>> = {

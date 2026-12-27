@@ -59,7 +59,7 @@ async function play(context: TestContext, language: Language, json: boolean): Pr
 
   const outputs: Outputs = new Map();
   const steady = (text: string) => [["BRAIN", dir], ["HOME", home]].reduce((said, [name, path]) => said.replaceAll(JSON.stringify(path).slice(1, -1), name!).replaceAll(path!, name!), text)
-    .replaceAll("\\\\", "/").replace(/\b(led|per)-[0-9a-z]{8}\b/g, "$1-ID");
+    .replaceAll("\\\\", "/").replace(/\b(led|per|vw)-[0-9a-z]{8}\b/g, "$1-ID");
   const run = async (name: string, ...args: string[]): Promise<string> => {
     const result = await brain([...args, "--brain", dir, "--now", NOW, ...(json ? ["--json"] : [])], home);
     assert.ok(result.code <= 1, `${name}: ${result.stderr}${result.stdout}`);
