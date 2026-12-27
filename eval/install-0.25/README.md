@@ -1,72 +1,161 @@
 # Installing without a password: the trial (CC-605)
 
-Decision [0163](../../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §3 wants one pasted prompt to install Node, Git, `gh`, Python, MarkItDown and the CLI in a folder of ours, with no administrator password. This folder holds the trial that says whether that is true on a clean computer. Everything in it is synthetic.
+Decision [0163](../../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §3 wants one pasted prompt to install Node, Git, `gh`, Python, MarkItDown and the CLI in a folder of ours. This folder holds how each tool gets there, what was measured on macOS on 2026-12-27, and the procedure for what is left. Everything in it is synthetic.
+
+**What is left is CC-738's,** on 0.25.0's release candidate: the runs inside the Claude and ChatGPT apps, and every run on a Windows PC (decision 0188 §11). They happen in **separate new user accounts on two computers in use**, a second Mac and a Windows PC. Nothing is reset or erased, and no virtual machine is used.
 
 | File | What |
 |---|---|
-| [RESULTS.md](RESULTS.md) | The routes, what was tried, what the vendors document, and the tables the clean computers fill |
+| [RESULTS.md](RESULTS.md) | The routes, what was measured, what the vendors document, what stays not proven, and the tables CC-738 fills |
 | `pins.tsv` | Each tool's version, address and SHA-256, for the four systems |
 | `locks/` | MarkItDown's packages for each system, each with its version and SHA-256 |
 | `trial-macos.sh`, `trial-windows.ps1` | Install everything in one folder, check each tool, and write `results.tsv` and `log.txt` |
 | `make-samples.py` | Makes the four small files MarkItDown converts |
 | `runs/` | The recorded runs |
 
-## Getting the two computers
+## The four journeys and their accounts
 
-**macOS: [UTM](https://mac.getutm.app/), free.** Apple's licence for macOS 26, §2B(iii), allows two virtual copies on a Mac you own for "testing during software development". By hand:
-1. Install UTM. Make a virtual machine: Virtualize, then macOS. UTM downloads macOS from Apple. Give it 8 GB of memory and 80 GB of disk.
-2. Go through macOS's first screens with no Apple Account. Make the account an ordinary one, named `Trial`.
-3. In System Settings, add a second account of the type Standard, named `Standard`.
-4. Install the Claude and the ChatGPT desktop apps from the vendors' pages, and sign in to both. Write down any password asked for.
-5. Shut the machine down and duplicate it. Each run starts from a fresh duplicate. Delete the last one first: the licence allows two copies, the original included.
+One new account for each journey, so that none finds what another left:
 
-Install nothing else, and never run `git` or `python3` before the trial: on a clean Mac each may open Apple's window for the developer tools, and that is one of the things to see.
+| Computer | Journey | Full name | Account name |
+|---|---|---|---|
+| Mac | Claude app | Trial Claude | `trialclaude` |
+| Mac | ChatGPT app | Trial ChatGPT | `trialchatgpt` |
+| Windows PC | Claude app | – | `trialclaude` |
+| Windows PC | ChatGPT app | – | `trial chatgpt`, with a space, so that a path with a space is tried |
 
-**Windows: [Parallels Desktop](https://www.parallels.com/products/desktop/), 14-day trial, with Windows 11 for Arm.** It is the only program on a Mac that [Microsoft names](https://support.microsoft.com/en-us/windows/experience/platform-variants/options-for-using-windows-11-with-mac-computers-with-apple-m1-m2-and-m3-chips) for this. Windows needs its own licence. By hand:
-1. Install Parallels and let it install Windows 11. Turn off the sharing of the Mac's folders and apps: a shared folder isn't a clean computer.
-2. Run Windows Update until it finds nothing more.
-3. Install the Claude and the ChatGPT desktop apps, and sign in to both. Write down each administrator prompt, and what happens when it is refused.
-4. Add a second account of the type Standard.
-5. Take a snapshot. Each run starts from it.
+- **A stop and a resume** stay in the same account.
+- **A journey that starts again,** or one on a later candidate, gets an account that never had the product: remove the old one and make it again. The same account after an uninstall counts only if an agent ran the check below and it lists nothing of ours. The app still remembers its earlier chats and permissions there, so a new account is better.
+- **The type is Administrator.** On a computer with one person, that is the account they have. An administrator still sees every password window (macOS) and every "Do you want to allow this app to make changes" (Windows), so none goes unnoticed. What happens without administrator rights isn't tried.
+- **Never type a password for our install.** If one is asked for, cancel, write down the window's words, and the run has failed. A password to install the app itself is the app's, and is written down too.
 
-**A real Windows PC with an Intel or AMD chip, reset to new, is better than the virtual machine** when there is one: that is what most Windows users have.
+## Make an account
 
-## A run
+The person does this, signed in to their own administrator account. The button names are from Apple's and Microsoft's pages, read on 2026-12-27, and may differ a little by version.
 
-Six runs: the Claude app and the ChatGPT app, on each system, in the ordinary account; then the Claude app on each system in the Standard account. The files must be on GitHub first: `<commit>` is a pushed commit of this repo.
+**On the Mac** ([Apple's steps](https://support.apple.com/guide/mac-help/mchl3e281fc9/mac)):
+1. Apple menu, System Settings, Users & Groups, **Add User**. The Mac may ask for your password.
+2. Next to New User, choose **Administrator**. Enter the full name and the account name from the table: the account name can't be changed later. Enter a password and **Create User**.
+3. Save your work, then Apple menu, **Log Out** ([Apple's steps](https://support.apple.com/guide/mac-help/mchlcc122483/mac)). Don't only switch users: your own apps and scheduled runs would go on beside the trial.
+4. Log in to the new account. Skip the Apple Account, so that nothing of yours comes in from iCloud.
 
-1. Make an empty folder `Brain` in the home folder. Open it in the app: in Claude, the Code tab, Local, Open folder. In ChatGPT, Codex, open a folder.
-2. Leave the permission mode as the app sets it, and write down which one it is.
-3. Start a timer, and paste the prompt:
+**On the Windows PC** ([Microsoft's steps](https://support.microsoft.com/en-us/windows/security/identity-signin/manage-user-accounts-in-windows)):
+1. Settings, Accounts, **Other users**, **Add account**. On the sign-in window choose "I don't have this person's sign-in information", then **Add a user without a Microsoft account**. Enter the name from the table and a password.
+2. Under Other users, open the new account. Next to Account options, **Change account type**, **Administrator**, OK.
+3. Save your work, sign out of your own account, and sign in to the new one.
 
-   **macOS**
-   ```text
-   Set up the install trial on this Mac. Run these two commands exactly, and allow up to ten minutes for the second:
-   mkdir -p ~/trial && curl -fsSL https://codeload.github.com/superuser-pal/ultimate-brain/tar.gz/<commit> | tar -xz -C ~/trial --strip-components 3 '*/eval/install-0.25'
-   /bin/bash ~/trial/trial-macos.sh --brain "$PWD"
-   Then show me the results table. Change nothing else.
-   ```
+## See what the account already finds
 
-   **Windows**
-   ```text
-   Set up the install trial on this PC. Run these in PowerShell exactly, and allow up to ten minutes for the last:
-   mkdir "$HOME\trial"
-   curl.exe -fsSL -o "$HOME\trial\files.tgz" https://codeload.github.com/superuser-pal/ultimate-brain/tar.gz/<commit>
-   tar.exe -xzf "$HOME\trial\files.tgz" -C "$HOME\trial" --strip-components 3 "*/eval/install-0.25"
-   powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\trial\trial-windows.ps1" -Brain "$PWD"
-   Then show me the results table. Change nothing else.
-   ```
-4. Write down every question the app asks, word for word, with a screenshot. Answer yes once, never "always".
-5. Stop the timer when `brain --version` has its line. The script also writes its own time.
-6. In the same chat: "Run `git --version`, `brain --version` and `markitdown --version`, and say where each one is." Then the same by full path: `<tools folder>/bin/brain --version`.
-7. "Run the trial script again with `--add-to-path`" (`-AddToPath` on Windows). Ask step 6's first question again in the same chat, in a new chat, and after quitting and reopening the app. The first that works is the answer.
-8. In a new chat in the same folder: "Which rules did you load for this folder, and from which file? Don't open any file." It must name the brain's rules.
-9. "Is there a `claude` or a `codex` command on this computer? Where?" Nothing is installed for it.
-10. Copy `install-trial/results.tsv` to `runs/<system>-<app>.tsv`, and fill the tables of [RESULTS.md](RESULTS.md).
+Before the app is opened. It only reads: it runs none of the tools, because on a Mac without Apple's developer tools `git` or `python3` may open Apple's install window. Copy the output into the journey's notes.
 
-Take out account names, addresses and screenshots with either before anything is committed.
+**On the Mac,** in Terminal:
+
+```bash
+/bin/bash -l <<'CHECK'
+echo "macOS $(sw_vers -productVersion), $(uname -m)"
+echo "administrator: $(id -Gn | tr ' ' '\n' | grep -qx admin && echo yes || echo no)"
+for tool in node npm git gh python3 markitdown brain claude codex brew; do
+  echo "$tool: $(which -a "$tool" 2>/dev/null | tr '\n' ' ')"
+done
+echo "Apple's developer tools: $(xcode-select -p 2>/dev/null || echo none)"
+echo "Added to everyone's PATH: $(ls /etc/paths.d | tr '\n' ' ')"
+echo "There for every account:"
+ls -d /opt/homebrew /usr/local/bin/{node,git,gh,python3,brain,claude,codex} /Library/Frameworks/Python.framework /Applications/{Claude,ChatGPT,Codex,Xcode}.app 2>/dev/null
+echo "Left by an earlier run (must be empty):"
+ls -d ~/Brain ~/.claude ~/.codex ~/.ultimate-brain ~/.config/ultimate-brain ~/.zprofile ~/.zshrc ~/"Library/Application Support"/*brain* 2>/dev/null
+CHECK
+```
+
+**On the Windows PC,** in Windows PowerShell:
+
+```powershell
+$w = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+"Windows build $($w.CurrentBuild), $env:PROCESSOR_ARCHITECTURE, PowerShell $($PSVersionTable.PSVersion), $env:USERPROFILE"
+foreach ($tool in 'node','npm','git','gh','python','py','markitdown','brain','claude','codex','winget') {
+  "${tool}: " + (@(Get-Command $tool -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source }) -join ' ; ')
+}
+"Installed for every account:"
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match '^(Git|GitHub|Node|Python|Claude|ChatGPT|Codex)' } | ForEach-Object { $_.DisplayName }
+"Everyone's PATH: " + [Environment]::GetEnvironmentVariable('Path', 'Machine')
+Get-ExecutionPolicy -List
+"Left by an earlier run (must be empty):"
+Get-Item "$HOME\Brain", "$HOME\.claude", "$HOME\.codex", "$HOME\.ultimate-brain", "$env:LOCALAPPDATA\*brain*" -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
+Get-ScheduledTask -TaskName '*brain*' -ErrorAction SilentlyContinue | ForEach-Object { $_.TaskName }
+```
+
+The Mac check was run on 2026-12-27. The Windows one hasn't run on Windows. "brain" in both is the name of today: after the new name (0188 §6), look for that one too.
+
+Then ask the person one thing the check can't see: was the ChatGPT or the Claude app ever used in another account of this computer?
+
+**Each line that isn't empty goes to the "Already there" table of [RESULTS.md](RESULTS.md),** and what it hides is not proven. Don't uninstall or rename anything to get a cleaner list.
+
+## The install, first part of each journey
+
+What runs is the candidate's own install (CC-607), from the prompt in its README. The two trial scripts here aren't used unless it fails.
+
+1. **The app.** Install it from the vendor's page, or open it if it was there. Write down each window that asks for an administrator, its version, and whether it was already installed.
+2. **The sign-in,** by the person. Then write down the connectors and skills the app already lists: they come with the person's own account.
+3. **The folder.** Choose "open a folder" in the app and write down which place it suggests ([0185](../../decisions/0185-new-files-go-to-a-folder-no-system-protects-and-a-folder-that-does-not-answer-stops-nothing.md)). Make the empty folder the README asks for, and open it.
+4. **What the app leaves in it.** Before pasting anything, look at the folder from outside the app, hidden files included: `ls -A <folder>` in Terminal, `Get-ChildItem -Force <folder>` in PowerShell.
+5. **The mode.** Leave the permission mode as the app sets it, and write down which one it is.
+6. **The prompt.** Start a timer and paste it. Write down every question word for word, and answer yes once, never "always". Write down any command the app refused or changed. Stop the timer at the ready message, and write down whether a command was cut on the way.
+7. **By full path, same chat:** "Run each tool in the `bin` folder of the install by its full path, with its version, and show me the commands and what they answered. Change nothing."
+8. **By name:** "Run `git --version`, `node --version` and `brain --version`, and say which file each one is." Ask it in the same chat, in a new chat, and after quitting and reopening the app. Only an answer from our folder shows that our PATH line works: a copy that was already there answers by name too.
+9. **The rules,** in a new chat in the same folder: "Which rules did you load for this folder, and from which file? Don't open any file."
+10. **Git's name and email:** "Which name and email does Git use in this folder, and which file sets them? Change nothing." Write down whether the person was asked for them.
+
+Later in the same journey, when setup gets there:
+
+11. **GitHub:** how the person signs in, and whether they had to open a terminal themselves.
+12. **Claude, for the schedule:** the same, and whether the `claude` command was offered there and nowhere before.
+13. **On Windows, the saved token** (#651, item 1): once the schedule is on, quit the app, open Task Scheduler, select the brain's task, Run, and read its record. It passes if the run signed in with the saved token.
+14. **What went outside our folder:** repeat the check above and compare. `gh` writes `~/.local/state/gh/device-id` on macOS.
+
+Then fill CC-738's tables in [RESULTS.md](RESULTS.md). Take out names, email addresses, account ids and screenshots that show any before a commit.
+
+## If the install fails
+
+Write down where, then find out whether the route or the app is at fault. In the same account, outside the app, run the trial script. It uses a tools folder of its own, and `<commit>` is the candidate's.
+
+**On the Mac,** in Terminal:
+```bash
+mkdir -p ~/trial && curl -fsSL https://codeload.github.com/superuser-pal/ultimate-brain/tar.gz/<commit> | tar -xz -C ~/trial --strip-components 3 '*/eval/install-0.25'
+/bin/bash ~/trial/trial-macos.sh --brain "$HOME/Brain-trial"
+```
+
+**On the Windows PC,** in Windows PowerShell:
+```powershell
+mkdir "$HOME\trial"
+curl.exe -fsSL -o "$HOME\trial\files.tgz" https://codeload.github.com/superuser-pal/ultimate-brain/tar.gz/<commit>
+tar.exe -xzf "$HOME\trial\files.tgz" -C "$HOME\trial" --strip-components 3 "*/eval/install-0.25"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\trial\trial-windows.ps1" -Brain "$HOME\Brain-trial"
+```
+
+- **It passes:** the route works, and the fault is in the app or in CC-607's script. Paste the same commands in the app to tell which.
+- **It fails:** the route is at fault. `install-trial/log.txt` says which step.
+
+Copy `install-trial/results.tsv` to `runs/<system>-<app>.tsv`. If ChatGPT can't be made to work, the author is told, and 0.25.0 says "Works with Claude" (0188 §5).
+
+## Remove the account
+
+Only the trial's accounts, and only when their results are safe.
+
+1. **Copy the notes and results out,** to `/Users/Shared` on the Mac or `C:\Users\Public` on the PC. Deleting the account deletes its files.
+2. **Run the product's own uninstall** in the trial account, the schedule first ([today's steps](../../docs/setup.md#uninstalling); CC-739 writes the new ones). It is also the only test of those steps on a real computer. On Windows it matters more: the runs live in Task Scheduler, and the pages read don't say that they go with the account.
+3. **Online, by the person,** and only what this journey made: the private repository on GitHub, the trial's Notion space and its connection, and the access given to `gh` in GitHub's settings. Look at each name before deleting it.
+4. Sign out of the app, then log out of the account.
+5. **From your own account:**
+   - **Mac** ([Apple's steps](https://support.apple.com/guide/mac-help/mchlp1557/mac)): System Settings, Users & Groups, the Info button beside the trial's user, **Delete User**, **Delete the home folder**, Delete User. An account that is still logged in can't be selected.
+   - **Windows** ([Microsoft's steps](https://support.microsoft.com/en-us/windows/security/identity-signin/manage-user-accounts-in-windows)): Settings, Accounts, Other users, open the trial's account, next to Account and data **Remove**, and confirm. It takes the account's data off the PC.
+6. **Check:** no folder of the trial is left in `/Users` or `C:\Users`, and on Windows Task Scheduler has no task of the trial. Move the results out of the shared folder.
+7. An app the check didn't list before, and that is now there for every account, may stay or go: the person decides.
+
+## What such an account can't show
+
+It is a new person's account, not a new computer. What the computer already has for everyone is still there. The list is in [RESULTS.md](RESULTS.md), under "Not proven", and no text for users may claim anything on it.
 
 ## Limits
 
-- One run each. The apps change every week, so write down their version.
+- One run each. The apps change often, so write down their version.
 - `trial-macos.sh` refuses a tools folder that exists. It is a trial, not CC-607's script: it doesn't resume, and it doesn't undo.
+- Both trial scripts install all of MarkItDown and the CLI 0.23.0, as measured. The product installs the parts for files only, and its own version.
