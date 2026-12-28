@@ -155,7 +155,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 
 **The name waits for nobody** ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §6, which amends [0164](../decisions/0164-the-product-is-called-sentina-from-0-25-0.md) §6): the author received the lawyer's answer and decided to use Sentina PCS. Its rows keep their place, after the words and before the README and the demo, so that each text is rewritten once. CC-607 and every other row until CC-620 merge under the old name, with the name in one constant.
 
-**Open, by name:** which sessions leave `core` (0188 §14, CC-617). For CC-680: the author's yes to its one Codex run, asked at that moment, and then to the shorter block.
+**Open, by name,** for CC-680: the author's yes to its one Codex run, asked at that moment, and then to the shorter block.
 
 **If it doesn't fit** (0188 §12): CC-614 is already in a 0.25.x. CC-613 waits next. CC-737 moves only if the author is asked and agrees. Nothing else leaves without asking.
 
@@ -337,7 +337,11 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 - **The fresh copy** has a state folder of its own (`reset.mjs --find`, which writes nothing to Notion). The run refuses the kept test space in its place, and the scenario fails when a database it stored is the kept space's. Proven on the made-up Notion only.
 - **`docs/releasing.md`:** rule 13, and lines 1, 2, 4, 6, 7 and 8 of CC-730's list. With line 4, the two steps CC-607 owes the guide: the installer's pins checked before the first candidate, and both install scripts attached to each GitHub release.
 
-**Left:** which sessions leave `eval/e2e/core.json`, by the author, with 0.24.0's times, and `tests/e2e-core.test.mjs` for the new list. Of CC-730's list, line 3 waits for CC-737 (the setup page) and line 5 is CC-620's.
+**The list, settled on 2026-12-28.** Asked "Do you agree to take the five sessions out of the live test, so the new setup fits in two hours?", the author said: "i agree". The five: `r-spanish-words-1`, `r-spanish-words-2`, `r-closed-tasks`, `r-person-report` and `r-folder-where`. The two Spanish ones run first if time is left on the day. `eval/e2e/core.json` holds the twelve that stay, and `tests/e2e-core.test.mjs` holds the list. With `setup-copy` and the Spanish retrieval test they take 104 of 120 minutes, with three estimates: `setup-copy`, `r-scheduled-catch-up` and `r-spanish-row`.
+
+**Moved to CC-745:** the session on the new setup (the map, a stop, a resume, an answer) joins the list there, in the 16 minutes left. Its scenario is CC-736's, higher in the stack, so this PR can't name it.
+
+**Left:** of CC-730's list, line 3 waits for CC-737 (the setup page) and line 5 is CC-620's.
 **Acceptance:** a failed or missing verdict refuses 0.25.0, by a test; the setup scenario runs in the plan or the runner refuses to start, by a test; the list adds up to 120 minutes or less, with each estimate marked; the author's answer on the list is quoted here with its date; `tests/e2e-core.test.mjs` holds the new list; no session runs in ChatGPT or Codex (0188 §5). `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-618 · Plan the product's new name, Sentina, in 0.25.0 · `done` (#743)
