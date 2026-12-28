@@ -10,6 +10,9 @@ on:
       runs:
         description: Runs of each command
         default: "10"
+      before:
+        description: A branch or tag to time in turn with this one, such as v0.24.0
+        default: ""
 
 permissions:
   contents: read
@@ -19,11 +22,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest]
+        os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     env:
       NOTES: ${{ inputs.notes }}
       RUNS: ${{ inputs.runs }}
+      BEFORE: ${{ inputs.before }}
     defaults:
       run:
         shell: bash
@@ -42,20 +46,14 @@ jobs:
       - name: The brain's secret scan finds this checkout's brain on PATH when the made-up brain is committed
         run: npm link && brain --version
       - run: node eval/speed/make-brain.mjs "$RUNNER_TEMP/speed-brain" "$NOTES"
-      - run: |
-          (Get-CimInstance Win32_Processor).Name
-          Get-MpComputerStatus | Select-Object AMServiceEnabled,RealTimeProtectionEnabled,OnAccessProtectionEnabled,BehaviorMonitorEnabled
-          Get-MpPreference | Select-Object DisableRealtimeMonitoring,ExclusionPath,ExclusionExtension | Format-List
-        shell: powershell
-        continue-on-error: true
-      - run: node eval/speed/tmp-lab.mjs "$RUNNER_TEMP/speed-brain" | grep -E "READ|START|cores"
-      - run: |
-          foreach ($path in (Get-MpPreference).ExclusionPath) { Remove-MpPreference -ExclusionPath $path }
-          Set-MpPreference -DisableRealtimeMonitoring $false -DisableArchiveScanning $false -DisableBehaviorMonitoring $false
-          Start-Service WinDefend
-          Start-Sleep 20
-          Get-MpComputerStatus | Select-Object AMServiceEnabled,RealTimeProtectionEnabled,OnAccessProtectionEnabled,BehaviorMonitorEnabled
-          Get-MpPreference | Select-Object DisableRealtimeMonitoring,ExclusionPath | Format-List
-        shell: powershell
-        continue-on-error: true
-      - run: node eval/speed/tmp-lab.mjs "$RUNNER_TEMP/speed-brain" | grep -E "READ|START|cores"
+      - run: node eval/speed/measure.mjs "$RUNNER_TEMP/speed-brain" --runs "$RUNS" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: inputs.before != ''
+        run: |
+          git fetch --depth 1 origin "$BEFORE"
+          git worktree add "$RUNNER_TEMP/before" FETCH_HEAD
+          cd "$RUNNER_TEMP/before"
+          npm ci
+          npm run build
+      - run: node eval/speed/search.mjs "$RUNNER_TEMP/speed-brain" --runs "$RUNS" ${BEFORE:+--before "$RUNNER_TEMP/before"} | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: inputs.before != ''
+        run: node eval/speed/compare.mjs "$RUNNER_TEMP/before" . "$RUNNER_TEMP/speed-brain" | tee -a "$GITHUB_STEP_SUMMARY"
