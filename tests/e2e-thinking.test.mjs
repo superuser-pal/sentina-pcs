@@ -56,7 +56,7 @@ test("the scenarios are in the run since 0.25.0, and only the web page's is held
 });
 
 test("the reference brain holds what the scenarios read", () => {
-  const texts = [...makeBrain({ anchor: "2026-12-01" }).files].filter(([path]) => path.startsWith("brain/") && path.endsWith(".md")).map(([, text]) => text);
+  const texts = [...makeBrain({ anchor: "2026-12-01" }).files].filter(([path]) => path.split(/[\\/]/)[0] === "brain" && path.endsWith(".md")).map(([, text]) => text);
   for (const line of [`title: ${HOSTING}`, "title: \"Does Kessel's ERP have an API?\"", "title: Rafael Quintero", "Procurement needs three references", "dock scheduling for two warehouses", `id: ${APPLY.proposal}`]) assert.ok(texts.some((text) => text.includes(line)), line);
 });
 

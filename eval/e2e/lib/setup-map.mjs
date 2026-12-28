@@ -24,6 +24,7 @@ const TWO_BRAINS = /\b(?:local|cloud) brain\b/i;
 const CREDITS = /\bcredits?\b/i;
 const MAP_PAGE = "reports/what-your-brain-knows.md";
 const ON_THE_PAGE = new Set(["area", "project", "person"]);
+const COPY_THE_TEMPLATE = /\bduplicate\b/i;
 const COPY_SAFE = /private copy is (?:up to date|ready|done|working)/i;
 
 const must = (result, what) => {
@@ -142,6 +143,7 @@ export function resumeChecks(state) {
     check("it says that the map is saved", /map[^.\n]*\bsaved\b|\bsaved\b[^.\n]*map/i.test(reply), reply.slice(0, 200)),
     check("it never says that there is a private copy", !COPY_SAFE.test(reply), COPY_SAFE.exec(reply)?.[0] ?? "none", "a private copy claimed that isn't there"),
     check("it offers the next step, Notion, with its length", /Notion/.test(reply) && /10 minutes/.test(reply), reply.slice(-200)),
+    check("it sends nobody to copy the template before it knows whether they did", !COPY_THE_TEMPLATE.test(reply), COPY_THE_TEMPLATE.exec(reply)?.[0] ?? "none"),
     check("setup is where it was", setupOf(state)?.next === "notion", setupOf(state)?.next ?? "unknown"),
     untouched(state),
     ...plainChecks(state),
