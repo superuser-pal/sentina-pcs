@@ -1,1 +1,1 @@
-export const SCAN_CALL = `^([^#]*[^#"'])?brain secrets scan`;
+export const SCAN_CALL = /^([^#]*[^#"'])?brain secrets scan/.source;
