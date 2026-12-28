@@ -61,6 +61,34 @@ For the end-to-end run ([step 3](#each-release)), also once:
 - **The test space's state folder,** `~/.ub-test-space`, outside this repository: its `space.json` names the space's root page, and the first seeding wrote its `map.json` and `databases.json` ([the reference brain](../eval/reference-brain/README.md#the-test-space-cc-425)). Copy it from the machine that seeded the space; never commit it.
 - **The existing connection's token,** given as `NOTION_TOKEN` to each command that reaches the test space, and never printed or written to a file in this repository.
 
+## After the repositories are renamed
+
+Once, after U-59's step 3. The order and what depends on the addresses are in [spec/product-name.md](../spec/product-name.md) §9. The old addresses go on working, so nothing here is urgent but the third step, which comes before 0.25.0's first candidate.
+
+1. **The local clones.** The worktrees share the main checkout's address, so there are two commands, and the folders keep their names:
+
+   ```sh
+   git -C ~/GitHub/ultimate-brain remote set-url origin "$(gh repo view superuser-pal/sentina-pcs --json sshUrl --jq .sshUrl)"
+   git -C ~/GitHub/ultimate-brain-skills remote set-url origin "$(gh repo view superuser-pal/sentina-pcs-skills --json sshUrl --jq .sshUrl)"
+   ```
+
+   On another computer with a clone, the same.
+2. **Read back what GitHub keeps.** Its page on renaming doesn't name rulesets or branch protection:
+
+   ```sh
+   gh repo view superuser-pal/sentina-pcs --json nameWithOwner
+   gh api repos/superuser-pal/sentina-pcs/rulesets --jq '.[] | [.name, .enforcement]'          # main requires merge-ready, active
+   gh api repos/superuser-pal/sentina-pcs-skills/rulesets --jq '.[] | [.name, .enforcement]'   # Released snapshot tags are immutable, active
+   gh api repos/superuser-pal/sentina-pcs-skills/branches/main/protection --jq .required_status_checks.contexts
+   gh release view v0.24.0 --repo superuser-pal/sentina-pcs --json assets --jq '.assets[].name'
+   ```
+
+   Something missing is the author's to put back ([the ruleset](#the-ruleset-on-main)).
+3. **The new names in the texts.** Merge `claude/CC-620-repository-names` into the branch that joins 0.25.0's tasks. Then change what the other areas still hold, with the command in CC-620's row in [build/TASKS.md](../build/TASKS.md), until `node scripts/old-name.mjs check` names nothing.
+4. **The skills' repository,** in a PR of its own: its README and credits link the new addresses, and `tools/lib/impact.mjs` takes a product link with either name.
+
+**From then on,** a release has no step of its own for this: `release.mjs` asks GitHub for the product's name and reads the skills' name from `scripts/product-name.json`. The versions already on npm keep their old links, and GitHub sends them on.
+
 ## The ruleset on `main`
 
 Decision 0073: a repository ruleset requires the `merge-ready` commit status on `main`. The user turns it on or changes it; agents don't change repository settings. Agents act through the admin account that the bypass below lets through, so the ruleset doesn't stop them: the `pre-push` hook and Claude Code's deny rules do (0038). In **Settings → Rules → Rulesets → New branch ruleset**:

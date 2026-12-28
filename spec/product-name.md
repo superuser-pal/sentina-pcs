@@ -2,13 +2,13 @@
 
 The contract for the new name: what changes, what stays, and how an installed product moves. It writes down decision [0164](../decisions/0164-the-product-is-called-sentina-from-0-25-0.md) §2 to §4 from the trial in [eval/rename-0.25](../eval/rename-0.25/RESULTS.md). CC-620 to CC-622, CC-616 and CC-615 follow it.
 
-**Settled by the author on 2026-12-27:** the exact name and the package (0188 §6, in CC-730's pull request), and the choices in §2, §3, §6.2 and §7. **Still theirs (U-59):** the two repositories' new names, and publishing on npm and renaming on GitHub.
+**Settled by the author on 2026-12-27:** the exact name and the package (0188 §6, in CC-730's pull request), and the choices in §2, §3, §6.2 and §7. **Settled on 2026-12-28:** the repositories' new names, `superuser-pal/sentina-pcs` and `superuser-pal/sentina-pcs-skills`, in the same account. **Still theirs (U-59):** renaming them on GitHub, and publishing on npm.
 
 **The order:** the product's own words first (CC-731, from issue #887), then the name. Each text is then written again once, and CC-620 to CC-622 start from the new words.
 
 ## 1. The new name is one value
 
-[scripts/product-name.json](../scripts/product-name.json) holds the four names: `product`, `package`, `repository` and `skills_repository`. The first two are settled. The other two are the repositories' addresses, `<owner>/<name>`, and hold today's, so every link works; U-59 gives the new ones. In this text they are `{product}`, `{package}`, `{repository}` and `{skills_repository}`.
+[scripts/product-name.json](../scripts/product-name.json) holds the four names: `product`, `package`, `repository` and `skills_repository`. The first two are the new ones. The other two are the repositories' addresses, `<owner>/<name>`, and hold today's until the author has renamed both on GitHub (§9), so no link names a repository that isn't there. In this text they are `{product}`, `{package}`, `{repository}` and `{skills_repository}`.
 
 - No other text of the plan, the check or the trial repeats a new name.
 - The program reads the product's name, the new package's name, the old names and the repository's address from one module, `src/lib/product-name.ts`. The address comes from `package.json`; the names are tested against `scripts/product-name.json`. Scripts and evals read the file through `scripts/product-name.mjs`.
@@ -160,3 +160,33 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 **The repositories' addresses stay** while `scripts/product-name.json` holds today's ones: a finished area may name them. The day a value changes, the same places fail.
 
 A task that finishes an area adds its name to `FINISHED` in `scripts/old-name-list.mjs`, in the same pull request. From then on the old name can't come back there. When all six are in it, the check covers the repo.
+
+## 9. Renaming the repositories
+
+GitHub sends an old address on to the new one, for reading and for `git push`, while nobody makes a repository with the old name ([its page](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository)). A new address doesn't exist before the rename. So **the rename comes first and the texts after it,** and no link is broken at any moment:
+
+1. **Before:** everything is built, joined and green with the old addresses. No release and no CI run is under way.
+2. **The author renames** the product's repository and then the skills' one, by U-59's steps. Every old address goes on working.
+3. **Right after,** the two local clones get the new address, and what GitHub keeps is read back ([docs/releasing.md](../docs/releasing.md#after-the-repositories-are-renamed)).
+4. **Then the new names go in,** in one commit: the two values of §1, `package.json`'s three links, and every text the check names (§8).
+5. **0.25.0's first candidate comes after that commit,** because npm and each brain keep the links of the version they were given.
+
+What was read or tried on 2026-12-28, with a public repository that was renamed long ago (`facebook/jest`):
+
+| What uses the address | After the rename, with the old address |
+|---|---|
+| Web pages: the README, a release, a file, a new issue with its title and text in the link | Works: 301 to the same page, the rest of the link kept |
+| `releases/latest/download/…`, which the install lines use with `curl -L` | Works: 301, then the file |
+| `raw.githubusercontent.com` and `codeload.github.com` | Work, with no redirect. Only `eval/install-0.25` uses the second |
+| `git ls-remote`, `fetch` and `push`, over HTTPS and SSH | Read: tried, works. Push: GitHub's page says it works |
+| `gh` with `--repo <old>`, `gh repo view`, and reads with `gh api` | Work, and answer with the new name |
+| Writing with `gh` to the old address (`gh issue create`, a release) | Not tried. GitHub's API sends a write on too (307), and `gh issue create` finds the repository the same way as the reads |
+| A workflow that uses an action of the renamed repository | **Breaks,** says GitHub's page. No workflow here or in the skills' repository does |
+| A workflow's own run | Takes the name from GitHub (`github.repository`) or from `gh repo view`; none writes it out |
+| npm: the published versions' links | Never change, and are sent on. Publishing is by hand with `npm login`: there is no trusted publisher and no provenance, the two things that npm ties to a repository's address |
+| An installed 0.24.0: the problem report, `gh issue create --repo` in a brain's rules, the guide's links, the extension's release page | They hold the old address and are sent on, for as long as nobody takes the old name |
+| `release.mjs` | Asks GitHub for the product's name. The skills' name comes from §1, and the old one is sent on |
+| The skills' repository: its release check | Works: it takes its name from GitHub and doesn't compare the `source` of a snapshot |
+| The skills' repository: the check of a PR that says `Brain impact: coordinated` | **Refuses the new address** of a product issue or PR, and goes on taking the old one, until `tools/lib/impact.mjs` there takes both |
+
+**What would break the old addresses for good:** a new repository, or a fork, in the author's account with an old name.
