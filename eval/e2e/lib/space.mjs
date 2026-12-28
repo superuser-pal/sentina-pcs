@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { bare } from "../../guard/guard.mjs";
 import { DATABASES } from "../../reference-brain/schema.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -101,6 +102,21 @@ export function runReset({ anchor, token, state, extra = [], timeout = Infinity 
 export function loadState(state) {
   const read = (n) => JSON.parse(readFileSync(join(state, n), "utf8"));
   return { map: read("map.json"), databases: read("databases.json"), root: read("space.json").root };
+}
+
+export const keptIn = (databases, kept) => {
+  const held = new Set(Object.values(kept).filter(Boolean).map(bare));
+  return Object.entries(databases).filter(([, id]) => held.has(bare(id))).map(([key]) => key);
+};
+
+export function loadSetupCopy(folder, kept) {
+  const read = (n) => JSON.parse(readFileSync(join(folder, n), "utf8"));
+  const how = "make it with: node eval/reference-brain/reset.mjs --root <the copy's top page id> --state <a new folder> --find";
+  let copy;
+  try { copy = { root: read("space.json").root, databases: read("databases.json") }; }
+  catch { throw new Error(`refused: ${folder} is not the state folder of a fresh copy of the template (0118 §7); ${how}`); }
+  if (bare(copy.root) === bare(kept.root) || keptIn(copy.databases, kept.databases).length) throw new Error(`refused: ${folder} names the kept test space, where setup-copy proves nothing about a fresh copy; ${how}`);
+  return copy;
 }
 
 export function seedCheck(spaceVersion, seedVersion) {

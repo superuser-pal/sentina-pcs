@@ -34,6 +34,10 @@ function session(text, traceFile, timeoutMs) {
 
 if (given[prompt].startsWith(config.testPrompt)) await scheduleTest(); else await job();
 
+function resultsOf(trace) {
+  return trace.split("\n").map((line) => { try { return JSON.parse(line); } catch { return null; } }).filter((message) => message?.type === "result");
+}
+
 async function scheduleTest() {
   const { code } = await session(given[prompt], config.testTrace, config.timeoutMs);
   process.stdout.write(`${parseClaude(readFileSync(config.testTrace, "utf8")).reply ?? ""}\n`);
@@ -48,7 +52,9 @@ async function job() {
   const { code, timedOut } = await session(given[prompt], config.traceFile, config.timeoutMs);
   const replies = join(folder, "notion", "replies");
   writeFileSync(config.record, JSON.stringify({ command: [config.claude, ...given], folder: dirname(folder), wrote, timed_out: timedOut, replies: existsSync(replies) ? readdirSync(replies) : null }));
-  const { reply, error } = parseClaude(readFileSync(config.traceFile, "utf8"));
-  process.stdout.write(`${error?.startsWith("error_max_budget_usd") ? `Error: Exceeded USD budget (${given[given.indexOf("--max-budget-usd") + 1]})` : reply ?? ""}\n`);
+  const trace = readFileSync(config.traceFile, "utf8");
+  const { reply, error } = parseClaude(trace);
+  if (given.includes("--output-format")) process.stdout.write(`${JSON.stringify(resultsOf(trace))}\n`);
+  else process.stdout.write(`${error?.startsWith("error_max_budget_usd") ? `Error: Exceeded USD budget (${given[given.indexOf("--max-budget-usd") + 1]})` : reply ?? ""}\n`);
   process.exitCode = code;
 }

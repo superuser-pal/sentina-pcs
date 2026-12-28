@@ -451,7 +451,9 @@ test("a write the last run never heard back from is read back before the pull re
   const { dir, run, home } = await brainCopy(context);
   const maria = "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d";
   notion.tracked[maria] = { object: "page", id: maria, last_edited_time: EDITED, in_trash: false, archived: false, parent: { type: "data_source_id", data_source_id: notion.tables.people!.source }, properties: { Name: title("Maria López"), Role: text("rol", "Head of product") } };
-  await mkdir(join(dir, "_runs"), { recursive: true });
+  const earlier = await cli(dir, home, ["sync", "pull", "--output", join(run, "earlier", "snapshot.json")], { UB_TEST_NOTION_API: notion.base });
+  assert.equal(earlier.code, 0, earlier.text);
+  notion.calls.length = 0;
   const lines = [
     { v: 1, write: "w-00000000000000aa", event: "sending", at: "2026-12-10T06:48:10Z", note: "per-3h8w2n6c", database: "people", database_id: DB.people, page_id: maria, action: "update", fields: { Role: { before: "Lead", sent: "Head of product" } }, published: { Role: "Head of product" } },
     { v: 1, write: "w-00000000000000aa", event: "unknown", at: "2026-12-10T06:48:40Z", page_id: maria, status: null },
@@ -465,4 +467,9 @@ test("a write the last run never heard back from is read back before the pull re
   assert.match(await readFile(join(dir, "knowledge", "people", "maria-lopez.md"), "utf8"), /notion_published:[\s\S]*Role: Head of product/);
   const record = (await readFile(join(dir, "_runs", "notion-writes.jsonl"), "utf8")).trim().split("\n").map((line) => JSON.parse(line));
   assert.deepEqual(record.map((line) => line.event), ["sending", "unknown", "settled"]);
+
+  const snapshot = JSON.parse(await readFile(join(run, "pull", "snapshot.json"), "utf8"));
+  assert.ok(Date.parse(snapshot.read_from) > Date.parse(NOW), "the read begins after the second of what the settlement recorded");
+  const planned = await cli(dir, home, ["sync", "plan", "--input", join(run, "pull", "snapshot.json"), "--output", join(run, "pull", "plan.json")], {});
+  assert.equal(planned.code, 0, `the plan is taken at the first try (#856 item 67): ${planned.text}`);
 });

@@ -81,7 +81,7 @@ test("ack refuses a warning that can't be silenced and a key that is no current 
   const sign = await cli(dir, home, ["ack", "agent-sign-in"]);
   assert.equal(sign.json.error.code, "NOT_ACKNOWLEDGEABLE");
   assert.match(sign.json.error.message, /brain status names the command/);
-  assert.doesNotMatch(sign.json.error.message, /schedule token set|codex login/, "the warning names one of three commands, by its cause (CC-726)");
+  assert.doesNotMatch(sign.json.error.message, /schedule token set|codex login/, "with no refused sign-in it names none of the three commands: which one is right depends on the cause (CC-726)");
 
   const unknown = await cli(dir, home, ["ack", "repo-not-found:nothing"]);
   assert.equal(unknown.code, 4);

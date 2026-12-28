@@ -6,6 +6,7 @@ import { holdsWholeText } from "./reflect.ts";
 import { isRecord } from "./input.ts";
 import { noteSizeOver } from "./lint.ts";
 import { modulesOf } from "./modules.ts";
+import { labelsRead, normalName, notionManifest } from "./notion-manifest.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { PASSAGE_REF } from "./selection.ts";
 import { addDays, isoWeek, type WeeklyState } from "./weekly-state.ts";
@@ -162,11 +163,22 @@ function expectations(input: AdditionsInput): Expectation[] {
   return out.sort((a, b) => compareCodePoints(a.due, b.due) || compareCodePoints(a.task, b.task));
 }
 
+export function productDatabases(config: Readonly<Record<string, unknown>>): Set<string> {
+  const notion = isRecord(config.notion) ? config.notion : {};
+  const bound = isRecord(notion.databases) ? Object.values(notion.databases) : [];
+  const tasks = isRecord(notion.tasks) ? [notion.tasks.database] : [];
+  return new Set([...bound, ...tasks].map(pageKey).filter((key) => key !== ""));
+}
+
+function productNames(): Set<string> {
+  const { databases: known, languages } = notionManifest();
+  return new Set(known.flatMap((entry) => languages.flatMap((each) => labelsRead(entry, each))).map(normalName));
+}
+
 function databases(input: AdditionsInput): DatabaseNotice[] {
   if (input.snapshot.notion !== "live" || input.snapshot.databases === undefined) return [];
-  const notion = isRecord(input.config.notion) && isRecord(input.config.notion.databases) ? Object.values(input.config.notion.databases) : [];
-  const tasks = isRecord(input.config.notion) && isRecord(input.config.notion.tasks) ? [input.config.notion.tasks.database] : [];
-  const product = new Set([...notion, ...tasks].map(pageKey).filter((key) => key !== ""));
+  const product = productDatabases(input.config);
+  const names = productNames();
   const registry = Array.isArray(input.config.databases) ? input.config.databases.filter(isRecord).filter((entry) => entry.app === "notion" && typeof entry.id === "string") : [];
   const registered = new Map(registry.map((entry) => [pageKey(entry.id), entry]));
   const places = new Set([
@@ -180,6 +192,7 @@ function databases(input: AdditionsInput): DatabaseNotice[] {
     if (product.has(key)) continue;
     const entry = registered.get(key);
     if (entry?.state === "ignored") continue;
+    if (entry === undefined && names.has(normalName(database.title))) continue;
     if (entry === undefined) out.push({ id: database.id, title: database.title, kind: "unknown" });
     else if (!places.has(pageKey(database.parent))) out.push({ id: database.id, title: database.title, kind: "outside" });
   }

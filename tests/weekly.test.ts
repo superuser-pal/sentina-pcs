@@ -11,7 +11,7 @@ import { area, areaRow, meeting, note, project, projectRow, snapshot, task, worl
 import { runProblemLine, withRunSlot } from "../src/lib/run-slot.ts";
 import { brain } from "./pull-fixture.ts";
 import { weeklyTexts } from "../src/text/weekly.ts";
-import { bodies, configure, decide, handedOver, homeOf, plan, prepare, proposalFiles, prose, readText, record, runWeek, select, tree, weeklyLines, withDatabases, type Judge } from "./weekly-world.ts";
+import { bodies, configure, decide, handedOver, homeOf, plan, prepare, proposalFiles, prose, readText, record, reviewedBefore, runWeek, select, tree, weeklyLines, withDatabases, type Judge } from "./weekly-world.ts";
 
 const NOW = "2026-11-09T08:00:00Z";
 const NEXT = "2026-11-16T08:00:00Z";
@@ -135,8 +135,9 @@ test("busy: one row with Your week and Clean-up, the caps held in priority order
   assert.deepEqual(ours, [], "the files the run wrote lint clean (the synthetic fixtures are not the point here)");
 });
 
-test("quiet: a first run with nothing to say, and a week where every finding was already shown, write nothing", async (context) => {
+test("quiet: a later run with nothing to say, and a week where every finding was already shown, write nothing", async (context) => {
   const empty = await world(context, []);
+  await reviewedBefore(empty);
   const before = await tree(empty);
   const first = await plan(empty, snapshot({ as_of: NOW }), NOW);
   assert.equal(first.code, 0, first.stdout);
@@ -357,7 +358,7 @@ test("a failed scheduled run is the header's line 3", async (context) => {
   assert.ok(line3 !== undefined, header.join("\n"));
   assert.match(line3!, /^Scheduled runs: the catch-up at .+ ran out of time\.$/);
   assert.equal(header.indexOf(line3!), header.findIndex((line) => line.startsWith("Covered: ")) + 1, "line 3 follows the two header lines");
-  assert.match(header.at(-1)!, /^Key layer: \d+ Areas?, \d+ projects?, \d+ (person|people), \d+ rules?, \d+ memor(y|ies)(; .+: say "show my key layer")?\.$/);
+  assert.match(header.at(-1)!, /^Key context: \d+ Areas?, \d+ projects?, \d+ (person|people), \d+ rules?, \d+ memor(y|ies)(; .+: say "show my key context")?\.$/);
 });
 
 test("runProblemLine orders sign-in, problems and missed runs, keeps three parts and counts the rest; withRunSlot only marks the scheduled job's line", () => {
@@ -643,6 +644,7 @@ test("skills you tried to change are named in one line after the waiting line, a
   assert.match(text, /\*\*Waiting for you:\*\*[^\n]*\n\*\*Skills you tried to change:\*\* brain-catch-up \(2 times\), brain-ingest \(once\)\. To keep a change, say \*make brain-catch-up my own\* in Claude Code or Codex\.\n/);
 
   const quiet = await world(context, []);
+  await reviewedBefore(quiet);
   await recordRefusals(quiet, ["brain-ingest"], new Date(NOW));
   assert.equal((await plan(quiet, snapshot({ as_of: NOW }), NOW)).json.data.quiet, true);
 });

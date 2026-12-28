@@ -9,9 +9,12 @@ brain inputs close <input id> --run <ledger id> <one outcome of §5.50.4>
 brain inputs close --rest --run <ledger id> --deferred <budget | question --code LEFT_BY_USER>
 brain inputs finish --run <ledger id> [--failed <step>]…
 brain inputs move <file> [--skipped]
+brain inputs look <folder or file>… [--again]
+brain inputs look --first <file>…
+brain inputs leave <input id>…
 ```
 
-The program, not the agent, lists what a run has to take in, and each input is closed against something the program can see, or set aside with a reason. A catch-up, attended or not, and an ingest run on its own use the same ledger: `list` after the pull, `close` after each input, `finish` before the report. No command calls Notion or an app (0015), and none commits. `move` (0.21.0, §5.50.8) reads the ledger and writes only in the drop folder.
+The program, not the agent, lists what a run has to take in, and each input is closed against something the program can see, or set aside with a reason. A catch-up, attended or not, and an ingest run on its own use the same ledger: `list` after the pull, `close` after each input, `finish` before the report. No command calls Notion or an app (0015), and none commits. `move` (0.21.0, §5.50.8) reads the ledger and writes only in the drop folder. `look` and `leave` (0.25.0, §5.50.9, §5.50.10) come before a ledger: they help you choose which files go in.
 
 `list`, `close` and `finish` are writing commands (cli.md §4.1) and are allowed while a job runs (cli.md §4.2): the ledger is the job's own state, and they write nothing else, except that `list` first adds the `_runs/` line to a `.gitignore` without one, as `sync snapshot` does (§5.14.10).
 
@@ -202,3 +205,56 @@ Moves **one file** of the drop folder to the folder's `processed/`, once the bra
 **Run again.** A file that isn't in the queue, with one of its name in the place it would go to, gives `moved: false` and changes nothing. So does a path in that place itself. It says only that the name is there: after a move to `invoice-2.pdf`, a second run names `invoice.pdf`.
 
 `data` = `{ "moved": true, "to": "processed/invoice-2.pdf" }`, `to` relative to the drop folder, with forward slashes. Nothing is logged, and the ledger isn't written. A source or a note with `reach: local` (eligibility.md §18) counts as taken in like any other: the move stays on this computer.
+
+#### 5.50.9 `inputs look`: what a folder holds, before anything is read (0.25.0, CC-610)
+
+What the three piles of [capture-and-review.md](../capture-and-review.md) §19.2 are made from, under the limits of its §19.1. It reads only, in a session: while a scheduled job runs it is `NOT_IN_A_JOB`. It never moves, changes, deletes or downloads a file, and it calls no app. It takes folders, files, or both; a path is absolute, starts with `~/`, or is relative to the current folder.
+
+**The list.** `data` = `{ "from", "files", "not_here", "in_brain", "left_before", "more", "links", "not_opened" }`:
+
+| Key | Holds |
+|---|---|
+| `from` | the folder, when one folder was given; each path below is then relative to it, with forward slashes. Otherwise `null`, and each path is absolute |
+| `files` | the files to sort, newest first, at most 200: `{ "id", "path", "size", "modified" }`, and only when they apply the keys below. `id` is the input's id (§5.50.2) |
+| `not_here` | the files known by their name only: they are not on this computer (a cloud folder keeps them elsewhere), or they didn't answer. Nothing opened them |
+| `in_brain` | how many were left out of the list because the brain has their bytes: a source has the key, or a `meeting-file` log line has the hash |
+| `left_before` | how many were left out of the list because you left them out before (§5.50.10). `--again` lists them, each with `left_before: true` |
+| `more` | how many more files there are to sort: settle these first, then look again |
+| `links` | how many links were met; a link inside the folder isn't followed |
+| `not_opened` | folders whose files aren't listed: `{ "path", "why" }`, `repo` (a folder with a `.git` of its own: link it instead, §5.16) or `not-allowed` or `unreadable` |
+
+| Key of a file | When |
+|---|---|
+| `same_as` | it has the same bytes as another file, the original, which is the one with the shorter name. Such a file has no `id`: it goes the way of its original |
+| `older_than`, `sure` | the name says that it is an earlier version of that file (below) |
+| `cannot_read` | `true`: ingest has no way to read this kind of file, such as an archive or a video |
+| `left_before` | `true`, only with `--again` |
+
+- **Subfolders are read too,** hidden files and folders aren't. More than 20,000 files → `INPUT_INVALID`: name a smaller folder. The program compares the bytes of the 1,000 newest; the others count in `more`.
+- **Not on this computer:** a file with a size and nothing stored on the disk, on macOS and Windows, or iCloud's own stand-in (`.name.pdf.icloud`, listed as `name.pdf`). On Windows a file under 1 KB can be stored inside the folder's own record, so it isn't judged this way.
+- **Versions** are read from the names, never from the text, among the files of one folder. A name without its marks (`v2`, `version 2`, `rev 3`, `final`, `draft`, `borrador`, `old`, `antiguo`, `copy`, `copia`, `(1)`), its extension, capitals, accents and separators is the document; two files with one such name are versions of it. A date isn't a mark: `minutes 2026-03` and `minutes 2026-04` are two documents. `older_than` names the newest one: by its mark (old, draft, none, its number, final), then by its date. `sure` is `true` only when the mark and the date agree and both files are of one kind. Otherwise it is a question, not an answer.
+- **A folder that doesn't answer,** by the limit of §5.50.2 → `FOLDER_NO_ANSWER`. One that isn't there or that the computer refuses to open → `INPUT_UNREADABLE`. A folder inside the brain → `INPUT_INVALID`.
+
+**The first part.** `--first`, for at most 10 files a call, gives `data` = `{ "files": [ { "path", "text", "cut" } ] }`: the first 2,000 characters of the file's text, blank ones at its start left out, and `cut`, whether there is more. It has no option for more, or for another part. When there is no text, `text` is `null` and `why` says so:
+
+| `why` | When |
+|---|---|
+| `secret` | a key or a token of §5.45.1 is in the first part. The program reads 1,000 characters further, so that one cut in two at the end is seen, and it reads the text without the `\` that a conversion adds before `_`. The reply never names the value |
+| `no-text` | an image, a scan with no text in it, or a file that isn't text |
+| `cannot-read` | a kind ingest can't read, or a file that is damaged or refused |
+| `no-converter` | it needs MarkItDown, which isn't installed |
+| `not-here` | the file isn't on this computer |
+| `no-answer` | reading it took longer than the limit |
+
+A `.txt`, `.md`, `.csv`, `.vtt` or `.srt` file is read only as far as it is needed. Any other kind is converted whole by MarkItDown on this computer; the program keeps no text and hands on only the first part.
+
+Errors: `USAGE`, `INPUT_UNREADABLE`, `INPUT_INVALID`, `FOLDER_NO_ANSWER`, `NOT_IN_A_JOB`. The same on macOS and Windows.
+
+#### 5.50.10 `inputs leave`: what you left out isn't proposed again (0.25.0, CC-610)
+
+Records the files you left out, by the `id` that `look` gave, after your yes to the piles. It writes one line in the log, `left-out - "" ids=<id>,<id>`, and nothing else: no name, path or text. The skill commits it. It is a governing command (cli.md §4.2), since it is your choice of what comes in.
+
+- **A file is known by its bytes.** Renamed or moved, it stays left out; changed, it is another file and is proposed. On your other computers it is left out too, once the brain is there.
+- **It hides a file from `look`, and from nothing else.** `look --again` lists it, and a file you name goes in like any other.
+- An id already left out isn't written twice. `data` = `{ "left": <n>, "already": <n> }`. An argument that isn't an input id → `USAGE`.
+- **A file with no `id`** (a copy, or one that isn't on this computer) can't be recorded: the copy goes with its original, and the other is listed by name each time.

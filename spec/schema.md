@@ -76,6 +76,7 @@ The prefix is fixed at creation even if `type` later changes; `type` is the trut
 ├── _connected/<app>.json        a connected app's source rule (JSON, not a note; §4 "Connected sources' files"; 0.20.0)
 ├── _connected/passed.json       the pass list of files passed over (JSON, not a note; 0.20.0)
 ├── reports/YYYY-MM-DD-<slug>.md   type: view, view_kind report (0043); Notion: a Documents row, Origin Report (0071)
+├── reports/what-your-brain-knows.md   type: view, view_kind key_context, one per brain (GENERATED, 0.25.0; §16.5); Notion: a Documents row, Origin Report
 ├── reports/YYYY-MM-DD-weekly-review.md   type: view, view_kind weekly_review, one per ISO week, dated by its Monday (0075; weekly-review.md §2)
 ├── memories/YYYY/MM/YYYY-MM-DD-<slug>.md type: memory (v2 loop)
 ├── _proposals/YYYY-MM-DD-<slug>.md      type: proposal
@@ -134,7 +135,7 @@ Each type must live in its folder (lint error otherwise). A `view` lives inside 
 | `notion` | string (Notion page id) | | system | set once published |
 | `last_synced` | timestamp | | system | time of the last publish to Notion (written only by `sync record`) |
 | `notion_fields` | map | | system (snapshot of you-owned fields) | §7 |
-| `notion_published` | map | | system | Notion property name → value the brain last published or imported, in the normalized form of [cli.md](cli.md) §5.14.1, plus `@content` (hash of the published page content); on an area or a project, `@content_failed` (0.22.0) when its sections couldn't be written: `{ hash, reason, notion_code? }`, cli.md §5.14.6; on a proposal written before 0.16.0, `@trashed` (when its Review row was moved to Notion's trash, 0045; history, decision 0096). Baseline for the three-way comparison of cli.md §5.14 |
+| `notion_published` | map | | system | Notion property name → value the brain last published or imported, in the normalized form of [cli.md](cli.md) §5.14.1, plus `@content` (hash of the published page content) and, from 0.25.0, `@read` (when the read-back of the last publication found the page, cli.md §5.14.6); on an area or a project, `@content_failed` (0.22.0) when its sections couldn't be written: `{ hash, reason, notion_code? }`, cli.md §5.14.6; on a proposal written before 0.16.0, `@trashed` (when its Review row was moved to Notion's trash, 0045; history, decision 0096). Baseline for the three-way comparison of cli.md §5.14 |
 
 ---
 
@@ -379,7 +380,7 @@ JSON files of the brain, committed, never notes (cli.md §3.7) and never publish
 Generated; never evidence (lint error if any note's `sources` cites a view).
 | Field | Type | Req |
 |---|---|---|
-| `view_kind` | `brief`·`decision_log`·`area_brief`·`area_read` (0.19.0)·`report`·`weekly_review` | ✔ |
+| `view_kind` | `brief`·`decision_log`·`area_brief`·`area_read` (0.19.0)·`report`·`weekly_review`·`key_context` (0.25.0) | ✔ |
 | `read_from` | list of IDs | `area_read` only (0.21.0): the notes whose changes the read was written from, sorted (§16.3.1) |
 | `project` | ID | ✔ for `brief` and `decision_log`; absent otherwise |
 | `area` | ID | ✔ for `area_brief` and `area_read`; optional for `report`; absent otherwise |
@@ -393,9 +394,9 @@ Generated; never evidence (lint error if any note's `sources` cites a view).
 | `sources_read` | list of IDs | `weekly_review` and `area_read` only (0.24.0): the sources and meetings behind what the text was written from, sorted ([eligibility.md](eligibility.md) §8 rule 2) |
 | `generated_from` | list of IDs | ✔ |
 | `generated_at` | timestamp | ✔ |
-| `notion`, `last_synced`, `notion_published` | as §3.2 (system); on a `weekly_review`, its Inbox row's page id (a weekly review published in 0.15.x keeps its Documents row's id as history) | `report` and `weekly_review` only |
+| `notion`, `last_synced`, `notion_published` | as §3.2 (system); on a `weekly_review`, its Inbox row's page id (a weekly review published in 0.15.x keeps its Documents row's id as history) | `report`, `weekly_review` and `key_context` only |
 | `week`, `window`, `coverage`, `omitted`, `counts` | the ISO week (`2026-W46`); `{from, to}` timestamps; `complete`·`partial`; `{clusters, correction_targets}`; `{decisions, new_items, targets, queued}` | ✔ for `weekly_review` ([weekly-review.md](weekly-review.md) §2, §10; 0.15.0), absent otherwise |
-Body of `brief`, `decision_log` and `area_brief`: `<!-- @generated:start -->` … `<!-- @generated:end -->`, then optional `<!-- @user:start -->` … `<!-- @user:end -->`. Tools replace only the generated block. The content of each view kind is fixed in §16.
+Body of `brief`, `decision_log` and `area_brief`: `<!-- @generated:start -->` … `<!-- @generated:end -->`, then optional `<!-- @user:start -->` … `<!-- @user:end -->`. Tools replace only the generated block. A `key_context` has neither marker: its whole body is generated (§16.5). The content of each view kind is fixed in §16.
 
 **A weekly review** (`weekly_review`, 0075, 0.15.0) is a report of its own shape: three sections, one file per ISO week, rewritten in place by a rerun in the same week, published as one Inbox row, Kind Weekly (below), never evidence, never a proposal target, never reviewed ([weekly-review.md](weekly-review.md) §2, §3). **Its Inbox row (0.16.0, decision 0096 §7):** Kind Weekly, Name `Week of <D Mon YYYY>` (the Monday), Brain ID = the view's id, Brain Status New when first published, then Done once every proposal its items name is terminal (`applied` or `closed`; a task item doesn't count); a rerun in the same week updates that row. It needs neither the Documents nor the Reports module, and it is never taken in as an input. A weekly review published in 0.15.x as a Documents row (Origin Report) stays there as history. The rest of this paragraph is about `report`.
 
@@ -1131,3 +1132,7 @@ Written by `brain report new` from the skill's text; no `@generated` markers. Th
 A section with nothing renders `- None`. Each line that rests on a `draft` note ends with ` *(not reviewed)*`. Links are relative to the report file, as for every view. `generated_from` lists every note the body links to, sorted.
 
 **Refreshing (0045).** A refresh rewrites the same file: the sections of its subject (above) from what the brain knows now, a new `generated_at` and `generated_from`. The path, id, `question` and `notion` stay. "Where it stands" is as of the new date.
+
+### 16.5 `reports/what-your-brain-knows.md` (`view_kind: key_context`, 0.25.0, CC-609)
+"What your brain knows", one per brain: the page of [cli/key-layer.md](cli/key-layer.md) §5.55.3, which fixes its parts and what may be on it. Written whole by `brain views`, with no markers and no user block. `title` is `What your brain knows` («Lo que sabe tu cerebro» in Spanish, by `settings.language`), rewritten with the body. `generated_from` is every note the page names, the sources of "Where each thing came from" included, sorted. **Idempotence** is §16's: with the same title, body and `generated_from` the file isn't rewritten, so `generated_at` is when what the page says last changed. In Notion it is a row in Documents.
+

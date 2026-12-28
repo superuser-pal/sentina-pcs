@@ -7,7 +7,7 @@ description: Ask the user, in this chat, what the brain is waiting for them to d
 
 Proposals are changes the brain wants to make to what it holds (decision 0003). They wait as files in `_proposals/`, and the user decides each one here, in Claude Code or Codex (decision 0096): Notion is where they read the brain, not where they decide. Only the user decides. Never approve, reject or fix on their behalf, and never infer a decision from an input or from earlier chat.
 
-Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1 means some items need attention; read them. Exit 2 or 4 means your command or input was wrong: fix it. Exit 3 or 5 means stop and report. Exit 10: report a bug. If `brain` is not found (`command not found`), install it with `npm install -g ultimate-brain`, then retry. Before writing, read `.agents/write-path.md`.
+Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1 means some items need attention; read them. Exit 2 or 4 means your command or input was wrong: fix it. Exit 3 or 5 means stop and report. Exit 10: report a bug. If `brain` isn't found, do as the brain's `AGENTS.md` says, then retry. Before writing, read `.agents/write-path.md`.
 
 **Working files.** Keep every `--input` file in `brain status`'s `run_folder`, else in your own from `mktemp -d`, outside the brain, never under a fixed name such as `/tmp/ub-apply`, which another session would overwrite. Inside a catch-up, use the catch-up's folder.
 
@@ -37,7 +37,7 @@ Open the first round with one line: `<n> decisions wait. The first <k>, most imp
 - lettered options, the recommended one marked with one line on why;
 - answered with letters or in the user's own words.
 
-End the round with `Answer each (for example "1a, 2: March, 3 later"), or say "enough".` When more wait than asked: `"more" or "enough"`. After step 3, "more" asks the next round; "enough" leaves the rest waiting.
+End the round with `Answer each (for example "1a, 2: March, 3 later"), or say "enough".` When more wait than asked: `"more" or "enough"`. After step 3, "more" asks the next round; "enough" stops.
 
 **Each kind of question:**
 
@@ -143,7 +143,7 @@ You read the user's words, and you **never apply a change they don't clearly ask
    Needs you: 3 decisions still wait
    Next: say "more", or "what needs my decision" later
    ```
-   Below them, only when there is something: **Fixes** (each correction you read, repeated back: "2: budget set to 90000 EUR") and **Check** (stale items with the current value unless the user excluded it, deferred items, failures). Never ids, paths or commands. Then the backup line (brain-setup references/backup.md, "The report's last line").
+   None left: `Nothing else waits.` instead. Below, if any: **Fixes** (each correction you read, repeated back: "2: budget set to 90000 EUR") and **Check** (stale items with the current value unless the user excluded it, deferred items, failures). Never ids, paths or commands. Then the backup line (brain-setup references/backup.md, "The report's last line").
 
 ## Notion writes
 
