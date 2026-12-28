@@ -15,7 +15,7 @@ export const AREAS = [
   { name: "record", task: "none", paths: ["decisions/", "build/", "synthesis/", "reviews/", "sources/", "CHANGELOG.md"] },
 ];
 
-export const FINISHED = ["program", "guides", "skills", "notion", "readme"];
+export const FINISHED = ["program", "guides", "skills", "notion", "readme", "tests"];
 
 const ADDRESSES = [
   { id: "repository-link", value: "repository", text: /(?:github(?:\\)?\.com(?:\\)?[/:](?:[^\s/]+|\[\^\/(?:\\s)?\]\+)\/|(?:superuser-pal|<owner>|example)\/)ultimate-brain(?!-skills)/g, reason: "the product's repository; GitHub sends an old link on while nobody takes the old name" },
@@ -79,6 +79,25 @@ export const STAYS = [
   { id: "scratch-folder", text: /mkdtemp(?:Sync)?\(join\(tmpdir\(\), "ultimate-brain-|"Claude Extensions", "ultimate brain"/g, reason: "a temporary folder of a script or a test; nobody reads its name" },
   { id: "own-checkout", text: /~\/GitHub\/ultimate-brain(?:-skills)?/g, reason: "the author's own folder: a repository renamed on GitHub leaves it as it is" },
   { id: "import-record", text: /"repository": "https:\/\/github\.com\/superuser-pal\/ultimate-brain-skills"/g, files: ["skills-provenance/import.json"], reason: "the record of where the skills were taken from, at that commit", readBy: ["skills-provenance/import.json"] },
+  { id: "hook-of-0-24-0", text: /npm install -g ultimate-brain(?=(?:, then| y luego) brain upgrade)/g, files: ["tests/fixtures/earlier-hooks/0.24.0-en", "tests/fixtures/earlier-hooks/0.24.0-es", "tests/text-access.test.ts"], reason: "the pre-commit hook as 0.24.0 wrote it: an upgrade has to know it for the product's own, letter by letter" },
+  { id: "first-skills-in-tests", text: /\bname = "ultimate-brain"(?=[,;]\s*(?:manifest\.)?version = "0\.9\.)|npmjs\.com\/package\/ultimate-brain(?=" \})|skills ultimate-brain(?= 0\.9\.0")/g, files: ["tests/fixtures/github-mock.mjs", "tests/skills-upgrade.test.ts"], reason: "the set of skills of before 0.9.2, which had the package's name and npm's address in its manifest: a brain of then still holds it" },
+  { id: "pinned-range-in-tests", text: /need ultimate-brain(?= >=0\.9\.0 <0\.10\.0;)/g, files: ["tests/skills-lint.test.ts", "tests/skills-pin.test.ts"], reason: "the program that skills of 0.9 ask for: every version in that range is only under the old package's name" },
+  { id: "skills-release-of-0-23-0", text: /Product: ultimate-brain(?= 0\.23\.0-rc\.1 at)|packageName: "ultimate-brain"(?=,\s+async publicTag)/g, files: ["tests/skills-release.test.mjs"], reason: "the record of a release of 0.23.0-rc.1, and the package npm has that version under" },
+  { id: "published-0-12-0", text: /"ultimate-brain-published"|ultimate-brain[-@](?=\$\{VERSION\})/g, files: ["tests/upgrade-0-12-fixture.ts"], reason: "the published 0.12.0, which the test takes from npm and checks by its hash, and the folder it keeps it in" },
+  { id: "result-of-0-13-0", text: /ultimate-brain-0(?:\\\\)?\.13(?:\\\\)?\.0(?:\\\\)?\.tgz/g, files: ["tests/native-run.test.mjs"], reason: "the file of 0.13.0 in a result of that version" },
+  { id: "old-second-command", text: /program\(bin, "ultimate-brain", "installed"\)/g, files: ["tests/scripts-touched.test.mjs"], reason: "the old package's second command: a computer that still has it installed must not run it in a test" },
+  { id: "last-old-version-in-its-test", text: /\["ultimate-brain"(?=, "0\.25\.0", undefined)|\{ "ultimate-brain"(?=: "bin\/brain\.js")|\/\^Ultimate Brain(?= is now called)|\\nUltimate Brain(?= ahora se llama)/g, files: ["tests/product-name.test.ts"], reason: "the last version of the old package: its name, its command and what it says" },
+  { id: "move-lines-in-tests", text: /npm uninstall -g ultimate-brain(?=\\n(?:npm install -g [a-z]|\/bin\/bash |\)\?npm install -g ))|text\.includes\("npm uninstall -g ultimate-brain"\)|npm install -g ultimate-brain(?=@0\\\.16\\n)/g, files: ["tests/product-name.test.ts", "tests/knowledge-retired.test.ts"], reason: "the lines that take the old package out before the new one, or go back to 0.16: the tests hold them word for word" },
+  { id: "old-top-page-in-tests", text: /"Ultimate Brain"(?= in one from before 0\\?\.25\\?\.0)|«Ultimate Brain»(?= si la plantilla era la inglesa)/g, files: ["tests/product-name.test.ts", "tests/notion-token.test.ts"], reason: "the title of a space's top page from before 0.25.0, in the message that says which page to share" },
+  { id: "old-report-title-in-tests", text: /["`]Ultimate Brain (?:problem|setup) report["`]/g, files: ["tests/problem-report.test.ts"], reason: "the title of a report from before 0.25.0, which has to pass as it is" },
+  { id: "token-label-in-tests", text: /\|Brain Data\|Ultimate Brain(?=\|)/g, files: ["tests/text-access.test.ts"], reason: "a word each language has to keep when the other has it: the title of a saved token still holds it" },
+  { id: "released-migration-in-tests", text: /my helper for the Ultimate Brain workspace(?=\\\.")/g, files: ["tests/notion-brain-assistant-name.test.ts"], reason: "the text of migration 0030, which is released and quotes what a page held" },
+  { id: "text-to-replace-in-tests", text: /\{ before: "Ultimate Brain"(?=, after: )|, \/Ultimate Brain(?=\|(?:Segundo Cerebro\|)?habilidad\/)|\bbefore\.(?:includes|replace)\("Ultimate Brain"/g, files: ["tests/notion-migration-0035.test.ts"], reason: "the migration that writes the new name: the test reads the old one before it and finds none after it" },
+  { id: "tasks-folder-in-tests", text: /join\(local, "ultimate-brain", "tasks"\)/g, files: ["tests/installer.test.mjs"], reason: "Windows' copies of the tasks, which stay outside the folder of the install" },
+  { id: "server-name-in-tests", text: /serverInfo"\]\.name, "ultimate-brain"/g, files: ["tests/mcp-protocol.test.ts"], reason: "the local server's name for programs, which stays" },
+  { id: "run-folder-in-tests", text: /join\(base, `ultimate-brain-\$\{id\}`, "files"\)/g, files: ["tests/saved-replies-world.ts"], reason: "the folder a scheduled run works in, which the guard knows by name" },
+  { id: "job-record-in-tests", text: /`ultimate-brain:(?=\$\{JSON\.stringify\(\{ brain: )/g, files: ["tests/schedule.test.ts"], reason: "the mark before what a scheduled job says about itself" },
+  { id: "retired-plugin-in-tests", text: /"extraKnownMarketplaces": \{"ultimate-brain"(?=: true\})/g, files: ["tests/upgrade.test.ts"], reason: "the plugin of before 0.2.3 in a user's settings, which an upgrade takes out" },
   ...addressesThatStay(NAMES),
 ];
 

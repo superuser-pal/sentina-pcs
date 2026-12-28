@@ -55,8 +55,8 @@ const hookArgs = (limits: ReturnType<typeof limitsFor>) => limits.hooks!.PostToo
 
 test("limits.json carries the reply hook in exec form, the same on macOS and Windows, beside the save rule (CC-636)", () => {
   const cases = [
-    { files: "/private/var/folders/x/T/ultimate-brain-run-a1b2c3d4/files", node: "/usr/local/bin/node", script: "/usr/local/lib/node_modules/ultimate-brain/bin/brain.js", rule: "Edit(//private/var/folders/x/T/ultimate-brain-run-a1b2c3d4/files/**)", into: "/private/var/folders/x/T/ultimate-brain-run-a1b2c3d4/files/notion/replies" },
-    { files: "C:\\Users\\jo doe (work)\\AppData\\Local\\Temp\\ultimate-brain-run-a1b2c3d4\\files", node: "C:\\Program Files\\nodejs\\node.exe", script: "C:\\Users\\jo doe (work)\\AppData\\Roaming\\npm\\node_modules\\ultimate-brain\\bin\\brain.js", rule: "Edit(//c/Users/jo doe (work)/AppData/Local/Temp/ultimate-brain-run-a1b2c3d4/files/**)", into: "C:\\Users\\jo doe (work)\\AppData\\Local\\Temp\\ultimate-brain-run-a1b2c3d4\\files\\notion\\replies" },
+    { files: "/private/var/folders/x/T/ultimate-brain-run-a1b2c3d4/files", node: "/usr/local/bin/node", script: "/usr/local/lib/node_modules/sentina-pcs/bin/brain.js", rule: "Edit(//private/var/folders/x/T/ultimate-brain-run-a1b2c3d4/files/**)", into: "/private/var/folders/x/T/ultimate-brain-run-a1b2c3d4/files/notion/replies" },
+    { files: "C:\\Users\\jo doe (work)\\AppData\\Local\\Temp\\ultimate-brain-run-a1b2c3d4\\files", node: "C:\\Program Files\\nodejs\\node.exe", script: "C:\\Users\\jo doe (work)\\AppData\\Roaming\\npm\\node_modules\\sentina-pcs\\bin\\brain.js", rule: "Edit(//c/Users/jo doe (work)/AppData/Local/Temp/ultimate-brain-run-a1b2c3d4/files/**)", into: "C:\\Users\\jo doe (work)\\AppData\\Local\\Temp\\ultimate-brain-run-a1b2c3d4\\files\\notion\\replies" },
   ];
   for (const { files, node, script, rule, into } of cases) {
     assert.deepEqual(limitsFor(files, { node, script }), {
