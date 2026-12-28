@@ -1100,7 +1100,7 @@ brain upgrade
 ```
 
 - **Between the first line and the second there is no `brain` command.** A scheduled run fails then, and a save in your brain is stopped. The second line brings it back.
-- **Every computer that has your brain needs its own three lines.** On one that is already up to date, or whose brain came upgraded from another computer, the last line changes nothing in your notes.
+- **Every computer that has your brain needs its own three lines.** When another computer already upgraded the brain, the last line changes none of its files.
 
 **The same three lines repair each of these,** which you may see on a computer that hasn't moved yet:
 

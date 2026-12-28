@@ -310,7 +310,7 @@ gh release create v0.25.0 sentina-pcs-0.25.0.mcpb --verify-tag --title 0.25.0 --
 
 For a candidate, add `--prerelease`. `npm run test:package`, which `release.mjs` and CI run on Ubuntu and Windows, has already built the same file, unpacked it and started it with no `brain` on PATH.
 
-**The first publish of `sentina-pcs`,** 0.25.0's first candidate. Right after it, look at the package's tags:
+**The first publish of `sentina-pcs`,** 0.25.0's first candidate. **Before it,** the public skills repository's `main` must hold the PR that takes `sentina-pcs` in a tag's message (U-56): without it, that repository's check refuses the tag. **Right after it,** look at the package's tags:
 
 ```sh
 npm view sentina-pcs dist-tags
@@ -441,7 +441,7 @@ The brain skills are written in this repo's `brain/<name>/` (decision 0168), wit
 - **A skill change** is one product PR: edit `brain/<name>/` (and the spec and CLI it needs), stage it, run `npm run skills`, and commit `.agents/skills/` with it. The copy is `ultimate-brain-skills 0.0.0-local`, for source checkouts and tests only. When it raises an operation's word count, run `node scripts/word-budget.mjs update` and name the reason in the PR (0139 §2). When it needs a new CLI interface, moves `snapshot.config.json`'s range, or renames or retires a skill, the PR says so.
 - **The range:** `snapshot.config.json`'s `cli` must admit the release being cut and its candidates; move it in the PR that needs it, never just to run tests.
 - **An edited copy** fails the check with its reason; rebuild it with `npm run skills`, or restore it with `git checkout -- .agents/skills` and `git clean -fdx .agents/skills`.
-- **The public repository** ultimate-brain-skills keeps the general skills and its upstream sync; the copy each product release publishes is at its `brain-v` tag and in that release's asset (§10.6, §10.7). Only the tag is pushed, so the `brain/` on that repository's `main` may be older: never read it as the current skills. Never open a PR there for a brain skill.
+- **The public repository** ultimate-brain-skills holds the copy each product release publishes, at its `brain-v` tag and in that release's asset (§10.6, §10.7), with the tools that check it and the credits. From 0.25.0 Matt Pocock's general skills and their daily sync are gone from it (§10.5). Only the tag is pushed, so the `brain/` on that repository's `main` may be older: never read it as the current skills. Never open a PR there for a brain skill.
 
 ## What the scripts rely on
 

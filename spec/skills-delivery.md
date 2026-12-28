@@ -14,7 +14,7 @@ How this file fits: [cli.md](cli.md) §5.28 holds the CLI rules every command fo
 5. The CLI never installs general skills. They float globally and are never pinned. (§4)
 6. The assessed revision and the classified changes live in the one open integration issue, in a machine-readable block, so the daily check writes no commits. (§11; retired by CC-668 and CC-671)
 7. Until CC-105, the package keeps building its snapshot from the product's `skills/` folder, under the snapshot name `ultimate-brain`. (§9)
-8. The fork keeps merge commits only and keeps its own `.github/` on every upstream merge, so the upstream base stays an ancestor and upstream workflows never run in the fork. (§10.5)
+8. The fork keeps merge commits only and keeps its own `.github/` on every upstream merge, so the upstream base stays an ancestor and upstream workflows never run in the fork. (§10.5; the upstream merges are retired in 0.25.0)
 
 The user chose two more on 2026-11-05 (CC-134):
 9. `brain link` installs brain-workflow and brain-workflow-adopt next to brain-query, pinned to the brain's version, so they reach any folder the brain links (CC-107's finding 9). (§9.7)
@@ -25,7 +25,7 @@ The user chose two more on 2026-11-05 (CC-134):
 ## 1. Terms
 
 - **Operational skill:** a skill that operates a brain (`brain-*`). It is pinned per brain. Product-owned once installed.
-- **General skill:** any other skill in the fork (engineering, writing, workflows). Installed globally by the user and released independently. Never pinned, never written by the CLI.
+- **General skill:** any other skill (engineering, writing, workflows). Installed globally by the user and released independently; the fork held Matt Pocock's until 0.25.0 (§10.5). Never pinned, never written by the CLI.
 - **Snapshot:** an immutable, released set of operational skills plus its manifest, `snapshot.json` (§2).
 - **Pin:** the snapshot a brain uses, recorded in `skills.lock.json` (§3) and installed in the brain's `.agents/skills/` and `.claude/skills/` (the **two trees**).
 - **Package snapshot:** the snapshot the installed npm package ships, at `<package root>/.agents/skills/` (cli.md §5.15 defines the package root).
@@ -152,9 +152,9 @@ The **invalid reason** is one of `not a file`, `unreadable`, `not JSON`, `schema
 
 | | Operational | General |
 |---|---|---|
-| Source | the fork's `brain/` folder (from CC-105, §9.1; in phase A the product's `skills/`) | every other skill folder in the fork |
-| Released as | a snapshot (§2), tag `brain-v<version>` | the fork's own tags, outside this contract |
-| Installed by | `brain init` / `brain upgrade` into the brain; `brain link` (only `targets` with `linked_repo`) into a linked repo or folder | the user, by the fork's install instructions, into `~/.claude/skills/` and `~/.agents/skills/` |
+| Source | the fork's `brain/` folder (from CC-105, §9.1; in phase A the product's `skills/`) | any other repository; until 0.25.0, also the other skill folders in the fork (§10.5) |
+| Released as | a snapshot (§2), tag `brain-v<version>` | its own repository's releases, outside this contract |
+| Installed by | `brain init` / `brain upgrade` into the brain; `brain link` (only `targets` with `linked_repo`) into a linked repo or folder | the user, by that repository's instructions, into `~/.claude/skills/` and `~/.agents/skills/` |
 | Pinned | per brain, by `skills.lock.json` | never |
 | Updated by | `brain upgrade` only | the user, any time |
 
@@ -595,7 +595,7 @@ The changes it carries, from `git log --format='%h %s' 458a94e..<P> -- skills/` 
 
 ### 9.12 Product-owned operational skills (from CC-642)
 
-**Source and first build.** The product owns `brain/<name>/` and `snapshot.config.json`. CC-642 imports both from the exact fork commit named by the last vendored snapshot, with the attribution needed for the same top-level `LICENSE` and `NOTICE.md` and each skill's own upstream licence. Build once from the untouched import and compare with the last shipped snapshot. Every skill path and byte, `linked_repo` target and §2.2 integrity must match. Carry the imported upstream revision as the provenance of any upstream-derived text being shipped. Advance that revision only when a product PR takes and attributes newer upstream text. An upstream sync in the public repository does not change it.
+**Source and first build.** The product owns `brain/<name>/` and `snapshot.config.json`. CC-642 imports both from the exact fork commit named by the last vendored snapshot, with the attribution needed for the same top-level `LICENSE` and `NOTICE.md` and each skill's own upstream licence. Build once from the untouched import and compare with the last shipped snapshot. Every skill path and byte, `linked_repo` target and §2.2 integrity must match. Carry the imported upstream revision as the provenance of any upstream-derived text being shipped. Advance that revision only when a product PR takes and attributes newer upstream text. Nothing in the public repository changes it.
 
 **One product PR per change.** Edit the skill source and, when needed, the CLI contract, implementation, tests and config in the same product PR. Regenerate the committed `.agents/skills/` copy with the product builder, update the existing word-budget baseline when the budget check requires it, and record compatibility impact in the product PR when the change adds a dependency on a CLI interface, moves the declared range, or renames or retires a skill. Retain the operational-skill style, name, snapshot and leak checks from §10.3. As part of the name check, test operational names against the public repository's general skills during the handoff and when names change. There is one product review path under the current review rules (§9.5's fork PR, fork tag, vendoring and combined fork-diff review end with CC-642).
 
@@ -608,7 +608,7 @@ The changes it carries, from `git log --format='%h %s' 458a94e..<P> -- skills/` 
 
 Development copies are for source checkouts and tests. They cannot be released or installed over an existing published pin under §6.3. Test that upgrade path with a release-shaped fixture or a published candidate. At the move, preserve the original config for the import proof, then ensure the chosen range admits 0.23.0 and its candidates before CC-642 merges. A stable product release must ship a stable skills version.
 
-**Release gate.** Validate the generated folder and its compatibility before any external write. Prepare one snapshot for the product tag, the npm package and the public asset (§10.6). Compare the manifest and all extracted files across them and record the shipped version and integrity in the existing `Skills:` changelog line (§11.1). The old online vendoring check and separate fork integration gate (§11, retired) do not run for this path. Product PRs now carry the relevant operational compatibility work. During cutover, review and disposition any outstanding operational entries in the integration issue before retiring the product workflow. General skills and upstream-only work continue in the public repository.
+**Release gate.** Validate the generated folder and its compatibility before any external write. Prepare one snapshot for the product tag, the npm package and the public asset (§10.6). Compare the manifest and all extracted files across them and record the shipped version and integrity in the existing `Skills:` changelog line (§11.1). The old online vendoring check and separate fork integration gate (§11, retired) do not run for this path. Product PRs now carry the relevant operational compatibility work. During cutover, review and disposition any outstanding operational entries in the integration issue before retiring the product workflow. General skills and upstream-only work stayed in the public repository until 0.25.0 (§10.5).
 
 **Installed brains.** Keep format 1, the name `ultimate-brain-skills`, and the §2.2 integrity calculation. Version, range and source can change between releases even when file integrity is the same. Never change any manifest field of a released version. Continue to install through the current `init`, `link` and `upgrade` paths, preserve personal overrides, and use §8's rollback to restore the previous lock and files with the previous CLI. No additional setup, agent plugin or Notion change follows from this move.
 
@@ -668,13 +668,12 @@ Where it runs: `npm test` (its `pretest`) and `npm run build` (so `prepack`) wit
 
 - **`LICENSE`:** upstream's licence file, kept verbatim with its copyright line, plus a line for the fork's own additions.
 - **`NOTICE.md`:** the upstream repository URL, a statement that the fork is derived from it, and the rule below for telling local additions from upstream content.
-- **`upstream.json`:** `{ "repository": "https://github.com/mattpocock/skills", "commit": "<40 hex>" }`, the upstream commit last merged. Initially it is `a496f5513d4a4cf889bc48e189e579f4b0bdf6aa`, the base CC-97's inventory compared against (the user's choice, 2026-11-03); the first upstream-sync run then proposes the upstream commits after it. Only an upstream-sync PR changes it (§10.5).
+- **`upstream.json`:** `{ "repository": "https://github.com/mattpocock/skills", "commit": "<40 hex>" }`, the upstream commit last merged. Initially it is `a496f5513d4a4cf889bc48e189e579f4b0bdf6aa`, the base CC-97's inventory compared against (the user's choice, 2026-11-03). Upstream-sync PRs moved it until 0.25.0; nothing there moves it now (§10.5).
 - **Where content lives:**
-  - Upstream content stays in upstream's paths.
   - Operational skills live in `brain/<name>/`.
-  - General local additions live in folders upstream doesn't use.
-  - So the path tells local content from upstream content.
-  - Two files are the exception (decision 0095): `README.md` and `CONTRIBUTING.md` sit at upstream's paths and are the fork's own. `NOTICE.md` lists them, and a conflict on either in an upstream-sync is resolved by keeping the fork's.
+  - The rest is the fork's own: `tools/`, `schemas/`, `.github/`, and the pages at the top, `README.md` and `CONTRIBUTING.md` (decision 0095) among them.
+  - A general skill of another author sits in `third-party/<name>/`, with its origin and licence. There is one, humanizer, and no brain installs it.
+  - Until 0.25.0 upstream's content stood in upstream's paths. It left with the general skills (§10.5) and is in the history. The rest of `LICENSE` is upstream's, verbatim, and `NOTICE.md` lists each path and whose it is.
 - **`snapshot.config.json`:** `{ "cli": "<range>", "linked_repo": ["brain-query"] }`, no other keys. `cli` is the declared range of the next snapshot release (§2.1 grammar). `linked_repo` lists the operational skills `brain link` installs; each must be a folder in `brain/`. PRs change it.
 - **`schemas/skills-snapshot.schema.json`:** a copy of this repo's schema. When the product changes the schema, a coordinated PR updates the copy.
 - **`.gitattributes`:** `* -text`, so the bytes in a checkout are the bytes in Git.
@@ -720,7 +719,7 @@ Runs on `opened`, `edited`, `synchronize` and `reopened`, including drafts and P
 
 The PR's evidence is the output of `gh api repos/<owner>/ultimate-brain-skills/branches/main/protection`. The checks:
 1. **`skills`:** the same frontmatter and style rules as this repo's `scripts/build-skills.ts` (name = folder, only `name` and `description`, description ≤ 1024 characters, references one level deep, no capitals for emphasis), for every skill folder in `brain/`.
-2. **`names`:** a general skill is any folder outside `brain/` holding a `SKILL.md`. Its folder name and its frontmatter `name` must both differ from every operational skill's. When an upstream sync introduces a clash, this check fails on the sync PR. The user decides whether to rename the operational skill (a `coordinated` PR) or drop the upstream skill.
+2. **`names`:** a general skill is any folder outside `brain/` holding a `SKILL.md`. Its folder name and its frontmatter `name` must both differ from every operational skill's. It looks at every folder, though the one left is `third-party/humanizer/` (§10.1). On a clash the user decides whether to rename the operational skill (a `coordinated` PR) or drop the general one.
 3. **`snapshot`:** builds and validates the snapshot of the PR's merge commit, with version `0.0.0-ci.<PR number>`.
 4. **`impact`:** §10.4.
 
@@ -751,35 +750,13 @@ It checks the link's form only. The product repo is private, and the fork's toke
 
 ### 10.5 Upstream changes
 
-**Schedule:** daily at 05:00 UTC and on manual dispatch, using `UPSTREAM_SYNC_TOKEN` (§11.4). A missing or rejected token fails the workflow loudly; it never falls back to `GITHUB_TOKEN`.
+**Retired in 0.25.0** ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §8, U-56). Matt Pocock's general skills leave the public repository, and with them the daily workflow that read his and opened one `upstream-sync` PR, its tools and its tests. A person who wants those skills installs them from [his repository](https://github.com/mattpocock/skills).
 
-**Each run:**
-1. Read upstream's default branch name and head through the GitHub API.
-2. **Up to date:** if the head equals `upstream.json`'s commit, or is an ancestor of `main`, stop.
-3. **Rewritten history:** if `upstream.json`'s commit is not an ancestor of the head, upstream history was rewritten. Open or update the issue (step 7) with that reason, and stop.
-4. **Rebuild the branch,** only when `upstream-sync` doesn't exist, or its merge's parents are not the current `main` head and the upstream head:
-   - recreate the branch `upstream-sync` from `main`;
-   - merge the upstream head with `--no-ff`;
-   - resolve `.github/**` to the fork's version, so upstream workflows never run in the fork; any other conflict is a conflict (step 6);
-   - add a second commit setting `upstream.json` to the head, and force-push.
-
-   The branch belongs to the workflow; nobody commits to it.
-5. **Open or update one PR:**
-   - title `Upstream sync to <7-hex head>`;
-   - the body lists upstream's commits from the recorded base to the head (`git log --oneline`, at most 50 lines, then `…and <n> more`);
-   - it ends with `Brain impact: unassessed`, so the impact check fails until a person or agent sets a real value;
-   - when the head is the same as the open PR's, the body is left alone, so an assessment already written stays;
-   - when no sync PR is open, one is opened, except when a person closed a PR for this same head without merging it. A PR the workflow closed (step 6) doesn't count.
-6. **Merge conflict:** push nothing, close any open sync PR with a comment pointing to the issue, and go to step 7.
-7. **The issue:** open or update one issue labelled `upstream-sync` (the label is created when absent), titled `Upstream sync conflict at <7-hex head>`. It lists the reason and the conflicting paths. The first later run that merges cleanly closes it with a comment.
-
-**Merging:** never automatic. The user merges with a merge commit, so the base stays an ancestor.
-
-**Resolving by hand** (a conflict, a `names` clash, an upstream skill to drop): a person or agent merges the upstream head on another branch, resolves it, sets `upstream.json`, and opens a PR declaring its impact. Once it is merged, the upstream head is an ancestor of `main`, so the workflow stops at step 2 and closes the issue.
+What stays: his licence, the credit in `NOTICE.md`, the full history, and `upstream.json` with the commit last merged, which each snapshot's manifest names (§10.2). A brain skill takes newer text of his only through a product PR that credits it (§9.12).
 
 ### 10.6 Standalone publication from a product release (from CC-642)
 
-The public repository remains the home of its general skills and upstream sync (§10.5). Its `brain/` at each new `brain-v` tag is a generated copy of the exact product release source. Its `main` isn't moved by a release, so the `brain/` there may be older than the newest tag. Keep earlier release tags and assets as published. Product releases write the copy through the authorized public release ref and tag, without a second skills PR or a direct write to the fork's protected default branch. The tag must contain `brain/` and the config and attribution used to build the asset. Carry forward the collision check against the latest published operational names in the public repo's general and upstream PR checks. Those PRs retain the applicable impact declaration and cannot edit the published operational source.
+The public repository holds what each product release publishes, with the tools that check it and the credits (§10.1). From 0.25.0 it has no upstream sync and none of Matt Pocock's general skills (§10.5). Its `brain/` at each new `brain-v` tag is a generated copy of the exact product release source. Its `main` isn't moved by a release, so the `brain/` there may be older than the newest tag. Keep earlier release tags and assets as published. Product releases write the copy through the authorized public release ref and tag, without a second skills PR or a direct write to the fork's protected default branch. The tag must contain `brain/` and the config and attribution used to build the asset. The public repository's own PRs keep the names check (§10.3) and the impact declaration (§10.4), and cannot edit the published operational source.
 
 **Version and public asset.** Use a snapshot version higher in precedence than every previous public skills release, including a release the product never vendored. Keep the §9.5 SemVer convention for rename, retirement, addition and range changes, using the last stable standalone snapshot as the comparison base. Candidates use a prerelease of the intended skills version. Advance the prerelease sequence on that base for another candidate, and keep the base at least as high as one already used by a candidate in the same product release series. A stable cut uses the stable version of that base, or a higher base if a later change requires it. Record the chosen skills version with the product release inputs before publication. Publish `brain-v<version>` with `ultimate-brain-skills-<version>.tar.gz` and the §10.2 `Integrity:`, `Tarball-SHA256:` and `CLI:` lines. Name the associated product version and source commit in the release notes. The public tag points to the generated public commit. The manifest's `source.commit` points to the product input from §9.12. Mark candidates as prereleases.
 
@@ -793,13 +770,15 @@ The public repository remains the home of its general skills and upstream sync (
 1. `skills-snapshot.mjs check` passes on `HEAD`. Its range, `snapshot.config.json`'s `cli`, satisfies the product version (§2.1), else the refusal `skills range <cli> excludes <version>: set snapshot.config.json`.
 2. **The public releases.** `gh api repos/<owner>/ultimate-brain-skills/releases --paginate` lists every `brain-v` release, the owner being the product repository's. An unreadable list is the refusal `public skills releases unreadable (<error>)`.
 3. **The skills version.** The comparison base is the highest stable public release. Its skill names are the folders under `brain/` at its tag and its range is its `CLI:` line. Against the build: a base skill gone is major, a skill added or a changed range is minor, anything else is patch. The candidate base is the base bumped that way, raised to the highest core version of any public prerelease, so it stays above a candidate's release even when that candidate never became stable. A product prerelease takes `<base>-rc.<n>`, `n` one more than the highest published `<base>-rc.` number, else 1; a stable product release takes `<base>`. A version that isn't higher than every public release is refused, `skills version <v> is not above brain-v<w>`. A stable product release always takes a stable skills version.
-4. **Names.** The general skills of the public repository's `main` (each `SKILL.md` outside `brain/`, its folder name and its frontmatter `name`) don't take an operational name, else the refusal `general skill <path> takes the operational name <name>`. A `SKILL.md` whose frontmatter has no readable string `name` is refused too, since its name can't be checked: `general skill <path> has no readable name`.
+4. **Names.** The general skills of the public repository's `main` (each `SKILL.md` outside `brain/`, its folder name and its frontmatter `name`; from 0.25.0 only humanizer's, §10.1) don't take an operational name, else the refusal `general skill <path> takes the operational name <name>`. A `SKILL.md` whose frontmatter has no readable string `name` is refused too, since its name can't be checked: `general skill <path> has no readable name`.
 5. **The release copy.** `skills-snapshot.mjs` builds it from `HEAD` (§9.13) into a folder under `.git/ub-release/<version>/`, validates it (§2.3), and packs `ultimate-brain-skills-<skills version>.tar.gz` there with `tar -czf -C <folder> <entries>`. `record.json` holds the product version, the source commit, the skills version, the integrity, the tarball's SHA-256, the public tag's expected commit, and the commit's timestamp. A dry run prints `Skills: ultimate-brain-skills <skills version> (<integrity>)` and stops.
 
 **Publication,** from those fixed inputs:
 1. **The product.** The release copy replaces `.agents/skills/` and is committed with `package.json`, `package-lock.json` and `CHANGELOG.md`; the CHANGELOG's `Skills:` line names it. Then npm and the product tag, as before.
-2. **The public commit.** In a bare repository under `.git/ub-release/<version>/`, the public repository's `main` tree with `brain/` replaced by the release's `brain/`, and `snapshot.config.json`, `LICENSE` and `NOTICE.md` by the product's, is committed during preparation, with the parent `main`'s head, the release checkout's Git identity and the recorded timestamp; `.git/ub-release/<version>/public.git` keeps it and its tag for the retry. Only the annotated tag `brain-v<skills version>` is pushed, never a branch. Its message is `sentina-pcs <version>: the skills of <source commit>`.
+2. **The public commit.** In a bare repository under `.git/ub-release/<version>/`, the public repository's `main` tree with `brain/` replaced by the release's `brain/`, and `snapshot.config.json`, `LICENSE` and `NOTICE.md` by the product's, is committed during preparation, with the parent `main`'s head, the release checkout's Git identity and the recorded timestamp; `.git/ub-release/<version>/public.git` keeps it and its tag for the retry. Only the annotated tag `brain-v<skills version>` is pushed, never a branch. Its message is `sentina-pcs <version>: the skills of <source commit>`. The package was `ultimate-brain` before 0.25.0, and the tags of those releases say so.
 3. **The public release** `brain-v<skills version>`: the tarball, a prerelease when the version has one, and notes ending with `Product: sentina-pcs <version> at <source commit>`, then §10.2's `Integrity:`, `Tarball-SHA256:` and `CLI:` lines.
+
+**The public repository's check of that tag** runs with the tools of its `main`. It takes either package name in the message, and wants the same one in the notes' `Product:` line. The tools from before 0.25.0 know only the old name and refuse the tag, so the PR that teaches them the new one is on that `main` before 0.25.0's first candidate (U-56).
 
 **Retry.** `node scripts/release.mjs <version> --publish-skills` reads `record.json` and the tarball, and reads back npm, the product tag on `origin` and the public tag and release. A step already done with matching values is skipped; a missing one is done with the recorded bytes, an asset missing from a matching release included; a public tag on another commit, or a release whose `Integrity:`, `Tarball-SHA256:` or `CLI:` line differs is a conflict, reported with the destination and version, and nothing is replaced. Until npm, the product tag and the public release all read back, the release is reported `incomplete: <what is missing>` with this command.
 
@@ -820,7 +799,7 @@ The public repository remains the home of its general skills and upstream sync (
 | Job | Credential | Scope |
 |---|---|---|
 | Fork: release, CI checks | the fork's `GITHUB_TOKEN` | its own repository |
-| Fork: upstream sync | `UPSTREAM_SYNC_TOKEN`, a fine-grained token or GitHub App installation | the fork only; contents, pull requests, issues and workflows write. Workflows write is needed because the pushed upstream commits may touch `.github/`, even though the merge keeps the fork's version. A PR opened with `GITHUB_TOKEN` would not start the fork's CI, so the impact check would never run on it. |
+| Fork: upstream sync (retired in 0.25.0, §10.5: nothing reads this token) | `UPSTREAM_SYNC_TOKEN`, a fine-grained token or GitHub App installation | the fork only; contents, pull requests, issues and workflows write. Workflows write is needed because the pushed upstream commits may touch `.github/`, even though the merge keeps the fork's version. A PR opened with `GITHUB_TOKEN` would not start the fork's CI, so the impact check would never run on it. |
 | Product: release | the user's `gh` login, through `release.mjs` | the product repo, and the public repository it publishes the skills to (§10.7) |
 
 Credentials live only in the repositories' Actions secrets or the user's `gh` login. They are never stored in a file, an issue, a snapshot or a log. A lost credential is recovered by reauthorising (a new token in the secret), never by committing one. A missing or rejected credential is a failed check, never a pass.
@@ -858,7 +837,7 @@ Integrity values are computed by the fixtures' generator, not fixed in the spec.
 1. **Build:** a tag builds a snapshot that the fork's validator and the vendored schema accept. A second build of the same commit is byte-identical. Once CC-100 has merged, the PR's evidence also shows CC-100's validator accepting the built folder.
 2. **Release refusals:** an existing version, a lower version, a malformed tag, and a commit not on `main` are each refused, with nothing created.
 3. **Impact check:** each failing case of §10.4, each passing value, CRLF bodies, and the options inside an HTML comment ignored.
-4. **Upstream sync** against a test upstream:
+4. **Upstream sync** against a test upstream (retired with it in 0.25.0, §10.5):
    - a new commit opens one PR with `Brain impact: unassessed`;
    - a second run with the same head leaves the body alone;
    - a newer head updates the PR;
