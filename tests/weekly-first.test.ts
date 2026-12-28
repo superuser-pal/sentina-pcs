@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 
 import { area, areaRow, note, project, projectRow, snapshot, task, world, type NoteSpec } from "./assistant-world.ts";
-import { brain } from "./helpers.ts";
+import { brain } from "./pull-fixture.ts";
 import { configure, decide, homeOf, plan, proposalFiles, readText, runWeek, tree, weeklyLines, withDatabases } from "./weekly-world.ts";
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import { movedBody, oneAction, type Finish, type Row, type RowLine } from "../src/lib/weekly-record.ts";
@@ -26,7 +26,7 @@ const price = note({ id: PRICE, type: "decision", title: "Price at 18k", lifecyc
 const lena = note({ id: "per-3h8w2n6c", type: "person", title: "Lena Hart", aliases: ["Lena", "Lena"] });
 
 async function weekOld(context: TestContext, notes: NoteSpec[] = [], language: "en" | "es" = "en"): Promise<string> {
-  const root = await world(context, [area(HEALTH, "Health", { notion: "a0000000-0000-4000-8000-000000000001" }), project(HARBOR, "Harbor app", HEALTH, { notion: "b0000000-0000-4000-8000-000000000001" }), ...notes]);
+  const root = await world(context, [area(HEALTH, "Health", { notion: "a0000000-0000-4000-8000-000000000001" }), project(HARBOR, "Harbor app", HEALTH, { created: "2026-11-03", notion: "b0000000-0000-4000-8000-000000000001" }), ...notes]);
   await configure(root, (config) => {
     withDatabases(config);
     config.notion.databases.inbox = INBOX;
@@ -35,7 +35,8 @@ async function weekOld(context: TestContext, notes: NoteSpec[] = [], language: "
   return root;
 }
 
-const live = (as_of = NOW, extra: Record<string, unknown> = {}) => ({ ...snapshot({ as_of, areas: [areaRow(1, HEALTH, "Health")], projects: [projectRow(1, HARBOR, "Harbor app", { status: "Active" })], tasks: [task(9, "Sketch the first screen", { projects: ["b0000000-0000-4000-8000-000000000001"] })] }), ...extra });
+const SKETCH = task(9, "Sketch the first screen", { projects: ["b0000000-0000-4000-8000-000000000001"] });
+const live = (as_of = NOW, extra: Record<string, unknown> = {}) => ({ ...snapshot({ as_of, areas: [areaRow(1, HEALTH, "Health")], projects: [projectRow(1, HARBOR, "Harbor app", { status: "Active" })], tasks: [SKETCH] }), ...extra });
 const yourWeek = (text: string): string[] => text.split(/^## (?:Your week|Tu semana)\n/m)[1]!.split(/\n## /)[0]!.trimEnd().split("\n");
 const recorded = async (root: string, snap: unknown, now = NOW, options: Parameters<typeof runWeek>[3] = {}) => {
   const week = await runWeek(root, snap, now, { publish: true, ...options });
@@ -76,7 +77,7 @@ test("the same opening in Spanish, with the row's own field names", async (conte
 
 test("a draft is the known change only when nothing reviewed or done is there, and it says so", async (context) => {
   const done = await weekOld(context, [price]);
-  await recorded(done, live(NOW, { tasks: [task(1, "Send the estimate", { status: "Done", last_edited: "2026-11-07T09:00:00Z" })] }));
+  await recorded(done, live(NOW, { tasks: [SKETCH, task(1, "Send the estimate", { status: "Done", last_edited: "2026-11-07T09:00:00Z" })] }));
   const withDone = yourWeek(await readText(done, REPORT));
   assert.equal(withDone[0], "**One change you know:** [Send the estimate](https://www.notion.so/c0000000000040008000000000000001), done 7 Nov.");
   assert.equal(withDone.includes("**Done this week**"), false, "the one line of it is used");
@@ -97,7 +98,7 @@ test("a quiet first week writes one row that says so and proposes nothing; its r
   const week = await recorded(root, snapshot({ as_of: NOW }));
   assert.equal(week.plan.json.data.quiet, false);
   const text = await readText(root, REPORT);
-  assert.deepEqual(yourWeek(text), ["**A quiet first week:** nothing changed in your notes or tasks.", "", "**One action for you:** nothing this week.", "", "**Waiting for you:** nothing waits in the session."]);
+  assert.deepEqual(yourWeek(text), ["**A quiet first week:** nothing to show yet from your notes or tasks.", "", "**One action for you:** nothing this week.", "", "**Waiting for you:** nothing waits in the session."]);
   assert.match(text, /\n## Clean-up\n- Nothing to clean up this week\.\n$/);
   assert.deepEqual(await proposalFiles(root), []);
   const { items } = (await brain(["sync", "render", "--ids", week.record!.json.data.id, "--brain", root, "--now", NOW, "--json"], homeOf(root))).json.data;
@@ -114,7 +115,7 @@ test("a quiet first week says when the tasks weren't read, and in Spanish", asyn
   await configure(root, (config) => { config.settings = { ...config.settings, language: "es" }; });
   const prose = () => ({ in_short: "Nada nuevo en tus notas esta semana.", highlights: ["- Nada nuevo esta semana."], focus_first: ["- No hay trabajo atrasado, sin movimiento ni bloqueado."] });
   await recorded(root, { as_of: NOW, notion: "unreachable", repos: [] }, NOW, { publish: false, prose });
-  assert.deepEqual(yourWeek(await readText(root, REPORT)).slice(0, 3), ["**Una primera semana tranquila:** nada cambió en tus notas. No se leyeron tus tareas.", "", "**Una acción para ti:** nada esta semana."]);
+  assert.deepEqual(yourWeek(await readText(root, REPORT)).slice(0, 3), ["**Una primera semana tranquila:** todavía no hay nada que mostrar de tus notas. No se leyeron tus tareas.", "", "**Una acción para ti:** nada esta semana."]);
 });
 
 test("a yes in the session applies the one action, and the row is Done when it is published again; the next review has no opening", async (context) => {

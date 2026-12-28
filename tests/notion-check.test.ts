@@ -57,7 +57,7 @@ const inboxProperties = (kinds = ["Capture", "File", "Email", "Chat", "Note", "A
 const tasksProperties = (): Property[] => [p("Name", "title"), p("Status", "select"), p("Due", "date"), p("Assignee", "people"), p("Brain ID", "rich_text"), p("Effort", "number")];
 
 const homeViews = () => [
-  { name: "What's in my inbox?", tab: null }, { name: "Areas", tab: "Areas" }, { name: "Due", tab: "Areas" }, { name: "What's active?", tab: "Projects" },
+  { name: "What's in my inbox?", tab: null }, { name: "What your brain knows", tab: null }, { name: "Areas", tab: "Areas" }, { name: "Due", tab: "Areas" }, { name: "What's active?", tab: "Projects" },
   { name: "Due today", tab: "Tasks" }, { name: "Recents", tab: "Documents" }, { name: "Favorites", tab: "Documents" }, { name: "Calendar", tab: "Calendar" },
   { name: "Came in", tab: "Came in" }, { name: "Meetings", tab: "Meetings" },
 ];

@@ -21,7 +21,8 @@ import { databaseId, moduleForDatabase, modulesOf, typeIsOn } from "./modules.ts
 import { areaGroup } from "./notion-change.ts";
 import type { Binding, Outcome } from "./sync-pull.ts";
 import { expectedDatabases } from "./sync-pull.ts";
-import { gitBodyOf, parseWording, planWording, textHash, type AcceptedWording, type Wording, type WordingPlan } from "./wording.ts";
+import { isKeyContextPage, pageWrittenIn, withRefreshedLine } from "./key-context-page.ts";
+import { gitBodyOf, holdEditedPage, parseWording, planWording, textHash, type AcceptedWording, type Wording, type WordingPlan } from "./wording.ts";
 import type { Context } from "./eligibility.ts";
 import { heldItem, namedNotes, shownProposal, type ShownProposal } from "./proposal-read.ts";
 import { freshnessLabel, reportFreshness } from "./report-freshness.ts";
@@ -46,7 +47,7 @@ import { PAGE_READ } from "./page-read.ts";
 import { dayMonthYear } from "../text/dates.ts";
 import { inLanguage, staysEnglish } from "../text/language.ts";
 import { pageTexts, weeklyTexts } from "../text/weekly.ts";
-import { readPattern, spellings, WEEKLY } from "../text/words.ts";
+import { NOTION_TEXT, readPattern, said, spellings, WEEKLY } from "../text/words.ts";
 
 export const DATABASES: readonly string[] = snapshotDatabases();
 const CREATABLE = new Set(["domains", "areas", "goals", "projects", "people", "orgs"]);
@@ -167,6 +168,7 @@ export function buildPlan(workspace: Workspace, snapshot: Snapshot, reads?: Orph
     const brainId = property(row.properties, "Brain ID");
     let note = typeof brainId === "string" && brainId !== "" ? workspace.get(brainId) : noteByNotion(workspace, row.page_id);
     if (row.database === "documents" && note !== undefined && isReport(note)) { planReport(workspace, row, note, result); continue; }
+    if (row.database === "documents" && note !== undefined && isKeyContextPage(note)) { planKeyContextPage(workspace, row, note, result); continue; }
     if (row.database === "documents" && note !== undefined && isWeekly(note)) { planWeekly(workspace, row, note, result); continue; }
     if (typeof brainId === "string" && brainId !== "" && note === undefined) {
       if (ORPHAN_DATABASES.has(row.database)) planNoNote(workspace, row, brainId, scope, result);
@@ -292,6 +294,7 @@ function statesOf(workspace: Workspace): PublishState {
   const refresh = refreshAsked(workspace);
   const form = (candidate: Note): Note => {
     if (candidate.type === "source" || candidate.type === "proposal") return candidate;
+    if (withheld.has(candidate.id) && isKeyContextPage(candidate)) return { ...candidate, body: `${pageTexts().key_context_withheld}\n` };
     if (withheld.has(candidate.id)) return isReport(candidate) ? { ...candidate, attributes: { ...candidate.attributes, title: pageTexts().report_title(candidate.id) }, body: `${pageTexts().report_withheld(refresh)}\n` } : olderThanExclusion.has(candidate.id) ? { ...candidate, body: withoutProse(candidate.body) } : candidate;
     return publishableNote(candidate, context);
   };
@@ -321,7 +324,7 @@ function leaving(workspace: Workspace, state: PublishState): Outbound {
   const notes = local.shared(all).map((note) => (note.type === "proposal" ? note : local.strip(note)));
   const byId = new Map(notes.map((note) => [note.id, note]));
   const shared = Object.create(workspace, { notes: { value: notes }, get: { value: (id: string) => byId.get(id) } }) as Workspace;
-  const form = (note: Note): Note => (resting.has(note.id) && isReport(note) ? { ...note, attributes: { ...note.attributes, title: pageTexts().report_title(note.id) }, body: `${pageTexts().report_out_of_date(refreshAsked(workspace))}\n` } : local.strip(state.forms.get(note.id) ?? note));
+  const form = (note: Note): Note => (resting.has(note.id) && isKeyContextPage(note) ? { ...note, body: `${pageTexts().key_context_withheld}\n` } : resting.has(note.id) && isReport(note) ? { ...note, attributes: { ...note.attributes, title: pageTexts().report_title(note.id) }, body: `${pageTexts().report_out_of_date(refreshAsked(workspace))}\n` } : local.strip(state.forms.get(note.id) ?? note));
   publishForms.set(shared, { context: state.context, forms: inSpaceLanguage(workspace.config, () => new Map(notes.map((note) => [note.id, form(note)]))), withheld: new Set([...state.withheld, ...resting]), withoutProse: state.withoutProse });
   const out = { workspace: shared, local, resting };
   outbounds.set(shared, out);
@@ -442,6 +445,15 @@ function planReport(workspace: Workspace, row: SnapshotRow, note: Note, out: Syn
   const text = property(row.properties, "What to fix");
   const last = (Array.isArray(note.attributes.fixes) ? note.attributes.fixes : []).filter(isRecord).at(-1);
   if (typeof text === "string" && text.trim() !== "" && text !== last?.text) out.report_fixes.push({ page_id: row.page_id, report: note.id, text });
+}
+
+function planKeyContextPage(workspace: Workspace, row: SnapshotRow, note: Note, out: SyncPlan): void {
+  if (note.attributes.notion !== undefined && note.attributes.notion !== row.page_id) { out.conflicts.push(conflict(row, "NOTION_ID_MISMATCH", staysEnglish(`${note.id} belongs to another Notion page`))); return; }
+  if (note.attributes.notion === undefined) out.updates.push({ id: note.id, notion: row.page_id });
+  if (property(row.properties, "Refresh asked") === true) out.refresh_requests.push({ page_id: row.page_id, report: note.id });
+  if (row.wording !== undefined) holdEditedPage(row.page_id, note, row.wording, out);
+  const text = property(row.properties, "What to fix");
+  if (typeof text === "string" && text.trim() !== "") out.report_fixes.push({ page_id: row.page_id, report: note.id, text });
 }
 
 function planWeekly(workspace: Workspace, row: SnapshotRow, note: Note, out: SyncPlan): void {
@@ -823,9 +835,9 @@ export function planHolds(plan: SyncPlan | undefined, outcomes: Readonly<Record<
 
 export type RowStates = ReadonlyMap<string, ReadonlyMap<string, { ticked: boolean; note: string }>>;
 
-export function render(workspace: Workspace, now: Date, ids?: readonly string[], holds?: PlanHolds, rowStates?: RowStates): { items: RenderItem[]; errors: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string; id?: string }>; skipped: Array<{ id: string; reason: string; withheld?: true }> } {
+export function render(workspace: Workspace, now: Date, ids?: readonly string[], holds?: PlanHolds, rowStates?: RowStates, rewrite = false): { items: RenderItem[]; errors: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string; id?: string }>; skipped: Array<{ id: string; reason: string; withheld?: true }> } {
   const selected = ids === undefined
-    ? workspace.notes.filter((note) => (PUBLISHED_TYPES.has(note.type) && !(note.type === "source" && note.attributes.kind === undefined)) || isReport(note) || isWeekly(note))
+    ? workspace.notes.filter((note) => (PUBLISHED_TYPES.has(note.type) && !(note.type === "source" && note.attributes.kind === undefined)) || isReport(note) || isKeyContextPage(note) || isWeekly(note))
     : ids.map((id) => workspace.get(id)!).filter(Boolean);
   const items: RenderItem[] = []; const errors: Array<Record<string, unknown>> = []; const warnings: Array<{ code: string; message: string; id?: string }> = []; const skipped: Array<{ id: string; reason: string; withheld?: true }> = [];
   const waiting: RenderItem[] = [];
@@ -836,9 +848,9 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     const stays = local.has(note.id);
     if (stays && note.type !== "source" && (typeof note.attributes.notion !== "string" || (note.type !== "view" && DATABASE_FOR_TYPE[note.type] === undefined))) { if (ids !== undefined) skipped.push({ id: note.id, reason: "LOCAL" }); continue; }
     if (NO_DATABASE_TYPES.has(note.type)) { if (ids !== undefined) skipped.push({ id: note.id, reason: "NO_DATABASE" }); continue; }
-    const database = isWeekly(note) ? "inbox" : isReport(note) ? "documents" : DATABASE_FOR_TYPE[note.type]; if (database === undefined || (note.type === "source" && note.attributes.kind === undefined)) continue;
+    const database = isWeekly(note) ? "inbox" : isReport(note) || isKeyContextPage(note) ? "documents" : DATABASE_FOR_TYPE[note.type]; if (database === undefined || (note.type === "source" && note.attributes.kind === undefined)) continue;
     if (weeklyHistory(note)) { if (ids !== undefined) skipped.push({ id: note.id, reason: "HISTORY" }); continue; }
-    if ((isReport(note) && !modules.reports) || !typeIsOn(workspace.config, note.type)) { if (ids !== undefined) errors.push({ id: note.id, reason: "MODULE_OFF" }); continue; }
+    if ((isReport(note) && !modules.reports) || (isKeyContextPage(note) && !modules.documents) || !typeIsOn(workspace.config, note.type)) { if (ids !== undefined) errors.push({ id: note.id, reason: "MODULE_OFF" }); continue; }
     if (note.type === "source" && note.attributes.attached_to !== undefined) continue;
     if (note.type === "source" && (note.attributes.kind === "task" || note.attributes.kind === "row")) { if (ids !== undefined) skipped.push({ id: note.id, reason: "NO_INBOX_ROW" }); continue; }
     if (awaitsReview(note)) { if (ids !== undefined) skipped.push({ id: note.id, reason: "NOT_REVIEWED" }); continue; }
@@ -848,7 +860,7 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     const ownRow = note.type === "source" && (note.attributes.kind === "capture" || note.attributes.checked_from !== undefined);
     const capturePage = ownRow && typeof note.attributes.source_key === "string" && note.attributes.source_key.startsWith("notion:") ? note.attributes.source_key.slice("notion:".length) : undefined;
     if (note.type === "source" && note.attributes.kind === "capture" && (capturePage === undefined || (typeof note.attributes.notion === "string" && note.attributes.notion !== capturePage))) { errors.push({ id: note.id, reason: "NOTION_ID_MISMATCH" }); continue; }
-    if (stays || (resting.has(note.id) && (isWeekly(note) || (isReport(note) && note.attributes.notion === undefined)))) {
+    if (stays || (resting.has(note.id) && (isWeekly(note) || ((isReport(note) || isKeyContextPage(note)) && note.attributes.notion === undefined)))) {
       const page = typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? "";
       const state = rowState(workspace, note, page);
       if (state !== null) items.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: page, action: "update", ...state, body: null, sections: null, pending_relations: [] });
@@ -869,7 +881,7 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     if (!isCreate && content.before !== undefined && content.hash !== published["@content"] && content.before === published["@content"]) { content.body = null; content.hash = content.before; rendered["@content"] = content.before; }
     const contentChanged = content.hash !== undefined && !isDeepStrictEqual(content.hash, published["@content"]);
     const noticeOnly = publishState(shared).withheld.has(note.id);
-    if ((note.type === "reference" && note.attributes.origin === "promoted" && isCreate) || ((isReport(note) || (note.type === "reference" && note.attributes.origin === "workflow")) && (isCreate || contentChanged) && !noticeOnly)) rendered["@git_body"] = textHash(gitBodyOf(note));
+    if ((note.type === "reference" && note.attributes.origin === "promoted" && isCreate) || ((isReport(note) || isKeyContextPage(note) || (note.type === "reference" && note.attributes.origin === "workflow")) && (isCreate || contentChanged || rewrite) && (!noticeOnly || isKeyContextPage(note)))) rendered["@git_body"] = textHash(gitBodyOf(note));
     let reportDue = false;
     if (isReport(note)) {
       const fixes = Array.isArray(note.attributes.fixes) ? note.attributes.fixes.length : 0;
@@ -880,7 +892,9 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
       if (fixes > stored) { properties["What to fix"] = { type: "rich_text", value: null }; reportDue = true; }
       rendered["@fixes"] = Math.max(fixes, stored);
     }
-    if (isWeekly(note) && !isCreate && !contentChanged) content.body = null;
+    const rewritten = rewrite && isKeyContextPage(note) && !isCreate;
+    if (rewritten) Object.assign(properties, { "Refresh asked": { type: "checkbox", value: false }, "What to fix": { type: "rich_text", value: null } });
+    if ((isWeekly(note) || (isKeyContextPage(note) && !rewritten)) && !isCreate && !contentChanged) content.body = null;
     if (isWeekly(note) && content.body !== null && weeklyRowShown(form, workspace) !== null) {
       const state = typeof note.attributes.notion === "string" ? rowStates?.get(note.attributes.notion) : undefined;
       if (!isCreate && state === undefined) { skipped.push({ id: note.id, reason: "ROW_STATE_REQUIRED", ...(publishState(workspace).withoutProse.has(note.id) ? { withheld: true as const } : {}) }); continue; }
@@ -894,6 +908,8 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     items.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? null, action: isCreate ? "create" : "update", ...(isCreate && note.type === "project" ? { template: { type: "default" as const } } : {}), properties, body: content.body, sections: content.sections, pending_relations: pending, published: rendered });
   }
   const creates = new Set(items.filter((item) => item.action === "create").map((item) => item.id));
+  const page = items.findIndex((item) => { const note = workspace.get(item.id); return note !== undefined && isKeyContextPage(note) && namesAny(note, creates); });
+  if (page >= 0) skipped.push(...items.splice(page, 1).map(({ id }) => ({ id, reason: LINKS_WAITING })));
   items.push(...waiting.filter((item) => item.pending_relations.some((entry) => Array.isArray(entry.ids) && entry.ids.some((id) => creates.has(String(id))))));
   items.sort((a, b) => [...DATABASES, "meetings"].indexOf(a.database) - [...DATABASES, "meetings"].indexOf(b.database) || compareCodePoints(a.id, b.id));
   for (const entry of factoriesOf(workspace.config)) {
@@ -907,7 +923,10 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
   return { items, errors, warnings, skipped };
 }
 
-export interface EarlierRender { rendered_at: string; snapshot: string | null; items: Array<{ id: string; pending_relations: Array<{ property: string; ids: string[] }> }> }
+export const LINKS_WAITING = "LINKS_WAITING";
+const namesAny = (page: Note, ids: ReadonlySet<string>): boolean => Array.isArray(page.attributes.generated_from) && page.attributes.generated_from.some((id) => ids.has(String(id)));
+
+export interface EarlierRender { rendered_at: string; snapshot: string | null; items: Array<{ id: string; pending_relations: Array<{ property: string; ids: string[] }> }>; skipped?: unknown }
 
 export function parseEarlierRender(input: unknown): EarlierRender {
   const texts = (value: unknown): boolean => Array.isArray(value) && value.every((id) => typeof id === "string");
@@ -938,6 +957,11 @@ export function renderPending(workspace: Workspace, now: Date, earlier: EarlierR
     const properties = Object.fromEntries(sent.map((name) => [name, full.properties[name]]));
     if (sent.length > 0 && full.type !== "meeting") properties["Last Synced"] = { type: "date", value: { start: formatTimestamp(now), end: null } };
     items.push({ id, type: full.type, database: full.database, database_id: full.database_id, page_id: full.page_id, action: "update", properties, body: null, sections: null, pending_relations: pending, published: Object.fromEntries(sent.map((name) => [name, full.published[name]])) });
+  }
+  const waited = (Array.isArray(earlier.skipped) ? earlier.skipped : []).filter(isRecord).filter((entry) => entry.reason === LINKS_WAITING).map((entry) => String(entry.id));
+  if (waited.length > 0) {
+    const page = render(workspace, now, waited, holds);
+    items.push(...page.items); errors.push(...page.errors); skipped.push(...page.skipped);
   }
   return { items, errors, skipped };
 }
@@ -1001,6 +1025,7 @@ function renderedBrainValues(note: Note, workspace: Workspace): Record<string, u
     Object.assign(values, { Name: weeklyRowName(note), Kind: "Weekly", "Brain Status": status, "Brain ID": note.id });
     return values;
   }
+  if (isKeyContextPage(note)) return Object.assign(values, { Name: inSpaceLanguage(workspace.config, () => said(NOTION_TEXT.what_your_brain_knows)), Origin: ORIGIN_LABEL.report, "Brain ID": note.id });
   if (isReport(note)) { Object.assign(values, { Name: a.title, Origin: ORIGIN_LABEL.report, Project: relationPages(a.projects, workspace), Area: relationPages(a.area === undefined ? [] : [a.area], workspace), "Asked in": typeof a.asked_in === "string" ? [a.asked_in] : Array.isArray(a.asked_in) ? a.asked_in : [], "Brain ID": note.id }); return values; }
   if (note.type === "meeting") { Object.assign(values, { Attendees: relationPages(a.attendees, workspace), Project: relationPages(a.projects, workspace), Area: relationPages(a.area === undefined ? [] : [a.area], workspace), "Brain Status": "Done", "Ingested At": dateOutput(a.created), "Brain ID": note.id }); return values; }
   if (note.type === "source") return sourceValues(note, workspace);
@@ -1085,7 +1110,7 @@ function sourceMoved(note: Note, workspace: Workspace): boolean {
   });
 }
 export function renderedContent(note: Note, workspace: Workspace): Rendered {
-  return isWeekly(note) ? inLanguage(writtenIn(note.body), () => contentOf(note, workspace)) : inSpaceLanguage(workspace.config, () => contentOf(note, workspace));
+  return isWeekly(note) ? inLanguage(writtenIn(note.body), () => contentOf(note, workspace)) : isKeyContextPage(note) ? inLanguage(pageWrittenIn(note), () => contentOf(note, workspace)) : inSpaceLanguage(workspace.config, () => contentOf(note, workspace));
 }
 interface Rendered { body: string | null; sections: Record<string, string> | null; hash?: string; before?: string }
 function contentOf(note: Note, workspace: Workspace): Rendered {
@@ -1099,6 +1124,7 @@ function contentOf(note: Note, workspace: Workspace): Rendered {
   }
   if (note.type === "source") { if (!hasInboxBody(note)) return { body: null, sections: null }; const body = digestBody(note); return { body, sections: null, hash: hash(body) }; }
   if (isReport(note)) { const label = publishState(workspace).withheld.has(note.id) || outbound(workspace).resting.has(note.id) ? null : freshnessLabel(reportFreshness(note, workspace.notes)); const prose = notionMarkdown(note.body.replace(/^\n+/, ""), note, workspace); const body = label === null ? prose : `${label}\n\n${prose}`; return { body, sections: null, hash: hash(body) }; }
+  if (isKeyContextPage(note)) { const body = notionMarkdown(withRefreshedLine(note), note, workspace); return { body, sections: null, hash: hash(body) }; }
   if (isWeekly(note)) { const body = weeklyMarkdown(note, workspace); return { body, sections: null, hash: hash(body) }; }
   if (note.type === "reference" && note.attributes.origin === "whole") {
     const rows = note.body.split("\n"); const at = rows.indexOf(FROM_THE_BRAIN_MARKER);

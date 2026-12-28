@@ -47,8 +47,14 @@ export async function rehearse({ out, pkg, sessions, anchor = new Date().toLocal
 
 export function parseArgs(argv) {
   const opt = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
-  if (!opt("--package")) throw new Error("usage: rehearse.mjs --package <file.tgz | version> [--pairs <scenario>/<agent>,…]");
-  return { package: opt("--package"), sessions: argv.includes("--pairs") ? sessionsIn(opt("--pairs")) : CORE.sessions };
+  if (!opt("--package")) throw new Error("usage: rehearse.mjs --package <file.tgz | version> [--pairs <scenario>/<agent>,…] [--setup-copy]");
+  return { package: opt("--package"), sessions: argv.includes("--pairs") ? sessionsIn(opt("--pairs")) : CORE.sessions, setupCopy: argv.includes("--setup-copy") };
+}
+
+export function timeTold({ sessions, setupCopy }) {
+  const time = expectedTime(sessions, { setupCopy });
+  const whole = wholeTime({ setupCopy });
+  return `The live test takes ${expectedText(time)}, and ${time.minutes > CORE.limit_minutes ? `run.mjs refuses to start it: the limit is ${CORE.limit_minutes}` : `it stops by itself at ${CORE.limit_minutes}`}.${sessions === CORE.sessions ? ` With ${whole.what}, ${whole.beside} minutes run by hand, the whole is ${whole.minutes}.` : ""}`;
 }
 
 async function main() {
@@ -56,7 +62,7 @@ async function main() {
   const out = mkdtempSync(join(tmpdir(), "ub-rehearse-"));
   try {
     const failed = (await rehearse({ out, pkg: installPackage(out, a.package), sessions: a.sessions, say: console.log })).filter((r) => r.error);
-    console.log(`${a.sessions.length - failed.length} of ${a.sessions.length} preparations work. The live test takes ${expectedText(expectedTime(a.sessions))}, and it stops by itself at ${CORE.limit_minutes}.${a.sessions === CORE.sessions ? ` With ${wholeTime().what}, ${wholeTime().beside} minutes run by hand, the whole is ${wholeTime().minutes}.` : ""}`);
+    console.log(`${a.sessions.length - failed.length} of ${a.sessions.length} preparations work. ${timeTold(a)}`);
     return failed.length ? 1 : 0;
   } finally { rmSync(out, { recursive: true, force: true }); }
 }

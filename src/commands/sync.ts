@@ -1,5 +1,5 @@
 import { assertNoProblems, isRecord, readJsonInput, type InputProblem } from "../lib/input.ts";
-import { buildPlan, HOLDING_IGNORED, pullProperties, parseEarlierRender, parsePlan, planHolds, record, render, renderPending, renderQuestionTask, renderTasks, unpublishDrafts } from "../lib/sync.ts";
+import { buildPlan, HOLDING_IGNORED, LINKS_WAITING, pullProperties, parseEarlierRender, parsePlan, planHolds, record, render, renderPending, renderQuestionTask, renderTasks, unpublishDrafts } from "../lib/sync.ts";
 import type { RenderItem, RowStates, Snapshot, SyncPlan } from "../lib/sync.ts";
 import { applyBoundPlan, parseVerified } from "../lib/sync-apply.ts";
 import { baselineOf, bindPlan, cutOffs, expectedDatabases, nextCutOff, outcomesOf, planRunSaver, pullRequired, readPull, recordPublication, recordSnapshot, requireApplicable, requireOwnPlan, requirePublishable, requireSamePull, type Binding } from "../lib/sync-pull.ts";
@@ -7,6 +7,7 @@ import { requireNewOutput, savedOrShown } from "../lib/plan-file.ts";
 import { requireCurrentSnapshot } from "../lib/current-snapshot.ts";
 import type { Command, CommandResult } from "../lib/command.ts";
 import { Workspace } from "../lib/workspace.ts";
+import { isKeyContextPage } from "../lib/key-context-page.ts";
 import { factoriesOf, factoriesOn, factoryById, readFactories } from "../lib/factories.ts";
 import { modulesOf } from "../lib/modules.ts";
 import { BrainError } from "../lib/errors.ts";
@@ -154,15 +155,21 @@ export const syncPullCommand: Command = {
     const send = sendInEnglish(async (method, path, body) => notionCall(brain!.root, access, method, path, body), config);
     const pace = environment.notionPace ?? NOTION_PACE;
     const reader = new Reader(send, pace);
+    const started = pace.clock();
     const settlement = await settleFirst(brain!, reader, now);
+    const readFrom = settlement.records.length === 0 ? now : nextSecond(now);
+    const left = readFrom.getTime() - now.getTime() - (pace.clock() - started);
+    if (left > 0) await pace.sleep(left);
     const properties = pullProperties(config);
-    const since = cutOffs(config, await readPull(brain!.root), Object.keys(properties), formatTimestamp(now));
+    const since = cutOffs(config, await readPull(brain!.root), Object.keys(properties), formatTimestamp(readFrom));
     const notion = await readNotion(send, { config, properties, since, tracked, ...asked, folder }, pace, reader);
-    const { target, built, data } = await writeSnapshot(brain!, [folder], output, now, since);
+    const { target, built, data } = await writeSnapshot(brain!, [folder], output, readFrom, since);
     const settled = settledForSpace(spaceLanguage(config), settlement.settled);
     return { data: { ...data, replies: folder, notion, settled }, warnings: built.warnings, human: spaceTexts().rows_read(built.snapshot.rows.length, Math.round(notion.ms / 1000), target, built.examples_left_out, settledLines(settled)) };
   },
 };
+
+const nextSecond = (time: Date): Date => new Date((Math.floor(time.getTime() / 1000) + 1) * 1000);
 
 async function requireNewFolder(folder: string): Promise<void> {
   await mkdir(folder, { recursive: true });
@@ -426,11 +433,12 @@ function renderMode(options: Record<string, unknown>): RenderMode {
   if (modes[0] === "pending" && (selects || options["row-state"] !== undefined)) throw new BrainError("USAGE", "--pending takes its items from the earlier render: give no --changed, --ids or --row-state");
   if (modes[0] !== "pending" && (options.changed === true) === (options.ids !== undefined)) throw new BrainError("USAGE", "provide exactly one of --changed or --ids");
   if (modes[0] === "first" && options.plan !== undefined) throw new BrainError("USAGE", "--first is a publication with nothing to pull: give no --plan");
+  if (options.rewrite === true && (options.plan === undefined || options.ids === undefined || modes.length > 0)) throw new BrainError("USAGE", "--rewrite takes --plan and --ids with one id, the page \"What your brain knows\"");
   if (options["skip-conflicted"] === true && options.plan === undefined) throw new BrainError("USAGE", "--skip-conflicted needs --plan");
   return modes[0] ?? "publication";
 }
 
-const NOT_WITH_UNPUBLISH = ["changed", "ids", "first", "preview", "pending", "skip-conflicted", "row-state"];
+const NOT_WITH_UNPUBLISH = ["changed", "ids", "first", "preview", "pending", "skip-conflicted", "row-state", "rewrite"];
 const NO_PLAN = staysEnglish("A publication needs the run's pull: read Notion (with your Notion token saved: brain sync pull, then brain sync plan; without it: brain sync snapshot, then brain sync plan) and give its plan with --plan. To only look, use --preview");
 
 function requireFirst(workspace: Workspace, items: readonly RenderItem[]): void {
@@ -438,7 +446,18 @@ function requireFirst(workspace: Workspace, items: readonly RenderItem[]): void 
   if (published || items.some((item) => item.action !== "create")) throw pullRequired("NOT_FIRST", staysEnglish("The brain already has something in Notion, so this is no first publication: read Notion (with your Notion token saved: brain sync pull, then brain sync plan; without it: brain sync snapshot, then brain sync plan) and render with --plan"));
 }
 
-function holdRows(plan: SyncPlan, skipConflicted: boolean, rendered: readonly RenderItem[]): { items: RenderItem[]; skipped: Array<{ id: string; reason: string }> } {
+function withoutHoldsOn(plan: SyncPlan, page: string): SyncPlan {
+  const others = <Row extends { note: string }>(rows: Row[]): Row[] => rows.filter((row) => row.note !== page);
+  return { ...plan, wording_held: others(plan.wording_held), report_fixes: plan.report_fixes.filter((fix) => fix.report !== page) };
+}
+
+function pageToRewrite(workspace: Workspace, ids: readonly string[] | undefined): string {
+  const note = ids?.length === 1 ? workspace.get(ids[0]!) : undefined;
+  if (note === undefined || !isKeyContextPage(note)) throw new BrainError("USAGE", "--rewrite takes --plan and --ids with one id, the page \"What your brain knows\"");
+  return note.id;
+}
+
+function holdRows(plan: SyncPlan, skipConflicted: boolean, rendered: readonly RenderItem[], waiting: ReadonlyArray<{ id: string; reason: string }>): { items: RenderItem[]; skipped: Array<{ id: string; reason: string }> } {
   const withheld = new Map<string, string>(); const conflictedPages = new Set<string>();
   if (skipConflicted) {
     for (const item of plan.conflicts) { if (typeof item.brain_id === "string") withheld.set(item.brain_id, "ROW_CONFLICTED"); conflictedPages.add(String(item.page_id)); }
@@ -448,7 +467,7 @@ function holdRows(plan: SyncPlan, skipConflicted: boolean, rendered: readonly Re
   const rows = [...plan.wording_waiting, ...plan.wording_held, ...plan.accepted_wording];
   for (const item of rows) if (!withheld.has(item.note)) { withheld.set(item.note, "WORDING_PENDING"); bodyOnly.add(item.note); }
   for (const item of rows) if (!("accepted" in item) || item.accepted !== false) bodyOnly.delete(item.note);
-  const skipped: Array<{ id: string; reason: string }> = [];
+  const skipped = waiting.map((entry) => (entry.reason === LINKS_WAITING && withheld.has(entry.id) ? { ...entry, reason: withheld.get(entry.id)! } : entry));
   const items = rendered.filter((item) => {
     const reason = withheld.get(item.id) ?? (item.page_id !== null && conflictedPages.has(item.page_id) ? "ROW_CONFLICTED" : undefined);
     if (reason === undefined) return true;
@@ -461,7 +480,7 @@ function holdRows(plan: SyncPlan, skipConflicted: boolean, rendered: readonly Re
 
 export const syncRenderCommand: Command = {
   name: "sync render",
-  usage: "brain sync render (--changed | --ids <id>[,<id>…]) (--plan <plan.json> [--skip-conflicted] | --first | --preview) [--row-state <file>] | --pending <render.json> [--plan <plan.json> [--skip-conflicted]] | --unpublish-drafts --plan <plan.json> [--output <file>] [--json]", summary: "Render Notion payloads without writing them, behind the run's pull, and save the render with --output.", options: { changed: "boolean", ids: "string", plan: "string", first: "boolean", preview: "boolean", pending: "string", "skip-conflicted": "boolean", "unpublish-drafts": "boolean", "row-state": "string", output: "string" }, maxPositionals: 0, needsBrain: true,
+  usage: "brain sync render (--changed | --ids <id>[,<id>…]) (--plan <plan.json> [--skip-conflicted] | --first | --preview) [--row-state <file>] | --pending <render.json> [--plan <plan.json> [--skip-conflicted]] | --ids <the key context's page> --plan <plan.json> --rewrite | --unpublish-drafts --plan <plan.json> [--output <file>] [--json]", summary: "Render Notion payloads without writing them, behind the run's pull, and save the render with --output.", options: { changed: "boolean", ids: "string", plan: "string", first: "boolean", preview: "boolean", pending: "string", "skip-conflicted": "boolean", "unpublish-drafts": "boolean", "row-state": "string", rewrite: "boolean", output: "string" }, maxPositionals: 0, needsBrain: true,
   async run({ args, brain, now, environment }) {
     const { options } = args;
     const trash = options["unpublish-drafts"] === true;
@@ -491,12 +510,13 @@ export const syncRenderCommand: Command = {
     const holds = planHolds(given?.plan, given === undefined ? {} : outcomesOf(pulled, given.binding));
     const rowStatePath = options["row-state"] as string | undefined;
     const rowStates = rowStatePath === undefined ? undefined : parseRowStates(await readJsonInput(rowStatePath, "sync render"));
-    const data = earlier === undefined ? render(workspace, now, ids, holds, rowStates) : { ...renderPending(workspace, now, earlier, holds), warnings: [] };
+    const rewritten = options.rewrite === true ? pageToRewrite(workspace, ids) : null;
+    const data = earlier === undefined ? render(workspace, now, ids, holds, rowStates, rewritten !== null) : { ...renderPending(workspace, now, earlier, holds), warnings: [] };
     if (mode === "first") requireFirst(workspace, data.items);
-    const held = given === undefined ? { items: data.items, skipped: [] } : holdRows(given.plan, options["skip-conflicted"] === true, data.items);
+    const held = given === undefined ? data : holdRows(rewritten === null ? given.plan : withoutHoldsOn(given.plan, rewritten), options["skip-conflicted"] === true, data.items, data.skipped);
     const named = held.items.map((item) => renderForSpace(spaceLanguage(brain!.config), item));
     const items = mode === "preview" ? named.map(({ published: _published, ...item }) => item) : named;
-    return { data: await savedOrShown(output, { ...head, items, errors: data.errors, skipped: [...data.skipped, ...held.skipped] }, ["errors", "skipped"]), warnings: data.warnings, exitCode: data.errors.length > 0 ? 1 : 0, human: spaceTexts().payloads(items.length) };
+    return { data: await savedOrShown(output, { ...head, items, errors: data.errors, skipped: held.skipped }, ["errors", "skipped"]), warnings: data.warnings, exitCode: data.errors.length > 0 ? 1 : 0, human: spaceTexts().payloads(items.length) };
   },
 };
 

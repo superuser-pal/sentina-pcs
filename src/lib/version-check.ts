@@ -1,9 +1,9 @@
 import { isRecord } from "./input.ts";
+import { installLine } from "./install-line.ts";
 import { openMigration, packageMigrations, migrationRecords } from "./migration-record.ts";
 import { readLock } from "./skills-pin.ts";
 import { comparePrecedence } from "./skills-range.ts";
 import type { InstalledProduct } from "./skills.ts";
-import { staysEnglish } from "../text/language.ts";
 import { versionTexts, withEnglish } from "../text/status.ts";
 
 export type VersionState = "cli_older" | "brain_older" | "migration_open" | "space_newer" | "space_older" | "ok";
@@ -28,7 +28,7 @@ export async function versionCheck(root: string, config: Record<string, unknown>
 
   if (!product.source) {
     if (recorded !== null && comparePrecedence(running, recorded) < 0) {
-      return result("cli_older", () => staysEnglish(`npm install -g ultimate-brain@${recorded}`), (said, fix) => said.cli_older(recorded, running, fix));
+      return result("cli_older", () => installLine(recorded), (said, fix) => said.cli_older(recorded, running, fix));
     }
     if (recorded === null || comparePrecedence(running, recorded) > 0) {
       return result("brain_older", () => "brain upgrade", (said) => said.brain_older(running, recorded));
@@ -37,7 +37,7 @@ export async function versionCheck(root: string, config: Record<string, unknown>
   if (open !== null) return result("migration_open", (said) => said.continue_migration(open), (said) => said.migration_open(open));
   if (template !== null && newest !== null && template > newest) {
     const applied = migrationRecords(root).some(({ migration, record }) => migration === template && record?.outcome === "applied");
-    return result("space_newer", (said) => applied ? said.undo_migration(template) : staysEnglish("npm install -g ultimate-brain@latest"), (said, fix) => said.space_newer(template, newest, fix));
+    return result("space_newer", (said) => applied ? said.undo_migration(template) : installLine("latest"), (said, fix) => said.space_newer(template, newest, fix));
   }
   if (template !== null && newest !== null && template < newest) {
     const behind = numbers.filter((number) => number > template).length;

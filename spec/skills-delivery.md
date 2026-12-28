@@ -644,6 +644,15 @@ Where it runs: `npm test` (its `pretest`) and `npm run build` (so `prepack`) wit
 
 **The old checks go.** `scripts/vendor-skills.mjs`, `tests/skills-vendor.test.ts` and CI's `vendor-skills.mjs --check --online` steps are removed. The daily integration check keeps running (§11) until the owner retires it (§9.12; CC-668 and CC-671 did) and loses its `--release` gate; its `tested.commit` is set only while the package copy's `source.repository` is the fork's.
 
+### 9.14 Four skills that follow a general one (CC-735, 0.25.0)
+
+`brain-grilling`, `brain-to-questionnaire`, `brain-research` and `brain-wait-what` are written for the brain from the general skills `grilling` (with `grill-me`), `to-questionnaire`, `research` and `wait-what` of mattpocock/skills ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §8). What they do is in [thinking.md](thinking.md).
+
+- **Name:** `brain-` and the general skill's own name, so the names stay disjoint (§4) when a user has both. The description of the two a user could mean either way, grilling and research, says that in the brain's folder it takes the general one's place.
+- **Attribution:** `skills-provenance/NOTICE.md` names the skill each one follows, and `LICENSE` holds its licence. They were read at the commit `upstream.json` already records, so it doesn't move (§9.12).
+- **Targets:** `brain` only. `linked_repo` doesn't change.
+- **One text, in English** ([0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §6). The phrases a user says are in both languages in `PHRASES` (`src/text/words.ts`), and a test holds each description to them.
+
 ## 10. The fork: ultimate-brain-skills (CC-101)
 
 **What CC-101 delivers:**

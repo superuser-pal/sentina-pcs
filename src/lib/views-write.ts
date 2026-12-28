@@ -1,6 +1,7 @@
 import { BrainError } from "./errors.ts";
 import { serializeNewFile } from "./frontmatter.ts";
 import { generateId } from "./ids.ts";
+import { isKeyContextPage, KEY_CONTEXT_KIND, KEY_CONTEXT_PAGE, keyContextPage } from "./key-context-page.ts";
 import { typeIsOn } from "./modules.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { formatDate, formatTimestamp } from "./time.ts";
@@ -14,6 +15,40 @@ import { noteTexts } from "../text/remaining.ts";
 
 export interface ViewTarget { owner: Note; kind: ViewKind; path: string }
 export interface StagedViews { written: string[]; created: string[]; unchanged: string[]; errors: Array<{ path: string; reason: "MARKERS_INVALID" }> }
+
+export function stageEveryView(workspace: Workspace, now: Date, { check = false, makePage = false }: { check?: boolean; makePage?: boolean } = {}, loaded?: Loaded): StagedViews {
+  const state = loaded ?? requireSuppressions(workspace.root);
+  const ofType = (type: string): Note[] => workspace.notes.filter((note) => note.type === type).sort((left, right) => compareCodePoints(left.path, right.path));
+  const views = stageViews(workspace, viewTargets(ofType("project"), ofType("area")), now, check, state);
+  const page = stageKeyContextPage(workspace, now, check, makePage, state);
+  if (page === "invalid") views.errors.push({ path: KEY_CONTEXT_PAGE, reason: "MARKERS_INVALID" });
+  else if (page !== "none") views[page].push(KEY_CONTEXT_PAGE);
+  for (const paths of [views.written, views.created, views.unchanged]) paths.sort(compareCodePoints);
+  views.errors.sort((left, right) => compareCodePoints(left.path, right.path));
+  return views;
+}
+
+function stageKeyContextPage(workspace: Workspace, now: Date, check: boolean, make: boolean, loaded: Loaded): "written" | "created" | "unchanged" | "invalid" | "none" {
+  const existing = workspace.notes.find((note) => note.path === KEY_CONTEXT_PAGE);
+  if (existing === undefined && !make) return "none";
+  if (existing === undefined ? workspace.exists(KEY_CONTEXT_PAGE) : !isKeyContextPage(existing)) return "invalid";
+  const page = keyContextPage(workspace, loaded);
+  if (existing === undefined) {
+    if (!page.hasMap) return "none";
+    const attributes = { id: generateId("vw", workspace.ids()), type: "view", title: page.title, view_kind: KEY_CONTEXT_KIND, generated_from: page.generatedFrom, generated_at: formatTimestamp(now), created: formatDate(now), updated: formatDate(now) };
+    if (!check) workspace.write(KEY_CONTEXT_PAGE, serializeNewFile(attributes, page.body.replace(/^\n/, "")));
+    return "created";
+  }
+  const from = Array.isArray(existing.attributes.generated_from) ? existing.attributes.generated_from : [];
+  if (existing.attributes.title === page.title && existing.body.trim() === page.body.trim() && sameStrings(from, page.generatedFrom)) return "unchanged";
+  if (!check) {
+    const document = workspace.edit(existing);
+    Object.assign(document.attributes, { title: page.title, generated_from: page.generatedFrom, generated_at: formatTimestamp(now), updated: formatDate(now) });
+    document.body = page.body;
+    workspace.save(KEY_CONTEXT_PAGE, document);
+  }
+  return "written";
+}
 
 export function viewTargets(projects: Note[], areas: Note[]): ViewTarget[] {
   return [

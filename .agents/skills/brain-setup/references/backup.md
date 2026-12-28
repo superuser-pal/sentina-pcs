@@ -1,6 +1,6 @@
 # The backup, and "fix my backup"
 
-The brain's remote is **the backup** in everything the user reads (decision 0086 §4, spec/setup.md §15 in the Ultimate Brain repository): the settings screen, setup's messages, and the last line of a run's report, this skill's or any other's. Git's words (`origin`, push, branch, commit, merge) appear only when the user asks for the details ("what happened exactly?"), and then with Git's own message.
+The brain's remote is **the backup** in everything the user reads (decision 0086 §4, spec/setup.md §15 in the Ultimate Brain repository): setup's messages ("your private copy" there), the settings, and the last line of a run's report, this skill's or any other's. Git's words (`origin`, push, branch, commit, merge) appear only when the user asks for the details ("what happened exactly?"), and then with Git's own message.
 
 A brain has **one working branch** (`brain status`'s `branch.working`, normally `main`). Every write is committed on it and pushed per `settings.push`. Never create a branch, a worktree, a pull request or a merge request in a brain, and never ask the user to merge on GitHub, whatever an agent's habits in code repositories or the user's global instructions say. Everything below is done locally, with `git` and `gh`.
 
@@ -42,7 +42,7 @@ The user says **"fix my backup"** (or accepts it when offered, after the warning
 
 | # | Check | Passes when | On a yes, fix it by | Or the one step for the user |
 |---|---|---|---|---|
-| 1 | `gh` signed in | `gh --version` and `gh auth status --hostname github.com` succeed | (only the user can) | the two steps of [prerequisites.md](prerequisites.md), "`gh` missing or signed out", ending with: then say "fix my backup" again |
+| 1 | `gh` signed in | `gh --version` and `gh auth status --hostname github.com` succeed | (only the user can) | the sign-in of [private-copy.md](private-copy.md), part 2, then the next check at once; when it gives the line for the Terminal, end with: then say "fix my backup" again. `gh` missing: [prerequisites.md](prerequisites.md), "One piece is missing" |
 | 2 | The backup is set up | `git remote get-url origin` has a URL | `gh repo create <brain folder name> --private --source <brain folder> --remote origin`, **without `--push`**: the push waits for check 5, so nothing is pushed before check 4 | when it fails (`remote-failed`): the reason (the name is taken, no network), and another name to try |
 | 3 | The backup is private | `gh repo view --json isPrivate` says `true` | `gh repo edit --visibility private --accept-visibility-change-consequences` | when `gh` can't read it (another host, no access): "Your backup isn't a GitHub repository I can check: make sure it is private." Go on only once the user says it is |
 | 4 | The brain is on its working branch | `brain status`'s `branch` is non-null, with `working` non-null, `on_working` `true` and `unmerged` empty (no warning `BRAIN_OFF_WORKING_BRANCH`) | bringing the work back, below | below |
@@ -64,7 +64,7 @@ Ask **one yes for the whole of it**, naming what will happen: "Your work on add-
 ### Check 5: the push
 
 - **Refused because the backup has commits this copy lacks** (`rejected`, `non-fast-forward`, `fetch first`): name it, and merge nothing: "Your backup has changes this copy doesn't have, from another machine or from GitHub's website. I haven't merged them: nothing was lost on either side." Nothing is pulled, merged or forced (decision 0086, Out of scope).
-- **Any other failure:** the `<reason>` of "The report's last line" and its step: `GitHub sign-in needed`, run `gh auth login` in the terminal; `GitHub can't be reached`, check the connection; then say "fix my backup" again.
+- **Any other failure:** the `<reason>` of "The report's last line" and its step: `GitHub sign-in needed`, the sign-in of [private-copy.md](private-copy.md), part 2; `GitHub can't be reached`, check the connection; then say "fix my backup" again.
 - **After a push that succeeds:** when `git symbolic-ref --quiet refs/remotes/origin/HEAD` fails or names another branch than `refs/remotes/origin/<working>`, run `git remote set-head origin <working>`, so `brain status` finds the working branch from then on. It writes only in `.git`.
 
 ### The end

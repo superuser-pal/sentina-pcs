@@ -1,0 +1,26 @@
+{
+  "en": {
+    "new": {
+      "START": "Set up my brain in the folder I have open.",
+      "ALLOW": "Say yes to the two commands of your message.",
+      "DOES": "makes my brain in this folder"
+    },
+    "github": {
+      "START": "Bring my brain from GitHub to this computer, into the folder I have open.",
+      "ALLOW": "Say yes to the two commands of your message, and to the sign-in to GitHub that may follow.",
+      "DOES": "brings my brain's private copy into this folder"
+    }
+  },
+  "es": {
+    "new": {
+      "START": "Prepara mi cerebro en la carpeta que tengo abierta.",
+      "ALLOW": "Di que sí a los dos comandos de tu mensaje.",
+      "DOES": "crea mi cerebro en esta carpeta"
+    },
+    "github": {
+      "START": "Trae mi cerebro desde GitHub a este equipo, a la carpeta que tengo abierta.",
+      "ALLOW": "Di que sí a los dos comandos de tu mensaje, y al inicio de sesión en GitHub que quizá siga.",
+      "DOES": "trae la copia privada de mi cerebro a esta carpeta"
+    }
+  }
+}

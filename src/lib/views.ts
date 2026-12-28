@@ -164,13 +164,13 @@ function recentDecisions(notes: readonly Note[], belongs: (note: Note) => boolea
 function openQuestions(notes: readonly Note[], belongs: (note: Note) => boolean, add: (note: Note) => string, whose: Whose, limit: number): string[] {
   const say = viewTexts();
   return reviewedSection(say.heading.questions, unansweredQuestions(notes, belongs), limit, (question) => {
-    const task = typeof question.attributes.task === "string" && question.attributes.task !== "" ? say.task(taskUrl(question.attributes.task)) : "";
+    const task = typeof question.attributes.task === "string" && question.attributes.task !== "" ? say.task(pageUrl(question.attributes.task)) : "";
     const label = [question.attributes.kind === "risk" ? say.risk : undefined, whose(question)].filter((part) => part !== undefined).join(", ");
     return `- ${add(question)}${label === "" ? "" : ` (${label})`}${task}`;
   });
 }
 
-export function taskUrl(pageId: string): string {
+export function pageUrl(pageId: string): string {
   return `https://www.notion.so/${pageId.replaceAll("-", "")}`;
 }
 
@@ -279,11 +279,11 @@ function sortDescendingBy(field: string): (left: Note, right: Note) => number {
   return (left, right) => compareCodePoints(text(right.attributes[field]), text(left.attributes[field])) || compareCodePoints(left.id, right.id);
 }
 
-function noteLink(fromPath: string, note: Note): string {
+export function noteLink(fromPath: string, note: Note): string {
   return `[${escapeLinkText(text(note.attributes.title))}](${posix.relative(posix.dirname(fromPath), note.path)})`;
 }
 
-function escapeLinkText(value: string): string {
+export function escapeLinkText(value: string): string {
   return value.replaceAll("\\", "\\\\").replaceAll("[", "\\[").replaceAll("]", "\\]");
 }
 

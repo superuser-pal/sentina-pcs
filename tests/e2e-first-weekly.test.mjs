@@ -19,7 +19,7 @@ const failed = (checks) => checks.filter((one) => !one.ok).map((one) => one.name
 
 test("the first weekly scenario passes on a review whose one action is applied, and names what is missing (CC-613)", async (context) => {
   const root = await world(context, [
-    area("area-2m7c4h8n", "Health", { notion: "a0000000-0000-4000-8000-000000000001" }), project("prj-9x4t1b7e", "Harbor app", "area-2m7c4h8n", { notion: HARBOR }),
+    area("area-2m7c4h8n", "Health", { notion: "a0000000-0000-4000-8000-000000000001" }), project("prj-9x4t1b7e", "Harbor app", "area-2m7c4h8n", { created: "2026-11-03", notion: HARBOR }),
     note({ id: "dec-2p9f6h1r", type: "decision", title: "Launch in March", created: "2026-11-04", date: "2026-11-04" }),
     note({ id: "per-3h8w2n6c", type: "person", title: "Lena Hart", aliases: ["Lena", "Lena"] }),
   ]);

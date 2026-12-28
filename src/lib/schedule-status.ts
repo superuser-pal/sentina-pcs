@@ -1,3 +1,4 @@
+import { protectedFolder } from "./drop-folder.ts";
 import { allLogLines, logLinesOf } from "./runs.ts";
 import type { ParsedLogLine } from "./log.ts";
 import { openReviews } from "./run-check.ts";
@@ -141,6 +142,6 @@ export async function scheduleFacts(root: string, config: Record<string, unknown
     latestLocal,
     lineFailures,
     reviews: (await openReviews(root).catch(() => [])).map(({ review, waiting }) => ({ job: review.job, run: review.run, slot: review.slot, paths: waiting })),
-    offer: offeredIn(config, logLines),
+    offer: offeredIn(config, logLines) && (await protectedFolder(root, home, env)) === null,
   };
 }

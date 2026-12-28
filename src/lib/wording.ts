@@ -22,7 +22,7 @@ export interface AcceptedWording {
   page_id: string; kind: "document" | "report"; note: string; accepted_at: string; page_edited_at: string;
   fingerprint: string; markdown: string; base: string; unattended_ok: boolean; diff: { added: number; removed: number };
 }
-export type HeldReason = "UNACCEPTED_DRAFT" | "UNCONVERTIBLE_BLOCK" | "NO_BASELINE";
+export type HeldReason = "UNACCEPTED_DRAFT" | "UNCONVERTIBLE_BLOCK" | "NO_BASELINE" | "EDITED_IN_NOTION";
 export type WaitingReason = "EMPTY_BODY" | "REVISION_PENDING" | "REFRESH_PENDING" | "EDITED_AFTER_ACCEPTANCE" | "GIT_CHANGED" | "UNCONVERTIBLE_BLOCK" | "INVALID_REPORT_SHAPE" | "ACCEPTANCE_UNDATED" | "NO_BASELINE";
 
 export interface WordingPlan {
@@ -89,4 +89,16 @@ export function planWording(workspace: Workspace, asOf: string, pageId: string, 
   if (n === sn) { out.clear_accepted.push({ ...ref, accepted_at: w.accepted_at!, page_edited_at: w.page_edited_at, fingerprint: n }); return; }
   if (g !== sg) { waiting("GIT_CHANGED"); return; }
   out.accepted_wording.push(toImport(sg, Date.parse(asOf) - Date.parse(w.accepted_at!) >= UNATTENDED_AGE_MS));
+}
+
+export function holdEditedPage(pageId: string, note: Note, wording: Wording, out: WordingPlan): void {
+  const reason = editedPage(note, wording);
+  if (reason !== null) out.wording_held.push({ page_id: pageId, note: note.id, reason, accepted: false });
+}
+
+function editedPage(note: Note, { unconvertible, body_markdown: text, pending_revision, pending_refresh }: Wording): HeldReason | null {
+  if (unconvertible || text === null || (text !== "" && !text.endsWith("\n"))) return "UNCONVERTIBLE_BLOCK";
+  const published = isRecord(note.attributes.notion_published) ? note.attributes.notion_published : {};
+  if (typeof published["@notion_body"] !== "string") return "NO_BASELINE";
+  return textHash(text) !== published["@notion_body"] || pending_revision || pending_refresh ? "EDITED_IN_NOTION" : null;
 }

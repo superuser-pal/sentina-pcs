@@ -72,6 +72,7 @@ A brain made before 0.14.0 that has no `setup` line and whose `databases` and `o
 | The drop folder | the line `Drop folder: <path>` under "My rules" in the brain's `AGENTS.md` (as brain-ingest reads it today) | the skill, after the settings screen's yes |
 | The language notes are written in | the line `Language: <name>` under "My rules" in the brain's `AGENTS.md` | the skill, after the settings screen's yes |
 | The language you are spoken to in (0.24.0, §18) | `brain.json` `settings.language`, written for Spanish only, and the agent's line it adds to `AGENTS.md` ([language.md](language.md) §1, §6) | `brain config set`, after the settings screen's yes or the offer's |
+| Your answer to the offer of the text for Claude or ChatGPT (0.25.0, §19.7) | an `apps` log line, `answer=yes` or `answer=no` | the skill, with `brain log apps` |
 | Your answer to the offer of Spanish replies (0.24.0, §18.4) | a `language` log line, `answer=yes` or `answer=no` | the skill, with `brain log language` |
 | The language of the Notion space (0.24.0, §18.3) | `brain.json` `notion.language`, written for Spanish only | brain-connect-notion, with `brain config set`, before the database ids |
 | Whether anyone else can edit the Notion space (0.24.0, decision [0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §9) | `brain.json` `notion.shared`, `true` or `false`; no key while it was never answered | brain-connect-notion or a session, with `brain config set`, after your answer |
@@ -503,9 +504,27 @@ First meeting in: 3 tasks for you (1 from a quick follow-up), 4 notes, 2 people 
 
 ## 12. The setup report (0078 §6)
 
-At the end (and when the user asks "show my setup report", at any point, also while first value is unresolved, §10), the skill writes the report and shows it **whole**, then asks: "Send this to the product as a `beta-setup` issue, to help fix setup? The issue is public and appears under your GitHub name. Nothing else is sent." Its answer goes on the `finished` line (§4.1), from 0.23.0: `report=sent` once it is filed or its text and link are given, `report=declined` on a no, so it is not offered again in the same setup (§3 step 5). It files **only after a yes**: with `settings.gh` `on`, `gh issue create --repo <product repository> --label beta-setup --title "Setup report: <CLI version>, <agent>" --body <report>`; with `gh` off (a brain set up before 0.14.0; setup itself always records `on`, §7), it gives the text and the repository's new-issue link for the user to paste. The product repository is the one named by the `repository` field of `<product.path>/package.json` (added by CC-192). No telemetry: nothing is sent any other way.
+At the end (and when the user asks "show my setup report", at any point, also while first value is unresolved, §10), the skill writes the report and shows it **whole**, then asks: "Shall I send this report to the people who make Ultimate Brain, to help them improve setup? It becomes a public page on GitHub, under your GitHub name. Nothing else is sent." Its answer goes on the `finished` line (§4.1), from 0.23.0: `report=sent` once it is filed or its text and link are given, `report=declined` on a no, so it is not offered again in the same setup (§3 step 5). It files **only after a yes**: with `settings.gh` `on`, `gh issue create --repo <product repository> --label beta-setup --title "Setup report: <CLI version>, <agent>" --body <report>`; with `gh` off (a brain set up before 0.14.0; setup itself always records `on`, §7), it gives the text and the repository's new-issue link for the user to paste. The product repository is the one named by the `repository` field of `<product.path>/package.json` (added by CC-192). No telemetry: nothing is sent any other way.
 
 ### 12.1 Fields (no names, no content)
+
+**From 0.25.0,** one line for each of the six steps (§19.1), with an earlier version's lines under the step they are read as (§19.10). The answers of §13 aren't in it:
+
+```text
+Ultimate Brain setup report
+CLI 0.25.0 · skills ultimate-brain-skills 1.21.0 · agent Claude Code · platform darwin
+modules: orgs, documents, reports, tasks
+Time: 52 min (first setup line to the last)
+1 ready: done
+2 your map: done (told, pasted · areas 2 · projects 2 · domains 0)
+3 your map in Notion: failed once (notion-unreachable), then done (template 0035)
+4 your private copy: done
+5 one project: done (taken 3 · left out 4 · unsure 1)
+6 an answer you use: done (cited pass · used draft)
+schedule: weekly review Mon 08:00 · catch-up 07:30 · Claude Code
+```
+
+**Before 0.25.0,** by the old steps:
 
 ```text
 Ultimate Brain setup report
@@ -691,7 +710,7 @@ A brain whose `Language:` line names Spanish, with no `settings.language` and no
 
 ## 19. The new setup: from a new folder to an answer you use (0.25.0, decision [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §4 to §9)
 
-Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain status`), CC-609 ("What your brain knows"), CC-610 (choosing what goes in) and CC-611 (the skills' words). It holds for Claude Code and Codex, for macOS and Windows, and in English and Spanish (0163 §1): where the two systems differ, the rule says so. What 0163 left open is settled by decision [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §10, §11 and §13, cited where each rule is.
+Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain status`), CC-609 ("What your brain knows"), CC-610 (choosing what goes in), CC-611 (the skills' words up to step 4, and coming back) and CC-736 (steps 5 and 6, the end, and §19.12). It holds for Claude Code and Codex, for macOS and Windows, and in English and Spanish (0163 §1): where the two systems differ, the rule says so. What 0163 left open is settled by decision [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §10, §11 and §13, cited where each rule is.
 
 **What it replaces, from 0.25.0:** the order of §2, the resume of §3, the count, `next` and "finished" of §5, the settings screen as a step (§7), the description and the preview of §8.1, the documents of §8.3, and the four checks that ended setup (§10). **What stays, called from here:** the connection and its checks (§6.2, §6.5, §9), the writes of §8.2, the creation of the backup (§7) and its words (§15), the schedule's question (§7, item 12), the token's steps (§17), the language rules (§18), the report (§12), and the by-hand checks of §6.3 and §6.4 when the user asks for them.
 
@@ -710,11 +729,15 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 - **The order is fixed** (0163 §5 to §8). A step that is already done is passed over, whichever version did it (§19.10).
 - **The user can stop after any step** and comes back with any message (0163 §4, §9). Each step saves and commits what it did before the next one begins.
 - **One yes for each thing that is written,** as today (§1): one for the map, one for the piles, one for each file's content (capture-and-review §7.3).
-- **Notion AI and meetings are not asked about** (0163 §10): step 1's two questions (§13) leave setup, and `minutes-prompt` and `brain-assistant` stop being steps. When and how the choice comes up is CC-612's.
+- **Notion AI and meetings are not asked about** (0163 §10): step 1's two questions (§13) leave setup, and `minutes-prompt` and `brain-assistant` stop being steps. What is said when the user asks is §19.12.
 
 ### 19.2 Step 1: ready (0163 §3, §4)
 
+How the scripts do it (their options, folders, pins, exit codes and tests) is in [install.md](install.md).
+
 **The promise** in every text is "our install asks for no password", and only that (0188 §13). On Windows the Claude and ChatGPT apps' own installers ask for an administrator, so no text says "no password" of the whole way.
+
+**A brain that is already on GitHub** comes to another computer by a second text of the same length, pasted the same way in an empty folder: it runs the same script with `--from github` ([install.md](install.md) §6.1). The first text doesn't change and asks nobody about it.
 
 **What it rests on.** CC-605 prepared the routes and ran them on 2026-12-27 on one Mac in daily use, with that Mac's own tools hidden (`eval/install-0.25/RESULTS.md`). Nothing has run on Windows or in either app (0188 §11). "Not proven yet", below, lists what that leaves, and what setup says if it turns out the other way.
 
@@ -766,7 +789,7 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 
 **Uninstalling** (CC-607; docs/setup.md "Uninstalling") removes our folder and the PATH line, and names what is outside them: the file `gh` leaves in `~/.local/state/gh`, and the lines a GitHub sign-in writes in Git's settings, which would point to a `gh` that is gone. The brain's folder is never touched.
 
-**A newer version** comes by the same script, run again with that version's pins. The messages that say `npm install -g` (cli/upgrade.md §5.15) must work on this install or say this instead: CC-607 settles which.
+**A newer version** comes by the same script, run again with that version's pins. The messages that give `npm install -g ultimate-brain@<version>` as the fix say this script's own line instead, on a copy the script installed ([install.md](install.md) §8).
 
 **The ready message and what follows it:**
 
@@ -777,7 +800,7 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 **Where the "Brain" folder goes** (0188 §13, from [0185](../decisions/0185-new-files-go-to-a-folder-no-system-protects-and-a-folder-that-does-not-answer-stops-nothing.md), Consequences: a brain in a folder macOS protects hangs its scheduled runs):
 - **The default is `Brain` in the user's home folder,** `~/Brain` on macOS and `C:\Users\<name>\Brain` on Windows. The prompt, the README and the guides name that place, never Documents or the Desktop.
 - **On macOS, when the open folder is in a protected place** (`drop_folder.protected`'s list, cli/status.md §5.2: Documents, Desktop, Downloads, iCloud Drive, an app's cloud folder, another disk), nothing is written there. Setup says which place it is and why it matters in one sentence, and asks one question: may it make the brain in `~/Brain` instead? On the yes the script makes it there, and the ready message says to open **that** folder in place of "this same folder". When `~/Brain` exists and isn't empty, it proposes `~/Brain-2`, and so on. On a no it stops, with nothing made. The folder the user had opened is left as it is.
-- **A brain that is already in a protected place,** from an earlier version or made by hand, is not moved and goes on with setup. Only the schedule waits: when it comes up (§19.7), setup says that a scheduled run may never start from there and installs none (`schedule result=failed reason=folder-protected`). A schedule already installed is left alone.
+- **A brain that is already in a protected place,** from an earlier version or made by hand, is not moved and goes on with setup. Only the schedule waits: when it comes up (§19.7), setup says that a scheduled run may never start from there and installs none (`schedule result=failed reason=folder-protected`). A schedule already installed is left alone. The program decides which folders these are: the skill reads `brain status`'s `folder.protected`, and `schedule install` refuses there by itself, with `FOLDER_PROTECTED` (cli/schedule.md §5.21).
 - **On Windows no folder is refused:** no system window holds a read there. Whether OneDrive's copy of Documents or the Desktop gets in Git's way is for the candidate's run to see (CC-738).
 
 ### 19.3 Steps 2 and 3: the map, agreed and then seen in Notion (0163 §5)
@@ -790,18 +813,21 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 - **Language:** "I'll speak to you in Spanish and write your notes in Spanish" (§18.1).
 - An item that comes from another AI's text says so on its line (0163 §5).
 
-**The writes, after the yes,** are §8.2's, with the source's title and key as they are there. They are saved and committed before anything is asked about Notion (0188 §13), so a user who stops here keeps the map. The usual settings (§7's defaults) are written with them, without a screen: the settings screen is no longer a step and opens only when asked for (0188 §13). One line says "I used the usual settings; say 'show my settings' to see or change them".
+**The writes, after the yes,** are §8.2's, with the source's title and key as they are there. They are saved and committed before anything is asked about Notion (0188 §13), so a user who stops here keeps the map. The usual settings (§7's defaults) are written with them, without a screen: the settings screen is no longer a step and opens only when asked for (0188 §13). One line says "I used the usual settings; say 'show my settings' to see or change them". **A text setting from Windows PowerShell 5.1** (CC-611): it takes the inner quotes off `'"es"'` before the CLI sees them, so there the skill writes `'\"es\"'`; the reply's `value` shows that it was saved as meant.
 
 **The people in the agreed first map become `reviewed` with its yes** (the user's answer of 2026-12-27; 0188 §10): they named them and agreed the list. `brain note new` writes each as a draft, as always, and the map's yes then approves one `review_notes` that lists them, as a part's yes does at ingest (capture-and-review §7.3). A person shown as already in the brain is on that list too. Each is written in the `people` of the project they were named with.
+- **The user's own note is one of them** (CC-611): it is a person note like the others, the one `owner.person` names, so their own line is in the key context from the first day.
 - **Only in that map.** People found later, in a meeting, a document or a later change to the map, start as drafts.
 - **A map agreed on an earlier version** isn't asked again (§19.10), so its people stay as they are.
 
-**Then Notion.** The template is duplicated, the agent is connected and the databases are stored, as §6.2, §6.5, §9 and §18.2 to §18.3 say. **Whether anyone else can edit the space** (CC-704, §4) is asked here, before anything is published, so nobody's map appears in a shared space by surprise; the step is done without that answer. A space that already holds Areas or Projects is read first, and a name that is there is shown as already there and never made twice (§8.1 step 4).
+**Then Notion.** The template is duplicated, the agent is connected and the databases are stored, as §6.2, §6.5, §9 and §18.2 to §18.3 say. **Whether anyone else can edit the space** (CC-704, §4) is asked here, before anything is published, so nobody's map appears in a shared space by surprise; the step is done without that answer. A space that already holds Areas or Projects is read first, and a name that is there is shown as already there and never made twice (§8.1 step 4): its note is linked to that page with `brain sync record` (CC-611). The brain then has a page in Notion, so the publish below goes behind a pull instead of `--first`.
 
 **The map is published once** under the yes already given (§8.2), and then read back. Only that read writes `map-shown`. The user gets the link to **"What your brain knows"** (0163 §5).
+- **The order** (CC-611): `brain views` gives the page's id; one `sync render --first` has the map's notes, its sources and the page, which waits for the pages it links (`LINKS_WAITING`); once those are recorded, `sync render --pending` gives it whole; it is written, read back and recorded with its `@notion_body`.
+- **The page never holds the map back** (CC-611). When it couldn't be made or read back, `map-shown` still rests on the map's own pages, no `failed` line is written, the user gets the link to Projects and is told in plain words that the page isn't finished, and the next publication in a session tries again.
 
-**"What your brain knows"** is a page in Notion, linked from Home, with no new database (0163 §5). Its content is the brain's key context, by the one selection of cli/pack.md §5.48.1, with the user's own line and where each thing came from added. That selection takes in only `reviewed` people of an active project, which is why the map's people are written as they are (above). Its parts, in this order: who you are; your Areas; your Projects; people; your rules; where each thing came from. Its layout, its refresh and its migration are CC-609's contract.
-- **The user corrects it by telling the agent** (0163 §5), and the page says so. Nothing written on it in Notion is read back in 0.25.0.
+**"What your brain knows"** is a page in Notion, linked from Home, with no new database (0163 §5). Its content is the brain's key context, by the one selection of cli/pack.md §5.48.1, with the user's own line and where each thing came from added. That selection takes in only `reviewed` people of an active project, which is why the map's people are written as they are (above). Its parts, in this order: who you are; your Areas; your Projects; people; your rules; where each thing came from. Its layout, its refresh and how it is corrected are [cli/key-layer.md](cli/key-layer.md) §5.55.3; `brain views --json` gives its id and, once published, its link (`page`, [cli/views.md](cli/views.md)).
+- **The user corrects it by telling the agent** (0163 §5), and the page says so. Nothing written on it in Notion changes a note in 0.25.0: an edit there is kept, shown in the next session and settled with the user (cli/key-layer.md §5.55.3).
 - **It is a row in Documents** (0188 §13), so it is published, read back, withheld after an exclusion and rolled back as a report already is. While the Documents module is off it isn't published, and the session shows it when asked.
 
 **Filled or not started** (0163 §5, §8). Every part has one of two states, and "not started" is never shown as an error, a warning or something missing:
@@ -816,7 +842,7 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 ### 19.4 Step 4: the private copy (0163 §6)
 
 - **It comes right after the map,** in these words or close to them: "let's keep a private copy so you never lose this" (0163 §6). The GitHub sign-in is part of this step and of no earlier one. The user reads "private copy" or "backup" and no Git word (§15.1).
-- **How:** the sign-in, then "Creating the backup" (§7), with its privacy check and its first send. `backup result=done` is written only when `gh` said the copy is private **and** the send succeeded, in that session. Otherwise `result=failed` with `gh-signed-out`, `remote-failed`, `remote-public` or `push-failed` (§12.2).
+- **How:** the sign-in, then "Creating the backup" (§7), with its privacy check and its first send. **The sign-in** (CC-611): the agent runs `gh auth login --hostname github.com --git-protocol https --web` and gives the user the page and the one-time code it prints, so that nobody needs a terminal; then `gh auth setup-git`. Only when no code comes out does the user get that one line for their own Terminal. The agent never asks for a password, a code or a key. `backup result=done` is written only when `gh` said the copy is private **and** the send succeeded, in that session. Otherwise `result=failed` with `gh-signed-out`, `remote-failed`, `remote-public` or `push-failed` (§12.2).
 - **Until it works, setup says that the brain is on this computer only, and loads nothing more** (0163 §6). Loading is taking in anything besides the map: a file, a meeting, an Inbox row, a pasted text, a capture, a connected app's item. The map can still be corrected, shown and asked about.
 - **The check is made again** before the first load of every session until setup ends: the copy is private, and the last send reached it. When the check can't be made (no network), nothing is loaded either, and setup says "I couldn't check your private copy", not that it failed: a copy nobody could check counts as not yet working (0188 §13).
 - **A request that this holds back** gets one sentence with the reason and the one step that frees it, and what the user asked for is taken up again right after.
@@ -825,8 +851,8 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 ### 19.5 Step 5: one project, chosen well (0163 §7)
 
 1. **The user picks the project that matters this week** (0163 §7), from the map or a new one.
-2. **They say where its material is:** a folder, some files, a pasted text, or they tell it. For a folder or several files, **the three piles** of capture-and-review §19.2 come before anything is loaded.
-3. **What they approved is taken in,** one file at a time, as any attended ingest (capture-and-review §7.3).
+2. **They say where its material is:** a folder, some files, a pasted text, or they tell it. For a folder or several files, **the three piles** of capture-and-review §19.2 come before anything is loaded. One file they bring for this project is their yes to read it, and what is written from it still waits for its own.
+3. **What they approved is taken in,** one file at a time, as any attended ingest (capture-and-review §7.3). **One yes for the brain and for Notion** (CC-736): the question on a file's content names both places, so it is also `settings.publish`'s yes, and all of it is published together after the last file. When it can't be, the thing is "not in Notion yet" and setup goes on. **After the third file** setup asks whether to go on with the rest or use what is there: the rest is neither taken in nor remembered as left out.
 4. **Files stay on the computer** (0163 §7). Notion gets a page for each with the summary, what was approved, its Area and Project, and the name of the file. So setup doesn't offer Keep as document, which would publish the whole text; the user can still ask for it.
 5. **The drop folder** (0185) is made at this step, at `setup.drop_folder.proposed`, and said in one sentence: "From now on, put files for your brain in ~/brain-dropbox". It isn't a question.
 
@@ -835,8 +861,8 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 ### 19.6 Step 6: an answer you use (0163 §8)
 
 - **The answer** rests on what step 5 took in and cites it, and the user says it is useful and that the passage supports it, as §10's fourth check. It is about something they would really ask. Nothing is invented to get there: when the material can't give a useful answer, the agent says so and proposes another question or one more file (`result=failed reason=no-cited-answer` when the user stops there).
-- **The use** (0163 §8): the answer goes into a real task of that week. Either the agent prepares a draft with it (an email, a message, an agenda) that the user takes, or the user says they used it. The agent never sends anything.
-- **The line:** `answer result=done cited=pass used=draft|said`, with the quiet checks' results. A cited answer that wasn't used yet is `result=failed reason=answer-not-used cited=pass`: on coming back, setup asks once whether they used it, and doesn't ask for another answer.
+- **The use** (0163 §8): the answer goes into a real task of that week. Either the agent prepares a draft with it (an email, a message, an agenda) that the user takes, or the user says they used it. The agent never sends anything. The draft is written in the chat only, and it is **taken** when the user says that it is good, or that they will send it (CC-736); "I'll use it later" isn't a use yet.
+- **The line:** `answer result=done cited=pass used=draft|said`, with the quiet checks' results. A cited answer that wasn't used yet is `result=failed reason=answer-not-used cited=pass`: on coming back, setup asks once whether they used it, and doesn't ask for another answer. No line holds the question, so setup names the project it was about, never the question.
 - **The quiet checks** (0163 §8): today's other three run without a question, and are said only when something is wrong, one line each with its fix. They never hold setup open. Nothing is written or published to run them:
 
 | Key | What is looked at | Said when |
@@ -846,14 +872,23 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 | `organised` | the notes written since the map, under their Area and Project; people | a note is in the wrong place, or a person appears twice |
 
   Each is `pass`, `fail` or `unsuitable`, and `tasks` also `skip`, as §10. A check that couldn't be made is left out of the line and never counts as passed.
-- **When the outcome comes back** (0163 §8), on any later day, the brain shows the old value and the new one, and updates after a yes: an `update_fact` proposal decided in the session (capture-and-review §7), which keeps the old value with its date. It doesn't hold setup open.
+- **When the outcome comes back** (0163 §8), on any later day, the brain shows the old value and the new one, and updates after a yes: an `update_fact` proposal decided in the session (capture-and-review §7), which keeps the old value with its date. A message that asks for the change itself ("change it to 15 May") is that yes, as any clear request; both values are then named in its confirmation. It doesn't hold setup open. The words are brain-query's (`references/use.md`), since it happens on any day and with any answer; the write is brain-ingest's and brain-apply's.
 
 ### 19.7 The end, and what is offered after it
 
-- **`finished` is written as soon as step 6 is done** (0163 §8), before anything else is offered, so a user who leaves then has finished. One message says it: what they have now, and that the other Areas and Projects are there when they want them.
+- **`finished` is written as soon as step 6 is done** (0163 §8), before anything else is offered, so a user who leaves then has finished. One message says it: what they have now, and that the other Areas and Projects are there when they want them. It also holds what a quiet check found.
+- **What follows comes one question at a time,** in the order below, and each is asked once (CC-736).
 - **The setup report** (§12) is offered next. Its answer is a second `finished` line with `report=sent` or `report=declined`, and a set answer is never asked again (CC-594).
-- **The schedule** (0188 §13) is offered right after the report, once, as step 8's one question in plain words (§7 item 12), with the weekly spending limit (CC-716), the guided sign-in, the test run and the end checklist (CC-600). **The `claude` command** is offered here, when the user has only the desktop app, and nowhere before (0188 §13): the schedule needs it, and it is a second sign-in, said before the yes. In ChatGPT's app, §7 item 12's sentence on Codex comes first, as today. A no is kept. With no answer, the brain's own later offer (`schedule-offer`) is the only other time.
+- **The schedule** (0188 §13) is offered right after the report, once, as step 8's one question in plain words (§7 item 12), with the weekly spending limit (CC-716), the guided sign-in, the test run and the end checklist (CC-600). **The `claude` command** is offered here, when the user has only the desktop app, and nowhere before (0188 §13): the schedule needs it, and it is a second sign-in, said before the yes. It is installed by Anthropic's own installer, saved to a file and then run, as our script is (§19.2), and only after that yes. Whether it is missing is `schedule install --dry-run`'s answer (`AGENT_NOT_FOUND`), and the brain finds it where that installer puts it (cli/schedule.md §5.21, "Where `claude` is looked for"), so no step touches `PATH`. In ChatGPT's app, §7 item 12's sentence on Codex comes first, as today. A no is kept (`settings.schedule` `off`, and `schedule result=declined`), and nothing about the Notion token follows it. With no answer, the brain's own later offer (`schedule-offer`) is the only other time.
 - **The Notion token** (0188 §13) is asked about (§17) only after a yes to the schedule, since a scheduled run is what gains most from it and it needs a terminal. Otherwise it waits for "set up my Notion token", and nothing mentions it.
+- **The text for Claude or ChatGPT** (0188 §13; CC-734) is the last offer, made once: one text the user pastes in the app's instructions for every chat, so that the app works with their brain in Notion. When they name the need earlier (from the phone, or from the app's ordinary chat), it is offered then instead. Setup is finished without it.
+  - **One copy:** `brain-connect-notion/references/apps.md`, with the question, the text and the steps, and its Spanish in `apps-es.md` beside it. brain-setup calls it and holds no copy.
+  - **What the text says:** where the brain is, by the links of Brain Data and the Inbox as Notion gives them; show each change and wait for a yes, whatever the app asks by itself; what may change after that yes (a task's Status and Due, a project's Status, Priority and Dates: a part of 0101 §3's fields; a new row in the Inbox; a new task, below); that nothing else is touched; how to save something for the brain (an Inbox row, Kind Capture, Brain Status Ready, the app's own ideas marked as its own); and that it wins over Notion's setup instructions, with nothing saved to Notion's memory.
+  - **A new task, only when the user asks for one** (the author's decision of 2026-12-27; 0188 §13): its Name, and its Due and Project when they gave them. Never from a meeting, whose Tasks only the ingest creates (0101 §5). A task made this way is the user's own (capture-and-review §6): it has no backlink, so no settling takes it for a brain-made one (cli/sync-sends.md §5.14.17), and a catch-up fills its Area from its Project (capture-and-review §6.5). Notion Brain Assistant's rule doesn't change: it creates no Task.
+  - **It steps aside for the agent that runs the brain.** ChatGPT keeps the user's own instructions in Codex's global `AGENTS.md` ([OpenAI](https://learn.chatgpt.com/docs/personalize), read on 2026-12-27), and whether Claude Code gets Claude's isn't documented. So the text's first lines send an agent that works in a folder with the brain's rules back to those rules.
+  - **Under 1,500 characters** in each language, with its links: the limit of ChatGPT's custom instructions on Free and Go. The names are the space's, whatever the language of the text (§18.3).
+  - **The answer** is a line of its own operation, `brain log apps - answer=yes|no`, never a `setup` line (§18.4). With a line there it isn't offered again; asked for by name, it is always given. No answer writes nothing. The text is never saved in the brain.
+  - **It can't enforce its rules:** the connection acts with all the user's Notion permissions. The skill and docs/chatgpt.md say so.
 
 ### 19.8 Coming back (0163 §9)
 
@@ -878,7 +913,13 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 
 **Rough lengths,** the ones the message uses: the map, 10 minutes; the map in Notion, 10; the private copy, 5; one project, 15; an answer you use, 10. They are estimates until CC-738 measures the journey, and CC-738 replaces them here.
 
-**For example** (the final words are CC-611's): "Welcome back. I just checked: your map is saved in your brain, and your private copy is up to date. I couldn't check Notion. Next: choose the project that matters this week, about 15 minutes. Shall we?"
+**For example:**
+
+| English | Spanish |
+|---|---|
+| Welcome back. I just checked: your map is saved in your brain, and your private copy is up to date.<br>I couldn't check Notion.<br>Next: choose the project that matters this week, about 15 minutes. Shall we? | Hola de nuevo. Lo acabo de comprobar: tu mapa está guardado en tu cerebro y tu copia privada está al día.<br>No pude comprobar Notion.<br>Siguiente: elegir el proyecto que importa esta semana, unos 15 minutos. ¿Seguimos? |
+
+**The first message of all** (CC-611): with no map yet, any first message starts the map, with no list of steps and no settings. What the user came for still goes first.
 
 ### 19.9 Where each thing is (0163 §9)
 
@@ -926,3 +967,15 @@ During setup, each thing brought in says where it is. These are the only words f
 ### 19.11 New `setup` lines and reason codes
 
 `map` (`from=<list>` of `told`, `pasted`, `document`, with `areas=<n> projects=<n> domains=<n>`), `map-shown`, `backup`, `project` (§19.5) and `answer` (§19.6), with §4.1's form and its rule: no name, path, id or text. From 0.25.0 `prerequisites` has no `credits` or `meetings`, and `settings`, `seeding` and `first-value` are read and no longer written. New reason codes: `answer-not-used`, `no-cited-answer`, and `folder-protected` (§19.2). The report (§12.1) shows the six steps, with an earlier version's lines under the step they are read as.
+
+### 19.12 Notion AI, only when the user asks (0163 §10, as 0188 §16 changed it)
+
+Written and built by CC-736, on CC-612's facts (docs/setup.md, "Without Notion AI").
+
+- **The agent never raises paying for it,** in setup or on any later day. It never asks about the user's plan or credits, and setup's end doesn't name it.
+- **A need gets the free way, and nothing else:** many online meetings (paste what was said or drag in the file, and the agent writes the minutes), asking from the phone (§19.7's text for Claude or ChatGPT), or work with the computer off (the brain catches up once it is on).
+- **Asked "should I pay for Notion AI?",** the agent gives one message: what Notion AI does for what the user needs, what it costs, and the free way. The user decides: no advice to pay or to wait, and no number of meetings.
+- **What it says of each need:** for meetings, that it records them and writes the minutes, and that a free plan someone goes back to limits what can be added; for the phone, that Notion's pages disagree on whether the agent answers there, so no text promises it; with the computer off, that Notion's agent works only with what is in Notion, and only the brain, on the computer, takes something in.
+- **The cost** is Notion's Business plan, per person and month. No price is written in the skill, since it changes: the agent gives the one [Notion's page](https://www.notion.com/pricing) shows that day, or the link when it can't read it.
+- **Nothing is recorded.** With nothing raised, there is no answer to remember.
+- **After a yes** the user changes their plan in Notion themselves, and then come §6.3's minutes prompt for meetings, or §6.4's agent for the cloud.
