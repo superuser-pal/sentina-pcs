@@ -582,7 +582,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] The spec and `unattended.md` say that a row whose attachment the run can't get stays Ready, never Done, and that the report names the file.
 - [ ] The list offered to a scheduled run allows the command as it is, and still refuses `shasum` and `curl`. macOS and Windows alike.
 
-### CC-743 · A scheduled catch-up reads Word, PowerPoint and Excel files, and files attached to Notion pages · `in progress`
+### CC-743 · A scheduled catch-up reads Word, PowerPoint and Excel files, and files attached to Notion pages · `done` (#918)
 **Release:** 0.25.0
 **Changelog:** A scheduled catch-up now takes in the Word, PowerPoint and Excel files in your drop folder, and the files attached to your Notion pages. Before, those waited until you were there.
 **Live-only:** a scheduled Claude Code run on the candidate takes in the Word file of `r-scheduled-catch-up` with `brain inputs text`, with no permission added. A file attached in Notion, taken in by a scheduled run with `brain inputs fetch`, with a saved token and without one, on macOS and on Windows: no scenario has one, so it is tried once by hand on the candidate. That try also checks that the real attachment's address is at one of the two places of §5.50.12: an answer `other-host` fails it, and names the host.
