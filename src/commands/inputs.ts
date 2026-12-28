@@ -5,7 +5,7 @@ import { isRecord, readJsonInput } from "../lib/input.ts";
 import { countsOf, failedPlaces, failuresOf, isComplete } from "../lib/inputs-counts.ts";
 import { FIRST_FILES, firstPartOf, LEFT_OUT_OP, leftOutIds, lookAt, type Looked } from "../lib/folder-look.ts";
 import { Effects } from "../lib/inputs-effects.ts";
-import { BLOCKERS, QUESTIONS, readLedgers, REASONS, requireOpenLedger, STEPS, updateLedger, writeLedgers, type Ledger } from "../lib/inputs-ledger.ts";
+import { BLOCKERS, INPUT_ID, QUESTIONS, readLedgers, REASONS, requireOpenLedger, STEPS, updateLedger, writeLedgers, type Ledger } from "../lib/inputs-ledger.ts";
 import { saveTextOf } from "../lib/file-text.ts";
 import { keyOfDownload } from "../lib/inputs-key.ts";
 import { moveFromQueue } from "../lib/inputs-move.ts";
@@ -194,14 +194,14 @@ const inputsFinish: Command = {
 
 const inputsMove: Command = {
   name: "inputs move",
-  usage: "brain inputs move <file> [--skipped] [--json]",
+  usage: "brain inputs move <input id or file> [--skipped] [--json]",
   summary: "Move one file of the drop folder to its processed/ folder once the brain took it in, or to skipped/ after the user's no.",
   options: { skipped: "boolean" },
   maxPositionals: 1,
   needsBrain: true,
   async run({ args, brain, environment }) {
     const [file] = args.positionals;
-    if (file === undefined || file.trim() === "") throw new BrainError("USAGE", "brain inputs move needs the file, as brain inputs list names it");
+    if (file === undefined || file.trim() === "") throw new BrainError("USAGE", "brain inputs move needs the input id, or the file, as brain inputs list gives it");
     const { root } = brain!;
     const home = environment.homeDirectory;
     const env = environment.env ?? process.env;
@@ -248,8 +248,6 @@ const inputsLook: Command = {
     return { data: looked, human: printedLook(looked) };
   },
 };
-
-const INPUT_ID = /^inp-[0-9a-f]{12}$/;
 
 const inputsLeave: Command = {
   name: "inputs leave",

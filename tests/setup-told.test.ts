@@ -94,8 +94,10 @@ test("the message on coming back is the contract's, in both languages, with the 
   assert.deepEqual(lengths, [["map", 10], ["notion", 10], ["private-copy", 5], ["project", 15], ["answer", 10]]);
 });
 
-interface NotionMoment { connectedBefore: boolean; tools: boolean; copies: number; mapAgreedHere: boolean }
+interface NotionMoment { incomplete: boolean; newCopy: boolean; connectedBefore: boolean; tools: boolean; copies: number; mapAgreedHere: boolean }
 const FITS: ReadonlyArray<readonly [string, (moment: NotionMoment) => boolean]> = [
+  ["finds a copy other than that one", ({ incomplete, newCopy }) => incomplete && newCopy],
+  ["no other copy is found", ({ incomplete, newCopy }) => incomplete && !newCopy],
   ["the space was connected before", ({ connectedBefore }) => connectedBefore],
   ["finds one or more", ({ tools, copies }) => tools && copies > 0],
   ["the map was agreed in this chat", ({ mapAgreedHere }) => mapAgreedHere],
@@ -112,7 +114,7 @@ test("the template's link is given only when no copy can be there already: a new
   });
   assert.equal(rows.length, FITS.length);
   assert.ok(part.lastIndexOf(" |\n") < part.indexOf("Open this link and choose Duplicate"), "the look comes before the link");
-  const does = (moment: Partial<NotionMoment>) => rows.find(({ fits }) => fits({ connectedBefore: false, tools: false, copies: 0, mapAgreedHere: false, ...moment }))?.then;
+  const does = (moment: Partial<NotionMoment>) => rows.find(({ fits }) => fits({ incomplete: false, newCopy: false, connectedBefore: false, tools: false, copies: 0, mapAgreedHere: false, ...moment }))?.then;
   assert.equal(does({ mapAgreedHere: true }), "the link");
   assert.equal(does({ mapAgreedHere: true, tools: true }), "the link");
   assert.equal(does({ mapAgreedHere: true, tools: true, copies: 1 }), "no link");
@@ -121,6 +123,9 @@ test("the template's link is given only when no copy can be there already: a new
   assert.equal(does({ tools: true }), "ask");
   assert.equal(does({}), "ask");
   assert.equal(does({ connectedBefore: true }), "no link");
+  assert.equal(does({ connectedBefore: true, incomplete: true }), "ask", "the copy that wasn't whole left its version behind (CC-746)");
+  assert.equal(does({ connectedBefore: true, incomplete: true, tools: true, copies: 1 }), "ask");
+  assert.equal(does({ connectedBefore: true, incomplete: true, tools: true, copies: 2, newCopy: true }), "no link");
   assert.match(part, /\*\*Brain Data\*\* and \*\*Datos del cerebro\*\*/);
 });
 
@@ -185,6 +190,11 @@ test("a copy that anyone can open is never called private, nor the brain on this
   const unseen = "Copy on GitHub: I couldn't check that only you can open it";
   assert.ok(look.includes(`"${unseen}", with nothing under it`));
   assert.match(reference("es.md"), /^- "Copy on GitHub: I couldn't check" → Copia en GitHub: no pude comprobar que solo tú puedas abrirla$/m);
+  const others = [...look.split("\n").find((line) => line.startsWith("- **In these last two"))!.matchAll(/"([^"]+)"/g)].map(([, text]) => text!);
+  assert.equal(others.length, 3, "the other lines that name the copy have their own words (CC-746)");
+  const theirs = spanishTexts(reference("es.md")).filter((text) => /la copia de GitHub|tu copia con GitHub|tu copia en GitHub\.$/.test(text));
+  assert.equal(theirs.length, 3);
+  for (const text of [...others, ...theirs]) assert.doesNotMatch(text, /private|privada/, text);
   assert.doesNotMatch(read("docs/setup.md"), /private copy is public/i);
 });
 

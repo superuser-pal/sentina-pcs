@@ -211,6 +211,9 @@ La configuración de tu cerebro. Para cambiar algo, dilo: «guarda los archivos 
 - "not everything has been sent yet" → todavía no se ha enviado todo
 - "Your copy on GitHub: anyone" → Tu copia en GitHub: ahora mismo cualquiera puede abrirla
 - "Copy on GitHub: I couldn't check" → Copia en GitHub: no pude comprobar que solo tú puedas abrirla
+- "Keeping the copy on GitHub up to date" → Mantener al día la copia de GitHub: activado
+- "Your copy's connection to GitHub" → La conexión de tu copia con GitHub: activada
+- "Your brain needs it for now: it keeps your copy on GitHub" → Tu cerebro lo necesita por ahora: con él funciona tu copia en GitHub.
 - "Your brain needs it for now: it keeps quotes" → Tu cerebro lo necesita por ahora: con él, las citas de tus documentos son exactas.
 - "Your brain needs it for now: it keeps your private copy" → Tu cerebro lo necesita por ahora: con él funciona tu copia privada.
 
@@ -267,6 +270,7 @@ Elige un nivel para cada cosa, o di «déjalo así» para quedarte con el primer
 ### 1. Their own space
 
 - "Notion is where you'll see your brain" → Notion es donde verás tu cerebro: ahora tu mapa y, más adelante, lo que vaya aprendiendo. Necesitas una cuenta de Notion. El plan gratuito sirve para empezar y admite hasta 5,000 bloques (sus líneas y párrafos).
+- "Your copy of the template wasn't whole." → Tu copia de la plantilla no estaba completa. ¿Ya hiciste una nueva?
 - "I'm in your Notion, and I don't see" → Ya estoy en tu Notion y no veo ninguna copia de la plantilla. ¿Ya hiciste una?
 - "How far did we get in Notion?" →
 

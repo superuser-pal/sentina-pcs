@@ -1289,6 +1289,7 @@ test("schedule show lists the newest eight runs' costs, then how many are earlie
   assert.deepEqual([ten.length, ten[0], ten[7], ten[8]], [9, "    2026-11-23: 10.00 USD, as Claude Code reports it", "    2026-10-05: 3.00 USD, as Claude Code reports it", "    and 2 earlier"]);
   await inSpanish(w);
   assert.equal((await costs(10))[8], "    y 2 anteriores");
+  assert.equal((await costs(9))[8], "    y 1 anterior");
 });
 
 test("a weekly run that ends badly is read as before from the answer with its cost, and the schedule's test and the catch-up ask for none (CC-724)", async (context) => {

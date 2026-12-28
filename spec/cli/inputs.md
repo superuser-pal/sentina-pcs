@@ -9,7 +9,7 @@ brain inputs key <file>
 brain inputs close <input id> --run <ledger id> <one outcome of §5.50.4>
 brain inputs close --rest --run <ledger id> --deferred <budget | question --code LEFT_BY_USER>
 brain inputs finish --run <ledger id> [--failed <step>]…
-brain inputs move <file> [--skipped]
+brain inputs move <input id or file> [--skipped]
 brain inputs look <folder or file>… [--again]
 brain inputs look --first <file>…
 brain inputs leave <input id>…
@@ -188,7 +188,7 @@ Moves **one file** of the drop folder to the folder's `processed/`, once the bra
 
 **It is not an option of `close`,** because a file can leave the queue with no `close`: a transcript file is no input (§5.50.2), and `list` itself closes a file the brain has.
 
-**The file.** `<file>` is a path: absolute, starting with `~/`, or relative to the drop folder (`invoice.pdf`, `meetings/call.vtt`, `claude-desktop/capture-0f3a….md`). The drop folder is the one of the `Drop folder:` line, found as `status` finds it (setup.md §4); it may itself be reached through a link. The checks, in this order; each refusal leaves every file where it was:
+**The file.** The input id that `inputs list` or `inputs look` gave it (0.25.0, CC-746): the program finds the file by its bytes, at the top level of the drop folder, then in `meetings/`, then in `claude-desktop/`, so its name, which someone else may have chosen, never reaches a shell command. Copies with the same bytes share an id, and each call moves one of them. An id that no file there has → `UNKNOWN_ID`: nothing waits under it any more, or it never did. The program doesn't look for it in `processed/`. Every check below is then made on the file it found. Or a path: absolute, starting with `~/`, or relative to the drop folder (`invoice.pdf`, `meetings/call.vtt`, `claude-desktop/capture-0f3a….md`). The drop folder is the one of the `Drop folder:` line, found as `status` finds it (setup.md §4); it may itself be reached through a link. The checks, in this order; each refusal leaves every file where it was:
 
 | Refused when | Code |
 |---|---|

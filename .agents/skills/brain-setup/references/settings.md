@@ -13,6 +13,7 @@ Fill it with what `brain status`, `brain config get settings` and `brain modules
 - **`true`:** as below, "up to date" only when `backup.ahead` and `backup.uncommitted` are 0 and `push_failed` is `null`; else "not everything has been sent yet".
 - **`false`:** "Your copy on GitHub: anyone can open it right now", with nothing under it, then [private-copy.md](private-copy.md)'s question.
 - **You couldn't look:** "Copy on GitHub: I couldn't check that only you can open it", with nothing under it.
+- **In these last two, no other line calls it private:** line 8 is "Keeping the copy on GitHub up to date: on" and line 11 "Your copy's connection to GitHub: on". Asked to turn 11 off: "Your brain needs it for now: it keeps your copy on GitHub working."
 
 ```text
 Your brain's settings. To change one, say it: "keep files in ~/Inbox/brain", "copy: remind me".

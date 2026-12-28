@@ -12,6 +12,8 @@ With the link, say what they get; then one thing at a time. "Notion is where you
 
 | In this chat | Then |
 |---|---|
+| the latest `connect` line says `database-missing`, and a search for both names finds a copy other than that one | no link: part 2, item 3 |
+| the latest `connect` line says `database-missing`, and no other copy is found | ask "Your copy of the template wasn't whole. Did you already make a new one?" Yes: part 2. No: the link |
 | the space was connected before (a `connect` line done, `checks.databases` passing or a `template_version`) | no link: part 2 |
 | you have Notion tools, and a search for both names, **Brain Data** and **Datos del cerebro**, finds one or more | no link: part 2, item 3 |
 | the map was agreed in this chat | the link |
@@ -104,7 +106,7 @@ Nothing below is a step of setup, and nothing in setup brings it up.
 
 ## The minutes prompt
 
-Notion AI writes each meeting's minutes with this prompt; the brain reads that shape (decisions 0055, 0067, 0079). For someone who records meetings with Notion Notetaker (AI Meeting Notes before), which needs Notion's Business or Enterprise plan. Without it, the brain's agent writes the minutes of a meeting that has a transcript (brain-ingest references/minutes.md).
+Notion AI writes each meeting's minutes with this prompt; the brain reads that shape (decisions 0055, 0067, 0079). For someone who records meetings with Notion Notetaker (AI Meeting Notes before). [Notion's help page](https://www.notion.com/help/ai-meeting-notes) asks for a Business or Enterprise plan, or a subscription bought in the phone app that includes Notion AI; whether Free and Plus have it isn't known, so never tell anyone to choose a plan for it. Without it, the brain's agent writes the minutes of a meeting that has a transcript (brain-ingest references/minutes.md).
 
 **Where it runs** (`<product.path>/notion/pasting-the-minutes-prompt.md`, spec/capture-and-review.md §3.4): in the **Notion AI chat on the meeting page**, never from Notion AI's settings. The transcript stays on the page: in the meeting-notes block's Transcript when Notion recorded the meeting, or in the page body when it was pasted. The prompt is always followed by this line:
 
@@ -147,7 +149,7 @@ It has two subjects (the kitchen layout, the schedule), one decision (the island
 
 ## Notion Brain Assistant
 
-Notion Brain Assistant is the Notion AI agent the user chats with in Notion (Today, Check minutes, and the three buttons that message it: **Tidy capture**, **Write up**, **Refresh report**). **It and its buttons need Notion's Business or Enterprise plan.** It is a Custom Agent, and one the user owns runs on the credits included in their seat each month: there are none to buy. On Free or Plus, ask this session for the same skills by name ("prep my 3pm"). It is made in Notion on a computer; whether it answers on a phone isn't known, so promise nothing about that.
+Notion Brain Assistant is the Notion AI agent the user chats with in Notion (Today, Check minutes, and the three buttons that message it: **Tidy capture**, **Write up**, **Refresh report**). **It and its buttons need Notion's Business or Enterprise plan.** It is a Custom Agent, and one the user owns runs on the credits included in their seat each month: there are none to buy. On Free or Plus, ask this session for the same skills by name ("prep my 3pm"). It is made in Notion on a computer. It answers questions on a phone, as seen on 2026-12-28 in one workspace; whether its buttons work there isn't known, so say no more than that.
 
 **Duplicating the template doesn't give the user a configured Notion Brain Assistant** (decision 0103 §1): they create their own, give it access, replace the mentions and select it in the buttons, as the page **First things first** in their space lists. Never assume one came with the template, and never say it is ready before the checks below pass.
 

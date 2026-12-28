@@ -415,6 +415,19 @@ test("no render sees an edit made while the session asks, so the skill reads the
   inOrder(section("Publish it"), [/Read the page again, just before you write/, /`notion_body`/, /write nothing/, /Write its body/]);
 });
 
+test("a report's page is read again just before its refresh is made and before its body is written, and a changed one is left alone (sync-accepted-wording.md §5.14.7; CC-746)", async () => {
+  const skill = (name: string) => readFile(new URL(`../.agents/skills/${name}`, import.meta.url), "utf8");
+  const publish = (await skill("brain-sync/references/accepted-wording.md")).split(/^9\. \*\*Publish\.\*\*/m)[1]!.split(/^## /m)[0]!;
+  const places = [/Read the page again, just before you write a body/, /before you refresh its report in Git/, /`notion_body`/, /Accepted not ticked and no proposal toggle/, /\*\*The same:\*\* write at once/, /write no body[^\n]*record nothing/].map((words) => publish.search(words));
+  assert.ok(places.every((place, index) => place >= 0 && (index === 0 || place > places[index - 1]!)), places.join(", "));
+  const report = await skill("brain-query/references/report.md");
+  for (const [text, words] of [
+    [report, /\*\*A refresh\*\* of a report that has a page in Notion starts there: read the page again, by brain-sync's "Accepted wording" step 9/],
+    [report, /just before you write it, read the page again,\*\* and write nothing when it changed/],
+    [await skill("brain-ingest/references/notion.md"), /\*\*read the page again first,\*\* and write nothing when it changed[^\n]*Otherwise replace the page content/],
+  ] as const) assert.match(text, words);
+});
+
 test("the program leaves the page to the session, a file that isn't the page is never overwritten, and views of one project leave it alone", async (context) => {
   const dir = await newBrain(context);
   await map(dir);
