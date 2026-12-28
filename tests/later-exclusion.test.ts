@@ -160,9 +160,9 @@ test("a published review and an exclusion after it (CC-726): the ids are recorde
   assert.ok(!rewritten.includes(NOTICE.en) && !rewritten.includes("95,000"), rewritten);
 });
 
-test("a line of an item excluded after the row was published leaves the page, though the review itself is still shown and its ticks were read (CC-747)", async (context) => {
+test("a tick's line that names a note excluded after the row was published leaves the row, while the rest of the review is still shown (CC-747)", async (context) => {
   const { dir, id, decision, path, exclude } = await week(context);
-  await change(dir, path, (text) => text.replace(/^sources_read: .*(?:\n +.*)*$/m, "sources_read: []").replace(/^(- \[ \] C1 · ).*?( · \[)/m, "$1Fix the price of 95,000$2"));
+  await change(dir, path, (text) => text.replace(/^sources_read: .*(?:\n +.*)*$/m, "sources_read: []").replace(/^generated_from: .*$/m, "generated_from: []").replace(/^\*\*One change you know:\*\* .*\n\n/m, "").replace("Pricing was 95,000.", "A quiet week.").replace(/^(- \[ \] C1 · ).*?( · \[)/m, "$1Fix the price of 95,000$2"));
   const link = /^- \[ \] C1 · Fix the price of 95,000.*\]\(\.\.\/(_proposals\/[^)]+)\)/m.exec(await readText(dir, path))![1]!;
   await change(dir, link, (text) => text.replace(/^target: .*$/m, `target: ${decision.id}`));
   const rows = await given(dir, { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }, { label: "C2", ticked: false, note: "keep both" }] });
@@ -175,7 +175,7 @@ test("a line of an item excluded after the row was published leaves the page, th
   await exclude();
   const item = await render("2026-12-11T14:00:00Z");
   assert.equal(typeof item?.body, "string", "the whole row is written again: no line of it can be left as it was");
-  assert.doesNotMatch(item.body, /C1 · [^\n]*95,000/);
+  assert.ok(!item.body.includes("95,000") && !item.body.includes(NOTICE.en) && item.body.includes("A quiet week."), item.body);
   assert.match(item.body, /^- \[x\] C1 · /m);
   assert.match(item.body, /\tYour note: keep both$/m);
   assert.equal(item.published["@row_text"], null, "and the next publish doesn't take it for the report as sent");
