@@ -22,25 +22,27 @@ Every brain pins the operational skills it uses in `skills.lock.json` at its roo
 
 **Messages** (normative wording):
 - `{…}` is filled in. Paths are brain-relative; a message never contains a machine path.
-- On a copy the install script made (0.25.0), the script's own update line stands in place of `npm install -g ultimate-brain@…` ([install.md](../install.md) §8).
+- `{package}` is the npm package that holds `{installed_by}`: `sentina-pcs` from 0.25.0 on, the old one before ([product-name.md](../product-name.md) §5).
+- `{install}` is the line that installs `{installed_by}`, `npm install -g {package}@{installed_by}`. When another of the two packages is the installed one, the line that uninstalls it comes first, on a line of its own.
+- On a copy the install script made (0.25.0), `{install}` is the script's own update line ([install.md](../install.md) §8).
 - "Newer" and "older" than the range are as skills-delivery §2.1 defines them. A version that is both gets the newer message.
 
 | Code | Message |
 |---|---|
-| `SKILLS_INCOMPATIBLE` (newer) | `This brain's skills ({name} {version}) need ultimate-brain {cli}; this CLI is {running}. Run brain upgrade to install the skills this CLI ships, or keep these skills with npm install -g ultimate-brain@{installed_by}.` |
-| `SKILLS_INCOMPATIBLE` (older) | `This brain's skills ({name} {version}) need ultimate-brain {cli}; this CLI is {running}. Install the version that pinned them: npm install -g ultimate-brain@{installed_by}.` |
+| `SKILLS_INCOMPATIBLE` (newer) | `This brain's skills ({name} {version}) need {package} {cli}; this CLI is {running}. Run brain upgrade to install the skills this CLI ships, or keep these skills with {install}.` With an `{install}` of two lines, the end is `… ships. To keep these skills instead, run these lines, one at a time:` and the lines. On a copy the script made, and an `{installed_by}` before 0.25.0, it ends at `ships.` |
+| `SKILLS_INCOMPATIBLE` (older) | `This brain's skills ({name} {version}) need {package} {cli}; this CLI is {running}. Install the version that pinned them: {install}.` |
 | `SKILLS_PIN_INVALID` | `skills.lock.json is invalid ({reason}). Run brain upgrade to rewrite it.` (`{reason}` per skills-delivery §3) |
 | `SKILLS_SNAPSHOT_MISSING` (guard) | `Pinned skill {skill} is missing from {tree} ({name} {version}). Run brain upgrade to restore it.` (`{tree}` is `.agents/skills` or `.claude/skills`; the first missing skill per skills-delivery §3) |
 | `SKILLS_SNAPSHOT_MISSING` (`link`) | `{path} differs from the pinned skills ({name} {version}). Run brain upgrade in the brain, then brain link again.` |
-| `SKILLS_SNAPSHOT_INVALID` | `The skills shipped with ultimate-brain {running} are unusable ({reason}). Reinstall: npm install -g ultimate-brain@{running}.` (`{reason}` = the skills-delivery §2.3 reason, `not compatible with {running} ({cli})`, or `same version, different content`) |
-| `SKILLS_DOWNGRADE` | `This brain pins {name} {pinned}; this CLI ships the older {shipped}. Install ultimate-brain@{installed_by}, or roll back as docs/releasing.md says.` |
+| `SKILLS_SNAPSHOT_INVALID` | `The skills shipped with sentina-pcs {running} are unusable ({reason}). Reinstall: npm install -g sentina-pcs@{running}.` (`{reason}` = the skills-delivery §2.3 reason, `not compatible with {running} ({cli})`, or `same version, different content`) |
+| `SKILLS_DOWNGRADE` | `This brain pins {name} {pinned}; this CLI ships the older {shipped}. Install the version that pinned them: {install}, or roll back as docs/releasing.md says.` |
 
 **Warnings:**
 
 | Code | Command | Message |
 |---|---|---|
 | `SKILLS_COMPETING` | `init`, `upgrade`, `link` | `{n} competing skill copies; see data.skills.competing and remove them.` |
-| `SKILLS_UNPINNED` | `link` | `The brain's skills are not pinned; the linked repo got the skills of ultimate-brain {running}. Run brain upgrade in the brain.` |
+| `SKILLS_UNPINNED` | `link` | `The brain's skills are not pinned; the linked repo got the skills of sentina-pcs {running}. Run brain upgrade in the brain.` |
 | `SKILLS_LOCK_REPLACED` | `upgrade` | `skills.lock.json was invalid ({reason}) and was replaced.` |
 
 **`details`** of each error, with absent values left out:

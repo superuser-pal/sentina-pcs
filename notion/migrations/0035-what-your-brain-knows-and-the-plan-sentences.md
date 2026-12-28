@@ -96,7 +96,7 @@ Open **First things first** (**Primeros pasos** in Spanish) under your top page,
 
 The menu of links on every page becomes a small database, **Spaces** (docs/notion-space-design.md §3.21, §5.1), whose rows are your Spaces themselves. You then order, hide or add a Space in one place, and **+ New page** in the menu makes a page that already has the menu. **Your menu works as it is: this part is a choice, not a repair.**
 
-It needs Notion's **hosted connection** (claude.ai's Notion connector, or Notion's own MCP server), because the token connection has no tool for views. The agent's text for each write is [menu.md](../../brain/brain-notion-change/references/menu.md) of the skill brain-notion-change: the box, its view, and what to do when Notion refuses.
+It needs Notion's **hosted connection,** the one you sign in to with your Notion account (claude.ai's Notion connector, or Notion's own MCP server), because the token connection has no tool for views. The agent's text for each write is [menu.md](../../brain/brain-notion-change/references/menu.md) of the skill brain-notion-change: the box, its view, and what to do when Notion refuses.
 
 | | A space in English | A space in Spanish |
 |---|---|---|

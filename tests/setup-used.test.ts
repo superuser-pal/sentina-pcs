@@ -48,6 +48,30 @@ test("no text the user reads in the new guides has a Git word, an id or two brai
   }
 });
 
+test("whether an answer was used is asked once: the line that says so is written first, and no later chat asks (§19.6)", () => {
+  const back = reference("answer.md").split("## 1. The question")[0]!;
+  assert.match(back, /`reason=answer-not-used` and no `asked=yes`/);
+  const line = "`step=answer result=failed reason=answer-not-used cited=pass asked=yes`";
+  assert.ok(back.includes(line) && back.indexOf(line) < back.indexOf('"Did you get to use the answer about <project>?"'));
+  assert.match(back, /\*\*With `asked=yes`,\*\* never ask that again, in any chat/);
+  assert.match(read("spec/setup.md").split("### 19.6 ")[1]!.split("### 19.7 ")[0]!, /writes that line again with `asked=yes`/);
+});
+
+test("the first meeting's line comes once setup ended with an answer, by the line setup writes now or the one it wrote before (§10.1)", () => {
+  const rule = read("brain/brain-catch-up/references/publish.md").split("## Step 4.6")[1]!.split("## Step 4.7")[0]!;
+  const contract = read("spec/setup.md").split("### 10.1 ")[1]!.split("## 11. ")[0]!;
+  for (const text of [rule, contract]) {
+    assert.match(text, /the latest (?:line with )?`step=answer`(?: line)? has `result=done`/);
+    assert.match(text, /`?first-value`?/);
+    assert.match(text, /no line has `step=first-meeting`/);
+  }
+});
+
+test("the brain's own offer of the schedule waits for setup's end, in the skill and the guide as in the program (0188 §13)", () => {
+  assert.match(read("brain/brain-catch-up/references/schedule.md").split("## 1. ")[0]!, /It comes only once setup is finished/);
+  assert.match(read("docs/setup.md"), /your brain offers the schedule once, if setup is finished\./);
+});
+
 test("a draft is never sent, and setup is finished before anything is offered, in the contract's order (§19.6, §19.7)", () => {
   assert.match(USE, /\*\*Never send anything,\*\* even with an app that could and even when they ask/);
   assert.match(USE, /don't put it in their mail or calendar, not even as a draft there/);
@@ -68,7 +92,11 @@ test("the claude command is named after the end only, before the yes to the sche
   assert.match(part, /saved to a file in a temporary folder and then run, never piped/);
   assert.doesNotMatch(part, /\| *(?:ba)?sh\b|\| *iex\b/);
   assert.match(part, /schedule install catch-up .*--dry-run/);
-  assert.doesNotMatch(part, /\.local|\$env:Path|PATH=/, "the program finds claude, so no line sets a path");
+  assert.doesNotMatch(part, /\$env:Path|PATH=/, "no line sets a path");
+  const [before, trust] = part.split("With `FOLDER_TRUST`,") as [string, string];
+  assert.doesNotMatch(before, /\.local/, "the program finds claude");
+  assert.ok(trust.includes('cd "<brain folder>" && ~/.local/bin/claude; "<launcher>" schedule sign-in'), "a new terminal may not find claude by its name");
+  assert.ok(trust.includes('cd "<brain folder>"; & "$env:USERPROFILE\\.local\\bin\\claude.exe"; & "<launcher>" schedule sign-in'));
 });
 
 test("the program says which folder a Mac protects, so the skill holds no list of its own (§19.2)", () => {

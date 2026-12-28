@@ -1,6 +1,6 @@
 # Product design principles
 
-Adopted by [0104](../decisions/0104-product-design-principles.md); §8 added by [0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md); §3's last paragraph by [0134](../decisions/0134-the-databases-you-keep-known-placed-under-an-area-and-read-when-the-brain-can-reach-them.md). Apply these principles when ideating, planning, designing, developing, reviewing and releasing Ultimate Brain features. They guide trade-offs within the existing trust rules and accepted roadmap.
+Adopted by [0104](../decisions/0104-product-design-principles.md); §8 added by [0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md); §3's last paragraph by [0134](../decisions/0134-the-databases-you-keep-known-placed-under-an-area-and-read-when-the-brain-can-reach-them.md). Apply these principles when ideating, planning, designing, developing, reviewing and releasing Sentina PCS features. They guide trade-offs within the existing trust rules and accepted roadmap.
 
 ## 1. Simple over complicated
 
@@ -37,7 +37,7 @@ The user's everyday tools are Notion and a development agent. Prefer completing 
 
 ## 6. Make the development agent the primary brain operator
 
-Prefer Claude Code or Codex for brain management and workflows. Notion AI and Notion agents are optional conveniences within their defined Notion boundaries; they do not become required operators or another canonical knowledge store. [0101](../decisions/0101-where-notion-ai-and-the-brain-each-write.md) still governs their writes and places the complete path without Notion AI in 1.0.0. Additional providers, including Gemini, remain future work rather than newly promised support. Apps such as the Claude and ChatGPT apps reach the brain through the access layer ([0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) §3, from 0.20.0): they read under the [eligibility contract](../spec/eligibility.md) and write only as captures, which pass Select and Agree like any other source. An app that reads or proposes is not an operator.
+Prefer Claude Code or Codex for brain management and workflows. Notion AI and Notion agents are optional conveniences within their defined Notion boundaries; they do not become required operators or another canonical knowledge store. [0101](../decisions/0101-where-notion-ai-and-the-brain-each-write.md) still governs their writes and places the complete path without Notion AI in 1.0.0. Additional providers, including Gemini, remain future work rather than newly promised support. Apps such as the Claude and ChatGPT apps reach the brain through the access layer ([0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) §3, from 0.20.0): they read under the [eligibility contract](../spec/eligibility.md) and write only as captures, which pass Select and Agree like any other source. One exception: with the text for Claude or ChatGPT, an app may add a task you ask for, after your yes ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §13). An app that reads or proposes is not an operator.
 
 ## 7. Offer identical capabilities on macOS and Windows
 

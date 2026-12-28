@@ -74,12 +74,17 @@ test("a passage marked with either form stays out, wherever the form may be writ
 test("a topic's main line is read the same in minutes that call it lo esencial and in those that call it la línea principal", () => {
   const told = (start: string) => {
     const minutes = lean({ line: `- ${start}La cifra [s2.i1]\n- **Decidido:** el plan [s2.i2]`, toggle: "[s2.i1] “cifra secreta”\n[s2.i2] “plan es público”" });
-    return { plan: planOf(minutes), readable: readSummary(minutes).readable!.map(({ id, place, prefix, name, track }) => ({ id, place, prefix, name, track })) };
+    return { plan: planOf(minutes), readable: readSummary(minutes).readable!.map(({ id, place, prefix, name, track }) => ({ id, place, prefix, name, track })), texts: readSummary(minutes).readable!.map(({ text }) => text) };
   };
-  const plain = told("");
+  const { texts, ...plain } = told("");
+  assert.deepEqual(texts, ["El plan", "La cifra", "Decidido: el plan"]);
   assert.equal(plain.plan.ok, true, JSON.stringify(plain.plan.problems));
   assert.equal(plain.readable.find(({ id }) => id === "s2.i1")!.prefix, null);
-  for (const start of ["Lo esencial: ", "**Lo esencial:** ", "La línea principal: ", "**La línea principal:** ", "Línea principal: "]) assert.deepEqual(told(start), plain, start);
+  for (const start of ["Lo esencial: ", "**Lo esencial:** ", "La línea principal: ", "**La línea principal:** ", "Línea principal: "]) {
+    const { texts: written, ...same } = told(start);
+    assert.deepEqual(same, plain, start);
+    assert.deepEqual(written, ["El plan", `${start.replaceAll("**", "")}La cifra`, "Decidido: el plan"], start);
+  }
 });
 
 test("a control is read the same with its accents composed or decomposed, whether the whole page is read or one reader alone, with either line ending", () => {

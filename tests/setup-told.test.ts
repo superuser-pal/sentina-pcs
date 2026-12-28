@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { signInTexts } from "../src/text/schedule.ts";
 import { packageNamedIn } from "./area-name.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -94,6 +95,50 @@ test("the message on coming back is the contract's, in both languages, with the 
   assert.deepEqual(lengths, [["map", 10], ["notion", 10], ["private-copy", 5], ["project", 15], ["answer", 10]]);
 });
 
+interface NotionMoment { incomplete: boolean; newCopy: boolean; connectedBefore: boolean; tools: boolean; copies: number; mapAgreedHere: boolean }
+const FITS: ReadonlyArray<readonly [string, (moment: NotionMoment) => boolean]> = [
+  ["finds a copy other than that one", ({ incomplete, newCopy }) => incomplete && newCopy],
+  ["no other copy is found", ({ incomplete, newCopy }) => incomplete && !newCopy],
+  ["the space was connected before", ({ connectedBefore }) => connectedBefore],
+  ["finds one or more", ({ tools, copies }) => tools && copies > 0],
+  ["the map was agreed in this chat", ({ mapAgreedHere }) => mapAgreedHere],
+  ["the search finds none", ({ tools, copies }) => tools && copies === 0],
+  ["no Notion tools", ({ tools }) => !tools],
+];
+
+test("the template's link is given only when no copy can be there already: a new chat looks for one, or asks (spec/setup.md §19.3)", () => {
+  const part = between(STEPS["notion.md"], "## 1. Their own space", "## 2. Connect you to Notion");
+  const rows = [...part.matchAll(/^ *\| (.+?) \| ((?:no link|the link|ask)\b.*) \|$/gm)].map(([, when, then]) => {
+    const fits = FITS.filter(([words]) => when!.includes(words));
+    assert.equal(fits.length, 1, when);
+    return { fits: fits[0]![1], then: /^(no link|the link|ask)/.exec(then!)![0] };
+  });
+  assert.equal(rows.length, FITS.length);
+  assert.ok(part.lastIndexOf(" |\n") < part.indexOf("Open this link and choose Duplicate"), "the look comes before the link");
+  const does = (moment: Partial<NotionMoment>) => rows.find(({ fits }) => fits({ incomplete: false, newCopy: false, connectedBefore: false, tools: false, copies: 0, mapAgreedHere: false, ...moment }))?.then;
+  assert.equal(does({ mapAgreedHere: true }), "the link");
+  assert.equal(does({ mapAgreedHere: true, tools: true }), "the link");
+  assert.equal(does({ mapAgreedHere: true, tools: true, copies: 1 }), "no link");
+  assert.equal(does({ tools: true, copies: 1 }), "no link");
+  assert.equal(does({ tools: true, copies: 2 }), "no link");
+  assert.equal(does({ tools: true }), "ask");
+  assert.equal(does({}), "ask");
+  assert.equal(does({ connectedBefore: true }), "no link");
+  assert.equal(does({ connectedBefore: true, incomplete: true }), "ask", "the copy that wasn't whole left its version behind (CC-746)");
+  assert.equal(does({ connectedBefore: true, incomplete: true, tools: true, copies: 1 }), "ask");
+  assert.equal(does({ connectedBefore: true, incomplete: true, tools: true, copies: 2, newCopy: true }), "no link");
+  assert.match(part, /\*\*Brain Data\*\* and \*\*Datos del cerebro\*\*/);
+});
+
+test("in a new chat setup asks how far they got, says which copy it uses, and never picks between two, in both languages (spec/setup.md §19.3)", () => {
+  const connect = between(STEPS["notion.md"], "## 2. Connect you to Notion", "## 3. Store the databases");
+  assert.match(connect, /\*\*Found more than once:\*\*[^\n]*unless the latest `connect` line says `database-missing`\. Otherwise ask, and never pick one yourself/);
+  for (const [texts, openings] of [
+    [saidToTheUser(STEPS["notion.md"]), ["How far did we get in Notion?", "I'm in your Notion, and I don't see a copy", "I found a copy of the template", "I found more than one copy"]],
+    [spanishTexts(SPANISH_STEPS["notion.md"]), ["¿Hasta dónde llegamos en Notion?", "Ya estoy en tu Notion y no veo ninguna copia", "Encontré una copia de la plantilla", "Encontré más de una copia"]],
+  ] as const) for (const opening of openings) assert.equal(texts.filter((text) => text.trimStart().startsWith(opening)).length, 1, opening);
+});
+
 test("the map's step publishes What your brain knows with the map and gives its link, and says so when that page failed (spec/setup.md §19.3)", () => {
   const step = between(STEPS["notion.md"], "## 5. The map, once, and look at it", "4. In a space made from the template");
   const order = ["1. `brain views --json`: `page.id`", "2. `brain sync render --first --ids", "3. `brain sync render --pending", "`@notion_body`", "2. **Read it back.**", "`page.url` of `brain views --json`"].map((part) => step.indexOf(part));
@@ -129,7 +174,72 @@ test("the skill's texts and the rules block start the installer's program before
   }
 });
 
+test("a copy that anyone can open is never called private, nor the brain on this computer only, in both languages (spec/setup.md §19.4)", () => {
+  const held = between(STEPS["SKILL.md"], "## Nothing more goes in before the private copy", "## Where each thing is");
+  assert.match(held, /\*\*Anyone can open the copy\*\* \(the check, or `in_private_copy: null`\): say the check's words, never "private" or "on this computer only"\./);
+  const row = STEPS["private-copy.md"].split("\n").find((line) => line.startsWith("| `isPrivate` is `false` |"))!;
+  const said = saidToTheUser(row);
+  assert.deepEqual(said, ["Anyone can open your copy on GitHub right now. Shall I make it private?", "Then nothing more goes in until only you can open it."]);
+  const spanish = spanishTexts(SPANISH_STEPS["private-copy.md"]).filter((text) => /cualquiera puede abrir|solo tú puedas abrirla/.test(text));
+  assert.equal(spanish.length, 2);
+  for (const text of [...said, ...spanish]) assert.doesNotMatch(text, /private copy|copia privada|this computer only|solo en este equipo/, text);
+  assert.match(reference("the-end.md"), /one that anyone can open is said in \[private-copy\.md\]\(private-copy\.md\)'s words, never as private/);
+  const screen = reference("settings.md");
+  const look = between(screen, "**Line 3 needs a look now,**", "```text");
+  assert.match(look, /`gh repo view --json isPrivate`/, "the settings look before they say who can open it");
+  assert.match(look, /\*\*`false`:\*\* "Your copy on GitHub: anyone can open it right now", with nothing under it/);
+  assert.match(look, /"up to date" only when `backup\.ahead` and `backup\.uncommitted` are 0 and `push_failed` is `null`/);
+  const unseen = "Copy on GitHub: I couldn't check that only you can open it";
+  assert.ok(look.includes(`"${unseen}", with nothing under it`));
+  assert.match(reference("es.md"), /^- "Copy on GitHub: I couldn't check" → Copia en GitHub: no pude comprobar que solo tú puedas abrirla$/m);
+  const others = [...look.split("\n").find((line) => line.startsWith("- **In these last two"))!.matchAll(/"([^"]+)"/g)].map(([, text]) => text!);
+  assert.equal(others.length, 3, "the other lines that name the copy have their own words (CC-746)");
+  const theirs = spanishTexts(reference("es.md")).filter((text) => /la copia de GitHub|tu copia con GitHub|tu copia en GitHub\.$/.test(text));
+  assert.equal(theirs.length, 3);
+  for (const text of [...others, ...theirs]) assert.doesNotMatch(text, /private|privada/, text);
+  assert.doesNotMatch(read("docs/setup.md"), /private copy is public/i);
+});
+
+test("the settings written with the map are the ones the contract names, and the copy and the drop folder aren't among them (spec/setup.md §19.3)", () => {
+  const step = between(STEPS["map.md"], "6. **The usual settings,**", "7. `brain index`");
+  assert.deepEqual([...step.matchAll(/brain config set (settings\.\S+)/g)].map(([, key]) => key), ["settings.markitdown", "settings.gh"]);
+  const contract = between(read("spec/setup.md"), "**They are** `settings.markitdown` and `settings.gh`", "**A text setting from Windows PowerShell 5.1**");
+  assert.match(contract, /the backup is step 4's \(§19\.4\), and the drop folder with its `Drop folder:` line step 5's/);
+  assert.match(reference("project.md"), /\*\*The folder for their files,\*\* when there is none yet: make it now/);
+});
+
 test("a text setting has its form for Windows PowerShell 5.1 (CC-611)", () => {
   assert.ok(reference("settings.md").includes("`'\\\"es\\\"'`"));
-  assert.ok(reference("map.md").includes('settings.md, "A setting from PowerShell"'));
+  const saving = between(STEPS["map.md"], "## 3. After the yes: save it, in one go", "## Later");
+  const named = saving.indexOf('"A setting from PowerShell"');
+  assert.ok(named >= 0 && named < saving.indexOf("brain config set owner.person"), "named before the first setting the map writes");
+  const connect = read("brain/brain-connect-notion/SKILL.md");
+  const ids = connect.split("\n").find((line) => line.startsWith("4. **Store the ids.**"))!;
+  assert.match(ids, /\*\*In PowerShell,\*\* write every value as .*"A setting from PowerShell"/);
+});
+
+test("the way out of an npm install, and the folder a token command needs, are in the guides of both languages", () => {
+  const guides = { en: read("brain/brain-howto/references/guide.md"), es: read("brain/brain-howto/references/es/guide.md") };
+  const uninstalling = [between(guides.en, "**To uninstall,**", "What else is left"), between(guides.es, "**Para desinstalar,**", "Lo demás que queda"), between(read("docs/setup.md"), "## Uninstalling", "**Everything that was outside")];
+  for (const text of uninstalling) assert.match(text, /npm\?\*{0,2} .*`npm uninstall -g sentina-pcs`/);
+  for (const path of ["docs/setup.md", "brain/brain-howto/references/guide.md", "brain/brain-howto/references/everyday-guide.md", "brain/brain-howto/references/es/guide.md", "brain/brain-howto/references/es/everyday-guide.md"]) {
+    const bare = read(path).split("\n").filter((line) => /`brain notion token (?:set|remove)`/.test(line) && !/your brain's folder|the same folder|la carpeta de tu cerebro|la misma carpeta/.test(line) && !(path === "docs/setup.md" && line.startsWith("| ")));
+    assert.deepEqual(bare, [], path);
+  }
+});
+
+test("the guide says which steps are asked about, as setup does them", () => {
+  assert.match(STEPS["SKILL.md"], /With the map not agreed yet, start step 2 at once/);
+  assert.match(read("docs/setup.md"), /The second, your map, starts with your first message\. Before each of the other four, your agent says about how long it takes and asks whether to go on\./);
+});
+
+test("the private copy is asked about once, whichever text comes first (spec/setup.md §19.4)", () => {
+  assert.match(STEPS["SKILL.md"], /^- \*\*`private-copy`:\*\* "Next: a private copy, .* Shall we\?"$/m);
+  assert.match(STEPS["private-copy.md"], /A yes to SKILL\.md's "Next: a private copy" line, or asking for the copy themselves, is already the yes: say this without "Shall we\?" and go straight on to part 2\./);
+});
+
+test("the word the user waits for after the sign-in is the one the program prints, in both languages", () => {
+  const waited = { en: /Tell me when it says (\w+)\./.exec(reference("the-end.md"))![1]!, es: /Avísame cuando diga «(\w+)»\./.exec(reference("es.md"))![1]! };
+  for (const language of ["en", "es"] as const) assert.ok(signInTexts.all[language].signed_in(false).startsWith(`${waited[language]}.`), waited[language]);
+  assert.ok(read("brain/brain-catch-up/references/schedule.md").includes(`«${waited.es}»`));
 });

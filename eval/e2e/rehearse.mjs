@@ -38,7 +38,7 @@ export async function rehearse({ out, pkg, sessions, anchor = new Date().toLocal
   const results = [];
   for (const { scenario, agent } of sessions) {
     const s = all.find((one) => one.id === scenario);
-    const result = s.run === "case" ? { name: nameOf({ scenario, agent }), error: null, seconds: 0, calls: 0 } : await rehearseSession({ s, agent, out, ctx, records });
+    const result = ["case", "none"].includes(s.run) ? { name: nameOf({ scenario, agent }), error: null, seconds: 0, calls: 0 } : await rehearseSession({ s, agent, out, ctx, records });
     say(result.error ? `FAIL  ${result.name}: ${result.error}` : `ok    ${result.name}: ready in ${result.seconds} s, ${result.calls} calls to the made-up Notion`);
     results.push(result);
   }

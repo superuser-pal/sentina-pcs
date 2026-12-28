@@ -21,7 +21,8 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 
 | English space | Spanish space |
 |---|---|
-| Ultimate Brain (a fresh duplicate's top page) | Segundo Cerebro |
+| Sentina PCS (a fresh duplicate's top page) | Sentina PCS |
+| Ultimate Brain (the top page of a duplicate from before 0.25.0) | Segundo Cerebro |
 | Brain Data | Datos del cerebro |
 | How it works | Cómo funciona |
 | What your brain knows | Lo que sabe tu cerebro |
@@ -169,6 +170,7 @@ Avísame cuando esté. Yo nunca veo tu contraseña.
 - "I couldn't check your private copy." → No pude comprobar tu copia privada.
 - "GitHub asks you to sign in again." → GitHub te pide que inicies sesión otra vez.
 - "Anyone can open your copy" → Ahora mismo cualquiera puede abrir tu copia en GitHub. ¿La hago privada?
+- "Then nothing more goes in" → Entonces no entra nada más hasta que solo tú puedas abrirla.
 - "I can't open your copy on GitHub" → No puedo abrir tu copia en GitHub: puede que alguien la haya borrado o movido. ¿Hago una nueva?
 
 ## settings.md
@@ -207,6 +209,12 @@ La configuración de tu cerebro. Para cambiar algo, dilo: «guarda los archivos 
 14. Una línea debajo del chat con lo que te espera: desactivada
 ```
 
+- "not everything has been sent yet" → todavía no se ha enviado todo
+- "Your copy on GitHub: anyone" → Tu copia en GitHub: ahora mismo cualquiera puede abrirla
+- "Copy on GitHub: I couldn't check" → Copia en GitHub: no pude comprobar que solo tú puedas abrirla
+- "Keeping the copy on GitHub up to date" → Mantener al día la copia de GitHub: activado
+- "Your copy's connection to GitHub" → La conexión de tu copia con GitHub: activada
+- "Your brain needs it for now: it keeps your copy on GitHub" → Tu cerebro lo necesita por ahora: con él funciona tu copia en GitHub.
 - "Your brain needs it for now: it keeps quotes" → Tu cerebro lo necesita por ahora: con él, las citas de tus documentos son exactas.
 - "Your brain needs it for now: it keeps your private copy" → Tu cerebro lo necesita por ahora: con él funciona tu copia privada.
 
@@ -263,6 +271,17 @@ Elige un nivel para cada cosa, o di «déjalo así» para quedarte con el primer
 ### 1. Their own space
 
 - "Notion is where you'll see your brain" → Notion es donde verás tu cerebro: ahora tu mapa y, más adelante, lo que vaya aprendiendo. Necesitas una cuenta de Notion. El plan gratuito sirve para empezar y admite hasta 5,000 bloques (sus líneas y párrafos).
+- "Your copy of the template wasn't whole." → Tu copia de la plantilla no estaba completa. ¿Ya hiciste una nueva?
+- "I'm in your Notion, and I don't see" → Ya estoy en tu Notion y no veo ninguna copia de la plantilla. ¿Ya hiciste una?
+- "How far did we get in Notion?" →
+
+```text
+¿Hasta dónde llegamos en Notion?
+1. Todavía no empecé
+2. Ya hice mi copia de la plantilla
+3. Ya hice mi copia y también te conecté
+```
+
 - "Open this link and choose Duplicate" → Abre este enlace y elige Duplicar, arriba a la derecha: <link>. Notion hace tu propia copia. Avísame cuando la veas.
 - "The Spanish template isn't out" → En esta versión todavía no está la plantilla en español, así que esta es la que está en inglés. Yo te sigo hablando en español; los nombres en Notion están en inglés y se quedan así.
 
@@ -272,6 +291,15 @@ Elige un nivel para cada cosa, o di «déjalo así» para quedarte con el primer
 - "Then come back here" → Después vuelve aquí y di «hecho».
 - "Open a new chat in this same folder" → Abre un chat nuevo en esta misma carpeta y escribe lo que sea: sigo desde aquí.
 - "I'm in your Notion, but" → Ya estoy en tu Notion, pero no veo tu copia de la plantilla. ¿Está en la misma cuenta de Notion con la que iniciaste sesión? Si todavía se está copiando, espera a que se abra y di «compruébalo otra vez».
+- "I found a copy of the template" → Encontré una copia de la plantilla en tu Notion, en «<top page>», así que uso esa. Si no es tuya, dímelo.
+- "I found more than one copy" →
+
+```text
+Encontré más de una copia de la plantilla en tu Notion:
+1. <top page>, hecha el <day>: <link>
+2. <top page>, hecha el <day>: <link>
+¿Cuál uso? Las demás no las toco.
+```
 
 ### 3. Store the databases
 
@@ -378,6 +406,7 @@ Una guía breve para tener las notas de las reuniones en un solo lugar.
 ### Your Notion token
 
 - "Do you own your Notion workspace?" → ¿El espacio de trabajo de Notion es tuyo? Si lo es, el cerebro puede leer y actualizar Notion por su cuenta, más rápido y sin consumir el uso de tu plan de Claude o ChatGPT: es un solo paso en Notion, unos cinco minutos, una vez. Si no lo es, o prefieres no hacerlo, todo funciona igual que ahora.
+- "In scheduled runs, your agent also needs that token" → En las ejecuciones programadas, tu agente también necesita ese token para leer los archivos adjuntos a tus páginas de Notion. Sin él, una fila o una reunión con un archivo adjunto se queda en espera, y el informe dice por qué.
 - "Then your agent keeps reading" → Entonces tu agente sigue leyendo y escribiendo en Notion por el cerebro, como ahora: solo el propietario del espacio de trabajo puede crear la integración que haría falta.
 - "Saved: the brain reads" → Guardado: a partir de ahora el cerebro lee y actualiza con él las propiedades de Notion.
 
@@ -486,7 +515,8 @@ Tus otras áreas y proyectos están aquí cuando los quieras.
 ### They only have the Claude app
 
 - "For this your computer needs one more piece" → Para esto falta una pieza en tu equipo: el comando de Claude, que funciona con la aplicación cerrada. Lo instalo yo desde Anthropic, y después inicias sesión en Claude una vez más, en un terminal. Es la misma cuenta.
-- "One last step, in a terminal" → Un último paso, en un terminal tuyo, no en este chat. Pega esta línea y pulsa Intro. Se abre tu navegador: apruébalo y ya está. Avísame cuando diga Saved.
+- "One last step, in a terminal" → Un último paso, en un terminal tuyo, no en este chat. Pega esta línea y pulsa Intro. Se abre tu navegador: apruébalo y ya está. Avísame cuando diga «Guardado».
+- "Claude opens first" → Primero se abre Claude: elige que confías en esta carpeta y escribe /exit. Después se abre tu navegador.
 
 ## notion-ai.md
 
@@ -499,7 +529,7 @@ Tus otras áreas y proyectos están aquí cuando los quieras.
 - "It costs <price>" → Cuesta <price> por persona al mes, según la página de Notion de hoy.
 - "I couldn't read the price now" → No pude leer el precio ahora: está en https://www.notion.com/pricing.
 - "Notion AI records an online meeting" → Notion AI graba una reunión en línea y escribe las notas por ti, y yo guardo lo que tú elijas. Viene con el plan Business de Notion. <cost> Si más adelante vuelves al plan gratuito, Notion limita lo que puedes añadir desde entonces. La forma gratuita: pega lo que se dijo o arrastra el archivo, y yo escribo las notas. Tú decides, y tu cerebro funciona igual de las dos formas.
-- "Notion's own pages" → Las páginas de Notion no se ponen de acuerdo en si su IA responde en el teléfono, así que no te lo puedo prometer. Viene con el plan Business de Notion. <cost> La forma gratuita: la aplicación de Claude o de ChatGPT en tu teléfono, que puede mirar tu cerebro en Notion. Las dos ven solo lo que está en Notion, no todo tu cerebro. Tú decides.
+- "Notion Brain Assistant answers questions" → Notion Brain Assistant responde preguntas en el teléfono: se vio el 28 de diciembre de 2026, en un espacio de trabajo. No se sabe si sus botones funcionan ahí. Viene con el plan Business de Notion. <cost> La forma gratuita: la aplicación de Claude o de ChatGPT en tu teléfono, que puede mirar tu cerebro en Notion. Las dos ven solo lo que está en Notion, no todo tu cerebro. Tú decides.
 - "Notion's AI can work" → La IA de Notion puede trabajar con tu equipo apagado, pero solo con lo que está en Notion, y nada entra en tu cerebro hasta que tu equipo se enciende otra vez. Viene con el plan Business de Notion. <cost> La forma gratuita: tu cerebro se pone al día solo cuando tu equipo está encendido. Tú decides.
 
 ## report.md
@@ -509,7 +539,7 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### The setup report
 
 - "One favour, if you like." → Un favor, si quieres. Este es un reporte corto de cómo fue la configuración: solo números y códigos, sin nombres y sin nada de lo que escribiste.
-- "Shall I send this report" → ¿Envío este reporte a quienes hacen Ultimate Brain, para que mejoren la configuración? Se convierte en una página pública de GitHub, con tu nombre de GitHub. No se envía nada más.
+- "Shall I send this report" → ¿Envío este reporte a quienes hacen Sentina PCS, para que mejoren la configuración? Se convierte en una página pública de GitHub, con tu nombre de GitHub. No se envía nada más.
 
 ## backup.md
 
@@ -563,7 +593,7 @@ The setup report stays in English: it goes to the product's repository, which ot
 
 ### A commit that is refused (`SKILL_EDITED`)
 
-- "That changes brain-catch-up" → Eso cambia brain-catch-up, una skill de Ultimate Brain. ¿Lo conservo como versión tuya o descarto el cambio?
+- "That changes brain-catch-up" → Eso cambia brain-catch-up, una skill de Sentina PCS. ¿Lo conservo como versión tuya o descarto el cambio?
 
 ### "Upgrade my brain", «actualiza mi cerebro»
 

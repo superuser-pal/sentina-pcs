@@ -8,7 +8,7 @@ description: Change the structure of the user's Notion space the safe way, run a
 The Notion space's structure is designed in the product repo, in docs/notion-space-design.md, and built from the prompts in notion/ (decisions 0019, 0022). Structure is never edited in Notion first: the design changes, a prompt is generated for just that change, the user runs it, and this skill checks the result. Content (notes, facts, decisions) is not structure; it goes through ingest, proposals and sync.
 
 Pick the mode from the request:
-- **Change:** the user wants the structure to be different. Run it in the product repo (`ultimate-brain`), where these files are edited.
+- **Change:** the user wants the structure to be different. Run it in the product repo (`sentina-pcs`), where these files are edited.
 - **Migrate:** a release shipped a migration (notion/migrations/) and the user's space predates it ("run migration 0006", or after `brain upgrade` says one is due). Run it in the brain, with the migration file the installed CLI ships.
 - **Check:** the user wants to know whether the live space matches. Run it anywhere the Notion connection and `brain status` are available.
 - **Menu:** the user wants a Space hidden, shown, moved or added in the space's menu. That is not structure: change the rows of the database Spaces, as [references/menu.md](references/menu.md) says. Never delete one: the row is the page.

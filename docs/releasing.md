@@ -1,6 +1,6 @@
 # Releasing
 
-How a change reaches a brain (decision 0038). npm is the only channel: the package `ultimate-brain` ships the CLI, the skills, the brain template and the JSON schemas, and `brain upgrade` writes the skills into a brain for both Claude Code and Codex.
+How a change reaches a brain (decision 0038). npm is the only channel: the package `sentina-pcs` ships the CLI, the skills, the brain template and the JSON schemas, and `brain upgrade` writes the skills into a brain for both Claude Code and Codex.
 
 ## The rules
 
@@ -53,7 +53,7 @@ For the session that hands tasks out and follows their PRs. What a builder does 
 npm login
 ```
 
-Log in as an **owner of the `ultimate-brain` package** (`npm owner ls ultimate-brain`), which may be a different account from your GitHub one. npm requires two-factor authentication to publish. `npm publish` asks for the code in the browser.
+Log in as an **owner of the `sentina-pcs` package** (`npm owner ls sentina-pcs`), which may be a different account from your GitHub one. A new package belongs to the account that publishes it first, so for 0.25.0's first candidate log in with the account that owns the old package too: you publish [that one's last version](#the-old-packages-last-version) as well. npm requires two-factor authentication to publish. `npm publish` asks for the code in the browser.
 
 For the end-to-end run ([step 3](#each-release)), also once:
 
@@ -158,7 +158,7 @@ The order of decision [0118](../decisions/0118-one-release-per-planned-set-the-r
 | 0.20.0, 0.21.0, 0.22.0 | the short check, in Claude Code (§3) |
 | 0.23.0 | the live test, `core`, in Claude Code. No session runs in Codex, and the release notes say so (0180 §4). Before its first candidate, [the list](#the-list) is triaged, and Claude Code reviews the PRs Codex built (#799 to #802) and runs their tests, its findings in one issue and each one a 0.23.0 task or closed with its reason ([0171](../decisions/0171-codex-builds-0-23-0-and-claude-code-reviews-and-tests-it-at-the-end.md) §4, [0173](../decisions/0173-claude-code-builds-the-rest-of-0-23-0-alone-with-a-review-of-each-pr.md) §4) |
 | 0.24.0 | the live test, `core`, in Claude Code, its list with CC-702's three Spanish sessions and the schedule's test in `r-scheduled-catch-up`; and the Spanish retrieval test, `eval/retrieval-0.24-es`, which needs no agent and is counted in the list as 2 minutes. 119 minutes in all, in the same two hours (0180 §4) |
-| 0.25.0 | the live test, `core`, in Claude Code, with the setup scenario on [a fresh copy](#setup-copy) (`--setup-copy`), in at most two hours (0180 §1); its list is CC-617's. Beside it, not inside its two hours, the journeys (CC-738; [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §13, as 0188 §5 and §11 change it): agents go through the whole start in both languages, in the Claude app and the ChatGPT app, which is used only here. They do it in new user accounts on a second Mac and a Windows PC that are in use, not on clean computers, and begin with the install's first run in the apps and on a Windows PC. One more candidate follows the journeys, with the texts they proved. On its candidate: the author's attended setup (U-31), then the readiness recheck (U-32). Once it is released, the beta's invitations (U-28) |
+| 0.25.0 | the live test, `core`, in Claude Code, with the setup scenario on [a fresh copy](#setup-copy) (`--setup-copy`), in at most two hours (0180 §1); its list is CC-617's, with one session on the new setup in it (CC-745): 114 minutes in all, 10 of them for that session, never measured, and 2 for the Spanish retrieval test, run by hand beside it as in 0.24.0. If time is left on the day, the two Spanish sessions that left the list run first (0188 §14). Beside it, not inside its two hours, the journeys (CC-738; [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §13, as 0188 §5 and §11 change it): agents go through the whole start in both languages, in the Claude app and the ChatGPT app, which is used only here. They do it in new user accounts on a second Mac and a Windows PC that are in use, not on clean computers, and begin with the install's first run in the apps and on a Windows PC. One more candidate follows the journeys, with the texts they proved. On its candidate: the author's attended setup (U-31), then the readiness recheck (U-32). Once it is released, the beta's invitations (U-28) |
 | 1.0.0 | after 0.25.x's fixes, the complete native run in both agents (CC-186 with CC-206), which 1.0.0's scope review plans so that it fits in two hours (0180 §5), with no trust, data-loss or recovery issue open and the evidence for the architecture review's twenty findings reviewed (CC-186) (0163 §13; [0145](../decisions/0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) §2). The bar of 3 testers for 2 weeks is full production's |
 | a patch | the trust sessions of `core` and the fix's own scenario, [as below](#a-patch-for-a-trust-data-loss-or-recovery-fault) (0118 §1, 0180 §5) |
 
@@ -166,9 +166,11 @@ The order of decision [0118](../decisions/0118-one-release-per-planned-set-the-r
 
 **2. Candidate.**
 
-**Before the first candidate, check the installer's pins** (from 0.25.0, [spec/install.md](../spec/install.md) §7):
+**Before the first candidate, check the installer's pins** (from 0.25.0, [spec/install.md](../spec/install.md) §7), on `main` as it is now:
 
 ```sh
+cd ~/GitHub/ultimate-brain
+git pull
 node --experimental-strip-types scripts/installer-pins.mjs check
 ```
 
@@ -331,17 +333,17 @@ When `git log` prints a commit, something merged after the candidate: go back to
 12. The comment baseline (decisions [0126](../decisions/0126-code-carries-no-comments.md), [0132](../decisions/0132-every-release-lowers-the-comment-baseline.md)), compared with the last stable release tag reachable from `HEAD`: no file's count is higher than there, and a planned release (x.y.0, and its candidates) holds fewer comments in total, unless it holds none. A patch only may not raise a count. A tag with no baseline passes. `node scripts/comments.mjs release <version>` runs this rule alone.
 13. From 0.23.0 on, the release has its live test's verdict (decisions [0142](../decisions/0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §4.2, [0135](../decisions/0135-a-new-candidate-reruns-what-its-fixes-touch-and-what-failed.md), [0180](../decisions/0180-a-release-s-live-test-takes-at-most-two-hours.md)), given with `--results`. `HEAD` carries a candidate's tag (`v0.23.0-rc.N`; the highest when there are several), and the newest record is that candidate's: its version, and its package hash, which `release.mjs` reads from the candidate npm serves (`npm pack`). Each record is a `core` run of a candidate of this version, not refused, stopped or a planted break. **Every session of the list** (`eval/e2e/core.json`) has a pass on the latest candidate it ran on. Otherwise the refusal names each session, with its verdict or "not run". Warnings are named and stop nothing. A record from before 0180 §6 is refused with the command that judges it again, and so is one judged with uncommitted changes in `eval/`. A verdict that failed may still release on 0083's reviewed reading, named with `--reading "<scenario>[/<agent>]=<where the reading is recorded>"` (no local path: the line goes into the commit): never an unfinished verdict, nor a session that showed private text or failed isolation (0083 §1.4), and a reading that names no failed verdict is refused. The release commit's message names the records and each reading. A candidate is cut without a verdict. The script's own list, `CHECKS` in `scripts/release-verdict.mjs`, says which check a version gets:
     - **0.25.0** also needs a pass of `setup-copy`.
-    - **A patch** (x.y.z, z above 0) of a listed x.y.0 needs no entry. It is held to [the patch's check](#a-patch-for-a-trust-data-loss-or-recovery-fault): a pass of each trust session of the list, of each scenario whose `since` is the patch's version, and of every other session its records hold. At least one session must be the fix's own.
+    - **A patch** (x.y.z, z above 0) of a listed x.y.0 needs no entry. It is held to [the patch's check](#a-patch-for-a-trust-data-loss-or-recovery-fault): a pass of each trust session of the list, of the fix's own scenario, and of every other session its records hold. The fix's own scenario is one whose `since` is the patch's version or, when it was there before, whose `fixes` names that version, with a model or without one. Without one, the patch is refused: another session that passes isn't the fix's.
     - **Any other version that isn't listed is refused.** Its release's PR adds it, as `core`, or as `by hand` when a person reads its verdict: that one only warns.
 
-Then it sets the version, writes the CHANGELOG section from the task rows (`- <id> (#N): <text>`, in build/TASKS.md order; from 0.9.0 the section ends with `Skills: <snapshot> <version> (<integrity>)`), replaces `.agents/skills/` with the release copy, commits `0.4.0`, tags `v0.4.0`, publishes and pushes the commit and tag. Then it publishes the skills: it pushes only the tag `brain-v<skills version>` to the public ultimate-brain-skills repository (never a branch) and creates its GitHub release with the tarball, a prerelease for a candidate, and reads npm, the product tag and the public release back. The release commit comes from no PR, so it has no `merge-ready` status: the push goes through the ruleset's admin bypass, and `git push` says it bypassed the rule. Check with `npm view ultimate-brain version`.
+Then it sets the version, writes the CHANGELOG section from the task rows (`- <id> (#N): <text>`, in build/TASKS.md order; from 0.9.0 the section ends with `Skills: <snapshot> <version> (<integrity>)`), replaces `.agents/skills/` with the release copy, commits `0.4.0`, tags `v0.4.0`, publishes and pushes the commit and tag. Then it publishes the skills: it pushes only the tag `brain-v<skills version>` to the public ultimate-brain-skills repository (never a branch) and creates its GitHub release with the tarball, a prerelease for a candidate, and reads npm, the product tag and the public release back. The release commit comes from no PR, so it has no `merge-ready` status: the push goes through the ruleset's admin bypass, and `git push` says it bypassed the rule. Check with `npm view sentina-pcs version`.
 
 **The Claude Desktop extension** (from 0.21.0, [cli/mcp.md](../spec/cli/mcp.md) §5.54.7). After each publish, a candidate's included, attach the extension to the version's GitHub release: the server's own messages send a user to that page. Still in the main checkout, on the version's tag, on macOS or Windows:
 
 ```sh
 npm run build
-node scripts/build-extension.mjs        # prints ultimate-brain-<version>.mcpb; Git ignores the file
-gh release create v0.21.0 ultimate-brain-0.21.0.mcpb --verify-tag --title 0.21.0 --notes "See CHANGELOG.md."
+node scripts/build-extension.mjs        # prints sentina-pcs-<version>.mcpb; Git ignores the file
+gh release create v0.25.0 sentina-pcs-0.25.0.mcpb --verify-tag --title 0.25.0 --notes "See CHANGELOG.md."
 ```
 
 For a candidate, add `--prerelease`. `npm run test:package`, which `release.mjs` and CI run on Ubuntu and Windows, has already built the same file, unpacked it and started it with no `brain` on PATH.
@@ -354,6 +356,27 @@ gh release upload v0.25.0 <folder>/install-macos.sh <folder>/install-windows.ps1
 ```
 
 `--published` puts the version's own hash in both scripts, after checking the file npm serves.
+
+**The first publish of `sentina-pcs`,** 0.25.0's first candidate. **Before it,** the public skills repository's `main` must hold the PR that takes `sentina-pcs` in a tag's message (U-56): without it, that repository's check refuses the tag. **Right after it,** look at the package's tags:
+
+```sh
+npm view sentina-pcs dist-tags
+```
+
+npm may make a new package's first version its `latest`, whatever tag it was published with (not checked). If `latest` names the candidate, leave it and tell the author: 0.25.0 takes `latest` when it is published. Until then, give nobody an install line without a version.
+
+<a id="the-old-packages-last-version"></a>
+
+**The old package's last version,** once, after 0.25.0 is published. Each publishing step needs the author's yes (U-59). The version holds no program: every command says the new name and the three lines that move to it ([spec/product-name.md](../spec/product-name.md) §6.2). Give the folder as an absolute path:
+
+```sh
+node scripts/old-package/build.mjs --out <new folder>   # writes the package there, and prints the notice
+npm publish <new folder>
+npm deprecate ultimate-brain "<the notice>"
+npm view ultimate-brain version deprecated              # reads both back: 0.25.0 and the notice
+```
+
+The old package is never removed, and it gets no version after this one.
 
 **If the publish fails** (for example E404: the logged-in account isn't an owner), the commit and tag exist only in the main checkout and nothing is pushed. Don't run `release.mjs` again. Fix the cause, then run what it prints: `npm publish && UB_RELEASE=1 git push --follow-tags` (for a prerelease, `npm publish --tag next && …`). If the publish worked and only the push failed, run `UB_RELEASE=1 git push --follow-tags`. A push refused by the ruleset means the bypass list lost the Repository admin role: put it back in the ruleset, then push again. A release whose tag already exists, here or on origin, or whose version is already on npm, is refused before anything changes.
 
@@ -432,6 +455,8 @@ The one exception to one release per planned set (0118 §1). Once the fix's task
      --claude-config ~/ub-assess-agents/claude
    ```
 
+   The fix's PR adds the scenario with the patch's version as its `since`, or adds that version to the `fixes` of one that was there. A scenario without a model is named `<the fix's scenario>/none`.
+
 3. Step 5 with the patch's version, once the run exits 0. A patch that ships later `done` work needs `--allow-partial` (rule 10, above).
 
 ## The test space
@@ -465,7 +490,7 @@ The brain skills are written in this repo's `brain/<name>/` (decision 0168), wit
 - **A skill change** is one product PR: edit `brain/<name>/` (and the spec and CLI it needs), stage it, run `npm run skills`, and commit `.agents/skills/` with it. The copy is `ultimate-brain-skills 0.0.0-local`, for source checkouts and tests only. When it raises an operation's word count, run `node scripts/word-budget.mjs update` and name the reason in the PR (0139 §2). When it needs a new CLI interface, moves `snapshot.config.json`'s range, or renames or retires a skill, the PR says so.
 - **The range:** `snapshot.config.json`'s `cli` must admit the release being cut and its candidates; move it in the PR that needs it, never just to run tests.
 - **An edited copy** fails the check with its reason; rebuild it with `npm run skills`, or restore it with `git checkout -- .agents/skills` and `git clean -fdx .agents/skills`.
-- **The public repository** ultimate-brain-skills keeps the general skills and its upstream sync; the copy each product release publishes is at its `brain-v` tag and in that release's asset (§10.6, §10.7). Only the tag is pushed, so the `brain/` on that repository's `main` may be older: never read it as the current skills. Never open a PR there for a brain skill.
+- **The public repository** ultimate-brain-skills holds the copy each product release publishes, at its `brain-v` tag and in that release's asset (§10.6, §10.7), with the tools that check it and the credits. From 0.25.0 Matt Pocock's general skills and their daily sync are gone from it (§10.5). Only the tag is pushed, so the `brain/` on that repository's `main` may be older: never read it as the current skills. Never open a PR there for a brain skill.
 
 ## What the scripts rely on
 
@@ -492,7 +517,7 @@ The reasons behind `scripts/` and the launcher that their code alone doesn't sho
 
 **The package**
 
-- `bin/brain.js` is a committed launcher that imports `dist/cli.js`. npm checks the `bin` paths before `prepack` builds `dist/`, and drops a command whose file isn't there. `npm run test:package` deletes `dist/` before it packs, so it fails if that comes back.
+- `bin/brain.js` is a committed launcher that imports `dist/cli.js`, or `dist/searches.js` for `query` and `recall`. npm checks the `bin` paths before `prepack` builds `dist/`, and drops a command whose file isn't there. `npm run test:package` deletes `dist/` before it packs, so it fails if that comes back.
 - `scripts/blind-brain.mjs` copies the skills, the brain's AGENTS.md, both sub-agents and `.agents/write-path.md` into its brain: they are product files, so `brain lint` expects them in every brain.
 
 **Comparing skill pages** (`scripts/skills-pages-check.mjs`): white space, empty lines and a code fence around the whole text don't count. A page is read as holding its text in Description when its body is empty, or when Description is the text whatever the body holds; the leftover body is then what differs.
@@ -502,16 +527,16 @@ The reasons behind `scripts/` and the launcher that their code alone doesn't sho
 ## Then, in each brain
 
 ```sh
-npm install -g ultimate-brain@0.4.0   # the exact version: right after a publish, @latest can still serve the old one
-brain --version                       # must print 0.4.0; if not: npm cache clean --force, then install again
+npm install -g sentina-pcs@0.25.0     # the exact version: right after a publish, @latest can still serve the old one
+brain --version                       # must print 0.25.0; if not: npm cache clean --force, then install again
 cd <your brain> && brain upgrade
 ```
 
-Run `brain upgrade` only after `brain --version` prints the new version: the old CLI upgrades to itself and changes nothing. `brain upgrade` leaves uncommitted work it doesn't need to change alone (and out of its commit), refuses with the exact paths when a change of yours conflicts with its files (`BRAIN_DIRTY`, spec/cli.md §5.15), refreshes the product-owned files (the AGENTS.md rules block, `.agents/skills/`, `.claude/skills/`, `skills.lock.json`), runs lint, commits `upgrade: ultimate brain <version>, skills <snapshot> <version>` and pushes. `skills.lock.json` pins the skill snapshot the brain uses, so Claude Code and Codex load the same version (decision 0059, spec/skills-delivery.md); a brain without one is pinned by its first upgrade.
+On a computer that still has the old package, uninstall that one first ([the three lines](setup.md#the-new-name)). Run `brain upgrade` only after `brain --version` prints the new version: the old CLI upgrades to itself and changes nothing. `brain upgrade` leaves uncommitted work it doesn't need to change alone (and out of its commit), refuses with the exact paths when a change of yours conflicts with its files (`BRAIN_DIRTY`, spec/cli.md §5.15), refreshes the product-owned files (the AGENTS.md rules block, `.agents/skills/`, `.claude/skills/`, `skills.lock.json`), runs lint, commits `upgrade: ultimate brain <version>, skills <snapshot> <version>` and pushes. `skills.lock.json` pins the skill snapshot the brain uses, so Claude Code and Codex load the same version (decision 0059, spec/skills-delivery.md); a brain without one is pinned by its first upgrade.
 
 **To roll back** an upgrade (spec/skills-delivery.md §8), in either order:
 1. In the brain: `git revert <upgrade commit>`. It restores the old `skills.lock.json` and the old skill files in one commit.
-2. `npm install -g ultimate-brain@<previous_cli>`: the `previous_cli` the upgrade reported, which is also the reverted lock's `installed_by` when there was one. The first pin (a brain's first upgrade to 0.9.0 or later) takes it from the brain's last `upgrade: ultimate brain <version>` commit, and the revert leaves the brain unpinned, as it was. When `previous_cli` is `null`, reinstall the version you ran before (`npm ls -g ultimate-brain` shows it before you install the new one).
+2. `npm install -g sentina-pcs@<previous_cli>`: the `previous_cli` the upgrade reported, which is also the reverted lock's `installed_by` when there was one. The first pin (a brain's first upgrade to 0.9.0 or later) takes it from the brain's last `upgrade: ultimate brain <version>` commit, and the revert leaves the brain unpinned, as it was. When `previous_cli` is `null`, reinstall the version you ran before (`npm ls -g` shows it before you install the new one). A version before 0.25.0 is in the old package: `npm uninstall -g sentina-pcs`, then, for example, `npm install -g ultimate-brain@0.24.0`.
 3. Only when `<previous_cli>` is older than 0.20.0: delete the brain's secret scan hook, `.git/hooks/pre-commit`, which that version can't run and which would stop every commit (cli.md §5.45.3). The next `brain upgrade` to 0.20.0 or later installs it again.
 3. `brain lint` exits 0 (info issues such as `skills-update-available` don't count).
 

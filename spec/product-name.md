@@ -56,7 +56,7 @@ Four other places need more than a replacement:
 1. **The package's own check.** `src/lib/skills.ts` finds the installed package by its name in `package.json`. The two change together, or no command works.
 2. **The heading `## Ultimate Brain` in a linked repo's block.** The program writes the new heading, and an upgrade changes the old one between the markers. A repo that isn't upgraded yet keeps the old heading, so the skills accept both.
 3. **The title of a problem report.** The program compares it with a text in the `brain-setup` skill. It accepts both titles, because the two arrive in different pull requests.
-4. **The names Notion pages have.** A space that said no to the migration keeps the old page name. Whatever looks for a page by its name accepts both.
+4. **The names Notion pages have.** A space that said no to the migration keeps the old page name. Whatever looks for a page by its name accepts both, and a text that sends a person to the top page gives both names.
 
 ## 5. The package's name depends on the version
 
@@ -65,12 +65,11 @@ Each line that says what to install comes from one function. It takes the versio
 | Version | A copy installed with npm | A copy the install script made |
 |---|---|---|
 | 0.25.0 or later | `npm install -g {package}@<version>` | The script's own line, with `--update <version>` ([install.md](install.md) §8) |
-| Before 0.25.0 | `npm install -g ultimate-brain@<version>` | npm's line too, since no script has such a version |
+| Before 0.25.0 | `npm install -g ultimate-brain@<version>` | The script's own line too: it takes that version from npm by itself ([install.md](install.md) §8) |
 
-If the package that is installed now isn't the one in the line, the line that uninstalls it comes first, on its own line. The function is `installLine` in `src/lib/install-line.ts`, and `packageOf` in `src/lib/product-name.ts` says which package holds a version, its candidates included.
+If the package that npm installed isn't the one in the line, the line that uninstalls it comes first, on its own line. The script replaces its own copy, so it needs no such line. The function is `installLine` in `src/lib/install-line.ts`, and `packageOf` in `src/lib/product-name.ts` says which package holds a version, its candidates included.
 
-- **In a copy the install script made,** the offer to keep a brain's older skills is left out when they are from before 0.25.0, and `brain upgrade` is the one way on.
-- **For Notion migration 0027,** which only 0.16.x can apply, the message gives both ways: the lines to 0.16.x, and the lines back to the version that is running.
+- **For Notion migration 0027,** which only 0.16.x can apply, the message gives both ways: npm's lines to 0.16.x, whatever installed this copy, and the lines back to the version that is running.
 - **The range a brain needs** is named with the package that holds it: `need ultimate-brain >=0.24.0-0 <0.25.0`.
 
 `src/lib/skills-pin.ts` (SKILLS_INCOMPATIBLE), `src/lib/version-check.ts` and the texts in `src/text/` use this function. With only the name replaced, the line for going back would name a version that doesn't exist.
@@ -124,7 +123,7 @@ brain upgrade
 
 `brain upgrade` changes no file in a brain that is already on that version; it brings this computer's hook up to date. `npm install -g {package}` alone stops with `EEXIST` while the old package is there, so the hook's own "Fix it" line isn't enough on such a computer.
 
-Because of the `ETARGET` row, the lines are also where that person looks next: the notice npm shows for the old package, `docs/setup.md` under SKILLS_INCOMPATIBLE and `ETARGET`, and each release's page from 0.25.0 to 1.0.0.
+Because of the `ETARGET` row, the lines are also where that person looks next: the notice npm shows for the old package, [the setup page](../docs/setup.md#the-new-name), which names SKILLS_INCOMPATIBLE and `ETARGET`, and each release's page from 0.25.0 to 1.0.0.
 
 ### 6.4 What the program must do
 
@@ -152,7 +151,8 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 - a place marked "changes" is in an area that is finished;
 - a file is in no area;
 - a file named as the reader of something that stays no longer holds it, for example after a replace-all;
-- something on the "stays" list is nowhere any more.
+- something on the "stays" list is nowhere any more;
+- a task the list names for the `tests` area has no row in `build/TASKS.md` or `build/HISTORY.md`. Where `build/TASKS.md` isn't there, as in CI's suites, this isn't checked, so `npm run guards` is what holds it.
 
 `node scripts/old-name.mjs list [area]` prints the places. The area is the first argument after `list`:
 
@@ -163,7 +163,7 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 | `notion` | `notion/`, `docs/notion-space-design.md` | CC-622 |
 | `skills` | `brain/`, `.agents/skills/`, `skills-provenance/` | CC-616 |
 | `readme` | `README.md` | CC-615 |
-| `tests` | `tests/`: each task changes the tests of its own files | the last of them |
+| `tests` | `tests/`: each task changes the tests of its own files, and `list` ends each line that changes with its task | the last of them |
 
 **The repositories' addresses stay** while `scripts/product-name.json` holds today's ones: a finished area may name them. The day a value changes, the same places fail.
 
@@ -195,6 +195,6 @@ What was read or tried on 2026-12-28, with a public repository that was renamed 
 | An installed 0.24.0: the problem report, `gh issue create --repo` in a brain's rules, the guide's links, the extension's release page | They hold the old address and are sent on, for as long as nobody takes the old name |
 | `release.mjs` | Asks GitHub for the product's name. The skills' name comes from §1, and the old one is sent on |
 | The skills' repository: its release check | Works: it takes its name from GitHub and doesn't compare the `source` of a snapshot |
-| The skills' repository: the check of a PR that says `Brain impact: coordinated` | **Refuses the new address** of a product issue or PR, and goes on taking the old one, until `tools/lib/impact.mjs` there takes both |
+| The skills' repository: the check of a PR that says `Brain impact: coordinated` | **Refuses the new address** of a product issue or PR, and goes on taking the old one, until that repository's PR #91 is merged, which takes both |
 
 **What would break the old addresses for good:** a new repository, or a fork, in the author's account with an old name.

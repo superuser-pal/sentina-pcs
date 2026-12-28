@@ -25,7 +25,7 @@ It is never a `setup` line: the first one in a brain set up before 0.14.0 would 
 
 1. **The two links.** Read the database `notion.databases.inbox` through the Notion MCP, and its parent page, Brain Data. Take the address each read returns, without anything from `?` on. Never build one yourself or take one from a search: another space can have pages of the same name. When Notion can't be read, say so and stop: a text without its links is never given.
 2. **Fill them in,** and change nothing else, but for two cases:
-   - **Tasks is off, or the tasks database is the user's own** (not on Brain Data): leave out the two lines on tasks, "- Tasks:" and "- A new task".
+   - **Tasks is off, or the tasks database is the user's own** (not on Brain Data): leave out the two lines on tasks, "- Tasks:" and "- A new task", and give the other question to try (below).
    - **The space's names are in the other language** (they are in Spanish when `notion.language` is `es`, else in English): put the space's own in the text, by the table in apps-es.md, "Names".
 3. **It must stay under 1,500 characters,** the limit of ChatGPT's Free and Go plans. Over it, say so; never cut a rule.
 4. **Give it whole, in one block,** with the steps below for the app they use. Never save it in the brain: it holds addresses of their Notion.
@@ -58,7 +58,7 @@ Only those of the app they use. The menus can change, so say what to look for. O
 
 > 1. Connect Notion: open Customize, then Connectors (or Plugins), find Notion, connect it and sign in.
 > 2. Open Settings, then Your Claude (or Account), and paste the text under Instructions. If something is already there, keep it and paste below.
-> 3. Back in Connectors, open Notion and its permissions, and choose "Always ask" for each tool that changes something. Not every account has that choice.
+> 3. Back in Connectors, open Notion and its permissions, and choose "Always ask" for each tool that changes something. Not every account has that choice. Later, when Claude asks, choose "Allow once": "Always allow", in a chat or on your phone, ends it.
 
 **ChatGPT:**
 
@@ -67,7 +67,7 @@ Only those of the app they use. The menus can change, so say what to look for. O
 > 3. In Settings, then Plugins, open Notion, then Permission, and choose "Allow read-only tools", so that it asks before a change. On a work account, the company's own rules can win over this.
 
 - **It doesn't fit beside what is there** (the short context pack also goes in ChatGPT's box): make a project in the app and paste this text in the project's instructions. It then works in that project's chats only.
-- **To try it,** in a new chat: "What is due today in my brain?"
+- **To try it,** in a new chat: "What is due today in my brain?" With the lines on tasks left out: "Which projects are active in my brain?"
 
 Then say, always:
 

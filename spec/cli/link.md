@@ -21,7 +21,7 @@ Block text (normative; `{…}` filled from the brain; the `- Project:` and `- Ar
 
 ```markdown
 <!-- ultimate-brain:start -->
-## Ultimate Brain
+## Sentina PCS
 
 Managed by `brain link`; edits inside this block are overwritten.
 

@@ -170,7 +170,7 @@ export const weeklyPlanCommand: Command = {
     }
     const summary = {
       week: data.week, as_of: data.as_of, local_date: data.local_date, notion: data.notion, window: data.window, report: data.report,
-      input_hash: data.input_hash, quiet: data.quiet, file: data.quiet ? null : files.plan,
+      input_hash: data.input_hash, quiet: data.quiet, ...(data.failure_alone ? { failure_alone: true } : {}), file: data.quiet ? null : files.plan,
       counts: {
         changes: data.changes.length, findings: data.findings.length, findings_shown: shown, clusters: data.clusters.length,
         clusters_left: data.clusters_left.length, corrections: data.corrections.length, pending: data.pending.length, earlier_open: data.earlier_open,
@@ -296,7 +296,7 @@ export const weeklyRecordCommand: Command = {
     });
     const unmatched = nameUnmatched(workspace, input.plan);
     const statusName = (status: "New" | "Ready") => optionShown(spaceLanguage(brain!.config), "inbox", "Brain Status", status);
-    const rendered = renderBody(input, row, waiting, byPath, runProblemLine(attention.warnings), unmatched, keyLayerLine(await keyLayerSummary(brain!, now, { toCarry: true })), statusName, { field: propertyName(spaceLanguage(brain!.config), "inbox", "Brain Status"), ready: statusName("Ready"), factsWait: factsWaitForSession(brain!.config) });
+    const rendered = renderBody(input, row, waiting, byPath, runProblemLine(attention.warnings), unmatched, keyLayerLine(await keyLayerSummary(brain!, now, { toCarry: true })), statusName, { field: propertyName(spaceLanguage(brain!.config), "inbox", "Brain Status"), ready: statusName("Ready"), factsWait: factsWaitForSession(brain!.config), row: input.publish && input.plan.notion === "live" });
     assertNoProblems(rendered.problems);
     if (rendered.words > MAX_WORDS) throw new BrainError("WEEKLY_TOO_LONG", `Your week is ${rendered.words} words, over ${MAX_WORDS} (the header, the to-dos and link targets not counted): shorten In short, Highlights and Focus first`);
 

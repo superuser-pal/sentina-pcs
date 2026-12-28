@@ -90,7 +90,7 @@ El menú que hay a la izquierda de cada página enumera los espacios, bajo encab
 
 Todos los espacios, y también Archivo, tienen arriba a la izquierda un botón **Inicio**. **Un espacio anterior a la versión 0.20.0** se ve así cuando se ha aplicado su actualización de Notion 0033 (`brain upgrade` la nombra). Hasta entonces, Inicio puede ser una página aparte, no existe Por organizar y algunas pestañas tienen otro nombre u otro orden.
 
-**El menú es una pequeña base de datos, Espacios** (0.25.0), y cada fila es uno de tus espacios: la página misma. En la carpeta de tu cerebro, dile a tu agente «pon Proyectos primero en el menú», «oculta Plan del menú» o «vuelve a mostrarlo». Necesita la conexión alojada de Notion; sin ella, tu agente te dice cómo hacerlo a mano. En Notion, marca **Oculto** en una página para quitarla del menú: nada cambia en ella. El botón de página nueva bajo un encabezado crea una página que ya tiene el menú, la última de esa sección. **Si eliminas una página del menú, eliminas ese espacio, con sus vistas:** ocúltala. Tu agente nunca elimina ninguna, salvo un espacio que creó para ti, cuando le pides deshacerlo. El cerebro no lee las páginas que añadas ahí: para algo que deba saber, usa Captura rápida. En el teléfono, el menú sale primero y el contenido de la página queda debajo: desplázate hacia abajo. **Un espacio anterior a la versión 0.25.0** conserva su menú de enlaces hasta que digas que sí a esa parte de la actualización de Notion 0035. Si dices que no, nada cambia.
+**El menú es una pequeña base de datos, Espacios** (0.25.0), y cada fila es uno de tus espacios: la página misma. En la carpeta de tu cerebro, dile a tu agente «pon Proyectos primero en el menú», «oculta Plan del menú» o «vuelve a mostrarlo». Necesita la conexión de Notion en la que entras con tu cuenta de Notion; sin ella, tu agente te dice cómo hacerlo a mano. En Notion, marca **Oculto** en una página para quitarla del menú: nada cambia en ella. El botón de página nueva bajo un encabezado crea una página que ya tiene el menú, la última de esa sección. **Si eliminas una página del menú, eliminas ese espacio, con sus vistas:** ocúltala. Tu agente nunca elimina ninguna, salvo un espacio que creó para ti, cuando le pides deshacerlo. El cerebro no lee las páginas que añadas ahí: para algo que deba saber, usa Captura rápida. En el teléfono, el menú sale primero y el contenido de la página queda debajo, como se vio el 2026-12-28 en un espacio de trabajo: desplázate hacia abajo. **Un espacio anterior a la versión 0.25.0** conserva su menú de enlaces hasta que digas que sí a esa parte de la actualización de Notion 0035. Si dices que no, nada cambia.
 
 **Las páginas de área** muestran arriba De un vistazo y después cinco botones (0.20.0): **Nuevo proyecto**, **Nueva tarea**, **Nueva reunión**, **Nuevo objetivo** y **Captura rápida**. Cada uno crea una fila que ya tiene esta área. Una página de área anterior a la versión 0.20.0 solo tiene los botones si los añades a mano; si un módulo está desactivado, no tiene botón. Después vienen las pestañas: **Proyectos**, **Objetivos**, **Tareas**, **Reuniones**, **Documentos** (sin los reportes) y **Fábricas**. Al final, el cerebro añade un desplegable, **Resumen del área** (**Brief** en un espacio anterior a la versión 0.19.0): primero, su lectura del área, que la revisión semanal escribe una vez por semana (de qué fecha son los datos, hasta tres puntos importantes, una recomendación o ninguna, lo que te espera, los proyectos sin movimiento, la próxima fecha límite, los objetivos y la limpieza de esta semana); luego, los proyectos del área con su estado, y sus decisiones recientes y preguntas abiertas. «Actualiza el resumen de esta área» vuelve a escribir la lectura en el momento. Una recomendación es solo texto: nada cambia hasta que la aceptes en el chat de tu agente. Abre un área desde la pestaña Áreas de Inicio o desde Plan → Áreas.
 
@@ -273,7 +273,7 @@ Pasa el cursor sobre el nombre de una propiedad para ver de quién es. Cada desc
 - **Mis notas**, y todo lo demás de una página, es tuyo.
 - Las decisiones y las preguntas no tienen página propia: aparecen en el Resumen y el Registro de decisiones de su proyecto o área, que escribe el cerebro. Una decisión que tomó el autor de un documento dice de quién es, como `(de Reporte del proveedor)`: no es tuya. La página de un Documento también la escribe el cerebro, salvo la que salió de una decisión («Botones», más abajo): una vez creada, su texto es tuyo.
 - El texto de una captura es tuyo; el cerebro solo añade su Tipo, su Resumen y lo que salió de ella. El texto de una fila Consulta también es tuyo.
-- **Las filas que el cerebro crea en la bandeja de entrada** (un documento, un correo, una página web, un archivo de un repo) llevan en su página una **síntesis**: qué es la entrada, un resumen y los puntos principales, con las cifras y fechas tal como están. Se escribe una sola vez y nunca se lee de vuelta, así que lo que cambies ahí se queda en Notion. Para leer la entrada completa en Notion, guárdala como Documento («Botones», más abajo). La copia que vale es el archivo original. Un desplegable **Full text** en una fila antigua se queda como está.
+- **Las filas que el cerebro crea en la bandeja de entrada** (un documento, un correo, una página web, un archivo de un repo) llevan en su página una **síntesis**: qué es la entrada, un resumen y los puntos principales, con los nombres y las citas tal como están, y las cifras y fechas con los mismos valores. Se escribe una sola vez y nunca se lee de vuelta, así que lo que cambies ahí se queda en Notion. Para leer la entrada completa en Notion, guárdala como Documento («Botones», más abajo). La copia que vale es el archivo original. Un desplegable **Full text** en una fila antigua se queda como está.
 - Una tarea que da seguimiento a una pregunta (de Tipo Pregunta o Riesgo) es tuya, como cualquier otra: cuando la pones en Completado o Descartada, tu agente pregunta si la pregunta ya tiene respuesta. El cerebro solo la pone en Completado si dices que sí, cuando una reunión o un documento responde a la pregunta.
 
 El **Ciclo de vida** te dice cuánto puedes fiarte de una nota:
@@ -379,7 +379,7 @@ Cada línea tiene un número y un motivo en pocas palabras. Responde con los nú
 
 ## Pregunta a Notion Brain Assistant
 
-**Notion Brain Assistant** (Brain Assistant antes de la versión 0.17.0) es un agente de Notion AI que lee Ultimate Brain y responde. Cuando dices que sí a un cambio que te nombra con su valor, rellena tus propias propiedades: el estado o la fecha límite de una tarea; el estado, la prioridad o las fechas de un proyecto; el estado de un objetivo; el avance de un resultado clave. Nunca cambia tu conocimiento ni crea tareas a partir de una reunión: las crea el cerebro, una sola vez, al procesarla. Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. Si se acaban, se detiene hasta que se renuevan. **Al duplicar la plantilla no recibes un Notion Brain Assistant configurado:** crea el tuyo, dale acceso, pega sus instrucciones y elígelo en los tres botones, como explica la página **Primeros pasos** (enlazada desde Empieza aquí). Después di «comprueba otra vez Notion Brain Assistant»: tu agente lo comprueba con Hoy y con una página de muestra para cada botón, y solo dice que está preparado cuando esas pruebas salen bien.
+**Notion Brain Assistant** (Brain Assistant antes de la versión 0.17.0) es un agente de Notion AI que lee tu espacio y responde. Cuando dices que sí a un cambio que te nombra con su valor, rellena tus propias propiedades: el estado o la fecha límite de una tarea; el estado, la prioridad o las fechas de un proyecto; el estado de un objetivo; el avance de un resultado clave. Nunca cambia tu conocimiento ni crea tareas a partir de una reunión: las crea el cerebro, una sola vez, al procesarla. Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. Si se acaban, se detiene hasta que se renuevan. **Al duplicar la plantilla no recibes un Notion Brain Assistant configurado:** crea el tuyo, dale acceso, pega sus instrucciones y elígelo en los tres botones, como explica la página **Primeros pasos** (enlazada desde Empieza aquí). Después di «comprueba otra vez Notion Brain Assistant»: tu agente lo comprueba con Hoy y con una página de muestra para cada botón, y solo dice que está preparado cuando esas pruebas salen bien.
 
 Abre su chat (Agentes → Notion Brain Assistant, o menciónalo con @ en una página) y pide una skill por su nombre («Ejecuta Hoy», no `/Today`), o haz una pregunta; si le preguntas «¿cómo hago para …?», responde con esta guía. Cómo se ejecuta cada skill y qué hace está en la [Guía diaria](everyday-guide.md), en **Prompts de Notion AI**.
 
@@ -931,7 +931,7 @@ Un paquete de contexto (más arriba) le da a la aplicación el contexto de tu tr
 Desde la versión 0.21.0, en un Mac y en Windows. Claude Desktop puede responder con lo que sabe tu cerebro y guardar cosas para él, mediante una extensión. Solo funciona con Claude Desktop, no con ChatGPT.
 
 **Instálala:**
-1. Descarga `ultimate-brain-<version>.mcpb` de [la página de versiones](https://github.com/superuser-pal/ultimate-brain/releases), en la versión que tienes (`brain --version`).
+1. Descarga `sentina-pcs-<version>.mcpb` de [la página de versiones](https://github.com/superuser-pal/ultimate-brain/releases), en la versión que tienes (`brain --version`).
 2. En Claude Desktop: **Settings** (la configuración), **Desktop app**, **Manage**, junto a Extensions, **Install Extension…**, y elige el archivo.
 3. Cuando pida **Your brain folder**, elige la carpeta de tu cerebro.
 4. En la sesión con tu agente (Claude Code o Codex), di «activa Claude Desktop». Hasta entonces no lee nada.
@@ -994,7 +994,7 @@ Desde la versión 0.21.0, en una sesión que empieza en tu cerebro, la lectura d
 
 ## Tu token de Notion
 
-Si tu espacio de trabajo de Notion es tuyo, el propio programa del cerebro puede leer tus bases de datos de Notion y actualizar las propiedades de sus páginas, más rápido, con un token tuyo guardado en el almacén de contraseñas de tu equipo (el Llavero en un Mac, el Administrador de credenciales en Windows). Una revisión semanal programada también pone en tu Bandeja de entrada la fila nueva de la semana, con su informe. Tu agente conserva su conexión para el resto del texto de las páginas, las plantillas y todas las preguntas. Di «configura mi token de Notion». Se tarda unos cinco minutos, una sola vez, igual en un Mac que en Windows: crea en Notion una integración interna con permiso para leer, actualizar e insertar contenido; en la página principal de tu cerebro, elige ••• › Conexiones y añádela; copia su secreto interno (Internal Integration Secret) y, en una terminal tuya (nunca en el chat), ejecuta `brain notion token set --brain ~/Brain`, con la carpeta de tu cerebro en lugar de `~/Brain`, y pégalo. En cada uno de tus otros equipos, ejecuta el comando otra vez. Si el espacio de trabajo no es tuyo, o dices que no, tu agente lo sigue haciendo como antes y no te falta nada; solo necesita el token una ejecución programada en Codex. `brain notion token remove` lo quita. Antes de volver a una versión anterior a la 0.22.0, ejecuta eso primero.
+Si tu espacio de trabajo de Notion es tuyo, el propio programa del cerebro puede leer tus bases de datos de Notion y actualizar las propiedades de sus páginas, más rápido, con un token tuyo guardado en el almacén de contraseñas de tu equipo (el Llavero en un Mac, el Administrador de credenciales en Windows). Una revisión semanal programada también pone en tu Bandeja de entrada la fila nueva de la semana, con su informe. Tu agente conserva su conexión para el resto del texto de las páginas, las plantillas y todas las preguntas. Di «configura mi token de Notion». Se tarda unos cinco minutos, una sola vez, igual en un Mac que en Windows: crea en Notion una integración interna con permiso para leer, actualizar e insertar contenido; en la página principal de tu cerebro, elige ••• › Conexiones y añádela; copia su secreto interno (Internal Integration Secret) y, en una terminal tuya (nunca en el chat), ejecuta `brain notion token set --brain ~/Brain`, con la carpeta de tu cerebro en lugar de `~/Brain`, y pégalo. En cada uno de tus otros equipos, ejecuta el comando otra vez. Si el espacio de trabajo no es tuyo, o dices que no, tu agente lo sigue haciendo como antes. Dos cosas necesitan el token. Una es una ejecución programada en Codex. La otra, desde la versión 0.25.0 y si tu agente usa la conexión alojada de Notion, es que las ejecuciones programadas lean los archivos adjuntos a tus páginas de Notion: sin él, una fila o una reunión con un archivo adjunto se queda en espera, y el informe dice por qué. `brain notion token remove` lo quita. Antes de volver a una versión anterior a la 0.22.0, ejecuta eso primero.
 
 ---
 
@@ -1016,7 +1016,7 @@ Tu agente empieza cada sesión con lo que te necesita, en tres líneas como much
 
 **Un guardado que se detuvo.** Cada vez que tu cerebro guarda, revisa si en lo nuevo hay claves o tokens, los códigos que abren tus cuentas.
 - **«hay 1 clave o token en lo que vas a guardar»:** quita la clave del archivo que nombra y guarda otra vez. Si no es una clave, dile a tu agente por qué, y permite ese texto y ningún otro.
-- **«La revisión de secretos del cerebro no se pudo ejecutar»:** el mensaje dice cómo arreglarlo, normalmente actualizando Ultimate Brain o guardando desde una terminal en la que funcione `brain --version`. Si no puedes esperar, pide a tu agente «deja pasar solo este commit». Ejecuta `git config brain.secretScan pass-once` y guarda otra vez. El permiso vale para un solo guardado, queda anotado en tu equipo y nunca deja pasar una clave que se encontró.
+- **«La revisión de secretos del cerebro no se pudo ejecutar»:** el mensaje dice cómo arreglarlo, normalmente actualizando Sentina PCS o guardando desde una terminal en la que funcione `brain --version`. Si no puedes esperar, pide a tu agente «deja pasar solo este commit». Ejecuta `git config brain.secretScan pass-once` y guarda otra vez. El permiso vale para un solo guardado, queda anotado en tu equipo y nunca deja pasar una clave que se encontró.
 
 **Un cambio sin tu aprobación.** Cuando una nota que habías revisado cambia por un camino que no es el cerebro (editaste el archivo a mano, o lo hizo una herramienta), la revisión semanal la nombra una vez: «**Cambiado sin tu aprobación:** Usar Supabase para la autenticación (texto).» Si fuiste tú, di «ese cambio es mío». Si no, pide a tu agente que te enseñe el cambio. No se deshace ni se bloquea nada solo.
 
@@ -1026,9 +1026,9 @@ Tu agente empieza cada sesión con lo que te necesita, en tres líneas como much
 
 **Cuando el cerebro no sabe si un cambio llegó a Notion,** lee la página antes de enviarlo otra vez: lo que llegó se registra, lo que no llegó se envía la próxima vez que se publique, y una propiedad que tú cambiaste en Notion después se conserva y se te pregunta. Si no puede distinguir una tarea, por ejemplo porque le cambiaste el nombre, pregunta: «¿Es “Presentación para Ana” la tarea que creé a partir de la reunión de Acme?», y no crea nada hasta que respondas.
 
-**«Notion ya no acepta el token del cerebro»** o **«Tu token de Notion no está guardado en tu equipo»:** el cerebro lee y escribe en Notion a través de tu agente hasta que ejecutes `brain notion token set` en una terminal tuya.
+**«Notion ya no acepta el token del cerebro»** o **«Tu token de Notion no está guardado en tu equipo»:** el cerebro lee y escribe en Notion a través de tu agente hasta que ejecutes `brain notion token set` en una terminal tuya, en la carpeta de tu cerebro.
 
-**Reporta un problema.** Cuando falle el propio Ultimate Brain, di «reporta este problema». Tu agente escribe un reporte corto con versiones, ajustes, recuentos y códigos de error, sin nombres y sin nada de tus notas, y te lo enseña entero. Solo se envía si dices que sí, como una incidencia pública con tu nombre de GitHub. Si todavía contiene algo privado, no hay nada que enviar: tu agente dice en qué líneas está, y se detiene.
+**Reporta un problema.** Cuando falle el propio Sentina PCS, di «reporta este problema». Tu agente escribe un reporte corto con versiones, ajustes, recuentos y códigos de error, sin nombres y sin nada de tus notas, y te lo enseña entero. Solo se envía si dices que sí, como una incidencia pública con tu nombre de GitHub. Si todavía contiene algo privado, no hay nada que enviar: tu agente dice en qué líneas está, y se detiene.
 
 ---
 
@@ -1055,25 +1055,28 @@ Tu agente sabe cómo está organizado tu trabajo desde que empieza cada sesión.
 
 **Para desinstalar,** en este orden. La carpeta de tu cerebro se queda, con todo lo que tiene, si no la borras tú:
 1. Si tenías un horario, ejecuta `brain schedule remove --here` en la carpeta de tu cerebro. También borra el inicio de sesión guardado.
-2. Si guardaste un token de Notion, ejecuta `brain notion token remove`.
-3. Quita las herramientas con la línea de tu equipo:
+2. Si guardaste un token de Notion, ejecuta `brain notion token remove`, en la misma carpeta.
+3. Si hiciste una copia privada, cierra la sesión de GitHub en este equipo: `gh auth logout --hostname github.com`. No lo hagas si usas `gh` para otra cosa. Después del paso siguiente `gh` ya no está, y la sesión se quedaría.
+4. Quita las herramientas con la línea de tu equipo:
 
 En un Mac:
 
 ```sh
-/bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --uninstall
+/bin/bash "$HOME/Library/Application Support/sentina-pcs/install.sh" --uninstall
 ```
 
 En Windows, en PowerShell:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Uninstall
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Uninstall
 ```
 
-4. Lee lo que dice al final. Nombra lo que queda fuera de su carpeta: una carpeta pequeña de la herramienta de GitHub, y la línea de tu inicio de sesión de GitHub en los ajustes de Git, con el comando que la quita.
-5. ¿Quieres seguir guardando en la carpeta con Git? Borra en ella el archivo `.git/hooks/pre-commit`, salvo que lo hayas escrito tú. Es la revisión que se ejecuta en cada guardado, y sin las herramientas los detiene todos.
+¿Lo instalaste con npm? Ejecuta en su lugar `npm uninstall -g sentina-pcs`. Node, Git, `gh`, Python y MarkItDown se quedan: los instalaste tú.
 
-Lo demás que queda, si lo usaste: la carpeta para tus archivos, tu copia privada en GitHub, tu espacio de Notion y los registros de las ejecuciones programadas. Cada cosa se queda hasta que la borres.
+5. Lee lo que dice al final. Nombra lo que queda fuera de su carpeta: una carpeta pequeña de la herramienta de GitHub, y la línea de tu inicio de sesión de GitHub en los ajustes de Git, con el comando que la quita.
+6. ¿Quieres seguir guardando en la carpeta con Git? Borra en ella el archivo `.git/hooks/pre-commit`, salvo que lo hayas escrito tú. Es la revisión que se ejecuta en cada guardado, y sin las herramientas los detiene todos.
+
+Lo demás que queda, si lo usaste: tu sesión de GitHub, si no hiciste el paso 3; la carpeta para tus archivos, tu copia privada en GitHub, tu espacio de Notion y los registros de las ejecuciones programadas. Cada cosa se queda hasta que la borres.
 
 ---
 
@@ -1145,7 +1148,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Ver de dónde parten tu paquete de contexto y Claude Desktop | «muestra lo esencial» |
 | Ver debajo del prompt lo que te espera | «muestra mi cerebro en la línea de estado»; «quítala» |
 | Ocuparte de un aviso | «muestra los avisos de mi cerebro», «ya lo sé», «arregla mi copia de seguridad», «guarda mis cambios», «ese cambio es mío» |
-| Reportar un fallo de Ultimate Brain | «reporta este problema» |
+| Reportar un fallo de Sentina PCS | «reporta este problema» |
 | Cambiar la estructura de Notion (una propiedad, una opción, una vista) | «añade una propiedad a Proyectos …». La estructura se cambia primero en el producto y después en Notion |
 | Revisar tu espacio de Notion | «revisa mi espacio de Notion» |
 | Cambiar tu menú | «oculta Plan del menú», «pon Proyectos primero en el menú» |

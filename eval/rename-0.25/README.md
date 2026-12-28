@@ -21,7 +21,7 @@ The two packages are made from this checkout: `ultimate-brain`, and `renamed-bra
 
 ## Windows
 
-Never run by hand, and `scripts/package-move.mjs` now covers the first three points below, but for the forced install, which no text gives. On a Windows computer with Git and Node 22.6 or later, in Windows PowerShell 5.1, one line at a time:
+Never run by hand: CC-620 tries the move on Windows in CI instead, before it merges, and `scripts/package-move.mjs` now covers the first three points below, but for the forced install, which no text gives. On a Windows computer with Git and Node 22.6 or later, in Windows PowerShell 5.1, one line at a time:
 
 ```
 git clone https://github.com/superuser-pal/ultimate-brain
@@ -40,7 +40,7 @@ It is the same script, and until it runs there, a part of it that is only for Wi
 
 ## The extension, by hand
 
-On a computer or a user account that isn't the author's own, with a made-up brain. Do it on macOS and on Windows. Write down the version of Claude Desktop.
+The author's check before CC-620 merges (U-66). On a computer or a user account that isn't the author's own, with a made-up brain. Do it on macOS and on Windows. Write down the version of Claude Desktop.
 
 1. **Make three files.** The first is the old extension: `ultimate-brain-0.24.0.mcpb`, from the 0.24.0 release. The third is the new one: `npm run build`, then `node scripts/build-extension.mjs`. The second is only to see the difference: the third with another `name` in its `manifest.json`.
 2. **Install the old one:** Settings → Extensions, or open the file. Choose the brain's folder, turn it on, and set one tool to "Always allow".

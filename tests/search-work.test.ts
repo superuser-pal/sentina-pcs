@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
-import fsPromises, { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import fs, { readFileSync } from "node:fs";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { syncBuiltinESMExports } from "node:module";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { test, type TestContext } from "node:test";
 
+import { COMMANDS } from "../src/cli.ts";
 import { findCandidates, findMemories } from "../src/lib/answers.ts";
 import { openBrain } from "../src/lib/brain.ts";
 import { scanNotes, type Note } from "../src/lib/notes.ts";
 import { queryTypes, searchCandidates } from "../src/lib/query.ts";
+import { SEARCHES } from "../src/searches.ts";
 import { languageOf, SPANISH } from "../src/lib/spanish.ts";
 import { PROJECT, put } from "./answers-world.ts";
 import { excludableDecision } from "./exclusion-fixture.ts";
@@ -59,8 +62,8 @@ test("a search opens each note once, in either language", async (context) => {
   const { root, paths } = await speedBrain(context, 600);
   const opening = await openBrain({ brainFlag: root });
   const opened: string[] = [];
-  const read = fsPromises.readFile as (...args: unknown[]) => unknown;
-  const mocked = context.mock.method(fsPromises as unknown as Record<string, (...args: unknown[]) => unknown>, "readFile", (...args: unknown[]) => {
+  const read = readFileSync as (...args: unknown[]) => unknown;
+  const mocked = context.mock.method(fs as unknown as Record<string, (...args: unknown[]) => unknown>, "readFileSync", (...args: unknown[]) => {
     const path = relative(opening.root, String(args[0])).replaceAll("\\", "/");
     if (paths.includes(path)) opened.push(path);
     return read(...args);
@@ -79,6 +82,23 @@ test("a search opens each note once, in either language", async (context) => {
     mocked.mock.restore();
     syncBuiltinESMExports();
   }
+});
+
+function loadedBy(file: string, loaded = new Set<string>()): Set<string> {
+  if (loaded.has(file)) return loaded;
+  loaded.add(file);
+  for (const [, from] of readFileSync(file, "utf8").matchAll(/^(?:import|export|\}) (?!type\b)[^"\n]*"(\.[^"\n]+\.ts)";$/gm)) loadedBy(resolve(dirname(file), from!), loaded);
+  return loaded;
+}
+
+test("a search loads its own two commands and no other", async () => {
+  const src = resolve(import.meta.dirname, "../src");
+  const commandFiles = (start: string) => [...loadedBy(join(src, start))].map((path) => relative(src, path).replaceAll("\\", "/")).filter((path) => path.startsWith("commands/")).sort();
+  assert.deepEqual(commandFiles("searches.ts"), ["commands/query.ts", "commands/recall.ts"]);
+  assert.ok(commandFiles("cli.ts").length > 30);
+  const names = SEARCHES.map(({ name }) => name);
+  assert.deepEqual(COMMANDS.filter(({ name }) => names.includes(name.split(" ")[0]!)), [...SEARCHES], "no other command starts with the same word");
+  assert.deepEqual([...readFileSync(join(src, "../bin/brain.js"), "utf8").matchAll(/args\[0\] === "(\w+)"/g)].map((match) => match[1]), names);
 });
 
 async function candidates(dir: string, question: string): Promise<{ id: string }[]> {

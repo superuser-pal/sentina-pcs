@@ -29,6 +29,7 @@ export interface PublishItem {
   action: "create" | "update" | "trash";
   properties: Record<string, RenderedProperty>;
   body: unknown;
+  opening?: unknown;
   sections: unknown;
   template?: unknown;
   pending_relations: unknown[];
@@ -259,11 +260,12 @@ function waitingOf(item: PublishItem): Waiting | null {
 function holdBody(item: PublishItem): { properties: Record<string, RenderedProperty>; published: Record<string, unknown>; bodyWaits: boolean } {
   const properties = { ...item.properties };
   const published = { ...item.published };
-  const bodyWaits = item.action === "update" && ((item.body !== null && item.body !== undefined) || (item.sections !== null && item.sections !== undefined));
+  const bodyWaits = item.action === "update" && ((item.body !== null && item.body !== undefined) || item.opening !== undefined || (item.sections !== null && item.sections !== undefined));
   if (bodyWaits) {
     delete properties["Refresh asked"];
     delete published["@content"];
     delete published["@git_body"];
+    delete published["@row_text"];
   }
   return { properties, published, bodyWaits };
 }

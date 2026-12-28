@@ -224,6 +224,8 @@ test("a count is said in the singular and in the plural, in both languages", () 
     [() => proposalPrintedTexts().held(2), "2 held: they rest on content you excluded from the brain\n", "2 ocultas: se basan en contenido que excluiste del cerebro\n"],
     [() => inputsPrintedTexts().list("led-1", 2, "", inputsPrintedTexts().not_listed("inbox")), "led-1: 2 inputs to take in\nnot listed: inbox\n", "led-1: 2 entradas por procesar\nno se pudo leer la lista de: inbox\n"],
     [() => inputsPrintedTexts().complete(1, 2, 3, 1), "Complete: 1 in, 2 left, 3 skipped, 1 failed\n", "Completo: 1 procesada, 2 por procesar, 3 omitidas, 1 con fallos\n"],
+    [() => inputsPrintedTexts().text_saved("/r/a.txt", 2), "2 words saved in /r/a.txt\n", "2 palabras en /r/a.txt\n"],
+    [() => inputsPrintedTexts().file_saved("/r/a.docx"), "Downloaded to /r/a.docx\n", "Descargado en /r/a.docx\n"],
     [() => sourcePrintedTexts().extract(2, false), "2 paragraph(s) would enter the extract; write not required\n", "2 párrafos entrarían en el extracto; no hace falta escribirlo\n"],
     [() => sourcePrintedTexts().blocked("CODE s1 x"), "blocked: CODE s1 x\n", "bloqueado: CODE s1 x\n"],
     [() => sourcePrintedTexts().affected(1, 2, 1), "1 note(s), 2 Task(s), 1 Document(s) affected\n", "afecta a 1 nota, 2 tareas y 1 Documento\n"],

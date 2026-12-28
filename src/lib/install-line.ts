@@ -10,8 +10,7 @@ function shownFrom(script: string, folder: string | undefined, variable: string,
 
 function installOf(version: string, env: NodeJS.ProcessEnv): string {
   const script = env.BRAIN_INSTALL_SCRIPT ?? "";
-  const name = packageOf(version);
-  if (script === "" || name !== PACKAGE) return staysEnglish(`npm install -g ${name}@${version}`);
+  if (script === "") return staysEnglish(`npm install -g ${packageOf(version)}@${version}`);
   const exact = version === "latest" ? "" : version;
   if (script.endsWith(".ps1")) return staysEnglish(`powershell -NoProfile -ExecutionPolicy Bypass -File "${shownFrom(win32.normalize(script), env.LOCALAPPDATA, "$env:LOCALAPPDATA", "\\")}" -Update${exact && ` -Version ${exact}`}`);
   return staysEnglish(`/bin/bash "${shownFrom(posix.normalize(script), env.HOME, "$HOME", "/")}" --update${exact && ` ${exact}`}`);
@@ -19,10 +18,6 @@ function installOf(version: string, env: NodeJS.ProcessEnv): string {
 
 export function installLine(version: string, env: NodeJS.ProcessEnv = process.env, installed: string = PACKAGE): string {
   const install = installOf(version, env);
-  return packageOf(version) === installed ? install : staysEnglish(`npm uninstall -g ${installed}\n${install}`);
-}
-
-export function lineToKeep(version: string, env: NodeJS.ProcessEnv = process.env): string | null {
-  const byScript = (env.BRAIN_INSTALL_SCRIPT ?? "") !== "";
-  return byScript && packageOf(version) !== PACKAGE ? null : installLine(version, env);
+  const replacesItself = (env.BRAIN_INSTALL_SCRIPT ?? "") !== "" && installed === PACKAGE;
+  return replacesItself || packageOf(version) === installed ? install : staysEnglish(`npm uninstall -g ${installed}\n${install}`);
 }

@@ -318,9 +318,8 @@ export const skillEditTexts = texts({
 
 export const pinTexts = texts({
   needs_cli: (name: string, version: string, product: string, cli: string, running: string) => `This brain's skills (${name} ${version}) need ${product} ${cli}; this CLI is ${running}.`,
-  newer_cli: (head: string, install: string | null) => {
+  newer_cli: (head: string, install: string) => {
     const upgrade = `${head} Run brain upgrade to install the skills this CLI ships`;
-    if (install === null) return `${upgrade}.`;
     return install.includes("\n") ? `${upgrade}. To keep these skills instead, run these lines, one at a time:\n${install}` : `${upgrade}, or keep these skills with ${install}.`;
   },
   older_cli: (head: string, install: string) => `${head} Install the version that pinned them: ${install}.`,
@@ -330,7 +329,6 @@ export const pinTexts = texts({
   needs_cli: (name, version, product, cli, running) => `Las skills de este cerebro (${name} ${version}) necesitan ${product} ${cli}; la versión instalada es la ${running}.`,
   newer_cli: (head, install) => {
     const upgrade = `${head} Ejecuta brain upgrade para instalar las skills que trae la versión instalada`;
-    if (install === null) return `${upgrade}.`;
     return install.includes("\n") ? `${upgrade}. Si prefieres conservar estas, ejecuta estas líneas, una por una:\n${install}` : `${upgrade}, o conserva estas con ${install}.`;
   },
   older_cli: (head, install) => `${head} Instala la versión con la que se fijaron: ${install}.`,

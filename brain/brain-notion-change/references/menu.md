@@ -81,7 +81,7 @@ For a page of the menu with no box. Each page has **its own plain callout with i
 3. **Move it into the box.** Fetch the page again, then one `notion-update-page` with `update_content` that takes the view's `<database …>` tag from the end and puts the same tag, whole, inside the callout, where the menu goes:
    ```text
    <callout icon="🧭" color="gray_bg">
-   <mention url="<the top page>">Ultimate Brain</mention>
+   <mention url="<the top page>">Sentina PCS</mention>
 
    ---
 

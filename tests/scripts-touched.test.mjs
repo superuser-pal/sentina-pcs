@@ -6,7 +6,7 @@ import { delimiter, dirname, join, resolve } from "node:path";
 import test from "node:test";
 
 import { touchedTests } from "../scripts/test-reach.mjs";
-import { pathWithoutBrain, report } from "../scripts/touched.mjs";
+import { pathWithoutBrain, report, testArguments } from "../scripts/touched.mjs";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
 disableGitAutoMaintenance();
@@ -140,6 +140,12 @@ test("the tests that builders missed in 0.24.0 are picked (CC-721)", () => {
   for (const file of ["src/lib/schedule-test.ts", "src/lib/attention.ts"]) assert.ok(picked(file).has("tests/databases.test.ts"), file);
 });
 
+test("--concurrency limits how many test files run at once, and without it the command is as before", () => {
+  assert.deepEqual(testArguments(["tests/a.test.mjs"]), ["--experimental-strip-types", "--test", "tests/a.test.mjs"]);
+  assert.deepEqual(testArguments(["tests/a.test.mjs"], "3"), ["--experimental-strip-types", "--test", "--test-concurrency=3", "tests/a.test.mjs"]);
+  for (const wrong of ["0", "-1", "1.5", "many", ""]) assert.throws(() => testArguments([], wrong), /--concurrency takes a whole number from 1/, wrong);
+});
+
 test("the installed brain is out of PATH, and the other programs beside it stay", (t) => {
   const root = mkdtempSync(join(tmpdir(), "touched-path-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -200,6 +206,12 @@ test("the command reads committed, uncommitted and new files, runs only what it 
   assert.equal(passed.status, 0, passed.stdout + passed.stderr);
   assert.match(passed.stdout, /ran one/);
   assert.doesNotMatch(passed.stdout, /ran three/);
+  const limited = run("HEAD", "--concurrency", "1");
+  assert.equal(limited.status, 0, limited.stdout + limited.stderr);
+  assert.match(limited.stdout, /ran two/);
+  const refused = run("--concurrency", "none");
+  assert.deepEqual([refused.status, refused.stdout], [1, ""]);
+  assert.match(refused.stderr, /takes a whole number from 1, not "none"/);
   write("src/two.mjs", "export const value = 2;\n");
   assert.equal(run().status, 1);
   const wrong = run("no-such-branch");
