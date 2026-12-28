@@ -70,6 +70,7 @@ Each line that says what to install comes from one function. It takes the versio
 If the package that npm installed isn't the one in the line, the line that uninstalls it comes first, on its own line. The script replaces its own copy, so it needs no such line. The function is `installLine` in `src/lib/install-line.ts`, and `packageOf` in `src/lib/product-name.ts` says which package holds a version, its candidates included.
 
 - **For Notion migration 0027,** which only 0.16.x can apply, the message gives both ways: npm's lines to 0.16.x, whatever installed this copy, and the lines back to the version that is running.
+- **To undo an upgrade,** `brain status` gives the lines whole, as `product.go_back` ([cli/status.md](cli/status.md)). `product.install` leaves the version to the reader, so it can't know the package: it is the line for going forward, and the rules of a brain never send anyone back with it.
 - **The range a brain needs** is named with the package that holds it: `need ultimate-brain >=0.24.0-0 <0.25.0`.
 
 `src/lib/skills-pin.ts` (SKILLS_INCOMPATIBLE), `src/lib/version-check.ts` and the texts in `src/text/` use this function. With only the name replaced, the line for going back would name a version that doesn't exist.
@@ -81,22 +82,24 @@ If the package that npm installed isn't the one in the line, the line that unins
 ```
 npm uninstall -g ultimate-brain
 npm install -g {package}
-brain upgrade
+brain upgrade --brain .
 ```
 
 **With npm, as the old package was installed.** The install script isn't a way to make this move: its `brain` comes after npm's in the PATH, so the old program would still be the one that starts, and the scheduled run's entry names npm's folder.
+
+**The last line runs in the brain's folder, and names it with `--brain .`:** a bare `brain upgrade` takes the computer's default brain, and stops with `BRAIN_NOT_CONFIGURED` where there is none, such as a second computer with a copy made by hand.
 
 One line at a time: Windows PowerShell 5.1 has no `&&`. The guides never give `--force`: with it, the second line works, but removing the old package afterwards takes the `brain` command away, with no error.
 
 - Stopped after the first line, there is no `brain` command. A scheduled run fails and a commit in the brain is stopped, with the hook's message. The second line, given again, repairs it.
 - Installed over the old one, npm refuses with `EEXIST` and changes nothing.
-- Going back: undo the upgrade in the brain, `npm uninstall -g {package}`, then install the old version (§5).
+- Going back: undo the upgrade in the brain with `git revert`, then run the lines of `brain status`'s `product.go_back` (§5).
 
 ### 6.2 The old package, afterwards
 
 - It stays on npm and is never removed, with a notice (`npm deprecate`) that gives the lines of §6.1.
 - **It gets one last version, 0.25.0,** and none after it: few computers have the old package, since the beta hasn't opened. Publishing it, and the notice, need the author's yes, after `{package}` 0.25.0 is on npm.
-- The last version has no program and no dependency. Its two commands, `brain` and `ultimate-brain`, answer every command with one message, in English and in Spanish: the new name, that the brain, its settings and its schedule stay as they are, and the three lines of §6.1, one per line. The exit code is 3. With `--json` it is an error in the usual form, `PACKAGE_MOVED`, so an agent reads it too.
+- The last version has no program and no dependency. Its two commands, `brain` and `ultimate-brain`, answer every command with one message, in English and in Spanish: the new name, that the brain, its settings and its schedule stay as they are, and the three lines of §6.1, one per line, the last in the brain's folder. The exit code is 3. With `--json` it is an error in the usual form, `PACKAGE_MOVED`, so an agent reads it too.
 - Its source is in `scripts/old-package/`, and takes the new names from the one value (§1). `node scripts/old-package/build.mjs --out <new folder>` writes the folder to publish and prints the notice for `npm deprecate`. It publishes nothing.
 - `npm update -g`, or an old guide's `npm install -g ultimate-brain`, brings it. From then on that computer has no program until the three lines are run, and the message is the only help. So the message is tested on the packed package.
 
@@ -109,6 +112,7 @@ The brain is upgraded on one computer, and another still has `ultimate-brain` 0.
 | Any command that reads the skills, or a session's skill that runs one | SKILLS_INCOMPATIBLE: `This brain's skills … need ultimate-brain >=0.25.0-0 <0.26.0; this CLI is 0.24.0. Install the version that pinned them: npm install -g ultimate-brain@<version>.` |
 | That line, when the brain was upgraded by 0.25.0 | The last version is installed, and every command gives its message (§6.2) |
 | That line, when it was upgraded by a later version | npm stops with `ETARGET`, "No matching version found". Nothing changes, and nothing there says where to go |
+| That line, when it was upgraded by a candidate of 0.25.0, such as 0.25.0-rc.1 | The same `ETARGET`: the old package never has candidates |
 | `npm install -g ultimate-brain@latest`, or without a version | The last version, and its message |
 | A commit in the brain | With the old version it goes through as before. With the last version it is stopped: its message first, then the hook's own |
 | A scheduled run | With the last version it does nothing, exits with 3, and the message is in its log |
@@ -118,8 +122,10 @@ The brain is upgraded on one computer, and another still has `ultimate-brain` 0.
 ```
 npm uninstall -g ultimate-brain
 npm install -g {package}
-brain upgrade
+brain upgrade --brain .
 ```
+
+**After a candidate,** the second line names it: `npm install -g {package}@0.25.0-rc.1`. Without a version, npm gives `latest`, which a candidate isn't published as. Nothing the program does can change this: 0.24.0 writes its own message, from the version the brain records, and that has to be the real one, since going back and the later upgrades read it. Only the author's computers run candidates ([releasing.md](../docs/releasing.md#each-release)), so the release steps say it.
 
 `brain upgrade` changes no file in a brain that is already on that version; it brings this computer's hook up to date. `npm install -g {package}` alone stops with `EEXIST` while the old package is there, so the hook's own "Fix it" line isn't enough on such a computer.
 
@@ -178,6 +184,7 @@ GitHub sends an old address on to the new one, for reading and for `git push`, w
 3. **Right after,** the two local clones get the new address, and what GitHub keeps is read back ([docs/releasing.md](../docs/releasing.md#after-the-repositories-are-renamed)).
 4. **Then the new names go in,** in one commit: the two values of §1, `package.json`'s three links, and every text the check names (§8).
 5. **0.25.0's first candidate comes after that commit,** because npm and each brain keep the links of the version they were given.
+6. **The skills' repository's own pages come after that candidate,** because they name the npm package ([docs/releasing.md](../docs/releasing.md#the-first-publish)).
 
 What was read or tried on 2026-12-28, with a public repository that was renamed long ago (`facebook/jest`):
 
@@ -195,6 +202,6 @@ What was read or tried on 2026-12-28, with a public repository that was renamed 
 | An installed 0.24.0: the problem report, `gh issue create --repo` in a brain's rules, the guide's links, the extension's release page | They hold the old address and are sent on, for as long as nobody takes the old name |
 | `release.mjs` | Asks GitHub for the product's name. The skills' name comes from §1, and the old one is sent on |
 | The skills' repository: its release check | Works: it takes its name from GitHub and doesn't compare the `source` of a snapshot |
-| The skills' repository: the check of a PR that says `Brain impact: coordinated` | **Refuses the new address** of a product issue or PR, and goes on taking the old one, until that repository's PR #91 is merged, which takes both |
+| The skills' repository: the check of a PR that says `Brain impact: coordinated` | Works: it takes both addresses of a product issue or PR, since that repository's PR #91 (merged on 2026-12-28) |
 
 **What would break the old addresses for good:** a new repository, or a fork, in the author's account with an old name.

@@ -31,6 +31,7 @@ CC-732, 2026-12-28, for decision [0188](../../decisions/0188-the-scope-review-of
 | Give each page a box of its own, not synced | **Worked** on two pages and in the template. After a page was moved up, one of these boxes and the synced one returned the same rows in the same order |
 | Move a synced copy leaving it empty, as Notion's guide to page text says | **Refused:** "This operation would delete 1 child page(s), database(s)". Never confirm that: it names the view that all the copies share |
 | Full width for every page of the database, and the properties in the side panel | **Set,** once, in the database's page layout |
+| Full width on an ordinary page, outside the database | **Set,** page by page, and read back. Giving it in the call that makes the page wasn't tried |
 | A page made from the template | Has two columns, full width and a box with a view of its own |
 | Set the template as the default; a button; no picture on the cards | **Can't be done** through the connection. The user set the default by hand |
 

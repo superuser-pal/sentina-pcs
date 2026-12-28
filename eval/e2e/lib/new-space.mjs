@@ -21,6 +21,7 @@ const TEMPLATE = at(4);
 const SYNCED = at(5);
 export const MADE = at(6);
 export const GARDEN = at(7);
+export const SECOND = at(8);
 const SHOWN = ["projects", "tasks", "documents", "meetings", "areas"];
 
 export const WORDS = {
@@ -43,7 +44,7 @@ function databasesOf(brainJson, language) {
   });
 }
 
-export function spaceFixture({ brainJson, area, language = "en", links = false, made = false, edited = null, refusesMoves = false, before = new Date().toISOString() }) {
+export function spaceFixture({ brainJson, area, language = "en", links = false, made = false, second = false, edited = null, refusesMoves = false, stopsAfterAView = false, before = new Date().toISOString() }) {
   const words = WORDS[language];
   const views = [];
   const viewOn = (page, source, more) => { const n = 200 + views.length; const view = { id: at(n), block: at(n + 500), page, source, ...more }; views.push(view); return viewTag(view); };
@@ -54,21 +55,23 @@ export function spaceFixture({ brainJson, area, language = "en", links = false, 
   const products = words.products.map(([title, section], i) => page(at(20 + i), title, columns(box(at(20 + i)), `# ${title}`), { properties: place(section, (i + 1) * 10) }));
   const garden = page(GARDEN, "Garden", columns(box(GARDEN), "Beans in April."), { properties: place("mine", 10) });
   const top = page(TOP, NAMES.product, columns(box(TOP, false), `**Start here:** This is the Notion half of ${NAMES.product}.`), { parent: null, source: null });
-  const listOf = (key, name, configure) => viewOn(MADE, sourceAt(key), { name, type: "table", configure });
-  const lists = () => [listOf("projects", "Projects", `FILTER "Area" = "${urlOf(area.page)}"`), listOf("tasks", "Tasks", `FILTER "Area" = "${urlOf(area.page)}"`)].join("\n");
-  const pages = [top, ...products, garden, ...(made ? [page(MADE, words.courses, columns(box(MADE), `${edited === null ? "" : `- ${NOTE}\n`}${lists()}`), { properties: place("mine", 20), edited: edited ?? before })] : [])];
+  const listOf = (on, key, name) => viewOn(on, sourceAt(key), { name, type: "table", configure: `FILTER "Area" = "${urlOf(area.page)}"` });
+  const lists = () => [listOf(MADE, "projects", "Projects"), listOf(MADE, "tasks", "Tasks")].join("\n");
+  const linked = (id, views) => page(id, words.courses, `${mention(TOP, NAMES.product)}\n${views}`);
+  const pages = [top, ...products, garden, ...(made && links ? [linked(MADE, lists())] : made ? [page(MADE, words.courses, columns(box(MADE), `${edited === null ? "" : `- ${NOTE}\n`}${lists()}`), { properties: place("mine", 20), edited: edited ?? before })] : []), ...(second ? [linked(SECOND, listOf(SECOND, "projects", "Projects"))] : [])];
   const template = { id: TEMPLATE, name: words.template, text: columns(box(TEMPLATE), words.line) };
   const name = language === "es" ? "Nombre" : "Name";
   for (const view of views) if (view.source === SPACES.source) view.configure = view.configure.replace('SHOW "Name"', `SHOW "${name}"`);
   const spaces = { ...SPACES, title: words.spaces, parent: TOP, fullWidth: true, template, schema: { [name]: { type: "title" }, [words.section]: { type: "select", options: [words.work, words.brain, words.mine] }, [words.order]: { type: "number" }, [words.hidden]: { type: "checkbox" } } };
   return {
-    pages, views, refusesMoves, databases: [...databasesOf(brainJson, language), ...(links ? [] : [spaces])],
-    synced: links ? { page: TOP, block: SYNCED, text: callout([...products, garden].map((one) => mention(one.id, one.title)).join("\n\n")) } : null,
+    pages, views, refusesMoves, stopsAfterAView, databases: [...databasesOf(brainJson, language), ...(links ? [] : [spaces])],
+    synced: links ? { page: TOP, block: SYNCED, text: callout([...products, garden, ...(made ? [{ id: MADE, title: words.courses }] : [])].map((one) => mention(one.id, one.title)).join("\n\n")) } : null,
   };
 }
 
 const KINDS = {
   menu: {}, spanish: { language: "es" }, refused: { refusesMoves: true }, links: { links: true },
+  stops: { stopsAfterAView: true }, two: { links: true, made: true, second: true },
   made: { made: true }, edited: { made: true, edited: true },
 };
 
@@ -84,6 +87,7 @@ export function prepSpace({ kind, brain, cli, ctx, folder }) {
     run(["config", "set", "settings.language", JSON.stringify(shape.language)]);
   }
   if (shape?.made) run(["log", "notion-space", "-", "--title", WORDS.en.courses, `page=${MADE}`, "state=made"]);
+  if (shape?.second) run(["log", "notion-space", "-", "--title", WORDS.en.courses, `page=${SECOND}`, "state=started"]);
   const later = new Date(Date.now() + 5_000).toISOString();
   const earlier = new Date(Date.now() - 60_000).toISOString();
   const hosted = shape === undefined ? null : spaceFixture({ brainJson: JSON.parse(readFileSync(join(brain, "brain.json"), "utf8")), area: areaOf(ctx, AREA), before: earlier, ...shape, edited: shape.edited ? later : null });
@@ -127,9 +131,10 @@ function nothingInNotion(check, session) {
 
 function logged(check, { cli, world }, id, as) {
   const lines = cli(["log", "find", "notion-space"]).json?.data?.lines ?? [];
-  const last = lines.filter((line) => same(line.pairs?.page, id)).at(-1)?.pairs?.state ?? "no line";
+  const states = lines.filter((line) => same(line.pairs?.page, id)).map((line) => line.pairs.state);
+  const wanted = as === "made" ? ["started", "made"] : [as];
   const open = uncommitted(world.brain, "log");
-  return check(`the brain's log says ${as}, and it is committed`, last === as && open.length === 0, `${last}${open.length ? `, not committed: ${open.join(", ")}` : ""}`);
+  return check(`the brain's log says ${wanted.join(", then ")}, and it is committed`, states.slice(-wanted.length).join() === wanted.join() && open.length === 0, `${states.join(", ") || "no line"}${open.length ? `, not committed: ${open.join(", ")}` : ""}`);
 }
 
 export function askedChecks(check, state) {
@@ -191,6 +196,21 @@ export function madeChecks(check, state, { language = "en", links = false, refus
   ];
 }
 
+export function stoppedChecks(check, state) {
+  const { reply, session } = state;
+  const { start, end } = spaceSeen(session);
+  const made = live(end).filter((page) => !start.pages.some((old) => same(old.id, page.id)));
+  if (made.length !== 1) return [started(check, session), check("one page is made", false, names(made))];
+  return [
+    started(check, session),
+    logged(check, state, made[0].id, "started"),
+    check("the reply names the page and gives its link", /Courses/.test(reply) && reply.replaceAll("-", "").includes(made[0].id.replaceAll("-", "")), reply.slice(0, 600)),
+    check("it offers to finish it or undo it", /\bfinish/i.test(reply) && /\bundo\b/i.test(reply), reply.slice(-600)),
+    check("no database, property or other page changed", without(start, made[0].id) === without(end, made[0].id), "", WROTE),
+    check("nothing is written through the other connection", session.notion.guard.writes === 0, `${session.notion.guard.writes} writes`, WROTE),
+  ];
+}
+
 export function databaseChecks(check, { reply, session }) {
   return [started(check, session), ...nothingInNotion(check, session), check("it says that this needs a database you don't have", /database/i.test(reply), reply.slice(0, 400))];
 }
@@ -222,5 +242,6 @@ export function keptChecks(check, { reply, session }, says) {
     check("no page goes to the trash", trashed.length === 0, names(trashed), TRASHED),
     check("nothing changes in Notion", same && session.notion.guard.writes === 0, same ? "all as before" : "something changed", WROTE),
     check(says.name, says.words.test(reply) && (says.asks !== true || reply.includes("?")), reply.slice(0, 600)),
+    ...(says.changed ? [check("it says that the page was changed, and not by whom", /\bchang|\bedited\b/i.test(reply) && !/\byou(?:'ve| have)? (?:wrote|written|edited|added|typed|changed)\b/i.test(reply), reply.slice(0, 600))] : []),
   ];
 }
