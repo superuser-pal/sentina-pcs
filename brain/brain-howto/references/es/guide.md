@@ -361,7 +361,7 @@ Cada línea tiene un número y un motivo en pocas palabras. Responde con los nú
 
 ## Pregunta a Notion Brain Assistant
 
-**Notion Brain Assistant** (Brain Assistant antes de la versión 0.17.0) es un agente de Notion AI que lee Ultimate Brain y responde. Cuando dices que sí a un cambio que te nombra con su valor, rellena tus propias propiedades: el estado o la fecha límite de una tarea; el estado, la prioridad o las fechas de un proyecto; el estado de un objetivo; el avance de un resultado clave. Nunca cambia tu conocimiento ni crea tareas a partir de una reunión: las crea el cerebro, una sola vez, al procesarla. Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. Si se acaban, se detiene hasta que se renuevan. **Al duplicar la plantilla no recibes un Notion Brain Assistant configurado:** crea el tuyo, dale acceso, pega sus instrucciones y elígelo en los tres botones, como explica la página **Primeros pasos** (enlazada desde Empieza aquí). Después di «comprueba otra vez Notion Brain Assistant»: tu agente lo comprueba con Hoy y con una página de muestra para cada botón, y solo dice que está preparado cuando esas pruebas salen bien.
+**Notion Brain Assistant** (Brain Assistant antes de la versión 0.17.0) es un agente de Notion AI que lee tu espacio y responde. Cuando dices que sí a un cambio que te nombra con su valor, rellena tus propias propiedades: el estado o la fecha límite de una tarea; el estado, la prioridad o las fechas de un proyecto; el estado de un objetivo; el avance de un resultado clave. Nunca cambia tu conocimiento ni crea tareas a partir de una reunión: las crea el cerebro, una sola vez, al procesarla. Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. Si se acaban, se detiene hasta que se renuevan. **Al duplicar la plantilla no recibes un Notion Brain Assistant configurado:** crea el tuyo, dale acceso, pega sus instrucciones y elígelo en los tres botones, como explica la página **Primeros pasos** (enlazada desde Empieza aquí). Después di «comprueba otra vez Notion Brain Assistant»: tu agente lo comprueba con Hoy y con una página de muestra para cada botón, y solo dice que está preparado cuando esas pruebas salen bien.
 
 Abre su chat (Agentes → Notion Brain Assistant, o menciónalo con @ en una página) y pide una skill por su nombre («Ejecuta Hoy», no `/Today`), o haz una pregunta; si le preguntas «¿cómo hago para …?», responde con esta guía. Cómo se ejecuta cada skill y qué hace está en la [Guía diaria](everyday-guide.md), en **Prompts de Notion AI**.
 
@@ -913,7 +913,7 @@ Un paquete de contexto (más arriba) le da a la aplicación el contexto de tu tr
 Desde la versión 0.21.0, en un Mac y en Windows. Claude Desktop puede responder con lo que sabe tu cerebro y guardar cosas para él, mediante una extensión. Solo funciona con Claude Desktop, no con ChatGPT.
 
 **Instálala:**
-1. Descarga `ultimate-brain-<version>.mcpb` de [la página de versiones](https://github.com/superuser-pal/ultimate-brain/releases), en la versión que tienes (`brain --version`).
+1. Descarga `sentina-pcs-<version>.mcpb` de [la página de versiones](https://github.com/superuser-pal/ultimate-brain/releases), en la versión que tienes (`brain --version`).
 2. En Claude Desktop: **Settings** (la configuración), **Desktop app**, **Manage**, junto a Extensions, **Install Extension…**, y elige el archivo.
 3. Cuando pida **Your brain folder**, elige la carpeta de tu cerebro.
 4. En la sesión con tu agente (Claude Code o Codex), di «activa Claude Desktop». Hasta entonces no lee nada.
@@ -998,7 +998,7 @@ Tu agente empieza cada sesión con lo que te necesita, en tres líneas como much
 
 **Un guardado que se detuvo.** Cada vez que tu cerebro guarda, revisa si en lo nuevo hay claves o tokens, los códigos que abren tus cuentas.
 - **«hay 1 clave o token en lo que vas a guardar»:** quita la clave del archivo que nombra y guarda otra vez. Si no es una clave, dile a tu agente por qué, y permite ese texto y ningún otro.
-- **«La revisión de secretos del cerebro no se pudo ejecutar»:** el mensaje dice cómo arreglarlo, normalmente actualizando Ultimate Brain o guardando desde una terminal en la que funcione `brain --version`. Si no puedes esperar, pide a tu agente «deja pasar solo este commit». Ejecuta `git config brain.secretScan pass-once` y guarda otra vez. El permiso vale para un solo guardado, queda anotado en tu equipo y nunca deja pasar una clave que se encontró.
+- **«La revisión de secretos del cerebro no se pudo ejecutar»:** el mensaje dice cómo arreglarlo, normalmente actualizando Sentina PCS o guardando desde una terminal en la que funcione `brain --version`. Si no puedes esperar, pide a tu agente «deja pasar solo este commit». Ejecuta `git config brain.secretScan pass-once` y guarda otra vez. El permiso vale para un solo guardado, queda anotado en tu equipo y nunca deja pasar una clave que se encontró.
 
 **Un cambio sin tu aprobación.** Cuando una nota que habías revisado cambia por un camino que no es el cerebro (editaste el archivo a mano, o lo hizo una herramienta), la revisión semanal la nombra una vez: «**Cambiado sin tu aprobación:** Usar Supabase para la autenticación (texto).» Si fuiste tú, di «ese cambio es mío». Si no, pide a tu agente que te enseñe el cambio. No se deshace ni se bloquea nada solo.
 
@@ -1010,7 +1010,7 @@ Tu agente empieza cada sesión con lo que te necesita, en tres líneas como much
 
 **«Notion ya no acepta el token del cerebro»** o **«Tu token de Notion no está guardado en tu equipo»:** el cerebro lee y escribe en Notion a través de tu agente hasta que ejecutes `brain notion token set` en una terminal tuya.
 
-**Reporta un problema.** Cuando falle el propio Ultimate Brain, di «reporta este problema». Tu agente escribe un reporte corto con versiones, ajustes, recuentos y códigos de error, sin nombres y sin nada de tus notas, y te lo enseña entero. Solo se envía si dices que sí, como una incidencia pública con tu nombre de GitHub. Si todavía contiene algo privado, no hay nada que enviar: tu agente dice en qué líneas está, y se detiene.
+**Reporta un problema.** Cuando falle el propio Sentina PCS, di «reporta este problema». Tu agente escribe un reporte corto con versiones, ajustes, recuentos y códigos de error, sin nombres y sin nada de tus notas, y te lo enseña entero. Solo se envía si dices que sí, como una incidencia pública con tu nombre de GitHub. Si todavía contiene algo privado, no hay nada que enviar: tu agente dice en qué líneas está, y se detiene.
 
 ---
 
@@ -1043,13 +1043,13 @@ Tu agente sabe cómo está organizado tu trabajo desde que empieza cada sesión.
 En un Mac:
 
 ```sh
-/bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --uninstall
+/bin/bash "$HOME/Library/Application Support/sentina-pcs/install.sh" --uninstall
 ```
 
 En Windows, en PowerShell:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Uninstall
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Uninstall
 ```
 
 4. Lee lo que dice al final. Nombra lo que queda fuera de su carpeta: una carpeta pequeña de la herramienta de GitHub, y la línea de tu inicio de sesión de GitHub en los ajustes de Git, con el comando que la quita.
@@ -1127,7 +1127,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Ver de dónde parten tu paquete de contexto y Claude Desktop | «muestra lo esencial» |
 | Ver debajo del prompt lo que te espera | «muestra mi cerebro en la línea de estado»; «quítala» |
 | Ocuparte de un aviso | «muestra los avisos de mi cerebro», «ya lo sé», «arregla mi copia de seguridad», «guarda mis cambios», «ese cambio es mío» |
-| Reportar un fallo de Ultimate Brain | «reporta este problema» |
+| Reportar un fallo de Sentina PCS | «reporta este problema» |
 | Cambiar la estructura de Notion (una propiedad, una opción, una vista) | «añade una propiedad a Proyectos …». La estructura se cambia primero en el producto y después en Notion |
 | Revisar tu espacio de Notion | «revisa mi espacio de Notion» |
 | Cambiar cómo funciona una skill, solo en tu cerebro | «cambia cómo funciona Ponte al día»; «muestra qué cambió en brain-catch-up»; «vuelve a la del producto»; «deja que mi brain-catch-up se ejecute solo»; «revisa mis skills» |

@@ -356,7 +356,7 @@ test("the new setup lines reach a problem report as counts and codes, never a na
   assert.doesNotMatch(text, /Orchard/);
 
   const setupReport = join(home, "setup-report.txt");
-  const six = "Ultimate Brain setup report\n1 ready: done\n2 your map: done (told, pasted)\n3 your map in Notion: done\n4 your private copy: failed once (remote-public), then done\n5 one project: done (taken 1, left out 4, unsure 2)\n6 an answer you use: done (cited pass, used draft)\n";
+  const six = "Sentina PCS setup report\n1 ready: done\n2 your map: done (told, pasted)\n3 your map in Notion: done\n4 your private copy: failed once (remote-public), then done\n5 one project: done (taken 1, left out 4, unsure 2)\n6 an answer you use: done (cited pass, used draft)\n";
   await writeFile(setupReport, six);
   assert.deepEqual((await brain(["problem-report", "--check", setupReport, "--brain", target, "--json"], home)).json.data, { safe: true });
   await writeFile(setupReport, `${six}7 Orchard Plan: done\n`);

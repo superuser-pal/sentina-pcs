@@ -361,7 +361,7 @@ Each line has a number and a reason in a few words. Answer with the numbers: "br
 
 ## Ask Notion Brain Assistant
 
-**Notion Brain Assistant** (Brain Assistant before 0.17.0) is a Notion AI agent that reads Ultimate Brain and answers. After your yes to a change it names with its value, it sets your own fields: a task's status or due date, a project's status, priority or dates, a goal's status, a key result's progress. It never changes your knowledge, and never creates Tasks from a meeting: the brain does, once, when it takes the meeting in. Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan. They run on the credits included in your seat each month: you don't buy any. When those run out, it pauses until they reset. **Duplicating the template doesn't give you a configured Notion Brain Assistant:** create your own, give it access, paste its Instructions and select it in the three buttons, as the page **First things first** (linked from Start here) lists. Then say "check Notion Brain Assistant again": your agent checks it with Today and a sample page for each button, and calls it ready only when those checks pass.
+**Notion Brain Assistant** (Brain Assistant before 0.17.0) is a Notion AI agent that reads your space and answers. After your yes to a change it names with its value, it sets your own fields: a task's status or due date, a project's status, priority or dates, a goal's status, a key result's progress. It never changes your knowledge, and never creates Tasks from a meeting: the brain does, once, when it takes the meeting in. Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan. They run on the credits included in your seat each month: you don't buy any. When those run out, it pauses until they reset. **Duplicating the template doesn't give you a configured Notion Brain Assistant:** create your own, give it access, paste its Instructions and select it in the three buttons, as the page **First things first** (linked from Start here) lists. Then say "check Notion Brain Assistant again": your agent checks it with Today and a sample page for each button, and calls it ready only when those checks pass.
 
 Open its chat (Agents → Notion Brain Assistant, or @mention it on a page) and ask for a skill by its name ("Run Today", not `/Today`), or ask a question; asked "how do I …?", it answers from this guide. How to run each skill and what it does are in the [Everyday Guide](everyday-guide.md), under **Notion AI prompts**.
 
@@ -913,7 +913,7 @@ A context pack (above) gives the app the background of your work, as a file you 
 From 0.21.0, on a Mac and on Windows. Claude Desktop can answer from your brain and save things for it, through an extension. It works with Claude Desktop only, not with ChatGPT.
 
 **Install it:**
-1. Download `ultimate-brain-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/ultimate-brain/releases), in the release of the version you have (`brain --version`).
+1. Download `sentina-pcs-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/ultimate-brain/releases), in the release of the version you have (`brain --version`).
 2. In Claude Desktop: **Settings**, **Desktop app**, **Manage** beside Extensions, **Install Extension…**, and choose the file.
 3. When it asks for **Your brain folder**, pick the folder of your brain.
 4. In your agent session (Claude Code or Codex), say "switch on Claude Desktop". Until then it reads nothing.
@@ -998,7 +998,7 @@ Your agent opens a session with what needs you, at most three lines, most urgent
 
 **A save that was stopped.** Each time your brain saves, it checks what is new for keys and tokens, the codes that open your accounts.
 - **"1 key or token in what you're committing":** take the key out of the file it names, then save again. If it isn't a key, tell your agent why, and it allows that one text.
-- **"The brain's secret scan couldn't run":** the message says how to fix it, usually by updating Ultimate Brain or saving from a terminal where `brain --version` works. If you can't wait, ask your agent to "pass this one commit". It runs `git config brain.secretScan pass-once` and saves again. The pass counts for one save, is recorded on your computer, and never lets a found key through.
+- **"The brain's secret scan couldn't run":** the message says how to fix it, usually by updating Sentina PCS or saving from a terminal where `brain --version` works. If you can't wait, ask your agent to "pass this one commit". It runs `git config brain.secretScan pass-once` and saves again. The pass counts for one save, is recorded on your computer, and never lets a found key through.
 
 **A change without your yes.** When a note you had reviewed changes some other way than through the brain (you edited the file by hand, or a tool did), the weekly review names it once: "**Changed without your yes:** Use Supabase for auth (body)." If it was you, say "that change is mine". If it wasn't, ask your agent to show you the change. Nothing is undone or blocked on its own.
 
@@ -1010,7 +1010,7 @@ Your agent opens a session with what needs you, at most three lines, most urgent
 
 **"Notion stopped accepting the brain's token"** or **"Your Notion token isn't saved on this computer":** the brain reads and writes Notion through your agent until you run `brain notion token set` in a terminal of your own.
 
-**Report a problem.** When Ultimate Brain itself goes wrong, say "report this problem". Your agent writes a short report of versions, settings, counts and error codes, with no names and nothing from your notes, and shows it to you whole. It is sent only after your yes, as a public issue under your GitHub name. If something private is still in it, there is nothing to send: your agent says which lines, and stops.
+**Report a problem.** When Sentina PCS itself goes wrong, say "report this problem". Your agent writes a short report of versions, settings, counts and error codes, with no names and nothing from your notes, and shows it to you whole. It is sent only after your yes, as a public issue under your GitHub name. If something private is still in it, there is nothing to send: your agent says which lines, and stops.
 
 ---
 
@@ -1043,13 +1043,13 @@ Your agent knows how your work is organised from the start of every session. You
 On a Mac:
 
 ```sh
-/bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --uninstall
+/bin/bash "$HOME/Library/Application Support/sentina-pcs/install.sh" --uninstall
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Uninstall
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Uninstall
 ```
 
 4. Read what it says at the end. It names what is left outside its folder: a small folder of the GitHub tool, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
@@ -1127,7 +1127,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | See what your context pack and Claude Desktop start from | "show my key context" |
 | See what waits for you under the prompt | "show my brain in the status line"; "remove it" |
 | Deal with a warning | "show my brain's warnings", "I know", "fix my backup", "save my changes", "that change is mine" |
-| Report a fault in Ultimate Brain | "report this problem" |
+| Report a fault in Sentina PCS | "report this problem" |
 | Change the Notion structure (a property, an option, a view) | "add a property to Projects …". Structure is changed in the product first, then in Notion |
 | Check your Notion space | "check my Notion space" |
 | Change how a skill works, for your brain only | "change how catch-up works"; "show what changed in brain-catch-up"; "go back to the product's"; "let my brain-catch-up run on schedule"; "check my skills" |

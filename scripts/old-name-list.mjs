@@ -10,7 +10,7 @@ export const AREAS = [
   { name: "record", task: "none", paths: ["decisions/", "build/", "synthesis/", "reviews/", "sources/", "CHANGELOG.md"] },
 ];
 
-export const FINISHED = ["program"];
+export const FINISHED = ["program", "skills"];
 
 const ADDRESSES = [
   { id: "repository-link", value: "repository", text: /(?:github\.com(?:\\)?[/:](?:[^\s/]+|\[\^\/\\s\]\+)\/|(?:superuser-pal|<owner>|example)\/)ultimate-brain(?!-skills)/g, reason: "the product's repository; GitHub sends an old link on while nobody takes the old name" },
@@ -47,6 +47,10 @@ export const STAYS = [
   { id: "old-block", text: /"## Ultimate Brain"/g, files: ["eval/memory-0.12/make-brain.mjs"], reason: "the block that 0.12 wrote in a linked repo, which the skills still have to accept" },
   { id: "move-test", files: ["scripts/package-move.mjs"], reason: "the test of the move from the old package: it installs both, and keeps a line a user wrote with the old name" },
   { id: "move-lines", text: /npm uninstall -g ultimate-brain(?=\s+npm install -g)/g, files: ["docs/setup.md"], from: "CC-621", reason: "the first of the lines that move an installed product: it takes the old package out" },
+  { id: "move-lines-of-a-skill", text: /npm uninstall -g ultimate-brain(?=`, then `npm install -g)|npm install -g ultimate-brain@<previous_cli>/g, files: ["brain/brain-setup/references/own-skills.md", ".agents/skills/brain-setup/references/own-skills.md"], reason: "the lines an agent gives a computer whose program is from before 0.25.0, or that goes back to one" },
+  { id: "old-block-in-a-skill", text: /"Ultimate Brain"(?= before 0\.25\.0|\) block says)/g, files: ["brain/brain-query/", ".agents/skills/brain-query/"], reason: "the heading the block has in a linked repo that isn't upgraded: the skill takes both" },
+  { id: "old-report-title", text: /`Ultimate Brain (?:problem|setup) report`/g, files: ["brain/brain-howto/references/problem-report.md", "brain/brain-setup/references/report.md", ".agents/skills/brain-howto/references/problem-report.md", ".agents/skills/brain-setup/references/report.md"], reason: "the title of a report from before 0.25.0, which is sent as it is" },
+  { id: "old-top-page", text: /"Ultimate Brain"(?= or "Segundo Cerebro")|(?<=\| )Ultimate Brain(?= \(the top page of a duplicate from before 0\.25\.0\))/g, files: ["brain/brain-connect-notion/SKILL.md", "brain/brain-setup/references/notion.md", "brain/brain-setup/references/es.md", ".agents/skills/brain-connect-notion/SKILL.md", ".agents/skills/brain-setup/references/notion.md", ".agents/skills/brain-setup/references/es.md"], reason: "the title a space's top page keeps when the user said no to the migration" },
   { id: "last-old-version", files: ["scripts/old-package/"], reason: "the last version of the old package, which says where to go" },
   { id: "formerly", text: /(?:formerly|antes) Ultimate Brain/g, files: ["docs/setup.md"], from: "CC-621", reason: "said once, for a person who already has a brain" },
   { id: "retired-plugin", text: /ultimate-brain@ultimate-brain|"extraKnownMarketplaces", "ultimate-brain"|kind: "plugin", name: "ultimate-brain"|the key `ultimate-brain` from|name` `ultimate-brain` \| `skill-competing`|(?:the retired |el plugin )`?ultimate-brain`?(?: plugin|, ya)/g, reason: "the ids of the plugin of before 0.2.3, which an upgrade takes out of old settings", readBy: ["src/lib/agent-settings.ts", "src/lib/skills-competing.ts"] },

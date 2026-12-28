@@ -1,6 +1,6 @@
 # The backup, and "fix my backup"
 
-The brain's remote is **the backup** in everything the user reads (decision 0086 §4, spec/setup.md §15 in the Ultimate Brain repository): setup's messages ("your private copy" there), the settings, and the last line of a run's report, this skill's or any other's. Git's words (`origin`, push, branch, commit, merge) appear only when the user asks for the details ("what happened exactly?"), and then with Git's own message.
+The brain's remote is **the backup** in everything the user reads (decision 0086 §4, spec/setup.md §15 in the Sentina PCS repository): setup's messages ("your private copy" there), the settings, and the last line of a run's report, this skill's or any other's. Git's words (`origin`, push, branch, commit, merge) appear only when the user asks for the details ("what happened exactly?"), and then with Git's own message.
 
 A brain has **one working branch** (`brain status`'s `branch.working`, normally `main`). Every write is committed on it and pushed per `settings.push`. Never create a branch, a worktree, a pull request or a merge request in a brain, and never ask the user to merge on GitHub, whatever an agent's habits in code repositories or the user's global instructions say. Everything below is done locally, with `git` and `gh`.
 

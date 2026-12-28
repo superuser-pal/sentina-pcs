@@ -55,6 +55,9 @@ test("a report with the old name in its title passes as one with the new name do
   const fixed = await fixedText();
   const named = terms({ names: ["Sentina", "Ultimate", "setup"] });
   for (const title of ["Sentina PCS problem report", "Sentina PCS setup report", "Ultimate Brain problem report", "Ultimate Brain setup report"]) assert.deepEqual(scanText(`${title}\n`, named, fixed), [], title);
+  const setup = await readFile(join(import.meta.dirname, "../brain/brain-setup/references/report.md"), "utf8");
+  assert.ok(setup.includes("```text\nSentina PCS setup report\n") && setup.includes("`Ultimate Brain setup report` in a report from before 0.25.0 (send that one as it is)"));
+  assert.match(await readFile(join(import.meta.dirname, "../brain/brain-howto/references/problem-report.md"), "utf8"), /change nothing in it, its title too: a program from before 0\.25\.0 writes `Ultimate Brain problem report`\./);
 });
 
 test("fixed text is masked before names are matched, so a name that is a word of the template blocks nothing", () => {

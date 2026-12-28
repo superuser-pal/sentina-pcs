@@ -1,6 +1,6 @@
 # Your own version of a skill
 
-The skills Ultimate Brain ships are read-only: an edit to one is refused at the commit, and an upgrade asks about it. To change how one works, the user makes it **their own version**, which no upgrade overwrites. The commands are `brain skills` (spec/cli/skills.md §5.52). Each writes files and commits nothing: you commit.
+The skills Sentina PCS ships are read-only: an edit to one is refused at the commit, and an upgrade asks about it. To change how one works, the user makes it **their own version**, which no upgrade overwrites. The commands are `brain skills` (spec/cli/skills.md §5.52). Each writes files and commits nothing: you commit.
 
 **A rule first.** When one line of "My rules" gives the user what they want ("keep minutes under one page"), offer that instead (brain-query references/memory.md §6): it needs no upkeep. A fault of the product is a report ("report this problem"), not a version of one's own.
 
@@ -29,7 +29,7 @@ A linked folder always gets the product's version; theirs stays in the brain.
 
 ## A commit that is refused (`SKILL_EDITED`)
 
-Say which skill: `That changes brain-catch-up, a skill Ultimate Brain ships. Keep it as your own version, or drop the change?`
+Say which skill: `That changes brain-catch-up, a skill Sentina PCS ships. Keep it as your own version, or drop the change?`
 - **Keep:** "Make it theirs", step 2 on.
 - **Drop:** the `git restore` line the message prints, after the yes: the edit is lost.
 - **`ultimate-assistant.md` or `brain-reader.md`** in `.claude/agents/`: to keep it, save it there under another file name and another `name:`, then drop the edit.
@@ -39,12 +39,12 @@ Never skip the check (`--no-verify`).
 
 ## "Upgrade my brain", «actualiza mi cerebro»
 
-1. **The line** is `product.install` in `brain status`, with `latest` in place of `<version>`. It is the right one for how this computer got the program, by the install script or by npm: never write one yourself. A `brain status` without it is from before 0.25.0: the line is `npm install -g ultimate-brain@latest`.
+1. **The line** is `product.install` in `brain status`, with `latest` in place of `<version>`. It is the right one for how this computer got the program, by the install script or by npm: never write one yourself. A `brain status` without it is from before 0.25.0, under the program's old name: the lines are `npm uninstall -g ultimate-brain`, then `npm install -g sentina-pcs@latest`, one at a time and in that order.
 2. **Ask once:** `I'll get the newest version of the program, which can take a few minutes, and then bring your brain up to it. Shall I?`
 3. **On the yes,** run the line in the background and say how far it is. It needs the internet and writes outside this folder, so in a sandbox ask to run it outside. Lines of the script that start with `For the agent` are for you. If the app won't let you run it, give the user the line for a terminal, and wait.
 4. **`brain upgrade`,** in the brain. It stops with `UPGRADE_NEEDS_YOU`: below. Then say in two lines what changed, and the Notion changes it names.
 
-**Undo it:** `git revert <upgrade commit>`, then the same line with the version the upgrade reported as `previous_cli`, then `brain lint`.
+**Undo it:** `git revert <upgrade commit>`, then the same line with the version the upgrade reported as `previous_cli`, then `brain lint`. For a `previous_cli` before 0.25.0 the lines are `npm uninstall -g sentina-pcs`, then `npm install -g ultimate-brain@<previous_cli>`: only npm has it, under the old name. When `product.install` runs the install script, undo nothing: say that the script has no version from before 0.25.0.
 
 ## An upgrade that stops (`UPGRADE_NEEDS_YOU`)
 

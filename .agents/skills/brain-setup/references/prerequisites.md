@@ -21,7 +21,7 @@ First look for its launcher in the folder SKILL.md names: found there, it isn't 
 
 > One piece is missing on this computer: <tool>. It is what <what it does>. May I install it? It takes a few minutes.
 
-- **The install script is on the computer** (`~/Library/Application Support/ultimate-brain/install.sh`, or `%LOCALAPPDATA%\ultimate-brain\install.ps1`): on the yes, run it in the background with `--tools-only` (`-ToolsOnly` on Windows), and say how far it is. It changes nothing that is already there.
+- **The install script is on the computer** (`~/Library/Application Support/sentina-pcs/install.sh`, or `%LOCALAPPDATA%\sentina-pcs\install.ps1`): on the yes, run it in the background with `--tools-only` (`-ToolsOnly` on Windows), and say how far it is. It changes nothing that is already there.
 - **It isn't:** run the command of the table below, only what is missing and in its order. One that asks for a password or opens a window is said before the yes.
 - **It failed, or the user says no:** log `step=prerequisites result=failed reason=missing-prerequisite` (`markitdown-missing`, `gh-missing` for those two) and say what stays without it. Without MarkItDown or `gh`, the map still goes on: they are needed at step 5 and at step 4, and the piece is asked for again there.
 - **Still not found by its name after the install:** use its full path. Not found that way either: "Close the app and open it again, open a new chat in this same folder, and say hello."
