@@ -266,7 +266,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 - **The reviewer reads the `installer` job by hand,** on all four systems: `merge-ready` doesn't wait for it, so it can be green while that job is red or still running. It is also the Windows script's first run on Windows.
 - **Two pins with a known fault and no newer build to take,** accepted in that list (read 2026-12-27): `pillow` 13.0.0 (GHSA-rr9w-vmjp-9cg9) and, on an Intel Mac, `cryptography` 48.0.1 (GHSA-g6cj-pr64-35w5, GHSA-jwv3-5hgf-82ww, GHSA-m2h6-j472-rp4c). Nothing the install puts there calls the faulty functions. The check fails by itself when a fixed build is out.
 
-### CC-608 · Setup knows where you were: the steps and their state in the CLI · `in progress`
+### CC-608 · Setup knows where you were: the steps and their state in the CLI · `done` (#900)
 **Release:** 0.25.0
 **Changelog:** Come back to setup any day, say anything, and your brain tells you what is done and the one next step.
 **Output:** §8 and §9, as CC-606 writes them: its new steps in the state `brain status` already gives (`src/lib/setup.ts`), what each part of the map holds (filled or not started), and whether the backup is private, which today only the skill checks; the facts the message on coming back may use; and for a thing brought in during setup, where it is. The two questions on Notion AI and meetings leave the count (§10). Records of earlier versions are read as CC-606 maps them. In `src/text/status.ts`, the line on Notion Brain Assistant names the plan it needs, in both languages, in place of "no Notion credits" (CC-612).
