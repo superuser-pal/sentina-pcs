@@ -167,7 +167,7 @@ The answer-level gates are met by the native runs of CC-186, on the final packag
   - A search counts only the words the question asks for, by the same matching as step 1 (word forms, groups and whole short stems, in the question's language), and looks for snippets only in the candidates that show them.
   - From 0.25.0 it doesn't list every word of every note first: a note's words are counted as they are read past, and only a word that can match one the question asks for is looked at. A character is folded to its plain letters as §1's words are, and a text with Chinese, Japanese or Korean is read by §1's word list itself.
   - From 0.25.0 `query` and `recall` load the code of those two commands only, and a command prepares only the JSON schema it checks something with.
-  - From 0.25.0 a brain of 2,000 notes or more is read in four threads, each file in one call. A thread only reads files: checks, parsing and ranking stay in one place. When a thread can't start, its files are read without it.
+  - From 0.25.0 each file is read in one call, and a brain of 2,000 notes or more in four threads. A thread only reads files: checks, parsing and ranking stay in one place. When a thread can't start, its files are read without it.
 
 ### 7.2 Output tokens
 

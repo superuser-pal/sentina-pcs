@@ -324,11 +324,12 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 **Output:** spec first.
 1. **Where the time goes** on GitHub's macOS and Windows runners, from profiles: start-up, reading files, parsing, scoring.
 2. **The changes with the most gain for their code,** in the program as it is: no cache or index of the notes (0181 §11), no dependency, the same results.
-3. **The numbers** before and after in `eval/speed/RESULTS.md`, and one command for the author to measure an ordinary Windows computer.
+3. **The numbers** before and after in `eval/speed/RESULTS.md`, and one command for the author to measure an ordinary Windows computer. `speed.yml` can time an earlier version in turn with the branch's.
+**Not in it:** `status`, `status-line` and `lint`, which gain from the same changes with no limit promised, and Claude Desktop's server (0181 §11).
 **Acceptance:**
 - [ ] `query --candidates`, `recall --search` and `recall --pack` have a p95 of at most 3 s at 10,000 notes on both runners of `speed.yml`, or the row says which don't, why, and what the author decided.
 - [ ] `compare.mjs` and `same-search.mjs` find the output of the build before and this one the same, at 1,000 and at 10,000 notes.
-- [ ] CI counts the work (`tests/scan-work.test.ts`): each file is still opened once, and what this row takes away stays away. No check reads the clock (0143 §4).
+- [ ] CI counts the work (`tests/scan-work.test.ts`, `search-work`, `word-counts`, `schemas`): each file is still opened once, only frontmatter that isn't plain reaches the library, a search loads no other command, and only the schema asked for is compiled. No check reads the clock (0143 §4).
 - [ ] No cache of notes and no dependency is added; the tests of the very next call pass unchanged.
 
 ### CC-752 · Close 0.24.0: move it to HISTORY and keep the record of its runs · `done` (#895)
