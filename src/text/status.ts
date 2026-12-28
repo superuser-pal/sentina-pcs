@@ -101,7 +101,7 @@ export const attentionTexts = texts({
   paused: (until: string) => `Scheduled runs: paused by you ${until}.`,
   github_cli: "The GitHub CLI: off by your choice.",
   markitdown: "MarkItDown: off by your choice.",
-  no_credits: "Notion Brain Assistant: not set up (no Notion credits).",
+  no_credits: "Notion Brain Assistant: not set up (it needs Notion's Business or Enterprise plan).",
   no_minutes_prompt: "The minutes prompt: not set up (your meetings don't use Notion AI).",
 }, {
   jobs: { "catch-up": "Ponte al día", "weekly-review": "La revisión semanal" },
@@ -197,7 +197,7 @@ export const attentionTexts = texts({
   paused: (until) => `Ejecuciones programadas: en pausa, como elegiste, ${until}.`,
   github_cli: "La CLI de GitHub: sin activar, como elegiste.",
   markitdown: "MarkItDown: sin activar, como elegiste.",
-  no_credits: "Notion Brain Assistant: sin configurar (no tienes créditos de Notion).",
+  no_credits: "Notion Brain Assistant: sin configurar (necesita el plan Business o Enterprise de Notion).",
   no_minutes_prompt: "El prompt de las notas de reunión: sin configurar (tus reuniones no usan Notion AI).",
 });
 
@@ -486,6 +486,7 @@ export const freshnessTexts = texts({
 export const statusTexts = texts({
   sends_unreadable: "The list of tasks kept for Notion (_runs/sends.json) can't be read, so whether one waits for a note that was never saved isn't known.",
   captures_unreadable: "The folder of your captures from Claude Desktop can't be read, so how many wait isn't known.",
+  log_unreadable: (path: string) => `${path} can't be read, so what it recorded isn't known, and no setup step recorded up to then counts as done.`,
   more: (more: number) => `${more} more: say "show my brain's warnings".`,
   report: (title: string, id: string, message: string) => `Report ${title} (${id}): ${message}\n`,
   summary: (first: string, owner: string, notes: number, reports: string, taskNote: string | null) => `${first}Owner: ${owner}\nNotes: ${notes}\n${reports}${taskNote === null ? "" : `${taskNote}\n`}`,
@@ -493,6 +494,7 @@ export const statusTexts = texts({
 }, {
   sends_unreadable: "La lista de tareas guardadas para Notion (_runs/sends.json) no se puede leer, así que no se sabe si alguna espera una nota que nunca se guardó.",
   captures_unreadable: "La carpeta de tus capturas de Claude Desktop no se puede leer, así que no se sabe cuántas te esperan.",
+  log_unreadable: (path) => `${path} no se puede leer, así que no se sabe qué quedó anotado, y ningún paso de la configuración anotado hasta entonces cuenta como hecho.`,
   more: (more) => `${more} más: di «${PHRASES.show_warnings.es}».`,
   report: (title, id, message) => `Reporte ${title} (${id}): ${message}\n`,
   summary: (first, owner, notes, reports, taskNote) => `${first}Cerebro de: ${owner}\nNotas: ${notes}\n${reports}${taskNote === null ? "" : `${taskNote}\n`}`,
