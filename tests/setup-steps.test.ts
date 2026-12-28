@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
+import { installSecretScanHook } from "../src/lib/secret-scan.ts";
 import { setupTexts } from "../src/text/setup.ts";
 import { brain, initCopy } from "./helpers.ts";
 
@@ -30,6 +31,7 @@ async function newBrain(context: TestContext): Promise<World> {
   await git(target, ["init", "-q", "-b", "main"]);
   await git(target, ["config", "user.name", "Test Owner"]);
   await git(target, ["config", "user.email", "owner@example.test"]);
+  await installSecretScanHook(target, false);
   return { home, target };
 }
 

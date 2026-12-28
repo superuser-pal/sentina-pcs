@@ -1241,9 +1241,10 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 ### CC-744 · What 0.25.0's own reviews found, checked on the whole and fixed before its candidate · `in progress`
 **Release:** 0.25.0
 **Changelog:** Your agent asks only once whether you used the answer setup ended with, never calls a copy on GitHub that anyone can open private, and offers the schedule by itself only once setup is finished.
-**Output:** the 17 findings of #901, each read again on the joined 0.25.0, since a later row may have settled what a review saw on a lower branch.
+**Output:** findings 1 to 17 and 19 of #901, each read again on the joined 0.25.0, since a later row may have settled what a review saw on a lower branch.
 - **Settled before this row:** a read of the page is recorded (item 7, CC-608); a person of the map with an Area or an organisation and no project is on "What your brain knows" (10, CC-609); the install script is saved in the computer's temporary folder, never in the open one (11, CC-607); the first meeting's line (5, CC-736) and the settings written with the map (13, CC-611), where only the contract's text was behind; what CC-734's and CC-735's rows say (part of 14 and 15).
 - **Fixed here, for the user:** the brain offers the schedule by itself only once setup is finished (6, 0188 §13); the question on whether an answer was used is recorded with `asked=yes` before it is asked, and no later chat asks it again (8); a copy that anyone can open gives `in_private_copy: null`, and no text calls it private (17).
+- **Fixed here, for the user, from CC-607's review:** a brain whose commits aren't checked for keys isn't ready, whatever its `prerequisites` line says (19): `brain status` has the check `key_scan`, by the install script's own rule, and setup turns it on with `brain upgrade`.
 - **Fixed here, in the texts:** `spec/setup.md` on 5, 9, 10, 11, 12 and 13; 0188's Amends line, with the pointers in 0104 and 0116 (14); 0188 §16 in CC-606's and CC-739's rows (15); CC-680's place beside CC-620, and two past lines of this section (16).
 - **Fixed here, for builders:** `npm run touched -- --concurrency <n>` (4); the evaluation's check for what an earlier run left, and which of its figures have no record (2, 3).
 - **Left:** the evaluation's step that can't fail (1). Changing it would leave its recorded runs without their script; its results now say what it doesn't show, and the install script's own last check makes a brain and two commits through the launchers (CC-607).
@@ -1252,6 +1253,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] While setup isn't finished, `brain status` gives no `schedule-offer`, after three catch-ups or an upgrade too; once it is finished, it gives it until the user answers, and never after a no.
 - [ ] After a `backup` line with `reason=remote-public`, `in_private_copy` is `null`; after the next line without it, true or false again. No text for the user, in English or Spanish, says "private copy" there.
 - [ ] `asked=yes` is written before the question, stays in the problem report and shows in `brain log find`; the skill asks nothing when it is there.
+- [ ] `key_scan` is true only when the `pre-commit` hook Git uses for the brain's folder can run and holds `brain secrets scan`, also with a folder of hooks of the user's own and inside a larger repository; without it `next` is `ready`.
 - [ ] The decisions change only in their Amends and Amended by lines.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 

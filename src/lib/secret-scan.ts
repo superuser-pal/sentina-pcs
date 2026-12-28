@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmod, lstat, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, chmod, constants, lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { promisify } from "node:util";
 
@@ -238,6 +238,16 @@ async function readHook(path: string): Promise<{ file: HookFile; digest: string 
 async function hookPlace(root: string): Promise<{ path: string; folder: string }> {
   const [prefix, path] = (await exec("git", ["rev-parse", "--show-prefix", "--git-path", "hooks/pre-commit"], { cwd: root })).stdout.split(/\r?\n/);
   return { path: path!, folder: prefix === "" ? "." : prefix!.replace(/\/$/, "") };
+}
+
+export async function commitsScanned(root: string): Promise<boolean> {
+  try {
+    const hook = resolve(root, (await hookPlace(root)).path);
+    await access(hook, constants.X_OK);
+    return (await readFile(hook, "utf8")).includes("brain secrets scan");
+  } catch {
+    return false;
+  }
 }
 
 export async function installSecretScanHook(root: string, dryRun: boolean): Promise<HookInstall> {

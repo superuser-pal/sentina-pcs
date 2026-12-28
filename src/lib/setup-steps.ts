@@ -8,14 +8,14 @@ import { belongsToArea, belongsToProject } from "./views.ts";
 import { ADDRESSES } from "../text/words.ts";
 
 const STEPS = {
-  ready: ["prerequisites", "git_identity"],
+  ready: ["prerequisites", "git_identity", "key_scan"],
   map: ["map", "language", "owner_person"],
   notion: ["notion-mcp", "databases", "connect", "map-shown"],
   "private-copy": ["remote", "backup"],
   project: ["drop_folder", "project"],
   answer: ["answer"],
 } as const;
-const CHECKS = ["git_identity", "remote", "databases", "drop_folder", "language", "owner_person"] as const;
+const CHECKS = ["git_identity", "key_scan", "remote", "databases", "drop_folder", "language", "owner_person"] as const;
 const SAME_LINE = ["notion-mcp", "connect", "map", "map-shown", "backup", "project", "answer"] as const;
 const EARLIER_PLAN_KEYS = ["credits", "meetings", "notion_ai"];
 const BELONGS_TO_THE_WORK = new Set(["source", "meeting", "decision", "question", "reference"]);
