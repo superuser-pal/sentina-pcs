@@ -38,11 +38,14 @@ const databaseOf = (name: string): ManifestDatabase => live.find((entry) => span
 
 const PART_4: Readonly<Record<string, readonly string[]>> = {
   A1: ["Ultimate Brain", "First things first", "Brain Data", "How it works"],
+  A2: ["Save reusable instructions that agents can apply across your workspace."],
   A3: ["Areas · Factories", "Projects · Factories", "Orgs · Domains"],
   A5: ["⚠️ Missing: …", "Org or Email", "🔴 Overdue", "🟠 Due today", "1 day left", "N days left", "1 meeting · 2 due", "all clear", "N completed · N dropped", "no active tasks"],
-  A7: ["For the brain", "Voice note"],
+  A7: ["For the brain", "Voice note", "Domain"],
   A8: ["What I want", "Done when", "Before setting Ready", "Highlights", "Commitments", "Ideas to explore", "Attendees linked", "Project linked", "Minutes follow the format", "Minutes checked and corrected"],
-  A11: ["System", "Start here:", "Put shortcuts to your Domains or Areas here: type @ and pick the page."],
+  A9: ["Open Tasks", "Kanban", "Set to ready"],
+  A10: ["By goal"],
+  A11: ["System", "Quick access", "Spaces", "Start here:", "Put shortcuts to your Domains or Areas here: type @ and pick the page."],
   A13: ["Tier 1 nav", "Tier 2 nav – <Space>"],
   A14: ["Today", "Check minutes", "Prep", "Weekly review", "Plan check", "Tidy capture", "Voice summary", "Clean email", "Write up", "Refresh report", "Write minutes"],
   B1: ["Keep as document", "Archive this", "Archive this? It leaves your views. Untick Archived to bring it back.", "Cancel"],
@@ -68,7 +71,7 @@ test("each text the names' plan found outside the manifest is in the list once, 
 
 test("a step of the agent names its read-back, and a place of the author's is at most a page", () => {
   const agent = sections.filter(({ step }) => /^A\d/.test(step));
-  assert.deepEqual(agent.map(({ step }) => step), Array.from({ length: 15 }, (_, index) => `A${index + 1}`));
+  assert.deepEqual(agent.map(({ step }) => step), Array.from({ length: 16 }, (_, index) => `A${index + 1}`));
   for (const { step, text } of agent) assert.match(text, /\n\*\*Read back:\*\* \S/, step);
   const author = sections.filter(({ step }) => /^B\d/.test(step));
   assert.equal(author.length, 10);
@@ -103,8 +106,27 @@ test("each option whose Spanish differs is changed once, by the agent or by hand
   assert.deepEqual([...optionsBy].sort(), [...expected].sort());
   const buttonsInDatabases = 5 + 2 + 1 + 3;
   const buttonsOnPages = 5 + 5 + 7;
-  const notesTitleLayoutAndClicks = 3;
-  assert.ok(LIST.includes(`${optionsBy.size - before + buttonsInDatabases + buttonsOnPages + notesTitleLayoutAndClicks} small changes in 10 places`));
+  const notesTitleAndClicks = 2;
+  assert.ok(LIST.includes(`renames the ${optionsBy.size - before} options, then ${buttonsInDatabases + buttonsOnPages + notesTitleAndClicks} small changes in nine places`));
+});
+
+test("a view or tab the template names in its own way is listed once in each place, never with a name that contradicts the manifest there", () => {
+  const spaces = new Map(notionManifest().pages.filter(({ kind }) => kind === "space").map((page) => [page.key === "home" ? "Página principal" : spanish(page), page]));
+  const databases: Readonly<Record<string, string>> = { Área: "areas", Proyecto: "projects", Dominio: "domains", Reunión: "meetings" };
+  const pageOf = (name: string) => name.startsWith("Plantilla ")
+    ? notionManifest().pages.find(({ kind, database }) => kind === "template" && database === databases[name.slice("Plantilla ".length)]) ?? assert.fail(`no template ${name}`)
+    : spaces.get(name) ?? (name === "Datos del cerebro" ? undefined : assert.fail(`no page ${name}`));
+  const [views] = tables.filter(({ step, head }) => step === "A9" && head[2] === "Where");
+  const seen = new Set<string>();
+  for (const [english, translated, where] of views!.rows) for (const place of where!.split("; ")) {
+    const [page, tab] = place.split(" · ");
+    const key = `${english} · ${place}`;
+    assert.ok(!seen.has(key), `${key} twice`);
+    seen.add(key);
+    for (const view of pageOf(page!)?.views ?? []) {
+      if ((view.block === undefined ? undefined : label({ labels: view.block }, "es")) === tab && label(view) === english) assert.notEqual(spanish(view), translated, `${key} is in the manifest`);
+    }
+  }
 });
 
 test("each property that isn't a button has one Spanish description, within Notion's limit, and its owner first", () => {
@@ -202,6 +224,10 @@ test("C4's throwaway brain reads all thirteen databases, and misses no property 
   assert.equal(live.length, 13);
   assert.deepEqual(whole.checked.databases, live.map(({ key }) => key));
   assert.deepEqual(whole.drift, []);
+  const earlier = copy();
+  earlier.databases.find(({ title }) => title === "Skills")!.title = "Habilidades";
+  const known = checkNotionSpace(earlier, config);
+  assert.deepEqual([known.checked.databases, known.drift, known.yours], [whole.checked.databases, [], whole.yours]);
   const unread = live.flatMap((entry) => kept(entry).filter((property) => checkNotionSpace(copy(`${entry.key}.${property.key}`), config).drift.length === 0).map((property) => `${spanish(entry)}: ${spanish(property)}`));
   const said = /by name and type: ([^.]+)\./.exec(setup)![1]!.split(", ");
   assert.deepEqual(unread, said.map((name) => `Tareas: ${name}`));

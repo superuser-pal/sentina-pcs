@@ -234,6 +234,7 @@ test("the planned fields and no others are written, each read back as sent, reco
   assert.equal(lines[1]!.fields.Summary.after, "Product manager at Acme.");
   const note = await frontmatter(dir, "knowledge/people/maria-lopez.md");
   assert.match(note, /notion_published:[\s\S]*Summary: Product manager at Acme\./);
+  assert.match(note, /'?"?@read'?"?: '?"?2026-12-10T09:00:00Z/, "the read-back that found the page is recorded with it");
   assert.equal(published.json.data.records[0].result, "recorded");
   assert.ok(notion.calls.every((call) => call.authorization === undefined));
   assert.ok(notion.calls.every((call) => !/\/blocks|\/markdown/.test(call.path)));
@@ -526,6 +527,7 @@ for (const [who, env] of SESSIONS) {
     assert.match(await frontmatter(dir, "knowledge/people/maria-lopez.md"), /Summary: Product manager at Acme\./);
     const carlos = await frontmatter(dir, "knowledge/people/carlos-ruiz.md");
     assert.match(carlos, /notion: c0000000-0000-4000-8000-000000000001/);
+    assert.match(carlos, /@read/, "the read that settled it found the page");
     assert.match(carlos, /Summary: Developer at Acme\./);
     assert.deepEqual(recordLines(dir).map((line) => line.event), ["sending", "unknown", "sending", "unknown", "settled", "settled"]);
     const again = await cli(dir, home, ["sync", "publish", "--render", file], { UB_TEST_NOTION_API: notion.base, ...env });

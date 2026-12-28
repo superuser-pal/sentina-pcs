@@ -79,9 +79,9 @@ test("the button messages name no agent: Send message to selects it", async () =
   assert.match(views, /\*\*Send message to\*\* → Notion Brain Assistant/);
 });
 
-test("setup's status line says set up Notion Brain Assistant, in the spec and the CLI", async () => {
+test("the status line of 0.17.0 to 0.24.x said set up Notion Brain Assistant, and from 0.25.0 setup never asks for it", async () => {
   assert.match(await read("spec/cli/status.md"), /`set up Notion Brain Assistant`/);
-  assert.equal(setupTexts.all.en.next["brain-assistant"], "set up Notion Brain Assistant");
+  assert.doesNotMatch(JSON.stringify([setupTexts.all.en.next, setupTexts.all.es.next]), /Assistant/);
 });
 
 test("migration 0030's part B renames the agent by hand and replaces its name, each step checked first and read back", async () => {
