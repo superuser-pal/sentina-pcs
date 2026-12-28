@@ -14,7 +14,7 @@ const activado = (state: Switched): string => (state === "on" ? "activado" : "de
 export const secretScanTexts = texts({
   hook: {
     scanFailed: "  cause=\"brain secrets scan failed with exit $code\"",
-    upgradeIt: "  fix=\"run npm install -g ultimate-brain, then brain upgrade\"",
+    upgradeIt: "  fix=\"say 'upgrade my brain' to your agent\"",
     notOnPath: "  cause=\"the brain command isn't on PATH here\"",
     putOnPath: "  fix=\"commit from a terminal where brain --version works, or add the folder brain is in to this app's PATH\"",
     passed: "    echo \"The brain's secret scan couldn't run: $cause. You passed this one commit, so it wasn't checked; recorded in $log.\" >&2",
@@ -39,7 +39,7 @@ export const secretScanTexts = texts({
 }, {
   hook: {
     scanFailed: "  cause=\"brain secrets scan falló con el código $code\"",
-    upgradeIt: "  fix=\"ejecuta npm install -g ultimate-brain y luego brain upgrade\"",
+    upgradeIt: "  fix=\"di «actualiza mi cerebro» a tu agente\"",
     notOnPath: "  cause=\"el comando brain no está en el PATH aquí\"",
     putOnPath: "  fix=\"haz el commit desde una terminal donde funcione brain --version, o añade la carpeta de brain al PATH de esta aplicación\"",
     passed: "    echo \"La revisión de secretos del cerebro no se pudo ejecutar: $cause. Dejaste pasar este commit, así que no se revisó; quedó anotado en $log.\" >&2",
@@ -162,7 +162,7 @@ export const notionTokenTexts = texts({
     "not-notion": "no es un token de Notion, que empieza por ntn_. No se te pide la contraseña de tu equipo",
     "refused-by-notion": "Notion no lo acepta. Copia otra vez el secreto interno («Internal Integration Secret») en la página de tu integración en Notion",
   },
-  notShared: (count, still) => `Ese token no puede abrir la página principal de tu cerebro en Notion, la que contiene Brain Data («Ultimate Brain» en un duplicado recién hecho): no pudo leer ${count} de las bases de datos de tu cerebro. En Notion, abre esa página, elige ••• › Conexiones y añade tu integración. Luego ejecuta brain notion token set otra vez. ${still}.`,
+  notShared: (count, still) => `Ese token no puede abrir la página principal de tu cerebro en Notion, la que contiene Brain Data («Segundo Cerebro» en un duplicado recién hecho, o «Ultimate Brain» si la plantilla era la inglesa): no pudo leer ${count} de las bases de datos de tu cerebro. En Notion, abre esa página, elige ••• › Conexiones y añade tu integración. Luego ejecuta brain notion token set otra vez. ${still}.`,
   notUsable: (why, still) => `El cerebro no puede usar ese token: ${why}. ${still}. Luego ejecuta brain notion token set otra vez.`,
   noStore: "Este sistema no tiene un almacén seguro que el cerebro use (el Llavero en macOS, el Administrador de credenciales en Windows): el cerebro lee y escribe en Notion a través de tu agente",
   ownTerminal: "Ejecuta brain notion token set en una terminal tuya, no a través de un agente: ahí pegas el token, y nunca pasa por la sesión",

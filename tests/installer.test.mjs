@@ -1,0 +1,220 @@
+import assert from "node:assert/strict";
+import { rmSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { parse } from "yaml";
+
+import { addressOf, FILES, installerSource, installerText, LEFT_BY_SYSTEMS, productNames, PROMPT_KINDS, promptFor, readLocks, readPins, readTexts, SYSTEMS } from "../scripts/build-installer.mjs";
+import { INSTALLER_FILES } from "../scripts/installer-needed.mjs";
+import { checkPins, failing, fits, lockLines, readAccepted, report, saysHash } from "../scripts/installer-pins.mjs";
+import { readLock, unpinned } from "../scripts/shrinkwrap.mjs";
+import { installLine } from "../src/lib/install-line.ts";
+import { fakeCommands, run, source, temporaryRoot, test } from "./scripts-helpers.mjs";
+
+const ALL = Object.values(SYSTEMS).flat();
+const brain = { version: "1.0.0", url: "https://registry.example/brain.tgz", sha256: "a".repeat(64) };
+const built = Object.fromEntries(Object.keys(FILES).map((family) => [family, installerText(family, { brain })]));
+
+test("every tool has one pin for each system, with an exact address and a hash (0188 §13)", () => {
+  const pins = readPins();
+  assert.deepEqual(pins.map(({ tool, system }) => `${tool} ${system}`).sort(), ["node", "git", "gh", "python"].flatMap((tool) => ALL.map((system) => `${tool} ${system}`)).sort());
+  for (const { tool, system, version, url, sha256 } of pins) {
+    assert.match(sha256, /^[0-9a-f]{64}$/, `${tool} ${system}`);
+    assert.match(url, /^https:\/\/(?:nodejs\.org\/dist|github\.com\/(?:desktop\/dugite-native|git-for-windows\/git|cli\/cli|astral-sh\/python-build-standalone)\/releases\/download)\//);
+    assert.ok(url.includes(version.replace(".windows.", ".")) || url.includes(version), url);
+  }
+  assert.ok(pins.filter(({ tool }) => tool === "python").every(({ version }) => version.startsWith("3.13.")));
+});
+
+test("MarkItDown comes with the parts for files only, and every package has its hash (0188 §13)", () => {
+  for (const [system, text] of Object.entries(readLocks())) {
+    const names = lockLines(text).map(({ name }) => name);
+    for (const wanted of ["markitdown", "pdfminer-six", "mammoth", "python-pptx", "openpyxl", "xlrd", "olefile"]) assert.ok(names.includes(wanted), `${system}: ${wanted}`);
+    assert.deepEqual(names.filter((name) => /azure|youtube|speech|pydub/i.test(name)), [], system);
+  }
+  assert.throws(() => lockLines("pillow==1.0.0"), /not a pinned package/);
+});
+
+test("the packages brain uses are pinned, and one without a hash is named", () => {
+  assert.deepEqual(unpinned(readLock()), []);
+  assert.deepEqual(unpinned({ packages: { "": {}, "node_modules/a": { version: "1.0.0", resolved: "https://x.example/a.tgz", integrity: "sha512-x" }, "node_modules/b": { version: "1.0.0" } } }), ["node_modules/b"]);
+});
+
+test("English and Spanish say the same things, with the same values in them (0163 §1)", () => {
+  const { en, es } = readTexts();
+  assert.deepEqual(Object.keys(es), Object.keys(en));
+  const values = (text) => [...text.matchAll(/\{[a-z]+\}/g)].map(([value]) => value).sort();
+  for (const key of Object.keys(en)) {
+    assert.deepEqual(values(es[key]), values(en[key]), key);
+    assert.doesNotMatch(en[key] + es[key], /[\t\n]/, key);
+  }
+  const sources = ["macos.sh", "windows.ps1"].map((file) => installerSource(file));
+  const used = new Set(sources.flatMap((text) => [...text.matchAll(/\b(?:say|Get-Text) '?([a-z_]+)'?/g)].map(([, key]) => key)));
+  assert.ok(used.size > 20);
+  assert.deepEqual([...used].filter((key) => !(key in en) && key !== "place_"), []);
+  assert.deepEqual(Object.keys(en).filter((key) => !key.startsWith("place_") && !sources.some((text) => new RegExp(`\\b${key}\\b`).test(text))), [], "a text nothing says");
+});
+
+test("no text promises that there is no password before the candidate's run has shown it (0188 §11, §13)", () => {
+  for (const text of [...Object.values(built), ...PROMPT_KINDS.flatMap((kind) => ["en", "es"].map((language) => promptFor(language, undefined, kind)))]) assert.doesNotMatch(text, /no password|sin contraseña|ninguna contraseña/i);
+});
+
+test("the prompt saves the script and then runs it, for both systems, and never pipes it into a shell (setup.md §19.2)", () => {
+  const { releases } = productNames();
+  for (const [language, kind] of ["en", "es"].flatMap((one) => PROMPT_KINDS.map((other) => [one, other]))) {
+    const prompt = promptFor(language, undefined, kind);
+    const from = kind === "github" ? { mac: " --from github", windows: " -From github" } : { mac: "", windows: "" };
+    const lines = prompt.split("\n");
+    const mac = lines.indexOf(`curl -fsSL -o "\${TMPDIR:-/tmp}/install-macos.sh" ${releases}/latest/download/install-macos.sh`);
+    const windows = lines.indexOf(`curl.exe -fsSL -o "$env:TEMP\\install-windows.ps1" ${releases}/latest/download/install-windows.ps1`);
+    assert.ok(mac > 0 && windows > mac, prompt);
+    assert.equal(lines[mac + 1], `/bin/bash "\${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD"${from.mac}${language === "es" ? " --language es" : ""}`);
+    assert.equal(lines[windows + 1], `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\\install-windows.ps1" -Brain "$PWD"${from.windows}${language === "es" ? " -Language es" : ""}`);
+    assert.doesNotMatch(prompt, /\|\s*(?:ba|z)?sh\b|iex|Invoke-Expression|@[A-Z]+@/i);
+  }
+  assert.match(promptFor("en", "1.2.0-rc.1"), /releases\/download\/v1\.2\.0-rc\.1\/install-macos\.sh/);
+  assert.equal(addressOf("x", "1.2.0"), `${releases}/latest/download/x`);
+});
+
+test("the name and the address have one home, package.json, and a rename there reaches both scripts (0188 §6)", () => {
+  const names = productNames({ name: "new-name", repository: { url: "git+https://github.com/someone/new-name.git" } });
+  assert.deepEqual(names, { name: "new-name", releases: "https://github.com/someone/new-name/releases" });
+  const { name, releases } = productNames();
+  for (const family of Object.keys(FILES)) {
+    const text = installerText(family, { brain, names });
+    assert.ok(text.includes("https://github.com/someone/new-name/releases"));
+    assert.ok(!text.includes(name) && !text.includes(releases), family);
+    assert.doesNotMatch(readFileSync(join(source, "scripts/install", family === "macos" ? "macos.sh" : "windows.ps1"), "utf8"), new RegExp(name));
+  }
+});
+
+test("each script holds its own systems' pins and nothing left to fill in, and Windows can read its file", () => {
+  assert.doesNotMatch(built.macos, /@DATA@|@NAME@|windows-x64/);
+  assert.doesNotMatch(built.windows, /@DATA@|@NAME@|macos-arm64/);
+  assert.ok(built.windows.startsWith("\uFEFF") && !/[^\r]\n/.test(built.windows), "PowerShell 5.1 reads accents only with this mark");
+  for (const text of Object.values(built)) for (const name of LEFT_BY_SYSTEMS) assert.ok(text.includes(name), name);
+  assert.throws(() => installerText("macos", { brain, locks: { ...readLocks(), "macos-x64": "END_OF_DATA" } }), /lock-macos-x64: a line would end the data early/);
+});
+
+const HASH = "b".repeat(64);
+const node = { tool: "node", system: "macos-arm64", version: "24.1.0", url: "https://nodejs.org/dist/v24.1.0/node.tar.gz", sha256: HASH };
+const git = { tool: "git", system: "windows-x64", version: "2.1.0.windows.1", url: "https://github.com/git-for-windows/git/releases/download/v2.1.0.windows.1/MinGit.zip", sha256: HASH };
+const wheel = (name) => `${name}-1.0.0-py3-none-any.whl`;
+const vendors = ({ published = HASH, index = "24.1.0", tag = "v2.1.0.windows.1", pypi = {}, newest = {}, outdated = {}, audit = { vulnerabilities: {} } } = {}) => ({
+  async text(address) {
+    if (address.endsWith("index.json")) return JSON.stringify([{ version: "v26.0.0" }, { version: `v${index}` }, { version: "v24.0.0" }]);
+    if (address.endsWith("SHASUMS256.txt")) return `${published}  node.tar.gz\n${"c".repeat(64)}  other.tar.gz\n`;
+    const [, , , , name, version] = address.split("/");
+    const { yanked = false, advisories = {}, sha256 = HASH, releases = {} } = pypi[name] ?? {};
+    if (version === "json") return JSON.stringify({ releases: Object.fromEntries(Object.entries({ "1.0.0": wheel(name), ...releases }).map(([one, filename]) => [one, [{ filename, yanked: false }]])) });
+    return JSON.stringify({ urls: [{ filename: wheel(name), yanked, digests: { sha256 } }], vulnerabilities: advisories === null ? undefined : advisories[version] ?? [] });
+  },
+  github: (path) => (path.endsWith("latest") ? { tag_name: tag } : { body: `| MinGit.zip | ${published} |` }),
+  npm: ([asked]) => (asked === "outdated" ? outdated : audit),
+  resolved: () => ["pillow", "mammoth"].map((name) => ({ name, version: newest[name] ?? "1.0.0" })),
+});
+const locks = { "macos-arm64": ["pillow", "mammoth"].map((name) => `${name}==1.0.0 --hash=sha256:${HASH}`).join("\n") };
+const lock = { packages: { "": {}, "node_modules/yaml": { version: "2.0.0" }, "node_modules/only-for-us": { version: "1.0.0", dev: true } } };
+const checked = async (from, { accepted = [], ...more } = {}) => {
+  const rows = await checkPins({ from: vendors(from), pins: [node, git], locks, lock, accepted, ...more });
+  return { lines: report(rows).trim().split("\n"), fails: failing(rows).length > 0 };
+};
+
+test("the command that lists the pins names an old, a wrong, a withdrawn and an unsafe one, and one it can't read (CC-607)", async () => {
+  const says = async (from, fails, ...expected) => {
+    const answer = await checked(from);
+    expected.forEach((line, index) => assert.match(answer.lines[index], line));
+    assert.equal(answer.fails, fails, answer.lines[0]);
+  };
+  const { lines, fails } = await checked();
+  assert.deepEqual([lines.at(-1), fails], ["5 current, 0 old, 0 accepted, 0 to repair", false]);
+  await says({ index: "24.2.0" }, false, /^old {6}node macos-arm64: 24\.1\.0, newest 24\.2\.0$/);
+  await says({ tag: "v2.2.0.windows.1" }, false, /^old {6}git windows-x64: v2\.1\.0\.windows\.1, newest v2\.2\.0\.windows\.1$/);
+  await says({ newest: { pillow: "1.1.0" } }, false, /^old {6}pillow macos-arm64: 1\.0\.0, newest 1\.1\.0$/);
+  await says({ outdated: { yaml: { wanted: "2.0.1" } } }, false, /^old {6}yaml \(npm\): 2\.0\.0, newest 2\.0\.1$/);
+  await says({ published: "d".repeat(64) }, true, /^wrong {4}node .*its vendor publishes another hash/, /^wrong {4}git .*its vendor publishes another hash/);
+  await says({ pypi: { pillow: { sha256: "e".repeat(64) } } }, true, /^wrong {4}pillow .*PyPI has no file with this hash/);
+  await says({ pypi: { mammoth: { yanked: true } } }, true, /^wrong {4}mammoth .*its author took this version back/);
+  await says({ audit: { vulnerabilities: { yaml: { severity: "high" } } } }, true, /^unsafe {3}yaml \(npm\).*npm audit: high/);
+  await says({ audit: { error: { code: "ENOTFOUND" } } }, true, /^unread {3}the packages brain uses.*npm gave no list/);
+  await says({ pypi: { pillow: { advisories: null } } }, true, /^unread {3}pillow .*PyPI gave no list of advisories/);
+  const unread = await checkPins({ from: { ...vendors(), text: () => { throw new Error("no network"); } }, pins: [node], locks: {}, lock, accepted: [] });
+  assert.match(report(unread), /^unread {3}node macos-arm64: 24\.1\.0 \(no network\)/);
+  assert.equal(failing(unread).length, 1);
+});
+
+test("an accepted advisory is still printed and doesn't fail, until something about it changes (install.md §7)", async () => {
+  const fault = { id: "PYSEC-1", aliases: ["CVE-1", "GHSA-one"] };
+  const other = { id: "GHSA-two", aliases: [] };
+  const line = { advisory: "GHSA-one", package: "Pillow", version: "1.0.0", system: "macos-arm64", reason: "nothing calls it", read: "2026-01-02" };
+  const pillow = (advisories, releases) => ({ pypi: { pillow: { advisories: { "1.0.0": advisories, "1.1.0": [fault], "2.0.0": [] }, releases } } });
+  const first = async (from, accepted = [line], more = {}) => { const { lines, fails } = await checked(from, { accepted, ...more }); return [lines[0], fails]; };
+  const good = ["accepted pillow macos-arm64: 1.0.0 (GHSA-one, read 2026-01-02: nothing calls it)", false];
+  assert.deepEqual(await first(pillow([fault])), good);
+  assert.deepEqual(await first(pillow([{ id: "GHSA-one" }, fault])), good, "the same fault under two ids");
+  assert.deepEqual(await first(pillow([fault], { "1.1.0": wheel("pillow") })), good, "a newer build that still has it");
+  assert.deepEqual(await first(pillow([fault], { "2.0.0": "pillow-2.0.0-cp313-cp313-win_amd64.whl", "2.0.0rc1": wheel("pillow") })), good, "a fixed build, but not for this system");
+  assert.deepEqual(await first(pillow([fault], { "2.0.0": wheel("pillow") })), ["unsafe   pillow macos-arm64: 1.0.0 (accepted, but 2.0.0 is out without it)", true]);
+  assert.deepEqual(await first(pillow([fault, other])), ["unsafe   pillow macos-arm64: 1.0.0 (GHSA-two)", true]);
+  assert.deepEqual(await first(pillow([fault]), []), ["unsafe   pillow macos-arm64: 1.0.0 (GHSA-one)", true]);
+  assert.deepEqual(await first(pillow([fault]), [{ ...line, system: "macos-x64" }], { locks: { ...locks, "macos-x64": locks["macos-arm64"] } }), ["unsafe   pillow macos-arm64: 1.0.0 (GHSA-one)", true], "accepted on another system only");
+  const moved = await checked(pillow([]), { accepted: [{ ...line, version: "0.9.0" }] });
+  assert.deepEqual([moved.lines[0], moved.fails], ["changed  GHSA-one for Pillow macos-arm64: 0.9.0 (accepted for this version, and the pinned one is 1.0.0: read it again)", true]);
+  const gone = await checked(pillow([]));
+  assert.ok(gone.fails === false);
+  const unused = await checked(pillow([]), { accepted: [line] });
+  assert.match(unused.lines[0], /^unused {3}GHSA-one for Pillow macos-arm64: 1\.0\.0/);
+  assert.equal(unused.fails, false);
+});
+
+test("each accepted advisory has its reason and its date, and is for a version that is pinned", () => {
+  const rows = readAccepted();
+  const pinned = readLocks();
+  for (const { advisory, package: name, version, system, reason } of rows) {
+    assert.match(advisory, /^(?:GHSA|CVE|PYSEC)-/);
+    assert.ok(reason.length > 20, advisory);
+    assert.ok(lockLines(pinned[system]).some((line) => line.name === name && line.version === version), `${name} ${version} ${system}`);
+  }
+  assert.throws(() => readAccepted("advisory\tpackage\tversion\tsystem\treason\tread\nGHSA-one\tpillow\t1.0.0\tmacos-x64\t\t2026-01-02"), /a line without its id/);
+});
+
+test("a package fits a system only with a file made for it, and a vendor's hash counts only beside that file's name", () => {
+  assert.ok(fits("a-1-py3-none-any.whl", "windows-arm64") && fits("a-1-cp311-abi3-macosx_11_0_arm64.whl", "macos-arm64") && fits("a-1-cp313-cp313-macosx_10_13_universal2.whl", "macos-x64"));
+  assert.ok(!fits("a-1-cp312-cp312-win_amd64.whl", "windows-x64") && !fits("a-1-cp313-cp313t-win_amd64.whl", "windows-x64") && !fits("a-1-cp313-cp313-win_amd64.whl", "windows-arm64") && !fits("a-1.tar.gz", "macos-x64"));
+  assert.ok(saysHash(`${HASH}  a.zip\n`, "https://x.example/a.zip", HASH) && saysHash(`${HASH}\n`, "https://x.example/a.zip", HASH));
+  assert.ok(!saysHash(`${HASH}  b.zip\n${"c".repeat(64)}  a.zip\n`, "https://x.example/a.zip", HASH));
+});
+
+test("a copy the script installed is updated by the script, and the line holds no path of the computer (install.md §8)", () => {
+  assert.equal(installLine("1.2.0", {}), "npm install -g ultimate-brain@1.2.0");
+  const mac = { HOME: "/Users/ada", BRAIN_INSTALL_SCRIPT: "/Users/ada/Library/Application Support/x/install.sh" };
+  assert.equal(installLine("1.2.0", mac), '/bin/bash "$HOME/Library/Application Support/x/install.sh" --update 1.2.0');
+  assert.equal(installLine("latest", mac), '/bin/bash "$HOME/Library/Application Support/x/install.sh" --update');
+  const windows = { LOCALAPPDATA: "C:\\Users\\Ada\\AppData\\Local", BRAIN_INSTALL_SCRIPT: "c:\\Users\\Ada\\AppData\\Local\\x\\bin\\..\\install.ps1" };
+  assert.equal(installLine("1.2.0", windows), 'powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\x\\install.ps1" -Update -Version 1.2.0');
+  assert.equal(installLine("latest", windows), 'powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\x\\install.ps1" -Update');
+});
+
+test("CI tries the install on both systems and both chips, on main always and on a PR when its files change (install.md §10)", (t) => {
+  const { jobs } = parse(readFileSync(join(source, ".github/workflows/ci.yml"), "utf8"));
+  assert.deepEqual(jobs.installer.strategy, { "fail-fast": false, matrix: { system: ["macos-15", "macos-15-intel", "windows-latest", "windows-11-arm"] } });
+  assert.equal(jobs.installer.if, "${{ !cancelled() && (github.event_name != 'pull_request' || needs.installer-needed.outputs.needed != 'false') }}");
+  assert.ok(jobs.installer.steps.some(({ run: line }) => line === "node --experimental-strip-types scripts/try-installer.mjs"));
+  assert.deepEqual(INSTALLER_FILES, [...new Set(INSTALLER_FILES)].sort());
+  for (const file of INSTALLER_FILES) assert.ok(readFileSync(join(source, file)).length > 0, file);
+
+  const root = temporaryRoot();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const output = join(root, "output");
+  const step = (files, count = files.length) => {
+    rmSync(output, { force: true });
+    const gh = `case "$2" in *files*) printf '%s' '${JSON.stringify([files.map((filename) => ({ filename }))])}' ;; *) printf '%s' '{"changed_files":${count},"head":{"sha":"abcdef0"}}' ;; esac`;
+    const result = run("installer-needed.mjs", ["12", "abcdef0"], { root, env: { PATH: fakeCommands(root, { gh }), UB_READ_RETRY_MS: "1", GITHUB_REPOSITORY: "owner/repo", GITHUB_OUTPUT: output } });
+    assert.equal(result.status, 0, result.stderr);
+    return readFileSync(output, "utf8");
+  };
+  assert.equal(step(["docs/setup.md", "src/lib/query.ts"]), "needed=false\n");
+  assert.equal(step(["scripts/install/pins.tsv"]), "needed=true\n");
+  assert.equal(step(["package-lock.json"]), "needed=true\n");
+  assert.equal(step(["docs/setup.md"], 9), "needed=true\n", "a list that is cut off");
+});

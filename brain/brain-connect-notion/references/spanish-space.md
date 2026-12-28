@@ -30,7 +30,7 @@ For SKILL.md, from step 2 on (spec/setup.md §18.3). The space decides, never `s
 
    Tipo has the options Tarea, Pregunta and Riesgo, and Agente the option Cerebro. The button is Guardar. `status_type` and `owner_type` are values of the brain: `"status"` and `"relation"`, as in English.
 5. **The user's own tasks database** is mapped as SKILL.md says, by the names it has.
-6. **The other names of a Spanish space:** How it works is Cómo funciona, First things first is Primeros pasos, the Skills database is Habilidades, and an example row starts with `Ejemplo · `.
+6. **The other names of a Spanish space:** How it works is Cómo funciona, First things first is Primeros pasos, the Skills database is Skills too (Habilidades in one made before 2026-12-27), and an example row starts with `Ejemplo · `.
 
 ## An English space, in a brain that holds `es`
 

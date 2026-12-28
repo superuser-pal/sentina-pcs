@@ -13,7 +13,7 @@ You never edit the Markdown by hand. You work in Notion and talk to your agent.
 
 | Module | Adds | On for a new brain |
 |---|---|---|
-| **Domains** | Group Areas by work or life context; each Domain's page is that Domain's home, and you can link it from Home's Domains callout ("Domain homes", below) | no |
+| **Domains** | Group Areas by work or life context; each Domain's page is that Domain's home, and you can link it from Home's Quick access callout ("Domain homes", below) | no |
 | **Orgs** | Client and partner organizations | yes |
 | **Documents** | A document, or part of one, kept as a page you can read, and what the brain learned (ideas, methods, definitions) | no |
 | **Reports** | Ask the brain in the Inbox, and get a report in Documents you can refresh (needs Documents) | no |
@@ -33,7 +33,7 @@ The navigation on the left of every page lists the Spaces. Each one has its own 
 
 | Space | Use it to | Tabs |
 |---|---|---|
-| **Home** (the top page) | Start your day | Left: the **Domains** callout (shortcuts you add to your Domains or Areas), the Spaces, and **System** (First things first, How it works, Skills, Brain Data, Archive, Everyday guide). Right: **Start here**, the buttons (Quick capture, Ask the brain, New meeting, New project, New task) with **What's in my inbox?** (captures New or Ready, oldest first), then the tabs: **Areas** (one line per area, like "Agency · 4 to review · 1 meeting", or "all clear", then what is due) · **Projects** (What's active?) · **Tasks** · **Documents** · **Calendar**. Last, **What did the brain take in?**, collapsed (Came in, Meetings) |
+| **Home** (the top page) | Start your day | Left: the **Quick access** callout (shortcuts you add to your Domains or Areas), the Spaces, and **System** (First things first, How it works, Skills, Brain Data, Archive, Everyday guide). Right: **Start here**, the buttons (Quick capture, Ask the brain, New meeting, New project, New task) with **What's in my inbox?** (captures New or Ready, oldest first), then the tabs: **Areas** (one line per area, like "Agency · 4 to review · 1 meeting", or "all clear", then what is due) · **Projects** (What's active?) · **Tasks** · **Documents** · **Calendar**. Last, **What did the brain take in?**, collapsed (Came in, Meetings) |
 | **Tasks** | Do the work | Today · Upcoming · No date · Waiting On · Someday · Done. A question or risk you follow up is a task with that Kind, in the same tabs |
 | **Meetings** | Prepare meetings and get minutes into the brain | Calendar · Review (minutes to check) · Upcoming · Ready · Ingested |
 | **Projects** | Keep projects moving | Active · Deadlines · By area · Gone quiet · Done (What's finished?) |
@@ -83,7 +83,7 @@ It never changes an Area you set, it asks nothing, and the report says `Areas se
 
 **Adding a row.** A row added in a list of a Domain's home has no Area, so it leaves that list. Open the Area instead and use its buttons, which set the Area. On an Area page without the buttons, add the row there and look at its **Area**: set it if it is empty.
 
-**Home's Domains callout.** Home has one layout with Domains on or off. Its left column starts with a **Domains** callout for shortcuts to your Domains or your Areas: type @ and pick the page. You add each one by hand, since the brain never writes Home. In a duplicate of a template from before 0.20.0, put yours in place of the Example link. The areas with no Domain are in Plan → Areas. Today's tasks, the meetings and the Inbox stay on Home, every Domain together.
+**Home's Quick access callout.** Home has one layout with Domains on or off. Its left column starts with a **Quick access** callout (titled Domains in a space made earlier) for shortcuts to your Domains or your Areas: type @ and pick the page. You add each one by hand, since the brain never writes Home. In a duplicate of a template from before 0.20.0, put yours in place of the Example link. The areas with no Domain are in Plan → Areas. Today's tasks, the meetings and the Inbox stay on Home, every Domain together.
 
 ---
 

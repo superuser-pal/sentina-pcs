@@ -264,7 +264,8 @@ test("the template's link is chosen by the setting: today's row for English, its
   assert.match(link("Link") ?? "", /^https:\/\/sentina\.notion\.site\//);
   const step = read(`${SETUP}/references/notion.md`).split("\n").find((line) => line.startsWith("1. **The template,**"))!;
   assert.match(step, /the row \*\*Link\*\*; with `settings\.language` `es`, the row \*\*Link in Spanish\*\*/);
-  if (link("Link in Spanish") !== undefined) assert.notEqual(link("Link in Spanish"), link("Link"));
+  assert.match(link("Link in Spanish") ?? "", /^https:\/\/sentina\.notion\.site\//);
+  assert.notEqual(link("Link in Spanish"), link("Link"));
 });
 
 async function freshBrain(context: TestContext): Promise<string> {

@@ -32,14 +32,18 @@ export const MACOS_FILES = [
   "package-lock.json",
   "package.json",
   "scripts/build-extension.mjs",
+  "scripts/build-installer.mjs",
+  "scripts/install/macos.sh",
   "scripts/macos-tests.mjs",
   "scripts/package-setup-path.mjs",
   "scripts/package-upgrade-git.mjs",
   "scripts/release.mjs",
+  "scripts/shrinkwrap.mjs",
   "scripts/skills-pages-check.mjs",
   "scripts/test-extension.mjs",
   "scripts/test-package.mjs",
   "scripts/test-reach.mjs",
+  "scripts/try-installer.mjs",
   "src/cli.ts",
   "src/commands/factory.ts",
   "src/commands/init.ts",
@@ -60,6 +64,7 @@ export const MACOS_FILES = [
   "src/lib/drop-folder.ts",
   "src/lib/factory-overview.ts",
   "src/lib/folder-child.ts",
+  "src/lib/folder-look.ts",
   "src/lib/fs-safe.ts",
   "src/lib/inputs-move.ts",
   "src/lib/link-kit.ts",
@@ -89,6 +94,7 @@ export const MACOS_FILES = [
   "tests/brain-path.test.ts",
   "tests/branch.test.ts",
   "tests/drop-folder.test.ts",
+  "tests/e2e-choosing.test.mjs",
   "tests/e2e-core.test.mjs",
   "tests/e2e-drills.test.mjs",
   "tests/e2e-guided-schedule.test.mjs",
@@ -101,9 +107,11 @@ export const MACOS_FILES = [
   "tests/factories.test.ts",
   "tests/factory-starter.test.ts",
   "tests/first-hour.test.ts",
+  "tests/folder-look.test.ts",
   "tests/guides-0-22-0.test.ts",
   "tests/init.test.ts",
   "tests/inputs.test.ts",
+  "tests/installer-macos.test.mjs",
   "tests/made-up-language.test.ts",
   "tests/notion-token.test.ts",
   "tests/notion-weekly-row.test.ts",
@@ -124,6 +132,7 @@ export const MACOS_FILES = [
   "tests/scripts-hooks.test.mjs",
   "tests/scripts-macos-tests.test.mjs",
   "tests/setup-spanish.test.ts",
+  "tests/setup-steps.test.ts",
   "tests/setup.test.ts",
   "tests/space-names.test.ts",
   "tests/status-line.test.ts",
@@ -155,7 +164,7 @@ export function macosNeedOf(files) {
   return { needed: true, reason: `test-macos is needed: ${touched.join(", ")}` };
 }
 
-function changedFiles(repo, pr, head) {
+export function changedFiles(repo, pr, head) {
   const read = tryCommand("gh", ["api", `repos/${repo}/pulls/${pr}`]);
   if (!read.ok) throw new Error(read.message);
   const pull = JSON.parse(read.stdout);
