@@ -15,3 +15,5 @@ node eval/speed/compare.mjs <product folder before> <product folder after> <brai
 - **`speed.yml`** runs `measure.mjs` and `search.mjs` on GitHub's macOS and Windows runners, by hand (`gh workflow run speed.yml`, with `--ref <branch>` for a branch). With `-f before=<branch or tag>`, such as `v0.24.0`, it also times that version's searches in turn with this one's and runs `compare.mjs` on both: runners differ from run to run, so only that tells what a change does. GitHub allows that only once the file is on `main`.
 
 No PR waits for a time: CI counts the work instead (`tests/scan-work.test.ts`, decision [0143](../../decisions/0143-one-test-run-per-push-done-before-the-review-and-only-serious-findings-block.md) §4). The numbers are in [RESULTS.md](RESULTS.md).
+
+**Profiling a search** with `node --cpu-prof` on 2,000 notes or more can hang: Node 26.5.0's profiler sometimes locks up beside threads that are ending, in a script with none of our code too (4 of 40 runs). Stop it and run it again. Without the profiler, 520 searches of 10,000 notes ran and none hung.
