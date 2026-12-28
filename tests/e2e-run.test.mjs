@@ -1392,6 +1392,17 @@ test("one agent of two that gives no answer refuses the run, and is the only one
   assert.doesNotMatch(ended.message, /claude gave/);
 });
 
+test("a run given the kept test space as setup's copy is refused before any login or Notion call (0118 §7)", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "ub-e2e-copy-"));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  writeFileSync(join(folder, "space.json"), JSON.stringify({ root: ROOT }));
+  writeFileSync(join(folder, "databases.json"), "{}");
+  const { ended, notion, launched } = await startRun(t, { claude: "answer", codex: "answer" }, ["--setup-copy", folder]);
+  assert.equal(ended.refused, true, ended.stack);
+  assert.match(ended.message, /names the kept test space/);
+  assert.deepEqual([notion, launched.length], [0, 0]);
+});
+
 test("a login that answers lets the run start: Notion is called after it (CC-567)", async (t) => {
   const { ended, notion, launched } = await startRun(t, { claude: "answer", codex: "answer" }, []);
   assert.equal(ended.refused, undefined);

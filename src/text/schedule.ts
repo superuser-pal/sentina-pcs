@@ -48,7 +48,7 @@ export const scheduleTexts = texts({
   not_through_scheduler: "This test ran from here, not through your computer's scheduler: it shows the sign-in, the tools, Notion and the backup, not that the scheduler starts it.",
   no_agent: (agent: string, name: string) => `No ${agent} on PATH: install ${name}, then schedule again`,
   not_git: (root: string) => `${root} is not a Git working tree, and codex exec runs only inside one`,
-  no_brain_command: "Install the brain command first: npm install -g ultimate-brain.",
+  no_brain_command: (install: string) => `Install the brain command first: ${install}.`,
   not_trusted: (root: string) => `Open Claude Code in ${root} once and accept the trust dialog, or the scheduled run can't use the brain's allow rules.`,
   trust_unknown: (root: string) => `It couldn't be checked whether Claude Code trusts ${root}: open Claude Code there once and accept the trust dialog if it asks, or the scheduled run can't use the brain's allow rules.`,
   launchd_failed: (why: string) => `launchctl bootstrap failed: ${why}`,
@@ -78,7 +78,7 @@ export const scheduleTexts = texts({
   not_through_scheduler: "Esta prueba se ejecutó desde aquí, no con el programador de tareas de tu equipo: comprueba el inicio de sesión, las herramientas, Notion y la copia de seguridad, pero no que el programador la inicie.",
   no_agent: (agent, name) => `${agent} no está en el PATH: instala ${name} y vuelve a programar`,
   not_git: (root) => `${root} no es un repositorio de Git, y codex exec solo se ejecuta dentro de uno`,
-  no_brain_command: "Instala primero el comando brain: npm install -g ultimate-brain.",
+  no_brain_command: (install) => `Instala primero el comando brain: ${install}.`,
   not_trusted: (root) => `Abre Claude Code una vez en ${root} y acepta el aviso de confianza; si no, la ejecución programada no puede usar los permisos del cerebro.`,
   trust_unknown: (root) => `No se pudo comprobar si Claude Code confía en ${root}: abre Claude Code ahí una vez y acepta el aviso de confianza si aparece; si no, la ejecución programada no puede usar los permisos del cerebro.`,
   launchd_failed: (why) => `launchctl bootstrap falló: ${why}`,
@@ -198,7 +198,7 @@ export const jobTexts = texts({
     reads: "las filas de Notion que marcaste como Listo, las reuniones nuevas con transcripción, la carpeta para tus archivos, los cambios de tus repositorios enlazados, las casillas marcadas de una fila semanal en Listo y las filas que marcaste en cada base de datos de Notion conectada como fuente y con el acceso activado (solo sus propiedades asignadas); no trae nada de tus aplicaciones de correo, chat, archivos u hojas de cálculo",
     writes: "notas (domains/, areas/, goals/, projects/, archive/, knowledge/, sources/, reports/), _proposals/, _suppressions/, _agreed/state.json, _journal/ mientras dura una escritura, index.md, log/, AGENTS.md dentro de su bloque de estructura y, en brain.json, solo repos[].commit, los campos overview, notion, last_synced y published de una fábrica y el campo check de una base de datos conectada; _connected/passed.json",
     writes_elsewhere: "Notion, solo con settings.publish: auto (ahora {publish}); un archivo que dejaste en la carpeta para tus archivos y que pasa a processed/",
-    never: "aplica un cambio que no hayas decidido, ni escribe una memoria, My rules o un ajuste, ni cambia una habilidad, ni toca los archivos de un repositorio enlazado, ni crea una rama, ni escribe en una base de datos tuya, ni te ofrece conectar una",
+    never: "aplica un cambio que no hayas decidido, ni escribe una memoria, My rules o un ajuste, ni cambia una skill, ni toca los archivos de un repositorio enlazado, ni crea una rama, ni escribe en una base de datos tuya, ni te ofrece conectar una",
     ceiling: "{catch_up_ceiling}; como máximo, {max_inputs} entradas por ejecución",
     off: `«${PHRASES.stop_the_catch_up.es}» (brain schedule remove catch-up)`,
   },
@@ -211,6 +211,28 @@ export const jobTexts = texts({
     ceiling: "{weekly_ceiling}",
     off: `«${PHRASES.stop_the_weekly_review.es}» (brain schedule remove weekly-review)`,
   },
+});
+
+export const spentTexts = texts({
+  heading: "  What each run cost, kept only on this computer:",
+  run: (day: string, again: boolean, cost: string) => `    ${day}${again ? ", second try" : ""}: ${cost}`,
+  reported: (usd: string) => `${usd} USD, as Claude Code reports it`,
+  estimate: (usd: string, tokens: string, prices: string) => `about ${usd} USD, an estimate: the ${tokens} tokens Codex reports, at OpenAI's prices of ${prices}`,
+  no_price: (tokens: string, model: string) => `${tokens} tokens, as Codex reports them; the brain has no price for ${model}`,
+  unknown: "not known: the run ended without saying it",
+  earlier: (count: number) => `    and ${count} earlier`,
+  subscription: "    You run it on a subscription: this counts against your plan and is not a charge.",
+  either: "    On a subscription, this counts against your plan and is not a charge. With an API key, your bill has the exact amount.",
+}, {
+  heading: "  Lo que costó cada ejecución, guardado solo en tu equipo:",
+  run: (day, again, cost) => `    ${day}${again ? ", segundo intento" : ""}: ${cost}`,
+  reported: (usd) => `${usd} USD, según Claude Code`,
+  estimate: (usd, tokens, prices) => `unos ${usd} USD, una estimación: los ${tokens} tokens que indica Codex, a los precios de OpenAI del ${prices}`,
+  no_price: (tokens, model) => `${tokens} tokens, según Codex; el cerebro no tiene un precio para ${model}`,
+  unknown: "no se sabe: la ejecución terminó sin indicarlo",
+  earlier: (count) => `    y ${count} anteriores`,
+  subscription: "    Usas una suscripción: esto cuenta para el límite de tu plan y no es un cobro.",
+  either: "    Con una suscripción, esto cuenta para el límite de tu plan y no es un cobro. Con una clave de API, el importe exacto está en tu factura.",
 });
 
 export interface RanWords {

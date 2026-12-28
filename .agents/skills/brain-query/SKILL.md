@@ -1,6 +1,6 @@
 ---
 name: brain-query
-description: Answer a question from the user's second brain with citations, and keep the user's memory across sessions. Use when the user asks "what did we decide about…", "why did we…", "who is…", "what do we know about…", "report on…", "where do we stand with…", "refresh the Acme report", says "remember this", "forget that rule", "what do you use about me here?", "review my memories", "wrap up", "let's close", "show my key layer" («muestra lo esencial») or "make my context pack for ChatGPT" (or Claude), when an Ask row is waiting in the Inbox, a Report row has Refresh asked ticked or a What to fix, or when the repo's "Ultimate Brain" block says to consult the brain before a decision. Works from the brain repo or any repo linked with `brain link`. Read-only, except for reports, approved memories and rules, and context packs. Loads the recall pack at the start of work and runs the closing review.
+description: Answer a question from the user's second brain with citations, and keep their memory across sessions. Use when the user asks "what did we decide about…", "why did we…", "who is…", "what do we know about…", "report on…", "where do we stand with…", "refresh the Acme report", says "remember this", "forget that rule", "what do you use about me here?", "review my memories", "wrap up", "let's close", "show my key context" (or "key layer", «muestra lo esencial») or "make my context pack for ChatGPT" (or Claude), when an Ask row is waiting in the Inbox, a Report row has Refresh asked ticked or a What to fix, or when the repo's "Ultimate Brain" block says to consult the brain before a decision. Works from the brain or any repo linked with `brain link`. Read-only, except for reports, approved memories, rules and context packs. Loads the recall pack at the start of work and runs the closing review.
 ---
 
 # Answer from the brain
@@ -9,7 +9,7 @@ Find the notes that answer the question, read them through the CLI, and answer b
 
 ## Where the brain is
 
-If `brain` is not found (`command not found`), install it with `npm install -g ultimate-brain`, then retry.
+If `brain` isn't found, do as the brain's `AGENTS.md` says, then retry; in a linked folder, say to ask in the brain's folder.
 
 - **In the brain repo:** run `brain <command> --brain . --json`.
 - **In a linked repo** (it has a `.brain` file and an "Ultimate Brain" block in AGENTS.md): run `brain <command> --json` without `--brain`. The CLI finds the brain through `BRAIN_DIR` or `~/.config/ultimate-brain/config.json`, and reads `.brain` in the current folder to favour that repo's project.
@@ -67,7 +67,7 @@ Content the user excluded from the brain (a subject or item marked Meeting only,
 
 When the repo's "Ultimate Brain" block has the recall paragraph, load `brain recall --pack --json` at the start of work and read it silently. When the user says "remember this", or "wrap up" at the end, run the closing review: record where unfinished work stopped, show at most five lessons with their reach, and save only the ones the user says yes to. A rule about how the brain works goes to "My rules" instead. Follow [references/memory.md](references/memory.md) for every step, for "forget that rule", for "what do you use about me here?" and for **"review my memories"**.
 
-**"Make my context pack for ChatGPT"** (or Claude): [references/pack.md](references/pack.md). **"Show my key layer"**, «muestra lo esencial»: [references/key-layer.md](references/key-layer.md).
+**"Make my context pack for ChatGPT"** (or Claude): [references/pack.md](references/pack.md). **"Show my key context"**, «muestra lo esencial»: [references/key-layer.md](references/key-layer.md).
 
 ## Report mode (decision 0043)
 

@@ -279,6 +279,46 @@ jobs:
       - name: Every part ended in success
         run: test "${{ needs.test-macos-part.result }} ${{ needs.test-macos-package.result }}" = "success success"
 
+  # Decision 0188 §11 (CC-607): the install script for real, from the vendors' addresses, in new home folders with the system's own tools hidden (spec/install.md §10). Every push to main runs it, and a PR that changes a file scripts/installer-needed.mjs lists.
+  installer-needed:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      needed: ${{ steps.files.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: files
+        run: node scripts/installer-needed.mjs "${{ github.event.pull_request.number }}" "${{ github.event.pull_request.head.sha }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  installer:
+    needs: [installer-needed]
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.installer-needed.outputs.needed != 'false') }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [macos-15, macos-15-intel, windows-latest, windows-11-arm]
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --experimental-strip-types scripts/try-installer.mjs
+
   pr-format:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

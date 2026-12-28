@@ -37,6 +37,7 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | refresh an area's brief (0.19.0, 0121 §3) | skill `brain-weekly-review` (weekly-review.md §16.3) | `status`, `area read`, `area brief --by session`, `sync render --ids`, `sync record` |
 | catch up | skill (0037) | from 0.18.0 with Factories on, `factory list`, `factory read` and `factory overview` (§6); the calls of ingest, apply and sync, plus `proposal backlog` (once, 0041), `repo changes` and `repo record` (0042), `source diff` (re-reads, 0045). (`source full-text`, 0043, is retired in 0.6.0, 0049) |
 | what a run has to take in, and how each input ended (0.20.0, 0142 §3.6) | `brain ingest` and catch up, attended or not | `inputs list`, `inputs close`, `inputs finish`; from 0.21.0 `inputs move`, for a file of the drop folder (§5.50) |
+| choosing what goes in from a folder (0.25.0, 0163 §7) | the session (capture-and-review §19) | `inputs look`, `inputs look --first`, `inputs leave` (§5.50.9, §5.50.10), then `inputs list --file` and the ingest's calls for each file you said yes to |
 | turn a module on or off (0048) | skill | `modules`, `config set` |
 | `brain link` | CLI | `link` |
 | link, show, change, unlink, check or start a repo (0066) | skill `brain-repos` (CC-104) | `repo kit check`, `repo kit write`, `repo add`, `repo refresh`, `repo show`, `repo health`, `repo tasks`, `repo unlink`, `repo new`, `link`; `repo record --reset` after a change that sets `reingest`; from 0.18.0 `factory list`, `modules on factories`, and for a folder's first overview `factory read` and `factory overview` (linked-repos.md §1) |
@@ -55,11 +56,12 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | "what runs on its own?", "pause my brain", "resume", "skip it" (0.20.0, 0112 §5, 0123 §7) | setup's step 8 and the skills' "Run on a schedule" sections | `schedule show`, `schedule pause`, `schedule resume`, `schedule dismiss`; the entry runs `run-due` (§5.21.1) |
 | "test my schedule", "sign my schedule in" (0.23.0, CC-600) | "schedule my brain" and setup's step 8, at the end of every install | `schedule test` (§5.21.12); `schedule sign-in` in the user's own terminal (§5.21.11) |
 | "what did the last run change?" (0.22.0, 0144 §7) | the skills' "Run on a schedule" sections (the skill's words are 0.22.0's fork release's) | `schedule show --run last` (§5.21.10) |
+| "what did my weekly reviews cost?" (0.25.0, 0188 §7) | brain-catch-up's schedule reference | `schedule show` (§5.21.14) |
 | "show my brain in the status line", "remove it" (0.20.0, 0112 §6) | setup (setup.md §7 item 14), or any session in the brain | `status-line on`, `status-line off` |
 | "report this problem" (0.20.0, 0112 §14) | the session | `problem-report`, then `gh issue create` (§5.43) |
 | "bring in my emails labelled For the brain", "pull what I tagged" (0.20.0, 0123 §2, 0125 §1 and §2) | the session, at its catch-up or on request (capture-and-review §14.4; the skills' words are CC-381's) | `switch check`, `switch on`, `pull rule`, `pull plan`, `pull record`, and the ingest's calls (`note new` takes the keys out, §5.5) |
 | "make my context pack for ChatGPT", "… for Claude" (0.20.0, 0142 §5.1) | the session (the skill's words are CC-381's) | `pack` (§5.48) |
-| "show my key layer" (0.21.0, 0116 §4) | the session (the skill's words are CC-527's) | `recall --key-layer` (§5.55) |
+| "show my key context", or "show my key layer" (0.21.0, 0116 §4; 0188 §3) | the session (the skill's words are CC-527's) | `recall --key-layer` (§5.55) |
 | "review my memories" (0.23.0, 0172; [memory.md](memory.md) §6.5) | the session in the brain (brain-query's references/memory.md) | `memory review`, then `memory retire`, `memory keep` or `memory review-on` for each answer (§5.58) |
 | "grill me on the Atlas launch", "what do I need to ask Marta?", "research this", "wait, what?" (0.25.0, 0188 §8; [thinking.md](thinking.md)) | skills `brain-grilling`, `brain-to-questionnaire`, `brain-research` and `brain-wait-what` | `query` and `recall`; research also makes one Inbox row through the MCP. Any other write is another skill's, after a yes |
 | "audit my knowledge" (0.23.0, 0123 §8; [knowledge-upkeep.md](knowledge-upkeep.md) §4) | the session (brain-reflect's references/audit.md) | `audit questions read`, `query`, `reflect`, `repo health`, `audit repos`, `audit questions write` (§5.60) |
@@ -151,7 +153,7 @@ Failure:
 | `BRAIN_NOT_CONFIGURED` | 3 | no `--brain`, no `BRAIN_DIR`, no config file |
 | `BRAIN_NOT_FOUND` | 3 | resolved path missing, or has no `brain.json` |
 | `WRONG_BRAIN` | 5 | a writing command run inside a brain other than the one §4 resolved, which neither `--brain` nor `BRAIN_DIR` chose; `details` `{ brain, inside }`, both absolute; nothing is written (§4.1; 0.20.0) |
-| `NOT_IN_A_JOB` | 5 | a governing command, or an `inputs move` that follows your answer (§5.50.8), or a `sync sends --answer`, `--drop` or `--body-written` (§5.14.17; 0.22.0), run while a scheduled job runs; `details` `{ command, job }`; nothing is changed (§4.2; 0.20.0) |
+| `NOT_IN_A_JOB` | 5 | a governing command, or an `inputs move` that follows your answer (§5.50.8), or a `sync sends --answer`, `--drop` or `--body-written` (§5.14.17; 0.22.0), or `inputs look` (§5.50.9; 0.25.0), run while a scheduled job runs; `details` `{ command, job }`; nothing is changed (§4.2; 0.20.0) |
 | `GIT_IDENTITY_MISSING` | 3 | `init`, and `upgrade` and (0.21.0, §5.48.4) `pack` when they have something to commit: Git has no name or email to commit with; nothing is written (§5.1; 0.15.2; §5.15, 0103) |
 | `BRAIN_IS_PRODUCT_REPO` | 3 | the resolved path itself contains `spec/cli.md` and `src/cli.ts` |
 | `BRAIN_CONFIG_INVALID` | 3 | the global config, or `brain.json` where a command needs it (§4), fails its schema |
@@ -164,7 +166,7 @@ Failure:
 | `BEFORE_MISMATCH` | 4 | `proposal new` got a `before` that differs from the note's current value |
 | `GIT_UNREADABLE` | 5 | `upgrade`, `pack` (§5.48.4), and a `repo` or `factory` command on a linked repo: Git is there and a read of it fails, such as a damaged repository, a folder Git doesn't trust, or Git itself missing where the folder has a `.git` (for `upgrade` and `pack`, also a `.git` there and Git answering that the folder isn't in a work tree); `details` `{ path, reason }`, `reason` the first line of Git's error. Never read as no Git, no commit yet, nothing ignored or a missing folder; nothing is written (§5.15, §5.29; 0.21.0) |
 | `PATH_UNREADABLE` | 5 | a file of a context pack (§5.48.4), a linked repo's or a Factory's folder, or a linked repo's `brain-kit.json`, exists and can't be read (no permission, an I/O error); `details` `{ path, reason }`. Never read as missing (§5.29, §5.39; 0.21.0). Also a journaled write (§5.24) whose month's log is there and can't be read: the journal needs it, so nothing is written. A write without a journal finds it out after its files, puts them back and answers `INTERNAL` (§5.24.1) |
-| `FOLDER_NO_ANSWER` | 5 | `inputs move` on the drop folder or a file in it, and a `repo` or `factory` command on a linked repo's or a Factory's folder: it said nothing within the limit (20 seconds in a scheduled run, 60 in a session, §5.50.2), and nothing was read or moved; `details` `{ path }` (0.24.0, CC-725) |
+| `FOLDER_NO_ANSWER` | 5 | `inputs move` on the drop folder or a file in it, and a `repo` or `factory` command on a linked repo's or a Factory's folder: it said nothing within the limit (20 seconds in a scheduled run, 60 in a session, §5.50.2), and nothing was read or moved; `details` `{ path }` (0.24.0, CC-725). `inputs look` on a folder you named (§5.50.9; 0.25.0) |
 | `TARGET_NOT_EMPTY` | 5 | `init` target is non-empty and `--force` not given |
 | `ALREADY_A_BRAIN` | 5 | `init` target already has `brain.json` |
 | `OUTSIDE_ROOT` | 5 | a write would land outside its allowed root |
@@ -280,6 +282,8 @@ Failure:
 
 **`CAPTURES_UNREADABLE` is a warning, not an error** (0.21.0): `status`, when the folder of the captures from Claude Desktop is there and can't be read. `captures.waiting` is then `null`, never 0 ([status](cli/status.md), §5.54.6).
 
+**`LOG_UNREADABLE` is also a warning** (0.25.0), from `status`: a month file of the log can't be read (`path`), so no setup step recorded up to then counts as done ([status](cli/status.md)). `log find` still stops on it.
+
 **`TASK_ORPHANED` and `SENDS_UNREADABLE` are warnings, not errors** (0.22.0): `TASK_ORPHANED`, from `sync publish --tasks` and `sync sends`, names a kept task whose note was never saved (`id` its note's id; §5.14.17); `SENDS_UNREADABLE`, from `status`, says the send list `_runs/sends.json` is there and can't be read, so `kept_tasks.orphaned` is `null`, never `[]` ([status](cli/status.md)).
 
 Batch commands (`note new`, `proposal new`, `apply`, `sync apply`) also report **per-item** results with their own `reason` codes, listed under each command.
@@ -331,11 +335,13 @@ Write commands append to `log/<YYYY-MM>.md` (month of `--now`), creating it with
 - <timestamp> <op> <id> "<title>"[ <key>=<value>]…
 ```
 
-`"` and `\` in titles are escaped with `\`, and CR and LF become `\r` and `\n`, so every entry is exactly one line. Values with spaces, quotes, backslashes or line breaks are quoted and escaped the same way. The file is created exclusively with its header, then lines are appended; an unreadable log is an error, never a reason to start the file over. Ops written by the CLI (`correct`, a correction sync applied up to 0.15.x, is history): `init`, `note-new`, `proposal-new`, `apply`, `sync-create`, `sync-update`, `upgrade`, `repo-add`, `repo-record`, `full-text` (before 0.6.0), `modules`, `report-new`, `report-refresh`, `report-fix`, `question-drop`, `sync-question` (the 0.16.0 read-back of Questions · Status, up to 0.21.x), `assistant-dismiss`, `weekly-corrections` (0.15.0, §5.34). Skills add their own (`ingest`, `publish`, `catch-up`, `query`, `assistant`, `reflect`, `setup`; from 0.17.0 `minutes-written` and `meeting-file`, which `minutes check` and `minutes row` read, §5.36, §5.37; `weekly` is written by `brain weekly record`, weekly-review.md §9.2) with `brain log` (§5.11). `setup` lines are setup.md §4.1's, and `brain status` reads them (§5.2). `index` and `views` do not log.
+`"` and `\` in titles are escaped with `\`, and CR and LF become `\r` and `\n`, so every entry is exactly one line. Values with spaces, quotes, backslashes or line breaks are quoted and escaped the same way. The file is created exclusively with its header, then lines are appended; an unreadable log is an error, never a reason to start the file over. Ops written by the CLI (`correct`, a correction sync applied up to 0.15.x, is history): `init`, `note-new`, `proposal-new`, `apply`, `sync-create`, `sync-update`, `upgrade`, `repo-add`, `repo-record`, `full-text` (before 0.6.0), `modules`, `report-new`, `report-refresh`, `report-fix`, `question-drop`, `sync-question` (the 0.16.0 read-back of Questions · Status, up to 0.21.x), `assistant-dismiss`, `weekly-corrections` (0.15.0, §5.34). Skills add their own (`ingest`, `publish`, `catch-up`, `query`, `assistant`, `reflect`, `setup`; from 0.25.0 `notion-read` (§5.11); from 0.17.0 `minutes-written` and `meeting-file`, which `minutes check` and `minutes row` read, §5.36, §5.37; `weekly` is written by `brain weekly record`, weekly-review.md §9.2) with `brain log` (§5.11). `setup` lines are setup.md §4.1's, and `brain status` reads them (§5.2). `index` and `views` do not log.
 
 **The clean-up lines (0.17.0, weekly-review.md §15, §5.38).** Each mechanical item applied alone logs `tidy <proposal id> "<title>" tidy=<pair_half|moved_link|repeated_value|exact_duplicate|stale_draft>` in its own commit; an undo logs `tidy-undo <proposal id> "<title>" restored=<n>`; `cleanup ticks` logs `weekly-ticks - week=<YYYY-Www> applied=<n> declined=<n> open=<n> stale=<n> waiting=<n> undone=<n> skipped=<n>`.
 
 **The area read line (0.19.0, §5.40).** `area brief` logs `area-read - "<area title>" area=<area id> by=<weekly|session>` when it writes a read; an unchanged read logs nothing.
+
+**The left-out line (0.25.0, §5.50.10).** `inputs leave` logs `left-out - "" ids=<input id>,<input id>`: ids only, one line a call.
 
 **The Factory lines (0.18.0, §5.39).** `factory-add`, `factory-set` and `factory-archive` log `<op> - "<name>" factory=<fac id>`; `factory overview --written` logs `factory-overview - "<name>" factory=<fac id> by=<session|catch-up>` when it records a new text. `repo add`, `repo unlink` and `modules on factories` log their own lines only.
 
@@ -423,6 +429,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `init`
   - `inputs close`
   - `inputs finish`
+  - `inputs leave`
   - `inputs list`
   - `inputs move`
   - `link`
@@ -514,6 +521,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `factory list`
   - `factory read`
   - `id new`
+  - `inputs look`
   - `lint`
   - `log find`
   - `memory review`
@@ -594,6 +602,7 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `factory archive`
   - `factory set`
   - `init`
+  - `inputs leave`
   - `memory keep`
   - `memory retire`
   - `memory review-on`
@@ -778,6 +787,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.21.11 | `brain schedule sign-in`: the scheduled sign-in in one guided command | [schedule.md](cli/schedule.md) |
 | 5.21.12 | `brain schedule test`: a test run, through the scheduler | [schedule.md](cli/schedule.md) |
 | 5.21.13 | A model per job, the daily cost, and the offer | [schedule.md](cli/schedule.md) |
+| 5.21.14 | What each scheduled weekly review cost | [schedule.md](cli/schedule.md) |
 | 5.22 | `brain source extract-plan` | [source-extract-plan.md](cli/source-extract-plan.md) |
 | 5.23 | `brain source extract` | [source-extract.md](cli/source-extract.md) |
 | 5.24 | `brain recover` | [recover.md](cli/recover.md) |
@@ -828,6 +838,8 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.50.6 | What a scheduled run's ledger does to its outcome | [inputs.md](cli/inputs.md) |
 | 5.50.7 | What stays with the skill, and the limits | [inputs.md](cli/inputs.md) |
 | 5.50.8 | `inputs move`: a file leaves the queue | [inputs.md](cli/inputs.md) |
+| 5.50.9 | `inputs look`: what a folder holds, before anything is read | [inputs.md](cli/inputs.md) |
+| 5.50.10 | `inputs leave`: what you left out isn't proposed again | [inputs.md](cli/inputs.md) |
 | 5.51 | `brain log find` | [log-find.md](cli/log-find.md) |
 | 5.52 | `brain skills` | [skills.md](cli/skills.md) |
 | 5.52.1 | What the agent does with them | [skills.md](cli/skills.md) |
@@ -979,7 +991,9 @@ A request that asks no question runs as attended: a re-read, a `document_request
 
 **The budget.** `settings.unattended.max_inputs` (default 10, schema §12) counts inputs: each Ready meeting, each Ready Inbox row (its attachments with it), each drop-folder file (except a transcript file of capture-and-review §3.4.3, which becomes a row and is not an input) and each changed file of a linked repo. They are taken oldest first, by the meeting's Date, the row's created time, the drop-folder file's modified time, the repo file's `committed_at`. Skipped inputs don't count; failed ones do. A repo whose files didn't all fit gets no `repo record`: the next run lists them again, and the ones already in skip as `DUPLICATE_SOURCE` (sources.md, "Linked repos", step 4). An input whose source the brain already has (`note new --dry-run` reports `DUPLICATE_SOURCE`: a repo file taken by an earlier run, or a row an earlier run wrote but didn't publish) is not an input again and isn't counted; a row or meeting waits for the publish. The inputs beyond the budget are `left`, named in the report ("4 more wait for the next run"), and taken by the next run. Requests (Documents, promotions, refreshes, Ask rows, the backlog) aren't inputs and aren't counted. When `brain status` gives `unattended.backlog: true`, the report says "Backlog growing: run more often or raise the budget".
 
-**A step that fails** is logged in the run's `failures` and the run goes on with the next input. A lint error in a file the run wrote stops the run there, as attended, and is a failure.
+**A step that fails** is logged in the run's `failures` and the run goes on with the next input. A lint error in a file the run wrote stops the run there, as attended, and is a failure. **A failed input never stops the publish** (0.24.0, CC-751): what the run did write is still published, and `publish` is given as failed only when a publish was tried and failed.
+
+**A refused command isn't a failed input (0.24.0, CC-751).** One command that isn't allowed refuses the whole call it is in, the allowed ones included ([schedule.md](cli/schedule.md) §5.21.4, "One command a call"). The run leaves the refused command out, runs the others again, one a call, and goes on with the input. It closes the input as `failed` only when it can't be taken in without the refused command.
 
 **A failed Notion read (CC-471).** The run's Notion read fails when Notion can't be read at all: the Notion MCP is missing or not logged in (a login that expired), or a database query of the read-only pass fails after one retry, as assistant.md §2.3 has it. The run then skips **every Notion write**: no publish, no other write through the MCP (minutes, a Meetings row, a task's Area, a box cleared, a row set Done or Skipped) and **no Catch-up row**. Every part that needs Notion is skipped with it (the plan, `sync apply`, the Notion inputs and their rows, which stay as they are), what needs only the brain still runs, and the run ends with its log line, its commit and the push. The failure is in the log line's `failures` (`Notion unreachable`, or `Notion login`) and in the run's report, and the next attended `brain status` shows it (`unattended.catch_up.failures`, §5.2), with which the next attended catch-up opens (below). **One page whose read fails** while the database reads succeed (a timeout on one meeting, Inbox row, attachment or tracked task) is not this case: only that page's input or item is skipped, as a step that fails (above): the input stays as it is in Notion and counts in the budget as failed ("The budget"), a tracked task passes no row (§5.14.1, "Tracked tasks"), the page is named in `failures` and the report, and the run's other Notion writes go on. **From 0.22.0** a scheduled run that logs `Notion unreachable`, ran out of time or was cut off is tried once more about an hour later, and then waits for its next slot; one that logs `Notion login` gets no retry and waits for you (§5.21.3, "One retry about an hour later"; [0146](../decisions/0146-staged-publication-your-changes-saved-first-an-unsure-task-asked-one-retry-after-an-hour-and-sessions-alike.md) §3). A write whose end was unknown is read before anything is sent again, by the next pull or publication (§5.14.16, "Settled by reading").
 

@@ -27,6 +27,7 @@
       "properties": {
         "key": { "$ref": "#/$defs/key" },
         "labels": { "$ref": "#/$defs/labels" },
+        "former": { "$ref": "#/$defs/former" },
         "module": { "$ref": "#/$defs/module" },
         "mirrors": { "$ref": "#/$defs/key" },
         "snapshot": { "type": "boolean" },

@@ -18,6 +18,7 @@ import { isRecord } from "../lib/input.ts";
 import { ownSkill } from "../lib/own-skills.ts";
 import { competingCopies } from "../lib/skills-competing.ts";
 import { gitSlotLines, pausesOf } from "../lib/schedule-status.ts";
+import { spentOf, type Spent } from "../lib/run-cost.ts";
 import { retryOf } from "../lib/run-retry.ts";
 import { systemStore, tokenItem } from "../lib/secure-store.ts";
 import { LOOKBACK_DAYS, dueSlots, latestSlotTime, pauseNow, slotStamp, type Pause } from "../lib/slots.ts";
@@ -39,7 +40,7 @@ interface RunDueData {
   run: Run | null;
 }
 
-export const OUTCOME_IN_ENGLISH = staysEnglish("The program reads your last line, and what you give brain log: write the words Run outcome, complete, nothing, incomplete, waiting and Not run, and each key and value of brain log, in English as the skill gives them, and only the sentence of the last line in the brain's language.");
+export const OUTCOME_IN_ENGLISH = staysEnglish("The program reads your last line, and what you give brain log: write the words Run outcome, complete, nothing, incomplete, waiting and Not run, and each key and value of brain log, in English as the skill gives them. This changes no other language: the sentence after those words in the last line, and all you write for a person, in a file for brain too, stay in the language the brain's AGENTS.md gives them.");
 
 export const runDueCommand: Command = {
   name: "run-due",
@@ -161,7 +162,7 @@ async function runDue(context: CommandContext): Promise<RunDueData> {
       const leftOut = await leftOutBy(root, running);
       if (leftOut !== null) outcome = { outcome: "failed", reason: "incomplete", ...leftOut };
     }
-    const finished: Run = { ...running, ended: formatTimestamp(clock()), ...recordOf(outcome), ...(checked ?? {}), ...(ended.saved === null ? {} : { saved: ended.saved }) };
+    const finished: Run = { ...running, ended: formatTimestamp(clock()), ...recordOf(outcome), ...(checked ?? {}), ...(ended.saved === null ? {} : { saved: ended.saved }), ...(ended.spent ? { spent: ended.spent } : {}) };
     await updateRunLog(root, job, (log) => ({ ...log, runs: log.runs.map((run) => (run.id === id ? finished : run)) }));
     return { done: "ran", job, slot, run: finished };
   } finally {
@@ -183,6 +184,7 @@ interface Attempted {
   outcome: Ended;
   baseline?: Baseline;
   saved: { commit: string; count: number } | null;
+  spent?: Spent | null;
 }
 
 function recordOf(outcome: Ended): Partial<Run> {
@@ -229,7 +231,7 @@ async function attempt(context: CommandContext, setting: ScheduleObject, job: Jo
     await removeCheck(root).catch(() => undefined);
     return { outcome: { outcome: "failed", reason: "run-folder" }, saved };
   }
-  return { outcome: launched, baseline, saved };
+  return { ...launched, baseline, saved };
 }
 
 interface Ready {
@@ -265,7 +267,7 @@ async function preflight(context: CommandContext, setting: ScheduleObject, job: 
   return { executable, token };
 }
 
-async function launch(context: CommandContext, setting: ScheduleObject, job: Job, slot: string, runId: string, ready: Ready): Promise<Ended | null> {
+async function launch(context: CommandContext, setting: ScheduleObject, job: Job, slot: string, runId: string, ready: Ready): Promise<Pick<Attempted, "outcome" | "spent"> | null> {
   const root = context.brain!.root;
   const env = context.environment.env ?? process.env;
   const { executable } = ready;
@@ -274,19 +276,22 @@ async function launch(context: CommandContext, setting: ScheduleObject, job: Job
   const weekly = dirname(weeklySnapshotPath(root, context.environment.homeDirectory ?? homedir()));
   const folder = await runFolder(runId, setting.agent === "claude" ? weekly : null);
   if (folder === null) return null;
+  const model = jobModel(setting, job);
+  const measured = job === "weekly-review";
   const command = agentCommand({
-    agent: setting.agent, executable, model: jobModel(setting, job), prompt: withEnglishWords(setting.agent === "claude" ? runPrompt(job, JOBS[job].prompt, folder) : codexRunPrompt(job, JOBS[job].prompt, folder.files), OUTCOME_IN_ENGLISH), ...(budget === undefined ? {} : { budget }),
+    agent: setting.agent, executable, model, measured, prompt: withEnglishWords(setting.agent === "claude" ? runPrompt(job, JOBS[job].prompt, folder) : codexRunPrompt(job, JOBS[job].prompt, folder.files), OUTCOME_IN_ENGLISH), ...(budget === undefined ? {} : { budget }),
     limits: folder.limits, folders: [folder.files, weekly],
   });
   try {
     const running = startAgent({
-      agent: setting.agent, command, root, job, slot, runId, folder: folder.files, token, ...(job === "weekly-review" && folder.hooked ? { savedReplies: folder.replies } : {}), env, output: process.stderr,
+      agent: setting.agent, command, root, job, slot, runId, folder: folder.files, token, measured, ...(job === "weekly-review" && folder.hooked ? { savedReplies: folder.replies } : {}), env, output: process.stderr,
       ...(context.environment.agentProcess === undefined ? {} : { process: context.environment.agentProcess }),
     });
     token = null;
-    return readOutcome(await running, job);
+    const ended = await running;
+    return { outcome: readOutcome(ended, job), spent: spentOf(setting.agent, model, ended.measured ?? {}) };
   } catch {
-    return { outcome: "failed", reason: "agent-not-found" };
+    return { outcome: { outcome: "failed", reason: "agent-not-found" } };
   } finally {
     await removeFolder(runId);
   }

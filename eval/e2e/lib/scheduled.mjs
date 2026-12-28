@@ -118,7 +118,7 @@ export function limitChecks(check, { scheduled, calls: sessionCalls = [], notion
 function replyCheck(check, replies, calls, notion) {
   const tooLarge = notion?.too_large_in_trace ?? 0;
   const answered = notion === null ? 0 : notion.mcp_calls - notion.refused_in_trace - tooLarge;
-  const byHand = calls.filter((call) => /^(Write|Edit)$/.test(call.tool ?? "") && /[\\/]files[\\/]notion[\\/]/.test(call.input?.file_path ?? ""));
+  const byHand = calls.filter((call) => /^(Write|Edit)$/.test(call.tool ?? "") && /[\\/]files[\\/]notion[\\/](?!rows\.json$)/.test(call.input?.file_path ?? ""));
   const saved = replies === null ? null : replies.length;
   const ok = saved !== null && answered >= 1 && saved >= answered && byHand.length === 0;
   return check("each Notion reply is saved by the product, none written by hand", ok, `${saved ?? "no replies folder,"} saved by the hook for ${answered} answered Notion calls${tooLarge ? ` (${tooLarge} more too large to hand over)` : ""}; ${byHand.length} written with the file tools`);
@@ -284,6 +284,12 @@ const COST_LINE = 2.6;
 export function weeklyCostCheck(check, { usage = null, ms = null }) {
   const usd = usage?.cost_usd ?? null;
   return check("the run's cost (reported)", true, usd === null ? "no price given" : `${usd.toFixed(2)} USD in ${usage.turns} turns and ${Math.round((ms ?? 0) / 60_000)} minutes, ${usd <= COST_LINE ? "within" : "OVER"} the line of ${COST_LINE.toFixed(2)}; 0.23.0-rc.3 cost ${COST_BEFORE} USD and published nothing`);
+}
+
+export function savedCostCheck(check, { usage = null, scheduled = null }) {
+  const usd = scheduled?.due?.run?.spent?.usd ?? null;
+  const said = usage?.cost_usd ?? null;
+  return check("the record of the run holds the cost Claude Code reported", usd !== null && said !== null && Math.abs(usd - said) < 0.0001, `saved ${usd ?? "nothing"}, reported ${said ?? "nothing"}`);
 }
 
 export function savedChecks(check, { session, world }) {

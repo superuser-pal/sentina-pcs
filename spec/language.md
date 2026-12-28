@@ -92,15 +92,16 @@ Every word that the program or a skill reads back is in `src/text/words.ts` and 
 | `TEST_QUESTIONS` | the fixed parts of `test-questions.md`: its title, its line of what it is for and when it was written, and `Answer` and `Note` |
 | `DEFAULT_TITLES` | the titles of a page nobody named |
 | `MONTHS`, `WEEKDAYS` | the short names in a date |
-| `PHRASES` | what a message tells you to say, one fixed form in each language. `also` holds other Spanish the agent understands and never tells you to say |
-| `GLOSSARY` | the product's other words, for whoever writes Spanish. Done is «Completado», never «Hecho», with two exceptions the author chose: «Hecho por el cerebro» before a comma and a date, and «Hecho: fusionar …» in `CLEANUP_VERBS_DONE` |
+| `PHRASES` | what a message tells you to say, one fixed form in each language. `also` holds the wordings the agent understands and never tells you to say: other Spanish, and what the product said before in either language ("show my key layer", «revisa mis habilidades») |
+| `GLOSSARY` | the product's other words in English and in Spanish, for whoever writes either: `not` is what the Spanish is chosen over, `not_en` what the English is (key context, not key layer; 0188 §3). «Skill» is feminine: «la skill», «las skills» (0188 §9). Done is «Completado», never «Hecho», with two exceptions the author chose: «Hecho por el cerebro» before a comma and a date, and «Hecho: fusionar …» in `CLEANUP_VERBS_DONE` |
+| `NOT_SAID` | words no text for a user says, with what is said instead (0188 §3): local brain, cloud brain, execution, context stream |
 | `ADDRESSES` | the lines that are the same in both languages (§7) |
 
 - **A set is in one language.** Where a file must hold a whole set of headings (a report), either language's full set is accepted and a mix is refused.
 - **A mistake in `SELECTION` shares private text.** Its reader stops on a line that is near one of the words in either language, as it does for English.
 - **Within a group, no spelling belongs to two words.**
 - **A short word is read only in its place.** `File`, `Dropped`, `Altered`, `For`, `Answer`, `Note` and their Spanish are ordinary words. The reader takes one only at the start of its line (after `- ` in `test-questions.md`), with the mark that follows it (`: `), in the field or file that the brain writes. `Done by the brain` needs its comma, `Repo tasks` its ` · `, and `Split into` is the whole heading.
-- **A phrase that is near another thing you could ask** is named in the skill that owns it, in Spanish: «aplica las actualizaciones de Notion» is the space's migrations (brain-notion-change), not `brain upgrade` nor a sync; «deja que mi brain-catch-up se ejecute solo» allows your version of a skill and sets no time (brain-setup); «muestra lo esencial» is the key layer only on its own, and with a subject it is a question (brain-query); «espera, ¿qué?» and «explícamelo otra vez» are about the last answer only (brain-wait-what), and «háblame más sencillo» changes every answer (brain-setup); «¿qué tengo que preguntarle a Marta?» is brain-to-questionnaire's, and «¿qué tengo que decidir?» brain-apply's.
+- **A phrase that is near another thing you could ask** is named in the skill that owns it, in Spanish: «aplica las actualizaciones de Notion» is the space's migrations (brain-notion-change), not `brain upgrade` nor a sync; «deja que mi brain-catch-up se ejecute solo» allows your version of a skill and sets no time (brain-setup); «muestra lo esencial» is the key context only on its own, and with a subject it is a question (brain-query); «espera, ¿qué?» and «explícamelo otra vez» are about the last answer only (brain-wait-what), and «háblame más sencillo» changes every answer (brain-setup); «¿qué tengo que preguntarle a Marta?» is brain-to-questionnaire's, and «¿qué tengo que decidir?» brain-apply's.
 - **A migration of the Notion space is an «actualización de Notion» where you read it,** and an «actualización» alone is the product's. «migración» stays in file names, commands and developer docs.
 - **`Listo` is a status only in the row's own property.** The minutes' notice says it in a sentence («Para confirmar, cambia su estado a Listo»), so no word here is `Listo` alone, and no reader takes a status from a page's text.
 
@@ -158,8 +159,8 @@ The skills hold one text, in English (0181 §6). In a Spanish brain `styleLines(
 | A report's title and body, an Area's read, the Plan sentences of a Factory's overview | yours |
 | Minutes, by the prompt of your language (`notion/es/minutes-format.md`) | yours; each quote in the transcript's |
 | A task's title and Scope, a workflow item's scope, criteria and progress | yours; the Scope's marks and the names of properties and options are the space's |
-| A note: its title, summary and body (a decision, a question, a meeting, a person, a memory), and the text a proposal puts into one | the `Language:` line of the brain's `AGENTS.md`; with no such line, yours |
-| A quote, a source's text and title, and words you wrote or accepted | their own |
+| A note: its title, summary and body (a decision, a question, a meeting, a person, a memory), the `summary` and `digest` of a source, the `summary` of a task kept as a document, and the text a proposal puts into one | the `Language:` line of the brain's `AGENTS.md`; with no such line, yours |
+| A quote, a name, a source's text and title, and words you wrote, in Notion too, or accepted | their own |
 | Keys, kinds, ids, paths, options, `Source:`, log lines and commit messages | as they are, never translated |
 
 With `Español` chosen at setup, the first six rows are all Spanish. The line of §6 says this to the agent in short, and brain-query's `references/writing.md` says it to every skill that writes for people.

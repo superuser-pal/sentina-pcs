@@ -13,7 +13,7 @@ You never edit the Markdown by hand. You work in Notion and talk to your agent.
 
 | Module | Adds | On for a new brain |
 |---|---|---|
-| **Domains** | Group Areas by work or life context; each Domain's page is that Domain's home, and you can link it from Home's Domains callout ("Domain homes", below) | no |
+| **Domains** | Group Areas by work or life context; each Domain's page is that Domain's home, and you can link it from Home's Quick access callout ("Domain homes", below) | no |
 | **Orgs** | Client and partner organizations | yes |
 | **Documents** | A document, or part of one, kept as a page you can read, and what the brain learned (ideas, methods, definitions) | no |
 | **Reports** | Ask the brain in the Inbox, and get a report in Documents you can refresh (needs Documents) | no |
@@ -33,7 +33,7 @@ The navigation on the left of every page lists the Spaces. Each one has its own 
 
 | Space | Use it to | Tabs |
 |---|---|---|
-| **Home** (the top page) | Start your day | Left: the **Domains** callout (shortcuts you add to your Domains or Areas), the Spaces, and **System** (First things first, How it works, Skills, Brain Data, Archive, Everyday guide). Right: **Start here**, the buttons (Quick capture, Ask the brain, New meeting, New project, New task) with **What's in my inbox?** (captures New or Ready, oldest first), then the tabs: **Areas** (one line per area, like "Agency · 4 to review · 1 meeting", or "all clear", then what is due) · **Projects** (What's active?) · **Tasks** · **Documents** · **Calendar**. Last, **What did the brain take in?**, collapsed (Came in, Meetings) |
+| **Home** (the top page) | Start your day | Left: the **Quick access** callout (shortcuts you add to your Domains or Areas), the Spaces, and **System** (First things first, How it works, Skills, Brain Data, Archive, Everyday guide). Right: **Start here**, the buttons (Quick capture, Ask the brain, New meeting, New project, New task) with **What's in my inbox?** (captures New or Ready, oldest first), then the tabs: **Areas** (one line per area, like "Agency · 4 to review · 1 meeting", or "all clear", then what is due) · **Projects** (What's active?) · **Tasks** · **Documents** · **Calendar**. Last, **What did the brain take in?**, collapsed (Came in, Meetings) |
 | **Tasks** | Do the work | Today · Upcoming · No date · Waiting On · Someday · Done. A question or risk you follow up is a task with that Kind, in the same tabs |
 | **Meetings** | Prepare meetings and get minutes into the brain | Calendar · Review (minutes to check) · Upcoming · Ready · Ingested |
 | **Projects** | Keep projects moving | Active · Deadlines · By area · Gone quiet · Done (What's finished?) |
@@ -83,7 +83,7 @@ It never changes an Area you set, it asks nothing, and the report says `Areas se
 
 **Adding a row.** A row added in a list of a Domain's home has no Area, so it leaves that list. Open the Area instead and use its buttons, which set the Area. On an Area page without the buttons, add the row there and look at its **Area**: set it if it is empty.
 
-**Home's Domains callout.** Home has one layout with Domains on or off. Its left column starts with a **Domains** callout for shortcuts to your Domains or your Areas: type @ and pick the page. You add each one by hand, since the brain never writes Home. In a duplicate of a template from before 0.20.0, put yours in place of the Example link. The areas with no Domain are in Plan → Areas. Today's tasks, the meetings and the Inbox stay on Home, every Domain together.
+**Home's Quick access callout.** Home has one layout with Domains on or off. Its left column starts with a **Quick access** callout (titled Domains in a space made earlier) for shortcuts to your Domains or your Areas: type @ and pick the page. You add each one by hand, since the brain never writes Home. In a duplicate of a template from before 0.20.0, put yours in place of the Example link. The areas with no Domain are in Plan → Areas. Today's tasks, the meetings and the Inbox stay on Home, every Domain together.
 
 ---
 
@@ -784,7 +784,7 @@ On Windows, nobody has installed the extension by hand yet.
 - **Updating it is by hand:** when your agent or Claude Desktop says the extension is too old, download the new file and install it the same way.
 - **To stop:** say "switch off Claude Desktop" in your agent session.
 
-**What it starts from** is your key layer: your rules, the memories that hold everywhere, your Areas, your current projects and the people on them. Say "show my key layer" to read it all and see what looks out of date. Nothing enters it without your yes.
+**What it starts from** is your key context: your rules, the memories that hold everywhere, your Areas, your current projects and the people on them. Say "show my key context" to read it all and see what looks out of date. Nothing enters it without your yes.
 
 ---
 
@@ -941,7 +941,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | See what the brain uses about you | "what do you use about me here?" |
 | Drop memories you no longer need | "review my memories"; "review this memory on 1 March" |
 | Take your context to ChatGPT or Claude | "make my context pack for ChatGPT", "make my context pack for Claude" |
-| See what your context pack and Claude Desktop start from | "show my key layer" |
+| See what your context pack and Claude Desktop start from | "show my key context" |
 | See what waits for you under the prompt | "show my brain in the status line"; "remove it" |
 | Deal with a warning | "show my brain's warnings", "I know", "fix my backup", "save my changes", "that change is mine" |
 | Report a fault in Ultimate Brain | "report this problem" |

@@ -231,7 +231,7 @@ test("a voice note summed up as the Spanish skill says is read as the English on
 });
 
 function messages(path: string): [string, string][] {
-  return [...read(path).matchAll(/^\| ([^|]+) \| `((?:Run your|Ejecuta tu habilidad) [^\n]*)` \|$/gm)].map(([, button, message]) => [button!, message!]);
+  return [...read(path).matchAll(/^\| ([^|]+) \| `((?:Run your|Ejecuta tu skill) [^\n]*)` \|$/gm)].map(([, button, message]) => [button!, message!]);
 }
 
 test("each button's message names its own skill, the page and the confirmation, in both languages", () => {
@@ -241,7 +241,7 @@ test("each button's message names its own skill, the page and the confirmation, 
   for (const [button, message] of english) assert.ok(message.startsWith(`Run your ${button} skill on this `) && message.includes(": @This page. I confirm: "), button);
   for (const [button, message] of spanish) {
     assert.ok(SPANISH.some((skill) => skill.name === button), button);
-    assert.ok(message.startsWith(`Ejecuta tu habilidad ${button} en est`) && message.includes(": @Esta página. Lo confirmo: "), button);
+    assert.ok(message.startsWith(`Ejecuta tu skill ${button} en est`) && message.includes(": @Esta página. Lo confirmo: "), button);
   }
   const own = (database: string) => label(notionManifest().databases.find((entry) => entry.key === database)!, "es");
   assert.ok(spanish[0]![1].includes(`de la ${own("inbox")}:`) && spanish[0]![1].includes("el Estado del cerebro"));
@@ -268,9 +268,9 @@ test("each Spanish skill name finds its skill from the session, as its English n
   const session = readFileSync(join(NOTION, "..", "brain", "ultimate-assistant", "references", "brain-assistant-skills.md"), "utf8");
   const pairsRead = [...session.matchAll(/^\| (?!English)([^|]+) \| ([^|-][^|]*) \|$/gm)].map(([, en, es]) => [en, es]);
   assert.deepEqual(pairsRead, ENGLISH.map((skill, index) => [skill.name, SPANISH[index]!.name]));
-  assert.match(session, /`<product\.path>\/notion\/es\/brain-assistant\.md`, section \*\*Habilidades\*\*, with `\*\*Descripción:\*\*`/);
+  assert.match(session, /`<product\.path>\/notion\/es\/brain-assistant\.md`, section \*\*Skills\*\* too, with `\*\*Descripción:\*\*`/);
   assert.match(session, /whose title matches, in either language and whatever the space's/);
   const file = read("es/brain-assistant.md");
-  assert.match(file, /^## Habilidades$/m);
+  assert.match(file, /^## Skills$/m);
   for (const { name } of SPANISH) assert.match(file, new RegExp(`^### ${name}\\n\\*\\*Descripción:\\*\\* `, "m"), name);
 });

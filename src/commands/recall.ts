@@ -12,7 +12,7 @@ const SEARCH_ONLY = ["limit", "include-superseded"] as const;
 export const recallCommand: Command = {
   name: "recall",
   usage: "brain recall --pack [--repo <path>] [--task <text>] [--budget <n>] | --search <query> [--repo <path>] [--limit <n>] [--include-superseded] | --list [--repo <path>] | --key-layer [--json]",
-  summary: "Return the opening context of approved memories and active work for a folder, search its memories, list what the brain uses about you there, or show the key layer and what its checks found.",
+  summary: "Return the opening context of approved memories and active work for a folder, search its memories, list what the brain uses about you there, or show the key context and what its checks found.",
   options: { pack: "boolean", list: "boolean", "key-layer": "boolean", search: "string", repo: "string", task: "string", budget: "string", limit: "string", "include-superseded": "boolean" },
   needsBrain: true,
   async run({ args, brain, now }) {

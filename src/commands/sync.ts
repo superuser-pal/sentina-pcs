@@ -32,6 +32,7 @@ import { databaseId } from "../lib/modules.ts";
 import { notionAccess, notionCall, type NotionAccess } from "../lib/notion-token.ts";
 import { openWriteRecord, parsePublishRender, publishItems, type PublishResult } from "../lib/notion-write.ts";
 import { rowBodySent, weeklyRowToMake } from "../lib/row-body.ts";
+import { PAGE_READ } from "../lib/page-read.ts";
 import { publishTasks, taskLines, type TasksReply } from "../lib/notion-tasks.ts";
 import { databaseNames, englishRow, planForSpace, planInEnglish, propertyName, renderForSpace, renderInEnglish, sendInEnglish, spaceLanguage, taskForSpace, type DatabaseNames } from "../lib/space-names.ts";
 import { ENGLISH, notionManifest, pullLabels } from "../lib/notion-manifest.ts";
@@ -210,8 +211,10 @@ function resultForSpace(language: string, item: PublishResult): PublishResult {
 
 function settleRecords(workspace: Workspace, settlement: Settlement, syncedAt: string) {
   if (settlement.records.length === 0) return { records: [], warnings: [] };
-  return record(workspace, { records: settlement.records.map((entry) => ({ id: entry.id, ...(entry.notion === null ? {} : { notion: entry.notion }), synced_at: syncedAt, published: entry.published })) });
+  return record(workspace, { records: settlement.records.map((entry) => ({ id: entry.id, ...(entry.notion === null ? {} : { notion: entry.notion }), synced_at: syncedAt, published: withRead(entry.id, entry.published, syncedAt) })) });
 }
+
+const withRead = (id: string, published: Record<string, unknown>, at: string): Record<string, unknown> => id.startsWith("fac-") ? published : { ...published, [PAGE_READ]: at };
 
 async function settleFirst(brain: Brain, reader: Reader, now: Date): Promise<Settlement> {
   if ((await openWriteRecord(brain.root, () => now)).open().length === 0) return { settled: [], records: [] };
@@ -311,7 +314,7 @@ export const syncPublishCommand: Command = {
         stopped = error;
       }
       const written = results.filter((item) => item.result === "written" && item.page_id !== null);
-      const published = written.length === 0 ? { records: [], warnings: [] } : record(workspace, { records: written.map((item) => ({ id: item.id, notion: item.page_id, synced_at: syncedAt, published: item.recorded ?? {} })) });
+      const published = written.length === 0 ? { records: [], warnings: [] } : record(workspace, { records: written.map((item) => ({ id: item.id, notion: item.page_id, synced_at: syncedAt, published: withRead(item.id, item.recorded ?? {}, syncedAt) })) });
       const records = [...settledRecords.records, ...published.records];
       const warnings = [...settledRecords.warnings, ...published.warnings];
       if (records.length > 0) {

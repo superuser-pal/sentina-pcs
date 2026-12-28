@@ -134,3 +134,10 @@ export function languageOf(question: string): SearchLanguage {
   if (spanish !== english) return spanish > english ? SPANISH : ENGLISH;
   return spanish === 0 && written.some((word) => onlySpanish(word, shouted)) ? SPANISH : ENGLISH;
 }
+
+export const VERSION_WORDS = {
+  old: words("old older previous viejo vieja antiguo antigua anterior"),
+  draft: words("draft borrador"),
+  final: words("final definitive definitivo definitiva"),
+  copy: words("copy copia"),
+};
