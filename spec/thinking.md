@@ -1,6 +1,6 @@
 # Four skills to think with (0.25.0, decision 0188 §8)
 
-`brain-grilling`, `brain-to-questionnaire`, `brain-research` and `brain-wait-what`. Every brain has them (skills-delivery §9.14). They add no command, setting, note type or Notion property: the steps are in each `SKILL.md`, and this file holds what must stay true when that text changes.
+`brain-grilling`, `brain-to-questionnaire`, `brain-research` and `brain-wait-what`. Every brain has them (skills-delivery §9.14), and the rules block's Operations table names each with its phrase (CC-744). They add no command, setting, note type or Notion property: the steps are in each `SKILL.md`, and this file holds what must stay true when that text changes.
 
 | The user says | Skill | What they get |
 |---|---|---|

@@ -9,7 +9,7 @@ Describe it as it would happen in a made-up brain (the Acme fixture, "a meeting 
 Never paste names, client text, note content, Notion ids or emails from a real brain.
 -->
 
-**Version:** ultimate-brain x.y.z (`brain --version`) · **Agent:** Claude Code / Codex
+**Version:** sentina-pcs x.y.z (`brain --version`) · **Agent:** Claude Code / Codex
 
 **What I did:** the command or request, e.g. "process my drop folder" with one PDF of 40 pages.
 

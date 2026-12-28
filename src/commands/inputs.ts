@@ -5,12 +5,17 @@ import { isRecord, readJsonInput } from "../lib/input.ts";
 import { countsOf, failedPlaces, failuresOf, isComplete } from "../lib/inputs-counts.ts";
 import { FIRST_FILES, firstPartOf, LEFT_OUT_OP, leftOutIds, lookAt, type Looked } from "../lib/folder-look.ts";
 import { Effects } from "../lib/inputs-effects.ts";
-import { BLOCKERS, QUESTIONS, readLedgers, REASONS, requireOpenLedger, STEPS, updateLedger, writeLedgers, type Ledger } from "../lib/inputs-ledger.ts";
+import { BLOCKERS, INPUT_ID, QUESTIONS, readLedgers, REASONS, requireOpenLedger, STEPS, updateLedger, writeLedgers, type Ledger } from "../lib/inputs-ledger.ts";
+import { saveTextOf } from "../lib/file-text.ts";
+import { keyOfDownload } from "../lib/inputs-key.ts";
 import { moveFromQueue } from "../lib/inputs-move.ts";
 import { listPlaces, pageKey, readPullPlan } from "../lib/inputs-places.ts";
 import { closedInputs, closeInputs, goingNow, listInputs, maxInputs, openInputs, reopenLostEffects, restOf, type Wanted } from "../lib/inputs.ts";
 import { appendLog } from "../lib/log.ts";
 import { compareCodePoints } from "../lib/notes.ts";
+import { fetchAttached, NOTION_ID, plainId, type NotionRead } from "../lib/notion-file.ts";
+import { NOTION_PACE } from "../lib/notion-read.ts";
+import { notionAccess, notionCall, testApi } from "../lib/notion-token.ts";
 import { RUNS_IGNORE } from "../lib/run-log.ts";
 import { catchUpSlot } from "../lib/run-slot.ts";
 import { dropFolder } from "../lib/setup.ts";
@@ -67,6 +72,21 @@ const inputsList: Command = {
       data: { run: ledger.id, resumed, places: ledger.places, open, closed: closedInputs(ledger, files), budget: unattended ? maxInputs(config) : null },
       human: inputsPrintedTexts().list(ledger.id, open.length, open.map((input) => `${input.id} ${input.kind} ${input.key}\n`).join(""), failedPlaces(ledger).map(inputsPrintedTexts().not_listed).join("")),
     };
+  },
+};
+
+const inputsKey: Command = {
+  name: "inputs key",
+  usage: "brain inputs key <file> [--json]",
+  summary: "Give the source key of a downloaded attachment, which no listing holds. Read-only.",
+  options: {},
+  maxPositionals: 1,
+  needsBrain: true,
+  async run({ args, brain, environment }) {
+    const [file] = args.positionals;
+    if (file === undefined || file.trim() === "") throw new BrainError("USAGE", "brain inputs key needs the downloaded file");
+    const key = await keyOfDownload(file, { root: brain!.root, home: environment.homeDirectory, env: environment.env ?? process.env });
+    return { data: { key }, human: `${key}\n` };
   },
 };
 
@@ -174,14 +194,14 @@ const inputsFinish: Command = {
 
 const inputsMove: Command = {
   name: "inputs move",
-  usage: "brain inputs move <file> [--skipped] [--json]",
+  usage: "brain inputs move <input id or file> [--skipped] [--json]",
   summary: "Move one file of the drop folder to its processed/ folder once the brain took it in, or to skipped/ after the user's no.",
   options: { skipped: "boolean" },
   maxPositionals: 1,
   needsBrain: true,
   async run({ args, brain, environment }) {
     const [file] = args.positionals;
-    if (file === undefined || file.trim() === "") throw new BrainError("USAGE", "brain inputs move needs the file, as brain inputs list names it");
+    if (file === undefined || file.trim() === "") throw new BrainError("USAGE", "brain inputs move needs the input id, or the file, as brain inputs list gives it");
     const { root } = brain!;
     const home = environment.homeDirectory;
     const env = environment.env ?? process.env;
@@ -220,7 +240,7 @@ const inputsLook: Command = {
       if (args.options.again === true) throw new BrainError("USAGE", "--first gives the first part of files: it takes no --again");
       if (given.length > FIRST_FILES) throw new BrainError("USAGE", `--first takes at most ${FIRST_FILES} files a call`);
       const files = [];
-      for (const path of given) files.push(await firstPartOf(path, { home: environment.homeDirectory, env }));
+      for (const path of given) files.push(await firstPartOf(path, { root, home: environment.homeDirectory, env }));
       return { data: { files }, human: files.map((file) => `${file.path}\n${file.text ?? inputsPrintedTexts().no_text[file.why!]}\n`).join("\n") };
     }
     const effects = new Effects(await Workspace.open(brain!));
@@ -228,8 +248,6 @@ const inputsLook: Command = {
     return { data: looked, human: printedLook(looked) };
   },
 };
-
-const INPUT_ID = /^inp-[0-9a-f]{12}$/;
 
 const inputsLeave: Command = {
   name: "inputs leave",
@@ -248,4 +266,61 @@ const inputsLeave: Command = {
   },
 };
 
-export const INPUTS_COMMANDS: readonly Command[] = [inputsList, inputsClose, inputsFinish, inputsMove, inputsLook, inputsLeave];
+function requireOutput({ options }: CommandContext["args"], command: string): string {
+  if (typeof options.output !== "string") throw new BrainError("USAGE", `brain ${command} needs --output, the new file to write`);
+  return options.output;
+}
+
+const inputsText: Command = {
+  name: "inputs text",
+  usage: "brain inputs text <input id or file> --output <new file> [--json]",
+  summary: "Save the whole text of a Word, PowerPoint, Excel or PDF file, converted by MarkItDown, in a new file outside the brain.",
+  options: { output: "string" },
+  maxPositionals: 1,
+  needsBrain: true,
+  async run({ args, brain, environment }) {
+    const [file] = args.positionals;
+    if (file === undefined || file.trim() === "") throw new BrainError("USAGE", "brain inputs text needs the input id, or the file, to convert");
+    const { root } = brain!;
+    const home = environment.homeDirectory;
+    const data = await saveTextOf(file, requireOutput(args, "inputs text"), { root, home, env: environment.env ?? process.env, folder: await dropFolder(root, home) });
+    const said = inputsPrintedTexts();
+    return { data, human: data.output === null ? `${said.no_text[data.why]}\n` : said.text_saved(data.output, data.words) };
+  },
+};
+
+async function notionReader({ brain, environment, now }: CommandContext): Promise<NotionRead | null> {
+  const { root, config } = brain!;
+  const env = environment.env ?? process.env;
+  const access = await notionAccess(root, config, environment.secureStore, env);
+  if (access.path === "agent") return null;
+  const test = testApi(env);
+  return {
+    send: (method, path, body) => notionCall(root, access, method, path, body, now),
+    timing: { ...(environment.notionPace ?? NOTION_PACE), backoff: [1_000], patience: 20_000 },
+    origin: test === null ? null : new URL(test).origin,
+  };
+}
+
+const inputsFetch: Command = {
+  name: "inputs fetch",
+  usage: "brain inputs fetch <page or block id> [--file <file id>] [--from <saved reply>] --output <new file> [--json]",
+  summary: "Download a file attached in Notion into a new file outside the brain, and give its source key.",
+  options: { file: "string", from: "string", output: "string" },
+  maxPositionals: 1,
+  needsBrain: true,
+  async run(context) {
+    const { args, brain, environment } = context;
+    const id = plainId(args.positionals[0] ?? "");
+    if (!NOTION_ID.test(id)) throw new BrainError("USAGE", "brain inputs fetch needs the id of the Notion page or block that holds the file");
+    const text = (option: "file" | "from") => (args.options[option] === undefined ? undefined : String(args.options[option]));
+    const data = await fetchAttached({
+      id, file: text("file"), from: text("from"), output: requireOutput(args, "inputs fetch"),
+      root: brain!.root, home: environment.homeDirectory, env: environment.env ?? process.env, notion: await notionReader(context),
+    });
+    const said = inputsPrintedTexts();
+    return { data, human: data.output === null ? `${said.no_file[data.why]}\n` : said.file_saved(data.output) };
+  },
+};
+
+export const INPUTS_COMMANDS: readonly Command[] = [inputsList, inputsKey, inputsClose, inputsFinish, inputsMove, inputsLook, inputsLeave, inputsText, inputsFetch];

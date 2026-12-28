@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { changeKind, chooseVersion, ghIo, nameClashes, publicReleases, publishSkills } from "../scripts/skills-release.mjs";
 
 const SOURCE = "c".repeat(40);
-const product = (version) => `Product: ultimate-brain ${version} at ${SOURCE}`;
+const product = (version) => `Product: sentina-pcs ${version} at ${SOURCE}`;
 const released = (version, body = "") => ({ version, prerelease: version.includes("-"), body });
 const base = { version: "1.18.0", names: ["brain-apply", "brain-query"], cli: ">=0.22.0-0 <0.23.0" };
 

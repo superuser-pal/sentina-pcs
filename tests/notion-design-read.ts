@@ -4,14 +4,14 @@ export interface DesignView { page: string; tab?: string; label: string; module?
 const DATABASE_SECTIONS: ReadonlyArray<[RegExp, string]> = [
   [/^### 3\.1 Areas/m, "areas"], [/^### 3\.2 Goals/m, "goals"], [/^### 3\.3 Key Results/m, "key_results"], [/^### 3\.4 Projects/m, "projects"],
   [/^### 3\.5 Meetings/m, "meetings"], [/^### 3\.6 People/m, "people"], [/^### 3\.7 Orgs/m, "orgs"], [/^### 3\.11 Inbox/m, "inbox"],
-  [/^### 3\.12 Tasks/m, "tasks"], [/^### 3\.14 Documents/m, "documents"], [/^### 3\.20 Factories/m, "factories"],
+  [/^### 3\.12 Tasks/m, "tasks"], [/^### 3\.14 Documents/m, "documents"], [/^### 3\.20 Factories/m, "factories"], [/^### 3\.21 Spaces/m, "spaces"],
 ];
 const WITH_COMMON = ["areas", "goals", "projects", "people", "orgs", "documents"];
 const WITH_LIFECYCLE = new Set(["people", "documents"]);
 
 export const DATABASE_LABELS: Readonly<Record<string, string>> = {
   areas: "Areas", domains: "Domains", goals: "Goals", key_results: "Key Results", projects: "Projects", meetings: "Meetings", people: "People",
-  orgs: "Orgs", inbox: "Inbox", tasks: "Tasks", documents: "Documents", factories: "Factories",
+  orgs: "Orgs", inbox: "Inbox", tasks: "Tasks", documents: "Documents", factories: "Factories", spaces: "Spaces",
 };
 const KEY_OF_LABEL: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(DATABASE_LABELS).map(([key, label]) => [label, key]));
 
@@ -120,7 +120,7 @@ export function guideViews(guide: string): DesignView[] {
 
 interface ManifestLike {
   databases: ReadonlyArray<{ key: string; labels: Record<string, string>; retired?: string; properties: ReadonlyArray<{ key: string; labels: Record<string, string>; type: string; target?: string; options?: ReadonlyArray<{ labels: Record<string, string> }>; owner: string; retired?: string }> }>;
-  pages: ReadonlyArray<{ key: string; views: ReadonlyArray<{ labels: Record<string, string>; block?: Record<string, string> }>; sections: ReadonlyArray<{ labels: Record<string, string> }> }>;
+  pages: ReadonlyArray<{ key: string; views: ReadonlyArray<{ labels: Record<string, string>; block?: Record<string, string>; optional?: boolean }>; sections: ReadonlyArray<{ labels: Record<string, string> }> }>;
 }
 
 const PROSE: ReadonlyArray<[string, RegExp, RegExp?]> = [
@@ -160,7 +160,7 @@ export function designDifferences(manifest: ManifestLike, design: string, guide:
   for (const page of new Set(views.map((view) => view.page))) {
     const manifestPage = manifest.pages.find((entry) => entry.key === page);
     const want = views.filter((view) => view.page === page).map((view) => `${view.tab ?? ""} / ${view.label}`).sort();
-    const have = (manifestPage?.views ?? []).map((view) => `${view.block?.en ?? ""} / ${view.labels.en}`).sort();
+    const have = (manifestPage?.views ?? []).filter((view) => view.optional !== true).map((view) => `${view.block?.en ?? ""} / ${view.labels.en}`).sort();
     if (JSON.stringify(want) !== JSON.stringify(have)) out.push(`${page}: views ${have.join("; ")}, the views guide says ${want.join("; ")}`);
   }
   const templates = section(design, /^## 4\. Templates/m, /^## 5\. /m);

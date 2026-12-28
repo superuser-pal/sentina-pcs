@@ -8,7 +8,7 @@ export interface NamedFile { path: string; modified: number }
 export interface Version { older_than: string; sure: boolean }
 
 interface Mark { old: number; number: number[]; stage: number }
-interface Read { file: NamedFile; document: string; mark: Mark; extension: string }
+interface Read { file: NamedFile; document: string; title: string; mark: Mark; extension: string }
 
 const NUMBER = /(?<![\p{L}\p{N}])(?:v|ver|version|rev)[ .]?(\d+(?:\.\d+)*)(?![\p{L}\p{N}])/gu;
 const COUNTER = /\(\d+\)/gu;
@@ -18,14 +18,23 @@ const DRAFT = anyOf(VERSION_WORDS.draft);
 const FINAL = anyOf(VERSION_WORDS.final);
 const COPY = anyOf(VERSION_WORDS.copy.map((copy) => staysEnglish(`${copy}(?: of| de)?`)));
 
+const MARK_WORDS = Object.values(VERSION_WORDS).flat().join("|");
+const IN_BRACKETS = new RegExp(`[([]\\s*(?:${MARK_WORDS})\\s*[)\\]]`, "gu");
+const NUMBER_PLACE = "/";
+const LAST_NUMBER = new RegExp(`${NUMBER_PLACE}(?: (?:${MARK_WORDS}))*$`, "u");
+
 const DRAFT_STAGE = 0;
 const PLAIN_STAGE = 1;
 const FINAL_STAGE = 2;
+
+const wordsOnly = (name: string): string => name.replace(/[^\p{L}\p{N}/]+/gu, " ").trim();
+const surelyTitled = (name: string): string => wordsOnly(name.replace(COUNTER, " ").replace(IN_BRACKETS, " ").replace(NUMBER, NUMBER_PLACE)).replace(LAST_NUMBER, "").trim();
 
 function readName(file: NamedFile): Read {
   const cut = file.path.lastIndexOf("/") + 1;
   const extension = extname(file.path).toLowerCase();
   let name = file.path.slice(cut, file.path.length - extension.length).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[_\s-]+/gu, " ");
+  const title = surelyTitled(name);
   const take = (pattern: RegExp): string[] => {
     const found = [...name.matchAll(pattern)].map((match) => match[1] ?? match[0]);
     name = name.replace(pattern, " ");
@@ -37,9 +46,9 @@ function readName(file: NamedFile): Read {
   const final = take(FINAL).length > 0;
   take(COPY);
   take(COUNTER);
-  const document = name.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const document = wordsOnly(name);
   return {
-    file, extension,
+    file, extension, title,
     document: document === "" ? "" : `${file.path.slice(0, cut)}\n${document}`,
     mark: { old, number: final && number.length === 0 ? [Number.POSITIVE_INFINITY] : number, stage: draft ? DRAFT_STAGE : final ? FINAL_STAGE : PLAIN_STAGE },
   };
@@ -61,7 +70,7 @@ export function versionsOf(files: readonly NamedFile[]): Map<string, Version> {
     for (const read of group) {
       if (read === newest) continue;
       const agrees = compareMarks(read.mark, newest.mark) < 0 && read.file.modified <= newest.file.modified;
-      versions.set(read.file.path, { older_than: newest.file.path, sure: agrees && read.extension === newest.extension });
+      versions.set(read.file.path, { older_than: newest.file.path, sure: agrees && read.extension === newest.extension && read.title === newest.title });
     }
   }
   return versions;

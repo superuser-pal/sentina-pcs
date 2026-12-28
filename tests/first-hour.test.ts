@@ -17,7 +17,7 @@ test("init's human output names one next step and no path under product.path (cl
   assert.equal(result.code, 0, result.stderr);
   const made = realpathSync(target);
   assert.equal(result.stdout, [
-    `Initialized Ultimate Brain at ${made}`,
+    `Initialized Sentina PCS at ${made}`,
     `Next: open Claude Code or Codex in ${made} and say "set up my brain"`,
     "",
   ].join("\n"));

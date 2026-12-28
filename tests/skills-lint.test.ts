@@ -42,7 +42,7 @@ test("skills-lock, skills-incompatible and skills-unpinned", async (context) => 
 
   const old = await lint(await productRoot(context, A, "0.8.1"));
   assert.deepEqual(old.filter((issue) => issue.rule === "skills-incompatible").map((issue) => issue.message), [
-    "This brain's skills (ultimate-brain-skills 1.0.0) need ultimate-brain >=0.9.0 <0.10.0; this CLI is 0.8.1. Install the version that pinned them: npm install -g ultimate-brain@0.9.0.",
+    "This brain's skills (ultimate-brain-skills 1.0.0) need ultimate-brain >=0.9.0 <0.10.0; this CLI is 0.8.1. Install the version that pinned them: npm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0.9.0.",
   ]);
 
   await writeFile(join(brain, "skills.lock.json"), "[]");

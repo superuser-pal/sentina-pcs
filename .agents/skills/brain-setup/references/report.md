@@ -1,13 +1,13 @@
 # The setup report
 
-Whenever the user asks "show my setup report", and once setup is finished, write the report and show it **whole**. After the end of setup, introduce it: "One favour, if you like. This is a short report of how setup went: only counts and codes, no names and none of your words." Then ask: "Shall I send this report to the people who make Ultimate Brain, to help them improve setup? It becomes a public page on GitHub, under your GitHub name. Nothing else is sent." It is filed **only after a yes**. There is no telemetry: nothing is sent any other way.
+Whenever the user asks "show my setup report", and once setup is finished, write the report and show it **whole**. After the end of setup, introduce it: "One favour, if you like. This is a short report of how setup went: only counts and codes, no names and none of your words." Then ask: "Shall I send this report to the people who make Sentina PCS, to help them improve setup? It becomes a public page on GitHub, under your GitHub name. Nothing else is sent." It is filed **only after a yes**. There is no telemetry: nothing is sent any other way.
 
 ## What it holds
 
 Counts and codes only, from the `setup` log lines, `brain status` and your own name as the agent:
 
 ```text
-Ultimate Brain setup report
+Sentina PCS setup report
 CLI 0.25.0 · skills ultimate-brain-skills 1.21.0 · agent Claude Code · platform darwin
 modules: orgs, documents, reports, tasks
 Time: 52 min (first setup line to the last)
@@ -20,9 +20,9 @@ Time: 52 min (first setup line to the last)
 schedule: weekly review Mon 08:00 · catch-up 07:30 · Claude Code
 ```
 
-- **Header:** the CLI version (`brain --version`), the skills snapshot's name and version (`skills` in `brain status`), the agent (Claude Code or Codex), the platform (`node -p process.platform`), then the modules that are on.
+- **Header:** the title, which is `Ultimate Brain setup report` in a report from before 0.25.0 (send that one as it is), the CLI version (`brain --version`), the skills snapshot's name and version (`skills` in `brain status`), the agent (Claude Code or Codex), the platform (`node -p process.platform`), then the modules that are on.
 - **Time:** from the first `setup` line to the last, in minutes (hours and minutes above 90).
-- **One line per step,** by its place in `setup.steps`, from all the lines of its parts in order, the latest deciding its state: `done`, `failed (<reason>)`, `failed <n> times (<reason>, <reason>), then done`, or `not reached`. In brackets, only what the example shows, from the latest line's keys. `unknown` when `template_version` is `null`.
+- **One line per step,** by its place in `setup.steps`, from all the lines of its parts in order, the latest deciding its state: `done`, `failed (<reason>)`, `failed <n> times (<reason>, <reason>), then done`, or `not reached`. An `answer` line with `asked=yes` isn't one more failure. In brackets, only what the example shows, from the latest line's keys. `unknown` when `template_version` is `null`.
 - **The schedule** has a line only once it was asked: `off` when declined, else the kept slots and the agent, never the model's name.
 - **An earlier version's lines** go under the step they are read as: `settings` under 4 when it failed on the backup, else under 2; `identities` and `seeding` under 2 (`seeding`'s `documents` above 0 also under 5); `notion-mcp` and `connect` under 3; `first-value` under 6, with its attempts and its checks. The step of such a line is `done` when `steps` says so.
 - Asked before setup is finished, the steps not reached say so, and the Time line counts up to now.
@@ -64,7 +64,7 @@ The `reason=` of a `result=failed` line:
 | `button-unbound` | a button's sample page didn't change as its check expects |
 | `samples-left` | a button check's sample page couldn't be moved to the trash |
 | `remote-failed` | the private copy couldn't be made, or `gh` can't read it (another host, no access) |
-| `remote-public` | the private copy can be opened by anyone (step 4) |
+| `remote-public` | anyone can open the copy on GitHub (step 4) |
 | `push-failed` | a push failed |
 | `first-value-unresolved` | before 0.25.0 only: a first-value check didn't pass |
 | `no-cited-answer` | the material couldn't give a useful answer, and the user stopped there (step 6) |

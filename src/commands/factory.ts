@@ -13,6 +13,7 @@ import { readJsonInput } from "../lib/input.ts";
 import { commitJournaled } from "../lib/journal.ts";
 import { appendLog, type LogEntry } from "../lib/log.ts";
 import { scanNotes, type Note } from "../lib/notes.ts";
+import { PRODUCT } from "../lib/product-name.ts";
 import { expandPath, folderKey, isAbsoluteOrHome, linkedRepos } from "../lib/repos.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
 import { sectionName } from "../lib/space-names.ts";
@@ -76,7 +77,7 @@ async function checkFolder(brain: Brain, factories: readonly Factory[], path: st
   const key = folderKey(folder);
   const root = folderKey(brain.root);
   if (key === root || key.startsWith(`${root}${sep}`)) throw new BrainError("REPO_IS_BRAIN", `${path} is the brain, or inside it: it is never a Factory`);
-  if (await isProductRepository(await realpath(folder))) throw new BrainError("OUTSIDE_ROOT", `${path} is the Ultimate Brain product repo: it is never a Factory`);
+  if (await isProductRepository(await realpath(folder))) throw new BrainError("OUTSIDE_ROOT", `${path} is the ${PRODUCT} product repo: it is never a Factory`);
   const repo = linkedRepos(brain.config).find((entry) => folderKey(entry.path, home) === key);
   if (repo !== undefined) throw new BrainError("FACTORY_EXISTS", `${path} is the linked repo ${repo.name}`);
   const same = factories.find((entry) => entry.id !== except && entry.path !== undefined && folderKey(entry.path, home) === key);

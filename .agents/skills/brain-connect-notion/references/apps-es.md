@@ -51,7 +51,7 @@ The space decides them, not the language you speak. Speaking Spanish about an En
 
 > 1. Conecta Notion: abre Customize, luego Connectors (o Plugins), busca Notion, conéctalo e inicia sesión.
 > 2. Abre Settings, luego Your Claude (o Account), y pega el texto en Instructions. Si ya hay algo escrito, déjalo y pega debajo.
-> 3. De vuelta en Connectors, abre Notion y sus permisos, y elige «Always ask» en cada herramienta que cambia algo. No todas las cuentas tienen esa opción.
+> 3. De vuelta en Connectors, abre Notion y sus permisos, y elige «Always ask» en cada herramienta que cambia algo. No todas las cuentas tienen esa opción. Después, cuando Claude pregunte, elige «Allow once»: «Always allow», en un chat o en el teléfono, lo anula.
 
 **ChatGPT:**
 
@@ -61,6 +61,6 @@ The space decides them, not the language you speak. Speaking Spanish about an En
 
 The menus are named here in English, as the vendors' pages show them; a user whose app is in Spanish sees them translated.
 
-To try it: «¿Qué tengo para hoy en mi cerebro?»
+To try it: «¿Qué tengo para hoy en mi cerebro?» With the lines on tasks left out: «¿Qué proyectos están activos en mi cerebro?»
 
 > El texto le pide a la aplicación que siga estas reglas, pero no puede obligarla. La aplicación llega a todo lo que tú puedes ver y cambiar en Notion, así que lee cada cambio antes de decir que sí.

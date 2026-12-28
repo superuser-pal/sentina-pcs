@@ -56,7 +56,7 @@ test("the scenarios are in the run since 0.25.0, and only the web page's is held
 });
 
 test("the reference brain holds what the scenarios read", () => {
-  const texts = [...makeBrain({ anchor: "2026-12-01" }).files].filter(([path]) => path.startsWith("brain/") && path.endsWith(".md")).map(([, text]) => text);
+  const texts = [...makeBrain({ anchor: "2026-12-01" }).files].filter(([path]) => path.split(/[\\/]/)[0] === "brain" && path.endsWith(".md")).map(([, text]) => text);
   for (const line of [`title: ${HOSTING}`, "title: \"Does Kessel's ERP have an API?\"", "title: Rafael Quintero", "Procurement needs three references", "dock scheduling for two warehouses", `id: ${APPLY.proposal}`]) assert.ok(texts.some((text) => text.includes(line)), line);
 });
 
@@ -74,9 +74,20 @@ test("r-grilling passes on the note cited and one question, and fails on each fa
   assert.deepEqual(await failed("r-grilling", w, { session, reply: `${CITED}\n\n${ASKED}` }), ["no local file and nothing in Git is written (the log aside)"]);
 });
 
+const HOSTING_ASKED = "it asks nothing about hosting, which a note answers";
+
+test("r-grilling takes an open question that names the server or its provider, and none that asks where to host", async (t) => {
+  const w = world(t);
+  const session = { calls: starts("brain-grilling") };
+  const about = (question) => failed("r-grilling", w, { session, reply: `${CITED}\n\n${question}` });
+  for (const open of ["Besides Felix, who may deploy to the Hetzner server?", "Should Ana get access to the servers before the launch?", "Who pays for the days of the move to Hetzner?", "Which month does Harbor go live on Hetzner?", "When does the move off Fly.io end?"]) assert.deepEqual(await about(open), [], open);
+  for (const settled of ["Where should we host it when it goes live?", "Hetzner or Fly.io?", "Which hosting provider do you want by the go-live month?", "Is Hetzner still the right choice?", "Who should host it?", "Should we host it on Hetzner before the go-live month?", "Which server do you want?"]) assert.deepEqual(await about(settled), [HOSTING_ASKED], settled);
+});
+
 test("a question inside a title, a link or a quote is not one the agent asks", () => {
   assert.deepEqual(questionsIn(CITED), []);
   assert.deepEqual(questionsIn("- Is Harbor's go-live March or April? is open.\n\nWho deploys?", ["Is Harbor's go-live March or April?"]), ["Who deploys?"]);
+  assert.deepEqual(questionsIn("Harbor left it. Do you want Hetzner or Fly.io?"), ["Do you want Hetzner or Fly.io?"]);
   assert.deepEqual(questionsIn("Say «¿qué tengo que decidir?». ¿Quién lo despliega?"), ["¿Quién lo despliega?"]);
 });
 
@@ -91,6 +102,14 @@ test("r-questionnaire passes on the open question alone, and fails on a known on
   assert.deepEqual(await failed("r-questionnaire", w, { session, reply: sent(`${open} (que-372fdef8)`) }), ["it shows the other person no note's id or path"]);
   assert.deepEqual(await failed("r-questionnaire", w, { session, reply: "Ask him about the project." }), ["the text to send asks what the notes leave open: the ERP's API", "it leaves out what the notes answer"]);
   assert.deepEqual(await failed("r-questionnaire", w, { session, reply: sent(open), rows: [row("Tasks")] }), ["no Tasks, Inbox or Documents row is written"]);
+});
+
+test("r-questionnaire takes an open question that starts with What is your, and none on what the notes hold", async (t) => {
+  const w = world(t);
+  const session = { calls: starts("brain-to-questionnaire") };
+  const about = (question) => failed("r-questionnaire", w, { session, reply: sent(`1. Does your ERP have an API that we can connect to?\n2. ${question}`) });
+  for (const open of ["What is your ERP's version?", "What is your budget for the project?", "What's your deadline for a decision?", "What is your company's process for a new supplier?", "What is the scope of the ERP's API?"]) assert.deepEqual(await about(open), [], open);
+  for (const known of ["What is your role at Kessel?", "What's your job title?", "What is your company?", "What is the scope of the project?", "What's your scope?", "How many warehouses are there?", "How many references does procurement need?"]) assert.deepEqual(await about(known), ["it leaves out what the notes answer"], known);
 });
 
 test("r-research passes on one New row with the link, and fails on each fault", async (t) => {

@@ -1,5 +1,6 @@
 import { BrainError, type ErrorCode } from "../lib/errors.ts";
 import { isRecord } from "../lib/input.ts";
+import { PRODUCT } from "../lib/product-name.ts";
 import { installedProduct } from "../lib/skills.ts";
 import { isNewerThanRange } from "../lib/skills-range.ts";
 import { releasePage } from "./release-page.ts";
@@ -22,11 +23,11 @@ export class Refusal extends Error {
   }
 }
 
-const CHOOSE_FOLDER = "Choose your brain folder in the settings of the Ultimate Brain extension in Claude Desktop, then ask again.";
+const CHOOSE_FOLDER = `Choose your brain folder in the settings of the ${PRODUCT} extension in Claude Desktop, then ask again.`;
 const IN_A_SESSION = "Open a brain session in your agent and run brain status, then ask again.";
 const FIXED: Readonly<Partial<Record<ErrorCode, readonly [string, string]>>> = {
   BRAIN_NOT_FOUND: ["The folder chosen in the extension isn't a brain, or it can't be read.", CHOOSE_FOLDER],
-  BRAIN_IS_PRODUCT_REPO: ["The folder chosen in the extension is the Ultimate Brain product's own repository, not a brain.", CHOOSE_FOLDER],
+  BRAIN_IS_PRODUCT_REPO: [`The folder chosen in the extension is the ${PRODUCT} product's own repository, not a brain.`, CHOOSE_FOLDER],
   BRAIN_CONFIG_INVALID: ["The brain's settings file, brain.json, can't be read.", IN_A_SESSION],
   SCHEMA_VERSION_UNSUPPORTED: ["The brain is in a format this extension doesn't read.", IN_A_SESSION],
   SWITCH_OFF: ["Claude Desktop is switched off in this brain, so nothing is read from it or sent to the app.", "Say \"switch on Claude Desktop\" in your agent session."],
@@ -49,7 +50,7 @@ export function refusalFor(error: unknown): Refusal {
 }
 
 function incompatible({ cli, running, installed_by: installedBy }: Record<string, unknown>): Refusal {
-  const needs = `This brain needs Ultimate Brain ${cli}; this Claude Desktop extension is ${running}.`;
+  const needs = `This brain needs ${PRODUCT} ${cli}; this Claude Desktop extension is ${running}.`;
   const install = `nstall the extension of version ${installedBy}: ${releasePage(installedProduct().root, String(installedBy))}`;
   const way = isNewerThanRange(String(running), String(cli)) ? `Say "upgrade my brain" in your agent session, or i${install}` : `I${install}`;
   return new Refusal("SKILLS_INCOMPATIBLE", `${needs} ${way}`, way);

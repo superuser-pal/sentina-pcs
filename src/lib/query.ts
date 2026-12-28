@@ -11,6 +11,7 @@ import { compareCodePoints, type Note } from "./notes.ts";
 import { SEARCHABLE_KINDS } from "./searchable.ts";
 import { isSessionDocument } from "./session-document.ts";
 import { citeLabel, titleWithheld, type WithheldView } from "./suppressions.ts";
+import { wordCounter, type WeightedText } from "./word-counts.ts";
 
 type SearchedKind = Extract<typeof SEARCHABLE_KINDS[number], { query: "by-default" | "when-named" }>;
 export type QueryType = SearchedKind["kind"];
@@ -71,6 +72,7 @@ export interface SearchLanguage {
   terms: (question: string) => string[];
   nameWords: (name: string) => string[];
   stem: (word: string) => string;
+  startsMoved: string;
   groups: readonly (readonly string[])[];
   whole: (term: string) => boolean;
 }
@@ -152,10 +154,16 @@ function onCycle(start: string, next: ReadonlyMap<string, string>): boolean {
 }
 
 function documentTerms(note: Note): string[] {
-  const title = [...stringsOf([note.attributes.title]), ...stringsOf(note.attributes.aliases)].flatMap(queryTerms);
-  const summary = stringsOf([note.attributes.summary]).flatMap(queryTerms);
-  const other = otherFrontmatterStrings(note.attributes).flatMap(queryTerms);
-  return [...title, ...title, ...title, ...summary, ...summary, ...other, ...queryTerms(note.body)];
+  return weightedTexts(note).flatMap(({ text, times }) => { const terms = queryTerms(text); return Array.from({ length: times }, () => terms).flat(); });
+}
+
+function weightedTexts({ attributes, body }: Note): WeightedText[] {
+  const weighing = (texts: readonly string[], times: number) => texts.map((text) => ({ text, times }));
+  return [
+    ...weighing([...stringsOf([attributes.title]), ...stringsOf(attributes.aliases)], 3),
+    ...weighing(stringsOf([attributes.summary]), 2),
+    ...weighing([...otherFrontmatterStrings(attributes), body], 1),
+  ];
 }
 
 function supersededBy(note: Note): string | null {
@@ -265,7 +273,7 @@ function undouble(w: string): string {
   return /([b-df-hj-np-tv-z])\1$/.test(w) && !/(?:ll|ss|zz)$/.test(w) ? w.slice(0, -1) : w;
 }
 
-export const ENGLISH: SearchLanguage = { terms: queryTerms, nameWords: queryWords, stem, groups: VOCABULARY, whole: () => false };
+export const ENGLISH: SearchLanguage = { terms: queryTerms, nameWords: queryWords, stem, startsMoved: "", groups: VOCABULARY, whole: () => false };
 
 export interface UnresolvedSubject {
   id: string;
@@ -279,11 +287,10 @@ export interface Unresolved {
   more: number;
 }
 
-function bm25Index(docs: readonly (readonly string[])[], asked: readonly string[], exact: (term: string) => boolean, norm: (term: string) => string) {
+function bm25Index(notes: readonly Note[], asked: readonly string[], exact: (term: string) => boolean, norm: (term: string) => string, startsMoved: string) {
   const K1 = 1.5;
   const B = 0.75;
-  const n = docs.length;
-  const avg = docs.reduce((sum, terms) => sum + terms.length, 0) / (n || 1) || 1;
+  const n = notes.length;
   const raw = new Map<string, Map<number, number>>();
   const countsByTerm = new Map<string, Map<number, number> | null>();
   const countsFor = (term: string): Map<number, number> | null => {
@@ -293,13 +300,15 @@ function bm25Index(docs: readonly (readonly string[])[], asked: readonly string[
     if (counts === undefined) { counts = new Map(); raw.set(key, counts); }
     return counts;
   };
-  docs.forEach((terms, doc) => {
-    for (const term of terms) {
-      let counts = countsByTerm.get(term);
-      if (counts === undefined) { counts = countsFor(term); countsByTerm.set(term, counts); }
-      if (counts !== null) counts.set(doc, (counts.get(doc) ?? 0) + 1);
-    }
-  });
+  let doc = 0;
+  const seen = (term: string, times: number): void => {
+    let counts = countsByTerm.get(term);
+    if (counts === undefined) { counts = countsFor(term); countsByTerm.set(term, counts); }
+    if (counts !== null) counts.set(doc, (counts.get(doc) ?? 0) + times);
+  };
+  const wordsIn = wordCounter({ terms: queryTerms, stopwords: QUERY_STOPWORDS, starts: new Set([...startsMoved, ...asked.map((word) => word[0]!)]), seen });
+  const lengths = notes.map((note, index) => { doc = index; return wordsIn(weightedTexts(note)); });
+  const avg = lengths.reduce((sum, length) => sum + length, 0) / (n || 1) || 1;
   const vocab = [...raw.keys()];
   const prefixed = new Map<string, string[]>();
   const words = (term: string): string[] => {
@@ -322,14 +331,14 @@ function bm25Index(docs: readonly (readonly string[])[], asked: readonly string[
     const weights = new Float64Array(n);
     for (let i = 0; i < n; i++) {
       const f = freq[i]!;
-      if (f !== 0) weights[i] = (idf * f * (K1 + 1)) / (f + K1 * (1 - B + (B * docs[i]!.length) / avg));
+      if (f !== 0) weights[i] = (idf * f * (K1 + 1)) / (f + K1 * (1 - B + (B * lengths[i]!) / avg));
     }
     cache.set(key, weights);
     return weights;
   };
   const sum = (groups: readonly (readonly string[])[]): number[] => {
     const parts = groups.map(contribution);
-    return docs.map((_, i) => { let score = 0; for (const part of parts) { const w = part[i]!; if (w !== 0) score += w; } return score; });
+    return lengths.map((_, i) => { let score = 0; for (const part of parts) { const w = part[i]!; if (w !== 0) score += w; } return score; });
   };
   return Object.assign(sum, { idf: (group: readonly string[]): number => { contribution(group); return idfs.get(group.join("\u0000"))!; } });
 }
@@ -389,7 +398,7 @@ export function searchCandidates(
     const group = language.groups.find((words) => words.some((word) => norm(word) === own));
     return group === undefined ? [own] : [...new Set([own, ...group.map(norm)])];
   });
-  const sums = bm25Index(searched.map(documentTerms), groups.flat(), whole, norm);
+  const sums = bm25Index(searched, groups.flat(), whole, norm, language.startsMoved);
   const scores = sums(groups);
   const byId = new Map(searched.map((note) => [note.id, note]));
 

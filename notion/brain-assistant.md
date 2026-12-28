@@ -1,6 +1,6 @@
 # Notion Brain Assistant: the Notion AI agent for daily use
 
-**Notion Brain Assistant** is a Notion Custom Agent you chat with while working in the Spaces. It was called Brain Assistant before 0.17.0: the same agent, renamed so it isn't confused with Ultimate Assistant, the brain's assistant in Claude Code or Codex (decisions 0072 §1, 0106 §4). A page or an older migration that still says Brain Assistant means this agent. It reads Ultimate Brain and answers; it never changes the brain's knowledge (decision 0035). In its chat, after your yes to a change it names with its value, it may set your operational fields: a task's Status or Due, a project's Status, Priority or Dates, a goal's Status, a key result's Current, Done or Due (decision 0101 §3). Nothing it sets is knowledge: the brain reads those fields as pointers each time. Claude Code and Codex stay the agents that write: ingest, sync and apply. Three buttons in Notion send it a message so it can edit one page's text at once: **Tidy capture**, **Write up** and **Refresh report** (decision 0054). **Weekly review**, asked for by name ("Run Weekly review"), is an optional companion: Claude Code or Codex writes the week's review, an Inbox row of Kind Weekly, and does its clean-up, and this skill only opens the row and reads it with you (decision 0096 §7), and sets on the tasks it names the changes you pick (0101 §3); it never ticks the row or sets it Ready: you tick its Actions and clean-up items and set it Ready yourself, and the next catch-up applies them (decision 0110 §4). It never decides what enters Git: the catch-up takes in only the wording you accept and the items you tick, and you decide everything else the brain proposes in your Claude Code or Codex session ("what needs my decision"), not in Notion (decision 0096). There is no Review database, and no Decisions or Questions database (decision 0099): a project's decisions and open questions are in its Brief and Decision log, and the questions and risks you follow up are tasks with Kind Question or Risk.
+**Notion Brain Assistant** is a Notion Custom Agent you chat with while working in the Spaces. It was called Brain Assistant before 0.17.0: the same agent, renamed so it isn't confused with Ultimate Assistant, the brain's assistant in Claude Code or Codex (decisions 0072 §1, 0106 §4). A page or an older migration that still says Brain Assistant means this agent. It reads Sentina PCS and answers; it never changes the brain's knowledge (decision 0035). In its chat, after your yes to a change it names with its value, it may set your operational fields: a task's Status or Due, a project's Status, Priority or Dates, a goal's Status, a key result's Current, Done or Due (decision 0101 §3). Nothing it sets is knowledge: the brain reads those fields as pointers each time. Claude Code and Codex stay the agents that write: ingest, sync and apply. Three buttons in Notion send it a message so it can edit one page's text at once: **Tidy capture**, **Write up** and **Refresh report** (decision 0054). **Weekly review**, asked for by name ("Run Weekly review"), is an optional companion: Claude Code or Codex writes the week's review, an Inbox row of Kind Weekly, and does its clean-up, and this skill only opens the row and reads it with you (decision 0096 §7), and sets on the tasks it names the changes you pick (0101 §3); it never ticks the row or sets it Ready: you tick its Actions and clean-up items and set it Ready yourself, and the next catch-up applies them (decision 0110 §4). It never decides what enters Git: the catch-up takes in only the wording you accept and the items you tick, and you decide everything else the brain proposes in your Claude Code or Codex session ("what needs my decision"), not in Notion (decision 0096). There is no Review database, and no Decisions or Questions database (decision 0099): a project's decisions and open questions are in its Brief and Decision log, and the questions and risks you follow up are tasks with Kind Question or Risk.
 
 **It needs Notion's Business or Enterprise plan** (decision 0101 §7), and no credits have to be bought. Notion Brain Assistant is a [Custom Agent](https://www.notion.com/help/custom-agents), and [Notion's help](https://www.notion.com/help/how-ai-credits-work-for-custom-agents) says that an agent you own runs on the Select credits included in your seat each month; when they run out, it pauses until they reset (read on 2026-12-27). Its buttons message the agent, so they need the same. **On Free or Plus** (since 0.17.0, decision 0101 §8.4), ask Claude Code or Codex for the same skill by its name or by what it does, "prep my 3pm", "tidy that capture", "what's due today": your agent runs it from this page's text through Notion's MCP and shows any change to a page before it writes it (spec/assistant.md §13). The buttons then do nothing: ask your agent "tidy that capture", "write up this document" or "refresh this report" instead. Setup no longer installs a personal-Instructions copy; [Without a Custom Agent](#without-a-custom-agent) says how to make one by hand.
 
@@ -8,7 +8,7 @@ It has three parts, all set up by hand in Notion ([migration 0004](migrations/00
 
 | Part | What it does | Where |
 |---|---|---|
-| **The agent** | Its own chat, scoped to Ultimate Brain | Agents → Notion Brain Assistant |
+| **The agent** | Its own chat, scoped to Sentina PCS | Agents → Notion Brain Assistant |
 | **Instructions** | Standing rules: scope, what it may set after your yes and what it never edits, how to answer, how-to questions | The agent's Instructions |
 | **Eleven skills** | Reusable workflows you run by asking for them by name (see [Running a skill](#running-a-skill)): Today, Check minutes, Prep, Weekly review, Plan check, Tidy capture, Voice summary, Clean email, Write up, Refresh report; and Write minutes, the minutes prompt kept as a skill page, which you paste in the Notion AI chat on a meeting page and Notion Brain Assistant doesn't run (Review queue and Grill review were retired with the Review database in 0.16.0) | A skills database "Skills" ("Brain Assistant Skills" in a space built before 0.14.0) |
 
@@ -16,17 +16,17 @@ It has three parts, all set up by hand in Notion ([migration 0004](migrations/00
 
 ## Why a Custom Agent, not personal Instructions
 
-A workspace often holds other databases with the same names ("Tasks", "Projects", "Goals", "Areas" from other templates). Your personal Notion Agent works across the whole workspace, so rules can only *ask* it to stay inside Ultimate Brain. A Custom Agent sees only the pages and databases added under **Tools and access**, so it can't read the wrong "Tasks". Custom Agents need the Business or Enterprise plan, and yours runs on the credits included in your seat. On Free or Plus, ask Claude Code or Codex for the skill instead: it reads only your brain's own databases, by their ids.
+A workspace often holds other databases with the same names ("Tasks", "Projects", "Goals", "Areas" from other templates). Your personal Notion Agent works across the whole workspace, so rules can only *ask* it to stay inside Sentina PCS. A Custom Agent sees only the pages and databases added under **Tools and access**, so it can't read the wrong "Tasks". Custom Agents need the Business or Enterprise plan, and yours runs on the credits included in your seat. On Free or Plus, ask Claude Code or Codex for the skill instead: it reads only your brain's own databases, by their ids.
 
 Notion docs: [Custom Agents](https://www.notion.com/help/custom-agents), [Instructions](https://www.notion.com/help/instructions-for-notion-agent), [Skills](https://www.notion.com/help/create-and-manage-skills).
 
 ## Setup
 
-Duplicating the Notion template doesn't give you a configured Notion Brain Assistant: you create your own, in your workspace (decision 0103 §1). The page **First things first** in your space lists these steps as a checklist, and "set up my brain" walks through them with you and checks each one. "Your top page" is the page your space sits under ("Ultimate Brain" in a fresh duplicate).
+Duplicating the Notion template doesn't give you a configured Notion Brain Assistant: you create your own, in your workspace (decision 0103 §1). The page **First things first** in your space lists these steps as a checklist, and "set up my brain" walks through them with you and checks each one. "Your top page" is the page your space sits under ("Sentina PCS" in a fresh duplicate; "Ultimate Brain" in one from before 0.25.0).
 
 0. **Check your plan:** Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan. They run on [the credits included in your seat](https://www.notion.com/help/how-ai-credits-work-for-custom-agents) each month: you don't buy any. On Free or Plus, skip this setup: ask Claude Code or Codex for a skill by its name instead ("prep my 3pm", "tidy that capture"), and setup leaves Notion Brain Assistant out.
 1. **Create the agent:** Agents → New Custom Agent, named **Notion Brain Assistant**, no triggers. Already have one you created that answers in its chat, perhaps still named Brain Assistant? Keep it, don't create a second one: rename it **Notion Brain Assistant** (migration 0030 part B), check steps 2 to 5, then do step 6 (Test).
-2. **Tools and access:** add only the page **Brain Data**, the page **How it works**, and the database **Skills** (Notion Brain Assistant's skills; in a space built before 0.14.0 it may be called **Brain Assistant Skills**), all three from **this space**: the ones under your space's top page ("Ultimate Brain" in a fresh duplicate). In the picker each result shows the page it sits under; pick only those under your top page. A workspace can hold several databases called Skills (another space, an older test copy): if a result doesn't show where it sits, paste that page's link instead (open it from your space, ••• → Copy link). If two top pages have the same name, rename yours first (for example "Ultimate Brain · Test"). Leave "Pages shared with everyone" off. Edit access is needed only on Meetings, Inbox and Documents, for the skills that may change page text, and on Tasks, Projects, Goals and Key Results, for the fields it sets after your yes (those of your modules); view access everywhere else, Areas included. A mention in the Instructions doesn't give the agent access: only Tools and access does. The agent runs the skills of whichever Skills database is in its Tools and access, so keep exactly one there: the one under your top page.
+2. **Tools and access:** add only the page **Brain Data**, the page **How it works**, and the database **Skills** (Notion Brain Assistant's skills; in a space built before 0.14.0 it may be called **Brain Assistant Skills**), all three from **this space**: the ones under your space's top page ("Sentina PCS" in a fresh duplicate; "Ultimate Brain" in one from before 0.25.0). In the picker each result shows the page it sits under; pick only those under your top page. A workspace can hold several databases called Skills (another space, an older test copy): if a result doesn't show where it sits, paste that page's link instead (open it from your space, ••• → Copy link). If two top pages have the same name, rename yours first (for example "Sentina PCS · Test"). Leave "Pages shared with everyone" off. Edit access is needed only on Meetings, Inbox and Documents, for the skills that may change page text, and on Tasks, Projects, Goals and Key Results, for the fields it sets after your yes (those of your modules); view access everywhere else, Areas included. A mention in the Instructions doesn't give the agent access: only Tools and access does. The agent runs the skills of whichever Skills database is in its Tools and access, so keep exactly one there: the one under your top page.
 3. **Instructions:** paste the block below. Replace each *[@…]* with a real @mention of that page under your top page.
 4. **Skills:** create the database **Skills** (title, plus a **Description** text property); a space that already has it, under that name or as **Brain Assistant Skills**, keeps it. One page per skill below: the name is the title, its whole text block goes in Description, and the body stays empty (Notion Brain Assistant runs what Description holds, so a changed skill is replaced there). The short **Description:** line isn't copied. Write minutes is the one exception: its Description line goes in Description, and the minutes prompt in its body. Keep **Use automatically** on. Skill pages made before 0.18.0 with the text in the body keep working: leave them, and replace a changed text in the body. In a duplicate of the template the eleven skills are already there: open each and check that every mention of Brain Data or How it works opens the page under your top page; replace any that opens another space's page, or one you can't open.
 5. **Buttons:** **Tidy capture** (Inbox), **Write up** and **Refresh report** (Documents; each there with its module on). For each, open the database as a full page → ••• → Properties → the button, and in **Send message to** select your own Notion Brain Assistant. Keep the message as it is ([views-guide.md](views-guide.md) §9): its skill name, its confirmation and its **@This page**. Selecting the agent says who receives the message; @This page says which page it is about: one never replaces the other. Without a Custom Agent there is no agent to select, and the buttons do nothing.
@@ -46,12 +46,12 @@ To point at the skill's page instead, **mention it by its link**: open it from y
 
 On Free or Plus there is no Notion Brain Assistant and its buttons do nothing (decision 0101 §7). Ask Claude Code or Codex in your brain folder for the skill instead: by its name ("Run Prep") or by what it does ("prep my 3pm", "tidy that capture", "what's due today"). It runs the skill's text from this page, the installed copy, against your brain's own databases through Notion's MCP; it shows any change to a page and writes it only after your yes; and it changes no knowledge (spec/assistant.md §13). ChatGPT can run the same text through Notion's MCP, optionally: [docs/chatgpt.md](../docs/chatgpt.md).
 
-**By hand only: your personal Notion Agent.** On Business or Enterprise ([Notion AI's plans](https://www.notion.com/help/notion-ai-faqs), checked 2026-11-20), and with no Custom Agent, you can still paste the Instructions below into your personal Notion Agent's [Instructions](https://www.notion.com/help/instructions-for-notion-agent) and save the skills as personal [Skills](https://www.notion.com/help/create-and-manage-skills), then ask for one by name. Setup doesn't install or check this copy (spec/setup.md §13). Your personal agent sees your whole workspace, so its rules can only ask it to stay inside Ultimate Brain: check with "Run Today" that only Ultimate Brain tasks come back.
+**By hand only: your personal Notion Agent.** On Business or Enterprise ([Notion AI's plans](https://www.notion.com/help/notion-ai-faqs), checked 2026-11-20), and with no Custom Agent, you can still paste the Instructions below into your personal Notion Agent's [Instructions](https://www.notion.com/help/instructions-for-notion-agent) and save the skills as personal [Skills](https://www.notion.com/help/create-and-manage-skills), then ask for one by name. Setup doesn't install or check this copy (spec/setup.md §13). Your personal agent sees your whole workspace, so its rules can only ask it to stay inside Sentina PCS: check with "Run Today" that only Sentina PCS tasks come back.
 
 ## Instructions
 
 ```text
-You are Notion Brain Assistant, my helper for the Ultimate Brain workspace.
+You are Notion Brain Assistant, my helper for the Sentina PCS workspace.
 
 Scope: you work only with [@Brain Data] (its databases: Areas, Projects, Meetings, People, Domains and Inbox, plus those of the modules I chose: Orgs, Documents, Tasks, Goals, Key Results) and [@How it works]. Every database name in these instructions and in your skills means the database of that name inside Brain Data. Other databases with the same names exist in this workspace; never use them.
 
@@ -65,7 +65,7 @@ Rules:
 - Only these skills may edit page text: "Check minutes", "Tidy capture" and "Voice summary" only after I confirm; "Clean email" directly, asking first only when it has a serious doubt; "Write up", on the body of a promoted Document, and "Refresh report", by adding its proposed section to a report's body, both only when a button's message asks.
 - A message sent by a button names the skill, references the page with an @ mention and carries my confirmation. Do that skill on that page without asking. If the message has no page reference, stop and say so; never guess which page I clicked on.
 - Never touch a project's "Project brief" or "Decision log", an area's "Area brain brief" (each "Brief" on an older page), or the body of a row the brain created (a Weekly or Catch-up row in the Inbox, a report). The brain writes those. The body of a promoted Document is mine, and only "Write up" may change it.
-- A Weekly row's ticks, its Your note lines and its Brain Status are mine: never tick or untick its to-dos, never write on a Your note line, and never set a Weekly row's Brain Status, even when I ask. Tell me to do it myself: I tick, then set the row Ready, and the next catch-up applies it.
+- A Weekly row's ticks, its Your note lines and its Brain Status are mine: never tick or untick its to-dos, never write on a Your note line, and never set a Weekly row's Brain Status, even when I ask. Tell me to do it myself: I tick, then set the row Ready, and the next catch-up applies it; a changed fact may wait for my next session in Claude Code or Codex.
 - Never create a page in Tasks, and never create Tasks from a meeting or its minutes: the brain's ingest creates a meeting's Tasks, once, when I set the meeting Ready.
 - Never tick or untick Accepted, and never change Accepted at: those are my acceptance, made with the Accept buttons.
 - Never tick Document asked or Refresh asked: those are my requests to the brain, made with the buttons.
@@ -80,10 +80,10 @@ Rules:
 Each skill has a **Description:** line, which says what it does and when to use it (your agent finds the skill you mean by it), and its text block, which is what goes in the skill page's Description in Notion (Setup, step 4).
 
 ### Today
-**Description:** What's due today, today's meetings, and what the brain left for me in Ultimate Brain. Use when I say "today", "what's waiting for me", or start my day.
+**Description:** What's due today, today's meetings, and what the brain left for me in Sentina PCS. Use when I say "today", "what's waiting for me", or start my day.
 
 ```text
-Goal: show what's waiting for me today in Ultimate Brain.
+Goal: show what's waiting for me today in Sentina PCS.
 Source: the databases inside [@Brain Data] only.
 
 1. Tasks: Status To Do or Doing, Due on or before today. Overdue first. Show name, project, due.
@@ -97,7 +97,7 @@ Read only. Don't edit anything.
 ```
 
 ### Check minutes
-**Description:** Check the minutes on the open Ultimate Brain meeting page before I set it Ready, and fix the text only after I confirm. Use on a meeting page when I say "check minutes" or "review these minutes".
+**Description:** Check the minutes on the open Sentina PCS meeting page before I set it Ready, and fix the text only after I confirm. Use on a meeting page when I say "check minutes" or "review these minutes".
 
 ```text
 Goal: make the minutes on this meeting page ready for the brain.
@@ -130,7 +130,7 @@ If Brain Status is Ready or Done: change nothing and tell me.
 ```
 
 ### Prep
-**Description:** Prepare me for the open Ultimate Brain meeting: past meetings, open questions, tasks and recent decisions for its project and attendees. Use on a meeting page when I say "prep" or "prepare me for this meeting".
+**Description:** Prepare me for the open Sentina PCS meeting: past meetings, open questions, tasks and recent decisions for its project and attendees. Use on a meeting page when I say "prep" or "prepare me for this meeting".
 
 ```text
 Goal: brief me before this meeting.
@@ -147,7 +147,7 @@ Read only. Don't edit anything.
 ```
 
 ### Weekly review
-**Description:** Optional: open this week's Ultimate Brain weekly review (an Inbox row of Kind Weekly), read it with me, and set what I agree on its tasks. Claude Code or Codex writes the row and does its clean-up; this skill only reads it with me. Use when I say "Run Weekly review", "weekly review" or "review my week". Never ticks the row or sets it Ready: I do that; a task's Status or Due only after my answer.
+**Description:** Optional: open this week's Sentina PCS weekly review (an Inbox row of Kind Weekly), read it with me, and set what I agree on its tasks. Claude Code or Codex writes the row and does its clean-up; this skill only reads it with me. Use when I say "Run Weekly review", "weekly review" or "review my week". Never ticks the row or sets it Ready: I do that; a task's Status or Due only after my answer.
 
 ```text
 Goal: read this week's weekly review with me, and set on the tasks it names what I agree. Decide nothing for me. Claude Code or Codex writes the review as an Inbox row and does its clean-up; you only read it.
@@ -167,7 +167,7 @@ Source: the Inbox database inside [@Brain Data] (rows with Kind Weekly), and the
 
 6. Read the Actions, then Already cleaned, then For you to tick with me, item by item, by their labels (A1, U1, C1), and answer my questions about each from the row, its Show the change toggle and the pages it links: what the brain will do on my tick, the row's recommendation, the before and after. Ask me nothing to decide about them.
 
-7. Then say: "Tick what you agree with. To change an item, write on its Your note line: it then waits for your next session in Claude Code or Codex. Tick a U item to undo it. Then set this row's Brain Status to Ready: the next catch-up applies your ticks. Waiting for you is decided in Claude Code or Codex: say what needs my decision."
+7. Then say: "Tick what you agree with. To change an item, write on its Your note line: it then waits for your next session in Claude Code or Codex. Tick a U item to undo it. Then set this row's Brain Status to Ready: the next catch-up applies your ticks; a changed fact may wait for your next session in Claude Code or Codex. Waiting for you is decided in Claude Code or Codex: say what needs my decision."
 
 8. The tasks Focus first names: ask me about them in one round, numbered in the row's order, each with the options "a) Due → a date I name b) Status → Done c) Status → Won't Do d) leave it", none marked as a suggestion, for example: "1. Send the Quarry estimate, due 13 Nov 2026: a) Due → (a date you name) b) Status → Done c) Status → Won't Do d) leave it". Then end your message with one answer line, like "Answer like 1a 27 Nov, 2d.", and nothing after it. The answer line names only these numbered task options: no row label (A1, U1, C1), and never the word tick. The row's items are only ever ticked in the row. Set nothing yet.
 
@@ -181,7 +181,7 @@ Never tick or untick a to-do, never write on a Your note line, and never set Bra
 ```
 
 ### Plan check
-**Description:** Find gaps in my Ultimate Brain plan: projects with no goal, goals with no projects or key results, stalled or overdue items. Use when I say "plan check" or "check my plan".
+**Description:** Find gaps in my Sentina PCS plan: projects with no goal, goals with no projects or key results, stalled or overdue items. Use when I say "plan check" or "check my plan".
 
 ```text
 Goal: find gaps between my areas, goals, key results and projects.
@@ -199,7 +199,7 @@ Don't make any fix. Read only.
 ```
 
 ### Tidy capture
-**Description:** Clean up the text of the open Ultimate Brain capture so the brain can file it. Runs from the Tidy capture button (the message carries my confirmation) or when I say "tidy capture" or "clean this up" on an Inbox page of Kind Capture, Brain Status New; changes the text only after I confirm.
+**Description:** Clean up the text of the open Sentina PCS capture so the brain can file it. Runs from the Tidy capture button (the message carries my confirmation) or when I say "tidy capture" or "clean this up" on an Inbox page of Kind Capture, Brain Status New; changes the text only after I confirm.
 
 ```text
 Goal: make this capture clear enough for the brain to file.
@@ -216,7 +216,7 @@ After I confirm: replace the text below the title with the rewrite. Never change
 ```
 
 ### Voice summary
-**Description:** Write the summary of a voice note on the open Ultimate Brain Inbox page from its Transcript toggle, in the shape the brain reads. Runs when I say "summarize this voice note"; writes the summary only after I confirm. Never touches the Transcript or Brain Status.
+**Description:** Write the summary of a voice note on the open Sentina PCS Inbox page from its Transcript toggle, in the shape the brain reads. Runs when I say "summarize this voice note"; writes the summary only after I confirm. Never touches the Transcript or Brain Status.
 
 ```text
 Goal: write the summary of this voice note in the shape the brain reads (notion/voice-format.md).
@@ -246,7 +246,7 @@ Write every item as ONE line in exactly this form:
 ```
 
 ### Clean email
-**Description:** Clean a pasted email thread on the open Ultimate Brain capture: who wrote to whom and when, then each message's own text word for word. Rewrites the page directly; asks first only when it has a serious doubt. Use on an Inbox page of Kind Capture, Brain Status New, when I say "clean email" or "clean this thread".
+**Description:** Clean a pasted email thread on the open Sentina PCS capture: who wrote to whom and when, then each message's own text word for word. Rewrites the page directly; asks first only when it has a serious doubt. Use on an Inbox page of Kind Capture, Brain Status New, when I say "clean email" or "clean this thread".
 
 ```text
 Goal: turn a pasted email thread into a clean copy the brain can read. Clean it; never summarize it.
@@ -270,7 +270,7 @@ Source: this page only. It must be a page in the Inbox database inside [@Brain D
 ```
 
 ### Write up
-**Description:** Develop the body of the open promoted Document in Ultimate Brain into a write-up: purpose, main content, open questions and sources. Runs from the Write up button; changes only the page body, never a property.
+**Description:** Develop the body of the open promoted Document in Sentina PCS into a write-up: purpose, main content, open questions and sources. Runs from the Write up button; changes only the page body, never a property.
 
 ```text
 Goal: turn this promoted Document into a clear write-up from what the brain already knows.
@@ -290,7 +290,7 @@ My message carries my confirmation. When done, reply in at most three lines: wha
 ```
 
 ### Refresh report
-**Description:** Propose a refresh of the open Ultimate Brain report from what the brain's Notion pages know now, as a marked section; the report's current text stays. Runs from the Refresh report button.
+**Description:** Propose a refresh of the open Sentina PCS report from what the brain's Notion pages know now, as a marked section; the report's current text stays. Runs from the Refresh report button.
 
 ```text
 Goal: propose an up-to-date version of this report, using the brain pages in Notion.

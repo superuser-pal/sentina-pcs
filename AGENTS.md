@@ -1,4 +1,4 @@
-# Ultimate Brain
+# Sentina PCS
 
 > **Setting up a brain for a user?** Don't clone or build this repository, and don't run its tests: follow the README's [Start here](README.md#start-here), whose text installs the published version. The rest of this file is for developing the product.
 

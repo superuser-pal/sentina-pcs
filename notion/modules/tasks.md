@@ -31,15 +31,15 @@ Use the Task Progress and Due formulas in [Prompt 4](../prompts/04-formula-rollu
 ### 3 · Pages and views
 
 **Notion AI**:
-1. On **Ultimate Brain**, create a page "Tasks" right after "First things first". Then, on that page, paste [Prompt 7g](../prompts/07g-tasks.md). On **Sort**: the `[Tasks]` line of [Prompt 7i](../prompts/07i-sort.md) (the tab "Tasks", last).
-2. On **Home** (the top page "Ultimate Brain" from 0.20.0): [Prompt 7a](../prompts/07a-home.md)'s `[Tasks]` lines only (the New task button, the "Tasks" tab and "Due" in the Areas tab), with "Add only these. Don't change anything else."
+1. On your top page (**Sentina PCS**, or the name it has), create a page "Tasks" right after "First things first". Then, on that page, paste [Prompt 7g](../prompts/07g-tasks.md). On **Sort**: the `[Tasks]` line of [Prompt 7i](../prompts/07i-sort.md) (the tab "Tasks", last).
+2. On **Home** (your top page from 0.20.0): [Prompt 7a](../prompts/07a-home.md)'s `[Tasks]` lines only (the New task button, the "Tasks" tab and "Due" in the Areas tab), with "Add only these. Don't change anything else."
 3. On each template in turn: the `[Tasks]` lines of [Prompt 6](../prompts/06-templates.md) for Areas (the button "New task" and the tab "Tasks"), Projects (the tab "Tasks") and Meetings (the toggle "Tasks"), with "Add only these. Don't change anything else."
 
 **By hand:**
 1. **Tasks → Keep:** open Tasks as a full page → `•••` → Properties → **New property** → **Button**, named "Keep", with the label "Keep as document". Action **Edit property** on **This page**: Document asked → checked. Nothing else. On your own tasks database, only if you said yes to it at the mapping.
 2. **Page layout** (open any task → **Customize layout**): pin Alert first in the heading, then Keep, Status, Due and Kind; Document asked at the top of the property group, then Countdown, and People after Factory ([views-guide.md](../views-guide.md) §9).
 3. With the Domains module on: Domain after Area in the Tasks layout (hide it with Domains off), and the Tasks views of the Domains page template ([views-guide.md](../views-guide.md) §9a). With Factories on: its board and layout ([factories.md](factories.md), steps 5 and 6).
-4. Add Tasks to the Tier 1 navigation on System ([Prompt 8](../prompts/08-navigation.md)), if you use it.
+4. Add Tasks to the menu: a page in Spaces with Section Work and Order 10 ([views-guide.md](../views-guide.md) §10), or a link in the menu of a space from before 0.25.0. If its row is there and hidden, untick Hidden.
 
 ### Verify
 - [ ] `brain modules` shows `tasks` on with nothing missing; `brain status` shows `tasks_database: true`.
@@ -50,4 +50,4 @@ Use the Task Progress and Due formulas in [Prompt 4](../prompts/04-formula-rollu
 
 ## Turning it off
 
-The brain stops creating tasks and lists action items in its report instead; nothing is tracked, and a question you would follow up stays in its project's Brief. Your tasks stay where they are. You may hide: the Tasks page and its navigation link, Home's Tasks tab and "Due" in its Areas tab, and the Tasks tab or views on area, project and meeting pages.
+The brain stops creating tasks and lists action items in its report instead; nothing is tracked, and a question you would follow up stays in its project's Brief. Your tasks stay where they are. You may hide: the Tasks page in the menu (tick **Hidden** on its row in Spaces, never delete the row: it is the page; or take out its link in an older menu), Home's Tasks tab and "Due" in its Areas tab, and the Tasks tab or views on area, project and meeting pages.

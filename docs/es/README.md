@@ -108,7 +108,7 @@ Cuando algo salga mal, dile a tu agente «reporta este problema». Te muestra un
 **Con npm,** que es también la forma de instalarlo en Linux. Necesitas Node 22.6 o posterior, Git con tu nombre y tu correo puestos, [`gh`, la herramienta de GitHub](https://cli.github.com), [MarkItDown](../setup.md#markitdown-is-missing-markitdown-missing), y Claude Code o Codex:
 
 ```sh
-npm install -g ultimate-brain
+npm install -g sentina-pcs
 brain init ~/Brain --set-default
 cd ~/Brain
 claude

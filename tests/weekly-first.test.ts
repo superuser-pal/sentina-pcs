@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
-import { writeFile } from "node:fs/promises";
+import { cp, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test, type TestContext } from "node:test";
 
 import { area, areaRow, note, project, projectRow, snapshot, task, world, type NoteSpec } from "./assistant-world.ts";
+import { agreeAllNotes } from "./helpers.ts";
 import { brain } from "./pull-fixture.ts";
-import { configure, decide, homeOf, plan, proposalFiles, readText, runWeek, tree, weeklyLines, withDatabases } from "./weekly-world.ts";
+import { configure, decide, homeOf, plan, proposalFiles, readText, record, runWeek, select, tree, weeklyLines, withDatabases } from "./weekly-world.ts";
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
-import { movedBody, oneAction, type Finish, type Row, type RowLine } from "../src/lib/weekly-record.ts";
+import { buildRow, movedBody, oneAction, type Finish, type Row, type RowLine } from "../src/lib/weekly-record.ts";
 import { inLanguage } from "../src/text/language.ts";
 
 const NOW = "2026-11-09T08:00:00Z";
@@ -111,11 +113,45 @@ test("a quiet first week writes one row that says so and proposes nothing; its r
 });
 
 test("a quiet first week says when the tasks weren't read, and in Spanish", async (context) => {
-  const root = await world(context, []);
-  await configure(root, (config) => { config.settings = { ...config.settings, language: "es" }; });
+  const root = await world(context, [lena]);
+  await configure(root, (config) => { config.settings = { ...config.settings, language: "es", cleanup: { auto: "off" } }; });
   const prose = () => ({ in_short: "Nada nuevo en tus notas esta semana.", highlights: ["- Nada nuevo esta semana."], focus_first: ["- No hay trabajo atrasado, sin movimiento ni bloqueado."] });
   await recorded(root, { as_of: NOW, notion: "unreachable", repos: [] }, NOW, { publish: false, prose });
-  assert.deepEqual(yourWeek(await readText(root, REPORT)).slice(0, 3), ["**Una primera semana tranquila:** todavía no hay nada que mostrar de tus notas. No se leyeron tus tareas.", "", "**Una acción para ti:** nada esta semana."]);
+  const lines = yourWeek(await readText(root, REPORT));
+  assert.equal(lines[0], "**Una primera semana tranquila:** todavía no hay nada que mostrar de tus notas. No se leyeron tus tareas.");
+  assert.match(lines[2]!, /^\*\*Una acción para ti:\*\* C1 · .+\. Hazla ahora: di \*haz C1 de mi revisión semanal\* en Claude Code o Codex\.$/, "no row to tick: the action is done in the session");
+});
+
+test("a quiet week with Notion unread writes no report and no state, so the next run is still the first review and has its row", async (context) => {
+  const root = await world(context, []);
+  await configure(root, (config) => { withDatabases(config); config.notion.databases.inbox = INBOX; config.settings = { ...config.settings, publish: "auto" }; });
+  const before = await tree(root);
+  const away = await plan(root, { as_of: NOW, notion: "unreachable", repos: [] }, NOW);
+  assert.deepEqual([away.summary.quiet, away.summary.failure_alone, away.json.data.failure_alone], [false, true, true]);
+  const { input_hash } = away.json.data;
+  const selected = await select(root, { input_hash, judged: { clusters: [], findings: [], corrections: [] } }, NOW);
+  assert.match(selected.json.error.details[0].pointer, /failure_alone/);
+  const selection = { week: "2026-W46", input_hash, items: [], queued: [], counts: { actions: 0, doubtful: 0, cleaned: 0, targets: 0, queued: 0 }, earlier_open: 0, omitted: { clusters: [], correction_targets: 0, why: { cap: 0, time: 0, money: 0 } }, coverage: "complete", corrections: [] };
+  const { input_hash: _hash, ...rest } = { input_hash, proposals: [], in_short: "Nothing new.", highlights: ["- Nothing new this week."], focus_first: ["- No overdue, stalled or blocked work."], cleaned: [], mode: "unattended", publish: false, failures: ["Notion unreachable"], notes_read: 0, seconds: 1 };
+  const refused = await record(root, { ...rest, plan: away.json.data, selection }, NOW);
+  assert.ok(refused.json.error.details.some((detail: { pointer: string }) => detail.pointer === "/plan/failure_alone"), refused.stdout);
+  assert.deepEqual(await tree(root), before, "nothing written");
+
+  const back = await recorded(root, snapshot({ as_of: LATER }), LATER);
+  assert.equal(back.plan.json.data.window.first, true);
+  assert.equal("failure_alone" in back.plan.json.data, false);
+  const { items } = (await brain(["sync", "render", "--ids", back.record!.json.data.id, "--brain", root, "--now", LATER, "--json"], homeOf(root))).json.data;
+  assert.equal(items[0].action, "create");
+  const kept = await tree(root);
+  assert.equal((await plan(root, { as_of: NEXT, notion: "unreachable", repos: [] }, NEXT)).json.data.failure_alone, true, "in a later week too");
+  assert.deepEqual(await tree(root), kept);
+});
+
+test("an action is done in the session, and no tick is asked for, when the row isn't published", async (context) => {
+  const root = await weekOld(context, [launch, lena]);
+  await recorded(root, live(), NOW, { publish: false });
+  const line = yourWeek(await readText(root, REPORT))[2]!;
+  assert.match(line, /^\*\*One action for you:\*\* C1 · .+\. Do it now: say \*do C1 of my weekly review\* in Claude Code or Codex\.$/);
 });
 
 test("a yes in the session applies the one action, and the row is Done when it is published again; the next review has no opening", async (context) => {
@@ -137,12 +173,112 @@ test("a yes in the session applies the one action, and the row is Done when it i
   assert.deepEqual([decided.status, decided.decision.decided_by], ["applied", "chat"]);
   const again = await command(root, ["sync", "render", "--ids", id, "--row-state"], { page: PAGE, items: [{ label: "C1", ticked: false, note: "" }] }, LATER);
   assert.deepEqual(again.items[0].properties["Brain Status"], { type: "select", value: "Done" });
+  assert.match(actionLine(first.body), / · .+\. In Notion, tick it below/);
+  const shown = written(first.body, again.items[0]);
+  assert.match(actionLine(shown), /^\*\*One action for you:\*\* C1 · .+\. Done\.$/);
+  assert.doesNotMatch(shown, /tick it below|do C1 of my weekly review/);
 
   await writeFile(join(root, "knowledge/decisions/dec-7t3x9m5n.md"), "---\nid: dec-7t3x9m5n\ntype: decision\ntitle: Hire a tester\nsummary: Synthetic.\nlifecycle: reviewed\ndate: 2026-11-12\ncreated: 2026-11-12\nupdated: 2026-11-12\n---\n");
   await recorded(root, live(NEXT), NEXT);
   const second = yourWeek(await readText(root, "reports/2026-11-16-weekly-review.md"));
   assert.match(second[0]!, /^\*\*In short:\*\* /);
   assert.ok(second.some((line) => line.startsWith("- **Decided:** Hire a tester")), second.join("\n"));
+});
+
+const TYPED = "Ask Lena about the venue before Friday";
+const actionLine = (body: string) => body.split("\n").find((text) => /^\*\*(?:One action for you|Una acción para ti):\*\*/.test(text))!;
+const written = (page: string, item: { body: string | null; opening?: { old: string; new: string } }): string => {
+  if (item.body !== null) return item.body;
+  if (item.opening === undefined) return page;
+  assert.equal(page.split(item.opening.old).length, 2, "the text to replace is on the page once");
+  return page.replace(item.opening.old, item.opening.new);
+};
+
+async function published(root: string, options: Parameters<typeof runWeek>[3] = {}, snap: unknown = live()) {
+  const week = await recorded(root, snap, NOW, options);
+  const id = week.record!.json.data.id as string;
+  const { items } = (await brain(["sync", "render", "--ids", id, "--brain", root, "--now", NOW, "--json"], homeOf(root))).json.data;
+  await command(root, ["sync", "record", "--input"], { records: [{ id, notion: PAGE, synced_at: NOW, published: items[0].published }] }, NOW);
+  const page = (items[0].body as string).replace(/^(\*\*(?:One action for you|Una acción para ti):\*\*.*)$/m, `${TYPED}\n$1`).replace(/^(## (?:Clean-up|Limpieza))$/m, `$1\n${TYPED}`);
+  assert.equal(page.split(TYPED).length, 3);
+  const label = / ([AC]\d+) · /.exec(actionLine(page))![1]!;
+  const again = async (at = LATER) => (await command(root, ["sync", "render", "--ids", id, "--row-state"], { page: PAGE, items: [{ label, ticked: false, note: "" }] }, at)).items;
+  const record = (item: { published: unknown }) => command(root, ["sync", "record", "--input"], { records: [{ id, notion: PAGE, synced_at: LATER, published: item.published }] }, LATER);
+  return { id, page, again, record };
+}
+
+for (const [language, action, ending] of [["en", "approve", "Done."], ["en", "reject", "Settled, with nothing changed."], ["es", "approve", "Hecha."], ["es", "reject", "Decidida, sin cambios."]] as const) {
+  test(`what a person typed on the week's row stays when its action is settled, and only the opening line changes (CC-746): ${language}, ${action}`, async (context) => {
+    const root = await weekOld(context, [launch, lena], language);
+    const prose = language === "es" ? () => ({ in_short: "Nada nuevo en tus notas esta semana.", highlights: ["- Nada nuevo esta semana."], focus_first: ["- No hay trabajo atrasado, sin movimiento ni bloqueado."] }) : undefined;
+    const { page, again, record } = await published(root, prose === undefined ? {} : { prose });
+    const proposal = parseFrontmatter(await readText(root, `_proposals/${(await proposalFiles(root))[0]}`)).attributes.id as string;
+    assert.equal((await decide(root, proposal, action, LATER)).code, 0);
+    const linked = join(root, `knowledge/decisions/${LAUNCH}.md`);
+    await writeFile(linked, (await readText(root, `knowledge/decisions/${LAUNCH}.md`)).replace("type: decision\n", "type: decision\nnotion: d0000000-0000-4000-8000-000000000001\n"));
+
+    const [item] = await again();
+    assert.equal(item.body, null);
+    assert.equal(item.properties["Brain Status"].value, "Done");
+    const after = written(page, item);
+    assert.ok(actionLine(after).endsWith(`. ${ending}`), actionLine(after));
+    const others = (text: string) => text.split("\n").filter((line) => line !== actionLine(text));
+    assert.deepEqual(others(after), others(page));
+
+    await record(item);
+    assert.deepEqual(await again(), [], "the line is sent once");
+  });
+}
+
+for (const language of ["en", "es"] as const) for (const decision of ["approve", "reject"] as const) test(`a row and a ledger that 0.24.0 wrote keep what was typed on the row, before and after an item is settled (CC-746): ${language}, ${decision}`, async (context) => {
+  const root = await weekOld(context, [launch, lena], language);
+  const fixture = join(dirname(fileURLToPath(import.meta.url)), "fixtures/weekly-row-0.24.0", language);
+  for (const part of ["reports", "_weekly", "_proposals"]) await cp(join(fixture, part), join(root, part), { recursive: true });
+  await agreeAllNotes(root);
+  const report = await readText(root, REPORT);
+  const id = /^id: (vw-\S+)/m.exec(report)![1]!;
+  assert.doesNotMatch(report, /@row_text/, "0.24.0 kept no record of the report's text");
+  const page = `${await readFile(join(fixture, "page.md"), "utf8")}\n${TYPED}`.replace(/^## .+$/m, `$&\n${TYPED}`);
+  const publish = async () => (await command(root, ["sync", "render", "--ids", id, "--row-state"], { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }] }, LATER)).items;
+
+  assert.equal((await plan(root, live(LATER), LATER)).json.data.quiet, true, "the same week with nothing new writes nothing after the upgrade");
+  assert.deepEqual(await publish(), [], "nothing to send right after the upgrade");
+
+  const proposal = parseFrontmatter(await readText(root, `_proposals/${(await proposalFiles(root))[0]}`)).attributes.id as string;
+  const settled = await decide(root, proposal, decision, LATER);
+  assert.equal(settled.code, 0, settled.stdout);
+  const [item] = await publish();
+  assert.deepEqual([item.body, item.opening, item.properties["Brain Status"].value], [null, undefined, "Done"]);
+  assert.equal(written(page, item), page);
+
+  await command(root, ["sync", "record", "--input"], { records: [{ id, notion: PAGE, synced_at: LATER, published: item.published }] }, LATER);
+  assert.deepEqual(await publish(), [], "and nothing at the publish after that");
+});
+
+test("an answered question settles the opening line too, and nothing else of the row (CC-746)", async (context) => {
+  const question = note({ id: "que-8d2k4m6p", type: "question", title: "Will Acme sign by 12 Nov?", path: "knowledge/questions/que-8d2k4m6p.md", kind: "question", task: "c0000000-0000-4000-8000-000000000051" });
+  const root = await weekOld(context, [launch, question]);
+  const { page, again } = await published(root, {}, live(NOW, { tasks: [SKETCH, task(51, "Will Acme sign by 12 Nov?", { due: "2026-11-12", kind: "Question", check: "ask Sam for the signed copy" } as never)] }));
+  assert.match(actionLine(page), / A1 · Did this happen by 12 Nov\? .+ Answer it now: say \*do A1 of my weekly review\*/);
+  assert.deepEqual((await again()).map(({ body, opening }: { body: unknown; opening: unknown }) => [body, opening]), [], "nothing to say before the answer");
+  await writeFile(join(root, "knowledge/questions/que-8d2k4m6p.md"), (await readText(root, "knowledge/questions/que-8d2k4m6p.md")).replace("kind: question\n", "kind: question\nanswer: Yes, on 10 Nov.\n"));
+  const [item] = await again();
+  assert.equal(item.body, null);
+  assert.equal(written(page, item), page.replace(/ Answer it now: say .+$/m, " Answered."));
+});
+
+test("a review an unattended run wrote while publishing asks first offers the tick on the row a later run publishes (CC-746)", async (context) => {
+  for (const language of ["en", "es"] as const) {
+    const root = await weekOld(context, [launch, lena], language);
+    await configure(root, (config) => { config.settings = { ...config.settings, publish: "ask" }; });
+    const prose = language === "es" ? { prose: () => ({ in_short: "Nada nuevo en tus notas esta semana.", highlights: ["- Nada nuevo esta semana."], focus_first: ["- No hay trabajo atrasado, sin movimiento ni bloqueado."] }) } : {};
+    const { page, again } = await published(root, { mode: "unattended", publish: false, ...prose });
+    assert.doesNotMatch(actionLine(await readText(root, REPORT)), /In Notion|En Notion/, "no row to tick while it is only in the brain");
+    assert.match(actionLine(page), language === "en" ? /\. In Notion, tick it below and set this row's Brain Status to Ready: .+ Or do it now: say \*do C1 of my weekly review\* in Claude Code or Codex\.$/ : /\. En Notion, márcala abajo y cambia «.+» de esta fila a .+ O hazla ahora: di \*haz C1 de mi revisión semanal\* en Claude Code o Codex\.$/);
+    const proposal = parseFrontmatter(await readText(root, `_proposals/${(await proposalFiles(root))[0]}`)).attributes.id as string;
+    assert.equal((await decide(root, proposal, "approve", LATER)).code, 0);
+    assert.match(actionLine(written(page, (await again())[0])), language === "en" ? /\. Done\.$/ : /\. Hecha\.$/);
+  }
 });
 
 test("a part Notion didn't give is named in the header, and the rest of the review is there; the next whole read writes the week again", async (context) => {
@@ -159,7 +295,7 @@ test("a part Notion didn't give is named in the header, and the rest of the revi
 
 const line = (label: string, change: string | null, fact = false): RowLine => ({ label, proposal: `prp-${label}`, text: `${label} · x`, ...(change === null ? {} : { change: `${label} · ${change}`, fact }) });
 const rowOf = (A: RowLine[], C: RowLine[] = []): Row => ({ A, C, U: [], slots: {}, expectations: {}, moved: new Map(), queuedCarried: [], dropped: [] });
-const FINISH: Finish = { field: "Brain Status", ready: "Ready", factsWait: true };
+const FINISH: Finish = { field: "Brain Status", ready: "Ready", factsWait: true, row: true };
 const LATE = { key: "task_overdue:notion:x", title: "Send the logo", url: "https://www.notion.so/c0000000000040008000000000000001", evidence: "due 30 Oct, 10 days late" };
 const NO_PROJECT = { ...LATE, key: "task_no_project:notion:y", evidence: "no project" };
 
@@ -175,6 +311,20 @@ test("the one action is the first that can be finished here: never a fact in a s
   assert.equal(chosen(rowOf([]), 0, [NO_PROJECT, LATE]), "[Send the logo](https://www.notion.so/c0000000000040008000000000000001): due 30 Oct, 10 days late. Set its new date or its status on the task in Notion.");
   assert.equal(chosen(rowOf([], [fact])), "none you have to take now; the items below can wait for your next session.");
   assert.equal(chosen(rowOf([]), 0, [NO_PROJECT]), "nothing this week.");
+});
+
+test("an item whose text is held back is in the row and is never the one action, in Actions and in Clean-up", () => {
+  const attributes = { kind: "set_field", target: HARBOR, field: "status", after: "On Hold", why: "No task moved." };
+  const item = (part: "A" | "C", id: string) => ({ part, key: id, because: "x", proposal: id });
+  const built = (heldBack: string[]) => {
+    const input = { selection: { items: [item("A", "prp-a"), item("A", "prp-b"), item("C", "prp-c")], queued: [] }, plan: { carry: [] }, cleaned: [] } as unknown as Parameters<typeof buildRow>[0];
+    return inLanguage("en", () => buildRow(input, {}, ({ key }) => key, () => undefined, [], { names: () => false } as unknown as Parameters<typeof buildRow>[5], (id) => ({ held: heldBack.includes(id), rewritten: false, attributes }) as unknown as ReturnType<Parameters<typeof buildRow>[6]>));
+  };
+  const chosen = (heldBack: string[]) => inLanguage("en", () => oneAction(built(heldBack), 0, [], FINISH)).split(" · ")[0];
+  assert.deepEqual([chosen([]), chosen(["prp-a"]), chosen(["prp-a", "prp-b"])], ["A1", "A2", "C1"]);
+  assert.equal(chosen(["prp-a", "prp-b", "prp-c"]), "none you have to take now; the items below can wait for your next session.");
+  const all = built(["prp-a", "prp-b", "prp-c"]);
+  assert.deepEqual([...all.A, ...all.C].map(({ label, change }) => [label, change]), [["A1", undefined], ["A2", undefined], ["C1", undefined]]);
 });
 
 test("an action that moves to the next week leaves its line in the opening too, in either language", () => {

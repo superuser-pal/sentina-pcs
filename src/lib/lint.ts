@@ -14,6 +14,7 @@ import { typeIsOn } from "./modules.ts";
 import { planStructureText, structureBlock, structureStale } from "./structure.ts";
 import { compareCodePoints, type Note, type ScanProblem } from "./notes.ts";
 import { rangesProblem, splitParts } from "./parts.ts";
+import { PACKAGE } from "./product-name.ts";
 import { sourceFolder } from "./paths.ts";
 import { extractPassages, PASSAGE_REF, passageHash } from "./selection.ts";
 import { lineageOf } from "./eligibility.ts";
@@ -643,7 +644,7 @@ function lintProductFiles(input: LintInput, add: Add): void {
   const { root, plannedProductFiles: planned } = input;
   let product;
   try { product = installedProduct(); } catch (error) { add("error", "product-file", "AGENTS.md", 1, null, `installed package not found: ${String(error)}`); return; }
-  const message = `product files differ from ultimate-brain ${product.version}; run brain upgrade, or file a finding`;
+  const message = `product files differ from ${PACKAGE} ${product.version}; run brain upgrade, or file a finding`;
   const template = join(product.root, "templates/brain/AGENTS.md");
   const fileTemplates = PRODUCT_FILES.map((path) => [path, join(product.root, "templates/brain", path)] as const);
   if (!existsSync(template) || fileTemplates.some(([, file]) => !existsSync(file))) { add("error", "product-file", "AGENTS.md", 1, null, "installed package not found: missing product files"); return; }

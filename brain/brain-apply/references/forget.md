@@ -24,4 +24,6 @@ For an email, a file, a message, a calendar event or a database row that a pull 
 5. **Ask the clean-up as one question,** across all those proposals: each item lettered, Remove, or Keep where the list allows it (SKILL.md, "Each kind of question", a cleanup `review_notes`). Name every input in an item's `inputs`: one answer holds for all of them. Until it is answered, a note that rested only on the forgotten item stays out of answers. "Later" leaves it waiting.
 6. **Finish** as SKILL.md step 4 says, the commit naming no title, `brain.json` included when its switch changed: `forget: <n> items`. A report written before is withheld until it is refreshed: offer it when the user uses that report. End with one line: `Forgotten: <n>. <n> notes cleaned, <n> wait. Its file, Git history and the original stay.`
 
+**The user also gives you text that repeats it,** in the same request or later in the chat (a forwarded summary, a pasted message, a capture)? "Take it in as well" is a yes to what is new in it, not to what they just took out. Leave out what repeats the forgotten item, take in the rest, and say so, as brain-ingest references/sources.md step 2 has it ("text that repeats something the user took out").
+
 Never quote a forgotten item afterwards, in the report or later in the chat.

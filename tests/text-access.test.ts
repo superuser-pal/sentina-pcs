@@ -82,7 +82,7 @@ test("the files of this area hold no text of their own, and no Spanish", async (
 });
 
 test("each Spanish text keeps what English carries: every value given, every command, and no other form of address", () => {
-  const COMMANDS = /brain (?:secrets (?:scan|allow)|notion token (?:set|remove)|schedule token set|switch on|upgrade|pack|--version)|git config brain\.secretScan pass-once|git status|core\.hooksPath|--replace|--reason|\$code|\$cause|\$log|\$fix|ntn_|Brain Data|Ultimate Brain/g;
+  const COMMANDS = /brain (?:secrets (?:scan|allow)|notion token (?:set|remove)|schedule token set|switch on|upgrade|pack|--version)|git config brain\.secretScan pass-once|git status|core\.hooksPath|--replace|--reason|\$code|\$cause|\$log|\$fix|ntn_|Brain Data|Ultimate Brain|Sentina PCS/g;
   const found = (text: string) => [...new Set(text.match(COMMANDS) ?? [])].sort();
   for (const { name, en, es } of LEAVES) {
     const given = typeof en === "function" ? givenTo(name, en.length) : [];

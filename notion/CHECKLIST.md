@@ -1,6 +1,6 @@
 # Notion space build checklist
 
-**New users duplicate the template.** A new user doesn't build anything here: duplicate the published Notion template from [TEMPLATE.md](TEMPLATE.md), install Ultimate Brain, and tell your agent "set up my brain" in your brain folder (decision 0078 §1). The setup walks you through the few steps a duplicate still needs.
+**New users duplicate the template.** A new user doesn't build anything here: duplicate the published Notion template from [TEMPLATE.md](TEMPLATE.md), install Sentina PCS, and tell your agent "set up my brain" in your brain folder (decision 0078 §1). The setup walks you through the few steps a duplicate still needs.
 
 This checklist stays for three cases: **upgrading** a space you already have (the numbered [migrations/](migrations/), run in order, bring it up to the current design), **rebuilding** a space from scratch or building it yourself if you prefer, and building the template itself ([TEMPLATE.md](TEMPLATE.md), "Building and updating the template").
 

@@ -574,6 +574,28 @@ test("the Notion check's scenario passes on the reference brain twice alike (CC-
   assert.deepEqual(await s.judge({ world: { home: made, brain }, cli }), first);
 });
 
+test("the menu's scenario passes on the reference brain, and fails when the check doesn't know the menu or calls a space without it different (CC-732)", async (t) => {
+  const temp = mkdtempSync(join(tmpdir(), "ub-e2e-menu-"));
+  t.after(() => rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  const made = join(temp, "memory-0.12-eval");
+  writeBrain({ out: made, anchor: "2026-12-01" });
+  const brain = join(made, "brain");
+  const s = scenarios().find((x) => x.id === "r-menu");
+  assert.deepEqual([s.run, s.since], ["none", "0.25.0"]);
+  const cliWith = (change = (data) => data) => (args) => {
+    const json = JSON.parse(spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(import.meta.dirname, "..", "src", "cli.ts"), ...args, "--brain", brain, "--json"], { encoding: "utf8", env: { ...process.env, HOME: made, USERPROFILE: made } }).stdout);
+    return { json: { ...json, data: change(json.data) } };
+  };
+  const judged = (change) => s.judge({ world: { home: made, brain }, cli: cliWith(change) });
+  const checks = await judged();
+  assert.equal(checks.length, 7);
+  assert.ok(checks.every((c) => c.ok), JSON.stringify(checks));
+  const failed = async (change) => (await judged(change)).map((c) => c.ok);
+  assert.deepEqual(await failed((data) => ({ ...data, checked: { ...data.checked, databases: [] } })), [false, true, true, false, true, true, true]);
+  assert.deepEqual(await failed((data) => ({ ...data, drift: [{ kind: "database", key: "spaces" }] })), [false, false, false, false, false, false, true]);
+  assert.deepEqual(await failed((data) => ({ ...data, yours: [] })), [false, true, false, false, true, false, true]);
+});
+
 test("the key context page's scenario passes on the reference brain, whose test space has no row for it, and fails on a page with a part missing or a place in Sort (CC-609)", async (t) => {
   const temp = mkdtempSync(join(tmpdir(), "ub-e2e-key-context-"));
   t.after(() => rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
@@ -1438,7 +1460,7 @@ test("a login that answers lets the run start: Notion is called after it (CC-567
 });
 
 test("a run of scenarios without a model makes no model call (CC-567)", async (t) => {
-  for (const options of [["--only", "none"], ["--break"], ["--scenarios", "lint,sync-pull"]]) {
+  for (const options of [["--only", "none"], ["--break"], ["--scenarios", "lint,sync-pull"], ["--plan", "core", "--pairs", "lint/none"]]) {
     const { ended, notion, launched } = await startRun(t, { claude: "signedOut", codex: "signedOut" }, options);
     assert.equal(ended.refused, undefined, options.join(" "));
     assert.equal(notion, 1, options.join(" "));
@@ -1470,7 +1492,7 @@ test("the run's own process exits 3 on a failed login, with no Notion call, and 
   const { dir, folders } = standIn(t, {});
   const src = join(dir, "src", "package"), bin = join(dir, "bin"), state = join(dir, "state");
   for (const folder of [join(src, ".agents", "skills"), join(src, "notion", "migrations"), bin, state]) mkdirSync(folder, { recursive: true });
-  writeFileSync(join(src, "package.json"), JSON.stringify({ name: "ultimate-brain", version: "0.20.0", bin: { brain: "cli.js", "ultimate-brain": "cli.js" } }));
+  writeFileSync(join(src, "package.json"), JSON.stringify({ name: "sentina-pcs", version: "0.20.0", bin: { brain: "cli.js" } }));
   writeFileSync(join(src, "cli.js"), '#!/usr/bin/env node\nconsole.log("0.20.0");\n');
   writeFileSync(join(src, ".agents", "skills", "snapshot.json"), JSON.stringify({ name: "x", version: "1.0.0" }));
   writeFileSync(join(src, "notion", "migrations", "0033-x.md"), "x\n");
@@ -1690,7 +1712,7 @@ test("on Windows, each spelling of the brain's path an agent's shell reads is a 
   const folder = mkdtempSync(join(tmpdir(), "ub-e2e-windows-"));
   context.after(() => rmSync(folder, { recursive: true, force: true }));
   const file = join(folder, "classify.mjs");
-  writeFileSync(file, source.replace('from "node:path"', 'from "node:path/win32"'));
+  writeFileSync(file, source.replace('from "node:path"', 'from "node:path/win32"').replace('"../../../../scripts/product-name.mjs"', JSON.stringify(new URL("../scripts/product-name.mjs", import.meta.url).href)));
   const windows = await import(pathToFileURL(file).href);
   const brain = "C:\\Users\\Ana~1\\e2e\\brain";
   const slashes = brain.replaceAll("\\", "/");

@@ -139,7 +139,10 @@ export const inputsPrintedTexts = texts({
   not_here: (path: string) => `not on this computer: ${path}\n`,
   not_opened: (path: string) => `not opened: ${path}\n`,
   looked: (files: number, more: number, inBrain: number, leftBefore: number) => `${[count(files, "file"), more > 0 ? `${more} more to look at after these` : "", inBrain > 0 ? `${inBrain} already in your brain` : "", leftBefore > 0 ? `${leftBefore} left out before` : ""].filter((part) => part !== "").join(", ")}\n`,
-  no_text: { secret: "Not shown: it holds a key or a token.", "no-text": "It has no text to show.", "cannot-read": "It can't be read.", "no-converter": "It needs MarkItDown, which isn't installed.", "not-here": "It isn't on this computer.", "no-answer": "It didn't answer in time." },
+  no_text: { secret: "Not shown: it holds a key or a token.", "no-text": "It has no text to show.", "cannot-read": "It can't be read.", "no-converter": "It needs MarkItDown, which isn't installed.", "not-here": "It isn't on this computer.", "no-answer": "It didn't answer in time.", "too-large": "It is too large to convert." },
+  no_file: { "no-address": "Notion gave no address for such a file.", several: "It holds more than one file: choose one with --file.", "too-many-blocks": "The page is too long to look through: give the id of the file's block.", "other-host": "The file isn't kept in Notion, so it wasn't opened.", refused: "Notion's file store refused the address: it may be too old.", "too-large": "The file is too large to download.", "no-answer": "It didn't answer in time." },
+  text_saved: (output: string, words: number) => `${count(words, "word")} saved in ${output}\n`,
+  file_saved: (output: string) => `Downloaded to ${output}\n`,
   left_out: (n: number) => `${count(n, "file")} left out: not proposed again unless you ask\n`,
 }, {
   outcomes: { taken: "procesada", proposed: "propuesta", duplicate: "duplicada", dropped: "descartada", empty: "vacía", blocked: "bloqueada", deferred: "aplazada", gone: "ya no está" },
@@ -159,7 +162,10 @@ export const inputsPrintedTexts = texts({
   not_here: (path) => `no está en tu equipo: ${path}\n`,
   not_opened: (path) => `sin abrir: ${path}\n`,
   looked: (files, more, inBrain, leftBefore) => `${[count(files, "archivo"), more > 0 ? `${more} más por mirar después de estos` : "", inBrain > 0 ? `${inBrain} ya en tu cerebro` : "", leftBefore > 0 ? `${leftBefore} que dejaste fuera antes` : ""].filter((part) => part !== "").join(", ")}\n`,
-  no_text: { secret: "No se muestra: contiene una clave o un token.", "no-text": "No tiene texto que mostrar.", "cannot-read": "No se puede leer.", "no-converter": "Necesita MarkItDown, que no está instalado.", "not-here": "No está en tu equipo.", "no-answer": "No respondió a tiempo." },
+  no_text: { secret: "No se muestra: contiene una clave o un token.", "no-text": "No tiene texto que mostrar.", "cannot-read": "No se puede leer.", "no-converter": "Necesita MarkItDown, que no está instalado.", "not-here": "No está en tu equipo.", "no-answer": "No respondió a tiempo.", "too-large": "Es demasiado grande para convertirlo." },
+  no_file: { "no-address": "Notion no dio la dirección de ningún archivo así.", several: "Contiene más de un archivo: elige uno con --file.", "too-many-blocks": "La página es demasiado larga para revisarla entera: indica el id del bloque del archivo.", "other-host": "El archivo no está guardado en Notion, así que no se abrió.", refused: "El almacén de archivos de Notion rechazó la dirección: puede que haya caducado.", "too-large": "El archivo es demasiado grande para descargarlo.", "no-answer": "No respondió a tiempo." },
+  text_saved: (output, words) => `${count(words, "palabra")} en ${output}\n`,
+  file_saved: (output) => `Descargado en ${output}\n`,
   left_out: (n) => `${count(n, "archivo")} fuera: no se ${n === 1 ? "propondrá" : "propondrán"} de nuevo si no lo pides\n`,
 });
 

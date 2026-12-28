@@ -37,7 +37,7 @@ Open the first round with one line: `<n> decisions wait. The first <k>, most imp
 - lettered options, the recommended one marked with one line on why;
 - answered with letters or in the user's own words.
 
-End with `Answer each (for example "1a, 2: March, 3 later").` Only when more wait, add `Or say "more" or "enough".` After step 3, "more" asks the next round; "enough" stops.
+End the round with `Answer each (for example "1a, 2: March, 3 later"), or say "enough".` When more wait than asked: `"more" or "enough"`. After step 3, "more" asks the next round; "enough" stops.
 
 **Each kind of question:**
 
@@ -143,7 +143,7 @@ You read the user's words, and you **never apply a change they don't clearly ask
    Needs you: 3 decisions still wait
    Next: say "more", or "what needs my decision" later
    ```
-   When nothing waits, `Nothing else waits.` replaces the last two. Below, if any: **Fixes** (each correction you read, repeated back: "2: budget set to 90000 EUR") and **Check** (stale items with the current value unless the user excluded it, deferred items, failures). Never ids, paths or commands. Then the backup line (brain-setup references/backup.md, "The report's last line").
+   None left: `Nothing else waits.` instead. Below, if any: **Fixes** (each correction you read, repeated back: "2: budget set to 90000 EUR") and **Check** (stale items with the current value unless the user excluded it, deferred items, failures). Never ids, paths or commands. Then the backup line (brain-setup references/backup.md, "The report's last line").
 
 ## Notion writes
 

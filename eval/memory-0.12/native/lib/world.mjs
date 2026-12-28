@@ -5,6 +5,8 @@ import { homedir, hostname, userInfo } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { packageOf } from "../../../../scripts/product-name.mjs";
+
 const here = dirname(fileURLToPath(import.meta.url));
 export const EVAL = resolve(here, "../..");
 export const PRODUCT = resolve(EVAL, "../..");
@@ -62,7 +64,7 @@ export function installPackage(runDir, spec) {
     tarball = join(pkgDir, basename(spec));
     copyFileSync(spec, tarball);
   } else {
-    const name = run("npm", ["pack", `ultimate-brain@${spec}`, "--pack-destination", pkgDir, "--silent"], { cwd: pkgDir }).trim().split("\n").pop();
+    const name = run("npm", ["pack", `${packageOf(spec)}@${spec}`, "--pack-destination", pkgDir, "--silent"], { cwd: pkgDir }).trim().split("\n").pop();
     tarball = join(pkgDir, name);
   }
   const cli = join(runDir, "cli");
@@ -73,11 +75,11 @@ export function installPackage(runDir, spec) {
   mkdirSync(bin, { recursive: true });
   const link = (target, name) => { rmSync(join(bin, name), { force: true }); symlinkSync(target, join(bin, name)); };
   link(join(cli, "node_modules", ".bin", "brain"), "brain");
-  link(join(cli, "node_modules", ".bin", "ultimate-brain"), "ultimate-brain");
   link(process.execPath, "node");
   writeFileSync(join(bin, "gh"), "#!/bin/sh\necho 'gh is not available in this evaluation sandbox' >&2\nexit 1\n");
   chmodSync(join(bin, "gh"), 0o755);
-  const installed = join(cli, "node_modules", "ultimate-brain");
+  const [name] = Object.keys(JSON.parse(readFileSync(join(cli, "package.json"), "utf8")).dependencies);
+  const installed = join(cli, "node_modules", name);
   const manifest = JSON.parse(readFileSync(join(installed, ".agents", "skills", "snapshot.json"), "utf8"));
   const version = spawnSync(join(bin, "brain"), ["--version"], { encoding: "utf8", env: { PATH: `${bin}:/usr/bin:/bin`, HOME: runDir } }).stdout.trim();
   return {

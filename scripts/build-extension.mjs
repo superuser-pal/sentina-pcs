@@ -4,6 +4,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { crc32, deflateRawSync } from "node:zlib";
 
+import { NAMES } from "./product-name.mjs";
+
+const EXTENSION_NAME = "ultimate-brain";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ENTRY = "dist/mcp/main.js";
 const SPANISH_LOCALES = ["es-419", "es-ES"];
@@ -29,7 +32,7 @@ export async function buildExtension(outFolder, root = ROOT) {
   const jsonFile = (path, value) => ({ path, content: Buffer.from(`${JSON.stringify(value, null, 2)}\n`) });
   const texts = [jsonFile("manifest.json", english), ...SPANISH_LOCALES.map((locale) => jsonFile(english.localization.resources.replace("${locale}", locale), spanish))];
   mkdirSync(outFolder, { recursive: true });
-  const file = join(outFolder, `ultimate-brain-${product.version}.mcpb`);
+  const file = join(outFolder, `${product.name}-${product.version}.mcpb`);
   writeFileSync(file, zipOf([...texts, ...files]));
   return file;
 }
@@ -37,8 +40,8 @@ export async function buildExtension(outFolder, root = ROOT) {
 function manifestOf(product, tools, description) {
   return {
     manifest_version: "0.3",
-    name: product.name,
-    display_name: "Ultimate Brain",
+    name: EXTENSION_NAME,
+    display_name: NAMES.product,
     version: product.version,
     description,
     author: { name: product.author },

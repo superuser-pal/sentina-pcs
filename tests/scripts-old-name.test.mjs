@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-import { areaOf, filesHere, placesIn, problemsOf, readList, report } from "../scripts/old-name.mjs";
+import { addressesThatChange, addressesThatStay } from "../scripts/old-name-list.mjs";
+import { areaOf, filesHere, placesIn, problemsOf, readList, report, taskOf } from "../scripts/old-name.mjs";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
 disableGitAutoMaintenance();
@@ -54,8 +55,6 @@ test("what people see changes, in both languages", () => {
     ["brain/brain-sync/SKILL.md", "`npm install -g ultimate-brain`", "install-line"],
     ["src/lib/x.ts", "`npm install -g ultimate-brain@${version}`", "install-line"],
     ["docs/setup.md", "npm install -g ultimate-brain@latest", "install-line"],
-    ["docs/setup.md", "https://github.com/superuser-pal/ultimate-brain/releases", "repository-link"],
-    ["docs/setup.md", "the public ultimate-brain-skills repository", "skills-repository"],
     ["docs/setup.md", "Download `ultimate-brain-<version>.mcpb`", "file-name"],
     ["src/lib/skills.ts", "value.name === \"ultimate-brain\"", "package-name"],
     ["docs/setup.md", "$(npm root -g)/ultimate-brain", "package-name"],
@@ -70,6 +69,20 @@ test("the lines that move an installed product may name the old package, and the
   assert.deepEqual(marksOf("docs/setup.md", "npm uninstall -g ultimate-brain\nnpm install -g another-name\n"), ["stays move-lines"]);
   assert.deepEqual(marksOf("docs/setup.md", "| npm's global folder | `npm uninstall -g ultimate-brain` |"), ["changes install-line"]);
   assert.deepEqual(marksOf("scripts/old-package/brain.mjs", "Ultimate Brain has a new name"), ["stays last-old-version"]);
+});
+
+test("a repository's address stays while it is today's, and changes once scripts/product-name.json has another", () => {
+  const places = [["https://github.com/superuser-pal/ultimate-brain/releases", "repository-link"], ["the public ultimate-brain-skills repository", "skills-repository"]];
+  const values = ["repository", "skills_repository"];
+  const today = { repository: "someone/ultimate-brain", skills_repository: "someone/ultimate-brain-skills" };
+  const both = (names) => places.map(([text]) => placesIn({ path: "docs/setup.md", text }, { ...list, stays: addressesThatStay(names), changes: addressesThatChange(names) }).map(({ mark, rule }) => `${mark} ${rule?.id}`).join());
+  assert.deepEqual(both(today), places.map(([, rule]) => `stays ${rule}`));
+  assert.deepEqual(both({ repository: "someone/new", skills_repository: "someone/new-skills" }), places.map(([, rule]) => `changes ${rule}`));
+  assert.deepEqual(both({ ...today, repository: "someone/new" }), ["changes repository-link", "stays skills-repository"]);
+  const renamed = { repository: "someone/new", skills_repository: "someone/new-skills" };
+  const file = { path: "src/x.ts", text: "github.com/superuser-pal/ultimate-brain" };
+  assert.match(problemsOf([file], { ...finished("program"), stays: [], changes: addressesThatChange(renamed) })[0], /^src\/x\.ts:1: the old name in "program", which is finished \(repository-link\)/);
+  assert.deepEqual(addressesThatChange(renamed).map(({ becomes }) => becomes), values);
 });
 
 test("one line can hold both", () => {
@@ -99,6 +112,39 @@ test("a marker renamed by mistake fails, and says what it breaks", () => {
 
 test("a finished area that doesn't exist fails", () => {
   assert.deepEqual(problemsOf([], finished("progam")), ["scripts/old-name-list.mjs: no area is called \"progam\""]);
+});
+
+test("something that stays and is nowhere any more fails, unless it is still to come or its files aren't there", () => {
+  const gone = { id: "gone", text: /ultimate-brain-gone/g, files: ["src/x.ts"], reason: "a made-up one" };
+  const files = [{ path: "src/x.ts", text: "nothing of it here\n" }];
+  const withRule = (rule) => ({ ...finished(), stays: [rule] });
+  assert.deepEqual(problemsOf(files, withRule(gone)), ["scripts/old-name-list.mjs: \"gone\" is nowhere: take it out"]);
+  assert.deepEqual(problemsOf([{ ...files[0], text: "ultimate-brain-gone\n" }], withRule(gone)), []);
+  assert.deepEqual(problemsOf(files, withRule({ ...gone, from: "CC-620" })), []);
+  assert.deepEqual(problemsOf([{ path: "src/y.ts", text: "" }], withRule(gone)), []);
+});
+
+test("each test that changes names its task, in the list and in the inventory (contract §8)", () => {
+  const tests = list.areas.find(({ name }) => name === "tests");
+  for (const { task, paths } of tests.tasks) {
+    assert.match(task, /^CC-6\d\d$/);
+    for (const path of paths) assert.ok(filesHere().some((file) => file.path.startsWith(path)), path);
+  }
+  assert.equal(taskOf("tests/notion-es-template.test.ts", tests), "CC-622");
+  assert.equal(taskOf("tests/anything-new.test.ts", tests), "CC-620");
+  const inventory = readFileSync(join(source, "eval/rename-0.25/INVENTORY.md"), "utf8");
+  const changing = inventory.slice(inventory.indexOf("\n## tests (")).split("\n### ").filter((part) => part.startsWith("Changes to ")).flatMap((part) => part.split("\n").filter((line) => line.startsWith("- `tests/")));
+  assert.ok(changing.length > 50);
+  for (const line of changing) assert.match(line, / · CC-6\d\d$/, line);
+});
+
+test("a task the tests' list names has a row in the plan, open or done, wherever the plan is there", () => {
+  const withTask = { ...finished(), stays: [], areas: [{ name: "tests", paths: ["tests/"], tasks: [{ task: "CC-1", paths: ["tests/"] }] }, { name: "record", paths: ["build/"] }] };
+  const plan = (tasks, history = "") => [{ path: "build/TASKS.md", text: tasks }, { path: "build/HISTORY.md", text: history }];
+  assert.deepEqual(problemsOf(plan("### CC-1 · One · `ready`\n"), withTask), []);
+  assert.deepEqual(problemsOf(plan("", "### CC-1 · One · `done` (#1)\n"), withTask), []);
+  assert.deepEqual(problemsOf(plan("### CC-12 · Another · `ready`\n"), withTask), ["scripts/old-name-list.mjs: CC-1 has no row in build/TASKS.md or build/HISTORY.md"]);
+  assert.deepEqual(problemsOf([], withTask), [], "CI's suites run without the two files");
 });
 
 test("the nearest folder gives a file its area", () => {

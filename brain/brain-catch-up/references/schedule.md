@@ -14,7 +14,7 @@ Start with `brain status`: note `folder.protected` (not `null`, with `schedule.e
 
 ## 0. Offered once, by the brain
 
-When `brain status`'s `attention.warnings` holds `schedule-offer` (the brain has had a few catch-ups by hand, or an upgrade, and the schedule was never answered), offer it once, at a moment that makes sense: after a catch-up's report, or after an upgrade's. It doesn't wait for setup to be finished. Say what it takes before it starts, with the choice of none:
+When `brain status`'s `attention.warnings` holds `schedule-offer` (the brain has had a few catch-ups by hand, or an upgrade, and the schedule was never answered), offer it once, at a moment that makes sense: after a catch-up's report, or after an upgrade's. It comes only once setup is finished, since setup asks for itself at its end. Say what it takes before it starts, with the choice of none:
 
 `Your brain can do this on its own: a catch-up every morning and your weekly review every Monday, while your computer is on and you're logged in. Setting it up takes about five minutes: one question, and with Claude Code one step in a terminal to sign it in. Want it, or no schedule? You can always say "catch up" yourself.`
 
@@ -59,6 +59,7 @@ The yes covers what the question says: the slots, the tools the runs may use, an
 `One last step, in a terminal of your own (not this chat): go to your brain's folder and run brain schedule sign-in. Your browser opens: approve access, and you're done. There's nothing to copy. Tell me when it says Saved.`
 
 - Never run it yourself (it refuses without a terminal), never ask for the token or read it; if the user pastes one in the chat, say it should be replaced (run the step again).
+- In a brain in Spanish the program says «Guardado»: name that word instead of Saved.
 - **With `FOLDER_TRUST`,** the same step starts with Claude Code: `In a terminal of your own, go to your brain's folder, run claude once and accept "trust this folder", close it, then run brain schedule sign-in. …`
 - **It says it couldn't read the token:** it asks them to paste it in the same terminal, as it says. **`SIGN_IN_NOT_FINISHED`:** they can run it again when ready. A token pasted with `brain schedule token set` (an older way) works too.
 - When they say it is done, check that `brain status`'s `schedule.token.state` is `saved`, and commit `brain.json` (`schedule: signed in`). Each computer needs its own; it lasts a year, and the same step renews it. `brain schedule token remove` takes it away.

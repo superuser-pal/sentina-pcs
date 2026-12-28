@@ -138,7 +138,7 @@ test("the files of this area hold no text of their own and no Spanish, and what 
 });
 
 test("each Spanish text keeps the commands, settings and paths of the English one, its placeholders and its line end", () => {
-  const KEPT = /brain (?:schedule (?:token set|token remove|sign-in|remove [a-z-]+)|cleanup undo)|claude setup-token|codex exec|crontab -[el]|npm install -g ultimate-brain|launchctl bootstrap|Register-ScheduledTask|--max-budget-usd|settings\.[a-z.]+|My rules|\{\w+\}|(?:~\/)?[\w.]+\/[\w./]*|\w+\.(?:json|md)|repos\[\]\.commit|USD|complete=no/g;
+  const KEPT = /brain (?:schedule (?:token set|token remove|sign-in|remove [a-z-]+)|cleanup undo)|claude setup-token|codex exec|crontab -[el]|npm install -g sentina-pcs|launchctl bootstrap|Register-ScheduledTask|--max-budget-usd|settings\.[a-z.]+|My rules|\{\w+\}|(?:~\/)?[\w.]+\/[\w./]*|\w+\.(?:json|md)|repos\[\]\.commit|USD|complete=no/g;
   const found = (text: string) => [...new Set((text.match(KEPT) ?? []).map((part) => part.replace(/\.$/, "")))].sort();
   for (const { name, en, es } of LEAVES) {
     if (typeof en === "function") { assert.equal((es as Function).length, en.length, name); continue; }
@@ -241,6 +241,9 @@ test("a Spanish brain's agent is told which words the program reads in English; 
   assert.ok(!prompts.en![1]!.includes(OUTCOME_IN_ENGLISH));
   assert.ok(prompts.es![1]!.startsWith("catch up unattended. ") && prompts.es![1]!.endsWith(` ${OUTCOME_IN_ENGLISH} ${ONE_COMMAND_A_CALL}`));
   for (const text of [CHECKS_IN_ENGLISH, OUTCOME_IN_ENGLISH]) assert.match(text, /^[\x20-\x7e]+$/);
+  assert.match(CHECKS_IN_ENGLISH, /write all three in Spanish, the one of Check tools too, whether it passed or failed/);
+  assert.doesNotMatch(OUTCOME_IN_ENGLISH, /\bonly\b/, "it limits the last line's fixed words, not what else is in Spanish");
+  assert.match(OUTCOME_IN_ENGLISH, /This changes no other language: .*all you write for a person/);
   for (const text of [CHECKS_IN_ENGLISH, OUTCOME_IN_ENGLISH]) assert.doesNotMatch(text, /["%|<>&^]/, "safe on a Windows command line");
 });
 

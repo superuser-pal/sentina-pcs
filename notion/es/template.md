@@ -42,7 +42,7 @@ A step whose read-back fails stops, and moves to your part.
 
 **Before A1:**
 - The author's yes to write in this copy, and only in it. Every page, database and block the agent writes is under the copy's top page; it checks that by id before each write.
-- Every database of the copy is empty. With a row in one, stop: A4 would clear its values.
+- Every database of the copy is empty but Espacios, whose seven rows are the Spaces themselves (docs/notion-space-design.md §3.21). With a row in another one, or a page of yours in Espacios, stop: A4 would clear its values.
 - Save what the copy holds today: each data source, template, view, tab, block and description. The English in the tables below is what the design says: a text that isn't there word for word is shown to the author, never guessed.
 - Renaming a heading, and the tool that trashes a block by default: [the agent notes](../migrations/README.md#notes-for-the-agent-every-migration). Send back the style and the links a text had. Notion may turn a plain file name or address into a link: take it out.
 - Delete nothing, and never send `erase_content` or `allow_deleting_content`.
@@ -51,7 +51,6 @@ A step whose read-back fails stops, and moves to your part.
 
 | English | Spanish |
 |---|---|
-| Ultimate Brain | Segundo Cerebro |
 | First things first | Primeros pasos |
 | Brain Data | Datos del cerebro |
 | How it works | Cómo funciona |
@@ -64,13 +63,13 @@ A step whose read-back fails stops, and moves to your part.
 | Sort | Por organizar |
 | Archive | Archivo |
 
-The top page keeps the working name TEMPLATE.md gives it until the author publishes it as Segundo Cerebro. Only that page has the name: the product is Ultimate Brain in both languages.
+The top page isn't in the table: its title is the product's name, **Sentina PCS**, in both languages. Until 0.25.0 it was «Segundo Cerebro» (decision 0188 §13). A copy keeps the working name [TEMPLATE.md](../TEMPLATE.md) gives it until the author publishes it.
 
 **Read back:** each page's title, and its parent is the page it had before.
 
 ### A2 · Databases
 
-Each of the twelve on Datos del cerebro, and Skills, takes its `es` label from the manifest: the database's title and its data source's name, both.
+Each of the twelve on Datos del cerebro, and Skills and Espacios outside it, takes its `es` label from the manifest: the database's title and its data source's name, both.
 
 Skills also has a description, the only database that has one:
 
@@ -118,8 +117,11 @@ One request per property, with the complete list: every option by its id, in tod
 | Tareas | Tipo | Question · Risk | Pregunta · Riesgo |
 | Reuniones | Estado del cerebro | Skipped | Omitido |
 | Fábricas | Flujo de trabajo | Standard · Connected | Estándar · Conectado |
+| Espacios | Sección | Work · Brain · My pages | Trabajo · Cerebro · Mis páginas |
 
-**Read back:** each property's options, in order: the Spanish ones, and those of part B still in English with the ids they had. Each view that groups or sorts by one of these properties still does.
+**Espacios is the exception:** it has rows, and the menu's view groups by Sección. Before the write, note the Sección of each row. After it, write each row's Sección again, with the Spanish name, and set the order of the groups (Trabajo, Cerebro, Mis páginas) in the view Menú of each box: the top page, the seven rows and the template. This has not been tried on a copy.
+
+**Read back:** each property's options, in order: the Spanish ones, and those of part B still in English with the ids they had. Each view that groups or sorts by one of these properties still does. Each row of Espacios has the section it had, in Spanish.
 
 ### A5 · Formulas
 
@@ -267,6 +269,10 @@ Every description starts with its owner: `Dueño: tú`, `Dueño: cerebro`, `Due�
 | Dueño: cerebro. Se marca cuando el repo se desenlaza o termina la conexión de la carpeta. Lo que cambies aquí no se lee. | **Fábricas:** Archivado |
 | Dueño: tú. La carpeta donde quieres que se haga: una sesión allí la muestra en su lista y acuerda contigo cómo. | **Tareas:** Fábrica |
 | Dueño: tú. Cerebro marca una tarea para el cerebro: la próxima sesión en el cerebro la muestra en su lista y la hace contigo. El cerebro lo pone solo en una tarea que crea para sí mismo después de tu sí. | **Tareas:** Agente |
+| Dueño: tú. El título de la propia página. | **Espacios:** Nombre |
+| Dueño: tú. El encabezado del menú bajo el que está esta página. | **Espacios:** Sección |
+| Dueño: tú. Su lugar dentro de su sección, del menor al mayor. Vacío: al final. | **Espacios:** Orden |
+| Dueño: tú. Marcado, la página no sale en ningún menú. Nada cambia en ella. | **Espacios:** Oculto |
 | Dueño: tú. | **Dominios:** Archivado · **Áreas:** Objetivos, Proyectos, Bandeja de entrada, Tareas, Tareas para hoy, Reuniones por revisar, De un vistazo, Archivado, Personas por proyectos, Clientes por proyectos · **Objetivos:** Estado, Resultados clave, Proyectos, Progreso, Tiempo restante, Alerta, Archivado · **Resultados clave:** Nombre, Objetivo, Tipo, Valor inicial, Valor actual, Meta, Unidad, Completado, Progreso, Fecha límite · **Proyectos:** Estado, Prioridad, Fechas, Bandeja de entrada, Tareas, Archivado, Tiempo restante, Alerta, Progreso de tareas · **Personas:** Ciclo de vida, Correo, Tareas, Alerta · **Organizaciones:** Relación, Sitio web, Archivado, Reuniones por proyectos · **Documentos:** Ciclo de vida, Alerta, Favorito · **Bandeja de entrada:** Nombre, Proyecto, Área, Tareas, Alerta · **Tareas:** Nombre, Estado, Fecha límite, Proyecto, Área, Reunión, Fuente, Personas, Tiempo restante, Alerta · **Reuniones:** Nombre, Fecha, Asistentes, Proyecto, Área, Estado del cerebro, Tareas, Alerta · **Fábricas:** Tareas |
 | Dueño: tú al crear la página; después, el cerebro. Un cambio posterior se te pregunta en tu sesión con el agente antes de llegar al cerebro. | **Áreas:** Nombre · **Objetivos:** Nombre, Área · **Proyectos:** Nombre, Área, Objetivo · **Personas:** Nombre · **Organizaciones:** Nombre |
 | Dueño: cerebro. Un cambio hecho aquí se te pregunta en tu sesión con el agente antes de llegar al cerebro. | **Dominios:** Nombre, Resumen, Áreas, Organización · **Áreas:** Resumen, Dominio, Reuniones, Documentos · **Objetivos:** Resumen, Por qué, Fecha límite · **Proyectos:** Resumen, Cliente, Personas, Reuniones, Documentos, Datos clave · **Personas:** Resumen, Rol, Organización, Proyectos, Reuniones, Fuentes · **Organizaciones:** Resumen, Personas, Proyectos, Dominios · **Documentos:** Nombre, Resumen, Proyecto, Área, Fuentes, Origen, Pedido en · **Bandeja de entrada:** Resumen, Documentos, Personas, Reporte |
@@ -288,6 +294,7 @@ Every description starts with its owner: `Dueño: tú`, `Dueño: cerebro`, `Due�
 | Voice note | Nota de voz |
 | For the brain | Para el cerebro |
 | Domain | Dominio |
+| New Space | Espacio nuevo |
 
 **Read back:** each data source's list of templates: the Spanish names, and the same one is the default.
 
@@ -316,6 +323,7 @@ The headings that sit above a view (Objetivos, Personas, Organizaciones, Fábric
 | Ideas to explore | Ideas por explorar | Nota de voz |
 | Transcript | Transcripción | Nota de voz |
 | The brain writes only inside its toggles: Project brief and Decision log, and Workflow or Repo tasks when you connect work or link a repo. | El cerebro escribe solo dentro de sus desplegables: Resumen del proyecto y Registro de decisiones, y Flujo de trabajo o Tareas del repo cuando conectas un trabajo o enlazas un repo. | Proyecto |
+| Write here. | Escribe aquí. | Espacio nuevo |
 
 The published template's Nota de voz holds a meeting notes block and has no `[s1] Voice note` and no `Selection: Use in brain`: skip those two rows and add nothing. A brain reads a missing Selection line as «Usar en el cerebro». The Dominio template has no Mis notas: add nothing there either.
 
@@ -404,14 +412,13 @@ Every tab takes the `es` of its `block` in the manifest, by an update of its par
 | English | Spanish | Where |
 |---|---|---|
 | What did the brain take in? | ¿Qué ha procesado el cerebro? | the closed toggle heading |
-| Quick access | Acceso rápido | the title of the menu's first callout |
-| Spaces | Espacios | the title of the menu's second callout |
+| Quick access | Acceso rápido | the callout's title |
 | Put shortcuts to your Domains or Areas here: type @ and pick the page. | Pon aquí accesos directos a tus dominios o áreas: escribe @ y elige la página. | the Acceso rápido callout |
-| System | Sistema | the callout's title |
+| System | Sistema | the callout's title. Its line to the database Spaces is a mention, and shows Espacios |
 | Everyday guide · Daily actions, buttons and Notion AI prompts. | Guía diaria · Acciones del día, botones y prompts de Notion AI. | the Sistema callout; Guía diaria in bold, a mention of its page |
 | Start here: | Empieza aquí: | bold |
-| This is the Notion half of Ultimate Brain. | Esta es la mitad de Ultimate Brain que vive en Notion. | gray |
-| Next: install Ultimate Brain, and in your brain folder tell your agent "set up my brain". | Ahora instala Ultimate Brain y, en la carpeta de tu cerebro, dile a tu agente «configura mi cerebro». | gray |
+| This is the Notion half of Sentina PCS. | Esta es la mitad de Sentina PCS que vive en Notion. | gray |
+| Next: install Sentina PCS, and in your brain folder tell your agent "set up my brain". | Ahora instala Sentina PCS y, en la carpeta de tu cerebro, dile a tu agente «configura mi cerebro». | gray |
 | Get started shows every step. | La guía de instalación muestra todos los pasos (en inglés). | gray; La guía de instalación keeps Get started's link |
 | Then open First things first: create your own Notion Brain Assistant and select it in its buttons. | Después abre Primeros pasos: crea tu propio Notion Brain Assistant y elígelo en sus botones. | gray; Primeros pasos is a mention of the copy's page |
 | Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan. They run on the credits included in your seat each month: you don't buy any. | Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. | its own paragraph; los créditos incluidos en tu cuenta links https://www.notion.com/help/how-ai-credits-work-for-custom-agents |
@@ -426,7 +433,7 @@ Every tab takes the `es` of its `block` in the manifest, by an update of its par
 
 The opening paragraph and the eight to-dos of [docs/notion-space-design.md](../../docs/notion-space-design.md) §10.1, unticked, in this order:
 
-> Haz esto una vez, en orden. Al duplicar esta plantilla se copiaron sus páginas y sus bases de datos, no un Notion Brain Assistant que ya funcione: aquí creas el tuyo y lo conectas. «Tu página principal» es la página en la que está esta («Segundo Cerebro», si no le cambiaste el nombre).
+> Haz esto una vez, en orden. Al duplicar esta plantilla se copiaron sus páginas y sus bases de datos, no un Notion Brain Assistant que ya funcione: aquí creas el tuyo y lo conectas. «Tu página principal» es la página en la que está esta («Sentina PCS», si no le cambiaste el nombre).
 >
 > - [ ] **Comprueba tu plan.** Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. Con el plan Free o Plus, sáltate los puntos 2 a 6 y el 8 (los botones no funcionan en tu plan): haz el punto 7 y después pídele a Claude Code o Codex una skill por su nombre, por ejemplo «prepara mi reunión de las 3» o «refina esa captura».
 > - [ ] **Crea tu propio Notion Brain Assistant.** Al duplicar esta plantilla no recibes un agente configurado. En la barra lateral de Notion: Agentes → agente personalizado nuevo, con el nombre **Notion Brain Assistant** y sin disparadores. ¿Ya creaste uno que responde en su chat, quizá todavía con el nombre Brain Assistant? Quédate con él y no crees otro: ponle el nombre **Notion Brain Assistant**, comprueba los puntos 3 a 6 y haz el punto 8.
@@ -434,25 +441,20 @@ The opening paragraph and the eight to-dos of [docs/notion-space-design.md](../.
 > - [ ] **Pega sus instrucciones y cambia las menciones.** Copia las Instrucciones de la página de configuración de Notion Brain Assistant y pégalas en las instrucciones del agente. Cambia cada [@Datos del cerebro] y cada [@Cómo funciona] por una mención con @ de esa página, la que está dentro de tu página principal.
 > - [ ] **Comprueba las menciones de sus skills.** Abre cada página de **Skills** (enlazada desde Sistema, en tu página principal). Cada mención de Datos del cerebro o de Cómo funciona tiene que abrir la página que está dentro de tu página principal. Cambia la que abra la página de otro espacio, o una que no puedas abrir.
 > - [ ] **Elige tu agente en los tres botones.** **Refinar captura** está en Bandeja de entrada; **Redactar** y **Actualizar reporte** están en Documentos (las dos bases de datos están en Datos del cerebro, en tu página principal). Para cada uno, abre la base de datos como página completa → ••• → Propiedades → el botón, y en **Enviar mensaje a** elige tu propio Notion Brain Assistant. Deja el mensaje como está: el nombre de la skill, su «Lo confirmo» y su @Esta página. El agente que eliges es quien recibe el mensaje; @Esta página dice de qué página trata. Uno nunca reemplaza al otro.
-> - [ ] **Configura tu cerebro.** Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro» para conectarlo y llenarlo. ¿Todavía no tienes esa carpeta? Instala antes Ultimate Brain: la guía de instalación muestra todos los pasos (en inglés).
+> - [ ] **Configura tu cerebro.** Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro» para conectarlo y llenarlo. ¿Todavía no tienes esa carpeta? Instala antes Sentina PCS: la guía de instalación muestra todos los pasos (en inglés).
 > - [ ] **Ejecuta Hoy y comprueba los botones.** En el chat de Notion Brain Assistant, escribe **Ejecuta Hoy** (por su nombre, no /Hoy). Después, cuando la configuración te lo pida, haz clic en cada botón en la página de prueba que crea para él. Notion Brain Assistant está preparado cuando la configuración registra estas comprobaciones: marcar esta casilla no es la comprobación.
 
 **Links:** item 1, los créditos incluidos en tu cuenta → A11's address; item 4, la página de configuración de Notion Brain Assistant → `notion/es/brain-assistant.md` in the product repository on GitHub, at `#instrucciones`; item 7, la guía de instalación → the README's `#get-started`.
 
 **Read back:** one paragraph and eight to-dos, in this order, unticked, with their bold words, and the three links.
 
-### A13 · The navigation, and the names above the pages
+### A13 · The menu
 
-A link to a page shows the page's title, so A1 renames it. What is typed as plain text changes to the Spanish of A1, with Home as Inicio. A synced block's text is edited in its original.
+The menu is a box on each page, with a view of Espacios in it (docs/notion-space-design.md §5.1). Its cards show the titles A1 gave the pages, and its headings the sections A4 renamed, so neither is typed. What is left is the view's own name, **Menú** in the manifest, and it is written **in each box**, since none is shared: the top page, the seven rows of Espacios and the template Espacio nuevo. The link above the view, in the template, is a mention of the top page: check that it opens the copy's.
 
-| English | Spanish |
-|---|---|
-| Tier 1 nav | Navegación 1 |
-| Tier 2 nav – <Space> | Navegación 2 – <espacio> |
+Acceso rápido is the one text repeated on every page: edit it in the original of its synced block.
 
-The published template has neither name, so build nothing: its menu is A11's two callouts, Acceso rápido and Espacios, in one synced block.
-
-**Read back:** the navigation on the top page and on each Space reads the same, in Spanish, and each link opens the copy's own page.
+**Read back:** each of the nine views is named Menú, shows the database Espacios of this copy, and lists the same pages under the same three sections.
 
 ### A14 · The skills
 
@@ -701,8 +703,8 @@ Reading only, but for the filters of C2 and the five pages of C3.
 |---|---|---|
 | C1 | every property's options | they are the manifest's `es` labels, in the order they had, and no English one is left. Those of part B have the id, colour and group they had |
 | C2 | every view's filter and group order, and Tareas · Estado's `default_option` | each names the same options as before, in Spanish ([below](#c2--the-filters-after-the-options)). The default is Por hacer: where the connection shows none, you look |
-| C3 | the five pages your clicks made | Captura rápida: Tipo Captura, Estado del cerebro Listo. Consultar al cerebro: Consulta, Nuevo. Nueva reunión: today, Nuevo. Nuevo proyecto: Planificado. Nueva tarea: Tarea, Por hacer. Each opened its own page. Then the five pages go to the trash, and every database is empty again |
-| C4 | a snapshot of the copy's thirteen databases, with `"language": "es"` and `"pages": []`, through `brain notion check --input` ([spec](../../spec/cli/notion-check.md)) in a throwaway brain set up as [below](#the-throwaway-brain-of-c4) | `checked.databases` holds the thirteen, `drift` is empty and `not_checked` names no database. With the pages in it, `drift` also names 49 views and 2 sections, in which [the published template differs from the design](../TEMPLATE.md#where-the-published-template-differs-from-the-design) |
+| C3 | the five pages your clicks made | Captura rápida: Tipo Captura, Estado del cerebro Listo. Consultar al cerebro: Consulta, Nuevo. Nueva reunión: today, Nuevo. Nuevo proyecto: Planificado. Nueva tarea: Tarea, Por hacer. Each opened its own page. Then the five pages go to the trash, and every database but Espacios is empty again |
+| C4 | a snapshot of the copy's fourteen databases, with `"language": "es"` and `"pages": []`, through `brain notion check --input` ([spec](../../spec/cli/notion-check.md)) in a throwaway brain set up as [below](#the-throwaway-brain-of-c4) | `checked.databases` holds the fourteen, `drift` is empty and `not_checked` names no database. With the pages in it, `drift` also names 49 views and 2 sections, in which [the published template differs from the design](../TEMPLATE.md#where-the-published-template-differs-from-the-design) |
 | C5 | every text of the copy | no English but the product's name, the names in A1 and A4 that stay, `Template version: 0035`, and the four properties of A3 |
 
 What the API can't read is the author's to look at: the buttons' labels, texts and messages, the options they set and the page they open, and the group names of Tareas · Estado.
@@ -722,7 +724,7 @@ The check leaves out, without a word, a database whose module is off, and Tareas
 1. `brain init <a new folder outside every brain> --owner Test --no-git`, never with `--set-default`.
 2. `brain config set notion.language '"es"'`, before any id.
 3. `brain modules on domains`, `brain modules on planning` and `brain modules on factories`. The other modules are on in a new brain.
-4. The copy's ids: `brain config set notion.databases.<key> '"<id>"'` for each key of the manifest but `tasks` and `skills`, and `brain config set notion.tasks.database '"<id>"'` for Tareas. Skills has no key in the brain: the check knows it by its title.
+4. The copy's ids: `brain config set notion.databases.<key> '"<id>"'` for each key of the manifest but `tasks`, `skills` and `spaces`, and `brain config set notion.tasks.database '"<id>"'` for Tareas. Skills and Espacios have no key in the brain: the check knows them by their title.
 5. Each `notion.tasks` name of the column "Spanish space" in [spanish-space.md](../../brain/brain-connect-notion/references/spanish-space.md), `properties.factory` included.
 
 The check calls no Notion and writes nothing there. In Tareas it reads only the properties that step 5 names, so compare these five with the manifest yourself, by name and type: Dominio, Tiempo restante, Alerta, Guardar, Última edición. Then delete the folder.

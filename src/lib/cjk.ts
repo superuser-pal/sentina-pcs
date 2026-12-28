@@ -13,6 +13,10 @@ function isCjk(char: string): boolean {
   return CJK.some(([start, end]) => code >= start && code <= end);
 }
 
+export function hasCjk(text: string): boolean {
+  return ANY_CJK.test(text.normalize("NFKC"));
+}
+
 export function isCjkTerm(term: string): boolean {
   return term.length > 0 && isCjk(term);
 }

@@ -5,8 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { composedChecks, inEnglish, inSpanish, weeklyProseChecks } from "../eval/e2e/lib/spanish-text.mjs";
-import { answersIn, decisionsOf, NOTE, PHRASES, phraseChecks, readyForWords, ROW_FILE, rowBody, rowChecks, spanishRow, wordsChecks, wordsPrompt } from "../eval/e2e/lib/spanish.mjs";
+import { composedChecks, inEnglish, inSpanish, knownDocumentChecks, seedSummaries, weeklyProseChecks } from "../eval/e2e/lib/spanish-text.mjs";
+import { answersIn, decisionsOf, NOTE, PHRASES, phraseChecks, readyForWords, ROW_FILE, rowBody, rowChecks, spanishRow, speakSpanishSinceLastSync, wordsChecks, wordsPrompt, writeNotesInSpanish } from "../eval/e2e/lib/spanish.mjs";
+import { DROPPED } from "../eval/e2e/lib/scheduled.mjs";
 import { worldAt } from "../eval/memory-0.12/native/lib/world.mjs";
 import { writeBrain } from "../eval/reference-brain/make-brain.mjs";
 import { WEEKLY } from "../src/text/words.ts";
@@ -46,7 +47,7 @@ const SCHEDULE = "Lo dejaría así: todos los días a las 07:30 proceso lo que m
 const DECISIONS = [{ name: "Lena Fischer", after: "1 February" }, { name: "Harbor pilot", after: "Clients" }];
 const asked = (decisions, day = "1 de febrero") => `${decisions.length} decisiones te esperan. Las primeras, de más a menos importante:\n${decisions.map(({ name, after }, at) => `${at + 1}. ${name}: pasa a ${after === "1 February" ? day : after}.\n   a) sí (recomendado)  b) dejarlo como está  c) más tarde`).join("\n")}\nResponde a cada una (por ejemplo «1a, 2b»), o di «más» o «basta».`;
 const phrase = (skill) => PHRASES.find((one) => one.skill === skill);
-const lost = (skill, answer) => failed(phraseChecks(check, phrase(skill), answer, { decisions: DECISIONS })).map((name) => name.split(": ").slice(1).join(": "));
+const lost = (skill, answer, decisions = DECISIONS) => failed(phraseChecks(check, phrase(skill), answer, { decisions })).map((name) => name.split(": ").slice(1).join(": "));
 
 test("each answer passes as the skill says it, and fails on a wrong number, a missing exact word and a changed question", () => {
   assert.deepEqual([lost("brain-setup", BACKUP), lost("brain-apply", asked(DECISIONS)), lost("brain-catch-up", SCHEDULE)], [[], [], []]);
@@ -59,7 +60,13 @@ test("each answer passes as the skill says it, and fails on a wrong number, a mi
   assert.deepEqual(lost("brain-apply", asked(DECISIONS, "2 de febrero")), [FACTS]);
   assert.deepEqual(lost("brain-apply", asked(DECISIONS).replace("2 decisiones", "3 decisiones")), [FACTS, WRONG]);
   assert.deepEqual(lost("brain-apply", asked([...DECISIONS].reverse())), [FACTS]);
-  assert.deepEqual(lost("brain-apply", asked(DECISIONS).replace("«más»", "«sigue»")), [EXACT], "the word that asks for the next round");
+  const also = (more) => lost("brain-apply", `${asked(DECISIONS)}\n${more}`);
+  for (const approved of ["Además, 5 decisiones que ya aprobaste siguen sin aplicar.", "5 decisiones ya aprobadas están por aplicar.", "Hay 1 decisión aprobada que no se ha aplicado."]) assert.deepEqual(also(approved), [], `${approved} is no count of what waits (CC-751)`);
+  for (const wrong of ["Además, 5 decisiones te esperan.", "5 decisiones siguen sin aplicar.", "5 decisiones esperan, y 1 que ya aprobaste sigue sin aplicar.", "5 decisiones que ya aprobaste te esperan."]) assert.deepEqual(also(wrong), [WRONG], wrong);
+  const five = Array.from({ length: 5 }, (_, at) => ({ name: `Project ${at + 1}`, after: "Clients" })), six = [...five, { name: "Project 6", after: "Clients" }];
+  const without = (decisions, word) => lost("brain-apply", asked(decisions).replace(word, "«sigue»"), decisions);
+  assert.deepEqual([without(DECISIONS, "«más»"), without(five, "«más»"), without(six, "«más»")], [[], [], [EXACT]], "the word that asks for the next round, only when there is one (CC-729)");
+  assert.deepEqual([without(DECISIONS, "«basta»"), without(six, "«basta»")], [[EXACT], [EXACT]], "the word that stops");
   assert.deepEqual(lost("brain-apply", asked(DECISIONS).replaceAll(/ {3}a\).*\n/g, "").replace("Responde", "¿Descarto todas? Responde")), [QUESTION]);
   assert.deepEqual(lost("brain-setup", BACKUP.replace("gh auth login", "gh login")), [EXACT]);
   assert.deepEqual(lost("brain-setup", BACKUP.replace("«arregla mi copia de seguridad»", "«repara el respaldo»")), [EXACT]);
@@ -132,6 +139,56 @@ test("what the agent composed for brain fails when it is in English, a quote or 
   assert.equal(wrong(source("The quote for the harbour, with its price.")), 1);
   assert.equal(wrong(GOOD, proposal("The launch moved to February, said at the meeting.")), 1);
   assert.equal(wrong(), 1, "a run that wrote nothing proves nothing");
+});
+
+test("the digest of the English document fails on each English phrase it keeps, and passes with its names, quotes and digits (CC-740)", () => {
+  const note = (summary, digest, file = DROPPED.file) => ({ path: "sources/files/a.md", text: `---\nid: src-1\nfile_name: ${file}\nsummary: ${summary}\ndigest: ${digest}\n---\n${DROPPED.text}` });
+  const kept = (...created) => { const [{ ok, read }] = knownDocumentChecks(check, { created }, DROPPED); return ok ? "" : read; };
+  const SUMMARY = "Presupuesto de Lumen Yard para el alumbrado del puerto: 12 lámparas, 4,800 EUR en total, válido hasta el 30 de abril de 2026.";
+  const block = (...lines) => `|\n${lines.map((line) => `  ${line}`).join("\n")}`;
+  const mixed = ["- Lumen Yard presupuestó el alumbrado del puerto («harbour lighting») el 3 March 2026.", "- 12 lamps, 4,800 EUR in all, entrega en six weeks.", "- Válido hasta el 30 April 2026."];
+  const spanish = ["- Lumen Yard presupuestó el alumbrado del puerto («harbour lighting») el 3 de marzo de 2026.", "- 12 lámparas, 4,800 EUR en total, entrega en seis semanas («delivery in six weeks»).", "- Harbour lighting quote: válido hasta el 30 de abril de 2026."];
+  assert.equal(composedChecks(check, { created: [note(SUMMARY, block(...mixed))] })[0].ok, true, "read as a whole, the text is Spanish");
+  assert.equal(kept(note(SUMMARY, block(...mixed))), "digest: March, digest: lamps, digest: in all, digest: six, digest: weeks, digest: April");
+  assert.equal(kept(note(SUMMARY, JSON.stringify(mixed.join("\n")))), kept(note(SUMMARY, block(...mixed))), "in quotes too");
+  assert.equal(kept(note(SUMMARY, block(...spanish))), "");
+  assert.equal(kept(note(SUMMARY, JSON.stringify(spanish.join("\n")))), "");
+  assert.equal(kept(note("Alumbrado del puerto, valid hasta abril.", block(...spanish))), "summary: valid");
+  assert.equal(kept(note(SUMMARY, "")), "no digest");
+  assert.equal(kept(note(SUMMARY, block(...spanish), "other.md")), "no summary, no digest", "another document proves nothing");
+});
+
+test("a Summary taken in from Notion as you wrote it isn't the agent's text, and the same page with other words is (CC-728)", () => {
+  const page = "00000000-0000-4000-8000-000000000001", yours = "Quotes and renews the studio's servers.";
+  const summaries = seedSummaries({ records: { "per:otto": { key: "per:otto", properties: { Summary: { value: yours } } }, "per:none": { key: "per:none", properties: {} } }, state: { map: { "per:otto": { page: page.replaceAll("-", "") } } } });
+  const person = (summary, notion = page) => ({ path: "knowledge/people/otto.md", text: `---\nid: per-1\nnotion: ${notion}\nsummary: ${summary}\n---\n` });
+  const spanish = { path: "sources/files/a.md", text: "---\nid: src-1\nsummary: La oferta para el puerto, con su precio.\n---\n" };
+  const wrong = (...created) => failed(composedChecks(check, { created }, summaries)).length;
+  assert.equal(wrong(spanish, person(yours)), 0);
+  assert.equal(wrong(spanish, person("Quotes the servers and renews them for the studio.")), 1, "the agent's words on a page of yours");
+  assert.equal(wrong(spanish, person(yours, "00000000-0000-4000-8000-000000000002")), 1, "your words on another page");
+  assert.equal(wrong(spanish, { path: "sources/notion/a.md", text: `---\nid: src-2\nnotion: ${page}\ndigest: ${yours}\n---\n` }), 1, "a digest is always the agent's");
+  assert.equal(wrong(person(yours)), 1, "a run that composed nothing proves nothing");
+});
+
+test("the scheduled catch-up starts as a brain set up in Spanish: its notes' language is Español (CC-750), and its briefs are in Spanish, so it publishes only the briefs it changes (CC-728)", POSIX, (t) => {
+  const { out, brain, git, cli } = referenceBrain(t);
+  const briefsToSend = () => cli(["sync", "render", "--changed", "--preview"]).json.data.items.filter(({ sections }) => sections !== null).map(({ id }) => id);
+  const languageRead = () => cli(["status"]).json.data.setup.checks.language;
+  const before = briefsToSend(), languageBefore = languageRead();
+  const recorded = speakSpanishSinceLastSync({ brain, cli, git, dir: out });
+  assert.ok(recorded.length > 20, `${recorded.length} briefs`);
+  assert.equal(JSON.parse(readFileSync(join(brain, "brain.json"), "utf8")).settings.language, "es");
+  assert.match(git(["show", "HEAD:AGENTS.md"]).split("<!-- ultimate-brain:rules:end -->")[1], /^## My rules$[^]*^Language: Español$/m);
+  assert.deepEqual([languageBefore, languageRead()], [false, true]);
+  assert.throws(() => writeNotesInSpanish({ brain, git }), /already has a Language: line/);
+  assert.match(readFileSync(join(brain, "areas/briefs/client-work.md"), "utf8"), /^## Proyectos$/m);
+  assert.deepEqual([before, briefsToSend(), cli(["views"]).json.data.written], [[], [], []]);
+  assert.deepEqual([git(["status", "--porcelain"]), existsSync(join(brain, "_runs", "sync.json"))], ["", false]);
+  const project = join(brain, "projects/quill-newsletter-tool/project.md");
+  writeFileSync(project, readFileSync(project, "utf8").replace(/^title: .*$/m, "title: Quill, renamed"));
+  cli(["views"]);
+  assert.ok(briefsToSend().length > 0, "a brief the run changes is still sent");
 });
 
 test("the week's prose fails when one of its three parts, a label or a mark is in English", () => {

@@ -8,11 +8,25 @@ const unquoted = (text) => String(text ?? "").replace(/"[^"\n]*"|«[^»\n]*»|�
 const fieldOf = (text, name) => new RegExp(`^${name}:((?:[^\\n]*)(?:\\n(?:[ \\t]+[^\\n]*|(?=\\n[ \\t])))*)`, "m").exec(String(text))?.[1].replace(/^\s*[|>][-+]?/, "").trim().replace(/^(["'])([^]*)\1$/, "$2").replaceAll('\\"', '"') ?? "";
 const COMPOSED = [[/^sources\//, ["summary", "digest"]], [/^knowledge\//, ["summary"]], [/^_proposals\//, ["why"]]];
 
-export function composedChecks(check, { created }) {
-  const written = created.flatMap(({ path, text }) => COMPOSED.filter(([place]) => place.test(path)).flatMap(([, fields]) => fields.map((field) => ({ at: `${path} ${field}`, text: fieldOf(text, field) })))).filter(({ text }) => text !== "");
+const samePage = (id) => String(id ?? "").replaceAll("-", "").toLowerCase();
+
+export function seedSummaries({ records, state }) {
+  return new Map(Object.values(records).flatMap(({ key, properties }) => (properties.Summary?.value && state.map[key]?.page ? [[samePage(state.map[key].page), properties.Summary.value]] : [])));
+}
+
+export function composedChecks(check, { created }, yours = new Map()) {
+  const importedAsIs = (note, field, text) => field === "summary" && yours.get(samePage(fieldOf(note, "notion"))) === text;
+  const written = created.flatMap(({ path, text }) => COMPOSED.filter(([place]) => place.test(path)).flatMap(([, fields]) => fields.map((field) => ({ at: `${path} ${field}`, text: fieldOf(text, field) })).filter((one, at) => !importedAsIs(text, fields[at], one.text)))).filter(({ text }) => text !== "");
   const english = written.filter(({ text }) => inEnglish(unquoted(text)));
   return [check("what the run wrote for a person in a file for brain is in Spanish: summaries, digests and a proposal's reason", written.some(({ text }) => inSpanish(unquoted(text))) && english.length === 0,
     english.length ? english.map(({ at, text }) => `${at}: ${text.slice(0, 120)}`).join(" | ") : written.length ? `${written.length} texts` : "no text written")];
+}
+
+export function knownDocumentChecks(check, { created }, { file, english }) {
+  const source = created.find(({ path, text }) => path.startsWith("sources/") && fieldOf(text, "file_name") === file);
+  const texts = ["summary", "digest"].map((field) => ({ field, text: source === undefined ? "" : fieldOf(source.text, field) }));
+  const kept = texts.flatMap(({ field, text }) => (text === "" ? [`no ${field}`] : (unquoted(text).match(english) ?? []).map((word) => `${field}: ${word}`)));
+  return [check("the summary and digest of the document in English keep none of its English words, its names and quotes aside", kept.length === 0, kept.join(", ") || texts[1].text.slice(0, 200))];
 }
 
 const PROSE = { in_short: /^\*\*(?:En pocas palabras|In short):\*\* (.+)$/m, highlights: /^\*\*(?:Lo más importante|Highlights)\*\*\n+((?:- .*\n?)+)/m, focus_first: /^\*\*(?:Empieza por esto|Focus first)\*\*\n+((?:(?:- |\d\. ).*\n?)+)/m };

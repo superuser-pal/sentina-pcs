@@ -240,3 +240,52 @@ test("each flow the skills describe runs on a brain, in the form they give (CC-6
     assert.equal((await decide(created.created[0].id)).summary.applied, 1);
   });
 });
+
+test("a listed file's key is the program's, and a refused command neither fails an input nor stops the publish (CC-751)", async () => {
+  const [sources, inputs, unattended] = await Promise.all(["brain-ingest/references/sources.md", "brain-ingest/references/cli-inputs.md", "brain-catch-up/references/unattended.md"].map(skill));
+  assert.match(sources, /gives each file's `key` \(`file:sha256:…`\), the `source_key` of its source: never hash a file yourself/);
+  assert.match(inputs, /"source_key": "<the file's key in brain inputs list, file:sha256:…>", "kind": "document"/);
+  assert.match(unattended, /Leave that command out, run the others again, one a call, and go on with the input/);
+  assert.match(unattended, /6\. \*\*Publish,\*\*.*also when an input failed or none was taken in: `--failed publish` is only for a publish you tried/);
+});
+
+test("a round of decisions always offers \"enough\", and \"more\" only when more wait (CC-751)", async () => {
+  assert.match(await skill("brain-apply/SKILL.md"), /or say "enough"\.` When more wait than asked: `"more" or "enough"`\./);
+  assert.match(await skill("brain-query/references/words-es.md"), /; more → más; enough → basta;/);
+});
+
+test("the texts read when a source or a task is taken in say the language of its summary and digest (CC-728)", async () => {
+  assert.match(await skill("brain-query/references/writing.md"), /A note, a source's `summary` and `digest`, .* are in the language of the `Language:` line/);
+  for (const file of ["sources.md", "cli-inputs.md", "task-document.md"]) {
+    assert.match(await skill(`brain-ingest/references/${file}`), /`summary`.*in the language of a note, whatever .* own \(\[writing\.md\]\(\.\.\/\.\.\/brain-query\/references\/writing\.md\), "Its language"\)/, file);
+  }
+});
+
+test("a digest keeps the value of a figure or a date, not the English words with it: one rule, which the ingest's lines don't contradict (CC-740)", async () => {
+  assert.match(await skill("brain-query/references/writing.md"), /Only the value of a figure or a date stays: the words with it are translated, .*"entrega en seis semanas desde el 3 de marzo"/);
+  assert.match(await skill("brain-query/references/writing.md"), /So does what the user wrote in Notion\. Only the value .*Inside a quote or a name nothing is translated\./);
+  for (const file of ["sources.md", "cli-inputs.md"]) assert.match(await skill(`brain-ingest/references/${file}`), /\*\*`digest`\*\*.*the values of the figures and dates (?:exactly )?as stated/, file);
+  assert.match(await skill("brain-catch-up/references/schedule-test.md"), /The sentences, all three, are in the language you answer in/);
+});
+
+const wordForWord = (text: string) => text.split(/(?<=[.;:])\s/).filter((sentence) => /\b(?:figures?|numbers?|dates?)\b[^.;:]{0,60}\b(?:verbatim|as stated|exactly as|as written|word for word)\b/i.test(sentence) && !/\b(?:values of|stated value|date values)\b/.test(sentence));
+
+test("no text of an ingest asks for the words of a figure or a date, only for its value: a checked row, which is the original's own text, aside (CC-740)", async () => {
+  for (const old of ["Copy names, numbers, dates and quotes exactly as written.", "every figure and name as stated;", "the names, dates and figures as stated;", "copy names, numbers and dates verbatim, and mark inferences."]) assert.equal(wordForWord(old).length, 1, old);
+  const files = (await readdir(join(SKILLS, "brain-ingest"), { recursive: true })).filter((file) => file.endsWith(".md"));
+  assert.ok(files.length > 10, `${files.length} files`);
+  const asking = (await Promise.all(files.map(async (file) => wordForWord(await skill(`brain-ingest/${file}`)).map((sentence) => ({ file: file.replaceAll("\\", "/"), sentence }))))).flat();
+  assert.deepEqual(asking.map(({ file }) => file), ["references/checked.md"], JSON.stringify(asking));
+  assert.deepEqual(wordForWord(await readFile(join(SKILLS, "..", "templates", "brain", "AGENTS.md"), "utf8")), []);
+  assert.match(await skill("brain-ingest/references/extraction.md"), /"February 2027" is "febrero de 2027" in a Spanish note's prose, and stays "February 2027" inside a quote/);
+});
+
+test("text that repeats what the user took out is left out, where a forgetting and an ingest of given text read it (CC-729)", async () => {
+  const [forget, sources] = await Promise.all([skill("brain-apply/references/forget.md"), skill("brain-ingest/references/sources.md")]);
+  const heading = "text that repeats something the user took out";
+  assert.ok(forget.includes(`brain-ingest references/sources.md step 2 has it ("${heading}")`));
+  assert.match(sources, /verbatim, without what repeats something the user took out of the brain \(step 2\)/);
+  const check = sources.slice(sources.indexOf("## 2. Pre-check"), sources.indexOf("## 3. "));
+  const rule = check.split("\n").find((line) => line.startsWith(`- **${heading}**`)) ?? "";
+  for (const said of [/title, summary, digest and body and from every note, proposal and commit/, /take in only what is new/, /Say it without repeating it: .*"take in that part too"/, /never say that you found every repeat/]) assert.match(rule, said);
+});

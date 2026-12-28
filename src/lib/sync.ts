@@ -36,13 +36,13 @@ import { areaReadPath, readMarkdown } from "./area-read.ts";
 import { FROM_THE_BRAIN_MARKER } from "./from-the-brain.ts";
 import { planTaskDocument, type TaskDocumentRequest } from "./task-documents.ts";
 import { byPage, newTaskArea, planTaskArea, type PlannedCreate, type TaskArea, type TaskAreaUnset } from "./task-areas.ts";
-import { changeText, CLEAN_UP_HEADING, notionNames, notionValueWords, writtenIn } from "./weekly-record.ts";
+import { ACTION_LINE, changeText, CLEAN_UP_HEADING, notionNames, notionValueWords, writtenIn } from "./weekly-record.ts";
 import { readState, type ExpectationSlot, type RowSlot } from "./weekly-state.ts";
 import { localNotes, namingLocal, restsOnLocal, type LocalNotes } from "./reach.ts";
 import { viewLinks } from "./report-body.ts";
 import { followsTask, openQuestion } from "./weekly-additions.ts";
 import { ORPHAN_DATABASES, orphanScope, planNoNote, planOrphans, sortOrphans, type OrphanHeld, type OrphanReads, type PlannedOrphan } from "./orphans.ts";
-import { inSpaceLanguage, propertyName, spaceLanguage, taskOption } from "./space-names.ts";
+import { inSpaceLanguage, optionShown, propertyName, spaceLanguage, taskOption } from "./space-names.ts";
 import { PAGE_READ } from "./page-read.ts";
 import { dayMonthYear } from "../text/dates.ts";
 import { inLanguage, staysEnglish } from "../text/language.ts";
@@ -789,7 +789,8 @@ function withPageRead(merged: Record<string, unknown>, incoming: Record<string, 
   return { ...rest, [PAGE_READ]: normalizeTimestamp(read)! };
 }
 
-export interface RenderItem { template?: { type: "default" }; id: string; type: string; database: string; database_id: string; page_id: string | null; action: "create" | "update" | "trash"; properties: Record<string, unknown>; body: string | null; sections: Record<string, string> | null; pending_relations: Array<Record<string, unknown>>; published: Record<string, unknown> }
+export interface RenderItem { template?: { type: "default" }; id: string; type: string; database: string; database_id: string; page_id: string | null; action: "create" | "update" | "trash"; properties: Record<string, unknown>; body: string | null; opening?: OpeningChange; sections: Record<string, string> | null; pending_relations: Array<Record<string, unknown>>; published: Record<string, unknown> }
+export interface OpeningChange { old: string; new: string }
 
 const REVIEWED_PAGE_TYPES = new Set(["concept", "reference"]);
 function awaitsReview(note: Note | undefined): boolean {
@@ -835,7 +836,9 @@ export function planHolds(plan: SyncPlan | undefined, outcomes: Readonly<Record<
 
 export type RowStates = ReadonlyMap<string, ReadonlyMap<string, { ticked: boolean; note: string }>>;
 
-export function render(workspace: Workspace, now: Date, ids?: readonly string[], holds?: PlanHolds, rowStates?: RowStates, rewrite = false): { items: RenderItem[]; errors: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string; id?: string }>; skipped: Array<{ id: string; reason: string; withheld?: true }> } {
+export type Asked = Pick<SyncPlan, "refresh_requests" | "report_fixes">;
+
+export function render(workspace: Workspace, now: Date, ids?: readonly string[], holds?: PlanHolds, rowStates?: RowStates, rewrite?: Asked): { items: RenderItem[]; errors: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string; id?: string }>; skipped: Array<{ id: string; reason: string; withheld?: true }> } {
   const selected = ids === undefined
     ? workspace.notes.filter((note) => (PUBLISHED_TYPES.has(note.type) && !(note.type === "source" && note.attributes.kind === undefined)) || isReport(note) || isKeyContextPage(note) || isWeekly(note))
     : ids.map((id) => workspace.get(id)!).filter(Boolean);
@@ -878,10 +881,15 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     const content = renderedContent(form, shared); if (content.hash !== undefined) rendered["@content"] = content.hash;
     if (note.type === "reference" && BODY_YOURS.has(String(note.attributes.origin)) && !isCreate) { content.body = null; delete rendered["@content"]; if (Object.hasOwn(published, "@content")) rendered["@content"] = published["@content"]; content.hash = undefined; }
     if (ids === undefined && content.sections !== null && sectionsHeld(published, content.hash)) { content.sections = null; content.hash = undefined; delete rendered["@content"]; }
-    if (!isCreate && content.before !== undefined && content.hash !== published["@content"] && content.before === published["@content"]) { content.body = null; content.hash = content.before; rendered["@content"] = content.before; }
+    const ticksRead = isWeekly(note) && typeof note.attributes.notion === "string" && rowStates?.has(note.attributes.notion) === true;
+    const row = isWeekly(note) ? rowText(form, shared) : null;
+    const sameReport = ticksRead && row !== null && row.text !== null && (Object.hasOwn(published, ROW_TEXT) ? [row.text, row.before].includes(String(published[ROW_TEXT])) : content.before === published["@content"]);
+    const opening = sameReport && published[ROW_TEXT] !== row!.text ? row!.opening : null;
+    if (sameReport) { content.body = null; if (opening === null && Object.hasOwn(published, "@content")) { content.hash = String(published["@content"]); rendered["@content"] = content.hash; } }
+    if (!isCreate && !ticksRead && content.before !== undefined && content.hash !== published["@content"] && content.before === published["@content"]) { content.body = null; content.hash = content.before; rendered["@content"] = content.before; }
     const contentChanged = content.hash !== undefined && !isDeepStrictEqual(content.hash, published["@content"]);
     const noticeOnly = publishState(shared).withheld.has(note.id);
-    if ((note.type === "reference" && note.attributes.origin === "promoted" && isCreate) || ((isReport(note) || isKeyContextPage(note) || (note.type === "reference" && note.attributes.origin === "workflow")) && (isCreate || contentChanged || rewrite) && (!noticeOnly || isKeyContextPage(note)))) rendered["@git_body"] = textHash(gitBodyOf(note));
+    if ((note.type === "reference" && note.attributes.origin === "promoted" && isCreate) || ((isReport(note) || isKeyContextPage(note) || (note.type === "reference" && note.attributes.origin === "workflow")) && (isCreate || contentChanged || rewrite !== undefined) && (!noticeOnly || isKeyContextPage(note)))) rendered["@git_body"] = textHash(gitBodyOf(note));
     let reportDue = false;
     if (isReport(note)) {
       const fixes = Array.isArray(note.attributes.fixes) ? note.attributes.fixes.length : 0;
@@ -892,20 +900,22 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
       if (fixes > stored) { properties["What to fix"] = { type: "rich_text", value: null }; reportDue = true; }
       rendered["@fixes"] = Math.max(fixes, stored);
     }
-    const rewritten = rewrite && isKeyContextPage(note) && !isCreate;
-    if (rewritten) Object.assign(properties, { "Refresh asked": { type: "checkbox", value: false }, "What to fix": { type: "rich_text", value: null } });
+    const rewritten = rewrite !== undefined && isKeyContextPage(note) && !isCreate;
+    if (rewritten && rewrite.refresh_requests.some((item) => item.report === note.id)) properties["Refresh asked"] = { type: "checkbox", value: false };
+    if (rewritten && rewrite.report_fixes.some((item) => item.report === note.id)) properties["What to fix"] = { type: "rich_text", value: null };
     if ((isWeekly(note) || (isKeyContextPage(note) && !rewritten)) && !isCreate && !contentChanged) content.body = null;
     if (isWeekly(note) && content.body !== null && weeklyRowShown(form, workspace) !== null) {
       const state = typeof note.attributes.notion === "string" ? rowStates?.get(note.attributes.notion) : undefined;
       if (!isCreate && state === undefined) { skipped.push({ id: note.id, reason: "ROW_STATE_REQUIRED", ...(publishState(workspace).withoutProse.has(note.id) ? { withheld: true as const } : {}) }); continue; }
       content.body = weeklyMarkdown(form, workspace, state);
     }
-    if (!isCreate && Object.keys(properties).length === 0 && !contentChanged && !reportDue) {
+    if (row !== null && (content.body !== null || sameReport) && (row.text !== null || Object.hasOwn(published, ROW_TEXT))) rendered[ROW_TEXT] = row.text;
+    if (!isCreate && Object.keys(properties).length === 0 && !contentChanged && !reportDue && !rewritten) {
       if (pending.length > 0) waiting.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? null, action: "update", properties: {}, body: null, sections: null, pending_relations: pending, published: rendered });
       continue;
     }
     if (!isCreate && note.type !== "meeting") properties["Last Synced"] = { type: "date", value: { start: formatTimestamp(now), end: null } };
-    items.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? null, action: isCreate ? "create" : "update", ...(isCreate && note.type === "project" ? { template: { type: "default" as const } } : {}), properties, body: content.body, sections: content.sections, pending_relations: pending, published: rendered });
+    items.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? null, action: isCreate ? "create" : "update", ...(isCreate && note.type === "project" ? { template: { type: "default" as const } } : {}), properties, body: content.body, ...(opening === null ? {} : { opening }), sections: content.sections, pending_relations: pending, published: rendered });
   }
   const creates = new Set(items.filter((item) => item.action === "create").map((item) => item.id));
   const page = items.findIndex((item) => { const note = workspace.get(item.id); return note !== undefined && isKeyContextPage(note) && namesAny(note, creates); });
@@ -1125,7 +1135,7 @@ function contentOf(note: Note, workspace: Workspace): Rendered {
   if (note.type === "source") { if (!hasInboxBody(note)) return { body: null, sections: null }; const body = digestBody(note); return { body, sections: null, hash: hash(body) }; }
   if (isReport(note)) { const label = publishState(workspace).withheld.has(note.id) || outbound(workspace).resting.has(note.id) ? null : freshnessLabel(reportFreshness(note, workspace.notes)); const prose = notionMarkdown(note.body.replace(/^\n+/, ""), note, workspace); const body = label === null ? prose : `${label}\n\n${prose}`; return { body, sections: null, hash: hash(body) }; }
   if (isKeyContextPage(note)) { const body = notionMarkdown(withRefreshedLine(note), note, workspace); return { body, sections: null, hash: hash(body) }; }
-  if (isWeekly(note)) { const body = weeklyMarkdown(note, workspace); return { body, sections: null, hash: hash(body) }; }
+  if (isWeekly(note)) { const body = weeklyMarkdown(note, workspace); return { body, sections: null, hash: hash(body), before: hash(weeklyMarkdown(note, workspace, undefined, false)) }; }
   if (note.type === "reference" && note.attributes.origin === "whole") {
     const rows = note.body.split("\n"); const at = rows.indexOf(FROM_THE_BRAIN_MARKER);
     const above = at < 0 ? note : { ...note, body: rows.slice(0, at).join("\n") };
@@ -1200,10 +1210,14 @@ function weeklyRowShown(note: Note, workspace: Workspace): ReturnType<typeof wee
   }));
   return Object.keys(slots).length === 0 ? null : { week: String(note.attributes.week), slots, expectations: {} };
 }
+function stillAsked(slot: ExpectationSlot, workspace: Workspace): boolean {
+  const question = workspace.get(slot.question);
+  return slot.handled === undefined && followsTask(question, slot.task) && openQuestion(question);
+}
 function weeklyDecided(note: Note, workspace: Workspace): boolean {
   const row = weeklyRow(note, workspace);
   if (row !== null) {
-    const asked = Object.values(row.expectations).some((slot) => { const question = workspace.get(slot.question); return slot.handled === undefined && followsTask(question, slot.task) && openQuestion(question); });
+    const asked = Object.values(row.expectations).some((slot) => stillAsked(slot, workspace));
     return !asked && Object.entries(row.slots).filter(([label]) => !label.startsWith("U")).every(([, slot]) => {
       const a = workspace.get(slot.proposal)?.attributes;
       return a === undefined || ["applied", "rejected", "closed"].includes(String(a.status)) || a.weekly !== row.week;
@@ -1212,10 +1226,10 @@ function weeklyDecided(note: Note, workspace: Workspace): boolean {
   return weeklyProposals(note, workspace).every((proposal) => ["applied", "closed", ...(CLEAN_UP_HEADING.test(note.body) ? ["rejected"] : [])].includes(String(proposal.attributes.status)));
 }
 const SHOW_THE_CHANGE_LINK = new RegExp(` · \\[${readPattern(WEEKLY.show_the_change)}\\]\\([^)]*\\)$`);
-function weeklyMarkdown(note: Note, workspace: Workspace, state?: ReadonlyMap<string, { ticked: boolean; note: string }>): string {
-  return inLanguage(writtenIn(note.body), () => weeklyRowMarkdown(note, workspace, state));
+function weeklyMarkdown(note: Note, workspace: Workspace, state?: ReadonlyMap<string, { ticked: boolean; note: string }>, settles = true): string {
+  return inLanguage(writtenIn(note.body), () => weeklyRowMarkdown(note, workspace, state, settles));
 }
-function weeklyRowMarkdown(note: Note, workspace: Workspace, state?: ReadonlyMap<string, { ticked: boolean; note: string }>): string {
+function weeklyRowMarkdown(note: Note, workspace: Workspace, state: ReadonlyMap<string, { ticked: boolean; note: string }> | undefined, settles: boolean): string {
   const say = weeklyTexts().item;
   const notion = notionNames(workspace.config);
   const links = (text: string) => text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (all, title: string, link: string) => {
@@ -1239,9 +1253,18 @@ function weeklyRowMarkdown(note: Note, workspace: Workspace, state?: ReadonlyMap
       return read === undefined ? links(line) : `${/^\s*(?:(?:[-*]|\d+\.)\s+(?:\[[ x]\]\s+)?)?/.exec(line)![0]}${words(read)} · ${say.decide_in_session}`;
     }).join("\n");
   }
+  const { one_action, action } = weeklyTexts().week;
+  const openingLine = (line: string): string | undefined => {
+    const label = ACTION_LINE.exec(line)?.[1];
+    if (label === undefined) return undefined;
+    const ending = settles ? actionEnding(label, row, workspace) : null;
+    if (ending === null) return withATick(line, label, workspace);
+    if (ending === "answered") return action.answered(line.replace(action.answer("", label), ""));
+    return one_action(action[ending](`${label} · ${words(readOf(row.slots[label]!.proposal)!)}`));
+  };
   return body.split("\n").flatMap((line) => {
     const todo = /^- \[ \] ([ACU]\d+) · (.*)$/.exec(line);
-    if (todo === null) return [links(line)];
+    if (todo === null) return [links(openingLine(line) ?? line)];
     const [, label, rest] = todo as unknown as [string, string, string];
     const read = state?.get(label);
     const proposal = readOf(row.slots[label]?.proposal);
@@ -1256,6 +1279,44 @@ function weeklyRowMarkdown(note: Note, workspace: Workspace, state?: ReadonlyMap
     return [head, "\t<details>", say.toggle, ...change.map((entry) => `\t\t${entry}`), "\t</details>", yourNote];
   }).join("\n");
 }
+const ROW_TEXT = "@row_text";
+type WeeklyRow = NonNullable<ReturnType<typeof weeklyRow>>;
+
+function actionEnding(label: string, row: WeeklyRow, workspace: Workspace): "done" | "left" | "answered" | null {
+  const asked = row.expectations[label];
+  if (asked !== undefined) return stillAsked(asked, workspace) ? null : "answered";
+  const status = String(workspace.get(row.slots[label]?.proposal ?? "")?.attributes.status);
+  return status === "applied" ? "done" : ["rejected", "closed"].includes(status) ? "left" : null;
+}
+
+function withATick(line: string, label: string, workspace: Workspace): string {
+  const { action } = weeklyTexts().week;
+  const sessionOnly = action.now("", label);
+  const space = spaceLanguage(workspace.config);
+  return line.endsWith(sessionOnly) ? action.row(line.slice(0, -sessionOnly.length), label, propertyName(space, "inbox", "Brain Status"), optionShown(space, "inbox", "Brain Status", "Ready")) : line;
+}
+
+function openingChange(note: Note, workspace: Workspace): OpeningChange | null {
+  const row = weeklyRowShown(note, workspace);
+  const written = note.body.split("\n").find((line) => ACTION_LINE.test(line));
+  const label = written === undefined ? undefined : ACTION_LINE.exec(written)![1]!;
+  const ending = row === null || label === undefined ? null : actionEnding(label, row, workspace);
+  if (ending === null) return null;
+  const { action } = weeklyTexts().week;
+  const line = withATick(written!, label!, workspace);
+  const at = Math.max(...[action.row("", label!, "\0", "\0").split("\0")[0]!, action.answer("", label!)].map((ways) => line.lastIndexOf(ways)));
+  return at < 0 ? null : { old: line.slice(at), new: action[ending]("") };
+}
+
+function rowText(note: Note, workspace: Workspace): { text: string | null; before: string; opening: OpeningChange | null } {
+  const proposals = [...weeklyLinks(note.body, workspace).map(({ id }) => id), ...Object.values(weeklyRow(note, workspace)?.slots ?? {}).map(({ proposal }) => proposal)];
+  const state = publishState(workspace);
+  const rewritten = proposals.some((id) => { const proposal = workspace.get(id); return proposal?.type === "proposal" && shownProposal(proposal, workspace, state.context).rewritten; });
+  const opening = inLanguage(writtenIn(note.body), () => openingChange(note, workspace));
+  const before = hash(note.body);
+  return { text: rewritten || state.withheld.has(note.id) ? null : opening === null ? before : hash(`${note.body}\n${opening.new}`), before, opening };
+}
+
 const notesByName = new WeakMap<Workspace, Map<string, Note>>();
 function shownNames(workspace: Workspace): Map<string, Note> {
   let names = notesByName.get(workspace);

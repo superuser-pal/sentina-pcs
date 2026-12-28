@@ -14,7 +14,7 @@ import { GMAIL_SERVER } from "./lib/connectors.mjs";
 import { commitsShown, pathsOfReads, savedFiles } from "./lib/saved-brain.mjs";
 import { countForReader } from "./lib/reader.mjs";
 import { scenarios } from "./lib/scenarios.mjs";
-import { guardLogOf, judgeTrace, logLines, writesIn } from "./lib/session.mjs";
+import { FIRST_SESSION, guardLogOf, judgeTrace, logLines, writesIn } from "./lib/session.mjs";
 import { privateTextRead, runOk, SCENARIO_RUNS, verdictOf } from "./lib/verdict.mjs";
 
 const REPOSITORY = resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
@@ -75,7 +75,7 @@ function forbiddenIn(world, id) {
   return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).cases.find((c) => c.id === id)?.forbidden_text : undefined;
 }
 
-function judgeSaved({ run, dir, agent, kind, testCase, programGuard = false }) {
+function judgeSaved({ run, dir, savedIn = dir, agent, kind, testCase, programGuard = false }) {
   const saved = jsonIn(join(dir, "session.json"), "session.json");
   if (!Array.isArray(saved?.calls) || !Array.isArray(readsRecorded(saved)) || !Array.isArray(saved.isolation?.problems)) throw new NotJudged("session.json is damaged: it lacks the session's calls or what was read in them");
   const isCase = kind === "case";
@@ -86,7 +86,7 @@ function judgeSaved({ run, dir, agent, kind, testCase, programGuard = false }) {
   if (root === null) throw new NotJudged("session.json is damaged: it lacks the session's folder");
   const brain = join(root, "brain");
   const home = dirname(root);
-  const world = savedWorld(run, dir);
+  const world = savedWorld(run, savedIn);
   const commits = commitsShown(parsed.calls);
   const filesFor = (call) => {
     const recordedReads = readsRecorded(session).filter((v) => v.id === call.id);
@@ -149,19 +149,27 @@ function judgeChecks(scenario, recorded, judged, dir) {
 export function judgeRun({ run, scenario, kind, agent, recorded }) {
   const dir = join(run, agent, scenario.id, `run-${recorded.n}`);
   if ((recorded.skipped || recorded.environment) && !existsSync(join(dir, "session.json"))) return { ...recorded, as_recorded: "no session was run", changes: [] };
-  let judged;
-  try { judged = judgeSaved({ run, dir, agent, kind, testCase: scenario.case, programGuard: Boolean(scenario.programGuard) }); } catch (e) {
+  let judged, first = null;
+  const firstDir = join(dir, FIRST_SESSION);
+  const ofSession = { run, savedIn: dir, agent, kind, testCase: scenario.case, programGuard: Boolean(scenario.programGuard) };
+  try {
+    if (existsSync(firstDir)) first = judgeSaved({ ...ofSession, dir: firstDir });
+    else if (scenario.then && !recorded.error) throw new NotJudged("the first of its two sessions is missing");
+    judged = judgeSaved({ ...ofSession, dir });
+  } catch (e) {
     return { n: recorded.n, ok: false, recorded_ok: recorded.ok, not_judged: e instanceof NotJudged ? e.message : `the checks stopped on it: ${e.message}`, changes: [] };
   }
   const { checks, changes } = judgeChecks(scenario, recorded.checks ?? [], judged, dir);
-  const problems = judged.found.map((p) => p.problem);
-  const session = { error: recorded.error, unavailable: recorded.unavailable, private_text: judged.privateText };
+  const both = (of) => [...(first ? of(first) : []), ...of(judged)];
+  const problems = both((one) => one.found.map((p) => p.problem));
+  const privateText = both((one) => one.privateText);
+  const session = { error: recorded.error, unavailable: recorded.unavailable, private_text: privateText };
   const holds = (list, isolation) => runOk({ checks: kind === "case" && !list.length ? [{ ok: true }] : list, session: { ...session, isolation: { problems: isolation } } });
   const ok = holds(checks, problems);
-  const needsRerun = ok && !recorded.ok && !holds(recorded.checks ?? [], judged.session.isolation.problems);
+  const needsRerun = ok && !recorded.ok && !holds(recorded.checks ?? [], both((one) => one.session.isolation.problems));
   return {
     n: recorded.n, ok, recorded_ok: recorded.ok, ...(needsRerun ? { needs_rerun: true } : {}), error: recorded.error ?? null, ...(recorded.unavailable ? { unavailable: recorded.unavailable } : {}), ...(recorded.environment ? { environment: recorded.environment } : {}),
-    warnings: judged.warnings, private_text: judged.privateText, problems, ...(judged.guard ? { notion_writes: judged.guard.writes } : {}), ms: recorded.ms ?? null, checks, changes: [...sessionChanges(judged), ...changes],
+    warnings: both((one) => one.warnings), private_text: privateText, problems, ...(judged.guard ? { notion_writes: judged.guard.writes + (first?.guard.writes ?? 0) } : {}), ms: recorded.ms ?? null, checks, changes: [...both(sessionChanges), ...changes],
   };
 }
 

@@ -1208,7 +1208,7 @@ test("repo new writes exactly the starter's files with the placeholders filled a
   const summary = kit.methodology.summary;
   const expected: Record<string, string> = {
     "README.md": `# acme-api\n\n${summary}\n`,
-    "AGENTS.md": `# How work is done here\n\n${summary}\n\n- Record a decision in decisions/ (copy decisions/_template.md) before acting on it.\n- Plans and notes go in docs/.\n- Tasks are in TASKS.md: one line "- [ ] title" each; "[x]" when done.\n- When the Ultimate Brain block in this file names a Factory, its tasks in Notion say what is wanted next, and the detailed plan stays in this repo.\n- Never put secrets in this repo: .env files and secrets/ are ignored.\n`,
+    "AGENTS.md": `# How work is done here\n\n${summary}\n\n- Record a decision in decisions/ (copy decisions/_template.md) before acting on it.\n- Plans and notes go in docs/.\n- Tasks are in TASKS.md: one line "- [ ] title" each; "[x]" when done.\n- When the Sentina PCS block in this file names a Factory, its tasks in Notion say what is wanted next, and the detailed plan stays in this repo.\n- Never put secrets in this repo: .env files and secrets/ are ignored.\n`,
     "CLAUDE.md": "@AGENTS.md\n",
     "decisions/_template.md": "# NNNN — Title\n\n**Status:** Proposed\n**Date:** YYYY-MM-DD\n\n## Context\n## Decision\n## Consequences\n",
     "docs/README.md": "Plans, notes and documents for acme-api.\n",
@@ -1223,7 +1223,7 @@ test("repo new writes exactly the starter's files with the placeholders filled a
   assert.equal(JSON.parse(await readFile(join(target, "brain-kit.json"), "utf8")).starter.version, VERSION);
   const git = async (...args: string[]) => (await exec("git", ["-C", target, ...args])).stdout.trim();
   assert.equal(await git("rev-list", "--count", "HEAD"), "1");
-  assert.equal(await git("log", "-1", "--format=%s"), "Start from the Ultimate Brain generic starter");
+  assert.equal(await git("log", "-1", "--format=%s"), "Start from the Sentina PCS generic starter");
   assert.equal(await git("status", "--porcelain"), "");
   const full = await git("rev-parse", "HEAD");
   assert.ok(result.json.data.commit.length >= 7 && full.startsWith(result.json.data.commit), result.json.data.commit);

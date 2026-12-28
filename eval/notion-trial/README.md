@@ -58,9 +58,9 @@ On a candidate or a packed `main`, with the test space at the package's migratio
 ```sh
 read -rs NOTION_TOKEN; export NOTION_TOKEN
 npm pack --pack-destination /tmp/ub-trial-pkg
-node eval/e2e/run.mjs --package /tmp/ub-trial-pkg/ultimate-brain-<version>.tgz --out <new folder outside the repo>/program \
+node eval/e2e/run.mjs --package /tmp/ub-trial-pkg/sentina-pcs-<version>.tgz --out <new folder outside the repo>/program \
   --trial --plan once --scenarios trial-program-pull,trial-program-publish
-node eval/e2e/run.mjs --package /tmp/ub-trial-pkg/ultimate-brain-<version>.tgz --out <new folder outside the repo>/agents \
+node eval/e2e/run.mjs --package /tmp/ub-trial-pkg/sentina-pcs-<version>.tgz --out <new folder outside the repo>/agents \
   --trial --plan once --scenarios trial-agent-pull,trial-agent-publish \
   --claude-config ~/ub-assess-agents/claude --codex-home ~/ub-assess-agents/codex
 node eval/notion-trial/report.mjs <the first --out folder> [--to <folder>]

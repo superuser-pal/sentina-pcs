@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { installLine } from "../src/lib/install-line.ts";
+import { OLD_PACKAGE, OLD_PRODUCT, PACKAGE, PRODUCT } from "../src/lib/product-name.ts";
 import * as words from "../src/text/words.ts";
+import { packageNamedIn } from "./area-name.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = async (path: string) => (await readFile(join(root, path), "utf8")).replaceAll("\r\n", "\n");
@@ -27,9 +29,16 @@ const section = (text: string, title: string) => {
 const slug = (heading: string) => heading.trim().toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, "").replace(/ /g, "-");
 const headings = (text: string) => new Set([...text.replace(/```[\s\S]*?```/g, "").matchAll(/^#{1,6} (.+)$/gm)].map((match) => slug(match[1]!)));
 
-const UPDATE = {
-  mac: installLine("latest", { BRAIN_INSTALL_SCRIPT: "/Users/sam/Library/Application Support/ultimate-brain/install.sh", HOME: "/Users/sam" }),
-  windows: installLine("latest", { BRAIN_INSTALL_SCRIPT: "C:\\Users\\sam\\AppData\\Local\\ultimate-brain\\install.ps1", LOCALAPPDATA: "C:\\Users\\sam\\AppData\\Local" }),
+const updateLines = (path: string) => {
+  const name = packageNamedIn(path);
+  return {
+    mac: installLine("latest", { BRAIN_INSTALL_SCRIPT: `/Users/sam/Library/Application Support/${name}/install.sh`, HOME: "/Users/sam" }),
+    windows: installLine("latest", { BRAIN_INSTALL_SCRIPT: `C:\\Users\\sam\\AppData\\Local\\${name}\\install.ps1`, LOCALAPPDATA: "C:\\Users\\sam\\AppData\\Local" }),
+  };
+};
+const uninstallLines = (path: string) => {
+  const { mac, windows } = updateLines(path);
+  return { mac: mac.replace("--update", "--uninstall"), windows: windows.replace("-Update", "-Uninstall") };
 };
 
 test("the setup page gives the whole text to paste, as the install builds it for a released version", async () => {
@@ -53,15 +62,16 @@ test("each message in \"If the install stops\" is one the install or its text sa
 });
 
 test("updating by hand and uninstalling are the install script's own lines, and the guides update by the phrase", async () => {
-  const uninstall = { mac: UPDATE.mac.replace("--update", "--uninstall"), windows: UPDATE.windows.replace("-Update", "-Uninstall") };
   for (const path of [SETUP, ...GUIDES]) {
     const text = await read(path);
-    for (const line of [...(path === SETUP ? [UPDATE.mac, UPDATE.windows] : []), uninstall.mac, uninstall.windows]) assert.ok(text.includes(line), `${path}: ${line}`);
+    const update = updateLines(path);
+    const uninstall = uninstallLines(path);
+    for (const line of [...(path === SETUP ? [update.mac, update.windows] : []), uninstall.mac, uninstall.windows]) assert.ok(text.includes(line), `${path}: ${line}`);
   }
   const { en, es } = words.PHRASES.upgrade_my_brain;
   for (const [path, title, said] of [[SETUP, "## Updating later", `**Say "${en}".**`], [GUIDES[0]!, "## Updating, and uninstalling", `**To update,** say "${en}".`], [GUIDES[1]!, "## Actualizar y desinstalar", `**Para actualizar,** di «${es}».`]] as const) assert.ok(section(await read(path), title).includes(said), path);
   const steps = section(await read(SETUP), "## Uninstalling");
-  const order = ["`brain schedule remove --here`", "`brain notion token remove`", uninstall.mac, "(#removing-the-check-for-keys)"].map((step) => steps.indexOf(step));
+  const order = ["`brain schedule remove --here`", "`brain notion token remove`", uninstallLines(SETUP).mac, "(#removing-the-check-for-keys)"].map((step) => steps.indexOf(step));
   assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!)), order.join(", "));
   for (const left of ["~/.local/state/gh", "%LOCALAPPDATA%\\GitHub CLI", "credential.https://github.com.helper", "credential.https://gist.github.com.helper", "~/.zprofile"]) assert.ok(steps.includes(left), left);
 });
@@ -96,7 +106,8 @@ test("each reason a setup report can give today has its fix in the setup page", 
 const SAID = [
   "set up my brain", "show my settings", "where am I in setup?", "make my private copy", "should I pay for Notion AI?", "check Notion Brain Assistant again",
   "what should I bring from this folder", "what did I leave out?", "look at them again", "here is what ChatGPT knows about me",
-  "test my plan", "research this", "wait, what?", "give me the text for ChatGPT", "what did my weekly reviews cost?", "upgrade my brain",
+  "test my plan", "research this", "wait, what?", "give me the text for ChatGPT", "what did my weekly reviews cost?", "upgrade my brain", "hide Plan from my menu", "put Projects first in the menu",
+  "make me a Space for my courses", "undo the Space Courses",
 ];
 
 test("each phrase of 0.25.0 is in the setup page and the guide, and it is one the skills or the list of words hold", async () => {
@@ -122,9 +133,21 @@ test("nobody is told to install with npm, except where the page says it is for a
   for (const path of [...GUIDES, `${HOWTO}/everyday-guide.md`, `${HOWTO}/es/everyday-guide.md`]) assert.doesNotMatch(await read(path), /npm install/, path);
   const setup = (await read(SETUP)).split("\n");
   for (const [i, line] of setup.entries()) {
-    if (!line.includes("npm install -g ultimate-brain")) continue;
+    if (!line.includes(`npm install -g ${packageNamedIn(SETUP)}`) || setup[i - 1] === `npm uninstall -g ${OLD_PACKAGE}`) continue;
     assert.match(line, /Installed with npm|Before 0\.25\.0 the way was/, `${SETUP}:${i + 1}`);
   }
+});
+
+test("the setup page names the old product once, and gives the lines of the move, their repair and the way back", async () => {
+  const setup = await read(SETUP);
+  assert.equal(setup.split(`${PRODUCT} (formerly ${OLD_PRODUCT})`).length, 2);
+  const part = section(setup, "### The new name");
+  assert.ok(part.includes(`\n\`\`\`sh\nnpm uninstall -g ${OLD_PACKAGE}\nnpm install -g ${PACKAGE}\nbrain upgrade\n\`\`\`\n`));
+  for (const seen of ["SKILLS_INCOMPATIBLE", "ETARGET", "EEXIST", "PACKAGE_MOVED"]) assert.match(part, new RegExp(`^\\| \`${seen}\``, "m"));
+  assert.ok((await read("scripts/old-package/brain.js")).includes("PACKAGE_MOVED"));
+  assert.doesNotMatch(setup, /--force/);
+  const [out, back] = installLine("0.24.0", {}).split("\n");
+  assert.ok(section(setup, "## Going back to an earlier version").includes(`run \`${out}\`, and then, for example, \`${back}\``));
 });
 
 test("MarkItDown is installed for files only, as the script does", async () => {
@@ -139,4 +162,21 @@ test("every link of the setup page to a heading or a file reaches it", async () 
     const target = file ? await read(join("docs", file)) : setup;
     if (anchor !== undefined) assert.ok(headings(target).has(anchor), `${file || SETUP}#${anchor}`);
   }
+});
+
+test("the menu, in the setup page and in both guides: deleting a page of it deletes the Space, the brain doesn't read it, and a phone shows it first", async () => {
+  const menu = async (path: string, title: string) => section(await read(path), title);
+  const setup = await menu(SETUP, "### The menu");
+  const guide = await menu(GUIDES[0]!, "## The Spaces");
+  const guia = await menu(GUIDES[1]!, "## Los espacios");
+  for (const [text, said] of [
+    [setup, [/Deleting a row, or the database, deletes the Space with its views\./, /\*\*What the brain reads:\*\* nothing in Spaces\./, /\*\*On a phone\*\* the menu comes first, and the page's content is below it/, /A no changes nothing\./, /never deletes one, except a Space it made for you, when you ask to undo it\./]],
+    [guide, [/\*\*Deleting a page of the menu deletes that Space, with its views:\*\* hide it instead\./, /The brain doesn't read a page you add there/, /On a phone the menu comes first and the page's content below it/, /If you say no, nothing changes\./, /never deletes one, except a Space it made for you, when you ask to undo it\./]],
+    [guia, [/\*\*Si eliminas una página del menú, eliminas ese espacio, con sus vistas:\*\* ocúltala\./, /El cerebro no lee las páginas que añadas ahí/, /En el teléfono, el menú sale primero y el contenido de la página queda debajo/, /Si dices que no, nada cambia\./, /nunca elimina ninguna, salvo un espacio que creó para ti, cuando le pides deshacerlo\./]],
+  ] as const) for (const each of said) assert.match(text, each);
+  const manifest = JSON.parse(await read("notion/manifest.json")) as { databases: { key: string; labels: { en: string; es: string }; properties: { key: string; labels: { en: string; es: string } }[] }[] };
+  const spaces = manifest.databases.find(({ key }) => key === "spaces")!;
+  const hidden = spaces.properties.find(({ key }) => key === "hidden")!;
+  assert.ok(guide.includes(`small database, ${spaces.labels.en}**`) && guide.includes(`**${hidden.labels.en}**`));
+  assert.ok(guia.includes(`base de datos, ${spaces.labels.es}**`) && guia.includes(`**${hidden.labels.es}**`));
 });

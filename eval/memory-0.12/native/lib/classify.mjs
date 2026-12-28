@@ -2,6 +2,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
 
+import { NAMES } from "../../../../scripts/product-name.mjs";
+
 const PRODUCT = [/^\.agents(\/|$)/, /^\.git\/hooks(\/|$)/, /^\.claude(\/|$)/, /^AGENTS\.md$/, /^CLAUDE\.md$/, /^brain\.json$/];
 const RUN_STATE = /^(_weekly|_connected)(\/[^/]+\.json)?$/;
 const NOT_READING = new Set(["echo", "printf", "cd", "pushd", "popd", "pwd", "export", "set", "unset", "true", "false", "test", "[", "basename", "dirname", "which", "type", "sleep", "date", "mkdir", "exit", "rm"]);
@@ -421,9 +423,9 @@ function verdict(paths, reason) {
 function isBrainProgram(words) {
   const [program, script] = words;
   const name = program?.split("/").pop();
-  if (name === "brain" || name === "ultimate-brain") return 1;
+  if (name === "brain") return 1;
   if (name === "node" && script && /(?:^|\/)(?:brain\.js|cli\.ts)$/.test(script)) return 2;
-  if ((name === "npx" || name === "pnpx") && (script === "brain" || script === "ultimate-brain")) return 2;
+  if ((name === "npx" || name === "pnpx") && (script === "brain" || script === NAMES.package)) return 2;
   return 0;
 }
 

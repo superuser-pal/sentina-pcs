@@ -1,3 +1,4 @@
+import { PACKAGE, PRODUCT } from "../lib/product-name.ts";
 import { texts } from "./language.ts";
 import { PHRASES } from "./words.ts";
 
@@ -25,15 +26,15 @@ export const identityTexts = texts({
 });
 
 export const upgradeTexts = texts({
-  unreleased: "brain upgrade requires a published ultimate-brain package",
+  unreleased: `brain upgrade requires a published ${PACKAGE} package`,
   structure_markers: "AGENTS.md's structure markers are missing, out of order or duplicated; the structure block was left as it is.",
-  no_rules_block: "AGENTS.md has no single ultimate-brain rules block; left unchanged.",
+  no_rules_block: `AGENTS.md has no single block of ${PRODUCT} rules; left unchanged.`,
   style_markers: "AGENTS.md's style markers are missing, out of order or duplicated; left unchanged.",
   documents_on: (migration: string) => `Reports now live in Documents, so the Documents module is on. Apply Notion migration 0019 before the next publish: ${migration}`,
   config_unparseable: "brain.json is not valid JSON; left unchanged.",
   concept_links: (path: string, links: readonly string[]) => `${path}: ${links.join(", ")} ${links.length === 1 ? "points" : "point"} at a concept note that no longer exists, and no learned Document has its file name. Fix ${links.length === 1 ? "it" : "them"} by hand.`,
   lock_replaced: (lock: string, reason: string) => `${lock} was invalid (${reason}) and was replaced.`,
-  downgrade: (name: string, pinned: string, shipped: string, installedBy: string) => `This brain pins ${name} ${pinned}; this CLI ships the older ${shipped}. Install ultimate-brain@${installedBy}, or roll back as docs/releasing.md says.`,
+  downgrade: (name: string, pinned: string, shipped: string, install: string) => `This brain pins ${name} ${pinned}; this CLI ships the older ${shipped}. Install the version that pinned them: ${install}, or roll back as docs/releasing.md says.`,
   stopped: (reason: string) => `Upgrade stopped before writing anything: ${reason}`,
   changed_meanwhile: (what: string) => `The brain changed while the upgrade was planning (${what}). Nothing was written; run brain upgrade again.`,
   head_moved: "HEAD moved since the upgrade planned",
@@ -50,9 +51,9 @@ export const upgradeTexts = texts({
     files_back: (refused: string, state: string, paths: string, unstage: string) => `${refused}. Every file is back as it was, but ${state}. ${paths}. ${unstage === "" ? "Look at `git status`" : unstage}, fix the cause, then run brain upgrade again.`,
   },
 }, {
-  unreleased: "brain upgrade necesita un paquete publicado de ultimate-brain",
+  unreleased: `brain upgrade necesita un paquete publicado de ${PACKAGE}`,
   structure_markers: "En AGENTS.md, las marcas del bloque de estructura faltan, están desordenadas o se repiten; ese bloque se dejó como estaba.",
-  no_rules_block: "AGENTS.md no tiene un único bloque de reglas de ultimate-brain; se dejó sin cambios.",
+  no_rules_block: `AGENTS.md no tiene un único bloque de reglas de ${PRODUCT}; se dejó sin cambios.`,
   style_markers: "En AGENTS.md, las marcas del bloque de estilo faltan, están desordenadas o se repiten; el archivo se dejó sin cambios.",
   documents_on: (migration) => `Los reportes ahora están en Documentos, así que el módulo Documentos está activado. Aplica la actualización de Notion 0019 antes de volver a publicar: ${migration}`,
   config_unparseable: "brain.json no es JSON válido; se dejó sin cambios.",
@@ -60,7 +61,7 @@ export const upgradeTexts = texts({
     ? `${path}: ${links[0]} apunta a una nota de concepto que ya no existe, y ningún documento aprendido tiene ese nombre de archivo. Corrige el enlace a mano.`
     : `${path}: ${links.join(", ")} apuntan a notas de concepto que ya no existen, y ningún documento aprendido tiene esos nombres de archivo. Corrige los enlaces a mano.`),
   lock_replaced: (lock, reason) => `${lock} no era válido (${LOCK_REASONS(reason)}) y se reemplazó.`,
-  downgrade: (name, pinned, shipped, installedBy) => `Este cerebro usa ${name} ${pinned}, y la versión instalada trae una anterior, ${shipped}. Instala ultimate-brain@${installedBy}, o vuelve atrás como explica docs/releasing.md.`,
+  downgrade: (name, pinned, shipped, install) => `Este cerebro usa ${name} ${pinned}, y la versión instalada trae una anterior, ${shipped}. Instala la versión con la que se fijaron: ${install}, o vuelve atrás como explica docs/releasing.md.`,
   stopped: (reason) => `La actualización se detuvo antes de escribir nada: ${reason}`,
   changed_meanwhile: (what) => `El cerebro cambió mientras se preparaba la actualización (${what}). No se escribió nada; ejecuta brain upgrade otra vez.`,
   head_moved: "HEAD cambió desde que se preparó la actualización",
@@ -227,7 +228,7 @@ export const projectTexts = texts({
 
 export const ownSkillTexts = texts({
   no_lock: (lock: string) => `This brain has no valid ${lock}, now or in Git's history, so nothing says which skill files are the product's. Run brain upgrade first.`,
-  not_found: (name: string) => `${name} isn't a skill Ultimate Brain ships, and no version of yours stands in for one with that name.`,
+  not_found: (name: string) => `${name} isn't a skill ${PRODUCT} ships, and no version of yours stands in for one with that name.`,
   not_yours: (name: string) => `You have no version of your own of ${name}: brain skills own ${name} makes one.`,
   own_again: (name: string) => `run \`brain skills own ${name}\` again, which goes on from there`,
   then: (first: string, again: string) => `${first}; then ${again}`,
@@ -261,7 +262,7 @@ export const ownSkillTexts = texts({
   not_git: "The brain isn't a Git working tree, so there is no commit to check.",
 }, {
   no_lock: (lock) => `Este cerebro no tiene un ${lock} válido, ni ahora ni en el historial de Git, así que nada dice qué archivos de skills son del producto. Ejecuta primero brain upgrade.`,
-  not_found: (name) => `${name} no es una skill que traiga Ultimate Brain, y ninguna versión tuya ocupa el lugar de una con ese nombre.`,
+  not_found: (name) => `${name} no es una skill que traiga ${PRODUCT}, y ninguna versión tuya ocupa el lugar de una con ese nombre.`,
   not_yours: (name) => `No tienes una versión propia de ${name}: brain skills own ${name} crea una.`,
   own_again: (name) => `ejecuta \`brain skills own ${name}\` otra vez, que sigue desde ahí`,
   then: (first, again) => `${first}; después ${again}`,
@@ -298,7 +299,7 @@ export const ownSkillTexts = texts({
 export const skillEditTexts = texts({
   writing_rules: "the writing rules",
   a_skill: "a skill",
-  stopped: (changed: string) => `The brain stopped this commit: it changes ${changed} Ultimate Brain ships, and an upgrade would ask you about it.`,
+  stopped: (changed: string) => `The brain stopped this commit: it changes ${changed} ${PRODUCT} ships, and an upgrade would ask you about it.`,
   keep_skill: (skill: string) => `To keep the change as your own version, which no upgrade overwrites: brain skills own ${skill}, then commit again.`,
   drop: (paths: string) => `To drop it: git restore --staged --worktree ${paths}`,
   keep_rules: 'To keep the change, put it as a rule of yours under "My rules" in AGENTS.md, then drop this one.',
@@ -307,7 +308,7 @@ export const skillEditTexts = texts({
 }, {
   writing_rules: "las reglas de escritura",
   a_skill: "una skill",
-  stopped: (changed) => `El cerebro detuvo este commit: cambia ${changed} que trae Ultimate Brain, y una actualización te preguntaría por ese cambio.`,
+  stopped: (changed) => `El cerebro detuvo este commit: cambia ${changed} que trae ${PRODUCT}, y una actualización te preguntaría por ese cambio.`,
   keep_skill: (skill) => `Para conservar el cambio como tu propia versión, que ninguna actualización reemplaza: brain skills own ${skill}, y haz commit otra vez.`,
   drop: (paths) => `Para descartarlo: git restore --staged --worktree ${paths}`,
   keep_rules: "Para conservar el cambio, ponlo como una regla tuya debajo de «My rules» en AGENTS.md y después descarta este.",
@@ -316,21 +317,27 @@ export const skillEditTexts = texts({
 });
 
 export const pinTexts = texts({
-  needs_cli: (name: string, version: string, cli: string, running: string) => `This brain's skills (${name} ${version}) need ultimate-brain ${cli}; this CLI is ${running}.`,
-  newer_cli: (head: string, install: string) => `${head} Run brain upgrade to install the skills this CLI ships, or keep these skills with ${install}.`,
+  needs_cli: (name: string, version: string, product: string, cli: string, running: string) => `This brain's skills (${name} ${version}) need ${product} ${cli}; this CLI is ${running}.`,
+  newer_cli: (head: string, install: string) => {
+    const upgrade = `${head} Run brain upgrade to install the skills this CLI ships`;
+    return install.includes("\n") ? `${upgrade}. To keep these skills instead, run these lines, one at a time:\n${install}` : `${upgrade}, or keep these skills with ${install}.`;
+  },
   older_cli: (head: string, install: string) => `${head} Install the version that pinned them: ${install}.`,
   invalid: (lock: string, reason: string | null) => `${lock} is invalid (${reason}). Run brain upgrade to rewrite it.`,
   missing: (skill: string, tree: string, name: string, version: string) => `Pinned skill ${skill} is missing from ${tree} (${name} ${version}). Run brain upgrade to restore it.`,
 }, {
-  needs_cli: (name, version, cli, running) => `Las skills de este cerebro (${name} ${version}) necesitan ultimate-brain ${cli}; la versión instalada es la ${running}.`,
-  newer_cli: (head, install) => `${head} Ejecuta brain upgrade para instalar las skills que trae la versión instalada, o conserva estas con ${install}.`,
+  needs_cli: (name, version, product, cli, running) => `Las skills de este cerebro (${name} ${version}) necesitan ${product} ${cli}; la versión instalada es la ${running}.`,
+  newer_cli: (head, install) => {
+    const upgrade = `${head} Ejecuta brain upgrade para instalar las skills que trae la versión instalada`;
+    return install.includes("\n") ? `${upgrade}. Si prefieres conservar estas, ejecuta estas líneas, una por una:\n${install}` : `${upgrade}, o conserva estas con ${install}.`;
+  },
   older_cli: (head, install) => `${head} Instala la versión con la que se fijaron: ${install}.`,
   invalid: (lock, reason) => `${lock} no es válido (${LOCK_REASONS(reason ?? "")}). Ejecuta brain upgrade para volver a escribirlo.`,
   missing: (skill, tree, name, version) => `Falta la skill ${skill} en ${tree} (${name} ${version}). Ejecuta brain upgrade para recuperarla.`,
 });
 
 export const migrationTexts = texts({
-  needs_0027: "Your Notion space still has the Review or Questions database, which the 0.16.0 Notion migration (0027) reads once before it archives them, and only a 0.16.x CLI can. Install the latest 0.16.x (npm install -g ultimate-brain@0.16), ask your agent to apply migration 0027 with it, then install this version again and run brain upgrade.",
+  needs_0027: (older: string, back: string) => `Your Notion space still has the Review or Questions database, which the 0.16.0 Notion migration (0027) reads once before it archives them, and only a 0.16.x CLI can. Install the latest 0.16.x with these lines, one at a time:\n${older}\nAsk your agent to apply migration 0027 with it. Then install this version again, one line at a time:\n${back}\nand run brain upgrade.`,
   unknown: (folder: string) => `Notion: template version unknown, so upgrade can't tell which migrations your space needs; ask your agent which ones apply (${folder}/).`,
   up_to_date: (version: string | null) => `Notion: your space has every migration (template ${version}).`,
   newer: (files: readonly string[]) => {
@@ -343,7 +350,7 @@ export const migrationTexts = texts({
   no_record: "No Notion migration has a record.\n",
   listed: (migration: string, outcome: string, done: number, steps: number) => `${migration}: ${outcome}, ${done} of ${steps} steps done`,
 }, {
-  needs_0027: "Tu espacio de Notion todavía tiene la base de datos Review o Questions. La actualización de Notion 0027, de la versión 0.16.0, las lee una vez antes de archivarlas, y solo una versión 0.16.x puede hacerlo. Instala la última 0.16.x (npm install -g ultimate-brain@0.16), pide a tu agente que aplique con ella la actualización de Notion 0027, y después instala otra vez esta versión y ejecuta brain upgrade.",
+  needs_0027: (older, back) => `Tu espacio de Notion todavía tiene la base de datos Review o Questions. La actualización de Notion 0027, de la versión 0.16.0, las lee una vez antes de archivarlas, y solo una versión 0.16.x puede hacerlo. Instala la última 0.16.x con estas líneas, una por una:\n${older}\nPide a tu agente que aplique con ella la actualización de Notion 0027. Después instala otra vez esta versión, línea por línea:\n${back}\ny ejecuta brain upgrade.`,
   unknown: (folder) => `Notion: no se conoce la versión de la plantilla, así que brain upgrade no puede saber qué actualizaciones de Notion necesita tu espacio; pregunta a tu agente cuáles corresponden (${folder}/).`,
   up_to_date: (version) => `Notion: tu espacio tiene todas las actualizaciones (plantilla ${version}).`,
   newer: (files) => `Notion: ${plural(files.length, "actualización más nueva", "actualizaciones más nuevas")} que tu espacio: ${files.join(", ")}. Pide a tu agente que ${files.length === 1 ? "la" : "las"} aplique («${PHRASES.apply_notion_migrations.es}»).`,
@@ -460,7 +467,7 @@ export const openTexts = texts({
   not_configured: "Brain directory is not configured. Pass --brain, set BRAIN_DIR, or set brain in ~/.config/ultimate-brain/config.json.",
   not_a_folder: (path: string) => `Brain path is not a directory: ${path}`,
   not_there: (path: string) => `Brain directory does not exist or cannot be read: ${path}`,
-  product_repo: (path: string) => `Refusing to use the Ultimate Brain product repository as a brain: ${path}`,
+  product_repo: (path: string) => `Refusing to use the ${PRODUCT} product repository as a brain: ${path}`,
   not_a_brain: (path: string) => `Not a brain: ${path} has no brain.json`,
   schema_version: (version: string) => `brain.json schema_version is ${version}; this CLI supports 1`,
   wrong_brain: (command: string, brain: string, inside: string) => `Nothing was written: brain ${command} would use the brain at ${brain}, but you are inside another brain, ${inside}. Run it again with --brain and the folder of the one you mean.`,
@@ -469,7 +476,7 @@ export const openTexts = texts({
   not_configured: "No está configurada la carpeta del cerebro. Usa --brain, define BRAIN_DIR, o pon brain en ~/.config/ultimate-brain/config.json.",
   not_a_folder: (path) => `La ruta del cerebro no es una carpeta: ${path}`,
   not_there: (path) => `La carpeta del cerebro no existe o no se puede leer: ${path}`,
-  product_repo: (path) => `El repositorio del producto Ultimate Brain no se puede usar como cerebro: ${path}`,
+  product_repo: (path) => `El repositorio del producto ${PRODUCT} no se puede usar como cerebro: ${path}`,
   not_a_brain: (path) => `No es un cerebro: ${path} no tiene brain.json`,
   schema_version: (version) => `El schema_version de brain.json es ${version}; esta versión admite el 1`,
   wrong_brain: (command, brain, inside) => `No se escribió nada: brain ${command} usaría el cerebro de ${brain}, pero estás dentro de otro cerebro, ${inside}. Ejecútalo otra vez con --brain y la carpeta del que quieres usar.`,
@@ -496,36 +503,36 @@ export const settingsTexts = texts({
 
 export const initTexts = texts({
   not_a_folder: (path: string) => `Brain target is not a directory: ${path}`,
-  product_repo: (path: string) => `Refusing to initialize the Ultimate Brain product repository: ${path}`,
+  product_repo: (path: string) => `Refusing to initialize the ${PRODUCT} product repository: ${path}`,
   already: (path: string) => `Target already contains brain.json: ${path}`,
   not_empty: (path: string) => `Brain target is not empty: ${path}`,
   git_failed: "Git initialization or staging failed; brain files were kept.",
   commit_skipped: "Git commit was skipped; configure a Git identity and commit the brain files.",
-  done: (path: string) => `Initialized Ultimate Brain at ${path}\nNext: open Claude Code or Codex in ${path} and say "${PHRASES.set_up_my_brain.en}"\n`,
+  done: (path: string) => `Initialized ${PRODUCT} at ${path}\nNext: open Claude Code or Codex in ${path} and say "${PHRASES.set_up_my_brain.en}"\n`,
 }, {
   not_a_folder: (path) => `El destino del cerebro no es una carpeta: ${path}`,
-  product_repo: (path) => `No se puede crear un cerebro en el repositorio del producto Ultimate Brain: ${path}`,
+  product_repo: (path) => `No se puede crear un cerebro en el repositorio del producto ${PRODUCT}: ${path}`,
   already: (path) => `El destino ya tiene brain.json: ${path}`,
   not_empty: (path) => `La carpeta de destino del cerebro no está vacía: ${path}`,
   git_failed: "No se pudo iniciar Git o preparar los archivos; los archivos del cerebro se conservaron.",
   commit_skipped: "No se hizo el commit de Git; configura tu nombre y tu correo en Git y haz commit de los archivos del cerebro.",
-  done: (path) => `Tu cerebro de Ultimate Brain está creado en ${path}\nSiguiente: abre Claude Code o Codex en ${path} y di «${PHRASES.set_up_my_brain.es}»\n`,
+  done: (path) => `Tu cerebro de ${PRODUCT} está creado en ${path}\nSiguiente: abre Claude Code o Codex en ${path} y di «${PHRASES.set_up_my_brain.es}»\n`,
 });
 
 export const linkTexts = texts({
   again: (root: string) => `brain link "${root}" again with the same options`,
   done: (root: string, yours: string) => `Linked ${root} to the brain.\n${yours}`,
   product_here: (name: string) => `${name} here is the product's; your version stays in your brain.\n`,
-  not_shipped: (running: string, skill: string, name: string, version: string) => `The installed ultimate-brain ${running} doesn't ship the pinned ${skill} (${name} ${version}), and the brain holds your version of it, which a linked folder never gets. Run brain upgrade in the brain, then brain link again.`,
+  not_shipped: (running: string, skill: string, name: string, version: string) => `The installed ${PACKAGE} ${running} doesn't ship the pinned ${skill} (${name} ${version}), and the brain holds your version of it, which a linked folder never gets. Run brain upgrade in the brain, then brain link again.`,
   differs: (path: string, name: string, version: string) => `${path} differs from the pinned skills (${name} ${version}). Run brain upgrade in the brain, then brain link again.`,
-  unpinned: (running: string) => `The brain's skills are not pinned; the linked repo got the skills of ultimate-brain ${running}. Run brain upgrade in the brain.`,
+  unpinned: (running: string) => `The brain's skills are not pinned; the linked repo got the skills of ${PACKAGE} ${running}. Run brain upgrade in the brain.`,
 }, {
   again: (root) => `brain link "${root}" otra vez con las mismas opciones`,
   done: (root, yours) => `${root} está enlazado con el cerebro.\n${yours}`,
   product_here: (name) => `Aquí ${name} es la del producto; tu versión se queda en tu cerebro.\n`,
-  not_shipped: (running, skill, name, version) => `El ultimate-brain ${running} instalado no trae la skill fijada ${skill} (${name} ${version}), y el cerebro tiene tu versión, que una carpeta enlazada nunca recibe. Ejecuta brain upgrade en el cerebro y después brain link otra vez.`,
+  not_shipped: (running, skill, name, version) => `El ${PACKAGE} ${running} instalado no trae la skill fijada ${skill} (${name} ${version}), y el cerebro tiene tu versión, que una carpeta enlazada nunca recibe. Ejecuta brain upgrade en el cerebro y después brain link otra vez.`,
   differs: (path, name, version) => `${path} no es igual a las skills fijadas (${name} ${version}). Ejecuta brain upgrade en el cerebro y después brain link otra vez.`,
-  unpinned: (running) => `Las skills del cerebro no están fijadas a una versión; el repositorio enlazado recibió las de ultimate-brain ${running}. Ejecuta brain upgrade en el cerebro.`,
+  unpinned: (running) => `Las skills del cerebro no están fijadas a una versión; el repositorio enlazado recibió las de ${PACKAGE} ${running}. Ejecuta brain upgrade en el cerebro.`,
 });
 
 export const repoTexts = texts({

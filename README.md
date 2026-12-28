@@ -110,7 +110,7 @@ When something goes wrong, say "report this problem" to your agent. It shows you
 **With npm,** which is also the way on Linux. You need Node 22.6 or later, Git with your name and email set, [GitHub's `gh`](https://cli.github.com), [MarkItDown](docs/setup.md#markitdown-is-missing-markitdown-missing), and Claude Code or Codex:
 
 ```sh
-npm install -g ultimate-brain
+npm install -g sentina-pcs
 brain init ~/Brain --set-default
 cd ~/Brain
 claude

@@ -12,9 +12,16 @@ The ledger lists what a run was given and records what became of each input. `br
 |---|---|
 | Meetings or the Inbox in Notion | brain-sync's Pull first, its apply included. With a token, `brain sync pull --output <snapshot.json> --ready` also reads the Ready meetings and Inbox rows. Without one, follow the brain-sync skill's references/by-hand.md, "Pull", and before its `sync snapshot` also save two queries in the pull's folder as that section saves a reply, each read to its last page, empty ones included: `meetings.ready.<n>.json` (Brain Status Ready, or Reviewed) and `inbox.ready.<n>.json` (Brain Status Ready). They come on top of the pull's own Inbox queries, never in their place: with `inbox.ready` alone, the Inbox wasn't read (`SNAPSHOT_INCOMPLETE`). Then `brain inputs list --only notion --snapshot <snapshot.json>` |
 | The drop folder | `brain inputs list --only drop-folder` |
-| One file the user names, a capture from Claude Desktop included | `brain inputs list --file <path>` |
+| One file the user names, a capture from Claude Desktop included | `brain inputs list --file '<path>'`, by "A path in a command" below |
 | A linked repo | `brain inputs list --only repo:<name>` |
 | What the user tags in an app ([pull.md](pull.md)) | `brain inputs list --only pull:<app> --pull <plan.json>`, `<app>` as in its rule (`gmail`, `drive`, `slack`, `teams`, `calendar`) |
+
+**A path in a command.** Someone else may have chosen a file's name, and a shell runs what some names hold. So use the file's `id` wherever a command takes one (`inputs text` for a file of the drop folder, `inputs move`, `inputs leave`). Where only a path goes (`inputs list --file`, `inputs look`, `inputs text` on another file, `minutes row --file`), write it as the program or the user gave it:
+- in single quotes, when it holds no apostrophe, straight or curly;
+- else in double quotes, a Windows path written with `/`, when it holds no `$`, backtick, backslash, `!` or double quote, straight or curly;
+- else, or with a line break in it, in no command: name the file, and ask the user to rename it or give a copy with a plain name. In a run without the user, it waits (`--deferred question --code OTHER`).
+
+`brain` reads `~/` itself, so a quoted path may start with it.
 
 When Notion was tried and didn't answer, pass `--notion-failed login` or `unreachable` in place of `--snapshot`. List before anything is published. An ingest on its own never passes `--unattended`, also when the user said to ask nothing.
 
@@ -43,7 +50,7 @@ The reply's `data` has `run` (the id every later command takes), `resumed` (an e
 | The program or a setting holds it | `--blocked TOO_FRESH`, `CHECKED_FROM_UNKNOWN`, `PUBLISH_ASK`, or `ROW_CONFLICTED --plan <plan.json>` |
 | It needs the user | `--deferred question --code PRE_CHECK`, `WHICH_PARTS`, `NEW_VERSION`, `SELECTION`, `TRANSCRIPT_CHANGED`, `ORIGINAL_WAITS`, `EDITED_DURING_RUN`, `OTHER_RUN` or `OTHER` |
 | The user said "skip" or "stop", in a session | `--deferred question --code LEFT_BY_USER` |
-| Its file can't be read; a command failed | `--deferred unreadable`; `--deferred failed` |
+| Its file can't be read; taking it in failed (a refused command alone isn't that: brain-catch-up references/unattended.md) | `--deferred unreadable`; `--deferred failed` |
 | It is past the budget of a run without the user | `--deferred budget` |
 
 For all that are left at once: `brain inputs close --rest --run <run> --deferred budget` without the user, or `--deferred question --code LEFT_BY_USER` in a session. It leaves out the inputs marked `written`: finish those.

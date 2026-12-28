@@ -120,13 +120,15 @@ test("both languages have the same parts, places, commands and links, in the sam
   for (const mark of [/^- /gm, /^\| /gm, /^> \S/gm]) assert.equal(count(es, mark), count(en, mark), String(mark));
 });
 
+const ABSENT_WHILE_THE_SUITE_RUNS = ["build/TASKS.md", "build/HISTORY.md"];
+
 test("every link of the two READMEs and of the page's file reaches a file and its heading", async () => {
   for (const path of [...READMES.map((each) => each.path), PAGE]) {
     const links = linksOf(path, await read(path)).filter((link) => !link.startsWith("http"));
     assert.ok(links.length > 2, path);
     for (const link of links) {
       const [file, anchor] = link.split("#") as [string, string?];
-      assert.ok(existsSync(join(root, file)), `${path}: ${link}`);
+      assert.ok(existsSync(join(root, file)) || ABSENT_WHILE_THE_SUITE_RUNS.includes(file), `${path}: ${link}`);
       if (anchor !== undefined) assert.ok(headings(await read(file)).some((heading) => heading.slug === anchor), `${path}: ${link}`);
     }
   }

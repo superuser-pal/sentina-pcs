@@ -337,7 +337,7 @@
       }
     },
     "plan": {
-      "description": "The full plan of brain weekly plan (cli.md §5.34): the hand-off file <label>.plan.json it saves next to the snapshot, which the skill reads in parts; its data is planSummary. clusters holds at most settings.weekly.max_judged clusters, carried ones first (weekly-review.md §10), then the window's in reflection's rank; clusters_left names the window's clusters beyond that limit, which a run omits (§10) and carries. findings excludes the dismissed (assistant.md §3.5) and keeps every other one, with its repetition. pending lists the pending proposals whose finding, fingerprint or correction is a candidate's key. week_state is this week's from _weekly/state.json (zeros and no items for a new week). earlier_open counts the earlier findings not shown again whose proposal is pending (§7). quiet is weekly-review.md §9.1, a same-week rerun with an unchanged input_hash included; it is false whenever notion is unreachable (a failure), and, from 0.25.0, on a brain's first review (window.first) that this week's state doesn't hold yet. From 0.17.0 (weekly-review.md §15): source is the run's agent session, the source of the proposals select words; cleanup the mechanical items of brain cleanup plan (cli.md §5.38) and cleanup_auto settings.cleanup.auto; done the snapshot's tasks and projects finished in the window (§3.2), newest first; carry the pending Actions and doubtful items of earlier rows whose Brain Status in the snapshot's weekly_rows is New, or that were never published, in their rows' order (§15.6). pending's weekly is the week of the row that offers the proposal, or null.",
+      "description": "The full plan of brain weekly plan (cli.md §5.34): the hand-off file <label>.plan.json it saves next to the snapshot, which the skill reads in parts; its data is planSummary. clusters holds at most settings.weekly.max_judged clusters, carried ones first (weekly-review.md §10), then the window's in reflection's rank; clusters_left names the window's clusters beyond that limit, which a run omits (§10) and carries. findings excludes the dismissed (assistant.md §3.5) and keeps every other one, with its repetition. pending lists the pending proposals whose finding, fingerprint or correction is a candidate's key. week_state is this week's from _weekly/state.json (zeros and no items for a new week). earlier_open counts the earlier findings not shown again whose proposal is pending (§7). quiet is weekly-review.md §9.1, a same-week rerun with an unchanged input_hash included; it is false whenever notion is unreachable (a failure), and, from 0.25.0, on a brain's first review (window.first) that this week's state doesn't hold yet. failure_alone (0.25.0) is there, and true, only when notion is unreachable and nothing else is there to say (§9.1): select and record refuse such a plan. From 0.17.0 (weekly-review.md §15): source is the run's agent session, the source of the proposals select words; cleanup the mechanical items of brain cleanup plan (cli.md §5.38) and cleanup_auto settings.cleanup.auto; done the snapshot's tasks and projects finished in the window (§3.2), newest first; carry the pending Actions and doubtful items of earlier rows whose Brain Status in the snapshot's weekly_rows is New, or that were never published, in their rows' order (§15.6). pending's weekly is the week of the row that offers the proposal, or null.",
       "type": "object",
       "required": ["week", "as_of", "local_date", "notion", "window", "report", "changes", "inputs", "findings", "skipped_signals", "task_analysis", "clusters", "clusters_left", "corrections", "pending", "week_state", "earlier_open", "budget", "input_hash", "quiet", "source", "cleanup", "cleanup_auto", "done", "carry"],
       "additionalProperties": false,
@@ -417,6 +417,7 @@
         },
         "input_hash": { "$ref": "#/$defs/hash" },
         "quiet": { "type": "boolean" },
+        "failure_alone": { "const": true },
         "source": { "type": "string", "pattern": "^agent:brain-weekly-review/\\d{8}T\\d{6}Z$" },
         "cleanup": { "type": "array", "items": { "$ref": "#/$defs/cleanupItem" } },
         "cleanup_auto": { "type": "boolean" },
@@ -539,6 +540,7 @@
         "report": { "$ref": "#/$defs/plan/properties/report" },
         "input_hash": { "$ref": "#/$defs/hash" },
         "quiet": { "type": "boolean" },
+        "failure_alone": { "const": true },
         "file": { "anyOf": [{ "type": "string", "pattern": "^(/|[A-Za-z]:[\\\\/]).+\\.plan\\.json$" }, { "type": "null" }] },
         "counts": {
           "type": "object",

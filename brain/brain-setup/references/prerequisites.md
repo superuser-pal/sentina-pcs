@@ -12,6 +12,7 @@ Check only what `open` names, all at once, and ask nothing:
 | MarkItDown, which reads PDF, Word and slides | `markitdown --version` answers | the same |
 | `gh`, which makes the private copy | `gh --version` answers. Being signed in is not looked at here: that is step 4's | the same |
 | A name on what the brain saves (`git_identity`) | `git config user.name` and `git config user.email` both answer in the brain folder | set them in **this brain only**, and ask nobody: the name of the computer's account, and `you@brain.example`, an address that receives no mail (`git config user.name "<name>"`, `git config user.email "you@brain.example"`). One that is there already is never changed |
+| The check that keeps keys out of what the brain saves (`key_scan`) | the hook Git runs before a commit in the brain folder calls `brain secrets scan` | `brain upgrade --brain <brain>`, which puts it in. If it answers that the check isn't on, say why in its words, and add the line it gives to their own hook only after a yes. Until it is on, this step isn't done |
 
 All of it there: log `step=prerequisites result=done`, commit `setup: ready`, and go on to the map in the same message.
 
@@ -21,7 +22,7 @@ First look for its launcher in the folder SKILL.md names: found there, it isn't 
 
 > One piece is missing on this computer: <tool>. It is what <what it does>. May I install it? It takes a few minutes.
 
-- **The install script is on the computer** (`~/Library/Application Support/ultimate-brain/install.sh`, or `%LOCALAPPDATA%\ultimate-brain\install.ps1`): on the yes, run it in the background with `--tools-only` (`-ToolsOnly` on Windows), and say how far it is. It changes nothing that is already there.
+- **The install script is on the computer** (`~/Library/Application Support/sentina-pcs/install.sh`, or `%LOCALAPPDATA%\sentina-pcs\install.ps1`): on the yes, run it in the background with `--tools-only` (`-ToolsOnly` on Windows), and say how far it is. It changes nothing that is already there.
 - **It isn't:** run the command of the table below, only what is missing and in its order. One that asks for a password or opens a window is said before the yes.
 - **It failed, or the user says no:** log `step=prerequisites result=failed reason=missing-prerequisite` (`markitdown-missing`, `gh-missing` for those two) and say what stays without it. Without MarkItDown or `gh`, the map still goes on: they are needed at step 5 and at step 4, and the piece is asked for again there.
 - **Still not found by its name after the install:** use its full path. Not found that way either: "Close the app and open it again, open a new chat in this same folder, and say hello."

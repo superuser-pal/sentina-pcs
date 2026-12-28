@@ -1,6 +1,6 @@
 ---
 name: brain-notion-change
-description: Change the structure of the user's Notion space the safe way, run a released migration on it, or check it against the design. Use when the user says "add a property to Projects", "change the Notion space", "add an option to Kind", "run migration 0006", "apply the Notion migrations" («aplica las actualizaciones de Notion»), "continue Notion migration 0034", "undo" one, "check my Notion space", "is my Notion set up right", or after a structural edit made directly in Notion. A structural change (a database, property, select option, relation, template, view) is designed first in the product repo and then applied in Notion; a check reports the live space's drift from the design.
+description: Change the structure of the user's Notion space the safe way, run a released migration on it, or check it against the design. Use when the user says "add a property to Projects", "change the Notion space", "add an option to Kind", "run migration 0006", "apply the Notion migrations" («aplica las actualizaciones de Notion»), "continue Notion migration 0034", "undo" one, "check my Notion space", "is my Notion set up right", "hide Plan from my menu", "put Projects first in the menu" («oculta Plan del menú»), "make me a Space for my courses" («hazme un espacio para mis cursos»), "undo the Space Courses", or after a structural edit made directly in Notion. A structural change (a database, property, select option, relation, template, view) is designed first in the product repo and then applied in Notion; a check reports the live space's drift from the design.
 ---
 
 # Change or check the Notion space
@@ -8,9 +8,11 @@ description: Change the structure of the user's Notion space the safe way, run a
 The Notion space's structure is designed in the product repo, in docs/notion-space-design.md, and built from the prompts in notion/ (decisions 0019, 0022). Structure is never edited in Notion first: the design changes, a prompt is generated for just that change, the user runs it, and this skill checks the result. Content (notes, facts, decisions) is not structure; it goes through ingest, proposals and sync.
 
 Pick the mode from the request:
-- **Change:** the user wants the structure to be different. Run it in the product repo (`ultimate-brain`), where these files are edited.
+- **Change:** the user wants the structure to be different. Run it in the product repo (`sentina-pcs`), where these files are edited.
 - **Migrate:** a release shipped a migration (notion/migrations/) and the user's space predates it ("run migration 0006", or after `brain upgrade` says one is due). Run it in the brain, with the migration file the installed CLI ships.
 - **Check:** the user wants to know whether the live space matches. Run it anywhere the Notion connection and `brain status` are available.
+- **Menu:** the user wants a Space hidden, shown, moved or added in the space's menu. That is not structure: change the rows of the database Spaces, as [references/menu.md](references/menu.md) says. Never delete one: the row is the page.
+- **New Space:** the user wants a new page of views of what they already have. Propose it, wait for the yes, make it and read it back, as [references/new-space.md](references/new-space.md) says. Undoing one is there too.
 
 **Where the files are.** In Migrate and Check, every `notion/…` and `docs/notion-space-design.md` path below is under the installed package's folder, which `brain status --json` reports as `product.path` (for example `<product.path>/notion/migrations/0019-reports-move-to-documents.md`); read them there and name the full path to the user. They are the installed CLI's, so a migration a newer release ships isn't there until the user installs it. In Change, the paths are the product repo's.
 

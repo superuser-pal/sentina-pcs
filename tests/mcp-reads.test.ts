@@ -13,6 +13,7 @@ import { PART_TOKENS, PART_WORDS } from "../src/mcp/parts.ts";
 import { TOOLS } from "../src/mcp/tools.ts";
 import { estimateTokens } from "../src/lib/recall.ts";
 import { AREA, EXCLUDED_WORD, INPUT, MEMORY, PARTLY_WITHHELD, PROJECT, PROPOSAL, put } from "./answers-world.ts";
+import { repositoryLinkedIn } from "./area-name.ts";
 import { ask, desktopWorld, refused, turnSwitch } from "./mcp-world.ts";
 import { FAKE } from "./secret-fixtures.ts";
 
@@ -385,14 +386,14 @@ test("an extension outside the range of the brain's skills is refused both ways,
   const { root, version } = installedProduct();
   const manifest = packageSnapshot(root, version).manifest!;
   const pin = (cli: string) => writeFile(join(dir, "skills.lock.json"), serializeLock("0.99.0", { ...manifest, cli }));
-  const page = "https://github.com/superuser-pal/ultimate-brain/releases/tag/v0.99.0";
+  const page = `${repositoryLinkedIn("package.json")}/releases/tag/v0.99.0`;
   await pin(">=0.99.0 <1.0.0");
   const older = await refused(dir, "list_current_work");
   assert.equal(older.code, "SKILLS_INCOMPATIBLE");
-  assert.equal(older.message, `This brain needs Ultimate Brain >=0.99.0 <1.0.0; this Claude Desktop extension is ${version}. Install the extension of version 0.99.0: ${page}`);
+  assert.equal(older.message, `This brain needs Sentina PCS >=0.99.0 <1.0.0; this Claude Desktop extension is ${version}. Install the extension of version 0.99.0: ${page}`);
   await pin(">=0.1.0 <0.2.0");
   const newer = await refused(dir, "capture", SOMETHING.capture);
-  assert.equal(newer.message, `This brain needs Ultimate Brain >=0.1.0 <0.2.0; this Claude Desktop extension is ${version}. Say "upgrade my brain" in your agent session, or install the extension of version 0.99.0: ${page}`);
+  assert.equal(newer.message, `This brain needs Sentina PCS >=0.1.0 <0.2.0; this Claude Desktop extension is ${version}. Say "upgrade my brain" in your agent session, or install the extension of version 0.99.0: ${page}`);
 });
 
 test("the checks run in the contract's order: arguments, brain, switch, interrupted write, version (§5.54.1)", async (context) => {
@@ -436,7 +437,7 @@ test("the brain is the folder chosen in the extension: BRAIN_DIR is never read",
 
 test("the server's code reaches a note only through the answer module, and starts no process and opens no connection (§5.54, eligibility.md §17)", async () => {
   const allowed = new Set([
-    "answers", "brain", "captures", "carried-note", "errors", "input", "key-layer", "private-scan", "query", "recall", "searchable", "skills", "skills-range", "suppressions", "switches", "time",
+    "answers", "brain", "captures", "carried-note", "errors", "input", "key-layer", "private-scan", "product-name", "query", "recall", "searchable", "skills", "skills-range", "suppressions", "switches", "time",
   ]);
   const only: Record<string, string[]> = { query: ["SERVER_TYPES"], recall: ["estimateTokens"], suppressions: ["NOTE_ID"] };
   const folder = join(import.meta.dirname, "..", "src", "mcp");

@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import { checkNotionSpace } from "../src/lib/notion-check.ts";
+import { brain, fixtureCopy } from "./helpers.ts";
+
+const root = join(import.meta.dirname, "..");
+const read = async (path: string) => (await readFile(join(root, path), "utf8")).replaceAll("\r\n", "\n");
+const PAGE = "5bace000-0000-4000-8000-000000000006";
+const REFERENCE = "brain/brain-notion-change/references/new-space.md";
+
+test("the line that proves the agent made a Space is written and found by its page and state, without its title (CC-733)", async (t) => {
+  const root = await fixtureCopy(t);
+  const log = async (state: string) => assert.equal((await brain(["log", "notion-space", "-", "--title", "Courses", `page=${PAGE}`, `state=${state}`, "--brain", root])).code, 0);
+  const find = async () => (await brain(["log", "find", "notion-space", "--brain", root, "--json"])).json.data.lines as Array<{ at: string; pairs: Record<string, string> }>;
+  assert.deepEqual(await find(), []);
+  await log("made");
+  await log("undone");
+  const lines = await find();
+  assert.deepEqual(lines.map(({ pairs }) => pairs), [{ page: PAGE, state: "made" }, { page: PAGE, state: "undone" }]);
+  assert.ok(lines.every(({ at }) => !Number.isNaN(Date.parse(at))));
+  assert.doesNotMatch(JSON.stringify(lines), /Courses/);
+});
+
+test("a menu with a section and pages of the user's is no drift, and a Space on request is no page of the check (0167 §1)", async () => {
+  const config = { modules: { domains: false, orgs: true, documents: true, reports: true, tasks: false, planning: true, factories: false }, notion: { databases: {} } };
+  const spaces = { title: "Spaces", properties: [{ name: "Name", type: "title" }, { name: "Section", type: "select", options: ["Work", "Brain", "My pages", "Studies"] }, { name: "Order", type: "number" }, { name: "Hidden", type: "checkbox" }] };
+  const result = checkNotionSpace({ format: 1, databases: [spaces] } as never, config);
+  assert.deepEqual(result.drift, []);
+  assert.throws(() => checkNotionSpace({ format: 1, pages: [{ page: "courses", views: [] }] } as never, config), /no page courses/);
+});
+
+test("the proposal the skill shows is short, and holds the name, the section, the views, the step by hand and the undo", async () => {
+  const proposal = (await read(REFERENCE)).split("\n").filter((line) => line.startsWith(">")).join("\n");
+  assert.ok(proposal.split(/\s+/).length < 110, `${proposal.split(/\s+/).length} words`);
+  for (const part of ["**Courses**", "My pages", "**Projects**", "**Tasks**", "**By hand:**", "**Undo:**", "Shall I make it?"]) assert.ok(proposal.includes(part), part);
+});
+
+test("the skill starts on the request in both languages and sends it to the steps, which start from the menu's", async () => {
+  const skill = await read("brain/brain-notion-change/SKILL.md");
+  const description = /^description: (.+)$/m.exec(skill)![1]!;
+  for (const phrase of ["make me a Space for my courses", "hazme un espacio para mis cursos", "undo the Space Courses"]) assert.ok(description.includes(phrase), phrase);
+  assert.ok(skill.includes("(references/new-space.md)"));
+  const steps = await read(REFERENCE);
+  assert.ok(steps.includes("(menu.md)") && steps.includes("**Nothing is written before the yes.**"));
+  for (const flag of ["allow_deleting_content", "erase_content"]) assert.ok(!steps.includes(flag), `${flag} is only ever refused, in menu.md`);
+});

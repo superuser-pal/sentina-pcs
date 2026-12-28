@@ -50,16 +50,16 @@ Sign in to the workspace that holds your brain.
 
 **The text can't force anything.** It asks the app to follow your rules, and an app can get one wrong. The connection acts [with your full Notion permissions](https://www.notion.com/help/notion-mcp): it can reach everything you can, not only your brain. So read each change before you say yes, and set the app to ask as well:
 
-- **Claude:** in **Connectors**, open Notion and its **Permissions**, and choose **Always ask** for each tool that changes something. Claude's page says it is built to ask before each use of that tool in every mode, that research doesn't fully support it yet, and that not every account has it. With **Needs approval**, Claude's Auto mode [can run the tool without asking you](https://claude.com/docs/cowork/safety).
+- **Claude:** in **Connectors**, open Notion and its **Permissions**, and choose **Always ask** for each tool that changes something. Claude's page says it is built to ask before each use of that tool in every mode, that research doesn't fully support it yet, and that not every account has it. When it asks, choose **Allow once**: **Always allow**, picked in a chat or on your phone, [overrides Always ask](https://claude.com/docs/cowork/safety). With **Needs approval**, Claude's Auto mode [can run the tool without asking you](https://claude.com/docs/cowork/safety).
 - **ChatGPT:** in **Settings**, then **Plugins**, open Notion, then **Permission**, and choose **Allow read-only tools**: OpenAI's page says that it reads without asking and asks before making changes, unless a rule of your workspace or account says otherwise. Its default, Allow low-risk tools, [approves some actions by itself](https://help.openai.com/en/articles/20001495-managing-app-permissions-in-chatgpt).
 
 To stop, delete the text and disconnect Notion in the app.
 
 ## 4. Try it
 
-In a new chat, ask **"What is due today in my brain?"** It should list only tasks from the Tasks database under your Brain Data. If it shows a task from another space or template, say so in the chat, and check the links in the text.
+In a new chat, ask **"What is due today in my brain?"** It should list only tasks from the Tasks database under your Brain Data. If it shows a task from another space or template, say so in the chat, and check the links in the text. If your tasks are in a database of your own, or you don't use Tasks, the text leaves tasks out: ask "Which projects are active in my brain?" instead.
 
-Then say **"Save this for my brain: …"**, and **"Add a task: …"**. Each time it should show you the row first and wait for your yes.
+Then say **"Save this for my brain: …"**, and, with tasks in the text, **"Add a task: …"**. Each time it should show you the row first and wait for your yes.
 
 Moved to a new Notion space? The links are old: ask your agent for the text again and paste it in place of the one before.
 
@@ -68,11 +68,11 @@ Moved to a new Notion space? The links are old: ask your agent for the text agai
 ChatGPT can also run Notion Brain Assistant's skills, "prep my 3pm", "what's due today", "tidy that capture", from their one text, [notion/brain-assistant.md](../notion/brain-assistant.md). They need a project of their own, whose instructions [win over the ones for every chat](https://help.openai.com/en/articles/10169521-projects-in-chatgpt).
 
 1. Download Notion Brain Assistant's text for your version: open `https://github.com/superuser-pal/ultimate-brain/blob/v<version>/notion/brain-assistant.md`, with `<version>` what `brain --version` prints (for example `v0.17.0`), and choose **Download raw file**.
-2. In ChatGPT, create a project named **Ultimate Brain**, and add that file to it.
+2. In ChatGPT, create a project named **Sentina PCS**, and add that file to it.
 3. In the project's settings, paste these instructions, with your own link in place of `<link to Brain Data>` (open Brain Data from your space's top page, ••• → Copy link):
 
    ```text
-   Follow the Instructions section of brain-assistant.md as your rules, except its lines about being a Custom Agent and about buttons. My Ultimate Brain is the Notion page Brain Data at <link to Brain Data>: read only the databases under it, through the Notion app, never a database with the same name elsewhere in my workspace. When I name a skill, or say what it does ("prep my 3pm" is Prep, "what's due today" is Today, "tidy that capture" is Tidy capture), follow that skill's text from the Skills section of brain-assistant.md, step by step. Before you change any page or property, show me the change and wait for my yes. Never create Tasks from a meeting. Save nothing to Notion's memory.
+   Follow the Instructions section of brain-assistant.md as your rules, except its lines about being a Custom Agent and about buttons. My brain is the Notion page Brain Data at <link to Brain Data>: read only the databases under it, through the Notion app, never a database with the same name elsewhere in my workspace. When I name a skill, or say what it does ("prep my 3pm" is Prep, "what's due today" is Today, "tidy that capture" is Tidy capture), follow that skill's text from the Skills section of brain-assistant.md, step by step. Before you change any page or property, show me the change and wait for my yes. Never create Tasks from a meeting. Save nothing to Notion's memory.
    ```
 
-When you upgrade Ultimate Brain, download `brain-assistant.md` again for the new version and replace the project's file.
+When you upgrade Sentina PCS, download `brain-assistant.md` again for the new version and replace the project's file.
