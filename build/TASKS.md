@@ -547,7 +547,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] `speed.yml`, run on the branch, prints the numbers of `measure.mjs` and `search.mjs` on macOS and on Windows.
 - [ ] No file of the npm package changes.
 
-### CC-741 · brain gives the key of a file attached to a Notion page · `in progress`
+### CC-741 · brain gives the key of a file attached to a Notion page · `done` (#916)
 **Release:** 0.25.0
 **Changelog:** The agent no longer uses a shell command that Windows doesn't have to recognise a file attached to a Notion page: brain does it, the same way on Mac and Windows.
 **Live-only:** a scheduled Claude Code run may call `brain inputs key` on a file in its own folder, with no permission added. A whole attachment can't be taken in by one until CC-743.
