@@ -1,0 +1,17 @@
+tool	system	version	url	sha256
+node	macos-arm64	24.24.0	https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz	a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14
+node	macos-x64	24.24.0	https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-x64.tar.gz	584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272
+node	windows-x64	24.24.0	https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip	97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc
+node	windows-arm64	24.24.0	https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-arm64.zip	e182bd1026a6811c5ef22d8380dcc0bbb78006f752ee911f830f9b418e0da22f
+git	macos-arm64	2.56.1	https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-macOS-arm64.tar.gz	50d3cc0c2370304a137f52083912607b458fd05b2e1fed323379a8d264b5582a
+git	macos-x64	2.56.1	https://github.com/desktop/dugite-native/releases/download/v2.56.1-1/dugite-native-v2.56.1-43cd244-macOS-x64.tar.gz	4522e2bdcc52c8f205f5fe561d337a24fa0a16d190ac47eb85fcc09a5fdb9da4
+git	windows-x64	2.56.1.windows.2	https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-64-bit.zip	e9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28
+git	windows-arm64	2.56.1.windows.2	https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-arm64.zip	84ae1d8b39131a6ad363004a3681cc9fa7490ce8eb82bc4f956fa047a2701caf
+gh	macos-arm64	2.108.0	https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_arm64.zip	1d64e18a3b08c9c22109179b4c7e71efee59851afdcf36a67f0dbedbb77dc509
+gh	macos-x64	2.108.0	https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_amd64.zip	6cbee34b495083414c5d24539741b1cd0628ac96f8ee1007ca205f1a4a3f50c4
+gh	windows-x64	2.108.0	https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_windows_amd64.zip	fbf16c540c4c167fd0b55da15e52cd62ee47a36bdb54e3092583699eff301ef7
+gh	windows-arm64	2.108.0	https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_windows_arm64.zip	b5c83ab9c836e89ebbe779902495565903b9eddf98688c7bf4af8898693c087e
+python	macos-arm64	3.13.18	https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-aarch64-apple-darwin-install_only_stripped.tar.gz	d48c41b0e03bb060c3a87e18b00e4b1947671fb0286fa6c9066e1637f40c82c8
+python	macos-x64	3.13.18	https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz	f42a1c210e73a27dcbecb5bafc0ef6733b5d9f2606c73fc714ecef3e3428cfc0
+python	windows-x64	3.13.18	https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz	8eeb270d51cc9cd544cb6c314719f170b251859b61016ec7915494d016ef5932
+python	windows-arm64	3.13.18	https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-aarch64-pc-windows-msvc-install_only_stripped.tar.gz	5c4f730b340221d5513ca9f6490d85e987b7ea295287534bd03a5b4712e0b6db
