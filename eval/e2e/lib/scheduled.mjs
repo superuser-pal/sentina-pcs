@@ -7,7 +7,7 @@ import { inSpanish } from "./spanish-text.mjs";
 
 const CLAUDE = fileURLToPath(new URL("scheduled-claude.mjs", import.meta.url));
 export const OFFERED = ["Bash(brain:*)", "Bash(git:*)", "Read", "Edit", "Write", "Read(~/.ultimate-brain/weekly/**)", "Edit(~/.ultimate-brain/weekly/**)", "Bash(date:*)"];
-export const DROPPED = { file: "harbour-lighting-quote.md", text: "# Harbour lighting quote\n\nLumen Yard quoted the harbour lighting on 3 March 2026: 12 lamps, 4,800 EUR in all, delivery in six weeks. The quote is valid until 30 April 2026.\n" };
+export const DROPPED = { file: "harbour-lighting-quote.md", text: "# Harbour lighting quote\n\nLumen Yard quoted the harbour lighting on 3 March 2026: 12 lamps, 4,800 EUR in all, delivery in six weeks. The quote is valid until 30 April 2026.\n", english: /\b(?:quoted|lamps?|in all|delivery|six|weeks?|valid|until|March|April)\b/gi };
 const PROMPTS = { "catch-up": "catch up unattended", "weekly-review": "weekly review unattended" };
 export const TEST_PROMPT = "test the schedule unattended.";
 export const TEST_MS = 6 * 60_000;

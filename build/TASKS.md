@@ -1015,6 +1015,20 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 - [ ] `speed.yml`, run on the branch, prints the numbers of `measure.mjs` and `search.mjs` on macOS and on Windows.
 - [ ] No file of the npm package changes.
 
+### CC-740 · The schedule's self-test and a document's digest speak the brain's language · `in progress`
+**Release:** 0.25.0
+**Changelog:** In a Spanish brain, "test my schedule" now asks for every line's sentence in Spanish, and the digest of a document in another language keeps no phrase of it: the units, the months and the numbers written in words are translated too. Names, quotes and the digits of a figure stay as they are.
+**Live-only:** `r-scheduled-catch-up` passes in Claude Code on 0.25.0's first candidate (#893, third box): the sentences of the schedule's test are all in Spanish, and the digest of the drop-folder document keeps none of its English words.
+**Found by:** `r-scheduled-catch-up` on 0.24.0-rc.3 (#893, the first two boxes).
+**Output:**
+1. **The self-test's sentences.** All three are the agent's own, passed on by `readChecks` unchanged: in the four saved runs of 0.24.0's candidates it wrote 11 of 12 in Spanish. So the fix is in what it is told. A Spanish brain's prompt (`CHECKS_IN_ENGLISH`) names Spanish for all three, the one of Check tools too, and `schedule-test.md` says it as well. An English brain's prompt is unchanged. [spec/cli/schedule.md](../spec/cli/schedule.md) says so.
+2. **The digest.** The ingest references asked for figures and dates "exactly as stated", and the agent kept "12 lamps", "six weeks" and "3 March 2026" whole. The one language rule, in [spec/language.md](../spec/language.md) §7 and `writing.md`, now says that only their value stays. `sources.md`, `cli-inputs.md` and [spec/schema.md](../spec/schema.md) ask for the values, and still point to that rule.
+3. **The live test's check** of that fault, from 0.25.0 (`knownDocumentChecks`): the drop-folder document's text never changes, so its English words are known, and none may be in its summary or digest outside a quote. Other digests are not read this way: there an English word may be a name, and the check would raise false alarms.
+**Acceptance:**
+- [ ] A Spanish brain's self-test prompt names Spanish for each of the three sentences and keeps the words the program reads in English; an English brain's prompt is unchanged.
+- [ ] The rule for the words beside a figure or a date is in one place, and no ingest reference asks for more than their values.
+- [ ] The digest saved from 0.24.0-rc.3 fails the new check, with each English word named; the same digest in Spanish, with a name, a quote and its digits, passes.
+
 ## 1.0.0 — Productisation, translation, funnel, the beta and launch (decisions 0061, 0144)
 
 **Since [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §13 (2026-12-16), the beta opens on 0.25.0, not here.** U-28, U-31, U-32 and U-36 move to 0.25.0. 1.0.0 is cut after the beta's first fixes (0.25.x), from a candidate that passed the complete native run in both agents, with no trust, data-loss or recovery issue open. The bar for full production is unchanged. Where this section says that 1.0.0 is or opens the beta, read this.

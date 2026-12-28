@@ -6,7 +6,7 @@ The prompt `test the schedule unattended`, which `brain schedule test` starts th
 2. **Notion.** Make one read with the Notion tool: a search for the word `Brain`. No Notion tool, or a call that fails: the notion check failed. A Notion write is never part of it.
 3. **Backup.** Run `git ls-remote origin HEAD`. It fails, or there is no `origin`: the backup check failed.
 
-A check you couldn't make (it timed out, or you aren't sure) is `unknown`, never `passed`. End with exactly these three lines, in this order, each with one short sentence of what you saw:
+A check you couldn't make (it timed out, or you aren't sure) is `unknown`, never `passed`. End with exactly these three lines, in this order, each with one short sentence of what you saw. The sentences, all three, are in the language you answer in; the words before them stay in English, as here:
 
 ```text
 Check tools: <passed|failed|unknown>. <sentence>
