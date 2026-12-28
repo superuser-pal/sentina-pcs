@@ -22,14 +22,14 @@
       "words": 4560
     },
     {
-      "operation": "turn open questions that are really to-dos into tasks, or drop them (once, after a yes for each, 0071)",
+      "operation": "turn open questions that are really to-dos into tasks, or drop them (once, after a yes for each)",
       "skill": "brain-ingest",
       "words": 4560
     },
     {
       "operation": "decide what the brain is waiting for (proposals, questions), in the session, and apply the answers",
       "skill": "brain-apply",
-      "words": 3468
+      "words": 3467
     },
     {
       "operation": "pull Notion edits and new rows, republish notes",
@@ -40,6 +40,26 @@
       "operation": "answer a question from the brain, write a report on a subject, or \"make my context pack\"",
       "skill": "brain-query",
       "words": 3108
+    },
+    {
+      "operation": "test a plan (\"grill me on…\")",
+      "skill": "brain-grilling",
+      "words": 605
+    },
+    {
+      "operation": "prepare questions for someone (\"what do I need to ask…\")",
+      "skill": "brain-to-questionnaire",
+      "words": 384
+    },
+    {
+      "operation": "research something on the web (\"research this\")",
+      "skill": "brain-research",
+      "words": 470
+    },
+    {
+      "operation": "get the last answer explained again, simpler (\"wait, what?\")",
+      "skill": "brain-wait-what",
+      "words": 247
     },
     {
       "operation": "link a repo with its kit, show, change or unlink a link, check its health, show its tasks, start a new repo",
