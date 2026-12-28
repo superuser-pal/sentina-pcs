@@ -67,7 +67,7 @@ Moved to a new Notion space? The links are old: ask your agent for the text agai
 
 ChatGPT can also run Notion Brain Assistant's skills, "prep my 3pm", "what's due today", "tidy that capture", from their one text, [notion/brain-assistant.md](../notion/brain-assistant.md). They need a project of their own, whose instructions [win over the ones for every chat](https://help.openai.com/en/articles/10169521-projects-in-chatgpt).
 
-1. Download Notion Brain Assistant's text for your version: open `https://github.com/superuser-pal/ultimate-brain/blob/v<version>/notion/brain-assistant.md`, with `<version>` what `brain --version` prints (for example `v0.17.0`), and choose **Download raw file**.
+1. Download Notion Brain Assistant's text for your version: open `https://github.com/superuser-pal/sentina-pcs/blob/v<version>/notion/brain-assistant.md`, with `<version>` what `brain --version` prints (for example `v0.17.0`), and choose **Download raw file**.
 2. In ChatGPT, create a project named **Sentina PCS**, and add that file to it.
 3. In the project's settings, paste these instructions, with your own link in place of `<link to Brain Data>` (open Brain Data from your space's top page, ••• → Copy link):
 

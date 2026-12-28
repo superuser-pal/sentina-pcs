@@ -131,14 +131,14 @@ Write down where, then find out whether the route or the app is at fault. In the
 
 **On the Mac,** in Terminal:
 ```bash
-mkdir -p ~/trial && curl -fsSL https://codeload.github.com/superuser-pal/ultimate-brain/tar.gz/<commit> | tar -xz -C ~/trial --strip-components 3 '*/eval/install-0.25'
+mkdir -p ~/trial && curl -fsSL https://codeload.github.com/superuser-pal/sentina-pcs/tar.gz/<commit> | tar -xz -C ~/trial --strip-components 3 '*/eval/install-0.25'
 /bin/bash ~/trial/trial-macos.sh --brain "$HOME/Brain-trial"
 ```
 
 **On the Windows PC,** in Windows PowerShell:
 ```powershell
 mkdir "$HOME\trial"
-curl.exe -fsSL -o "$HOME\trial\files.tgz" https://codeload.github.com/superuser-pal/ultimate-brain/tar.gz/<commit>
+curl.exe -fsSL -o "$HOME\trial\files.tgz" https://codeload.github.com/superuser-pal/sentina-pcs/tar.gz/<commit>
 tar.exe -xzf "$HOME\trial\files.tgz" -C "$HOME\trial" --strip-components 3 "*/eval/install-0.25"
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\trial\trial-windows.ps1" -Brain "$HOME\Brain-trial"
 ```

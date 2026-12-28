@@ -4,8 +4,8 @@ import { createServer } from "node:http";
 import { join, resolve } from "node:path";
 
 const SOURCE = resolve(import.meta.dirname, "..", "..");
-export const PRODUCT = "example/ultimate-brain";
-export const FORK = "example/ultimate-brain-skills";
+export const PRODUCT = "example/sentina-pcs";
+export const FORK = "example/sentina-pcs-skills";
 export const TOKEN = "test-token";
 export const SCHEMA = readFileSync(join(SOURCE, "spec", "schemas", "skills-snapshot.schema.json"), "utf8");
 

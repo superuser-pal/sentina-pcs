@@ -31,11 +31,11 @@ Set up my brain in the folder I have open. Do only what this message says, and c
 First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message."
 
 If this computer is a Mac, run these two commands, exactly as they are and in this order:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
 /bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD"
 
 If it runs Windows, run these two in PowerShell instead:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD"
 
 The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and makes my brain in this folder.
@@ -733,7 +733,7 @@ A context pack (above) gives the app the background of your work, as a file you 
 From 0.21.0, for a Mac and for Windows. Claude Desktop can answer from your brain and save things for it, through an extension. It works with Claude Desktop only, not with ChatGPT.
 
 **Install it:**
-1. Download `sentina-pcs-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/ultimate-brain/releases), in the release of the version you have (`brain --version`). In a release before 0.25.0 the file has the product's old name; it also ends in `.mcpb`.
+1. Download `sentina-pcs-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/sentina-pcs/releases), in the release of the version you have (`brain --version`). In a release before 0.25.0 the file has the product's old name; it also ends in `.mcpb`.
 2. In Claude Desktop: **Settings**, **Desktop app**, **Manage** beside Extensions, **Install Extension…**, and choose the file.
 3. When it asks for **Your brain folder**, pick the folder of your brain.
 4. In your agent session (Claude Code or Codex), say "switch on Claude Desktop". Until then it reads nothing.
@@ -935,11 +935,11 @@ Bring my brain from GitHub to this computer, into the folder I have open. Do onl
 First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message, and to the sign-in to GitHub that may follow."
 
 If this computer is a Mac, run these two commands, exactly as they are and in this order:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
 /bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --from github
 
 If it runs Windows, run these two in PowerShell instead:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -From github
 
 The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and brings my brain's private copy into this folder.

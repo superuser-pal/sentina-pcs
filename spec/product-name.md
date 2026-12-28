@@ -2,13 +2,13 @@
 
 The contract for the new name: what changes, what stays, and how an installed product moves. It writes down decision [0164](../decisions/0164-the-product-is-called-sentina-from-0-25-0.md) §2 to §4 from the trial in [eval/rename-0.25](../eval/rename-0.25/RESULTS.md). CC-620 to CC-622, CC-616 and CC-615 follow it.
 
-**Settled by the author on 2026-12-27:** the exact name and the package (0188 §6, in CC-730's pull request), and the choices in §2, §3, §6.2 and §7. **Settled on 2026-12-28:** the repositories' new names, in the same account; U-59 in [build/TASKS.md](../build/TASKS.md) has them. **Still theirs (U-59):** renaming them on GitHub, and publishing on npm.
+**Settled by the author on 2026-12-27:** the exact name and the package (0188 §6, in CC-730's pull request), and the choices in §2, §3, §6.2 and §7. **Settled on 2026-12-28:** the repositories' new names, in the same account; U-59 in [build/TASKS.md](../build/TASKS.md) has them. The author renamed them on GitHub, by U-59's step 3. **Still theirs (U-59):** publishing on npm.
 
 **The order:** the product's own words first (CC-731, from issue #887), then the name. Each text is then written again once, and CC-620 to CC-622 start from the new words.
 
 ## 1. The new name is one value
 
-[scripts/product-name.json](../scripts/product-name.json) holds the four names: `product`, `package`, `repository` and `skills_repository`. The first two are the new ones. The other two are the repositories' addresses, `<owner>/<name>`, and hold today's until the author has renamed both on GitHub (§9), so no link names a repository that isn't there. In this text they are `{product}`, `{package}`, `{repository}` and `{skills_repository}`.
+[scripts/product-name.json](../scripts/product-name.json) holds the four names: `product`, `package`, `repository` and `skills_repository`. The first two are the new ones. The other two are the repositories' addresses, `<owner>/<name>`. They took the new names once the author had renamed both on GitHub (§9), so that no link ever named a repository that wasn't there. In this text they are `{product}`, `{package}`, `{repository}` and `{skills_repository}`.
 
 - No other text of the plan, the check or the trial repeats a new name.
 - The program reads the product's name, the new package's name, the old names and the repository's address from one module, `src/lib/product-name.ts`. The address comes from `package.json`; the names are tested against `scripts/product-name.json`. Scripts and evals read the file through `scripts/product-name.mjs`.
@@ -171,7 +171,7 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 | `readme` | `README.md`, `docs/es/README.md`, `docs/github-page.md` | CC-615 |
 | `tests` | `tests/`: each task changes the tests of its own files, and `list` ends each line that changes with its task | the last of them |
 
-**The repositories' addresses stay** while `scripts/product-name.json` holds today's ones: a finished area may name them. The day a value changes, the same places fail.
+**The repositories' old addresses fail** in a finished area, since `scripts/product-name.json` holds the new ones. The record of the skills' import keeps the old one.
 
 A task that finishes an area adds its name to `FINISHED` in `scripts/old-name-list.mjs`, in the same pull request. From then on the old name can't come back there. When all six are in it, the check covers the repo.
 

@@ -8,7 +8,7 @@ Sentina PCS is a personal context system: one trusted memory you own, which ever
 
 **The product manages their context, wherever they use it.** They work in Claude Code, Codex and the Claude and ChatGPT apps, and some connect an agent framework of their own.
 
-Two repositories make the product: this one (the `brain` command, the contracts, the templates, the Notion design) and `ultimate-brain-skills` (the 19 skills that tell the agent when and how to use the command).
+Two repositories make the product: this one (the `brain` command, the contracts, the templates, the Notion design) and `sentina-pcs-skills` (the 19 skills that tell the agent when and how to use the command).
 
 ## Pillars
 

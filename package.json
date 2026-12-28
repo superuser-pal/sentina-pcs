@@ -4,13 +4,13 @@
   "description": "Sentina PCS is your personal context system. It keeps what you know in your brain.",
   "license": "MIT",
   "author": "Sentina",
-  "homepage": "https://github.com/superuser-pal/ultimate-brain#readme",
+  "homepage": "https://github.com/superuser-pal/sentina-pcs#readme",
   "bugs": {
-    "url": "https://github.com/superuser-pal/ultimate-brain/issues"
+    "url": "https://github.com/superuser-pal/sentina-pcs/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/superuser-pal/ultimate-brain.git"
+    "url": "git+https://github.com/superuser-pal/sentina-pcs.git"
   },
   "keywords": [
     "second-brain",

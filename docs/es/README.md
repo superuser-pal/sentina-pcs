@@ -2,7 +2,7 @@
 
 [English](../../README.md) · **Español**
 
-> **0.25.0 todavía no está publicada,** y esta página la describe. Hasta entonces, lee [la página de la 0.24.0](https://github.com/superuser-pal/ultimate-brain/tree/v0.24.0#readme) (en inglés), la última versión publicada, con su nombre anterior.
+> **0.25.0 todavía no está publicada,** y esta página la describe. Hasta entonces, lee [la página de la 0.24.0](https://github.com/superuser-pal/sentina-pcs/tree/v0.24.0#readme) (en inglés), la última versión publicada, con su nombre anterior.
 
 Sentina PCS es tu sistema de contexto personal. Lo que sabes queda guardado en tu cerebro.
 
@@ -56,11 +56,11 @@ Prepara mi cerebro en la carpeta que tengo abierta. Haz solo lo que dice este me
 Primero dime: «Tu app te pedirá permiso para esto. Di que sí a los dos comandos de tu mensaje.»
 
 Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
 /bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --language es
 
 Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -Language es
 
 El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y crea mi cerebro en esta carpeta.
@@ -101,7 +101,7 @@ Qué va a cada sitio, con todo detalle: [PRIVACY.md](../../PRIVACY.md), en ingl�
 
 Eres de las primeras personas que lo usan, así que habrá fallos, y pasos que cambian de una versión a otra.
 
-Cuando algo salga mal, dile a tu agente «reporta este problema». Te muestra un reporte corto, hecho para no llevar nombres ni nada de tus notas. Léelo antes: la comprobación puede pasar por alto una palabra privada. Solo se envía si dices que sí. Se convierte en una página pública de GitHub, con tu nombre de GitHub. Al final de la configuración te ofrece un reporte de cómo fue, con las mismas condiciones. Para cualquier otra cosa, [escríbenos](https://github.com/superuser-pal/ultimate-brain/issues/new/choose). Esa página también es pública, así que no pongas nombres de clientes ni nada de tus notas.
+Cuando algo salga mal, dile a tu agente «reporta este problema». Te muestra un reporte corto, hecho para no llevar nombres ni nada de tus notas. Léelo antes: la comprobación puede pasar por alto una palabra privada. Solo se envía si dices que sí. Se convierte en una página pública de GitHub, con tu nombre de GitHub. Al final de la configuración te ofrece un reporte de cómo fue, con las mismas condiciones. Para cualquier otra cosa, [escríbenos](https://github.com/superuser-pal/sentina-pcs/issues/new/choose). Esa página también es pública, así que no pongas nombres de clientes ni nada de tus notas.
 
 ## Para personas técnicas
 
