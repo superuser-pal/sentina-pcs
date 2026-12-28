@@ -1,0 +1,34 @@
+#!/bin/sh
+ultimate_brain_hook=secret-scan
+pass=$(git config --local --get brain.secretScan)
+if [ -n "$pass" ] && ! git config --local --unset-all brain.secretScan; then pass=; fi
+if command -v brain >/dev/null 2>&1; then
+  brain secrets scan --brain .
+  code=$?
+  if [ "$code" -eq 0 ]; then
+    edited=$(brain skills check --brain . 2>&1 >/dev/null)
+    if [ "$?" -eq 5 ]; then
+      printf '%s\n' "$edited" >&2
+      exit 1
+    fi
+    exit 0
+  fi
+  if [ "$code" -eq 5 ]; then exit 1; fi
+  cause="brain secrets scan failed with exit $code"
+  fix="run npm install -g ultimate-brain, then brain upgrade"
+else
+  cause="the brain command isn't on PATH here"
+  fix="commit from a terminal where brain --version works, or add the folder brain is in to this app's PATH"
+fi
+log="$(git rev-parse --git-common-dir)/ultimate-brain-scan-passes.log"
+if [ "$pass" = pass-once ]; then
+  after=$(git rev-parse --verify --quiet --short HEAD || echo none)
+  if echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) after=$after cause=\"$cause\"" >>"$log"; then
+    echo "The brain's secret scan couldn't run: $cause. You passed this one commit, so it wasn't checked; recorded in $log." >&2
+    exit 0
+  fi
+fi
+echo "The brain's secret scan couldn't run, so it stopped this commit: $cause." >&2
+echo "Fix it: $fix. Then commit again." >&2
+echo "Or pass this one commit unchecked: run git config brain.secretScan pass-once in the brain's folder, then commit again. The pass is recorded in $log." >&2
+exit 1
