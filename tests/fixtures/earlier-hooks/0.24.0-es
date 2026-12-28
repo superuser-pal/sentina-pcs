@@ -1,0 +1,34 @@
+#!/bin/sh
+ultimate_brain_hook=secret-scan
+pass=$(git config --local --get brain.secretScan)
+if [ -n "$pass" ] && ! git config --local --unset-all brain.secretScan; then pass=; fi
+if command -v brain >/dev/null 2>&1; then
+  brain secrets scan --brain .
+  code=$?
+  if [ "$code" -eq 0 ]; then
+    edited=$(brain skills check --brain . 2>&1 >/dev/null)
+    if [ "$?" -eq 5 ]; then
+      printf '%s\n' "$edited" >&2
+      exit 1
+    fi
+    exit 0
+  fi
+  if [ "$code" -eq 5 ]; then exit 1; fi
+  cause="brain secrets scan falló con el código $code"
+  fix="ejecuta npm install -g ultimate-brain y luego brain upgrade"
+else
+  cause="el comando brain no está en el PATH aquí"
+  fix="haz el commit desde una terminal donde funcione brain --version, o añade la carpeta de brain al PATH de esta aplicación"
+fi
+log="$(git rev-parse --git-common-dir)/ultimate-brain-scan-passes.log"
+if [ "$pass" = pass-once ]; then
+  after=$(git rev-parse --verify --quiet --short HEAD || echo none)
+  if echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) after=$after cause=\"$cause\"" >>"$log"; then
+    echo "La revisión de secretos del cerebro no se pudo ejecutar: $cause. Dejaste pasar este commit, así que no se revisó; quedó anotado en $log." >&2
+    exit 0
+  fi
+fi
+echo "La revisión de secretos del cerebro no se pudo ejecutar, así que detuvo este commit: $cause." >&2
+echo "Para arreglarlo: $fix. Después, repite el commit." >&2
+echo "O deja pasar solo este commit sin revisar: ejecuta git config brain.secretScan pass-once en la carpeta del cerebro y repite el commit. Queda anotado en $log." >&2
+exit 1

@@ -24,6 +24,8 @@ const TOOLS = ["node", "git", "gh", windows ? "python" : "python3", "markitdown"
 const HIDDEN_ON_A_MAC = ["/Library/Developer", "/Applications/Xcode.app", "/opt/homebrew", "/usr/local", "/private/var/db/xcode_select_link"];
 const CHANGES_ON_EACH_RUN = /(?:^|[\\/])(?:install\.log|progress)$/;
 
+const OLDER = "0.24.0";
+
 const said = [];
 const say = (line) => { said.push(line); process.stdout.write(`${line}\n`); };
 
@@ -177,6 +179,28 @@ export async function tryInstaller({ files }) {
     assert.deepEqual(changed.map((path) => relative(first.home, path)), [], "run twice, it changes nothing");
     say(`Run twice, it changes nothing: ${before.size} files are the same, in ${again.seconds.toFixed(1)} s`);
 
+    const hook = join(first.folder, ".git", "hooks", "pre-commit");
+    const ours = readFileSync(hook, "utf8");
+    rmSync(hook);
+    const repaired = await run(first, work, real, flags(first.folder, "en"));
+    assert.equal(repaired.status, 0, repaired.output);
+    assert.equal(readFileSync(hook, "utf8"), ours);
+    writeFileSync(hook, "#!/bin/sh\necho mine\n");
+    const unscanned = await run(first, work, real, flags(first.folder, "en"));
+    assert.equal(unscanned.status, 1, unscanned.output);
+    assert.match(unscanned.output, /it isn't ready yet: the check that keeps secret keys out of it isn't on in this folder/);
+    writeFileSync(hook, ours);
+    say("A brain without its check for keys gets it from the same text, and one whose own hook lacks it is not called ready");
+
+    const older = await run(first, work, join(first.root, windows ? "install.ps1" : "install.sh"), windows ? ["-Update", "-Version", OLDER] : ["--update", OLDER]);
+    assert.equal(older.status, 0, older.output);
+    assert.equal(start(first, "brain", ["--version"], first.home).stdout.trim(), OLDER);
+    assert.equal(readFileSync(join(first.root, "state", "brain"), "utf8"), OLDER);
+    const forward = await run(first, work, real, flags(first.folder, "en"));
+    assert.equal(forward.status, 0, forward.output);
+    assert.equal(start(first, "brain", ["--version"], first.home).stdout.trim(), version);
+    say(`Going back to ${OLDER} takes it from npm in ${older.seconds.toFixed(1)} s, and the same text comes forward again`);
+
     const full = join(first.home, "Full");
     mkdirSync(full);
     writeFileSync(join(full, "my notes.txt"), "mine");
@@ -215,15 +239,27 @@ export async function tryInstaller({ files }) {
       say("A folder in Documents gets a question and nothing else");
     }
 
+    const tasks = windows ? [["try-installer-ours", launcher(first, "brain")], ["try-installer-other", "C:\\Other\\brain.cmd"]] : [];
+    for (const [task, program] of tasks) {
+      const made = spawnSync(...powershell("-Command", `$action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/d /s /c "set "PATH=C:\\x" && "${program}" "run-due""'; Register-ScheduledTask -TaskName '${task}' -Action $action -Trigger (New-ScheduledTaskTrigger -Once -At '2100-01-01') -ErrorAction Stop | Out-Null`), { encoding: "utf8" });
+      assert.equal(made.status, 0, made.stderr);
+    }
+
     for (const { env, folder, root, home } of [first, second, third]) {
       const kept = snapshot(folder);
       const removed = await run({ env, folder }, work, join(root, windows ? "install.ps1" : "install.sh"), windows ? ["-Uninstall"] : ["--uninstall"]);
       assert.equal(removed.status, 0, removed.output);
       assert.ok(!existsSync(root), `${root} is gone`);
+      if (windows) assert.equal(/no longer does your brain's scheduled work/.test(removed.output), root === first.root, removed.output);
       assert.deepEqual(differences(kept, snapshot(folder)), []);
       for (const file of [".zprofile", ".zshrc"]) assert.ok(!existsSync(join(home, file)), file);
     }
-    if (windows) assert.equal(userPath(), pathBefore);
+    if (windows) {
+      assert.equal(userPath(), pathBefore);
+      const left = spawnSync(...powershell("-Command", "(Get-ScheduledTask -TaskPath '\\' -TaskName 'try-installer-*').TaskName; Unregister-ScheduledTask -TaskPath '\\' -TaskName 'try-installer-other' -Confirm:$false"), { encoding: "utf8" });
+      assert.equal(left.stdout.trim(), "try-installer-other", left.stderr);
+      say("Uninstalling removes the scheduled entry that starts our brain, and leaves another one");
+    }
     say("Uninstalling leaves the brain, and nothing of ours in the PATH");
     return said;
   } finally { rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 }); }
