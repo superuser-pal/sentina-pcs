@@ -127,10 +127,11 @@ test("the skills take each name the top page of a space may have, in both langua
   assert.ok(names.includes(`\n| ${PRODUCT} (a fresh duplicate's top page) | ${PRODUCT} |\n| ${OLD_PRODUCT} (the top page of a duplicate from before 0.25.0) | Segundo Cerebro |\n`));
 });
 
-test("the lines the upgrade skill gives by itself, forward and back over 0.25.0, are the program's own, the uninstall first", async () => {
+test("the one pair of lines the upgrade skill writes itself is the program's own, the uninstall first, and it goes back with brain status's (CC-747)", async () => {
   const skill = await read("brain/brain-setup/references/own-skills.md");
   const given = (version: string, installed?: string) => installLine(version, {}, installed).split("\n").map((line) => `\`${line}\``).join(", then ");
   assert.ok(skill.includes(`is from before 0.25.0, under the program's old name: the lines are ${given("latest", OLD_PACKAGE)}`));
-  assert.match(skill, /When `product\.install` runs the install script, that line also goes back/);
-  assert.ok(skill.includes(`the lines for such a version are ${given("0.24.0").replace("0.24.0", "<previous_cli>")}`));
+  const undo = /^\*\*Undo it:\*\* .+$/m.exec(skill)![0];
+  assert.ok(undo.startsWith("**Undo it:** `git revert <upgrade commit>`, then, one at a time, the lines of `brain status`'s `product.go_back`, then `brain lint`. Read them after the revert"));
+  assert.doesNotMatch(undo, /npm |previous_cli|product\.install/);
 });

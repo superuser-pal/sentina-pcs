@@ -67,3 +67,13 @@ test("a page is recorded as soon as it exists, and a finished or unfinished one 
   assert.ok(steps.includes("**Two with that name:** ask which one."));
   assert.doesNotMatch(steps, /You wrote on it/);
 });
+
+test("a page the user may have made is never recorded as the agent's, and undo names what was added since the report before anything goes (CC-747)", async () => {
+  const steps = await read(REFERENCE);
+  const unclear = /^\*\*A call gives no clear answer.+$/m.exec(steps)![0];
+  assert.match(unclear, /ask: "Did you make this page yourself\?" Only a clear no makes it yours: then record it and go on\. Until then don't record it or write on it/);
+  assert.doesNotMatch(steps, /which wasn't there in §1, is yours/);
+  const undo = steps.slice(steps.indexOf("## 6. Undo"));
+  assert.match(undo, /holds what your report named and nothing more, go on to 3\. Something was added since: name it, and ask\./);
+  assert.ok(undo.indexOf("Something was added since") < undo.indexOf("`notion-delete-pages`"));
+});

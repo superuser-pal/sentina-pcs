@@ -43,7 +43,7 @@ It needs Notion's **hosted connection** (its tools are `notion-fetch`, `notion-c
 
 **Moving them is refused, or the read back is wrong:** don't try another way. Leave the views at the end of the page, or put them back there, each once, and keep the line in the right column. The page works, with its views below the menu. Say so, and give the step by hand: "Drag each view into the right column, by the ⋮⋮ on its left."
 
-**A call gives no clear answer, or `warnings`:** fetch the page (and Spaces, when it was the page itself: one with that name now, which wasn't there in §1, is yours, so record it) and send only what is missing.
+**A call gives no clear answer, or `warnings`:** fetch the page and send only what is missing. **When it was the page itself,** look where it goes. None with that name: send it again. One there, though it wasn't in §1: the user may have made it meanwhile, and nothing on it says who did. Show its link and ask: "Did you make this page yourself?" Only a clear no makes it yours: then record it and go on. Until then don't record it or write on it, and make no second one. It's theirs: propose another name.
 
 **It stops halfway:** go on from what is there. If you can't, leave its line at `started` and tell the user which page it is, by its name and its link; what is on it and what is missing; and the two ways on: "finish the Space Courses" or "undo the Space Courses" («termina el espacio Cursos», «deshaz el espacio Cursos»). If Notion doesn't answer now, both work later, in another session too. The page was made but its line couldn't be written: say that no undo will find it, and that they can delete it in Notion.
 
@@ -76,7 +76,7 @@ Write nothing, not even with the local connection's tools (`API-…`), which can
    - **Two with that name:** ask which one. Give for each its link, the day of its line, and whether it is finished.
    - **None with that name:** say so and name the ones there are; its name may have been changed. One already in the trash needs nothing.
    - **The user's page has no such line:** it wasn't made on request, so don't trash it. Offer to hide it (menu.md).
-2. **Was it changed after?** Fetch the page. **Finished** (`made`): it was changed when its `page_last_edited_at` is later than that line's `at`, or it holds something this file doesn't put there. **Not finished** (`started`): its date says nothing, so treat it as changed, unless the user has just chosen to undo it here. **Changed:** write nothing. Say only what you know, and ask. Only a yes to that goes on.
+2. **Was it changed after?** Fetch the page. **Finished** (`made`): it was changed when its `page_last_edited_at` is later than that line's `at`, or it holds something this file doesn't put there. **Not finished** (`started`): its date says nothing, so treat it as changed. Only when the user has just chosen to undo it here, and the page as you fetched it now holds what your report named and nothing more, go on to 3. Something was added since: name it, and ask. **Changed:** write nothing. Say only what you know, and ask. Only a yes to that goes on.
    > The Space Courses was changed after it was made, on 14 January. On it I see a line, "Exam on 12 January", and two views, Projects and Tasks. Put it in the trash all the same?
    - Never say who changed it: a new Order, name or section, by you too, moves the same date. You see nothing but the menu and views: say that.
    - Name every view: you can't tell one added since from the first ones.
