@@ -210,11 +210,11 @@ The old name anywhere else, such as in a note, a task or a page of yours, is you
 
 ### D1 · The list, and your yes (agent, then you)
 
-**Already done?** Nothing in D2 to D5 still says its Before. Then say so, write nothing, and go to D6.
+**Already done?** Nothing in D2 to D4 still says its Before, **and** each guide page is done by D5's own "Already done?", or stays whole by its point 3. Then say so, name a page that stays whole, write nothing, and go to D6.
 
 The agent reads the places of D2 to D5 and writes nothing yet. Then it shows one list, in three groups:
 1. **What changes:** each place, with the text before and the text after.
-2. **What stays because you changed it:** each title or text that is yours, by its name.
+2. **What stays because you changed it:** each title or text that is yours, by its name, and each guide page that stays whole, with what keeps it so (D5).
 3. **What your space doesn't have,** such as a guide page: one line.
 
 Then it asks one question: "Shall I write these changes?" **That one yes covers D2 to D5,** and you can leave out any line of the list. Each write is still recorded first and read back.
@@ -339,9 +339,9 @@ In Spanish, where a topic's main line is also called «la línea principal» now
 | How it works · Cómo funciona | `.agents/skills/brain-howto/references/guide.md` · `references/es/guide.md` |
 | Everyday guide · Guía diaria | `references/everyday-guide.md` · `references/es/everyday-guide.md`, in the same folder |
 
-1. **Is any line yours?** Your brain's Git has every version of the guide it ever had: `git log --format=%h -- <the file>`, and `git show <commit>:<the file>` for each. A line of the page that is in none of them, compared by its words, is yours, or from before your brain.
-2. **None is:** the page takes the installed guide's text. In D1's list this is one line: the page's name, how many of its sections change, and that Notion keeps the earlier text in the page's version history. A link that isn't an address on the web becomes plain text.
-3. **Some are, or your brain has no such history:** the page stays whole. The agent names it and shows up to five of those lines. Say "replace it all the same" if you don't need them.
+1. **Is anything on the page yours?** The agent reads the page's blocks, not only its words. Your brain's Git has every version of the guide it ever had: `git log --format=%h -- <the file>`, and `git show <commit>:<the file>` for each. A line of the page that is in none of them, compared by its words, is yours, or from before your brain. **So is every block without words of its own,** except a divider: an image, a file, a video, an embed, a bookmark, a drawing, a database, a page inside it, or a block the connection can't read. The guides have none of these.
+2. **Nothing is:** the page takes the installed guide's text. In D1's list this is one line: the page's name, how many of its sections change, and that Notion keeps the earlier text in the page's version history. A link that isn't an address on the web becomes plain text.
+3. **Something is, or your brain has no such history:** the page stays whole, and nothing on it is written. The agent names it, shows up to five of those lines, and names each of those blocks with the heading it is under ("an image under Meetings"). It never carries them over to a new text. Say "replace it all the same" if you don't need them.
 
 **Undo:** you, on the page: ••• → **Version history** → the version before → **Restore**.
 

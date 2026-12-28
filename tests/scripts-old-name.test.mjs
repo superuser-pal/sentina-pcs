@@ -87,6 +87,7 @@ test("a test keeps the old name only in the text its rule is about, and the next
     ["tests/text-access.test.ts", "token-label-in-tests", "Brain Data, Ultimate Brain"],
     ["tests/notion-brain-assistant-name.test.ts", "released-migration-in-tests", "my helper for the Ultimate Brain space"],
     ["tests/notion-migration-0035.test.ts", "text-to-replace-in-tests", "after: \"Ultimate Brain\""],
+    ["tests/guides-readme.test.ts", "readme-checks-in-tests", "npm install -g ultimate-brain"],
     ["tests/installer.test.mjs", "tasks-folder-in-tests", "join(local, \"ultimate-brain\", \"bin\")"],
     ["tests/mcp-protocol.test.ts", "server-name-in-tests", "serverInfo\"].title, \"ultimate-brain\""],
     ["tests/saved-replies-world.ts", "run-folder-in-tests", "join(base, \"ultimate-brain\", \"files\")"],

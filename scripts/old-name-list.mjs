@@ -29,7 +29,7 @@ export const addressesThatChange = (names) => ADDRESSES.filter(({ value }) => !h
 const LIVE_EVAL = ["eval/e2e/", "eval/notion-trial/", "eval/memory-0.12/"];
 
 export const STAYS = [
-  { id: "this-list", files: ["scripts/old-name-list.mjs", "scripts/old-name.mjs", "tests/scripts-old-name.test.mjs", "tests/guides-readme.test.ts", "spec/product-name.md", "eval/rename-0.25/"], reason: "the list, its checks, its contract and the trial of the move name what they are about" },
+  { id: "this-list", files: ["scripts/old-name-list.mjs", "scripts/old-name.mjs", "tests/scripts-old-name.test.mjs", "spec/product-name.md", "eval/rename-0.25/"], reason: "the list, its checks, its contract and the trial of the move name what they are about" },
   { id: "record", files: ["decisions/", "build/", "synthesis/", "reviews/", "CHANGELOG.md"], reason: "the past, and the plan that names both: decisions, tasks, the published changelog, research" },
   { id: "old-studies", files: ["docs/acceptance-0.9.0.md", "docs/acceptance-0.10.0.md", "docs/skills-inventory.md", "docs/staged-publication.md", "docs/v2-ideas.md"], reason: "the past: each is dated and tells what was found or run then" },
   { id: "old-runs", files: ["eval/"], except: LIVE_EVAL, reason: "the past: results, and the scripts of the release they checked" },
@@ -93,6 +93,8 @@ export const STAYS = [
   { id: "token-label-in-tests", text: /\|Brain Data\|Ultimate Brain(?=\|)/g, files: ["tests/text-access.test.ts"], reason: "a word each language has to keep when the other has it: the title of a saved token still holds it" },
   { id: "released-migration-in-tests", text: /my helper for the Ultimate Brain workspace(?=\\\.")/g, files: ["tests/notion-brain-assistant-name.test.ts"], reason: "the text of migration 0030, which is released and quotes what a page held" },
   { id: "text-to-replace-in-tests", text: /\{ before: "Ultimate Brain"(?=, after: )|, \/Ultimate Brain(?=\|(?:Segundo Cerebro\|)?habilidad\/)|\bbefore\.(?:includes|replace)\("Ultimate Brain"/g, files: ["tests/notion-migration-0035.test.ts"], reason: "the migration that writes the new name: the test reads the old one before it and finds none after it" },
+  { id: "readme-checks-in-tests", text: /const OLD_NAME = \/ultimate brain(?=\/i;)|replaceAll\(\/ultimate-brain(?=\/g, "")|\(formerly Ultimate Brain(?=\) is your)|npm uninstall -g ultimate-brain(?=\\nnpm install -g \$\{newPackage\})/g, files: ["tests/guides-readme.test.ts"], reason: "the checks that neither README says the old name, and the release page's opening, which moves an old brain" },
+  { id: "texts-of-0-24-0", files: ["tests/fixtures/notion-0.24.0.md"], reason: "what a space of 0.24.0 says: the texts migration 0035 looks for, from the released files" },
   { id: "tasks-folder-in-tests", text: /join\(local, "ultimate-brain", "tasks"\)/g, files: ["tests/installer.test.mjs"], reason: "Windows' copies of the tasks, which stay outside the folder of the install" },
   { id: "server-name-in-tests", text: /serverInfo"\]\.name, "ultimate-brain"/g, files: ["tests/mcp-protocol.test.ts"], reason: "the local server's name for programs, which stays" },
   { id: "run-folder-in-tests", text: /join\(base, `ultimate-brain-\$\{id\}`, "files"\)/g, files: ["tests/saved-replies-world.ts"], reason: "the folder a scheduled run works in, which the guard knows by name" },

@@ -136,7 +136,7 @@ const blockAfter = (text: string, heading: string) => between(text.slice(text.in
 test("part D lists every change before it writes, one yes covers its writes, a no writes nothing, and a second run has nothing to write", async () => {
   const part = await partD();
   const list = between(part, "### D1 · ", "### D2 · ");
-  assert.match(list, /\*\*Already done\?\*\* Nothing in D2 to D5 still says its Before\. Then say so, write nothing, and go to D6\./);
+  assert.match(list, /\*\*Already done\?\*\* Nothing in D2 to D4 still says its Before, \*\*and\*\* each guide page is done by D5's own "Already done\?", or stays whole by its point 3\. Then say so, name a page that stays whole, write nothing, and go to D6\./);
   assert.match(list, /reads the places of D2 to D5 and writes nothing yet/);
   assert.match(list, /\*\*What changes:\*\* each place, with the text before and the text after/);
   assert.match(list, /\*\*What stays because you changed it:\*\* each title or text that is yours, by its name/);
@@ -168,6 +168,28 @@ test("each text of part D is the one the product writes now, and only the name o
       if (before.includes("Ultimate Brain")) assert.equal(before.replace("Ultimate Brain", "Sentina PCS"), after);
     }
   }
+});
+
+test("each Before of D3 and D4 is a text a space of 0.24.0 has, word for word (CC-747)", async () => {
+  const part = await partD();
+  const released = unstyled(await read("tests/fixtures/notion-0.24.0.md"));
+  const befores = pairsIn(between(part, "### D3 · ", "### D5 · ")).map(({ before }) => before);
+  assert.equal(befores.length, 21);
+  for (const before of befores) assert.ok(released.includes(before), before);
+});
+
+test("D5 never loses what a person added to a guide page, with words or without: the page stays whole, and the agent says why (CC-747)", async () => {
+  const step = between(await partD(), "### D5 · ", "### D6 · ");
+  const [yours, replaced, whole] = [...step.matchAll(/^\d\. (.+)$/gm)].map(([, text]) => text!) as [string, string, string];
+  assert.match(yours, /^\*\*Is anything on the page yours\?\*\* The agent reads the page's blocks, not only its words\./);
+  assert.match(yours, /A line of the page that is in none of them, compared by its words, is yours/);
+  assert.match(yours, /\*\*So is every block without words of its own,\*\* except a divider: an image, a file, a video, an embed, a bookmark, a drawing, a database, a page inside it, or a block the connection can't read\./);
+  assert.match(replaced, /^\*\*Nothing is:\*\* the page takes the installed guide's text\./);
+  assert.match(whole, /^\*\*Something is, or your brain has no such history:\*\* the page stays whole, and nothing on it is written\./);
+  assert.match(whole, /names each of those blocks with the heading it is under/);
+  assert.match(whole, /It never carries them over to a new text\./);
+  assert.match(between(await partD(), "### D1 · ", "### D2 · "), /each guide page that stays whole, with what keeps it so \(D5\)/);
+  for (const guide of ["guide.md", "everyday-guide.md", "es/guide.md", "es/everyday-guide.md"]) assert.doesNotMatch(await read(`brain/brain-howto/references/${guide}`), /!\[|^https?:\/\/\S+$|<(?:img|video|iframe)/m, guide);
 });
 
 test("the Instructions to paste are the product's: the lines of D6 are theirs, the one on the language of the answer included", async () => {
