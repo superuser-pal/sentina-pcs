@@ -732,7 +732,7 @@ A context pack (above) gives the app the background of your work, as a file you 
 From 0.21.0, for a Mac and for Windows. Claude Desktop can answer from your brain and save things for it, through an extension. It works with Claude Desktop only, not with ChatGPT.
 
 **Install it:**
-1. Download `sentina-pcs-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/ultimate-brain/releases), in the release of the version you have (`brain --version`).
+1. Download `sentina-pcs-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/ultimate-brain/releases), in the release of the version you have (`brain --version`). In a release before 0.25.0 the file has the product's old name; it also ends in `.mcpb`.
 2. In Claude Desktop: **Settings**, **Desktop app**, **Manage** beside Extensions, **Install Extension…**, and choose the file.
 3. When it asks for **Your brain folder**, pick the folder of your brain.
 4. In your agent session (Claude Code or Codex), say "switch on Claude Desktop". Until then it reads nothing.
@@ -964,7 +964,7 @@ If something stops it, don't look for another way and don't ask for a permanent 
 
 **Did you already copy your brain to this computer by hand?** Open that folder in your app and paste the same text. It keeps the brain that is there and gets it ready.
 
-**On Linux,** the text doesn't work. In a terminal, install as [before 0.25.0](#if-you-installed-it-with-npm), run `gh auth login`, bring your brain with `gh repo clone <your GitHub name>/<your brain's name> ~/Brain`, and run `brain upgrade` in that folder.
+**On Linux,** the text doesn't work. In a terminal, install as [before 0.25.0](#if-you-installed-it-with-npm), run `gh auth login`, bring your brain with `gh repo clone <your GitHub name>/<your brain's name> ~/Brain`, and run `brain upgrade --brain .` in that folder.
 
 **If the old computer is gone,** what it hadn't confirmed can't be checked from here. A task it kept for Notion and hadn't made is on that computer only: look at the tasks of your latest meetings in Notion, and ask your agent for any that is missing. "What did the last run change?" shows only the runs of this computer.
 
@@ -1105,7 +1105,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-p
 brain upgrade --brain "$HOME\Brain"
 ```
 
-with your brain's folder in place of the last part. **Installed with npm?** Then the first line is `npm install -g sentina-pcs@latest`. The first line for your computer is the one your agent gives you when you ask.
+with your brain's folder in place of the last part. **Installed with npm?** Then the first line is `npm install -g sentina-pcs@latest`. From a version before 0.25.0, use the lines in [The new name](#the-new-name) instead, this one time. The first line for your computer is the one your agent gives you when you ask.
 
 `brain upgrade` doesn't change what your notes say, and it saves your brain and sends it to your private copy. It also names any Notion changes a new release adds to your space, and your agent applies them when you ask.
 
@@ -1118,7 +1118,7 @@ Sentina PCS (formerly Ultimate Brain) has this name from 0.25.0. Your brain, its
 ```sh
 npm uninstall -g ultimate-brain
 npm install -g sentina-pcs
-brain upgrade
+brain upgrade --brain .
 ```
 
 - **Between the first line and the second there is no `brain` command.** A scheduled run fails then, and a save in your brain is stopped. The second line brings it back.
@@ -1294,7 +1294,7 @@ Your notes are plain text files. Keep your brain's folder and you keep everythin
    powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Uninstall
    ```
 
-   **Installed with npm?** `npm uninstall -g sentina-pcs`. Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
+   **Installed with npm?** `npm uninstall -g sentina-pcs`. If this computer still has a version from before 0.25.0, run the first line in [The new name](#the-new-name) instead. Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
 5. **Read what it says at the end.** "The tools are gone from this computer, with the line that let your chats find them." It then names what is left outside its folder, when there is something: a small folder of GitHub's tool, which you can delete, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
 6. **If you want to go on saving in your brain's folder with Git,** [remove the check for keys](#removing-the-check-for-keys) from it, on each computer that has a copy. Without the tools, that check stops every save there.
 
