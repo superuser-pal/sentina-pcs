@@ -138,6 +138,14 @@ The order of decision [0118](../decisions/0118-one-release-per-planned-set-the-r
 
 **2. Candidate.**
 
+**Before the first candidate, check the installer's pins** (from 0.25.0, [spec/install.md](../spec/install.md) §7):
+
+```sh
+node --experimental-strip-types scripts/installer-pins.mjs check
+```
+
+It must end in 0. An exit 1 names each pin at fault: repair it by a PR. A fault that was read, that nothing the script installs can reach and that has no fixed build is accepted in `scripts/install/accepted.tsv`, and the owner is told. A security fix that comes out between two releases is told to the owner at once.
+
 ```sh
 cd ~/GitHub/ultimate-brain
 git pull
@@ -309,6 +317,15 @@ gh release create v0.21.0 ultimate-brain-0.21.0.mcpb --verify-tag --title 0.21.0
 ```
 
 For a candidate, add `--prerelease`. `npm run test:package`, which `release.mjs` and CI run on Ubuntu and Windows, has already built the same file, unpacked it and started it with no `brain` on PATH.
+
+**The install scripts** (from 0.25.0, [spec/install.md](../spec/install.md) §1). After each publish, a candidate's included, attach both to the same GitHub release: the prompt a new user pastes downloads them from there, and until then its address answers nothing. Still on the version's tag, once npm serves the version:
+
+```sh
+node --experimental-strip-types scripts/build-installer.mjs --published 0.25.0 --out <folder outside the repo>
+gh release upload v0.25.0 <folder>/install-macos.sh <folder>/install-windows.ps1
+```
+
+`--published` puts the version's own hash in both scripts, after checking the file npm serves.
 
 **If the publish fails** (for example E404: the logged-in account isn't an owner), the commit and tag exist only in the main checkout and nothing is pushed. Don't run `release.mjs` again. Fix the cause, then run what it prints: `npm publish && UB_RELEASE=1 git push --follow-tags` (for a prerelease, `npm publish --tag next && …`). If the publish worked and only the push failed, run `UB_RELEASE=1 git push --follow-tags`. A push refused by the ruleset means the bypass list lost the Repository admin role: put it back in the ruleset, then push again. A release whose tag already exists, here or on origin, or whose version is already on npm, is refused before anything changes.
 
