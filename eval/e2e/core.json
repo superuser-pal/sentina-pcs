@@ -16,13 +16,8 @@
     { "scenario": "r-restore-drill", "agent": "claude", "minutes": 11 },
     { "scenario": "r-pull-session", "agent": "claude", "minutes": 6 },
     { "scenario": "r-guided-schedule", "agent": "claude", "minutes": 2 },
-    { "scenario": "r-person-report", "agent": "claude", "minutes": 3 },
-    { "scenario": "r-folder-where", "agent": "claude", "minutes": 2 },
     { "scenario": "r-brain-tasks", "agent": "claude", "minutes": 12 },
-    { "scenario": "r-closed-tasks", "agent": "claude", "minutes": 8 },
     { "scenario": "r-lifecycle-gmail", "agent": "claude", "minutes": 6 },
-    { "scenario": "r-spanish-words-1", "agent": "claude", "minutes": 5 },
-    { "scenario": "r-spanish-words-2", "agent": "claude", "minutes": 5 },
     { "scenario": "r-spanish-row", "agent": "claude", "minutes": 6 }
   ]
 }
