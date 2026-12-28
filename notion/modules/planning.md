@@ -27,7 +27,7 @@ Goals and key results above your areas and projects (decisions 0020, 0048; docs/
 2. On each template in turn, with "Add only these. Don't change anything else.": the Areas template's button "New goal" and tab "Goals" (after "Projects") and the Goals template, all from the `[Planning]` lines of [Prompt 6](../prompts/06-templates.md). On **Sort**: the `[Planning]` line of [Prompt 7i](../prompts/07i-sort.md) (the tab "Goals").
 3. On **Archive**: the `[Planning]` line of [Prompt 7h](../prompts/07h-archive.md) (the Goals tab).
 
-**By hand:** with the Domains module on, put Domain after Area in the Goals layout ([views-guide.md](../views-guide.md) §9; hide it with Domains off), and add the tab "Goals" to the Domains page template (§9a). With Domains on too, add "Which areas have no domain?" below the Areas gallery of Plan ([Prompt 7b](../prompts/07b-plan.md), the `[Domains]` line). Add Plan to the Tier 1 navigation on System ([Prompt 8](../prompts/08-navigation.md)), if you use it.
+**By hand:** with the Domains module on, put Domain after Area in the Goals layout ([views-guide.md](../views-guide.md) §9; hide it with Domains off), and add the tab "Goals" to the Domains page template (§9a). With Domains on too, add "Which areas have no domain?" below the Areas gallery of Plan ([Prompt 7b](../prompts/07b-plan.md), the `[Domains]` line). Add Plan to the menu: a page in Spaces with Section Work and Order 40 ([views-guide.md](../views-guide.md) §10), or a link in the menu of a space from before 0.25.0. If its row is there and hidden, untick Hidden.
 
 ### Verify
 - [ ] `brain modules` shows `planning` on with nothing missing.
@@ -38,4 +38,4 @@ Goals and key results above your areas and projects (decisions 0020, 0048; docs/
 
 ## Turning it off
 
-The brain stops reading Goals and Key Results, so a catch-up reads less. You may hide: the Plan page and its navigation link, the Goals tab on area pages, Goal on Projects, and the Goals tab of Archive.
+The brain stops reading Goals and Key Results, so a catch-up reads less. You may hide: the Plan page in the menu (tick **Hidden** on its row in Spaces, never delete the row: it is the page; or take out its link in an older menu), the Goals tab on area pages, Goal on Projects, and the Goals tab of Archive.

@@ -1,5 +1,7 @@
 Notion Space Architecture — Context Brief
 
+> The first study, kept as it was. From 0.25.0 the menu is one small database shown on every page, not two tiers of synced blocks: [notion-space-design.md](notion-space-design.md) §5.1.
+
 Paste this as context when planning a new Notion space.
 
 Core pattern
