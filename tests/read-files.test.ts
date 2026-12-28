@@ -31,13 +31,21 @@ class NoThread extends EventEmitter {
   }
 }
 
-test("files are read all the same when a thread can't start", async (context) => {
-  const { Worker } = threads;
-  context.after(() => { threads.Worker = Worker; syncBuiltinESMExports(); });
-  threads.Worker = NoThread as unknown as typeof Worker;
-  syncBuiltinESMExports();
-  const own = import.meta.filename;
-  const read = await readFiles(Array.from({ length: FILES_WORTH_READERS }, () => own));
-  assert.equal(read.length, FILES_WORTH_READERS);
-  assert.ok(read.every((file) => "text" in file && file.text.includes("class NoThread")));
-});
+class RefusedThread {
+  constructor() {
+    throw Object.assign(new Error("Access to this API has been restricted"), { code: "ERR_ACCESS_DENIED" });
+  }
+}
+
+for (const [how, Failing] of [["ends before it reads", NoThread], ["is refused at once", RefusedThread]] as const) {
+  test(`files are read all the same when a thread ${how}`, async (context) => {
+    const { Worker } = threads;
+    context.after(() => { threads.Worker = Worker; syncBuiltinESMExports(); });
+    threads.Worker = Failing as unknown as typeof Worker;
+    syncBuiltinESMExports();
+    const own = import.meta.filename;
+    const read = await readFiles(Array.from({ length: FILES_WORTH_READERS }, () => own));
+    assert.equal(read.length, FILES_WORTH_READERS);
+    assert.ok(read.every((file) => "text" in file && file.text.includes("class NoThread")));
+  });
+}
