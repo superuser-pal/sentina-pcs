@@ -206,7 +206,7 @@ It is logged `prerequisites result=failed reason=markitdown-missing` (§12.2), a
 
 ### 6.2 The template and the Notion connection (step 3)
 
-- **The template:** the skill gives the link from `<product.path>/notion/TEMPLATE.md` (its only home, 0078 §1; which of its two links, §18.2) and asks the user to duplicate it into their workspace. It never builds the space from the prompts in setup; a user who prefers to build is pointed to the checklist's text, given by the skill (0078 §1). It says that the duplicate holds **First things first** (§6.4.1), and that the Notion Brain Assistant steps there are walked through together at step 4b: the user may do them before, and step 4b then checks them.
+- **The template:** the skill gives the link from `<product.path>/notion/TEMPLATE.md` (its only home, 0078 §1; which of its two links, §18.2) and asks the user to duplicate it into their workspace, once (from 0.25.0, §19.3 says when the link is given). It never builds the space from the prompts in setup; a user who prefers to build is pointed to the checklist's text, given by the skill (0078 §1). It says that the duplicate holds **First things first** (§6.4.1), and that the Notion Brain Assistant steps there are walked through together at step 4b: the user may do them before, and step 4b then checks them.
 - **The connection:** the skill gives the steps for the agent in use (brain-connect-notion's "Connect your agent to Notion") and waits. Checked by searching for the page **Brain Data** through the MCP, as brain-connect-notion step 1 does: found once → `notion-mcp` done; not found or found twice → the same messages as that step.
 
 #### 6.2.1 The Tasks database's Kind (step 4; 0099 §4, from 0.16.0)
@@ -822,6 +822,12 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 - **A map agreed on an earlier version** isn't asked again (§19.10), so its people stay as they are.
 
 **Then Notion.** The template is duplicated, the agent is connected and the databases are stored, as §6.2, §6.5, §9 and §18.2 to §18.3 say. **Whether anyone else can edit the space** (CC-704, §4) is asked here, before anything is published, so nobody's map appears in a shared space by surprise; the step is done without that answer. A space that already holds Areas or Projects is read first, and a name that is there is shown as already there and never made twice (§8.1 step 4): its note is linked to that page with `brain sync record` (CC-611). The brain then has a page in Notion, so the publish below goes behind a pull instead of `--first`.
+
+**The template is copied once** (CC-611). Connecting Notion often needs a new chat, and a copy made before it is known to Notion and to the user only: no `setup` line and no check of `brain status` shows it, and none is added, since a line could say that the link was given, never that the copy is there. So before the link, in this order:
+- **The space was connected before** (a `connect` line done, `databases` passing or a template version): no link.
+- **The chat has Notion tools:** it looks for the copy first, by both names, Brain Data and Datos del cerebro, since the space's language isn't known yet. One found is used, and said by the name of its top page unless the user told of it in that chat: it could be another person's. With more than one, the brain's stored ids tell which, unless that copy was found incomplete (`database-missing`); otherwise the user says which, and the agent never picks.
+- **The map was agreed in this chat** and no copy was found: the link.
+- **Any other chat asks before the link:** with Notion tools, whether they already made a copy; without them, how far they got (nothing yet, the copy, or the copy and the connection), so that the steps to connect aren't given as new to someone who did them.
 
 **The map is published once** under the yes already given (§8.2), and then read back. Only that read writes `map-shown`. The user gets the link to **"What your brain knows"** (0163 §5).
 - **The order** (CC-611): `brain views` gives the page's id; one `sync render --first` has the map's notes, its sources and the page, which waits for the pages it links (`LINKS_WAITING`); once those are recorded, `sync render --pending` gives it whole; it is written, read back and recorded with its `@notion_body`.

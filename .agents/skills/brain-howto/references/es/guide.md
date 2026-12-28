@@ -1038,7 +1038,8 @@ Tu agente sabe cómo está organizado tu trabajo desde que empieza cada sesión.
 **Para desinstalar,** en este orden. La carpeta de tu cerebro se queda, con todo lo que tiene, si no la borras tú:
 1. Si tenías un horario, ejecuta `brain schedule remove --here` en la carpeta de tu cerebro. También borra el inicio de sesión guardado.
 2. Si guardaste un token de Notion, ejecuta `brain notion token remove`.
-3. Quita las herramientas con la línea de tu equipo:
+3. Si hiciste una copia privada, cierra la sesión de GitHub en este equipo: `gh auth logout --hostname github.com`. No lo hagas si usas `gh` para otra cosa. Después del paso siguiente `gh` ya no está, y la sesión se quedaría.
+4. Quita las herramientas con la línea de tu equipo:
 
 En un Mac:
 
@@ -1052,10 +1053,10 @@ En Windows, en PowerShell:
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Uninstall
 ```
 
-4. Lee lo que dice al final. Nombra lo que queda fuera de su carpeta: una carpeta pequeña de la herramienta de GitHub, y la línea de tu inicio de sesión de GitHub en los ajustes de Git, con el comando que la quita.
-5. ¿Quieres seguir guardando en la carpeta con Git? Borra en ella el archivo `.git/hooks/pre-commit`, salvo que lo hayas escrito tú. Es la revisión que se ejecuta en cada guardado, y sin las herramientas los detiene todos.
+5. Lee lo que dice al final. Nombra lo que queda fuera de su carpeta: una carpeta pequeña de la herramienta de GitHub, y la línea de tu inicio de sesión de GitHub en los ajustes de Git, con el comando que la quita.
+6. ¿Quieres seguir guardando en la carpeta con Git? Borra en ella el archivo `.git/hooks/pre-commit`, salvo que lo hayas escrito tú. Es la revisión que se ejecuta en cada guardado, y sin las herramientas los detiene todos.
 
-Lo demás que queda, si lo usaste: la carpeta para tus archivos, tu copia privada en GitHub, tu espacio de Notion y los registros de las ejecuciones programadas. Cada cosa se queda hasta que la borres.
+Lo demás que queda, si lo usaste: tu sesión de GitHub, si no hiciste el paso 3; la carpeta para tus archivos, tu copia privada en GitHub, tu espacio de Notion y los registros de las ejecuciones programadas. Cada cosa se queda hasta que la borres.
 
 ---
 

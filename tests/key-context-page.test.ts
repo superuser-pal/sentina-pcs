@@ -6,6 +6,7 @@ import { test, type TestContext } from "node:test";
 
 import { textHash } from "../src/lib/wording.ts";
 import { NOTION_TEXT } from "../src/text/words.ts";
+import { excludableDecision, mark, SECRET } from "./exclusion-fixture.ts";
 import { approveNote, brain as cli, initCopy } from "./helpers.ts";
 import { brain, pull } from "./pull-fixture.ts";
 
@@ -233,7 +234,7 @@ test("a part fills when something besides the map belongs to it, and each thing 
   assert.ok(!file.includes("Ivo Mas"));
 });
 
-test("nothing that stays on the computer or was excluded is on the page, nor a word that something was left out (reach, eligibility)", async (context) => {
+test("nothing that stays on the computer is on the page, nor a word that something was left out (reach)", async (context) => {
   const dir = await newBrain(context);
   await map(dir);
   const local = ["knowledge/people/luis-pena.md", "areas/health.md"];
@@ -251,6 +252,36 @@ test("nothing that stays on the computer or was excluded is on the page, nor a w
   assert.match(file, /^- Ask before you touch /m);
   const { data } = await run(dir, ["sync", "render", "--ids", id, "--preview"]);
   assert.doesNotMatch(JSON.stringify(data.items), /Narwhal|narwhal|Luis|Health/);
+});
+
+test("nothing the user excluded is on the page, and one made before the exclusion sends one sentence until brain views leaves it out (eligibility)", async (context) => {
+  const dir = await newBrain(context);
+  await map(dir);
+  await mkdir(join(dir, "sources/notion"), { recursive: true });
+  const { exclude } = await excludableDecision(dir, "src-7a2b3c4d", "prj-9x4t1b7e");
+  const restricted = { body: `${SECRET} ${mark(2, SECRET)}\n` };
+  await noteNew(dir, [
+    { type: "area", id: "area-6m7c4h8n", title: "Narwhal deals", frontmatter: { summary: "Narwhal prices.", sources: ["src-7a2b3c4d"] }, ...restricted },
+    { type: "project", id: "prj-6x4t1b7e", title: "Narwhal sale", frontmatter: { summary: "Narwhal buyers.", area: "area-2m7c4h8n", people: ["per-6k7m2q9x"], sources: ["src-7a2b3c4d"] }, ...restricted },
+    { ...person("per-9k7m2q9x", "Narwhal Buyer", "Narwhal scout"), ...restricted },
+  ]);
+  await approveNote(dir, "knowledge/people/narwhal-buyer.md");
+  const id = await idOf(dir);
+  const sent = async (): Promise<Json> => (await run(dir, ["sync", "render", "--ids", id, "--preview"])).data.items[0];
+  for (const shown of ["Narwhal deals", "Narwhal sale", "Narwhal Buyer"]) assert.ok((await sent()).body.includes(shown), shown);
+
+  await exclude();
+  const stale = await sent();
+  assert.match(stale.body, /^Not shown for now: [^\n]+\n$/);
+  assert.doesNotMatch(JSON.stringify(stale), /Narwhal/);
+
+  await views(dir, "2027-01-12T09:00:00Z");
+  const file = await text(dir);
+  assert.doesNotMatch(file, /Narwhal|narwhal|area-6m7c4h8n|prj-6x4t1b7e|per-9k7m2q9x|withheld|hidden|excluded|other person|isn't active/);
+  assert.match(file, /\[Studio\]/);
+  const fresh = await sent();
+  assert.match(fresh.body, /## Your Areas/);
+  assert.doesNotMatch(JSON.stringify(fresh), /Narwhal/);
 });
 
 test("a page made before a note was kept on the computer sends one sentence in place of its text, and brain views gives it back", async (context) => {
@@ -343,6 +374,45 @@ test("--rewrite sends the page again though the brain didn't change, and is only
     assert.equal((await run(dir, ["sync", "render", ...args], now)).error.code, "USAGE", args.join(" "));
   }
   assert.equal((await cli(["sync", "render", "--ids", id, "--rewrite", "--brain", dir, "--json"])).json.error.code, "USAGE", "no plan");
+});
+
+test("--rewrite clears Refresh asked and What to fix only where the plan found them filled, so with Reports off, which never adds them, it sends neither (key-layer.md §5.55.3)", async (context) => {
+  const dir = await newBrain(context);
+  await map(dir);
+  const { id, body } = await publish(dir);
+  const now = "2027-01-11T09:00:00Z";
+  const cleared = async (properties: Json): Promise<Json> => {
+    const { file } = await planned(dir, id, properties, wording(`${body}\nmine\n`));
+    const { data } = await run(dir, ["sync", "render", "--ids", id, "--plan", file, "--rewrite"], now);
+    assert.equal(data.items[0].body, body);
+    const { "Last Synced": _synced, ...sent } = data.items[0].properties;
+    return Object.fromEntries(Object.entries(sent).map(([name, property]) => [name, (property as Json).value]));
+  };
+  for (const reports of [false, true]) {
+    await configure(dir, (config) => { config.modules = { ...config.modules, reports }; });
+    assert.deepEqual(await cleared({}), {}, `Reports ${reports ? "on" : "off"}`);
+    assert.deepEqual(await cleared({ "Refresh asked": true }), { "Refresh asked": false });
+    assert.deepEqual(await cleared({ "What to fix": "Luis left" }), { "What to fix": null }, "a text left from when Reports was on isn't asked about for ever");
+  }
+});
+
+test("no render sees an edit made while the session asks, so the skill reads the page again just before each write and asks again when it changed (sync-accepted-wording.md §5.14.7)", async (context) => {
+  const dir = await newBrain(context);
+  await map(dir);
+  const { id, body } = await publish(dir);
+  const { file } = await planned(dir, id, {}, wording(`${body}\nmine\n\nand this, typed meanwhile\n`));
+  const { data } = await run(dir, ["sync", "render", "--ids", id, "--plan", file, "--rewrite"], "2027-01-11T09:00:00Z");
+  assert.deepEqual([data.items.length, data.skipped], [1, []], "a plan made after the second edit holds nothing either");
+
+  const skill = await readFile(new URL("../.agents/skills/brain-sync/references/key-context-page.md", import.meta.url), "utf8");
+  assert.doesNotMatch(skill, /`sync render` holds/);
+  const section = (heading: string): string => skill.split(/^## /m).find((part) => part.startsWith(heading))!;
+  const inOrder = (from: string, words: RegExp[]): void => {
+    const places = words.map((word) => from.search(word));
+    assert.ok(places.every((place, index) => place >= 0 && (index === 0 || place > places[index - 1]!)), `${words.join(" then ")}: ${places.join(", ")}`);
+  };
+  inOrder(section("Somebody edited the page"), [/--rewrite`/, /Read the page again, just before you write/, /What to fix/, /The same:\*\* write/, /Changed[^\n]*write nothing[^\n]*pull again[^\n]*step 1/]);
+  inOrder(section("Publish it"), [/Read the page again, just before you write/, /`notion_body`/, /write nothing/, /Write its body/]);
 });
 
 test("the program leaves the page to the session, a file that isn't the page is never overwritten, and views of one project leave it alone", async (context) => {
