@@ -49,7 +49,7 @@ export function loadSchemas(): SchemaSet {
   const connected = read("connected.schema.json");
   const notionSnapshot = read("notion-snapshot.schema.json");
 
-  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  const ajv = new Ajv2020({ allErrors: true, strict: false, validateSchema: false });
   ajv.addSchema(note);
   ajv.addSchema(proposal);
   ajv.addSchema(brain);
@@ -78,20 +78,20 @@ export function loadSchemas(): SchemaSet {
   known.set("proposal", new Set(keys(proposal)));
 
   cached = {
-    note: ajv.getSchema(note.$id)!,
-    proposal: ajv.getSchema(proposal.$id)!,
-    brain: ajv.getSchema(brain.$id)!,
-    skillsSnapshot: ajv.getSchema(skillsSnapshot.$id)!,
-    skillsLock: ajv.getSchema(skillsLock.$id)!,
-    linkKit: ajv.getSchema(linkKit.$id)!,
-    skillBaseline: ajv.getSchema(skillBaseline.$id)!,
-    migrationRecord: ajv.getSchema(migrationRecord.$id)!,
-    migrationInput: ajv.getSchema(`${migrationRecord.$id}#/$defs/input`)!,
-    notionSnapshot: ajv.getSchema(notionSnapshot.$id)!,
+    get note() { return ajv.getSchema(note.$id)!; },
+    get proposal() { return ajv.getSchema(proposal.$id)!; },
+    get brain() { return ajv.getSchema(brain.$id)!; },
+    get skillsSnapshot() { return ajv.getSchema(skillsSnapshot.$id)!; },
+    get skillsLock() { return ajv.getSchema(skillsLock.$id)!; },
+    get linkKit() { return ajv.getSchema(linkKit.$id)!; },
+    get skillBaseline() { return ajv.getSchema(skillBaseline.$id)!; },
+    get migrationRecord() { return ajv.getSchema(migrationRecord.$id)!; },
+    get migrationInput() { return ajv.getSchema(`${migrationRecord.$id}#/$defs/input`)!; },
+    get notionSnapshot() { return ajv.getSchema(notionSnapshot.$id)!; },
+    get agreed() { return ajv.getSchema(agreed.$id)!; },
     workflow: (def) => ajv.getSchema(`${workflow.$id}#/$defs/${def}`)!,
     assistant: (def) => ajv.getSchema(`${assistant.$id}#/$defs/${def}`)!,
     weekly: (def) => ajv.getSchema(`${weekly.$id}#/$defs/${def}`)!,
-    agreed: ajv.getSchema(agreed.$id)!,
     connected: (def) => ajv.getSchema(`${connected.$id}#/$defs/${def}`)!,
     knownKeys: (type) => known.get(type),
   };

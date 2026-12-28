@@ -703,3 +703,20 @@ test("the Partial line names each true cause, in both languages (CC-716)", async
   assert.equal(weeklyTexts.all.en.header.partial(1, { cap: 0, time: 0, money: 1 }, limit), "Partial: 1 check not done (because its spending limit was near); they come first next week.");
   assert.equal(weeklyTexts.all.es.header.partial(1, { cap: 0, time: 0, money: 1 }, limit), "Parcial: quedó 1 comprobación sin hacer (porque su límite de gasto estaba cerca); irán primero la próxima semana.");
 });
+
+test("in a space others can edit, the first review's one action passes over a changed fact, which waits for the session; in your own space it may be that fact (weekly-review.md §3.6, §15.4)", async (context) => {
+  const stale: Judge = (cluster) => cluster.signal === "overtaken"
+    ? { cluster: cluster.key, kind: "stale", fingerprint: `stale:${LENA}:role`, targets: [LENA], evidence: cluster.evidence.map((input: { id: string }) => input.id), subject: "Lena Hart: role", decide: "now leads design?", proposal: { kind: "update_fact", field: "role", after: "Lead designer" } }
+    : null;
+  const action = async (shared: boolean | undefined) => {
+    const root = await busy(context);
+    await configure(root, (config) => { config.notion.databases.inbox = "a1000000-0000-4000-8000-00000000000c"; config.settings = { ...config.settings, publish: "auto" }; if (shared !== undefined) config.notion.shared = shared; });
+    const week = await runWeek(root, { ...busySnapshot(), projects: [projectRow(1, SIGNAGE, "Pinecrest signage", { status: "On Hold" }), projectRow(2, HARBOR, "Harbor app")] }, NOW, { judge: stale, publish: true });
+    assert.equal(week.record!.code, 0, week.record!.stdout);
+    const text = await readText(root, REPORT);
+    assert.match(text, /^- \[ \] C1 · .*[Rr]ole.*Lead designer/m);
+    return text.split("\n").find((line) => line.startsWith("**One action for you:**"))!;
+  };
+  assert.match(await action(false), /^\*\*One action for you:\*\* C1 · .*Lead designer/);
+  for (const shared of [true, undefined]) assert.match(await action(shared), /^\*\*One action for you:\*\* C2 · Archive Garden\. /);
+});

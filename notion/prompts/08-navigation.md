@@ -1,19 +1,22 @@
 # Prompt 8 — Navigation
 
-Optional. Paste into Notion AI. Before: [Prompt 7](07-spaces-views.md). Next: [Prompt 9](09-assistant-and-guide.md).
+Optional. Before: [Prompt 7](07-spaces-views.md). Next: [Prompt 9](09-assistant-and-guide.md).
 
-Two tiers of synced navigation, edited once on "System" and shown on every Space (docs/notion-space-design.md §5).
+The menu: a small database, Spaces, whose rows are the Spaces themselves, shown in a box on every page (docs/notion-space-design.md §3.21, §5.1). **If your agent has Notion's hosted connection, ask it instead:** "run migration 0035" does this as its part C, and reads each step back. That way is tried; pasting this prompt into Notion AI is not, so check the list below with care. Leave out the pages of modules you didn't choose.
 
 ```text
-On the page "System", create:
-1. A synced block "Tier 1 nav" containing one line of links: Home · Tasks · Meetings · Projects · Plan · Knowledge · Sort · Archive · How it works, Home linking the top page "Ultimate Brain", leaving out Tasks if there is no "Tasks" page and Plan if there is no "Plan" page. No colors or icons.
-2. One synced block per Space named "Tier 2 nav – <Space>", each listing that Space's view names as links, with its own icon and background color.
+On the page "System", create one full-page database "Spaces" with exactly these properties: Name (title), Section (select: Work blue, Brain purple, My pages green), Order (number), Hidden (checkbox). Do not add any other property. Descriptions: Section "Owner: you. The heading this page sits under in the menu."; Order "Owner: you. Its place within its section, lowest first. Empty: last."; Hidden "Owner: you. Ticked, the page is in no menu. Nothing on it changes."; Name "Owner: you. The page's own title."
 
-Then on each Space page, "Sort" included, and on "Archive", place in a narrow left column: first a button "Home" with Notion's home icon, whose one action is Open page → the top page "Ultimate Brain"; then the "Tier 1 nav" synced block, a divider, then that Space's "Tier 2 nav" synced block. On the top page "Ultimate Brain", which is Home, place only "Tier 1 nav", in its left column below the "Quick access" callout. Add a small plain-text label above each page's title with the page name.
+Then move these existing pages into "Spaces" as rows. Move the pages themselves, with everything on them: do not create new pages, and do not delete any. Set Section and Order: Tasks (Work, 10), Meetings (Work, 20), Projects (Work, 30), Plan (Work, 40), Knowledge (Brain, 10), Sort (Brain, 20), Archive (Brain, 30).
+
+Then on each of those pages, "Sort" and "Archive" included, place in a narrow left column: first a button "Home" with Notion's home icon, whose one action is Open page → the top page "Ultimate Brain"; then a gray callout with a compass icon holding one linked view of "Spaces" named "Menu": Gallery, small compact cards; filter Hidden is not checked; group by Section in the order Work, Brain, My pages, empty groups hidden; sort Order ascending; show Name only; hide the database title. On the top page "Ultimate Brain", which is Home, place the same callout, with no button, in its left column below the "Quick access" callout. Give every page its own callout and its own view: do not use synced blocks.
+
+Then in "Spaces" create a page template "New Space" with two columns: on the left (narrow) the same callout, with a link to the top page "Ultimate Brain" and a divider above the view; on the right the text "Write here.". Make it the default template, and show the pages of this database at full width.
 ```
 
 ## Verify
-- [ ] Edit "Tier 1 nav" on System: the change appears on Home (the top page) and every Space, Sort included; Sort comes right after Knowledge.
+- [ ] "Spaces" is on System, not on Brain Data, and holds one row per Space and Archive, each with a Section and an Order. Each opens the page it was, with its tabs and views.
+- [ ] Home and each of those pages show the menu: the same cards, under the same headings. A page hidden in "Spaces" leaves all of them, and comes back to its place.
 - [ ] Each Space and Archive start their left column with the Home button (Notion's home icon); clicking it opens the top page. If Notion AI couldn't make it, make it by hand ([../views-guide.md](../views-guide.md) §10).
-- [ ] Each Space shows Tier 1, a divider, then its own Tier 2 block; Home shows only Tier 1.
-- [ ] Each Tier 2 link opens the matching view.
+- [ ] No menu box is a synced block.
+- [ ] **+ New page** under a heading opens a page with the menu on the left and "Write here." on the right, in that section. If it opens empty, set the template as the default by hand: the arrow beside **New** → ••• beside "New Space" → **Set as default**.

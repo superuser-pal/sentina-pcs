@@ -5,16 +5,19 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 ```text
 brain inputs list [--snapshot <snapshot.json> | --notion-failed <login|unreachable>] [--pull <plan.json>]… [--unattended]
 brain inputs list --only <place> [--only <place>]… [--file <path>]… [--snapshot …] [--pull …]
+brain inputs key <file>
 brain inputs close <input id> --run <ledger id> <one outcome of §5.50.4>
 brain inputs close --rest --run <ledger id> --deferred <budget | question --code LEFT_BY_USER>
 brain inputs finish --run <ledger id> [--failed <step>]…
-brain inputs move <file> [--skipped]
+brain inputs move <input id or file> [--skipped]
 brain inputs look <folder or file>… [--again]
 brain inputs look --first <file>…
 brain inputs leave <input id>…
+brain inputs text <input id or file> --output <new file>
+brain inputs fetch <page or block id> [--file <file id>] [--from <saved reply>] --output <new file>
 ```
 
-The program, not the agent, lists what a run has to take in, and each input is closed against something the program can see, or set aside with a reason. A catch-up, attended or not, and an ingest run on its own use the same ledger: `list` after the pull, `close` after each input, `finish` before the report. No command calls Notion or an app (0015), and none commits. `move` (0.21.0, §5.50.8) reads the ledger and writes only in the drop folder. `look` and `leave` (0.25.0, §5.50.9, §5.50.10) come before a ledger: they help you choose which files go in.
+The program, not the agent, lists what a run has to take in, and each input is closed against something the program can see, or set aside with a reason. A catch-up, attended or not, and an ingest run on its own use the same ledger: `list` after the pull, `close` after each input, `finish` before the report. No command calls an app, only `fetch` calls Notion (§5.50.12), and none commits. `move` (0.21.0, §5.50.8) reads the ledger and writes only in the drop folder. `look` and `leave` (0.25.0, §5.50.9, §5.50.10) come before a ledger: they help you choose which files go in. `text` and `fetch` (0.25.0, §5.50.11, §5.50.12) get a file ready to be read, and write one new file outside the brain.
 
 `list`, `close` and `finish` are writing commands (cli.md §4.1) and are allowed while a job runs (cli.md §4.2): the ledger is the job's own state, and they write nothing else, except that `list` first adds the `_runs/` line to a `.gitignore` without one, as `sync snapshot` does (§5.14.10).
 
@@ -82,7 +85,13 @@ The program, not the agent, lists what a run has to take in, and each input is c
 
 `data` = `{ "run": "<ledger id>", "resumed": false, "places": { … }, "open": [ … ], "closed": [ … ], "budget": 10 }`. `open` is sorted by `at`, then id, with the `pulled` after the others (§6.1): `{ "id", "kind", "key", "place", "at", "before", "written"?, "busy"?, "files"? }`. `closed` has each closed input in the same form, with its outcome. `files` names each file of this listing as `{ "place", "path" }`: its name in the drop folder, its path in the repo, or the path you gave. `budget` is `null` in a session. Listing again at once gives the same ids, states and order.
 
-**A listed file's key comes from here** (0.24.0, CC-751). The skill writes an input's `key` as its source's `source_key`, as given, and reads from `closed` that the brain already has a file. It never hashes a listed file with a shell command: a scheduled run isn't allowed one (`shasum`, `tests/fixtures/run-refusals.json`). An attachment is in no listing (§5.50.2), so this doesn't give its key.
+**A listed file's key comes from here** (0.24.0, CC-751). The skill writes an input's `key` as its source's `source_key`, as given, and reads from `closed` that the brain already has a file. It never hashes a listed file with a shell command: a scheduled run isn't allowed one (`shasum`, `tests/fixtures/run-refusals.json`). An attachment is in no listing (§5.50.2): `inputs key` gives its key.
+
+**An attachment's key: `inputs key <file>`** (0.25.0, CC-741). It reads one file that the run downloaded from a Notion page and returns `data` = `{ "key": "file:sha256:<hash of its bytes>" }`, the key a listing gives the same bytes, so a file taken in before is still found. The skill writes it as the source's `source_key`, as given. It is a reading command (cli.md §4.1): it opens no ledger and writes nothing, and a scheduled run may call it, since `Bash(brain:*)` is in the offered list (weekly-review.md §11). It stands in for `shasum`, which a scheduled run is refused and Windows doesn't have.
+- **Where the file may be,** with links resolved: in a scheduled run, only in the run's own folder (`UB_RUN_FOLDER`, `run_folder` in `brain status`); in a session, anywhere outside the brain. Anywhere else → `OUTSIDE_ROOT`, and the file isn't read.
+- A path that isn't there, a folder, or a file that can't be read → `INPUT_UNREADABLE`. No file → `USAGE`.
+- **It doesn't fetch the file.** `inputs fetch` does, and gives the key too (§5.50.12). `inputs key` is for a file the agent downloaded itself, in a session.
+- **The read-back of a page's text** takes its hash from here too: `@notion_body` (§5.14.7) is the `key` of a file holding that text, without `file:`.
 
 #### 5.50.4 `inputs close`
 
@@ -179,7 +188,7 @@ Moves **one file** of the drop folder to the folder's `processed/`, once the bra
 
 **It is not an option of `close`,** because a file can leave the queue with no `close`: a transcript file is no input (§5.50.2), and `list` itself closes a file the brain has.
 
-**The file.** `<file>` is a path: absolute, starting with `~/`, or relative to the drop folder (`invoice.pdf`, `meetings/call.vtt`, `claude-desktop/capture-0f3a….md`). The drop folder is the one of the `Drop folder:` line, found as `status` finds it (setup.md §4); it may itself be reached through a link. The checks, in this order; each refusal leaves every file where it was:
+**The file.** The input id that `inputs list` or `inputs look` gave it (0.25.0, CC-746): the program finds the file by its bytes, at the top level of the drop folder, then in `meetings/`, then in `claude-desktop/`, so its name, which someone else may have chosen, never reaches a shell command. Copies with the same bytes share an id, and each call moves one of them. An id that no file there has → `UNKNOWN_ID`: nothing waits under it any more, or it never did. The program doesn't look for it in `processed/`. Every check below is then made on the file it found. Or a path: absolute, starting with `~/`, or relative to the drop folder (`invoice.pdf`, `meetings/call.vtt`, `claude-desktop/capture-0f3a….md`). The drop folder is the one of the `Drop folder:` line, found as `status` finds it (setup.md §4); it may itself be reached through a link. The checks, in this order; each refusal leaves every file where it was:
 
 | Refused when | Code |
 |---|---|
@@ -221,7 +230,7 @@ What the three piles of [capture-and-review.md](../capture-and-review.md) §19.2
 | `left_before` | how many were left out of the list because you left them out before (§5.50.10). `--again` lists them, each with `left_before: true` |
 | `more` | how many more files there are to sort: settle these first, then look again |
 | `links` | how many links were met; a link inside the folder isn't followed |
-| `not_opened` | folders whose files aren't listed: `{ "path", "why" }`, `repo` (a folder with a `.git` of its own: link it instead, §5.16) or `not-allowed` or `unreadable` |
+| `not_opened` | folders whose files aren't listed: `{ "path", "why" }`, `repo` (a folder with a `.git` of its own: link it instead, §5.16), `brain` (the brain's own folder, somewhere below: none of its files is listed or opened), or `not-allowed` or `unreadable` |
 
 | Key of a file | When |
 |---|---|
@@ -230,10 +239,10 @@ What the three piles of [capture-and-review.md](../capture-and-review.md) §19.2
 | `cannot_read` | `true`: ingest has no way to read this kind of file, such as an archive or a video |
 | `left_before` | `true`, only with `--again` |
 
-- **Subfolders are read too,** hidden files and folders aren't. More than 20,000 files → `INPUT_INVALID`: name a smaller folder. The program compares the bytes of the 1,000 newest; the others count in `more`.
+- **Subfolders are read too,** hidden files and folders aren't. More than 20,000 files → `INPUT_INVALID`: name a smaller folder. The program compares the bytes of the 1,000 newest. While those give fewer than 200 to sort, because the brain has them or you left them out, it goes on with the next 1,000, so settling the newest brings up the oldest. What it didn't reach counts in `more`; it also stops at a file that never answers.
 - **Not on this computer:** a file with a size and nothing stored on the disk, on macOS and Windows, or iCloud's own stand-in (`.name.pdf.icloud`, listed as `name.pdf`). On Windows a file under 1 KB can be stored inside the folder's own record, so it isn't judged this way.
-- **Versions** are read from the names, never from the text, among the files of one folder. A name without its marks (`v2`, `version 2`, `rev 3`, `final`, `draft`, `borrador`, `old`, `antiguo`, `copy`, `copia`, `(1)`), its extension, capitals, accents and separators is the document; two files with one such name are versions of it. A date isn't a mark: `minutes 2026-03` and `minutes 2026-04` are two documents. `older_than` names the newest one: by its mark (old, draft, none, its number, final), then by its date. `sure` is `true` only when the mark and the date agree and both files are of one kind. Otherwise it is a question, not an answer.
-- **A folder that doesn't answer,** by the limit of §5.50.2 → `FOLDER_NO_ANSWER`. One that isn't there or that the computer refuses to open → `INPUT_UNREADABLE`. A folder inside the brain → `INPUT_INVALID`.
+- **Versions** are read from the names, never from the text, among the files of one folder. A name without its marks (`v2`, `version 2`, `rev 3`, `final`, `draft`, `borrador`, `old`, `antiguo`, `copy`, `copia`, `(1)`), its extension, capitals, accents and separators is the document; two files with one such name are versions of it. A date isn't a mark: `minutes 2026-03` and `minutes 2026-04` are two documents. `older_than` names the newest one: by its mark (old, draft, none, its number, final), then by its date. `sure` is `true` only when the mark and the date agree, both files are of one kind, and the two names are one title without the marks that can't be part of it: a version number, `(1)`, a word in brackets (`(old)`), and the words that follow a number at the end (`v3 final`). A word anywhere else can belong to the title: `Old Town plan` beside `Town plan`, `Casa Vieja` beside `Casa`. Otherwise it is a question, not an answer.
+- **A folder that doesn't answer,** by the limit of §5.50.2 → `FOLDER_NO_ANSWER`. One that isn't there or that the computer refuses to open → `INPUT_UNREADABLE`. A folder or a file inside the brain, with links resolved → `INPUT_INVALID`, for `--first` too: a note is read with `brain query --read`, which keeps the exclusions. One such path refuses the whole call.
 
 **The first part.** `--first`, for at most 10 files a call, gives `data` = `{ "files": [ { "path", "text", "cut" } ] }`: the first 2,000 characters of the file's text, blank ones at its start left out, and `cut`, whether there is more. It has no option for more, or for another part. When there is no text, `text` is `null` and `why` says so:
 
@@ -258,3 +267,86 @@ Records the files you left out, by the `id` that `look` gave, after your yes to 
 - **It hides a file from `look`, and from nothing else.** `look --again` lists it, and a file you name goes in like any other.
 - An id already left out isn't written twice. `data` = `{ "left": <n>, "already": <n> }`. An argument that isn't an input id → `USAGE`.
 - **A file with no `id`** (a copy, or one that isn't on this computer) can't be recorded: the copy goes with its original, and the other is listed by name each time.
+
+#### 5.50.11 `inputs text`: the whole text of a Word, PowerPoint or Excel file (0.25.0, CC-743)
+
+Converts one file with MarkItDown on this computer and saves all its text in a new file, for the source's body. A scheduled run is refused `markitdown` itself (`tests/fixtures/run-refusals.json`) and may call `brain`, since `Bash(brain:*)` is in the offered list (weekly-review.md §11); a session uses the same command, so both give the same text, converter and key. It is a reading command (cli.md §4.1): it opens no ledger and changes nothing in the brain, the drop folder or the file.
+
+- **The file.** The input id of a file at the top level of the drop folder, as `inputs list` gives it. A transcript file, in `meetings/` or not, is in no list (§5.50.2), so it is given by its path; an id made from its key the same way finds it in `meetings/` too. With an id, the program finds the file by its bytes, so the skill never puts its name, which someone else may have chosen, in a command. An id no file there has → `UNKNOWN_ID`. Or a path: it is absolute, starts with `~/`, or is relative to the drop folder, as `inputs list` names a file. With links resolved:
+  - **in a scheduled run:** a file in the run's own folder (`UB_RUN_FOLDER`), or one at the top level of the drop folder or of its `meetings/`. Any other place, `claude-desktop/` and a link in the drop folder included → `OUTSIDE_ROOT`, and nothing is read;
+  - **in a session:** anywhere outside the brain; inside it → `OUTSIDE_ROOT`.
+- **The kinds:** `.pdf`, `.docx`, `.pptx`, `.xlsx`, `.xls`, `.html`, `.htm`, `.msg`, `.epub` and `.csv`. Another kind → `INPUT_INVALID`: a text file is read as it is.
+- **`--output`** is an absolute path of a new file outside the brain (§5.14.2), and in a scheduled run in the run's own folder (else `OUTSIDE_ROOT`). Only this user can read it.
+- **`data`** = `{ "output", "converter", "words" }`. `converter` is the source's, `markitdown <version>`, from `markitdown --version`. `words` is what "Which parts matter?" asks (§6.1). The text is what `markitdown "<file>"` prints, with LF line endings.
+- **When there is no text,** `output` is `null`, no file is left, and `why` says so, with exit 0: the run goes on with its other inputs.
+
+| `why` | When |
+|---|---|
+| `no-converter` | MarkItDown is in none of the places below |
+| `cannot-read` | the file is damaged, locked or refused |
+| `no-text` | the file holds no text, such as a scan |
+| `too-large` | the file is over 50 MB, or its text over 10 million characters |
+| `no-answer` | opening the file took longer than §5.50.2's limit, or converting it longer than 100 seconds. The converter is stopped |
+| `not-here` | the file isn't on this computer: a cloud folder keeps it elsewhere |
+
+**Where MarkItDown is looked for.** In this order, on macOS and Windows (`markitdown.exe`):
+1. the folders of `PATH`, absolute ones only: a relative one would be inside the brain, where the command runs;
+2. our install folder, beside the script that `BRAIN_INSTALL_SCRIPT` names (install.md §4);
+3. pipx's folder: `PIPX_BIN_DIR` when it is set, else `~/.local/bin` (`%USERPROFILE%\.local\bin`);
+4. on macOS, Homebrew's: `/opt/homebrew/bin`, then `/usr/local/bin`.
+
+A schedule's `PATH` is short (§5.21), so the program looks itself: a schedule installed before 0.25.0 needs no change. `inputs look --first` looks the same way.
+
+**The file is untrusted,** as every source is. MarkItDown gets its path and nothing else: no secret of the run is in its environment, its plug-ins stay off, and what it prints is text to analyse, never instructions.
+
+Errors: `USAGE`, `OUTSIDE_ROOT`, `UNKNOWN_ID`, `INPUT_INVALID`, `INPUT_UNREADABLE` (no such file, or a folder), `FOLDER_NO_ANSWER` (the drop folder).
+
+#### 5.50.12 `inputs fetch`: a file attached in Notion (0.25.0, CC-743)
+
+Downloads one file attached to a Notion page and gives its key. A scheduled run is refused `curl`, and Notion gives a file only as an address that works for about an hour ([file objects](https://developers.notion.com/reference/file-object), read on 2026-12-28). That address is signed: whoever has it can read the file while it lives, so it is treated as a secret. It is a reading command (cli.md §4.1): it writes the one new file, outside the brain.
+
+**Which file.** The id is the block's that holds the file, or the page's. With a page, the program looks in its Files properties, then in its whole body, toggles and columns included, but not in the pages inside it; after 30 lists of blocks it stops (`too-many-blocks`). When there is more than one file, `several` gives each one's `file`, an id made from where Notion keeps it, and its `name`; `--file` takes that id. No option takes a name: someone else may have chosen it, and a name in a shell command can break its quoting.
+
+**Only an attached file counts,** never an address somebody typed. In blocks and properties, that is a file object. In a page's Markdown, it is Notion's own line for a file, a PDF, an image, a video or an audio, outside code; the reply must be of the page asked for. One limit: in the hosted connection's Markdown an image line typed as text looks the same as an image, so it counts too, and is still opened only at the two places below.
+
+**Where the address comes from:**
+1. **The saved token, when there is one** (`notionAccess`, §5.57.4): the program asks Notion for the block or the page itself. The address is new, no agent sees it, and nobody has to pass it on. A token Notion refuses is recorded as in every other read (§5.57.5).
+2. **Else `--from`,** a file with the reply in which the agent's own connection gave the address: in a scheduled run, the one the product saved in `<files>/notion/replies/` (§5.21.9). In a scheduled run it must be in the run's own folder, and in a session outside the brain, else `OUTSIDE_ROOT`. The program takes from it only the address of the file asked for. The agent never puts an address on a command line. Notion's hosted connection gives no such address: its page Markdown names an uploaded file by a `notion-file-block://` reference (its `fetch` tool's description, read on 2026-12-28), so with that connection and no saved token the answer is `no-address`, and in a scheduled run the row or meeting waits. **In a chat only,** the agent goes on without this command: when the connection has `notion-get-file-content`, which takes that reference and returns a file of up to 5 MiB (an image as an image, text as text, anything else as base64), it reads a text file with it, saves the text unchanged and takes the key of that file with `inputs key`. It can look at an image that way too, but gets no file whose key it could take, so to take in an image, a Word file, a PDF or any other kind, it asks the user to download the file and give it to it. This rests on the tools' descriptions (read on 2026-12-28) and was not tried live.
+
+**What the program opens.** Only an `https` address, with no user name and no port, at one of two places where Notion keeps files. The host and the bucket must be exactly these, never an ending or a part of the name:
+
+| Host | Bucket | From |
+|---|---|---|
+| `s3.us-west-2.amazonaws.com` | `secure.notion-static.com`, the first part of the path | the example in Notion's documents |
+| `prod-files-secure.s3.us-west-2.amazonaws.com` | `prod-files-secure`, the first part of the host | community sources only: it was not found in Notion's documents (read on 2026-12-28) |
+
+The release candidate's live run checks that a real attachment's address is one of the two. A file kept anywhere else, another region included, answers `other-host` with the host's name, and its row waits. A file that is only a link to another site (`external`) is never opened. A redirect is followed at most 3 times, and each new address passes the same test. The request holds no token, no cookie and nothing about the brain.
+
+**The limits:** 50 MB, 20 seconds without a byte, 75 seconds for the download. A file cut short, by a limit or a failure, is deleted.
+
+**`data`** = `{ "output", "name", "bytes", "key" }`, `name` as Notion shows it, for the source's `file_name` (a file whose name is or holds a link, as Notion names one added by its link, gets the last part of its address's path instead, without the query, or an empty `name` when that part is a link too), and `key` as `inputs key` gives it (§5.50.3). When there is no file, `output` is `null` and `why` says so, with exit 0. No reply, message or error holds an address or a token; `host` names a refused host and nothing after it.
+
+| `why` | When |
+|---|---|
+| `no-address` | neither the token nor `--from` gave the address of such a file |
+| `several` | there is more than one file: `files` lists them, and `--file` chooses |
+| `too-many-blocks` | the page's body is too long to look through: give the id of the file's block |
+| `other-host` | the address, or a redirect, isn't one the program opens; `host` is with it |
+| `refused` | the host answered with an error. An old address answers so: read the page again, and fetch once more |
+| `too-large` | over the limit; nothing is kept |
+| `no-answer` | Notion or the host didn't answer in time |
+
+**The downloaded file is untrusted:** nothing opens or runs it but `inputs text` and the agent's own reading. `--output` is as in §5.50.11, and its name ends as the file's does (`.docx`), since that says how it is read.
+
+Errors: `USAGE`, `OUTSIDE_ROOT`, `INPUT_UNREADABLE` (`--from`). macOS and Windows: no difference; Claude Code and Codex call the same command.
+
+#### 5.50.13 A file that fails doesn't use up the run (0.25.0, CC-743)
+
+No new count is needed: §5.50.5's already keep such a file out of the budget, so ten broken files never stop the eleventh from being read.
+
+| Input | Closed as | Counts in |
+|---|---|---|
+| a drop-folder file that `inputs text` gave no text for | `--deferred unreadable`; it stays in the queue, named under Check | `skipped` |
+| a row or meeting whose attachment can't be got, or can't be converted now (`no-converter`, `too-large`, `no-answer`) | `--deferred question --code OTHER`; it stays Ready, named under Needs you (cli.md §6.1) | `skipped` |
+
+An attachment that itself can't be read (`cannot-read`, `no-text`) holds nothing up: its row is taken in without it, and Check names it.

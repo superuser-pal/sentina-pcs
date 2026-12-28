@@ -15,7 +15,7 @@ Decisions referenced: 0003, 0006, 0007, 0009, 0011, 0013, 0014, 0015, 0016, 0017
 The CLI does the **deterministic** work: IDs, file writes, validation, index, views, applying decided proposals, and turning Notion snapshots into plans. The **skills** (Claude Code / Codex) do the judgment and the Notion I/O: they read minutes, extract knowledge, call the Notion MCP (0015), and call the CLI to write.
 
 Rules for every command:
-- **No network.** The CLI never calls Notion or any other service. Notion data enters only as JSON files written by a skill. From 0.20.0 `run-due` starts the brain's agent for a scheduled job, through one module (§5.21.4); the agent makes its own calls, and the CLI still makes none.
+- **No network.** The CLI never calls Notion or any other service. Notion data enters only as JSON files written by a skill. From 0.20.0 `run-due` starts the brain's agent for a scheduled job, through one module (§5.21.4); the agent makes its own calls, and `run-due` still makes none. From 0.22.0 the commands that use your saved Notion token call Notion (§5.57), and from 0.25.0 `inputs fetch` downloads a file attached there (§5.50.12).
 - **No Git, except `init`, `upgrade`, `repo`, `source extract`, `recover` and `run-due`.** Commands write files; the skill commits. From 0.22.0 `run-due` saves your uncommitted changes in one commit before it launches a scheduled run (§5.21.3 step 6.3). `source extract` and `recover` commit and restore their own journaled files (§5.23, §5.24). `init` creates the repository and its first commit, `upgrade` commits its own files (§5.15), and `repo` reads a linked repo with read-only Git commands (§5.16, 0042). `status` reads the brain's own Git identity and `origin` with read-only Git commands for its `setup` block (§5.2, 0078), and from 0.20.0 its uncommitted notes and its last known upstream for `backup` (0142 §3.9). `repo new` runs `git init` in the repo it creates and makes its first commit there, and never pushes (§5.29). The `workflow` write commands commit their own records under `_workflows/` as one journaled operation, and never push (connected-workflows.md §12). `factory overview` commits its one change to `brain.json` the same way, and `factory read` reads a Factory's plan files, at `HEAD` with read-only Git when the folder is a linked repo (§5.39, 0113). From 0.20.0 `run-due` reads what a run changed with read-only Git (`git rev-parse`, `git diff --name-only`, `git status --porcelain`) to check its write list (§5.21.3). From 0.22.0 `schedule show --run` reads a run's commits with read-only Git (`git log`, `git show`, `git status`) to say what it changed (§5.21.10).
 - **No LLM.** Same input and same brain give the same output, except for new random IDs and the clock (see `--now`).
 - **The local server for Claude Desktop (§5.54, from 0.21.0)** is no command: it answers over standard input and output, opens no connection, and writes only a capture, outside the brain (§5.54.6), and this computer's count of the memories it delivered (memory.md §9).
@@ -36,7 +36,7 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | `brain query` | skill (CC-10) | `query --candidates`, `query --read`, `index`; report mode (0043, 0045): `report new` (with `refresh`), `report fix`, `sync render`, `sync record` |
 | refresh an area's brief (0.19.0, 0121 §3) | skill `brain-weekly-review` (weekly-review.md §16.3) | `status`, `area read`, `area brief --by session`, `sync render --ids`, `sync record` |
 | catch up | skill (0037) | from 0.18.0 with Factories on, `factory list`, `factory read` and `factory overview` (§6); the calls of ingest, apply and sync, plus `proposal backlog` (once, 0041), `repo changes` and `repo record` (0042), `source diff` (re-reads, 0045). (`source full-text`, 0043, is retired in 0.6.0, 0049) |
-| what a run has to take in, and how each input ended (0.20.0, 0142 §3.6) | `brain ingest` and catch up, attended or not | `inputs list`, `inputs close`, `inputs finish`; from 0.21.0 `inputs move`, for a file of the drop folder (§5.50) |
+| what a run has to take in, and how each input ended (0.20.0, 0142 §3.6) | `brain ingest` and catch up, attended or not | `inputs list`, `inputs close`, `inputs finish`; from 0.21.0 `inputs move`, for a file of the drop folder; from 0.25.0 `inputs key` and `inputs fetch`, for an attachment, and `inputs text`, for a file that needs converting (§5.50) |
 | choosing what goes in from a folder (0.25.0, 0163 §7) | the session (capture-and-review §19) | `inputs look`, `inputs look --first`, `inputs leave` (§5.50.9, §5.50.10), then `inputs list --file` and the ingest's calls for each file you said yes to |
 | turn a module on or off (0048) | skill | `modules`, `config set` |
 | `brain link` | CLI | `link` |
@@ -169,7 +169,7 @@ Failure:
 | `FOLDER_NO_ANSWER` | 5 | `inputs move` on the drop folder or a file in it, and a `repo` or `factory` command on a linked repo's or a Factory's folder: it said nothing within the limit (20 seconds in a scheduled run, 60 in a session, §5.50.2), and nothing was read or moved; `details` `{ path }` (0.24.0, CC-725). `inputs look` on a folder you named (§5.50.9; 0.25.0) |
 | `TARGET_NOT_EMPTY` | 5 | `init` target is non-empty and `--force` not given |
 | `ALREADY_A_BRAIN` | 5 | `init` target already has `brain.json` |
-| `OUTSIDE_ROOT` | 5 | a write would land outside its allowed root |
+| `OUTSIDE_ROOT` | 5 | a write would land outside its allowed root; `inputs key`, `inputs text` and `inputs fetch --from`: the file is not in a place the command may read, and was not read (§5.50.3, §5.50.11, §5.50.12; 0.25.0) |
 | `REPLY_NOT_SAVED` | 2 | `run-due reply`: the folder isn't a run's, a link leads out of it, the input isn't one whole Notion reply (one too large for the agent's tool is named as such, with the smaller query to send; 0.23.0), or no free name was found; with `--name`, a name `sync snapshot` doesn't read, a file the hook didn't save, or a target already there; nothing is written. Exit 2 because Claude Code shows a `PostToolUse` hook's standard error to the agent only on exit 2 (§5.21.9; 0.22.0) |
 | `BRAIN_DIRTY` | 5 | `upgrade`: uncommitted work conflicts with what the upgrade would write; `details` lists every conflicting path, why and how to resolve it, and the unrelated paths it would leave alone (§5.15, 0103; before 0.16.1, any uncommitted change, 0038). `pack`: `.gitignore` ignores a file of the pack (§5.48.4; 0.21.0) |
 | `GIT_OPERATION_IN_PROGRESS` | 5 | `upgrade`, and `pack` (§5.48.4; 0.21.0): Git is in the middle of a merge, cherry-pick, revert, rebase or bisect, or has unresolved conflicts; nothing is written (§5.15, 0103) |
@@ -375,9 +375,9 @@ The rule for every secret the product holds: a token, a key or a password the CL
 | Secret | Its name in the brain | Saved, removed | Read by |
 |---|---|---|---|
 | `claude-token`, from `claude setup-token` (0.20.0) | `settings.schedule.token` | `brain schedule token set` and `remove` (§5.21.8) | `brain run-due`, for a scheduled Claude Code run |
-| `notion-token`, an internal integration's token that the workspace's owner makes (0.22.0, [0169](../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md)) | `notion.token` | `brain notion token set` and `remove` (§5.57) | `notionAccess`, for the program's own Notion reads and property writes, in the command that makes them (§5.57.4) |
+| `notion-token`, an internal integration's token that the workspace's owner makes (0.22.0, [0169](../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md)) | `notion.token` | `brain notion token set` and `remove` (§5.57) | `notionAccess`, for the program's own Notion reads and property writes, in the command that makes them (§5.57.4), and for the address of an attached file (§5.50.12) |
 
-From 0.22.0 the program calls one service with a secret, Notion, with `notion-token` (0169 amends 0137's "the brain's program calls no service"). A token Notion refuses is kept no longer in use: the command stops, and runs take today's path, through the agent's own connection, until the user saves a new one (§5.57.5). That is the one case where a run goes on without the secret, since today's path needs none of the product's.
+From 0.22.0 the program calls one service with a secret, Notion, with `notion-token` (0169 amends 0137's "the brain's program calls no service"). From 0.25.0 `inputs fetch` also downloads an attached file from the hosts where Notion keeps them, without the token (§5.50.12). A token Notion refuses is kept no longer in use: the command stops, and runs take today's path, through the agent's own connection, until the user saves a new one (§5.57.5). That is the one case where a run goes on without the secret, since today's path needs none of the product's.
 
 A later secret adds a row here, in the decision or contract that brings it, and is built in the store module of §5.21.8.
 
@@ -522,7 +522,10 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `factory list`
   - `factory read`
   - `id new`
+  - `inputs fetch`
+  - `inputs key`
   - `inputs look`
+  - `inputs text`
   - `lint`
   - `log find`
   - `memory review`
@@ -841,6 +844,9 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.50.8 | `inputs move`: a file leaves the queue | [inputs.md](cli/inputs.md) |
 | 5.50.9 | `inputs look`: what a folder holds, before anything is read | [inputs.md](cli/inputs.md) |
 | 5.50.10 | `inputs leave`: what you left out isn't proposed again | [inputs.md](cli/inputs.md) |
+| 5.50.11 | `inputs text`: the whole text of a Word, PowerPoint or Excel file | [inputs.md](cli/inputs.md) |
+| 5.50.12 | `inputs fetch`: a file attached in Notion | [inputs.md](cli/inputs.md) |
+| 5.50.13 | A file that fails doesn't use up the run | [inputs.md](cli/inputs.md) |
 | 5.51 | `brain log find` | [log-find.md](cli/log-find.md) |
 | 5.52 | `brain skills` | [skills.md](cli/skills.md) |
 | 5.52.1 | What the agent does with them | [skills.md](cli/skills.md) |
@@ -930,6 +936,7 @@ The skill brain-catch-up, started by the prompt `catch up unattended` (a schedul
 | "Which parts matter?" for a long drop-folder file (sources.md, "The drop folder", step 2) | **skip** the file: it stays in the queue |
 | A transcript file in the drop folder (0.17.0, capture-and-review §3.4.3: `meetings/`, or a `.vtt` or `.srt`) | with `settings.publish: auto`: its Meetings row **made** (`minutes row`, §5.37), the file moved to `processed/`, then its minutes as for any meeting with a transcript and no minutes; not an input. With `publish: ask`: the file stays in the queue, named under Needs you. Marking another file "meeting" is attended only |
 | Attachments | **default**: all of them |
+| An attachment the run can't get: `inputs fetch` gave no file, or `inputs text` answered `no-converter`, `too-large` or `no-answer` (0.25.0, CC-741, CC-743) | **skip** the row or meeting whole, with its attachments, before anything of it is written: it stays Ready, never Done, closed as `question` `OTHER`, and Needs you names the file |
 | A linked repo with more than 10 changed files (which to take, and whether the rest is skipped for good) | **default**: all of them, none skipped for good; the budget takes the oldest that fit, and the repo gets no `repo record` until every listed file is in (budget, below). This replaces sources.md's "never run it unattended" for this run (CC-64 updates sources.md) |
 | *(Reports)* An Ask row: "Report on …?" | **default**: yes, a new report |
 | *(Reports)* A Report row to refresh: Refresh asked ticked (`refresh_requests`), or a report whose last `fixes` entry lists only proposals now applied, rejected or closed and whose `generated_at` is older than the last of those decisions (brain-catch-up, step 1.9) | **default**: yes, refreshed, unless the same report has a `report_fixes` item (previous row) or a wording row (`wording_waiting`, `wording_held`, `accepted_wording`, §5.14.7): then it waits, its Refresh asked box still ticked |

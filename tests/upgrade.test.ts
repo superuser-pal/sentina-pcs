@@ -66,7 +66,7 @@ test("upgrade restores product-owned files and keeps everything the user wrote",
 });
 
 const RULE_2_0_18 = "Search with `brain query --candidates`, then again in other words, before saying the brain has no note on something (it ranks titles, summaries and aliases, so there is no need to open `index.md`).";
-const RULE_2 = "Search with `brain query --candidates` (it ranks titles, summaries and aliases, so there is no need to open `index.md`) and `brain recall --search`, then again in other words, before saying the brain has nothing on something: `brain recall` searches the user's lessons (memories), which `--candidates` doesn't.";
+const RULE_2 = "Search with `brain query --candidates` (no need to open `index.md`) and `brain recall --search`, then again in other words, before saying the brain has nothing on something: `brain recall` searches the user's lessons (memories), which `--candidates` doesn't.";
 
 test("rule 2 of the rules block names brain recall --search before claiming absence, and upgrade writes it over the 0.18.0 rule", async (context) => {
   const { root, target } = await freshBrain(context);

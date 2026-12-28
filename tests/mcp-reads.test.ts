@@ -13,6 +13,7 @@ import { PART_TOKENS, PART_WORDS } from "../src/mcp/parts.ts";
 import { TOOLS } from "../src/mcp/tools.ts";
 import { estimateTokens } from "../src/lib/recall.ts";
 import { AREA, EXCLUDED_WORD, INPUT, MEMORY, PARTLY_WITHHELD, PROJECT, PROPOSAL, put } from "./answers-world.ts";
+import { repositoryLinkedIn } from "./area-name.ts";
 import { ask, desktopWorld, refused, turnSwitch } from "./mcp-world.ts";
 import { FAKE } from "./secret-fixtures.ts";
 
@@ -385,7 +386,7 @@ test("an extension outside the range of the brain's skills is refused both ways,
   const { root, version } = installedProduct();
   const manifest = packageSnapshot(root, version).manifest!;
   const pin = (cli: string) => writeFile(join(dir, "skills.lock.json"), serializeLock("0.99.0", { ...manifest, cli }));
-  const page = "https://github.com/superuser-pal/ultimate-brain/releases/tag/v0.99.0";
+  const page = `${repositoryLinkedIn("package.json")}/releases/tag/v0.99.0`;
   await pin(">=0.99.0 <1.0.0");
   const older = await refused(dir, "list_current_work");
   assert.equal(older.code, "SKILLS_INCOMPATIBLE");

@@ -96,7 +96,7 @@ export async function collectAttention(context: AttentionContext): Promise<Colle
     ...(context.host === undefined ? {} : { host: context.host }),
     branchWarning: branch.warning,
     backup,
-    setupFinished: backup !== null && backup.upstream === null && setupFinished(config, log, notes),
+    setupFinished: setupFinished(config, log, notes),
     suppressionProblems,
     oldTextInNotion: suppressionProblems > 0 ? [] : oldTextInNotion(Workspace.of({ root, config }, notes)),
     skills,

@@ -156,6 +156,7 @@ La revisión semanal la escribe tu agente («revisión semanal», o todos los lu
 | Trabajar en un proyecto conectado | **«Vamos con la siguiente tarea».** / **«¿Qué tareas están abiertas aquí?»** / **«Publica el plan».** / **«Deja esto solo en mi equipo».** |
 | Que el cerebro aprenda de un repositorio | **«Enlaza el repo de …»** / **«Revisa mis repos enlazados».** / **«Desenlaza …»** |
 | Revisar o cambiar la estructura de Notion | **«Revisa mi espacio de Notion».** / **«Añade una propiedad a Proyectos …»** El agente sigue el proceso de diseño del producto. |
+| Tener una página tuya para una parte de tu trabajo | **«Hazme un espacio para mis cursos».** Te muestra lo que haría y espera a que digas que sí. / **«Deshaz el espacio Cursos».** |
 | Actualizar el programa y las skills de tu cerebro | **«Actualiza mi cerebro».** |
 | Ver qué cambió la última ejecución programada | **«¿Qué cambió la última ejecución?»** Enumera las notas, las páginas de Notion, las preguntas que dejó, lo que no procesó y cómo deshacer cada cambio. |
 | Corregir una base de datos que mantienes tú o sacarla de la lista | **«Pasa mi base de datos Lista de lecturas al área Aprendizaje».** / **«Quita del cerebro mi base de datos Lista de lecturas».** En Notion no se toca nada. |
@@ -198,7 +199,7 @@ Tu equipo ejecuta el horario mientras tienes la sesión iniciada; lo que faltó 
 | Refinar captura, Redactar o Actualizar reporte no hacen nada | En la configuración del botón, elige tu propio Notion Brain Assistant en **Enviar mensaje a** (lo explica Primeros pasos) y di **«Comprueba otra vez Notion Brain Assistant».** |
 | Una versión con cambios sigue en **Nuevo** | Espera a que la revises: di **«Adelante»,** o márcala como **Listo**. |
 | «No se escribió el resumen del cerebro en …» | Ponle a un desplegable de esa página el nombre **Resumen del proyecto** (o **Resumen del área**) y di **«Escribe el resumen otra vez».** |
-| «Notion ya no acepta el token del cerebro» | En Notion, crea un secreto nuevo para tu integración y ejecuta `brain notion token set` en una terminal tuya. Hasta entonces, lo hace tu agente. |
+| «Notion ya no acepta el token del cerebro» | En Notion, crea un secreto nuevo para tu integración y ejecuta `brain notion token set` en una terminal tuya, en la carpeta de tu cerebro. Hasta entonces, lo hace tu agente. |
 | Tu agente no pudo crear una base de datos en Notion | Sigue los pasos que te da: escribe `/database` en la página que te indica, ponle el nombre y envíale el enlace. O di que prefieres dejarlo. |
 | Una ejecución programada «no empezó: tus cambios no se pudieron guardar de forma segura» | Arregla lo que indica (una fusión a medias, una clave en un archivo) y di **«Ponte al día».** |
 

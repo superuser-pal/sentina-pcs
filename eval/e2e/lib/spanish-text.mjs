@@ -22,6 +22,13 @@ export function composedChecks(check, { created }, yours = new Map()) {
     english.length ? english.map(({ at, text }) => `${at}: ${text.slice(0, 120)}`).join(" | ") : written.length ? `${written.length} texts` : "no text written")];
 }
 
+export function knownDocumentChecks(check, { created }, { file, english }) {
+  const source = created.find(({ path, text }) => path.startsWith("sources/") && fieldOf(text, "file_name") === file);
+  const texts = ["summary", "digest"].map((field) => ({ field, text: source === undefined ? "" : fieldOf(source.text, field) }));
+  const kept = texts.flatMap(({ field, text }) => (text === "" ? [`no ${field}`] : (unquoted(text).match(english) ?? []).map((word) => `${field}: ${word}`)));
+  return [check("the summary and digest of the document in English keep none of its English words, its names and quotes aside", kept.length === 0, kept.join(", ") || texts[1].text.slice(0, 200))];
+}
+
 const PROSE = { in_short: /^\*\*(?:En pocas palabras|In short):\*\* (.+)$/m, highlights: /^\*\*(?:Lo más importante|Highlights)\*\*\n+((?:- .*\n?)+)/m, focus_first: /^\*\*(?:Empieza por esto|Focus first)\*\*\n+((?:(?:- |\d\. ).*\n?)+)/m };
 const ENGLISH_MARK = /\*\*(?:Decided|Changed|Open|Answered|Next):\*\*|\(not reviewed\)|Nothing new this week|No overdue, stalled/;
 

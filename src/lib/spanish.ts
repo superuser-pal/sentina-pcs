@@ -97,6 +97,7 @@ export const SPANISH: SearchLanguage = {
   terms: (question) => queryTerms(question).filter(asked),
   nameWords: (name) => queryWords(name).filter(asked),
   stem: spanishStem,
+  startsMoved: "iu",
   groups: [...GROUPS, ...MONTHS].map(([spanish, english]) => [...spanish, ...english].map(fold)),
   whole: (term) => term.length < 5,
 };

@@ -32,6 +32,7 @@
         "mirrors": { "$ref": "#/$defs/key" },
         "snapshot": { "type": "boolean" },
         "retired": { "$ref": "#/$defs/release" },
+        "optional": { "const": true },
         "pull": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/key" } },
         "properties": { "type": "array", "items": { "$ref": "#/$defs/property" } }
       }
@@ -86,7 +87,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["key", "labels"],
-      "properties": { "key": { "$ref": "#/$defs/viewKey" }, "labels": { "$ref": "#/$defs/labels" }, "block": { "$ref": "#/$defs/labels" }, "module": { "$ref": "#/$defs/module" } }
+      "properties": { "key": { "$ref": "#/$defs/viewKey" }, "labels": { "$ref": "#/$defs/labels" }, "block": { "$ref": "#/$defs/labels" }, "module": { "$ref": "#/$defs/module" }, "optional": { "const": true } }
     },
     "section": {
       "type": "object",

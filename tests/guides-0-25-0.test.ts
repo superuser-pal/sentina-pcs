@@ -106,7 +106,8 @@ test("each reason a setup report can give today has its fix in the setup page", 
 const SAID = [
   "set up my brain", "show my settings", "where am I in setup?", "make my private copy", "should I pay for Notion AI?", "check Notion Brain Assistant again",
   "what should I bring from this folder", "what did I leave out?", "look at them again", "here is what ChatGPT knows about me",
-  "test my plan", "research this", "wait, what?", "give me the text for ChatGPT", "what did my weekly reviews cost?", "upgrade my brain",
+  "test my plan", "research this", "wait, what?", "give me the text for ChatGPT", "what did my weekly reviews cost?", "upgrade my brain", "hide Plan from my menu", "put Projects first in the menu",
+  "make me a Space for my courses", "undo the Space Courses",
 ];
 
 test("each phrase of 0.25.0 is in the setup page and the guide, and it is one the skills or the list of words hold", async () => {
@@ -161,4 +162,21 @@ test("every link of the setup page to a heading or a file reaches it", async () 
     const target = file ? await read(join("docs", file)) : setup;
     if (anchor !== undefined) assert.ok(headings(target).has(anchor), `${file || SETUP}#${anchor}`);
   }
+});
+
+test("the menu, in the setup page and in both guides: deleting a page of it deletes the Space, the brain doesn't read it, and a phone shows it first", async () => {
+  const menu = async (path: string, title: string) => section(await read(path), title);
+  const setup = await menu(SETUP, "### The menu");
+  const guide = await menu(GUIDES[0]!, "## The Spaces");
+  const guia = await menu(GUIDES[1]!, "## Los espacios");
+  for (const [text, said] of [
+    [setup, [/Deleting a row, or the database, deletes the Space with its views\./, /\*\*What the brain reads:\*\* nothing in Spaces\./, /\*\*On a phone\*\* the menu comes first, and the page's content is below it/, /A no changes nothing\./, /never deletes one, except a Space it made for you, when you ask to undo it\./]],
+    [guide, [/\*\*Deleting a page of the menu deletes that Space, with its views:\*\* hide it instead\./, /The brain doesn't read a page you add there/, /On a phone the menu comes first and the page's content below it/, /If you say no, nothing changes\./, /never deletes one, except a Space it made for you, when you ask to undo it\./]],
+    [guia, [/\*\*Si eliminas una página del menú, eliminas ese espacio, con sus vistas:\*\* ocúltala\./, /El cerebro no lee las páginas que añadas ahí/, /En el teléfono, el menú sale primero y el contenido de la página queda debajo/, /Si dices que no, nada cambia\./, /nunca elimina ninguna, salvo un espacio que creó para ti, cuando le pides deshacerlo\./]],
+  ] as const) for (const each of said) assert.match(text, each);
+  const manifest = JSON.parse(await read("notion/manifest.json")) as { databases: { key: string; labels: { en: string; es: string }; properties: { key: string; labels: { en: string; es: string } }[] }[] };
+  const spaces = manifest.databases.find(({ key }) => key === "spaces")!;
+  const hidden = spaces.properties.find(({ key }) => key === "hidden")!;
+  assert.ok(guide.includes(`small database, ${spaces.labels.en}**`) && guide.includes(`**${hidden.labels.en}**`));
+  assert.ok(guia.includes(`base de datos, ${spaces.labels.es}**`) && guia.includes(`**${hidden.labels.es}**`));
 });

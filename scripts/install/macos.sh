@@ -223,20 +223,41 @@ install_markitdown() {
   rm -rf "$downloads/pip" "$downloads/markitdown.txt"
 }
 
-install_brain() {
-  local npm
-  progress 6 "brain $(pin brain 3): $(say tool_download)"
-  fetch brain
+npm_in() {
+  local folder="$1" npm
+  npm="$(dirname "$(program node)")"
+  shift
+  (cd "$folder" && PATH="$npm:$PATH" npm_config_userconfig=/dev/null "$npm/npm" "$@" --cache "$downloads/npm" --no-audit --no-fund --no-update-notifier) >> "$log" 2>&1
+}
+
+finish_brain() {
   rm -f "$state/brain"
   put_in_place brain 1 || failed brain why_disk
-  npm="$(dirname "$(program node)")"
-  (cd "$root/cli.new" && PATH="$npm:$PATH" npm_config_userconfig=/dev/null "$npm/npm" ci --omit=dev --ignore-scripts --cache "$downloads/npm" --no-audit --no-fund --no-update-notifier) >> "$log" 2>&1 || {
+  npm_in "$root/cli.new" "$1" --omit=dev --ignore-scripts || {
     grep -q EINTEGRITY "$log" && failed brain why_hash
     failed brain why_packages
   }
   swap cli || failed brain why_disk
-  finish_piece brain "$(wanted_stamp brain)"
+  finish_piece brain "$2"
   rm -rf "$downloads/npm"
+}
+
+install_brain() {
+  progress 6 "brain $(pin brain 3): $(say tool_download)"
+  fetch brain
+  finish_brain ci "$(wanted_stamp brain)"
+}
+
+install_older_brain() {
+  mkdir -p "$state" || exit 1
+  take_turn
+  rm -rf "$downloads"
+  mkdir -p "$downloads" || exit 1
+  : > "$log"
+  npm_in "$downloads" pack "$(data before | cut -f 2)@$version" && mv "$downloads"/*.tgz "$downloads/brain" || failed brain why_download
+  finish_brain install "$version"
+  rm -rf "$downloads"
+  for_the_user "$(say older version "$version")"
 }
 
 use_fallback() {
@@ -306,22 +327,35 @@ add_path_lines() {
   local file added=""
   path_script
   for file in .zprofile .zshrc; do
-    grep -qxF "$path_line" "$HOME/$file" 2>/dev/null && continue
+    LC_ALL=C grep -aqxF "$path_line" "$HOME/$file" 2>/dev/null && continue
     [ -e "$HOME/$file" ] || printf '%s\n' "$file" >> "$state/made-files"
-    if [ -s "$HOME/$file" ] && [ -n "$(tail -c 1 "$HOME/$file")" ]; then printf '\n' >> "$HOME/$file"; fi
+    if [ -s "$HOME/$file" ] && [ "$(tail -c 1 "$HOME/$file" | wc -l)" -eq 0 ]; then printf '\n' >> "$HOME/$file"; fi
     if printf '%s\n' "$path_line" >> "$HOME/$file"; then added="$added${added:+, }$file"; fi
   done
   [ -z "$added" ] || say path_added files "$added"
 }
 
 remove_path_lines() {
-  local file kept
+  local file
   for file in .zprofile .zshrc; do
-    grep -qxF "$path_line" "$HOME/$file" 2>/dev/null || continue
-    kept="$(grep -vxF "$path_line" "$HOME/$file"; printf x)"
-    printf '%s' "${kept%x}" > "$HOME/$file"
+    LC_ALL=C grep -aqxF "$path_line" "$HOME/$file" 2>/dev/null || continue
+    LC_ALL=C grep -avxF "$path_line" "$HOME/$file" > "$state/kept"
+    [ $? -le 1 ] || continue
+    cat "$state/kept" > "$HOME/$file"
     if [ ! -s "$HOME/$file" ] && grep -qxF "$file" "$state/made-files" 2>/dev/null; then rm -f "$HOME/$file"; fi
   done
+}
+
+remove_schedule() {
+  local file ours found=1
+  ours="$(cd "$bin" 2>/dev/null && pwd -P)"
+  ours="${ours:-$bin}/brain"
+  for file in "$HOME/Library/LaunchAgents"/*.plist; do
+    [ "$(/usr/bin/plutil -extract ProgramArguments.0 raw -o - "$file" 2>/dev/null)" = "$ours" ] || continue
+    "$outside/bin/launchctl" bootout "gui/$(id -u)/$(basename "$file" .plist)" > /dev/null 2>&1
+    rm -f "$file" && found=0
+  done
+  return "$found"
 }
 
 real_path() {
@@ -390,16 +424,18 @@ check_system() {
 
 gigabytes() { awk -v mb="$1" 'BEGIN { printf "%.1f", mb / 1000 }'; }
 
-take_turn() {
+stop_beside_another() {
   local other
-  if ! mkdir "$root/running" 2>/dev/null; then
-    other="$(cat "$root/running/pid" 2>/dev/null)"
-    if [ -n "$other" ] && ps -p "$other" -o command= 2>/dev/null | grep -q install; then
-      for_the_user "$(say running what "$(cat "$state/progress" 2>/dev/null)")"
-      for_the_agent "wait for that run, or read $state/progress"
-      exit 6
-    fi
+  other="$(cat "$root/running/pid" 2>/dev/null)"
+  if [ -n "$other" ] && ps -p "$other" -o command= 2>/dev/null | grep -q install; then
+    for_the_user "$(say running what "$(cat "$state/progress" 2>/dev/null)")"
+    for_the_agent "wait for that run, or read $state/progress"
+    exit 6
   fi
+}
+
+take_turn() {
+  mkdir "$root/running" 2>/dev/null || stop_beside_another
   mkdir -p "$root/running"
   echo $$ > "$root/running/pid"
   trap 'rm -rf "$root/running"' EXIT
@@ -473,6 +509,19 @@ bring_up_to_date() {
   exit 1
 }
 
+is_scanned() {
+  local hook
+  hook="$("$bin/git" -C "$1" rev-parse --git-path hooks/pre-commit 2>> "$log")" || return 1
+  case "$hook" in /*) ;; *) hook="$1/$hook" ;; esac
+  [ -x "$hook" ] && grep -qE "$(data scan)" "$hook"
+}
+
+not_scanned() {
+  for_the_user "$(say unscanned)"
+  for_the_agent "run \"$bin/brain\" upgrade --brain \"$brain\" and read what it says about the secret scan. Tell the user why it isn't on, and add the line it gives to their own hook only after a yes. If it says nothing about it, the folder isn't in Git: tell the user, and ask before you run git init. When it is on, run: $(again "$asked")"
+  exit 1
+}
+
 make_brain() {
   local staging="$brain/.brain-setup" name
   if [ ! -d "$staging" ] && [ -f "$brain/brain.json" ]; then
@@ -504,7 +553,8 @@ make_brain() {
     done || exit 1
     rm -rf "$staging"
   fi
-  [ -z "$from" ] || bring_up_to_date
+  if [ -n "$from" ] || ! is_scanned "$brain"; then bring_up_to_date; fi
+  is_scanned "$brain" || not_scanned
   "$bin/brain" status --brain "$brain" --json 2>> "$log" | grep -q '"ok": *true' || check_failed check_brain
 }
 
@@ -553,7 +603,12 @@ install() {
 
 update() {
   local file address="$(data address)"
+  if [ -n "$version" ] && [ "$version" != latest ]; then
+    [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || usage
+    if ! is_newer_or_same "$(data before | cut -f 1)" "${version%%-*}"; then install_older_brain; return; fi
+  fi
   case "$version" in ""|latest) address="$address/latest/download/install-macos.sh" ;; *) address="$address/download/v$version/install-macos.sh" ;; esac
+  stop_beside_another
   file="$(mktemp -d)/install-macos.sh"
   curl --fail --silent --show-error --location --retry 3 --connect-timeout 30 --output "$file" "$address" || { for_the_user "$(say failed tool brain why "$(say why_download)")"; exit 1; }
   rm -f "$state/brain"
@@ -561,7 +616,7 @@ update() {
 }
 
 uninstall() {
-  local gh_left="" sign_in="" piece host
+  local gh_left="" sign_in="" schedule="" piece host
   if [ ! -d "$state" ]; then for_the_user "$(say uninstalled_nothing)"; return; fi
   for host in https://github.com https://gist.github.com; do
     if [ -x "$bin/git" ] && "$bin/git" config --global --get-all "credential.$host.helper" 2>/dev/null | grep -qF "$root"; then
@@ -569,13 +624,14 @@ uninstall() {
     fi
   done
   [ ! -d "$HOME/.local/state/gh" ] || gh_left="$(say left_gh folder "~/.local/state/gh")"
+  if remove_schedule; then schedule="$(say uninstalled_schedule)"; fi
   remove_path_lines
   for piece in node git gh python markitdown cli; do rm -rf "${root:?}/$piece" "$root/$piece.new"; done
   rm -rf "$bin" "$downloads" "$root/check" "$root/running" "$state"
   rm -f "$root/path.sh" "$root/install.sh" "$log"
   rmdir "$root" 2>/dev/null
   [ -z "$sign_in" ] || sign_in="$(say left_sign_in command "$sign_in")"
-  for_the_user "$(say uninstalled)" "$gh_left" "$sign_in"
+  for_the_user "$(say uninstalled)" "$schedule" "$gh_left" "$sign_in"
 }
 
 main() {
@@ -601,7 +657,7 @@ main() {
   export LC_ALL=en_US.UTF-8
   unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE NODE_OPTIONS PYTHONHOME PYTHONPATH
   case "$mode" in
-    update) update ;;
+    update) asked="--update $version --language $language"; update ;;
     uninstall) uninstall ;;
     tools) asked="--tools-only --language $language"; install ;;
     brain)

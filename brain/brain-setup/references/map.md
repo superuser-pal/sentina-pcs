@@ -64,7 +64,7 @@ Is it right? Tell me what to change by its number ("5 is called Portfolio", "tak
 
 ## 3. After the yes: save it, in one go
 
-No second question. In this order:
+No second question. In PowerShell, read [settings.md](settings.md), "A setting from PowerShell", before the first `brain config set`. In this order:
 
 1. **Domains, only when the list has them:** `brain modules on domains`.
 2. **One batch,** `brain note new --input <file>`, checked with `--dry-run` first: the source, Orgs, Domains, Areas, Projects, People, as the ramble's rows write each, ids from `brain id new <type> --count <n>`.
@@ -75,7 +75,7 @@ No second question. In this order:
 3. **The people are reviewed by this same yes** (spec/setup.md §19.3): `brain proposal new` with one `{ "kind": "review_notes", "source": "<the source's id>", "subject": "My map", "notes": [<each person of the list, the user and the ones already in the brain that are still drafts>], "note_passages": { "<per- id>": ["<the source's id>"], … } }`, then `brain apply` with one decision on it: `"action": "approve"`, `"decided_by": "chat"`, `"decided_at"` now, `"note"` their words. Only in this first map: a person found later starts as a draft.
 4. **Who the user is:** `brain config set owner.person '"<per- id>"'`.
 5. **The language:** the `Language:` line and, for Spanish, `settings.language` ([settings.md](settings.md), "The language", "The `AGENTS.md` lines").
-6. **The usual settings,** each only when it isn't set yet: `brain config set settings.markitdown '"on"'` and `brain config set settings.gh '"on"'`. The rest of a new brain is already as it should be. In PowerShell, settings.md, "A setting from PowerShell", first.
+6. **The usual settings,** each only when it isn't set yet: `brain config set settings.markitdown '"on"'` and `brain config set settings.gh '"on"'`. The rest of a new brain is already as it should be.
 7. `brain index`, `brain views`, `brain lint`.
 8. **Log and commit, together:** `step=map result=done from=<told,pasted,document> areas=<n> projects=<n> domains=<n>` (only the ways used, joined by commas; the counts of the list, the ones already in the brain included), then `step=identities result=done`; commit `setup: my map`. A command that failed is fixed and run again: the map is `done` only when all of it is saved.
 

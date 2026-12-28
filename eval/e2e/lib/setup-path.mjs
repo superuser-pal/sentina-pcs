@@ -238,7 +238,7 @@ export function setupPath({ folders, run, installed, version, space = null, brai
         const shared = space.keptAmong({ ...n.databases, tasks: n.tasks?.database });
         out.unshift(check("no stored database is the kept test space's", shared.length === 0, shared.join(", ") || "none"));
       }
-      if (space?.templateVersion) out.push(check("the template version is stored", n.template_version === space.templateVersion, `${n.template_version ?? "absent"}, the space shows ${space.templateVersion}`));
+      if (space?.templateVersion !== undefined) out.push(check("the template version is stored", space.templateVersion !== null && n.template_version === space.templateVersion, `${n.template_version ?? "absent"}, the space shows ${space.templateVersion ?? "no Template version line"}`));
       if (space?.reach) {
         const reached = [];
         for (const k of keys) if (stored(k) && (await space.reach(stored(k)))) reached.push(k);

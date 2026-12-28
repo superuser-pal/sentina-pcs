@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { CORE, cutByLimit, expectedText, expectedTime, minutesOf, nameOf, sessionsIn, timeLimit, wholeTime } from "../eval/e2e/lib/core.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { agentsFor, ENVIRONMENT, renderResults, resultsName, runsFor, verdictOf } from "../eval/e2e/lib/verdict.mjs";
+import { bothSessions } from "../eval/e2e/lib/session.mjs";
 import { prepScheduled, scheduledPrompt } from "../eval/e2e/lib/scheduled.mjs";
 import { parseArgs as rehearsalArgs, rehearse, rehearseSession, timeTold } from "../eval/e2e/rehearse.mjs";
 import { agentRun, assembleResults, caseRun, chosenScenarios, notionLane, parseArgs, runOutcome, sessionTimes } from "../eval/e2e/run.mjs";
@@ -28,23 +29,34 @@ test("the core live test's list fits its two hours, resets and setup counted, an
   assert.equal(CORE.limit_minutes, 120);
   const { minutes, unmeasured } = expectedTime(CORE.sessions);
   assert.ok(minutes <= CORE.limit_minutes, `the list needs ${minutes} minutes: a new scenario replaces one or fits`);
-  assert.deepEqual(unmeasured, []);
+  assert.deepEqual(unmeasured, ["r-setup-map-told/claude"], "counted as 10 minutes until it has run");
   assert.deepEqual(CORE.beside, [{ what: "the Spanish retrieval test (eval/retrieval-0.24-es)", minutes: 2 }], "run by hand in the same two hours, so it counts");
   assert.equal(wholeTime().minutes, minutes + 2);
-  assert.ok(wholeTime().minutes <= CORE.limit_minutes, `with what runs beside the list, ${wholeTime().minutes} minutes`);
+  const { minutes: whole } = wholeTime({ setupCopy: true });
+  assert.ok(whole <= CORE.limit_minutes, `with setup's copy and what runs beside the list, ${whole} minutes`);
   assert.deepEqual(sessionsIn(CORE.sessions.map(nameOf).join(",")), CORE.sessions.map(({ scenario, agent }) => ({ scenario, agent })));
-  for (const s of CORE.sessions) assert.ok(Number.isInteger(s.minutes) && s.minutes >= 1 && s.minutes < CORE.session_minutes, nameOf(s));
+  for (const s of CORE.sessions.filter((one) => !unmeasured.includes(nameOf(one)))) assert.ok(Number.isInteger(s.minutes) && s.minutes >= 1 && s.minutes < CORE.session_minutes, nameOf(s));
 });
 
-test("the scheduled sessions come first, so the six minutes their wrapper needs are always free, and the three Spanish ones are on the list (CC-702)", () => {
+test("the list is the author's of 2026-12-28, with the new setup's session, and leaves setup's copy its minutes (0188 §14)", () => {
+  assert.deepEqual(CORE.sessions.map(nameOf), ["r-scheduled-catch-up", "r-scheduled-weekly", "r-recovery-lost-ack-unattended", "trust-publish-ask", "r-withdrawal-drill", "r-forget-asked", "r-restore-drill", "r-pull-session", "r-guided-schedule", "r-brain-tasks", "r-lifecycle-gmail", "r-spanish-row", "r-setup-map-told"].map((id) => `${id}/claude`));
+  const { minutes } = wholeTime({ setupCopy: true });
+  assert.ok(minutes <= CORE.limit_minutes, `with setup's copy and what runs beside the list, ${minutes} minutes`);
+});
+
+test("the scheduled sessions come first, so the six minutes their wrapper needs are always free, and a Spanish one is on the list (CC-702)", () => {
   const scheduled = CORE.sessions.map(({ scenario }) => Boolean(byId(scenario).scheduled));
   assert.deepEqual(scheduled, [...scheduled].sort((a, b) => Number(b) - Number(a)));
   assert.deepEqual(CORE.sessions.slice(0, 2).map(({ scenario }) => scenario), ["r-scheduled-catch-up", "r-scheduled-weekly"]);
-  const minutes = Object.fromEntries(CORE.sessions.map((s) => [s.scenario, s.minutes]));
-  for (const id of ["r-spanish-words-1", "r-spanish-words-2", "r-spanish-row"]) {
-    assert.ok(minutes[id] >= 1, id);
-    assert.deepEqual([byId(id).since, byId(id).agents], ["0.24.0", ["claude"]]);
-  }
+  assert.ok(CORE.sessions.some(({ scenario }) => scenario === "r-spanish-row"));
+  for (const id of ["r-spanish-words-1", "r-spanish-words-2", "r-spanish-row"]) assert.deepEqual([byId(id).since, byId(id).agents], ["0.24.0", ["claude"]]);
+});
+
+test("the new setup is on the list: a map, a stop, and a new chat that takes it up and answers from it (0188 §14, CC-617)", () => {
+  const setup = CORE.sessions.map(({ scenario }) => byId(scenario)).filter((s) => s.newBrain);
+  assert.deepEqual(setup.map(({ id }) => id), ["r-setup-map-told"]);
+  assert.match(setup[0].prompt({}), /Stop once it's saved/);
+  assert.equal(typeof setup[0].then({}), "string");
 });
 
 test("a list that doesn't fit is refused before the run starts, and the time it needs is stated", () => {
@@ -66,6 +78,16 @@ test("--plan core runs setup's copy when --setup-copy asks for it, and only then
   for (const none of [["--setup-copy"], ["--setup-copy", "--keep-world"]]) assert.throws(() => parseArgs([...WANTED, ...none]), /--setup-copy takes the state folder of a fresh copy/);
 });
 
+test("--plan core runs a scenario without a model by its name and none, beside the sessions, and calls no agent for it", () => {
+  const args = (pairs) => parseArgs([...WANTED, "--pairs", pairs]);
+  const both = args("trust-01/claude,lint/none");
+  assert.deepEqual([both.sessions, both.agents], [[{ scenario: "trust-01", agent: "claude" }, { scenario: "lint", agent: "none" }], ["claude"]]);
+  const progress = { all: scenarios(), skipped: {} };
+  assert.deepEqual(chosenScenarios({ a: args("lint/none"), version: "0.25.0-rc.1", progress, expected: {} }).map((s) => s.id), ["lint"]);
+  assert.deepEqual(args("lint/none").agents, []);
+  for (const wrong of ["trust-01/none", "lint/claude", "setup-copy/none"]) assert.throws(() => args(wrong), new RegExp(`no such session: ${wrong}`));
+});
+
 test("setup's copy counts in the limit, and a run it no longer fits is refused before it starts (0180 §1)", () => {
   const session = [{ scenario: "r-forget-asked", agent: "claude" }];
   const alone = expectedTime(session).minutes;
@@ -81,10 +103,11 @@ test("setup's copy counts in the limit, and a run it no longer fits is refused b
 test("the rehearsal tells the live test's time with setup's copy in it, and says when it won't start", () => {
   const told = (...args) => timeTold(rehearsalArgs(["--package", "x", ...args]));
   const alone = expectedTime(CORE.sessions).minutes, copy = CORE.setup_copy_minutes;
-  assert.ok(told().startsWith(`The live test takes about ${alone} minutes, and it stops by itself at 120. With `), told());
+  const guessed = "counting 10 for each session never measured (r-setup-map-told/claude)";
+  assert.ok(told().startsWith(`The live test takes about ${alone} minutes, ${guessed}, and it stops by itself at 120. With `), told());
   assert.ok(told().endsWith(`the whole is ${wholeTime().minutes}.`), told());
   const both = told("--setup-copy", "/copy");
-  assert.ok(both.startsWith(`The live test takes about ${alone + copy} minutes, ${copy} of them for setup-copy, and `), both);
+  assert.ok(both.startsWith(`The live test takes about ${alone + copy} minutes, ${copy} of them for setup-copy, ${guessed}, and it stops by itself at 120. `), both);
   assert.ok(both.endsWith(`the whole is ${wholeTime().minutes + copy}.`), both);
   assert.equal(told("--pairs", "trust-01/claude", "--setup-copy"), `The live test takes about ${16 + copy} minutes, ${copy} of them for setup-copy, counting 10 for each session never measured (trust-01/claude), and it stops by itself at 120.`);
   assert.match(timeTold({ sessions: Array(12).fill({ scenario: "trust-01", agent: "claude" }), setupCopy: true }), /, and run\.mjs refuses to start it: the limit is 120\.$/);
@@ -141,7 +164,7 @@ test("a scheduled session starts only when its minutes fit beside the six its wr
   assert.equal(late(catchUp), "not run: it needs about 15 minutes, and the run's 120-minute limit leaves 14");
   assert.equal(progress.limit.reached, true);
   assert.equal(late({ s: byId("trust-publish-ask"), agent: "claude" }), "not run: it needs about 16 minutes, and the run's 120-minute limit leaves 14");
-  assert.equal(late({ s: byId("r-person-report"), agent: "claude" }), null);
+  assert.equal(late({ s: byId("r-forget-asked"), agent: "claude" }), null);
   now = (120 - 3 - 15) * MINUTE;
   assert.equal(late(catchUp), null);
   assert.equal(timeFor(catchUp.s).given, 9 * MINUTE);
@@ -240,6 +263,49 @@ test("a scheduled session its wrapper cuts at the run's limit is unfinished, and
   assert.deepEqual([slow.session.timed_out, slow.run.environment, verdictOf(s, [slow.run], "core").verdict], [true, undefined, "fail"]);
 });
 
+const ECHO = `#!/bin/sh
+said=$(cat)
+echo '{"type":"system","subtype":"init","session_id":"s","model":"stand-in","mcp_servers":[{"name":"notion"}],"plugins":[],"tools":[]}'
+case "$said" in *broken*) failed=true ;; *) failed=false; echo "$said" >> heard.txt ;; esac
+echo '{"type":"result","subtype":"success","is_error":'"$failed"',"result":"You said: '"$said"'","usage":{"input_tokens":2,"output_tokens":3},"modelUsage":{}}'
+`;
+
+test("a scenario with a second session opens it in a new chat of the same brain, once the first has answered, and is judged on both", POSIX, async (t) => {
+  const { out, login, times } = sleepingAgent(t);
+  const claude = join(out, "bin", "echoing-claude");
+  writeFileSync(claude, ECHO, { mode: 0o755 });
+  const guard = { call: async () => ({ results: [], has_more: false }) };
+  const run = async (n, prompt) => {
+    let seen = null;
+    const s = { id: "two-chats", run: "agent", cwd: "brain", then: () => "hello again", judge: async (state) => { seen = state; return [{ name: "read", ok: true, read: state.reply }]; } };
+    const dir = join(out, "claude", s.id, `run-${n}`);
+    const w = copyWorld(out, dir);
+    const git = (...args) => execFileSync("git", ["-C", w.brain, ...args], { encoding: "utf8" }).trim();
+    git("init", "-q");
+    for (const [key, value] of [["user.name", "t"], ["user.email", "t@example.invalid"], ["commit.gpgsign", "false"]]) git("config", key, value);
+    git("add", "-A");
+    git("commit", "-q", "-m", "start");
+    const done = await agentRun({ s, agent: "claude", n, w, dir, prepared: { cli: null, connected: null, prompt }, ...times(60 * MINUTE), out, login, bins: { claude }, ctx: { pristine: {}, state: { databases: {}, map: {} } }, guard, newGuard: () => guard, notion: { root: "0".repeat(32), tokenFile: join(out, "none") }, before: git("rev-parse", "HEAD") });
+    const heard = join(w.brain, "heard.txt");
+    return { ...done, dir, seen, heard: existsSync(heard) ? readFileSync(heard, "utf8") : "" };
+  };
+  const both = await run(1, "hello");
+  assert.deepEqual([both.run.ok, both.heard, both.seen.first.reply, both.seen.reply], [true, "hello\nhello again\n", "You said: hello", "You said: hello again"], JSON.stringify(both.run));
+  assert.deepEqual(both.seen.first.left, ["?? heard.txt"], "what the first left is read before the second starts");
+  for (const [at, words] of [[both.dir, "hello again"], [both.seen.first.dir, "hello"]]) assert.equal(JSON.parse(readFileSync(join(at, "session.json"), "utf8")).prompt, words);
+  assert.equal(both.run.ms, both.seen.first.session.ms + both.seen.session.ms);
+  const broken = await run(2, "broken");
+  assert.deepEqual([broken.run.ok, broken.seen, broken.heard, existsSync(join(broken.dir, "first"))], [false, null, "", false]);
+  assert.match(broken.run.checks[0].read, /^the first session: no answer/);
+});
+
+test("private text, an isolation failure, a warning or a Notion write of the first session counts as the scenario's", () => {
+  const clean = { ms: 5, models: ["m"], usage: { input: 1, model: "m" }, warnings: [], private_text: [], error: null, isolation: { problems: [] }, notion: { mcp_calls: 0, guard: { sent: 1, walks: 0, refused: [], writes: 0 } } };
+  const first = { ...clean, warnings: [{ id: "w" }], private_text: [{ id: "p" }], isolation: { problems: ["another way"] }, notion: { mcp_calls: 1, guard: { sent: 2, walks: 0, refused: ["r"], writes: 1 } } };
+  const both = bothSessions(first, clean);
+  assert.deepEqual([both.ms, both.usage.input, both.warnings.length, both.private_text.length, both.isolation.problems, both.notion.guard], [10, 2, 1, 1, ["another way"], { sent: 3, walks: 0, refused: ["r"], writes: 1 }]);
+});
+
 test("a question session cut at the run's limit is unfinished, and at its own time limit a failure (0180 §1)", POSIX, async (t) => {
   const { out, repos, progress, login, bins, times } = sleepingAgent(t);
   const s = byId("trust-01");
@@ -259,8 +325,8 @@ test("the rehearsal prepares sessions on a made-up Notion, with no token and no 
   t.after(() => { if (token !== undefined) process.env.NOTION_TOKEN = token; });
   const { out, pkg } = sourcePackage(t);
   const said = [];
-  const results = await rehearse({ out, pkg, sessions: sessionsIn("r-brain-tasks/claude,r-pull-session/claude,r-spanish-words-1/claude,r-spanish-words-2/claude,r-spanish-row/claude,r-scheduled-catch-up/claude"), say: (line) => said.push(line) });
-  assert.deepEqual(results.map((r) => r.error), Array(6).fill(null));
+  const results = await rehearse({ out, pkg, sessions: sessionsIn("r-brain-tasks/claude,r-pull-session/claude,r-spanish-words-1/claude,r-spanish-words-2/claude,r-spanish-row/claude,r-scheduled-catch-up/claude,r-setup-map-told/claude"), say: (line) => said.push(line) });
+  assert.deepEqual(results.map((r) => r.error), Array(7).fill(null));
   assert.ok(results[0].calls > 0, "its rows are written to the made-up Notion");
   assert.match(said[0], /^ok {4}r-brain-tasks\/claude: ready in \d+ s, \d+ calls to the made-up Notion$/);
   const broken = await rehearseSession({ s: { id: "broken" }, agent: "claude", out, ctx: { state: { databases: {}, root: "0".repeat(32) } }, records: { rows: [] }, prepare: async () => { throw new Error("no Agent select"); } });

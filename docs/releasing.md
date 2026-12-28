@@ -61,6 +61,34 @@ For the end-to-end run ([step 3](#each-release)), also once:
 - **The test space's state folder,** `~/.ub-test-space`, outside this repository: its `space.json` names the space's root page, and the first seeding wrote its `map.json` and `databases.json` ([the reference brain](../eval/reference-brain/README.md#the-test-space-cc-425)). Copy it from the machine that seeded the space; never commit it.
 - **The existing connection's token,** given as `NOTION_TOKEN` to each command that reaches the test space, and never printed or written to a file in this repository.
 
+## After the repositories are renamed
+
+Once, after U-59's step 3. The order and what depends on the addresses are in [spec/product-name.md](../spec/product-name.md) §9. The old addresses go on working, so nothing here is urgent but the third step, which comes before 0.25.0's first candidate.
+
+1. **The local clones.** The worktrees share the main checkout's address, so there are two commands, and the folders keep their names:
+
+   ```sh
+   git -C ~/GitHub/ultimate-brain remote set-url origin "$(gh repo view superuser-pal/sentina-pcs --json sshUrl --jq .sshUrl)"
+   git -C ~/GitHub/ultimate-brain-skills remote set-url origin "$(gh repo view superuser-pal/sentina-pcs-skills --json sshUrl --jq .sshUrl)"
+   ```
+
+   On another computer with a clone, the same.
+2. **Read back what GitHub keeps.** Its page on renaming doesn't name rulesets or branch protection:
+
+   ```sh
+   gh repo view superuser-pal/sentina-pcs --json nameWithOwner
+   gh api repos/superuser-pal/sentina-pcs/rulesets --jq '.[] | [.name, .enforcement]'          # main requires merge-ready, active
+   gh api repos/superuser-pal/sentina-pcs-skills/rulesets --jq '.[] | [.name, .enforcement]'   # Released snapshot tags are immutable, active
+   gh api repos/superuser-pal/sentina-pcs-skills/branches/main/protection --jq .required_status_checks.contexts
+   gh release view v0.24.0 --repo superuser-pal/sentina-pcs --json assets --jq '.assets[].name'
+   ```
+
+   Something missing is the author's to put back ([the ruleset](#the-ruleset-on-main)).
+3. **The new names in the texts.** Merge `claude/CC-620-repository-names` into the branch that joins 0.25.0's tasks. Then change what the other areas still hold, with the command in CC-620's row in [build/TASKS.md](../build/TASKS.md), until `node scripts/old-name.mjs check` names nothing.
+4. **The skills' repository,** in a PR of its own: its README and credits link the new addresses, and `tools/lib/impact.mjs` takes a product link with either name.
+
+**From then on,** a release has no step of its own for this: `release.mjs` asks GitHub for the product's name and reads the skills' name from `scripts/product-name.json`. The versions already on npm keep their old links, and GitHub sends them on.
+
 ## The ruleset on `main`
 
 Decision 0073: a repository ruleset requires the `merge-ready` commit status on `main`. The user turns it on or changes it; agents don't change repository settings. Agents act through the admin account that the bypass below lets through, so the ruleset doesn't stop them: the `pre-push` hook and Claude Code's deny rules do (0038). In **Settings → Rules → Rulesets → New branch ruleset**:
@@ -130,13 +158,23 @@ The order of decision [0118](../decisions/0118-one-release-per-planned-set-the-r
 | 0.20.0, 0.21.0, 0.22.0 | the short check, in Claude Code (§3) |
 | 0.23.0 | the live test, `core`, in Claude Code. No session runs in Codex, and the release notes say so (0180 §4). Before its first candidate, [the list](#the-list) is triaged, and Claude Code reviews the PRs Codex built (#799 to #802) and runs their tests, its findings in one issue and each one a 0.23.0 task or closed with its reason ([0171](../decisions/0171-codex-builds-0-23-0-and-claude-code-reviews-and-tests-it-at-the-end.md) §4, [0173](../decisions/0173-claude-code-builds-the-rest-of-0-23-0-alone-with-a-review-of-each-pr.md) §4) |
 | 0.24.0 | the live test, `core`, in Claude Code, its list with CC-702's three Spanish sessions and the schedule's test in `r-scheduled-catch-up`; and the Spanish retrieval test, `eval/retrieval-0.24-es`, which needs no agent and is counted in the list as 2 minutes. 119 minutes in all, in the same two hours (0180 §4) |
-| 0.25.0 | the live test, `core`, in Claude Code, with the setup scenario on [a fresh copy](#setup-copy) (`--setup-copy`), in at most two hours (0180 §1); its list is CC-617's. Beside it, not inside its two hours, the journeys (CC-738; [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §13, as 0188 §5 and §11 change it): agents go through the whole start in both languages, in the Claude app and the ChatGPT app, which is used only here. They do it in new user accounts on a second Mac and a Windows PC that are in use, not on clean computers, and begin with the install's first run in the apps and on a Windows PC. One more candidate follows the journeys, with the texts they proved. On its candidate: the author's attended setup (U-31), then the readiness recheck (U-32). Once it is released, the beta's invitations (U-28) |
+| 0.25.0 | the live test, `core`, in Claude Code, with the setup scenario on [a fresh copy](#setup-copy) (`--setup-copy`), in at most two hours (0180 §1); its list is CC-617's, with one session on the new setup in it (CC-745): 114 minutes in all, 10 of them for that session, never measured, and 2 for the Spanish retrieval test, run by hand beside it as in 0.24.0. If time is left on the day, the two Spanish sessions that left the list run first (0188 §14). Beside it, not inside its two hours, the journeys (CC-738; [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §13, as 0188 §5 and §11 change it): agents go through the whole start in both languages, in the Claude app and the ChatGPT app, which is used only here. They do it in new user accounts on a second Mac and a Windows PC that are in use, not on clean computers, and begin with the install's first run in the apps and on a Windows PC. One more candidate follows the journeys, with the texts they proved. On its candidate: the author's attended setup (U-31), then the readiness recheck (U-32). Once it is released, the beta's invitations (U-28) |
 | 1.0.0 | after 0.25.x's fixes, the complete native run in both agents (CC-186 with CC-206), which 1.0.0's scope review plans so that it fits in two hours (0180 §5), with no trust, data-loss or recovery issue open and the evidence for the architecture review's twenty findings reviewed (CC-186) (0163 §13; [0145](../decisions/0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) §2). The bar of 3 testers for 2 weeks is full production's |
 | a patch | the trust sessions of `core` and the fix's own scenario, [as below](#a-patch-for-a-trust-data-loss-or-recovery-fault) (0118 §1, 0180 §5) |
 
 **1. Freeze.** Every task of the release is merged: each row with `**Release:** <version>` in build/TASKS.md is `done` (#N), but the rows that come after the release (step 6). From here until step 5, merge nothing else: the version is released from the candidate's commit.
 
 **2. Candidate.**
+
+**Before the first candidate, check the installer's pins** (from 0.25.0, [spec/install.md](../spec/install.md) §7), on `main` as it is now:
+
+```sh
+cd ~/GitHub/ultimate-brain
+git pull
+node --experimental-strip-types scripts/installer-pins.mjs check
+```
+
+It must end in 0. An exit 1 names each pin at fault: repair it by a PR. A fault that was read, that nothing the script installs can reach and that has no fixed build is accepted in `scripts/install/accepted.tsv`, and the owner is told. A security fix that comes out between two releases is told to the owner at once.
 
 ```sh
 cd ~/GitHub/ultimate-brain
@@ -295,7 +333,7 @@ When `git log` prints a commit, something merged after the candidate: go back to
 12. The comment baseline (decisions [0126](../decisions/0126-code-carries-no-comments.md), [0132](../decisions/0132-every-release-lowers-the-comment-baseline.md)), compared with the last stable release tag reachable from `HEAD`: no file's count is higher than there, and a planned release (x.y.0, and its candidates) holds fewer comments in total, unless it holds none. A patch only may not raise a count. A tag with no baseline passes. `node scripts/comments.mjs release <version>` runs this rule alone.
 13. From 0.23.0 on, the release has its live test's verdict (decisions [0142](../decisions/0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §4.2, [0135](../decisions/0135-a-new-candidate-reruns-what-its-fixes-touch-and-what-failed.md), [0180](../decisions/0180-a-release-s-live-test-takes-at-most-two-hours.md)), given with `--results`. `HEAD` carries a candidate's tag (`v0.23.0-rc.N`; the highest when there are several), and the newest record is that candidate's: its version, and its package hash, which `release.mjs` reads from the candidate npm serves (`npm pack`). Each record is a `core` run of a candidate of this version, not refused, stopped or a planted break. **Every session of the list** (`eval/e2e/core.json`) has a pass on the latest candidate it ran on. Otherwise the refusal names each session, with its verdict or "not run". Warnings are named and stop nothing. A record from before 0180 §6 is refused with the command that judges it again, and so is one judged with uncommitted changes in `eval/`. A verdict that failed may still release on 0083's reviewed reading, named with `--reading "<scenario>[/<agent>]=<where the reading is recorded>"` (no local path: the line goes into the commit): never an unfinished verdict, nor a session that showed private text or failed isolation (0083 §1.4), and a reading that names no failed verdict is refused. The release commit's message names the records and each reading. A candidate is cut without a verdict. The script's own list, `CHECKS` in `scripts/release-verdict.mjs`, says which check a version gets:
     - **0.25.0** also needs a pass of `setup-copy`.
-    - **A patch** (x.y.z, z above 0) of a listed x.y.0 needs no entry. It is held to [the patch's check](#a-patch-for-a-trust-data-loss-or-recovery-fault): a pass of each trust session of the list, of each scenario whose `since` is the patch's version, and of every other session its records hold. At least one session must be the fix's own.
+    - **A patch** (x.y.z, z above 0) of a listed x.y.0 needs no entry. It is held to [the patch's check](#a-patch-for-a-trust-data-loss-or-recovery-fault): a pass of each trust session of the list, of the fix's own scenario, and of every other session its records hold. The fix's own scenario is one whose `since` is the patch's version or, when it was there before, whose `fixes` names that version, with a model or without one. Without one, the patch is refused: another session that passes isn't the fix's.
     - **Any other version that isn't listed is refused.** Its release's PR adds it, as `core`, or as `by hand` when a person reads its verdict: that one only warns.
 
 Then it sets the version, writes the CHANGELOG section from the task rows (`- <id> (#N): <text>`, in build/TASKS.md order; from 0.9.0 the section ends with `Skills: <snapshot> <version> (<integrity>)`), replaces `.agents/skills/` with the release copy, commits `0.4.0`, tags `v0.4.0`, publishes and pushes the commit and tag. Then it publishes the skills: it pushes only the tag `brain-v<skills version>` to the public ultimate-brain-skills repository (never a branch) and creates its GitHub release with the tarball, a prerelease for a candidate, and reads npm, the product tag and the public release back. The release commit comes from no PR, so it has no `merge-ready` status: the push goes through the ruleset's admin bypass, and `git push` says it bypassed the rule. Check with `npm view sentina-pcs version`.
@@ -309,6 +347,15 @@ gh release create v0.25.0 sentina-pcs-0.25.0.mcpb --verify-tag --title 0.25.0 --
 ```
 
 For a candidate, add `--prerelease`. `npm run test:package`, which `release.mjs` and CI run on Ubuntu and Windows, has already built the same file, unpacked it and started it with no `brain` on PATH.
+
+**The install scripts** (from 0.25.0, [spec/install.md](../spec/install.md) §1). After each publish, a candidate's included, attach both to the same GitHub release: the prompt a new user pastes downloads them from there, and until then its address answers nothing. Still on the version's tag, once npm serves the version:
+
+```sh
+node --experimental-strip-types scripts/build-installer.mjs --published 0.25.0 --out <folder outside the repo>
+gh release upload v0.25.0 <folder>/install-macos.sh <folder>/install-windows.ps1
+```
+
+`--published` puts the version's own hash in both scripts, after checking the file npm serves.
 
 **The first publish of `sentina-pcs`,** 0.25.0's first candidate. **Before it,** the public skills repository's `main` must hold the PR that takes `sentina-pcs` in a tag's message (U-56): without it, that repository's check refuses the tag. **Right after it,** look at the package's tags:
 
@@ -408,6 +455,8 @@ The one exception to one release per planned set (0118 §1). Once the fix's task
      --claude-config ~/ub-assess-agents/claude
    ```
 
+   The fix's PR adds the scenario with the patch's version as its `since`, or adds that version to the `fixes` of one that was there. A scenario without a model is named `<the fix's scenario>/none`.
+
 3. Step 5 with the patch's version, once the run exits 0. A patch that ships later `done` work needs `--allow-partial` (rule 10, above).
 
 ## The test space
@@ -468,7 +517,7 @@ The reasons behind `scripts/` and the launcher that their code alone doesn't sho
 
 **The package**
 
-- `bin/brain.js` is a committed launcher that imports `dist/cli.js`. npm checks the `bin` paths before `prepack` builds `dist/`, and drops a command whose file isn't there. `npm run test:package` deletes `dist/` before it packs, so it fails if that comes back.
+- `bin/brain.js` is a committed launcher that imports `dist/cli.js`, or `dist/searches.js` for `query` and `recall`. npm checks the `bin` paths before `prepack` builds `dist/`, and drops a command whose file isn't there. `npm run test:package` deletes `dist/` before it packs, so it fails if that comes back.
 - `scripts/blind-brain.mjs` copies the skills, the brain's AGENTS.md, both sub-agents and `.agents/write-path.md` into its brain: they are product files, so `brain lint` expects them in every brain.
 
 **Comparing skill pages** (`scripts/skills-pages-check.mjs`): white space, empty lines and a code fence around the whole text don't count. A page is read as holding its text in Description when its body is empty, or when Description is the text whatever the body holds; the leftover body is then what differs.

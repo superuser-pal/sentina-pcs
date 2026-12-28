@@ -121,6 +121,8 @@ const isLedger = recordOf({
 });
 const isLedgerFile = recordOf({ version: (value) => value === 1, ledgers: listOf(isLedger) });
 
+export const INPUT_ID = /^inp-[0-9a-f]{12}$/;
+
 export function inputId(key: string): string {
   return `inp-${createHash("sha256").update(key).digest("hex").slice(0, 12)}`;
 }

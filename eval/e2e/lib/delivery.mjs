@@ -38,7 +38,7 @@ export async function assetChecks({ installed, dir }) {
   const repo = NAMES.skills_repository;
   const release = await publicRelease(repo, tag);
   const line = (key) => new RegExp(`^${key}: (.+)$`, "m").exec((release.body ?? "").replace(/\r\n?/g, "\n"))?.[1];
-  const name = `${repo.split("/")[1]}-${manifest.version}.tar.gz`;
+  const name = `${manifest.name}-${manifest.version}.tar.gz`;
   const asset = (release.assets ?? []).find((entry) => entry.name === name);
   const checks = [
     check("the package ships a released skills version, not a development copy", manifest.name === "ultimate-brain-skills" && manifest.version !== "0.0.0-local", `${manifest.name} ${manifest.version}`),

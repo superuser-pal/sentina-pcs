@@ -156,6 +156,7 @@ The weekly review itself is written by your agent ("weekly review", or every Mon
 | Work on a connected project | **“Let's work on the next task.”** / **“Which tasks are open here?”** / **“Publish the plan.”** / **“Keep this one local.”** |
 | Let the brain learn from a repository | **“Link the repo at …”** / **“Check my linked repos.”** / **“Unlink …”** |
 | Check or change the Notion structure | **“Check my Notion space.”** / **“Add a property to Projects …”** The agent follows the product's design process. |
+| Have a page of your own for one part of your work | **“Make me a Space for my courses.”** It shows you what it would make and waits for your yes. / **“Undo the Space Courses.”** |
 | Update your brain's program and skills | **“Upgrade my brain.”** |
 | See what the last scheduled run changed | **“What did the last run change?”** It lists the notes, the Notion pages, the questions it left, what it didn't take in, and how to undo each change. |
 | Correct a database you keep, or take it off the list | **“Move my Reading list database to the Learning area.”** / **“Remove my Reading list database from the brain.”** Nothing in Notion is touched. |
@@ -198,7 +199,7 @@ Your computer runs the schedule while you're logged in; a run missed while it wa
 | Tidy capture, Write up or Refresh report does nothing | In the button's settings, select your own Notion Brain Assistant in **Send message to** (First things first), then say **“Check Notion Brain Assistant again.”** |
 | A changed version sits as **New** | It waits for your check: say **“Go,”** or set it **Ready**. |
 | "The brief on … wasn't written" | Name a toggle on that page **Project brief** (or **Area brain brief**), then say **“Write the brief again.”** |
-| "Notion stopped accepting the brain's token" | In Notion, make a new secret for your integration, then run `brain notion token set` in a terminal of your own. Until then your agent does the work. |
+| "Notion stopped accepting the brain's token" | In Notion, make a new secret for your integration, then run `brain notion token set` in a terminal of your own, in your brain's folder. Until then your agent does the work. |
 | Your agent couldn't make a database in Notion | Follow the steps it gives: type `/database` on the page it names, give it the name, send the link back. Or say you'll leave it. |
 | A scheduled run "didn't start: your changes couldn't be saved safely" | Fix what it names (a merge in progress, a key in a file), then say **“Catch up.”** |
 

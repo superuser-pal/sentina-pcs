@@ -16,6 +16,7 @@ export const INSTALLER_FILES = [
   "scripts/try-installer.mjs",
   "src/commands/init.ts",
   "src/lib/drop-folder.ts",
+  "src/lib/scan-call.ts",
 ];
 const covered = (path) => path !== undefined && (path.startsWith("scripts/install/") || INSTALLER_FILES.includes(path));
 

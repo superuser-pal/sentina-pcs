@@ -234,7 +234,7 @@ export const spentTexts = texts({
   estimate: (usd, tokens, prices) => `unos ${usd} USD, una estimación: los ${tokens} tokens que indica Codex, a los precios de OpenAI del ${prices}`,
   no_price: (tokens, model) => `${tokens} tokens, según Codex; el cerebro no tiene un precio para ${model}`,
   unknown: "no se sabe: la ejecución terminó sin indicarlo",
-  earlier: (count) => `    y ${count} anteriores`,
+  earlier: (count) => `    y ${count} ${count === 1 ? "anterior" : "anteriores"}`,
   subscription: "    Usas una suscripción: esto cuenta para el límite de tu plan y no es un cobro.",
   either: "    Con una suscripción, esto cuenta para el límite de tu plan y no es un cobro. Con una clave de API, el importe exacto está en tu factura.",
 });

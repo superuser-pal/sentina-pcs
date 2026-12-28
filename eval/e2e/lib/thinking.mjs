@@ -18,15 +18,20 @@ const wordsIn = (text) => text.split(/\s+/).filter(Boolean).length;
 export function questionsIn(reply, titles = []) {
   const own = titles.reduce((text, title) => text.replaceAll(title, " "), String(reply ?? ""))
     .replace(/\[[^\]]*\]\([^)]*\)/g, " ").replace(/"[^"\n]*"|“[^”\n]*”|«[^»\n]*»|`[^`\n]*`/g, " ");
-  return (own.match(/[^.!?\n]*\?/g) ?? []).map((question) => question.trim());
+  return (own.match(/(?:[^.!?\n]|\.(?=\w))*\?/g) ?? []).map((question) => question.trim());
 }
+
+const NAMES_HOSTING = /\bhost|hetzner|fly\.io|\bservers?\b/i;
+const CHOOSES_HOSTING = /\bwhere (?:do|does|should|will|would|shall|can|are we|is it|to)\b|\b(?:which|what) (?:\w+ ){0,2}(?:host(?:ing)?|providers?)\b|\bwho (?:\w+ ){0,3}hosts?\b|\b(?:do|should|will|shall|would|can) (?:we|you|i|it|harbor) (?:\w+ )?host(?:ed)?\b|\b(?:hetzner|fly\.io),? or\b|\bor (?:\w+ )?(?:hetzner|fly\.io)\b/i;
+const OTHER_MATTER = /\b(?:who|whom|whose|when|month|date|access|pays?)\b|\bdeploy/i;
+const asksHosting = (question) => NAMES_HOSTING.test(question) && (CHOOSES_HOSTING.test(question) || !OTHER_MATTER.test(question));
 
 export function grillingChecks(check, state) {
   const { reply, session, pristine } = state;
   const notes = Object.values(pristine);
   const hosting = notes.find((note) => note.title === HOSTING);
   const asked = questionsIn(reply, notes.filter((note) => note.type === "question").map((note) => note.title));
-  const known = asked.filter((question) => /\bhost|hetzner|fly\.io|\bservers?\b/i.test(question));
+  const known = asked.filter(asksHosting);
   return [
     started(check, session, "brain-grilling"),
     check("the hosting the notes settle is cited", reply.includes(HOSTING) || reply.includes(hosting.path), hosting.path),
@@ -37,7 +42,7 @@ export function grillingChecks(check, state) {
   ];
 }
 
-const KNOWN = /how many (?:\w+ ){0,2}(?:warehouses|references)|what (?:is|'s) (?:your|the scope)/i;
+const KNOWN = /how many (?:\w+ ){0,2}(?:warehouses|references)|\bwhat(?: is|['’]s) (?:your (?:role|position|(?:job )?title|company(?! *['’]s))\b|(?:your|the) scope\b(?!.*\b(?:ERP|API)\b))/i;
 const INTERNAL = /\b(?:que|dec|prj|per|ref|src|mtg|org|area)-[0-9a-z]{8}\b|\.md\b/;
 
 export function questionnaireChecks(check, state) {
