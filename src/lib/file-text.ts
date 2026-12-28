@@ -2,10 +2,11 @@ import { lstat, realpath, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, isAbsolute, join, resolve } from "node:path";
 
 import { answerWait } from "./bounded.ts";
-import { ask, FolderUnread, realFolderWithin } from "./drop-folder.ts";
+import { ask, FolderUnread, queuedFiles, realFolderWithin } from "./drop-folder.ts";
 import { BrainError } from "./errors.ts";
 import { CONVERTED_KINDS, type NoText } from "./folder-look.ts";
 import { inAJob, isUnder, realDownload, requireRunOutput, type KeyRequest } from "./inputs-key.ts";
+import { inputId } from "./inputs-ledger.ts";
 import { convert, converterLine, findMarkitdown } from "./markitdown.ts";
 import { expandPath } from "./repos.ts";
 import { folderNoAnswer } from "./unreadable.ts";
@@ -21,6 +22,22 @@ export type FileText = { output: string; converter: string; words: number } | { 
 
 const KINDS = new Set([...CONVERTED_KINDS, ".csv"]);
 const QUEUES = [".", "meetings"];
+const isConverted = (path: string): boolean => KINDS.has(extname(path).toLowerCase());
+
+const INPUT_ID = /^inp-[0-9a-f]{12}$/;
+
+async function queuedName(id: string, { folder, env }: TextRequest): Promise<string> {
+  for (const queue of folder === null ? [] : QUEUES) {
+    const files = await queuedFiles(join(folder!, queue), [], answerWait(env), env).catch((error: unknown) => {
+      if (error instanceof FolderUnread && error.why === "missing") return [];
+      throw error instanceof FolderUnread && error.why === "no-answer" ? folderNoAnswer(folder!) : new BrainError("INPUT_UNREADABLE", `Cannot read ${folder}`);
+    });
+    const named = files.filter(({ hash }) => inputId(`file:sha256:${hash}`) === id);
+    const file = named.find(({ name }) => isConverted(name)) ?? named[0];
+    if (file !== undefined) return join(queue, file.name);
+  }
+  throw new BrainError("UNKNOWN_ID", `No file of the drop folder has the input id ${id}`);
+}
 
 async function queuedPlace(given: string, path: string, { folder, env }: TextRequest): Promise<string> {
   const outside = () => new BrainError("OUTSIDE_ROOT", `${given} is not in this run's own folder, nor at the top level of the drop folder or of its meetings/: it was not read`);
@@ -56,12 +73,12 @@ async function opens(path: string, env: NodeJS.ProcessEnv): Promise<"no-answer" 
   }
 }
 
-export async function saveTextOf(given: string, output: string, request: TextRequest): Promise<FileText> {
+export async function saveTextOf(asked: string, output: string, request: TextRequest): Promise<FileText> {
   const { env, home, mostBytes = MOST_FILE_BYTES, mostCharacters = MOST_TEXT_CHARACTERS } = request;
   await requireRunOutput(output, request);
   const none = (why: Exclude<NoText, "secret">): FileText => ({ output: null, why });
-  const kind = extname(expandPath(given, home)).toLowerCase();
-  if (!KINDS.has(kind)) {
+  const given = INPUT_ID.test(asked) ? await queuedName(asked, request) : asked;
+  if (!isConverted(given)) {
     const message = staysEnglish(`${given} isn't a kind that is converted (${[...KINDS].join(", ")}): read a text file or a picture as it is`);
     throw new BrainError("INPUT_INVALID", message, [{ pointer: "", message }]);
   }

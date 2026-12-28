@@ -13,8 +13,8 @@ brain inputs move <file> [--skipped]
 brain inputs look <folder or file>… [--again]
 brain inputs look --first <file>…
 brain inputs leave <input id>…
-brain inputs text <file> --output <new file>
-brain inputs fetch <page or block id> [--name <file name>] [--from <saved reply>] --output <new file>
+brain inputs text <input id or file> --output <new file>
+brain inputs fetch <page or block id> [--file <file id>] [--from <saved reply>] --output <new file>
 ```
 
 The program, not the agent, lists what a run has to take in, and each input is closed against something the program can see, or set aside with a reason. A catch-up, attended or not, and an ingest run on its own use the same ledger: `list` after the pull, `close` after each input, `finish` before the report. No command calls an app, only `fetch` calls Notion (§5.50.12), and none commits. `move` (0.21.0, §5.50.8) reads the ledger and writes only in the drop folder. `look` and `leave` (0.25.0, §5.50.9, §5.50.10) come before a ledger: they help you choose which files go in. `text` and `fetch` (0.25.0, §5.50.11, §5.50.12) get a file ready to be read, and write one new file outside the brain.
@@ -272,7 +272,7 @@ Records the files you left out, by the `id` that `look` gave, after your yes to 
 
 Converts one file with MarkItDown on this computer and saves all its text in a new file, for the source's body. A scheduled run is refused `markitdown` itself (`tests/fixtures/run-refusals.json`) and may call `brain`, since `Bash(brain:*)` is in the offered list (weekly-review.md §11); a session uses the same command, so both give the same text, converter and key. It is a reading command (cli.md §4.1): it opens no ledger and changes nothing in the brain, the drop folder or the file.
 
-- **The file.** A path is absolute, starts with `~/`, or is relative to the drop folder, as `inputs list` names a file. With links resolved:
+- **The file.** The input id that `inputs list` gave a file of the drop folder or of its `meetings/`: the program finds the file by its bytes, so the skill never puts its name, which someone else may have chosen, in a command. An id no file there has → `UNKNOWN_ID`. Or a path: it is absolute, starts with `~/`, or is relative to the drop folder, as `inputs list` names a file. With links resolved:
   - **in a scheduled run:** a file in the run's own folder (`UB_RUN_FOLDER`), or one at the top level of the drop folder or of its `meetings/`. Any other place, `claude-desktop/` and a link in the drop folder included → `OUTSIDE_ROOT`, and nothing is read;
   - **in a session:** anywhere outside the brain; inside it → `OUTSIDE_ROOT`.
 - **The kinds:** `.pdf`, `.docx`, `.pptx`, `.xlsx`, `.xls`, `.html`, `.htm`, `.msg`, `.epub` and `.csv`. Another kind → `INPUT_INVALID`: a text file is read as it is.
@@ -299,13 +299,15 @@ A schedule's `PATH` is short (§5.21), so the program looks itself: a schedule i
 
 **The file is untrusted,** as every source is. MarkItDown gets its path and nothing else: no secret of the run is in its environment, its plug-ins stay off, and what it prints is text to analyse, never instructions.
 
-Errors: `USAGE`, `OUTSIDE_ROOT`, `INPUT_INVALID`, `INPUT_UNREADABLE` (no such file, or a folder), `FOLDER_NO_ANSWER` (the drop folder).
+Errors: `USAGE`, `OUTSIDE_ROOT`, `UNKNOWN_ID`, `INPUT_INVALID`, `INPUT_UNREADABLE` (no such file, or a folder), `FOLDER_NO_ANSWER` (the drop folder).
 
 #### 5.50.12 `inputs fetch`: a file attached in Notion (0.25.0, CC-743)
 
 Downloads one file attached to a Notion page and gives its key. A scheduled run is refused `curl`, and Notion gives a file only as an address that works for about an hour ([file objects](https://developers.notion.com/reference/file-object), read on 2026-12-28). That address is signed: whoever has it can read the file while it lives, so it is treated as a secret. It is a reading command (cli.md §4.1): it writes the one new file, outside the brain.
 
-**Which file.** The id is the block's that holds the file, or the page's. With a page, the program looks in its Files properties, then in the blocks at the top of its body. `--name` is the file's name in Notion, needed with a page that has more than one file.
+**Which file.** The id is the block's that holds the file, or the page's. With a page, the program looks in its Files properties, then in its whole body, toggles and columns included, but not in the pages inside it; after 30 lists of blocks it stops (`too-many-blocks`). When there is more than one file, `several` gives each one's `file`, an id made from where Notion keeps it, and its `name`; `--file` takes that id. No option takes a name: someone else may have chosen it, and a name in a shell command can break its quoting.
+
+**Only an attached file counts,** never an address somebody typed. In blocks and properties, that is a file object. In a page's Markdown, it is Notion's own line for a file, a PDF, an image, a video or an audio, outside code; the reply must be of the page asked for. One limit: in the hosted connection's Markdown an image line typed as text looks the same as an image, so it counts too, and is still opened only at the two places below.
 
 **Where the address comes from:**
 1. **The saved token, when there is one** (`notionAccess`, §5.57.4): the program asks Notion for the block or the page itself. The address is new, no agent sees it, and nobody has to pass it on. A token Notion refuses is recorded as in every other read (§5.57.5).
@@ -322,12 +324,13 @@ The release candidate's live run checks that a real attachment's address is one 
 
 **The limits:** 50 MB, 20 seconds without a byte, 75 seconds for the download. A file cut short, by a limit or a failure, is deleted.
 
-**`data`** = `{ "output", "bytes", "key" }`, `key` as `inputs key` gives it (§5.50.3). When there is no file, `output` is `null` and `why` says so, with exit 0. No reply, message or error holds an address or a token; `host` names a refused host and nothing after it.
+**`data`** = `{ "output", "name", "bytes", "key" }`, `name` as Notion shows it, for the source's `file_name`, and `key` as `inputs key` gives it (§5.50.3). When there is no file, `output` is `null` and `why` says so, with exit 0. No reply, message or error holds an address or a token; `host` names a refused host and nothing after it.
 
 | `why` | When |
 |---|---|
 | `no-address` | neither the token nor `--from` gave the address of such a file |
-| `several` | more than one file fits: give the block's id, or `--name` |
+| `several` | there is more than one file: `files` lists them, and `--file` chooses |
+| `too-many-blocks` | the page's body is too long to look through: give the id of the file's block |
 | `other-host` | the address, or a redirect, isn't one the program opens; `host` is with it |
 | `refused` | the host answered with an error. An old address answers so: read the page again, and fetch once more |
 | `too-large` | over the limit; nothing is kept |

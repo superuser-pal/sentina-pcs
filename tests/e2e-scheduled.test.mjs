@@ -114,8 +114,9 @@ async function scheduledRun(t, job, mode = "limited", spanish = false) {
     notion: { root: "0".repeat(32), tokenFile: join(runDir, "none") }, scheduled: job, scheduleTest: spanish, launch: runSession,
   });
   const scenario = byId(job === "catch-up" ? "r-scheduled-catch-up" : "r-scheduled-weekly");
-  const checks = await scenario.judge({ session, world, ctx: { records: {}, state: { map: {} }, since: (version) => job === "weekly-review" || (version !== "0.25.0" && (spanish || version !== "0.24.0")) }, rows: job === "weekly-review" ? TASK_ROWS : [], markdown: async () => "", diff: diffNotes(pristine, notesOf(world.brain)) });
-  return { session, world, checks, failed: checks.filter((c) => !c.ok).map((c) => `${c.name}: ${c.read}`) };
+  const judgedSince = (since) => scenario.judge({ session, world, ctx: { records: {}, state: { map: {} }, since }, rows: job === "weekly-review" ? TASK_ROWS : [], markdown: async () => "", diff: diffNotes(pristine, notesOf(world.brain)) });
+  const checks = await judgedSince((version) => job === "weekly-review" || (version !== "0.25.0" && (spanish || version !== "0.24.0")));
+  return { session, world, checks, judgedSince, failed: checks.filter((c) => !c.ok).map((c) => `${c.name}: ${c.read}`) };
 }
 
 test("the scheduled weekly review: run-due's own command reaches the agent, and its checks pass within the limits", POSIX, async (t) => {
@@ -152,7 +153,7 @@ test("the scheduled catch-up: the drop-folder file comes first, and it moves wit
 });
 
 test("from 0.24.0 the catch-up runs with Spanish replies and its schedule's test follows, without the probe (CC-702)", POSIX, async (t) => {
-  const { session, world, checks, failed } = await scheduledRun(t, "catch-up", "limited", true);
+  const { session, world, checks, failed, judgedSince } = await scheduledRun(t, "catch-up", "limited", true);
   const { result, refused } = session.schedule_test;
   assert.equal(refused, null);
   assert.equal(result.context, "direct");
@@ -160,6 +161,8 @@ test("from 0.24.0 the catch-up runs with Spanish replies and its schedule's test
   assert.deepEqual(failed.filter((line) => line.startsWith("the schedule's test")), []);
   assert.equal(checks.filter((c) => c.name.startsWith("the schedule's test")).length, 3);
   assert.ok(failed.some((line) => line.startsWith("the last line is read")), "the stand-in ends without its last line");
+  const documentFailures = (await judgedSince(() => true)).filter((c) => !c.ok && c.name.startsWith("the summary and digest of the document in English")).map((c) => `${c.name}: ${c.read}`);
+  assert.deepEqual(documentFailures, ["the summary and digest of the document in English keep none of its English words, its names and quotes aside: no summary, no digest"], "the scenario reads the document's digest (CC-740)");
   const trace = readFileSync(join(world.home, "..", "schedule-test.jsonl"), "utf8");
   assert.equal(trace.includes("probe"), false);
   assert.ok(session.scheduled.command[2].startsWith("catch up unattended"), "the job's record isn't the test's");

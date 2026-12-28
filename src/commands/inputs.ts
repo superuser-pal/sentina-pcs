@@ -275,14 +275,14 @@ function requireOutput({ options }: CommandContext["args"], command: string): st
 
 const inputsText: Command = {
   name: "inputs text",
-  usage: "brain inputs text <file> --output <new file> [--json]",
+  usage: "brain inputs text <input id or file> --output <new file> [--json]",
   summary: "Save the whole text of a Word, PowerPoint, Excel or PDF file, converted by MarkItDown, in a new file outside the brain.",
   options: { output: "string" },
   maxPositionals: 1,
   needsBrain: true,
   async run({ args, brain, environment }) {
     const [file] = args.positionals;
-    if (file === undefined || file.trim() === "") throw new BrainError("USAGE", "brain inputs text needs the file to convert");
+    if (file === undefined || file.trim() === "") throw new BrainError("USAGE", "brain inputs text needs the input id, or the file, to convert");
     const { root } = brain!;
     const home = environment.homeDirectory;
     const data = await saveTextOf(file, requireOutput(args, "inputs text"), { root, home, env: environment.env ?? process.env, folder: await dropFolder(root, home) });
@@ -306,18 +306,18 @@ async function notionReader({ brain, environment, now }: CommandContext): Promis
 
 const inputsFetch: Command = {
   name: "inputs fetch",
-  usage: "brain inputs fetch <page or block id> [--name <file name>] [--from <saved reply>] --output <new file> [--json]",
+  usage: "brain inputs fetch <page or block id> [--file <file id>] [--from <saved reply>] --output <new file> [--json]",
   summary: "Download a file attached in Notion into a new file outside the brain, and give its source key.",
-  options: { name: "string", from: "string", output: "string" },
+  options: { file: "string", from: "string", output: "string" },
   maxPositionals: 1,
   needsBrain: true,
   async run(context) {
     const { args, brain, environment } = context;
     const id = plainId(args.positionals[0] ?? "");
     if (!NOTION_ID.test(id)) throw new BrainError("USAGE", "brain inputs fetch needs the id of the Notion page or block that holds the file");
-    const text = (option: "name" | "from") => (args.options[option] === undefined ? undefined : String(args.options[option]));
+    const text = (option: "file" | "from") => (args.options[option] === undefined ? undefined : String(args.options[option]));
     const data = await fetchAttached({
-      id, name: text("name"), from: text("from"), output: requireOutput(args, "inputs fetch"),
+      id, file: text("file"), from: text("from"), output: requireOutput(args, "inputs fetch"),
       root: brain!.root, home: environment.homeDirectory, env: environment.env ?? process.env, notion: await notionReader(context),
     });
     const said = inputsPrintedTexts();
