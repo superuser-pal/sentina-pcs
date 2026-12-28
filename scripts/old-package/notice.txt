@@ -1,1 +1,1 @@
-Ultimate Brain is now @PRODUCT@. Your brain stays as it is. Run one line at a time: npm uninstall -g ultimate-brain, then npm install -g @PACKAGE@, then brain upgrade.
+Ultimate Brain is now @PRODUCT@. Your brain stays as it is. Run one line at a time: npm uninstall -g ultimate-brain, then npm install -g @PACKAGE@, then, in your brain's folder, brain upgrade --brain .

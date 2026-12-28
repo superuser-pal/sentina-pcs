@@ -27,8 +27,9 @@ import { contextFor, indexNotes, loadSuppressions, restrictionOf } from "../lib/
 import { spaceLanguage, taskOption } from "../lib/space-names.ts";
 import { normalizeTimestamp } from "../lib/time.ts";
 import { installedProduct } from "../lib/skills.ts";
-import { homeOf, statusSkills } from "../lib/skills-pin.ts";
+import { homeOf, statusSkills, type StatusSkills } from "../lib/skills-pin.ts";
 import { readAgentsMarkdown } from "../lib/structure.ts";
+import { gitContext, lastUpgradeVersion } from "../lib/upgrade-git.ts";
 import { inLanguage } from "../text/language.ts";
 import { statusTexts } from "../text/status.ts";
 
@@ -131,7 +132,7 @@ export const statusCommand: Command = {
       last_log: lastLog === null ? null : shownLogLine(lastLog, notes, loaded),
       skills,
       version_check: input.version.check,
-      product: { path: installedProduct().root, install: installLine("<version>") },
+      product: { path: installedProduct().root, install: installLine("<version>"), go_back: await goBack(brain!.root, skills) },
       folder: { path: brain!.root, protected: await protectedFolder(brain!.root, home, env) },
       weekly_snapshot: weeklySnapshotPath(brain!.root, environment.homeDirectory ?? homedir()),
       run_folder: (environment.env ?? process.env).UB_RUN_FOLDER || null,
@@ -156,6 +157,12 @@ export const statusCommand: Command = {
     return { data, warnings: [...(warning === null ? [] : [{ code: warning.code, message: warning.message }]), ...(input.captures === null ? [capturesUnreadable()] : []), ...(input.orphanedTasks === null ? [sendsUnreadable()] : []), ...log.unreadable.map(logUnreadable)], human: said.summary(first, String(data.owner), notes.length, reportFreshness.map((entry) => said.report(String(notes.find((note) => note.id === entry.id)?.attributes.title ?? entry.id), entry.id, entry.message)).join(""), taskNote) };
   },
 };
+
+async function goBack(root: string, { state, installed_by: recorded, running }: StatusSkills): Promise<string | null> {
+  const unpinned = async () => state === "unpinned" ? lastUpgradeVersion(root, await gitContext(root), running) : null;
+  const version = recorded ?? await unpinned().catch(() => null);
+  return version === null ? null : installLine(version);
+}
 
 function readNotion(config: Record<string, unknown>): { configured: string[]; missing: string[]; tasks_database: boolean } {
   const notion = config.notion as Record<string, unknown>;

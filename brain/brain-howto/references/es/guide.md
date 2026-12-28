@@ -147,7 +147,9 @@ Di «hazme un espacio para mis cursos» para tener una página que muestra una p
 
 **La página es tuya.** Cámbiala como quieras: ninguna revisión la señala, y una actualización la deja ahí. Por ahora el agente no cambia sus listas más tarde: eso lo haces tú en Notion. Si tu menú sigue siendo un bloque de enlaces, la página recibe ahí un enlace.
 
-**Deshacer:** di «deshaz el espacio Cursos». Esa página va a la papelera de Notion, y no se toca nada de lo que mostraba. Si la editaste, el agente pregunta antes.
+**Deshacer:** di «deshaz el espacio Cursos». Esa página va a la papelera de Notion, y no se toca nada de lo que mostraba. Si la página cambió después de crearla, o hay dos con ese nombre, el agente pregunta antes.
+
+**Si se queda a medias,** el agente te dice qué página es y qué falta. Di «termina el espacio Cursos» o «deshaz el espacio Cursos», ese día o más tarde.
 
 ---
 
