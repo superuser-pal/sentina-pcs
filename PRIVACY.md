@@ -1,6 +1,6 @@
 # Your data
 
-Ultimate Brain is published by Sentina. It has no server and collects nothing. The `brain` command has no telemetry and contacts no service of ours. It starts only two things that use the network: Git, to push your brain to your own backup after an upgrade, and your AI agent, when you schedule runs. Your agent does the rest, with your own accounts.
+Sentina PCS is your personal context system, published by Sentina. It has no server and collects nothing. The `brain` command has no telemetry and contacts no service of ours. It starts only two things that use the network: Git, to push your brain to your own backup after an upgrade, and your AI agent, when you schedule runs. Your agent does the rest, with your own accounts.
 
 Your notes are Markdown files in a Git repository on your computer. They leave your computer only through the services you connect and the files you upload:
 

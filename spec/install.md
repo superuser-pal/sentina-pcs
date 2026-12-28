@@ -124,7 +124,7 @@ An installed copy moves to another version **by the script, not by `npm install 
 
 **One line, in one place:** `src/lib/install-line.ts` writes it, and everything else asks for it. `brain status` gives it as `product.install`, with `<version>` to fill in; the skills and the brain's rules name that field. With no `brain` at all, the rules give the launcher's path and then the guide's address, where the text of §6.1 is. The check for keys, whose hook can't ask, says `say 'upgrade my brain' to your agent`.
 
-**The messages say it.** Where a message of `brain` gives the line `npm install -g ultimate-brain@<version>` as the fix (cli/status.md `version_check`, cli/pinned-skills.md), a copy that was started by our launcher gives this instead. The shell fills in the folder, so no message holds the computer's own path; `latest` gives no version:
+**The messages say it.** Where a message of `brain` gives the line `npm install -g sentina-pcs@<version>` as the fix (cli/status.md `version_check`, cli/pinned-skills.md), a copy that was started by our launcher gives this instead. The shell fills in the folder, so no message holds the computer's own path; `latest` gives no version:
 
 - `/bin/bash "$HOME/Library/Application Support/<name>/install.sh" --update <version>`
 - `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\<name>\install.ps1" -Update -Version <version>`

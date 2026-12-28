@@ -28,7 +28,7 @@ Read-only health summary; the first call of every skill.
     "suppressions": { "active": 0, "reconciled": 0, "restricted_notes": 0, "unresolved_lineage": 0, "problems": [] },
     "last_log": "- 2026-12-03T10:22:00Z ingest mtg-8c4n2p7w \"Acme sync\" created=4 proposals=3",
     "skills": { "state": "pinned", "name": "ultimate-brain", "version": "0.9.0", "…": "§5.28" },
-    "product": { "path": "/usr/local/lib/node_modules/ultimate-brain", "install": "npm install -g ultimate-brain@<version>" },
+    "product": { "path": "/usr/local/lib/node_modules/sentina-pcs", "install": "npm install -g sentina-pcs@<version>" },
     "folder": { "path": "/Users/sam/Brain", "protected": null },
     "setup": {
       "checks": { "git_identity": true, "remote": true, "databases": true, "drop_folder": true, "language": true, "owner_person": true },
@@ -185,23 +185,23 @@ A key is **withdrawn** when its condition no longer holds: the next good run of 
 
 | `state` | When | `fix` | Message |
 |---|---|---|---|
-| `cli_older` | `running` is lower than `recorded` | `npm install -g ultimate-brain@<recorded>` | `This brain was last upgraded by <recorded>, and the installed version is <running>: run <fix>.` |
+| `cli_older` | `running` is lower than `recorded` | `npm install -g sentina-pcs@<recorded>` | `This brain was last upgraded by <recorded>, and the installed version is <running>: run <fix>.` |
 | `brain_older` | `running` is higher than `recorded`, or there is no lock | `brain upgrade` | `The installed version is <running>, and this brain was last upgraded by <recorded>: run brain upgrade.` (`and this brain was never upgraded by it` with no lock) |
 | `migration_open` | `open_migration` is set | `say "continue Notion migration <NNNN>"` | `Notion migration <NNNN> stopped halfway: say "continue Notion migration <NNNN>", or "undo" it.` |
-| `space_newer` | `template` is higher than `newest_migration` | with an `applied` record of that migration: `say "undo Notion migration <NNNN>"`; else `npm install -g ultimate-brain@latest` | `Your Notion space has migration <template>, and this version knows them up to <newest_migration>: <fix>.` |
+| `space_newer` | `template` is higher than `newest_migration` | with an `applied` record of that migration: `say "undo Notion migration <NNNN>"`; else `npm install -g sentina-pcs@latest` | `Your Notion space has migration <template>, and this version knows them up to <newest_migration>: <fix>.` |
 | `space_older` | `template` is lower than `newest_migration` | `say "apply the Notion migrations"` | `Your Notion space is <n> migrations behind: say "apply the Notion migrations".` (`1 migration`) |
 | `ok` | none of these | `null` | — |
 
 - A `template` that is absent is unknown: the last two space states are skipped, never guessed. So is a package folder that can't be read. A record in `_migrations/` that can't be read counts as open.
 - With the program run from a source checkout, which can't upgrade a brain (`UNRELEASED_BUILD`), the first two rows are skipped.
-- **A copy the install script made** (0.25.0) gives the script's own update line in place of `npm install -g ultimate-brain@…` ([install.md](../install.md) §8).
+- **A copy the install script made** (0.25.0) gives the script's own update line in place of `npm install -g sentina-pcs@…` ([install.md](../install.md) §8).
 - The order is the order to fix them in: the program first, then the brain, then Notion. After a fix, the next `status` names what is left.
 - **In `attention.warnings`,** two keys: `migration-open` for `migration_open`, **never** acknowledgeable (a half-changed space); and `version-mismatch` for the other four, acknowledgeable, with `state`, `running`, `recorded`, `template` and `newest_migration` as its facts. `version-mismatch` is left out while `skills-invalid` stands, whose message already names the fix.
 - The version is **compared, not installed:** `status` changes nothing, and the agent runs a fix only on your yes.
 
 `product.install` (0.25.0, always present) is the one line that puts a version of the program on this computer, with `<version>` for the reader to fill in (`latest`, or a number): the install script's own on a copy it installed, npm's otherwise ([install.md](../install.md) §8). The skills and the rules name this field, so that no text of theirs holds a line that is wrong for the other kind.
 
-`product.path` (always present) is the absolute, symlink-resolved folder of the installed `ultimate-brain` package that is running: the folder holding its `package.json`, or the product repo's root when the CLI runs from source. The Notion build files ship under it, so a skill or a message names them as `<product.path>/<file>`: `notion/CHECKLIST.md`, `notion/prompts/`, `notion/modules/`, `notion/migrations/`, the other `notion/*.md` guides, and `docs/notion-space-design.md`. So does the offline check of a Skills database's pages against those files, `scripts/skills-pages-check.mjs`, the only script that ships (CC-422): `node "<product.path>/scripts/skills-pages-check.mjs" <pages.json>`.
+`product.path` (always present) is the absolute, symlink-resolved folder of the installed `sentina-pcs` package that is running: the folder holding its `package.json`, or the product repo's root when the CLI runs from source. The Notion build files ship under it, so a skill or a message names them as `<product.path>/<file>`: `notion/CHECKLIST.md`, `notion/prompts/`, `notion/modules/`, `notion/migrations/`, the other `notion/*.md` guides, and `docs/notion-space-design.md`. So does the offline check of a Skills database's pages against those files, `scripts/skills-pages-check.mjs`, the only script that ships (CC-422): `node "<product.path>/scripts/skills-pages-check.mjs" <pages.json>`.
 
 **Setup (0078, [setup.md](../setup.md) §5).** `setup` (always present) is computed offline: no network call, Git read only through `git config` and `git remote get-url origin` in the brain folder (`branch`, below, reads Git through its own commands).
 - `checks`: the six offline checks of setup.md §5 (`git_identity`, `remote`, `databases`, `drop_folder`, `language`, `owner_person`), each `true` or `false`.

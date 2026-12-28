@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { installLine } from "../src/lib/install-line.ts";
+import { OLD_PACKAGE, OLD_PRODUCT, PACKAGE, PRODUCT } from "../src/lib/product-name.ts";
 import * as words from "../src/text/words.ts";
 import { packageNamedIn } from "./area-name.ts";
 
@@ -131,9 +132,21 @@ test("nobody is told to install with npm, except where the page says it is for a
   for (const path of [...GUIDES, `${HOWTO}/everyday-guide.md`, `${HOWTO}/es/everyday-guide.md`]) assert.doesNotMatch(await read(path), /npm install/, path);
   const setup = (await read(SETUP)).split("\n");
   for (const [i, line] of setup.entries()) {
-    if (!line.includes(`npm install -g ${packageNamedIn(SETUP)}`)) continue;
+    if (!line.includes(`npm install -g ${packageNamedIn(SETUP)}`) || setup[i - 1] === `npm uninstall -g ${OLD_PACKAGE}`) continue;
     assert.match(line, /Installed with npm|Before 0\.25\.0 the way was/, `${SETUP}:${i + 1}`);
   }
+});
+
+test("the setup page names the old product once, and gives the lines of the move, their repair and the way back", async () => {
+  const setup = await read(SETUP);
+  assert.equal(setup.split(`${PRODUCT} (formerly ${OLD_PRODUCT})`).length, 2);
+  const part = section(setup, "### The new name");
+  assert.ok(part.includes(`\n\`\`\`sh\nnpm uninstall -g ${OLD_PACKAGE}\nnpm install -g ${PACKAGE}\nbrain upgrade\n\`\`\`\n`));
+  for (const seen of ["SKILLS_INCOMPATIBLE", "ETARGET", "EEXIST", "PACKAGE_MOVED"]) assert.match(part, new RegExp(`^\\| \`${seen}\``, "m"));
+  assert.ok((await read("scripts/old-package/brain.js")).includes("PACKAGE_MOVED"));
+  assert.doesNotMatch(setup, /--force/);
+  const [out, back] = installLine("0.24.0", {}).split("\n");
+  assert.ok(section(setup, "## Going back to an earlier version").includes(`run \`${out}\`, and then, for example, \`${back}\``));
 });
 
 test("MarkItDown is installed for files only, as the script does", async () => {

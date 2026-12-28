@@ -1,6 +1,6 @@
 # Product design principles
 
-Adopted by [0104](../decisions/0104-product-design-principles.md); §8 added by [0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md); §3's last paragraph by [0134](../decisions/0134-the-databases-you-keep-known-placed-under-an-area-and-read-when-the-brain-can-reach-them.md). Apply these principles when ideating, planning, designing, developing, reviewing and releasing Ultimate Brain features. They guide trade-offs within the existing trust rules and accepted roadmap.
+Adopted by [0104](../decisions/0104-product-design-principles.md); §8 added by [0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md); §3's last paragraph by [0134](../decisions/0134-the-databases-you-keep-known-placed-under-an-area-and-read-when-the-brain-can-reach-them.md). Apply these principles when ideating, planning, designing, developing, reviewing and releasing Sentina PCS features. They guide trade-offs within the existing trust rules and accepted roadmap.
 
 ## 1. Simple over complicated
 

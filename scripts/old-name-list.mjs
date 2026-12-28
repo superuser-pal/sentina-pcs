@@ -10,10 +10,10 @@ export const AREAS = [
   { name: "record", task: "none", paths: ["decisions/", "build/", "synthesis/", "reviews/", "sources/", "CHANGELOG.md"] },
 ];
 
-export const FINISHED = ["program"];
+export const FINISHED = ["program", "guides"];
 
 const ADDRESSES = [
-  { id: "repository-link", value: "repository", text: /(?:github\.com(?:\\)?[/:](?:[^\s/]+|\[\^\/\\s\]\+)\/|(?:superuser-pal|<owner>|example)\/)ultimate-brain(?!-skills)/g, reason: "the product's repository; GitHub sends an old link on while nobody takes the old name" },
+  { id: "repository-link", value: "repository", text: /(?:github(?:\\)?\.com(?:\\)?[/:](?:[^\s/]+|\[\^\/(?:\\s)?\]\+)\/|(?:superuser-pal|<owner>|example)\/)ultimate-brain(?!-skills)/g, reason: "the product's repository; GitHub sends an old link on while nobody takes the old name" },
   { id: "skills-repository", value: "skills_repository", text: /ultimate-brain-skills/g, reason: "the skills' public repository, its files and its releases" },
 ];
 const hasOldName = (names, value) => names[value].includes("ultimate-brain");
@@ -46,9 +46,11 @@ export const STAYS = [
   { id: "old-product", text: /OLD_PRODUCT = staysEnglish\("Ultimate Brain"\)/g, reason: "the old name, for the two texts that still meet it: the top page of a space that kept its title, and a report's title in a skill of before 0.25.0", readBy: ["src/lib/product-name.ts"] },
   { id: "old-block", text: /"## Ultimate Brain"/g, files: ["eval/memory-0.12/make-brain.mjs"], reason: "the block that 0.12 wrote in a linked repo, which the skills still have to accept" },
   { id: "move-test", files: ["scripts/package-move.mjs"], reason: "the test of the move from the old package: it installs both, and keeps a line a user wrote with the old name" },
-  { id: "move-lines", text: /npm uninstall -g ultimate-brain(?=\s+npm install -g)/g, files: ["docs/setup.md"], from: "CC-621", reason: "the first of the lines that move an installed product: it takes the old package out" },
+  { id: "move-lines", text: /npm uninstall -g ultimate-brain(?=\s+npm install -g)/g, files: ["docs/setup.md"], reason: "the first of the lines that move an installed product: it takes the old package out" },
+  { id: "last-version-steps", text: /npm (?:deprecate|view) ultimate-brain(?= )/g, files: ["docs/releasing.md"], reason: "the steps that publish the old package's last version and its notice" },
+  { id: "old-top-page", text: /"Ultimate Brain" in one from before 0\.25\.0/g, reason: "the title of a Notion space's top page that nobody changed: a person looks for the page by the name it has" },
   { id: "last-old-version", files: ["scripts/old-package/"], reason: "the last version of the old package, which says where to go" },
-  { id: "formerly", text: /(?:formerly|antes) Ultimate Brain/g, files: ["docs/setup.md"], from: "CC-621", reason: "said once, for a person who already has a brain" },
+  { id: "formerly", text: /(?:formerly|antes) Ultimate Brain/g, files: ["docs/setup.md"], reason: "said once, for a person who already has a brain" },
   { id: "retired-plugin", text: /ultimate-brain@ultimate-brain|"extraKnownMarketplaces", "ultimate-brain"|kind: "plugin", name: "ultimate-brain"|the key `ultimate-brain` from|name` `ultimate-brain` \| `skill-competing`|(?:the retired |el plugin )`?ultimate-brain`?(?: plugin|, ya)/g, reason: "the ids of the plugin of before 0.2.3, which an upgrade takes out of old settings", readBy: ["src/lib/agent-settings.ts", "src/lib/skills-competing.ts"] },
   { id: "snapshot-name", text: /ultimate-brain-skills(?= (?:\d|\{|<version>))|"name": ?"ultimate-brain(?:-skills)?"|name: "ultimate-brain-skills" \| "ultimate-brain"|name: "ultimate-brain(?:-skills)?"|name === "ultimate-brain-skills"|name, "ultimate-brain-skills"|SNAPSHOT_NAME = "ultimate-brain-skills"|"const": "ultimate-brain-skills"|"enum": \[\s*"ultimate-brain-skills",\s*"ultimate-brain"|"skills", "ultimate-brain-skills"/g, except: ["package.json", "package-lock.json", "src/mcp/protocol.ts"], reason: "the name of the set of skills, written in each brain's skills.lock.json and checked by the schema: the same words as the skills' repository, which changes", readBy: ["src/lib/skills-snapshot.ts", "src/lib/problem-report.ts", "scripts/skills-snapshot.mjs", "spec/schemas/skills-snapshot.schema.json"] },
   { id: "snapshot-name-in-its-contract", text: /`ultimate-brain(?:-skills)?`|snapshot name `ultimate-brain`|pinned to `ultimate-brain <version>|`ultimate-brain 0\.9|name ultimate-brain`|not ultimate-brain-skills|npmjs\.com\/package\/ultimate-brain/g, files: ["spec/skills-delivery.md"], reason: "the same name, in the contract of the skills and of how brains came to it" },

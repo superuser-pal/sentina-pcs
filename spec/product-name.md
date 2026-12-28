@@ -50,7 +50,7 @@ The list, with the reason and the code that reads each one, is `STAYS` in [scrip
 1. **The package's own check.** `src/lib/skills.ts` finds the installed package by its name in `package.json`. The two change together, or no command works.
 2. **The heading `## Ultimate Brain` in a linked repo's block.** The program writes the new heading, and an upgrade changes the old one between the markers. A repo that isn't upgraded yet keeps the old heading, so the skills accept both.
 3. **The title of a problem report.** The program compares it with a text in the `brain-setup` skill. It accepts both titles, because the two arrive in different pull requests.
-4. **The names Notion pages have.** A space that said no to the migration keeps the old page name. Whatever looks for a page by its name accepts both.
+4. **The names Notion pages have.** A space that said no to the migration keeps the old page name. Whatever looks for a page by its name accepts both, and a text that sends a person to the top page gives both names.
 
 ## 5. The package's name depends on the version
 
@@ -116,7 +116,7 @@ brain upgrade
 
 `brain upgrade` changes no file in a brain that is already on that version; it brings this computer's hook up to date. `npm install -g {package}` alone stops with `EEXIST` while the old package is there, so the hook's own "Fix it" line isn't enough on such a computer.
 
-Because of the `ETARGET` row, the lines are also where that person looks next: the notice npm shows for the old package, `docs/setup.md` under SKILLS_INCOMPATIBLE and `ETARGET`, and each release's page from 0.25.0 to 1.0.0.
+Because of the `ETARGET` row, the lines are also where that person looks next: the notice npm shows for the old package, [the setup page](../docs/setup.md#the-new-name), which names SKILLS_INCOMPATIBLE and `ETARGET`, and each release's page from 0.25.0 to 1.0.0.
 
 ### 6.4 What the program must do
 

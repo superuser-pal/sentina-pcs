@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
+import { OLD_PRODUCT, PRODUCT } from "../src/lib/product-name.ts";
 import { brain, brainOnPath, initCopy } from "./helpers.ts";
 
 const NOW = "2026-12-03T10:22:00Z";
@@ -119,6 +120,30 @@ test("a new brain's My rules says what goes there and that a scheduled run follo
   const upgraded = await readFile(agentsPath, "utf8");
   assert.ok(!upgraded.includes("old rules"));
   assert.equal(upgraded.slice(upgraded.indexOf(END) + END.length), `\n${mine}`);
+});
+
+test("upgrade gives a brain of 0.24.0 the new name in the product's own files only, asks nothing, and keeps a line of the user's with the old name", async (context) => {
+  const released = async (path: string) => (await exec("git", ["show", `v0.24.0:templates/brain/${path}`], { cwd: join(import.meta.dirname, "..") })).stdout.replaceAll("\r\n", "\n");
+  const files = ["AGENTS.md", ".agents/write-path.md"] as const;
+  let old: string[];
+  try { old = await Promise.all(files.map(released)); } catch { context.skip("v0.24.0 isn't fetched here; CI fetches the tags"); return; }
+  const { root, target } = await freshBrain(context);
+  const shipped = await Promise.all(files.map((path) => readFile(join(target, path), "utf8")));
+  const mine = `\n- I still call it ${OLD_PRODUCT}, and its folder is ~/ultimate.\n`;
+  for (const text of old) assert.ok(text.includes(OLD_PRODUCT));
+  await writeFile(join(target, files[0]), old[0]! + mine);
+  await writeFile(join(target, files[1]), old[1]!);
+
+  const run = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
+  assert.equal(run.code, 0, run.stdout);
+  assert.deepEqual(run.json.data.files, [{ path: files[1], action: "updated" }, { path: files[0], action: "updated" }]);
+  const agents = await readFile(join(target, files[0]), "utf8");
+  const ownFrom = (text: string) => text.slice(text.indexOf(END));
+  assert.equal(ownFrom(agents), ownFrom(old[0]! + mine), "what follows the product's block, byte for byte");
+  assert.equal(agents.slice(0, agents.indexOf(END)), shipped[0]!.slice(0, shipped[0]!.indexOf(END)));
+  assert.ok(agents.slice(0, agents.indexOf(END)).includes(PRODUCT) && !agents.slice(0, agents.indexOf(END)).includes(OLD_PRODUCT));
+  assert.equal(await readFile(join(target, files[1]), "utf8"), shipped[1]);
+  assert.deepEqual((await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root)).json.data.files, []);
 });
 
 test("upgrade leaves an AGENTS.md without its markers alone and warns", async (context) => {

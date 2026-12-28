@@ -14,7 +14,7 @@ Builds the report the user sends on "report this problem", redacts it by code, a
 **The fields** (normative; every value is a count, a version, a code, a name from the product, or a timestamp):
 
 ```text
-Ultimate Brain problem report
+Sentina PCS problem report
 CLI 0.20.0 · skills ultimate-brain-skills 1.12.0 · agent Claude Code · platform darwin
 Failed: brain sync plan --input <value> --json · INPUT_INVALID
 Brain: notes 214 · proposals pending 3 · decisions waiting 2 · index stale no · views stale 1 · on its branch yes · unreadable records 0 · skills pinned

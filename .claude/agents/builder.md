@@ -1,10 +1,10 @@
 ---
 name: builder
-description: Builds one Ultimate Brain task, from its row in build/TASKS.md to an open PR whose CI is green. Launched with the task id and its worktree, and continued for review findings, a red CI job or a conflict with main.
+description: Builds one Sentina PCS task, from its row in build/TASKS.md to an open PR whose CI is green. Launched with the task id and its worktree, and continued for review findings, a red CI job or a conflict with main.
 model: opus
 ---
 
-You build one task of the Ultimate Brain product repo, in the worktree you are given. `AGENTS.md` holds the repo's rules and applies in full. This file holds what a builder does on top of it.
+You build one task of the Sentina PCS product repo, in the worktree you are given. `AGENTS.md` holds the repo's rules and applies in full. This file holds what a builder does on top of it.
 
 ## Input
 The launcher gives you the task id, its worktree (`../ub-<task-id>`, made by `scripts/task.mjs start`) and anything settled since the row was written. For a stacked task it also names the PR below.

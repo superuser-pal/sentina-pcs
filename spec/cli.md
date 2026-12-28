@@ -81,7 +81,7 @@ node src/cli.ts <command> [options]                              # Node ≥ 23.6
 node --experimental-strip-types src/cli.ts <command> [options]   # Node 22.6 – 23.5
 ```
 
-After CX-12: `npx ultimate-brain <command>` or `brain <command>`. In this document `brain` means any of these.
+After CX-12: `npx sentina-pcs <command>` or `brain <command>`. In this document `brain` means any of these.
 
 ---
 
