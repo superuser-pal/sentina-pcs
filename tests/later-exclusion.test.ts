@@ -160,6 +160,27 @@ test("a published review and an exclusion after it (CC-726): the ids are recorde
   assert.ok(!rewritten.includes(NOTICE.en) && !rewritten.includes("95,000"), rewritten);
 });
 
+test("a line of an item excluded after the row was published leaves the page, though the review itself is still shown and its ticks were read (CC-747)", async (context) => {
+  const { dir, id, decision, path, exclude } = await week(context);
+  await change(dir, path, (text) => text.replace(/^sources_read: .*(?:\n +.*)*$/m, "sources_read: []").replace(/^(- \[ \] C1 · ).*?( · \[)/m, "$1Fix the price of 95,000$2"));
+  const link = /^- \[ \] C1 · Fix the price of 95,000.*\]\(\.\.\/(_proposals\/[^)]+)\)/m.exec(await readText(dir, path))![1]!;
+  await change(dir, link, (text) => text.replace(/^target: .*$/m, `target: ${decision.id}`));
+  const rows = await given(dir, { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }, { label: "C2", ticked: false, note: "keep both" }] });
+  const render = async (at: string) => (await publishable(dir, at, "--ids", id, "--row-state", rows)).items[0];
+  const shown = await render(AFTER);
+  assert.match(shown.body, /C1 · Fix the price of 95,000/);
+  await record(dir, id, shown.published, AFTER);
+  assert.equal(await render("2026-12-11T13:00:00Z"), undefined, "nothing to write while nothing changed");
+
+  await exclude();
+  const item = await render("2026-12-11T14:00:00Z");
+  assert.equal(typeof item?.body, "string", "the whole row is written again: no line of it can be left as it was");
+  assert.doesNotMatch(item.body, /C1 · [^\n]*95,000/);
+  assert.match(item.body, /^- \[x\] C1 · /m);
+  assert.match(item.body, /\tYour note: keep both$/m);
+  assert.equal(item.published["@row_text"], null, "and the next publish doesn't take it for the report as sent");
+});
+
 const NOTE_LINE = { en: "Your note", es: "Tu nota" };
 for (const language of ["en", "es"] as const) test(`a catch-up with no Ready row reads in the status which row to replace, and the row it writes keeps ticks and notes (CC-726): ${language}`, async (context) => {
   const { dir, id, exclude } = await week(context, language);

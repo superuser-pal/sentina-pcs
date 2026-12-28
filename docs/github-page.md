@@ -70,12 +70,13 @@ Every picture and the demo hold **invented data only**: the brain of Sam Rivera 
 
 ## How many people reached their first answer
 
-Success is a brain that reaches its first answer, counted only from the setup reports people agree to send (0163 §2). Each is a public issue with the label `beta-setup`, and its last step, "an answer you use", says `done`:
+Success is a brain that reaches its first answer, counted only from the setup reports people agree to send (0163 §2). Each is a public issue whose text holds the report's first line, "Sentina PCS setup report", and its last step, "an answer you use", says `done`:
 
 ```sh
-gh issue list --label beta-setup --state all --limit 1000 --json author,body --jq '[.[] | select(.body | split("\n") | any(test("^6 an answer you use: (failed.*, then )?done"))) | .author.login] | unique | length'
+gh issue list --state all --limit 1000 --json author,body --jq '[.[] | select(.body | split("\n") | any(test("^Sentina PCS setup report")) and any(test("^6 an answer you use: (failed.*, then )?done"))) | .author.login] | unique | length'
 ```
 
+- **No label is used:** GitHub drops the one a person without write access sets ([read on 2026-12-28](https://docs.github.com/en/rest/issues/issues#create-an-issue)).
 - **It counts people, not reports:** someone who sends two counts once.
 - **It is the least there can be.** Whoever says no to the report isn't in it, and nothing else is sent. A report from before 0.25.0 has no such line.
-- **Beside it,** the number of people who sent any setup report (the same line without the `select`), so that the two are read together. Stars and the waitlist come second.
+- **Beside it,** the number of people who sent any setup report (the same line without ` and any(…)`), so that the two are read together. Stars and the waitlist come second.

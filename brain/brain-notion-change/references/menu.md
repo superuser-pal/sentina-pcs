@@ -6,7 +6,7 @@ It needs Notion's **hosted connection** (its tools are `notion-fetch`, `notion-c
 
 ## Three rules
 
-1. **Never delete a row, a Space or the database.** The row is the page, and the database holds them all. Hide instead. Asked to delete one, say that, and offer to hide it; the user deletes it in Notion if they still want to. The one exception is undoing a Space you made on request, which has its own steps.
+1. **Never delete a row, a Space or the database.** The row is the page, and the database holds them all. Hide instead. Asked to delete one, say that, and offer to hide it; the user deletes it in Notion if they still want to. The one exception is undoing a Space you made on request, by the steps of [new-space.md](new-space.md), "Undo".
 2. **Never confirm a call that would delete content.** When Notion answers "This operation would delete … child page(s), database(s)", stop: never send `allow_deleting_content` or `erase_content`. Read the page again and send the whole text, with every tag it had.
 3. **Always read back.** Moving a view into a box is not documented by Notion, so it may stop working on any day.
 

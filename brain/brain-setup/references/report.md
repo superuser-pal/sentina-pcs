@@ -33,8 +33,8 @@ schedule: weekly review Mon 08:00 · catch-up 07:30 · Claude Code
 
 The product repository is the one named by the `repository` field of `<product.path>/package.json` (a string, or an object with a `url`; take its GitHub `owner/name`).
 
-- **`settings.gh` `on`:** `gh issue create --repo <owner/name> --label beta-setup --title "Setup report: <CLI version>, <agent>" --body-file <a temporary file holding the report>`. Give the user the issue's link. A failure (no network, the label missing): give the text and the link below instead.
-- **`gh` off, or no `repository` field:** give the text, ready to copy, and the new-issue link `https://github.com/<owner/name>/issues/new?labels=beta-setup` (with no `repository` field, only the text, and say the report can be sent to whoever invited them).
+- **`settings.gh` `on`:** `gh issue create --repo <owner/name> --title "Setup report: <CLI version>, <agent>" --body-file <a temporary file holding the report>`. Give the user the issue's link. A failure (no network, no access): give the text and the link below instead.
+- **`gh` off, or no `repository` field:** give the text, ready to copy, and the new-issue link `https://github.com/<owner/name>/issues/new?title=Setup%20report` (with no `repository` field, only the text, and say the report can be sent to whoever invited them).
 - **No:** nothing is sent.
 
 **The answer** is kept once setup is finished, and only then: `step=finished result=done report=sent` or `report=declined`, commit `setup: report`. `setup.report` set means that it was answered: never offer it again. A report shown before that writes no line.

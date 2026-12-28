@@ -245,8 +245,8 @@
         },
         {
           "path": "references/ledger.md",
-          "sha256": "74de7009b711049becf269b814741b48a716a9b2feecea848977377d99ac002b",
-          "bytes": 7806
+          "sha256": "741e6975d0edb69dda3b658f72144ba04ec2ba7163a78aa65209e70ed40da504",
+          "bytes": 7900
         },
         {
           "path": "references/minutes.md",
@@ -313,13 +313,13 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "8301a120a09e617c7ca305f2dd18d5eb0d03b4dff18e13a3070414888d766425",
-          "bytes": 12573
+          "sha256": "364c8445d872c889fb9df5994dd7a50b4ca5d621c227499a231fc48e2762058d",
+          "bytes": 12796
         },
         {
           "path": "references/menu.md",
-          "sha256": "01c25966c93072d0564b005631efcb2e28b99ae9c5a04f13b252f6e9f8c62c67",
-          "bytes": 8237
+          "sha256": "fc790d3c24673a4eed3839a2239f2c547c7a4d68b39f542129d77f83a167737a",
+          "bytes": 8266
         },
         {
           "path": "references/migration-record.md",
@@ -514,8 +514,8 @@
         },
         {
           "path": "references/report.md",
-          "sha256": "391414b5059b751e2e1cd46dda9c32cd87132a8a56a288496e98d1a95475aa80",
-          "bytes": 6800
+          "sha256": "ca2ac4366d7993421d6852359b811ac42f13ae3fc79db11e1b592abdd4becb66",
+          "bytes": 6776
         },
         {
           "path": "references/settings.md",
@@ -537,13 +537,13 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7e945ef7beec853e41ba58e4e9f6359cf331e6f5ec5dfef8a76106335827a72e",
-          "bytes": 16800
+          "sha256": "f0aa8bf6d594c7ed8f323d1755a8e0dc10cef2bacbca9103b8f125e5be221cfc",
+          "bytes": 16875
         },
         {
           "path": "references/accepted-wording.md",
-          "sha256": "6e506247ee3dd0e59b027efa156e2f220b89b71af84d60d7ba645e4990a6fa68",
-          "bytes": 18188
+          "sha256": "e31a4e6edc35ac595c98cbfad253568dd40023748bea6876e5549b5abcff3fa7",
+          "bytes": 18369
         },
         {
           "path": "references/by-hand.md",
@@ -611,8 +611,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "09b2569ce67b4085db980b80158cdaaab17d860fae2a5968b888f7899d24cf5d",
-          "bytes": 24882
+          "sha256": "522217c786f87e2a90eeaea26d68dbce2055281b357c50ae9664d6e783a0b812",
+          "bytes": 25137
         },
         {
           "path": "references/additions.md",
@@ -651,8 +651,8 @@
         },
         {
           "path": "references/row.md",
-          "sha256": "8965a8d43825847f4a0641581d2a19cb40e75edec30d15feb3a5ad6544e6ad71",
-          "bytes": 5083
+          "sha256": "fea5acb61cf08dedda4611c9d1274a4d04fdb6794ae299fa3d365b3f541be9bb",
+          "bytes": 5247
         },
         {
           "path": "references/schedule.md",

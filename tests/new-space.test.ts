@@ -38,6 +38,16 @@ test("the proposal the skill shows is short, and holds the name, the section, th
   for (const part of ["**Courses**", "My pages", "**Projects**", "**Tasks**", "**By hand:**", "**Undo:**", "Shall I make it?"]) assert.ok(proposal.includes(part), part);
 });
 
+test("the check of a space looks for the menu's database by its own place, and says nothing when there is none (CC-747)", async () => {
+  const step = /^1\. \*\*Find the databases\*\*.+$/m.exec(await read("brain/brain-notion-change/SKILL.md"))![0];
+  assert.match(step, /look for Spaces as \[references\/menu\.md\]\(references\/menu\.md\), "Find it", says\. Found: it goes in the snapshot like the others\. Not there: say nothing, the menu is optional\./);
+  assert.match(await read("brain/brain-notion-change/references/menu.md"), /^#+ Find it/m);
+  const config = { modules: { domains: false, orgs: true, documents: true, reports: true, tasks: false, planning: true, factories: false }, notion: { databases: {} } };
+  assert.deepEqual(checkNotionSpace({ format: 1, databases: [] } as never, config).drift, []);
+  const broken = { title: "Spaces", properties: [{ name: "Name", type: "title" }, { name: "Section", type: "select", options: ["Work", "Brain", "My pages"] }, { name: "Order", type: "number" }] };
+  assert.notDeepEqual(checkNotionSpace({ format: 1, databases: [broken] } as never, config).drift, [], "a menu that lost its properties is named");
+});
+
 test("the skill starts on the request in both languages and sends it to the steps, which start from the menu's", async () => {
   const skill = await read("brain/brain-notion-change/SKILL.md");
   const description = /^description: (.+)$/m.exec(skill)![1]!;

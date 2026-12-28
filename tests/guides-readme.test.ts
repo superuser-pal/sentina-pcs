@@ -14,6 +14,8 @@ const { productNames, promptFor, readTexts } = await import(new URL("../scripts/
   readTexts: () => Record<"en" | "es", Record<string, string>>;
 };
 
+const { noticeVersion, READMES: NOTICED } = await import(new URL("../scripts/readme-notice.mjs", import.meta.url).href) as { noticeVersion: (text: string) => string | undefined; READMES: string[] };
+
 const PAGE = "docs/github-page.md";
 const READMES = [
   { language: "en", path: "README.md", start: "## Start here", data: "## What happens to your data", technical: "## For technical people" },
@@ -49,6 +51,19 @@ test("each README opens with the product's name and its first line, and says the
   assert.ok(en.includes(`\n${name} is your personal context system. It keeps what you know in your brain.\n`));
   assert.ok(es.includes(`\n${name} es tu sistema de contexto personal. `));
   for (const text of [en, es]) assert.doesNotMatch(text.replaceAll(/ultimate-brain/g, ""), OLD_NAME);
+});
+
+test("a notice of a version that isn't published is in both READMEs or in none, and goes when the version is out (CC-747)", async () => {
+  assert.deepEqual(NOTICED, READMES.map(({ path }) => path));
+  const texts = await Promise.all(NOTICED.map(read));
+  const [named, other] = texts.map(noticeVersion);
+  assert.equal(named, other);
+  if (named === undefined) return texts.forEach((text) => assert.doesNotMatch(text, /isn't published yet|todavía no está publicada/));
+  const numbers = (version: string) => version.split("-")[0]!.split(".").map(Number) as [number, number, number];
+  const held = (JSON.parse(await read("package.json")) as { version: string }).version;
+  const [a, b] = [numbers(held), numbers(named)];
+  const distance = a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+  assert.ok(distance < 0 || (distance === 0 && held.includes("-")), `${held} is published: take the notice of ${named} out of both READMEs`);
 });
 
 test("the text to paste is whole, as the install builds it for a released version, and the ready message is the script's", async () => {
@@ -182,10 +197,12 @@ test("GitHub's description and topics fit its limits, and the release page's ope
 
 test("a first answer is counted from the line the setup report has for it", async () => {
   const page = await read(PAGE);
-  const line = new RegExp(/any\(test\("([^"]+)"\)\)/.exec(page)![1]!);
+  const line = new RegExp(/and any\(test\("([^"]+)"\)\)/.exec(page)![1]!);
+  const first = new RegExp(/split\("\\n"\) \| any\(test\("([^"]+)"\)\) and/.exec(page)![1]!);
   const report = await read("brain/brain-setup/references/report.md");
   assert.ok(report.split("\n").some((each) => line.test(each)), "the skill's own example");
-  assert.ok(report.includes("--label beta-setup") && page.includes("--label beta-setup"));
+  assert.ok(report.split("\n").some((each) => first.test(each)), "the report's own first line");
+  for (const text of [report, page, await read("spec/setup.md")]) assert.doesNotMatch(text, /--label|labels=/, "GitHub drops the label of a person without write access (CC-747)");
   assert.ok(line.test("6 an answer you use: failed once (answer-not-used), then done (cited pass · used said)"));
   for (const no of ["6 an answer you use: failed (no-cited-answer)", "6 an answer you use: not reached", "5 one project: done (taken 3)"]) assert.ok(!line.test(no), no);
 });

@@ -378,6 +378,27 @@ test("the skills move a listed file by its id, and quote every path that goes in
   for (const name of ["choosing.md", "desktop.md", "minutes.md", "sources.md"]) assert.ok((await skill(name)).includes('[ledger.md](ledger.md), "A path in a command"'), name);
 });
 
+test("a name the skill lets into a command reaches brain whole through PowerShell 5.1 and cmd.exe, and each sign it refuses would not (CC-747)", async () => {
+  const ledger = await readFile(join(import.meta.dirname, "..", "brain/brain-ingest/references/ledger.md"), "utf8");
+  const refused = [.../^- on Windows, with (.+) in it: in no command/m.exec(ledger)![1]!.matchAll(/`(.)`/g)].map(([, sign]) => sign!);
+  assert.deepEqual(refused, ["&", "^", "%"]);
+  const powershell = (path: string) => (/\s/.test(path) ? `"${path}"` : path);
+  const cmd = (line: string): string[] => {
+    const commands = [""];
+    let quoted = false;
+    for (const sign of line.replace(/%[^%]+%/g, "")) {
+      if (sign === '"') quoted = !quoted;
+      if (sign === "&" && !quoted) commands.push("");
+      else if (sign !== "^" || quoted) commands[commands.length - 1] += sign;
+    }
+    return commands;
+  };
+  const arrives = (path: string) => { const line = powershell(path); const got = cmd(line); return got.length === 1 && got[0] === line; };
+  const names = ["C:/in/plan.pdf", "C:/in/final plan (2).pdf", "C:/in/a,b;c=d.pdf", "C:/in/Lena's plan.pdf", "C:/in/R&D.pdf", "C:/in/a^b.pdf", "C:/in/%TEMP%.pdf", "C:/in/my %TEMP% file.pdf"];
+  for (const name of names) if (!refused.some((sign) => name.includes(sign))) assert.ok(arrives(name), name);
+  for (const sign of refused) assert.ok(names.some((name) => name.includes(sign) && !arrives(name)), sign);
+});
+
 test("brain inputs move takes one file", async (context) => {
   const world = await newWorld(context);
   for (const args of [[], [""], ["a.pdf", "b.pdf"]]) assert.equal((await cli(world, ["inputs", "move", ...args])).error.code, "USAGE");
