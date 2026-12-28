@@ -565,7 +565,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] The spec and `unattended.md` say that a row whose attachment the run can't get stays Ready, never Done, and that the report names the file.
 - [ ] The list offered to a scheduled run allows the command as it is, and still refuses `shasum` and `curl`. macOS and Windows alike.
 
-### CC-740 · The schedule's self-test and a document's digest speak the brain's language · `in progress`
+### CC-740 · The schedule's self-test and a document's digest speak the brain's language · `done` (#915)
 **Release:** 0.25.0
 **Changelog:** In a Spanish brain, "test my schedule" now asks for every line's sentence in Spanish, and the digest of a document in another language keeps no phrase of it: the units, the months and the numbers written in words are translated too. Names, quotes and the digits of a figure stay as they are.
 **Live-only:** `r-scheduled-catch-up` passes in Claude Code on 0.25.0's first candidate (#893, third box): the sentences of the schedule's test are all in Spanish, and the digest of the drop-folder document keeps none of its English words.
