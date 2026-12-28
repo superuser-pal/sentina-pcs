@@ -6,14 +6,19 @@ export const AREAS = [
   { name: "notion", task: "CC-622", paths: ["notion/", "docs/notion-space-design.md"] },
   { name: "skills", task: "CC-616", paths: ["brain/", ".agents/skills/", "skills-provenance/"] },
   { name: "readme", task: "CC-615", paths: ["README.md"] },
-  { name: "tests", task: "the task of the file each one tests", paths: ["tests/"] },
+  { name: "tests", task: "the task of the file each one tests", paths: ["tests/"], tasks: [
+    { task: "CC-621", paths: ["tests/factory-starter.test.ts", "tests/guides-0-20-0.test.ts", "tests/guides-0-25-0.test.ts", "tests/repo-kit.test.ts"] },
+    { task: "CC-622", paths: ["tests/notion-brain-assistant-es.test.ts", "tests/notion-brain-assistant-name.test.ts", "tests/notion-es-template.test.ts", "tests/notion-migration-0033.test.ts"] },
+    { task: "CC-616", paths: ["tests/guides-es.test.ts", "tests/setup-spanish.test.ts", "tests/setup-steps.test.ts", "tests/setup-told.test.ts"] },
+    { task: "CC-620", paths: ["tests/"] },
+  ] },
   { name: "record", task: "none", paths: ["decisions/", "build/", "synthesis/", "reviews/", "sources/", "CHANGELOG.md"] },
 ];
 
-export const FINISHED = ["program", "skills"];
+export const FINISHED = ["program", "guides", "skills"];
 
 const ADDRESSES = [
-  { id: "repository-link", value: "repository", text: /(?:github\.com(?:\\)?[/:](?:[^\s/]+|\[\^\/\\s\]\+)\/|(?:superuser-pal|<owner>|example)\/)ultimate-brain(?!-skills)/g, reason: "the product's repository; GitHub sends an old link on while nobody takes the old name" },
+  { id: "repository-link", value: "repository", text: /(?:github(?:\\)?\.com(?:\\)?[/:](?:[^\s/]+|\[\^\/(?:\\s)?\]\+)\/|(?:superuser-pal|<owner>|example)\/)ultimate-brain(?!-skills)/g, reason: "the product's repository; GitHub sends an old link on while nobody takes the old name" },
   { id: "skills-repository", value: "skills_repository", text: /ultimate-brain-skills/g, reason: "the skills' public repository, its files and its releases" },
 ];
 const hasOldName = (names, value) => names[value].includes("ultimate-brain");
@@ -46,16 +51,21 @@ export const STAYS = [
   { id: "old-product", text: /OLD_PRODUCT = staysEnglish\("Ultimate Brain"\)/g, reason: "the old name, for the two texts that still meet it: the top page of a space that kept its title, and a report's title in a skill of before 0.25.0", readBy: ["src/lib/product-name.ts"] },
   { id: "old-block", text: /"## Ultimate Brain"/g, files: ["eval/memory-0.12/make-brain.mjs"], reason: "the block that 0.12 wrote in a linked repo, which the skills still have to accept" },
   { id: "move-test", files: ["scripts/package-move.mjs"], reason: "the test of the move from the old package: it installs both, and keeps a line a user wrote with the old name" },
-  { id: "move-lines", text: /npm uninstall -g ultimate-brain(?=\s+npm install -g)/g, files: ["docs/setup.md"], from: "CC-621", reason: "the first of the lines that move an installed product: it takes the old package out" },
+  { id: "before-the-scripts", text: /BEFORE_THE_SCRIPTS = \{ first: "0\.25\.0", name: "ultimate-brain"|the package `ultimate-brain`, checked/g, files: ["scripts/build-installer.mjs", "spec/install.md"], reason: "the package the install script takes a version before 0.25.0 from (spec/install.md §8)" },
+  { id: "move-lines", text: /npm uninstall -g ultimate-brain(?=\s+npm install -g)/g, files: ["docs/setup.md"], reason: "the first of the lines that move an installed product: it takes the old package out" },
+  { id: "last-version-steps", text: /npm (?:deprecate|view) ultimate-brain(?= )/g, files: ["docs/releasing.md"], reason: "the steps that publish the old package's last version and its notice" },
+  { id: "old-top-page-in-a-guide", text: /"Ultimate Brain" (?:in one from before 0\.25\.0|or "Segundo Cerebro")/g, files: ["docs/setup.md", "spec/setup.md", "spec/cli/notion-token.md"], reason: "the title of a Notion space's top page that nobody changed: a person looks for the page by the name it has" },
   { id: "move-lines-of-a-skill", text: /npm uninstall -g ultimate-brain(?=`, then `npm install -g)|npm install -g ultimate-brain@<previous_cli>/g, files: ["brain/brain-setup/references/own-skills.md", ".agents/skills/brain-setup/references/own-skills.md"], reason: "the lines an agent gives a computer whose program is from before 0.25.0, or that goes back to one" },
   { id: "old-block-in-a-skill", text: /"Ultimate Brain"(?= before 0\.25\.0|\) block says)/g, files: ["brain/brain-query/", ".agents/skills/brain-query/"], reason: "the heading the block has in a linked repo that isn't upgraded: the skill takes both" },
   { id: "old-report-title", text: /`Ultimate Brain (?:problem|setup) report`/g, files: ["brain/brain-howto/references/problem-report.md", "brain/brain-setup/references/report.md", ".agents/skills/brain-howto/references/problem-report.md", ".agents/skills/brain-setup/references/report.md"], reason: "the title of a report from before 0.25.0, which is sent as it is" },
   { id: "old-top-page", text: /"Ultimate Brain"(?= or "Segundo Cerebro")|(?<=\| )Ultimate Brain(?= \(the top page of a duplicate from before 0\.25\.0\))/g, files: ["brain/brain-connect-notion/SKILL.md", "brain/brain-setup/references/notion.md", "brain/brain-setup/references/es.md", ".agents/skills/brain-connect-notion/SKILL.md", ".agents/skills/brain-setup/references/notion.md", ".agents/skills/brain-setup/references/es.md"], reason: "the title a space's top page keeps when the user said no to the migration" },
   { id: "last-old-version", files: ["scripts/old-package/"], reason: "the last version of the old package, which says where to go" },
-  { id: "formerly", text: /(?:formerly|antes) Ultimate Brain/g, files: ["docs/setup.md"], from: "CC-621", reason: "said once, for a person who already has a brain" },
+  { id: "formerly", text: /(?:formerly|antes) Ultimate Brain/g, files: ["docs/setup.md"], reason: "said once, for a person who already has a brain" },
   { id: "retired-plugin", text: /ultimate-brain@ultimate-brain|"extraKnownMarketplaces", "ultimate-brain"|kind: "plugin", name: "ultimate-brain"|the key `ultimate-brain` from|name` `ultimate-brain` \| `skill-competing`|(?:the retired |el plugin )`?ultimate-brain`?(?: plugin|, ya)/g, reason: "the ids of the plugin of before 0.2.3, which an upgrade takes out of old settings", readBy: ["src/lib/agent-settings.ts", "src/lib/skills-competing.ts"] },
   { id: "snapshot-name", text: /ultimate-brain-skills(?= (?:\d|\{|<version>))|"name": ?"ultimate-brain(?:-skills)?"|name: "ultimate-brain-skills" \| "ultimate-brain"|name: "ultimate-brain(?:-skills)?"|name === "ultimate-brain-skills"|name, "ultimate-brain-skills"|SNAPSHOT_NAME = "ultimate-brain-skills"|"const": "ultimate-brain-skills"|"enum": \[\s*"ultimate-brain-skills",\s*"ultimate-brain"|"skills", "ultimate-brain-skills"/g, except: ["package.json", "package-lock.json", "src/mcp/protocol.ts"], reason: "the name of the set of skills, written in each brain's skills.lock.json and checked by the schema: the same words as the skills' repository, which changes", readBy: ["src/lib/skills-snapshot.ts", "src/lib/problem-report.ts", "scripts/skills-snapshot.mjs", "spec/schemas/skills-snapshot.schema.json"] },
+  { id: "snapshot-file", text: /ultimate-brain-skills-(?:<(?:skills )?version>|\d[\w.-]*)\.tar\.gz/g, reason: "the file of a skills release, named after the set of skills and not after the repository: the skills' repository looks for it by this name and fails the release without it" },
   { id: "snapshot-name-in-its-contract", text: /`ultimate-brain(?:-skills)?`|snapshot name `ultimate-brain`|pinned to `ultimate-brain <version>|`ultimate-brain 0\.9|name ultimate-brain`|not ultimate-brain-skills|npmjs\.com\/package\/ultimate-brain/g, files: ["spec/skills-delivery.md"], reason: "the same name, in the contract of the skills and of how brains came to it" },
+  { id: "skills-pr-link", text: /\(ultimate-brain(?=\|[a-z-]+\)\/\(issues\|pull\))/g, files: ["spec/skills-delivery.md"], reason: "the product repository's name before its rename, which a PR of the skills' repository may still link" },
   { id: "snapshot-name-switch", text: /`ultimate-brain` → `ultimate-brain-skills`/g, files: ["spec/cli/upgrade.md"], reason: "the same name: a brain of before 0.9.2 changes from the first to the second" },
   { id: "made-up-example", text: /github\.com\/example\/ultimate-brain(?:-skills)?/g, reason: "a made-up repository in an example" },
   { id: "private-package", text: /ultimate-brain-eval-[a-z0-9-]+/g, reason: "the name of a test folder's own package, which is never published" },

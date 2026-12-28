@@ -146,7 +146,8 @@ export function restrictionOf(note: Note, context: Context, only?: ReadonlySet<s
     else if (ever.has(lineage)) required.add(lineage);
   };
   sources.forEach(addLineage);
-  const bodyLines = note.body.split(/\r?\n/).map((text) => ({ text, refs: [...text.matchAll(PASSAGE_REF)] }));
+  const cites = note.body.includes("#¶");
+  const bodyLines = note.body.split(/\r?\n/).map((text) => ({ text, refs: cites ? [...text.matchAll(PASSAGE_REF)] : [] }));
   for (const line of bodyLines) for (const ref of line.refs) addLineage(ref[1] ?? "");
 
   const timeline = Array.isArray(note.attributes.timeline) ? (note.attributes.timeline as Record<string, unknown>[]) : [];
@@ -462,10 +463,10 @@ export function withoutWithheldLinks<T extends Note>(note: T, context: Context):
     try { decoded = decodeURIComponent(decoded); } catch {}
     return withheld.has(posix.normalize(posix.join(folder, decoded)));
   };
-  const body = note.body
-    .replace(BODY_LINK, (link, _image: string, text: string, angled: string | undefined, bare: string | undefined) => names((angled ?? bare ?? "").trim()) ? text : link)
-    .replace(LINK_DEFINITION, (line, angled: string | undefined, bare: string | undefined) => names((angled ?? bare ?? "").trim()) ? " ".repeat(line.length) : line)
-    .replace(ANGLE_TARGET, (link, target: string) => names(target) ? "" : link);
+  let { body } = note;
+  if (body.includes("](")) body = body.replace(BODY_LINK, (link, _image: string, text: string, angled: string | undefined, bare: string | undefined) => names((angled ?? bare ?? "").trim()) ? text : link);
+  if (body.includes("]:")) body = body.replace(LINK_DEFINITION, (line, angled: string | undefined, bare: string | undefined) => names((angled ?? bare ?? "").trim()) ? " ".repeat(line.length) : line);
+  if (body.includes("<")) body = body.replace(ANGLE_TARGET, (link, target: string) => names(target) ? "" : link);
   return body === note.body ? note : { ...note, body };
 }
 

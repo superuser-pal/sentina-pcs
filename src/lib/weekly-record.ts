@@ -54,6 +54,7 @@ export function recordProblems(input: RecordInput, now: Date, current: WeeklySta
   if (selection.week !== plan.week) problems.push({ pointer: "/selection/week", message: `is ${selection.week}, but the plan's week is ${plan.week}` });
   if (selection.input_hash !== plan.input_hash) problems.push({ pointer: "/selection/input_hash", message: "the selection was made from another plan: select again" });
   if (plan.quiet) problems.push({ pointer: "/plan/quiet", message: "is true: a quiet run writes nothing (weekly-review.md §9.1)" });
+  if (plan.failure_alone) problems.push({ pointer: "/plan/failure_alone", message: "is true: Notion wasn't read and there is nothing else to say, so there is no report and no state, only the failure's log line (weekly-review.md §9.1)" });
   if (isoWeek(localDate(now)) !== plan.week) problems.push({ pointer: "/plan/week", message: `is not this week (${isoWeek(localDate(now))}): plan again` });
   selection.items.forEach((item, index) => { if (item.n !== index + 1) problems.push({ pointer: `/selection/items/${index}/n`, message: `must be ${index + 1}` }); });
   const parts = { A: selection.items.filter((item) => item.part === "A").length, C: selection.items.filter((item) => item.part === "C").length };
@@ -292,12 +293,12 @@ export function partialLine({ plan, selection: { omitted } }: Pick<RecordInput, 
   return left === 0 ? null : weeklyTexts().header.partial(left, omitted.why, plan.budget);
 }
 
-export interface Finish { field: string; ready: string; factsWait: boolean }
+export interface Finish { field: string; ready: string; factsWait: boolean; row: boolean }
 
 export function oneAction(row: Row, waiting: number, order: readonly Subject[], finish: Finish): string {
   const say = weeklyTexts().week.action;
   const item = [...row.A, ...row.C].find((line) => line.change !== undefined && !(line.fact === true && finish.factsWait));
-  if (item !== undefined) return say.row(item.change!, item.label, finish.field, finish.ready);
+  if (item !== undefined) return finish.row ? say.row(item.change!, item.label, finish.field, finish.ready) : say.now(item.change!, item.label);
   const asked = row.A.find((line) => line.proposal === "");
   if (asked !== undefined) return say.answer(asked.text, asked.label);
   if (waiting > 0) return say.waiting;
@@ -330,7 +331,7 @@ function doneLine(entry: DoneEntry): string {
   return entry.kind === "task" ? say.done_task(entry.title, entry.url, entry.project, dayMonth(entry.date)) : say.done_project(entry.title, entry.url, dayMonth(entry.date));
 }
 
-export function renderBody(input: RecordInput, row: Row, waiting: number, byPath: ReadonlyMap<string, Note>, runLine: string | null = null, unmatched: string | null = null, keyLayer: string | null = null, statusName: (status: "New" | "Ready") => string = (status) => status, finish: Finish = { field: "Brain Status", ready: statusName("Ready"), factsWait: true }): Rendered {
+export function renderBody(input: RecordInput, row: Row, waiting: number, byPath: ReadonlyMap<string, Note>, runLine: string | null = null, unmatched: string | null = null, keyLayer: string | null = null, statusName: (status: "New" | "Ready") => string = (status) => status, finish: Finish = { field: "Brain Status", ready: statusName("Ready"), factsWait: true, row: true }): Rendered {
   const { header: head, week: say } = weeklyTexts();
   const bold = (word: keyof typeof WEEKLY) => `**${said(WEEKLY[word])}**`;
   const { plan, selection } = input;
@@ -464,7 +465,7 @@ export function wordCount(text: string): number {
 
 const OFFERED = new Set([WEEKLY.actions, WEEKLY.for_you_to_tick].flatMap((word) => LANGUAGES.map((each) => `**${word[each]}**`)));
 
-const ACTION_LINE = new RegExp(`^\\*\\*${readPattern(WEEKLY.one_action_for_you)}:\\*\\* ([AC]\\d+) · `);
+export const ACTION_LINE = new RegExp(`^\\*\\*${readPattern(WEEKLY.one_action_for_you)}:\\*\\* ([AC]\\d+) · `);
 
 export function movedBody(body: string, labels: ReadonlySet<string>, week: string, actions: number, cleanUp: number): string {
   const moved = inLanguage(writtenIn(body), () => weeklyTexts().week.moved(dayMonthYear(mondayOfWeek(week)), actions, cleanUp));

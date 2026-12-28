@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { chmod, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
 import { brain, fixtureCopy, initCopy, testPackageRoot } from "./helpers.ts";
+import { installSecretScanHook, SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
 
 const EMPTY_GLOBAL = join(await mkdtemp(join(tmpdir(), "setup-gitconfig-")), "gitconfig");
 await writeFile(EMPTY_GLOBAL, "");
@@ -161,12 +162,12 @@ test("status on a fresh brain: no check passes, nothing recorded, template versi
   const { home, target } = await freshBrain(context);
   const { data, human } = await status(target, home, true);
   assert.deepEqual(data.setup, {
-    checks: { git_identity: false, remote: false, databases: false, drop_folder: false, language: false, owner_person: false },
+    checks: { git_identity: false, key_scan: false, remote: false, databases: false, drop_folder: false, language: false, owner_person: false },
     recorded: { "notion-mcp": null, "minutes-prompt": null, "brain-assistant": null, seeding: null, "first-value": null, schedule: null, "notion-token": null, map: null, "map-shown": null, backup: null, project: null, answer: null },
     first_value: null,
     template_version: null,
     steps: [
-      { step: "ready", done: false, at: null, earlier: false, open: ["prerequisites", "git_identity"] },
+      { step: "ready", done: false, at: null, earlier: false, open: ["prerequisites", "git_identity", "key_scan"] },
       { step: "map", done: false, at: null, earlier: false, open: ["map", "language", "owner_person"] },
       { step: "notion", done: false, at: null, earlier: false, open: ["notion-mcp", "databases", "connect", "map-shown"] },
       { step: "private-copy", done: false, at: null, earlier: false, open: ["remote", "backup"] },
@@ -186,6 +187,46 @@ test("status on a fresh brain: no check passes, nothing recorded, template versi
   assert.equal(human.split("\n")[1], "Owner: Test Owner");
 });
 
+test("a brain is ready only when the pre-commit hook Git uses for it runs the check for keys, in our hook or the user's own (setup.md §5, §19.2)", async (context) => {
+  const { home, target } = await freshBrain(context);
+  const scanned = async (folder = target) => (await status(folder, home)).data.setup.checks.key_scan;
+  assert.equal(await scanned(), false, "not in Git");
+  await git(target, ["init", "-q"]);
+  assert.equal(await scanned(), false, "no hook, as in a copy or a clone");
+  const hook = join(target, ".git", "hooks", "pre-commit");
+  await mkdir(join(target, ".git", "hooks"), { recursive: true });
+  await writeFile(hook, "#!/bin/sh\nnpm test\n", { mode: 0o755 });
+  assert.equal(await scanned(), false, "the user's own hook, without the line");
+  await writeFile(hook, '#!/bin/sh\nnpm test\n# brain secrets scan --brain "." || exit 1\n');
+  assert.equal(await scanned(), false, "the line is there, commented out");
+  await writeFile(hook, SECRET_SCAN_HOOK.replace("  brain secrets scan", "  # brain secrets scan"));
+  assert.equal(await scanned(), false, "our hook, whose message names the scan, with its call commented out");
+  await writeFile(hook, SECRET_SCAN_HOOK);
+  assert.equal(await scanned(), true, "our hook");
+  await writeFile(hook, '#!/bin/sh\nnpm test\nbrain secrets scan --brain "." || exit 1\n');
+  assert.equal(await scanned(), true, "the user's own hook, with the line");
+  if (process.platform !== "win32") {
+    await chmod(hook, 0o644);
+    assert.equal(await scanned(), false, "Git doesn't run a hook that can't be executed");
+    await chmod(hook, 0o755);
+  }
+  await mkdir(join(home, "hooks"));
+  await git(target, ["config", "core.hooksPath", join(home, "hooks")]);
+  assert.equal(await scanned(), false, "Git reads its hooks from another folder");
+  await cp(hook, join(home, "hooks", "pre-commit"));
+  assert.equal(await scanned(), true);
+
+  const outer = join(home, "outer");
+  await mkdir(outer);
+  await git(outer, ["init", "-q"]);
+  const inside = join(outer, "brain");
+  await cp(target, inside, { recursive: true, filter: (path) => !path.endsWith(".git") });
+  assert.equal(await scanned(inside), false);
+  await mkdir(join(outer, ".git", "hooks"), { recursive: true });
+  await cp(hook, join(outer, ".git", "hooks", "pre-commit"));
+  assert.equal(await scanned(inside), true, "a brain inside a larger repository uses that one's hook");
+});
+
 test("next walks setup's six steps in order, a step is done only with all its parts, and setup ends with the answer (setup.md §19.1)", async (context) => {
   const { home, target } = await freshBrain(context);
   const expectNext = async (next: string | null, done: number, open: string[], what: string | null) => {
@@ -199,10 +240,12 @@ test("next walks setup's six steps in order, a step is done only with all its pa
 
   await git(target, ["init", "-q"]);
   await git(target, ["config", "user.name", "Test Owner"]);
-  await expectNext("ready", 0, ["prerequisites", "git_identity"], "finish the install");
+  await expectNext("ready", 0, ["prerequisites", "git_identity", "key_scan"], "finish the install");
   await git(target, ["config", "user.email", "owner@example.test"]);
-  await expectNext("ready", 0, ["prerequisites"], "finish the install");
+  await expectNext("ready", 0, ["prerequisites", "key_scan"], "finish the install");
   await logSetup(target, "2026-12-10T09:05:00Z", ["step=prerequisites", "result=done"]);
+  await expectNext("ready", 0, ["key_scan"], "finish the install");
+  await installSecretScanHook(target, false);
   await expectNext("map", 1, ["map", "language", "owner_person"], "agree your map");
   await appendRules(target, "Language: English");
   await addOwnerPerson(target);
@@ -259,6 +302,7 @@ async function brainAtFirstValue(context: TestContext): Promise<{ home: string; 
   await git(target, ["init", "-q"]);
   await git(target, ["config", "user.name", "Test Owner"]);
   await git(target, ["config", "user.email", "owner@example.test"]);
+  await installSecretScanHook(target, false);
   await git(target, ["remote", "add", "origin", "git@example.test:owner/brain.git"]);
   await mkdir(join(home, "drop"));
   await appendRules(target, `Drop folder: ${join(home, "drop")}\nLanguage: English`);
@@ -341,6 +385,7 @@ test("the credits and meetings answers leave the count: whatever the prerequisit
   await git(target, ["init", "-q"]);
   await git(target, ["config", "user.name", "Test Owner"]);
   await git(target, ["config", "user.email", "owner@example.test"]);
+  await installSecretScanHook(target, false);
   const lines = [
     ["notion_ai=yes", "custom_agents=yes"], ["notion_ai=no", "custom_agents=no"], ["credits=yes", "meetings=notion-ai"], ["credits=yes", "meetings=paste"],
     ["credits=no", "meetings=notion-ai,files"], ["credits=no", "meetings=tool,paste"], [],

@@ -256,6 +256,7 @@ test("a linked view is left out of the databases: the one the brain names stays,
   assert.deepEqual(await listOf([source(sourceOf(DB.tasks), VIEW, "My tasks today"), tasks, list]), [[DB.tasks, "Tasks"], [LIST, "Reading list"]]);
   assert.deepEqual(await listOf([source(sourceOf(LIST), OTHER, "To read"), list], (config) => { config.databases = [{ name: "reading", title: "Reading list", app: "notion", id: LIST, state: "ignored" }]; }), [[LIST, "Reading list"]]);
   assert.deepEqual(await listOf([list, source(sourceOf(LIST), OTHER, "To read")]), [[LIST, "Reading list"]], "with neither named, the first");
+  assert.deepEqual(await listOf([source(sourceOf(DB.tasks), VIEW, "My tasks today"), tasks], (config) => { config.databases = [{ name: "today", title: "My tasks today", app: "notion", id: VIEW, state: "ignored" }]; }), [[DB.tasks, "Tasks"]], "with both named, the one the brain reads its rows from");
   assert.deepEqual(await listOf([source("51000000-0000-4000-8000-000000000009", LIST, "Archive"), list]), [[LIST, "Archive"]], "a database with two sources is one");
 });
 

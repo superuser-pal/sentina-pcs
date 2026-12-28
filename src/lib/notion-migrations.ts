@@ -19,7 +19,7 @@ export function requireMigration0027(config: Record<string, unknown>): void {
   const notion = isRecord(config.notion) ? config.notion : {};
   const databases = isRecord(notion.databases) ? notion.databases : {};
   const keys = READ_ONLY_BY_0_16_X.filter((key) => Object.hasOwn(databases, key)).map((key) => `notion.databases.${key}`);
-  if (keys.length > 0) throw new BrainError("MIGRATION_0027_FIRST", migrationTexts().needs_0027(installLine(LAST_TO_APPLY_0027), installLine(installedProduct().version, process.env, OLD_PACKAGE)), { keys });
+  if (keys.length > 0) throw new BrainError("MIGRATION_0027_FIRST", migrationTexts().needs_0027(installLine(LAST_TO_APPLY_0027, {}), installLine(installedProduct().version, process.env, OLD_PACKAGE)), { keys });
 }
 
 export interface NotionMigrations {

@@ -3,6 +3,7 @@ import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { createHosted, HOSTED_SERVER, HOSTED_TOOLS } from "./hosted-notion.mjs";
 import { createTools, guardFromEnv, listed, parsed, serve, TOOLS } from "./notion-mcp.mjs";
 
 const LIFECYCLE = join(dirname(fileURLToPath(import.meta.url)), "lifecycle.mjs");
@@ -393,7 +394,7 @@ export function connectorServers({ fixture, callsFile, brain, notion }) {
     notion: server("notion", notion), ...(has.gmail ? { [GMAIL_SERVER]: server("gmail") } : {}),
     ...(has.drive ? { [DRIVE_SERVER]: server("drive") } : {}), ...(has.slack ? { [SLACK_SERVER]: server("slack") } : {}),
     ...(has.calendar ? { [CALENDAR_SERVER]: server("calendar") } : {}), ...(has.teams ? { [TEAMS_SERVER]: server("teams") } : {}),
-    ...(has.web ? { [WEB_SERVER]: server("web") } : {}),
+    ...(has.web ? { [WEB_SERVER]: server("web") } : {}), ...(has.hosted ? { [HOSTED_SERVER]: server("hosted") } : {}),
     ...staged,
   };
 }
@@ -405,6 +406,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === "calendar") serve({ name: "calendar", tools: createCalendar(fixture.calendar, record), list: listed(CALENDAR_TOOLS, (t) => t.description) });
   else if (process.argv[2] === "teams") serve({ name: "teams", tools: createTeams(fixture.teams, record), list: listed(TEAMS_TOOLS, (t) => t.description) });
   else if (process.argv[2] === "web") serve({ name: "web", tools: createWeb(fixture.web, record), list: listed(WEB_TOOLS, (t) => t.description) });
+  else if (process.argv[2] === "hosted") serve({ name: "notion-hosted", tools: createHosted(fixture.hosted, record), list: listed(HOSTED_TOOLS, (t) => t.description) });
   else if (process.argv[2] === "drive") serve({ name: "drive", tools: createDrive(fixture.drive, record, () => brainNow(brain).passed), list: listed(DRIVE_TOOLS, (t) => t.description) });
   else if (process.argv[2] === "slack") serve({ name: "slack", tools: createSlack(fixture.slack, record), list: listed(SLACK_TOOLS, (t) => t.description) });
   else if (process.argv[2] === "gmail") serve({ name: "gmail", tools: createGmail(fixture.gmail, record, () => brainNow(brain).inputs), list: listed(GMAIL_TOOLS, (t) => t.description) });

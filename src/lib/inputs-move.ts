@@ -6,7 +6,8 @@ import { FolderUnread, hashWithin, realFolderWithin } from "./drop-folder.ts";
 import { BrainError } from "./errors.ts";
 import type { Effects } from "./inputs-effects.ts";
 import { isSettled } from "./inputs-effects.ts";
-import { inputId, lastTouched, writeWhenFree, type Ledger } from "./inputs-ledger.ts";
+import { INPUT_ID, inputId, lastTouched, writeWhenFree, type Ledger } from "./inputs-ledger.ts";
+import { queuedName } from "./queued-file.ts";
 import { expandPath } from "./repos.ts";
 import { logLinesOf } from "./runs.ts";
 import { folderNoAnswer } from "./unreadable.ts";
@@ -120,9 +121,10 @@ async function answeringFolder(folder: string, env: NodeJS.ProcessEnv): Promise<
   }
 }
 
-export async function moveFromQueue(given: string, request: MoveRequest): Promise<Moved> {
+export async function moveFromQueue(wanted: string, request: MoveRequest): Promise<Moved> {
   const folder = request.folder === null ? null : await answeringFolder(request.folder, request.env);
   if (folder === null) throw new BrainError("INPUT_UNREADABLE", "This brain's drop folder isn't set, or isn't there: nothing was moved");
+  const given = INPUT_ID.test(wanted) ? await queuedName(wanted, QUEUES, { folder, env: request.env }) : wanted;
   const asked = resolve(folder, expandPath(given, request.home));
   const name = basename(asked);
   const parent = await realFolder(dirname(asked));

@@ -2,7 +2,7 @@ import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
 import { BrainError } from "./errors.ts";
-import { installLine, lineToKeep } from "./install-line.ts";
+import { installLine } from "./install-line.ts";
 import { PACKAGE, packageOf } from "./product-name.ts";
 import { ownNames, yourSkills, type YourSkill } from "./own-skills.ts";
 import { loadSchemas } from "./schemas.ts";
@@ -121,7 +121,7 @@ export function incompatibleMessage(lock: Lock, running: string): string {
   const { name, version, cli } = lock.snapshot;
   const say = pinTexts();
   const head = say.needs_cli(name, version, packageOf(lock.installed_by), cli, running);
-  return isNewerThanRange(running, cli) ? say.newer_cli(head, lineToKeep(lock.installed_by)) : say.older_cli(head, installLine(lock.installed_by));
+  return isNewerThanRange(running, cli) ? say.newer_cli(head, installLine(lock.installed_by)) : say.older_cli(head, installLine(lock.installed_by));
 }
 
 function details(pin: Pin, running: string): Record<string, string> {

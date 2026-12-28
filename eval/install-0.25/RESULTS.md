@@ -80,6 +80,10 @@ Also seen:
 - **Two minutes may not be enough.** Claude Code stops a command after two minutes unless the agent asks for more, up to ten. 280 MB at 20 Mbps takes about 112 seconds before anything is installed. The script must run in the background or go on from where it stopped.
 - **The CLI's own packages aren't pinned.** npm checks them against its registry, but `ajv`, `yaml` and what they need can change version between two installs.
 
+**Seen, with no command or output kept here:** how Apple's tools and Homebrew were hidden from the script, the refused hash, what each shell finds on PATH, conda-forge's figures, MarkItDown's 92 MB, and the checks of the Windows script made on a Mac. Read them as notes, not as records that can be run again.
+
+**That `brain` reaches our Git by its full path isn't shown by these runs:** that step also passes when `brain` finds no `git`. The install script (CC-607) goes further in its last check: it makes a brain and two commits through its launchers ([spec/install.md](../../spec/install.md) §3).
+
 **The Windows script has not run on Windows.** It parses with no error, uses nothing that PowerShell 5.1 lacks by Microsoft's analyzer, and its shared functions passed on a Mac. The Windows downloads of Node, Git, `gh` and Python for Arm, and `gh` for x64, match their hashes and hold the files the script expects.
 
 ## The two apps

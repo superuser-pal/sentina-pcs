@@ -4,11 +4,14 @@ import { join } from "node:path";
 
 import { parse } from "yaml";
 
-import { addressOf, FILES, installerSource, installerText, LEFT_BY_SYSTEMS, productNames, PROMPT_KINDS, promptFor, readLocks, readPins, readTexts, SYSTEMS } from "../scripts/build-installer.mjs";
+import { addressOf, BEFORE_THE_SCRIPTS, FILES, installerSource, installerText, LEFT_BY_SYSTEMS, productNames, PROMPT_KINDS, promptFor, readLocks, readPins, readTexts, SYSTEMS } from "../scripts/build-installer.mjs";
 import { INSTALLER_FILES } from "../scripts/installer-needed.mjs";
 import { checkPins, failing, fits, lockLines, readAccepted, report, saysHash } from "../scripts/installer-pins.mjs";
 import { readLock, unpinned } from "../scripts/shrinkwrap.mjs";
-import { installLine, lineToKeep } from "../src/lib/install-line.ts";
+import { installLine } from "../src/lib/install-line.ts";
+import { SCAN_CALL } from "../src/lib/scan-call.ts";
+import { windowsTasksDir } from "../src/lib/schedule.ts";
+import { SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
 import { fakeCommands, run, source, temporaryRoot, test } from "./scripts-helpers.mjs";
 
 const ALL = Object.values(SYSTEMS).flat();
@@ -83,9 +86,21 @@ test("the name and the address have one home, package.json, and a rename there r
   for (const family of Object.keys(FILES)) {
     const text = installerText(family, { brain, names });
     assert.ok(text.includes("https://github.com/someone/new-name/releases"));
-    assert.ok(!text.includes(name) && !text.includes(releases), family);
+    const before = `${BEFORE_THE_SCRIPTS.first}\t${BEFORE_THE_SCRIPTS.name}`;
+    assert.ok(text.includes(before), "the versions from before the scripts keep the name they were published with");
+    assert.ok(!text.replace(before, "").includes(name) && !text.includes(releases), family);
     assert.doesNotMatch(readFileSync(join(source, "scripts/install", family === "macos" ? "macos.sh" : "windows.ps1"), "utf8"), new RegExp(name));
   }
+});
+
+test("the scripts' program has the package's folder, and Windows' scheduled runs keep theirs apart (product-name.md §3, §4)", () => {
+  const { name } = productNames();
+  assert.ok(built.macos.includes(`\nNAME="${name}"\n`) && built.macos.includes('root="$HOME/Library/Application Support/$NAME"'));
+  assert.ok(built.windows.includes(`$Name = '${name}'`) && built.windows.includes("$Root = Join-Path $env:LOCALAPPDATA $Name"));
+  const local = join("somewhere", "Local");
+  const tasks = windowsTasksDir({ LOCALAPPDATA: local }, "home");
+  assert.equal(tasks, join(local, "ultimate-brain", "tasks"));
+  assert.ok(!tasks.startsWith(join(local, name)));
 });
 
 test("each script holds its own systems' pins and nothing left to fill in, and Windows can read its file", () => {
@@ -94,6 +109,19 @@ test("each script holds its own systems' pins and nothing left to fill in, and W
   assert.ok(built.windows.startsWith("\uFEFF") && !/[^\r]\n/.test(built.windows), "PowerShell 5.1 reads accents only with this mark");
   for (const text of Object.values(built)) for (const name of LEFT_BY_SYSTEMS) assert.ok(text.includes(name), name);
   assert.throws(() => installerText("macos", { brain, locks: { ...readLocks(), "macos-x64": "END_OF_DATA" } }), /lock-macos-x64: a line would end the data early/);
+});
+
+test("both scripts read a hook with the program's own rule, and take their turn before they touch what another run keeps (install.md §6.2, §8)", () => {
+  assert.ok(built.macos.includes(`scan) cat <<'END_OF_DATA'\n${SCAN_CALL}\n`));
+  assert.ok(built.windows.includes(`'scan' = @'\r\n${SCAN_CALL}\r\n'@`));
+  assert.ok(built.windows.includes(`[regex]::IsMatch([IO.File]::ReadAllText($hook), "(?m)$($Data['scan'])")`));
+  const calls = (hook) => new RegExp(SCAN_CALL, "m").test(hook);
+  for (const hook of [SECRET_SCAN_HOOK, "npm test\r\nbrain secrets scan --brain .\r\n", 'cd "$PWD" && brain secrets scan --brain . || exit 1']) assert.ok(calls(hook), hook);
+  for (const hook of ["#brain secrets scan", "npm test # brain secrets scan", 'cause="brain secrets scan failed"', "echo mine"]) assert.ok(!calls(`#!/bin/sh\n${hook}\n`), hook);
+  const windows = (name) => new RegExp(`function ${name} \\{[\\s\\S]*?\\r\\n\\}\\r\\n`).exec(built.windows)[0];
+  const [older, update] = [windows("Install-OlderBrain"), windows("Update-All")];
+  assert.ok(older.indexOf("Enter-Turn") > 0 && older.indexOf("Enter-Turn") < older.indexOf("Remove-Folder $Downloads"));
+  assert.ok(update.indexOf("Enter-Turn") > 0 && update.indexOf("Enter-Turn") < update.indexOf("curl.exe") && update.indexOf("$script:Turn.Close()") < update.indexOf("$PowerShellExe"));
 });
 
 const HASH = "b".repeat(64);
@@ -193,7 +221,8 @@ test("a copy the script installed is updated by the script, and the line holds n
   const windows = { LOCALAPPDATA: "C:\\Users\\Ada\\AppData\\Local", BRAIN_INSTALL_SCRIPT: "c:\\Users\\Ada\\AppData\\Local\\x\\bin\\..\\install.ps1" };
   assert.equal(installLine("1.2.0", windows), 'powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\x\\install.ps1" -Update -Version 1.2.0');
   assert.equal(installLine("latest", windows), 'powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\x\\install.ps1" -Update');
-  for (const env of [mac, windows]) assert.deepEqual([lineToKeep("1.2.0", env), lineToKeep("0.24.0", env)], [installLine("1.2.0", env), null], "no script has a version of before 0.25.0");
+  assert.match(installLine("0.24.0", mac), /--update 0\.24\.0$/, "the script also goes back to a version of before it");
+  assert.match(installLine("0.24.0", windows), /-Update -Version 0\.24\.0$/);
 });
 
 test("CI tries the install on both systems and both chips, on main always and on a PR when its files change (install.md §10)", (t) => {

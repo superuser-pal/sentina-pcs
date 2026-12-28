@@ -69,14 +69,14 @@ So the upgrade's own commit, its revert, and the commits after `own` and `produc
 - **Refused** (exit 5), on standard error, which Git shows:
 
   ```text
-  The brain stopped this commit: it changes a skill Ultimate Brain ships, and an upgrade would ask you about it.
+  The brain stopped this commit: it changes a skill Sentina PCS ships, and an upgrade would ask you about it.
     .agents/skills/brain-catch-up/SKILL.md
   To keep the change as your own version, which no upgrade overwrites: brain skills own brain-catch-up, then commit again.
   To drop it: git restore --staged --worktree .agents/skills/brain-catch-up
   If the product is wrong, say "report this problem".
   ```
 
-  `To drop it` names the skill's folder in each tree the commit changes. For a sub-agent file, the line with `own` is instead `To keep the change, save the file in .claude/agents/ under another file name, with another name: in it, then drop this one.` For `.agents/write-path.md` (0.23.0) it is `To keep the change, put it as a rule of yours under "My rules" in AGENTS.md, then drop this one.`, and when the commit changes no skill or sub-agent the first line says `it changes the writing rules Ultimate Brain ships` in place of `it changes a skill Ultimate Brain ships`. Code `SKILL_EDITED`; `details` = `[ { "path", "skill" } ]`, `skill` `null` for a file that is no skill's.
+  `To drop it` names the skill's folder in each tree the commit changes. For a sub-agent file, the line with `own` is instead `To keep the change, save the file in .claude/agents/ under another file name, with another name: in it, then drop this one.` For `.agents/write-path.md` (0.23.0) it is `To keep the change, put it as a rule of yours under "My rules" in AGENTS.md, then drop this one.`, and when the commit changes no skill or sub-agent the first line says `it changes the writing rules Sentina PCS ships` in place of `it changes a skill Sentina PCS ships`. Code `SKILL_EDITED`; `details` = `[ { "path", "skill" } ]`, `skill` `null` for a file that is no skill's.
 - **The hook** runs it after the scan passed (exit 0): `brain skills check --brain .`, and stops the commit only on exit 5, with the check's own message; nothing else it says is shown. **Any other result lets the commit through:** a CLI without the command, a lock that can't be read, a fault. This check protects your edit from being lost, not a secret from leaving, so it never stands between you and your history. A commit whose staged lock isn't valid, or isn't there, passes (a brain never pinned, the revert of its first pin).
 - It runs while a journal waits for `brain recover` and whatever the pin says, as `secrets scan` does.
 - **It is no lock.** `git commit --no-verify` skips it, and the rules block already forbids that. What gets past it, the next upgrade asks about (§5.15.1), and lint names (`product-file`).

@@ -44,7 +44,7 @@ Never skip the check (`--no-verify`).
 3. **On the yes,** run the line in the background and say how far it is. It needs the internet and writes outside this folder, so in a sandbox ask to run it outside. Lines of the script that start with `For the agent` are for you. If the app won't let you run it, give the user the line for a terminal, and wait.
 4. **`brain upgrade`,** in the brain. It stops with `UPGRADE_NEEDS_YOU`: below. Then say in two lines what changed, and the Notion changes it names.
 
-**Undo it:** `git revert <upgrade commit>`, then the same line with the version the upgrade reported as `previous_cli`, then `brain lint`. For a `previous_cli` before 0.25.0 the lines are `npm uninstall -g sentina-pcs`, then `npm install -g ultimate-brain@<previous_cli>`: only npm has it, under the old name. When `product.install` runs the install script, undo nothing: say that the script has no version from before 0.25.0.
+**Undo it:** `git revert <upgrade commit>`, then the same line with the version the upgrade reported as `previous_cli`, then `brain lint`. When `product.install` runs the install script, that line also goes back to a version from before 0.25.0. When it is npm's, the lines for such a version are `npm uninstall -g sentina-pcs`, then `npm install -g ultimate-brain@<previous_cli>`: npm has it under the old name.
 
 ## An upgrade that stops (`UPGRADE_NEEDS_YOU`)
 

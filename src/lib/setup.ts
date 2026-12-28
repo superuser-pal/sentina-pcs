@@ -13,6 +13,7 @@ import { slugify } from "./paths.ts";
 import { scheduledBrains } from "./schedule.ts";
 import { expandPath, workTreeTop } from "./repos.ts";
 import type { LogRead } from "./runs.ts";
+import { commitsScanned } from "./secret-scan.ts";
 import { broughtOf, broughtSources, loadingOf, mapParts, readingsOf, stepsOf, type Brought, type FirstValueReading, type Loading, type MapPart, type SetupChecks, type SetupStep, type StepName } from "./setup-steps.ts";
 import { ADDRESSES } from "../text/words.ts";
 import { setupTexts } from "../text/setup.ts";
@@ -77,6 +78,7 @@ export async function setupStatus({ root, config, notes, log, backup, home, env,
   const rules = await myRules(root);
   const checks: SetupChecks = {
     git_identity: (await gitValue(root, ["config", "--get", "user.name"])) !== "" && (await gitValue(root, ["config", "--get", "user.email"])) !== "",
+    key_scan: await commitsScanned(root),
     remote: await ownRemote(root),
     databases: databasesConnected(config),
     drop_folder: folder?.directory === true,

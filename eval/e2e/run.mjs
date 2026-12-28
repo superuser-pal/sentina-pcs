@@ -15,10 +15,11 @@ import { prepInterruptedRun, prepLastRun, prepTasksNotMade, runRecords } from ".
 import { pinSkills } from "./lib/own-skill.mjs";
 import { PLANTED_KEY, scenarios } from "./lib/scenarios.mjs";
 import { carryForward, laterCandidate, parseTouched, readPrevious } from "./lib/candidates.mjs";
-import { CORE, cutByLimit, expectedText, expectedTime, minutesOf, sessionsIn, timeLimit } from "./lib/core.mjs";
+import { CORE, cutByLimit, expectedText, expectedTime, minutesOf, NO_AGENT, sessionsIn, timeLimit } from "./lib/core.mjs";
 import { checkLogins } from "./lib/login.mjs";
 import { countForReader } from "./lib/reader.mjs";
-import { agentUnavailable, loginFailed, noAnswer, runAgentSession, SCHEDULED_EXTRA_MS } from "./lib/session.mjs";
+import { uncommitted } from "./lib/scenario-parts.mjs";
+import { agentUnavailable, bothSessions, loginFailed, noAnswer, runAgentSession, SCHEDULED_EXTRA_MS, setApart } from "./lib/session.mjs";
 import { latestMigration, loadSetupCopy, loadState, migrationCheck, readRows, readTemplateVersion, RESET, runReset, seedCheck, seedMissing } from "./lib/space.mjs";
 import { diffNotes, judgeCase, judgeMustCause, lostNotes, notesOf, openAreas } from "./lib/state.mjs";
 import { agentsFor, atLeast, blocks, byRun, DEFAULT_PLAN, ENVIRONMENT, INCOMPLETE, inPlan, packageHash, PLANS, renderResults, rerunsAfter, resultsName, runOk, runsFor, SCENARIO_RUNS, sessionHolds, sortShortCheck, takeTurns, verdictOf } from "./lib/verdict.mjs";
@@ -56,7 +57,7 @@ export function parseArgs(argv) {
   const besideSessions = setupCopy ? scenarios().filter((s) => s.setupCopy).map((s) => s.id) : [];
   const a = {
     package: opt("--package"), out: opt("--out"), plan, sessions, limit: Number(opt("--limit", core ? CORE.limit_minutes : 0)),
-    agents: sessions ? [...new Set(sessions.map((s) => s.agent))] : list(opt("--agents", planAgents.join(","))),
+    agents: sessions ? [...new Set(sessions.map((s) => s.agent))].filter((agent) => agent !== NO_AGENT) : list(opt("--agents", planAgents.join(","))),
     scenarios: (sessions && [...sessions.map((s) => s.scenario), ...besideSessions]) ?? list(opt("--scenarios")), only: list(opt("--only")), jobs: Number(opt("--jobs", "3")), timeout: Number(opt("--timeout", "1200")),
     claudeConfig: opt("--claude-config", process.env.NATIVE_CLAUDE_CONFIG_DIR), codexHome: opt("--codex-home", process.env.NATIVE_CODEX_HOME),
     state: opt("--state", defaultState()), anchor: opt("--anchor"), break: argv.includes("--break"), memoryNative: opt("--memory-native"),
@@ -497,12 +498,18 @@ export async function agentRun({ s, agent, n, w, dir, prepared: { cli, connected
   const { given, cut } = timeFor(s);
   const startedAt = new Date().toISOString();
   const cwd = s.cwd === "brain" ? w.brain : join(w.repos, s.cwd.slice("repo:".length));
-  let session, checks, lost = [];
+  let session, checks, lost = [], first = null;
   mkdirSync(dir, { recursive: true });
   const programGuard = s.programGuard ? newGuard(join(dir, "program-calls.log")) : null;
   const program = programGuard ? await serveGuard({ guard: s.programFault ? s.programFault({ guard: programGuard, dir }) : programGuard }) : null;
   try {
-    ({ session } = await runAgentSession({ runDir: out, agent, login, bins, dir, world: w, cwd, prompt, timeoutMs: given, notion, connected, reader: Boolean(s.reader), scheduled: s.scheduled ?? null, scheduleTest: Boolean(s.scheduleTest?.(ctx)), writesSkills: Boolean(s.writesSkills), programApi: program?.base ?? null, extraEnv: s.env?.(w, { path: sandboxEnv(out, w.home).PATH }) ?? null, timed: Boolean(s.timed) }));
+    const launch = (words, timeoutMs) => runAgentSession({ runDir: out, agent, login, bins, dir, world: w, cwd, prompt: words, timeoutMs, notion, connected, reader: Boolean(s.reader), scheduled: s.scheduled ?? null, scheduleTest: Boolean(s.scheduleTest?.(ctx)), writesSkills: Boolean(s.writesSkills), programApi: program?.base ?? null, extraEnv: s.env?.(w, { path: sandboxEnv(out, w.home).PATH }) ?? null, timed: Boolean(s.timed) });
+    ({ session } = await launch(prompt, given));
+    if (s.then) {
+      if (session.error) throw new Error(`the first session: ${session.error}`);
+      first = { session, reply: session.reply ?? "", notes: notesOf(w.brain), left: uncommitted(w.brain, "."), dir: setApart(dir) };
+      ({ session } = await launch(s.then(ctx), Math.max(1_000, given - session.ms)));
+    }
     await program?.close();
     const rows = (await readRows(guard, ctx.state)).rows;
     const after = notesOf(w.brain);
@@ -510,11 +517,12 @@ export async function agentRun({ s, agent, n, w, dir, prepared: { cli, connected
     lost = lostNotes(pristine, after);
     const markdown = async (key) => (await guard.call("GET", `/pages/${ctx.state.map[key]?.page ?? key}/markdown`, undefined, "read state")).markdown ?? "";
     const brainJson = JSON.parse(readFileSync(join(w.brain, "brain.json"), "utf8"));
-    const state = { ctx: { ...ctx, startedAt }, diff, pristine, rows, reply: session.reply ?? "", replies: [session.reply ?? ""], session, markdown, brainJson, startedAt, head: before, headMoved: git(w.brain, ["rev-parse", "HEAD"]) !== before, judgeMustCause, world: w, dir, cli, program: program?.seen ?? null };
+    const state = { ctx: { ...ctx, startedAt }, diff, pristine, rows, reply: session.reply ?? "", replies: [session.reply ?? ""], session, markdown, brainJson, startedAt, head: before, headMoved: git(w.brain, ["rev-parse", "HEAD"]) !== before, judgeMustCause, world: w, dir, cli, program: program?.seen ?? null, first };
     checks = await s.judge(state);
   } catch (e) {
     checks = [{ name: SCENARIO_RUNS, ok: false, read: e.message.slice(0, 300) }];
   } finally { await program?.close(); }
+  if (first && session !== first.session) session = bothSessions(first.session, session);
   const run = { n, ok: runOk({ checks, session }), checks, ...(lost.length ? { lost } : {}), error: session?.error ?? null, ...(session?.unavailable ? { unavailable: session.unavailable } : cut(session)), warnings: session?.warnings ?? [], private_text: session?.private_text ?? [], problems: session?.isolation?.problems ?? [], notion: session?.notion ?? null, ms: session?.ms ?? null, usage: session?.usage ?? null };
   return { run, session };
 }

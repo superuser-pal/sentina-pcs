@@ -6,9 +6,28 @@ The map is saved; now the user sees it. They make their own copy of the template
 
 ## 1. Their own space
 
-Say what they get, then one thing at a time. "Notion is where you'll see your brain: your map now, and what it learns later. You need a Notion account. The free plan works to start, and holds up to 5,000 blocks (its lines and paragraphs)." The rest on each plan, only when asked, is in `<product.path>/docs/setup.md`, "Without Notion AI".
+With the link, say what they get; then one thing at a time. "Notion is where you'll see your brain: your map now, and what it learns later. You need a Notion account. The free plan works to start, and holds up to 5,000 blocks (its lines and paragraphs)." The rest on each plan, only when asked, is in `<product.path>/docs/setup.md`, "Without Notion AI".
 
-1. **The template,** only when the space was never connected (no `connect` line done, `checks.databases` failing and no `template_version`): on a resume after the connection was lost, skip it, since a second duplicate makes two Brain Data pages. Read `<product.path>/notion/TEMPLATE.md` and give the user its link (the row **Link**; with `settings.language` `es`, the row **Link in Spanish**): "Open this link and choose Duplicate, at the top right: <link>. Notion makes your own copy. Tell me when you see it."
+**Look before you give the link.** The template is copied once: a second copy makes two Brain Data pages, and nothing in the log says that one was made. The first row that fits:
+
+| In this chat | Then |
+|---|---|
+| the latest `connect` line says `database-missing`, and a search for both names finds a copy other than that one | no link: part 2, item 3 |
+| the latest `connect` line says `database-missing`, and no other copy is found | ask "Your copy of the template wasn't whole. Did you already make a new one?" Yes: part 2. No: the link |
+| the space was connected before (a `connect` line done, `checks.databases` passing or a `template_version`) | no link: part 2 |
+| you have Notion tools, and a search for both names, **Brain Data** and **Datos del cerebro**, finds one or more | no link: part 2, item 3 |
+| the map was agreed in this chat | the link |
+| you have Notion tools, and the search finds none | ask "I'm in your Notion, and I don't see a copy of the template there. Did you already make one?" Yes: part 2, "Not found". No: the link |
+| you have no Notion tools | ask how far they got, below. 1: the link. 2: part 2. 3: part 2, "Back and still none" |
+
+```text
+How far did we get in Notion?
+1. I haven't started
+2. I made my copy of the template
+3. I made my copy, and I connected you too
+```
+
+1. **The template,** only on a row that gives the link. Read `<product.path>/notion/TEMPLATE.md` and give the user its link (the row **Link**; with `settings.language` `es`, the row **Link in Spanish**): "Open this link and choose Duplicate, at the top right: <link>. Notion makes your own copy. Tell me when you see it."
    - **`es`, and no row Link in Spanish:** give **Link**, and say: "The Spanish template isn't out in this version, so this one is in English. I still speak to you in Spanish; the names in Notion are in English and stay so."
    - `TEMPLATE.md` missing or without a link: say so, and give the checklist's text (`<product.path>/notion/CHECKLIST.md`), one part at a time in the chat, as for a user who prefers to build the space.
 
@@ -16,14 +35,21 @@ Say what they get, then one thing at a time. "Notion is where you'll see your br
 
 1. **This chat has Notion tools already:** skip to 3. Otherwise say "Now let me into your Notion, so I can put your map there." and give the steps for the agent and the way they use it (the app, or a terminal) from the brain-connect-notion skill, "Connect your agent to Notion", hosted way first. End with "Then come back here and say "done"."
 2. **On "done", and still no Notion tools here:** "Open a new chat in this same folder and write anything: I'll go on from here." Log nothing: it isn't checked until they are back. Back and still none: log `step=notion-mcp result=failed reason=notion-unreachable`, commit, and give the steps again, asking what they saw.
-3. **Check:** search for the page **Brain Data** (**Datos del cerebro** in a Spanish space).
-   - Found once: log `step=notion-mcp result=done`, commit `setup: notion`, and go on.
-   - Not found: log `result=failed reason=brain-data-not-found`, and say "I'm in your Notion, but I can't see your copy of the template. Is it in the same Notion account you signed in with? If it is still being made, wait until it opens and say "check again"."
-   - Found twice (an older space beside the new one): ask which one; the other stays untouched.
+3. **Check:** search for the page **Brain Data** or **Datos del cerebro**, both names.
+   - **Found once:** log `step=notion-mcp result=done`, commit `setup: notion`, and go on. When they didn't tell you in this chat that they made it, say which one it is, by its topmost page: "I found a copy of the template in your Notion, in "<top page>", so I'll use that one. If it isn't yours, tell me." It isn't theirs: the link (part 1).
+   - **Not found:** log `result=failed reason=brain-data-not-found`, and say "I'm in your Notion, but I can't see your copy of the template. Is it in the same Notion account you signed in with? If it is still being made, wait until it opens and say "check again"."
+   - **Found more than once:** the one whose databases `brain.json` already holds, unless the latest `connect` line says `database-missing`. Otherwise ask, and never pick one yourself. The others stay untouched.
+
+     ```text
+     I found more than one copy of the template in your Notion:
+     1. <top page>, made on <day>: <link>
+     2. <top page>, made on <day>: <link>
+     Which one shall I use? I won't touch the others.
+     ```
 
 ## 3. Store the databases
 
-Nothing to ask. Run the brain-connect-notion skill's procedure, steps 1 to 5, 7 and 8, with these differences: its step 0 (the usual modules are on), step 6 (the map said who they are) and step 6a (part 4) are skipped, and its report stays out of the chat. A space with no template version line leaves it unknown; that is not a failure.
+Nothing to ask. Run the brain-connect-notion skill's procedure, steps 1 to 5, 7 and 8, with these differences: in its step 1, part 2's item 3 says which copy; its step 0 (the usual modules are on), step 6 (the map said who they are) and step 6a (part 4) are skipped, and its report stays out of the chat. A space with no template version line leaves it unknown; that is not a failure.
 
 A database still missing: log `step=connect result=failed reason=database-missing`, and say "Your copy of the template isn't whole: I can't find <names>. Delete that copy in Notion and make a new one from the link."
 
@@ -80,7 +106,7 @@ Nothing below is a step of setup, and nothing in setup brings it up.
 
 ## The minutes prompt
 
-Notion AI writes each meeting's minutes with this prompt; the brain reads that shape (decisions 0055, 0067, 0079). For someone who records meetings with Notion Notetaker (AI Meeting Notes before), which needs Notion's Business or Enterprise plan. Without it, the brain's agent writes the minutes of a meeting that has a transcript (brain-ingest references/minutes.md).
+Notion AI writes each meeting's minutes with this prompt; the brain reads that shape (decisions 0055, 0067, 0079). For someone who records meetings with Notion Notetaker (AI Meeting Notes before). [Notion's help page](https://www.notion.com/help/ai-meeting-notes) asks for a Business or Enterprise plan, or a subscription bought in the phone app that includes Notion AI; whether Free and Plus have it isn't known, so never tell anyone to choose a plan for it. Without it, the brain's agent writes the minutes of a meeting that has a transcript (brain-ingest references/minutes.md).
 
 **Where it runs** (`<product.path>/notion/pasting-the-minutes-prompt.md`, spec/capture-and-review.md §3.4): in the **Notion AI chat on the meeting page**, never from Notion AI's settings. The transcript stays on the page: in the meeting-notes block's Transcript when Notion recorded the meeting, or in the page body when it was pasted. The prompt is always followed by this line:
 
@@ -123,7 +149,7 @@ It has two subjects (the kitchen layout, the schedule), one decision (the island
 
 ## Notion Brain Assistant
 
-Notion Brain Assistant is the Notion AI agent the user chats with in Notion (Today, Check minutes, and the three buttons that message it: **Tidy capture**, **Write up**, **Refresh report**). **It and its buttons need Notion's Business or Enterprise plan.** It is a Custom Agent, and one the user owns runs on the credits included in their seat each month: there are none to buy. On Free or Plus, ask this session for the same skills by name ("prep my 3pm"). It is made in Notion on a computer; whether it answers on a phone isn't known, so promise nothing about that.
+Notion Brain Assistant is the Notion AI agent the user chats with in Notion (Today, Check minutes, and the three buttons that message it: **Tidy capture**, **Write up**, **Refresh report**). **It and its buttons need Notion's Business or Enterprise plan.** It is a Custom Agent, and one the user owns runs on the credits included in their seat each month: there are none to buy. On Free or Plus, ask this session for the same skills by name ("prep my 3pm"). It is made in Notion on a computer. It answers questions on a phone, as seen on 2026-12-28 in one workspace; whether its buttons work there isn't known, so say no more than that.
 
 **Duplicating the template doesn't give the user a configured Notion Brain Assistant** (decision 0103 §1): they create their own, give it access, replace the mentions and select it in the buttons, as the page **First things first** in their space lists. Never assume one came with the template, and never say it is ready before the checks below pass.
 
@@ -218,7 +244,7 @@ Refresh report:
 
 **When:** "set up my Notion token", at any time, and after a yes to the schedule. Setup never mentions it before.
 
-Ask once: "Do you own your Notion workspace? If you do, the brain can read and update Notion itself, faster and without using your agent for it: one step in Notion, about five minutes, once. If you don't, or you'd rather not, everything works as it does now."
+Ask once: "Do you own your Notion workspace? If you do, the brain can read and update Notion itself, faster and without using your agent for it: one step in Notion, about five minutes, once. If you don't, or you'd rather not, everything works as it does now." When your Notion tools are the hosted connection's (not named `API-…`), end the question with: "In scheduled runs, your agent also needs that token to read files attached to your Notion pages. Without it, a row or meeting with an attached file waits, and the report says why."
 
 - **No, or "not now":** say "Then your agent keeps reading and writing Notion for the brain, as it does now: only the workspace's owner can make the integration the brain would need." Log `step=notion-token result=declined reason=not-owner` (`reason=no` for "not now"), commit, and go on. Nothing more, ever: no setting, no warning, no second question.
 - **Yes:** give the three steps, the same on macOS and Windows:

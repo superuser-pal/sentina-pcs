@@ -13,6 +13,7 @@
 **Amended by:** [0164](0164-the-product-is-called-sentina-from-0-25-0.md) (2026-12-16; 0.25.0): §10.1: Sentina is the product's name, no longer only its publisher's
 **Amended by:** [0181](0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) (2026-12-24; 0.24.0): §8: Español follows 0106 §5 as 0181 changes it
 **Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): §4: where a user reads it, the key layer is called key context (in Spanish, «lo esencial»); §8: the open discussion is settled (0188 §15): release notes in English only, testers install finished versions only, and both Notion templates are kept up together
+**Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): §3: with the text for Claude or ChatGPT, the app may add a task to Notion when the user asks for one and says yes to it, never from a meeting; it is work, not knowledge, and everything else an app adds still goes in as a capture (§13)
 
 ## Context
 

@@ -55,6 +55,11 @@ test("a line's title and free text are never in the output, with --json or witho
   assert.deepEqual((await find(dir, "setup")).json.data.lines, [], "an op's name inside a title is not that op's line");
 });
 
+test("a key that nothing writes isn't shown (setup.md §19.12: an answer on Notion AI is never recorded)", async (context) => {
+  const dir = await brainWithLog(context, { "2026-12": ['- 2026-12-03T10:00:00Z catch-up - "" need=meetings advice=try mode=attended'] });
+  assert.deepEqual((await find(dir, "catch-up")).json.data.lines.map((line: { pairs: object }) => line.pairs), [{ mode: "attended" }]);
+});
+
 test("a pair that isn't shown never matches a filter", async (context) => {
   const dir = await brainWithLog(context, { "2026-12": ['- 2026-12-03T10:00:00Z catch-up - "" failed=1 failures=Kessel'] });
   assert.equal((await find(dir, "catch-up", "failed=1")).json.data.lines.length, 1);

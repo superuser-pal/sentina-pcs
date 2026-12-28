@@ -26,6 +26,15 @@ test("each of the four skills is started by its phrase in both languages, and no
   }
 });
 
+test("the rules block's Operations table names each of the four once, by the phrase that starts it", async () => {
+  const table = (await read("templates/brain/AGENTS.md")).split("## Operations")[1]!.split("\n## ")[0]!.split("\n");
+  for (const [skill, phrase] of [["brain-grilling", "grill me on…"], ["brain-to-questionnaire", "what do I need to ask…"], ["brain-research", PHRASES.research_this.en], ["brain-wait-what", PHRASES.wait_what.en]] as const) {
+    const rows = table.filter((line) => line.includes(`\`${skill}\``));
+    assert.equal(rows.length, 1, skill);
+    assert.ok(rows[0]!.includes(`("${phrase}")`), `${skill}: ${rows[0]}`);
+  }
+});
+
 test("each of the four sends a request that is another skill's to that skill", async () => {
   for (const [skill, others] of [["brain-grilling", ["brain-query"]], ["brain-to-questionnaire", ["brain-query"]], ["brain-research", ["brain-query", "brain-ingest"]], ["brain-wait-what", ["brain-setup", "brain-howto"]]] as const) {
     const description = descriptionOf(await read(`brain/${skill}/SKILL.md`));

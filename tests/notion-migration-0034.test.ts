@@ -76,7 +76,7 @@ test("the design, the manifest, the views guide and the build prompts carry Agen
   const agent = manifest.databases.find((d: { key: string }) => d.key === "tasks").properties.find((p: { key: string }) => p.key === "agent");
   assert.deepEqual(agent.options.map((o: { labels: { en: string } }) => o.labels.en), ["Brain"]);
   assert.equal(agent.owner, "you");
-  const tab = manifest.pages.find((p: { key: string }) => p.key === "tasks_space").views.at(-1);
+  const tab = manifest.pages.find((p: { key: string }) => p.key === "tasks_space").views.filter((view: { optional?: true }) => view.optional !== true).at(-1);
   assert.deepEqual([tab.block.en, tab.labels.en], ["For the brain", "What have I given the brain?"]);
   assert.match(await read("docs/notion-space-design.md"), /^\| Agent \| Select: Brain \| You /m);
   for (const path of ["notion/prompts/02-databases.md", "notion/modules/tasks.md"]) assert.match(await read(path), /Agent \(select: Brain\)/, path);

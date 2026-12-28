@@ -43,6 +43,9 @@ test("the line that says what to install takes the other package out first, on i
   assert.equal(installLine("0.24.0", {}), "npm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0.24.0");
   assert.equal(installLine("0.25.0", {}, OLD_PACKAGE), "npm uninstall -g ultimate-brain\nnpm install -g sentina-pcs@0.25.0");
   assert.equal(installLine("0.16", {}, OLD_PACKAGE), "npm install -g ultimate-brain@0.16");
+  const byScript = { HOME: "/Users/ada", BRAIN_INSTALL_SCRIPT: "/Users/ada/x/install.sh" };
+  assert.equal(installLine("0.24.0", byScript), '/bin/bash "$HOME/x/install.sh" --update 0.24.0', "the script goes back by itself (install.md §8)");
+  assert.equal(installLine("0.25.0", byScript, OLD_PACKAGE), 'npm uninstall -g ultimate-brain\n/bin/bash "$HOME/x/install.sh" --update 0.25.0', "what npm put beside it goes first");
 });
 
 test("a newer program on an older brain offers upgrade first, then what keeps its skills, in both languages", () => {
@@ -51,8 +54,6 @@ test("a newer program on an older brain offers upgrade first, then what keeps it
   assert.equal(es.newer_cli("Inicio.", "una línea"), "Inicio. Ejecuta brain upgrade para instalar las skills que trae la versión instalada, o conserva estas con una línea.");
   assert.equal(en.newer_cli("Head.", "one\ntwo"), "Head. Run brain upgrade to install the skills this CLI ships. To keep these skills instead, run these lines, one at a time:\none\ntwo");
   assert.equal(es.newer_cli("Inicio.", "una\ndos"), "Inicio. Ejecuta brain upgrade para instalar las skills que trae la versión instalada. Si prefieres conservar estas, ejecuta estas líneas, una por una:\nuna\ndos");
-  assert.equal(en.newer_cli("Head.", null), "Head. Run brain upgrade to install the skills this CLI ships.");
-  assert.equal(es.newer_cli("Inicio.", null), "Inicio. Ejecuta brain upgrade para instalar las skills que trae la versión instalada.");
 });
 
 test("a space that kept its old title is still named, and a saved token keeps its own", () => {
@@ -121,5 +122,6 @@ test("the lines the upgrade skill gives by itself, forward and back over 0.25.0,
   const skill = await read("brain/brain-setup/references/own-skills.md");
   const given = (version: string, installed?: string) => installLine(version, {}, installed).split("\n").map((line) => `\`${line}\``).join(", then ");
   assert.ok(skill.includes(`is from before 0.25.0, under the program's old name: the lines are ${given("latest", OLD_PACKAGE)}`));
-  assert.ok(skill.includes(`For a \`previous_cli\` before 0.25.0 the lines are ${given("0.24.0").replace("0.24.0", "<previous_cli>")}`));
+  assert.match(skill, /When `product\.install` runs the install script, that line also goes back/);
+  assert.ok(skill.includes(`the lines for such a version are ${given("0.24.0").replace("0.24.0", "<previous_cli>")}`));
 });

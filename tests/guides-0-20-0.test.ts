@@ -79,7 +79,7 @@ test("the README and the setup guide give the Drive folder and the Slack channel
 test("going back before 0.20.0 removes the schedule first, then goes back, then installs it again", async () => {
   const setup = await read("docs/setup.md");
   const back = setup.slice(setup.indexOf("## Going back to an earlier version"), setup.indexOf("## Uninstalling"));
-  const order = ["brain schedule remove --here", "git revert <its id>", "npm install -g ultimate-brain@<the version you had>", "(#removing-the-check-for-keys)", "`brain schedule install`"].map((step) => back.indexOf(step));
+  const order = ["brain schedule remove --here", "git revert <its id>", "npm install -g sentina-pcs@<the version you had>", "(#removing-the-check-for-keys)", "`brain schedule install`"].map((step) => back.indexOf(step));
   assert.ok(order.every((at) => at >= 0), String(order));
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
 });

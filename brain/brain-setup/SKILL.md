@@ -77,6 +77,7 @@ Until setup is finished, taking in anything besides the map (a file, a meeting, 
 
 - **`no-map`:** "I can't take that in yet: I don't know your work. Let's agree your map first, about 10 minutes, and then I go straight to it."
 - **`no-private-copy`, `not-checked` or `not-sent`, and the check doesn't pass:** "I can't take that in yet: your brain is on this computer only. Let's make your private copy first, about 5 minutes, and then I go straight to it."
+- **Anyone can open the copy** (the check, or `in_private_copy: null`): say the check's words, never "private" or "on this computer only".
 - **The check couldn't be made:** "I couldn't check your private copy, so I haven't taken anything in. Look at your internet connection and say "try again"."
 
 Once it is free, take up what they asked for at once, without being asked again.
@@ -116,6 +117,5 @@ Read the lines back with `brain log find setup --brain <brain> --json`. `LOG_UNR
 - **"Check the minutes prompt again"**, **"check Notion Brain Assistant again"**, **"set up my Notion token":** [references/notion.md](references/notion.md), each under its own heading, whatever was recorded.
 - **"Should I pay for Notion AI?"**, or a need it could meet (many online meetings, asking from the phone, the computer off), which gets the free way only: [references/notion-ai.md](references/notion-ai.md).
 - **"Give me the text for ChatGPT"** (or Claude): brain-connect-notion's [references/apps.md](../brain-connect-notion/references/apps.md).
-- **"Show my setup report":** [references/report.md](references/report.md). Showing or filing it marks nothing done.
+- **"Show my setup report":** [references/report.md](references/report.md).
 - **"Upgrade my brain"**, a refused commit of a skill, or **your own version of a skill:** [references/own-skills.md](references/own-skills.md). After an upgrade, references/settings.md, "Spanish replies, offered once".
-- **Something setup doesn't cover:** the skill for it.
