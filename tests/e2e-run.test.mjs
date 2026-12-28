@@ -1690,7 +1690,7 @@ test("on Windows, each spelling of the brain's path an agent's shell reads is a 
   const folder = mkdtempSync(join(tmpdir(), "ub-e2e-windows-"));
   context.after(() => rmSync(folder, { recursive: true, force: true }));
   const file = join(folder, "classify.mjs");
-  writeFileSync(file, source.replace('from "node:path"', 'from "node:path/win32"'));
+  writeFileSync(file, source.replace('from "node:path"', 'from "node:path/win32"').replace('"../../../../scripts/product-name.mjs"', JSON.stringify(new URL("../scripts/product-name.mjs", import.meta.url).href)));
   const windows = await import(pathToFileURL(file).href);
   const brain = "C:\\Users\\Ana~1\\e2e\\brain";
   const slashes = brain.replaceAll("\\", "/");

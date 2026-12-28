@@ -436,7 +436,7 @@ test("the brain is the folder chosen in the extension: BRAIN_DIR is never read",
 
 test("the server's code reaches a note only through the answer module, and starts no process and opens no connection (§5.54, eligibility.md §17)", async () => {
   const allowed = new Set([
-    "answers", "brain", "captures", "carried-note", "errors", "input", "key-layer", "private-scan", "query", "recall", "searchable", "skills", "skills-range", "suppressions", "switches", "time",
+    "answers", "brain", "captures", "carried-note", "errors", "input", "key-layer", "private-scan", "product-name", "query", "recall", "searchable", "skills", "skills-range", "suppressions", "switches", "time",
   ]);
   const only: Record<string, string[]> = { query: ["SERVER_TYPES"], recall: ["estimateTokens"], suppressions: ["NOTE_ID"] };
   const folder = join(import.meta.dirname, "..", "src", "mcp");

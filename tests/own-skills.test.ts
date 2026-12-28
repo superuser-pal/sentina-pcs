@@ -8,6 +8,7 @@ import { promisify } from "node:util";
 
 import { unifiedDiff } from "../src/lib/diff.ts";
 import { withOwnKeys } from "../src/lib/own-skills.ts";
+import { PACKAGE } from "../src/lib/product-name.ts";
 import { buildManifest, serializeManifest } from "../src/lib/skills-snapshot.ts";
 import { git, initBrain, productRoot, run, SNAPSHOTS, temp, FORK_META, type Run } from "./skills-fixtures.ts";
 
@@ -581,6 +582,8 @@ async function packageAtTag(context: TestContext, tag: string): Promise<string |
   const archive = join(await temp(context, "skills-tar-"), "package.tar");
   await exec("git", ["archive", "--output", archive, tag, "package.json", ".agents/skills", "templates"], { cwd: repo });
   await exec("tar", ["-xf", archive], { cwd: folder });
+  const manifest = JSON.parse(await readFile(join(folder, "package.json"), "utf8"));
+  await writeFile(join(folder, "package.json"), `${JSON.stringify({ ...manifest, name: PACKAGE })}\n`);
   return folder;
 }
 
