@@ -98,7 +98,7 @@ Run again on a brain that is there, it does steps 4 and 5 only. So the same text
 
 ### 6.2 The check for keys, in every brain it calls ready
 
-**No brain is called ready before its commits are checked for keys.** The last look, for both texts, is at the `pre-commit` hook Git uses for that folder (`git rev-parse --git-path hooks/pre-commit`, so a folder of hooks set in Git's settings and a brain inside a larger repository count too). The check is on when the file is there and holds the line `brain secrets scan`, in our hook or in one of the user's own.
+**No brain is called ready before its commits are checked for keys.** The last look, for both texts, is at the `pre-commit` hook Git uses for that folder (`git rev-parse --git-path hooks/pre-commit`, so a folder of hooks set in Git's settings and a brain inside a larger repository count too). The check is on when the file is there, Git would run it, and it holds the line `brain secrets scan`, in our hook or in one of the user's own. `brain status` reads the same rule as `key_scan` ([setup.md](setup.md) §5).
 
 - **The first text on a brain that is already there** leaves it as it is when the check is on. When it isn't (a brain cloned or copied by hand), it does §6.1's step 5, `brain upgrade`, which installs the hook.
 - **Still not on after that** (the user's own hook without the line, or a folder that isn't in Git): the run ends with exit 1, and the message says that the brain is there and what is missing. The agent reads the reason and the line to add from `brain upgrade`, and adds it only after a yes.
