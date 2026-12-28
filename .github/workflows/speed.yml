@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
     env:
       NOTES: ${{ inputs.notes }}
@@ -42,4 +42,20 @@ jobs:
       - name: The brain's secret scan finds this checkout's brain on PATH when the made-up brain is committed
         run: npm link && brain --version
       - run: node eval/speed/make-brain.mjs "$RUNNER_TEMP/speed-brain" "$NOTES"
-      - run: node eval/speed/tmp-lab.mjs "$RUNNER_TEMP/speed-brain"
+      - run: |
+          (Get-CimInstance Win32_Processor).Name
+          Get-MpComputerStatus | Select-Object AMServiceEnabled,RealTimeProtectionEnabled,OnAccessProtectionEnabled,BehaviorMonitorEnabled
+          Get-MpPreference | Select-Object DisableRealtimeMonitoring,ExclusionPath,ExclusionExtension | Format-List
+        shell: powershell
+        continue-on-error: true
+      - run: node eval/speed/tmp-lab.mjs "$RUNNER_TEMP/speed-brain" | grep -E "READ|START|cores"
+      - run: |
+          foreach ($path in (Get-MpPreference).ExclusionPath) { Remove-MpPreference -ExclusionPath $path }
+          Set-MpPreference -DisableRealtimeMonitoring $false -DisableArchiveScanning $false -DisableBehaviorMonitoring $false
+          Start-Service WinDefend
+          Start-Sleep 20
+          Get-MpComputerStatus | Select-Object AMServiceEnabled,RealTimeProtectionEnabled,OnAccessProtectionEnabled,BehaviorMonitorEnabled
+          Get-MpPreference | Select-Object DisableRealtimeMonitoring,ExclusionPath | Format-List
+        shell: powershell
+        continue-on-error: true
+      - run: node eval/speed/tmp-lab.mjs "$RUNNER_TEMP/speed-brain" | grep -E "READ|START|cores"
