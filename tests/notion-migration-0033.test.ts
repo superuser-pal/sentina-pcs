@@ -177,8 +177,10 @@ test("the agent notes are in the README, and 0033 points at them", async () => {
 
 test("the template has no Example rows; setup's search and the guard stay, for duplicates of older templates", async () => {
   const template = await read("notion/TEMPLATE.md");
-  assert.match(template, /\*\*Its databases are empty:\*\* from 0\.20\.0 it carries no Example rows/);
-  assert.match(template, /7\. \*\*No Example rows\*\* \(0\.20\.0,/);
+  assert.match(template, /\*\*The databases on Brain Data are empty:\*\* from 0\.20\.0 it carries no Example rows/);
+  assert.match(template, /7\. \*\*No Example rows\*\* \(0\.20\.0,[^\n]*The twelve databases on Brain Data stay empty, as step 4 left them; Spaces keeps its seven rows and Skills its eleven\./);
+  assert.match(template, /^4\. \*\*Empty every database\.\*\* [^\n]*\*\*Never empty Spaces:\*\*/m);
+  assert.doesNotMatch(template, /Leave every database empty/);
   assert.doesNotMatch(template, /These are examples\./);
   const examples = await read("notion/template-examples.md");
   assert.match(examples, /^> \*\*Historical, from 0\.20\.0\*\*/m);
@@ -249,7 +251,7 @@ test("a Home button starts the left column of every Space and Archive, above the
   assert.match(await read("notion/prompts/07-spaces-views.md"), /Each Space, and Archive, has a narrow left column holding a \*\*Home\*\* button \(Notion's home icon, opening the top page\) above the navigation/);
   assert.match(await read("notion/prompts/07i-sort.md"), /Leave the left column as it is: the Home button and the navigation go there/);
   const nav = between(await read("notion/prompts/08-navigation.md"), "```text", "\n```\n");
-  assert.match(nav, /"Sort" and "Archive" included, place in a narrow left column: first a button "Home" with Notion's home icon, whose one action is Open page → the top page "Sentina PCS"; then a gray callout/);
+  assert.match(nav, /"Sort" and "Archive" included, place in a narrow left column: first a button "Home" with Notion's home icon, whose one action is Open page → the top page \("Sentina PCS", or the name it has\); then a gray callout/);
   assert.match(await read("notion/TEMPLATE.md"), /each Space and Archive start their left column with a \*\*Home\*\* button \(Notion's home icon, \*Open page\* → the top page\), above the navigation/);
   const migration = await read(MIGRATION);
   const a7 = between(migration, "### A7 · ", "\n### A8");
