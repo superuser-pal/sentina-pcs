@@ -72,7 +72,7 @@ test("with the token the program asks Notion for the address and saves the file,
   const { dir, files, env, fetchWith } = await world(context);
   const { origin, asked } = await serve(context, (base) => ({ [`/v1/blocks/${BLOCK.replaceAll("-", "")}`]: json(fileBlock(BLOCK, `${base}/store/quote.docx${SIGNED}`, "quote.docx")), "/store/quote.docx": bytes }));
   const { reply, printed } = await cli(dir, { ...env, UB_TEST_NOTION_API: `${origin}/v1` }, "inputs", "fetch", BLOCK, "--output", join(files, "quote.docx"));
-  assert.deepEqual(reply.data, { output: join(files, "quote.docx"), bytes: BYTES.length, key: KEY });
+  assert.deepEqual(reply.data, { output: join(files, "quote.docx"), name: "quote.docx", bytes: BYTES.length, key: KEY });
   assert.deepEqual(await readFile(join(files, "quote.docx")), BYTES);
   if (process.platform !== "win32") assert.equal((await stat(join(files, "quote.docx"))).mode & 0o777, 0o600);
   assert.equal((await cli(dir, env, "inputs", "key", join(files, "quote.docx"))).reply.data.key, KEY);
@@ -84,25 +84,59 @@ test("with the token the program asks Notion for the address and saves the file,
   for (const name of await readdir(files, { recursive: true })) if ((await stat(join(files, name))).isFile()) assert.doesNotMatch(await readFile(join(files, name), "utf8"), /Amz|synthetic/, name);
 });
 
-test("a page's file is found by its name in its properties or its body, and two that fit are asked about (CC-743)", async (context) => {
+test("a page's files are found in its properties and anywhere in its body, and chosen by an id the program gives (CC-743)", async (context) => {
   const { files, fetchWith } = await world(context);
   const page = PAGE.replaceAll("-", "");
-  const { origin } = await serve(context, (base) => {
+  const nested = "77777777777748889999000000000000";
+  const { origin, asked } = await serve(context, (base) => {
     const held = (name: string) => ({ name, type: "file", file: { url: `${base}/store/${encodeURIComponent(name)}${SIGNED}` } });
     return {
-      [`/v1/blocks/${page}`]: json({ object: "block", id: PAGE, type: "child_page" }),
-      [`/v1/pages/${page}`]: json({ object: "page", id: PAGE, icon: held("icon.png"), properties: { Files: { id: "abc", type: "files", files: [held("oferta é.docx"), held("prices.xlsx")] } } }),
+      [`/v1/blocks/${page}`]: json({ object: "block", id: PAGE, type: "child_page", has_children: true }),
+      [`/v1/pages/${page}`]: json({ object: "page", id: PAGE, icon: held("icon.png"), properties: { Files: { id: "abc", type: "files", files: [held("it's $(x) é.docx")] } } }),
       [`/v1/blocks/${page}/children`]: (request, response) => json(request.url!.includes("start_cursor")
-        ? { results: [fileBlock(OTHER, `${base}/store/deck.pptx${SIGNED}`)], has_more: false }
-        : { results: [{ id: BLOCK, type: "paragraph", paragraph: { rich_text: [{ plain_text: "see https://example.invalid/deck.pptx" }] } }], has_more: true, next_cursor: "next" })(request, response),
-      "/store/oferta%20%C3%A9.docx": bytes, "/store/deck.pptx": bytes,
+        ? { results: [{ id: nested, type: "toggle", has_children: true, toggle: {} }, { id: OTHER, type: "child_page", has_children: true }], has_more: false }
+        : { results: [{ id: BLOCK, type: "paragraph", paragraph: { rich_text: [{ plain_text: `typed ${STORE}/typed.docx${SIGNED}` }] } }], has_more: true, next_cursor: "next" })(request, response),
+      [`/v1/blocks/${nested}/children`]: json({ results: [fileBlock(OTHER, `${base}/store/deck.pptx${SIGNED}`)], has_more: false }),
+      "/store/it's%20%24(x)%20%C3%A9.docx": bytes, "/store/deck.pptx": bytes,
     };
   });
-  const get = (name?: string) => fetchWith(origin, { id: PAGE, ...(name === undefined ? {} : { name }), output: join(files, `${Math.random()}`) });
-  assert.notEqual((await get("oferta é.docx".normalize("NFD"))).output, null);
-  assert.notEqual((await get("deck.pptx")).output, null, "on the second page of the blocks");
-  assert.deepEqual(await get(), { output: null, why: "several" });
-  assert.deepEqual(await get("gone.docx"), { output: null, why: "no-address" });
+  const get = (file?: string) => fetchWith(origin, { id: PAGE, ...(file === undefined ? {} : { file }), output: join(files, `${Math.random()}`) }) as Promise<Json>;
+  const several = await get();
+  assert.deepEqual([several.why, several.files.map(({ name }: Json) => name)], ["several", ["it's $(x) é.docx", "deck.pptx"]], "the file in a toggle is found; the typed address and the page inside aren't files of this page");
+  assert.doesNotMatch(JSON.stringify(several), /Amz|https?:/);
+  for (const { file, name } of several.files) {
+    const got = await get(file);
+    assert.deepEqual([got.name, got.key], [name, KEY]);
+  }
+  assert.deepEqual(await get("000000000000"), { output: null, why: "no-address" });
+  assert.ok(!asked.some(({ path }) => path === `/v1/blocks/${OTHER.replaceAll("-", "")}/children`));
+});
+
+test("a page with too many lists of blocks to read says so (CC-743)", async (context) => {
+  const { fetchWith } = await world(context);
+  const page = PAGE.replaceAll("-", "");
+  const { origin, asked } = await serve(context, () => ({
+    [`/v1/blocks/${page}`]: json({ object: "block", id: PAGE, type: "child_page" }), [`/v1/pages/${page}`]: json({ object: "page", id: PAGE, properties: {} }),
+    [`/v1/blocks/${page}/children`]: json({ results: [], has_more: true, next_cursor: "again" }),
+  }));
+  assert.deepEqual(await fetchWith(origin, { id: PAGE }), { output: null, why: "too-many-blocks" });
+  assert.ok(asked.length < 40);
+});
+
+test("a saved page-Markdown reply gives the files attached to that page, never an address typed in its text (CC-743)", async (context) => {
+  const { files, fetchWith } = await world(context);
+  const from = join(files, "notion", "replies", "0001.API-retrieve-page-markdown.json");
+  const markdown = [
+    `See ${STORE}/typed.docx${SIGNED} and [this](${STORE}/linked.docx${SIGNED})`, `\\<file src="${STORE}/escaped.docx${SIGNED}">x\\</file>`, `\`<file src="${STORE}/inline.docx${SIGNED}">x</file>\``,
+    "```", `<file src="${STORE}/fenced.docx${SIGNED}">x</file>`, "```", "<details>", `\t<file src="${STORE.replace("space", "other")}/quote.docx${SIGNED.replaceAll("&", "&amp;")}">my quote</file>`, "</details>", `![scan (1)](https://example.invalid/scan_(1).png?a=1)`,
+  ].join("\n");
+  await writeFile(from, JSON.stringify({ object: "page_markdown", id: PAGE, markdown, truncated: false, unknown_block_ids: [] }));
+  const listed = await fetchWith(null, { id: PAGE, from }) as Json;
+  assert.deepEqual([listed.why, listed.files.map(({ name }: Json) => name)], ["several", ["quote.docx", "scan_(1).png"]]);
+  assert.deepEqual(await fetchWith(null, { id: PAGE, from, file: listed.files[1].file }), { output: null, why: "other-host", host: "example.invalid" });
+  assert.deepEqual(await fetchWith(null, { id: OTHER, from }), { output: null, why: "no-address" }, "another page's reply");
+  const hosted = filesIn(JSON.stringify({ title: "A row", url: `https://www.notion.so/${PAGE.replaceAll("-", "")}`, text: `<content>\n${markdown}\n</content>` }));
+  assert.deepEqual(hosted.map(({ owners, name }) => [owners, name]), [[[PAGE.replaceAll("-", "")], "quote.docx"], [[PAGE.replaceAll("-", "")], "scan_(1).png"]]);
 });
 
 test("without a token the address comes from the reply the run saved, for the file asked for only (CC-743)", async (context) => {
@@ -110,7 +144,7 @@ test("without a token the address comes from the reply the run saved, for the fi
   const saved = async (name: string, reply: unknown) => { const path = join(files, "notion", "replies", name); await writeFile(path, JSON.stringify(reply)); return path; };
   const blocks = await saved("0001.json", { results: [fileBlock(BLOCK, `https://example.invalid/quote.docx${SIGNED}`, "quote.docx"), fileBlock(OTHER, `${STORE}/other.docx${SIGNED}`, "other.docx")] });
   assert.deepEqual(await fetchWith(null, { from: blocks }), { output: null, why: "other-host", host: "example.invalid" });
-  assert.deepEqual(await fetchWith(null, { from: blocks, id: "a".repeat(32), name: "quote.docx" }), { output: null, why: "no-address" }, "another page's file of the same name isn't taken");
+  assert.deepEqual(await fetchWith(null, { from: blocks, id: "a".repeat(32) }), { output: null, why: "no-address" }, "another page's file of the same name isn't taken");
   assert.deepEqual(await fetchWith(null), { output: null, why: "no-address" });
 
   const { reply, printed } = await cli(dir, env, "inputs", "fetch", BLOCK, "--from", blocks, "--output", join(files, "a.docx"));
@@ -121,9 +155,6 @@ test("without a token the address comes from the reply the run saved, for the fi
   assert.equal((await cli(dir, env, "inputs", "fetch", "https://example.invalid/x", "--output", join(files, "a.docx"))).reply.error.code, "USAGE");
   assert.equal((await cli(dir, env, "inputs", "fetch", BLOCK, "--output", join(dir, "a.docx"))).reply.error.code, "USAGE");
   assert.equal((await cli(dir, env, "inputs", "fetch", BLOCK, "--output", join(dir, "..", "a.docx"))).reply.error.code, "OUTSIDE_ROOT");
-
-  const markdown = filesIn(JSON.stringify({ object: "page_markdown", id: PAGE, markdown: `See [the site](https://example.invalid/a) and ![scan (1)](${STORE}/scan_(1).png${SIGNED})\n<file src="${STORE}/quote.docx${SIGNED}">quote.docx</file>` }));
-  assert.deepEqual(markdown.map(({ name, url }) => [name, url.endsWith(SIGNED)]), [["scan_(1).png", true], ["quote.docx", true]]);
 });
 
 test("a token Notion refuses falls back on the saved reply (CC-743)", async (context) => {

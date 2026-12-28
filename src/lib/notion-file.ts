@@ -10,13 +10,14 @@ import { staysEnglish } from "../text/language.ts";
 
 export interface FoundFile { owners: readonly string[]; name: string; url: string }
 export interface FetchLimits { bytes: number; silentMs: number; totalMs: number }
-export type NoFile = "no-address" | "several" | "other-host" | "refused" | "too-large" | "no-answer";
-export type Fetched = { output: string; bytes: number; key: string } | { output: null; why: NoFile; host?: string };
+export interface NamedFile { file: string; name: string }
+export type NoFile = "no-address" | "several" | "too-many-blocks" | "other-host" | "refused" | "too-large" | "no-answer";
+export type Fetched = { output: string; name: string; bytes: number; key: string } | { output: null; why: NoFile; host?: string; files?: NamedFile[] };
 
 export interface NotionRead { send: NotionSend; timing: ReadTiming; origin: string | null }
 export interface FetchRequest extends KeyRequest {
   id: string;
-  name?: string;
+  file?: string;
   from?: string;
   output: string;
   notion: NotionRead | null;
@@ -25,13 +26,17 @@ export interface FetchRequest extends KeyRequest {
 
 export const FETCH_LIMITS: FetchLimits = { bytes: MOST_FILE_BYTES, silentMs: 20_000, totalMs: 75_000 };
 const MOST_REDIRECTS = 3;
-const MOST_CHILD_PAGES = 5;
+const MOST_BLOCK_LISTS = 30;
 export const NOTION_ID = /^[0-9a-f]{32}$/;
 const NOTION_STORES = [
   { host: "s3.us-west-2.amazonaws.com", bucket: "/secure.notion-static.com/" },
   { host: "prod-files-secure.s3.us-west-2.amazonaws.com", bucket: "/" },
 ];
-const ADDRESS = /https?:\/\/[^\s"'<>\\?]+(?:\?[^\s"'<>\\)]*)?/g;
+const MEDIA_TAG = /^\s*<(?:file|pdf|image|video|audio)\s[^>]*?src="([^"]+)"/;
+const IMAGE = /^\s*!\[.*?\]\((https?:\/\/\S+)\)(?:\s|$)/;
+const PAGE_ADDRESS = /notion\.(?:so|com|site)\/(?:[^\s"?]*[-/])?([0-9a-f]{32})(?![0-9a-f])/i;
+const OTHER_PAGES = new Set(["child_page", "child_database"]);
+const REPLY_TEXT = new Set(["markdown", "text"]);
 const DECORATION = new Set(["icon", "cover"]);
 
 export const plainId = (id: string): string => id.replaceAll("-", "").toLowerCase();
@@ -53,14 +58,18 @@ function nameIn(address: string): string {
 
 const idsOf = (value: Record<string, unknown>): string[] => {
   const parent = isRecord(value.parent) ? value.parent : {};
-  return [value.id, parent.page_id, parent.block_id].filter((id): id is string => typeof id === "string").map(plainId).filter((id) => NOTION_ID.test(id));
+  const page = typeof value.url === "string" ? PAGE_ADDRESS.exec(value.url)?.[1] : undefined;
+  return [value.id, parent.page_id, parent.block_id, page].filter((id): id is string => typeof id === "string").map(plainId).filter((id) => NOTION_ID.test(id));
 };
 
-export function filesIn(value: unknown, owners: readonly string[] = []): FoundFile[] {
-  if (typeof value === "string") {
-    if (/^\s*[[{]/.test(value)) try { return filesIn(JSON.parse(value), owners); } catch { return addressesIn(value, owners); }
-    return addressesIn(value, owners);
+function filesInText(text: string, owners: readonly string[]): FoundFile[] {
+  if (/^\s*[[{]/.test(text)) {
+    try { return filesIn(JSON.parse(text), owners); } catch { return filesInMarkdown(text, owners); }
   }
+  return filesInMarkdown(text, owners);
+}
+
+export function filesIn(value: unknown, owners: readonly string[] = []): FoundFile[] {
   if (Array.isArray(value)) return value.flatMap((entry) => filesIn(entry, owners));
   if (!isRecord(value)) return [];
   const mine = [...owners, ...idsOf(value)];
@@ -69,23 +78,32 @@ export function filesIn(value: unknown, owners: readonly string[] = []): FoundFi
     const url = String(held.url);
     return [{ owners: mine, name: typeof value.name === "string" && value.name !== "" ? value.name : nameIn(url), url }];
   }
-  return Object.entries(value).filter(([key]) => !DECORATION.has(key)).flatMap(([, inner]) => filesIn(inner, mine));
+  return Object.entries(value).filter(([key]) => !DECORATION.has(key)).flatMap(([key, inner]) => typeof inner === "string" ? (REPLY_TEXT.has(key) ? filesInText(inner, mine) : []) : filesIn(inner, mine));
 }
 
-function addressesIn(text: string, owners: readonly string[]): FoundFile[] {
-  return [...text.replaceAll("&amp;", "&").matchAll(ADDRESS)].map(([url]) => ({ owners, name: nameIn(url), url })).filter(({ url }) => { const address = parsed(url); return address !== null && isNotionStore(address); });
+function filesInMarkdown(text: string, owners: readonly string[]): FoundFile[] {
+  const page = owners.length > 0 ? null : PAGE_ADDRESS.exec(text)?.[1];
+  const mine = page ? [plainId(page)] : owners;
+  let fenced = false;
+  return text.split("\n").flatMap((line) => {
+    if (/^\s*```/.test(line)) { fenced = !fenced; return []; }
+    const url = fenced ? undefined : (MEDIA_TAG.exec(line) ?? IMAGE.exec(line))?.[1]?.replaceAll("&amp;", "&");
+    return url === undefined ? [] : [{ owners: mine, name: nameIn(url), url }];
+  });
 }
 
-const sameName = (name: string): string => name.normalize("NFC").toLowerCase().replaceAll(/[\s_]+/g, "_");
-const placeOf = (url: string): string => url.split("?")[0]!;
+const fileId = ({ url }: FoundFile): string => createHash("sha256").update(url.split("?")[0]!).digest("hex").slice(0, 12);
 
-function chooseFrom(found: readonly FoundFile[], id: string, name: string | undefined): FoundFile | "no-address" | "several" {
-  const fitting = found.filter((file) => (file.owners.length === 0 || file.owners.includes(id)) && (name === undefined || sameName(file.name) === sameName(name)));
-  if (fitting.length === 0) return "no-address";
-  return new Set(fitting.map(({ url }) => placeOf(url))).size > 1 ? "several" : fitting.at(-1)!;
+type Choice = FoundFile | { why: NoFile; files?: NamedFile[] };
+
+function chooseFrom(found: readonly FoundFile[], file: string | undefined): Choice {
+  const files = new Map(found.map((each) => [fileId(each), each]));
+  if (file !== undefined) return files.get(file) ?? { why: "no-address" };
+  if (files.size > 1) return { why: "several", files: [...files].map(([id, { name }]) => ({ file: id, name })) };
+  return [...files.values()][0] ?? { why: "no-address" };
 }
 
-async function askNotion({ send, timing }: NotionRead, id: string, name: string | undefined): Promise<FoundFile | "no-address" | "several" | "no-answer"> {
+async function askNotion({ send, timing }: NotionRead, id: string, file: string | undefined): Promise<Choice> {
   const reader = new Reader(send, timing);
   const read = async (path: string): Promise<Record<string, unknown> | "no-answer" | null> => {
     const answer = await reader.request("GET", path);
@@ -94,39 +112,44 @@ async function askNotion({ send, timing }: NotionRead, id: string, name: string 
     return status === null || status === 429 || status >= 500 ? "no-answer" : null;
   };
   const block = await read(`/blocks/${id}`);
-  if (block === null) return "no-address";
-  if (block === "no-answer") return block;
-  if (block.type !== "child_page") return chooseFrom(filesIn(block), id, undefined);
-  const page = await read(`/pages/${id}`);
-  if (page === "no-answer") return page;
-  const found = page === null ? [] : filesIn(page.properties, [id]);
-  let cursor = "";
-  for (let pages = 0; pages < MOST_CHILD_PAGES; pages += 1) {
-    const children = await read(`/blocks/${id}/children?page_size=100${cursor}`);
-    if (children === "no-answer") return children;
-    if (children === null) break;
-    found.push(...filesIn(children.results, [id]));
-    if (children.has_more !== true || typeof children.next_cursor !== "string") break;
-    cursor = `&start_cursor=${encodeURIComponent(children.next_cursor)}`;
+  if (block === null) return { why: "no-address" };
+  if (block === "no-answer") return { why: block };
+  const found = filesIn(block, [id]);
+  if (block.type === "child_page") {
+    const page = await read(`/pages/${id}`);
+    if (page === "no-answer") return { why: page };
+    if (page !== null) found.push(...filesIn(page.properties, [id]));
   }
-  return chooseFrom(found, id, name);
+  const waiting = block.type === "child_page" || block.has_children === true ? [`/blocks/${id}/children?page_size=100`] : [];
+  for (let lists = 0; waiting.length > 0; lists += 1) {
+    if (file !== undefined && found.some((each) => fileId(each) === file)) break;
+    if (lists === MOST_BLOCK_LISTS) return { why: "too-many-blocks" };
+    const path = waiting.shift()!;
+    const children = await read(path);
+    if (children === "no-answer") return { why: children };
+    const blocks = children !== null && Array.isArray(children.results) ? children.results.filter(isRecord) : [];
+    found.push(...filesIn(blocks, [id]));
+    waiting.push(...blocks.filter((each) => each.has_children === true && !OTHER_PAGES.has(String(each.type))).map((each) => `/blocks/${plainId(String(each.id))}/children?page_size=100`));
+    if (children?.has_more === true && typeof children.next_cursor === "string") waiting.push(`${path.split("&")[0]}&start_cursor=${encodeURIComponent(children.next_cursor)}`);
+  }
+  return chooseFrom(found, file);
 }
 
-async function throughToken(notion: NotionRead | null, id: string, name: string | undefined) {
-  if (notion === null) return "no-address";
+async function throughToken(notion: NotionRead | null, id: string, file: string | undefined): Promise<Choice> {
+  if (notion === null) return { why: "no-address" };
   try {
-    return await askNotion(notion, id, name);
+    return await askNotion(notion, id, file);
   } catch (error) {
-    if (error instanceof BrainError && error.code === "NOTION_TOKEN_REFUSED") return "no-address";
+    if (error instanceof BrainError && error.code === "NOTION_TOKEN_REFUSED") return { why: "no-address" };
     throw error;
   }
 }
 
-async function throughReply(from: string, id: string, name: string | undefined, request: KeyRequest) {
+async function throughReply(from: string, id: string, file: string | undefined, request: KeyRequest): Promise<Choice> {
   const text = await readFile(await realDownload(from, request), "utf8").catch((error: unknown) => {
     throw error instanceof BrainError ? error : new BrainError("INPUT_UNREADABLE", `Cannot read ${from}`);
   });
-  return chooseFrom(filesIn(text), id, name);
+  return chooseFrom(filesInText(text, []).filter(({ owners }) => owners.includes(id)), file);
 }
 
 class Stopped extends Error {
@@ -162,7 +185,9 @@ async function saveBody(answer: Response, file: FileHandle, most: number, heard:
   return { bytes, key: `file:sha256:${hash.digest("hex")}` };
 }
 
-async function download(address: URL, output: string, origin: string | null, limits: FetchLimits): Promise<Fetched> {
+async function download({ url, name }: FoundFile, output: string, origin: string | null, limits: FetchLimits): Promise<Fetched> {
+  const address = parsed(url);
+  if (address === null) return { output: null, why: "no-address" };
   const stop = new AbortController();
   const whole = setTimeout(() => stop.abort(), limits.totalMs);
   let silent = setTimeout(() => stop.abort(), limits.silentMs);
@@ -175,7 +200,7 @@ async function download(address: URL, output: string, origin: string | null, lim
     if (answer.status !== 200) return { output: null, why: "refused" };
     file = await open(output, "wx", 0o600);
     saved = await saveBody(answer, file, limits.bytes, heard);
-    return { output, ...saved };
+    return { output, name, ...saved };
   } catch (error) {
     if (file === null && (error as NodeJS.ErrnoException).syscall === "open") throw new BrainError("USAGE", staysEnglish(`${output} can't be made: give --output a new file`));
     if ((error as NodeJS.ErrnoException).syscall === "write") throw error;
@@ -190,15 +215,13 @@ async function download(address: URL, output: string, origin: string | null, lim
 }
 
 export async function fetchAttached(request: FetchRequest): Promise<Fetched> {
-  const { id, name, from, output, notion, limits = FETCH_LIMITS } = request;
+  const { id, file, from, output, notion, limits = FETCH_LIMITS } = request;
   await requireRunOutput(output, request);
   const asked = plainId(id);
-  let file = await throughToken(notion, asked, name);
-  if (from !== undefined && (file === "no-address" || file === "no-answer")) {
-    const replied = await throughReply(from, asked, name, request);
-    if (file === "no-address" || typeof replied !== "string") file = replied;
+  let chosen = await throughToken(notion, asked, file);
+  if (from !== undefined && "why" in chosen && chosen.why !== "several") {
+    const replied = await throughReply(from, asked, file, request);
+    if (chosen.why === "no-address" || !("why" in replied) || replied.why === "several") chosen = replied;
   }
-  if (typeof file === "string") return { output: null, why: file };
-  const address = parsed(file.url);
-  return address === null ? { output: null, why: "no-address" } : download(address, output, notion?.origin ?? null, limits);
+  return "why" in chosen ? { output: null, ...chosen } : download(chosen, output, notion?.origin ?? null, limits);
 }
