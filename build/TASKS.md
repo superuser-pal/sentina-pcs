@@ -1015,6 +1015,20 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 - [ ] `speed.yml`, run on the branch, prints the numbers of `measure.mjs` and `search.mjs` on macOS and on Windows.
 - [ ] No file of the npm package changes.
 
+### CC-742 · Searching a brain of 10,000 notes takes at most 3 seconds on an ordinary computer · `in progress`
+**Release:** 0.25.0
+**Changelog:** A search of a brain with 10,000 notes takes less time, on Windows above all.
+**Found by:** item 77 of [#856](https://github.com/superuser-pal/ultimate-brain/issues/856). On 0.24.0-rc.3's code (`speed.yml` run 52184681662) `query --candidates` had a p95 of 5.8 s on GitHub's macOS runner and 6.0 s on its Windows runner, `recall --search` 3.0 s and 3.8 s, `recall --pack` 1.7 s and 3.8 s. The limit is 3 s ([spec/retrieval.md](../spec/retrieval.md) §7.1, [0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §11). The author, 2026-12-27: the limit stays, so the program gets faster.
+**Output:** spec first.
+1. **Where the time goes** on GitHub's macOS and Windows runners, from profiles: start-up, reading files, parsing, scoring.
+2. **The changes with the most gain for their code,** in the program as it is: no cache or index of the notes (0181 §11), no dependency, the same results.
+3. **The numbers** before and after in `eval/speed/RESULTS.md`, and one command for the author to measure an ordinary Windows computer.
+**Acceptance:**
+- [ ] `query --candidates`, `recall --search` and `recall --pack` have a p95 of at most 3 s at 10,000 notes on both runners of `speed.yml`, or the row says which don't, why, and what the author decided.
+- [ ] `compare.mjs` and `same-search.mjs` find the output of the build before and this one the same, at 1,000 and at 10,000 notes.
+- [ ] CI counts the work (`tests/scan-work.test.ts`): each file is still opened once, and what this row takes away stays away. No check reads the clock (0143 §4).
+- [ ] No cache of notes and no dependency is added; the tests of the very next call pass unchanged.
+
 ## 1.0.0 — Productisation, translation, funnel, the beta and launch (decisions 0061, 0144)
 
 **Since [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §13 (2026-12-16), the beta opens on 0.25.0, not here.** U-28, U-31, U-32 and U-36 move to 0.25.0. 1.0.0 is cut after the beta's first fixes (0.25.x), from a candidate that passed the complete native run in both agents, with no trust, data-loss or recovery issue open. The bar for full production is unchanged. Where this section says that 1.0.0 is or opens the beta, read this.
