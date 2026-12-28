@@ -53,7 +53,7 @@ test("Home: the design, the views guide and Prompt 7a name the same views, in on
   assert.deepEqual(promptTabs, [...HOME_TABS, "Came in", "Meetings"], "Prompt 7a's tabs, then Taken in's");
   assert.match(homeRow, /a toggle heading 3 \*\*What did the brain take in\?\*\*, collapsed/);
   assert.match(prompt, /a toggle heading 3 "What did the brain take in\?", left closed/);
-  assert.match(homeRow, /a \*\*Domains\*\* callout holding the text "Put shortcuts to your Domains or Areas here: type @ and pick the page\."/);
+  assert.match(homeRow, /a \*\*Quick access\*\* callout \(titled Domains until 0\.24\.0\) holding the text "Put shortcuts to your Domains or Areas here: type @ and pick the page\."/);
   assert.match(homeRow, /\*\*One layout, with Domains on or off\*\*/);
   assert.match(homeRow, /\*\*The top page holds Home's layout\*\*/);
   const block = prompt.slice(prompt.indexOf("```text"), prompt.indexOf("```\n", prompt.indexOf("```text") + 7));
@@ -184,7 +184,7 @@ test("the template's documents and setup describe one Home and the 0.19.0 page t
   assert.match(template, /The Areas and Projects page templates are the author's layout of 0\.19\.0/);
   assert.match(template, /Documents has the \*\*Favorite\*\* checkbox, yours and Notion-only/);
   const setup = await read("spec/setup.md");
-  assert.ok(setup.includes('seeding\'s report ends with one by-hand line, with Domains on or off: "On Home, add a shortcut to each of your Domains or Areas in the Domains callout: type @ and pick its page."'));
+  assert.ok(setup.includes('seeding\'s report ends with one by-hand line, with Domains on or off: "On Home, add a shortcut to each of your Domains or Areas in the Quick access callout: type @ and pick its page."'));
   const templates = await read("notion/templates.md");
   assert.match(templates, /### Areas · "Default Area" \(default; 0\.19\.0 as designed, not yet pulled\)/);
   assert.match(templates, /### Projects · "Default Project" \(default; 0\.19\.0 as designed, not yet pulled\)/);

@@ -127,7 +127,7 @@ From 0.22.0. Setup asks one question after it connects the brain to Notion: "Do 
 **The steps,** the same on a Mac and on Windows:
 
 1. **Make the integration.** In Notion, open [your integrations](https://www.notion.so/profile/integrations) and make a new **internal** integration for this workspace. Name it for your brain, such as "My brain". Give it **Read content**, **Update content** and **Insert content**.
-2. **Share your brain's top page with it.** Open the page Brain Data is in ("Ultimate Brain" in a fresh duplicate), choose **•••** › **Connections**, and add your integration. Every page under it is shared, and nothing else.
+2. **Share your brain's top page with it.** Open the page Brain Data is in ("Ultimate Brain" in a fresh duplicate, or "Segundo Cerebro" in one of the Spanish template), choose **•••** › **Connections**, and add your integration. Every page under it is shared, and nothing else.
 3. **Paste the token once.** On the integration's page in Notion, copy its **Internal Integration Secret**. It starts with `ntn_`. Then open a terminal of your own, not the chat with your agent (on Windows, PowerShell), and run:
 
    ```sh
