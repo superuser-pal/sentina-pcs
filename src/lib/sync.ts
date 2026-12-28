@@ -835,7 +835,9 @@ export function planHolds(plan: SyncPlan | undefined, outcomes: Readonly<Record<
 
 export type RowStates = ReadonlyMap<string, ReadonlyMap<string, { ticked: boolean; note: string }>>;
 
-export function render(workspace: Workspace, now: Date, ids?: readonly string[], holds?: PlanHolds, rowStates?: RowStates, rewrite = false): { items: RenderItem[]; errors: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string; id?: string }>; skipped: Array<{ id: string; reason: string; withheld?: true }> } {
+export type Asked = Pick<SyncPlan, "refresh_requests" | "report_fixes">;
+
+export function render(workspace: Workspace, now: Date, ids?: readonly string[], holds?: PlanHolds, rowStates?: RowStates, rewrite?: Asked): { items: RenderItem[]; errors: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string; id?: string }>; skipped: Array<{ id: string; reason: string; withheld?: true }> } {
   const selected = ids === undefined
     ? workspace.notes.filter((note) => (PUBLISHED_TYPES.has(note.type) && !(note.type === "source" && note.attributes.kind === undefined)) || isReport(note) || isKeyContextPage(note) || isWeekly(note))
     : ids.map((id) => workspace.get(id)!).filter(Boolean);
@@ -882,7 +884,7 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     if (!isCreate && !ticksRead && content.before !== undefined && content.hash !== published["@content"] && content.before === published["@content"]) { content.body = null; content.hash = content.before; rendered["@content"] = content.before; }
     const contentChanged = content.hash !== undefined && !isDeepStrictEqual(content.hash, published["@content"]);
     const noticeOnly = publishState(shared).withheld.has(note.id);
-    if ((note.type === "reference" && note.attributes.origin === "promoted" && isCreate) || ((isReport(note) || isKeyContextPage(note) || (note.type === "reference" && note.attributes.origin === "workflow")) && (isCreate || contentChanged || rewrite) && (!noticeOnly || isKeyContextPage(note)))) rendered["@git_body"] = textHash(gitBodyOf(note));
+    if ((note.type === "reference" && note.attributes.origin === "promoted" && isCreate) || ((isReport(note) || isKeyContextPage(note) || (note.type === "reference" && note.attributes.origin === "workflow")) && (isCreate || contentChanged || rewrite !== undefined) && (!noticeOnly || isKeyContextPage(note)))) rendered["@git_body"] = textHash(gitBodyOf(note));
     let reportDue = false;
     if (isReport(note)) {
       const fixes = Array.isArray(note.attributes.fixes) ? note.attributes.fixes.length : 0;
@@ -893,15 +895,16 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
       if (fixes > stored) { properties["What to fix"] = { type: "rich_text", value: null }; reportDue = true; }
       rendered["@fixes"] = Math.max(fixes, stored);
     }
-    const rewritten = rewrite && isKeyContextPage(note) && !isCreate;
-    if (rewritten) Object.assign(properties, { "Refresh asked": { type: "checkbox", value: false }, "What to fix": { type: "rich_text", value: null } });
+    const rewritten = rewrite !== undefined && isKeyContextPage(note) && !isCreate;
+    if (rewritten && rewrite.refresh_requests.some((item) => item.report === note.id)) properties["Refresh asked"] = { type: "checkbox", value: false };
+    if (rewritten && rewrite.report_fixes.some((item) => item.report === note.id)) properties["What to fix"] = { type: "rich_text", value: null };
     if ((isWeekly(note) || (isKeyContextPage(note) && !rewritten)) && !isCreate && !contentChanged) content.body = null;
     if (isWeekly(note) && content.body !== null && weeklyRowShown(form, workspace) !== null) {
       const state = typeof note.attributes.notion === "string" ? rowStates?.get(note.attributes.notion) : undefined;
       if (!isCreate && state === undefined) { skipped.push({ id: note.id, reason: "ROW_STATE_REQUIRED", ...(publishState(workspace).withoutProse.has(note.id) ? { withheld: true as const } : {}) }); continue; }
       content.body = weeklyMarkdown(form, workspace, state);
     }
-    if (!isCreate && Object.keys(properties).length === 0 && !contentChanged && !reportDue) {
+    if (!isCreate && Object.keys(properties).length === 0 && !contentChanged && !reportDue && !rewritten) {
       if (pending.length > 0) waiting.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? null, action: "update", properties: {}, body: null, sections: null, pending_relations: pending, published: rendered });
       continue;
     }

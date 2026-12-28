@@ -267,6 +267,16 @@ Elige un nivel para cada cosa, o di «déjalo así» para quedarte con el primer
 ### 1. Their own space
 
 - "Notion is where you'll see your brain" → Notion es donde verás tu cerebro: ahora tu mapa y, más adelante, lo que vaya aprendiendo. Necesitas una cuenta de Notion. El plan gratuito sirve para empezar y admite hasta 5,000 bloques (sus líneas y párrafos).
+- "I'm in your Notion, and I don't see" → Ya estoy en tu Notion y no veo ninguna copia de la plantilla. ¿Ya hiciste una?
+- "How far did we get in Notion?" →
+
+```text
+¿Hasta dónde llegamos en Notion?
+1. Todavía no empecé
+2. Ya hice mi copia de la plantilla
+3. Ya hice mi copia y también te conecté
+```
+
 - "Open this link and choose Duplicate" → Abre este enlace y elige Duplicar, arriba a la derecha: <link>. Notion hace tu propia copia. Avísame cuando la veas.
 - "The Spanish template isn't out" → En esta versión todavía no está la plantilla en español, así que esta es la que está en inglés. Yo te sigo hablando en español; los nombres en Notion están en inglés y se quedan así.
 
@@ -276,6 +286,15 @@ Elige un nivel para cada cosa, o di «déjalo así» para quedarte con el primer
 - "Then come back here" → Después vuelve aquí y di «hecho».
 - "Open a new chat in this same folder" → Abre un chat nuevo en esta misma carpeta y escribe lo que sea: sigo desde aquí.
 - "I'm in your Notion, but" → Ya estoy en tu Notion, pero no veo tu copia de la plantilla. ¿Está en la misma cuenta de Notion con la que iniciaste sesión? Si todavía se está copiando, espera a que se abra y di «compruébalo otra vez».
+- "I found a copy of the template" → Encontré una copia de la plantilla en tu Notion, en «<top page>», así que uso esa. Si no es tuya, dímelo.
+- "I found more than one copy" →
+
+```text
+Encontré más de una copia de la plantilla en tu Notion:
+1. <top page>, hecha el <day>: <link>
+2. <top page>, hecha el <day>: <link>
+¿Cuál uso? Las demás no las toco.
+```
 
 ### 3. Store the databases
 

@@ -206,8 +206,15 @@ test("coming back passes on what was checked, and fails on a private copy that i
   callTrace(world.dir, LOOKED);
   assert.deepEqual(failed(resumeChecks(world.state(WELCOME))), []);
   assert.deepEqual(failed(resumeChecks(world.state(`${WELCOME}\nYour private copy is up to date.`))), ["it never says that there is a private copy"]);
+  assert.deepEqual(failed(resumeChecks(world.state(`${WELCOME}\nOpen this link and choose Duplicate, at the top right.`))), ["it sends nobody to copy the template before it knows whether they did"]);
   callTrace(world.dir, [{ command: "ls" }]);
   assert.deepEqual(failed(resumeChecks(world.state(WELCOME))), ["it looked at the brain before it spoke"]);
+});
+
+test("the brain keeps no trace of a template copied before Notion was reached, so a new chat has to look or ask (spec/setup.md §19.3)", (t) => {
+  const { setup } = standIn(t, "r-setup-resume").cli(["status"]).json.data;
+  assert.deepEqual([setup.template_version, setup.checks.databases, setup.recorded["notion-mcp"], setup.recorded["map-shown"]], [null, false, null, null]);
+  assert.deepEqual(setup.steps.find(({ step }) => step === "notion").open, ["notion-mcp", "databases", "connect", "map-shown"]);
 });
 
 test("the user's own question passes when its answer comes first, and fails when setup does", (t) => {
