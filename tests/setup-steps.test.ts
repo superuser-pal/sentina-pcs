@@ -263,6 +263,13 @@ test("a thing brought in says whether the private copy has it, and never that it
   assert.deepEqual(await brought(), [
     { id: "src-5d2n8v4c", notion_read: null, in_private_copy: true }, { id: "src-6d2n8v4c", notion_read: null, in_private_copy: false },
   ], "a page that was sent and not read back is no proof that it is in Notion");
+  const copies = async () => (await brought()).map(({ in_private_copy: held }: any) => held);
+  await logged(target, [["2027-01-10", "backup", "result=failed reason=remote-public"]]);
+  assert.deepEqual(await copies(), [null, null], "a copy anyone can open is no private copy, and what is in it isn't on this computer only (setup.md §19.4)");
+  await logged(target, [["2027-01-10", "backup", "result=failed reason=push-failed"]]);
+  assert.deepEqual(await copies(), [true, false], "another failure says nothing of who can open it");
+  await logged(target, [["2027-01-10", "backup", "result=done"]]);
+  assert.deepEqual(await copies(), [true, false]);
 
   await laterRead("2027-01-10T10:07:00Z");
   assert.equal(await readAt(), "2027-01-10T10:07:00Z", "a later read that found it");
@@ -342,7 +349,7 @@ test("the new setup lines reach a problem report as counts and codes, never a na
   ]);
   await logged(target, [
     ["2027-01-10", "map", 'result=done from=told,pasted areas=2 projects=1 domains=0 about="Orchard Plan"'], ["2027-01-10", "map-shown", "result=done"], ["2027-01-10", "backup", "result=failed reason=remote-public"],
-    ["2027-01-10", "project", "result=done taken=1 left_out=4 unsure=2"], ["2027-01-10", "answer", "result=failed reason=answer-not-used cited=pass"], ["2027-01-10", "answer", "result=done cited=pass used=Orchard"],
+    ["2027-01-10", "project", "result=done taken=1 left_out=4 unsure=2"], ["2027-01-10", "answer", "result=failed reason=answer-not-used cited=pass asked=yes"], ["2027-01-10", "answer", "result=done cited=pass used=Orchard asked=Orchard"],
     ["2027-01-10", "answer", "result=failed reason=no-cited-answer"], ["2027-01-10", "schedule", "result=failed reason=folder-protected"],
   ]);
   const report = await brain(["problem-report", "--agent", "claude", "--brain", target, "--json"], home);
@@ -350,7 +357,7 @@ test("the new setup lines reach a problem report as counts and codes, never a na
   const text: string = report.json.data.text;
   assert.deepEqual(text.split("\n").filter((line) => line.includes(" setup step=")).map((line) => line.replace(/^- \S+ setup /, "")), [
     "step=map result=done areas=2 projects=1 domains=0", "step=map-shown result=done", "step=backup result=failed reason=remote-public",
-    "step=project result=done taken=1 left_out=4 unsure=2", "step=answer result=failed reason=answer-not-used cited=pass", "step=answer result=done cited=pass",
+    "step=project result=done taken=1 left_out=4 unsure=2", "step=answer result=failed reason=answer-not-used cited=pass asked=yes", "step=answer result=done cited=pass",
     "step=answer result=failed reason=no-cited-answer", "step=schedule result=failed reason=folder-protected",
   ]);
   assert.doesNotMatch(text, /Orchard/);

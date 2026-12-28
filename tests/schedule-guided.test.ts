@@ -410,18 +410,20 @@ test("the daily cost comes from the measured table only, per run and over 30 day
   assert.equal(runsPerMonth({ at: ["07:00", "13:00"], days: ["mon", "tue", "wed", "thu", "fri"] }), 43);
 });
 
-test("the brain offers the schedule once, also before setup is finished, and never again after a no (CC-600)", async (context) => {
+test("the brain offers the schedule once, only after setup is finished, and never again after a no (CC-600, 0188 §13)", async (context) => {
   const w = await world(context);
   const offered = async () => (await cli(w, ["status"])).json.data.attention.warnings.some((warning: any) => warning.key === "schedule-offer");
   const line = (op: string, extra: string) => appendFile(join(w.dir, "log", "2026-12.md"), `- 2026-12-20T10:00:00Z ${op} - "${op}"${extra}\n`);
-  const status = (await cli(w, ["status"])).json.data;
-  assert.notEqual(status.setup?.state ?? status.setup?.done, "finished", "the fixture's setup isn't finished");
+  assert.equal((await cli(w, ["status"])).json.data.setup.finished, false, "the fixture's setup isn't finished");
   assert.equal(await offered(), false, "nothing to offer before the brain has been used");
   await line("catch-up", " mode=live");
   await line("catch-up", " mode=unattended");
   await line("catch-up", " mode=live");
   assert.equal(await offered(), false, "two catch-ups by hand aren't enough, and a scheduled one doesn't count");
   await line("catch-up", " mode=live");
+  await line("upgrade", " files=1");
+  assert.equal(await offered(), false, "three catch-ups and an upgrade, and setup, which offers it at its end, still going on");
+  await line("setup", " step=finished result=done");
   assert.equal(await offered(), true);
   const offer = (await cli(w, ["status"])).json.data.attention.warnings.find((warning: any) => warning.key === "schedule-offer");
   assert.equal(offer.message, 'Your brain can run its catch-up and weekly review on its own: say "schedule my brain", or "no schedule".');
@@ -438,7 +440,7 @@ test("the brain offers the schedule once, also before setup is finished, and nev
   assert.equal(await offered(), false, "and it never comes again");
 
   const upgraded = await world(context);
-  await appendFile(join(upgraded.dir, "log", "2026-12.md"), '- 2026-12-20T10:00:00Z upgrade - "0.23.0" files=3\n');
+  await appendFile(join(upgraded.dir, "log", "2026-12.md"), '- 2026-12-20T09:00:00Z setup - "" step=finished result=done\n- 2026-12-20T10:00:00Z upgrade - "0.23.0" files=3\n');
   assert.ok((await cli(upgraded, ["status"])).json.data.attention.warnings.some((warning: any) => warning.key === "schedule-offer"), "after an upgrade too");
 });
 

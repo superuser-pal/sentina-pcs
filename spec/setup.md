@@ -293,7 +293,7 @@ Walked through: the skill gives the steps of `<product.path>/notion/brain-assist
 
 A checklist in the duplicated space for what only the user can do in Notion. **Where:** a page **First things first** under the top page, linked first in the System callout (System stays a callout, 0085) and from the **Start here** callout by its own sentence, right after the ones that say to install and say "set up my brain", so a user who opens the duplicate reaches it first. The published template holds it (U-37), and the migration of CC-337 adds the page and both links to an existing space, once: a rerun finds the page and adds no second one, and it changes no working agent or button (0103 §2). The exact Notion text is in `docs/notion-space-design.md` and `notion/TEMPLATE.md` (CC-337); this section fixes what it must hold, as to-do items in this order:
 
-1. **Your plan.** Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan with Notion credits, linked to Notion's help as the Start here callout is (0101 §7). Without it (from 0.17.0, 0101 §8): skip items 2 to 6 and 8, and ask Claude Code or Codex for the same skills by name ("prep my 3pm", "tidy that capture"; assistant.md §13); the buttons do nothing on that plan. The exact wording is `docs/notion-space-design.md` §10.1's.
+1. **Your plan.** Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan, linked to Notion's help as the Start here callout is (0101 §7). They run on the credits included in each seat, and none have to be bought (CC-612). Without it (from 0.17.0, 0101 §8): skip items 2 to 6 and 8, and ask Claude Code or Codex for the same skills by name ("prep my 3pm", "tidy that capture"; assistant.md §13); the buttons do nothing on that plan. The exact wording is `docs/notion-space-design.md` §10.1's.
 2. **Create your own Notion Brain Assistant.** Said plainly: duplicating the template doesn't give you a configured agent, so create your own: Agents → New Custom Agent, named **Notion Brain Assistant**, with no triggers. In a space that already has one that works, keep it and check it instead (items 3 to 6, then 8); one still named Brain Assistant (before 0.17.0) is renamed Notion Brain Assistant, the same agent.
 3. **Give it access.** Tools and access: **Brain Data**, **How it works** and **Skills**, each the one under your top page, and nothing else. A mention in its Instructions doesn't give access: only Tools and access does. The agent runs the skills of whichever Skills database is in its Tools and access, so keep exactly one there: the one under your top page.
 4. **Paste its Instructions and replace the mentions.** A link to the Instructions in `notion/brain-assistant.md` in the product repository (`package.json` `repository`), its only copy. Each `[@Brain Data]` and `[@How it works]` becomes a mention of that page under your top page.
@@ -457,7 +457,7 @@ There are two versions, each with one place:
 
 ## 10. First value (step 7; 0078 §5)
 
-**From 0.25.0:** §19.6. In §10.1, "after step 7" is then after `answer` is done.
+**From 0.25.0:** §19.6. In §10.1, step 7 is then step 6 of §19.1, `answer`.
 
 Every user's setup ends with the three checks of 0078 §5, **on a seeded document and a report on the user's main project, with no meeting needed**, and a fourth that walks the loop the brain is for: capture, review, a cited answer (0061's "fresh-user first capture, review and cited answer"; CC-213). The fourth adds to the three and replaces none. The skill runs each, shows its evidence, and asks the user to judge the parts only they can ("are these your commitments?"):
 
@@ -493,7 +493,7 @@ First meeting in: 3 tasks for you (1 from a quick follow-up), 4 notes, 2 people 
 ```
 
 - Counted from that meeting's ingest: the owner's Tasks created, of which the quick follow-ups that became Tasks (0079 §4); notes written; attendees matched to existing people and new person notes.
-- "First" is read from the log: `first-value` recorded as done (§5: its latest `setup` line with `step=first-value` passes) and no line with `step=first-meeting`. A `first-value` line from an unresolved attempt (`result=failed`, or a check not passed) does not count, so a catch-up while first value is unresolved shows nothing. A brain with no `setup` line never shows it.
+- "First" is read from the log: setup ended with an answer, and no line has `step=first-meeting`. **It ended with an answer** when the latest `step=answer` line has `result=done` (from 0.25.0, §19.6, where `first-value` is no longer written) or, in a brain set up before, when `first-value` is recorded as done (§5: its latest line passes). An `answer` line that isn't done, or a `first-value` line from an unresolved attempt (`result=failed`, or a check not passed), does not count, so a catch-up before the end shows nothing. A brain with no `setup` line never shows it.
 
 ## 11. Minimal per-area tracking preferences (0061, choice 1)
 
@@ -554,7 +554,7 @@ Time: 52 min (first setup line to the last)
 
 ## 13. Two questions: Notion credits and your meetings (0.17.0, 0101 §7, §8.6; replaces 0078 §6's path)
 
-**From 0.25.0:** setup asks neither question (§19.1); the answers already given are kept (§19.10).
+**From 0.25.0:** setup asks neither question (§19.1), and the answers already given stay only as a record (§19.10). This section is the contract of 0.17.0 to 0.24.x, in its own words: "with Notion credits" is not a condition of its own. Every Business or Enterprise seat includes its credits each month, and none have to be bought (CC-612; docs/setup.md, "Without Notion AI").
 
 Notion AI is optional from 0.17.0 (0106 §4, reading 0101 §8's "1.0" as 0.17.0). Step 1 asks two questions, after the prerequisites list and in this order, since the Notion API can't read a plan:
 
@@ -741,7 +741,7 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 
 **What it rests on.** CC-605 prepared the routes and ran them on 2026-12-27 on one Mac in daily use, with that Mac's own tools hidden (`eval/install-0.25/RESULTS.md`). Nothing has run on Windows or in either app (0188 §11). "Not proven yet", below, lists what that leaves, and what setup says if it turns out the other way.
 
-**The prompt** (0163 §3) is one text, in English and in Spanish. The user makes the empty folder, opens it in the app and pastes it. It gives the exact commands, says that the install takes a few minutes and must not be cut at two, and asks the agent to change nothing else. The script is first saved to a file and then run, never piped from the web into a shell, which Claude's Auto mode refuses by its documents.
+**The prompt** (0163 §3) is one text, in English and in Spanish. The user makes the empty folder, opens it in the app and pastes it. It gives the exact commands, says that the install takes a few minutes and must not be cut at two, and asks the agent to change nothing else. The script is first saved to a file and then run, never piped from the web into a shell, which Claude's Auto mode refuses by its documents. **That file goes in the computer's temporary folder** (`$TMPDIR`, or `/tmp`, on macOS; `%TEMP%` on Windows), by the commands themselves, never in the open folder: the script refuses a folder that isn't empty (below).
 
 **What the script installs** (0163 §3; the routes, 0188 §13), all in **one folder of ours**, the same place on every computer: `~/Library/Application Support/<name>` on macOS and `%LOCALAPPDATA%\<name>` on Windows, `<name>` from the one constant of 0188 §6.
 
@@ -813,7 +813,7 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 - **Language:** "I'll speak to you in Spanish and write your notes in Spanish" (§18.1).
 - An item that comes from another AI's text says so on its line (0163 §5).
 
-**The writes, after the yes,** are §8.2's, with the source's title and key as they are there. They are saved and committed before anything is asked about Notion (0188 §13), so a user who stops here keeps the map. The usual settings (§7's defaults) are written with them, without a screen: the settings screen is no longer a step and opens only when asked for (0188 §13). One line says "I used the usual settings; say 'show my settings' to see or change them". **A text setting from Windows PowerShell 5.1** (CC-611): it takes the inner quotes off `'"es"'` before the CLI sees them, so there the skill writes `'\"es\"'`; the reply's `value` shows that it was saved as meant.
+**The writes, after the yes,** are §8.2's, with the source's title and key as they are there. They are saved and committed before anything is asked about Notion (0188 §13), so a user who stops here keeps the map. The usual settings are written with them, without a screen: the settings screen is no longer a step and opens only when asked for (0188 §13). **They are** `settings.markitdown` and `settings.gh`, each `"on"` when it isn't set yet, and the preview's language: the `Language:` line and, for Spanish, `settings.language`. Every other setting of §7 keeps its default with nothing written. Two items of that screen aren't settings to write and come later: the backup is step 4's (§19.4), and the drop folder with its `Drop folder:` line step 5's (§19.5). One line says "I used the usual settings; say 'show my settings' to see or change them". **A text setting from Windows PowerShell 5.1** (CC-611): it takes the inner quotes off `'"es"'` before the CLI sees them, so there the skill writes `'\"es\"'`; the reply's `value` shows that it was saved as meant.
 
 **The people in the agreed first map become `reviewed` with its yes** (the user's answer of 2026-12-27; 0188 §10): they named them and agreed the list. `brain note new` writes each as a draft, as always, and the map's yes then approves one `review_notes` that lists them, as a part's yes does at ingest (capture-and-review §7.3). A person shown as already in the brain is on that list too. Each is written in the `people` of the project they were named with.
 - **The user's own note is one of them** (CC-611): it is a person note like the others, the one `owner.person` names, so their own line is in the key context from the first day.
@@ -826,7 +826,7 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 - **The order** (CC-611): `brain views` gives the page's id; one `sync render --first` has the map's notes, its sources and the page, which waits for the pages it links (`LINKS_WAITING`); once those are recorded, `sync render --pending` gives it whole; it is written, read back and recorded with its `@notion_body`.
 - **The page never holds the map back** (CC-611). When it couldn't be made or read back, `map-shown` still rests on the map's own pages, no `failed` line is written, the user gets the link to Projects and is told in plain words that the page isn't finished, and the next publication in a session tries again.
 
-**"What your brain knows"** is a page in Notion, linked from Home, with no new database (0163 §5). Its content is the brain's key context, by the one selection of cli/pack.md §5.48.1, with the user's own line and where each thing came from added. That selection takes in only `reviewed` people of an active project, which is why the map's people are written as they are (above). Its parts, in this order: who you are; your Areas; your Projects; people; your rules; where each thing came from. Its layout, its refresh and how it is corrected are [cli/key-layer.md](cli/key-layer.md) §5.55.3; `brain views --json` gives its id and, once published, its link (`page`, [cli/views.md](cli/views.md)).
+**"What your brain knows"** is a page in Notion, linked from Home, with no new database (0163 §5). Its content is the brain's key context, by the one selection of cli/pack.md §5.48.1, with the user's own line and where each thing came from added. That selection takes in only `reviewed` people of an active project, which is why the map's people are written as they are (above). **A person named with an Area or an organisation, and no project,** is on the page too: it adds the reviewed people who came with the map, those whose `sources` hold one of the map's (cli/key-layer.md §5.55.3). Only the page does: a pack and every other reader of that selection stay as they are. Its parts, in this order: who you are; your Areas; your Projects; people; your rules; where each thing came from. Its layout, its refresh and how it is corrected are [cli/key-layer.md](cli/key-layer.md) §5.55.3; `brain views --json` gives its id and, once published, its link (`page`, [cli/views.md](cli/views.md)).
 - **The user corrects it by telling the agent** (0163 §5), and the page says so. Nothing written on it in Notion changes a note in 0.25.0: an edit there is kept, shown in the next session and settled with the user (cli/key-layer.md §5.55.3).
 - **It is a row in Documents** (0188 §13), so it is published, read back, withheld after an exclusion and rolled back as a report already is. While the Documents module is off it isn't published, and the session shows it when asked.
 
@@ -846,6 +846,7 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 - **Until it works, setup says that the brain is on this computer only, and loads nothing more** (0163 §6). Loading is taking in anything besides the map: a file, a meeting, an Inbox row, a pasted text, a capture, a connected app's item. The map can still be corrected, shown and asked about.
 - **The check is made again** before the first load of every session until setup ends: the copy is private, and the last send reached it. When the check can't be made (no network), nothing is loaded either, and setup says "I couldn't check your private copy", not that it failed: a copy nobody could check counts as not yet working (0188 §13).
 - **A request that this holds back** gets one sentence with the reason and the one step that frees it, and what the user asked for is taken up again right after.
+- **A copy that anyone can open is never called private** (`remote-public`), and while it is there the brain isn't "on this computer only" either. Setup says that anyone can open it and offers to make it private; on a no, nothing more goes in until it is. `brain status` can't see who can open the copy, so it gives neither word while the latest check found it public (`in_private_copy` `null`, cli/status.md), and "private copy" is said only after the check, in that session.
 - **After setup ends** the rule ends with it, and today's backup warnings go on (cli/status.md §5.2).
 
 ### 19.5 Step 5: one project, chosen well (0163 §7)
@@ -862,7 +863,7 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 
 - **The answer** rests on what step 5 took in and cites it, and the user says it is useful and that the passage supports it, as §10's fourth check. It is about something they would really ask. Nothing is invented to get there: when the material can't give a useful answer, the agent says so and proposes another question or one more file (`result=failed reason=no-cited-answer` when the user stops there).
 - **The use** (0163 §8): the answer goes into a real task of that week. Either the agent prepares a draft with it (an email, a message, an agenda) that the user takes, or the user says they used it. The agent never sends anything. The draft is written in the chat only, and it is **taken** when the user says that it is good, or that they will send it (CC-736); "I'll use it later" isn't a use yet.
-- **The line:** `answer result=done cited=pass used=draft|said`, with the quiet checks' results. A cited answer that wasn't used yet is `result=failed reason=answer-not-used cited=pass`: on coming back, setup asks once whether they used it, and doesn't ask for another answer. No line holds the question, so setup names the project it was about, never the question.
+- **The line:** `answer result=done cited=pass used=draft|said`, with the quiet checks' results. A cited answer that wasn't used yet is `result=failed reason=answer-not-used cited=pass`: on coming back, setup asks once whether they used it, and doesn't ask for another answer then. **As it asks, it writes that line again with `asked=yes`,** so no later chat asks the same thing: with that key, the next step is a new question of theirs, and only they can bring the old answer up again. No line holds the question, so setup names the project it was about, never the question.
 - **The quiet checks** (0163 §8): today's other three run without a question, and are said only when something is wrong, one line each with its fix. They never hold setup open. Nothing is written or published to run them:
 
 | Key | What is looked at | Said when |
@@ -930,7 +931,7 @@ During setup, each thing brought in says where it is. These are the only words f
 | saved in your brain | guardado en tu cerebro | its note or source is written and committed |
 | not in Notion yet | todavía no está en Notion | it is saved, and no read has shown it in Notion |
 | in Notion | en Notion | a read of its page showed it. A read from an earlier chat is said with its day |
-| on this computer only | solo en este equipo | it is saved, and the private copy doesn't have it yet |
+| on this computer only | solo en este equipo | it is saved, and no copy has it yet |
 | waiting for your yes | espera tu sí | it was read or proposed, and nothing is saved |
 | left out | quedó fuera | the user left it out. The file is where it was |
 
@@ -943,7 +944,7 @@ During setup, each thing brought in says where it is. These are the only words f
 
 | Recorded by 0.14.0 to 0.24.x | Read as | What is left to ask |
 |---|---|---|
-| `prerequisites` done | step 1 done; its `credits` and `meetings` answers are kept for 0163 §10 | nothing |
+| `prerequisites` done | step 1 done; its `credits` and `meetings` answers stay in the log as a record. No step and no advice uses them, since 0188 §16 took out the recommendation of 0163 §10; only `brain status`'s list of what is off reads `credits=no` (cli/status.md §5.2, `notion-credits`) | nothing |
 | `settings` done | its settings, the `Language:` and `Drop folder:` lines and the Git identity, kept as they are | nothing |
 | a backup (`origin`), with no `backup` line | step 4, once its check passes on the first new session, which writes `backup result=done` | nothing when it passes; when it fails, its one fix |
 | `notion-mcp`, `connect` done | those two parts of step 3 | nothing |

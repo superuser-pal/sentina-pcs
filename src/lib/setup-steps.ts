@@ -37,7 +37,7 @@ export interface SetupStep { step: StepName; done: boolean; at: string | null; e
 export type HeldWhy = "no-map" | "no-private-copy" | "not-checked" | "not-sent";
 export interface Loading { held: boolean; why: HeldWhy | null }
 export interface MapPart { part: "you" | "area" | "project" | "people" | "rules"; id: string | null; filled: boolean }
-export interface Brought { id: string; notion_read: string | null; in_private_copy: boolean }
+export interface Brought { id: string; notion_read: string | null; in_private_copy: boolean | null }
 
 function readAs({ pairs }: ParsedLogLine, firstValue: (pairs: ParsedLogLine["pairs"]) => FirstValueReading): Array<readonly [LineItem, boolean, boolean]> {
   const done = pairs.result === "done";
@@ -112,8 +112,11 @@ export function broughtSources(log: readonly ParsedLogLine[], notes: readonly No
 }
 
 export function broughtOf(sources: readonly Note[], sent: ReadonlySet<string>, log: readonly ParsedLogLine[]): Brought[] {
-  return sources.map((note) => ({ id: note.id, notion_read: notionRead(note, log), in_private_copy: sent.has(note.path) }));
+  const anyoneCanOpenIt = lastBackup(log)?.pairs.reason === "remote-public";
+  return sources.map((note) => ({ id: note.id, notion_read: notionRead(note, log), in_private_copy: anyoneCanOpenIt ? null : sent.has(note.path) }));
 }
+
+const lastBackup = (log: readonly ParsedLogLine[]): ParsedLogLine | undefined => log.filter(({ op, pairs }) => op === "setup" && pairs.step === "backup").at(-1);
 
 function notionRead({ id, attributes }: Note, log: readonly ParsedLogLine[]): string | null {
   if (typeof attributes.notion !== "string") return null;

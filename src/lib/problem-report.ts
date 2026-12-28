@@ -38,6 +38,7 @@ const CLOSED: Record<string, readonly string[]> = {
   credits: ["yes", "no"],
   cited: ["pass"],
   used: ["draft", "said"],
+  asked: ["yes"],
   reason: [...Object.keys(EXIT_CODES), ...SETUP_REASONS],
 };
 const LOG_OPS = new Set([

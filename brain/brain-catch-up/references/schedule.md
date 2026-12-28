@@ -14,7 +14,7 @@ Start with `brain status`: note `folder.protected` (not `null`, with `schedule.e
 
 ## 0. Offered once, by the brain
 
-When `brain status`'s `attention.warnings` holds `schedule-offer` (the brain has had a few catch-ups by hand, or an upgrade, and the schedule was never answered), offer it once, at a moment that makes sense: after a catch-up's report, or after an upgrade's. It doesn't wait for setup to be finished. Say what it takes before it starts, with the choice of none:
+When `brain status`'s `attention.warnings` holds `schedule-offer` (the brain has had a few catch-ups by hand, or an upgrade, and the schedule was never answered), offer it once, at a moment that makes sense: after a catch-up's report, or after an upgrade's. It comes only once setup is finished, since setup asks for itself at its end. Say what it takes before it starts, with the choice of none:
 
 `Your brain can do this on its own: a catch-up every morning and your weekly review every Monday, while your computer is on and you're logged in. Setting it up takes about five minutes: one question, and with Claude Code one step in a terminal to sign it in. Want it, or no schedule? You can always say "catch up" yourself.`
 

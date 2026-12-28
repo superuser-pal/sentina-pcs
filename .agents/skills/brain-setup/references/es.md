@@ -169,6 +169,7 @@ Avísame cuando esté. Yo nunca veo tu contraseña.
 - "I couldn't check your private copy." → No pude comprobar tu copia privada.
 - "GitHub asks you to sign in again." → GitHub te pide que inicies sesión otra vez.
 - "Anyone can open your copy" → Ahora mismo cualquiera puede abrir tu copia en GitHub. ¿La hago privada?
+- "Then nothing more goes in" → Entonces no entra nada más hasta que solo tú puedas abrirla.
 - "I can't open your copy on GitHub" → No puedo abrir tu copia en GitHub: puede que alguien la haya borrado o movido. ¿Hago una nueva?
 
 ## settings.md
@@ -207,6 +208,7 @@ La configuración de tu cerebro. Para cambiar algo, dilo: «guarda los archivos 
 14. Una línea debajo del chat con lo que te espera: desactivada
 ```
 
+- "Your copy on GitHub: anyone" → Tu copia en GitHub: ahora mismo cualquiera puede abrirla
 - "Your brain needs it for now: it keeps quotes" → Tu cerebro lo necesita por ahora: con él, las citas de tus documentos son exactas.
 - "Your brain needs it for now: it keeps your private copy" → Tu cerebro lo necesita por ahora: con él funciona tu copia privada.
 

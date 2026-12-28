@@ -126,6 +126,28 @@ test("the skill's texts and the rules block start the installer's program before
   }
 });
 
+test("a copy that anyone can open is never called private, nor the brain on this computer only, in both languages (spec/setup.md §19.4)", () => {
+  const held = between(STEPS["SKILL.md"], "## Nothing more goes in before the private copy", "## Where each thing is");
+  assert.match(held, /\*\*Anyone can open the copy\*\* \(the check, or an `in_private_copy` that is `null`\): never call it private, nor say "on this computer only"\./);
+  const row = STEPS["private-copy.md"].split("\n").find((line) => line.startsWith("| `isPrivate` is `false` |"))!;
+  const said = saidToTheUser(row);
+  assert.deepEqual(said, ["Anyone can open your copy on GitHub right now. Shall I make it private?", "Then nothing more goes in until only you can open it."]);
+  const spanish = spanishTexts(SPANISH_STEPS["private-copy.md"]).filter((text) => /cualquiera puede abrir|solo tú puedas abrirla/.test(text));
+  assert.equal(spanish.length, 2);
+  for (const text of [...said, ...spanish]) assert.doesNotMatch(text, /private copy|copia privada|this computer only|solo en este equipo/, text);
+  assert.match(reference("the-end.md"), /one that anyone can open is said in \[private-copy\.md\]\(private-copy\.md\)'s words, never as private/);
+  assert.match(reference("settings.md"), /"Your copy on GitHub: anyone can open it right now", with nothing under it, while the latest `backup` line has `reason=remote-public`/);
+  assert.doesNotMatch(read("docs/setup.md"), /private copy is public/i);
+});
+
+test("the settings written with the map are the ones the contract names, and the copy and the drop folder aren't among them (spec/setup.md §19.3)", () => {
+  const step = between(STEPS["map.md"], "6. **The usual settings,**", "7. `brain index`");
+  assert.deepEqual([...step.matchAll(/brain config set (settings\.\S+)/g)].map(([, key]) => key), ["settings.markitdown", "settings.gh"]);
+  const contract = between(read("spec/setup.md"), "**They are** `settings.markitdown` and `settings.gh`", "**A text setting from Windows PowerShell 5.1**");
+  assert.match(contract, /the backup is step 4's \(§19\.4\), and the drop folder with its `Drop folder:` line step 5's/);
+  assert.match(reference("project.md"), /\*\*The folder for their files,\*\* when there is none yet: make it now/);
+});
+
 test("a text setting has its form for Windows PowerShell 5.1 (CC-611)", () => {
   assert.ok(reference("settings.md").includes("`'\\\"es\\\"'`"));
   assert.ok(reference("map.md").includes('settings.md, "A setting from PowerShell"'));

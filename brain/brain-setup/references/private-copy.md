@@ -57,7 +57,7 @@ Made here, on coming back, and before the first thing taken in in each chat unti
 | both pass | `step=backup result=done`, only when its latest line isn't `done` | nothing more, or "your private copy is up to date" on coming back |
 | no internet, GitHub out of reach, a time-out | nothing: you couldn't check | "I couldn't check your private copy." |
 | not signed in | `result=failed reason=gh-signed-out` | "GitHub asks you to sign in again." Then part 2 |
-| `isPrivate` is `false` | `result=failed reason=remote-public` | "Anyone can open your copy on GitHub right now. Shall I make it private?" On the yes, `gh repo edit --visibility private --accept-visibility-change-consequences`, then the check again |
+| `isPrivate` is `false` | `result=failed reason=remote-public` | "Anyone can open your copy on GitHub right now. Shall I make it private?" On the yes, `gh repo edit --visibility private --accept-visibility-change-consequences`, then the check again. On a no: "Then nothing more goes in until only you can open it." |
 | `gh` can't open it (deleted, another host, no access) | `result=failed reason=remote-failed` | "I can't open your copy on GitHub: it may have been deleted or moved. Shall I make a new one?" On the yes, `git remote remove origin`, then part 3 |
 | the send is refused | `result=failed reason=push-failed` | [backup.md](backup.md)'s words for that failure, and "fix my backup" |
 
