@@ -46,6 +46,8 @@ Read the options of `Section`, then send them all with the new one added (`ALTER
 
 ## Add a Space
 
+A Space made on request goes in **My pages** (Mis páginas), unless the user names another section.
+
 1. **Fetch the database** for its data source and its default template (`default_page_template`).
 2. **Make the page** in the data source with `notion-create-pages`: `template_id` that template, and its Name, Section and Order (the end of its section). Give the icon if one was agreed.
 3. **Wait for the template.** Its content arrives a moment later: fetch the page until its two columns are there.

@@ -574,6 +574,28 @@ test("the Notion check's scenario passes on the reference brain twice alike (CC-
   assert.deepEqual(await s.judge({ world: { home: made, brain }, cli }), first);
 });
 
+test("the menu's scenario passes on the reference brain, and fails when the check doesn't know the menu or calls a space without it different (CC-732)", async (t) => {
+  const temp = mkdtempSync(join(tmpdir(), "ub-e2e-menu-"));
+  t.after(() => rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  const made = join(temp, "memory-0.12-eval");
+  writeBrain({ out: made, anchor: "2026-12-01" });
+  const brain = join(made, "brain");
+  const s = scenarios().find((x) => x.id === "r-menu");
+  assert.deepEqual([s.run, s.since], ["none", "0.25.0"]);
+  const cliWith = (change = (data) => data) => (args) => {
+    const json = JSON.parse(spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(import.meta.dirname, "..", "src", "cli.ts"), ...args, "--brain", brain, "--json"], { encoding: "utf8", env: { ...process.env, HOME: made, USERPROFILE: made } }).stdout);
+    return { json: { ...json, data: change(json.data) } };
+  };
+  const judged = (change) => s.judge({ world: { home: made, brain }, cli: cliWith(change) });
+  const checks = await judged();
+  assert.equal(checks.length, 7);
+  assert.ok(checks.every((c) => c.ok), JSON.stringify(checks));
+  const failed = async (change) => (await judged(change)).map((c) => c.ok);
+  assert.deepEqual(await failed((data) => ({ ...data, checked: { ...data.checked, databases: [] } })), [false, true, true, false, true, true, true]);
+  assert.deepEqual(await failed((data) => ({ ...data, drift: [{ kind: "database", key: "spaces" }] })), [false, false, false, false, false, false, true]);
+  assert.deepEqual(await failed((data) => ({ ...data, yours: [] })), [false, true, false, false, true, false, true]);
+});
+
 test("the key context page's scenario passes on the reference brain, whose test space has no row for it, and fails on a page with a part missing or a place in Sort (CC-609)", async (t) => {
   const temp = mkdtempSync(join(tmpdir(), "ub-e2e-key-context-"));
   t.after(() => rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));

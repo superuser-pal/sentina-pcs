@@ -708,7 +708,7 @@ On Home the box takes the place of the old menu, below Quick access. Quick acces
 
 The steps, word for word, are the brain-notion-change skill's [references/menu.md](../.agents/skills/brain-notion-change/references/menu.md).
 
-**What an agent can and can't make** (tried on 2026-12-28 through Notion's hosted connection):
+**What an agent can and can't make** (tried on 2026-12-28 through Notion's hosted connection; all of what was seen, and what wasn't: [the findings](../eval/notion-menu-0.25/FINDINGS.md)):
 
 | Piece | How |
 |---|---|

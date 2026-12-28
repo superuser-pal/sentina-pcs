@@ -75,7 +75,7 @@ One page in Notion shows what your brain holds about you (0.25.0). It is called 
 
 ## The Spaces
 
-The navigation on the left of every page lists the Spaces. Each one has its own tabs.
+The menu on the left of every page lists the Spaces, under headings that fold. Each Space has its own tabs.
 
 | Space | Use it to | Tabs |
 |---|---|---|
@@ -89,6 +89,8 @@ The navigation on the left of every page lists the Spaces. Each one has its own 
 | **Archive** (linked from System) | Find finished and archived records | Projects · Documents · Goals · Areas · People · Orgs |
 
 Every Space and Archive has a **Home** button at the top left. **A space from before 0.20.0** looks like this once its migration 0033 has run (`brain upgrade` names it). Until then Home may be a page of its own, there is no Sort, and a few tabs have other names or another order.
+
+**The menu is a small database, Spaces** (0.25.0), and each row in it is one of your Spaces: the page itself. In your brain folder, tell your agent "put Projects first in the menu", "hide Plan from my menu" or "show it again". It needs Notion's hosted connection; without it, your agent says how to do it by hand. In Notion, tick **Hidden** on a page to take it out of the menu: nothing on it changes. The + New page button under a heading makes a page that already has the menu, last in that section. **Deleting a page of the menu deletes that Space, with its views:** hide it instead. Your agent never deletes one. The brain doesn't read a page you add there: for something it should know, use Quick capture. On a phone the menu comes first and the page's content below it: scroll down. **A space from before 0.25.0** keeps its menu of links until you say yes to that part of migration 0035. If you say no, nothing changes.
 
 **Area pages** show At a glance at the top, then five buttons (0.20.0): **New project**, **New task**, **New meeting**, **New goal** and **Quick capture**. Each makes a row that already has this Area. An Area page made before 0.20.0 gets the buttons only when you add them by hand; a module that is off has no button. Then the tabs: **Projects**, **Goals**, **Tasks**, **Meetings**, **Documents** (reports left out) and **Factories**. Last, the brain adds an **Area brain brief** toggle (**Brief** in a space from before 0.19.0): first its read of the area, written once a week by the weekly review (as of when, up to three highlights, one recommendation or none, what waits on you, the projects gone quiet, the next deadline, the goals, this week's clean-up), then the area's projects with their status, and its recent decisions and open questions. "Refresh this area's brief" rewrites the read now. A recommendation is only words: nothing changes until you say yes to it in your agent's chat. Open one from Home's Areas tab or Plan → Areas.
 
@@ -1130,6 +1132,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Report a fault in Ultimate Brain | "report this problem" |
 | Change the Notion structure (a property, an option, a view) | "add a property to Projects …". Structure is changed in the product first, then in Notion |
 | Check your Notion space | "check my Notion space" |
+| Change your menu | "hide Plan from my menu", "put Projects first in the menu" |
 | Change how a skill works, for your brain only | "change how catch-up works"; "show what changed in brain-catch-up"; "go back to the product's"; "let my brain-catch-up run on schedule"; "check my skills" |
 | Update the brain software | "upgrade my brain" |
 | Continue or undo a Notion update that stopped | "continue Notion migration 0034", "undo Notion migration 0034" |

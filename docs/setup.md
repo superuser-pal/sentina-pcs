@@ -1053,6 +1053,18 @@ With the **Domains** module on, each Domain's page in Notion is that Domain's ho
 - **One thing by hand in a duplicate of the template:** Home has the tabs of both cases. With Domains on, delete the tabs **Areas** and **Projects**. With Domains off, ignore or delete **Domains**.
 - **What is on a Domain's home** is what has an Area in that Domain. Example: a task in the Area *Clients*, in the Domain *Studio*, is on Studio's home. The brain fills an unfinished task's empty Area from its Project, or with no Project from its Factory, when it creates the task and at each catch-up that publishes. It never changes an Area you set, and it doesn't ask: the report counts them ("Areas set on tasks: 2").
 
+### The menu
+
+The menu on the left of each page is a small database, **Spaces**, from 0.25.0. Each row is one of your Spaces: the page itself.
+
+- **Change it by asking,** in your brain folder: "put Projects first in the menu", "hide Plan from my menu". Your agent needs Notion's hosted connection for this. Without it, it gives you the step to do in Notion.
+- **Or change it in Notion.** Open **Spaces**, from System on your top page. **Order** gives a page its place, lowest first, and **Hidden** takes it out of the menu. **+ New page** under a heading of the menu makes a page that has the menu too, last in that section.
+- **Hide, don't delete.** Deleting a row, or the database, deletes the Space with its views. Your agent never does it. If it happens, restore the page from Notion's trash.
+- **What the brain reads:** nothing in Spaces. A page you add there stays in Notion.
+- **On a phone** the menu comes first, and the page's content is below it: scroll down.
+- **In a space you already have,** the menu of links stays until you want this one. It is part C of migration 0035, and your agent asks once when it applies that migration. It moves one Space first, so that you can look. A no changes nothing.
+- **By hand, once, after that part:** open Spaces → the arrow beside **New** → ••• beside **New Space** → **Set as default**. A duplicate of the published template already has it.
+
 ### A space from before 0.18.0
 
 `brain upgrade` names the Notion change of 0.18.0, migration 0031, and your agent applies it when you ask. Its parts for Domain homes, Home and Factories are skipped while their module is off, and "turn on factories" does the Factories part later. Some steps are done by you in Notion; your agent says which and what you should see.
