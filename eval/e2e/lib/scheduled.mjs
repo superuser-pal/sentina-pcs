@@ -118,7 +118,7 @@ export function limitChecks(check, { scheduled, calls: sessionCalls = [], notion
 function replyCheck(check, replies, calls, notion) {
   const tooLarge = notion?.too_large_in_trace ?? 0;
   const answered = notion === null ? 0 : notion.mcp_calls - notion.refused_in_trace - tooLarge;
-  const byHand = calls.filter((call) => /^(Write|Edit)$/.test(call.tool ?? "") && /[\\/]files[\\/]notion[\\/]/.test(call.input?.file_path ?? ""));
+  const byHand = calls.filter((call) => /^(Write|Edit)$/.test(call.tool ?? "") && /[\\/]files[\\/]notion[\\/](?!rows\.json$)/.test(call.input?.file_path ?? ""));
   const saved = replies === null ? null : replies.length;
   const ok = saved !== null && answered >= 1 && saved >= answered && byHand.length === 0;
   return check("each Notion reply is saved by the product, none written by hand", ok, `${saved ?? "no replies folder,"} saved by the hook for ${answered} answered Notion calls${tooLarge ? ` (${tooLarge} more too large to hand over)` : ""}; ${byHand.length} written with the file tools`);

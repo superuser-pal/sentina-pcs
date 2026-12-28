@@ -12,6 +12,7 @@
 **Amended by:** [0145](0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) (2026-12-10; after 1.0.0): §9: what follows 1.0.0 has a focus and an order; "other agent frameworks" leaves out building for them and supporting them, not a user connecting their own
 **Amended by:** [0164](0164-the-product-is-called-sentina-from-0-25-0.md) (2026-12-16; 0.25.0): §10.1: Sentina is the product's name, no longer only its publisher's
 **Amended by:** [0181](0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) (2026-12-24; 0.24.0): §8: Español follows 0106 §5 as 0181 changes it
+**Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): §4: where a user reads it, the key layer is called key context (in Spanish, «lo esencial»); §8: the open discussion is settled (0188 §15): release notes in English only, testers install finished versions only, and both Notion templates are kept up together
 
 ## Context
 

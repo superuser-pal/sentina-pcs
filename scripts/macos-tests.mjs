@@ -32,14 +32,18 @@ export const MACOS_FILES = [
   "package-lock.json",
   "package.json",
   "scripts/build-extension.mjs",
+  "scripts/build-installer.mjs",
+  "scripts/install/macos.sh",
   "scripts/macos-tests.mjs",
   "scripts/package-setup-path.mjs",
   "scripts/package-upgrade-git.mjs",
   "scripts/release.mjs",
+  "scripts/shrinkwrap.mjs",
   "scripts/skills-pages-check.mjs",
   "scripts/test-extension.mjs",
   "scripts/test-package.mjs",
   "scripts/test-reach.mjs",
+  "scripts/try-installer.mjs",
   "src/cli.ts",
   "src/commands/factory.ts",
   "src/commands/init.ts",
@@ -104,6 +108,7 @@ export const MACOS_FILES = [
   "tests/guides-0-22-0.test.ts",
   "tests/init.test.ts",
   "tests/inputs.test.ts",
+  "tests/installer-macos.test.mjs",
   "tests/made-up-language.test.ts",
   "tests/notion-token.test.ts",
   "tests/notion-weekly-row.test.ts",
@@ -156,7 +161,7 @@ export function macosNeedOf(files) {
   return { needed: true, reason: `test-macos is needed: ${touched.join(", ")}` };
 }
 
-function changedFiles(repo, pr, head) {
+export function changedFiles(repo, pr, head) {
   const read = tryCommand("gh", ["api", `repos/${repo}/pulls/${pr}`]);
   if (!read.ok) throw new Error(read.message);
   const pull = JSON.parse(read.stdout);
