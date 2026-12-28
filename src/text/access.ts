@@ -162,7 +162,7 @@ export const notionTokenTexts = texts({
     "not-notion": "no es un token de Notion, que empieza por ntn_. No se te pide la contraseña de tu equipo",
     "refused-by-notion": "Notion no lo acepta. Copia otra vez el secreto interno («Internal Integration Secret») en la página de tu integración en Notion",
   },
-  notShared: (count, still) => `Ese token no puede abrir la página principal de tu cerebro en Notion, la que contiene Brain Data («Ultimate Brain» en un duplicado recién hecho): no pudo leer ${count} de las bases de datos de tu cerebro. En Notion, abre esa página, elige ••• › Conexiones y añade tu integración. Luego ejecuta brain notion token set otra vez. ${still}.`,
+  notShared: (count, still) => `Ese token no puede abrir la página principal de tu cerebro en Notion, la que contiene Brain Data («Segundo Cerebro» en un duplicado recién hecho, o «Ultimate Brain» si la plantilla era la inglesa): no pudo leer ${count} de las bases de datos de tu cerebro. En Notion, abre esa página, elige ••• › Conexiones y añade tu integración. Luego ejecuta brain notion token set otra vez. ${still}.`,
   notUsable: (why, still) => `El cerebro no puede usar ese token: ${why}. ${still}. Luego ejecuta brain notion token set otra vez.`,
   noStore: "Este sistema no tiene un almacén seguro que el cerebro use (el Llavero en macOS, el Administrador de credenciales en Windows): el cerebro lee y escribe en Notion a través de tu agente",
   ownTerminal: "Ejecuta brain notion token set en una terminal tuya, no a través de un agente: ahí pegas el token, y nunca pasa por la sesión",

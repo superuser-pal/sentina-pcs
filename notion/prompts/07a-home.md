@@ -12,7 +12,7 @@ Ignore the module names in square brackets at the start of lines.
 On this page ("Ultimate Brain"), below what it already holds, in two columns:
 
 In the left column, top to bottom:
-1. A callout "Domains" holding only the text "Put shortcuts to your Domains or Areas here: type @ and pick the page."
+1. A callout "Quick access" holding only the text "Put shortcuts to your Domains or Areas here: type @ and pick the page."
 Then the navigation, as it is, if the page has one.
 2. A callout "System" holding one line per page, each a link to that page: "First things first", "How it works", "Brain Data", "Archive".
 
@@ -49,7 +49,7 @@ Rules: only add linked views of the existing databases on "Brain Data"; never cr
 ## Verify
 - [ ] The top page holds the two columns, and there is no separate Home page. There is no "Needs you" and no "Needs a place": the open rows with no Area are on Sort ([Prompt 7i](07i-sort.md)), and the minutes to review in the Meetings Space's "Which minutes need review?". You decide what the brain proposes in your agent session, and the week's review is an Inbox row, Kind Weekly, in "What's in my inbox?", whose actions and clean-up you tick there (decisions 0096, 0110).
 - [ ] The right column starts with the "Start here" callout, above the buttons' callout.
-- [ ] The left column starts with the "Domains" callout, holding its one line; you add a shortcut to each Domain or Area you want there (type @ and pick its page). Then the navigation, then the "System" callout.
+- [ ] The left column starts with the "Quick access" callout, holding its one line; you add a shortcut to each Domain or Area you want there (type @ and pick its page). Then the navigation, then the "System" callout.
 - [ ] Quick capture creates an Inbox row with Kind Capture and Brain Status **Ready**; New meeting and New project open a page with the default template.
 - [ ] (Tasks) New task sits right after New project and opens a new Tasks row with Kind Task, the default Status (To Do) and no project or due date (decision 0106 §12).
 - [ ] The buttons' callout holds the buttons in five columns (those of your modules), a divider and the view "What's in my inbox?": the New and Ready rows, oldest first, with Name, Kind and Brain Status only (#146).

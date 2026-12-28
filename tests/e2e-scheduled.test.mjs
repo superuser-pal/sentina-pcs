@@ -114,7 +114,7 @@ async function scheduledRun(t, job, mode = "limited", spanish = false) {
     notion: { root: "0".repeat(32), tokenFile: join(runDir, "none") }, scheduled: job, scheduleTest: spanish, launch: runSession,
   });
   const scenario = byId(job === "catch-up" ? "r-scheduled-catch-up" : "r-scheduled-weekly");
-  const checks = await scenario.judge({ session, world, ctx: { since: (version) => spanish || job === "weekly-review" || version !== "0.24.0" }, rows: job === "weekly-review" ? TASK_ROWS : [], markdown: async () => "", diff: diffNotes(pristine, notesOf(world.brain)) });
+  const checks = await scenario.judge({ session, world, ctx: { records: {}, state: { map: {} }, since: (version) => spanish || job === "weekly-review" || version !== "0.24.0" }, rows: job === "weekly-review" ? TASK_ROWS : [], markdown: async () => "", diff: diffNotes(pristine, notesOf(world.brain)) });
   return { session, world, checks, failed: checks.filter((c) => !c.ok).map((c) => `${c.name}: ${c.read}`) };
 }
 
@@ -231,6 +231,9 @@ test("a scheduled run whose Notion replies the hook didn't save, or that wrote o
   assert.equal(verdict(null).ok, false);
   assert.equal(verdict([], [], { mcp_calls: 0, refused_in_trace: 0 }).ok, false, "a run that read nothing from Notion doesn't pass");
   assert.equal(verdict(["0001.a.json", "0002.a.json"], [{ tool: "Write", input: { file_path: "/T/ultimate-brain-run-a1b2c3d4/files/notion/areas.1.json" } }]).ok, false);
+  const typed = (tool, path) => verdict(["0001.a.json", "0002.a.json"], [{ tool, input: { file_path: `/T/ultimate-brain-run-a1b2c3d4/files/notion/${path}` } }]).ok;
+  assert.deepEqual([typed("Write", "rows.json"), typed("Edit", "rows.json")], [true, true], "the rows that are no reply are the agent's to write (brain-sync by-hand.md)");
+  for (const name of ["tasks.rows.json", "rows.json.bak", "rows.1.json", "old/rows.json"]) assert.equal(typed("Write", name), false, name);
   assert.equal(verdict(null, [], null, false), undefined, "an older package isn't held to it");
 });
 

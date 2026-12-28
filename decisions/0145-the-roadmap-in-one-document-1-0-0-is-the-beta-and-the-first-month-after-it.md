@@ -7,6 +7,7 @@
 **Keeps:** the releases to 1.0.0, their order and their checks (0142 §7, 0144 §1 to §5 and §7); [0125](0125-the-scope-review-of-0-20-0-pulls-in-a-session-microsoft-and-calendars-in-0-21-0.md)'s answer that 0.21.0 shows the key context with no change in Notion, and its local server for Claude Desktop only; 0116 otherwise (one person's context system; no companies, teams, hosting or second interface before 2027-05-27; the key layer of §4; the business boundary of §10); [0101](0101-where-notion-ai-and-the-brain-each-write.md) §4 (an edit in Notion to a brain-owned value is asked in the session); [0096](0096-one-place-to-decide.md) (you decide in the session); [0123](0123-the-access-layer-and-connected-sources-join-0-20-0.md) §5 (no export in the Open Knowledge Format); [0104](0104-product-design-principles.md) (no new Notion database without its review)
 **Amended by:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) (2026-12-16; 0.25.0): §2: the beta opens on 0.25.0 and 1.0.0 follows it; §4: the read-only page comes in 0.25.0
 **Amended by:** [0167](0167-your-own-changes-to-your-notion-space-and-a-list-before-you-share.md) (2026-12-16; after 1.0.0): §6: Before you share and Shape my space join what is pulled after the first month
+**Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): §6: three more items after the first month: your direct edits in Notion taken in by the sync, a Factory that picks its structure, and a "For agents" page
 
 ## Context
 

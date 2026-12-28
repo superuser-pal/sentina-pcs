@@ -307,6 +307,13 @@ For a candidate, add `--prerelease`. `npm run test:package`, which `release.mjs`
 **6. The published template, then the author's own space and brain**, after a full release (not a candidate) is published (0118 §6 step 6).
 
 - **The template** gets the release's migration, as every space does: its agent steps with the author's yes, its by-hand steps and its Verify, then the skill pages below.
+- **Both templates, from 0.24.0:** the English one and [the Spanish one](../notion/TEMPLATE.md#the-spanish-template) get the migration, the skill pages and the guide pages in the same release.
+- **The guide pages,** when the release changed a guide (`git diff --stat v0.23.0..v0.24.0 -- brain/brain-howto/references/`, with the previous full release's tag and this one's). Each page takes its guide's text again ([Prompt 9](../notion/prompts/09-assistant-and-guide.md)), read back by its headings. The author's own space gets its two the same way.
+
+  | Guide | English template | Spanish template |
+  |---|---|---|
+  | `guide.md` | How it works | Cómo funciona, from `es/guide.md` |
+  | `everyday-guide.md` | Everyday guide | Guía diaria, from `es/everyday-guide.md` |
 - **The author's own space and brain:** one author's task per release. The author installs the exact version and runs `brain upgrade` ([below](#then-in-each-brain)), applies the migration to their space as `brain upgrade` names it, and checks what only they can ([what stays the author's](#what-stays-the-authors)).
 
 Both are the author's task of the release, a U row in build/TASKS.md, in steps short enough for a chat.

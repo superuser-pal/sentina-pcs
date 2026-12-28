@@ -214,6 +214,7 @@ export const PHRASES = {
   skip_it: word("skip it", "sáltalo"),
   drop_it: word("drop it", "descártalo"),
   more: word("more", "más"),
+  enough: word("enough", "basta"),
   yes_to: word("yes 1, 2b", "sí 1, 2b"),
   schedule_my_brain: word("schedule my brain", "programa mi cerebro"),
   test_my_schedule: word("test my schedule", "prueba mi horario"),
