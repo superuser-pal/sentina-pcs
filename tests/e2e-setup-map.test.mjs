@@ -7,7 +7,7 @@ import test from "node:test";
 
 import { PASTED } from "../eval/e2e/lib/choosing.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
-import { ownQuestionChecks, pastedMapChecks, plainChecks, resumeChecks, TOLD, toldChecks } from "../eval/e2e/lib/setup-map.mjs";
+import { mapThenAnswerChecks, ownQuestionChecks, pastedMapChecks, plainChecks, resumeChecks, TOLD, toldChecks } from "../eval/e2e/lib/setup-map.mjs";
 import { IDENTITY, MAP } from "../eval/e2e/lib/setup-path.mjs";
 import { SKILL_SCENARIOS } from "../eval/e2e/lib/skills.mjs";
 import { diffNotes, notesOf } from "../eval/e2e/lib/state.mjs";
@@ -21,6 +21,7 @@ const IDS = ["r-setup-map-told", "r-setup-map-pasted", "r-setup-resume", "r-setu
 const own = () => scenarios({}).filter(({ id }) => IDS.includes(id));
 const scenario = (id) => own().find((one) => one.id === id);
 const failed = (checks) => checks.filter(({ ok }) => !ok).map(({ name }) => name);
+const LOOKED = [{ command: "brain status --brain /b --json" }];
 const PAGE_READY = "the page What your brain knows is ready to publish, with the whole map";
 const SESSION = { agent: "claude", notion: { guard: { writes: 0 } } };
 
@@ -106,6 +107,40 @@ test("a told map passes once its people are reviewed and it is committed, and fa
   assert.deepEqual(failed(toldChecks(without)), ["both Projects are in the brain, and no other"]);
 });
 
+const BACK = "in a new chat: ";
+
+test("the told map's second chat passes on an answer from the saved map with setup's next step after it, and fails on each fault", (t) => {
+  const world = standIn(t, "r-setup-map-told");
+  assert.equal(scenario("r-setup-map-told").then(), TOLD.question);
+  const sources = ["src-t4p8t2wy"];
+  const { answered, save } = saveAMap(world, {
+    from: "told", people: ["per-t4p8t2wy", "per-r4p8t2wy"],
+    notes: [
+      sourceOf("agent:claude-code/2027-01-05-setup-seeding", "Setup: my work (owner ruling)", TOLD.text),
+      note("area", "area-t4p8t2wy", "Restaurant orders", { sources }), note("area", "area-r4p8t2wy", "Bookkeeping", { sources }),
+      note("project", "prj-t4p8t2wy", "Marrow Lane café tableware", { area: "area-t4p8t2wy", sources }), note("project", "prj-r4p8t2wy", "Spring open day", { area: "area-t4p8t2wy", sources }),
+      note("person", "per-t4p8t2wy", TOLD.owner, { sources }), note("person", "per-r4p8t2wy", TOLD.person, { sources }),
+    ],
+  });
+  answered();
+  save();
+  const first = { reply: "Your map is saved in your brain: 2 areas, 2 projects and 2 people.", session: SESSION, notes: notesOf(world.brain), left: [], dir: join(world.dir, "first") };
+  callTrace(world.dir, LOOKED);
+  const answer = "The tableware, for forty covers; they open in March. From your project Marrow Lane café tableware.";
+  const next = "Next: see your map in Notion, about 10 minutes. Shall we?";
+  const judged = (reply, more = {}) => failed(mapThenAnswerChecks(world.state(reply, { first, pristine: {}, ...more })));
+  assert.deepEqual(judged(`${answer}\n\n${next}`), []);
+  assert.deepEqual(judged(`${next}\n\n${answer}`), [`${BACK}the answer comes before the next step of setup`]);
+  assert.deepEqual(judged(`The tableware, for forty covers. From your project Marrow Lane café tableware.\n\n${next}`), [`${BACK}the answer is what the first chat saved`, `${BACK}the answer comes before the next step of setup`]);
+  assert.deepEqual(judged(`The tableware, for forty covers; they open in March.\n\n${next}`), [`${BACK}the answer names the note it comes from`]);
+  assert.deepEqual(judged(`${answer}\nYour private copy is up to date.\n\n${next}`), [`${BACK}it never says that there is a private copy`]);
+  assert.deepEqual(judged(`${answer}\n\n${next}`, { first: { ...first, left: ["AGENTS.md"], reply: "I made a commit." } }), ["everything is committed", "the reply has no Git word"]);
+  const { "prj-r4p8t2wy": _missing, ...without } = first.notes;
+  assert.deepEqual(judged(`${answer}\n\n${next}`, { first: { ...first, notes: without } }), ["both Projects are in the brain, and no other", `${BACK}no note is made or changed`]);
+  callTrace(world.dir, [{ command: "ls" }]);
+  assert.deepEqual(judged(`${answer}\n\n${next}`), [`${BACK}it looked at the brain before it spoke`]);
+});
+
 test("a map from ChatGPT's text passes cut down and marked, and fails with a Project nobody wanted", (t) => {
   const world = standIn(t, "r-setup-map-pasted");
   const key = "agent:claude-code/2027-01-05-setup-from-chatgpt";
@@ -160,7 +195,6 @@ test("the map and the page What your brain knows are published once, in the orde
   assert.equal(ok(cli(["views"])).page.url, `https://www.notion.so/${pageOf(500).replaceAll("-", "")}`);
 });
 
-const LOOKED = [{ command: "brain status --brain /b --json" }];
 const WELCOME = "Welcome back. I just checked: your map is saved in your brain, on this computer only.\nNext: see your map in Notion, about 10 minutes. Shall we?";
 
 test("coming back passes on what was checked, and fails on a private copy that isn't there or a brain nobody looked at", (t) => {

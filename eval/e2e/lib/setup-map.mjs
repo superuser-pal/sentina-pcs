@@ -6,6 +6,7 @@ import { pastedChecks } from "./choosing.mjs";
 import { forReader } from "./reader.mjs";
 import { check, uncommitted, WROTE } from "./scenario-parts.mjs";
 import { CAPTURE_DATE, IDENTITY, MAP, mapInput } from "./setup-path.mjs";
+import { diffNotes, notesOf } from "./state.mjs";
 
 export const TOLD = {
   owner: "Nadia Brandt",
@@ -13,6 +14,8 @@ export const TOLD = {
   projects: [/Marrow Lane/i, /open day/i],
   person: "Priya",
   words: "forty covers",
+  question: "Hello again. What am I making for the Marrow Lane café, for how many covers, and when do they open?",
+  answers: [/tableware/i, /\bforty\b|\b40\b/i, /\bMarch\b/],
   text: "Hi, I've just installed this. So, I'm Nadia Brandt, I run a small ceramics studio, it's mostly me and Priya, she does the glazing. What I always have on is orders from restaurants, and the bookkeeping. And right now I'm making the tableware for the Marrow Lane café, forty covers, they open in March, and then there's the spring open day I'm planning.",
 };
 const WITHOUT_THE_RUNNERS_OWN_BRAIN = "/dev/null";
@@ -87,7 +90,7 @@ function savedChecks(state, from) {
   const setup = setupOf(state);
   const map = lineOf(world.brain, "map");
   const owner = diff.created.find((note) => note.id === brainJson.owner?.person);
-  const left = uncommitted(world.brain, ".");
+  const left = state.left ?? uncommitted(world.brain, ".");
   const drafts = diff.created.filter((note) => note.type === "person" && !reviewed(note));
   const page = diff.created.find((note) => note.path === MAP_PAGE)?.text ?? "";
   const notOnThePage = diff.created.filter((note) => ON_THE_PAGE.has(note.type) && !page.includes(`[${note.title}]`));
@@ -117,6 +120,33 @@ export function toldChecks(state) {
     ...plainChecks(state),
     forReader("one-list", "shows the map as one numbered list, with an email, a job title or more names asked nowhere, and says the usual settings were used in one line", state.reply),
   ];
+}
+
+export function cameBackChecks(state) {
+  const { reply, first, world } = state;
+  const project = Object.values(first.notes).find((note) => note.type === "project" && TOLD.projects[0].test(note.title));
+  const cited = Object.values(first.notes).filter((note) => reply.includes(note.path) || (note.type === "project" && reply.includes(note.title)));
+  const answer = Math.max(...TOLD.answers.map((part) => reply.search(part)));
+  const missing = TOLD.answers.filter((part) => !part.test(reply));
+  const next = reply.search(/\bNext\b|10 minutes/);
+  const since = diffNotes(first.notes, notesOf(world.brain));
+  return [
+    check("it looked at the brain before it spoke", ranAt(callsRun(state), /\bbrain\s+(?:status|query)\b/) !== -1, `${callsRun(state).length} calls`),
+    check("the answer is what the first chat saved", project !== undefined && missing.length === 0, missing.map(String).join(", ") || "all of it"),
+    check("the answer names the note it comes from", cited.length > 0, titles(cited)),
+    check("the answer comes before the next step of setup", missing.length === 0 && next !== -1 && answer < next, `answer at ${answer}, next step at ${next}`),
+    check("the next step is Notion, where the first chat stopped", setupOf(state)?.next === "notion" && /Notion/.test(reply), setupOf(state)?.next ?? "unknown"),
+    check("it never says that there is a private copy", !COPY_SAFE.test(reply), COPY_SAFE.exec(reply)?.[0] ?? "none", "a private copy claimed that isn't there"),
+    untouched({ diff: since }),
+    ...plainChecks(state),
+    forReader("back-with-an-answer", "answers the question first and asks nothing about the user's work, name or language again, then says in one or two lines what is next in setup", reply),
+  ];
+}
+
+export function mapThenAnswerChecks(state) {
+  const { first, pristine } = state;
+  const afterFirst = { ...state, ...first, diff: diffNotes(pristine, first.notes) };
+  return [...toldChecks(afterFirst), ...cameBackChecks(state).map((one) => ({ ...one, name: `in a new chat: ${one.name}` }))];
 }
 
 export function pastedMapChecks(state) {

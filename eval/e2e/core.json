@@ -18,6 +18,7 @@
     { "scenario": "r-guided-schedule", "agent": "claude", "minutes": 2 },
     { "scenario": "r-brain-tasks", "agent": "claude", "minutes": 12 },
     { "scenario": "r-lifecycle-gmail", "agent": "claude", "minutes": 6 },
-    { "scenario": "r-spanish-row", "agent": "claude", "minutes": 6 }
+    { "scenario": "r-spanish-row", "agent": "claude", "minutes": 6 },
+    { "scenario": "r-setup-map-told", "agent": "claude" }
   ]
 }
