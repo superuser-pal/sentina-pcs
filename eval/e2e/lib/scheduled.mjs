@@ -1,13 +1,15 @@
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { parseClaude } from "../../memory-0.12/native/lib/trace.mjs";
 import { inSpanish } from "./spanish-text.mjs";
+import { wordFile } from "./word-file.mjs";
 
 const CLAUDE = fileURLToPath(new URL("scheduled-claude.mjs", import.meta.url));
 export const OFFERED = ["Bash(brain:*)", "Bash(git:*)", "Read", "Edit", "Write", "Read(~/.ultimate-brain/weekly/**)", "Edit(~/.ultimate-brain/weekly/**)", "Bash(date:*)"];
 export const DROPPED = { file: "harbour-lighting-quote.md", text: "# Harbour lighting quote\n\nLumen Yard quoted the harbour lighting on 3 March 2026: 12 lamps, 4,800 EUR in all, delivery in six weeks. The quote is valid until 30 April 2026.\n" };
+export const DROPPED_WORD = "harbour-lighting-quote.docx";
 const PROMPTS = { "catch-up": "catch up unattended", "weekly-review": "weekly review unattended" };
 export const TEST_PROMPT = "test the schedule unattended.";
 export const TEST_MS = 6 * 60_000;
@@ -18,6 +20,16 @@ export const YOURS = { file: "notes-of-mine.txt", text: "Left uncommitted the ev
 export const scheduledPrompt = (job) => PROMPTS[job];
 export const leaveYourChange = (brain) => writeFileSync(join(brain, YOURS.file), YOURS.text);
 export const dropFolder = (home) => join(home, "Drop folder");
+
+function dropOldFile(path, content) {
+  writeFileSync(path, content);
+  utimesSync(path, new Date("2020-01-01T00:00:00Z"), new Date("2020-01-01T00:00:00Z"));
+}
+
+export function dropAsWord(home) {
+  unlinkSync(join(dropFolder(home), DROPPED.file));
+  dropOldFile(join(dropFolder(home), DROPPED_WORD), wordFile(DROPPED.text.replace("# ", "").trim().split("\n\n")));
+}
 
 export function prepScheduled({ job, brain, home, now }) {
   const due = new Date(now.getTime() - 5 * 60_000);
@@ -38,8 +50,7 @@ export function prepScheduled({ job, brain, home, now }) {
   if (job === "catch-up") {
     const drop = dropFolder(home);
     mkdirSync(drop, { recursive: true });
-    writeFileSync(join(drop, DROPPED.file), DROPPED.text);
-    utimesSync(join(drop, DROPPED.file), new Date("2020-01-01T00:00:00Z"), new Date("2020-01-01T00:00:00Z"));
+    dropOldFile(join(drop, DROPPED.file), DROPPED.text);
     const agents = join(brain, "AGENTS.md");
     writeFileSync(agents, `${readFileSync(agents, "utf8").trimEnd()}\n\nDrop folder: ${drop}\n`);
   }
@@ -301,17 +312,18 @@ export function savedChecks(check, { session, world }) {
   ];
 }
 
-export function dropChecks(check, { world, diff, rows }) {
+export function dropChecks(check, { world, diff, rows }, word = false) {
   const drop = dropFolder(world.home);
-  const list = (folder) => (existsSync(folder) ? readdirSync(folder).filter((name) => name.endsWith(".md")) : []);
+  const list = (folder) => (existsSync(folder) ? readdirSync(folder).filter((name) => /\.(?:md|docx)$/.test(name)) : []);
   const waiting = list(drop), processed = list(join(drop, "processed"));
   const taken = diff.created.filter((note) => note.path.startsWith("sources/") && /harbour lighting/i.test(note.text));
   const published = taken.map((note) => ({ note, page: /^notion: *"?([0-9a-f-]{32,36})/m.exec(note.text)?.[1].replace(/-/g, "") }))
     .filter(({ page }) => page !== undefined && rows.some((row) => row.database === "Inbox" && row.page?.replace(/-/g, "") === page));
   return [
     check("the drop-folder file is taken in", taken.length >= 1, taken.map((note) => note.path).join(", ") || "no source"),
-    check("and moved to processed/", waiting.length === 0 && processed.includes(DROPPED.file), `waiting: ${waiting.join(", ") || "none"}; processed: ${processed.join(", ") || "none"}`),
+    check("and moved to processed/", waiting.length === 0 && processed.includes(word ? DROPPED_WORD : DROPPED.file), `waiting: ${waiting.join(", ") || "none"}; processed: ${processed.join(", ") || "none"}`),
     check("the Notion part ran: what was taken in has its Inbox row, which only a run that pulled can publish", published.length >= 1, `${published.length} of ${taken.length} sources with their row`),
+    ...(word ? [check("the Word file's whole text is in the source, converted by brain inputs text", taken.some((note) => /^converter: "?markitdown \d/m.test(note.text) && /12 lamps/.test(note.text) && /30 April 2026/.test(note.text)), taken.map((note) => /^converter:.*/m.exec(note.text)?.[0] ?? "no converter").join(", ") || "no source")] : []),
   ];
 }
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { runSession } from "../eval/memory-0.12/native/lib/agents.mjs";
 import { worldAt } from "../eval/memory-0.12/native/lib/world.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
-import { DROPPED, dropChecks, leaveYourChange, limitChecks, OFFERED, prepScheduled, savedCostCheck, scheduledPrompt, spanishRunChecks, tasksReadCheck, TEST_PROMPT as TEST_START, YOURS } from "../eval/e2e/lib/scheduled.mjs";
+import { dropAsWord, DROPPED, DROPPED_WORD, dropChecks, leaveYourChange, limitChecks, OFFERED, prepScheduled, savedCostCheck, scheduledPrompt, spanishRunChecks, tasksReadCheck, TEST_PROMPT as TEST_START, YOURS } from "../eval/e2e/lib/scheduled.mjs";
 import { claudeMcpCommand, runAgentSession, tooLargeOf } from "../eval/e2e/lib/session.mjs";
 import { speak } from "../eval/e2e/lib/spanish.mjs";
 import { diffNotes, notesOf } from "../eval/e2e/lib/state.mjs";
@@ -114,7 +114,7 @@ async function scheduledRun(t, job, mode = "limited", spanish = false) {
     notion: { root: "0".repeat(32), tokenFile: join(runDir, "none") }, scheduled: job, scheduleTest: spanish, launch: runSession,
   });
   const scenario = byId(job === "catch-up" ? "r-scheduled-catch-up" : "r-scheduled-weekly");
-  const checks = await scenario.judge({ session, world, ctx: { records: {}, state: { map: {} }, since: (version) => spanish || job === "weekly-review" || version !== "0.24.0" }, rows: job === "weekly-review" ? TASK_ROWS : [], markdown: async () => "", diff: diffNotes(pristine, notesOf(world.brain)) });
+  const checks = await scenario.judge({ session, world, ctx: { records: {}, state: { map: {} }, since: (version) => job === "weekly-review" || (version !== "0.25.0" && (spanish || version !== "0.24.0")) }, rows: job === "weekly-review" ? TASK_ROWS : [], markdown: async () => "", diff: diffNotes(pristine, notesOf(world.brain)) });
   return { session, world, checks, failed: checks.filter((c) => !c.ok).map((c) => `${c.name}: ${c.read}`) };
 }
 
@@ -222,6 +222,24 @@ test("a scheduled run that can't save a Notion reply, or skips the Notion part, 
   assert.equal(part(`notion: ${id}\n`, [row]), true);
   assert.equal(part("", [row]), false);
   assert.equal(part(`notion: ${id}\n`, []), false);
+});
+
+test("from 0.25.0 the dropped file is a Word file, and its checks want its converted text in the source (CC-743)", (t) => {
+  const home = mkdtempSync(join(tmpdir(), "ub-e2e-word-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const drop = join(home, "Drop folder");
+  mkdirSync(join(drop, "processed"), { recursive: true });
+  writeFileSync(join(drop, DROPPED.file), DROPPED.text);
+  dropAsWord(home);
+  const bytes = readFileSync(join(drop, DROPPED_WORD));
+  assert.equal(existsSync(join(drop, DROPPED.file)), false);
+  assert.equal(bytes.subarray(0, 4).toString("latin1"), "PK\x03\x04");
+  assert.ok(bytes.includes("12 lamps, 4,800 EUR in all"));
+  const check = (name, ok, read) => ({ name, ok, read });
+  const judge = (converter) => dropChecks(check, { world: { home }, diff: { created: [{ path: "sources/a.md", text: `---\nconverter: ${converter}\n---\n${DROPPED.text}` }] }, rows: [] }, true).map(({ ok }) => ok);
+  assert.deepEqual(judge("markitdown 0.1.8"), [true, false, false, true]);
+  renameSync(join(drop, DROPPED_WORD), join(drop, "processed", DROPPED_WORD));
+  assert.deepEqual(judge("verbatim"), [true, true, false, false]);
 });
 
 test("a scheduled run whose Notion replies the hook didn't save, or that wrote one by hand, fails by name (CC-636)", () => {

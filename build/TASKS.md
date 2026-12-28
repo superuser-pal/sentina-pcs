@@ -897,7 +897,8 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-680 | The moved sections leave the rules block, or the trial ends | `templates/brain/`, `scripts/word-budget.mjs` | after `r-write-path` passes on a candidate in both agents, run by hand since it isn't on `core` (0180), and the author's yes to that run and then to the change; never beside a row that edits `templates/brain/AGENTS.md`; before CC-620 |
 | CC-411 | The release-management and language discussion (0116 §8) | this plan, decision 0188 §15 | answered; closed by CC-730's PR |
 | CC-750 | The Spanish catch-up test runs on a brain set up in Spanish, and the speed workflow finds brain | `eval/e2e/`, `eval/speed/README.md`, `.github/workflows/speed.yml`, tests | merges after 0.24.0 is released |
-| CC-741 | brain gives the key of a file attached to a Notion page | `spec/cli/inputs.md`, `spec/cli.md`, `src/commands/inputs.ts`, `src/lib/`, `brain/brain-ingest`, `brain/brain-catch-up`, tests | now; the download of an attachment in a scheduled run is CC-743 |
+| CC-741 | brain gives the key of a file attached to a Notion page | `spec/cli/inputs.md`, `spec/cli.md`, `src/commands/inputs.ts`, `src/lib/`, `brain/brain-ingest`, `brain/brain-catch-up`, tests | now; the download of an attachment in a scheduled run is CC-743, stacked on it |
+| CC-743 | A scheduled catch-up reads Word, PowerPoint and Excel files, and files attached to Notion pages | `spec/cli/inputs.md`, `spec/cli.md`, `spec/cli/schedule.md`, `src/commands/inputs.ts`, `src/lib/`, `brain/brain-ingest`, `brain/brain-catch-up`, `eval/e2e/`, `PRIVACY.md`, tests | stacked on CC-741; asked for by the owner on 2026-12-28 |
 | U-56 | The skills repository: your global skills moved to a copy of their own, then the general ones removed | your computer, the skills repository | steps 1 and 2 done; step 3 now, step 4 before CC-616 |
 | U-57 | The demo, 30 to 45 seconds | recorded by you, outside this repo | after CC-736 and CC-622 |
 | U-58 | The repository's page on GitHub: description, topics, homepage and social image | GitHub settings | with CC-615 |
@@ -1258,6 +1259,27 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] No reference in the ingest, nor `unattended.md` or `accepted-wording.md`, hashes a file with a shell command.
 - [ ] The spec and `unattended.md` say that a row whose attachment the run can't get stays Ready, never Done, and that the report names the file.
 - [ ] The list offered to a scheduled run allows the command as it is, and still refuses `shasum` and `curl`. macOS and Windows alike.
+
+### CC-743 · A scheduled catch-up reads Word, PowerPoint and Excel files, and files attached to Notion pages · `in progress`
+**Release:** 0.25.0
+**Changelog:** A scheduled catch-up now takes in the Word, PowerPoint and Excel files in your drop folder, and the files attached to your Notion pages. Before, those waited until you were there.
+**Live-only:** a scheduled Claude Code run on the candidate takes in the Word file of `r-scheduled-catch-up` with `brain inputs text`, with no permission added. A file attached in Notion, taken in by a scheduled run with `brain inputs fetch`, with a saved token and without one, on macOS and on Windows: no scenario has one, so it is tried once by hand on the candidate.
+**Found by:** CC-741. A scheduled run is refused `markitdown` and `curl` (`tests/fixtures/run-refusals.json`), so it could read neither kind of file. The owner said yes to building it in 0.25.0 on 2026-12-28.
+**Output:**
+1. **`brain inputs text <file> --output <new file>`** (`spec/cli/inputs.md` §5.50.11): converts a file of the drop folder or of the run's folder with MarkItDown and saves its whole text, with the converter's line for the source. Limits: 50 MB, 100 seconds, 10 million characters.
+2. **The program finds MarkItDown itself** (`src/lib/markitdown.ts`): on `PATH`, in our install folder, and where pipx puts it. So a schedule installed before this release needs nothing done to it, and `inputs look --first` finds our own MarkItDown on Windows.
+3. **`brain inputs fetch <page or block id> [--name <file name>] [--from <saved reply>] --output <new file>`** (§5.50.12): downloads a file attached in Notion, only from the places Notion keeps files in, and gives its key. With your saved Notion token the program asks Notion for the address itself, so it is always fresh and no agent sees it; without one, it takes the address from the reply the run saved.
+4. **The skills and the contract** (`sources.md`, `unattended.md`, `spec/cli.md` §6.1): such a file waits only when these fail.
+5. **A file that fails never uses up the run's budget:** the counts of §5.50.5 already cover it, `unreadable` for a drop-folder file and `question` for a row, and a test holds it.
+**Not covered:** a linked repo's Word files in a scheduled run (`inputs text` reads the drop folder and the run's folder only). The agent still writes the text into the source itself, as it does for a `.md` file.
+**Acceptance:**
+- [ ] In a scheduled run `brain inputs text` saves the whole text of a Word, PowerPoint or Excel file of the drop folder or of the run's folder, with the text, the converter's line and the key an attended session gives. It refuses any other place, a link that leads out included, and adds no permission.
+- [ ] A missing MarkItDown, a file that can't be read, one with no text, one that is too large and one that never ends each get their own answer, and no text is left behind.
+- [ ] MarkItDown is found with the short `PATH` of a schedule installed earlier, from our install folder and from pipx's, on macOS and Windows. A relative folder on `PATH` is never used.
+- [ ] `brain inputs fetch` downloads over https from Notion's file hosts only, checks each redirect again, and stops at its size and time limits, leaving no part of a file. It never sends the token to a file host.
+- [ ] No address or token is in any output, log or file, with a success or a failure.
+- [ ] More failing files than the run's budget leave the budget whole for the inputs that can be read.
+- [ ] The spec and the skills say that such a file waits only when these fail.
 
 ## 1.0.0 — Productisation, translation, funnel, the beta and launch (decisions 0061, 0144)
 

@@ -1,11 +1,12 @@
 import { realpathSync } from "node:fs";
 import { extname, isAbsolute, relative, resolve, sep } from "node:path";
 
-import { answerWait, NoAnswer, runBounded } from "./bounded.ts";
+import { answerWait } from "./bounded.ts";
 import { ask, FolderUnread, type Line } from "./drop-folder.ts";
 import { BrainError } from "./errors.ts";
 import { versionsOf } from "./file-versions.ts";
 import { inputId } from "./inputs-ledger.ts";
+import { convert, findMarkitdown, type NoConversion } from "./markitdown.ts";
 import { compareCodePoints } from "./notes.ts";
 import { expandPath } from "./repos.ts";
 import { logLinesOf } from "./runs.ts";
@@ -23,7 +24,7 @@ const MOST_LISTED = 200;
 const MOST_ARGUMENT_CHARACTERS = 20_000;
 
 const TEXT_KINDS = new Set([".txt", ".md", ".csv", ".vtt", ".srt"]);
-const CONVERTED_KINDS = new Set([".pdf", ".docx", ".pptx", ".xlsx", ".xls", ".html", ".htm", ".msg", ".epub"]);
+export const CONVERTED_KINDS = new Set([".pdf", ".docx", ".pptx", ".xlsx", ".xls", ".html", ".htm", ".msg", ".epub"]);
 const PICTURES = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp"]);
 
 export interface LookedFile {
@@ -49,7 +50,7 @@ export interface Looked {
   not_opened: Array<{ path: string; why: "repo" | "not-allowed" | "unreadable" }>;
 }
 
-export type NoText = "secret" | "no-text" | "cannot-read" | "no-converter" | "not-here" | "no-answer";
+export type NoText = "secret" | "no-text" | "not-here" | NoConversion;
 export interface FirstPart { path: string; text: string | null; cut: boolean; why?: NoText }
 
 export interface LookRequest {
@@ -191,7 +192,7 @@ export async function firstPartOf(given: string, { home, env }: Pick<LookRequest
   if (PICTURES.has(kindOf(path))) return none("no-text");
   if (!plain && !CONVERTED_KINDS.has(kindOf(path))) return none("cannot-read");
   if (!plain) {
-    const converted = await convert(path, env);
+    const converted = await convert(path, await findMarkitdown(env, home), env);
     return typeof converted === "string" ? none(converted) : partOf(given, converted.text, true);
   }
   const read = lines.find((line) => typeof line.first === "string")!;
@@ -201,16 +202,6 @@ export async function firstPartOf(given: string, { home, env }: Pick<LookRequest
 function decode(bytes: Buffer): string {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
   return new TextDecoder("utf-8").decode(bytes, { stream: true });
-}
-
-async function convert(path: string, env: NodeJS.ProcessEnv): Promise<{ text: string } | NoText> {
-  try {
-    const { code, stdout } = await runBounded("markitdown", [path], answerWait(env), { ...process.env, ...env, PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8" });
-    return code === 0 ? { text: stdout } : "cannot-read";
-  } catch (error) {
-    if (error instanceof NoAnswer) return "no-answer";
-    return (error as NodeJS.ErrnoException).code === "ENOENT" ? "no-converter" : "cannot-read";
-  }
 }
 
 function partOf(path: string, text: string, whole: boolean): FirstPart {

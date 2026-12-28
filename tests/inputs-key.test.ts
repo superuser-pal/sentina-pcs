@@ -92,7 +92,7 @@ test("nothing an ingest or a scheduled catch-up reads hashes a file with a shell
 test("a row whose attachment a scheduled run can't get stays Ready, and the report names the file (CC-741)", async () => {
   const root = join(import.meta.dirname, "..");
   for (const path of ["spec/cli.md", ".agents/skills/brain-catch-up/references/unattended.md"]) {
-    const row = (await readFile(join(root, path), "utf8")).split("\n").find((line) => line.includes("| An attachment the run can't get: its download failed or was refused, or its conversion was refused")) ?? "";
+    const row = (await readFile(join(root, path), "utf8")).split("\n").find((line) => line.includes("| An attachment the run can't get: `")) ?? "";
     for (const said of [/\*\*skip\*\*/i, /before anything of it is written/, /stays Ready, never Done/, /`?question`? .*OTHER/, /Needs you/]) assert.match(row, said, path);
   }
 });

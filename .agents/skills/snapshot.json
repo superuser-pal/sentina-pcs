@@ -103,8 +103,8 @@
         },
         {
           "path": "references/unattended.md",
-          "sha256": "8fcb273b371524af199585ffd2dc2ad59702e401a751bb15a6d6b786314a81a2",
-          "bytes": 27802
+          "sha256": "cd7cb072879b226ec2a377706cfc3a2ca27f8733b5db575407717d20159cb85e",
+          "bytes": 28301
         },
         {
           "path": "references/weekly-ticks.md",
@@ -285,8 +285,8 @@
         },
         {
           "path": "references/sources.md",
-          "sha256": "e43721ed4f7403fe8aac4e100c811779ca92a8a034c416e6358e36c198b75ba5",
-          "bytes": 37992
+          "sha256": "bdefbefa968b3503d800b4ebe658da06c5c8fcfbaff18e32d7978fd78e6163ee",
+          "bytes": 38960
         },
         {
           "path": "references/task-document.md",
