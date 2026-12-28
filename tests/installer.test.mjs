@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { parse } from "yaml";
 
-import { addressOf, FILES, installerSource, installerText, LEFT_BY_SYSTEMS, productNames, PROMPT_KINDS, promptFor, readLocks, readPins, readTexts, SYSTEMS } from "../scripts/build-installer.mjs";
+import { addressOf, BEFORE_THE_SCRIPTS, FILES, installerSource, installerText, LEFT_BY_SYSTEMS, productNames, PROMPT_KINDS, promptFor, readLocks, readPins, readTexts, SYSTEMS } from "../scripts/build-installer.mjs";
 import { INSTALLER_FILES } from "../scripts/installer-needed.mjs";
 import { checkPins, failing, fits, lockLines, readAccepted, report, saysHash } from "../scripts/installer-pins.mjs";
 import { readLock, unpinned } from "../scripts/shrinkwrap.mjs";
@@ -83,7 +83,9 @@ test("the name and the address have one home, package.json, and a rename there r
   for (const family of Object.keys(FILES)) {
     const text = installerText(family, { brain, names });
     assert.ok(text.includes("https://github.com/someone/new-name/releases"));
-    assert.ok(!text.includes(name) && !text.includes(releases), family);
+    const before = `${BEFORE_THE_SCRIPTS.first}\t${BEFORE_THE_SCRIPTS.name}`;
+    assert.ok(text.includes(before), "the versions from before the scripts keep the name they were published with");
+    assert.ok(!text.replace(before, "").includes(name) && !text.includes(releases), family);
     assert.doesNotMatch(readFileSync(join(source, "scripts/install", family === "macos" ? "macos.sh" : "windows.ps1"), "utf8"), new RegExp(name));
   }
 });
