@@ -546,7 +546,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] `speed.yml`, run on the branch, prints the numbers of `measure.mjs` and `search.mjs` on macOS and on Windows.
 - [ ] No file of the npm package changes.
 
-### CC-744 · What 0.25.0's own reviews found, checked on the whole and fixed before its candidate · `in progress`
+### CC-744 · What 0.25.0's own reviews found, checked on the whole and fixed before its candidate · `done` (#919)
 **Release:** 0.25.0
 **Changelog:** Your agent asks only once whether you used the answer setup ended with, never calls a copy on GitHub that anyone can open private, and offers the schedule by itself only once setup is finished.
 **Output:** findings 1 to 17 and 19 of #901, each read again on the joined 0.25.0, since a later row may have settled what a review saw on a lower branch.
