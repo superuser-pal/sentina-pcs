@@ -55,7 +55,7 @@ const NOT_RUN_HERE: Readonly<Record<string, readonly string[]>> = {
     "factory read", "database known", "database show", "secrets scan", "secrets allow", "skills own", "skills changes", "skills looked", "skills product", "skills check", "memory retire", "memory keep", "memory review-on", "ack", "schedule dismiss", "status-line on", "status-line off",
   ],
   "it reaches Notion or this computer's secure store": ["sync pull", "sync publish", "weekly snapshot", "schedule token set", "schedule token remove", "notion token set", "notion token remove"],
-  "it prints data, or English for the agent, the log or the product's author": ["log find", "sync properties", "problem-report", "run-due reply"],
+  "it prints data, or English for the agent, the log or the product's author": ["log find", "sync properties", "problem-report", "run-due reply", "inputs key"],
 };
 
 const flat = (value: unknown): string[] => typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(flat) : value !== null && typeof value === "object" ? Object.values(value).flatMap(flat) : [];

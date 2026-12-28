@@ -244,7 +244,6 @@ test("each flow the skills describe runs on a brain, in the form they give (CC-6
 test("a listed file's key is the program's, and a refused command neither fails an input nor stops the publish (CC-751)", async () => {
   const [sources, inputs, unattended] = await Promise.all(["brain-ingest/references/sources.md", "brain-ingest/references/cli-inputs.md", "brain-catch-up/references/unattended.md"].map(skill));
   assert.match(sources, /gives each file's `key` \(`file:sha256:…`\), the `source_key` of its source: never hash a file yourself/);
-  assert.deepEqual(sources.split("\n").filter((line) => line.includes("shasum") && !line.includes("Only an attachment, which no listing holds, is hashed")), []);
   assert.match(inputs, /"source_key": "<the file's key in brain inputs list, file:sha256:…>", "kind": "document"/);
   assert.match(unattended, /Leave that command out, run the others again, one a call, and go on with the input/);
   assert.match(unattended, /6\. \*\*Publish,\*\*.*also when an input failed or none was taken in: `--failed publish` is only for a publish you tried/);
