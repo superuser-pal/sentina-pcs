@@ -569,7 +569,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] The decisions change only in their Amends and Amended by lines.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-745 · Fix what the second round of 0.25.0's reviews found · `in progress`
+### CC-745 · Fix what the second round of 0.25.0's reviews found · `done` (#920)
 **Release:** 0.25.0
 **Changelog:** Your agent no longer takes a file for an older version because of a word in its title, looks before it calls your copy private, and asks for that copy once; a week with nothing but a failed run gets no first review; and the setup page says that Notion Brain Assistant answers on a phone, as seen in one workspace.
 **Live-only:** on 0.25.0's candidate, `r-setup-map-told` with its second session, in Claude Code (`tests/e2e-setup-map.test.mjs` proves its brain and its checks, `tests/e2e-core.test.mjs` its two sessions with a stand-in); the words passed to `brain config set` in Windows PowerShell 5.1, by `tests/powershell-values.test.ts` in CI's Windows job; and the changed lines of `windows.ps1`, by CC-738 on a Windows PC.
