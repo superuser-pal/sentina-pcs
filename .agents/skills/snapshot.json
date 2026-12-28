@@ -313,8 +313,13 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "166947122d8298ab0414329cde174c81d67841e58e21e14333a8aafda6aef04f",
-          "bytes": 11930
+          "sha256": "acf1bfb1b6fd2a29fc57fbf6eff5521e13138bc0bfef93f952ee0f9e9bfc65f3",
+          "bytes": 12256
+        },
+        {
+          "path": "references/menu.md",
+          "sha256": "2d8a6f64b3402c808a4b30d62195ced49da23952146690274db1dae5f8fc8a5b",
+          "bytes": 7816
         },
         {
           "path": "references/migration-record.md",

@@ -110,7 +110,7 @@ Each is found by its exact name and its children replaced. Before appending one 
 
 ## 3. Databases
 
-Up to twelve databases, all on the backend page **Brain Data**: the six of Core plus those of the modules you chose (§1): Inbox, Meetings, Projects, Areas, People, Domains, Orgs, Documents, Tasks, Goals, Key Results and, from 0.18.0, Factories ([0099](../decisions/0099-notion-without-decisions-and-questions.md); Review went in 0.16.0 too, 0096). One more database, **Skills** (Notion Brain Assistant's skills; "Brain Assistant Skills" in a space built before 0.14.0, decision 0085), sits on **System**: it holds Notion Brain Assistant's skills, and the brain never reads it (§5). Naming: plural Title Case database names, Title Case property names, no emoji in property names (the agent addresses them by name through the Notion MCP).
+Up to twelve databases, all on the backend page **Brain Data**: the six of Core plus those of the modules you chose (§1): Inbox, Meetings, Projects, Areas, People, Domains, Orgs, Documents, Tasks, Goals, Key Results and, from 0.18.0, Factories ([0099](../decisions/0099-notion-without-decisions-and-questions.md); Review went in 0.16.0 too, 0096). Two more databases sit on **System**, outside Brain Data, and the brain reads neither: **Spaces**, the menu (from 0.25.0, optional, §3.21), and **Skills** (Notion Brain Assistant's skills; "Brain Assistant Skills" in a space built before 0.14.0, decision 0085), which holds Notion Brain Assistant's skills (§5). Naming: plural Title Case database names, Title Case property names, no emoji in property names (the agent addresses them by name through the Notion MCP).
 
 **Common properties** on every brain-mirrored database (Areas, Goals, Projects, People, Orgs, Documents):
 
@@ -439,6 +439,29 @@ The defaults are the ones the brain handles a row by. A task starts at the Statu
 
 **The boxes a button ticks, and Only keep, are not pinned** (#144): they sit at the top of the property group. The button already says what it does, and the box is only the brain's to clear.
 
+### 3.21 Spaces (0.25.0, decision [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §2, CC-732; optional)
+The menu of the space. **Each row is a Space: the page itself, not a card about it.** Its pages are the product's Spaces but Home (Tasks, Meetings, Projects, Plan, Knowledge, Sort, Archive: those of your modules) and any Space you add. §5.1 says how the menu shows them and how one is added, ordered and hidden.
+
+| Property | Type | Owner | Notes |
+|---|---|---|---|
+| Name | Title | You | The Space's own title. Renamed here or on the page, it changes in every menu |
+| Section | Select: Work, Brain, My pages | You | The heading it sits under in the menu. Work (blue): Tasks, Meetings, Projects, Plan. Brain (purple): Knowledge, Sort, Archive. My pages (green): the ones you add. They are a start: rename them, add your own, remove one |
+| Order | Number | You | Its place within its section, lowest first. The product's rows go 10, 20, 30 …, so one fits between two |
+| Hidden | Checkbox | You | Ticked, the page is in no menu. The page, its section and its place stay |
+
+No Brain ID, no Last Synced, no relation. **The brain never reads or writes it:** no pull, no publish, no id in `brain.json`. What you write on a page of your own in it stays in Notion: for the brain to know something, it goes in the Inbox, as ever.
+
+**Its review under [0104](../decisions/0104-product-design-principles.md) §3.** 0188 §2 says why no existing database fits. What it adds: four properties, one template, and a by-hand step at setup time only for whoever builds the template; a user of the published template does nothing. **Optional in a space that exists:** without it the menu from before 0.25.0 stays, and nothing says it is missing (spec/cli/notion-check.md §5.56.2).
+
+**Where it lives: outside Brain Data,** on System, beside Skills (in the published template, under the top page, with its line in the System callout). Three reasons:
+- **Notion Brain Assistant's access.** It holds Brain Data, whole. Under it, every Space and every page you add to the menu would come under that access, which needs none of them.
+- **Setup reads Brain Data** as the list of the databases to connect (brain-connect-notion), one per kind of record. Spaces is none: its rows are pages for looking at the others.
+- **Home can't be under it either way.** The database sits below the top page, which is Home, so Home is never a row: it is the link above the menu.
+
+So two databases live outside Brain Data: Skills and Spaces.
+
+**Deleting is not hiding.** A deleted row is the Space in the trash, with its views, and deleting the database trashes every Space at once. The agent hides, and never deletes a row or the database. The one page it may trash is a Space it made on request, when you ask to undo it.
+
 ---
 
 ### 3.16 Buttons that message Notion Brain Assistant (0054): what a button passes
@@ -623,14 +646,14 @@ Ultimate Brain                ← top page, and from 0.20.0 Home (0136 §2): the
 ├── Sort                      ← Space: the open rows with no Area (0.20.0, 0136 §1)
 └── (backend, never navigated)
     ├── Brain Data            ← the databases of Core and your modules
-    └── System                ← synced nav, Archive, How it works, Skills. In the published template
+    └── System                ← Spaces (the menu, §3.21), Archive, How it works, Skills. In the published template
                                  (0085) System is not a page: it is a callout on the top page
                                  holding the links to First things first (first, §10.1), How it works,
-                                 Skills, Brain Data, Archive and the Everyday guide, and the
+                                 Skills, Spaces, Brain Data, Archive and the Everyday guide, and the
                                  Template version line (§10)
 ```
 
-Each Space: a narrow left column holding, top to bottom, a button **Home**, with Notion's home icon, whose one action is *Open page* → the top page (Home) (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §5; made by hand or by Notion AI, since the API can't make a button), then the synced Spaces navigation callout; then one tabs block whose tabs hold the linked views (Knowledge: one tab per database, each holding one linked view with several views). Views are named by the question they answer; tab labels are short. Home is the exception: its headings, tabs and views are one or two words (§4, from 0.19.0), but for three questions (§4, from 0.20.0). Sort keeps the names 0120 gave its views, "… with no place". Archive (on System) has the same left column, the Home button included. Each view shows what you need to act on from that view, usually 2–4 properties; everything else is on the page.
+Each Space: a narrow left column holding, top to bottom, a button **Home**, with Notion's home icon, whose one action is *Open page* → the top page (Home) (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §5; made by hand or by Notion AI, since the API can't make a button), then the menu box (§5.1; in a space that kept the menu from before 0.25.0, the synced Spaces navigation callout); then one tabs block whose tabs hold the linked views (Knowledge: one tab per database, each holding one linked view with several views). Views are named by the question they answer; tab labels are short. Home is the exception: its headings, tabs and views are one or two words (§4, from 0.19.0), but for three questions (§4, from 0.20.0). Sort keeps the names 0120 gave its views, "… with no place". Archive (on System) has the same left column, the Home button included. Each view shows what you need to act on from that view, usually 2–4 properties; everything else is on the page.
 
 | Space | Job | Tabs (view) |
 |---|---|---|
@@ -653,6 +676,52 @@ Every view, with its filters, sort and properties, is in [notion/views-guide.md]
 - **Through the API,** Description (and the block of Write minutes' body) is written as a list of `rich_text` items, at most 2000 characters each and 100 in all (Notion's limits): the text is cut at line ends, every line break kept, and each `[@Brain Data]` or `[@How it works]` is an item of its own, a page mention. Joined in order, the items read as the block.
 - **A space built the other way** (by Prompt 9 before 0.18.0: the short line in Description, the text in the body) keeps working, and nothing asks its user to change it. A page keeps its text in one place: a step that replaces a skill's text replaces it where that page keeps it, so a migration says which place it reads (as 0030 A3 does), and moving a body's text into Description, if the user wants it, empties the body.
 
+### 5.1 The menu (0.25.0, decision [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §2, CC-732)
+**What you see,** at the top of the left column of Home, every Space and Archive: **Home**, then cards with the names of your Spaces under coloured headings that fold, each heading with its **+ New page**. A click opens the Space.
+
+**The menu box** is a callout (compass icon, gray background) that holds, top to bottom:
+1. **Home**, first. On a Space whose column starts with the Home button (0136 §5), the button above the box is it, and the box doesn't repeat it. On any other page, a link to the top page, then a divider: it shows that page's own title ("Ultimate Brain"), and opens the copy's own page in a duplicate. On Home itself, neither.
+2. **One view of Spaces,** named **Menu**, its database title hidden: Gallery, small compact cards showing Name; Hidden is not ticked; grouped by Section in the order of the design, empty groups left out; sorted by Order, lowest first.
+
+On Home the box takes the place of the old menu, below Quick access. Quick access itself doesn't change: in a space where it is repeated on every Space, it stays so.
+
+**Every page has a box of its own, a plain callout and not a synced block.** Notion removes every copy of a synced block when the original of more than 10 is deleted, and the old menu is already on 8 pages, so a few Spaces of yours would reach it. A box of its own has no such limit, and no original whose loss takes the others. What it shows is still one list: names, sections, order and hidden rows come from the one database, so a change shows on every page. **What it costs:** the box itself is not shared. A change to its Home link or to the view's settings (its filter, its grouping, its card size) is made page by page, by the agent in one go, or by hand. Where the heading of a section you add shows is not known yet: the agent looks, and sets the order of the headings in each box if it has to.
+
+**The default template, "New Space"** («Espacio nuevo»), so that **+ New page** gives a whole page: two columns, 25 and 75; on the left the menu box, with the link to Home; on the right the line "Write here." («Escribe aquí.»), to write over. Each page made from it gets a box and a view of its own. The database's page layout is set to full width, which every page in it takes, and keeps the properties in the side panel. The template leaves Section and Order empty.
+
+**A page's place**
+- **Section.** + New page under a heading fills it in. A page with none shows outside the sections.
+- **Order.** + New page leaves it empty. **A page with no Order comes last in its section,** and nothing is wrong with it.
+- **The agent gives an Order** when it adds or moves a Space, or when you ask it to tidy the menu. Then it names the pages that have none and offers them the end of their section, in the same yes. It never does it on its own, nor in a scheduled run.
+- **The number:** at the end of a section, the last one's plus 10. Between two, a number between theirs. With none left between, the section is numbered again in tens.
+
+**What you ask for, and what the agent does.** Each needs Notion's hosted connection and your yes, and is read back:
+
+| You say | It does |
+|---|---|
+| "Put Projects first" | writes Order, and Section when it changes |
+| "Hide Plan from my menu" · "show it again" | ticks or unticks Hidden: nothing else changes, so it comes back to its place |
+| "Add a section for my courses" | adds an option to Section, keeping the others and their colours |
+| "Which Spaces do I have?" | lists them by section and order, the hidden ones named apart |
+| "Delete Plan" | says that the row is the page, and offers to hide it. A Space you do want to delete, you delete in Notion |
+| "Make me a Space for my courses" | CC-733's proposal; its row and its box are made as here |
+
+The steps, word for word, are the brain-notion-change skill's [references/menu.md](../.agents/skills/brain-notion-change/references/menu.md).
+
+**What an agent can and can't make** (tried on 2026-12-28 through Notion's hosted connection):
+
+| Piece | How |
+|---|---|
+| The database, its rows, its page layout with full width, the template | the hosted connection |
+| A view straight in a callout or a column | refused ("cannot contain a linked database") |
+| The same view, made on the page and then moved into the callout or the column by rewriting the page's text | worked. **Notion doesn't document it, so it may stop:** the agent always reads the page back, and a refusal leaves the old menu in place and gives you the step by hand |
+| A call that Notion answers with "would delete … child page(s), database(s)" | never confirmed: the view or page it names is one to keep |
+| The template as the database's default; the Home button; no picture on the cards | by hand only |
+
+**On a phone** the columns stack: the menu comes first and the page's own content below it, after scrolling.
+
+**A space that exists** is offered the menu by [migration 0035](../notion/migrations/0035-what-your-brain-knows-and-the-plan-sentences.md), as an optional part. A no leaves the space exactly as it was. The two tiers of synced navigation of before (Prompt 8 until 0.24.0) are no longer built: the second tier repeated the tabs each Space already shows.
+
 ---
 
 ## 6. Notion AI build prompts
@@ -668,7 +737,7 @@ A new user duplicates the published template instead (§10, 0078 §1); the promp
 | 5 | [Ownership](../notion/prompts/05-ownership.md) | owner prefix in each property description (§2) |
 | 6 | [Templates](../notion/prompts/06-templates.md) | the templates of §4 |
 | 7 | [Spaces and views](../notion/prompts/07-spaces-views.md) | the views of §5, one prompt per Space, plus Tasks (7g) and Archive (7h) |
-| 8 (optional) | [Navigation](../notion/prompts/08-navigation.md) | tier 1 and tier 2 synced navigation |
+| 8 (optional) | [Navigation](../notion/prompts/08-navigation.md) | the menu: the Spaces as rows of the database Spaces, and a menu box on each page (§5.1) |
 | 9 | [Notion Brain Assistant's skills and the guide](../notion/prompts/09-assistant-and-guide.md) | the Skills database (Notion Brain Assistant's skills) on System with its skills, and How it works filled from the guide |
 
 When this design changes, update the matching prompt file in the same change (decision 0022). Spaces that already exist get a migration in [notion/migrations/](../notion/migrations/), written by the `brain-notion-change` skill.

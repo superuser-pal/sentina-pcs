@@ -238,7 +238,7 @@ test("a Home button starts the left column of every Space and Archive, above the
   const decision = await read(DECISION);
   assert.match(decision, /every Space page \(Tasks, Meetings, Projects, Plan, Knowledge, Sort\) and Archive starts its narrow left column with a button \*\*Home\*\*, with Notion's home icon, whose one action is \*Open page\* → the top page \(Home\), above the synced Spaces navigation callout/);
   assert.match(decision, /the Home button on each Space and Archive\./);
-  assert.match(await read("docs/notion-space-design.md"), /Each Space: a narrow left column holding, top to bottom, a button \*\*Home\*\*, with Notion's home icon, whose one action is \*Open page\* → the top page \(Home\)[^\n]*then the synced Spaces navigation callout;[^\n]*Archive \(on System\) has the same left column, the Home button included\./);
+  assert.match(await read("docs/notion-space-design.md"), /Each Space: a narrow left column holding, top to bottom, a button \*\*Home\*\*, with Notion's home icon, whose one action is \*Open page\* → the top page \(Home\)[^\n]*then the menu box \(§5\.1; in a space that kept the menu from before 0\.25\.0, the synced Spaces navigation callout\);[^\n]*Archive \(on System\) has the same left column, the Home button included\./);
   const guide = await read("notion/views-guide.md");
   assert.match(between(guide, "## How a Space is arranged", "## 1. Home"), /- \*\*Left column \(narrow\),\*\* top to bottom: a button \*\*Home\*\*, with Notion's home icon[^\n]*then the synced Spaces navigation \(§10\)\. Every Space has it, Sort included, and so has Archive \(§8\)\./);
   assert.match(between(guide, "## 7a. Sort", "## 8. Archive"), /the narrow left column holds the Home button, then the synced navigation/);
