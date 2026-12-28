@@ -21,7 +21,6 @@ import { ask, desktopWorld, refused } from "./mcp-world.ts";
 import { speedNotes } from "./speed-notes.ts";
 
 const NOW = "2026-12-10T09:00:00Z";
-const LARGEST_SHARE_FOR_THE_LIBRARY = 0.1;
 const dates = { created: "2026-12-04", updated: "2026-12-04" };
 
 async function folder(context: TestContext, files: ReadonlyMap<string, string>): Promise<string> {
@@ -63,20 +62,17 @@ async function counted<T>(context: TestContext, root: string, work: () => Promis
   }
 }
 
-test("a scan opens each note once, hands few to the library, and twice the notes are twice the work", async (context) => {
-  const work = [];
+test("a scan opens each note once and hands the library only what isn't plain, however many notes there are", async (context) => {
   for (const notes of [600, 1200]) {
     const { files } = speedNotes(notes);
+    const odd = "areas/odd.md";
+    files.set(odd, "---\nid: area-odd\ntitle: 'Quoted'\n---\n");
     const root = await folder(context, files);
     const { result, opened, parsed } = await counted(context, root, () => scanNotes(root));
-    assert.deepEqual([result.notes.length, result.problems], [notes, []]);
+    assert.deepEqual([result.notes.length, result.problems], [notes + 1, []]);
     assert.deepEqual([...opened].sort(), [...files.keys()].sort().map((path) => [path, 1]));
-    assert.ok(parsed > 0 && parsed <= notes * LARGEST_SHARE_FOR_THE_LIBRARY, `the library read ${parsed} of ${notes}`);
-    work.push({ opened: opened.size, parsed });
+    assert.equal(parsed, 1);
   }
-  const [once, twice] = work as [typeof work[0], typeof work[0]];
-  assert.equal(twice.opened, 2 * once.opened);
-  assert.ok(twice.parsed <= 2 * once.parsed * 1.25, `${once.parsed} then ${twice.parsed}`);
 });
 
 test("two builds of the speed brain give the same notes", () => {
@@ -95,8 +91,11 @@ test("notes and problems come in path order whatever the file, with the code and
   files.set("areas/n52.md", "---\nid: a\nno closing fence\n");
   const root = await folder(context, files);
   const failing = join(root, "areas", "n17.md");
-  const readNote = fsPromises.readFile;
-  const mocked = context.mock.method(fsPromises as { readFile: (...args: any[]) => any }, "readFile", (...args: any[]) => args[0] === failing ? Promise.reject(new Error("EACCES: permission denied")) : (readNote as (...args: any[]) => any)(...args));
+  const readNote = fs.readFileSync as (...args: any[]) => any;
+  const mocked = context.mock.method(fs as { readFileSync: (...args: any[]) => any }, "readFileSync", (...args: any[]) => {
+    if (args[0] === failing) throw new Error("EACCES: permission denied");
+    return readNote(...args);
+  });
   syncBuiltinESMExports();
   try {
     const { notes, problems } = await scanNotes(root);
@@ -222,9 +221,9 @@ test("the status line stays quiet when a note is broken, gone or being written",
   assert.match(before, /^Brain: .*2 decisions waiting/);
   const gone = join(dir, "knowledge/gone.md");
   await writeFile(gone, "---\nid: dec-eeee0009\ntype: decision\n---\n");
-  const readNote = fsPromises.readFile as (...args: any[]) => any;
-  const mocked = context.mock.method(fsPromises as { readFile: (...args: any[]) => any }, "readFile", async (...args: any[]) => {
-    if (args[0] === gone) await rm(gone, { force: true });
+  const readNote = fs.readFileSync as (...args: any[]) => any;
+  const mocked = context.mock.method(fs as { readFileSync: (...args: any[]) => any }, "readFileSync", (...args: any[]) => {
+    if (args[0] === gone) fs.rmSync(gone, { force: true });
     return readNote(...args);
   });
   syncBuiltinESMExports();

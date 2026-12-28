@@ -10,6 +10,9 @@ on:
       runs:
         description: Runs of each command
         default: "10"
+      before:
+        description: A branch or tag to time in turn with this one, such as v0.24.0
+        default: ""
 
 permissions:
   contents: read
@@ -24,6 +27,7 @@ jobs:
     env:
       NOTES: ${{ inputs.notes }}
       RUNS: ${{ inputs.runs }}
+      BEFORE: ${{ inputs.before }}
     defaults:
       run:
         shell: bash
@@ -43,4 +47,13 @@ jobs:
         run: npm link && brain --version
       - run: node eval/speed/make-brain.mjs "$RUNNER_TEMP/speed-brain" "$NOTES"
       - run: node eval/speed/measure.mjs "$RUNNER_TEMP/speed-brain" --runs "$RUNS" | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: node eval/speed/search.mjs "$RUNNER_TEMP/speed-brain" --runs "$RUNS" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: inputs.before != ''
+        run: |
+          git fetch --depth 1 origin "$BEFORE"
+          git worktree add "$RUNNER_TEMP/before" FETCH_HEAD
+          cd "$RUNNER_TEMP/before"
+          npm ci
+          npm run build
+      - run: node eval/speed/search.mjs "$RUNNER_TEMP/speed-brain" --runs "$RUNS" ${BEFORE:+--before "$RUNNER_TEMP/before"} | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: inputs.before != ''
+        run: node eval/speed/compare.mjs "$RUNNER_TEMP/before" . "$RUNNER_TEMP/speed-brain" | tee -a "$GITHUB_STEP_SUMMARY"

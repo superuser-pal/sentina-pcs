@@ -1140,7 +1140,7 @@ Then install the version you had:
 - **Installed with the text in [Start here](#start-here), on a Mac:** `/bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --update <the version you had>`
 - **The same, on Windows:** `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Update -Version <the version you had>`
 
-The last two reach back to 0.25.0, the first version with that install.
+The last two also take you to a version from before 0.25.0, and leave the other tools as they are. To come forward again, run the same line without a version.
 
 `brain upgrade --json` names the version you had as `previous_cli`. **Going back to a version before 0.20.0,** also [remove the check for keys](#removing-the-check-for-keys) from your brain folder. The older version can't run it, so it would stop every save. Then, if you had a schedule, set it up again with the older version: `brain schedule install` uses the times kept in your brain. That version doesn't know about pauses, so if yours is paused, wait until you want the runs again.
 

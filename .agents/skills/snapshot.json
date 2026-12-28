@@ -93,8 +93,8 @@
         },
         {
           "path": "references/schedule-test.md",
-          "sha256": "fc79cd04f2eaeef96337735bd7169c57ee8dd3a57e5c6314a6e95d73b329ee0f",
-          "bytes": 1533
+          "sha256": "544d90d6ecdbee4abb4d3cdbfc6b3e61698b009e5890aca24d9291df74647df3",
+          "bytes": 1642
         },
         {
           "path": "references/schedule.md",
@@ -103,8 +103,8 @@
         },
         {
           "path": "references/unattended.md",
-          "sha256": "d1d5aebe2c95d9efb75af4be31cd3e622cb721712f74de824285b3ef585b3e7a",
-          "bytes": 27483
+          "sha256": "cd7cb072879b226ec2a377706cfc3a2ca27f8733b5db575407717d20159cb85e",
+          "bytes": 28301
         },
         {
           "path": "references/weekly-ticks.md",
@@ -225,13 +225,13 @@
         },
         {
           "path": "references/cli-inputs.md",
-          "sha256": "dabf0d5a92985aecab55a8e0e07ee534585fc86eee514a182581aaba9ab9ba1b",
-          "bytes": 31962
+          "sha256": "947d9f13710b6c06ea3d53387c9ee03242773b958ab20bef8d1ec38e7af6ebfa",
+          "bytes": 31976
         },
         {
           "path": "references/desktop.md",
-          "sha256": "3219c3db4933a68d8033e2bd4a0295ed09e2e1c4ae890df48b156b605f60050d",
-          "bytes": 2822
+          "sha256": "3c8e9276a65da38a7b2ad6e45cc22541bd9c25e037cfb72af356688dbe2f0a38",
+          "bytes": 2815
         },
         {
           "path": "references/example-batch.json",
@@ -285,8 +285,8 @@
         },
         {
           "path": "references/sources.md",
-          "sha256": "bf06c466639e5b9ae182b7645806567930c29f9c4f056ad9d62fb61d11b770ec",
-          "bytes": 37984
+          "sha256": "174a3254cf177c8fec3a3204b37d0b50ef6e0ba01c2027646495db8e4bc272cd",
+          "bytes": 38974
         },
         {
           "path": "references/task-document.md",
@@ -367,8 +367,8 @@
         },
         {
           "path": "references/writing.md",
-          "sha256": "cfd932f0a3ce54c93f0c65de2bd6b12edf092bda266fa7c3acfbf29f794ee1fe",
-          "bytes": 3666
+          "sha256": "1a43988a5eb8656f651c6efca650325eec322a4490c53561b94d93c70c198053",
+          "bytes": 3857
         }
       ]
     },
@@ -532,8 +532,8 @@
         },
         {
           "path": "references/accepted-wording.md",
-          "sha256": "5c80957203e08fb4a0674d7587a7ec92772c50b75e59b360c89b55ad1566b991",
-          "bytes": 17170
+          "sha256": "2321fe22a33b8a862a58e9e8e6aabe6e44091955e3522a6f2fe058607a8cfb1c",
+          "bytes": 17235
         },
         {
           "path": "references/by-hand.md",

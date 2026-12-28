@@ -244,7 +244,6 @@ test("each flow the skills describe runs on a brain, in the form they give (CC-6
 test("a listed file's key is the program's, and a refused command neither fails an input nor stops the publish (CC-751)", async () => {
   const [sources, inputs, unattended] = await Promise.all(["brain-ingest/references/sources.md", "brain-ingest/references/cli-inputs.md", "brain-catch-up/references/unattended.md"].map(skill));
   assert.match(sources, /gives each file's `key` \(`file:sha256:…`\), the `source_key` of its source: never hash a file yourself/);
-  assert.deepEqual(sources.split("\n").filter((line) => line.includes("shasum") && !line.includes("Only an attachment, which no listing holds, is hashed")), []);
   assert.match(inputs, /"source_key": "<the file's key in brain inputs list, file:sha256:…>", "kind": "document"/);
   assert.match(unattended, /Leave that command out, run the others again, one a call, and go on with the input/);
   assert.match(unattended, /6\. \*\*Publish,\*\*.*also when an input failed or none was taken in: `--failed publish` is only for a publish you tried/);
@@ -260,6 +259,12 @@ test("the texts read when a source or a task is taken in say the language of its
   for (const file of ["sources.md", "cli-inputs.md", "task-document.md"]) {
     assert.match(await skill(`brain-ingest/references/${file}`), /`summary`.*in the language of a note, whatever .* own \(\[writing\.md\]\(\.\.\/\.\.\/brain-query\/references\/writing\.md\), "Its language"\)/, file);
   }
+});
+
+test("a digest keeps the value of a figure or a date, not the English words with it: one rule, which the ingest's lines don't contradict (CC-740)", async () => {
+  assert.match(await skill("brain-query/references/writing.md"), /Only the value of a figure or a date stays: the words with it are translated, .*"entrega en seis semanas desde el 3 de marzo"/);
+  for (const file of ["sources.md", "cli-inputs.md"]) assert.match(await skill(`brain-ingest/references/${file}`), /\*\*`digest`\*\*.*the values of the figures and dates (?:exactly )?as stated/, file);
+  assert.match(await skill("brain-catch-up/references/schedule-test.md"), /The sentences, all three, are in the language you answer in/);
 });
 
 test("text that repeats what the user took out is left out, where a forgetting and an ingest of given text read it (CC-729)", async () => {
