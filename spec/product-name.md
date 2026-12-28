@@ -195,6 +195,6 @@ What was read or tried on 2026-12-28, with a public repository that was renamed 
 | An installed 0.24.0: the problem report, `gh issue create --repo` in a brain's rules, the guide's links, the extension's release page | They hold the old address and are sent on, for as long as nobody takes the old name |
 | `release.mjs` | Asks GitHub for the product's name. The skills' name comes from §1, and the old one is sent on |
 | The skills' repository: its release check | Works: it takes its name from GitHub and doesn't compare the `source` of a snapshot |
-| The skills' repository: the check of a PR that says `Brain impact: coordinated` | **Refuses the new address** of a product issue or PR, and goes on taking the old one, until `tools/lib/impact.mjs` there takes both |
+| The skills' repository: the check of a PR that says `Brain impact: coordinated` | **Refuses the new address** of a product issue or PR, and goes on taking the old one, until that repository's PR #91 is merged, which takes both |
 
 **What would break the old addresses for good:** a new repository, or a fork, in the author's account with an old name.

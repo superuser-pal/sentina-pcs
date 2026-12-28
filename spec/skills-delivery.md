@@ -735,7 +735,7 @@ The PR's evidence is the output of `gh api repos/<owner>/ultimate-brain-skills/b
 
 **What the body must contain:**
 - Exactly one line matching `^Brain impact: (none|compatible|coordinated)$`.
-- Any number of lines matching `^Product: https://github\.com/[^/]+/ultimate-brain/(issues|pull)/[0-9]+$`. With `none` or `compatible` they are allowed and ignored.
+- Any number of lines matching `^Product: https://github\.com/[^/]+/(ultimate-brain|sentina-pcs)/(issues|pull)/[0-9]+$`: the product repository's name before and after its rename ([product-name.md](product-name.md) §9), both accepted from PR #91 of the skills' repository on. With `none` or `compatible` they are allowed and ignored.
 
 **"Operational change":** the diff from the merge base to the PR head (three-dot), renames and deletions included, touches `brain/` or `snapshot.config.json`.
 
