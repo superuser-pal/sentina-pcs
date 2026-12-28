@@ -10,7 +10,7 @@ import { placeholderDatabases } from "../eval/reference-brain/link.mjs";
 import { placeholderPage } from "../eval/reference-brain/ids.mjs";
 import { createGuard } from "../eval/guard/guard.mjs";
 import { madeUpNotion } from "../eval/notion-trial/lib/made-up.mjs";
-import { setupCopySpace } from "../eval/e2e/lib/scenario-parts.mjs";
+import { setupCopyJudge, setupCopySpace, setupJudge } from "../eval/e2e/lib/scenario-parts.mjs";
 import { loadSetupCopy } from "../eval/e2e/lib/space.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { CAPTURE, identityEnv, NEEDS_NOTION, NOT_IN_CI, SETUP_STEPS, setupFolders, setupPath, stopAndResume, walkSetup } from "../eval/e2e/lib/setup-path.mjs";
@@ -125,9 +125,9 @@ function twoSpaces() {
   return async (...call) => { const first = await one.fetchImpl(...call); return first.status === 404 ? two.fetchImpl(...call) : first; };
 }
 
-async function connectedTo(databases) {
+async function connectedTo(databases, templateVersion = "0034") {
   const guard = createGuard({ root: fresh.root, token: "made-up", fetchImpl: twoSpaces(), base: "https://notion.test/v1", pause: 0 });
-  const space = setupCopySpace({ ctx: { state: kept }, copy: { ...fresh, databases, templateVersion: "0034", guard } });
+  const space = setupCopySpace({ ctx: { state: kept }, copy: { ...fresh, databases, templateVersion, guard } });
   const { path } = make({ space })();
   await path.acts.configure();
   await path.acts.connect();
@@ -140,6 +140,20 @@ test("setup's copy connects to the copy's own databases, and one stored database
   assert.deepEqual(await connectedTo({ ...fresh.databases, inbox: kept.databases.inbox }), [
     "no stored database is the kept test space's (inbox)", `the existing connection reaches each stored database (${count - 1} of ${count})`]);
   assert.match((await connectedTo({ ...fresh.databases, tasks: kept.databases.tasks.replaceAll("-", "") }))[0], /kept test space's \(tasks\)/);
+});
+
+test("setup's copy fails when its top page shows no Template version line", async () => {
+  assert.deepEqual(await connectedTo(fresh.databases, null), ["the template version is stored (absent, the space shows no Template version line)"]);
+});
+
+test("the scenario setup-copy is judged on the fresh copy, and setup on the kept test space", async () => {
+  const judges = Object.fromEntries(scenarios().filter(({ id }) => ["setup", "setup-copy"].includes(id)).map(({ id, judge }) => [id, judge]));
+  assert.deepEqual(judges, { setup: setupJudge, "setup-copy": setupCopyJudge });
+  const read = [];
+  const copy = new Proxy({ ...fresh, templateVersion: "0034", guard: {} }, { get: (from, key) => { read.push(key); return from[key]; } });
+  const nowhere = join(tmpdir(), "ub-no-such-install", "a", "b", "c");
+  await assert.rejects(judges["setup-copy"]({ ctx: { state: kept }, copy, server: nowhere, dir: tmpdir() }), /ENOENT/);
+  assert.deepEqual(read, ["databases", "templateVersion", "guard"]);
 });
 
 test("the copy's state folder is refused when it is missing, or names the kept test space or one of its databases", () => {
