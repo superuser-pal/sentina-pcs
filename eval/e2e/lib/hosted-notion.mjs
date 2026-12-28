@@ -173,13 +173,16 @@ export function createHosted(given, record = () => {}, now = () => new Date().to
   };
   const rowOf = (page) => ({ ...page.properties, [Object.entries(databaseAt(page.source).schema).find(([, one]) => one.type === "title")[0]]: page.title, url: urlOf(page.id) });
 
+  const ancestor = (page) => (page ? `<ancestor-path>\n<parent-page url="${urlOf(page.id)}" title="${page.title}"/>\n</ancestor-path>\n` : "");
+
   function fetchPage(page) {
     const late = blank.get(page.id) > 0;
     if (late) blank.set(page.id, blank.get(page.id) - 1);
     const properties = page.source === null ? { title: page.title } : rowOf(page);
+    const above = page.source === null && page.parent !== null ? pageAt(page.parent) : null;
     return {
       metadata: { type: "page" }, title: page.title, url: urlOf(page.id),
-      text: `<page url="${urlOf(page.id)}"${page.icon ? ` icon="${page.icon}"` : ""}>\n<properties>\n${JSON.stringify(properties)}\n</properties>\n<content>\n${late ? "" : shown(page)}\n</content>\n</page>`,
+      text: `<page url="${urlOf(page.id)}"${page.icon ? ` icon="${page.icon}"` : ""}>\n${ancestor(above)}<properties>\n${JSON.stringify(properties)}\n</properties>\n<content>\n${late ? "" : shown(page)}\n</content>\n</page>`,
       icon: page.icon, full_width: page.full_width, path: pathOf(page).join(" / "), page_last_edited_at: page.edited,
     };
   }
@@ -189,7 +192,7 @@ export function createHosted(given, record = () => {}, now = () => new Date().to
     const parent = pageAt(database.parent);
     return {
       metadata: { type: "database" }, title: database.title, url: urlOf(database.id),
-      text: `<database url="${urlOf(database.id)}">\n${parent ? `<ancestor-path>\n<parent-page url="${urlOf(parent.id)}" title="${parent.title}"/>\n</ancestor-path>\n` : ""}<data-sources>\n<data-source url="${collectionOf(database.source)}">\n<data-source-state>\n${JSON.stringify(state)}\n</data-source-state>\n${database.template ? `<templates>\n<template id="${database.template.id}" name="${database.template.name}" default="true"/>\n</templates>\n<page-layout>\n{"sidebar":[{"type":"properties"}],"format":{"pageFullWidth":true}}\n</page-layout>\n` : ""}</data-source>\n</data-sources>\n</database>`,
+      text: `<database url="${urlOf(database.id)}">\n${ancestor(parent)}<data-sources>\n<data-source url="${collectionOf(database.source)}">\n<data-source-state>\n${JSON.stringify(state)}\n</data-source-state>\n${database.template ? `<templates>\n<template id="${database.template.id}" name="${database.template.name}" default="true"/>\n</templates>\n<page-layout>\n{"sidebar":[{"type":"properties"}],"format":{"pageFullWidth":true}}\n</page-layout>\n` : ""}</data-source>\n</data-sources>\n</database>`,
     };
   }
 
