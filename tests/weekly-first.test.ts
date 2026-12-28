@@ -5,7 +5,7 @@ import { test, type TestContext } from "node:test";
 
 import { area, areaRow, note, project, projectRow, snapshot, task, world, type NoteSpec } from "./assistant-world.ts";
 import { brain } from "./pull-fixture.ts";
-import { configure, decide, homeOf, plan, proposalFiles, readText, runWeek, tree, weeklyLines, withDatabases } from "./weekly-world.ts";
+import { configure, decide, homeOf, plan, proposalFiles, readText, record, runWeek, select, tree, weeklyLines, withDatabases } from "./weekly-world.ts";
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import { movedBody, oneAction, type Finish, type Row, type RowLine } from "../src/lib/weekly-record.ts";
 import { inLanguage } from "../src/text/language.ts";
@@ -111,11 +111,45 @@ test("a quiet first week writes one row that says so and proposes nothing; its r
 });
 
 test("a quiet first week says when the tasks weren't read, and in Spanish", async (context) => {
-  const root = await world(context, []);
-  await configure(root, (config) => { config.settings = { ...config.settings, language: "es" }; });
+  const root = await world(context, [lena]);
+  await configure(root, (config) => { config.settings = { ...config.settings, language: "es", cleanup: { auto: "off" } }; });
   const prose = () => ({ in_short: "Nada nuevo en tus notas esta semana.", highlights: ["- Nada nuevo esta semana."], focus_first: ["- No hay trabajo atrasado, sin movimiento ni bloqueado."] });
   await recorded(root, { as_of: NOW, notion: "unreachable", repos: [] }, NOW, { publish: false, prose });
-  assert.deepEqual(yourWeek(await readText(root, REPORT)).slice(0, 3), ["**Una primera semana tranquila:** todavía no hay nada que mostrar de tus notas. No se leyeron tus tareas.", "", "**Una acción para ti:** nada esta semana."]);
+  const lines = yourWeek(await readText(root, REPORT));
+  assert.equal(lines[0], "**Una primera semana tranquila:** todavía no hay nada que mostrar de tus notas. No se leyeron tus tareas.");
+  assert.match(lines[2]!, /^\*\*Una acción para ti:\*\* C1 · .+\. Hazla ahora: di \*haz C1 de mi revisión semanal\* en Claude Code o Codex\.$/, "no row to tick: the action is done in the session");
+});
+
+test("a quiet week with Notion unread writes no report and no state, so the next run is still the first review and has its row", async (context) => {
+  const root = await world(context, []);
+  await configure(root, (config) => { withDatabases(config); config.notion.databases.inbox = INBOX; config.settings = { ...config.settings, publish: "auto" }; });
+  const before = await tree(root);
+  const away = await plan(root, { as_of: NOW, notion: "unreachable", repos: [] }, NOW);
+  assert.deepEqual([away.summary.quiet, away.summary.failure_alone, away.json.data.failure_alone], [false, true, true]);
+  const { input_hash } = away.json.data;
+  const selected = await select(root, { input_hash, judged: { clusters: [], findings: [], corrections: [] } }, NOW);
+  assert.match(selected.json.error.details[0].pointer, /failure_alone/);
+  const selection = { week: "2026-W46", input_hash, items: [], queued: [], counts: { actions: 0, doubtful: 0, cleaned: 0, targets: 0, queued: 0 }, earlier_open: 0, omitted: { clusters: [], correction_targets: 0, why: { cap: 0, time: 0, money: 0 } }, coverage: "complete", corrections: [] };
+  const { input_hash: _hash, ...rest } = { input_hash, proposals: [], in_short: "Nothing new.", highlights: ["- Nothing new this week."], focus_first: ["- No overdue, stalled or blocked work."], cleaned: [], mode: "unattended", publish: false, failures: ["Notion unreachable"], notes_read: 0, seconds: 1 };
+  const refused = await record(root, { ...rest, plan: away.json.data, selection }, NOW);
+  assert.ok(refused.json.error.details.some((detail: { pointer: string }) => detail.pointer === "/plan/failure_alone"), refused.stdout);
+  assert.deepEqual(await tree(root), before, "nothing written");
+
+  const back = await recorded(root, snapshot({ as_of: LATER }), LATER);
+  assert.equal(back.plan.json.data.window.first, true);
+  assert.equal("failure_alone" in back.plan.json.data, false);
+  const { items } = (await brain(["sync", "render", "--ids", back.record!.json.data.id, "--brain", root, "--now", LATER, "--json"], homeOf(root))).json.data;
+  assert.equal(items[0].action, "create");
+  const kept = await tree(root);
+  assert.equal((await plan(root, { as_of: NEXT, notion: "unreachable", repos: [] }, NEXT)).json.data.failure_alone, true, "in a later week too");
+  assert.deepEqual(await tree(root), kept);
+});
+
+test("an action is done in the session, and no tick is asked for, when the row isn't published", async (context) => {
+  const root = await weekOld(context, [launch, lena]);
+  await recorded(root, live(), NOW, { publish: false });
+  const line = yourWeek(await readText(root, REPORT))[2]!;
+  assert.match(line, /^\*\*One action for you:\*\* C1 · .+\. Do it now: say \*do C1 of my weekly review\* in Claude Code or Codex\.$/);
 });
 
 test("a yes in the session applies the one action, and the row is Done when it is published again; the next review has no opening", async (context) => {
@@ -137,6 +171,10 @@ test("a yes in the session applies the one action, and the row is Done when it i
   assert.deepEqual([decided.status, decided.decision.decided_by], ["applied", "chat"]);
   const again = await command(root, ["sync", "render", "--ids", id, "--row-state"], { page: PAGE, items: [{ label: "C1", ticked: false, note: "" }] }, LATER);
   assert.deepEqual(again.items[0].properties["Brain Status"], { type: "select", value: "Done" });
+  const opening = (body: string) => body.split("\n").find((text) => text.startsWith("**One action for you:**"))!;
+  assert.match(opening(first.body), / · .+\. In Notion, tick it below/);
+  assert.match(opening(again.items[0].body), /^\*\*One action for you:\*\* C1 · .+\. Done\.$/);
+  assert.doesNotMatch(again.items[0].body, /tick it below|do C1 of my weekly review/);
 
   await writeFile(join(root, "knowledge/decisions/dec-7t3x9m5n.md"), "---\nid: dec-7t3x9m5n\ntype: decision\ntitle: Hire a tester\nsummary: Synthetic.\nlifecycle: reviewed\ndate: 2026-11-12\ncreated: 2026-11-12\nupdated: 2026-11-12\n---\n");
   await recorded(root, live(NEXT), NEXT);
@@ -159,7 +197,7 @@ test("a part Notion didn't give is named in the header, and the rest of the revi
 
 const line = (label: string, change: string | null, fact = false): RowLine => ({ label, proposal: `prp-${label}`, text: `${label} · x`, ...(change === null ? {} : { change: `${label} · ${change}`, fact }) });
 const rowOf = (A: RowLine[], C: RowLine[] = []): Row => ({ A, C, U: [], slots: {}, expectations: {}, moved: new Map(), queuedCarried: [], dropped: [] });
-const FINISH: Finish = { field: "Brain Status", ready: "Ready", factsWait: true };
+const FINISH: Finish = { field: "Brain Status", ready: "Ready", factsWait: true, row: true };
 const LATE = { key: "task_overdue:notion:x", title: "Send the logo", url: "https://www.notion.so/c0000000000040008000000000000001", evidence: "due 30 Oct, 10 days late" };
 const NO_PROJECT = { ...LATE, key: "task_no_project:notion:y", evidence: "no project" };
 
