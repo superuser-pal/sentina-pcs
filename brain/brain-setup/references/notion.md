@@ -244,7 +244,7 @@ Refresh report:
 
 **When:** "set up my Notion token", at any time, and after a yes to the schedule. Setup never mentions it before.
 
-Ask once: "Do you own your Notion workspace? If you do, the brain can read and update Notion itself, faster and without using your agent for it: one step in Notion, about five minutes, once. If you don't, or you'd rather not, everything works as it does now."
+Ask once: "Do you own your Notion workspace? If you do, the brain can read and update Notion itself, faster and without using your agent for it: one step in Notion, about five minutes, once. If you don't, or you'd rather not, everything works as it does now." When your Notion tools are the hosted connection's (not named `API-…`), end the question with: "In scheduled runs, your agent also needs that token to read files attached to your Notion pages. Without it, a row or meeting with an attached file waits, and the report says why."
 
 - **No, or "not now":** say "Then your agent keeps reading and writing Notion for the brain, as it does now: only the workspace's owner can make the integration the brain would need." Log `step=notion-token result=declined reason=not-owner` (`reason=no` for "not now"), commit, and go on. Nothing more, ever: no setting, no warning, no second question.
 - **Yes:** give the three steps, the same on macOS and Windows:

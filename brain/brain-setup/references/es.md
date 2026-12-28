@@ -405,6 +405,7 @@ Una guía breve para tener las notas de las reuniones en un solo lugar.
 ### Your Notion token
 
 - "Do you own your Notion workspace?" → ¿El espacio de trabajo de Notion es tuyo? Si lo es, el cerebro puede leer y actualizar Notion por su cuenta, más rápido y sin consumir el uso de tu plan de Claude o ChatGPT: es un solo paso en Notion, unos cinco minutos, una vez. Si no lo es, o prefieres no hacerlo, todo funciona igual que ahora.
+- "In scheduled runs, your agent also needs that token" → En las ejecuciones programadas, tu agente también necesita ese token para leer los archivos adjuntos a tus páginas de Notion. Sin él, una fila o una reunión con un archivo adjunto se queda en espera, y el informe dice por qué.
 - "Then your agent keeps reading" → Entonces tu agente sigue leyendo y escribiendo en Notion por el cerebro, como ahora: solo el propietario del espacio de trabajo puede crear la integración que haría falta.
 - "Saved: the brain reads" → Guardado: a partir de ahora el cerebro lee y actualiza con él las propiedades de Notion.
 
