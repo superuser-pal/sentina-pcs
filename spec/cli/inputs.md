@@ -85,7 +85,8 @@ The program, not the agent, lists what a run has to take in, and each input is c
 **An attachment's key: `inputs key <file>`** (0.25.0, CC-741). It reads one file that the run downloaded from a Notion page and returns `data` = `{ "key": "file:sha256:<hash of its bytes>" }`, the key a listing gives the same bytes, so a file taken in before is still found. The skill writes it as the source's `source_key`, as given. It is a reading command (cli.md §4.1): it opens no ledger and writes nothing, and a scheduled run may call it, since `Bash(brain:*)` is in the offered list (weekly-review.md §11). It stands in for `shasum`, which a scheduled run is refused and Windows doesn't have.
 - **Where the file may be,** with links resolved: in a scheduled run, only in the run's own folder (`UB_RUN_FOLDER`, `run_folder` in `brain status`); in a session, anywhere outside the brain. Anywhere else → `OUTSIDE_ROOT`, and the file isn't read.
 - A path that isn't there, a folder, or a file that can't be read → `INPUT_UNREADABLE`. No file → `USAGE`.
-- **It doesn't fetch the file.** The run downloads it from the link Notion gives, and a scheduled Claude Code run is refused `curl` too (`tests/fixtures/run-refusals.json`), so such a run can't take an attachment in yet.
+- **It doesn't fetch the file.** The run downloads it from the link Notion gives, and a scheduled Claude Code run is refused `curl` too (`tests/fixtures/run-refusals.json`), so such a run can't take an attachment in yet: its row stays Ready (cli.md §6.1).
+- **The read-back of a page's text** takes its hash from here too: `@notion_body` (§5.14.7) is the `key` of a file holding that text, without `file:`.
 
 #### 5.50.4 `inputs close`
 

@@ -85,6 +85,14 @@ test("nothing an ingest or a scheduled catch-up reads hashes a file with a shell
   const skills = join(import.meta.dirname, "..", ".agents", "skills");
   const texts = (await readdir(join(skills, "brain-ingest"), { recursive: true })).filter((name) => name.endsWith(".md")).map((name) => join(skills, "brain-ingest", name));
   assert.ok(texts.length > 10);
-  for (const path of [...texts, join(skills, "brain-catch-up", "references", "unattended.md")]) assert.doesNotMatch(await readFile(path, "utf8"), /shasum|sha256sum|certutil|Get-FileHash|openssl dgst/i, path);
+  for (const path of [...texts, join(skills, "brain-catch-up", "references", "unattended.md"), join(skills, "brain-sync", "references", "accepted-wording.md")]) assert.doesNotMatch(await readFile(path, "utf8"), /shasum|sha256sum|certutil|Get-FileHash|openssl dgst/i, path);
   assert.match(await readFile(join(skills, "brain-ingest", "references", "sources.md"), "utf8"), /`brain inputs key "<file>" --json` gives its `key`/);
+});
+
+test("a row whose attachment a scheduled run can't get stays Ready, and the report names the file (CC-741)", async () => {
+  const root = join(import.meta.dirname, "..");
+  for (const path of ["spec/cli.md", ".agents/skills/brain-catch-up/references/unattended.md"]) {
+    const row = (await readFile(join(root, path), "utf8")).split("\n").find((line) => line.includes("| An attachment the run can't get: its download failed or was refused, or its conversion was refused")) ?? "";
+    for (const said of [/\*\*skip\*\*/i, /before anything of it is written/, /stays Ready, never Done/, /`?question`? .*OTHER/, /Needs you/]) assert.match(row, said, path);
+  }
 });

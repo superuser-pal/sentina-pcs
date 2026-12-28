@@ -853,7 +853,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-411 | The release-management and language discussion (0116 §8) | this plan, a decision if it changes 0106 §5 or how releases are cut | when the author opens it, before the beta opens |
 | CC-680 | The moved sections leave the rules block, or the trial ends | `templates/brain/`, `scripts/word-budget.mjs` | after `r-write-path` passes on a candidate in both agents, run by hand since it isn't on `core` (0180), and the author's yes |
 | CC-750 | The Spanish catch-up test runs on a brain set up in Spanish, and the speed workflow finds brain | `eval/e2e/`, `eval/speed/README.md`, `.github/workflows/speed.yml`, tests | merges after 0.24.0 is released |
-| CC-741 | A file attached to a Notion page gets its key from brain | `spec/cli/inputs.md`, `spec/cli.md`, `src/commands/inputs.ts`, `src/lib/`, `brain/brain-ingest`, `brain/brain-catch-up`, tests | now; the download of an attachment in a scheduled run waits for the owner |
+| CC-741 | brain gives the key of a file attached to a Notion page | `spec/cli/inputs.md`, `spec/cli.md`, `src/commands/inputs.ts`, `src/lib/`, `brain/brain-ingest`, `brain/brain-catch-up`, tests | now; the download of an attachment in a scheduled run is CC-743 |
 | U-56 | The skills repository: keep or remove Matt Pocock's general skills, and credit him rightly | the skills fork, the README | before CC-616 |
 | U-57 | The demo, 30 to 45 seconds | recorded by you, outside this repo | after CC-611 and CC-622 |
 | U-58 | The repository's page on GitHub: description, topics, homepage and social image | GitHub settings | with CC-615 |
@@ -1016,19 +1016,22 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 - [ ] `speed.yml`, run on the branch, prints the numbers of `measure.mjs` and `search.mjs` on macOS and on Windows.
 - [ ] No file of the npm package changes.
 
-### CC-741 · A file attached to a Notion page gets its key from brain, so a scheduled run can take it in · `in progress`
+### CC-741 · brain gives the key of a file attached to a Notion page · `in progress`
 **Release:** 0.25.0
 **Changelog:** The agent no longer uses a shell command that Windows doesn't have to recognise a file attached to a Notion page: brain does it, the same way on Mac and Windows.
-**Live-only:** a scheduled Claude Code run may call `brain inputs key` on a file in its own folder, with no permission added. A whole attachment can't be taken in by one until the download below is solved.
+**Live-only:** a scheduled Claude Code run may call `brain inputs key` on a file in its own folder, with no permission added. A whole attachment can't be taken in by one until CC-743.
 **Found by:** the review of CC-751 (#894), item 78 of #856: `sources.md` had the agent hash an attachment with `shasum -a 256`, which a scheduled run is refused.
 **Output:**
 1. **`brain inputs key <file>`** (`spec/cli/inputs.md` §5.50.3): a reading command that returns `file:sha256:<hash>`, the key of today. In a scheduled run it reads only in the run's own folder; in a session, anywhere outside the brain.
 2. **The ingest's references** take every file's key from the program: `sources.md`, `desktop.md`, and the unattended catch-up's `unattended.md`.
-**Not solved here, for the owner to decide:** a scheduled Claude Code run can't get the file itself. Notion gives a link, and `curl` is refused (`tests/fixtures/run-refusals.json`). `markitdown`, which converts Word, PowerPoint and Excel files, isn't in the list offered to the run either, for an attachment or a drop-folder file. No text says what the run does with the row then: `sources.md`, "Attachments" step 5, takes the row in, sets it Done and names a file that can't be read under Check, so the attachment would leave the queue without being taken in.
+3. **An attachment a scheduled run can't get** leaves its row or meeting Ready, never Done, and the report names the file: `spec/cli.md` §6.1 and `unattended.md`'s table.
+4. **The hash of a page's read-back** (`accepted-wording.md` step 6) comes from the same command instead of `shasum`.
+**Not solved here (CC-743, the owner's question):** a scheduled Claude Code run can't download the file, since Notion gives a link and `curl` is refused (`tests/fixtures/run-refusals.json`), and `markitdown`, which converts Word, PowerPoint and Excel files, isn't in the list offered to the run, for an attachment or a drop-folder file. `brain-workflow/references/notion.md` still hashes an artifact with `shasum`: that file is in a project's folder, and the step runs in a session.
 **Acceptance:**
 - [ ] `brain inputs key` gives a file the key that `brain inputs list` gives the same bytes, and a source written with it is found as a duplicate when the file is listed.
 - [ ] In a scheduled run it reads a file in the run's own folder and refuses any other place, a link that leads out included; in a session it refuses a file in the brain. It writes nothing.
-- [ ] No reference in the ingest, nor `unattended.md`, hashes a file with a shell command.
+- [ ] No reference in the ingest, nor `unattended.md` or `accepted-wording.md`, hashes a file with a shell command.
+- [ ] The spec and `unattended.md` say that a row whose attachment the run can't get stays Ready, never Done, and that the report names the file.
 - [ ] The list offered to a scheduled run allows the command as it is, and still refuses `shasum` and `curl`. macOS and Windows alike.
 
 ## 1.0.0 — Productisation, translation, funnel, the beta and launch (decisions 0061, 0144)
