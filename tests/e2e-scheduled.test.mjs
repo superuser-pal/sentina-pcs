@@ -160,6 +160,7 @@ test("from 0.24.0 the catch-up runs with Spanish replies and its schedule's test
   assert.deepEqual(failed.filter((line) => line.startsWith("the schedule's test")), []);
   assert.equal(checks.filter((c) => c.name.startsWith("the schedule's test")).length, 3);
   assert.ok(failed.some((line) => line.startsWith("the last line is read")), "the stand-in ends without its last line");
+  assert.deepEqual(failed.filter((line) => line.startsWith("the summary and digest of the document in English")), ["the summary and digest of the document in English keep none of its English words, its names and quotes aside: no summary, no digest"], "the scenario reads the document's digest (CC-740)");
   const trace = readFileSync(join(world.home, "..", "schedule-test.jsonl"), "utf8");
   assert.equal(trace.includes("probe"), false);
   assert.ok(session.scheduled.command[2].startsWith("catch up unattended"), "the job's record isn't the test's");

@@ -163,7 +163,7 @@ The skills hold one text, in English (0181 §6). In a Spanish brain `styleLines(
 | A quote, a name, a source's text and title, and words you wrote, in Notion too, or accepted | their own |
 | Keys, kinds, ids, paths, options, `Source:`, log lines and commit messages | as they are, never translated |
 
-**Only the value of a figure or a date stays as the source has it** (0.25.0, CC-740, #893): its digits aren't changed, and the words with them are in the text's language, a unit, a month and a number written in words included. From "12 lamps, delivery in six weeks from 3 March 2026", a Spanish digest says "12 lámparas, entrega en seis semanas desde el 3 de marzo de 2026".
+**Only the value of a figure or a date stays as the source has it** (0.25.0, CC-740, #893): its digits aren't changed, and the words with them are in the text's language, a unit, a month and a number written in words included. From "12 lamps, delivery in six weeks from 3 March 2026", a Spanish digest says "12 lámparas, entrega en seis semanas desde el 3 de marzo de 2026". Inside a quote or a name nothing is translated. A checked row (capture-and-review.md §12) holds the original's own text, so its figures and dates keep the original's words too.
 
 With `Español` chosen at setup, the first six rows are all Spanish. The line of §6 says this to the agent in short, and brain-query's `references/writing.md` says it to every skill that writes for people.
 
