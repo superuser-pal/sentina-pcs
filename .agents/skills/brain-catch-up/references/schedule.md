@@ -49,7 +49,7 @@ The yes covers what the question says: the slots, the tools the runs may use, an
 - **`LIMIT_BELOW_COST`** (the weekly limit is under what a complete run is known to cost): say its message once and keep the user's amount.
 - **`SCHEDULE_NOT_LOADED`**: the entry is written but not running. Say so with the scheduler's message: the choice is kept in the brain, and "schedule my brain" installs it again.
 - **`cron`** lines (elsewhere): give them to the user to add with `crontab -e`; the brain can't list or remove them (`SCHEDULE_NOT_MANAGED`).
-- **`BRAIN_CLI_NOT_FOUND`**: `npm install -g ultimate-brain`, then again. **`AGENT_NOT_FOUND`**: the agent isn't installed here: install or sign in to it, then ask again. **`BRAIN_NOT_GIT`**: Codex runs only in a Git repository: say so and stop. **`SKILL_MISSING`**: `brain upgrade`, then again. After any of these four nothing was written: say that the times weren't saved, and give them again once the cause is fixed.
+- **`BRAIN_CLI_NOT_FOUND`**: run the line its message gives, after a yes, then again. **`AGENT_NOT_FOUND`**: the agent isn't installed here: install or sign in to it, then ask again. **`BRAIN_NOT_GIT`**: Codex runs only in a Git repository: say so and stop. **`SKILL_MISSING`**: `brain upgrade`, then again. After any of these four nothing was written: say that the times weren't saved, and give them again once the cause is fixed.
 
 ## 3. At most one step for the user
 

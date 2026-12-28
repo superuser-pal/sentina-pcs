@@ -1,12 +1,12 @@
 import { dayMonthYear } from "./dates.ts";
 import { texts } from "./language.ts";
-import { KEY_CONTEXT_PAGE_TITLE } from "./words.ts";
+import { NOTION_TEXT } from "./words.ts";
 
 const numbered = (n: number, one: string, more: string): string => `${n} ${n === 1 ? one : more}`;
 const after = (mark: string, text: string | null): string => (text === null || text === "" ? "" : `${mark}${text}`);
 
 export const keyContextPageTexts = texts({
-  title: KEY_CONTEXT_PAGE_TITLE.en,
+  title: NOTION_TEXT.what_your_brain_knows.en,
   intro: "This is what your brain knows about you, made from your notes. It fills in as you work: \"not started\" only means that so far it holds your map and nothing else.",
   correct_it: "**Is something wrong or missing?** Tell your agent in Claude Code or Codex, for example: \"that's wrong, I no longer look after Finances\". It corrects the notes, and this page follows. If you write on this page, your brain doesn't change by itself: your words stay here, and in the next session your agent shows them to you and asks what to do.",
   refreshed: (day: string) => `*Last refreshed on ${dayMonthYear(day)}. Your agent refreshes this page in a session, when something on it has changed.*`,
@@ -33,7 +33,7 @@ export const keyContextPageTexts = texts({
   origin: (origin: string, titles: readonly string[]) => `- ${origin}: ${titles.join(", ")}`,
   rules_origin: "- Your rules: what you asked your agent to always do",
 }, {
-  title: KEY_CONTEXT_PAGE_TITLE.es,
+  title: NOTION_TEXT.what_your_brain_knows.es,
   intro: "Esto es lo que tu cerebro sabe de ti, hecho a partir de tus notas. Se va llenando mientras trabajas: «sin empezar» solo significa que por ahora tiene tu mapa y nada más.",
   correct_it: "**¿Algo está mal o falta?** Díselo a tu agente en Claude Code o Codex, por ejemplo: «eso está mal, ya no llevo Finanzas». Corrige las notas y esta página cambia con ellas. Si escribes en esta página, tu cerebro no cambia solo: tus palabras se quedan aquí, y en la próxima sesión tu agente te las muestra y te pregunta qué hacer.",
   refreshed: (day) => `*Actualizada por última vez el ${dayMonthYear(day)}. Tu agente actualiza esta página en una sesión, cuando algo de ella cambió.*`,

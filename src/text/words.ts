@@ -152,9 +152,8 @@ export const NOTION_TEXT = {
   example: word("Example · ", "Ejemplo · "),
   done_by_the_brain: word("Done by the brain", "Hecho por el cerebro", [`${DONE} por el cerebro`]),
   repo_tasks: word("Repo tasks", "Tareas del repo"),
+  what_your_brain_knows: word("What your brain knows", "Lo que sabe tu cerebro"),
 } as const satisfies Words;
-
-export const KEY_CONTEXT_PAGE_TITLE = word("What your brain knows", "Lo que sabe tu cerebro");
 
 export const RUN_FAILURES = {
   login: word("Notion login", "inicio de sesión en Notion"),
@@ -218,6 +217,7 @@ export const PHRASES = {
   skip_it: word("skip it", "sáltalo"),
   drop_it: word("drop it", "descártalo"),
   more: word("more", "más"),
+  enough: word("enough", "basta"),
   yes_to: word("yes 1, 2b", "sí 1, 2b"),
   schedule_my_brain: word("schedule my brain", "programa mi cerebro"),
   test_my_schedule: word("test my schedule", "prueba mi horario"),
@@ -236,6 +236,10 @@ export const PHRASES = {
   show_my_captures: word("show my captures", "muestra mis capturas"),
   make_my_context_pack: (app: string) => word(`make my context pack for ${app}`, `haz mi paquete de contexto para ${app}`),
   write_the_brief_again: word("write the brief again", `escribe el ${BRIEF} otra vez`),
+  grill_me_on: (plan: string) => word(`grill me on ${plan}`, `ponme a prueba con ${plan}`),
+  what_to_ask: (person: string) => word(`what do I need to ask ${person}?`, `¿qué tengo que preguntarle a ${person}?`),
+  research_this: word("research this", "investiga esto"),
+  wait_what: word("wait, what?", "espera, ¿qué?", ["explícamelo otra vez"]),
   check_my_skills: word("check my skills", `revisa mis ${SKILLS}`, ["revisa mis habilidades"]),
   make_skill_my_own: (skill: string) => word(`make ${skill} my own`, `haz mía la ${SKILL} ${skill}`, [`haz mía la habilidad ${skill}`]),
   show_what_changed_in: (name: string) => word(`show what changed in ${name}`, `muestra qué cambió en ${name}`),
@@ -296,7 +300,6 @@ export const GLOSSARY: readonly Term[] = [
   term("source", "fuente", "origen"),
   term("memory, memories", `memoria, ${MEMORIES}`, "recuerdos"),
   term("key context", KEY_CONTEXT, "capa clave", "key layer"),
-  term(KEY_CONTEXT_PAGE_TITLE.en, KEY_CONTEXT_PAGE_TITLE.es),
   term("context pack", "paquete de contexto"),
   term("drop folder", DROP_FOLDER, "carpeta de entrada"),
   term("schedule", "horario", "agenda"),

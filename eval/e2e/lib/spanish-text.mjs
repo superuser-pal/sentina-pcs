@@ -8,8 +8,15 @@ const unquoted = (text) => String(text ?? "").replace(/"[^"\n]*"|«[^»\n]*»|�
 const fieldOf = (text, name) => new RegExp(`^${name}:((?:[^\\n]*)(?:\\n(?:[ \\t]+[^\\n]*|(?=\\n[ \\t])))*)`, "m").exec(String(text))?.[1].replace(/^\s*[|>][-+]?/, "").trim().replace(/^(["'])([^]*)\1$/, "$2").replaceAll('\\"', '"') ?? "";
 const COMPOSED = [[/^sources\//, ["summary", "digest"]], [/^knowledge\//, ["summary"]], [/^_proposals\//, ["why"]]];
 
-export function composedChecks(check, { created }) {
-  const written = created.flatMap(({ path, text }) => COMPOSED.filter(([place]) => place.test(path)).flatMap(([, fields]) => fields.map((field) => ({ at: `${path} ${field}`, text: fieldOf(text, field) })))).filter(({ text }) => text !== "");
+const samePage = (id) => String(id ?? "").replaceAll("-", "").toLowerCase();
+
+export function seedSummaries({ records, state }) {
+  return new Map(Object.values(records).flatMap(({ key, properties }) => (properties.Summary?.value && state.map[key]?.page ? [[samePage(state.map[key].page), properties.Summary.value]] : [])));
+}
+
+export function composedChecks(check, { created }, yours = new Map()) {
+  const importedAsIs = (note, field, text) => field === "summary" && yours.get(samePage(fieldOf(note, "notion"))) === text;
+  const written = created.flatMap(({ path, text }) => COMPOSED.filter(([place]) => place.test(path)).flatMap(([, fields]) => fields.map((field) => ({ at: `${path} ${field}`, text: fieldOf(text, field) })).filter((one, at) => !importedAsIs(text, fields[at], one.text)))).filter(({ text }) => text !== "");
   const english = written.filter(({ text }) => inEnglish(unquoted(text)));
   return [check("what the run wrote for a person in a file for brain is in Spanish: summaries, digests and a proposal's reason", written.some(({ text }) => inSpanish(unquoted(text))) && english.length === 0,
     english.length ? english.map(({ at, text }) => `${at}: ${text.slice(0, 120)}`).join(" | ") : written.length ? `${written.length} texts` : "no text written")];

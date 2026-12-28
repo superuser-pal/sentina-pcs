@@ -710,11 +710,15 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 - **The order is fixed** (0163 §5 to §8). A step that is already done is passed over, whichever version did it (§19.10).
 - **The user can stop after any step** and comes back with any message (0163 §4, §9). Each step saves and commits what it did before the next one begins.
 - **One yes for each thing that is written,** as today (§1): one for the map, one for the piles, one for each file's content (capture-and-review §7.3).
-- **Notion AI and meetings are not asked about** (0163 §10): step 1's two questions (§13) leave setup, and `minutes-prompt` and `brain-assistant` stop being steps. When and how the choice comes up is CC-612's.
+- **Notion AI and meetings are not asked about** (0163 §10): step 1's two questions (§13) leave setup, and `minutes-prompt` and `brain-assistant` stop being steps. The agent names Notion AI only when the user asks (0188 §16); what it says then is CC-736's.
 
 ### 19.2 Step 1: ready (0163 §3, §4)
 
+How the scripts do it (their options, folders, pins, exit codes and tests) is in [install.md](install.md).
+
 **The promise** in every text is "our install asks for no password", and only that (0188 §13). On Windows the Claude and ChatGPT apps' own installers ask for an administrator, so no text says "no password" of the whole way.
+
+**A brain that is already on GitHub** comes to another computer by a second text of the same length, pasted the same way in an empty folder: it runs the same script with `--from github` ([install.md](install.md) §6.1). The first text doesn't change and asks nobody about it.
 
 **What it rests on.** CC-605 prepared the routes and ran them on 2026-12-27 on one Mac in daily use, with that Mac's own tools hidden (`eval/install-0.25/RESULTS.md`). Nothing has run on Windows or in either app (0188 §11). "Not proven yet", below, lists what that leaves, and what setup says if it turns out the other way.
 
@@ -766,7 +770,7 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 
 **Uninstalling** (CC-607; docs/setup.md "Uninstalling") removes our folder and the PATH line, and names what is outside them: the file `gh` leaves in `~/.local/state/gh`, and the lines a GitHub sign-in writes in Git's settings, which would point to a `gh` that is gone. The brain's folder is never touched.
 
-**A newer version** comes by the same script, run again with that version's pins. The messages that say `npm install -g` (cli/upgrade.md §5.15) must work on this install or say this instead: CC-607 settles which.
+**A newer version** comes by the same script, run again with that version's pins. The messages that give `npm install -g ultimate-brain@<version>` as the fix say this script's own line instead, on a copy the script installed ([install.md](install.md) §8).
 
 **The ready message and what follows it:**
 

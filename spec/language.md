@@ -85,7 +85,7 @@ Every word that the program or a skill reads back is in `src/text/words.ts` and 
 | `WEEKLY`, `WEEKLY_LABELS` | the weekly row's headings with `Your note`, and the labels of its highlights |
 | `REPORT`, `PERSON_REPORT`, `ORG_REPORT` | the headings of a report, in their order |
 | `CLEANUP_VERBS`, `CLEANUP_VERBS_DONE` | the first word of a clean-up title, and what it becomes when the item is done |
-| `NOTION_TEXT` | "Proposed revision", "Proposed refresh · based on Notion", "From the brain", the mark of an example row, "Done by the brain" before a comma and a date in a task's page, and "Repo tasks" before ` · ` and a repo's name |
+| `NOTION_TEXT` | "Proposed revision", "Proposed refresh · based on Notion", "From the brain", the mark of an example row, "Done by the brain" before a comma and a date in a task's page, "Repo tasks" before ` · ` and a repo's name, and the title of the page "What your brain knows" |
 | `RUN_FAILURES` | the two failures of a scheduled run's log line that decide its retry: "Notion login" and "Notion unreachable". The log is English, so the skills' word list leaves them out; the Spanish is read when an agent wrote it all the same |
 | `WHAT_CHANGED` | the first word of each line of a checked row's What changed, before `: ` |
 | `NOTE_HEADINGS` | the two `## ` headings the brain adds to a note: "Split into", the whole heading, and "Merged from", before the other note's title |
@@ -101,7 +101,7 @@ Every word that the program or a skill reads back is in `src/text/words.ts` and 
 - **A mistake in `SELECTION` shares private text.** Its reader stops on a line that is near one of the words in either language, as it does for English.
 - **Within a group, no spelling belongs to two words.**
 - **A short word is read only in its place.** `File`, `Dropped`, `Altered`, `For`, `Answer`, `Note` and their Spanish are ordinary words. The reader takes one only at the start of its line (after `- ` in `test-questions.md`), with the mark that follows it (`: `), in the field or file that the brain writes. `Done by the brain` needs its comma, `Repo tasks` its ` · `, and `Split into` is the whole heading.
-- **A phrase that is near another thing you could ask** is named in the skill that owns it, in Spanish: «aplica las actualizaciones de Notion» is the space's migrations (brain-notion-change), not `brain upgrade` nor a sync; «deja que mi brain-catch-up se ejecute solo» allows your version of a skill and sets no time (brain-setup); «muestra lo esencial» is the key context only on its own, and with a subject it is a question (brain-query).
+- **A phrase that is near another thing you could ask** is named in the skill that owns it, in Spanish: «aplica las actualizaciones de Notion» is the space's migrations (brain-notion-change), not `brain upgrade` nor a sync; «deja que mi brain-catch-up se ejecute solo» allows your version of a skill and sets no time (brain-setup); «muestra lo esencial» is the key context only on its own, and with a subject it is a question (brain-query); «espera, ¿qué?» and «explícamelo otra vez» are about the last answer only (brain-wait-what), and «háblame más sencillo» changes every answer (brain-setup); «¿qué tengo que preguntarle a Marta?» is brain-to-questionnaire's, and «¿qué tengo que decidir?» brain-apply's.
 - **A migration of the Notion space is an «actualización de Notion» where you read it,** and an «actualización» alone is the product's. «migración» stays in file names, commands and developer docs.
 - **`Listo` is a status only in the row's own property.** The minutes' notice says it in a sentence («Para confirmar, cambia su estado a Listo»), so no word here is `Listo` alone, and no reader takes a status from a page's text.
 
@@ -159,8 +159,8 @@ The skills hold one text, in English (0181 §6). In a Spanish brain `styleLines(
 | A report's title and body, an Area's read, the Plan sentences of a Factory's overview | yours |
 | Minutes, by the prompt of your language (`notion/es/minutes-format.md`) | yours; each quote in the transcript's |
 | A task's title and Scope, a workflow item's scope, criteria and progress | yours; the Scope's marks and the names of properties and options are the space's |
-| A note: its title, summary and body (a decision, a question, a meeting, a person, a memory), and the text a proposal puts into one | the `Language:` line of the brain's `AGENTS.md`; with no such line, yours |
-| A quote, a source's text and title, and words you wrote or accepted | their own |
+| A note: its title, summary and body (a decision, a question, a meeting, a person, a memory), the `summary` and `digest` of a source, the `summary` of a task kept as a document, and the text a proposal puts into one | the `Language:` line of the brain's `AGENTS.md`; with no such line, yours |
+| A quote, a name, a source's text and title, and words you wrote, in Notion too, or accepted | their own |
 | Keys, kinds, ids, paths, options, `Source:`, log lines and commit messages | as they are, never translated |
 
 With `Español` chosen at setup, the first six rows are all Spanish. The line of §6 says this to the agent in short, and brain-query's `references/writing.md` says it to every skill that writes for people.

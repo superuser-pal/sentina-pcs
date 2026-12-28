@@ -1,6 +1,6 @@
 # The Spanish Notion template: what the agent changes and what you do by hand
 
-Everything the Spanish template says that [the manifest](../manifest.json) doesn't hold, in Spanish, with who changes it (decision [0181](../../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §3). It is written for template `0034`. The steps around it (the copy, the scan, publishing) are in [TEMPLATE.md](../TEMPLATE.md), "The Spanish template".
+Everything the Spanish template says that [the manifest](../manifest.json) doesn't hold, in Spanish, with who changes it (decision [0181](../../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §3). It is written for template `0035`. The steps around it (the copy, the scan, publishing) are in [TEMPLATE.md](../TEMPLATE.md), "The Spanish template".
 
 - **[Part A](#part-a--what-the-agent-writes):** the agent writes it, in this order, and reads each step back.
 - **[Part B](#part-b--what-you-do-in-notion):** you do it in Notion: Notion AI renames the 34 options, then 30 small changes in nine places by hand. Nobody has timed it.
