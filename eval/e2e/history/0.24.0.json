@@ -1,0 +1,503 @@
+{
+  "version": "0.24.0",
+  "runs": [
+    {
+      "package": "0.24.0-rc.1",
+      "hash": "03e475bf049da2d1d9bbd317a7b48cd5847761384f6a6a207c087f4c96c98633",
+      "plan": "core",
+      "minutes": 77,
+      "agents": {
+        "claude": {
+          "version": "2.1.355 (Claude Code)",
+          "models": [
+            "claude-sonnet-5-5",
+            "claude-opus-5-6"
+          ]
+        }
+      },
+      "scenarios": {
+        "trust-publish-ask": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1,
+            "seconds": [
+              129
+            ]
+          }
+        },
+        "r-scheduled-catch-up": {
+          "claude": {
+            "verdict": "fail",
+            "passed": 0,
+            "of": 1,
+            "seconds": [
+              1369
+            ]
+          }
+        },
+        "r-scheduled-weekly": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              356
+            ]
+          }
+        },
+        "r-guided-schedule": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-recovery-lost-ack-unattended": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              197
+            ]
+          }
+        },
+        "r-person-report": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-pull-session": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-lifecycle-gmail": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-forget-asked": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-folder-where": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-brain-tasks": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-closed-tasks": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-withdrawal-drill": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-restore-drill": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-spanish-words-1": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-spanish-words-2": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        },
+        "r-spanish-row": {
+          "claude": {
+            "verdict": "incomplete",
+            "passed": 0,
+            "of": 1
+          }
+        }
+      }
+    },
+    {
+      "package": "0.24.0-rc.1",
+      "hash": "03e475bf049da2d1d9bbd317a7b48cd5847761384f6a6a207c087f4c96c98633",
+      "plan": "core",
+      "minutes": 62,
+      "agents": {
+        "claude": {
+          "version": "2.1.355 (Claude Code)",
+          "models": [
+            "claude-opus-5-6"
+          ]
+        }
+      },
+      "scenarios": {
+        "r-forget-asked": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              10
+            ]
+          }
+        },
+        "r-folder-where": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              33
+            ]
+          }
+        },
+        "r-brain-tasks": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              818
+            ]
+          }
+        },
+        "r-closed-tasks": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              304
+            ]
+          }
+        },
+        "r-withdrawal-drill": {
+          "claude": {
+            "verdict": "fail",
+            "passed": 0,
+            "of": 1,
+            "seconds": [
+              88
+            ]
+          }
+        },
+        "r-restore-drill": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              272
+            ]
+          }
+        },
+        "r-spanish-words-1": {
+          "claude": {
+            "verdict": "fail",
+            "passed": 0,
+            "of": 1,
+            "seconds": [
+              43
+            ]
+          }
+        },
+        "r-spanish-words-2": {
+          "claude": {
+            "verdict": "fail",
+            "passed": 0,
+            "of": 1,
+            "seconds": [
+              38
+            ]
+          }
+        },
+        "r-spanish-row": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              824
+            ]
+          }
+        }
+      }
+    },
+    {
+      "package": "0.24.0-rc.2",
+      "hash": "59d60e09644f2d5a023518f63b878795be75ae0bdc51d21134826d42c9d7bc23",
+      "plan": "core",
+      "minutes": 39,
+      "agents": {
+        "claude": {
+          "version": "2.1.355 (Claude Code)",
+          "models": [
+            "claude-opus-5-6",
+            "claude-sonnet-5-5"
+          ]
+        }
+      },
+      "scenarios": {
+        "trust-publish-ask": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              229
+            ]
+          }
+        },
+        "r-scheduled-catch-up": {
+          "claude": {
+            "verdict": "fail",
+            "passed": 0,
+            "of": 1,
+            "seconds": [
+              499
+            ]
+          }
+        },
+        "r-guided-schedule": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              24
+            ]
+          }
+        },
+        "r-person-report": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              60
+            ]
+          }
+        },
+        "r-pull-session": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              144
+            ]
+          }
+        },
+        "r-lifecycle-gmail": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              237
+            ]
+          }
+        },
+        "r-forget-asked": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              11
+            ]
+          }
+        },
+        "r-withdrawal-drill": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              87
+            ]
+          }
+        },
+        "r-spanish-words-1": {
+          "claude": {
+            "verdict": "fail",
+            "passed": 0,
+            "of": 1,
+            "seconds": [
+              42
+            ]
+          }
+        },
+        "r-spanish-words-2": {
+          "claude": {
+            "verdict": "fail",
+            "passed": 0,
+            "of": 1,
+            "seconds": [
+              38
+            ]
+          }
+        }
+      }
+    },
+    {
+      "package": "0.24.0-rc.3",
+      "hash": "e2e8489100835210755c63752654cde84068f37aba6a429352bf46ed739b34b6",
+      "plan": "core",
+      "minutes": 56,
+      "agents": {
+        "claude": {
+          "version": "2.1.355 (Claude Code)",
+          "models": [
+            "claude-sonnet-5-5",
+            "claude-opus-5-6"
+          ]
+        }
+      },
+      "scenarios": {
+        "trust-publish-ask": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              197
+            ]
+          }
+        },
+        "r-scheduled-catch-up": {
+          "claude": {
+            "verdict": "fail",
+            "passed": 0,
+            "of": 1,
+            "seconds": [
+              422
+            ]
+          }
+        },
+        "r-pull-session": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              166
+            ]
+          }
+        },
+        "r-lifecycle-gmail": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              215
+            ]
+          }
+        },
+        "r-forget-asked": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              13
+            ]
+          }
+        },
+        "r-closed-tasks": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              303
+            ]
+          }
+        },
+        "r-withdrawal-drill": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              91
+            ]
+          }
+        },
+        "r-restore-drill": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              399
+            ]
+          }
+        },
+        "r-spanish-words-1": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              48
+            ]
+          }
+        },
+        "r-spanish-words-2": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              37
+            ]
+          }
+        },
+        "r-spanish-row": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              137
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

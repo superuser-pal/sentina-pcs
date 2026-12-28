@@ -1,6 +1,6 @@
 # Every place the old name is in
 
-Written by `node scripts/old-name.mjs list` on 2026-12-27, from commit `a8292504`, the joined branches of 0.25.0. The marks and reasons are rules in [scripts/old-name-list.mjs](../../scripts/old-name-list.mjs), and the contract is [spec/product-name.md](../../spec/product-name.md). Run the command again for today's list: line numbers move.
+Written by `node scripts/old-name.mjs list` on 2026-12-28, with every task of the 0.25.0 stack below CC-739 merged in. The marks and reasons are rules in [scripts/old-name-list.mjs](../../scripts/old-name-list.mjs), and the contract is [spec/product-name.md](../../spec/product-name.md). Run the command again for today's list: line numbers move.
 
 Each line is a file and the lines in it; a number in brackets is how many times on that line. The check's own files, its contract and the trial are left out.
 
@@ -12,29 +12,29 @@ Each line is a file and the lines in it; a number in brackets is how many times 
 | `.claude/` | 4 | 0 |
 | `.github/` | 2 | 0 |
 | `AGENTS.md` | 2 | 0 |
-| `CHANGELOG.md` | 0 | 52 |
+| `CHANGELOG.md` | 0 | 55 |
 | `PRIVACY.md` | 1 | 0 |
 | `README.md` | 16 | 0 |
 | `brain/` | 59 | 16 |
-| `build/` | 0 | 91 |
+| `build/` | 0 | 95 |
 | `decisions/` | 0 | 49 |
 | `docs/` | 56 | 81 |
 | `docs/notion-space-design.md` | 8 | 7 |
-| `eval/` | 22 | 119 |
+| `eval/` | 22 | 120 |
 | `notion/` | 69 | 6 |
 | `package-lock.json` | 3 | 0 |
 | `package.json` | 5 | 0 |
 | `reviews/` | 0 | 1 |
-| `scripts/` | 30 | 12 |
+| `scripts/` | 30 | 13 |
 | `skills-provenance/` | 10 | 1 |
-| `spec/` | 74 | 238 |
+| `spec/` | 74 | 239 |
 | `src/` | 45 | 74 |
 | `synthesis/` | 0 | 4 |
 | `templates/` | 12 | 5 |
-| `tests/` | 95 | 305 |
-| **All** | 583 | 1078 |
+| `tests/` | 97 | 312 |
+| **All** | 585 | 1095 |
 
-## program (CC-620): 107 change, 205 stay
+## program (CC-620): 107 change, 207 stay
 
 ### Changes to the published page's own link: notion-link (2)
 
@@ -166,10 +166,11 @@ The past: results, and the scripts of the release they checked.
 - `eval/weekly-row-0.17/runs/setup-win.txt`: 31, 32
 - `eval/workflow-0.9.0/harness/RULES.md`: 6
 
-### Stays: file-markers (25)
+### Stays: file-markers (26)
 
 The marks around the product's blocks in a brain's and a linked repo's files: with another text, an upgrade finds no block and leaves the old rules. Read or written by `src/commands/upgrade.ts`, `src/lib/lint.ts`, `src/lib/managed-block.ts`, `src/lib/my-rules.ts`, `src/lib/setup.ts`, `src/lib/structure.ts`, `src/lib/style.ts`, `scripts/word-budget.mjs`.
 
+- `eval/e2e/lib/spanish.mjs`: 18
 - `eval/e2e/run.mjs`: 408
 - `eval/memory-0.12/make-brain.mjs`: 243, 255
 - `eval/memory-0.12/native/lib/world.mjs`: 12, 13
@@ -247,6 +248,12 @@ The title a saved token has in the system's password store (0164 §3). Nothing f
 
 - `src/text/access.ts`: 67, 68, 89, 90
 
+### Stays: before-the-scripts (1)
+
+The package the install script takes a version before 0.25.0 from (spec/install.md §8).
+
+- `scripts/build-installer.mjs`: 21
+
 ### Stays: retired-plugin (9)
 
 The ids of the plugin of before 0.2.3, which an upgrade takes out of old settings. Read or written by `src/lib/agent-settings.ts`, `src/lib/skills-competing.ts`.
@@ -307,14 +314,14 @@ A temporary folder of a script or a test; nobody reads its name.
 - `scripts/test-package.mjs`: 22
 - `scripts/touched.mjs`: 69
 
-## guides (CC-621): 149 change, 324 stay
+## guides (CC-621): 149 change, 325 stay
 
 ### Changes to repository: repository-link (10)
 
 The product's repository; GitHub sends an old link on while nobody takes the old name.
 
 - `docs/chatgpt.md`: 70
-- `docs/releasing.md`: 263
+- `docs/releasing.md`: 271
 - `docs/setup.md`: 32, 36, 722, 923, 927
 - `templates/brain/.agents/write-path.md`: 25
 - `templates/brain/AGENTS.md`: 9, 96
@@ -323,7 +330,7 @@ The product's repository; GitHub sends an old link on while nobody takes the old
 
 The skills' public repository, its files and its releases.
 
-- `docs/releasing.md`: 290, 301, 423
+- `docs/releasing.md`: 298, 309, 440
 - `docs/roadmap.md`: 11
 - `spec/connected-workflows.md`: 8, 873
 - `spec/linked-repos.md`: 511
@@ -334,11 +341,11 @@ The skills' public repository, its files and its releases.
 What a person or an agent installs; with a version in it, the name depends on the version (spec/product-name.md §5).
 
 - `AGENTS.md`: 3
-- `docs/releasing.md`: 56, 301, 469 (2)
+- `docs/releasing.md`: 56, 309, 486 (2)
 - `docs/setup.md`: 155, 265, 1084, 1139, 1244
 - `spec/cli/pinned-skills.md`: 25, 30, 31, 35, 36
 - `spec/cli/status.md`: 31, 188, 191, 197
-- `spec/install.md`: 127
+- `spec/install.md`: 136
 - `spec/setup.md`: 175, 792
 - `spec/skills-delivery.md`: 319 (2)
 
@@ -346,7 +353,7 @@ What a person or an agent installs; with a version in it, the name depends on th
 
 The name of a file that a release attaches or npm packs.
 
-- `docs/releasing.md`: 307, 308
+- `docs/releasing.md`: 315, 316
 - `docs/setup.md`: 722
 - `spec/cli/mcp.md`: 186
 
@@ -499,6 +506,12 @@ The title a saved token has in the system's password store (0164 §3). Nothing f
 - `spec/cli/notion-token.md`: 22 (2), 23
 - `spec/cli/schedule.md`: 305 (2)
 
+### Stays: before-the-scripts (1)
+
+The package the install script takes a version before 0.25.0 from (spec/install.md §8).
+
+- `spec/install.md`: 132
+
 ### Stays: retired-plugin (6)
 
 The ids of the plugin of before 0.2.3, which an upgrade takes out of old settings. Read or written by `src/lib/agent-settings.ts`, `src/lib/skills-competing.ts`.
@@ -510,7 +523,7 @@ The ids of the plugin of before 0.2.3, which an upgrade takes out of old setting
 
 The name of the set of skills, written in each brain's skills.lock.json and checked by the schema: the same words as the skills' repository, which changes. Read or written by `src/lib/skills-snapshot.ts`, `src/lib/problem-report.ts`, `scripts/skills-snapshot.mjs`, `spec/schemas/skills-snapshot.schema.json`.
 
-- `docs/releasing.md`: 420
+- `docs/releasing.md`: 437
 - `spec/assistant.md`: 383
 - `spec/cli/init.md`: 50
 - `spec/cli/link.md`: 110
@@ -595,7 +608,7 @@ A made-up repository in an example.
 
 The subject of an upgrade's commit: going back reads the version before from it, and the guide finds the commit by it. Read or written by `src/commands/upgrade.ts`, `src/commands/init.ts`.
 
-- `docs/releasing.md`: 465, 469
+- `docs/releasing.md`: 482, 486
 - `docs/setup.md`: 1117, 1133
 - `spec/cli/init.md`: 35
 - `spec/cli/upgrade.md`: 92
@@ -630,7 +643,7 @@ The id of each JSON schema: an identifier, no page is read from it. Read or writ
 
 A version before 0.25.0 is only under the old package's name. Read or written by `src/text/upgrade.ts`.
 
-- `docs/releasing.md`: 460
+- `docs/releasing.md`: 477
 - `spec/cli/upgrade.md`: 24
 - `spec/skills-delivery.md`: 902 (2)
 
@@ -638,7 +651,7 @@ A version before 0.25.0 is only under the old package's name. Read or written by
 
 The author's own folder: a repository renamed on GitHub leaves it as it is.
 
-- `docs/releasing.md`: 17, 122, 142, 270
+- `docs/releasing.md`: 17, 122, 150, 278
 
 ## notion (CC-622): 77 change, 13 stay
 
@@ -740,7 +753,7 @@ The product's name, read by a person or an agent.
 - `.agents/skills/brain-query/references/memory.md`: 7
 - `.agents/skills/brain-setup/SKILL.md`: 8
 - `.agents/skills/brain-setup/references/backup.md`: 3
-- `.agents/skills/brain-setup/references/es.md`: 24, 520, 574
+- `.agents/skills/brain-setup/references/es.md`: 24, 512, 566
 - `.agents/skills/brain-setup/references/notion.md`: 132, 161, 226
 - `.agents/skills/brain-setup/references/own-skills.md`: 3, 32
 - `.agents/skills/brain-setup/references/report.md`: 3, 10
@@ -755,7 +768,7 @@ The product's name, read by a person or an agent.
 - `brain/brain-query/references/memory.md`: 7
 - `brain/brain-setup/SKILL.md`: 8
 - `brain/brain-setup/references/backup.md`: 3
-- `brain/brain-setup/references/es.md`: 24, 520, 574
+- `brain/brain-setup/references/es.md`: 24, 512, 566
 - `brain/brain-setup/references/notion.md`: 132, 161, 226
 - `brain/brain-setup/references/own-skills.md`: 3, 32
 - `brain/brain-setup/references/report.md`: 3, 10
@@ -873,7 +886,7 @@ The npm package, as npm or the program calls it.
 
 - `README.md`: 153
 
-## tests (the task of the file each one tests): 95 change, 305 stay
+## tests (the task of the file each one tests): 97 change, 312 stay
 
 ### Changes to repository: repository-link (6)
 
@@ -894,13 +907,15 @@ The skills' public repository, its files and its releases.
 - `tests/skills-release-fixture.mjs`: 59, 60
 - `tests/skills-release.test.mjs`: 62, 111, 135
 
-### Changes to package: install-line (14)
+### Changes to package: install-line (16)
 
 What a person or an agent installs; with a version in it, the name depends on the version (spec/product-name.md §5).
 
+- `tests/fixtures/earlier-hooks/0.24.0-en`: 18
+- `tests/fixtures/earlier-hooks/0.24.0-es`: 18
 - `tests/guides-0-20-0.test.ts`: 82
 - `tests/guides-0-25-0.test.ts`: 125
-- `tests/installer.test.mjs`: 189
+- `tests/installer.test.mjs`: 191
 - `tests/knowledge-retired.test.ts`: 222
 - `tests/migration-record.test.ts`: 106 (2)
 - `tests/product-path.test.ts`: 11
@@ -970,20 +985,21 @@ The npm package, as npm or the program calls it.
 - `tests/upgrade-0-12-fixture.ts`: 15
 - `tests/upgrade.test.ts`: 199
 
-### Stays: file-markers (71)
+### Stays: file-markers (72)
 
 The marks around the product's blocks in a brain's and a linked repo's files: with another text, an upgrade finds no block and leaves the old rules. Read or written by `src/commands/upgrade.ts`, `src/lib/lint.ts`, `src/lib/managed-block.ts`, `src/lib/my-rules.ts`, `src/lib/setup.ts`, `src/lib/structure.ts`, `src/lib/style.ts`, `scripts/word-budget.mjs`.
 
 - `tests/drop-folder.test.ts`: 151
 - `tests/e2e-factory-starter-skills.test.mjs`: 126
 - `tests/e2e-gateway-answers.test.mjs`: 85
+- `tests/e2e-spanish.test.mjs`: 164
 - `tests/link-recall.test.ts`: 13, 19
 - `tests/link.test.ts`: 46, 70, 72, 93, 122, 179
 - `tests/lint.test.ts`: 25 (4)
 - `tests/native-run.test.mjs`: 230 (2), 232 (3)
 - `tests/recall-list.test.ts`: 89
 - `tests/scripts-word-budget.test.mjs`: 16, 30
-- `tests/secret-scan.test.ts`: 396
+- `tests/secret-scan.test.ts`: 408
 - `tests/setup-told.test.ts`: 117 (2)
 - `tests/setup.test.ts`: 363
 - `tests/skills-link.test.ts`: 100, 105, 123, 131
@@ -996,19 +1012,23 @@ The marks around the product's blocks in a brain's and a linked repo's files: wi
 - `tests/where-things-go.test.mjs`: 10 (2)
 - `tests/write-path.test.mjs`: 15 (2)
 
-### Stays: hook-marker (3)
+### Stays: hook-marker (5)
 
 The line that says the pre-commit hook is the product's: without it an upgrade takes the hook for the user's own and never updates it. Read or written by `src/lib/secret-scan.ts`.
 
+- `tests/fixtures/earlier-hooks/0.24.0-en`: 2
+- `tests/fixtures/earlier-hooks/0.24.0-es`: 2
 - `tests/guides-0-20-0.test.ts`: 105
 - `tests/secret-scan.test.ts`: 25
 - `tests/skill-commits.test.ts`: 195
 
-### Stays: hook-log (6)
+### Stays: hook-log (8)
 
 The file in a clone's Git folder where passed commits are written down; the hook appends to it. Read or written by `src/lib/secret-scan.ts`.
 
-- `tests/secret-scan.test.ts`: 358, 368, 378, 413
+- `tests/fixtures/earlier-hooks/0.24.0-en`: 23
+- `tests/fixtures/earlier-hooks/0.24.0-es`: 23
+- `tests/secret-scan.test.ts`: 370, 380, 390, 425
 - `tests/text-access.test.ts`: 170, 176
 
 ### Stays: settings-folder (20)
@@ -1031,7 +1051,7 @@ Where a computer keeps which brain is the default one; also the author's list of
 Where the weekly review's files, a schedule test's request and Linux logs are; a scheduled run's allow rules and the skills name it. Read or written by `src/lib/weekly-state.ts`, `src/lib/schedule-test.ts`, `src/commands/schedule.ts`.
 
 - `tests/agent-start.test.ts`: 140, 141
-- `tests/e2e-scheduled.test.mjs`: 81, 129, 243, 285, 288
+- `tests/e2e-scheduled.test.mjs`: 81, 129, 246, 288, 291
 - `tests/run-due.test.ts`: 155, 188, 350
 - `tests/schedule-guided.test.ts`: 265
 - `tests/schedule.test.ts`: 543 (2)
@@ -1123,12 +1143,12 @@ The subject of an upgrade's commit: going back reads the version before from it,
 - `tests/skills-upgrade.test.ts`: 53, 101, 105, 117, 220
 - `tests/text-upgrade.test.ts`: 98
 
-### Stays: run-folder (37)
+### Stays: run-folder (38)
 
 The folder a scheduled run works in; the guard on what a run may write knows it by name. Read or written by `src/lib/run-folder.ts`, `src/commands/run-reply.ts`.
 
 - `tests/agent-start.test.ts`: 140 (2), 141 (2)
-- `tests/e2e-scheduled.test.mjs`: 235, 285 (2), 288
+- `tests/e2e-scheduled.test.mjs`: 235, 236, 288 (2), 291
 - `tests/run-due.test.ts`: 154, 161, 249 (2), 251 (2)
 - `tests/run-reply.test.ts`: 20, 58 (3), 59 (3), 97 (2), 100 (2), 109 (2), 110, 215, 216, 217, 218, 220, 221, 258, 264, 269
 
@@ -1141,10 +1161,11 @@ The id of each JSON schema: an identifier, no page is read from it. Read or writ
 - `tests/fixtures/brain-0.23.0.schema.json`: 3
 - `tests/link-kit-and-workflow-schemas.test.ts`: 9, 10
 
-### Stays: old-version (9)
+### Stays: old-version (10)
 
 A version before 0.25.0 is only under the old package's name. Read or written by `src/text/upgrade.ts`.
 
+- `tests/installer-macos.test.mjs`: 499
 - `tests/migration-record.test.ts`: 104 (2)
 - `tests/skills-lint.test.ts`: 45
 - `tests/skills-pin.test.ts`: 37, 98, 103
@@ -1165,15 +1186,15 @@ A temporary folder of a script or a test; nobody reads its name.
 - `tests/scripts-word-budget.test.mjs`: 41
 - `tests/upgrade-0-12-fixture.ts`: 53
 
-## record (none): 0 change, 197 stay
+## record (none): 0 change, 204 stay
 
-### Stays: record (197)
+### Stays: record (204)
 
 The past, and the plan that names both: decisions, tasks, the published changelog, research.
 
-- `CHANGELOG.md`: 8, 66, 71, 76, 81, 129, 134, 139, 144, 197, 202, 207, 286, 291, 296, 301, 306, 311, 358, 363, 368, 373, 378, 383, 408, 432, 451, 466, 495, 512, 522, 540, 580, 598, 603, 608, 613, 645, 665, 671, 690, 695, 699, 701, 706, 724, 730 (2), 736, 749, 758, 776
-- `build/HISTORY.md`: 44, 49, 56, 114, 148 (2), 313, 343, 844, 893, 895, 896 (2), 935, 945, 1096 (2), 1167, 1216, 1217, 1218, 1523, 1526, 1539, 1572, 1918, 1993, 1995, 2227 (2), 2242, 2395, 2486, 2693, 2882, 3474, 3719, 3886, 4123, 4372, 4475, 4662, 4709 (2), 5070 (2), 5198, 5280, 5302 (2), 5316, 5369, 5572, 5591, 5592 (2), 5599, 5600, 5608 (2), 5615, 5755, 5786, 5799, 5821
-- `build/TASKS.md`: 92, 95, 98, 103, 104, 105, 134, 213, 311, 975, 982, 1012, 1014 (2), 1019, 1020, 1026, 1034, 1035, 1248, 1385, 1388, 1428, 1433, 1434, 1435
+- `CHANGELOG.md`: 53, 58, 63, 68, 126, 131, 136, 141, 189, 194, 199, 204, 257, 262, 267, 346, 351, 356, 361, 366, 371, 418, 423, 428, 433, 438, 443, 468, 492, 511, 526, 555, 572, 582, 600, 640, 658, 663, 668, 673, 705, 725, 731, 750, 755, 759, 761, 766, 784, 790 (2), 796, 809, 818, 836
+- `build/HISTORY.md`: 44, 49, 56, 114, 148 (2), 313, 343, 844, 893, 895, 896 (2), 935, 945, 1096 (2), 1167, 1216, 1217, 1218, 1523, 1526, 1539, 1572, 1918, 1993, 1995, 2227 (2), 2242, 2395, 2486, 2693, 2882, 3474, 3719, 3886, 4123, 4372, 4475, 4662, 4709 (2), 5070 (2), 5198, 5280, 5302 (2), 5316, 5369, 5572, 5591, 5592 (2), 5599, 5600, 5608 (2), 5615, 5755, 5786, 5799, 5821, 5947, 6029, 6127
+- `build/TASKS.md`: 92, 95, 98, 103, 104, 105, 107, 326, 333, 363, 365 (2), 370, 371, 377, 385, 386, 546, 658, 795, 798, 838, 843, 844, 845, 848 (2)
 - `decisions/0014-product-repo-vs-brain-repo.md`: 10
 - `decisions/0016-typescript-on-node.md`: 10
 - `decisions/0020-planning-layer.md`: 17

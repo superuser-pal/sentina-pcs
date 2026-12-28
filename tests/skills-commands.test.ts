@@ -261,6 +261,12 @@ test("the texts read when a source or a task is taken in say the language of its
   }
 });
 
+test("a digest keeps the value of a figure or a date, not the English words with it: one rule, which the ingest's lines don't contradict (CC-740)", async () => {
+  assert.match(await skill("brain-query/references/writing.md"), /Only the value of a figure or a date stays: the words with it are translated, .*"entrega en seis semanas desde el 3 de marzo"/);
+  for (const file of ["sources.md", "cli-inputs.md"]) assert.match(await skill(`brain-ingest/references/${file}`), /\*\*`digest`\*\*.*the values of the figures and dates (?:exactly )?as stated/, file);
+  assert.match(await skill("brain-catch-up/references/schedule-test.md"), /The sentences, all three, are in the language you answer in/);
+});
+
 test("text that repeats what the user took out is left out, where a forgetting and an ingest of given text read it (CC-729)", async () => {
   const [forget, sources] = await Promise.all([skill("brain-apply/references/forget.md"), skill("brain-ingest/references/sources.md")]);
   const heading = "text that repeats something the user took out";
