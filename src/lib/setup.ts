@@ -1,17 +1,19 @@
 import { execFile } from "node:child_process";
 import { readdir, readFile, realpath, stat } from "node:fs/promises";
-import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 
+import { pathsSent, type BackupFacts } from "./backup.ts";
 import { isRecord } from "./input.ts";
 import { databaseId, MODULES, missingFor, modulesOf, TASKS_FACTORY } from "./modules.ts";
 import type { ParsedLogLine } from "./log.ts";
+import { readMyRules } from "./my-rules.ts";
 import type { Note } from "./notes.ts";
 import { slugify } from "./paths.ts";
 import { scheduledBrains } from "./schedule.ts";
 import { expandPath, workTreeTop } from "./repos.ts";
-import { logLinesOf } from "./runs.ts";
+import type { LogRead } from "./runs.ts";
+import { broughtOf, broughtSources, loadingOf, mapParts, readingsOf, stepsOf, type Brought, type FirstValueReading, type Loading, type MapPart, type SetupChecks, type SetupStep, type StepName } from "./setup-steps.ts";
 import { ADDRESSES } from "../text/words.ts";
 import { setupTexts } from "../text/setup.ts";
 
@@ -19,21 +21,8 @@ const exec = promisify(execFile);
 
 const RULES_END = "<!-- ultimate-brain:rules:end -->";
 const CORE_DATABASES = ["areas", "projects", "meetings", "people", "inbox"];
-const RECORDED = ["notion-mcp", "minutes-prompt", "brain-assistant", "seeding", "first-value", "schedule", "notion-token"] as const;
-const ORDER = [
-  "git_identity", "remote", "drop_folder", "language", "notion-mcp", "databases",
-  "minutes-prompt", "brain-assistant", "owner_person", "seeding", "first-value", "schedule",
-] as const satisfies ReadonlyArray<keyof typeof setupTexts.all.en.next>;
+const RECORDED = ["notion-mcp", "minutes-prompt", "brain-assistant", "seeding", "first-value", "schedule", "notion-token", "map", "map-shown", "backup", "project", "answer"] as const;
 const FIRST_VALUE_CHECKS = ["tasks", "report", "organised", "answer"] as const;
-
-export interface SetupChecks {
-  git_identity: boolean;
-  remote: boolean;
-  databases: boolean;
-  drop_folder: boolean;
-  language: boolean;
-  owner_person: boolean;
-}
 
 export type FirstValueOutcome = "pass" | "fail" | "unsuitable" | "skip" | null;
 
@@ -48,9 +37,13 @@ export interface SetupStatus {
   recorded: Record<(typeof RECORDED)[number], string | null>;
   first_value: FirstValue | null;
   template_version: string | null;
+  steps: SetupStep[];
   required: { done: number; total: number };
-  next: string | null;
+  next: StepName | null;
   finished: boolean;
+  loading: Loading;
+  map: MapPart[];
+  brought: Brought[];
   report: SetupReportAnswer;
   drop_folder: DropFolderProposal;
 }
@@ -69,7 +62,18 @@ export interface DropFolderProposal {
 
 const DEFAULT_DROP_FOLDER = "brain-dropbox";
 
-export async function setupStatus(root: string, config: Record<string, unknown>, notes: readonly Note[], home?: string, env: NodeJS.ProcessEnv = {}, folder: { directory: boolean } | null = null): Promise<SetupStatus> {
+export interface SetupContext {
+  root: string;
+  config: Record<string, unknown>;
+  notes: readonly Note[];
+  log: LogRead;
+  backup: BackupFacts | null;
+  home: string;
+  env: NodeJS.ProcessEnv;
+  folder: { directory: boolean } | null;
+}
+
+export async function setupStatus({ root, config, notes, log, backup, home, env, folder }: SetupContext): Promise<SetupStatus> {
   const rules = await myRules(root);
   const checks: SetupChecks = {
     git_identity: (await gitValue(root, ["config", "--get", "user.name"])) !== "" && (await gitValue(root, ["config", "--get", "user.email"])) !== "",
@@ -77,10 +81,10 @@ export async function setupStatus(root: string, config: Record<string, unknown>,
     databases: databasesConnected(config),
     drop_folder: folder?.directory === true,
     language: rules.some((line) => line.startsWith(ADDRESSES.language)),
-    owner_person: ownerPerson(config, notes),
+    owner_person: ownerPerson(config, notes) !== null,
   };
 
-  const lines = await logLinesOf(root, "setup");
+  const lines = setupLines(log.afterUnreadable);
   const latest = new Map<string, (typeof lines)[number]>();
   for (const line of lines) if (line.pairs.step !== undefined) latest.set(line.pairs.step, line);
   const firstValueLine = latest.get("first-value");
@@ -93,11 +97,10 @@ export async function setupStatus(root: string, config: Record<string, unknown>,
     if (step === "schedule" && line.pairs.reason === "schedule-unsupported") return [step, null];
     return [step, line.pairs.result === "done" || line.pairs.result === "declined" ? line.timestamp : null];
   })) as SetupStatus["recorded"];
-  const taken = stepsTaken(latest.get("prerequisites")?.pairs);
-
-  const doneOf = (item: string): boolean => item in checks ? checks[item as keyof SetupChecks] : recorded[item as keyof SetupStatus["recorded"]] !== null;
-  const items = ORDER.filter((item) => taken[item as keyof typeof taken] !== false);
-  const required = [...Object.keys(checks), "notion-mcp", ...(["minutes-prompt", "brain-assistant"] as const).filter((step) => taken[step])];
+  const readings = readingsOf(lines, (pairs) => firstValueReading(pairs, tasksOff));
+  const steps = stepsOf(checks, readings);
+  const finished = setupFinished(config, log, notes);
+  const sources = finished ? [] : broughtSources(log.lines, notes);
 
   const notion = isRecord(config.notion) ? config.notion : {};
   return {
@@ -105,39 +108,34 @@ export async function setupStatus(root: string, config: Record<string, unknown>,
     recorded,
     first_value: firstValue,
     template_version: typeof notion.template_version === "string" ? notion.template_version : null,
-    required: { done: required.filter(doneOf).length, total: required.length },
-    next: items.find((item) => !doneOf(item)) ?? null,
-    finished: finishedBy(lines, config, checks.owner_person),
-    report: reportAnswer(latest.get("finished")?.pairs.report),
-    drop_folder: await dropFolderProposal(root, home ?? homedir(), env),
+    steps,
+    required: { done: steps.filter(({ done }) => done).length, total: steps.length },
+    next: finished ? null : steps.find(({ done }) => !done)?.step ?? null,
+    finished,
+    loading: loadingOf(finished, steps, checks, readings, backup),
+    map: readings.get("map")?.done === true ? mapParts(notes, ownerPerson(config, notes), await readMyRules(root)) : [],
+    brought: sources.length === 0 ? [] : broughtOf(sources, await pathsSent(root, backup?.upstream ?? null), log.afterUnreadable),
+    report: reportAnswer(setupLines(log.lines).filter((line) => line.pairs.step === "finished").at(-1)?.pairs.report),
+    drop_folder: await dropFolderProposal(root, home, env),
   };
 }
 
-export function setupFinished(config: Record<string, unknown>, lines: readonly ParsedLogLine[], notes: readonly Note[]): boolean {
-  return finishedBy(lines, config, ownerPerson(config, notes));
+const setupLines = (lines: readonly ParsedLogLine[]): ParsedLogLine[] => lines.filter((line) => line.op === "setup");
+
+export function setupFinished(config: Record<string, unknown>, log: LogRead, notes: readonly Note[]): boolean {
+  const lines = setupLines(log.lines);
+  return lines.some((line) => line.pairs.step === "finished")
+    || (lines.length === 0 && log.unreadable.length === 0 && databasesConnected(config) && ownerPerson(config, notes) !== null);
 }
 
 function reportAnswer(value: string | undefined): SetupReportAnswer {
   return value !== undefined && REPORT_ANSWERS.includes(value) ? value as SetupReportAnswer : null;
 }
 
-function finishedBy(lines: readonly ParsedLogLine[], config: Record<string, unknown>, hasOwnerPerson: boolean): boolean {
-  return lines.some((line) => line.pairs.step === "finished") || (lines.length === 0 && databasesConnected(config) && hasOwnerPerson);
-}
-
-export function stepsTaken(pairs: Readonly<Record<string, string>> | undefined): { "minutes-prompt": boolean; "brain-assistant": boolean } {
-  if (pairs?.credits === undefined) {
-    const notionAi = pairs?.notion_ai !== "no";
-    return { "minutes-prompt": notionAi, "brain-assistant": notionAi };
-  }
-  return { "minutes-prompt": (pairs.meetings ?? "").split(",").map((entry) => entry.trim()).includes("notion-ai"), "brain-assistant": pairs.credits === "yes" };
-}
-
 export function setupLine(setup: SetupStatus): string | null {
   if (setup.finished) return null;
   const said = setupTexts();
-  const next = ORDER.find((item) => item === setup.next);
-  return said.line(setup.required.done, setup.required.total, next === undefined ? undefined : said.next[next]);
+  return said.line(setup.required.done, setup.required.total, setup.next === null ? undefined : said.next[setup.next]);
 }
 
 function firstValueOf(at: string, pairs: Readonly<Record<string, string>>): FirstValue {
@@ -148,6 +146,11 @@ function firstValueOf(at: string, pairs: Readonly<Record<string, string>>): Firs
     return "fail";
   };
   return { at, tasks: outcome("tasks"), report: outcome("report"), organised: outcome("organised"), answer: outcome("answer") };
+}
+
+function firstValueReading(pairs: Readonly<Record<string, string>>, tasksOff: boolean): FirstValueReading {
+  if (pairs.result === "done" && firstValuePasses(firstValueOf("", pairs), tasksOff)) return "passed";
+  return pairs.answer === "pass" ? "answered" : "unresolved";
 }
 
 function firstValuePasses(firstValue: FirstValue, tasksOff: boolean): boolean {
@@ -175,9 +178,9 @@ function databasesConnected(config: Record<string, unknown>): boolean {
   return MODULES.every((module) => !on[module] || missingFor(config, module).every((piece) => piece === TASKS_FACTORY));
 }
 
-function ownerPerson(config: Record<string, unknown>, notes: readonly Note[]): boolean {
+function ownerPerson(config: Record<string, unknown>, notes: readonly Note[]): string | null {
   const person = isRecord(config.owner) ? config.owner.person : undefined;
-  return typeof person === "string" && person !== "" && notes.some((note) => note.id === person && note.type === "person");
+  return typeof person === "string" && notes.some((note) => note.id === person && note.type === "person") ? person : null;
 }
 
 async function myRules(root: string): Promise<string[]> {

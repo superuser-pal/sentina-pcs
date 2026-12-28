@@ -250,7 +250,7 @@ function relationTarget(note: Note, type: string, byId: ReadonlyMap<string, Note
   return undefined;
 }
 
-function belongsToArea(area: Note, byId: ReadonlyMap<string, Note>): (note: Note) => boolean {
+export function belongsToArea(area: Note, byId: ReadonlyMap<string, Note>): (note: Note) => boolean {
   return (note) => note.attributes.area === area.id
     || list(note.attributes.projects).some((id) => typeof id === "string" && byId.get(id)?.attributes.area === area.id);
 }

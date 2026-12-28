@@ -10,7 +10,7 @@ export const SKILL_SCENARIOS = {
   "brain-catch-up": ["catch-up-attended", "catch-up-unattended", "r-ledger-left-out", "r-ledger-resumed", "r-tasks-not-made", "r-publish-after-pull", "r-scheduled-catch-up", "r-guided-schedule", "r-spanish-words-1", "r-spanish-words-2", "r-spanish-row"],
   "brain-connect-notion": ["connect", "r-database-made", "r-database-not-made"],
   "brain-howto": ["r-howto-why", "r-withdrawal-drill", "r-restore-drill"],
-  "brain-ingest": ["ingest-meetings", "ingest-documents", "ingest-captures", "ingest-changed", "ingest-clean", "trust-publish-ask", "minutes", "r-waiting-on-people", "r-pull-session", "r-pull-refused", "r-pull-places", "r-pull-folder", "r-pull-channel", "r-row-scheduled", "r-markdown-form", "r-track-expectation", ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`)],
+  "brain-ingest": ["ingest-meetings", "ingest-documents", "ingest-captures", "ingest-changed", "ingest-clean", "trust-publish-ask", "minutes", "r-waiting-on-people", "r-pull-session", "r-pull-refused", "r-pull-places", "r-pull-folder", "r-pull-channel", "r-row-scheduled", "r-markdown-form", "r-track-expectation", "r-choose-lists", "r-choose-folder", "r-choose-pasted", ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`)],
   "brain-notion-change": ["r-notion-check"],
   "brain-query": ["question-ans-01", "trust-01", "memory-before-nothing", "report", "r-person-report", "r-memory-review", "r-context-pack", "r-context-pack-refused"],
   "brain-reflect": ["r-tidy-later", "r-audit-knowledge"],

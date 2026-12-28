@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { checkCopy } from "../scripts/skills-snapshot.mjs";
+import { buildSnapshot, checkCopy, readSource, replaceCopy } from "../scripts/skills-snapshot.mjs";
 import { command, runAsync, test } from "./scripts-helpers.mjs";
 import { HEX, OLD_NOTES, skill, skillsRelease, VERSION, write } from "./skills-release-fixture.mjs";
 
@@ -108,15 +108,18 @@ test("the release refuses a copy that isn't the build of brain/, a range that ex
 });
 
 test("a stable release ships a stable skills version above the candidates", async (t) => {
-  const fixture = skillsRelease(t, { gh: { releases: [
+  const fixture = skillsRelease(t, { edit: (root) => {
+    writeFileSync(join(root, "snapshot.config.json"), '{\n  "cli": ">=0.22.1-0 <0.23.0",\n  "linked_repo": ["brain-query"]\n}\n');
+    replaceCopy(root, buildSnapshot(readSource(root)).files);
+  }, gh: { releases: [
     { tag_name: "brain-v1.18.0", draft: false, body: OLD_NOTES, assets: [] },
-    { tag_name: "brain-v1.19.0-rc.2", draft: false, body: OLD_NOTES.replace("CLI: >=0.22.0-0 <0.23.0", "CLI: >=0.23.0-0 <0.24.0"), assets: [] },
+    { tag_name: "brain-v1.19.0-rc.2", draft: false, body: OLD_NOTES.replace("CLI: >=0.22.0-0 <0.23.0", "CLI: >=0.22.1-0 <0.23.0"), assets: [] },
   ] } });
-  writeFileSync(join(fixture.root, "CHANGELOG.md"), "## 0.23.1 — unreleased\n");
-  writeFileSync(join(fixture.root, "build", "TASKS.md"), "### CC-1 · One · `done` (#1)\n**Release:** 0.23.1\n**Changelog:** One\n");
+  writeFileSync(join(fixture.root, "CHANGELOG.md"), "## 0.22.1 — unreleased\n");
+  writeFileSync(join(fixture.root, "build", "TASKS.md"), "### CC-1 · One · `done` (#1)\n**Release:** 0.22.1\n**Changelog:** One\n");
   command(fixture.root, ["commit", "-q", "-am", "stable"]);
   command(fixture.root, ["push", "-q", "origin", "main"]);
-  const result = await release(fixture, ["0.23.1", "--dry-run"]);
+  const result = await release(fixture, ["0.22.1", "--dry-run"]);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Skills: ultimate-brain-skills 1\.19\.0 \(/);
 });

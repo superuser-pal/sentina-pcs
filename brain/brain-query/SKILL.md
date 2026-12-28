@@ -9,7 +9,7 @@ Find the notes that answer the question, read them through the CLI, and answer b
 
 ## Where the brain is
 
-If `brain` is not found (`command not found`), install it with `npm install -g ultimate-brain`, then retry.
+If `brain` isn't found, do as the brain's `AGENTS.md` says, then retry; in a linked folder, say to ask in the brain's folder.
 
 - **In the brain repo:** run `brain <command> --brain . --json`.
 - **In a linked repo** (it has a `.brain` file and an "Ultimate Brain" block in AGENTS.md): run `brain <command> --json` without `--brain`. The CLI finds the brain through `BRAIN_DIR` or `~/.config/ultimate-brain/config.json`, and reads `.brain` in the current folder to favour that repo's project.
