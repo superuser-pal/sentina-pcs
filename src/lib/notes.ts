@@ -1,7 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { readFrontmatter, type Frontmatter } from "./frontmatter.ts";
+import { readFiles } from "./read-files.ts";
 
 export const NOTE_FOLDERS = [
   "areas",
@@ -50,23 +51,14 @@ export async function scanNotes(root: string): Promise<ScanResult> {
   paths.sort(compareCodePoints);
 
   const notes: Note[] = [];
-  for (const path of paths) {
-    const parsed = readNote(root, path);
+  for (const [index, read] of (await readFiles(paths.map((path) => join(root, path)))).entries()) {
+    const path = paths[index]!;
+    const parsed = "error" in read ? { path, code: "UNREADABLE" as const, message: read.error } : parseNote(path, read.text);
     if ("code" in parsed) problems.push(parsed);
     else notes.push(parsed);
   }
   problems.sort((a, b) => compareCodePoints(a.path, b.path));
   return { notes, problems };
-}
-
-function readNote(root: string, path: string): Note | ScanProblem {
-  let source: string;
-  try {
-    source = readFileSync(join(root, path), "utf8");
-  } catch (error) {
-    return { path, code: "UNREADABLE", message: error instanceof Error ? error.message : String(error) };
-  }
-  return parseNote(path, source);
 }
 
 export function parseNote(path: string, source: string): Note | ScanProblem {
