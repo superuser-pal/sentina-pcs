@@ -1008,7 +1008,7 @@ Your agent opens a session with what needs you, at most three lines, most urgent
 
 **When the brain isn't sure Notion got a change,** it reads the page before sending it again: what arrived is recorded, what didn't is sent at the next publish, and a field you changed in Notion since is kept and asked about. For a task it can't tell apart, for example one you renamed, it asks: "Is "Deck for Ana" the task I made from the Acme meeting?", and makes nothing until you answer.
 
-**"Notion stopped accepting the brain's token"** or **"Your Notion token isn't saved on this computer":** the brain reads and writes Notion through your agent until you run `brain notion token set` in a terminal of your own.
+**"Notion stopped accepting the brain's token"** or **"Your Notion token isn't saved on this computer":** the brain reads and writes Notion through your agent until you run `brain notion token set` in a terminal of your own, in your brain's folder.
 
 **Report a problem.** When Ultimate Brain itself goes wrong, say "report this problem". Your agent writes a short report of versions, settings, counts and error codes, with no names and nothing from your notes, and shows it to you whole. It is sent only after your yes, as a public issue under your GitHub name. If something private is still in it, there is nothing to send: your agent says which lines, and stops.
 
@@ -1037,7 +1037,7 @@ Your agent knows how your work is organised from the start of every session. You
 
 **To uninstall,** in this order. Your brain's folder stays, with everything in it, unless you delete it yourself:
 1. If you had a schedule, run `brain schedule remove --here` in your brain's folder. It also deletes the saved sign-in.
-2. If you saved a Notion token, run `brain notion token remove`.
+2. If you saved a Notion token, run `brain notion token remove`, in the same folder.
 3. Take the tools out with the line for your computer:
 
 On a Mac:
@@ -1051,6 +1051,8 @@ On Windows, in PowerShell:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Uninstall
 ```
+
+Installed with npm? Run `npm uninstall -g ultimate-brain` instead. Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
 
 4. Read what it says at the end. It names what is left outside its folder: a small folder of the GitHub tool, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
 5. Do you want to go on saving in the folder with Git? Delete the file `.git/hooks/pre-commit` in it, unless you wrote it yourself. It is the check that runs at each save, and without the tools it stops every one.

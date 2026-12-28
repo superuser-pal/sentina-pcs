@@ -167,6 +167,21 @@ test("a text setting has its form for Windows PowerShell 5.1 (CC-611)", () => {
   assert.match(ids, /\*\*In PowerShell,\*\* write every value as .*"A setting from PowerShell"/);
 });
 
+test("the way out of an npm install, and the folder a token command needs, are in the guides of both languages", () => {
+  const guides = { en: read("brain/brain-howto/references/guide.md"), es: read("brain/brain-howto/references/es/guide.md") };
+  const uninstalling = [between(guides.en, "**To uninstall,**", "What else is left"), between(guides.es, "**Para desinstalar,**", "Lo demás que queda"), between(read("docs/setup.md"), "## Uninstalling", "**Everything that was outside")];
+  for (const text of uninstalling) assert.match(text, /npm\?\*{0,2} .*`npm uninstall -g ultimate-brain`/);
+  for (const path of ["docs/setup.md", "brain/brain-howto/references/guide.md", "brain/brain-howto/references/everyday-guide.md", "brain/brain-howto/references/es/guide.md", "brain/brain-howto/references/es/everyday-guide.md"]) {
+    const bare = read(path).split("\n").filter((line) => /`brain notion token (?:set|remove)`/.test(line) && !/your brain's folder|the same folder|la carpeta de tu cerebro|la misma carpeta/.test(line) && !(path === "docs/setup.md" && line.startsWith("| ")));
+    assert.deepEqual(bare, [], path);
+  }
+});
+
+test("the guide says which steps are asked about, as setup does them", () => {
+  assert.match(STEPS["SKILL.md"], /With the map not agreed yet, start step 2 at once/);
+  assert.match(read("docs/setup.md"), /The second, your map, starts with your first message\. Before each of the other four, your agent says about how long it takes and asks whether to go on\./);
+});
+
 test("the private copy is asked about once, whichever text comes first (spec/setup.md §19.4)", () => {
   assert.match(STEPS["SKILL.md"], /^- \*\*`private-copy`:\*\* "Next: a private copy, .* Shall we\?"$/m);
   assert.match(STEPS["private-copy.md"], /A yes to SKILL\.md's "Next: a private copy" line, or asking for the copy themselves, is already the yes: say this without "Shall we\?" and go straight on to part 2\./);

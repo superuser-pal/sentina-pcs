@@ -37,9 +37,9 @@ You need: **Node 22.6 or later**, **Git**, **the GitHub CLI (`gh`)**, **Python w
 |---|---|---|
 | Business or Enterprise | [Notion Notetaker](https://www.notion.com/help/ai-meeting-notes) (Notion's new name for AI Meeting Notes) and the minutes prompt, or any other tool | Yes: an agent you own runs on the [Select credits](https://www.notion.com/help/how-ai-credits-work-for-custom-agents) included in your seat each month. When they run out, it pauses until they reset |
 | Notion Business bought in the phone app | The same, if your subscription [includes Notion AI](https://www.notion.com/help/ai-meeting-notes); or any other tool | Not known: it [includes monthly credits](https://www.notion.com/help/upgrade-or-downgrade-your-plan), but Notion's pages don't say whether you can make the agent |
-| Free (one person: [5,000 blocks in its lifetime](https://developers.notion.com/reference/workspace-block-limits)) or Plus | Any other tool, pasting, or transcript files: your agent writes the minutes | No, the agent [needs Business or Enterprise](https://www.notion.com/help/custom-agents): ask Claude Code or Codex for the same skills |
+| Free (one person, in a workspace made since 23 November 2026: [5,000 blocks in its lifetime](https://developers.notion.com/reference/workspace-block-limits)) or Plus | Any other tool, pasting, or transcript files: your agent writes the minutes | No, the agent [needs Business or Enterprise](https://www.notion.com/help/custom-agents): ask Claude Code or Codex for the same skills |
 
-Notion Brain Assistant is a Custom Agent: you make it in Notion on a computer. Whether it answers and its buttons work on a phone isn't checked yet, and Notion's pages disagree. [More on each plan](docs/setup.md#without-notion-ai). Meetings from another notetaker or pasted: [docs/meetings-from-other-tools.md](docs/meetings-from-other-tools.md).
+Notion Brain Assistant is a Custom Agent: you make it in Notion on a computer. It answers on a phone too, as seen on 2026-12-28 in one workspace; whether its buttons work there isn't known yet. [More on each plan](docs/setup.md#without-notion-ai). Meetings from another notetaker or pasted: [docs/meetings-from-other-tools.md](docs/meetings-from-other-tools.md).
 
 #### On a Mac
 

@@ -1008,7 +1008,7 @@ Tu agente empieza cada sesión con lo que te necesita, en tres líneas como much
 
 **Cuando el cerebro no sabe si un cambio llegó a Notion,** lee la página antes de enviarlo otra vez: lo que llegó se registra, lo que no llegó se envía la próxima vez que se publique, y una propiedad que tú cambiaste en Notion después se conserva y se te pregunta. Si no puede distinguir una tarea, por ejemplo porque le cambiaste el nombre, pregunta: «¿Es “Presentación para Ana” la tarea que creé a partir de la reunión de Acme?», y no crea nada hasta que respondas.
 
-**«Notion ya no acepta el token del cerebro»** o **«Tu token de Notion no está guardado en tu equipo»:** el cerebro lee y escribe en Notion a través de tu agente hasta que ejecutes `brain notion token set` en una terminal tuya.
+**«Notion ya no acepta el token del cerebro»** o **«Tu token de Notion no está guardado en tu equipo»:** el cerebro lee y escribe en Notion a través de tu agente hasta que ejecutes `brain notion token set` en una terminal tuya, en la carpeta de tu cerebro.
 
 **Reporta un problema.** Cuando falle el propio Ultimate Brain, di «reporta este problema». Tu agente escribe un reporte corto con versiones, ajustes, recuentos y códigos de error, sin nombres y sin nada de tus notas, y te lo enseña entero. Solo se envía si dices que sí, como una incidencia pública con tu nombre de GitHub. Si todavía contiene algo privado, no hay nada que enviar: tu agente dice en qué líneas está, y se detiene.
 
@@ -1037,7 +1037,7 @@ Tu agente sabe cómo está organizado tu trabajo desde que empieza cada sesión.
 
 **Para desinstalar,** en este orden. La carpeta de tu cerebro se queda, con todo lo que tiene, si no la borras tú:
 1. Si tenías un horario, ejecuta `brain schedule remove --here` en la carpeta de tu cerebro. También borra el inicio de sesión guardado.
-2. Si guardaste un token de Notion, ejecuta `brain notion token remove`.
+2. Si guardaste un token de Notion, ejecuta `brain notion token remove`, en la misma carpeta.
 3. Quita las herramientas con la línea de tu equipo:
 
 En un Mac:
@@ -1051,6 +1051,8 @@ En Windows, en PowerShell:
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Uninstall
 ```
+
+¿Lo instalaste con npm? Ejecuta en su lugar `npm uninstall -g ultimate-brain`. Node, Git, `gh`, Python y MarkItDown se quedan: los instalaste tú.
 
 4. Lee lo que dice al final. Nombra lo que queda fuera de su carpeta: una carpeta pequeña de la herramienta de GitHub, y la línea de tu inicio de sesión de GitHub en los ajustes de Git, con el comando que la quita.
 5. ¿Quieres seguir guardando en la carpeta con Git? Borra en ella el archivo `.git/hooks/pre-commit`, salvo que lo hayas escrito tú. Es la revisión que se ejecuta en cada guardado, y sin las herramientas los detiene todos.

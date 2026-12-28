@@ -102,7 +102,7 @@ Nothing is lost: when you try again, it goes on from where it was. Your agent sh
 
 ## The six steps
 
-In the new chat your agent takes you from your work to an answer you use. The install was the first step. Before each of the others, your agent says about how long it takes and asks whether to go on.
+In the new chat your agent takes you from your work to an answer you use. The install was the first step. The second, your map, starts with your first message. Before each of the other four, your agent says about how long it takes and asks whether to go on.
 
 | Step | What you do | What you get, and why it comes here |
 |---|---|---|
@@ -235,9 +235,9 @@ It checks the token with Notion before it saves it, so a wrong one never replace
 **If your agent already uses Notion with a token.** Some people connected their agent through Notion's local connection with an integration token of their own. Setup offers once to give the brain that same token: run the command above and paste it. It then suggests Notion's hosted connection for your agent's own work, since Notion no longer supports the local one. Switching is up to you. To switch in Claude Code, `claude mcp list` shows the local connection's name, and `claude mcp remove` with that name removes it. In Codex, delete its `[mcp_servers.…]` lines from `~/.codex/config.toml`. Then add the hosted one as [Your agent can't reach Notion](#your-agent-cant-reach-notion-notion-unreachable) says.
 
 **Later.**
-- **A token that stopped working:** your agent says "Notion stopped accepting the brain's token". Until you fix it, the brain reads and writes Notion through your agent and says so, and the refused token isn't sent again. In Notion, make a new secret for your integration, then run `brain notion token set` again and paste it.
-- **Another computer:** "Your Notion token isn't saved on this computer" means the brain expects one there. Run `brain notion token set` on that computer. Until then, your agent does the work there.
-- **To take it away:** `brain notion token remove`. Your agent then reads and writes Notion for the brain again, on every computer. To stop the integration too, remove it from your brain's top page in Notion.
+- **A token that stopped working:** your agent says "Notion stopped accepting the brain's token". Until you fix it, the brain reads and writes Notion through your agent and says so, and the refused token isn't sent again. In Notion, make a new secret for your integration, then run `brain notion token set` again in your brain's folder and paste it.
+- **Another computer:** "Your Notion token isn't saved on this computer" means the brain expects one there. Run `brain notion token set` on that computer, in your brain's folder. Until then, your agent does the work there.
+- **To take it away:** `brain notion token remove`, in your brain's folder. Your agent then reads and writes Notion for the brain again, on every computer. To stop the integration too, remove it from your brain's top page in Notion.
 
 ## When something goes wrong
 
@@ -907,7 +907,7 @@ Your backup holds your notes, your settings, your rules and the times of your sc
    - **Sign in to GitHub** when your agent gives you a page and a code. It is the account that has your private copy.
    - **Say which one is your brain** when your agent lists your private copies.
    - At the end you see "Your brain is ready on this computer." Open a new chat in the same folder.
-3. Connect your agent to Notion and to your apps again, as at setup. If you used [your Notion token](#your-notion-token-for-the-workspaces-owner), run `brain notion token set` here too. Make the drop folder your rules name, if you use one.
+3. Connect your agent to Notion and to your apps again, as at setup. If you used [your Notion token](#your-notion-token-for-the-workspaces-owner), run `brain notion token set` here too, in your brain's folder. Make the drop folder your rules name, if you use one.
 4. **Leave the schedule off for now.** A copy of your brain never runs the schedule until you install it on that computer, even though the times came with it.
 5. **Catch up once in a session.** Before the brain makes a page in Notion, it looks for one with the note's Brain ID and links it. So a page the old computer made, even one whose answer was lost, is never made twice. Let 10 minutes pass after the old computer's last run first: Notion can take a few minutes to find a new page.
 6. **Then schedule it here:** `brain schedule install` sets the same times on this computer ([the settings](#the-settings), item 12). Set the scheduled sign-in again with **Keep it signed in**.
@@ -965,16 +965,15 @@ Since 0.17.0 Notion AI is optional (decision [0101](../decisions/0101-where-noti
 |---|---|---|
 | Business or Enterprise | [Notion Notetaker](https://www.notion.com/help/ai-meeting-notes) (Notion's new name for AI Meeting Notes) and the minutes prompt, or any other tool | Yes: an agent you own runs on the [Select credits](https://www.notion.com/help/how-ai-credits-work-for-custom-agents) included in your seat each month. When they run out, it pauses until they reset |
 | Notion Business bought in the phone app | The same, if your subscription [includes Notion AI](https://www.notion.com/help/ai-meeting-notes); or any other tool | Not known: it [includes monthly credits](https://www.notion.com/help/upgrade-or-downgrade-your-plan), but Notion's pages don't say whether you can make the agent |
-| Free (one person: [5,000 blocks in its lifetime](https://developers.notion.com/reference/workspace-block-limits)) or Plus | Any other tool, pasting, or transcript files: your agent writes the minutes | No, the agent [needs Business or Enterprise](https://www.notion.com/help/custom-agents): ask Claude Code or Codex for the same skills |
+| Free (one person, in a workspace made since 23 November 2026: [5,000 blocks in its lifetime](https://developers.notion.com/reference/workspace-block-limits)) or Plus | Any other tool, pasting, or transcript files: your agent writes the minutes | No, the agent [needs Business or Enterprise](https://www.notion.com/help/custom-agents): ask Claude Code or Codex for the same skills |
 
 Each cell comes from the Notion page it links, read on 2026-12-27.
 
 **Credits.** Each Business member gets [1,500 Standard and 500 Select credits a month](https://www.notion.com/help/standard-select-and-notion-credits-eligible-features); an Enterprise contract sets its own amounts. They reset each month and don't roll over. Notion Brain Assistant uses its owner's Select credits, so your workspace doesn't have to buy any. An owner can buy [Notion credits](https://www.notion.com/help/buy-and-track-notion-credits-for-custom-agents) and set a limit, so that work goes on after the included ones run out. An agent made before 2 November 2026 still uses [the workspace's shared credits](https://www.notion.com/help/how-ai-credits-work-for-custom-agents): open the agent, then **Credits**, to see its **Credit source**. Plans and prices: [Notion's pricing](https://www.notion.com/pricing).
 
-**Not known yet.** Notion's pages disagree on both, so don't choose a plan for them:
+**On a phone,** Notion Brain Assistant answers: on 2026-12-28 it answered a question asked from a phone, in one workspace. Whether its buttons work there isn't known yet, and Notion's pages disagree: one says to [use Custom Agents on desktop or web](https://www.notion.com/help/custom-agents), and another says you can [chat with them in the phone app](https://www.notion.com/help/mobile-custom-agents). Making the agent and changing its settings needs a computer.
 
-- **On a phone:** whether Notion Brain Assistant answers there, and whether its buttons work. One Notion page says to [use Custom Agents on desktop or web](https://www.notion.com/help/custom-agents), and another says you can [chat with them in the phone app](https://www.notion.com/help/mobile-custom-agents). Making the agent and changing its settings needs a computer.
-- **Notion Notetaker on Free and Plus:** its [help page](https://www.notion.com/help/ai-meeting-notes) asks for Business or Enterprise, and the [pricing page](https://www.notion.com/pricing) ticks it on every plan.
+**Not known yet: Notion Notetaker on Free and Plus.** Don't choose a plan for it: its [help page](https://www.notion.com/help/ai-meeting-notes) asks for Business or Enterprise, and the [pricing page](https://www.notion.com/pricing) ticks it on every plan.
 
 ### The Free plan's limit
 
@@ -1182,7 +1181,7 @@ brain config unset settings.unattended.max_usd
 
 **2. Only for a version before 0.22.0:**
 
-- On each computer where you saved your Notion token, run `brain notion token remove`. With more than one brain, add `--brain` and the brain's folder. On a Mac this deletes the Keychain item `Ultimate Brain: your Notion token`; on Windows, the Credential Manager entry `eu.ultimate-brain/notion-token/…` under Windows Credentials. The token is never shown or copied. The order of the computers doesn't matter: the command deletes this computer's item even after another computer removed the setting. Your agent then reads and writes Notion for the brain, as it did before 0.22.0.
+- On each computer where you saved your Notion token, run `brain notion token remove` in your brain's folder. On a Mac this deletes the Keychain item `Ultimate Brain: your Notion token`; on Windows, the Credential Manager entry `eu.ultimate-brain/notion-token/…` under Windows Credentials. The token is never shown or copied. The order of the computers doesn't matter: the command deletes this computer's item even after another computer removed the setting. Your agent then reads and writes Notion for the brain, as it did before 0.22.0.
 - Once, on one computer, run `brain config unset notion.properties`.
 
 **3. Only if your brain spoke Spanish: run `brain upgrade`, still with the version you have now.** It puts the check that runs at each save back into English. Each computer has its own copy, so run it on each one, after the change has reached it. If it says that uncommitted files conflict, do step 4 first, then this one.
@@ -1197,7 +1196,7 @@ Then go back as [above](#going-back-to-an-earlier-version): undo the upgrade com
 
 **Went back without step 3?** The check still works, in Spanish. To get the older version's own, [remove the check for keys](#removing-the-check-for-keys), then run `brain upgrade` with the older version.
 
-**Coming forward again later:** after `brain upgrade`, run `brain notion token set` in your own terminal on each computer that should use the token, and say "check my Notion space" so the agent records your space's fields again. For tasks for the brain, say "connect the brain to Notion" so it finds the Agent field again. To give a scheduled job its own model or the catch-up a ceiling again, say "schedule my brain". For replies in Spanish, ask your agent to speak Spanish again.
+**Coming forward again later:** after `brain upgrade`, run `brain notion token set` in your own terminal, in your brain's folder, on each computer that should use the token, and say "check my Notion space" so the agent records your space's fields again. For tasks for the brain, say "connect the brain to Notion" so it finds the Agent field again. To give a scheduled job its own model or the catch-up a ceiling again, say "schedule my brain". For replies in Spanish, ask your agent to speak Spanish again.
 
 ### Removing the check for keys
 
@@ -1226,7 +1225,7 @@ Your notes are plain text files. Keep your brain's folder and you keep everythin
 **In this order,** in a terminal of your own:
 
 1. **The schedule, if you had one,** so that no run starts while you remove the rest. In your brain's folder: `brain schedule remove --here`. It also deletes the saved sign-in.
-2. **Your Notion token, if you saved one:** `brain notion token remove`.
+2. **Your Notion token, if you saved one.** In your brain's folder too: `brain notion token remove`.
 3. **The tools,** with the line for your computer.
 
    On a Mac:

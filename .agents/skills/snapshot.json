@@ -177,23 +177,23 @@
         },
         {
           "path": "references/es/everyday-guide.md",
-          "sha256": "2445c14632bf0176e2f536b69beccc7e54f0c3b0b50effd35fd1c5db2cd9c0e1",
-          "bytes": 37802
+          "sha256": "355e0bf651decec0c9f5201ed64890ac68a8c5249dd806b2887a6ea194a1e11d",
+          "bytes": 37831
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "9fae2bd3752d87ab4c0f7837ebfe9aaff92affcea29dcc5e188d5699bc7f049a",
-          "bytes": 164966
+          "sha256": "8647681ec75ad3f865a023b95794f5f61d359852129ace20e4a0cdd8a9ca8614",
+          "bytes": 165165
         },
         {
           "path": "references/everyday-guide.md",
-          "sha256": "aa3c7079b7d2a9f59b86b4fec126c1c7d4340907c39d4b1c54c39fb0a7c5c43d",
-          "bytes": 32973
+          "sha256": "b77f1b43b6cd786fab8b2c20df56e8af4fb8a8a582c92074ff451d6380f57201",
+          "bytes": 32997
         },
         {
           "path": "references/guide.md",
-          "sha256": "6d67761a943c8db2ff19419649ff94d771ad01e5d6f5830f954862709bd4a64d",
-          "bytes": 142383
+          "sha256": "bf1daff411a5161cf6d85087b3a9bcefd4bba3357bcd0b445a10cbe6e4302762",
+          "bytes": 142569
         },
         {
           "path": "references/problem-report.md",
@@ -464,8 +464,8 @@
         },
         {
           "path": "references/es.md",
-          "sha256": "de23a0071e57b95b97c238de15a83c81fc120e72d9d08e07866b9426aea5491a",
-          "bytes": 34021
+          "sha256": "9aabeaa2d481fa4acdc81b7299c16ace4ebfc76e9a641587a3239ff5de763033",
+          "bytes": 34087
         },
         {
           "path": "references/map.md",
@@ -474,8 +474,8 @@
         },
         {
           "path": "references/notion-ai.md",
-          "sha256": "9ff77cfeffa282f1f7830cc49ef8230f0965b480886377a492193747c3ca9d71",
-          "bytes": 2750
+          "sha256": "ae0d2e7f6d36e8b64ac99ce9d6ffc825c5ff6be87940063c62ce299ceda86d93",
+          "bytes": 2808
         },
         {
           "path": "references/notion.md",
