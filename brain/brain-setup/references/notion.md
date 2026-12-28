@@ -6,9 +6,26 @@ The map is saved; now the user sees it. They make their own copy of the template
 
 ## 1. Their own space
 
-Say what they get, then one thing at a time. "Notion is where you'll see your brain: your map now, and what it learns later. You need a Notion account. The free plan works to start, and holds up to 5,000 blocks (its lines and paragraphs)." The rest on each plan, only when asked, is in `<product.path>/docs/setup.md`, "Without Notion AI".
+With the link, say what they get; then one thing at a time. "Notion is where you'll see your brain: your map now, and what it learns later. You need a Notion account. The free plan works to start, and holds up to 5,000 blocks (its lines and paragraphs)." The rest on each plan, only when asked, is in `<product.path>/docs/setup.md`, "Without Notion AI".
 
-1. **The template,** only when the space was never connected (no `connect` line done, `checks.databases` failing and no `template_version`): on a resume after the connection was lost, skip it, since a second duplicate makes two Brain Data pages. Read `<product.path>/notion/TEMPLATE.md` and give the user its link (the row **Link**; with `settings.language` `es`, the row **Link in Spanish**): "Open this link and choose Duplicate, at the top right: <link>. Notion makes your own copy. Tell me when you see it."
+**Look before you give the link.** The template is copied once: a second copy makes two Brain Data pages, and nothing in the log says that one was made. The first row that fits:
+
+| In this chat | Then |
+|---|---|
+| the space was connected before (a `connect` line done, `checks.databases` passing or a `template_version`) | no link: part 2 |
+| you have Notion tools, and a search for both names, **Brain Data** and **Datos del cerebro**, finds one or more | no link: part 2, item 3 |
+| the map was agreed in this chat | the link |
+| you have Notion tools, and the search finds none | ask "I'm in your Notion, and I don't see a copy of the template there. Did you already make one?" Yes: part 2, "Not found". No: the link |
+| you have no Notion tools | ask how far they got, below. 1: the link. 2: part 2. 3: part 2, "Back and still none" |
+
+```text
+How far did we get in Notion?
+1. I haven't started
+2. I made my copy of the template
+3. I made my copy, and I connected you too
+```
+
+1. **The template,** only on a row that gives the link. Read `<product.path>/notion/TEMPLATE.md` and give the user its link (the row **Link**; with `settings.language` `es`, the row **Link in Spanish**): "Open this link and choose Duplicate, at the top right: <link>. Notion makes your own copy. Tell me when you see it."
    - **`es`, and no row Link in Spanish:** give **Link**, and say: "The Spanish template isn't out in this version, so this one is in English. I still speak to you in Spanish; the names in Notion are in English and stay so."
    - `TEMPLATE.md` missing or without a link: say so, and give the checklist's text (`<product.path>/notion/CHECKLIST.md`), one part at a time in the chat, as for a user who prefers to build the space.
 
@@ -16,14 +33,21 @@ Say what they get, then one thing at a time. "Notion is where you'll see your br
 
 1. **This chat has Notion tools already:** skip to 3. Otherwise say "Now let me into your Notion, so I can put your map there." and give the steps for the agent and the way they use it (the app, or a terminal) from the brain-connect-notion skill, "Connect your agent to Notion", hosted way first. End with "Then come back here and say "done"."
 2. **On "done", and still no Notion tools here:** "Open a new chat in this same folder and write anything: I'll go on from here." Log nothing: it isn't checked until they are back. Back and still none: log `step=notion-mcp result=failed reason=notion-unreachable`, commit, and give the steps again, asking what they saw.
-3. **Check:** search for the page **Brain Data** (**Datos del cerebro** in a Spanish space).
-   - Found once: log `step=notion-mcp result=done`, commit `setup: notion`, and go on.
-   - Not found: log `result=failed reason=brain-data-not-found`, and say "I'm in your Notion, but I can't see your copy of the template. Is it in the same Notion account you signed in with? If it is still being made, wait until it opens and say "check again"."
-   - Found twice (an older space beside the new one): ask which one; the other stays untouched.
+3. **Check:** search for the page **Brain Data** or **Datos del cerebro**, both names.
+   - **Found once:** log `step=notion-mcp result=done`, commit `setup: notion`, and go on. When they didn't tell you in this chat that they made it, say which one it is, by its topmost page: "I found a copy of the template in your Notion, in "<top page>", so I'll use that one. If it isn't yours, tell me." It isn't theirs: the link (part 1).
+   - **Not found:** log `result=failed reason=brain-data-not-found`, and say "I'm in your Notion, but I can't see your copy of the template. Is it in the same Notion account you signed in with? If it is still being made, wait until it opens and say "check again"."
+   - **Found more than once:** the one whose databases `brain.json` already holds, unless the latest `connect` line says `database-missing`. Otherwise ask, and never pick one yourself. The others stay untouched.
+
+     ```text
+     I found more than one copy of the template in your Notion:
+     1. <top page>, made on <day>: <link>
+     2. <top page>, made on <day>: <link>
+     Which one shall I use? I won't touch the others.
+     ```
 
 ## 3. Store the databases
 
-Nothing to ask. Run the brain-connect-notion skill's procedure, steps 1 to 5, 7 and 8, with these differences: its step 0 (the usual modules are on), step 6 (the map said who they are) and step 6a (part 4) are skipped, and its report stays out of the chat. A space with no template version line leaves it unknown; that is not a failure.
+Nothing to ask. Run the brain-connect-notion skill's procedure, steps 1 to 5, 7 and 8, with these differences: in its step 1, part 2's item 3 says which copy; its step 0 (the usual modules are on), step 6 (the map said who they are) and step 6a (part 4) are skipped, and its report stays out of the chat. A space with no template version line leaves it unknown; that is not a failure.
 
 A database still missing: log `step=connect result=failed reason=database-missing`, and say "Your copy of the template isn't whole: I can't find <names>. Delete that copy in Notion and make a new one from the link."
 
