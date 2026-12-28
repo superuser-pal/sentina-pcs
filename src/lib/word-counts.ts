@@ -14,13 +14,12 @@ const LETTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
 const PLACE = new Uint8Array(128);
 for (const [index, letter] of [...LETTERS].entries()) PLACE[letter.charCodeAt(0)] = index + 1;
 
-const CJK = Symbol("Chinese, Japanese or Korean");
-const folds = new Map<string, string | typeof CJK>();
+const folds = new Map<string, string | null>();
 
-function foldOf(char: string): string | typeof CJK {
+function lettersOf(char: string): string | null {
   let fold = folds.get(char);
   if (fold === undefined) {
-    fold = hasCjk(char) ? CJK : char.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, " ");
+    fold = hasCjk(char) ? null : char.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, " ");
     folds.set(char, fold);
   }
   return fold;
@@ -29,10 +28,9 @@ function foldOf(char: string): string | typeof CJK {
 function plainLetters(text: string): string | null {
   let cjk = false;
   const plain = text.replace(NOT_ASCII, (char) => {
-    const fold = foldOf(char);
-    if (fold !== CJK) return fold;
-    cjk = true;
-    return "";
+    const letters = lettersOf(char);
+    if (letters === null) cjk = true;
+    return letters ?? "";
   });
   return cjk ? null : plain.toLowerCase();
 }
