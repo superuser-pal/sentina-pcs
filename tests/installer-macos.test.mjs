@@ -31,7 +31,7 @@ function pack(tool, files) {
   return { tool, system, ...packagePin(archive, "1.0.0") };
 }
 
-const HOOK = "#!/bin/sh\ncommand -v brain > /dev/null || exit 1\n[ ! -e \"$HOME/no-scan\" ] || exit 0\n! git diff --cached | grep -q AKIA\n";
+const HOOK = "#!/bin/sh\n: brain secrets scan\ncommand -v brain > /dev/null || exit 1\n[ ! -e \"$HOME/no-scan\" ] || exit 0\n! git diff --cached | grep -q AKIA\n";
 const BRAIN = `
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -48,8 +48,9 @@ if (asked === "init") {
 }
 if (asked === "upgrade") {
   if (existsSync(rest[0] + "/needs-you")) process.exit(3);
-  writeFileSync(rest[0] + "/.git/hooks/pre-commit", ${JSON.stringify(HOOK)});
-  appendFileSync(rest[0] + "/.git/upgraded-as", execFileSync("git", ["-C", rest[0], "config", "user.name"], { encoding: "utf8" }));
+  const hook = rest[0] + "/.git/hooks/pre-commit";
+  if (existsSync(rest[0] + "/.git") && !existsSync(hook)) { writeFileSync(hook, ${JSON.stringify(HOOK)}); chmodSync(hook, 0o755); }
+  if (existsSync(rest[0] + "/.git")) appendFileSync(rest[0] + "/.git/upgraded-as", execFileSync("git", ["-C", rest[0], "config", "user.name"], { encoding: "utf8" }));
 }
 if (asked === "log") appendFileSync(rest[rest.indexOf("--brain") + 1] + "/log.txt", rest.slice(1, 3).join(" ") + "\\n");
 if (asked === "status") console.log(JSON.stringify({ ok: readdirSync(rest[0]).includes("brain.json") }));
@@ -65,7 +66,7 @@ const GH = `case "$1 $2" in
   *) echo gh 1.0.0 ;;
 esac`;
 const standIns = process.platform !== "darwin" ? [] : [
-  pack("node", { "bin/node": NODE, "bin/npm": "mkdir node_modules" }),
+  pack("node", { "bin/node": NODE, "bin/npm": `if [ "$1" = pack ]; then echo "$2" >> "$HOME/packed" && cp "$HOME/older.tgz" older.tgz; else mkdir node_modules; fi` }),
   pack("git", { "bin/git": 'exec /usr/bin/git "$@"' }),
   pack("gh", { "bin/gh": GH }),
   pack("python", { "bin/python3": PYTHON }),
@@ -97,6 +98,7 @@ function account({ apple = true, brew = false, macos = "26.1" } = {}) {
   program(join(outside, "usr/bin/sw_vers"), `echo ${macos}`);
   program(join(outside, "usr/bin/xcode-select"), `[ "$1" = --install ] && touch "${outside}/window" && exit 0\n[ -e "${outside}/apple" ]`);
   program(join(outside, "usr/bin/git"), 'exec /usr/bin/git "$@"');
+  program(join(outside, "bin/launchctl"), `echo "$@" >> "${outside}/launchctl"`);
   if (apple) writeFileSync(join(outside, "apple"), "");
   if (brew) program(join(outside, "opt/homebrew/bin/brew"), `printf '#!/bin/sh\\necho gh 2.0.0\\n' > "${outside}/opt/homebrew/bin/$2"; chmod +x "${outside}/opt/homebrew/bin/$2"`);
   const env = { HOME: home, PATH: "/an-old-path:/usr/bin:/bin", TMPDIR: work, UB_INSTALL_OUTSIDE: outside, UB_INSTALL_SYSTEM: system, GIT_CONFIG_NOSYSTEM: "1" };
@@ -409,6 +411,103 @@ test("an update fetches the script of that version, installs it again and touche
   assert.match(updated.stdout, /Node: already here[\s\S]*brain 2\.0\.0: downloading/);
   assert.deepEqual(readdirSync(me.folder), before);
   assert.match(shown(install(me, join(me.root, "install.sh"), "--update", "9.0.0"))[0], /brain couldn't be installed: the download didn't finish/);
+});
+
+test("a brain cloned or copied by hand gets its check for keys from the first text too, and one that can't have it is never called ready (install.md §6.2)", () => {
+  const me = account();
+  const file = script();
+  onGithub(me, "ada/brain", { "brain.json": "{}" });
+  const copy = join(me.home, "github/ada/brain");
+  const hook = join(copy, ".git/hooks/pre-commit");
+  rmSync(hook, { force: true });
+  const again = () => install({ ...me, folder: copy }, file);
+  const repaired = again();
+  assert.equal(repaired.status, 0, repaired.stdout + repaired.stderr);
+  assert.equal(shown(repaired)[0], "Your brain is ready on this computer.");
+  assert.equal(readFileSync(hook, "utf8"), HOOK);
+  const upgrades = () => readFileSync(join(copy, ".git/upgraded-as"), "utf8").trim().split("\n").length;
+  assert.equal(upgrades(), 1);
+  assert.equal(again().status, 0);
+  assert.equal(upgrades(), 1, "a brain with its check is left as it is");
+
+  program(hook, "echo mine");
+  for (const from of [[], ["--from", "github"]]) {
+    const stopped = install({ ...me, folder: copy }, file, "--brain", copy, ...from);
+    assert.equal(stopped.status, 1, stopped.stdout);
+    assert.deepEqual(shown(stopped), ["Your brain is on this computer, but it isn't ready yet: the check that keeps secret keys out of it isn't on in this folder."]);
+    assert.match(stopped.stdout, /upgrade --brain .* only after a yes\..* When it is on, run: /);
+  }
+  program(hook, 'echo mine\nbrain secrets scan --brain "." || exit 1');
+  assert.equal(again().status, 0, "the user's own hook with the line counts");
+  mkdirSync(join(me.home, "hooks"));
+  renameSync(hook, join(me.home, "hooks/pre-commit"));
+  assert.equal(spawnSync("/usr/bin/git", ["-C", copy, "config", "core.hooksPath", join(me.home, "hooks")], { env: me.env }).status, 0);
+  assert.equal(again().status, 0, "and so does one in a folder of hooks");
+
+  const outsideGit = join(me.home, "plain");
+  mkdirSync(outsideGit);
+  writeFileSync(join(outsideGit, "brain.json"), "{}");
+  writeFileSync(join(me.home, ".gitconfig"), "[user]\n\tname = Ada Example\n\temail = ada@people.example\n");
+  const plain = install({ ...me, folder: outsideGit }, file);
+  assert.equal(plain.status, 1);
+  assert.match(shown(plain)[0], /isn't ready yet/);
+});
+
+test("uninstalling keeps every byte the user has in the two shell files (install.md §9)", () => {
+  const me = account();
+  const file = script();
+  const mine = Buffer.from([...Buffer.from("alias one=ls\n"), 0, 0xff, ...Buffer.from("odd\n\nalias two=ls\n")]);
+  writeFileSync(join(me.home, ".zshrc"), mine);
+  assert.equal(install(me, file, "--tools-only").status, 0);
+  assert.equal(install(me, file, "--tools-only").status, 0);
+  const added = readFileSync(join(me.home, ".zshrc"));
+  assert.deepEqual(added.subarray(0, mine.length), mine);
+  assert.equal(added.subarray(mine.length).toString().trimEnd().split("\n").length, 1, "one line, added once");
+  assert.equal(install(me, join(me.root, "install.sh"), "--uninstall").status, 0);
+  assert.deepEqual(readFileSync(join(me.home, ".zshrc")), mine);
+});
+
+test("uninstalling stops and removes the scheduled entry that starts our brain, and no other (install.md §9)", () => {
+  const me = account();
+  assert.equal(install(me, script(), "--tools-only").status, 0);
+  const agents = join(me.home, "Library/LaunchAgents");
+  mkdirSync(agents);
+  const entry = (label, ...starts) => writeFileSync(join(agents, `${label}.plist`), `<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0">\n<dict>\n  <key>Label</key>\n  <string>${label}</string>\n  <key>ProgramArguments</key>\n  <array>\n${starts.map((part) => `    <string>${part}</string>\n`).join("")}  </array>\n</dict>\n</plist>\n`);
+  entry("a.brain.run-due", join(me.root, "bin/brain"), "run-due");
+  entry("a.brain.by-npm", "/usr/local/bin/brain", "run-due");
+  entry("someone.else", "/bin/echo", join(me.root, "bin/brain"));
+  const gone = install(me, join(me.root, "install.sh"), "--uninstall");
+  assert.equal(shown(gone)[1], "This computer no longer does your brain's scheduled work, which used these tools.");
+  assert.deepEqual(readdirSync(agents).sort(), ["a.brain.by-npm.plist", "someone.else.plist"]);
+  assert.equal(readFileSync(join(me.outside, "launchctl"), "utf8"), `bootout gui/${process.getuid()}/a.brain.run-due\n`);
+});
+
+test("going back to a version from before the scripts takes that package from npm, and the next run comes forward again (install.md §8)", () => {
+  const me = account();
+  const file = script();
+  assert.equal(install(me, file).status, 0);
+  const older = join(me.home, "older/package");
+  mkdirSync(join(older, "bin"), { recursive: true });
+  writeFileSync(join(older, "package.json"), '{"type":"module"}');
+  writeFileSync(join(older, "bin/brain.js"), 'console.log("0.24.0");\n');
+  assert.equal(spawnSync("tar", ["-czf", join(me.home, "older.tgz"), "-C", join(me.home, "older"), "package"]).status, 0);
+  const version = () => spawnSync(join(me.root, "bin/brain"), ["--version"], { env: me.env, encoding: "utf8" }).stdout.trim();
+  const line = installLine("0.24.0", { ...me.env, BRAIN_INSTALL_SCRIPT: join(me.root, "install.sh") });
+  const back = spawnSync("/bin/sh", ["-c", line], { cwd: me.folder, env: me.env, encoding: "utf8" });
+  assert.equal(back.status, 0, back.stdout + back.stderr);
+  assert.deepEqual(shown(back), ["This computer has version 0.24.0 of your brain's program again."]);
+  assert.equal(readFileSync(join(me.home, "packed"), "utf8"), "ultimate-brain@0.24.0\n");
+  assert.equal(version(), "0.24.0");
+  assert.ok(!has(me.root, "downloads") && !has(me.root, "running"));
+  assert.match(shown(install(me, join(me.root, "install.sh"), "--update", "0.25.0-rc.1"))[0], /the download didn't finish/, "a candidate has its script");
+  assert.equal(install(me, join(me.root, "install.sh"), "--update", "0.24.0; ls").status, 2);
+  assert.equal(install(me, file).status, 0);
+  assert.equal(version(), "1.0.0");
+  rmSync(join(me.home, "older.tgz"));
+  const lost = install(me, join(me.root, "install.sh"), "--update", "0.24.0");
+  assert.equal(lost.status, 1);
+  assert.match(shown(lost)[0], /brain couldn't be installed: the download didn't finish/);
+  assert.equal(version(), "1.0.0", "a failed step back leaves the version that was there");
 });
 
 test("the GitHub sign-in that would point to a tool that is gone is named on uninstalling, with its command", () => {
