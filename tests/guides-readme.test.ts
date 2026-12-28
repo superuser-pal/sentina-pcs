@@ -191,7 +191,7 @@ test("GitHub's description and topics fit its limits, and the release page's ope
   for (const topic of topics) assert.match(topic, /^[a-z0-9][a-z0-9-]{0,49}$/);
   const opening = /````md\n([\s\S]*?)\n````/.exec(page)![1]!;
   assert.ok(opening.startsWith(`${name} (formerly Ultimate Brain) is your personal context system. It keeps what you know in your brain.`));
-  assert.ok(opening.includes(`npm uninstall -g ultimate-brain\nnpm install -g ${newPackage}\nbrain upgrade\n`));
+  assert.ok(opening.includes(`npm uninstall -g ultimate-brain\nnpm install -g ${newPackage}\nbrain upgrade --brain .\n`));
   assert.ok(/```text\n([\s\S]*?)```/.exec(page)![1]!.startsWith(`${name}\n`));
 });
 

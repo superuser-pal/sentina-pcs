@@ -42,7 +42,7 @@ Sentina PCS (formerly Ultimate Brain) is your personal context system. It keeps 
 ```sh
 npm uninstall -g ultimate-brain
 npm install -g sentina-pcs
-brain upgrade
+brain upgrade --brain .
 ```
 
 Your brain, its settings and its schedule stay as they are.
