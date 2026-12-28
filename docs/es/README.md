@@ -21,7 +21,7 @@ Tu cerebro es una carpeta en tu equipo. Sabe lo que tú le cuentas y lo que hay 
 ## Qué necesitas
 
 - Un Mac con macOS 13.5 o posterior, o un PC con Windows 10 o posterior, con 1.2 GB libres y conexión a internet.
-- La aplicación de Claude o la de ChatGPT en ese equipo, con tu sesión iniciada. Necesitas un plan de Claude o de ChatGPT. Sentina PCS es de código abierto.
+- La aplicación de Claude o la de ChatGPT en ese equipo, con tu sesión iniciada. Con Claude necesitas un plan de pago: el gratuito no incluye Code. El plan gratuito de ChatGPT tiene Codex, como prueba limitada. Sentina PCS es de código abierto.
 - Una cuenta de Notion y otra de GitHub. Las dos tienen un plan gratuito ([qué admite el de Notion](../setup.md#the-free-plans-limit), en inglés). Si todavía no las tienes, créalas cuando tu agente te las pida.
 
 <!-- place: free-plan-measure -->
