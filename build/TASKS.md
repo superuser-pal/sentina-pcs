@@ -431,7 +431,7 @@ No text gives `--force`. `npm test`, `npm run test:scripts`, the leak and PR for
 **When:** prepared before the first candidate and filled in from its results. It merges with those texts before the last candidate, because `release.mjs` needs every row of the release `done` and a candidate's tag on the commit it releases. So there is always one candidate after the journeys. It repeats only what [0135](../decisions/0135-a-new-candidate-reruns-what-its-fixes-touch-and-what-failed.md) asks, and the journeys only where a fix touched them; its results are added in the PR's text.
 **Acceptance:** the blocks used after the template and after setup are recorded beside Free's 5,000, with the workspace's date and where the number was read; each run starts from an account that never had the product, and lists the tools it already found; what those hide is recorded as not proven, and no text for users claims it; four runs recorded with their times, stops and questions asked; each question of CC-605 and each "not tried" point of CC-607 has its answer; each sentence added to the README and the setup page names the run that showed it; a step that asks for something the README didn't announce is a failure, and so is the old product name on any screen of the product; a failure in §2 to §10 stops the release and one in §11 is the author's call; the results hold no real name; U-31 and U-32 follow on the same candidate. `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-730 · The scope review of 0.25.0 · `in progress`
+### CC-730 · The scope review of 0.25.0 · `done` (#896)
 **Release:** 0.25.0
 **Changelog:** development only: what 0.25.0 holds is agreed with the author, and its tasks match the product as it is.
 **Output:** planning only, from the author's answers of 2026-12-27 and from two readings of that day (these rows against `main`, and the public pages of Notion, Claude and ChatGPT): decision [0188](../decisions/0188-the-scope-review-of-0-25-0.md), this section in lanes, CC-611, CC-615 and CC-617 split, CC-616 rewritten, CC-724 and CC-731 to CC-739 added, U-56 to U-59 and U-31 brought up to date, U-63 and U-64 added, and the roadmap. It triages #742, #886 and #887. No code, spec or skill changes.
@@ -452,7 +452,7 @@ No text gives `--force`. `npm test`, `npm run test:scripts`, the leak and PR for
 - `docs/roadmap.md` says the same of 0.25.0, `1.next` and what comes after 1.0.0.
 - Only Markdown planning files change. `node scripts/task.mjs check`, the leak and PR format checks pass.
 
-### CC-411 · The release-management and language discussion (0116 §8) · `in progress`
+### CC-411 · The release-management and language discussion (0116 §8) · `done` (#896)
 **Release:** 0.25.0
 **Changelog:** development only: how pre-release versions come out and how English and Spanish are managed is settled before the beta opens.
 **Moved:** from 0.21.0 to 0.22.0 by [0119](../decisions/0119-notion-changes-and-the-test-setup-in-0-19-0-the-planned-features-one-version-up.md) §8 (2026-11-30): the planned features of 0.19.0 and 0.20.0 moved one version up; this row's rules are unchanged.
