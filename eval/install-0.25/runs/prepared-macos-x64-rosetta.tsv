@@ -1,0 +1,38 @@
+step	seconds	result	seen
+system		seen	macos-x64, macOS 26.6.2 (25G83)
+administrator		seen	yes
+command-line-tools		seen	none
+path-given		seen	1 PATH, shell /bin/zsh
+sandboxed		seen	home can be written
+disk-before		seen	200845696 KB free
+download node	2.4	pass	54598457 bytes, hash checked
+download git	2.8	pass	67474483 bytes, hash checked
+download gh	0.8	pass	15944025 bytes, hash checked
+download python	1.1	pass	22515558 bytes, hash checked
+download brain	0.2	pass	1408105 bytes, hash checked
+unpack node	1.8	pass	
+unpack git	0.4	pass	
+unpack gh	0.2	pass	
+unpack python	0.4	pass	
+launchers	0.1	pass	
+install brain	15.0	pass	added 7 packages in 1s
+brain --version	0.6	pass	0.23.0
+time to brain --version		seen	26.8 seconds
+install markitdown	31.3	pass	Successfully installed audioop-lts-0.3.1 azure-ai-contentunderstanding-1.2.0b3 azure-ai-documentintelligence-1.0.2 azure-core-1.41.0 azure-identity-1.27.1 beaut
+node --version	0.1	pass	v24.24.0
+git --version	0.7	pass	git version 2.56.1
+gh --version	2.0	pass	https://github.com/cli/cli/releases/tag/v2.108.0
+python --version	0.0	pass	Python 3.13.18
+markitdown --version	33.3	pass	markitdown 0.1.10
+git commits	0.7	pass	1feb71b one
+git reads GitHub over https	1.1	pass	0c8853fe5d5b5ec65e967daaf026b1f8ea130771 refs/heads/trunk
+samples	0.3	pass	
+markitdown reads pdf	1.1	pass	The Harbour Lane launch moves to 14 May 2027 and costs 1,250 euros.
+markitdown reads docx	1.0	pass	The Harbour Lane launch moves to 14 May 2027 and costs 1,250 euros.
+markitdown reads pptx	1.0	pass	# The Harbour Lane launch moves to 14 May 2027 and costs 1,250 euros.
+markitdown reads xlsx	1.0	pass	| The Harbour Lane launch moves to 14 May 2027 and costs 1,250 euros. |
+brain init	3.2	pass	25f5e9b init: ultimate brain (schema v1)
+brain by its full path, empty environment	1.7	pass	Notes: 0
+installed size		seen	1104 MB, downloads included
+marked as downloaded		seen	0 files
+total time		seen	107.0 seconds

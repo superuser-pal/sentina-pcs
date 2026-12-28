@@ -95,7 +95,7 @@ test("the views guide's Domain home is the design's, view by view, and Home has 
   assert.deepEqual(section.slice(7).map((r) => r[2]), ["Projects", "Goals", "Factories"], "Archive's three views, in the design's order");
   assert.equal(section[7][0], "Tabs: Archive");
   const prompt = await read("notion/prompts/07a-home.md");
-  assert.ok(prompt.includes('1. A callout "Domains" holding only the text "Put shortcuts to your Domains or Areas here: type @ and pick the page."'));
+  assert.ok(prompt.includes('1. A callout "Quick access" holding only the text "Put shortcuts to your Domains or Areas here: type @ and pick the page."'));
   assert.doesNotMatch(prompt, /\[Domains off\]|Tab "Domains"|"Which domain\?"/);
   const home = between(guide, "## 1. Home", "## 2. Tasks");
   for (const view of ["| 0 | Areas | Areas |", "| 5 | Projects | What's active? |"]) assert.ok(home.includes(view), view);
