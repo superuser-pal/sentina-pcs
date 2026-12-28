@@ -135,7 +135,7 @@ test("a saved page-Markdown reply gives the files attached to that page, never a
   assert.deepEqual([listed.why, listed.files.map(({ name }: Json) => name)], ["several", ["quote.docx", "scan_(1).png"]]);
   assert.deepEqual(await fetchWith(null, { id: PAGE, from, file: listed.files[1].file }), { output: null, why: "other-host", host: "example.invalid" });
   assert.deepEqual(await fetchWith(null, { id: OTHER, from }), { output: null, why: "no-address" }, "another page's reply");
-  const hosted = filesIn(JSON.stringify({ title: "A row", url: `https://www.notion.so/${PAGE.replaceAll("-", "")}`, text: `<content>\n${markdown}\n</content>` }));
+  const hosted = filesIn({ title: "A row", url: `https://www.notion.so/${PAGE.replaceAll("-", "")}`, text: `<content>\n${markdown}\n</content>` });
   assert.deepEqual(hosted.map(({ owners, name }) => [owners, name]), [[[PAGE.replaceAll("-", "")], "quote.docx"], [[PAGE.replaceAll("-", "")], "scan_(1).png"]]);
 });
 
