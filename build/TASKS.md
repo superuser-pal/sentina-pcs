@@ -316,7 +316,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 - [ ] `speed.yml`, run on the branch, prints the numbers of `measure.mjs` and `search.mjs` on macOS and on Windows.
 - [ ] No file of the npm package changes.
 
-### CC-752 · Close 0.24.0: move it to HISTORY and keep the record of its runs · `in progress`
+### CC-752 · Close 0.24.0: move it to HISTORY and keep the record of its runs · `done` (#895)
 **Release:** 0.25.0
 **Changelog:** development only: the 0.24.0 section moves to the build history, and the results and search times of its candidates are kept in the repository so later releases can be compared with them.
 **Output:** planning and bookkeeping only, as CC-715 (#852) did for 0.23.0 (no CLI, spec, skill, live Notion, brain or CHANGELOG change). 0.24.0 was released on 2026-12-28 (tag `v0.24.0`, release commit 7a8131d9, skills `ultimate-brain-skills 1.20.0`, on npm's `latest`, its GitHub release with the Claude Desktop extension and the known differences).
