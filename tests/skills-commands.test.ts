@@ -264,8 +264,21 @@ test("the texts read when a source or a task is taken in say the language of its
 
 test("a digest keeps the value of a figure or a date, not the English words with it: one rule, which the ingest's lines don't contradict (CC-740)", async () => {
   assert.match(await skill("brain-query/references/writing.md"), /Only the value of a figure or a date stays: the words with it are translated, .*"entrega en seis semanas desde el 3 de marzo"/);
+  assert.match(await skill("brain-query/references/writing.md"), /So does what the user wrote in Notion\. Only the value .*Inside a quote or a name nothing is translated\./);
   for (const file of ["sources.md", "cli-inputs.md"]) assert.match(await skill(`brain-ingest/references/${file}`), /\*\*`digest`\*\*.*the values of the figures and dates (?:exactly )?as stated/, file);
   assert.match(await skill("brain-catch-up/references/schedule-test.md"), /The sentences, all three, are in the language you answer in/);
+});
+
+const wordForWord = (text: string) => text.split(/(?<=[.;:])\s/).filter((sentence) => /\b(?:figures?|numbers?|dates?)\b[^.;:]{0,60}\b(?:verbatim|as stated|exactly as|as written|word for word)\b/i.test(sentence) && !/\b(?:values of|stated value|date values)\b/.test(sentence));
+
+test("no text of an ingest asks for the words of a figure or a date, only for its value: a checked row, which is the original's own text, aside (CC-740)", async () => {
+  for (const old of ["Copy names, numbers, dates and quotes exactly as written.", "every figure and name as stated;", "the names, dates and figures as stated;", "copy names, numbers and dates verbatim, and mark inferences."]) assert.equal(wordForWord(old).length, 1, old);
+  const files = (await readdir(join(SKILLS, "brain-ingest"), { recursive: true })).filter((file) => file.endsWith(".md"));
+  assert.ok(files.length > 10, `${files.length} files`);
+  const asking = (await Promise.all(files.map(async (file) => wordForWord(await skill(`brain-ingest/${file}`)).map((sentence) => ({ file: file.replaceAll("\\", "/"), sentence }))))).flat();
+  assert.deepEqual(asking.map(({ file }) => file), ["references/checked.md"], JSON.stringify(asking));
+  assert.deepEqual(wordForWord(await readFile(join(SKILLS, "..", "templates", "brain", "AGENTS.md"), "utf8")), []);
+  assert.match(await skill("brain-ingest/references/extraction.md"), /"February 2027" is "febrero de 2027" in a Spanish note's prose, and stays "February 2027" inside a quote/);
 });
 
 test("text that repeats what the user took out is left out, where a forgetting and an ingest of given text read it (CC-729)", async () => {
