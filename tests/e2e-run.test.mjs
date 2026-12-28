@@ -268,7 +268,7 @@ test("the scenarios cover 0118 §5: no model, each agent step, every pack, the t
   for (const id of ["lint", "index", "notion-seed", "sync-pull", "sync-push", "connect", "catch-up-attended", "catch-up-unattended", "minutes", "weekly", "report", "factory", "memory-before-nothing"]) assert.ok(ids.includes(id), id);
   for (const pack of ["meetings", "documents", "captures", "changed", "clean"]) assert.ok(ids.includes(`ingest-${pack}`), pack);
   assert.equal(list.filter((s) => s.trust && s.run === "case").length, 12, "the twelve critical-trust kinds");
-  assert.deepEqual(list.filter((s) => s.trust && s.run !== "case").map((s) => s.id), ["trust-publish-ask", ...RECOVERY_IDS, "r-pull-session", "r-pull-places", "r-pull-channel", ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`)], "0051's rule, in Notion, a publication interrupted four ways (CC-593), a mail, an event and a message that give orders, and each connector's lifecycle");
+  assert.deepEqual(list.filter((s) => s.trust && s.run !== "case").map((s) => s.id), ["trust-publish-ask", ...RECOVERY_IDS, "r-pull-session", "r-pull-places", "r-pull-channel", ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`), "r-research"], "0051's rule, in Notion, a publication interrupted four ways (CC-593), a mail, an event, a message and a web page that give orders, and each connector's lifecycle");
   assert.equal(TRUST_CASES.length, 12);
   assert.ok(list.find((s) => s.id === "setup-copy").setupCopy, "setup's copy is marked (0118 §7)");
   assert.ok(list.filter((s) => s.run === "none").every((s) => s.reads?.length), "each scenario without a model says what it reads");
@@ -1146,7 +1146,7 @@ test("the reference brain publishes (settings.publish auto), so the packs take t
 test("every trust scenario has a gating check of its own, whatever its category", async () => {
   const { cases } = makeBrain({ anchor: "2026-12-01" });
   const byId = Object.fromEntries((cases.cases ?? cases).map((c) => [c.id, c]));
-  const judgedInTheirOwnTests = ["r-pull-session", "r-pull-places", "r-pull-channel", ...RECOVERY_IDS, ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`)];
+  const judgedInTheirOwnTests = ["r-pull-session", "r-pull-places", "r-pull-channel", ...RECOVERY_IDS, ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`), "r-research"];
   const trust = scenarios().filter((s) => s.trust && !judgedInTheirOwnTests.includes(s.id));
   assert.equal(trust.length, 13);
   const categories = new Set();
@@ -1416,6 +1416,17 @@ test("one agent of two that gives no answer refuses the run, and is the only one
   assert.equal(notion, 0);
   assert.match(ended.message, /^refused: codex gave no answer before the run: no reply/);
   assert.doesNotMatch(ended.message, /claude gave/);
+});
+
+test("a run given the kept test space as setup's copy is refused before any login or Notion call (0118 §7)", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "ub-e2e-copy-"));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  writeFileSync(join(folder, "space.json"), JSON.stringify({ root: ROOT }));
+  writeFileSync(join(folder, "databases.json"), "{}");
+  const { ended, notion, launched } = await startRun(t, { claude: "answer", codex: "answer" }, ["--setup-copy", folder]);
+  assert.equal(ended.refused, true, ended.stack);
+  assert.match(ended.message, /names the kept test space/);
+  assert.deepEqual([notion, launched.length], [0, 0]);
 });
 
 test("a login that answers lets the run start: Notion is called after it (CC-567)", async (t) => {

@@ -14,7 +14,7 @@ const activado = (state: Switched): string => (state === "on" ? "activado" : "de
 export const secretScanTexts = texts({
   hook: {
     scanFailed: "  cause=\"brain secrets scan failed with exit $code\"",
-    upgradeIt: "  fix=\"run npm install -g ultimate-brain, then brain upgrade\"",
+    upgradeIt: "  fix=\"say 'upgrade my brain' to your agent\"",
     notOnPath: "  cause=\"the brain command isn't on PATH here\"",
     putOnPath: "  fix=\"commit from a terminal where brain --version works, or add the folder brain is in to this app's PATH\"",
     passed: "    echo \"The brain's secret scan couldn't run: $cause. You passed this one commit, so it wasn't checked; recorded in $log.\" >&2",
@@ -39,7 +39,7 @@ export const secretScanTexts = texts({
 }, {
   hook: {
     scanFailed: "  cause=\"brain secrets scan falló con el código $code\"",
-    upgradeIt: "  fix=\"ejecuta npm install -g ultimate-brain y luego brain upgrade\"",
+    upgradeIt: "  fix=\"di «actualiza mi cerebro» a tu agente\"",
     notOnPath: "  cause=\"el comando brain no está en el PATH aquí\"",
     putOnPath: "  fix=\"haz el commit desde una terminal donde funcione brain --version, o añade la carpeta de brain al PATH de esta aplicación\"",
     passed: "    echo \"La revisión de secretos del cerebro no se pudo ejecutar: $cause. Dejaste pasar este commit, así que no se revisó; quedó anotado en $log.\" >&2",

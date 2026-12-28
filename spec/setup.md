@@ -729,11 +729,15 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 - **The order is fixed** (0163 §5 to §8). A step that is already done is passed over, whichever version did it (§19.10).
 - **The user can stop after any step** and comes back with any message (0163 §4, §9). Each step saves and commits what it did before the next one begins.
 - **One yes for each thing that is written,** as today (§1): one for the map, one for the piles, one for each file's content (capture-and-review §7.3).
-- **Notion AI and meetings are not asked about** (0163 §10): step 1's two questions (§13) leave setup, and `minutes-prompt` and `brain-assistant` stop being steps. When and how the choice comes up is §19.12.
+- **Notion AI and meetings are not asked about** (0163 §10): step 1's two questions (§13) leave setup, and `minutes-prompt` and `brain-assistant` stop being steps. What is said when the user asks is §19.12.
 
 ### 19.2 Step 1: ready (0163 §3, §4)
 
+How the scripts do it (their options, folders, pins, exit codes and tests) is in [install.md](install.md).
+
 **The promise** in every text is "our install asks for no password", and only that (0188 §13). On Windows the Claude and ChatGPT apps' own installers ask for an administrator, so no text says "no password" of the whole way.
+
+**A brain that is already on GitHub** comes to another computer by a second text of the same length, pasted the same way in an empty folder: it runs the same script with `--from github` ([install.md](install.md) §6.1). The first text doesn't change and asks nobody about it.
 
 **What it rests on.** CC-605 prepared the routes and ran them on 2026-12-27 on one Mac in daily use, with that Mac's own tools hidden (`eval/install-0.25/RESULTS.md`). Nothing has run on Windows or in either app (0188 §11). "Not proven yet", below, lists what that leaves, and what setup says if it turns out the other way.
 
@@ -785,7 +789,7 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 
 **Uninstalling** (CC-607; docs/setup.md "Uninstalling") removes our folder and the PATH line, and names what is outside them: the file `gh` leaves in `~/.local/state/gh`, and the lines a GitHub sign-in writes in Git's settings, which would point to a `gh` that is gone. The brain's folder is never touched.
 
-**A newer version** comes by the same script, run again with that version's pins. The messages that say `npm install -g` (cli/upgrade.md §5.15) must work on this install or say this instead: CC-607 settles which.
+**A newer version** comes by the same script, run again with that version's pins. The messages that give `npm install -g ultimate-brain@<version>` as the fix say this script's own line instead, on a copy the script installed ([install.md](install.md) §8).
 
 **The ready message and what follows it:**
 
@@ -872,7 +876,7 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 
 ### 19.7 The end, and what is offered after it
 
-- **`finished` is written as soon as step 6 is done** (0163 §8), before anything else is offered, so a user who leaves then has finished. One message says it: what they have now, and that the other Areas and Projects are there when they want them. It also holds §19.12's one line, and what a quiet check found.
+- **`finished` is written as soon as step 6 is done** (0163 §8), before anything else is offered, so a user who leaves then has finished. One message says it: what they have now, and that the other Areas and Projects are there when they want them. It also holds what a quiet check found.
 - **What follows comes one question at a time,** in the order below, and each is asked once (CC-736).
 - **The setup report** (§12) is offered next. Its answer is a second `finished` line with `report=sent` or `report=declined`, and a set answer is never asked again (CC-594).
 - **The schedule** (0188 §13) is offered right after the report, once, as step 8's one question in plain words (§7 item 12), with the weekly spending limit (CC-716), the guided sign-in, the test run and the end checklist (CC-600). **The `claude` command** is offered here, when the user has only the desktop app, and nowhere before (0188 §13): the schedule needs it, and it is a second sign-in, said before the yes. It is installed by Anthropic's own installer, saved to a file and then run, as our script is (§19.2), and only after that yes. Whether it is missing is `schedule install --dry-run`'s answer (`AGENT_NOT_FOUND`), and the brain finds it where that installer puts it (cli/schedule.md §5.21, "Where `claude` is looked for"), so no step touches `PATH`. In ChatGPT's app, §7 item 12's sentence on Codex comes first, as today. A no is kept (`settings.schedule` `off`, and `schedule result=declined`), and nothing about the Notion token follows it. With no answer, the brain's own later offer (`schedule-offer`) is the only other time.
@@ -962,25 +966,16 @@ During setup, each thing brought in says where it is. These are the only words f
 
 ### 19.11 New `setup` lines and reason codes
 
-`map` (`from=<list>` of `told`, `pasted`, `document`, with `areas=<n> projects=<n> domains=<n>`), `map-shown`, `backup`, `project` (§19.5) and `answer` (§19.6), with §4.1's form and its rule: no name, path, id or text. From 0.25.0 `prerequisites` has no `credits` or `meetings`, and `settings`, `seeding` and `first-value` are read and no longer written. The answer about Notion AI is a line of its own, not a `setup` one (§19.12). New reason codes: `answer-not-used`, `no-cited-answer`, and `folder-protected` (§19.2). The report (§12.1) shows the six steps, with an earlier version's lines under the step they are read as.
+`map` (`from=<list>` of `told`, `pasted`, `document`, with `areas=<n> projects=<n> domains=<n>`), `map-shown`, `backup`, `project` (§19.5) and `answer` (§19.6), with §4.1's form and its rule: no name, path, id or text. From 0.25.0 `prerequisites` has no `credits` or `meetings`, and `settings`, `seeding` and `first-value` are read and no longer written. New reason codes: `answer-not-used`, `no-cited-answer`, and `folder-protected` (§19.2). The report (§12.1) shows the six steps, with an earlier version's lines under the step they are read as.
 
-### 19.12 Notion AI, when the need shows (0163 §10)
+### 19.12 Notion AI, only when the user asks (0163 §10, as 0188 §16 changed it)
 
 Written and built by CC-736, on CC-612's facts (docs/setup.md, "Without Notion AI").
 
-- **Setup says one line and asks nothing:** at the end, that all of it works without paying for Notion AI and that the user can decide later. Setup is finished without the question.
-- **The choice comes up only when the user shows one of three needs:** many online meetings, asking from the phone, or work in the cloud with the computer off. It can be during setup or on any later day. What they came for goes first. It is never asked about in advance, and neither are their plan or their credits.
-- **One recommendation,** in one message: what to do and why, what it costs, and the free way. For the phone and the cloud it adds that Notion AI sees only what is published.
-
-| The need | The recommendation | Because |
-|---|---|---|
-| up to three online meetings a week | wait | bringing each one by hand is little work, and the plan is paid every month |
-| four or more, in a normal week | try it for one month | bringing each one by hand is the work it takes away |
-| asking from the phone | wait; the free way is §19.7's text for Claude or ChatGPT | Notion's pages disagree on whether the agent answers there, and no text may promise it |
-| the cloud, with the computer off | wait | Notion's agent can read and change the user's own fields there, and only the brain, on the computer, takes something in |
-
-- **When they don't say how many meetings,** that is the one question. No number is guessed.
-- **The cost** is Notion's Business plan, per person and month. No price is written in the skill, since it changes: the agent gives the one [Notion's page](https://www.notion.com/pricing) shows that day, or the link when it can't read it. Before a month's trial it also says that the free plan someone goes back to limits what can be added.
-- **The answer is kept** in the log, `brain log notion-ai - need=<meetings|phone|cloud> advice=<try|wait> answer=<yes|no>`, and read with `brain log find notion-ai`. It isn't a `setup` line, so it changes nothing in setup's state (as §18.4's `language` line). Advice to wait that the user doesn't turn down is `answer=no`.
-- **After any such line it isn't raised again,** for any of the three needs, and the end's line is left out. The user can always ask.
+- **The agent never raises paying for it,** in setup or on any later day. It never asks about the user's plan or credits, and setup's end doesn't name it.
+- **A need gets the free way, and nothing else:** many online meetings (paste what was said or drag in the file, and the agent writes the minutes), asking from the phone (§19.7's text for Claude or ChatGPT), or work with the computer off (the brain catches up once it is on).
+- **Asked "should I pay for Notion AI?",** the agent gives one message: what Notion AI does for what the user needs, what it costs, and the free way. The user decides: no advice to pay or to wait, and no number of meetings.
+- **What it says of each need:** for meetings, that it records them and writes the minutes, and that a free plan someone goes back to limits what can be added; for the phone, that Notion's pages disagree on whether the agent answers there, so no text promises it; with the computer off, that Notion's agent works only with what is in Notion, and only the brain, on the computer, takes something in.
+- **The cost** is Notion's Business plan, per person and month. No price is written in the skill, since it changes: the agent gives the one [Notion's page](https://www.notion.com/pricing) shows that day, or the link when it can't read it.
+- **Nothing is recorded.** With nothing raised, there is no answer to remember.
 - **After a yes** the user changes their plan in Notion themselves, and then come §6.3's minutes prompt for meetings, or §6.4's agent for the cloud.
