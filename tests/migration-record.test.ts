@@ -101,9 +101,9 @@ test("record refuses what isn't a step or an outcome, a second open migration, a
 
 test("version_check names the one thing to fix, in the order to fix it (§13.11.10, cli.md §5.2)", async (context) => {
   const states: Array<[Parameters<typeof world>[1], string, string | null, string | null]> = [
-    [{ version: "0.8.9" }, "cli_older", "npm install -g ultimate-brain@0.9.0", "This brain was last upgraded by 0.9.0, and the installed version is 0.8.9: run npm install -g ultimate-brain@0.9.0."],
+    [{ version: "0.8.9" }, "cli_older", "npm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0.9.0", "This brain was last upgraded by 0.9.0, and the installed version is 0.8.9: run npm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0.9.0."],
     [{ version: "0.9.1" }, "brain_older", "brain upgrade", "The installed version is 0.9.1, and this brain was last upgraded by 0.9.0: run brain upgrade."],
-    [{ template: "0036" }, "space_newer", "npm install -g ultimate-brain@latest", "Your Notion space has migration 0036, and this version knows them up to 0035: npm install -g ultimate-brain@latest."],
+    [{ template: "0036" }, "space_newer", "npm install -g sentina-pcs@latest", "Your Notion space has migration 0036, and this version knows them up to 0035: npm install -g sentina-pcs@latest."],
     [{ template: "0034" }, "space_older", 'say "apply the Notion migrations"', 'Your Notion space is 1 migration behind: say "apply the Notion migrations".'],
     [{ template: "0033" }, "space_older", 'say "apply the Notion migrations"', 'Your Notion space is 2 migrations behind: say "apply the Notion migrations".'],
     [{ template: "0035" }, "ok", null, null],

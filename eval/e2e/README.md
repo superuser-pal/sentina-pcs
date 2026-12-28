@@ -46,7 +46,7 @@ On the candidate, after the release's migration has been applied to the test spa
 
 ```sh
 npm pack --pack-destination /tmp/ub-e2e-pkg                      # or the candidate's version from npm, e.g. 0.19.0-rc.1
-NOTION_TOKEN=… node eval/e2e/run.mjs --package /tmp/ub-e2e-pkg/ultimate-brain-<version>.tgz --out ~/ub-e2e-runs/<version> \
+NOTION_TOKEN=… node eval/e2e/run.mjs --package /tmp/ub-e2e-pkg/sentina-pcs-<version>.tgz --out ~/ub-e2e-runs/<version> \
   --claude-config ~/ub-assess-agents/claude --codex-home ~/ub-assess-agents/codex
 ```
 

@@ -9,6 +9,7 @@ import { promisify } from "node:util";
 import { runCli } from "../src/cli.ts";
 import { reduceCommand } from "../src/commands/problem-report.ts";
 import { brainTerms, MIN_NAME_CHARS, redactText, scanText, type PrivateTerms } from "../src/lib/private-scan.ts";
+import { fixedText } from "../src/lib/problem-report.ts";
 import { findSecrets, secretFingerprint } from "../src/lib/secret-rules.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { fixtureCopy, testPackageRoot } from "./helpers.ts";
@@ -23,7 +24,7 @@ const terms = (extra: Partial<PrivateTerms> = {}): PrivateTerms => ({
 test("the scan finds each kind on its line and never returns the value", () => {
   const key = ["sk", "ant", "api03", "a".repeat(40)].join("-");
   const text = [
-    "Ultimate Brain problem report",
+    "Sentina PCS problem report",
     `token ${key}`,
     "mail x@example.invalid",
     "home /Users/someone/brain",
@@ -34,7 +35,7 @@ test("the scan finds each kind on its line and never returns the value", () => {
     "about the acme website",
     "Jo said hi",
   ].join("\n");
-  const hits = scanText(text, terms(), ["Ultimate Brain problem report"]);
+  const hits = scanText(text, terms(), ["Sentina PCS problem report"]);
   assert.deepEqual(hits, [
     { line: 2, kind: "key" },
     { line: 3, kind: "email" },
@@ -48,6 +49,12 @@ test("the scan finds each kind on its line and never returns the value", () => {
   ]);
   assert.equal(JSON.stringify(hits).includes("lopez"), false);
   assert.equal(MIN_NAME_CHARS, 3);
+});
+
+test("a report with the old name in its title passes as one with the new name does (product-name.md §4)", async () => {
+  const fixed = await fixedText();
+  const named = terms({ names: ["Sentina", "Ultimate", "setup"] });
+  for (const title of ["Sentina PCS problem report", "Sentina PCS setup report", "Ultimate Brain problem report", "Ultimate Brain setup report"]) assert.deepEqual(scanText(`${title}\n`, named, fixed), [], title);
 });
 
 test("fixed text is masked before names are matched, so a name that is a word of the template blocks nothing", () => {
@@ -120,7 +127,7 @@ test("problem-report builds the fields from status, keeps only fixed-grammar log
   assert.equal(report.code, 0, JSON.stringify(report.json));
   const data = report.json.data;
   const lines: string[] = data.text.split("\n");
-  assert.equal(lines[0], "Ultimate Brain problem report");
+  assert.equal(lines[0], "Sentina PCS problem report");
   assert.match(lines[1]!, /^CLI \S+ · skills (?:unpinned|\S+ \S+) · agent Claude Code · platform \S+$/);
   assert.equal(lines[2], "Failed: brain sync plan --input <value> --json · INPUT_INVALID");
   assert.match(lines.find((line) => line.startsWith("Brain: "))!, /^Brain: notes \d+ · proposals pending \d+ · decisions waiting \d+ · /);

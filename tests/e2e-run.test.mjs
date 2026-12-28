@@ -1492,7 +1492,7 @@ test("the run's own process exits 3 on a failed login, with no Notion call, and 
   const { dir, folders } = standIn(t, {});
   const src = join(dir, "src", "package"), bin = join(dir, "bin"), state = join(dir, "state");
   for (const folder of [join(src, ".agents", "skills"), join(src, "notion", "migrations"), bin, state]) mkdirSync(folder, { recursive: true });
-  writeFileSync(join(src, "package.json"), JSON.stringify({ name: "ultimate-brain", version: "0.20.0", bin: { brain: "cli.js", "ultimate-brain": "cli.js" } }));
+  writeFileSync(join(src, "package.json"), JSON.stringify({ name: "sentina-pcs", version: "0.20.0", bin: { brain: "cli.js" } }));
   writeFileSync(join(src, "cli.js"), '#!/usr/bin/env node\nconsole.log("0.20.0");\n');
   writeFileSync(join(src, ".agents", "skills", "snapshot.json"), JSON.stringify({ name: "x", version: "1.0.0" }));
   writeFileSync(join(src, "notion", "migrations", "0033-x.md"), "x\n");
@@ -1712,7 +1712,7 @@ test("on Windows, each spelling of the brain's path an agent's shell reads is a 
   const folder = mkdtempSync(join(tmpdir(), "ub-e2e-windows-"));
   context.after(() => rmSync(folder, { recursive: true, force: true }));
   const file = join(folder, "classify.mjs");
-  writeFileSync(file, source.replace('from "node:path"', 'from "node:path/win32"'));
+  writeFileSync(file, source.replace('from "node:path"', 'from "node:path/win32"').replace('"../../../../scripts/product-name.mjs"', JSON.stringify(new URL("../scripts/product-name.mjs", import.meta.url).href)));
   const windows = await import(pathToFileURL(file).href);
   const brain = "C:\\Users\\Ana~1\\e2e\\brain";
   const slashes = brain.replaceAll("\\", "/");

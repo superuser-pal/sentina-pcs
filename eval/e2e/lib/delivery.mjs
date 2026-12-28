@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
+import { LAST_OLD_VERSION, NAMES, OLD_PACKAGE } from "../../../scripts/product-name.mjs";
+
 const check = (name, ok, read) => ({ name, ok: Boolean(ok), read });
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const GIT_ID = { GIT_AUTHOR_NAME: "eval", GIT_AUTHOR_EMAIL: "eval@delivery.example", GIT_COMMITTER_NAME: "eval", GIT_COMMITTER_EMAIL: "eval@delivery.example", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
@@ -15,11 +17,6 @@ function files(folder, relative = "") {
     else out.set(path, readFileSync(join(folder, path)));
   }
   return out;
-}
-
-function owner(installed) {
-  const field = JSON.parse(readFileSync(join(installed, "package.json"), "utf8")).repository;
-  return /github\.com[/:]([^/\s]+)\//.exec(typeof field === "string" ? field : field?.url ?? "")?.[1];
 }
 
 async function publicRelease(repo, tag) {
@@ -38,10 +35,10 @@ export async function assetChecks({ installed, dir }) {
   const shipped = join(installed, ".agents", "skills");
   const manifest = JSON.parse(readFileSync(join(shipped, "snapshot.json"), "utf8"));
   const tag = `brain-v${manifest.version}`;
-  const repo = `${owner(installed)}/ultimate-brain-skills`;
+  const repo = NAMES.skills_repository;
   const release = await publicRelease(repo, tag);
   const line = (key) => new RegExp(`^${key}: (.+)$`, "m").exec((release.body ?? "").replace(/\r\n?/g, "\n"))?.[1];
-  const name = `ultimate-brain-skills-${manifest.version}.tar.gz`;
+  const name = `${manifest.name}-${manifest.version}.tar.gz`;
   const asset = (release.assets ?? []).find((entry) => entry.name === name);
   const checks = [
     check("the package ships a released skills version, not a development copy", manifest.name === "ultimate-brain-skills" && manifest.version !== "0.0.0-local", `${manifest.name} ${manifest.version}`),
@@ -61,17 +58,30 @@ export async function assetChecks({ installed, dir }) {
   return checks;
 }
 
+export function previousRelease(versions, candidate) {
+  const finished = versions.filter((version) => !version.includes("-") && version !== candidate);
+  return finished.length === 0 ? { name: OLD_PACKAGE, version: LAST_OLD_VERSION } : { name: NAMES.package, version: finished.at(-1) };
+}
+
+function publishedVersions(env) {
+  const { stdout } = spawnSync("npm", ["view", NAMES.package, "versions", "--json"], { encoding: "utf8", env });
+  const said = JSON.parse(stdout || "[]");
+  if (said.error !== undefined && said.error.code !== "E404") throw new Error(`npm view ${NAMES.package}: ${said.error.code} ${said.error.summary}`);
+  return said.error === undefined ? [said].flat() : [];
+}
+
 export function upgradeChecks({ installed, dir }) {
   const home = join(dir, "home");
   const previous = join(dir, "previous");
   mkdirSync(join(home, "tmp"), { recursive: true });
   mkdirSync(previous, { recursive: true });
   const env = { ...process.env, ...GIT_ID, HOME: home, USERPROFILE: home, TMPDIR: join(home, "tmp"), npm_config_update_notifier: "false" };
-  const latest = execFileSync("npm", ["view", "ultimate-brain", "dist-tags.latest"], { encoding: "utf8", env }).trim();
+  const { version: candidate } = JSON.parse(readFileSync(join(installed, "package.json"), "utf8"));
+  const { name, version: latest } = previousRelease(publishedVersions(env), candidate);
   writeFileSync(join(previous, "package.json"), '{ "name": "previous-cli", "private": true }\n');
-  execFileSync("npm", ["install", "--no-audit", "--no-fund", "--silent", `ultimate-brain@${latest}`], { cwd: previous, env });
+  execFileSync("npm", ["install", "--no-audit", "--no-fund", "--silent", `${name}@${latest}`], { cwd: previous, env });
   const brain = join(home, "brain");
-  const older = (args) => spawnSync(process.execPath, [join(previous, "node_modules", "ultimate-brain", "bin", "brain.js"), ...args, "--json"], { cwd: home, encoding: "utf8", env });
+  const older = (args) => spawnSync(process.execPath, [join(previous, "node_modules", name, "bin", "brain.js"), ...args, "--json"], { cwd: home, encoding: "utf8", env });
   const newer = (args) => spawnSync(process.execPath, [join(installed, "bin", "brain.js"), ...args, "--json"], { cwd: home, encoding: "utf8", env });
   const json = (result) => { try { return JSON.parse(result.stdout); } catch { return null; } };
   const lock = () => { try { return JSON.parse(readFileSync(join(brain, "skills.lock.json"), "utf8")); } catch { return null; } };
@@ -85,11 +95,11 @@ export function upgradeChecks({ installed, dir }) {
   const restored = lock();
   const lint = json(older(["lint", "--brain", brain]));
   return [
-    check(`a brain made by ultimate-brain ${latest} is pinned to its snapshot`, made?.ok && before?.snapshot?.name === "ultimate-brain-skills", `${before?.snapshot?.name} ${before?.snapshot?.version}`),
+    check(`a brain made by ${name} ${latest} is pinned to its snapshot`, made?.ok && before?.snapshot?.name === "ultimate-brain-skills", `${before?.snapshot?.name} ${before?.snapshot?.version}`),
     check("brain upgrade with the candidate pins the package's snapshot by the same name, with its integrity", upgraded?.ok && after?.snapshot?.name === "ultimate-brain-skills" && after.snapshot.version === shipped.version && after.snapshot.integrity === shipped.integrity, `${after?.snapshot?.name} ${after?.snapshot?.version} ${after?.snapshot?.integrity}`),
     check("the upgrade names the previous pin and the previous CLI", upgraded?.data?.skills?.from?.version === before?.snapshot?.version && upgraded?.data?.skills?.previous_cli === latest, JSON.stringify(upgraded?.data?.skills ?? upgraded?.error ?? null)),
     check("reverting the upgrade restores the previous lock exactly", reverted.status === 0 && JSON.stringify(restored) === JSON.stringify(before), reverted.status === 0 ? `${restored?.snapshot?.version}` : reverted.stderr.trim().slice(0, 200)),
-    check(`brain lint with ultimate-brain ${latest} passes after the rollback`, lint?.ok === true, JSON.stringify(lint?.data?.issues?.filter?.((issue) => issue.severity === "error")?.slice(0, 3) ?? lint?.error ?? null)),
+    check(`brain lint with ${name} ${latest} passes after the rollback`, lint?.ok === true, JSON.stringify(lint?.data?.issues?.filter?.((issue) => issue.severity === "error")?.slice(0, 3) ?? lint?.error ?? null)),
   ];
 }
 

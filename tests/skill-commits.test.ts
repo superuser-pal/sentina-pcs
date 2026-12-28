@@ -72,7 +72,7 @@ test("an edit to a product skill is refused at the commit with the way to your o
   const refused = await commit(w.root, env);
   assert.notEqual(refused.code, 0);
   assert.equal(refused.stderr.replaceAll("\r\n", "\n"), [
-    "error: The brain stopped this commit: it changes a skill Ultimate Brain ships, and an upgrade would ask you about it.",
+    "error: The brain stopped this commit: it changes a skill Sentina PCS ships, and an upgrade would ask you about it.",
     "  .agents/skills/brain-apply/SKILL.md",
     "To keep the change as your own version, which no upgrade overwrites: brain skills own brain-apply, then commit again.",
     "To drop it: git restore --staged --worktree .agents/skills/brain-apply",
@@ -113,14 +113,14 @@ test("an edit, an added file, a deletion and a sub-agent's edit are each refused
   await refusedOn([{ path: ".agents/skills/brain-query/references/report.md", skill: "brain-query" }]);
   await w.edit(SUB_AGENTS[0]);
   const agent = await refusedOn([{ path: SUB_AGENTS[0], skill: null }]);
-  assert.equal(agent.json.error.message, "The brain stopped this commit: it changes a skill Ultimate Brain ships, and an upgrade would ask you about it.");
+  assert.equal(agent.json.error.message, "The brain stopped this commit: it changes a skill Sentina PCS ships, and an upgrade would ask you about it.");
   await w.edit(WRITE_PATH);
   const rules = await refusedOn([{ path: WRITE_PATH, skill: null }]);
-  assert.equal(rules.json.error.message, "The brain stopped this commit: it changes the writing rules Ultimate Brain ships, and an upgrade would ask you about it.");
+  assert.equal(rules.json.error.message, "The brain stopped this commit: it changes the writing rules Sentina PCS ships, and an upgrade would ask you about it.");
   await w.edit(WRITE_PATH);
   await w.edit(SUB_AGENTS[0]);
   const both = await refusedOn([{ path: WRITE_PATH, skill: null }, { path: SUB_AGENTS[0], skill: null }]);
-  assert.match(both.json.error.message, /it changes a skill Ultimate Brain ships/);
+  assert.match(both.json.error.message, /it changes a skill Sentina PCS ships/);
 
   await writeFile(join(w.root, ".agents/skills/brain-query/.DS_Store"), "finder\n");
   await mkdir(join(w.root, "knowledge"), { recursive: true });

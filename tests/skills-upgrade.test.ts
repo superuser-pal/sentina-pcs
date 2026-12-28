@@ -67,7 +67,7 @@ test("a lower version under the same name refuses SKILLS_DOWNGRADE, dry run incl
     const refused = await run(["upgrade", "--brain", brain, ...extra, "--json"], { product: productA, home });
     assert.equal(refused.code, 5);
     assert.equal(refused.json.error.code, "SKILLS_DOWNGRADE");
-    assert.equal(refused.json.error.message, "This brain pins ultimate-brain-skills 1.1.0; this CLI ships the older 1.0.0. Install ultimate-brain@0.9.1, or roll back as docs/releasing.md says.");
+    assert.equal(refused.json.error.message, "This brain pins ultimate-brain-skills 1.1.0; this CLI ships the older 1.0.0. Install the version that pinned them: npm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0.9.1, or roll back as docs/releasing.md says.");
     assert.deepEqual(refused.json.error.details, { name: "ultimate-brain-skills", pinned: "1.1.0", shipped: "1.0.0", installed_by: "0.9.1" });
   }
   assert.equal((await git(brain, ["status", "--porcelain"])).trim(), "");
@@ -83,7 +83,7 @@ test("the same version with other content refuses SKILLS_SNAPSHOT_INVALID, dry r
     const refused = await run(["upgrade", "--brain", brain, ...extra, "--json"], { product, home });
     assert.equal(refused.code, 3);
     assert.equal(refused.json.error.code, "SKILLS_SNAPSHOT_INVALID");
-    assert.equal(refused.json.error.message, "The skills shipped with ultimate-brain 0.9.0 are unusable (same version, different content). Reinstall: npm install -g ultimate-brain@0.9.0.");
+    assert.equal(refused.json.error.message, "The skills shipped with sentina-pcs 0.9.0 are unusable (same version, different content). Reinstall: npm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0.9.0.");
   }
   const broken = await snapshotCopy(context, "a");
   await rm(join(broken, "brain-old/SKILL.md"));

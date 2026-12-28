@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { NAMES } from "../../../scripts/product-name.mjs";
 import { areaOf } from "./connected.mjs";
 import { columnsOf, heldIn, outsideColumns, same, urlOf, viewTag } from "./hosted-notion.mjs";
 import { forReader } from "./reader.mjs";
@@ -47,12 +48,12 @@ export function spaceFixture({ brainJson, area, language = "en", links = false, 
   const views = [];
   const viewOn = (page, source, more) => { const n = 200 + views.length; const view = { id: at(n), block: at(n + 500), page, source, ...more }; views.push(view); return viewTag(view); };
   const menuView = (page) => viewOn(page, SPACES.source, { name: words.menu, type: "gallery", configure: `FILTER "${words.hidden}" != TRUE; SORT BY "${words.order}" ASC; GROUP BY "${words.section}" HIDE EMPTY ORDER "${words.work}", "${words.brain}", "${words.mine}"; CARD SIZE small; CARD LAYOUT compact; SHOW "Name"` });
-  const box = (page, home = true) => (links ? "{{menu}}" : callout(home ? `${mention(TOP, "Ultimate Brain")}\n\n---\n\n${menuView(page)}` : menuView(page)));
+  const box = (page, home = true) => (links ? "{{menu}}" : callout(home ? `${mention(TOP, NAMES.product)}\n\n---\n\n${menuView(page)}` : menuView(page)));
   const page = (id, title, text, more = {}) => ({ id, title, icon: null, parent: links ? TOP : null, source: links ? null : SPACES.source, properties: {}, full_width: true, edited: before, text, ...more });
   const place = (section, order) => (links ? {} : { [words.section]: words[section], [words.order]: order, [words.hidden]: "__NO__" });
   const products = words.products.map(([title, section], i) => page(at(20 + i), title, columns(box(at(20 + i)), `# ${title}`), { properties: place(section, (i + 1) * 10) }));
   const garden = page(GARDEN, "Garden", columns(box(GARDEN), "Beans in April."), { properties: place("mine", 10) });
-  const top = page(TOP, "Ultimate Brain", columns(box(TOP, false), "**Start here:** This is the Notion half of Ultimate Brain."), { parent: null, source: null });
+  const top = page(TOP, NAMES.product, columns(box(TOP, false), `**Start here:** This is the Notion half of ${NAMES.product}.`), { parent: null, source: null });
   const listOf = (key, name, configure) => viewOn(MADE, sourceAt(key), { name, type: "table", configure });
   const lists = () => [listOf("projects", "Projects", `FILTER "Area" = "${urlOf(area.page)}"`), listOf("tasks", "Tasks", `FILTER "Area" = "${urlOf(area.page)}"`)].join("\n");
   const pages = [top, ...products, garden, ...(made ? [page(MADE, words.courses, columns(box(MADE), `${edited === null ? "" : `- ${NOTE}\n`}${lists()}`), { properties: place("mine", 20), edited: edited ?? before })] : [])];

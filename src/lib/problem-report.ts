@@ -1,12 +1,10 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import { statusCommand } from "../commands/status.ts";
 import { inLanguage } from "../text/language.ts";
 import { GLOBAL_OPTIONS } from "./args.ts";
 import type { Command, CommandContext } from "./command.ts";
 import { commandTable } from "./command-table.ts";
 import { BrainError, EXIT_CODES } from "./errors.ts";
+import { OLD_PRODUCT, PRODUCT, repositoryAddress } from "./product-name.ts";
 import { waitingProposals } from "./proposals.ts";
 import { allLogLines } from "./runs.ts";
 import { JOB_NAMES, type Job } from "./schedule.ts";
@@ -47,7 +45,7 @@ const LOG_OPS = new Set([
   "left-out",
 ]);
 const TEMPLATE_WORDS = [
-  "Ultimate Brain problem report", "Ultimate Brain setup report", "CLI", "skills", "ultimate-brain-skills", "agent", "Claude Code", "Codex", "platform", "Failed", "Brain",
+  ...[PRODUCT, OLD_PRODUCT].flatMap((product) => [`${product} problem report`, `${product} setup report`]), "CLI", "skills", "ultimate-brain-skills", "agent", "Claude Code", "Codex", "platform", "Failed", "Brain",
   "notes", "proposals pending", "decisions waiting", "index stale", "views stale", "on its branch", "unreadable records", "Settings", "modules", "publish", "push",
   "status line", "Schedule", "paused", "Runs", "missed", "Warnings", "Log", "none", "unpinned", "pinned", "yes", "no", "on", "off", "ask", "auto",
   "complete", "waiting", "running", "not-run", "Notion credits", "meetings", "notion-ai", "tool", "paste", "files", "Time", "min", "first setup line to the last",
@@ -181,7 +179,7 @@ async function reportIn(context: CommandContext, status: StatusData, agent: stri
     && ((settings as Record<string, Record<string, unknown>>).status_line!.show === "on") ? "on" : "off";
   const skills = status.skills.name === null ? `skills ${status.skills.state}` : `skills ${status.skills.name} ${status.skills.version}`;
   const lines = [
-    "Ultimate Brain problem report",
+    `${PRODUCT} problem report`,
     `CLI ${installedProduct().version} · ${skills} · agent ${agentName(agent)} · platform ${process.platform}`,
   ];
   if (failed !== undefined || code !== undefined) lines.push(`Failed: ${[failed === undefined ? null : await reduceCommand(failed), code ?? null].filter((part) => part !== null).join(" · ")}`);
@@ -204,9 +202,7 @@ async function reportIn(context: CommandContext, status: StatusData, agent: stri
 }
 
 export function repositoryOf(): string {
-  const manifest = JSON.parse(readFileSync(join(installedProduct().root, "package.json"), "utf8")) as { repository?: unknown };
-  const url = typeof manifest.repository === "string" ? manifest.repository : typeof manifest.repository === "object" && manifest.repository !== null ? String((manifest.repository as { url?: unknown }).url ?? "") : "";
-  const match = /github\.com[/:]([^/]+)\/([^/]+?)(?:\.git)?$/.exec(url);
+  const match = /github\.com[/:]([^/]+)\/([^/]+)$/.exec(repositoryAddress(installedProduct().root));
   if (match === null) throw new BrainError("INTERNAL", "The package's repository field doesn't name a GitHub repository");
   return `${match[1]}/${match[2]}`;
 }

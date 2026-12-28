@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { packageNamedIn } from "./area-name.ts";
+
 const root = join(import.meta.dirname, "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8").replaceAll("\r\n", "\n");
 const SETUP = "brain/brain-setup";
@@ -121,8 +123,9 @@ test("any first message goes on with setup, by the rules every session reads, an
 });
 
 test("the skill's texts and the rules block start the installer's program before they install one again (CC-607)", () => {
-  for (const text of [read(`${SETUP}/SKILL.md`), read("brain/brain-connect-notion/SKILL.md"), read("templates/brain/AGENTS.md")]) {
-    for (const launcher of ["~/Library/Application Support/ultimate-brain/bin/brain", "%LOCALAPPDATA%\\ultimate-brain\\bin\\brain.cmd"]) assert.ok(text.includes(launcher), launcher);
+  for (const path of [`${SETUP}/SKILL.md`, "brain/brain-connect-notion/SKILL.md", "templates/brain/AGENTS.md"]) {
+    const name = packageNamedIn(path);
+    for (const launcher of [`~/Library/Application Support/${name}/bin/brain`, `%LOCALAPPDATA%\\${name}\\bin\\brain.cmd`]) assert.ok(read(path).includes(launcher), `${path}: ${launcher}`);
   }
 });
 

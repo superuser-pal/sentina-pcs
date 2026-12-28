@@ -250,7 +250,7 @@ test("what config, index and problem-report print is in your language, and the r
   };
   const [{ text, title }, english] = [await reported("es"), await reported("en")];
   assert.match(text, / · views stale 0 · /);
-  assert.match(text, /^Ultimate Brain problem report\n/);
+  assert.match(text, /^Sentina PCS problem report\n/);
   assert.equal(text, english.text);
   assert.equal(title, english.title);
 });

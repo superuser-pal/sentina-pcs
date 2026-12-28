@@ -60,7 +60,7 @@ async function follow({ call }, w, { language = "en", refused = false, links = f
   const database = links ? null : await call("notion-fetch", { id: SPACES.id });
   const template = database && /<template id="([^"]+)"/.exec(database.text)[1];
   const { pages: [made] } = await call("notion-create-pages", links
-    ? { parent: { page_id: TOP }, pages: [{ properties: { title: words.courses }, content: `<mention url="${urlOf(TOP)}">Ultimate Brain</mention>`, full_width: !skip.includes("width") }] }
+    ? { parent: { page_id: TOP }, pages: [{ properties: { title: words.courses }, content: `<mention url="${urlOf(TOP)}">Sentina PCS</mention>`, full_width: !skip.includes("width") }] }
     : { parent: { data_source_id: SPACES.source }, pages: [{ template_id: template, properties: { [title]: words.courses, ...(skip.includes("place") ? {} : { [words.section]: words.mine, [words.order]: 20 }) } }] });
   const read = async () => contentOf(await call("notion-fetch", { id: made.url }));
   if (!links) assert.equal(await read(), "", "the template's content comes a moment later");

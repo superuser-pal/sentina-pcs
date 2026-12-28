@@ -3,19 +3,23 @@ import { join } from "node:path";
 
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
+import { installLine } from "./install-line.ts";
+import { OLD_PACKAGE } from "./product-name.ts";
+import { installedProduct } from "./skills.ts";
 import { migrationTexts } from "../text/upgrade.ts";
 
 const MIGRATION = /^([0-9]{4})-.+\.md$/;
 
 export const MIGRATION_0_16_0 = "0027-one-place-to-decide.md";
 
+const LAST_TO_APPLY_0027 = "0.16";
 const READ_ONLY_BY_0_16_X = ["review", "questions"];
 
 export function requireMigration0027(config: Record<string, unknown>): void {
   const notion = isRecord(config.notion) ? config.notion : {};
   const databases = isRecord(notion.databases) ? notion.databases : {};
   const keys = READ_ONLY_BY_0_16_X.filter((key) => Object.hasOwn(databases, key)).map((key) => `notion.databases.${key}`);
-  if (keys.length > 0) throw new BrainError("MIGRATION_0027_FIRST", migrationTexts().needs_0027, { keys });
+  if (keys.length > 0) throw new BrainError("MIGRATION_0027_FIRST", migrationTexts().needs_0027(installLine(LAST_TO_APPLY_0027), installLine(installedProduct().version, process.env, OLD_PACKAGE)), { keys });
 }
 
 export interface NotionMigrations {

@@ -96,6 +96,7 @@ test("one brain upgrade on a 0.12.0 installation reaches the brain and its regis
       const block = blockOf(await text(join(projects[name], "AGENTS.md")));
       assert.ok(block !== undefined, `${name}: one managed block`);
       assert.match(block, /--historical/, `${name}: the corrected block`);
+      assert.deepEqual(block.match(/^## .+$/gm), ["## Sentina PCS"], `${name}: the block's heading has the new name`);
       const marker = JSON.parse(await text(join(projects[name], ".brain")));
       const lock = JSON.parse(await text(join(install.brain, "skills.lock.json")));
       assert.deepEqual([marker.skills.name, marker.skills.version], [lock.snapshot.name, lock.snapshot.version], `${name}: .brain names the brain's pinned skills`);

@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 import { installLine } from "../src/lib/install-line.ts";
 import * as words from "../src/text/words.ts";
+import { packageNamedIn } from "./area-name.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = async (path: string) => (await readFile(join(root, path), "utf8")).replaceAll("\r\n", "\n");
@@ -27,9 +28,16 @@ const section = (text: string, title: string) => {
 const slug = (heading: string) => heading.trim().toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, "").replace(/ /g, "-");
 const headings = (text: string) => new Set([...text.replace(/```[\s\S]*?```/g, "").matchAll(/^#{1,6} (.+)$/gm)].map((match) => slug(match[1]!)));
 
-const UPDATE = {
-  mac: installLine("latest", { BRAIN_INSTALL_SCRIPT: "/Users/sam/Library/Application Support/ultimate-brain/install.sh", HOME: "/Users/sam" }),
-  windows: installLine("latest", { BRAIN_INSTALL_SCRIPT: "C:\\Users\\sam\\AppData\\Local\\ultimate-brain\\install.ps1", LOCALAPPDATA: "C:\\Users\\sam\\AppData\\Local" }),
+const updateLines = (path: string) => {
+  const name = packageNamedIn(path);
+  return {
+    mac: installLine("latest", { BRAIN_INSTALL_SCRIPT: `/Users/sam/Library/Application Support/${name}/install.sh`, HOME: "/Users/sam" }),
+    windows: installLine("latest", { BRAIN_INSTALL_SCRIPT: `C:\\Users\\sam\\AppData\\Local\\${name}\\install.ps1`, LOCALAPPDATA: "C:\\Users\\sam\\AppData\\Local" }),
+  };
+};
+const uninstallLines = (path: string) => {
+  const { mac, windows } = updateLines(path);
+  return { mac: mac.replace("--update", "--uninstall"), windows: windows.replace("-Update", "-Uninstall") };
 };
 
 test("the setup page gives the whole text to paste, as the install builds it for a released version", async () => {
@@ -53,15 +61,16 @@ test("each message in \"If the install stops\" is one the install or its text sa
 });
 
 test("updating by hand and uninstalling are the install script's own lines, and the guides update by the phrase", async () => {
-  const uninstall = { mac: UPDATE.mac.replace("--update", "--uninstall"), windows: UPDATE.windows.replace("-Update", "-Uninstall") };
   for (const path of [SETUP, ...GUIDES]) {
     const text = await read(path);
-    for (const line of [...(path === SETUP ? [UPDATE.mac, UPDATE.windows] : []), uninstall.mac, uninstall.windows]) assert.ok(text.includes(line), `${path}: ${line}`);
+    const update = updateLines(path);
+    const uninstall = uninstallLines(path);
+    for (const line of [...(path === SETUP ? [update.mac, update.windows] : []), uninstall.mac, uninstall.windows]) assert.ok(text.includes(line), `${path}: ${line}`);
   }
   const { en, es } = words.PHRASES.upgrade_my_brain;
   for (const [path, title, said] of [[SETUP, "## Updating later", `**Say "${en}".**`], [GUIDES[0]!, "## Updating, and uninstalling", `**To update,** say "${en}".`], [GUIDES[1]!, "## Actualizar y desinstalar", `**Para actualizar,** di «${es}».`]] as const) assert.ok(section(await read(path), title).includes(said), path);
   const steps = section(await read(SETUP), "## Uninstalling");
-  const order = ["`brain schedule remove --here`", "`brain notion token remove`", uninstall.mac, "(#removing-the-check-for-keys)"].map((step) => steps.indexOf(step));
+  const order = ["`brain schedule remove --here`", "`brain notion token remove`", uninstallLines(SETUP).mac, "(#removing-the-check-for-keys)"].map((step) => steps.indexOf(step));
   assert.ok(order.every((at, i) => at >= 0 && (i === 0 || at > order[i - 1]!)), order.join(", "));
   for (const left of ["~/.local/state/gh", "%LOCALAPPDATA%\\GitHub CLI", "credential.https://github.com.helper", "credential.https://gist.github.com.helper", "~/.zprofile"]) assert.ok(steps.includes(left), left);
 });
@@ -123,7 +132,7 @@ test("nobody is told to install with npm, except where the page says it is for a
   for (const path of [...GUIDES, `${HOWTO}/everyday-guide.md`, `${HOWTO}/es/everyday-guide.md`]) assert.doesNotMatch(await read(path), /npm install/, path);
   const setup = (await read(SETUP)).split("\n");
   for (const [i, line] of setup.entries()) {
-    if (!line.includes("npm install -g ultimate-brain")) continue;
+    if (!line.includes(`npm install -g ${packageNamedIn(SETUP)}`)) continue;
     assert.match(line, /Installed with npm|Before 0\.25\.0 the way was/, `${SETUP}:${i + 1}`);
   }
 });

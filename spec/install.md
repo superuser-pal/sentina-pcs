@@ -60,7 +60,7 @@ One script per system, `install-macos.sh` (the Bash 3.2 of macOS) and `install-w
 
 ## 4. Our folder, the launchers and the PATH
 
-- **The folder** is `~/Library/Application Support/<name>` and `%LOCALAPPDATA%\<name>`. On Windows the scheduled runs already keep their own files there (cli/schedule.md), so the scripts touch only the names they made: `node`, `git`, `gh`, `python`, `markitdown`, `cli`, `bin`, `state`, `downloads`, `check`, `install.log`, `path.sh` (macOS) and a copy of the script itself, `install.sh` or `install.ps1`.
+- **The folder** is `~/Library/Application Support/<name>` and `%LOCALAPPDATA%\<name>`. On Windows the scheduled runs keep their files in another folder, `%LOCALAPPDATA%\ultimate-brain\logs` and `%LOCALAPPDATA%\ultimate-brain\tasks` ([product-name.md](product-name.md) §3). In theirs the scripts touch only the names they made: `node`, `git`, `gh`, `python`, `markitdown`, `cli`, `bin`, `state`, `downloads`, `check`, `install.log`, `path.sh` (macOS) and a copy of the script itself, `install.sh` or `install.ps1`.
 - **The launchers** in `bin` are `node`, `git`, `gh`, `python3` (`python` on Windows), `markitdown` and `brain`, with `.cmd` on Windows, where `brain` also has one for Git's `sh`. Each puts our folder first in the PATH of what it starts. `brain`'s also sets `BRAIN_INSTALL_SCRIPT` to the copy of the script (§8).
 - **On macOS** the one line added at the end of `.zprofile` and `.zshrc` reads `path.sh`, which adds `bin` after everything the user has. Where Apple's tools are missing it goes just before `/usr/bin`, because the `git` and `python3` there only open Apple's window.
 - **On Windows** `bin` becomes the last entry of the user's PATH. The rest of the value and its kind stay as they were.

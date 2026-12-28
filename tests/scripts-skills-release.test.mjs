@@ -50,7 +50,7 @@ test("a release commits the release copy, publishes the public tag and release, 
     ["LICENSE", "NOTICE.md", "README.md", "brain/brain-apply/SKILL.md", "brain/brain-query/SKILL.md", "skills/misc/tdd/SKILL.md", "snapshot.config.json", "upstream.json"]);
   const published = fixture.gh().releases.find((entry) => entry.tag_name === "brain-v1.19.0-rc.1");
   assert.equal(published.prerelease, true);
-  assert.match(published.body, new RegExp(`^Product: ultimate-brain ${VERSION.replaceAll(".", "\\.")} at ${source}\nIntegrity: ${manifest.integrity}\nTarball-SHA256: [0-9a-f]{64}\nCLI: >=0\\.23\\.0-0 <0\\.24\\.0\n`, "m"));
+  assert.match(published.body, new RegExp(`^Product: sentina-pcs ${VERSION.replaceAll(".", "\\.")} at ${source}\nIntegrity: ${manifest.integrity}\nTarball-SHA256: [0-9a-f]{64}\nCLI: >=0\\.23\\.0-0 <0\\.24\\.0\n`, "m"));
   const unpacked = mkdtempSync(join(tmpdir(), "ub-asset-"));
   t.after(() => rmSync(unpacked, { recursive: true, force: true }));
   writeFileSync(join(unpacked, "asset.tar.gz"), Buffer.from(fixture.gh().assets["ultimate-brain-skills-1.19.0-rc.1.tar.gz"], "base64"));

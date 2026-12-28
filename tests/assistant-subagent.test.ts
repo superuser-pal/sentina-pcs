@@ -43,7 +43,7 @@ test("lint flags an edited or missing sub-agent as product-file, and leaves the 
   assert.equal(edited.code, 1);
   const [issue, ...rest] = agentIssues(edited.json.data.issues);
   assert.deepEqual(rest, []);
-  assert.equal(issue.message, `product files differ from ultimate-brain ${JSON.parse(await readFile(join(REPO, "package.json"), "utf8")).version}; run brain upgrade, or file a finding`);
+  assert.equal(issue.message, `product files differ from sentina-pcs ${JSON.parse(await readFile(join(REPO, "package.json"), "utf8")).version}; run brain upgrade, or file a finding`);
 
   await rm(join(target, AGENT));
   const missing = await brain(["lint", "--brain", target, "--json"], root);

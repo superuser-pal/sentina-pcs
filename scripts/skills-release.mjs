@@ -3,12 +3,13 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { NAMES } from "./product-name.mjs";
 import { parseFrontmatter } from "./skills-style.mjs";
-import { buildSnapshot, checkCopy, readSource, releaseMeta, Refusal, writeFolder } from "./skills-snapshot.mjs";
+import { buildSnapshot, checkCopy, readSource, releaseMeta, Refusal, SNAPSHOT_NAME, writeFolder } from "./skills-snapshot.mjs";
 import { comparePrecedence, parseVersion, satisfies } from "../src/lib/skills-range.ts";
 import { validateSnapshot } from "../src/lib/skills-snapshot.ts";
 
-export const PUBLIC_NAME = "ultimate-brain-skills";
+export const PUBLIC_NAME = NAMES.skills_repository.split("/")[1];
 const TAG = /^brain-v(.+)$/;
 const NOTE_LINES = { integrity: /^Integrity: (sha256-[0-9a-f]{64})$/m, tarball: /^Tarball-SHA256: ([0-9a-f]{64})$/m, cli: /^CLI: (.+)$/m };
 
@@ -57,9 +58,9 @@ export function nameClashes(operational, general) {
 
 export function releaseNotes({ productVersion, sourceCommit, manifest, tarballSha }) {
   return [
-    `Ultimate Brain's operational skills, published by the product release ${productVersion}.`,
+    `${NAMES.product}'s operational skills, published by the product release ${productVersion}.`,
     "",
-    `Product: ultimate-brain ${productVersion} at ${sourceCommit}`,
+    `Product: ${NAMES.package} ${productVersion} at ${sourceCommit}`,
     `Integrity: ${manifest.integrity}`,
     `Tarball-SHA256: ${tarballSha}`,
     `CLI: ${manifest.cli}`,
@@ -153,11 +154,11 @@ export async function prepareSkills({ root, gitDir, productVersion, head, io, id
   writeFolder(snapshot, built.files);
   const invalid = validateSnapshot(snapshot).reason;
   if (invalid !== null) return { problems: [`the release copy is invalid (${invalid})`] };
-  const tarball = join(dir, `${PUBLIC_NAME}-${version}.tar.gz`);
+  const tarball = join(dir, `${SNAPSHOT_NAME}-${version}.tar.gz`);
   execFileSync("tar", ["-czf", tarball, "-C", snapshot, ...readdirSync(snapshot).sort()]);
   const tarballSha = sha256(readFileSync(tarball));
   const tag = `brain-v${version}`;
-  const message = `ultimate-brain ${productVersion}: the skills of ${head}`;
+  const message = `${NAMES.package} ${productVersion}: the skills of ${head}`;
   let target;
   try {
     target = publicCommit({ dir, remote: io.remote, files: publicFiles(source, root), identity, timestamp, tag, message });
@@ -166,11 +167,11 @@ export async function prepareSkills({ root, gitDir, productVersion, head, io, id
   }
   const record = {
     product: productVersion, source: head, skills: version, integrity: built.manifest.integrity, cli: built.manifest.cli,
-    tarball: { name: `${PUBLIC_NAME}-${version}.tar.gz`, sha256: tarballSha }, tag, target: target.commit, parent: target.parent, timestamp, identity,
+    tarball: { name: `${SNAPSHOT_NAME}-${version}.tar.gz`, sha256: tarballSha }, tag, target: target.commit, parent: target.parent, timestamp, identity,
     notes: releaseNotes({ productVersion, sourceCommit: head, manifest: built.manifest, tarballSha }),
   };
   writeFileSync(join(dir, "record.json"), `${JSON.stringify(record, null, 2)}\n`);
-  return { problems: [], record, dir, files: built.files, line: `Skills: ${PUBLIC_NAME} ${version} (${built.manifest.integrity})` };
+  return { problems: [], record, dir, files: built.files, line: `Skills: ${SNAPSHOT_NAME} ${version} (${built.manifest.integrity})` };
 }
 
 export function readRecord(dir) {

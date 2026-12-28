@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import * as words from "../src/text/words.ts";
+import { repositoryLinkedIn } from "./area-name.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -177,7 +178,7 @@ test("the table of names in both languages is the manifest's", async () => {
   }
 });
 
-const SETUP_GUIDE = "https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md";
+const SETUP_GUIDE = `${repositoryLinkedIn(GUIDES)}/blob/main/docs/setup.md`;
 const GOING_BACK = "#going-back-to-an-earlier-version";
 
 test("the setup guide has the section on going back that both guides send you to, and it holds what the short version leaves out", async () => {

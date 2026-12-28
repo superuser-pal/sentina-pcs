@@ -2,7 +2,8 @@ import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
 import { BrainError } from "./errors.ts";
-import { installLine } from "./install-line.ts";
+import { installLine, lineToKeep } from "./install-line.ts";
+import { PACKAGE, packageOf } from "./product-name.ts";
 import { ownNames, yourSkills, type YourSkill } from "./own-skills.ts";
 import { loadSchemas } from "./schemas.ts";
 import { competingCopies, type Competing } from "./skills-competing.ts";
@@ -119,8 +120,8 @@ export const PIN_EXEMPT = new Set(["status", "lint", "upgrade", "recover", "run-
 export function incompatibleMessage(lock: Lock, running: string): string {
   const { name, version, cli } = lock.snapshot;
   const say = pinTexts();
-  const head = say.needs_cli(name, version, cli, running);
-  return isNewerThanRange(running, cli) ? say.newer_cli(head, installLine(lock.installed_by)) : say.older_cli(head, installLine(lock.installed_by));
+  const head = say.needs_cli(name, version, packageOf(lock.installed_by), cli, running);
+  return isNewerThanRange(running, cli) ? say.newer_cli(head, lineToKeep(lock.installed_by)) : say.older_cli(head, installLine(lock.installed_by));
 }
 
 function details(pin: Pin, running: string): Record<string, string> {
@@ -148,7 +149,7 @@ export function guardPin(root: string, runningVersion: () => string): void {
 }
 
 export function snapshotInvalid(reason: string, running: string): BrainError {
-  return new BrainError("SKILLS_SNAPSHOT_INVALID", `The skills shipped with ultimate-brain ${running} are unusable (${reason}). Reinstall: ${installLine(running)}.`, { reason, running });
+  return new BrainError("SKILLS_SNAPSHOT_INVALID", `The skills shipped with ${PACKAGE} ${running} are unusable (${reason}). Reinstall: ${installLine(running)}.`, { reason, running });
 }
 
 export function checkedNames(pin: Pin, pkg: PackageSnapshot): string[] {

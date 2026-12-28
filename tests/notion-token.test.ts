@@ -254,7 +254,7 @@ test("a token that can't reach the brain's top page is refused, naming that page
   assert.equal(refused.json.error.code, "INPUT_INVALID");
   assert.equal(refused.json.error.details.reason, "top-page-not-shared");
   assert.equal(refused.json.error.details.unreached.length, 2);
-  assert.match(refused.json.error.message, /can't open your brain's top page in Notion, the page Brain Data is in \("Ultimate Brain" in a fresh duplicate\): it couldn't read 2 of your brain's databases/);
+  assert.match(refused.json.error.message, /can't open your brain's top page in Notion, the page Brain Data is in \("Sentina PCS" in a fresh duplicate, or "Ultimate Brain" in one from before 0\.25\.0\): it couldn't read 2 of your brain's databases/);
   assert.match(refused.json.error.message, /Connections, and add your integration/);
   assert.equal(memory.items.size, 0);
   assert.equal(await brainJson(w), before);

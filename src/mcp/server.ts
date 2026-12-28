@@ -1,5 +1,6 @@
 import { createInterface } from "node:readline";
 
+import { PRODUCT } from "../lib/product-name.ts";
 import { registryProblem, SEARCHABLE_KINDS, type SearchableKind } from "../lib/searchable.ts";
 import { installedProduct } from "../lib/skills.ts";
 import { formatTimestamp } from "../lib/time.ts";
@@ -14,7 +15,7 @@ const log = (line: string): void => { process.stderr.write(`${line}\n`); };
 export function startServer(brainFolder: string, kinds: readonly Partial<SearchableKind>[] = SEARCHABLE_KINDS): void {
   const problem = registryProblem(kinds);
   if (problem !== null) {
-    log(`Ultimate Brain can't start: in the list of searchable kinds, ${problem}.`);
+    log(`${PRODUCT} can't start: in the list of searchable kinds, ${problem}.`);
     process.exitCode = 1;
     return;
   }

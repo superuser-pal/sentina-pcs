@@ -56,7 +56,7 @@ export function brainCommandsOf(call) {
   if (script === null) return { commands: [], outputs: [] };
   const commands = [];
   for (const { words } of everyCommand(splitShell(script))) {
-    const i = words.findIndex((w) => /(?:^|\/)(?:brain|ultimate-brain)$/.test(w));
+    const i = words.findIndex((w) => /(?:^|\/)brain$/.test(w));
     if (i >= 0) commands.push({ args: words.slice(i + 1), ...brainCategory(words.slice(i + 1)) });
   }
   return { commands, outputs: commands.length ? jsonOutputs(call.output) : [] };
