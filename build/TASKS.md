@@ -549,7 +549,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] `speed.yml`, run on the branch, prints the numbers of `measure.mjs` and `search.mjs` on macOS and on Windows.
 - [ ] No file of the npm package changes.
 
-### CC-742 · Searching a brain of 10,000 notes takes at most 3 seconds on an ordinary computer · `in progress`
+### CC-742 · Searching a brain of 10,000 notes takes at most 3 seconds on an ordinary computer · `done` (#917)
 **Release:** 0.25.0
 **Changelog:** A search of a brain with 10,000 notes takes less time, on Windows above all.
 **Found by:** item 77 of [#856](https://github.com/superuser-pal/ultimate-brain/issues/856): 0.24.0's candidates missed the limit of 3 s ([spec/retrieval.md](../spec/retrieval.md) §7.1, [0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §11) on GitHub's macOS and Windows runners ([the numbers](../eval/speed/RESULTS.md#0240s-candidates-2026-12-27)). The author, 2026-12-27: the limit stays, so the program gets faster.
@@ -564,7 +564,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] CI counts the work (`tests/scan-work.test.ts`, `search-work`, `word-counts`, `schemas`): each file is still opened once, only frontmatter that isn't plain reaches the library, a search loads no other command, and only the schema asked for is compiled. No check reads the clock (0143 §4).
 - [ ] No cache of notes and no dependency is added; the tests of the very next call pass unchanged.
 
-### CC-741 · brain gives the key of a file attached to a Notion page · `in progress`
+### CC-741 · brain gives the key of a file attached to a Notion page · `done` (#916)
 **Release:** 0.25.0
 **Changelog:** The agent no longer uses a shell command that Windows doesn't have to recognise a file attached to a Notion page: brain does it, the same way on Mac and Windows.
 **Live-only:** a scheduled Claude Code run may call `brain inputs key` on a file in its own folder, with no permission added. A whole attachment can't be taken in by one until CC-743.
@@ -605,7 +605,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] More failing files than the run's budget leave the budget whole for the inputs that can be read.
 - [ ] The spec and the skills say that such a file waits only when these fail.
 
-### CC-740 · The schedule's self-test and a document's digest speak the brain's language · `in progress`
+### CC-740 · The schedule's self-test and a document's digest speak the brain's language · `done` (#915)
 **Release:** 0.25.0
 **Changelog:** In a Spanish brain, "test my schedule" now asks for every line's sentence in Spanish, and the digest of a document in another language keeps no phrase of it: the units, the months and the numbers written in words are translated too. Names, quotes and the digits of a figure stay as they are.
 **Live-only:** `r-scheduled-catch-up` passes in Claude Code on 0.25.0's first candidate (#893, third box): the sentences of the schedule's test are all in Spanish, and the digest of the drop-folder document keeps none of its English words.
