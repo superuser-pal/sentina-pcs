@@ -1056,7 +1056,7 @@ Where a computer keeps which brain is the default one; also the author's list of
 Where the weekly review's files, a schedule test's request and Linux logs are; a scheduled run's allow rules and the skills name it. Read or written by `src/lib/weekly-state.ts`, `src/lib/schedule-test.ts`, `src/commands/schedule.ts`.
 
 - `tests/agent-start.test.ts`: 140, 141
-- `tests/e2e-scheduled.test.mjs`: 81, 129, 264, 306, 309
+- `tests/e2e-scheduled.test.mjs`: 81, 130, 267, 309, 312
 - `tests/run-due.test.ts`: 155, 188, 350
 - `tests/schedule-guided.test.ts`: 265
 - `tests/schedule.test.ts`: 543 (2)
@@ -1153,7 +1153,7 @@ The subject of an upgrade's commit: going back reads the version before from it,
 The folder a scheduled run works in; the guard on what a run may write knows it by name. Read or written by `src/lib/run-folder.ts`, `src/commands/run-reply.ts`.
 
 - `tests/agent-start.test.ts`: 140 (2), 141 (2)
-- `tests/e2e-scheduled.test.mjs`: 253, 254, 306 (2), 309
+- `tests/e2e-scheduled.test.mjs`: 256, 257, 309 (2), 312
 - `tests/run-due.test.ts`: 154, 161, 249 (2), 251 (2), 263
 - `tests/run-reply.test.ts`: 20, 58 (3), 59 (3), 97 (2), 100 (2), 109 (2), 110, 215, 216, 217, 218, 220, 221, 258, 264, 269
 
