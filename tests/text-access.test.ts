@@ -120,6 +120,14 @@ test("the Spanish hook differs from the English one in its eight sentences only,
   }
   await exec("sh", ["-n", hook]);
 
+  const until0240 = { en: "  fix=\"run npm install -g ultimate-brain, then brain upgrade\"", es: "  fix=\"ejecuta npm install -g ultimate-brain y luego brain upgrade\"" };
+  for (const [language, text] of [["en", SECRET_SCAN_HOOK], ["es", spanish]] as const) {
+    await writeFile(hook, text.replace(sentences[language].hook.upgradeIt, until0240[language]));
+    assert.deepEqual(await changed(), [], `0.24.0's hook, ${language}, is not one you changed`);
+    assert.equal((await upgrade()).json.data.secret_scan.state, "updated");
+    assert.equal(await read(), spanish);
+  }
+
   assert.deepEqual(await changed(), []);
   assert.equal((await upgrade()).json.data.secret_scan.state, "unchanged");
   await speak(dir, undefined);

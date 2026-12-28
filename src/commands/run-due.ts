@@ -40,7 +40,7 @@ interface RunDueData {
   run: Run | null;
 }
 
-export const OUTCOME_IN_ENGLISH = staysEnglish("The program reads your last line, and what you give brain log: write the words Run outcome, complete, nothing, incomplete, waiting and Not run, and each key and value of brain log, in English as the skill gives them, and only the sentence of the last line in the brain's language.");
+export const OUTCOME_IN_ENGLISH = staysEnglish("The program reads your last line, and what you give brain log: write the words Run outcome, complete, nothing, incomplete, waiting and Not run, and each key and value of brain log, in English as the skill gives them. This changes no other language: the sentence after those words in the last line, and all you write for a person, in a file for brain too, stay in the language the brain's AGENTS.md gives them.");
 
 export const runDueCommand: Command = {
   name: "run-due",

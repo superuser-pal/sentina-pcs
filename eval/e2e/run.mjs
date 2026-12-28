@@ -19,7 +19,7 @@ import { CORE, cutByLimit, expectedText, expectedTime, minutesOf, sessionsIn, ti
 import { checkLogins } from "./lib/login.mjs";
 import { countForReader } from "./lib/reader.mjs";
 import { agentUnavailable, loginFailed, noAnswer, runAgentSession, SCHEDULED_EXTRA_MS } from "./lib/session.mjs";
-import { latestMigration, loadState, migrationCheck, readRows, readTemplateVersion, RESET, runReset, seedCheck, seedMissing } from "./lib/space.mjs";
+import { latestMigration, loadSetupCopy, loadState, migrationCheck, readRows, readTemplateVersion, RESET, runReset, seedCheck, seedMissing } from "./lib/space.mjs";
 import { diffNotes, judgeCase, judgeMustCause, lostNotes, notesOf, openAreas } from "./lib/state.mjs";
 import { agentsFor, atLeast, blocks, byRun, DEFAULT_PLAN, ENVIRONMENT, INCOMPLETE, inPlan, packageHash, PLANS, renderResults, rerunsAfter, resultsName, runOk, runsFor, SCENARIO_RUNS, sessionHolds, sortShortCheck, takeTurns, verdictOf } from "./lib/verdict.mjs";
 import { prepConnected } from "./lib/connected.mjs";
@@ -51,19 +51,23 @@ export function parseArgs(argv) {
   if (taken.length) throw new Error(`--plan core runs named sessions: it takes no ${taken.join(", ")}; name the sessions with --pairs <scenario>/<agent>[,…]`);
   if (!core && argv.includes("--pairs")) throw new Error("--pairs names the sessions of --plan core");
   const sessions = !core ? null : argv.includes("--pairs") ? sessionsIn(opt("--pairs")) : CORE.sessions.map(({ scenario, agent }) => ({ scenario, agent }));
+  const setupCopy = argv.includes("--setup-copy") ? opt("--setup-copy") ?? "" : null;
+  if (setupCopy !== null && (!setupCopy || setupCopy.startsWith("--"))) throw new Error("--setup-copy takes the state folder of a fresh copy of the template (0118 §7)");
+  const besideSessions = setupCopy ? scenarios().filter((s) => s.setupCopy).map((s) => s.id) : [];
   const a = {
     package: opt("--package"), out: opt("--out"), plan, sessions, limit: Number(opt("--limit", core ? CORE.limit_minutes : 0)),
     agents: sessions ? [...new Set(sessions.map((s) => s.agent))] : list(opt("--agents", planAgents.join(","))),
-    scenarios: sessions?.map((s) => s.scenario) ?? list(opt("--scenarios")), only: list(opt("--only")), jobs: Number(opt("--jobs", "3")), timeout: Number(opt("--timeout", "1200")),
+    scenarios: (sessions && [...sessions.map((s) => s.scenario), ...besideSessions]) ?? list(opt("--scenarios")), only: list(opt("--only")), jobs: Number(opt("--jobs", "3")), timeout: Number(opt("--timeout", "1200")),
     claudeConfig: opt("--claude-config", process.env.NATIVE_CLAUDE_CONFIG_DIR), codexHome: opt("--codex-home", process.env.NATIVE_CODEX_HOME),
     state: opt("--state", defaultState()), anchor: opt("--anchor"), break: argv.includes("--break"), memoryNative: opt("--memory-native"),
-    setupCopy: argv.includes("--setup-copy"), keepWorld: argv.includes("--keep-world"), noSpace: argv.includes("--no-space"), trial: argv.includes("--trial"), gateway: argv.includes("--gateway"),
+    setupCopy, keepWorld: argv.includes("--keep-world"), noSpace: argv.includes("--no-space"), trial: argv.includes("--trial"), gateway: argv.includes("--gateway"),
     after: opt("--after"), touched: parseTouched(opt("--touched")),
   };
   const bad = !a.package || !a.out || a.agents.some((x) => !planAgents.includes(x)) || !PLANS[a.plan] || !(a.jobs >= 1) || !(a.timeout > 0) || !(a.limit >= 0) || (argv.includes("--limit") && a.limit === 0);
-  if (bad) throw new Error("usage: run.mjs --package <file.tgz | version> --out <new folder> [--plan core [--pairs <scenario>/<agent>,…]] [--limit <minutes>] [--agents claude,codex] [--plan once-rerun|full|codex-once|once|short (claude only)] [--scenarios <id,…>] [--only none,case,agent] [--jobs <n>] [--timeout <s>] [--claude-config <dir>] [--codex-home <dir>] [--state <folder>] [--anchor <day>] [--break] [--memory-native <case,…|all>] [--setup-copy] [--keep-world] [--no-space] [--trial] [--gateway] [--after <the last candidate's run folder> [--touched <task>=<scenario>[+<scenario>…][,…]]]");
+  if (bad) throw new Error("usage: run.mjs --package <file.tgz | version> --out <new folder> [--plan core [--pairs <scenario>/<agent>,…]] [--limit <minutes>] [--agents claude,codex] [--plan once-rerun|full|codex-once|once|short (claude only)] [--scenarios <id,…>] [--only none,case,agent] [--jobs <n>] [--timeout <s>] [--claude-config <dir>] [--codex-home <dir>] [--state <folder>] [--anchor <day>] [--break] [--memory-native <case,…|all>] [--setup-copy <the copy's state folder>] [--keep-world] [--no-space] [--trial] [--gateway] [--after <the last candidate's run folder> [--touched <task>=<scenario>[+<scenario>…][,…]]]");
   if (core && a.limit > CORE.limit_minutes) throw new Error(`a release's live test takes at most ${CORE.limit_minutes} minutes (0180): --limit can only be lower`);
-  if (core && expectedTime(sessions).minutes > a.limit) throw new Error(`these sessions need ${expectedText(expectedTime(sessions))}, and the limit is ${a.limit}: name fewer`);
+  const expected = core ? expectedTime(sessions, a) : null;
+  if (expected?.minutes > a.limit) throw new Error(`these sessions need ${expectedText(expected)}, and the limit is ${a.limit}: name fewer`);
   const unknown = a.plan === "short" ? (a.scenarios ?? []).filter((id) => !scenarios().some((s) => s.id === id)) : [];
   if (unknown.length) throw new Error(`no such scenario: ${unknown.join(", ")}`);
   if (Object.keys(a.touched).length && !a.after) throw new Error("--touched names what a fix touches since the last candidate: give that run's folder with --after");
@@ -322,7 +326,7 @@ async function main() {
   const write = (results) => writeResults(out, name, results);
   const refuse = (message) => { write({ identity, refused: message }); console.error(message); process.exit(3); };
   const limit = timeLimit({ minutes: a.limit, reserve: CORE.last_reset_minutes, started });
-  const expected = a.sessions ? expectedTime(a.sessions) : null;
+  const expected = a.sessions ? expectedTime(a.sessions, a) : null;
   if (expected) say(`expected: ${expectedText(expected)}, so it ends about ${clock(started + expected.minutes * 60_000)}; it stops by itself at ${clock(started + a.limit * 60_000)}`);
   const progress = { limit: a.limit ? { minutes: a.limit, expected: expected?.minutes ?? null, reached: false } : null, all: scenarios(), torun: [], skipped: {}, runs: {}, sessions: Object.fromEntries(a.agents.map((x) => [x, 0])), reported: {}, environment: [], aborts: [], tokenFile: null, later: null };
   if (a.after) {
@@ -522,9 +526,11 @@ export async function stages({ a, out, token, say, identity, pkg, tarball, lates
   const { records, expected } = build(anchor);
 
   const torun = chosenScenarios({ a, version: pkg.package.version, progress, expected });
+  const state = loadState(a.state);
+  let copy = null;
+  if (torun.some((s) => s.setupCopy)) try { copy = loadSetupCopy(resolve(a.setupCopy), state); } catch (e) { refuse(e.message); }
   const { login, bins } = torun.some((s) => s.run !== "none") ? await startAgents({ a, out, say, identity, refuse, checkAgents }) : { login: {}, bins: {} };
 
-  const state = loadState(a.state);
   const { root } = state;
   const guard = createGuard({ root, token, log: (line) => appendFileSync(join(out, "notion-calls.log"), `${new Date().toISOString()} ${line}\n`) });
   const newGuard = (file) => createGuard({ root, token, log: (line) => appendFileSync(file, `${new Date().toISOString()} ${line}\n`) });
@@ -570,6 +576,11 @@ export async function stages({ a, out, token, say, identity, pkg, tarball, lates
   chmodSync(tokenFile, 0o600);
   const record = (s, agent, run) => { ((runs[s.id] ??= {})[agent] ??= []).push(run); };
 
+  if (copy) {
+    copy.guard = createGuard({ root: copy.root, token, log: (line) => appendFileSync(join(out, "setup-copy-calls.log"), `${new Date().toISOString()} ${line}\n`) });
+    copy.templateVersion = await readTemplateVersion(copy.guard);
+    say(`setup-copy: a fresh copy of the template, at template version ${copy.templateVersion}`);
+  }
   const none = torun.filter((s) => s.run === "none");
   for (let round = 1; round <= (none.length ? 2 : 0); round++) {
     const rows = (await readRows(guard, ctx.state)).rows;
@@ -589,7 +600,7 @@ export async function stages({ a, out, token, say, identity, pkg, tarball, lates
       };
       let checks;
       const brainJson = JSON.parse(readFileSync(join(w.brain, "brain.json"), "utf8"));
-      try { checks = await s.judge({ cli, ctx, rows, pull, planCounts, guard, brainJson, world: w, server: join(pkg.installed, "dist", "mcp", "main.js"), dir, newGuard, reset, git: (args) => git(w.brain, args) }); } catch (e) { checks = [{ name: SCENARIO_RUNS, ok: false, read: e.message.slice(0, 300) }]; }
+      try { checks = await s.judge({ cli, ctx, rows, pull, planCounts, guard, brainJson, world: w, server: join(pkg.installed, "dist", "mcp", "main.js"), dir, newGuard, reset, copy, git: (args) => git(w.brain, args) }); } catch (e) { checks = [{ name: SCENARIO_RUNS, ok: false, read: e.message.slice(0, 300) }]; }
       record(s, "none", { round, ok: runOk({ checks }), checks });
       say(`${s.id} round ${round}: ${runOk({ checks }) ? "pass" : "fail"}`);
       if (!a.keepWorld) rmSync(w.home, { recursive: true, force: true });

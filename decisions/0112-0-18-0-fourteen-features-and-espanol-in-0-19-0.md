@@ -13,6 +13,7 @@
 **Amended by:** [0125](0125-the-scope-review-of-0-20-0-pulls-in-a-session-microsoft-and-calendars-in-0-21-0.md) (2026-12-02; 0.20.0): §1 builds nothing for loading "My rules" (both agents apply it; the contract names Codex's size cap), and §11's Loose ends count Inbox rows left New and meetings with no Area
 **Amended by:** [0142](0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) (2026-12-10; 0.20.0 to 0.24.0): §7 to §9 and §11 to §13 ship in 0.23.0, their rules unchanged; §1 to §6, §10 and §14 stay in 0.20.0
 **Amended by:** [0170](0170-narrow-0-23-0-and-move-four-features-to-1-next.md) (2026-12-18): §9 moves to the unscheduled 1.next backlog after 1.0.0.
+**Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): §9: "Think it through" becomes the grilling skill of 0.25.0, with its rules, and with no phrase per way of thinking
 
 ## Context
 

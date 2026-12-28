@@ -55,3 +55,31 @@ Apple M4 Pro, 12 cores, 24 GB, macOS, Node 26.5.0. A made-up brain of 10,000 not
 
 - **Output:** `compare.mjs` found the 20 commands' output the same before and after, at 1,000 and at 10,000 notes. `status-line`, `status` and `lint` also printed the same in English and Spanish, as text and as JSON, on the test fixture and on copies of both brains with stale reports, a broken note, a wrong branch, an interrupted write and unreadable exclusions.
 - **Not measured:** Windows, and `lint` on reports that record what they rest on: the made-up brain's reports don't.
+
+## 0.24.0's candidates (2026-12-27)
+
+**The limit is met on an Apple M4 Pro and missed on GitHub's runners** ([spec/retrieval.md](../../spec/retrieval.md) §7.1). The author accepted the miss for 0.24.0 on 2026-12-27, with a line in the release notes; the limit stays, and the follow-up is item 77 of issue #856.
+
+A made-up brain of 10,000 notes, ten runs of each search, each in a new process (`search.mjs`). Each cell is the 95th percentile in ms, with the median in brackets.
+
+| Search | M4 Pro, rc.2 | macOS runner, rc.2 | macOS runner, rc.3 | Windows runner, rc.2 | Windows runner, rc.3 |
+|---|---|---|---|---|---|
+| `query --candidates`, English | 1658 (1575) | **5810** (4441) | **4942** (3482) | **6057** (4826) | **6086** (5978) |
+| `query --candidates`, Spanish | 1728 (1650) | **5691** (4785) | **6210** (4715) | **6051** (5818) | **6484** (6410) |
+| `recall --search`, English | 711 (707) | 1799 (1604) | 2550 (1697) | **3527** (3245) | **3814** (3762) |
+| `recall --search`, Spanish | 724 (709) | 1677 (1493) | 2088 (1587) | 2844 (2717) | **4870** (3752) |
+| `recall --pack` | 732 (710) | 2414 (1638) | 2008 (1702) | 2788 (2759) | **4521** (3784) |
+
+Bold is over 3,000 ms.
+
+| Column | Machine | Node | Load |
+|---|---|---|---|
+| M4 Pro | Apple M4 Pro, 12 cores, 24 GB, macOS | 26.5.0 | 4.3 before, 3.4 to 3.9 during |
+| macOS runner, rc.2 | Apple M1 (virtual), 3 cores, 7 GB | 22.24.0 | 5.9 before, 3.5 to 4.5 during |
+| macOS runner, rc.3 | Apple M1 (virtual), 3 cores, 7 GB | 22.24.0 | 9.7 before, 5.1 to 9.5 during |
+| Windows runner, rc.2 | Intel Xeon Platinum 8573C, 4 cores, 16 GB | 22.24.0 | not given by Windows |
+| Windows runner, rc.3 | AMD EPYC 7763, 4 cores, 16 GB | 22.24.0 | not given by Windows |
+
+- **Where the runners' numbers come from:** `speed.yml`, runs 52170218249 (rc.2) and 52184681662 (rc.3). The first ran on CC-750's branch, whose product code is rc.2's: it changes the workflow, the live test and texts only.
+- **The two candidates aren't a before and after.** The runners differ from run to run, the Windows ones in processor too, and the macOS ones were loaded.
+- **Not measured:** an ordinary Windows computer, and rc.3 on the M4 Pro.

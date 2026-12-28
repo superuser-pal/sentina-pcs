@@ -82,6 +82,8 @@ The program, not the agent, lists what a run has to take in, and each input is c
 
 `data` = `{ "run": "<ledger id>", "resumed": false, "places": { … }, "open": [ … ], "closed": [ … ], "budget": 10 }`. `open` is sorted by `at`, then id, with the `pulled` after the others (§6.1): `{ "id", "kind", "key", "place", "at", "before", "written"?, "busy"?, "files"? }`. `closed` has each closed input in the same form, with its outcome. `files` names each file of this listing as `{ "place", "path" }`: its name in the drop folder, its path in the repo, or the path you gave. `budget` is `null` in a session. Listing again at once gives the same ids, states and order.
 
+**A listed file's key comes from here** (0.24.0, CC-751). The skill writes an input's `key` as its source's `source_key`, as given, and reads from `closed` that the brain already has a file. It never hashes a listed file with a shell command: a scheduled run isn't allowed one (`shasum`, `tests/fixtures/run-refusals.json`). An attachment is in no listing (§5.50.2), so this doesn't give its key.
+
 #### 5.50.4 `inputs close`
 
 One outcome per call. The program checks it, and an outcome it can't see is refused with `INPUT_NOT_SETTLED`, `details` `{ "id", "missing" }`, and the input stays open. Closing an input again with the same outcome changes nothing; another outcome replaces it, checked the same way. "Since the listing" means newer than `before`.

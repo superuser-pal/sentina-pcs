@@ -48,7 +48,7 @@ Your brain's settings. To change one, say it: "keep files in ~/Inbox/brain", "co
 | 6 | `modules` | `brain modules on` or `off <module>` (brain-connect-notion, "Turning a module on or off") |
 | 7 | `settings.publish`, `ask` or `auto` | `brain config set settings.publish '"auto"'` |
 | 8 | `settings.push`, `auto` (`on`) or `remind` (`remind me`) | `brain config set settings.push '"remind"'` |
-| 9 | `settings.recall`, off when absent | `brain config set settings.recall '"on"'` |
+| 9 | `settings.recall`, `opening` (`on`) or `off`, off when absent | `brain config set settings.recall '"opening"'` |
 | 10, 11 | `settings.markitdown`, `settings.gh` | not a choice yet: asked to turn one off, "Your brain needs it for now: it keeps quotes from your documents exact." or "Your brain needs it for now: it keeps your private copy working.", and write nothing |
 | 12 | `settings.schedule` | brain-catch-up's schedule reference |
 | 13 | `settings.style` | "How the brain talks to you", below |

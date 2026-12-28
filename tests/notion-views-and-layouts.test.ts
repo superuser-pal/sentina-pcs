@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { KEY_CONTEXT_PAGE_TITLE } from "../src/text/words.ts";
+import { NOTION_TEXT } from "../src/text/words.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = (path: string) => readFile(join(root, path), "utf8");
@@ -42,7 +42,7 @@ test("Home: the design, the views guide and Prompt 7a name the same views, in on
   const prompt = await read("notion/prompts/07a-home.md");
   for (const [id, , name] of named) {
     const label = name!.replace(/\s*\*\([^)]*\)\*/g, "");
-    assert.ok(isShortLabel(name!) || HOME_QUESTIONS.includes(label) || label === KEY_CONTEXT_PAGE_TITLE.en, `view ${id}, ${name}: one or two words, no question, one of the three, or the name of the page it lists`);
+    assert.ok(isShortLabel(name!) || HOME_QUESTIONS.includes(label) || label === NOTION_TEXT.what_your_brain_knows.en, `view ${id}, ${name}: one or two words, no question, one of the three, or the name of the page it lists`);
     assert.ok(homeRow.includes(`**${label}**`), `the design names view ${id}, ${label}`);
     assert.ok(prompt.includes(`"${label}"`), `Prompt 7a names view ${id}, ${label}`);
   }
