@@ -9,6 +9,7 @@ import { INSTALLER_FILES } from "../scripts/installer-needed.mjs";
 import { checkPins, failing, fits, lockLines, readAccepted, report, saysHash } from "../scripts/installer-pins.mjs";
 import { readLock, unpinned } from "../scripts/shrinkwrap.mjs";
 import { installLine, lineToKeep } from "../src/lib/install-line.ts";
+import { windowsTasksDir } from "../src/lib/schedule.ts";
 import { fakeCommands, run, source, temporaryRoot, test } from "./scripts-helpers.mjs";
 
 const ALL = Object.values(SYSTEMS).flat();
@@ -86,6 +87,16 @@ test("the name and the address have one home, package.json, and a rename there r
     assert.ok(!text.includes(name) && !text.includes(releases), family);
     assert.doesNotMatch(readFileSync(join(source, "scripts/install", family === "macos" ? "macos.sh" : "windows.ps1"), "utf8"), new RegExp(name));
   }
+});
+
+test("the scripts' program has the package's folder, and Windows' scheduled runs keep theirs apart (product-name.md §3, §4)", () => {
+  const { name } = productNames();
+  assert.ok(built.macos.includes(`\nNAME="${name}"\n`) && built.macos.includes('root="$HOME/Library/Application Support/$NAME"'));
+  assert.ok(built.windows.includes(`$Name = '${name}'`) && built.windows.includes("$Root = Join-Path $env:LOCALAPPDATA $Name"));
+  const local = join("somewhere", "Local");
+  const tasks = windowsTasksDir({ LOCALAPPDATA: local }, "home");
+  assert.equal(tasks, join(local, "ultimate-brain", "tasks"));
+  assert.ok(!tasks.startsWith(join(local, name)));
 });
 
 test("each script holds its own systems' pins and nothing left to fill in, and Windows can read its file", () => {

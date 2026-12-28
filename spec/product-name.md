@@ -32,7 +32,7 @@ Where the publisher and the product now have one name, the sentence is written a
 The list, with the reason and the code that reads each one, is `STAYS` in [scripts/old-name-list.mjs](../scripts/old-name-list.mjs). [The inventory](../eval/rename-0.25/INVENTORY.md) shows it place by place. In short:
 
 - **In a brain:** the `ultimate-brain:` markers, the hook's `ultimate_brain_hook` line and its log, the set of skills' name in `skills.lock.json`, and the subject of an upgrade's commit (`upgrade: ultimate brain <version>`), from which going back reads the version before.
-- **On a computer:** `~/.config/ultimate-brain/`, `~/.ultimate-brain/`, the log folders (on Windows `logs` and `tasks` in `%LOCALAPPDATA%\ultimate-brain`, and nothing else in it), the `eu.ultimate-brain.` names of jobs and tokens, the mark in a job's entry, the title of a saved token, and the folder a scheduled run works in.
+- **On a computer:** `~/.config/ultimate-brain/`, `~/.ultimate-brain/`, the log folders (on Windows `logs` and `tasks` in `%LOCALAPPDATA%\ultimate-brain`, and nothing else in it: the program the install script puts on the computer is in another folder, §4), the `eu.ultimate-brain.` names of jobs and tokens, the mark in a job's entry, the title of a saved token, and the folder a scheduled run works in.
 - **For programs:** the local server's `name`, the extension's `name` (§7), the schemas' ids and the retired plugin's ids.
 - **The past:** decisions, `build/`, the published changelog, research, released migrations and dated results.
 - **Names of other things:** Ultimate Brain for Notion is another author's template.
@@ -45,7 +45,13 @@ The list, with the reason and the code that reads each one, is `STAYS` in [scrip
 
 ## 4. What changes
 
-`CHANGES` in the same file says what each place becomes. The install script's folder ([install.md](install.md) §4) is one of them: it is named after the package, `~/Library/Application Support/{package}` and `%LOCALAPPDATA%\{package}`. No release before 0.25.0 made it, so nothing has to be moved. On Windows the logs and the tasks' copies then have a folder apart from it, with the old name. Four places need more than a replacement:
+`CHANGES` in the same file says what each place becomes. The install script's folder ([install.md](install.md) §4) is one of them: it is named after the package, `~/Library/Application Support/{package}` and `%LOCALAPPDATA%\{package}`. On Windows the logs and the tasks' copies then have a folder apart from it, with the old name.
+
+- **Nothing has to be moved,** because no install has that folder with the old name: 0.25.0 is the first version with the scripts, and its first candidate comes after the rename. No earlier tag has them, and no earlier release has one attached.
+- **An update by the script stays in its folder,** `{package}`, so the program, the PATH and the scheduled run's entry, which names `brain` in that folder's `bin`, go on as they are.
+- **A trial install made from a checkout of before the rename** isn't updated: the new script would make the new folder beside it, and the PATH and the schedule would go on using the old one. It is taken out first, with its own script's `--uninstall` (`-Uninstall` on Windows).
+
+Four other places need more than a replacement:
 
 1. **The package's own check.** `src/lib/skills.ts` finds the installed package by its name in `package.json`. The two change together, or no command works.
 2. **The heading `## Ultimate Brain` in a linked repo's block.** The program writes the new heading, and an upgrade changes the old one between the markers. A repo that isn't upgraded yet keeps the old heading, so the skills accept both.
@@ -54,16 +60,16 @@ The list, with the reason and the code that reads each one, is `STAYS` in [scrip
 
 ## 5. The package's name depends on the version
 
-Each line that says what to install comes from one function, which takes the version:
+Each line that says what to install comes from one function. It takes the version, and looks at how the copy that is running was installed:
 
-| Version | Line |
-|---|---|
-| 0.25.0 or later | `npm install -g {package}@<version>` |
-| Before 0.25.0 | `npm install -g ultimate-brain@<version>` |
+| Version | A copy installed with npm | A copy the install script made |
+|---|---|---|
+| 0.25.0 or later | `npm install -g {package}@<version>` | The script's own line, with `--update <version>` ([install.md](install.md) §8) |
+| Before 0.25.0 | `npm install -g ultimate-brain@<version>` | npm's line too, since no script has such a version |
 
 If the package that is installed now isn't the one in the line, the line that uninstalls it comes first, on its own line. The function is `installLine` in `src/lib/install-line.ts`, and `packageOf` in `src/lib/product-name.ts` says which package holds a version, its candidates included.
 
-- **A copy the install script made** gets the script's own line ([install.md](install.md) §8). No script has a version from before 0.25.0, so there the offer to keep a brain's older skills is left out, and `brain upgrade` is the one way on.
+- **In a copy the install script made,** the offer to keep a brain's older skills is left out when they are from before 0.25.0, and `brain upgrade` is the one way on.
 - **For Notion migration 0027,** which only 0.16.x can apply, the message gives both ways: the lines to 0.16.x, and the lines back to the version that is running.
 - **The range a brain needs** is named with the package that holds it: `need ultimate-brain >=0.24.0-0 <0.25.0`.
 
@@ -78,6 +84,8 @@ npm uninstall -g ultimate-brain
 npm install -g {package}
 brain upgrade
 ```
+
+**With npm, as the old package was installed.** The install script isn't a way to make this move: its `brain` comes after npm's in the PATH, so the old program would still be the one that starts, and the scheduled run's entry names npm's folder.
 
 One line at a time: Windows PowerShell 5.1 has no `&&`. The guides never give `--force`: with it, the second line works, but removing the old package afterwards takes the `brain` command away, with no error.
 
