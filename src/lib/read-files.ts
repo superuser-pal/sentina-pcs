@@ -16,7 +16,13 @@ function readOne(path: string): FileRead {
 
 function readInThread(paths: readonly string[]): Promise<FileRead[]> {
   return new Promise((resolve) => {
-    const reader = new Worker(new URL(import.meta.url), { workerData: { filesToRead: paths } });
+    let reader: Worker;
+    try {
+      reader = new Worker(new URL(import.meta.url), { workerData: { filesToRead: paths } });
+    } catch {
+      resolve(paths.map(readOne));
+      return;
+    }
     reader.once("message", resolve);
     reader.once("error", () => undefined);
     reader.once("exit", (code) => { if (code !== 0) resolve(paths.map(readOne)); });
