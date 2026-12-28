@@ -9,7 +9,7 @@ import { sha } from "../lib/restoration.ts";
 import { assertNoProblems } from "../lib/input.ts";
 import { checkNoteInput, stageNotes, type NoteInput } from "../lib/note-new.ts";
 import { requireSuppressions } from "../lib/suppressions.ts";
-import { stageViews, viewTargets } from "../lib/views-write.ts";
+import { stageEveryView } from "../lib/views-write.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { staysEnglish } from "../text/language.ts";
 import { extractTexts, recoveryTexts } from "../text/upgrade.ts";
@@ -77,7 +77,7 @@ export const sourceExtractCommand: Command = {
     }
 
     const loaded = { ...state, suppressions: [...state.suppressions, ...(appended === undefined ? [] : [{ ...(appended as object), input: page } as never])] };
-    const views = stageViews(workspace, viewTargets(workspace.notes.filter((note) => note.type === "project"), workspace.notes.filter((note) => note.type === "area")), now, false, loaded);
+    const views = stageEveryView(workspace, now, {}, loaded);
     if (views.errors.length > 0) throw new BrainError("INPUT_INVALID", `A view has invalid markers: ${views.errors.map((entry) => entry.path).join(", ")}`);
     const errors = workspace.newErrors(workspace.changedPaths);
     if (errors.length > 0) throw new BrainError("INPUT_INVALID", `The extract fails lint: ${errors.map((issue) => `${issue.rule}: ${issue.message}`).join("; ")}`);

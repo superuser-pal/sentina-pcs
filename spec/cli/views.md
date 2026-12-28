@@ -18,9 +18,12 @@ A note with `reach: local` is in no view of a project or area that is published 
     "created": [],
     "unchanged": ["projects/acme-website/decision-log.md"],
     "errors": [],
+    "page": { "id": "vw-4c8r2t6w", "path": "reports/what-your-brain-knows.md", "url": "https://www.notion.so/9b1d…" },
     "check": false
 } }
 ```
+
+**"What your brain knows" (0.25.0, CC-609; [key-layer.md](key-layer.md) §5.55.3).** With neither `--project` nor `--area` the command also writes `reports/what-your-brain-knows.md`, listed in `written`, `created` or `unchanged` like the others: made once the brain has an Area or a project the page may show, and rebuilt whole from then on, since it has no user block. `page` names it: `url` is its page in Notion, `null` until it is published; `page` is `null` while the file doesn't exist and with `--project` or `--area`. A file at that path that isn't this view is `{path, reason: "MARKERS_INVALID"}` in `errors`, and isn't rewritten. `brain lint` doesn't call it `view-stale`: it rests on nearly every note, and `--check` says whether it would change.
 
 `--project` rebuilds only that project's two views, `--area` only that area's brief. `--check`: writes nothing, lists what would change in `written`/`created`, exit 1 if any. Errors: `UNKNOWN_ID` (`--project`, `--area`).
 

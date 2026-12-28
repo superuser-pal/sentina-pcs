@@ -1,6 +1,6 @@
 # The Spanish Notion template: what the agent changes and what you do by hand
 
-Everything the Spanish template says that [the manifest](../manifest.json) doesn't hold, in Spanish, with who changes it (decision [0181](../../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §3). It is written for template `0034`. The steps around it (the copy, the scan, publishing) are in [TEMPLATE.md](../TEMPLATE.md), "The Spanish template".
+Everything the Spanish template says that [the manifest](../manifest.json) doesn't hold, in Spanish, with who changes it (decision [0181](../../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §3). It is written for template `0035`. The steps around it (the copy, the scan, publishing) are in [TEMPLATE.md](../TEMPLATE.md), "The Spanish template".
 
 - **[Part A](#part-a--what-the-agent-writes):** the agent writes it, in this order, and reads each step back.
 - **[Part B](#part-b--what-you-do-in-notion):** you do it in Notion: Notion AI renames the 34 options, then 30 small changes in nine places by hand. Nobody has timed it.
@@ -414,11 +414,13 @@ Every tab takes the `es` of its `block` in the manifest, by an update of its par
 | Next: install Ultimate Brain, and in your brain folder tell your agent "set up my brain". | Ahora instala Ultimate Brain y, en la carpeta de tu cerebro, dile a tu agente «configura mi cerebro». | gray |
 | Get started shows every step. | La guía de instalación muestra todos los pasos (en inglés). | gray; La guía de instalación keeps Get started's link |
 | Then open First things first: create your own Notion Brain Assistant and select it in its buttons. | Después abre Primeros pasos: crea tu propio Notion Brain Assistant y elígelo en sus botones. | gray; Primeros pasos is a mention of the copy's page |
-| Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan with Notion credits. | Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion con créditos de Notion. | its own paragraph; créditos de Notion links https://www.notion.com/es-es/help/buy-and-track-notion-credits-for-custom-agents |
+| Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan. They run on the credits included in your seat each month: you don't buy any. | Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. | its own paragraph; los créditos incluidos en tu cuenta links https://www.notion.com/help/how-ai-credits-work-for-custom-agents |
 
-**`Template version: 0034` doesn't change:** the brain reads that line, so it is in English in both languages (0181 §8). «(en inglés)» goes when 0.25.0 gives the README its Spanish.
+**`Template version: 0035` doesn't change:** the brain reads that line, so it is in English in both languages (0181 §8). «(en inglés)» goes when 0.25.0 gives the README its Spanish.
 
-**Read back:** the text of the four callouts, the blocks inside them included; each link and mention opens the page or address named above; `Template version: 0034` is there once.
+**The view Lo que sabe tu cerebro** (0.25.0, CC-609) takes its name from the manifest, as every view does, and its filter holds the same name: Origen is Reporte and Nombre is «Lo que sabe tu cerebro». The brain names that row in the space's language, so the English name would find nothing.
+
+**Read back:** the text of the four callouts, the blocks inside them included; each link and mention opens the page or address named above; `Template version: 0035` is there once.
 
 ### A12 · Primeros pasos
 
@@ -426,7 +428,7 @@ The opening paragraph and the eight to-dos of [docs/notion-space-design.md](../.
 
 > Haz esto una vez, en orden. Al duplicar esta plantilla se copiaron sus páginas y sus bases de datos, no un Notion Brain Assistant que ya funcione: aquí creas el tuyo y lo conectas. «Tu página principal» es la página en la que está esta («Segundo Cerebro», si no le cambiaste el nombre).
 >
-> - [ ] **Comprueba tu plan.** Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion con créditos de Notion. Sin créditos, sáltate los puntos 2 a 6 y el 8 (los botones no funcionan en tu plan): haz el punto 7 y después pídele a Claude Code o Codex una skill por su nombre, por ejemplo «prepara mi reunión de las 3» o «refina esa captura».
+> - [ ] **Comprueba tu plan.** Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. Con el plan Free o Plus, sáltate los puntos 2 a 6 y el 8 (los botones no funcionan en tu plan): haz el punto 7 y después pídele a Claude Code o Codex una skill por su nombre, por ejemplo «prepara mi reunión de las 3» o «refina esa captura».
 > - [ ] **Crea tu propio Notion Brain Assistant.** Al duplicar esta plantilla no recibes un agente configurado. En la barra lateral de Notion: Agentes → agente personalizado nuevo, con el nombre **Notion Brain Assistant** y sin disparadores. ¿Ya creaste uno que responde en su chat, quizá todavía con el nombre Brain Assistant? Quédate con él y no crees otro: ponle el nombre **Notion Brain Assistant**, comprueba los puntos 3 a 6 y haz el punto 8.
 > - [ ] **Dale acceso.** En la configuración del agente, en Herramientas y acceso, añade solo la página **Datos del cerebro** (está en tu página principal), la página **Cómo funciona** y la base de datos **Skills** (las dos enlazadas desde Sistema, en tu página principal). En el selector, cada resultado muestra la página en la que está: elige solo los que están dentro de tu página principal y, si alguno no lo muestra, pega el enlace de la página (ábrela desde tu página principal, ••• → Copiar enlace). Deja desactivado el acceso a las páginas compartidas con todos. El permiso de edición hace falta solo en Reuniones, Bandeja de entrada y Documentos, y en Tareas, Proyectos, Objetivos y Resultados clave para las propiedades que cambia después de tu sí (todas en Datos del cerebro; las que tenga tu espacio); en lo demás basta con ver. Una mención en las instrucciones no da acceso: solo lo da Herramientas y acceso. El agente usa las skills de la base de datos Skills que tenga en Herramientas y acceso, así que deja ahí una sola base de datos Skills: la que está dentro de tu página principal.
 > - [ ] **Pega sus instrucciones y cambia las menciones.** Copia las Instrucciones de la página de configuración de Notion Brain Assistant y pégalas en las instrucciones del agente. Cambia cada [@Datos del cerebro] y cada [@Cómo funciona] por una mención con @ de esa página, la que está dentro de tu página principal.
@@ -435,7 +437,7 @@ The opening paragraph and the eight to-dos of [docs/notion-space-design.md](../.
 > - [ ] **Configura tu cerebro.** Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro» para conectarlo y llenarlo. ¿Todavía no tienes esa carpeta? Instala antes Ultimate Brain: la guía de instalación muestra todos los pasos (en inglés).
 > - [ ] **Ejecuta Hoy y comprueba los botones.** En el chat de Notion Brain Assistant, escribe **Ejecuta Hoy** (por su nombre, no /Hoy). Después, cuando la configuración te lo pida, haz clic en cada botón en la página de prueba que crea para él. Notion Brain Assistant está preparado cuando la configuración registra estas comprobaciones: marcar esta casilla no es la comprobación.
 
-**Links:** item 1, créditos de Notion → A11's address; item 4, la página de configuración de Notion Brain Assistant → `notion/es/brain-assistant.md` in the product repository on GitHub, at `#instrucciones`; item 7, la guía de instalación → the README's `#get-started`.
+**Links:** item 1, los créditos incluidos en tu cuenta → A11's address; item 4, la página de configuración de Notion Brain Assistant → `notion/es/brain-assistant.md` in the product repository on GitHub, at `#instrucciones`; item 7, la guía de instalación → the README's `#get-started`.
 
 **Read back:** one paragraph and eight to-dos, in this order, unticked, with their bold words, and the three links.
 
@@ -701,7 +703,7 @@ Reading only, but for the filters of C2 and the five pages of C3.
 | C2 | every view's filter and group order, and Tareas · Estado's `default_option` | each names the same options as before, in Spanish ([below](#c2--the-filters-after-the-options)). The default is Por hacer: where the connection shows none, you look |
 | C3 | the five pages your clicks made | Captura rápida: Tipo Captura, Estado del cerebro Listo. Consultar al cerebro: Consulta, Nuevo. Nueva reunión: today, Nuevo. Nuevo proyecto: Planificado. Nueva tarea: Tarea, Por hacer. Each opened its own page. Then the five pages go to the trash, and every database is empty again |
 | C4 | a snapshot of the copy's thirteen databases, with `"language": "es"` and `"pages": []`, through `brain notion check --input` ([spec](../../spec/cli/notion-check.md)) in a throwaway brain set up as [below](#the-throwaway-brain-of-c4) | `checked.databases` holds the thirteen, `drift` is empty and `not_checked` names no database. With the pages in it, `drift` also names 49 views and 2 sections, in which [the published template differs from the design](../TEMPLATE.md#where-the-published-template-differs-from-the-design) |
-| C5 | every text of the copy | no English but the product's name, the names in A1 and A4 that stay, `Template version: 0034`, and the four properties of A3 |
+| C5 | every text of the copy | no English but the product's name, the names in A1 and A4 that stay, `Template version: 0035`, and the four properties of A3 |
 
 What the API can't read is the author's to look at: the buttons' labels, texts and messages, the options they set and the page they open, and the group names of Tareas · Estado.
 

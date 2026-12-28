@@ -12,6 +12,7 @@ export const CHECKS = [
   { name: "types", run: "npm run --silent typecheck", repair: "fix the type errors" },
   { name: "comments", run: "npm run --silent lint:comments", repair: "take the new comments out, or lower the baseline with node scripts/comments.mjs update" },
   { name: "private text", run: "node --no-warnings --experimental-strip-types scripts/leak-check.mjs", repair: "replace the text on each line named with a made-up one" },
+  { name: "old name", run: "node scripts/old-name.mjs", repair: "write the product's new name, or give the place a rule in scripts/old-name-list.mjs (spec/product-name.md §8)" },
   { name: "skills copy and style", run: "npm run --silent pretest", repair: "fix brain/<name>/, stage it, then npm run skills" },
   { name: "language", run: "npm run --silent language", repair: "follow spec/language.md §8; npm run words rebuilds the word list" },
   { name: "task rows", run: "node scripts/task.mjs check", repair: "fix the task's row in build/TASKS.md and commit it (this check reads the last commit)" },

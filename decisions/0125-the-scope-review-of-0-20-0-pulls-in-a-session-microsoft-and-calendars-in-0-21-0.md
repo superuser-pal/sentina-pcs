@@ -13,6 +13,7 @@
 **Amended by:** [0151](0151-teams-and-google-calendar-are-pulled-from-a-place-you-name.md) (2026-12-15; 0.21.0): §2 and §3: Teams (a channel or chat you name) and Google Calendar (a calendar you name) come in 0.21.0; Outlook mail, Excel with OneDrive and Outlook calendar move again, with no release
 **Amended by:** [0152](0152-the-local-server-s-contract-three-marks-names-pass-captures-wait-and-the-version-range.md) (2026-12-15; 0.21.0): §7: the desktop extension refuses only a version outside the range the brain's skills accept
 **Amended by:** [0155](0155-slack-is-pulled-from-a-channel-you-name.md) (2026-12-15; 0.21.0): §2: Slack's tag is a channel you name, in place of your saved items
+**Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): a kept "Think it through", now grilling, is a Document and not a report (§7)
 
 ## Context
 

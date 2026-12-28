@@ -4,7 +4,18 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 
 **Find a text** by its file, its heading and its first words in English, then say the Spanish as written, with each `<…>` filled in and invented examples (`add-notes`, a time, a count) replaced as in English. A sentence that isn't here: say it in Spanish yourself, with «tú» and the words of brain-query's references/words-es.md.
 
-**What the user may answer:** in Spanish or in English, and in their own words. On the settings screen «sí» or «activado» is `on`, «no» or «desactivado» is `off`, «preguntar» is `ask`, «automático» is `auto`, «recuérdamelo» is `remind`, «Estándar» is Standard, «Sencillo» is Simple and «A tu medida» is Custom. What is written to `brain.json` or the log is always the English value.
+**What the user may answer:** in Spanish or in English, and in their own words. A map is agreed with «sí», «dale», «ok» or «así está bien». On the settings screen «sí» or «activado» is `on`, «no» or «desactivado» is `off`, «preguntar» is `ask`, «automático» is `auto`, «recuérdamelo» is `remind`, «Estándar» is Standard, «Sencillo» is Simple and «A tu medida» is Custom. What is written to `brain.json` or the log is always the English value.
+
+**Where each thing is,** in these words and no others:
+
+| English | Spanish |
+|---|---|
+| saved in your brain | guardado en tu cerebro |
+| not in Notion yet | todavía no está en Notion |
+| in Notion | en Notion |
+| on this computer only | solo en este equipo |
+| waiting for your yes | espera tu sí |
+| left out | quedó fuera |
 
 **The names of Notion pages, databases and buttons** below are those of a Spanish space. The space may be in English (`notion.language` isn't `es`): you still speak Spanish, but each name of a page, database, property, option or button is the English one, as the space shows it, and so is every text the user pastes or types into Notion for it: the prompt, the line after it, the Instructions and a skill's name. An ordinary word (un Proyecto, tu Agente) and the invented samples stay in Spanish, and Notion's own menus are in the language of the user's Notion.
 
@@ -13,6 +24,7 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 | Ultimate Brain (a fresh duplicate's top page) | Segundo Cerebro |
 | Brain Data | Datos del cerebro |
 | How it works | Cómo funciona |
+| What your brain knows | Lo que sabe tu cerebro |
 | Home | Inicio |
 | Today | Hoy |
 | Run Today | Ejecuta Hoy |
@@ -38,84 +50,126 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 
 ### Rules for the whole setup
 
-- "Stopped at" → Nos quedamos en: <step>. Di «configura mi cerebro» para seguir desde ahí.
-- "Not backed up:" → Sin copia de seguridad: <reason>. Di «arregla mi copia de seguridad».
+- "We stop here. What you agreed" → Lo dejamos aquí. Lo que ya aprobaste está guardado. Vuelve cualquier día y escribe lo que sea: sabré por dónde íbamos.
+- "We stop here. Nothing is saved yet" → Lo dejamos aquí. Todavía no hay nada guardado: a tu mapa le falta tu sí. Vuelve cualquier día y escribe lo que sea.
 
-### Start or resume
+### The six steps
 
-- "Your backup is a public repository." → Tu copia de seguridad está en un repositorio público. ¿La hago privada? Ejecutaré `gh repo edit --visibility private --accept-visibility-change-consequences`.
-- "Setup: 6 of 9 done." → Configuración: 6 de 9 pasos. Siguiente: pega el prompt de las notas de reunión.
-- "All <total> required items done." → Los <total> pasos obligatorios están completos. Siguiente: <the next step>.
-- "Let's set up your brain." → Vamos a configurar tu cerebro. Lleva más o menos una hora y puedes parar cuando quieras: di «configura mi cerebro» y seguimos donde lo dejaste.
+- "Next: a map" → Siguiente: un mapa de tu trabajo, unos 10 minutos. ¿Seguimos?
+- "Next: see your map" → Siguiente: ver tu mapa en Notion, unos 10 minutos. ¿Seguimos?
+- "Next: a private copy" → Siguiente: una copia privada, para que nunca pierdas esto, unos 5 minutos. ¿Seguimos?
+- "Next: choose the project" → Siguiente: elegir el proyecto que importa esta semana, unos 15 minutos. ¿Seguimos?
+- "Next: an answer" → Siguiente: una respuesta que puedas usar, unos 10 minutos. ¿Seguimos?
 
-### The two answers
+### Coming back
 
-- "Tidy capture, Write up and Refresh report message" → Refinar captura, Redactar y Actualizar reporte le escriben a Notion Brain Assistant, así que con tu plan no hacen nada. Pídemelo a mí: «refina esa captura», «redacta este documento», «actualiza este reporte».
-- "Setup: 4 of 8 done" → Configuración: 4 de 8 pasos
+- "I couldn't check your private copy." → No pude comprobar tu copia privada.
+- "On Tuesday you agreed your map." → El martes aprobaste tu mapa.
+- "Welcome back." →
+
+```text
+Hola de nuevo. Lo acabo de comprobar: tu mapa está guardado en tu cerebro y tu copia privada está al día.
+No pude comprobar Notion.
+Siguiente: elegir el proyecto que importa esta semana, unos 15 minutos. ¿Seguimos?
+```
+
+### Nothing more goes in before the private copy
+
+- "I can't take that in yet: I don't know your work." → Todavía no puedo guardar eso: no conozco tu trabajo. Hagamos primero tu mapa, unos 10 minutos, y después voy directo a ello.
+- "I can't take that in yet: your brain" → Todavía no puedo guardar eso: tu cerebro está solo en este equipo. Hagamos primero tu copia privada, unos 5 minutos, y después voy directo a ello.
+- "I couldn't check your private copy, so" → No pude comprobar tu copia privada, así que no he guardado nada nuevo. Revisa tu conexión a internet y di «inténtalo otra vez».
 
 ## prerequisites.md
 
-### Step 1: prerequisites, all at once
+### One piece is missing
 
-- "Before we start" →
+- "One piece is missing on this computer" → Falta una pieza en este equipo: <tool>. Es lo que <what it does>. ¿Puedo instalarla? Tarda unos minutos.
+- "Close the app and open it again" → Cierra la aplicación y vuelve a abrirla, abre un chat nuevo en esta misma carpeta y di hola.
 
-```text
-Antes de empezar, esto es lo que tiene tu equipo:
-✓ Node 22.11
-✓ Git 2.47
-✗ Identidad de Git: la ponemos en la siguiente pantalla
-✓ Agente: Claude Code
-✗ Conexión con Notion: la hacemos en el paso 3
-✓ gh, con la sesión iniciada
-✓ MarkItDown
-? Créditos de Notion y tus reuniones: te lo pregunto ahora
+## map.md
 
-¿Tienes el plan Business o Enterprise de Notion con créditos de Notion? (sí / no / no lo sé)
-La página de Notion sobre los créditos: <the link>
-```
+### 1. Ask
 
-- "Where do your meeting transcripts come from?" →
+- "Hello! Your brain is empty" →
 
 ```text
-¿De dónde salen las transcripciones de tus reuniones? Elige todas las que uses:
-1. Las notas de reunión de Notion AI
-2. Otra herramienta que escribe en tus Reuniones (Granola, Fireflies, una automatización)
-3. Pego una transcripción o unas notas en la página de la reunión
-4. Transcripciones que dejo en la carpeta para mis archivos
+¡Hola! Tu cerebro está vacío, así que empecemos por tu trabajo. Lleva unos 10 minutos y puedes parar cuando quieras.
+
+Voy a hacer un mapa corto: tus áreas (lo que cuidas todo el tiempo, como los clientes o el dinero) y tus proyectos (lo que tiene un final, como una web nueva).
+
+Cuéntame tu trabajo como te sea más fácil:
+1. Cuéntamelo sin más, como lo dirías en voz alta. ¿A qué te dedicas y en qué estás trabajando estos días?
+2. ¿Usas ChatGPT u otra IA? Quizá ya sepa casi todo esto. Di «2» y te doy una pregunta para pegarla allí.
+3. ¿Tienes un documento que lo explique? Arrástralo aquí.
+
+Con una de las tres basta, y una respuesta corta también vale. No guardo nada hasta que me digas que sí.
 ```
 
-### What the answers decide
+- "What are you working on now" → ¿En qué estás trabajando ahora que tenga un final?
 
-- "Install Node 22.6 or later:" → Instala Node 22.6 o posterior: <Node's command>.
-- "Install Git:" → Instala Git: <Git's command>.
-- "Open Claude Code or Codex" → Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro».
-- "Setup needs the GitHub CLI (gh), signed in, to create your backup. Two steps:" →
+### 2. The list
+
+- "Here is your map." →
 
 ```text
-Para crear tu copia de seguridad hace falta la CLI de GitHub (gh) con la sesión iniciada. Son dos pasos:
-1. Instálalo: brew install gh
-2. En tu terminal, ejecuta: gh auth login
-   Cuando te pregunte, acepta que configure las credenciales de Git.
-Abre una ventana nueva de la terminal y di otra vez «configura mi cerebro».
+Este es tu mapa. No guardo nada hasta que me digas que sí.
+
+Tú
+1. Sam Rivera, que lleva un pequeño estudio de diseño de interiores
+Áreas: lo que cuidas todo el tiempo
+2. Clientes. Para no perder de vista: presupuestos y fechas
+3. El dinero del estudio
+Proyectos: lo que tiene un final
+4. Renovación de Harbor Lane, en Clientes: la cocina y el baño, listos para la primavera
+5. Web nueva, en Clientes: enseñar los tres últimos trabajos (de ChatGPT)
+Personas y empresas
+6. Harbor Lane Homes, el cliente de 4
+7. Robin Vale, responsable de obra en Harbor Lane Homes, en 4
+Idioma
+8. Te hablo en español y escribo tus notas en español
+
+¿Está bien? Dime qué cambio por su número («el 5 se llama Portafolio», «quita el 3») o di «sí».
 ```
 
-- "Setup needs the GitHub CLI (gh), signed in, to create your backup. One step:" → Para crear tu copia de seguridad hace falta la CLI de GitHub (gh) con la sesión iniciada. Es un solo paso:
-- "Then say" → Después, di otra vez «configura mi cerebro».
-- "Setup needs MarkItDown" →
+- "To keep an eye on:" → Para no perder de vista:
+- "Domains: the big parts" → Dominios: las partes grandes de tu vida
+
+### 3. After the yes: save it, in one go
+
+- "Your map is saved in your brain" → Tu mapa está guardado en tu cerebro: <n> áreas, <n> proyectos y <n> personas. He usado la configuración habitual; di «muestra mi configuración» para verla o cambiarla.
+
+## private-copy.md
+
+### 1. Say what it is, and ask
+
+- "Your map is saved, but on this computer only." → Tu mapa está guardado, pero solo en este equipo. Hagamos una copia privada para que nunca pierdas esto. Va a GitHub, un servicio gratuito que guarda archivos en internet de forma segura, en una cuenta que solo tú puedes abrir. Lleva unos 5 minutos. ¿Seguimos?
+- "That's fine. Your brain" → Está bien. Tu cerebro está solo en este equipo, así que no guardaré nada más hasta que haya una copia. Di «haz mi copia privada» cuando la quieras.
+
+### 2. Sign in to GitHub
+
+- "Three things to do in your browser:" →
 
 ```text
-Hace falta MarkItDown, que convierte los PDF, los archivos de Word y las presentaciones en texto exacto, para que el cerebro los cite tal cual.
-1. Instala Python: winget install --id Python.Python.3.12 -e
-2. Instala pipx: py -m pip install --user pipx
-3. Instala MarkItDown:
-   py -m pipx install "markitdown[all]"
-   py -m pipx ensurepath
-Cierra todas las terminales, sal de Claude Code y vuelve a abrirlo (no basta con cerrar su terminal). Después, di otra vez «configura mi cerebro».
+Tres cosas en tu navegador:
+1. Abre https://github.com/login/device
+2. Inicia sesión. Si no tienes cuenta, crea primero una gratuita allí y vuelve a abrir la página.
+3. Escribe este código: <code>. Después elige «Authorize».
+Avísame cuando esté. Yo nunca veo tu contraseña.
 ```
 
-- "Close every terminal" → Cierra todas las terminales, sal de <your agent> y vuelve a abrirlo (no basta con cerrar su terminal). Después, di otra vez «configura mi cerebro».
-- "Open a new terminal window" → Abre una ventana nueva de la terminal y di otra vez «configura mi cerebro».
-- "Check under Settings → Billing" → Míralo en Notion, en Configuración → Facturación. Si más adelante tienes créditos, di «hazme otra vez las preguntas de la configuración».
+- "I can't open the sign-in from here." → No puedo abrir el inicio de sesión desde aquí. Abre la aplicación Terminal de tu equipo, pega esta línea, pulsa Intro y sigue lo que te diga. Después vuelve aquí y di «hecho».
+- "GitHub didn't let you in" → GitHub no te dejó entrar, así que todavía no hay copia privada. No se ha perdido nada: tu cerebro está en este equipo. Podemos intentarlo otra vez ahora o cualquier otro día.
+
+### 3. Make it
+
+- "Done: your private copy" → Listo: tu copia privada está en tu cuenta de GitHub, con el nombre <name>, y solo tú puedes abrirla. A partir de ahora yo la mantengo al día.
+
+### The check
+
+- "I couldn't check your private copy." → No pude comprobar tu copia privada.
+- "GitHub asks you to sign in again." → GitHub te pide que inicies sesión otra vez.
+- "Anyone can open your copy" → Ahora mismo cualquiera puede abrir tu copia en GitHub. ¿La hago privada?
+- "I can't open your copy on GitHub" → No puedo abrir tu copia en GitHub: puede que alguien la haya borrado o movido. ¿Hago una nueva?
 
 ## settings.md
 
@@ -124,64 +178,37 @@ Cierra todas las terminales, sal de Claude Code y vuelve a abrirlo (no basta con
 - "Your brain's settings." →
 
 ```text
-La configuración de tu cerebro. Di «déjalo así» o cambia lo que quieras («carpeta para mis archivos ~/Inbox/brain», «copia de seguridad: recuérdamelo»).
+La configuración de tu cerebro. Para cambiar algo, dilo: «guarda los archivos en ~/Inbox/brain», «copia: recuérdamelo».
 
- 1. Carpeta del cerebro: ~/brain
-    Tu cerebro: notas en Markdown dentro de un repositorio de Git. Todo lo que el cerebro sabe está aquí.
- 2. Identidad de Git: Sam Rivera <sam@studio.example>, para todos tus repositorios
-    Cada cambio que hace el cerebro se guarda con este nombre; sin él no se guarda nada.
- 3. Copia de seguridad: un repositorio privado de GitHub, que creo por ti
-    Una copia privada de tu cerebro en GitHub, para que no se pierda nada y puedas usarlo en otro equipo.
- 4. Carpeta para tus archivos: ~/brain-dropbox/ (creada)
-    Lo que dejes aquí se lee la próxima vez que el cerebro se ponga al día: documentos, exportaciones, notas.
- 5. Idioma: español
-    El cerebro te habla y escribe sus notas en español, sea cual sea el idioma de la fuente.
- 6. Módulos: Organizaciones, Documentos, Reportes y Tareas, activados · Planificación, desactivado · Dominios: lo vemos al añadir tu trabajo
-    Qué partes de tu espacio de Notion usa el cerebro; puedes cambiarlo cuando quieras.
- 7. Publicar: preguntar
-    El cerebro te pregunta antes de publicar en Notion, o publica al final de cada ejecución (automático).
- 8. Copia de seguridad al final de cada ejecución: activada
-    El cerebro guarda la copia al terminar, o te recuerda que lo hagas.
- 9. Memoria al abrir los repositorios enlazados: desactivada
-    Al abrir una sesión, los agentes de tus repositorios enlazados cargan lo que el cerebro recuerda de ellos.
-10. MarkItDown: activado
-    Convierte los PDF, los archivos de Word y las presentaciones en texto exacto, para que las citas sean exactas.
-11. CLI de GitHub (gh): activado
-    Crea tu copia de seguridad, comprueba que siga siendo privada y envía por ti el reporte de la configuración.
-12. El horario: te lo pregunto después de la primera comprobación
-    La revisión semanal y la puesta al día se hacen solas a estas horas, con tu agente; al ponerse al día, el cerebro solo procesa lo que has marcado como Listo.
-13. Cómo te habla el cerebro: Estándar
-    Estándar, Sencillo (palabras sencillas, respuestas cortas, la respuesta primero) o A tu medida (eliges cuánto explica, cuánto se extiende y si va al grano); pide el cambio cuando quieras.
-14. La línea de estado: desactivada
-    Una línea corta debajo del prompt con lo que te espera: una ejecución que falló o no se hizo, decisiones por tomar, la fila de la semana por marcar.
-
-Lo que queda después de esta pantalla:
- - Duplicar la plantilla de Notion y conectar tu agente con Notion
- - Conectar el cerebro con sus bases de datos de Notion
- - Pegar el prompt de las notas de reunión y comprobarlo
- - Crear tu propio Notion Brain Assistant y comprobarlo, con sus botones
- - Decir con qué nombres apareces
- - Contarme tu trabajo, para que el cerebro empiece con él
- - Comprobar los primeros resultados
+1. Tu cerebro: ~/Brain
+   La carpeta de este equipo donde está todo lo que sabe.
+2. El nombre en lo que guarda: Sam Rivera
+   Cada cosa que guarda tu cerebro lleva este nombre y una dirección, la tuya o una inventada que no recibe correo.
+3. Copia privada: en tu cuenta de GitHub, al día
+   Una copia que solo tú puedes abrir, para que no se pierda nada si se pierde el equipo.
+4. Carpeta para tus archivos: ~/brain-dropbox/
+   Deja archivos aquí y tu cerebro los lee la próxima vez que se ponga al día.
+5. Idioma: español
+   Te hablo y escribo tus notas en él, sea cual sea el idioma de un documento.
+6. Partes de tu Notion en uso: Organizaciones, Documentos, Reportes, Tareas. Sin usar: Dominios, Planificación
+   Di «activa planificación» para usar una, o «desactiva reportes» para dejar de usarla.
+7. Escribir en tu Notion: te pregunto antes
+   O escribo cada vez que guardo algo, sin preguntar.
+8. Mantener al día la copia privada: activado
+   O solo te recuerdo que lo hagas.
+9. Lo que recuerdo, en tus otros proyectos: desactivado
+   Si lo activas, tus agentes empiezan con lo que recuerdo de cada proyecto enlazado.
+10. Leer PDF, Word y presentaciones: activado
+11. La conexión de tu copia privada con GitHub: activada
+12. Con su propio horario: sin programar
+    Tu cerebro puede ponerse al día cada día y revisar tu semana por su cuenta. Di «programa mi cerebro».
+13. Cómo te hablo: Estándar
+    O Sencillo (palabras sencillas, respuestas cortas, la respuesta primero) o A tu medida, donde eliges tú.
+14. Una línea debajo del chat con lo que te espera: desactivada
 ```
 
-- "Backup: the private GitHub repository" → Copia de seguridad: el repositorio privado de GitHub que ya tienes
-- "Early access needs the GitHub CLI" → El acceso anticipado necesita la CLI de GitHub: con ella funciona tu copia de seguridad.
-- "Early access needs MarkItDown" → El acceso anticipado necesita MarkItDown: con él las citas de tus documentos son exactas.
-- "Item 2 needs your email." → Falta tu correo en el punto 2.
-- "Your agent writes the minutes" → Tu agente escribe las notas de cada reunión que tenga transcripción; tú las revisas antes de marcarla como Listo.
-
-### Item 4: one drop folder per brain
-
-- "4. Drop folder:" →
-
-```text
- 4. Carpeta para tus archivos: ~/client-brain-dropbox/ (creada; ~/brain-dropbox/ ya la lee tu cerebro de ~/GitHub/brain)
-    Lo que dejes aquí se lee la próxima vez que el cerebro se ponga al día: documentos, exportaciones, notas.
-```
-
-- "(already there:" → (ya existe: sus archivos se leen la primera vez que el cerebro se ponga al día)
-- "~/brain-dropbox/ is read" → ~/brain-dropbox/ ya la lee tu cerebro de ~/GitHub/brain, así que cada uno se llevaría los archivos del otro. Elige otra carpeta.
+- "Your brain needs it for now: it keeps quotes" → Tu cerebro lo necesita por ahora: con él, las citas de tus documentos son exactas.
+- "Your brain needs it for now: it keeps your private copy" → Tu cerebro lo necesita por ahora: con él funciona tu copia privada.
 
 ### "Move my drop folder"
 
@@ -192,7 +219,11 @@ The place is Documentos, Escritorio, Descargas, iCloud Drive, la carpeta de una 
 - "In Finder, open" → En el Finder, abre <old folder>, selecciona todo lo que tiene (también las carpetas) y arrástralo a ~/brain-dropbox/. Si el Finder pregunta por un archivo con el mismo nombre, elige «Conservar ambos». Después di «hecho».
 - "New files go in" → Los archivos nuevos van en ~/brain-dropbox/ a partir de ahora. Lo que tu cerebro ya procesó no se procesa otra vez: reconoce cada archivo por su contenido.
 
-### Item 5: the language
+### The folder for your files
+
+- "~/brain-dropbox/ is read" → ~/brain-dropbox/ ya la lee tu cerebro de ~/GitHub/brain, así que cada uno se llevaría los archivos del otro. Elige otra carpeta.
+
+### The language
 
 - "From now on I speak to you in English." → A partir de ahora te hablo en español. Tu espacio de Notion conserva sus nombres y las notas que ya tienes se quedan como están.
 
@@ -200,7 +231,7 @@ The place is Documentos, Escritorio, Descargas, iCloud Drive, la carpeta de una 
 
 - "Your notes are in Spanish." → Tus notas están en español. ¿Quieres que también te hable en español, con los mensajes del programa? Tu espacio de Notion conserva sus nombres. (sí / no)
 
-### Item 13: how the brain talks to you
+### How the brain talks to you
 
 - "Choose one level for each" →
 
@@ -213,7 +244,7 @@ Elige un nivel para cada cosa, o di «déjalo así» para quedarte con el primer
 
 - "Custom: plain words" → A tu medida: palabras sencillas, respuestas cortas, la respuesta primero
 
-### Item 14: the status line
+### The status line
 
 - "The same line, first in each session." → La misma línea, al principio de cada sesión.
 
@@ -229,18 +260,40 @@ Elige un nivel para cada cosa, o di «déjalo así» para quedarte con el primer
 
 ## notion.md
 
-### Step 3: the template and the connection
+### 1. Their own space
 
-- "Open this link and choose Duplicate" → Abre este enlace y elige Duplicar, en el espacio de trabajo que vas a usar para tu cerebro: <link>.
+- "Notion is where you'll see your brain" → Notion es donde verás tu cerebro: ahora tu mapa y, más adelante, lo que vaya aprendiendo. Necesitas una cuenta de Notion. El plan gratuito sirve para empezar y admite hasta 5,000 bloques (sus líneas y párrafos).
+- "Open this link and choose Duplicate" → Abre este enlace y elige Duplicar, arriba a la derecha: <link>. Notion hace tu propia copia. Avísame cuando la veas.
 - "The Spanish template isn't out" → En esta versión todavía no está la plantilla en español, así que esta es la que está en inglés. Yo te sigo hablando en español; los nombres en Notion están en inglés y se quedan así.
-- "Once the space is duplicated" → Cuando hayas duplicado el espacio y me hayas conectado, vuelve a abrirme en la carpeta de tu cerebro y di «configura mi cerebro».
-- "Wait until the duplicate opens" → Espera a que la copia se abra en tu espacio de trabajo y di «compruébalo otra vez».
+
+### 2. Connect you to Notion
+
+- "Now let me into your Notion" → Ahora dame entrada a tu Notion, para que pueda poner ahí tu mapa.
+- "Then come back here" → Después vuelve aquí y di «hecho».
+- "Open a new chat in this same folder" → Abre un chat nuevo en esta misma carpeta y escribe lo que sea: sigo desde aquí.
+- "I'm in your Notion, but" → Ya estoy en tu Notion, pero no veo tu copia de la plantilla. ¿Está en la misma cuenta de Notion con la que iniciaste sesión? Si todavía se está copiando, espera a que se abra y di «compruébalo otra vez».
+
+### 3. Store the databases
+
+- "Your copy of the template isn't whole" → Tu copia de la plantilla no está completa: no encuentro <names>. Borra esa copia en Notion y haz una nueva desde el enlace.
 
 ### The Example rows
 
 - "Your template still has these" → Tu plantilla todavía tiene estas <n> filas de ejemplo. Las muevo ahora a la papelera de Notion, para que nada de tu cerebro salga de ellas. ¿Te parece bien?
 
-### Step 4a: the minutes prompt
+### 4. Before the map goes there
+
+- "Before I put anything there" → Antes de poner nada ahí: ¿alguien más que tú puede hacer cambios en este Notion? (sí / no) Si alguien más puede, un sí dado ahí espera hasta que me lo confirmes aquí.
+- "<name> is already in your Notion" → <name> ya está en tu Notion, así que uso esa página
+
+### 5. The map, once, and look at it
+
+- "Your map is saved in your brain, but" → Tu mapa está guardado en tu cerebro, pero todavía no está en Notion: <what happened>. Podemos intentarlo otra vez ahora o cualquier otro día.
+- "Your map is in Notion: <link>. The page" → Tu mapa está en Notion: <link>. La página se llama «Lo que sabe tu cerebro» y se va llenando mientras trabajas. Échale un vistazo: si algo no está bien, dímelo aquí y lo arreglo en los dos sitios.
+- "Your map is in Notion: <link>. That link" → Tu mapa está en Notion: <link>. Ese enlace lleva a tus proyectos: no pude terminar la página que lo reúne todo, «Lo que sabe tu cerebro». No se ha perdido nada, y lo intentaré otra vez la próxima vez que escriba en tu Notion.
+- "On Home, add a shortcut" → En Inicio, añade un acceso directo a cada uno de tus Dominios o Áreas en el bloque destacado Acceso rápido: escribe @ y elige su página.
+
+### The minutes prompt
 
 In an English space the prompt is the English one, and so is its line, here and at the end of the message about the transcript: `Write the minutes on this page, below the transcript, and nothing else.`
 
@@ -271,7 +324,7 @@ Jamie: Bien, y yo miro si el electricista puede venir antes.
 Yo: Gracias, eso es todo por esta semana.
 ```
 
-### Step 4b: Notion Brain Assistant
+### Notion Brain Assistant
 
 - "Your workspace has two pages" → En tu espacio de trabajo hay dos páginas que se llaman <top page>. Cámbiale el nombre a esta, por ejemplo a <top page> · Test, para distinguirlas en Notion, y di «hecho».
 
@@ -322,64 +375,11 @@ Una guía breve para tener las notas de las reuniones en un solo lugar.
 - Nada
 ```
 
-### Step 4c: your Notion token
+### Your Notion token
 
 - "Do you own your Notion workspace?" → ¿El espacio de trabajo de Notion es tuyo? Si lo es, el cerebro puede leer y actualizar Notion por su cuenta, más rápido y sin consumir el uso de tu plan de Claude o ChatGPT: es un solo paso en Notion, unos cinco minutos, una vez. Si no lo es, o prefieres no hacerlo, todo funciona igual que ahora.
 - "Then your agent keeps reading" → Entonces tu agente sigue leyendo y escribiendo en Notion por el cerebro, como ahora: solo el propietario del espacio de trabajo puede crear la integración que haría falta.
 - "Saved: the brain reads" → Guardado: a partir de ahora el cerebro lee y actualiza con él las propiedades de Notion.
-
-## seeding.md
-
-### 1. Describe
-
-- "A quick map before you start" →
-
-```text
-Un mapa rápido antes de empezar: un Dominio es una parte grande de tu vida, como tu trabajo, un negocio propio o tu vida personal.
-Un Área es algo que cuidas dentro de él y que no tiene fecha de fin: Clientes, Finanzas, Familia, Salud.
-Un Proyecto tiene un objetivo y un final, como «Renovar la web», y está dentro de un Área.
-Dime los tuyos si ya los tienes claros, o solo cuéntame tu trabajo y yo te los propongo.
-```
-
-- "Tell me about your work" → Cuéntame tu trabajo en unas pocas frases: qué haces, para quién y con quién. Añade cualquier otra parte de tu vida que quieras tener en el cerebro (otro negocio, proyectos personales). Si hay una carpeta o un repositorio con los planes de un proyecto, dime también cuál es.
-
-### 2. The preview
-
-- "Who else do you work with most?" → ¿Con quién más trabajas a menudo?
-- "Here is what I'd set up." →
-
-```text
-Esto es lo que voy a crear. No escribo nada hasta que me digas que sí.
-
-Dominios (hay dos contextos, así que se activa el módulo Dominios)
- 1. Trabajo del estudio · El estudio de diseño de interiores que llevo con dos socios
- 2. Casa · La vida familiar y la casa
-Áreas
- 3. Clientes · Trabajo del estudio · Qué seguir: presupuesto, plazos, cambios de alcance, riesgos
- 4. Familia · Casa · Qué seguir: fechas del colegio, citas
-Proyectos
- 5. Renovación de Harbor Lane · Clientes · Activo · Renovar la cocina y el baño del cliente de aquí a la primavera · Cliente: Harbor Lane Homes
- 6. Rediseño del jardín · Familia · Planificado · Replantar el jardín de atrás este verano
-Organizaciones
- 7. Harbor Lane Homes
-Personas
- 8. Robin Vale · Harbor Lane Homes · Responsable de obra
- 9. Jamie Ortiz · Harbor Lane Homes · Electricista
-10. Kim Okafor · Harbor Lane Homes · Contacto del cliente (ya está en el cerebro)
-Documentos clave
-11. Cuando me digas que sí, deja de 3 a 5 documentos clave en <drop folder> (un brief, un plan, un contrato). Cada uno será un Documento dentro de su Proyecto.
-
-Has nombrado a 3 personas: ¿con quién más trabajas a menudo?
-Responde «sí a todo», «sí 1–7, 9», un cambio («5: Estado En pausa») o «quita el 6».
-```
-
-### 3. The writes, after the yes
-
-- "On Home, add a shortcut" → En Inicio, añade un acceso directo a cada uno de tus Dominios o Áreas en el bloque destacado Acceso rápido: escribe @ y elige su página.
-
-### Key documents
-
-- "Drop your 3 to 5 key documents" → Deja ahora tus 3 a 5 documentos clave en <drop folder> y di «hecho».
 
 ## first-value.md
 
@@ -434,14 +434,11 @@ The setup report stays in English: it goes to the product's repository, which ot
 
 - "Send this to the product" → ¿Lo envío al producto como issue `beta-setup`, para ayudar a mejorar la configuración? El issue es público y aparece con tu nombre de GitHub. No se envía nada más.
 
-### Filing it, after a yes
-
-- "Set a meeting Ready after" → Marca una reunión como Listo cuando tenga sus notas y di «ponte al día».
-
 ## backup.md
 
 ### The report's last line
 
+- "Not backed up: <reason>." → Sin copia de seguridad: <reason>. Di «arregla mi copia de seguridad».
 - "<n> changes not backed up yet" → <n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).
 - "Not run: off-working-branch." → No se ejecutó: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.
 - "no backup is set up" → no hay ninguna copia de seguridad configurada
@@ -490,6 +487,10 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### A commit that is refused (`SKILL_EDITED`)
 
 - "That changes brain-catch-up" → Eso cambia brain-catch-up, una skill de Ultimate Brain. ¿Lo conservo como versión tuya o descarto el cambio?
+
+### "Upgrade my brain", «actualiza mi cerebro»
+
+- "I'll get the newest version" → Voy a traer la versión más nueva del programa, que puede tardar unos minutos, y después actualizo tu cerebro con ella. ¿Lo hago?
 
 ### An upgrade that stops (`UPGRADE_NEEDS_YOU`)
 

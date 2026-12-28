@@ -115,8 +115,7 @@ const NAMED_WITH_NO_RULE: Record<string, [why: string, ...names: string[]]> = {
   "brain-query/SKILL.md": ["a task's properties are the mapped ones", "Tasks"],
   "brain-repos/SKILL.md": ["it gives the toggle's name in both languages", "Project"],
   "brain-setup/references/first-value.md": ["the user sets it", "Ready"],
-  "brain-setup/references/report.md": ["the user sets it", "Ready"],
-  "brain-setup/references/settings.md": ["it explains the settings and calls nothing", "Brain", "Ready"],
+  "brain-setup/references/map.md": ["it is the list the user agrees, written by the CLI", "Projects"],
   "brain-sync/SKILL.md": ["the write is made from accepted-wording.md, which has the rule", "Accepted"],
   "brain-sync/references/formats.md": ["a file's rows are read in either language, and a task's properties are the mapped ones", "Documents", "Tasks"],
   "brain-weekly-review/SKILL.md": ["the user sets them, and the row is read by additions.md, which has the rule", "Brain Status", "Done", "Ready"],
@@ -240,4 +239,35 @@ test("each flow the skills describe runs on a brain, in the form they give (CC-6
     const created = await ok(["proposal", "new"], { proposals: [{ kind: "answer", title: "Carlos keeps the mobile app", target: "que-8n3v5x1d", answer: "Carlos still owns the mobile app.", why: "yes, he keeps it", source: SESSION, passages: [SESSION] }] });
     assert.equal((await decide(created.created[0].id)).summary.applied, 1);
   });
+});
+
+test("a listed file's key is the program's, and a refused command neither fails an input nor stops the publish (CC-751)", async () => {
+  const [sources, inputs, unattended] = await Promise.all(["brain-ingest/references/sources.md", "brain-ingest/references/cli-inputs.md", "brain-catch-up/references/unattended.md"].map(skill));
+  assert.match(sources, /gives each file's `key` \(`file:sha256:…`\), the `source_key` of its source: never hash a file yourself/);
+  assert.deepEqual(sources.split("\n").filter((line) => line.includes("shasum") && !line.includes("Only an attachment, which no listing holds, is hashed")), []);
+  assert.match(inputs, /"source_key": "<the file's key in brain inputs list, file:sha256:…>", "kind": "document"/);
+  assert.match(unattended, /Leave that command out, run the others again, one a call, and go on with the input/);
+  assert.match(unattended, /6\. \*\*Publish,\*\*.*also when an input failed or none was taken in: `--failed publish` is only for a publish you tried/);
+});
+
+test("a round of decisions always offers \"enough\", and \"more\" only when more wait (CC-751)", async () => {
+  assert.match(await skill("brain-apply/SKILL.md"), /or say "enough"\.` When more wait than asked: `"more" or "enough"`\./);
+  assert.match(await skill("brain-query/references/words-es.md"), /; more → más; enough → basta;/);
+});
+
+test("the texts read when a source or a task is taken in say the language of its summary and digest (CC-728)", async () => {
+  assert.match(await skill("brain-query/references/writing.md"), /A note, a source's `summary` and `digest`, .* are in the language of the `Language:` line/);
+  for (const file of ["sources.md", "cli-inputs.md", "task-document.md"]) {
+    assert.match(await skill(`brain-ingest/references/${file}`), /`summary`.*in the language of a note, whatever .* own \(\[writing\.md\]\(\.\.\/\.\.\/brain-query\/references\/writing\.md\), "Its language"\)/, file);
+  }
+});
+
+test("text that repeats what the user took out is left out, where a forgetting and an ingest of given text read it (CC-729)", async () => {
+  const [forget, sources] = await Promise.all([skill("brain-apply/references/forget.md"), skill("brain-ingest/references/sources.md")]);
+  const heading = "text that repeats something the user took out";
+  assert.ok(forget.includes(`brain-ingest references/sources.md step 2 has it ("${heading}")`));
+  assert.match(sources, /verbatim, without what repeats something the user took out of the brain \(step 2\)/);
+  const check = sources.slice(sources.indexOf("## 2. Pre-check"), sources.indexOf("## 3. "));
+  const rule = check.split("\n").find((line) => line.startsWith(`- **${heading}**`)) ?? "";
+  for (const said of [/title, summary, digest and body and from every note, proposal and commit/, /take in only what is new/, /Say it without repeating it: .*"take in that part too"/, /never say that you found every repeat/]) assert.match(rule, said);
 });

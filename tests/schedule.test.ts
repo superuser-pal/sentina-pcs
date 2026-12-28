@@ -471,7 +471,7 @@ test("install refuses a bad job, time, day, agent or model, a missing agent, a m
   assert.equal(await code(["catch-up", "--model", CLAUDE_MODEL], { ...w.env, PATH: join(w.home, "nowhere") }), "AGENT_NOT_FOUND");
   const noBrain = await world(context, "darwin", { brain: false });
   const refused = await schedule(noBrain, ["install", "catch-up", "--model", CLAUDE_MODEL]);
-  assert.deepEqual([refused.code, refused.json.error.code, refused.json.error.message], [3, "BRAIN_CLI_NOT_FOUND", "Install the brain command first: npm install -g ultimate-brain."]);
+  assert.deepEqual([refused.code, refused.json.error.code, refused.json.error.message], [3, "BRAIN_CLI_NOT_FOUND", "Install the brain command first: npm install -g ultimate-brain@latest."]);
   assert.equal(await settingOf(noBrain), undefined, "nothing written");
   await rm(join(w.dir, ".claude", "skills", "brain-catch-up"), { recursive: true, force: true });
   assert.equal(await code(["catch-up", "--model", CLAUDE_MODEL]), "SKILL_MISSING");

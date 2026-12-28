@@ -22,6 +22,8 @@ const BELONGS_TO_THE_WORK = new Set(["source", "meeting", "decision", "question"
 const MAP_SOURCE = /^agent:[^/]+\/\d{4}-\d{2}-\d{2}-setup-(?:seeding|from-.+)$/;
 const SETUP_RULES = [ADDRESSES.drop_folder, ADDRESSES.language];
 
+export const setupsOwnRule = (rule: string): boolean => SETUP_RULES.some((own) => rule.startsWith(own));
+
 export type StepName = keyof typeof STEPS;
 export type StepItem = (typeof STEPS)[StepName][number];
 export type SetupChecks = Record<(typeof CHECKS)[number], boolean>;
@@ -84,7 +86,7 @@ function whyHeld(steps: readonly SetupStep[], checks: SetupChecks, readings: Rea
   return backup !== null && backup.push_failed !== null ? "not-sent" : null;
 }
 
-const mapsOwn = (note: Note): boolean => note.type === "source" && MAP_SOURCE.test(String(note.attributes.source_key));
+export const mapsOwn = (note: Note): boolean => note.type === "source" && MAP_SOURCE.test(String(note.attributes.source_key));
 const byTitle = (left: Note, right: Note): number => compareCodePoints(String(left.attributes.title ?? ""), String(right.attributes.title ?? "")) || compareCodePoints(left.id, right.id);
 
 export function mapParts(notes: readonly Note[], owner: string | null, rules: readonly string[]): MapPart[] {
@@ -98,7 +100,7 @@ export function mapParts(notes: readonly Note[], owner: string | null, rules: re
     ...each("area", (area) => belongsToArea(area, byId)),
     ...each("project", (project) => (note) => belongsToProject(note, project)),
     { part: "people", id: null, filled: present.some((note) => note.type === "person" && note.id !== owner) },
-    { part: "rules", id: null, filled: rules.some((rule) => !SETUP_RULES.some((own) => rule.startsWith(own))) },
+    { part: "rules", id: null, filled: rules.some((rule) => !setupsOwnRule(rule)) },
   ];
 }
 

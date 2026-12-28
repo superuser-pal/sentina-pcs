@@ -349,7 +349,7 @@ async function failingBrainOnPath(root: string): Promise<NodeJS.ProcessEnv> {
 
 for (const { name, environment, cause, fix } of [
   { name: "brain isn't on PATH", environment: async () => noBrainOnPath(), cause: "the brain command isn't on PATH here", fix: "commit from a terminal where brain --version works, or add the folder brain is in to this app's PATH" },
-  { name: "the scan fails", environment: failingBrainOnPath, cause: "brain secrets scan failed with exit 2", fix: "run npm install -g ultimate-brain, then brain upgrade" },
+  { name: "the scan fails", environment: failingBrainOnPath, cause: "brain secrets scan failed with exit 2", fix: "say 'upgrade my brain' to your agent" },
 ]) {
   test(`when ${name}, the commit stops with the cause and two ways on, and the pass lets one commit through and is recorded (cli.md §5.45.3)`, async (context) => {
     const { root, target } = await gitBrain(context);
@@ -402,7 +402,7 @@ test("an upgrade whose own commit the hook stops keeps nothing, and its error ho
   process.env.PATH = (await failingBrainOnPath(root)).PATH;
   const run = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
   assert.equal(run.json.error?.code, "UPGRADE_NOT_COMMITTED", run.stdout);
-  for (const part of ["brain secrets scan failed with exit 2", "Fix it: run npm install -g ultimate-brain", "git config brain.secretScan pass-once"]) assert.ok(run.json.error.message.includes(part), run.json.error.message);
+  for (const part of ["brain secrets scan failed with exit 2", "Fix it: say 'upgrade my brain'", "git config brain.secretScan pass-once"]) assert.ok(run.json.error.message.includes(part), run.json.error.message);
   assert.equal(await readFile(agents, "utf8"), older);
 });
 

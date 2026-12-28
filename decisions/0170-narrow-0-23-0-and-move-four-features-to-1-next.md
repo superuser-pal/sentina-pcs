@@ -7,6 +7,7 @@
 **Keeps:** [0144](0144-build-first-one-functional-test-on-0-23-0-the-beta-with-1-0-0-s-candidate.md) §4 (the full functional test in both agents), [0162](0162-the-rules-block-split-moves-to-0-23-0.md) (the rules-block trial, its fallback and the author's approval), and [0145](0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) (1.0.0 is the beta and Upkeep and Doing is its first-month focus).
 **Amended by:** [0166](0166-save-this-chat-a-short-handoff-you-approve-once.md) (2026-12-24): 1.next holds one more candidate, "Save this chat"
 **Amended by:** [0181](0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) (2026-12-24; 0.24.0): 1.next holds two more candidates: one-click approval of a prepared change (CC-565) and converting a space's language
+**Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): "Think it through" leaves `1.next` for 0.25.0, as the grilling skill
 
 ## Context
 

@@ -5,7 +5,7 @@
 **Release:** 0.22.0 (§1 to §4); after 1.0.0, each at its own scope review (§5, §6); no release (§7)
 **Amends:** [0022](0022-architecture-changes-repo-first.md) (adds: what you add to your own space is yours and needs no change in the product's repo, §1); [0134](0134-the-databases-you-keep-known-placed-under-an-area-and-read-when-the-brain-can-reach-them.md) §7 (adds: a registered database can be corrected and removed, and one that couldn't be made leaves no entry, §2); [0142](0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §9 (0.22.0 gains §2 and §4, and the manifest also holds views and page sections, §3); [0145](0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) §6 (adds §5 and §6 to what is pulled after the first month)
 **Keeps:** 0022 for the product's own databases, properties, views and templates; [0015](0015-notion-access-via-mcp.md) (the brain's program calls no Notion, until CC-529's decision says otherwise); [0104](0104-product-design-principles.md) §3 (no new database of the product's); [0118](0118-one-release-per-planned-set-the-reference-brain-and-one-end-to-end-run.md) (one test space, no copy of the template); [0138](0138-the-smallest-structure-first-and-a-quote-checked-against-its-passage.md) §1 (the smallest structure first); 0145 §3 (the first month's scope); no new feature before 1.0.0 beyond the planned releases
-**Amended by:** —
+**Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): §5 and §7: one part comes forward to 0.25.0, a new Space made on request from the databases you have; the rest of both stays as it is
 
 ## Context
 

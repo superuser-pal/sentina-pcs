@@ -219,8 +219,9 @@ test("Tasks are bound to the item that authorized them, carried to the next vers
 test("views leave out notes resting on a suppressed input, and the writer regenerates them in the same operation", async (context) => {
   const dir = await gitBrain(context);
   const page = "3c4d5e6f-7a8b-4c0d-9e2f-3a4b5c6d7e8f";
-  const before = await brain(["views", "--check", "--brain", dir, "--json"]);
-  assert.equal(before.code, 0, "views start current");
+  const stale = async () => { const { written, created, errors } = (await brain(["views", "--check", "--brain", dir, "--json"])).json.data; return [written, created, errors]; };
+  const CURRENT = [[], ["reports/what-your-brain-knows.md"], []];
+  assert.deepEqual(await stale(), CURRENT, "views start current, and the page of the key context isn't made yet");
   const log = "projects/acme-website/decision-log.md";
   const logBefore = await readFile(join(dir, log), "utf8");
   assert.ok(logBefore.includes("Use Firebase for auth") && logBefore.includes("Use Supabase for auth"));
@@ -232,7 +233,7 @@ test("views leave out notes resting on a suppressed input, and the writer regene
   const logAfter = await readFile(join(dir, log), "utf8");
   assert.ok(logAfter.length < logBefore.length, "a decision resting on the suppressed input is left out");
   assert.equal(git(dir, "status", "--porcelain").trim(), "", "extract, record and views are one commit");
-  assert.equal((await brain(["views", "--check", "--brain", dir, "--json"])).code, 0, "and the views are current");
+  assert.deepEqual(await stale(), CURRENT, "and the views are current");
 });
 
 test("cleanup-plan lists restricted claims, the claims that stay, Tasks of excluded items and Documents", async (context) => {
