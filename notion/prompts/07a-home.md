@@ -2,7 +2,7 @@
 
 Paste into Notion AI **while you are on the top page "Ultimate Brain"**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md) §1.
 
-From 0.20.0 the top page is Home: there is no separate Home page (decision 0136 §2). Home leads with your own work; your Inbox sits with the buttons, and what the brain took in sits closed below. It has one layout, with the Domains module on or off, and every heading, tab and view on it is one or two words, never a question, but three: "What's in my inbox?", "What's active?" and "What did the brain take in?" (docs/notion-space-design.md §4, §5). The open rows with no Area are on the Sort page ([Prompt 7i](07i-sort.md)), not here.
+From 0.20.0 the top page is Home: there is no separate Home page (decision 0136 §2). Home leads with your own work; your Inbox sits with the buttons, and what the brain took in sits closed below. It has one layout, with the Domains module on or off, and every heading, tab and view on it is one or two words, never a question, but three: "What's in my inbox?", "What's active?" and "What did the brain take in?", and one view has the name of the page it lists, "What your brain knows" (docs/notion-space-design.md §4, §5). The open rows with no Area are on the Sort page ([Prompt 7i](07i-sort.md)), not here.
 
 First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md)).
 
@@ -14,6 +14,7 @@ On this page ("Ultimate Brain"), below what it already holds, in two columns:
 In the left column, top to bottom:
 1. A callout "Quick access" holding only the text "Put shortcuts to your Domains or Areas here: type @ and pick the page."
 Then the navigation, as it is, if the page has one.
+[Documents] 1b. A linked view of "Documents", List, named "What your brain knows": filter Origin is Report and Name is "What your brain knows"; show Name.
 2. A callout "System" holding one line per page, each a link to that page: "First things first", "How it works", "Brain Data", "Archive".
 
 In the right column, top to bottom:
@@ -49,7 +50,8 @@ Rules: only add linked views of the existing databases on "Brain Data"; never cr
 ## Verify
 - [ ] The top page holds the two columns, and there is no separate Home page. There is no "Needs you" and no "Needs a place": the open rows with no Area are on Sort ([Prompt 7i](07i-sort.md)), and the minutes to review in the Meetings Space's "Which minutes need review?". You decide what the brain proposes in your agent session, and the week's review is an Inbox row, Kind Weekly, in "What's in my inbox?", whose actions and clean-up you tick there (decisions 0096, 0110).
 - [ ] The right column starts with the "Start here" callout, above the buttons' callout.
-- [ ] The left column starts with the "Quick access" callout, holding its one line; you add a shortcut to each Domain or Area you want there (type @ and pick its page). Then the navigation, then the "System" callout.
+- [ ] The left column starts with the "Quick access" callout, holding its one line; you add a shortcut to each Domain or Area you want there (type @ and pick its page). Then the navigation, then the view "What your brain knows" (Documents), then the "System" callout.
+- [ ] (Documents) "What your brain knows" is empty: your agent publishes that page in its first session, and then the view shows that one row.
 - [ ] Quick capture creates an Inbox row with Kind Capture and Brain Status **Ready**; New meeting and New project open a page with the default template.
 - [ ] (Tasks) New task sits right after New project and opens a new Tasks row with Kind Task, the default Status (To Do) and no project or due date (decision 0106 §12).
 - [ ] The buttons' callout holds the buttons in five columns (those of your modules), a divider and the view "What's in my inbox?": the New and Ready rows, oldest first, with Name, Kind and Brain Status only (#146).

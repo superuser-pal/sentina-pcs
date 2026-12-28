@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -48,6 +49,14 @@ export function myRules(text: string | null): string[] {
 export async function readMyRules(root: string): Promise<string[]> {
   try {
     return myRules(await readFile(join(root, "AGENTS.md"), "utf8"));
+  } catch {
+    return [];
+  }
+}
+
+export function readMyRulesNow(root: string): string[] {
+  try {
+    return myRules(readFileSync(join(root, "AGENTS.md"), "utf8"));
   } catch {
     return [];
   }

@@ -39,6 +39,7 @@ const STAYS: ReadonlyArray<{ of: RegExp; line: RegExp; why: string }> = [
   { of: /^lint$/, line: /^\S* (?:error|warning|info) [a-z-]+: /, why: "a finding of brain lint, which the agent words itself" },
   { of: /^schedule show$/, line: /^- Drop folder:$/, why: "the line of AGENTS.md, as it is there" },
   { of: /^proposal list/, line: /^(?:\d+ )?(?:pending |applied |rejected )?[a-z]+(?:_[a-z]+)*(?: |$)/, why: "a proposal's status and kind, as codes, before its title" },
+  { of: /^sync wording$/, line: /^page -$/, why: "a candidate's kind and page, as codes, for the agent (cli/sync-wording.md)" },
 ];
 
 const NOT_RUN_HERE: Readonly<Record<string, readonly string[]>> = {
@@ -52,10 +53,10 @@ const NOT_RUN_HERE: Readonly<Record<string, readonly string[]>> = {
   ],
   "it needs something made first, and its area's test makes it": [
     "init", "link", "repo add", "repo changes", "repo record", "repo refresh", "repo show", "repo tasks", "repo unlink", "source full-text", "source diff", "cleanup apply", "cleanup undo", "workflow find", "workflow show", "workflow render", "workflow summary",
-    "factory read", "database known", "database show", "secrets scan", "secrets allow", "skills own", "skills changes", "skills looked", "skills product", "skills check", "memory retire", "memory keep", "memory review-on", "ack", "schedule dismiss", "status-line on", "status-line off",
+    "factory read", "inputs look", "inputs leave", "database known", "database show", "secrets scan", "secrets allow", "skills own", "skills changes", "skills looked", "skills product", "skills check", "memory retire", "memory keep", "memory review-on", "ack", "schedule dismiss", "status-line on", "status-line off",
   ],
   "it reaches Notion or this computer's secure store": ["sync pull", "sync publish", "weekly snapshot", "schedule token set", "schedule token remove", "notion token set", "notion token remove"],
-  "it prints data, or English for the agent, the log or the product's author": ["log find", "sync properties", "problem-report", "run-due reply"],
+  "it prints data, or English for the agent, the log or the product's author": ["log find", "sync properties", "problem-report", "run-due reply", "inputs key"],
 };
 
 const flat = (value: unknown): string[] => typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(flat) : value !== null && typeof value === "object" ? Object.values(value).flatMap(flat) : [];
@@ -158,7 +159,7 @@ test("the briefs and the weekly row the brain writes come from the catalogs, the
   assert.equal(done.record!.code, 0, done.record!.stdout);
   const report = (await readText(week, "reports/2026-11-09-weekly-review.md")).split("\n---\n").slice(1).join("\n");
   assert.match(report, /^## /m);
-  assert.deepEqual(leftIn("weekly record", report, [...await contentOf(week), ...flat(mine).map(plain), "Lanzar en marzo", "En pausa"]), []);
+  assert.deepEqual(leftIn("weekly record", report, [...await contentOf(week), ...flat(mine).map(plain), "Lanzar en marzo", "En pausa", "Estado del cerebro"]), []);
 });
 
 test("no file of the program waits for its translation", async () => {

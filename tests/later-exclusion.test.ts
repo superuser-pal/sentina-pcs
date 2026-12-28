@@ -197,7 +197,7 @@ test("the catch-up's own pages count the status's list as waiting work, attended
 
 test("an item whose proposal can't be found isn't shown in a review older than an exclusion, and its tick stays (CC-726)", async (context) => {
   const { dir, id, path, exclude } = await week(context);
-  await change(dir, path, (text) => text.replace("**Focus first**", "**Actions**\n- [ ] A7 · Send the 95,000 offer (agreed)\n\n**Focus first**"));
+  await change(dir, path, (text) => text.replace("**Waiting for you:**", "**Actions**\n- [ ] A7 · Send the 95,000 offer (agreed)\n\n**Waiting for you:**"));
   await exclude();
   const rows = await given(dir, { page: PAGE, items: [{ label: "A7", ticked: true, note: "done" }] });
   const { body } = (await run(dir, ["sync", "render", "--preview", "--ids", id, "--row-state", rows], AFTER)).json.data.items[0];

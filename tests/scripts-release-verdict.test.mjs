@@ -4,6 +4,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { CORE } from "../eval/e2e/lib/core.mjs";
+import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { packageHash } from "../eval/e2e/lib/verdict.mjs";
 import { candidateAt, checkOf, judgeCore, verdictGate } from "../scripts/release-verdict.mjs";
 import { test, temporaryRoot, runAsync, command } from "./scripts-helpers.mjs";
@@ -102,7 +103,7 @@ test("a reviewed reading named on the command line releases a failed session, an
 });
 
 test("0.23.0 and 0.24.0 take the core live test's record, its folder or its judged file, and no other file (0180 §4)", () => {
-  assert.deepEqual([checkOf("0.23.0"), checkOf("0.24.0"), checkOf("0.23.0-rc.1"), checkOf("0.22.0"), checkOf("0.23.1")].map((c) => c.kind), ["core", "core", "candidate", "before", "unknown"]);
+  assert.deepEqual([checkOf("0.23.0"), checkOf("0.24.0"), checkOf("0.23.0-rc.1"), checkOf("0.22.0"), checkOf("0.23.1"), checkOf("0.26.1")].map((c) => c.kind), ["core", "core", "candidate", "before", "patch", "unlisted"]);
   const root = temporaryRoot();
   try {
     const { file, results } = coreRecord();
@@ -125,8 +126,61 @@ test("a candidate is cut without a verdict, and a release without one, or from a
   assert.deepEqual(gate("0.23.0").problems, ["0.23.0's check is the core live test: give its record with --results (docs/releasing.md, step 5)"]);
   assert.deepEqual(gate("0.23.0", { paths: ["/nowhere"] }).problems, ["HEAD is no candidate of 0.23.0: cut one (step 2), run its check, then release from its commit"]);
   assert.deepEqual(gate("0.23.0", { readingTexts: ["no-equals"] }).problems[0], "--reading takes <scenario>[/<agent>]=<where the reading is recorded>: no-equals");
-  assert.match(gate("0.23.1").warnings[0], /knows no end-to-end check for 0\.23\.1/);
   assert.equal(candidateAt("v0.22.0\nv0.23.0-rc.1\nv0.23.0-rc.10\nv0.23.0-rc.2\n", "0.23.0"), "0.23.0-rc.10");
+});
+
+test("0.25.0 is released only on its live test, setup's copy included", (t) => {
+  const root = temporaryRoot();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const problems = (record) => {
+    if (record) writeFileSync(join(root, record.file), JSON.stringify(record.results));
+    return verdictGate({ version: "0.25.0", paths: record ? [root] : [], readingTexts: [], tags: "v0.25.0-rc.1", hashOf: () => ({ hash: HASH }), sessions: SESSIONS }).problems;
+  };
+  const setup = { scenario: "setup-copy", agent: "none" };
+  const run = (sessions, change) => coreRecord({ version: "0.25.0-rc.1", sessions, change });
+  assert.deepEqual(problems(null), ["0.25.0's check is the core live test: give its record with --results (docs/releasing.md, step 5)"]);
+  assert.deepEqual(problems(run([setup, ...SESSIONS])), []);
+  assert.deepEqual(problems(run([setup, ...SESSIONS], { weekly: failed() })), ["weekly, claude: failed on 0.25.0-rc.1"]);
+  assert.deepEqual(problems(run([setup, ...SESSIONS], { "setup-copy": failed() })), ["setup-copy, none: failed on 0.25.0-rc.1"]);
+  assert.deepEqual(problems(run(SESSIONS)), ["setup-copy, none: not run"]);
+});
+
+test("a version nobody listed is refused with where to list it, and one listed to be read by hand warns", () => {
+  const gate = (version, checks) => verdictGate({ version, paths: [], readingTexts: [], tags: "", hashOf: () => assert.fail("no hash is read"), checks });
+  for (const version of ["0.26.0", "0.26.1", "1.0.0"]) {
+    const { problems, warnings } = gate(version);
+    assert.deepEqual([problems.length, warnings], [1, []], version);
+    assert.ok(problems[0].startsWith(`no end-to-end check is listed for ${version}: add it to CHECKS in scripts/release-verdict.mjs`), problems[0]);
+  }
+  const byHand = gate("1.0.0", { "1.0.0": { kind: "by hand" } });
+  assert.deepEqual(byHand.problems, []);
+  assert.match(byHand.warnings[0], /1\.0\.0's end-to-end verdict is read by hand/);
+});
+
+test("a patch of a listed release needs no listing: core's trust sessions and the fix's own scenario must pass (0118 §1, 0180 §5)", (t) => {
+  const root = temporaryRoot();
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const isTrust = new Set(scenarios().filter((s) => s.trust).map((s) => s.id));
+  const trust = CORE.sessions.filter((s) => isTrust.has(s.scenario));
+  assert.ok(trust.length > 0 && trust.length < CORE.sessions.length);
+  const all = [...scenarios(), { id: "r-the-fix", run: "agent", since: "0.23.1" }];
+  const fix = { scenario: "r-the-fix", agent: "claude" };
+  const problems = (sessions, change = {}, more = {}) => {
+    const record = sessions && coreRecord({ version: "0.23.1-rc.1", sessions, change, edit: more.edit });
+    if (record) writeFileSync(join(root, record.file), JSON.stringify(record.results));
+    return verdictGate({ version: "0.23.1", paths: record ? [root] : [], readingTexts: [], tags: "v0.23.1-rc.1", hashOf: () => ({ hash: HASH }), all: more.all ?? all }).problems;
+  };
+  assert.deepEqual(problems(null), ["0.23.1's check is a patch's, core's trust sessions and the fix's own scenario: give its record with --results (docs/releasing.md, step 5)"]);
+  assert.deepEqual(problems([...trust, fix]), []);
+  assert.deepEqual(problems([...trust.slice(1), fix]), [`${trust[0].scenario}, claude: not run`]);
+  assert.deepEqual(problems([...trust, fix], { [trust[0].scenario]: failed() }), [`${trust[0].scenario}, claude: failed on 0.23.1-rc.1`]);
+  assert.deepEqual(problems([...trust, fix], { "r-the-fix": failed() }), ["r-the-fix, claude: failed on 0.23.1-rc.1"]);
+  assert.deepEqual(problems(trust), ["r-the-fix, claude: not run"]);
+  const older = { all: scenarios() };
+  assert.deepEqual(problems([...trust, { scenario: "weekly", agent: "claude" }], {}, older), [], "a fix proven by a scenario that was there already");
+  assert.deepEqual(problems(trust, {}, older), ["the fix's own scenario: not run, name it with --pairs (docs/releasing.md, a patch)"]);
+  const cut = (r) => { Object.assign(r.scenarios.at(-1), { not_run: "the limit", agents: {} }); };
+  assert.deepEqual(problems([...trust, { scenario: "weekly", agent: "claude" }], {}, { ...older, edit: cut }), ["weekly, claude: not run (the limit) on 0.23.1-rc.1"]);
 });
 
 function candidateTarball(root, version) {

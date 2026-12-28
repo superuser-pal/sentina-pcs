@@ -1,9 +1,10 @@
 import { isRecord } from "./input.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
+import { isKeyContextPage } from "./key-context-page.ts";
 import { isReport, wordingDocument } from "./sync.ts";
 import { formatTimestamp, normalizeTimestamp } from "./time.ts";
 
-export interface WordingCandidate { id: string; kind: "document" | "report"; page_id: string | null; notion_body: string | null }
+export interface WordingCandidate { id: string; kind: "document" | "report" | "page"; page_id: string | null; notion_body: string | null }
 export interface NoSince { id: string; reason: "no_last_synced" | "no_baseline" }
 export interface WordingCandidates { since: string | null; no_since: NoSince[]; candidates: WordingCandidate[] }
 
@@ -12,6 +13,7 @@ const SLACK_MS = 2 * 60 * 1000;
 function kindOf(note: Note, reports: boolean): WordingCandidate["kind"] | null {
   if (wordingDocument(note)) return "document";
   if (reports && isReport(note)) return "report";
+  if (isKeyContextPage(note)) return "page";
   return null;
 }
 

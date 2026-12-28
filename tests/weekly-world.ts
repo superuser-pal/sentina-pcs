@@ -1,6 +1,7 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
+import { emptyState, mondayOfWeek, serializeState, stateProblems, ZERO, type WeeklyState } from "../src/lib/weekly-state.ts";
 import { agreeAllNotes, brain, withPassages, type CliRun } from "./helpers.ts";
 
 process.env.TZ = "UTC";
@@ -144,6 +145,19 @@ export async function bodies(root: string, entries: Record<string, string>): Pro
     await writeFile(full, `${await readFile(full, "utf8")}\n${text}\n`);
   }
   await agreeAllNotes(root);
+}
+
+export async function reviewedBefore(root: string, week = "2026-W45", coveredTo = "2026-11-02T08:00:00Z"): Promise<void> {
+  await mkdir(join(root, "_weekly"), { recursive: true });
+  const report = "vw-0a0a0a0a";
+  const state: WeeklyState = {
+    ...emptyState(),
+    last_success: { week, report, covered_to: coveredTo, covered_on_to: [], coverage: "complete" },
+    weeks: { [week]: { report, path: `reports/${mondayOfWeek(week)}-weekly-review.md`, window_from: coveredTo, window_skip: [], input_hash: `sha256:${"0".repeat(64)}`, counts: ZERO, items: [] } },
+  };
+  const problems = stateProblems(state);
+  if (problems.length > 0) throw new Error(`reviewedBefore writes a state the program refuses: ${problems.join("; ")}`);
+  await writeFile(join(root, "_weekly", "state.json"), serializeState(state));
 }
 
 export async function configure(root: string, change: (config: any) => void): Promise<void> {

@@ -35,12 +35,14 @@ Offer its place once, in one line at the end of your reply, worded as the confir
 → a decision note: Harbor goes live in April. Add it?
 ```
 
+**A new value for something the brain holds** ("the client moved it to 15 May") is offered as the old value and the new one, side by side: brain-query's [references/use.md](../../brain-query/references/use.md), "What came of it".
+
 Several settled in one topic are one numbered list, as a ramble's, with one question. A yes writes it as a clear request would. An item is offered once in the session: after a no, or an answer that passes it over, never offer it again.
 
 ## Saving a plan: the Session Document
 
 On "save it" ("keep this plan", "save the brief"), the plan, brief, write-up or draft you wrote with the user becomes a Document of Origin Session:
-1. `brain note new` with `{ "notes": [ { "type": "reference", "title": "<a title the user would recognise>", "frontmatter": { "origin": "session", "summary": "<one line>", "projects": ["<prj id>"] }, "body": "<the text as last agreed>" } ] }`, or `"area": "<area id>"` instead of `projects`; ask for the place when the session didn't name it. No `sources`: it is the session's own text. The CLI writes it `reviewed`.
+1. `brain note new` with `{ "notes": [ { "type": "reference", "title": "<a title the user would recognise>", "frontmatter": { "origin": "session", "summary": "<one line>", "projects": ["<prj id>"] }, "body": "<the text as last agreed>" } ] }`, or `"area": "<area id>"` instead of `projects`; ask for the place when the session didn't name it. No `sources`: it is the session's own text. A saved grilling (brain-grilling) has three parts: Settled, Open, and Reasoning, marked as reasoning. The CLI writes it `reviewed`.
 2. `brain index`, `brain views`, `brain lint`, commit.
 3. Behind a current pull (brain-sync references/publishing.md): `brain sync render --ids <ref id> --plan <plan.json>`, the MCP for its `create` (Origin Session), `brain sync record`, commit.
 4. Confirm in one line, as above.

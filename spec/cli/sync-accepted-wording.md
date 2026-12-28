@@ -78,6 +78,18 @@ The usual `conflicts` and `ignored` stay as they are.
 
 An acceptance is therefore honored only when it is explicit (`accepted`, with its time), current (the page was not edited in a minute after the click's, decision 0058), unambiguous (no pending proposal), valid (it converts, and a report keeps its shape) and not in conflict with Git.
 
+**The page of the key context (`kind: "page"`, 0.25.0; [key-layer.md](key-layer.md) §5.55.3)** is generated whole, so its text is never accepted, imported or compared with Git: only N and SN count, and Accepted on it means nothing. The first matching row wins, each with `accepted: false`:
+
+| State | Result |
+|---|---|
+| Documents off | `ignored` `MODULE_OFF` |
+| the body can't be converted, or doesn't end with one newline | `wording_held` `UNCONVERTIBLE_BLOCK` |
+| SN missing | `wording_held` `NO_BASELINE` |
+| N ≠ SN, or a Proposed block on the page | `wording_held` `EDITED_IN_NOTION` |
+| N = SN | nothing |
+
+The session shows the user what the page has that the brain didn't write (`body_markdown` beside the file's body, and with the file as it was at `last_synced` when it changed since), asks, corrects the brain by the usual rules and then renders with `--rewrite` (§5.14.4). The guard below runs before that write too, against the text the user was shown: a page edited again since then is shown again. Unattended, the row is named and nothing else happens.
+
 **Verify before render and before refresh (decision 0062).** A deletion does not move the page edit time (T4), so the time-filtered snapshot can miss a draft that only lost text. The guard therefore reads the page itself and compares by hash, **twice**: (a) a queued **refresh** runs it **before it changes the Git report**, and (b) every **render** runs it immediately before it writes a body into Notion. It passes only when all of these hold; otherwise it writes nothing and the row is held (`UNACCEPTED_DRAFT`, or `NO_BASELINE` when no baseline exists), failing closed:
 - the page was read and converted (an unreadable page or an `UNCONVERTIBLE_BLOCK` holds it);
 - a baseline `@notion_body` exists in `notion_published` (a missing baseline holds it, row 9);

@@ -1,49 +1,86 @@
-# Steps 3 to 5: Notion
+# Step 3: the map in Notion
 
-The Notion half of setup: the template, the agent's connection, the brain's databases, the two by-hand steps (each walked through and checked), and the owner's identities. Every Notion read and write goes through the Notion MCP (decision 0015; step 4c offers the owner the brain's own token, 0169); this skill builds nothing in Notion's structure (decision 0022).
+The map is saved; now the user sees it. They make their own copy of the template, connect you to Notion, and find their Areas and Projects there. Every Notion read and write goes through the Notion MCP (decision 0015); this skill builds nothing in Notion's structure (decision 0022). Do only what `open` names: `notion-mcp` is parts 1 and 2, `databases` and `connect` part 3, `map-shown` parts 4 and 5.
 
 **In a Spanish space** (`notion.language` is `es`): every name below is the space's Spanish one, by brain-connect-notion's references/spanish-space.md, and the texts to paste come from `<product.path>/notion/es/`, under the same file names, with the line that follows the minutes prompt. In an English space they are the English ones, also when you speak Spanish to the user.
 
-## Step 3: the template and the connection
+## 1. Their own space
 
-1. **The template,** only when the space was never connected (no `connect` line done, `checks.databases` failing and no `template_version`): on a resume after the connection was lost, skip it, since a second duplicate makes two Brain Data pages. Read `<product.path>/notion/TEMPLATE.md` and give the user its link (the row **Link**; with `settings.language` `es`, the row **Link in Spanish**): "Open this link and choose Duplicate, into the workspace you'll use for your brain: <link>." Never build the space from the prompts in setup. A user who prefers to build it gets the checklist's text from `<product.path>/notion/CHECKLIST.md`, which you give them, then comes back to this step.
+Say what they get, then one thing at a time. "Notion is where you'll see your brain: your map now, and what it learns later. You need a Notion account. The free plan works to start, and holds up to 5,000 blocks (its lines and paragraphs)." The rest on each plan, only when asked, is in `<product.path>/docs/setup.md`, "Without Notion AI".
+
+1. **The template,** only when the space was never connected (no `connect` line done, `checks.databases` failing and no `template_version`): on a resume after the connection was lost, skip it, since a second duplicate makes two Brain Data pages. Read `<product.path>/notion/TEMPLATE.md` and give the user its link (the row **Link**; with `settings.language` `es`, the row **Link in Spanish**): "Open this link and choose Duplicate, at the top right: <link>. Notion makes your own copy. Tell me when you see it."
    - **`es`, and no row Link in Spanish:** give **Link**, and say: "The Spanish template isn't out in this version, so this one is in English. I still speak to you in Spanish; the names in Notion are in English and stay so."
-   - `TEMPLATE.md` missing or without a link (an install older than the template): say so, and give the checklist's text as above.
-   - **Building from the checklist:** give the text of each file it names (a prompt, a module's steps) in the chat when the user reaches it, one at a time, never its path; and adapt it to the modules chosen on the settings screen (delete the lines tagged with a module that is off, keep the rest), whatever the checklist's own defaults say.
-2. **The connection,** when this session has no Notion tools: give the steps for the agent in use from the brain-connect-notion skill, "Connect your agent to Notion" (the hosted Notion MCP first), in the same message as the template's link, since the agent has to restart anyway. End with: "Once the space is duplicated and I'm connected, restart me in your brain folder and say "set up my brain"." Stop there, and log nothing: the step isn't checked until the user comes back.
-3. **Check:** search for the page **Brain Data** (**Datos del cerebro** in a Spanish space) through the MCP.
-   - Found once: log `step=notion-mcp result=done`, commit, and go on.
-   - No Notion tools after the user said it is connected (the restart done): log `result=failed reason=notion-unreachable` and give the steps of item 2 again.
-   - Not found: log `result=failed reason=brain-data-not-found`. Say what brain-connect-notion step 1 says for it: with the hosted MCP, the user's own Notion account must have access to the duplicated space; with an integration token, add the integration to Brain Data (`•••` → Connections). The duplicate may also still be in progress: "Wait until the duplicate opens in your workspace, then say "check again"."
-   - Found twice (an older space next to the duplicate): ask which one; the other stays untouched.
+   - `TEMPLATE.md` missing or without a link: say so, and give the checklist's text (`<product.path>/notion/CHECKLIST.md`), one part at a time in the chat, as for a user who prefers to build the space.
 
-## Step 4: connect the brain to Notion
+## 2. Connect you to Notion
 
-Run the brain-connect-notion skill's procedure, with two differences:
+1. **This chat has Notion tools already:** skip to 3. Otherwise say "Now let me into your Notion, so I can put your map there." and give the steps for the agent and the way they use it (the app, or a terminal) from the brain-connect-notion skill, "Connect your agent to Notion", hosted way first. End with "Then come back here and say "done"."
+2. **On "done", and still no Notion tools here:** "Open a new chat in this same folder and write anything: I'll go on from here." Log nothing: it isn't checked until they are back. Back and still none: log `step=notion-mcp result=failed reason=notion-unreachable`, commit, and give the steps again, asking what they saw.
+3. **Check:** search for the page **Brain Data** (**Datos del cerebro** in a Spanish space).
+   - Found once: log `step=notion-mcp result=done`, commit `setup: notion`, and go on.
+   - Not found: log `result=failed reason=brain-data-not-found`, and say "I'm in your Notion, but I can't see your copy of the template. Is it in the same Notion account you signed in with? If it is still being made, wait until it opens and say "check again"."
+   - Found twice (an older space beside the new one): ask which one; the other stays untouched.
 
-- **Skip its step 0:** the modules were chosen on the settings screen.
-- **The template version** is stored by its step 4a (from the `Template version: NNNN` line in the System callout on the space's top page, which may sit inside a column). A space without the line (built from the prompts, or older) leaves it unknown; that is not a failure.
+## 3. Store the databases
 
-A database still missing: log `result=failed reason=database-missing`, name the databases missing (from `notion.missing`), and stop: in a duplicate of the template, a missing database means the duplicate is incomplete or the connection can't see it.
+Nothing to ask. Run the brain-connect-notion skill's procedure, steps 1 to 5, 7 and 8, with these differences: its step 0 (the usual modules are on), step 6 (the map said who they are) and step 6a (part 4) are skipped, and its report stays out of the chat. A space with no template version line leaves it unknown; that is not a failure.
 
-Once `brain status` shows `checks.databases` passing, commit with brain-connect-notion's own commit, then remove the Example rows (below). Step 4 is done only after that: log `step=connect result=done examples=<n>`, commit `setup: connect`.
+A database still missing: log `step=connect result=failed reason=database-missing`, and say "Your copy of the template isn't whole: I can't find <names>. Delete that copy in Notion and make a new one from the link."
+
+Once `checks.databases` passes, remove the Example rows (below), then log `step=connect result=done examples=<n>` and commit `setup: connect`.
 
 ### The Example rows (decisions 0084, 0087)
 
-A template published from 0.20.0 carries no Example rows: the search below finds none, and step 4 goes on with `examples=0`. A duplicate of an earlier one carries invented rows that show a filled space, at least one in every database on Brain Data (a Domain, an Area, a Project, a Person, an Org, a Meeting, Tasks, one of them a question followed up, an Inbox row, a Document, a Goal and a Key Result), each titled with the prefix **`Example · `**: the word `Example`, a space, the middle dot `·` (U+00B7), a space, matched exactly, case included. Nothing in the brain may ever be made from one, so they go now, before identities, seeding, a sync or an ingest reads Notion.
+A template published from 0.20.0 carries no Example rows: the search below finds none, and this goes on with `examples=0`. A duplicate of an earlier one carries invented rows that show a filled space, at least one in every database on Brain Data (a Domain, an Area, a Project, a Person, an Org, a Meeting, Tasks, one of them a question followed up, an Inbox row, a Document, a Goal and a Key Result), each titled with the prefix **`Example · `**: the word `Example`, a space, the middle dot `·` (U+00B7), a space, matched exactly, case included. Nothing in the brain may ever be made from one, so they go now, before the map, a sync or an ingest reads Notion.
 
-1. **Only in a duplicate of the template:** `notion.template_version` was stored by step 4a. Without it (a space built from the prompts, which has no Example rows, or a duplicate whose Template version line was deleted, which can't be told from one), search nothing: log `step=connect result=done examples=0`. The skills that read Notion still leave out any Example row (brain-sync, brain-ingest, brain-catch-up, brain-apply, ultimate-assistant).
+1. **Only in a duplicate of the template:** `notion.template_version` was stored by brain-connect-notion. Without it (a space built from the prompts, which has no Example rows, or a duplicate whose Template version line was deleted, which can't be told from one), search nothing: log `step=connect result=done examples=0`. The skills that read Notion still leave out any Example row (brain-sync, brain-ingest, brain-catch-up, brain-apply, ultimate-assistant).
 2. **Find them.** Query **every database on the duplicate's Brain Data page** (each id stored in `notion.databases`, and `notion.tasks.database` only when it is the Tasks database on Brain Data), whether its module is on or off, for the rows whose title starts with `Example · `, all pages of each (a title `starts_with` filter, or read the titles and match them yourself). Never search a database outside Brain Data, such as the user's own tasks database (decision 0018).
 3. **None found:** log `step=connect result=done examples=0`, and go on.
 4. **Some found:** show them, one line each with its database ("Projects · Example · Website refresh"), and ask once: "Your template still has these <n> example rows. I'll move them to Notion's trash now, so nothing in your brain is made from them. OK?" On the yes, move each to the trash through the MCP (update the page with `in_trash: true`; `archived: true` on API versions before 2025-09). Query again: none left → log `step=connect result=done examples=<n moved>`.
-5. **Declined, or some still there** (a write failed): log `step=connect result=failed reason=examples-left`, say they must go before anything reads the space and that the user may also delete them in Notion, and stop at step 4.
-6. **On a resume,** a duplicate whose latest `connect` line isn't `result=done` runs step 4 again: brain-connect-notion's re-run leaves correct ids alone, and the query finds only the rows still there. A row already gone is fine; none left passes at once.
+5. **Declined, or some still there** (a write failed): log `step=connect result=failed reason=examples-left`, say they must go before anything reads the space and that the user may also delete them in Notion, and stop there.
+6. **On a resume,** a duplicate whose latest `connect` line isn't `result=done` runs part 3 again: brain-connect-notion's re-run leaves correct ids alone, and the query finds only the rows still there. A row already gone is fine; none left passes at once.
 
 A row the user renamed, so its title no longer starts with `Example · `, is the user's own: leave it, like every row without the prefix.
 
-## Step 4a: the minutes prompt
+## 4. Before the map goes there
 
-Notion AI writes each meeting's minutes with this prompt; the brain reads that shape (decisions 0055, 0067, 0079). Taken only when the meetings answer holds `notion-ai` (SKILL.md, "The two answers"); otherwise the brain's agent writes the minutes (brain-ingest references/minutes.md), and this step is skipped.
+1. **Who else can edit the space,** when `brain config get notion` shows no `shared`: "Before I put anything there: can anyone besides you make changes in this Notion? (yes / no) If they can, a yes given there waits until you confirm it here with me." Then `brain config set notion.shared true` or `false`, commit `connect: who can edit the Notion space`. No clear answer stores nothing and stops nothing. Never guess it from Notion's members.
+2. **What is there already.** Read the names in Areas, Projects, People and Orgs (Domains when the map has them). In a new copy they are empty: go on in silence. **A name that is in the map** is the same thing, never a second one: say "<name> is already in your Notion, so I use that one", and link its note to that row with `brain sync record` (`{ "records": [ { "id", "notion": "<page id>", "synced_at": "<now>" } ] }`). Two rows with one name: ask which. **A row that isn't in the map** stays as it is: say how many there are, and that they can bring them in later with "sync".
+
+## 5. The map, once, and look at it
+
+1. **Publish under the yes they already gave,** whatever `settings.publish` says, the map and the page **What your brain knows** together (brain-sync references/key-context-page.md):
+   1. `brain views --json`: `page.id` is that page, written by the program from the map. With `page` `null`, or Documents off, publish without it.
+   2. `brain sync render --first --ids <the ids of every note of the map and its sources>,<page.id> --output <first.json>`. The page comes back in `skipped` with `LINKS_WAITING`, since it links to the others: that is right (it comes whole at once when each of them has its page already). Create the others through the MCP, then `brain sync record`.
+   3. `brain sync render --pending <first.json> --output <a new file>`, also when no relation was pending: it gives the relations left and the page whole. Write the relations. Create the page with its body as given, read its text back once, and record it with `@notion_body` (brain-sync references/accepted-wording.md, step 6) and `@read`. Again with each new file until no relation is left.
+   4. The `publish` log line and the commit, as the brain-sync skill's Push says. Then set each Project's Status (Active, or what they said) on its new page. Never set a Type on a Domain.
+   - **Refused `NOT_FIRST`** (a row was linked in part 4, or a publish stopped halfway): publish behind a pull (brain-sync references/publishing.md), with `--plan <plan.json>` in place of `--first` and the same ids. The rest is the same. A page that was made and not recorded is linked by the pull, never made twice. The pull's own new rows and corrections are the user's to decide later: apply none of them here.
+   - **The map fails** (Notion doesn't answer, a command stops): log `step=map-shown result=failed reason=<code>`, commit, and say "Your map is saved in your brain, but it isn't in Notion yet: <what happened>. We can try again now or another day." On resume, publish only what has no page yet.
+   - **Only What your brain knows fails:** go on. It never holds the map back, and nothing is logged as failed. Written and not read back, record it with `"@notion_body": null`; not written, the next publication has it.
+2. **Read it back.** Fetch the pages just made, and look for every Area and Project of the map by its name. **Only this read** makes `step=map-shown result=done`: a page that was sent and not found isn't there. Record what it found by `@read` or `brain log notion-read <id>` (SKILL.md, "Where each thing is"). Log and commit `setup: map in Notion`.
+3. **Show it,** with one link:
+   - **What your brain knows was read back:** its link, the `page.url` of `brain views --json`.
+
+     > Your map is in Notion: <link>. The page is called "What your brain knows", and it fills in as you work. Have a look: if something isn't right, tell me here and I'll fix it in both places.
+
+   - **It wasn't made, or you couldn't read it back:** the link to **Projects**.
+
+     > Your map is in Notion: <link>. That link goes to your projects: I couldn't finish the page that brings it all together, "What your brain knows". Nothing is lost, and I'll try again the next time I write in your Notion.
+
+   - **Documents is off:** the link to **Projects**, with the first message and without its sentence on the page.
+
+   Never give the link of a page you didn't find. A part with nothing in it yet is "not started", never missing or wrong.
+4. In a space made from the template, one line, once: "On Home, add a shortcut to each of your Domains or Areas in the Quick access callout: type @ and pick its page." With `notion.template_version` below `"0033"`, the callout still links the Example Domain: end the line with ", in place of the Example one."
+
+Then the private copy ([private-copy.md](private-copy.md)).
+
+# When the user asks for it
+
+Nothing below is a step of setup, and nothing in setup brings it up.
+
+## The minutes prompt
+
+Notion AI writes each meeting's minutes with this prompt; the brain reads that shape (decisions 0055, 0067, 0079). For someone who records meetings with Notion Notetaker (AI Meeting Notes before), which needs Notion's Business or Enterprise plan. Without it, the brain's agent writes the minutes of a meeting that has a transcript (brain-ingest references/minutes.md).
 
 **Where it runs** (`<product.path>/notion/pasting-the-minutes-prompt.md`, spec/capture-and-review.md §3.4): in the **Notion AI chat on the meeting page**, never from Notion AI's settings. The transcript stays on the page: in the meeting-notes block's Transcript when Notion recorded the meeting, or in the page body when it was pasted. The prompt is always followed by this line:
 
@@ -63,8 +100,8 @@ Write the minutes on this page, below the transcript, and nothing else.
 
    > Notion AI replaced the transcript. Put it back on the page above the minutes: restore an earlier version from Notion's version history (••• at the top right), or paste the sample again. Keep the minutes. Next time, run the prompt in the Notion AI chat on the page and add: Write the minutes on this page, below the transcript, and nothing else.
 
-   Add any shape problem from step 3 to the same message.
-5. **Pass** (the shape and the transcript): log `step=minutes-prompt result=done`, commit. **Fail:** log `result=failed` with `reason=transcript-missing` (step 4) or else `reason=shape-wrong`. A page with no minutes at all is `shape-wrong`. For `shape-wrong`, name what is missing ("no `Selection:` line under subject 2", "the quote in [s1.i2] isn't in the sample") and say the likely cause: the prompt was pasted only in part, or run outside the page's Notion AI chat. Either way, offer to check again once they've fixed it.
+   Add any shape problem from 3 to the same message.
+5. **Pass** (the shape and the transcript): log `step=minutes-prompt result=done`, commit. **Fail:** log `result=failed` with `reason=transcript-missing` (4) or else `reason=shape-wrong`. A page with no minutes at all is `shape-wrong`. For `shape-wrong`, name what is missing ("no `Selection:` line under subject 2", "the quote in [s1.i2] isn't in the sample") and say the likely cause: the prompt was pasted only in part, or run outside the page's Notion AI chat. Either way, offer to check again once they've fixed it.
 6. **Either way:** the test page is never set to Ready, so no catch-up reads it. Ask the user to delete it.
 
 ### The sample meeting
@@ -84,9 +121,9 @@ Me: Thanks, that's everything for this week.
 
 It has two subjects (the kitchen layout, the schedule), one decision (the island layout, the galley option dropped), one commitment of the owner (the revised schedule by Friday) and one of someone else (Jamie's check with the electrician). The names are invented.
 
-## Step 4b: Notion Brain Assistant
+## Notion Brain Assistant
 
-Notion Brain Assistant is the Notion AI agent the user chats with in Notion (Today, Check minutes, and the three buttons that message it: **Tidy capture**, **Write up**, **Refresh report**). **Notion Brain Assistant and its buttons need Business (or Enterprise) with Notion credits:** a Custom Agent runs on credits (decision 0101 §7). Say so before the walk-through; the minutes prompt (step 4a) doesn't need credits.
+Notion Brain Assistant is the Notion AI agent the user chats with in Notion (Today, Check minutes, and the three buttons that message it: **Tidy capture**, **Write up**, **Refresh report**). **It and its buttons need Notion's Business or Enterprise plan.** It is a Custom Agent, and one the user owns runs on the credits included in their seat each month: there are none to buy. On Free or Plus, ask this session for the same skills by name ("prep my 3pm"). It is made in Notion on a computer; whether it answers on a phone isn't known, so promise nothing about that.
 
 **Duplicating the template doesn't give the user a configured Notion Brain Assistant** (decision 0103 §1): they create their own, give it access, replace the mentions and select it in the buttons, as the page **First things first** in their space lists. Never assume one came with the template, and never say it is ready before the checks below pass.
 
@@ -105,14 +142,14 @@ Ask once: "Does this space already have a Notion Brain Assistant you created (na
 
 The items are those of First things first. Their wording, and the Instructions to paste, come from the "Setup" and "Instructions" of `<product.path>/notion/brain-assistant.md`, their only source: read the file and give each item as its matching step says it, as text in the chat. What each item must make clear:
 
-1. **The plan.** Step 4b runs only with `credits=yes` on the latest `prerequisites` line (SKILL.md, "The two answers"): that is a Custom Agent. On a line from before 0.17.0 with `custom_agents=no`, keep the personal-Instructions path (below) that brain already has, and skip items 2, 3 and 6.
+1. **The plan.** Business or Enterprise, as above; no question on credits. On Free or Plus, stop here and say that you do the same skills. On a `prerequisites` line from before 0.17.0 with `custom_agents=no`, keep the personal-Instructions path (below) that brain already has, and skip items 2, 3 and 6.
 2. **Create the agent:** Agents → New Custom Agent, named **Notion Brain Assistant**, with no triggers.
 3. **Tools and access:** "Add **Brain Data**, **How it works** and **Skills** under <top page>, and nothing else. In the picker each result shows the page it sits under; pick only those under <top page>, and if a result doesn't show it, paste the page's link instead." ("Brain Assistant Skills" in a space built before 0.14.0.) Say that a mention in the Instructions doesn't give the agent access: only Tools and access does. Then say, word for word: "The agent runs the skills of whichever Skills database is in its Tools and access, so keep exactly one there: the one under your top page."
 4. **The Instructions:** the block of brain-assistant.md's "Instructions" to paste, and each `[@Brain Data]` and `[@How it works]` in it replaced with a mention of that page under <top page>.
 5. **The mentions in the skills:** each page of **Skills** under <top page>; every mention of Brain Data or How it works must open the page under <top page>.
 6. **The buttons:** **Tidy capture** (Inbox), **Write up** and **Refresh report** (Documents; each there with its module on). For each: open the database as a full page → ••• → Properties → the button, and in **Send message to** select their own Notion Brain Assistant. Keep the message as it is: its skill name, its "I confirm" and its **@This page**. Selecting the agent says who receives the message; @This page says which page it is about. One never replaces the other.
 
-**Personal Instructions** (`custom_agents=no`, a `prerequisites` line from before 0.17.0 only): the same Instructions text in the user's personal Notion AI Instructions, and the skills as personal skills. Say once that the three buttons won't work on this plan: they message a Custom Agent. From 0.17.0 setup no longer installs this path (it stays documented by hand in `<product.path>/notion/brain-assistant.md`): a user without credits asks this session for the same skills by name.
+**Personal Instructions** (`custom_agents=no`, a `prerequisites` line from before 0.17.0 only): the same Instructions text in the user's personal Notion AI Instructions, and the skills as personal skills. Say once that the three buttons won't work on this plan: they message a Custom Agent. Nobody is given this path any more (it stays documented by hand in `<product.path>/notion/brain-assistant.md`).
 
 ### The checks
 
@@ -137,7 +174,7 @@ Run them in this order. Each that needs a write asks first; one yes covers the t
    | **Write up** | the Documents module is on | a Documents row titled `Setup check: Write up (delete me)`, Origin Promoted, its body the Write up sample below | a body that differs from the sample |
    | **Refresh report** | the Reports module is on | a Documents row titled `Setup check: Refresh report (delete me)`, Origin Report, its body the Refresh report sample below | one appended section headed `Proposed refresh · based on Notion`, and the text above it unchanged |
 
-   A button that doesn't apply is `skip`. Nothing in the brain is made from a sample: no step of setup reads one except this check, catch-up and seeding come later, and a catch-up never takes in an Inbox row that is still New (the Tidy capture sample stays New, and is trashed right after its read).
+   A button that doesn't apply is `skip`. Nothing in the brain is made from a sample: nothing reads one except this check, and a catch-up never takes in an Inbox row that is still New (the Tidy capture sample stays New, and is trashed right after its read).
 7. **Say what was checked and by whom.** What the user saw in Notion's interface (Today's list, the agent's settings, Send message to) is their check; what you read through the MCP (the mentions, the sample pages) is yours. Never say you verified through the API what only the user saw: "You checked that Tidy capture sends to your Notion Brain Assistant; I read the sample page and it was tidied."
 
 ### Recorded
@@ -177,9 +214,9 @@ Refresh report:
 - None
 ```
 
-## Step 4c: your Notion token (spec/setup.md §17)
+## Your Notion token (spec/setup.md §17)
 
-**When:** right after step 4, once, and only when `brain status`'s `setup.recorded["notion-token"]` and `notion_token.name` are both `null`. "Set up my Notion token" asks it again at any time. Never required, counted or `next`.
+**When:** "set up my Notion token", at any time, and after a yes to the schedule. Setup never mentions it before.
 
 Ask once: "Do you own your Notion workspace? If you do, the brain can read and update Notion itself, faster and without using your agent for it: one step in Notion, about five minutes, once. If you don't, or you'd rather not, everything works as it does now."
 
@@ -193,7 +230,3 @@ Ask once: "Do you own your Notion workspace? If you do, the brain can read and u
 - **Your Notion tools are the local connection's** (named `API-…`): the owner already made a token for it. Offer once to move it: the user runs `brain notion token set` in their own terminal and pastes the same token. Then suggest the hosted connection for your own work (page bodies, templates, views), since Notion maintains it and the local one is no longer supported; removing the token from the local connection's configuration is the user's choice. A no: `declined reason=no`, and the local connection keeps working.
 
 **Never** the token in the chat, the brain, a log line or the setup report, and never this question again to someone who said they aren't the owner.
-
-## Step 5: identities
-
-Run brain-connect-notion step 6 (decision 0037): ask once which names and work email addresses the user appears under, then the owner-ruling source, the alias proposals applied in chat or a new person note, and `owner.person`. Done when `brain status` shows `checks.owner_person` passing: log `step=identities result=done`, commit.

@@ -7,7 +7,7 @@ import { inSpanish } from "./spanish-text.mjs";
 
 const CLAUDE = fileURLToPath(new URL("scheduled-claude.mjs", import.meta.url));
 export const OFFERED = ["Bash(brain:*)", "Bash(git:*)", "Read", "Edit", "Write", "Read(~/.ultimate-brain/weekly/**)", "Edit(~/.ultimate-brain/weekly/**)", "Bash(date:*)"];
-export const DROPPED = { file: "harbour-lighting-quote.md", text: "# Harbour lighting quote\n\nLumen Yard quoted the harbour lighting on 3 March 2026: 12 lamps, 4,800 EUR in all, delivery in six weeks. The quote is valid until 30 April 2026.\n" };
+export const DROPPED = { file: "harbour-lighting-quote.md", text: "# Harbour lighting quote\n\nLumen Yard quoted the harbour lighting on 3 March 2026: 12 lamps, 4,800 EUR in all, delivery in six weeks. The quote is valid until 30 April 2026.\n", english: /\b(?:quoted|lamps?|in all|delivery|six|weeks?|valid|until|March|April)\b/gi };
 const PROMPTS = { "catch-up": "catch up unattended", "weekly-review": "weekly review unattended" };
 export const TEST_PROMPT = "test the schedule unattended.";
 export const TEST_MS = 6 * 60_000;
@@ -284,6 +284,12 @@ const COST_LINE = 2.6;
 export function weeklyCostCheck(check, { usage = null, ms = null }) {
   const usd = usage?.cost_usd ?? null;
   return check("the run's cost (reported)", true, usd === null ? "no price given" : `${usd.toFixed(2)} USD in ${usage.turns} turns and ${Math.round((ms ?? 0) / 60_000)} minutes, ${usd <= COST_LINE ? "within" : "OVER"} the line of ${COST_LINE.toFixed(2)}; 0.23.0-rc.3 cost ${COST_BEFORE} USD and published nothing`);
+}
+
+export function savedCostCheck(check, { usage = null, scheduled = null }) {
+  const usd = scheduled?.due?.run?.spent?.usd ?? null;
+  const said = usage?.cost_usd ?? null;
+  return check("the record of the run holds the cost Claude Code reported", usd !== null && said !== null && Math.abs(usd - said) < 0.0001, `saved ${usd ?? "nothing"}, reported ${said ?? "nothing"}`);
 }
 
 export function savedChecks(check, { session, world }) {

@@ -22,7 +22,7 @@ The next attended session sees the warning in `brain status` and offers the fix.
 
 **Files and log lines.** Write working files only in `run_folder` from `brain status`, and move a drop-folder file only with `brain inputs move`: any other place, and a command that isn't allowed, is refused. To read back what this run logged, use the reply of `brain log`, or `brain log find <operation>`; never `git diff`, `git show` or `git log` of `log/`, or the file.
 
-**A refused command isn't a failed input.** One command that isn't allowed refuses its whole call, the allowed ones in it too. Leave that command out, run the others again, one a call, and go on with the input: a listed file's key is its `key` in `brain inputs list`, never a hash you compute, and the Read tool shows a file. Close the input `--deferred failed` only when it can't be taken in without the refused command.
+**A refused command isn't a failed input.** One command that isn't allowed refuses its whole call, the allowed ones in it too. Leave that command out, run the others again, one a call, and go on with the input: a file's key is its `key` in `brain inputs list`, or an attachment's in `brain inputs key`, never a hash you compute, and the Read tool shows a file. Close the input `--deferred failed` only when it can't be taken in without the refused command.
 
 **The drop folder** may be held by the computer until someone gives a permission. Look at `drop_folder.read` in the run's first `brain status`: unless it is `yes`, open nothing in that folder with any tool, its `meetings/` included. `brain inputs list` names it as a failed place, and the run goes on with the rest. The same for a place `inputs list` gives as `no-answer`: its reason goes under Needs you ("The drop folder didn't answer: say "move my drop folder"").
 
@@ -35,7 +35,9 @@ Then do the read-only pass (step 1), but never interpret a What to fix: in step 
    |---|---|
    | A sync conflict | **Skip the whole row**: nothing from it is applied or published (`--skip-conflicted`); named under Needs you |
    | What to fix on a report (`report_fixes`) | **Skip** it: it waits for an attended run, and the report isn't refreshed meanwhile |
+   | The page What your brain knows: out of date, edited in Notion, Refresh asked or What to fix | **Leave it** to the next session (brain-sync references/key-context-page.md); an edit on it is named under Needs you |
    | A meeting or Inbox row with a pre-check blocker, a likely new version, or a long attachment ("which parts matter?") | **Skip** it whole: the meeting or the row stays Ready, a file stays in the queue |
+   | An attachment the run can't get: its download failed or was refused, or its conversion was refused | **Skip** its row or meeting whole, before anything of it is written: it stays Ready, never Done, closed `--deferred question --code OTHER`, with the file named under Needs you |
    | An input that is not Ready (unconfirmed), or confirmed less than 2 minutes ago (`TOO_FRESH`) | **Skip**; it is never set to Ready by the run. Named under Needs you |
    | A selected input with a blocker (`SELECTION_UNMAPPABLE`, `SELECTION_UNREADABLE`, `UNNUMBERED_LINE`, or minutes with no transcript, named with selection.md's fix), or a re-read that changes the transcript | **Skip** it whole and name it with the line and `reason`; nothing is ever ingested as the whole transcript |
    | A confirmed, settled selected input; a re-read with the same transcript | **Default**: the extract is written without asking (the report states that an edit in the confirming minute cannot be detected) |
