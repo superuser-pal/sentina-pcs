@@ -56,6 +56,7 @@ import { MEMORY_COMMANDS } from "./commands/memory.ts";
 import { runCommand, type CliIo, type Command, type RunEnvironment } from "./lib/command.ts";
 import { exitCodeFor } from "./lib/errors.ts";
 import { setCommandTable } from "./lib/command-table.ts";
+import { PRODUCT } from "./lib/product-name.ts";
 import { installedProduct } from "./lib/skills.ts";
 
 export type { CliIo, OutputWriter } from "./lib/command.ts";
@@ -160,7 +161,7 @@ setCommandTable(COMMANDS);
 
 export const HELP_TEXT = `Usage: brain <command> [options]
 
-Operate an Ultimate Brain repository. Contract: spec/cli.md.
+Operate a ${PRODUCT} repository. Contract: spec/cli.md.
 
 Global options:
   --brain <path>    Brain directory (else BRAIN_DIR, else ~/.config/ultimate-brain/config.json)

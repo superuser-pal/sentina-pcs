@@ -1470,7 +1470,7 @@ test("the run's own process exits 3 on a failed login, with no Notion call, and 
   const { dir, folders } = standIn(t, {});
   const src = join(dir, "src", "package"), bin = join(dir, "bin"), state = join(dir, "state");
   for (const folder of [join(src, ".agents", "skills"), join(src, "notion", "migrations"), bin, state]) mkdirSync(folder, { recursive: true });
-  writeFileSync(join(src, "package.json"), JSON.stringify({ name: "ultimate-brain", version: "0.20.0", bin: { brain: "cli.js", "ultimate-brain": "cli.js" } }));
+  writeFileSync(join(src, "package.json"), JSON.stringify({ name: "sentina-pcs", version: "0.20.0", bin: { brain: "cli.js" } }));
   writeFileSync(join(src, "cli.js"), '#!/usr/bin/env node\nconsole.log("0.20.0");\n');
   writeFileSync(join(src, ".agents", "skills", "snapshot.json"), JSON.stringify({ name: "x", version: "1.0.0" }));
   writeFileSync(join(src, "notion", "migrations", "0033-x.md"), "x\n");

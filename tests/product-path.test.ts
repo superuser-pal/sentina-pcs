@@ -8,5 +8,5 @@ test("status reports the installed package's folder and the line that installs a
   const root = await fixtureCopy(context);
   const result = await brain(["status", "--brain", root, "--json"]);
   assert.equal(result.code, 0, result.stdout);
-  assert.deepEqual(result.json.data.product, { path: realpathSync(await testPackageRoot()), install: "npm install -g ultimate-brain@<version>" });
+  assert.deepEqual(result.json.data.product, { path: realpathSync(await testPackageRoot()), install: "npm install -g sentina-pcs@<version>" });
 });

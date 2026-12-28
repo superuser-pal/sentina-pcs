@@ -9,6 +9,7 @@ import { AGENT_SETTINGS, givenSignInRules, planAgentSettings, settingsProblem, s
 import type { Command, Warning } from "../lib/command.ts";
 import { planConceptConversion } from "../lib/concept-upgrade.ts";
 import { BrainError, type ErrorCode } from "../lib/errors.ts";
+import { installLine } from "../lib/install-line.ts";
 import { ownNames } from "../lib/own-skills.ts";
 import { comparableLock } from "../lib/own-skills-write.ts";
 import { failedWrite, keepEvidence, writeLog } from "../lib/journal.ts";
@@ -251,7 +252,7 @@ export const upgradeCommand: Command = {
         if (old.snapshot.name === manifest.name) {
           const order = comparePrecedence(old.snapshot.version, manifest.version);
           if (order > 0) {
-            refusal = new BrainError("SKILLS_DOWNGRADE", say.downgrade(manifest.name, old.snapshot.version, manifest.version, old.installed_by), { name: manifest.name, pinned: old.snapshot.version, shipped: manifest.version, installed_by: old.installed_by });
+            refusal = new BrainError("SKILLS_DOWNGRADE", say.downgrade(manifest.name, old.snapshot.version, manifest.version, installLine(old.installed_by)), { name: manifest.name, pinned: old.snapshot.version, shipped: manifest.version, installed_by: old.installed_by });
           } else if (order === 0 && serializeManifest(old.snapshot) !== serializeManifest(manifest)) {
             refusal = snapshotInvalid(staysEnglish("same version, different content"), product.version);
           }

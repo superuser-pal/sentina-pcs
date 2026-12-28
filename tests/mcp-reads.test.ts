@@ -389,10 +389,10 @@ test("an extension outside the range of the brain's skills is refused both ways,
   await pin(">=0.99.0 <1.0.0");
   const older = await refused(dir, "list_current_work");
   assert.equal(older.code, "SKILLS_INCOMPATIBLE");
-  assert.equal(older.message, `This brain needs Ultimate Brain >=0.99.0 <1.0.0; this Claude Desktop extension is ${version}. Install the extension of version 0.99.0: ${page}`);
+  assert.equal(older.message, `This brain needs Sentina PCS >=0.99.0 <1.0.0; this Claude Desktop extension is ${version}. Install the extension of version 0.99.0: ${page}`);
   await pin(">=0.1.0 <0.2.0");
   const newer = await refused(dir, "capture", SOMETHING.capture);
-  assert.equal(newer.message, `This brain needs Ultimate Brain >=0.1.0 <0.2.0; this Claude Desktop extension is ${version}. Say "upgrade my brain" in your agent session, or install the extension of version 0.99.0: ${page}`);
+  assert.equal(newer.message, `This brain needs Sentina PCS >=0.1.0 <0.2.0; this Claude Desktop extension is ${version}. Say "upgrade my brain" in your agent session, or install the extension of version 0.99.0: ${page}`);
 });
 
 test("the checks run in the contract's order: arguments, brain, switch, interrupted write, version (§5.54.1)", async (context) => {

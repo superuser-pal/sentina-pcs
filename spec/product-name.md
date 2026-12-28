@@ -2,16 +2,17 @@
 
 The contract for the new name: what changes, what stays, and how an installed product moves. It writes down decision [0164](../decisions/0164-the-product-is-called-sentina-from-0-25-0.md) §2 to §4 from the trial in [eval/rename-0.25](../eval/rename-0.25/RESULTS.md). CC-620 to CC-622, CC-616 and CC-615 follow it.
 
-**Settled by the author on 2026-12-27:** the exact name and the package (0188 §6, in CC-730's pull request), and the choices in §2, §3, §6.2 and §7. **Still theirs (U-59):** the two repositories' names, and the names on npm and GitHub.
+**Settled by the author on 2026-12-27:** the exact name and the package (0188 §6, in CC-730's pull request), and the choices in §2, §3, §6.2 and §7. **Still theirs (U-59):** the two repositories' new names, and publishing on npm and renaming on GitHub.
 
 **The order:** the product's own words first (CC-731, from issue #887), then the name. Each text is then written again once, and CC-620 to CC-622 start from the new words.
 
 ## 1. The new name is one value
 
-[scripts/product-name.json](../scripts/product-name.json) holds the four names: `product`, `package`, `repository` and `skills_repository`. The first two are settled; the repositories' are `null` until U-59 settles them, and a task that needs one waits for it. In this text they are `{product}`, `{package}`, `{repository}` and `{skills_repository}`.
+[scripts/product-name.json](../scripts/product-name.json) holds the four names: `product`, `package`, `repository` and `skills_repository`. The first two are settled. The other two are the repositories' addresses, `<owner>/<name>`, and hold today's, so every link works; U-59 gives the new ones. In this text they are `{product}`, `{package}`, `{repository}` and `{skills_repository}`.
 
 - No other text of the plan, the check or the trial repeats a new name.
-- The program reads the product's name, the new package's name, the old package's name and the repository's address from one module (CC-620). That module's values come from `package.json` or are tested against `scripts/product-name.json`.
+- The program reads the product's name, the new package's name, the old names and the repository's address from one module, `src/lib/product-name.ts`. The address comes from `package.json`; the names are tested against `scripts/product-name.json`. Scripts and evals read the file through `scripts/product-name.mjs`.
+- **When a repository gets its new name,** its value here changes, and `package.json`'s three links with it, which npm needs written out. A test holds the two together. The check (§8) then stops letting the old address stay, and names every text of a finished area that still has it.
 - Texts written by hand (guides, skills, templates, Notion pages) hold the name itself. A test compares them with the file, so if the value changes, it fails until every text has the new one.
 
 ## 2. The new texts
@@ -60,7 +61,11 @@ Each line that says what to install comes from one function, which takes the ver
 | 0.25.0 or later | `npm install -g {package}@<version>` |
 | Before 0.25.0 | `npm install -g ultimate-brain@<version>` |
 
-If the package that is installed now isn't the one in the line, the line that uninstalls it comes first, on its own line.
+If the package that is installed now isn't the one in the line, the line that uninstalls it comes first, on its own line. The function is `installLine` in `src/lib/install-line.ts`, and `packageOf` in `src/lib/product-name.ts` says which package holds a version, its candidates included.
+
+- **A copy the install script made** gets the script's own line ([install.md](install.md) §8). No script has a version from before 0.25.0, so there the offer to keep a brain's older skills is left out, and `brain upgrade` is the one way on.
+- **For Notion migration 0027,** which only 0.16.x can apply, the message gives both ways: the lines to 0.16.x, and the lines back to the version that is running.
+- **The range a brain needs** is named with the package that holds it: `need ultimate-brain >=0.24.0-0 <0.25.0`.
 
 `src/lib/skills-pin.ts` (SKILLS_INCOMPATIBLE), `src/lib/version-check.ts` and the texts in `src/text/` use this function. With only the name replaced, the line for going back would name a version that doesn't exist.
 
@@ -85,7 +90,7 @@ One line at a time: Windows PowerShell 5.1 has no `&&`. The guides never give `-
 - It stays on npm and is never removed, with a notice (`npm deprecate`) that gives the lines of §6.1.
 - **It gets one last version, 0.25.0,** and none after it: few computers have the old package, since the beta hasn't opened. Publishing it, and the notice, need the author's yes, after `{package}` 0.25.0 is on npm.
 - The last version has no program and no dependency. Its two commands, `brain` and `ultimate-brain`, answer every command with one message, in English and in Spanish: the new name, that the brain, its settings and its schedule stay as they are, and the three lines of §6.1, one per line. The exit code is 3. With `--json` it is an error in the usual form, `PACKAGE_MOVED`, so an agent reads it too.
-- Its source is in `scripts/old-package/`, and takes the new names from the one value (§1).
+- Its source is in `scripts/old-package/`, and takes the new names from the one value (§1). `node scripts/old-package/build.mjs --out <new folder>` writes the folder to publish and prints the notice for `npm deprecate`. It publishes nothing.
 - `npm update -g`, or an old guide's `npm install -g ultimate-brain`, brings it. From then on that computer has no program until the three lines are run, and the message is the only help. So the message is tested on the packed package.
 
 ### 6.3 A second computer left on the old version
@@ -120,6 +125,8 @@ Because of the `ETARGET` row, the lines are also where that person looks next: t
 3. **Leave the saved tokens as they are,** with their names and titles.
 4. **Change nothing the second time:** the move and `brain upgrade` given again leave the brain's files as they are.
 
+`scripts/package-move.mjs` tries all of §6 with packed files, from `ultimate-brain` 0.24.0 as npm has it. It is part of `npm run test:package`, which CI runs on Linux, macOS and Windows.
+
 ## 7. The Claude Desktop extension
 
 Claude Desktop builds an extension's id from the manifest's `author.name` and `name`. The same id replaces the old one and keeps its settings. Another id adds a second extension, which asks for the brain's folder and isn't turned on. This was read in the app's code (20.3155.1); Claude's documentation doesn't say it, so a person checks it by hand ([steps](../eval/rename-0.25/README.md#the-extension-by-hand)). **What follows is settled once that test confirms it,** and CC-620 merges after it.
@@ -149,5 +156,7 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 | `skills` | `brain/`, `.agents/skills/`, `skills-provenance/` | CC-616 |
 | `readme` | `README.md` | CC-615 |
 | `tests` | `tests/`: each task changes the tests of its own files | the last of them |
+
+**The repositories' addresses stay** while `scripts/product-name.json` holds today's ones: a finished area may name them. The day a value changes, the same places fail.
 
 A task that finishes an area adds its name to `FINISHED` in `scripts/old-name-list.mjs`, in the same pull request. From then on the old name can't come back there. When all six are in it, the check covers the repo.

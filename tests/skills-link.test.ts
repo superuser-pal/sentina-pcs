@@ -77,7 +77,7 @@ test("an unpinned brain links the package snapshot with SKILLS_UNPINNED, and dup
   assert.equal(link.json.data.skills.source, "package");
   assert.deepEqual(link.json.data.skills.competing, [{ kind: "duplicate", name: "brain-query", path: ".claude/skills/old-query" }]);
   assert.deepEqual(link.json.warnings, [
-    { code: "SKILLS_UNPINNED", message: "The brain's skills are not pinned; the linked repo got the skills of ultimate-brain 0.9.0. Run brain upgrade in the brain." },
+    { code: "SKILLS_UNPINNED", message: "The brain's skills are not pinned; the linked repo got the skills of sentina-pcs 0.9.0. Run brain upgrade in the brain." },
     { code: "SKILLS_COMPETING", message: "1 competing skill copies; see data.skills.competing and remove them." },
   ]);
 

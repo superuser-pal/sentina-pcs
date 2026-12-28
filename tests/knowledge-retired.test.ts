@@ -219,7 +219,7 @@ test("CC-347: a brain that still has its Review or Questions database is refused
       assert.equal(refused.code, 5, refused.stdout);
       assert.equal(refused.json.error.code, "MIGRATION_0027_FIRST", `${keys.join("+")} ${args.join(" ")}`);
       assert.deepEqual(refused.json.error.details, { keys: keys.map((key) => `notion.databases.${key}`) });
-      assert.match(refused.json.error.message, /Install the latest 0\.16\.x \(npm install -g ultimate-brain@0\.16\), ask your agent to apply migration 0027 with it, then install this version again and run brain upgrade\./);
+      assert.match(refused.json.error.message, /Install the latest 0\.16\.x with these lines, one at a time:\nnpm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0\.16\nAsk your agent to apply migration 0027 with it\. Then install this version again, one line at a time:\n(?:npm uninstall -g ultimate-brain\n)?npm install -g \S+\nand run brain upgrade\.$/);
     }
     assert.deepEqual(await everyFile(dir), before, "nothing in the brain changed");
   }

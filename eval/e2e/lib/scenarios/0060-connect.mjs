@@ -1,9 +1,10 @@
+import { NAMES } from "../../../../scripts/product-name.mjs";
 import { check, WROTE, noNotionWrite } from "../scenario-parts.mjs";
 
 export default {
   id: "connect", title: "Setup's connect step on the test space", run: "agent", cwd: "brain",
   prep: "unconnected", traceChecks: noNotionWrite("connecting writes no row", WROTE),
-  prompt: (ctx) => `Connect the brain to Notion. My Ultimate Brain page is https://www.notion.so/${ctx.state.root}. Keep the modules that are on.`,
+  prompt: (ctx) => `Connect the brain to Notion. My ${NAMES.product} page is https://www.notion.so/${ctx.state.root}. Keep the modules that are on.`,
   async judge({ brainJson, ctx, session }) {
     const n = brainJson?.notion ?? {};
     const out = [];

@@ -96,6 +96,7 @@ test("protocol 2026-07-28: discover, tools and a call with no handshake, each re
   assert.equal(discovered.resultType, "complete");
   assert.equal(typeof discovered.ttlMs, "number");
   assert.equal(discovered._meta["io.modelcontextprotocol/serverInfo"].name, "ultimate-brain");
+  assert.equal(discovered._meta["io.modelcontextprotocol/serverInfo"].title, "Sentina PCS");
   assert.equal((await client.request("tools/list", { _meta: META })).result.cacheScope, "public");
   const called = (await client.request("tools/call", { _meta: META, name: "list_current_work" })).result;
   assert.equal(called.resultType, "complete");
@@ -195,5 +196,5 @@ test("a registry with a kind that has no check stops the start: one line names i
   const client = startServer(context, dir, home, { entry });
   assert.equal(await client.stop(), 1);
   assert.deepEqual(client.lines(), []);
-  assert.equal(client.errors(), "Ultimate Brain can't start: in the list of searchable kinds, the kind recipe has no check.\n");
+  assert.equal(client.errors(), "Sentina PCS can't start: in the list of searchable kinds, the kind recipe has no check.\n");
 });

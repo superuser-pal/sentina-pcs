@@ -14,6 +14,7 @@ import { buildIndex } from "../lib/index-builder.ts";
 import { isProductRepository } from "../lib/brain-path.ts";
 import { appendLog } from "../lib/log.ts";
 import { scanNotes } from "../lib/notes.ts";
+import { PRODUCT } from "../lib/product-name.ts";
 import { installedProduct } from "../lib/skills.ts";
 import { competingCopies } from "../lib/skills-competing.ts";
 import { homeOf, LOCK, pinState, serializeLock, snapshotInvalid } from "../lib/skills-pin.ts";
@@ -33,7 +34,7 @@ interface TemplateFile {
 export const initCommand: Command = {
   name: "init",
   usage: "brain init <path> [--owner <name>] [--force] [--no-git] [--set-default] [--json]",
-  summary: "Create a new Ultimate Brain repository from the versioned template.",
+  summary: `Create a new ${PRODUCT} repository from the versioned template.`,
   options: { owner: "string", force: "boolean", "no-git": "boolean", "set-default": "boolean" },
   maxPositionals: 1,
   needsBrain: false,

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
+import { addressesThatChange, addressesThatStay } from "../scripts/old-name-list.mjs";
 import { areaOf, filesHere, placesIn, problemsOf, readList, report } from "../scripts/old-name.mjs";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
@@ -54,8 +55,6 @@ test("what people see changes, in both languages", () => {
     ["brain/brain-sync/SKILL.md", "`npm install -g ultimate-brain`", "install-line"],
     ["src/lib/x.ts", "`npm install -g ultimate-brain@${version}`", "install-line"],
     ["docs/setup.md", "npm install -g ultimate-brain@latest", "install-line"],
-    ["docs/setup.md", "https://github.com/superuser-pal/ultimate-brain/releases", "repository-link"],
-    ["docs/setup.md", "the public ultimate-brain-skills repository", "skills-repository"],
     ["docs/setup.md", "Download `ultimate-brain-<version>.mcpb`", "file-name"],
     ["src/lib/skills.ts", "value.name === \"ultimate-brain\"", "package-name"],
     ["docs/setup.md", "$(npm root -g)/ultimate-brain", "package-name"],
@@ -70,6 +69,20 @@ test("the lines that move an installed product may name the old package, and the
   assert.deepEqual(marksOf("docs/setup.md", "npm uninstall -g ultimate-brain\nnpm install -g another-name\n"), ["stays move-lines"]);
   assert.deepEqual(marksOf("docs/setup.md", "| npm's global folder | `npm uninstall -g ultimate-brain` |"), ["changes install-line"]);
   assert.deepEqual(marksOf("scripts/old-package/brain.mjs", "Ultimate Brain has a new name"), ["stays last-old-version"]);
+});
+
+test("a repository's address stays while it is today's, and changes once scripts/product-name.json has another", () => {
+  const places = [["https://github.com/superuser-pal/ultimate-brain/releases", "repository-link"], ["the public ultimate-brain-skills repository", "skills-repository"]];
+  const values = ["repository", "skills_repository"];
+  const today = { repository: "someone/ultimate-brain", skills_repository: "someone/ultimate-brain-skills" };
+  const both = (names) => places.map(([text]) => placesIn({ path: "docs/setup.md", text }, { ...list, stays: addressesThatStay(names), changes: addressesThatChange(names) }).map(({ mark, rule }) => `${mark} ${rule?.id}`).join());
+  assert.deepEqual(both(today), places.map(([, rule]) => `stays ${rule}`));
+  assert.deepEqual(both({ repository: "someone/new", skills_repository: "someone/new-skills" }), places.map(([, rule]) => `changes ${rule}`));
+  assert.deepEqual(both({ ...today, repository: "someone/new" }), ["changes repository-link", "stays skills-repository"]);
+  const renamed = { repository: "someone/new", skills_repository: "someone/new-skills" };
+  const file = { path: "src/x.ts", text: "github.com/superuser-pal/ultimate-brain" };
+  assert.match(problemsOf([file], { ...finished("program"), stays: [], changes: addressesThatChange(renamed) })[0], /^src\/x\.ts:1: the old name in "program", which is finished \(repository-link\)/);
+  assert.deepEqual(addressesThatChange(renamed).map(({ becomes }) => becomes), values);
 });
 
 test("one line can hold both", () => {

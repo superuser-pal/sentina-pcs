@@ -4,6 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { BrainError } from "./errors.ts";
+import { PACKAGE } from "./product-name.ts";
 
 export interface InstalledProduct { root: string; version: string; source: boolean; }
 let productRootOverride: { root: string; source?: boolean } | undefined;
@@ -23,7 +24,7 @@ export function installedProduct(): InstalledProduct {
     const manifest = join(folder, "package.json");
     if (existsSync(manifest)) {
       const value = JSON.parse(readFileSync(manifest, "utf8")) as { name?: unknown; version?: unknown };
-      if (value.name === "ultimate-brain" && typeof value.version === "string") {
+      if (value.name === PACKAGE && typeof value.version === "string") {
         return {
           root: folder,
           version: value.version,
@@ -32,7 +33,7 @@ export function installedProduct(): InstalledProduct {
       }
     }
     const parent = dirname(folder);
-    if (parent === folder) throw new BrainError("INTERNAL", "installed package not found: no ultimate-brain package.json");
+    if (parent === folder) throw new BrainError("INTERNAL", `installed package not found: no ${PACKAGE} package.json`);
     folder = parent;
   }
 }

@@ -592,7 +592,7 @@ test("an upgrade from 0.20.0's own template with an edited skill stops before it
   const next = await temp(context, "skills-next-");
   await cp(released, next, { recursive: true });
   await cp(join(import.meta.dirname, "..", "templates"), join(next, "templates"), { recursive: true });
-  await writeFile(join(next, "package.json"), `${JSON.stringify({ name: "ultimate-brain", version: "0.21.0" })}\n`);
+  await writeFile(join(next, "package.json"), `${JSON.stringify({ name: "sentina-pcs", version: "0.21.0" })}\n`);
   const snapshot = JSON.parse(await readFile(join(next, ".agents/skills/snapshot.json"), "utf8"));
   await writeFile(join(next, ".agents/skills/brain-catch-up/SKILL.md"), `${await readFile(join(next, ".agents/skills/brain-catch-up/SKILL.md"), "utf8")}A newer line.\n`);
   const targets = new Map(snapshot.skills.map((skill: { name: string; targets: string[] }) => [skill.name, skill.targets]));

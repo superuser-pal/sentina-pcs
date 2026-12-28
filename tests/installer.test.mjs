@@ -8,7 +8,7 @@ import { addressOf, FILES, installerSource, installerText, LEFT_BY_SYSTEMS, prod
 import { INSTALLER_FILES } from "../scripts/installer-needed.mjs";
 import { checkPins, failing, fits, lockLines, readAccepted, report, saysHash } from "../scripts/installer-pins.mjs";
 import { readLock, unpinned } from "../scripts/shrinkwrap.mjs";
-import { installLine } from "../src/lib/install-line.ts";
+import { installLine, lineToKeep } from "../src/lib/install-line.ts";
 import { fakeCommands, run, source, temporaryRoot, test } from "./scripts-helpers.mjs";
 
 const ALL = Object.values(SYSTEMS).flat();
@@ -186,13 +186,14 @@ test("a package fits a system only with a file made for it, and a vendor's hash 
 });
 
 test("a copy the script installed is updated by the script, and the line holds no path of the computer (install.md §8)", () => {
-  assert.equal(installLine("1.2.0", {}), "npm install -g ultimate-brain@1.2.0");
+  assert.equal(installLine("1.2.0", {}), "npm install -g sentina-pcs@1.2.0");
   const mac = { HOME: "/Users/ada", BRAIN_INSTALL_SCRIPT: "/Users/ada/Library/Application Support/x/install.sh" };
   assert.equal(installLine("1.2.0", mac), '/bin/bash "$HOME/Library/Application Support/x/install.sh" --update 1.2.0');
   assert.equal(installLine("latest", mac), '/bin/bash "$HOME/Library/Application Support/x/install.sh" --update');
   const windows = { LOCALAPPDATA: "C:\\Users\\Ada\\AppData\\Local", BRAIN_INSTALL_SCRIPT: "c:\\Users\\Ada\\AppData\\Local\\x\\bin\\..\\install.ps1" };
   assert.equal(installLine("1.2.0", windows), 'powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\x\\install.ps1" -Update -Version 1.2.0');
   assert.equal(installLine("latest", windows), 'powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\x\\install.ps1" -Update');
+  for (const env of [mac, windows]) assert.deepEqual([lineToKeep("1.2.0", env), lineToKeep("0.24.0", env)], [installLine("1.2.0", env), null], "no script has a version of before 0.25.0");
 });
 
 test("CI tries the install on both systems and both chips, on main always and on a PR when its files change (install.md §10)", (t) => {
