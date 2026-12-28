@@ -108,8 +108,8 @@
         },
         {
           "path": "references/weekly-ticks.md",
-          "sha256": "d3240276a5e5635aca2aba8aaa93e6f4fc2def445c2bdabcb86b5f67f902fc6f",
-          "bytes": 12956
+          "sha256": "d4d6bd394b6ab3fb0693872029079623136c774d6e92a3bfcfc5626053ad9f37",
+          "bytes": 13149
         }
       ]
     },
@@ -285,8 +285,8 @@
         },
         {
           "path": "references/sources.md",
-          "sha256": "ca6e69b6e227eef709ee6c7d3262013eee2ed8666befe7f96503668a15f80454",
-          "bytes": 40554
+          "sha256": "b71d9cbccb6786db814caf373cb0d53cce79ce789877fb38359cc575c7b50e5e",
+          "bytes": 40547
         },
         {
           "path": "references/task-document.md",
@@ -631,8 +631,8 @@
         },
         {
           "path": "references/publish-calls.md",
-          "sha256": "cc21b1a33f1775524409e9c99d33fc5eb5ece497bcd4c80e4d41c8d3aa099848",
-          "bytes": 3805
+          "sha256": "28c2cd3292bd52a3d2e500e12e7dcbbbd6e197043a6d51360bc265326a976f4e",
+          "bytes": 4505
         },
         {
           "path": "references/pull.md",

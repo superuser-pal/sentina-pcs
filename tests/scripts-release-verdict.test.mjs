@@ -188,6 +188,10 @@ test("a patch of a listed release needs no listing: core's trust sessions and th
   const older = { all: scenarios().map((s) => (s.id === "weekly" ? { ...s, fixes: ["0.23.1"] } : s)) };
   assert.deepEqual(problems([...trust, weekly], {}, older), [], "a fix proven by a scenario that was there already, which says so");
   assert.deepEqual(problems(trust, {}, older), ["weekly, claude: not run"]);
+  for (const fixes of ["0.23.10", "0.23.1", [], [0.23], ["0.23.1-rc.1"], { 0: "0.23.1" }]) {
+    const wrong = { all: scenarios().map((s) => (s.id === "weekly" ? { ...s, fixes } : s)) };
+    assert.deepEqual(problems([...trust, weekly], {}, wrong), [`weekly's fixes is not a list of versions, such as ["0.23.1"]`], JSON.stringify(fixes));
+  }
   assert.deepEqual(problems([...trust, fix, weekly], { weekly: failed() }), ["weekly, claude: failed on 0.23.1-rc.1"], "any other session its records hold must pass too");
   const cut = (r) => { Object.assign(r.scenarios.at(-1), { not_run: "the limit", agents: {} }); };
   assert.deepEqual(problems([...trust, { scenario: "weekly", agent: "claude" }], {}, { ...older, edit: cut }), ["weekly, claude: not run (the limit) on 0.23.1-rc.1"]);

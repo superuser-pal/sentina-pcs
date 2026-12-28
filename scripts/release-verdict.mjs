@@ -127,11 +127,13 @@ export function judgeCore({ records, version, candidate, hash, sessions = CORE.s
 
 export function patchSessions({ version, records, sessions, all }) {
   const trust = sessions.filter(({ scenario }) => all.find((s) => s.id === scenario)?.trust);
+  const unlisted = all.filter(({ fixes }) => fixes !== undefined && !(Array.isArray(fixes) && fixes.length > 0 && fixes.every((one) => /^\d+\.\d+\.\d+$/.test(one))));
+  if (unlisted.length > 0) return { sessions: [], own: null, problems: unlisted.map(({ id }) => `${id}'s fixes is not a list of versions, such as ["0.23.1"]`) };
   const theFixs = all.filter((s) => s.since === version || s.fixes?.includes(version));
   const own = theFixs.flatMap((s) => (s.run === "none" ? ["none"] : agentsFor(s, ["claude"])).map((agent) => ({ scenario: s.id, agent })));
   const ran = records.flatMap((r) => r.results.scenarios ?? []).flatMap((s) => (Object.keys(s.agents ?? {}).length ? Object.keys(s.agents) : [s.run === "none" ? "none" : "claude"]).map((agent) => ({ scenario: s.id, agent })));
   const wanted = new Map([...trust, ...own, ...ran].map((session) => [nameOf(session), session]));
-  return { sessions: [...wanted.values()], own: own.length };
+  return { sessions: [...wanted.values()], own: own.length, problems: [] };
 }
 
 export function readerReport(records) {
@@ -157,6 +159,7 @@ export function verdictGate({ version, paths, readingTexts, tags, hashOf, sessio
   const hash = hashOf(candidate);
   if (hash.problem) return { problems: [...problems, hash.problem], lines: [], warnings: [] };
   const patch = check.kind === "patch" ? patchSessions({ version, records, sessions, all }) : null;
+  if (patch?.problems.length) return { problems: [...problems, ...patch.problems], lines: [], warnings: [] };
   if (patch?.own === 0) problems.push(`the fix's own scenario: no scenario has ${version} as its since or among its fixes (docs/releasing.md, a patch)`);
   const wanted = patch?.sessions ?? (check.setupCopy ? [SETUP_COPY, ...sessions] : sessions);
   const judged = judgeCore({ records, version, candidate, hash: hash.hash, sessions: wanted, readings: readings.filter(Boolean) });

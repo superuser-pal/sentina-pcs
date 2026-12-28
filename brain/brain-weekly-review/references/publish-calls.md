@@ -8,7 +8,9 @@ Load the tools once, in one search: `API-retrieve-page-markdown`, `API-update-pa
 
 1. **The row's ticks,** for a row that exists: `API-retrieve-page-markdown` `{ "page_id": "<its notion>" }`, then its to-dos as [row.md](row.md) says. Then render the row with `--row-state`, and the Areas in a call of their own.
 2. **The row's body, and the Areas' pages:**
-   - a row with `action: update`: `API-update-page-markdown` `{ "page_id": "<page_id>", "type": "replace_content", "replace_content": { "new_str": "<the item's body, exactly as render gave it>" } }`;
+   - a row with `opening`: the brain changes one line and nothing else, so what the user typed on the row stays. `API-update-page-markdown` `{ "page_id": "<page_id>", "type": "update_content", "update_content": { "content_updates": [ { "old_str": "<the text of opening.old, as the page you just read has it>", "new_str": "<opening.new>" } ] } }`. The page may write its signs another way (`_` for `*`, a `\` before a sign): copy the page's own. When its words differ, or Notion doesn't find it, the user changed it: leave the line. Never use `replace_content` here. Then step 5, and record the item either way;
+   - a row with `body: null` and no `opening`: only its properties, step 5;
+   - a row with `action: update` and a `body`: `API-update-page-markdown` `{ "page_id": "<page_id>", "type": "replace_content", "replace_content": { "new_str": "<the item's body, exactly as render gave it>" } }`;
    - a row with `action: create`: first `API-post-page` `{ "parent": { "type": "data_source_id", "data_source_id": "<the Inbox's>" }, "properties": { … } }`, the data source being the one in `data_sources` that the pull's reply for the item's `database_id` showed; then the body as above, on the id that comes back;
    - each Area: `API-get-block-children` `{ "block_id": "<page_id>", "page_size": 100 }`, and find the toggle heading named as the key in `sections`.
 3. **The toggles' old lines:** for each toggle whose `has_children` is true, `API-get-block-children` on it, then `API-delete-a-block` `{ "block_id": "…" }` for each child. Skip this for an empty toggle. Touch no other block of the page.
