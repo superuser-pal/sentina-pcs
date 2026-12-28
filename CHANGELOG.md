@@ -2,6 +2,56 @@
 
 One line per task, under the release that ships it (decision 0038). From 0.4.0 on, `scripts/release.mjs` writes each section from the tasks' `**Changelog:**` lines in build/TASKS.md (decision 0039); don't edit those sections by hand. 0.3.x lines are hand-written.
 
+## 0.24.0 — 2026-12-28
+
+- CC-722 (#879): Development only: the tests on macOS finish sooner, in parallel parts, with every test still run.
+- CC-715 (#852): development only: the 0.23.0 section moves to the build history, and the results of its runs are kept in the repository so later releases can be compared with it.
+- CC-716 (#880): A scheduled weekly review of a large Notion space goes on to the end and costs less: you set its spending limit when you schedule it, and it publishes its row to Notion within it.
+- CC-717 (#854): When you take something out of your brain for good and your request names the guide or the app, covers a whole app, or wants it gone from everywhere or no more of its kind, your agent also asks whether to stop reading that app.
+- CC-718 (#855): Development only: the check of guided scheduling finds the schedule test's result after other output, and the made-up Gmail keeps a message's date from one stage to the next.
+- CC-625 (#746): development only: "Save this chat", a short handoff from Claude or ChatGPT, is designed and waits in the backlog for after 1.0.0.
+- CC-674 (#857): Development only: the instructions each agent loads are shorter, and the rules for one role live with that role.
+- CC-354 (#853): development only: 0.24.0 Español is broken into tasks after its opening scope review.
+- CC-598 (#872): development only: an approval given in Notion can't be proven to come from you, so you approve a prepared change in a session, and the unused steps for the other way are gone.
+- CC-688 (#858): development only: the contract of the second language, with the two settings and the words the brain reads in both.
+- CC-689 (#862): What the brain warns you about, and its status line, are in Spanish when you choose it.
+- CC-690 (#862): Upgrading, recovering and connecting a repository speak Spanish when you choose it.
+- CC-691 (#862): Connecting sources, saving a secret and making a context pack speak Spanish when you choose it.
+- CC-692 (#862): What the brain finds, cleans up and asks you to decide is in Spanish when you choose it.
+- CC-693 (#862): Reports and briefs are written in Spanish when you choose it.
+- CC-694 (#859): A Notion space can have its databases, properties and options in Spanish.
+- CC-695 (#863): Meeting minutes in Spanish are read like English ones, and "Solo la reunión" keeps a subject out of the brain; in both languages, the brain now stops and asks when "Meeting only" is in quotation marks or ends a title, or when a line you left out has a quote mark it can't read.
+- CC-696 (#866): Your weekly review is in Spanish when you choose it.
+- CC-697 (#869): Scheduling, and what a scheduled run says, are in Spanish when you choose it.
+- CC-698 (#867): Setup asks your language once and goes on in Spanish.
+- CC-699 (#870): Notion Brain Assistant and its skills come in Spanish for a Spanish space.
+- CC-700 (#871): How it works and the Everyday Guide are in Spanish too.
+- CC-701 (#875): The Claude Desktop extension's tools have Spanish titles; its name and description are in Spanish wherever Claude Desktop shows them.
+- CC-702 (#877): When a project's or an area's Logging level in Notion is an option the brain doesn't know, connected work now publishes only its tasks and tells you, where before it also published final outputs.
+- CC-703 (#870): development only: everything the Spanish Notion template says is written down, with who changes it.
+- CC-704 (#868): When other people can edit your Notion space, a ticked change to a fact waits until you confirm it in a session.
+- CC-705 (#874): development only: a memory is ranked by the areas it has, with no stand-in written on it for the search.
+- CC-706 (#874): Ask in Spanish and the brain finds the note, whatever form of the word it uses and with or without accents.
+- CC-707 (#876): Searching, recalling and checking a brain with thousands of notes take much less time.
+- CC-708 (#876): A search of a brain with 10,000 notes answers within 3 seconds on the Mac it was measured on, an Apple M4 Pro; Windows is not measured yet.
+- CC-709 (#876): The status line and the check of your notes take less time on a large brain.
+- CC-710 (#864): With a Notion space in Spanish, your weekly review and the brain's other checks read its tasks, projects and other rows as they do in English.
+- CC-711 (#873): Your decisions' titles, the notes and pages the brain writes, and its last warnings are in Spanish when you choose it.
+- CC-712 (#873): What a `brain` command prints in the terminal is in Spanish when you choose it.
+- CC-719 (#881): When Claude or Codex no longer accepts your saved sign-in, your brain says so and names the command that renews it, and a scheduled run no longer loses a step because its agent put several commands in one call.
+- CC-714 (#888): development only: the Spanish Notion template's link is in the product.
+- CC-721 (#882): Development only: `npm run touched` picks and runs the test files nearest to a change, and `npm run guards` also checks that every settings command printed in the guides and skills is one the program accepts.
+- CC-720 (#865): Development only: one command, `npm run guards`, runs in seconds the checks of the whole repository that a change can break without its own tests showing it.
+- CC-725 (#884): A scheduled run no longer stops for good at a folder macOS protects: it says which folder it couldn't read and goes on. New brains keep your files in `~/brain-dropbox/`, and a brain with its folder in Documents is offered the move.
+- CC-723 (#883): development only: the Spanish texts say what the author chose when they read them, before their first release.
+- CC-726 (#885): With a saved Notion token, a scheduled weekly review now puts the week's row in your Inbox with its report and ticks, in the same run; before, neither appeared until a session. Running the week again leaves the new text for your next session. A review also says when Notion refused its sign-in or limited it, and no longer spends a second try on a refused sign-in. A fix for your privacy: a weekly review, or an Area's read, could still show text you had excluded afterwards, in Notion and in answers. Now a notice takes that text's place, and your ticks and notes stay; `brain status` says how many pages in Notion still show it, and "publish the brain", or your next catch-up that publishes, replaces them. A review from 0.23.0 or earlier can't say what it was written from, so it changes whenever you excluded, after it was written, something the brain already had.
+- CC-727 (#889): development only: the shorter rules block and the discussion of how releases and languages are managed move to 0.25.0.
+- CC-728 (#890): In a brain that isn't in English, the summary and digest of a document you take in, and the summary of a task you keep as a document, are now written in your notes' language, also when the document is in another one. A scheduled run no longer reads its instructions as asking for only one sentence in your language.
+- CC-729 (#891): When you take something out of your brain and then give it a forwarded summary, a pasted message or a capture that repeats it, your agent takes in only what is new. It tells you that it left something out, without repeating it, and how to ask for it.
+- CC-751 (#894): A scheduled catch-up no longer gives up on a file from your drop folder because one command was refused, and it still publishes when a file couldn't be taken in. In Spanish, a round of decisions always ends with «basta», and offers «más» only when more decisions wait.
+
+Skills: ultimate-brain-skills 1.20.0 (sha256-d2268aa9138d8a779aba68f33e87a6cdc5dbe2a3a283b235f0fcd2ccacbd8ff8)
+
 ## 0.24.0-rc.3 — 2026-12-27
 
 
