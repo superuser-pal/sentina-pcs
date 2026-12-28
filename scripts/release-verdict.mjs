@@ -127,11 +127,11 @@ export function judgeCore({ records, version, candidate, hash, sessions = CORE.s
 
 export function patchSessions({ version, records, sessions, all }) {
   const trust = sessions.filter(({ scenario }) => all.find((s) => s.id === scenario)?.trust);
-  const added = all.filter((s) => s.since === version && s.run !== "none").flatMap((s) => agentsFor(s, ["claude"]).map((agent) => ({ scenario: s.id, agent })));
-  const ran = records.flatMap((r) => r.results.scenarios ?? []).flatMap((s) => (Object.keys(s.agents ?? {}).length ? Object.keys(s.agents) : ["claude"]).map((agent) => ({ scenario: s.id, agent })));
-  const own = new Map([...added, ...ran].map((session) => [nameOf(session), session]));
-  for (const session of trust) own.delete(nameOf(session));
-  return { sessions: [...trust, ...own.values()], own: own.size };
+  const theFixs = all.filter((s) => s.since === version || s.fixes?.includes(version));
+  const own = theFixs.flatMap((s) => (s.run === "none" ? ["none"] : agentsFor(s, ["claude"])).map((agent) => ({ scenario: s.id, agent })));
+  const ran = records.flatMap((r) => r.results.scenarios ?? []).flatMap((s) => (Object.keys(s.agents ?? {}).length ? Object.keys(s.agents) : [s.run === "none" ? "none" : "claude"]).map((agent) => ({ scenario: s.id, agent })));
+  const wanted = new Map([...trust, ...own, ...ran].map((session) => [nameOf(session), session]));
+  return { sessions: [...wanted.values()], own: own.length };
 }
 
 export function readerReport(records) {
@@ -157,7 +157,7 @@ export function verdictGate({ version, paths, readingTexts, tags, hashOf, sessio
   const hash = hashOf(candidate);
   if (hash.problem) return { problems: [...problems, hash.problem], lines: [], warnings: [] };
   const patch = check.kind === "patch" ? patchSessions({ version, records, sessions, all }) : null;
-  if (patch?.own === 0) problems.push("the fix's own scenario: not run, name it with --pairs (docs/releasing.md, a patch)");
+  if (patch?.own === 0) problems.push(`the fix's own scenario: no scenario has ${version} as its since or among its fixes (docs/releasing.md, a patch)`);
   const wanted = patch?.sessions ?? (check.setupCopy ? [SETUP_COPY, ...sessions] : sessions);
   const judged = judgeCore({ records, version, candidate, hash: hash.hash, sessions: wanted, readings: readings.filter(Boolean) });
   return { problems: [...problems, ...judged.problems], lines: judged.lines, warnings: judged.warnings, reader: readerReport(inOrder(records)) };

@@ -66,6 +66,16 @@ test("--plan core runs setup's copy when --setup-copy asks for it, and only then
   for (const none of [["--setup-copy"], ["--setup-copy", "--keep-world"]]) assert.throws(() => parseArgs([...WANTED, ...none]), /--setup-copy takes the state folder of a fresh copy/);
 });
 
+test("--plan core runs a scenario without a model by its name and none, beside the sessions, and calls no agent for it", () => {
+  const args = (pairs) => parseArgs([...WANTED, "--pairs", pairs]);
+  const both = args("trust-01/claude,lint/none");
+  assert.deepEqual([both.sessions, both.agents], [[{ scenario: "trust-01", agent: "claude" }, { scenario: "lint", agent: "none" }], ["claude"]]);
+  const progress = { all: scenarios(), skipped: {} };
+  assert.deepEqual(chosenScenarios({ a: args("lint/none"), version: "0.25.0-rc.1", progress, expected: {} }).map((s) => s.id), ["lint"]);
+  assert.deepEqual(args("lint/none").agents, []);
+  for (const wrong of ["trust-01/none", "lint/claude", "setup-copy/none"]) assert.throws(() => args(wrong), new RegExp(`no such session: ${wrong}`));
+});
+
 test("setup's copy counts in the limit, and a run it no longer fits is refused before it starts (0180 §1)", () => {
   const session = [{ scenario: "r-forget-asked", agent: "claude" }];
   const alone = expectedTime(session).minutes;

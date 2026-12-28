@@ -1438,7 +1438,7 @@ test("a login that answers lets the run start: Notion is called after it (CC-567
 });
 
 test("a run of scenarios without a model makes no model call (CC-567)", async (t) => {
-  for (const options of [["--only", "none"], ["--break"], ["--scenarios", "lint,sync-pull"]]) {
+  for (const options of [["--only", "none"], ["--break"], ["--scenarios", "lint,sync-pull"], ["--plan", "core", "--pairs", "lint/none"]]) {
     const { ended, notion, launched } = await startRun(t, { claude: "signedOut", codex: "signedOut" }, options);
     assert.equal(ended.refused, undefined, options.join(" "));
     assert.equal(notion, 1, options.join(" "));

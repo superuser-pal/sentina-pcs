@@ -15,7 +15,7 @@ import { prepInterruptedRun, prepLastRun, prepTasksNotMade, runRecords } from ".
 import { pinSkills } from "./lib/own-skill.mjs";
 import { PLANTED_KEY, scenarios } from "./lib/scenarios.mjs";
 import { carryForward, laterCandidate, parseTouched, readPrevious } from "./lib/candidates.mjs";
-import { CORE, cutByLimit, expectedText, expectedTime, minutesOf, sessionsIn, timeLimit } from "./lib/core.mjs";
+import { CORE, cutByLimit, expectedText, expectedTime, minutesOf, NO_AGENT, sessionsIn, timeLimit } from "./lib/core.mjs";
 import { checkLogins } from "./lib/login.mjs";
 import { countForReader } from "./lib/reader.mjs";
 import { agentUnavailable, loginFailed, noAnswer, runAgentSession, SCHEDULED_EXTRA_MS } from "./lib/session.mjs";
@@ -56,7 +56,7 @@ export function parseArgs(argv) {
   const besideSessions = setupCopy ? scenarios().filter((s) => s.setupCopy).map((s) => s.id) : [];
   const a = {
     package: opt("--package"), out: opt("--out"), plan, sessions, limit: Number(opt("--limit", core ? CORE.limit_minutes : 0)),
-    agents: sessions ? [...new Set(sessions.map((s) => s.agent))] : list(opt("--agents", planAgents.join(","))),
+    agents: sessions ? [...new Set(sessions.map((s) => s.agent))].filter((agent) => agent !== NO_AGENT) : list(opt("--agents", planAgents.join(","))),
     scenarios: (sessions && [...sessions.map((s) => s.scenario), ...besideSessions]) ?? list(opt("--scenarios")), only: list(opt("--only")), jobs: Number(opt("--jobs", "3")), timeout: Number(opt("--timeout", "1200")),
     claudeConfig: opt("--claude-config", process.env.NATIVE_CLAUDE_CONFIG_DIR), codexHome: opt("--codex-home", process.env.NATIVE_CODEX_HOME),
     state: opt("--state", defaultState()), anchor: opt("--anchor"), break: argv.includes("--break"), memoryNative: opt("--memory-native"),
