@@ -7,7 +7,7 @@ import { area, areaRow, note, project, projectRow, snapshot, task, world, type N
 import { brain } from "./pull-fixture.ts";
 import { configure, decide, homeOf, plan, proposalFiles, readText, record, runWeek, select, tree, weeklyLines, withDatabases } from "./weekly-world.ts";
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
-import { movedBody, oneAction, type Finish, type Row, type RowLine } from "../src/lib/weekly-record.ts";
+import { buildRow, movedBody, oneAction, type Finish, type Row, type RowLine } from "../src/lib/weekly-record.ts";
 import { inLanguage } from "../src/text/language.ts";
 
 const NOW = "2026-11-09T08:00:00Z";
@@ -213,6 +213,20 @@ test("the one action is the first that can be finished here: never a fact in a s
   assert.equal(chosen(rowOf([]), 0, [NO_PROJECT, LATE]), "[Send the logo](https://www.notion.so/c0000000000040008000000000000001): due 30 Oct, 10 days late. Set its new date or its status on the task in Notion.");
   assert.equal(chosen(rowOf([], [fact])), "none you have to take now; the items below can wait for your next session.");
   assert.equal(chosen(rowOf([]), 0, [NO_PROJECT]), "nothing this week.");
+});
+
+test("an item whose text is held back is in the row and is never the one action, in Actions and in Clean-up", () => {
+  const attributes = { kind: "set_field", target: HARBOR, field: "status", after: "On Hold", why: "No task moved." };
+  const item = (part: "A" | "C", id: string) => ({ part, key: id, because: "x", proposal: id });
+  const built = (heldBack: string[]) => {
+    const input = { selection: { items: [item("A", "prp-a"), item("A", "prp-b"), item("C", "prp-c")], queued: [] }, plan: { carry: [] }, cleaned: [] } as unknown as Parameters<typeof buildRow>[0];
+    return inLanguage("en", () => buildRow(input, {}, ({ key }) => key, () => undefined, [], { names: () => false } as unknown as Parameters<typeof buildRow>[5], (id) => ({ held: heldBack.includes(id), rewritten: false, attributes }) as unknown as ReturnType<Parameters<typeof buildRow>[6]>));
+  };
+  const chosen = (heldBack: string[]) => inLanguage("en", () => oneAction(built(heldBack), 0, [], FINISH)).split(" · ")[0];
+  assert.deepEqual([chosen([]), chosen(["prp-a"]), chosen(["prp-a", "prp-b"])], ["A1", "A2", "C1"]);
+  assert.equal(chosen(["prp-a", "prp-b", "prp-c"]), "none you have to take now; the items below can wait for your next session.");
+  const all = built(["prp-a", "prp-b", "prp-c"]);
+  assert.deepEqual([...all.A, ...all.C].map(({ label, change }) => [label, change]), [["A1", undefined], ["A2", undefined], ["C1", undefined]]);
 });
 
 test("an action that moves to the next week leaves its line in the opening too, in either language", () => {
