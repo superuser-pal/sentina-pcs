@@ -178,6 +178,7 @@ GitHub sends an old address on to the new one, for reading and for `git push`, w
 3. **Right after,** the two local clones get the new address, and what GitHub keeps is read back ([docs/releasing.md](../docs/releasing.md#after-the-repositories-are-renamed)).
 4. **Then the new names go in,** in one commit: the two values of §1, `package.json`'s three links, and every text the check names (§8).
 5. **0.25.0's first candidate comes after that commit,** because npm and each brain keep the links of the version they were given.
+6. **The skills' repository's own pages come after that candidate,** because they name the npm package ([docs/releasing.md](../docs/releasing.md#the-first-publish)).
 
 What was read or tried on 2026-12-28, with a public repository that was renamed long ago (`facebook/jest`):
 
@@ -195,6 +196,6 @@ What was read or tried on 2026-12-28, with a public repository that was renamed 
 | An installed 0.24.0: the problem report, `gh issue create --repo` in a brain's rules, the guide's links, the extension's release page | They hold the old address and are sent on, for as long as nobody takes the old name |
 | `release.mjs` | Asks GitHub for the product's name. The skills' name comes from §1, and the old one is sent on |
 | The skills' repository: its release check | Works: it takes its name from GitHub and doesn't compare the `source` of a snapshot |
-| The skills' repository: the check of a PR that says `Brain impact: coordinated` | **Refuses the new address** of a product issue or PR, and goes on taking the old one, until that repository's PR #91 is merged, which takes both |
+| The skills' repository: the check of a PR that says `Brain impact: coordinated` | Works: it takes both addresses of a product issue or PR, since that repository's PR #91 (merged on 2026-12-28) |
 
 **What would break the old addresses for good:** a new repository, or a fork, in the author's account with an old name.

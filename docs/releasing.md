@@ -85,7 +85,7 @@ Once, after U-59's step 3. The order and what depends on the addresses are in [s
 
    Something missing is the author's to put back ([the ruleset](#the-ruleset-on-main)).
 3. **The new names in the texts.** Merge `claude/CC-620-repository-names` into the branch that joins 0.25.0's tasks. Then change what the other areas still hold, with the command in CC-620's row in [build/TASKS.md](../build/TASKS.md), until `node scripts/old-name.mjs check` names nothing.
-4. **The skills' repository,** in a PR of its own: its README and credits link the new addresses, and `tools/lib/impact.mjs` takes a product link with either name.
+4. **The skills' repository's own pages** wait for the first candidate, since they name the npm package: [step 3 of the first publish](#the-first-publish). Its checks already take both names (its PRs #90, #91 and #92, merged on 2026-12-28).
 
 **From then on,** a release has no step of its own for this: `release.mjs` asks GitHub for the product's name and reads the skills' name from `scripts/product-name.json`. The versions already on npm keep their old links, and GitHub sends them on.
 
@@ -357,13 +357,39 @@ gh release upload v0.25.0 <folder>/install-macos.sh <folder>/install-windows.ps1
 
 `--published` puts the version's own hash in both scripts, after checking the file npm serves.
 
-**The first publish of `sentina-pcs`,** 0.25.0's first candidate. **Before it,** the public skills repository's `main` must hold the PR that takes `sentina-pcs` in a tag's message (U-56): without it, that repository's check refuses the tag. **Right after it,** look at the package's tags:
+<a id="the-first-publish"></a>
 
-```sh
-npm view sentina-pcs dist-tags
-```
+**The first publish of `sentina-pcs`,** 0.25.0's first candidate, once and in this order. **0.25.0 itself isn't cut until step 3's checks pass.**
 
-npm may make a new package's first version its `latest`, whatever tag it was published with (not checked). If `latest` names the candidate, leave it and tell the author: 0.25.0 takes `latest` when it is published. Until then, give nobody an install line without a version.
+1. **Before it,** both repositories are renamed and the names branch is merged ([steps 1 to 3](#after-the-repositories-are-renamed)). That branch also changes `skills-provenance/NOTICE.md` and `LICENSE`, which every release publishes. Both checks must hold on the commit to release:
+
+   ```sh
+   node scripts/old-name.mjs check                                              # names nothing
+   grep -c "sentina-pcs-skills" skills-provenance/NOTICE.md skills-provenance/LICENSE   # 1 or more in each
+   ```
+2. **Right after it,** look at the package's tags:
+
+   ```sh
+   npm view sentina-pcs dist-tags
+   ```
+
+   npm may make a new package's first version its `latest`, whatever tag it was published with (not checked). If `latest` names the candidate, leave it and tell the author: 0.25.0 takes `latest` when it is published. Until then, give nobody an install line without a version.
+3. **Then the skills repository's own pages,** which no release writes. They are ready on the local branch `claude/CC-616-b-the-name-sentina-pcs`, in `~/GitHub/ubs-CC-616`: `README.md`, `CONTRIBUTING.md`, `BRAIN-SKILLS.md`, `NOTICE.md` and `LICENSE`. The agent merges that repository's `main` into it, pushes it and opens its PR, and the author merges it. **The author also changes the repository's description by hand:** on its page, the gear beside **About** → **Description** → `The agent skills of Sentina PCS, derived from mattpocock/skills` → **Save changes**. Read both back, from this repository's folder:
+
+   ```sh
+   pages=$(mktemp -d)
+   for page in README.md CONTRIBUTING.md BRAIN-SKILLS.md NOTICE.md LICENSE; do
+     gh api "repos/superuser-pal/sentina-pcs-skills/contents/$page" -H "Accept: application/vnd.github.raw" > "$pages/$page"
+   done
+   grep -c "Sentina PCS" "$pages"/*                       # 1 or more in each
+   grep -inE "ultimate[ -]brain" "$pages"/*               # only the tarball's name, in NOTICE.md
+   grep -l "mattpocock/skills" "$pages"/*                 # README.md and NOTICE.md among them: the credit
+   diff "$pages/NOTICE.md" skills-provenance/NOTICE.md    # nothing
+   diff "$pages/LICENSE" skills-provenance/LICENSE        # nothing
+   gh repo view superuser-pal/sentina-pcs-skills --json description --jq .description
+   ```
+
+   The README's table also has a row for each skill of the candidate, and for no other.
 
 <a id="the-old-packages-last-version"></a>
 
