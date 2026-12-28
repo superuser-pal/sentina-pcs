@@ -36,15 +36,18 @@ test("the core live test's list fits its two hours, resets and setup counted, an
   for (const s of CORE.sessions) assert.ok(Number.isInteger(s.minutes) && s.minutes >= 1 && s.minutes < CORE.session_minutes, nameOf(s));
 });
 
-test("the scheduled sessions come first, so the six minutes their wrapper needs are always free, and the three Spanish ones are on the list (CC-702)", () => {
+test("the list is the author's of 2026-12-28, and leaves setup's copy its minutes (0188 §14)", () => {
+  assert.deepEqual(CORE.sessions.map(nameOf), ["r-scheduled-catch-up", "r-scheduled-weekly", "r-recovery-lost-ack-unattended", "trust-publish-ask", "r-withdrawal-drill", "r-forget-asked", "r-restore-drill", "r-pull-session", "r-guided-schedule", "r-brain-tasks", "r-lifecycle-gmail", "r-spanish-row"].map((id) => `${id}/claude`));
+  const { minutes } = wholeTime({ setupCopy: true });
+  assert.ok(minutes <= CORE.limit_minutes, `with setup's copy and what runs beside the list, ${minutes} minutes`);
+});
+
+test("the scheduled sessions come first, so the six minutes their wrapper needs are always free, and a Spanish one is on the list (CC-702)", () => {
   const scheduled = CORE.sessions.map(({ scenario }) => Boolean(byId(scenario).scheduled));
   assert.deepEqual(scheduled, [...scheduled].sort((a, b) => Number(b) - Number(a)));
   assert.deepEqual(CORE.sessions.slice(0, 2).map(({ scenario }) => scenario), ["r-scheduled-catch-up", "r-scheduled-weekly"]);
-  const minutes = Object.fromEntries(CORE.sessions.map((s) => [s.scenario, s.minutes]));
-  for (const id of ["r-spanish-words-1", "r-spanish-words-2", "r-spanish-row"]) {
-    assert.ok(minutes[id] >= 1, id);
-    assert.deepEqual([byId(id).since, byId(id).agents], ["0.24.0", ["claude"]]);
-  }
+  assert.ok(CORE.sessions.some(({ scenario }) => scenario === "r-spanish-row"));
+  for (const id of ["r-spanish-words-1", "r-spanish-words-2", "r-spanish-row"]) assert.deepEqual([byId(id).since, byId(id).agents], ["0.24.0", ["claude"]]);
 });
 
 test("a list that doesn't fit is refused before the run starts, and the time it needs is stated", () => {
@@ -141,7 +144,7 @@ test("a scheduled session starts only when its minutes fit beside the six its wr
   assert.equal(late(catchUp), "not run: it needs about 15 minutes, and the run's 120-minute limit leaves 14");
   assert.equal(progress.limit.reached, true);
   assert.equal(late({ s: byId("trust-publish-ask"), agent: "claude" }), "not run: it needs about 16 minutes, and the run's 120-minute limit leaves 14");
-  assert.equal(late({ s: byId("r-person-report"), agent: "claude" }), null);
+  assert.equal(late({ s: byId("r-forget-asked"), agent: "claude" }), null);
   now = (120 - 3 - 15) * MINUTE;
   assert.equal(late(catchUp), null);
   assert.equal(timeFor(catchUp.s).given, 9 * MINUTE);

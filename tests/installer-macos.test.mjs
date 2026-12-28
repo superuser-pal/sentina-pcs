@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test as nodeTest } from "node:test";
 import { pathToFileURL } from "node:url";
 
 import { installerText, packagePin } from "../scripts/build-installer.mjs";
+import { hiding, xcodesIn } from "../scripts/try-installer.mjs";
 import { protectedPlace } from "../src/lib/drop-folder.ts";
 import { installLine } from "../src/lib/install-line.ts";
 import { disableGitAutoMaintenance } from "./git-env.ts";
@@ -517,4 +518,18 @@ test("the GitHub sign-in that would point to a tool that is gone is named on uni
   const lines = shown(install(me, join(me.root, "install.sh"), "--uninstall"));
   assert.match(lines[1], /~\/\.local\/state\/gh/);
   assert.match(lines[2], /git config --global --unset-all credential\.https:\/\/github\.com\.helper$/);
+});
+
+test("the trial hides every Xcode the computer has, by its real name and wherever the selected one is (install.md §10)", () => {
+  const applications = join(work, "Applications");
+  const elsewhere = join(work, "Elsewhere", "Tools.app", "Contents", "Developer");
+  for (const app of ["Xcode_16.4.app", "Xcode-beta.app", "Notes.app"]) mkdirSync(join(applications, app, "Contents", "Developer"), { recursive: true });
+  mkdirSync(elsewhere, { recursive: true });
+  symlinkSync(join(applications, "Xcode_16.4.app"), join(applications, "Xcode.app"));
+  assert.deepEqual(xcodesIn(applications).sort(), ["Xcode-beta.app", "Xcode.app", "Xcode_16.4.app"].map((app) => join(applications, app)));
+  const reads = (hidden, folder) => spawnSync("/usr/bin/sandbox-exec", ["-p", hiding(hidden, work), "/bin/ls", folder], { encoding: "utf8" }).status === 0;
+  const inside = (app) => join(applications, app, "Contents", "Developer");
+  assert.equal(reads([join(applications, "Xcode.app")], inside("Xcode_16.4.app")), true, "hiding the link leaves the real one in view");
+  for (const folder of [...["Xcode.app", "Xcode_16.4.app", "Xcode-beta.app"].map(inside), elsewhere]) assert.equal(reads(xcodesIn(applications, elsewhere), folder), false, folder);
+  assert.equal(reads(xcodesIn(applications, elsewhere), inside("Notes.app")), true);
 });

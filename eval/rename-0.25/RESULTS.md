@@ -1,6 +1,6 @@
 # The move between two npm packages: what was found
 
-CC-619, on macOS, 2026-12-27, from commit `d3fe841c`. The outputs: [npm 11.17.0](runs/darwin-npm-11.md) and [npm 10.9.11](runs/darwin-npm-10.md), both on Node 26.5.0, with the same results. **Windows and the extension in the real app are not tried yet** ([how](README.md)). The rules that follow from this are in [spec/product-name.md](../../spec/product-name.md).
+CC-619, on macOS, 2026-12-27, from commit `d3fe841c`. The outputs: [npm 11.17.0](runs/darwin-npm-11.md) and [npm 10.9.11](runs/darwin-npm-10.md), both on Node 26.5.0, with the same results. **Two things were not tried here: the move on Windows, and the extension in the real app** ([how](README.md)). On 2026-12-28, with the author's yes, both became conditions of CC-620: it can't merge before CI's package test makes the move on Windows and the author has installed the renamed extension by hand on macOS and Windows (U-66). The rules that follow from this are in [spec/product-name.md](../../spec/product-name.md).
 
 ## The order that works
 
