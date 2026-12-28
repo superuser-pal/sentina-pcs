@@ -184,6 +184,16 @@ node scripts/release.mjs 0.19.0-rc.1
 
 It publishes the candidate on npm's `next` tag, never `latest`, so no brain on `latest` gets it. `release.mjs` refuses a candidate on the same checks as a release ([step 5](#step-5)), but for rules 4 and 6, which count only the rows of the exact version: a candidate doesn't need every row `done`.
 
+**A candidate of 0.25.0 in a brain that a second computer shares.** Once a computer with the candidate upgrades the brain, a computer still on 0.24.0 or older answers `SKILLS_INCOMPATIBLE`, and the line it gives asks the old package for the candidate and fails with `ETARGET`: that package has none, and the published 0.24.0 can't be changed ([product-name.md](../spec/product-name.md) §6.3). Nothing is lost. On each such computer, right after the first one upgrades, in the brain's folder once Git has brought the upgrade, with the candidate's own number:
+
+```sh
+npm uninstall -g ultimate-brain
+npm install -g sentina-pcs@0.25.0-rc.1
+brain upgrade --brain .
+```
+
+For the next candidates and for 0.25.0 itself, the second and third lines are enough.
+
 **3. The run**, on that candidate (decision 0118 §4, §5; [the runner](../eval/e2e/README.md)). Six parts, in this order:
 
 *a. The release's migration on the test space, through the guard.* The releasing agent applies the release's Notion migration, the newest file in the candidate's `notion/migrations/`, to the one test space, as the migration says for a space with no brain: each agent step with its read-back, and its last step's Template version line. It asks no yes for these writes (0118 §6 step 3, §9). Every call goes through [the guard](../eval/guard/README.md), never through the agent's own Notion MCP:
