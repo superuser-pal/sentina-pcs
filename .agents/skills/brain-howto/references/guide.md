@@ -133,6 +133,22 @@ It never changes an Area you set, it asks nothing, and the report says `Areas se
 
 ---
 
+## A Space of your own
+
+Say "make me a Space for my courses" to get a page that shows one part of your work from the databases you already have: say, the projects and the tasks of your Area *Learning*. Your agent does it in this order:
+
+1. **It proposes, and changes nothing.** The page's name, its section in the menu, each list with what it keeps, any step for you, and how to undo it.
+2. **You say yes,** or say what to change. It makes that one page and reads it back.
+3. **You get the link.** The menu is on the left and your lists on the right. When Notion doesn't let the agent put them side by side, the lists go below the menu, and it tells you how to drag them.
+
+**It makes no database.** When what you ask for needs a new one, or a new property, it says so and stops. **It needs the Notion connection you sign in to with your Notion account.** With the one that uses a token, it changes nothing and gives you the steps to make the page by hand.
+
+**The page is yours.** Change it as you like: no check complains about it, and an upgrade leaves it there. For now the agent doesn't change its lists later: you do that in Notion. If your menu is still a box of links, the page gets a link there.
+
+**Undo:** say "undo the Space Courses". That page goes to Notion's trash, and nothing it listed is touched. If you edited it, the agent asks first.
+
+---
+
 ## The meeting flow
 
 Every meeting moves through **Brain Status**:
@@ -1130,6 +1146,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Report a fault in Ultimate Brain | "report this problem" |
 | Change the Notion structure (a property, an option, a view) | "add a property to Projects …". Structure is changed in the product first, then in Notion |
 | Check your Notion space | "check my Notion space" |
+| Have a page of your own for one part of your work | "make me a Space for my courses"; "undo the Space Courses" |
 | Change how a skill works, for your brain only | "change how catch-up works"; "show what changed in brain-catch-up"; "go back to the product's"; "let my brain-catch-up run on schedule"; "check my skills" |
 | Update the brain software | "upgrade my brain" |
 | Continue or undo a Notion update that stopped | "continue Notion migration 0034", "undo Notion migration 0034" |

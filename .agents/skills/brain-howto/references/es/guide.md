@@ -133,6 +133,22 @@ Nunca cambia un área que pusiste tú, no pregunta nada, y el reporte final dice
 
 ---
 
+## Un espacio tuyo
+
+Di «hazme un espacio para mis cursos» para tener una página que muestra una parte de tu trabajo con las bases de datos que ya tienes: por ejemplo, los proyectos y las tareas de tu área *Aprendizaje*. Tu agente lo hace en este orden:
+
+1. **Propone, y no cambia nada.** El nombre de la página, su sección en el menú, cada lista con lo que muestra, algún paso para ti si hace falta, y cómo deshacerlo.
+2. **Dices que sí,** o dices qué cambiar. Crea solo esa página y la vuelve a leer.
+3. **Recibes el enlace.** El menú está a la izquierda y tus listas a la derecha. Si Notion no deja que el agente las ponga al lado, las listas quedan debajo del menú, y te dice cómo arrastrarlas.
+
+**No crea ninguna base de datos.** Si lo que pides necesita una nueva, o una propiedad nueva, lo dice y se detiene. **Necesita la conexión de Notion en la que entras con tu cuenta de Notion.** Con la que usa un token no cambia nada, y te da los pasos para crear la página a mano.
+
+**La página es tuya.** Cámbiala como quieras: ninguna revisión la señala, y una actualización la deja ahí. Por ahora el agente no cambia sus listas más tarde: eso lo haces tú en Notion. Si tu menú sigue siendo un bloque de enlaces, la página recibe ahí un enlace.
+
+**Deshacer:** di «deshaz el espacio Cursos». Esa página va a la papelera de Notion, y no se toca nada de lo que mostraba. Si la editaste, el agente pregunta antes.
+
+---
+
 ## El recorrido de una reunión
 
 Cada reunión va pasando por los valores de **Estado del cerebro**:
@@ -1130,6 +1146,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Reportar un fallo de Ultimate Brain | «reporta este problema» |
 | Cambiar la estructura de Notion (una propiedad, una opción, una vista) | «añade una propiedad a Proyectos …». La estructura se cambia primero en el producto y después en Notion |
 | Revisar tu espacio de Notion | «revisa mi espacio de Notion» |
+| Tener una página tuya para una parte de tu trabajo | «hazme un espacio para mis cursos»; «deshaz el espacio Cursos» |
 | Cambiar cómo funciona una skill, solo en tu cerebro | «cambia cómo funciona Ponte al día»; «muestra qué cambió en brain-catch-up»; «vuelve a la del producto»; «deja que mi brain-catch-up se ejecute solo»; «revisa mis skills» |
 | Actualizar el programa del cerebro | «actualiza mi cerebro» |
 | Continuar o deshacer una actualización de Notion que se detuvo | «continúa la actualización de Notion 0034», «deshaz la actualización de Notion 0034» |

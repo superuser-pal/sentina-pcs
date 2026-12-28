@@ -79,12 +79,12 @@
     {
       "operation": "learn how the system works (\"how do I…\", \"why didn't…\"), or \"report this problem\"",
       "skill": "brain-howto",
-      "words": 1782
+      "words": 1788
     },
     {
       "operation": "change the Notion structure (databases, properties, views)",
       "skill": "brain-notion-change",
-      "words": 1950
+      "words": 2003
     },
     {
       "operation": "change how the brain talks to them (\"talk to me more simply\", \"shorter answers\", \"go back to normal\")",

@@ -683,6 +683,17 @@ The brain changes a row of yours only if you allowed it for that database, and t
 
 **When it can't be made** (from 0.22.0). When you ask for a new database, your agent makes it in Notion under its Area or Project. If its Notion connection can't, it says so in plain words and gives you the steps in the same message: open the page it names, type `/database` to add one there, give it the name it gives you, and send the link back. Then it records the database. If you'd rather not now, it takes the entry back, so nothing is left half done. When it isn't sure Notion made one, it looks under the page before trying again, so none is made twice. Notion's local connection can't make a database at all: with it, you always get the steps.
 
+### A Space of your own
+
+From 0.25.0, say "make me a Space for my courses" to get one page in Notion that shows a part of your work from the databases you already have, such as the projects and the tasks of one Area.
+
+- **First a proposal, and nothing is written:** the page's name and its section in the menu, each list with what it keeps, any step by hand, and how to undo it. After your yes, your agent makes that page, reads it back and gives you the link.
+- **The menu is on the left and your lists on the right.** Notion may refuse to let the agent put them side by side. Then the lists stay below the menu, and it tells you how to drag them. If you kept the older menu, a box of links, the page gets a link in it instead of a menu of its own.
+- **It makes no database and no property.** When what you ask for needs one, it says so and stops.
+- **It needs [Notion's hosted connection](#your-agent-cant-reach-notion-notion-unreachable),** the one you sign in to with your Notion account. With the local one, which uses a token, it writes nothing and gives you the steps to make the page by hand.
+
+The page is yours: change it in Notion as you like. "Check my Notion space" doesn't list it as a fault, and an upgrade leaves it there. Say "undo the Space Courses" to put that page in Notion's trash, and nothing else. If you edited it, your agent asks first.
+
 ### A context pack for ChatGPT or Claude
 
 A context pack is a file with what matters in your work now: your rules, what you asked the brain to remember everywhere, your Areas, your active projects and the people on them. You upload it yourself, and the app knows the background. The brain sends nothing to the app.

@@ -97,6 +97,7 @@ const SAID = [
   "set up my brain", "show my settings", "where am I in setup?", "make my private copy", "should I pay for Notion AI?", "check Notion Brain Assistant again",
   "what should I bring from this folder", "what did I leave out?", "look at them again", "here is what ChatGPT knows about me",
   "test my plan", "research this", "wait, what?", "give me the text for ChatGPT", "what did my weekly reviews cost?", "upgrade my brain",
+  "make me a Space for my courses", "undo the Space Courses",
 ];
 
 test("each phrase of 0.25.0 is in the setup page and the guide, and it is one the skills or the list of words hold", async () => {

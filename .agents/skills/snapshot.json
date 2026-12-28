@@ -172,28 +172,28 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "97a73f3179ead4a8dba2c04920571b62afb591890bf42dc7cc4245e9a92841a3",
-          "bytes": 10616
+          "sha256": "7ba4b41657fc2e49320a48897679781ddb513e728c8ac0fe2a11bd9c437afd65",
+          "bytes": 10639
         },
         {
           "path": "references/es/everyday-guide.md",
-          "sha256": "2445c14632bf0176e2f536b69beccc7e54f0c3b0b50effd35fd1c5db2cd9c0e1",
-          "bytes": 37802
+          "sha256": "838ce99d2d4e4d1ead4e39ad2c1d63b701d535f8e506ff37915f20661e7b9d04",
+          "bytes": 37993
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "9fae2bd3752d87ab4c0f7837ebfe9aaff92affcea29dcc5e188d5699bc7f049a",
-          "bytes": 164966
+          "sha256": "942b4ae572a5e92bdaaf36c3288f668a7fa90d834d7c98a3445793868d61c882",
+          "bytes": 166538
         },
         {
           "path": "references/everyday-guide.md",
-          "sha256": "aa3c7079b7d2a9f59b86b4fec126c1c7d4340907c39d4b1c54c39fb0a7c5c43d",
-          "bytes": 32973
+          "sha256": "0e3e00fe612387d158ef5597abc4dee5017462a9d5fde39d0d08561e53d8acdd",
+          "bytes": 33163
         },
         {
           "path": "references/guide.md",
-          "sha256": "6d67761a943c8db2ff19419649ff94d771ad01e5d6f5830f954862709bd4a64d",
-          "bytes": 142383
+          "sha256": "b4ec3983f626419d2faeb0da548448e68f31edee60db54b8b94c66979b4875fd",
+          "bytes": 143856
         },
         {
           "path": "references/problem-report.md",
@@ -313,8 +313,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "acf1bfb1b6fd2a29fc57fbf6eff5521e13138bc0bfef93f952ee0f9e9bfc65f3",
-          "bytes": 12256
+          "sha256": "0874b11e771a77b6470e0e46c4fb9513f08f9109b60771e324cf30eda62b37df",
+          "bytes": 12576
         },
         {
           "path": "references/menu.md",
@@ -325,6 +325,11 @@
           "path": "references/migration-record.md",
           "sha256": "c071200cf29a3e130dfe07b59c9588078578b5e430eb1920b3afd3d002b9b289",
           "bytes": 2850
+        },
+        {
+          "path": "references/new-space.md",
+          "sha256": "72ef07bd742d95d801e8070314cad392198d66a6c505c37172c0fffaf668a249",
+          "bytes": 6708
         }
       ]
     },

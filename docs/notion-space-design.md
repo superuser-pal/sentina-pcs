@@ -704,7 +704,7 @@ On Home the box takes the place of the old menu, below Quick access. Quick acces
 | "Add a section for my courses" | adds an option to Section, keeping the others and their colours |
 | "Which Spaces do I have?" | lists them by section and order, the hidden ones named apart |
 | "Delete Plan" | says that the row is the page, and offers to hide it. A Space you do want to delete, you delete in Notion |
-| "Make me a Space for my courses" | CC-733's proposal; its row and its box are made as here |
+| "Make me a Space for my courses" | §5.2's proposal; its row and its box are made as here |
 
 The steps, word for word, are the brain-notion-change skill's [references/menu.md](../.agents/skills/brain-notion-change/references/menu.md).
 
@@ -721,6 +721,31 @@ The steps, word for word, are the brain-notion-change skill's [references/menu.m
 **On a phone** the columns stack: the menu comes first and the page's own content below it, after scrolling.
 
 **A space that exists** is offered the menu by [migration 0035](../notion/migrations/0035-what-your-brain-knows-and-the-plan-sentences.md), as an optional part. A no leaves the space exactly as it was. The two tiers of synced navigation of before (Prompt 8 until 0.24.0) are no longer built: the second tier repeated the tabs each Space already shows.
+
+### 5.2 A new Space on request (0.25.0, decision [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §1, CC-733)
+"Make me a Space for my courses" gives one page that shows, from one angle, what your databases already hold. It brings one part of 0167 §5 and §7 forward; changing a view or a property later, and several Spaces or databases designed together, stay out.
+
+**The way there:** the agent looks, proposes, waits for your yes, makes the page, reads it back and says how to undo it. The steps, word for word, are the brain-notion-change skill's [references/new-space.md](../.agents/skills/brain-notion-change/references/new-space.md).
+
+**The proposal** is short and concrete: the page's name and its section, each view with its database and what it keeps, any step by hand, and how to undo it. Nothing is written before the yes, and the yes covers that page only.
+
+**What it makes**
+- **One page, one to four views.** Never a database, a property, an option or a template. When what you ask for needs one, it says which and stops.
+- **With the menu of §5.1:** a row of Spaces made from its default template, so two columns, the menu on the left and the views on the right, at full width. It always has a Section (My pages, unless you name another) and an Order (the end of its section).
+- **Without it** (you said no, or haven't upgraded): a page under the top page, at full width, that starts with a link to Home and has its views directly on it. Its place in the menu is a link in the box you have, by the agent or as one step by hand. It gets no synced copy of that box, for the limit of 10.
+
+**The views beside the menu.** Each is made on the page, then moved to the right column by rewriting the page's text, which Notion doesn't document (§5.1). When Notion refuses it or the read back is wrong, the agent tries no other way: the views stay below the two columns, the page works, and you are told that it happened and how to drag them. It never confirms a call that would delete a page, a database or a view.
+
+**What it needs.** Notion's hosted connection. Without it nothing is written, not even in part, and the agent gives both ways out: connect it, or make the page by hand.
+
+**Whose page it is.** Yours (0167 §1). `brain notion check` compares only the product's pages, so it is never drift. An upgrade leaves it in place: a migration that changes the menu may change its menu box, with your yes, and nothing else on it.
+
+**Undo** ("undo the Space Courses") trashes that page only, and in a menu of links takes out its line. What the views showed stays: it lives in its databases.
+- **The proof that the agent made it** is one line of the brain's log, `notion-space`, with the page's id (spec/cli/log.md §5.11). A page with no such line is not trashed: the agent offers to hide it.
+- **It asks first when you edited the page:** Notion's last edit is later than that line, or the page holds something the agent didn't put there. It names what you added.
+- Its limit: a change to a view's own filter may not count as an edit of the page. The page can be restored from Notion's trash.
+
+**Not known until the release candidate's run:** how such a page looks in the app with real views in it, and whether Notion lists a page's own views when it is about to be trashed.
 
 ---
 
