@@ -431,7 +431,7 @@ No text gives `--force`. `npm test`, `npm run test:scripts`, the leak and PR for
 **On the way:** the refusal to acknowledge a refused Claude sign-in names `brain schedule sign-in`, the command that repairs it (#856, item 55); and `snapshot.config.json`'s range admits 0.25.0.
 **Acceptance:** "show my key layer", «muestra lo esencial», «revisa mis habilidades» and «haz mía la habilidad …» are still understood beside the new forms, by tests; no text a user reads says "key layer" or «habilidad» outside the phrases that are only understood, by a check; minutes in the old and the new Spanish form give the same result, by a test; nothing else in the English texts changes. An existing Notion space is CC-622's. `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-732 · The menu as a Spaces database: two trials, then the database if both pass · `in progress`
+### CC-732 · The menu as a Spaces database: two trials, then the database if both pass · `done` (#923)
 **Release:** 0.25.0
 **Changelog:** The menu of your Notion space is now a list your agent can keep in order for you.
 **Live-only:** that a copy of the published template opens its own pages from the menu, Home and **+ New page** (seen in the trial's copy, 2026-12-28, not in the template); that a real Space with a Home button keeps it when it moves into Spaces; and that migration 0035's C6 takes the old menu out and leaves Quick access. The first is read at the release, with CC-622's steps; the other two on the first real space that says yes, since the runner has no hosted connection.
