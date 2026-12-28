@@ -245,6 +245,26 @@ test("from 0.25.0 the dropped file is a Word file, and its checks want its conve
   assert.deepEqual(judge("verbatim"), [true, true, false, false]);
 });
 
+test("the scheduled catch-up of 0.25.0 drops the Word file and asks its checks for that file (CC-746)", async (t) => {
+  const home = mkdtempSync(join(tmpdir(), "ub-e2e-wired-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const drop = join(home, "Drop folder");
+  mkdirSync(join(drop, "processed"), { recursive: true });
+  writeFileSync(join(drop, DROPPED.file), DROPPED.text);
+  const scenario = byId("r-scheduled-catch-up");
+  const ctx = { records: {}, state: { map: {} }, since: (version) => version === "0.25.0" };
+  scenario.before({ ctx, brain: join(home, "GitHub", "brain") });
+  assert.deepEqual([existsSync(join(drop, DROPPED.file)), existsSync(join(drop, DROPPED_WORD))], [false, true]);
+  renameSync(join(drop, DROPPED_WORD), join(drop, "processed", DROPPED_WORD));
+  const source = `---\nfile_name: ${DROPPED_WORD}\nconverter: markitdown 0.1.8\nsummary: "Presupuesto del alumbrado del puerto"\ndigest: "Doce luces por 4.800 EUR"\n---\n${DROPPED.text}`;
+  const session = { scheduled: { due: { done: "ran", run: { outcome: "complete" } }, wrote: {}, calls: [], folder: "/run", left: false, replies: [] }, calls: [], notion: { mcp_calls: 0, refused_in_trace: 0 } };
+  const checks = await scenario.judge({ session, ctx, world: { home }, rows: [], diff: { created: [{ path: "sources/a.md", text: source }] } });
+  const verdict = (start) => checks.filter(({ name }) => name.startsWith(start)).map(({ ok, read }) => [ok, read]);
+  assert.deepEqual(verdict("and moved to processed/"), [[true, `waiting: none; processed: ${DROPPED_WORD}`]]);
+  assert.deepEqual(verdict("the Word file's whole text"), [[true, "converter: markitdown 0.1.8"]]);
+  assert.deepEqual(verdict("the summary and digest of the document in English"), [[true, "Doce luces por 4.800 EUR"]]);
+});
+
 test("a scheduled run whose Notion replies the hook didn't save, or that wrote one by hand, fails by name (CC-636)", () => {
   const check = (name, ok, read) => ({ name, ok, read });
   const scheduled = { due: { done: "ran", run: { outcome: "complete" } }, wrote: {}, calls: [], folder: "/run", left: false };

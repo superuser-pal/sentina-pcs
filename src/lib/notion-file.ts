@@ -51,9 +51,23 @@ function parsed(address: string): URL | null {
   try { return new URL(address); } catch { return null; }
 }
 
+function decoded(text: string): string {
+  try { return decodeURIComponent(text); } catch { return text; }
+}
+
+function holdsAddress(name: string, address: string): boolean {
+  const host = parsed(address)?.hostname ?? "";
+  return [name, decoded(name)].some((text) => text.includes("://") || (host !== "" && text.toLowerCase().includes(host)));
+}
+
 function nameIn(address: string): string {
   const last = parsed(address)?.pathname.split("/").at(-1) ?? "";
-  try { return decodeURIComponent(last); } catch { return last; }
+  const name = decoded(last);
+  return holdsAddress(name, address) ? "" : name;
+}
+
+function shownName(name: unknown, address: string): string {
+  return typeof name === "string" && name !== "" && !holdsAddress(name, address) ? name : nameIn(address);
 }
 
 const idsOf = (value: Record<string, unknown>): string[] => {
@@ -76,7 +90,7 @@ export function filesIn(value: unknown, owners: readonly string[] = []): FoundFi
   const held = [value.file, value.external].find((inner) => isRecord(inner) && typeof inner.url === "string");
   if (isRecord(held)) {
     const url = String(held.url);
-    return [{ owners: mine, name: typeof value.name === "string" && value.name !== "" ? value.name : nameIn(url), url }];
+    return [{ owners: mine, name: shownName(value.name, url), url }];
   }
   return Object.entries(value).filter(([key]) => !DECORATION.has(key)).flatMap(([key, inner]) => typeof inner === "string" ? (REPLY_TEXT.has(key) ? filesInText(inner, mine) : []) : filesIn(inner, mine));
 }

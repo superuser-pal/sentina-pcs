@@ -272,7 +272,7 @@ Records the files you left out, by the `id` that `look` gave, after your yes to 
 
 Converts one file with MarkItDown on this computer and saves all its text in a new file, for the source's body. A scheduled run is refused `markitdown` itself (`tests/fixtures/run-refusals.json`) and may call `brain`, since `Bash(brain:*)` is in the offered list (weekly-review.md §11); a session uses the same command, so both give the same text, converter and key. It is a reading command (cli.md §4.1): it opens no ledger and changes nothing in the brain, the drop folder or the file.
 
-- **The file.** The input id that `inputs list` gave a file of the drop folder or of its `meetings/`: the program finds the file by its bytes, so the skill never puts its name, which someone else may have chosen, in a command. An id no file there has → `UNKNOWN_ID`. Or a path: it is absolute, starts with `~/`, or is relative to the drop folder, as `inputs list` names a file. With links resolved:
+- **The file.** The input id of a file at the top level of the drop folder, as `inputs list` gives it. A transcript file, in `meetings/` or not, is in no list (§5.50.2), so it is given by its path; an id made from its key the same way finds it in `meetings/` too. With an id, the program finds the file by its bytes, so the skill never puts its name, which someone else may have chosen, in a command. An id no file there has → `UNKNOWN_ID`. Or a path: it is absolute, starts with `~/`, or is relative to the drop folder, as `inputs list` names a file. With links resolved:
   - **in a scheduled run:** a file in the run's own folder (`UB_RUN_FOLDER`), or one at the top level of the drop folder or of its `meetings/`. Any other place, `claude-desktop/` and a link in the drop folder included → `OUTSIDE_ROOT`, and nothing is read;
   - **in a session:** anywhere outside the brain; inside it → `OUTSIDE_ROOT`.
 - **The kinds:** `.pdf`, `.docx`, `.pptx`, `.xlsx`, `.xls`, `.html`, `.htm`, `.msg`, `.epub` and `.csv`. Another kind → `INPUT_INVALID`: a text file is read as it is.
@@ -311,7 +311,7 @@ Downloads one file attached to a Notion page and gives its key. A scheduled run 
 
 **Where the address comes from:**
 1. **The saved token, when there is one** (`notionAccess`, §5.57.4): the program asks Notion for the block or the page itself. The address is new, no agent sees it, and nobody has to pass it on. A token Notion refuses is recorded as in every other read (§5.57.5).
-2. **Else `--from`,** a file with the reply in which the agent's own connection gave the address: in a scheduled run, the one the product saved in `<files>/notion/replies/` (§5.21.9). In a scheduled run it must be in the run's own folder, and in a session outside the brain, else `OUTSIDE_ROOT`. The program takes from it only the address of the file asked for. The agent never puts an address on a command line.
+2. **Else `--from`,** a file with the reply in which the agent's own connection gave the address: in a scheduled run, the one the product saved in `<files>/notion/replies/` (§5.21.9). In a scheduled run it must be in the run's own folder, and in a session outside the brain, else `OUTSIDE_ROOT`. The program takes from it only the address of the file asked for. The agent never puts an address on a command line. Notion's hosted connection gives no such address: its page Markdown names an uploaded file by a `notion-file-block://` reference (its `fetch` tool's description, read on 2026-12-28), so with that connection and no saved token the answer is `no-address`, and in a scheduled run the row waits.
 
 **What the program opens.** Only an `https` address, with no user name and no port, at one of two places where Notion keeps files. The host and the bucket must be exactly these, never an ending or a part of the name:
 
@@ -324,7 +324,7 @@ The release candidate's live run checks that a real attachment's address is one 
 
 **The limits:** 50 MB, 20 seconds without a byte, 75 seconds for the download. A file cut short, by a limit or a failure, is deleted.
 
-**`data`** = `{ "output", "name", "bytes", "key" }`, `name` as Notion shows it, for the source's `file_name`, and `key` as `inputs key` gives it (§5.50.3). When there is no file, `output` is `null` and `why` says so, with exit 0. No reply, message or error holds an address or a token; `host` names a refused host and nothing after it.
+**`data`** = `{ "output", "name", "bytes", "key" }`, `name` as Notion shows it, for the source's `file_name` (a file whose name is or holds a link, as Notion names one added by its link, gets the last part of its address's path instead, without the query, or an empty `name` when that part is a link too), and `key` as `inputs key` gives it (§5.50.3). When there is no file, `output` is `null` and `why` says so, with exit 0. No reply, message or error holds an address or a token; `host` names a refused host and nothing after it.
 
 | `why` | When |
 |---|---|

@@ -112,6 +112,23 @@ test("a page's files are found in its properties and anywhere in its body, and c
   assert.ok(!asked.some(({ path }) => path === `/v1/blocks/${OTHER.replaceAll("-", "")}/children`));
 });
 
+test("a file named by its own link is given the last part of its path as its name, never the address (CC-746)", async (context) => {
+  const { files, fetchWith } = await world(context);
+  const page = PAGE.replaceAll("-", "");
+  const link = `https://files.example.invalid/shared/plan%20B.docx${SIGNED}`;
+  const wrapped = `https://files.example.invalid/${encodeURIComponent(`https://other.example.invalid/x${SIGNED}`)}`;
+  const linked = (name: string, url: string) => ({ name, type: "external", external: { url } });
+  const { origin } = await serve(context, (base) => ({
+    [`/v1/blocks/${page}`]: json({ object: "block", id: PAGE, type: "child_page" }), [`/v1/blocks/${page}/children`]: json({ results: [], has_more: false }),
+    [`/v1/pages/${page}`]: json({ object: "page", id: PAGE, properties: { Files: { type: "files", files: [linked(link, link), linked(link.replace("shared", "bare").slice("https://".length), link.replace("shared", "bare")), linked(`see ${link}`, link.replace("shared", "typed")), linked(wrapped, wrapped), linked("Plan: B.docx", `${link}&n=1`.replace("shared", "named"))] } } }),
+    [`/v1/blocks/${BLOCK.replaceAll("-", "")}`]: json(fileBlock(BLOCK, `${base}/store/quote.docx${SIGNED}`, `${base}/store/quote.docx${SIGNED}`)), "/store/quote.docx": bytes,
+  }));
+  const several = await fetchWith(origin, { id: PAGE }) as Json;
+  assert.deepEqual([several.why, several.files.map(({ name }: Json) => name)], ["several", ["plan B.docx", "plan B.docx", "plan B.docx", "", "Plan: B.docx"]]);
+  assert.doesNotMatch(JSON.stringify(several), /Amz|:\/\/|example\.invalid/);
+  assert.equal((await fetchWith(origin, { output: join(files, "own.docx") }) as Json).name, "quote.docx");
+});
+
 test("a page with too many lists of blocks to read says so (CC-743)", async (context) => {
   const { fetchWith } = await world(context);
   const page = PAGE.replaceAll("-", "");
