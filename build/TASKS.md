@@ -515,7 +515,7 @@ One expression changes both repositories' addresses, and an issue keeps its numb
 - **The setup report has no label (93):** GitHub drops the one of a person without write access, and its page for a new issue with one answers 404 (GitHub's documentation, read on 2026-12-28). The count reads the report's first line instead.
 - **The old name in `tests/guides-readme.test.ts`** has a rule of its own, for its four uses (95). Both READMEs say to read a problem report before it is sent (96).
 - **Until 0.25.0 is published (97),** a line at the top of both READMEs leads to 0.24.0's page. `release.mjs` takes it out in the release commit, and a test fails if it stays after.
-- **Claude's paid plan (92),** in the last commit: the vendors' pages, read on 2026-12-28.
+- **Claude's paid plan (92)** isn't in here: it waits for the author's answer.
 - **Decision 0046** has the author's answer on merging 0.25.0's stack in two merges.
 **Acceptance:**
 - [ ] Each item has its outcome above, and each one that a test can hold has a test that fails with the wrong text or without the guard.
