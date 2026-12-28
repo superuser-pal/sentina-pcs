@@ -694,7 +694,7 @@ From 0.25.0, say "make me a Space for my courses" to get one page in Notion that
 - **It makes no database and no property.** When what you ask for needs one, it says so and stops.
 - **It needs [Notion's hosted connection](#your-agent-cant-reach-notion-notion-unreachable),** the one you sign in to with your Notion account. With the local one, which uses a token, it writes nothing and gives you the steps to make the page by hand.
 
-The page is yours: change it in Notion as you like. "Check my Notion space" doesn't list it as a fault, and an upgrade leaves it there. Say "undo the Space Courses" to put that page in Notion's trash, and nothing else. If you edited it, your agent asks first.
+The page is yours: change it in Notion as you like. "Check my Notion space" doesn't list it as a fault, and an upgrade leaves it there. Say "undo the Space Courses" to put that page in Notion's trash, and nothing else. If the page was changed after it was made, or two have that name, your agent asks first. If making it stops halfway, your agent tells you which page it is and what is missing: say "finish the Space Courses" or "undo the Space Courses", that day or later.
 
 ### A context pack for ChatGPT or Claude
 

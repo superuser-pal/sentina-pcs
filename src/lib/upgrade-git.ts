@@ -102,6 +102,15 @@ export async function commitSubjects(root: string): Promise<string[]> {
   return (await gitAnswer(root, ["log", "--format=%s"])).toString("utf8").split("\n");
 }
 
+export async function lastUpgradeVersion(root: string, context: GitContext | null, running: string): Promise<string | null> {
+  if (context === null || context.head === null) return null;
+  for (const subject of await commitSubjects(root)) {
+    const match = /^upgrade: ultimate brain (\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:, skills .*)?$/.exec(subject);
+    if (match !== null && match[1] !== running) return match[1]!;
+  }
+  return null;
+}
+
 export interface StatusRead { entries: Uncommitted[]; unmerged: boolean; raw: Map<string, string> }
 
 export async function readStatus(root: string, context: GitContext): Promise<StatusRead> {

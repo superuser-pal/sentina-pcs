@@ -147,7 +147,9 @@ Say "make me a Space for my courses" to get a page that shows one part of your w
 
 **The page is yours.** Change it as you like: no check complains about it, and an upgrade leaves it there. For now the agent doesn't change its lists later: you do that in Notion. If your menu is still a box of links, the page gets a link there.
 
-**Undo:** say "undo the Space Courses". That page goes to Notion's trash, and nothing it listed is touched. If you edited it, the agent asks first.
+**Undo:** say "undo the Space Courses". That page goes to Notion's trash, and nothing it listed is touched. If the page was changed after it was made, or two have that name, the agent asks first.
+
+**If it stops halfway,** the agent tells you which page it is and what is missing. Say "finish the Space Courses" or "undo the Space Courses", that day or later.
 
 ---
 
