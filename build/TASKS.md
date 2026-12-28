@@ -273,7 +273,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 **Merge:** together with CC-611, never before it: `brain status` names the six new steps, and until CC-611 the `brain-setup` skill still walks the old ones.
 **Acceptance:** no line of `brain status` gives missing credits as the reason, by a test; tests cover each step stopped and resumed, a brain from each release since 0.14.0, a backup that isn't private or stopped working, and Notion out of reach; no state says "in Notion" without a read that showed it; no private name is in what the setup report sends. `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-609 · "What your brain knows", a page in Notion · `in progress`
+### CC-609 · "What your brain knows", a page in Notion · `done` (#909)
 **Release:** 0.25.0
 **Changelog:** A page in Notion shows what your brain knows about you, your areas and your projects, and what is still to fill in.
 **Live-only:** in the test space, once it is free: (1) the page published for the first time after its map, with a link to each Area, project and person that opens its page; (2) its text read back from Notion gives the baseline, so the next `brain sync plan` holds nothing; (3) a line changed on the page is `wording_held` `EDITED_IN_NOTION`, a publication leaves it as it is, and `sync render --rewrite` after the answer writes the page anew and clears Refresh asked and What to fix; (4) Home's view of migration 0035 lists that one row, in an English and in a Spanish space, and Sort doesn't; (5) the address of Notion's help on credits opens in Spanish for a Spanish reader, or the English one stays.
