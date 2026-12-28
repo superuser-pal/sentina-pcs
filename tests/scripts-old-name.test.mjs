@@ -125,6 +125,15 @@ test("each test that changes names its task, in the list and in the inventory (c
   for (const line of changing) assert.match(line, / · CC-6\d\d$/, line);
 });
 
+test("a task the tests' list names has a row in the plan, open or done, wherever the plan is there", () => {
+  const withTask = { ...finished(), stays: [], areas: [{ name: "tests", paths: ["tests/"], tasks: [{ task: "CC-1", paths: ["tests/"] }] }, { name: "record", paths: ["build/"] }] };
+  const plan = (tasks, history = "") => [{ path: "build/TASKS.md", text: tasks }, { path: "build/HISTORY.md", text: history }];
+  assert.deepEqual(problemsOf(plan("### CC-1 · One · `ready`\n"), withTask), []);
+  assert.deepEqual(problemsOf(plan("", "### CC-1 · One · `done` (#1)\n"), withTask), []);
+  assert.deepEqual(problemsOf(plan("### CC-12 · Another · `ready`\n"), withTask), ["scripts/old-name-list.mjs: CC-1 has no row in build/TASKS.md or build/HISTORY.md"]);
+  assert.deepEqual(problemsOf([], withTask), [], "CI's suites run without the two files");
+});
+
 test("the nearest folder gives a file its area", () => {
   assert.equal(areaOf("docs/notion-space-design.md", list.areas).name, "notion");
   assert.equal(areaOf("docs/setup.md", list.areas).name, "guides");

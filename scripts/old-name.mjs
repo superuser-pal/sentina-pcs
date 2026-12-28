@@ -6,6 +6,7 @@ import { command, fail, ROOT } from "./common.mjs";
 import * as LIST from "./old-name-list.mjs";
 
 export const OLD_NAME = /ultimate[\s_-]*brain/gi;
+const PLAN = ["build/TASKS.md", "build/HISTORY.md"];
 const USAGE = `Usage: node scripts/old-name.mjs <command>
   check        fail on the old name where spec/product-name.md doesn't let it be
   list [area]  print every place it is in, as Markdown, with what happens to it and why`;
@@ -69,6 +70,8 @@ export function problemsOf(files, list) {
     for (const reader of rule.readBy ?? []) if (!has.has(`${rule.id} ${reader}`)) problems.push(`${reader}: no longer holds "${rule.id}", which stays: ${rule.reason}`);
     if (rule.from === undefined && rule.readBy === undefined && (rule.files ?? []).some((path) => present.has(path)) && !places.some((place) => place.rule === rule)) problems.push(`scripts/old-name-list.mjs: "${rule.id}" is nowhere: take it out`);
   }
+  const plan = files.filter(({ path }) => PLAN.includes(path));
+  if (plan.some(({ path }) => path === PLAN[0])) for (const { task } of list.areas.flatMap(({ tasks }) => tasks ?? [])) if (!plan.some(({ text }) => text.includes(`### ${task} · `))) problems.push(`scripts/old-name-list.mjs: ${task} has no row in ${PLAN.join(" or ")}`);
   for (const name of list.finished) if (!list.areas.some((area) => area.name === name)) problems.push(`scripts/old-name-list.mjs: no area is called "${name}"`);
   return [...new Set(problems)];
 }
