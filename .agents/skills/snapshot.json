@@ -182,8 +182,8 @@
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "530acc95851e7b009c488d5ef9700b1832204aa6b90e8185422e91669cb1446b",
-          "bytes": 165244
+          "sha256": "94123936113c3f617b9d18c5617ebba31e107929c29876e486f5c60122b6a319",
+          "bytes": 165294
         },
         {
           "path": "references/everyday-guide.md",
@@ -192,8 +192,8 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "4176af8372ce4ce1f3475d848bf1cf6b7a625752070172e5c569b5f27eaf61cd",
-          "bytes": 142648
+          "sha256": "24c638a34cd658d7783f661acad55cf023c13e33a1182d58d489d811952c7209",
+          "bytes": 142692
         },
         {
           "path": "references/problem-report.md",
@@ -210,8 +210,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ca1f11f58f6dde97ff5435f566b9072a0af35d7ccfcf6dbddf3f8f07607e85d7",
-          "bytes": 28826
+          "sha256": "408de0175e0f9f93f2b817a76f0e9c0c69125729fd3ecc4b7848b8c04d96f53d",
+          "bytes": 28830
         },
         {
           "path": "references/checked.md",
@@ -240,8 +240,8 @@
         },
         {
           "path": "references/extraction.md",
-          "sha256": "400891af88f9d2f309881e5f024d14a8054240b5bf9377eb54a8df2686f341e5",
-          "bytes": 32284
+          "sha256": "3f024087e981b285b4f4681eadb95327e8e1740af320f8a6bc9b631580784663",
+          "bytes": 32526
         },
         {
           "path": "references/ledger.md",
@@ -270,8 +270,8 @@
         },
         {
           "path": "references/reader.md",
-          "sha256": "504804e0e78cc1e70202e4c0860781ee3c4b2cda4dd3136ce0ac7ad97839f8e2",
-          "bytes": 4392
+          "sha256": "7d9c9653977ea5192c62c7b7737645c51c5968a2a8d1a35c14a4a89b90e9c9bf",
+          "bytes": 4436
         },
         {
           "path": "references/report.md",
@@ -367,8 +367,8 @@
         },
         {
           "path": "references/writing.md",
-          "sha256": "1a43988a5eb8656f651c6efca650325eec322a4490c53561b94d93c70c198053",
-          "bytes": 3857
+          "sha256": "9ac89e414cb4c6e250a9955af7b6799fc46da107d92bf62daa1bde30d1548d48",
+          "bytes": 3905
         }
       ]
     },
