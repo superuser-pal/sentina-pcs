@@ -1147,7 +1147,7 @@ The id of each JSON schema: an identifier, no page is read from it. Read or writ
 
 A version before 0.25.0 is only under the old package's name. Read or written by `src/text/upgrade.ts`.
 
-- `tests/installer-macos.test.mjs`: 499
+- `tests/installer-macos.test.mjs`: 500
 - `tests/migration-record.test.ts`: 104 (2)
 - `tests/skills-lint.test.ts`: 45
 - `tests/skills-pin.test.ts`: 37, 98, 103
@@ -1176,7 +1176,7 @@ The past, and the plan that names both: decisions, tasks, the published changelo
 
 - `CHANGELOG.md`: 53, 58, 63, 68, 126, 131, 136, 141, 189, 194, 199, 204, 257, 262, 267, 346, 351, 356, 361, 366, 371, 418, 423, 428, 433, 438, 443, 468, 492, 511, 526, 555, 572, 582, 600, 640, 658, 663, 668, 673, 705, 725, 731, 750, 755, 759, 761, 766, 784, 790 (2), 796, 809, 818, 836
 - `build/HISTORY.md`: 44, 49, 56, 114, 148 (2), 313, 343, 844, 893, 895, 896 (2), 935, 945, 1096 (2), 1167, 1216, 1217, 1218, 1523, 1526, 1539, 1572, 1918, 1993, 1995, 2227 (2), 2242, 2395, 2486, 2693, 2882, 3474, 3719, 3886, 4123, 4372, 4475, 4662, 4709 (2), 5070 (2), 5198, 5280, 5302 (2), 5316, 5369, 5572, 5591, 5592 (2), 5599, 5600, 5608 (2), 5615, 5755, 5786, 5799, 5821, 5947, 6029, 6127
-- `build/TASKS.md`: 92, 95, 98, 103, 104, 105, 107, 326, 356, 358 (2), 363, 364, 370, 378, 379, 518, 630, 767, 770, 810, 815, 816, 817, 820 (2)
+- `build/TASKS.md`: 92, 95, 98, 103, 104, 105, 107, 327, 361, 363 (2), 368, 369, 375, 384, 385, 524, 636, 773, 776, 816, 821, 822, 823, 826 (2)
 - `decisions/0014-product-repo-vs-brain-repo.md`: 10
 - `decisions/0016-typescript-on-node.md`: 10
 - `decisions/0020-planning-layer.md`: 17
