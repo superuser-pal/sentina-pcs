@@ -9,6 +9,7 @@ import { INSTALLER_FILES } from "../scripts/installer-needed.mjs";
 import { checkPins, failing, fits, lockLines, readAccepted, report, saysHash } from "../scripts/installer-pins.mjs";
 import { readLock, unpinned } from "../scripts/shrinkwrap.mjs";
 import { installLine } from "../src/lib/install-line.ts";
+import { SCAN_CALL, SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
 import { fakeCommands, run, source, temporaryRoot, test } from "./scripts-helpers.mjs";
 
 const ALL = Object.values(SYSTEMS).flat();
@@ -96,6 +97,19 @@ test("each script holds its own systems' pins and nothing left to fill in, and W
   assert.ok(built.windows.startsWith("\uFEFF") && !/[^\r]\n/.test(built.windows), "PowerShell 5.1 reads accents only with this mark");
   for (const text of Object.values(built)) for (const name of LEFT_BY_SYSTEMS) assert.ok(text.includes(name), name);
   assert.throws(() => installerText("macos", { brain, locks: { ...readLocks(), "macos-x64": "END_OF_DATA" } }), /lock-macos-x64: a line would end the data early/);
+});
+
+test("both scripts read a hook with the program's own rule, and take their turn before they touch what another run keeps (install.md §6.2, §8)", () => {
+  assert.ok(built.macos.includes(`scan) cat <<'END_OF_DATA'\n${SCAN_CALL}\n`));
+  assert.ok(built.windows.includes(`'scan' = @'\r\n${SCAN_CALL}\r\n'@`));
+  assert.ok(built.windows.includes(`[regex]::IsMatch([IO.File]::ReadAllText($hook), "(?m)$($Data['scan'])")`));
+  const calls = (hook) => new RegExp(SCAN_CALL, "m").test(hook);
+  for (const hook of [SECRET_SCAN_HOOK, "npm test\r\nbrain secrets scan --brain .\r\n", 'cd "$PWD" && brain secrets scan --brain . || exit 1']) assert.ok(calls(hook), hook);
+  for (const hook of ["#brain secrets scan", "npm test # brain secrets scan", 'cause="brain secrets scan failed"', "echo mine"]) assert.ok(!calls(`#!/bin/sh\n${hook}\n`), hook);
+  const windows = (name) => new RegExp(`function ${name} \\{[\\s\\S]*?\\r\\n\\}\\r\\n`).exec(built.windows)[0];
+  const [older, update] = [windows("Install-OlderBrain"), windows("Update-All")];
+  assert.ok(older.indexOf("Enter-Turn") > 0 && older.indexOf("Enter-Turn") < older.indexOf("Remove-Folder $Downloads"));
+  assert.ok(update.indexOf("Enter-Turn") > 0 && update.indexOf("Enter-Turn") < update.indexOf("curl.exe") && update.indexOf("$script:Turn.Close()") < update.indexOf("$PowerShellExe"));
 });
 
 const HASH = "b".repeat(64);

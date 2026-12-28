@@ -7,6 +7,7 @@ import { parseArgs } from "node:util";
 
 import { command, fail, isPrerelease, ROOT } from "./common.mjs";
 import { OTHER_DISKS, PROTECTED_IN_HOME } from "../src/lib/drop-folder.ts";
+import { SCAN_CALL } from "../src/lib/secret-scan.ts";
 
 const USAGE = `Usage: node --experimental-strip-types scripts/build-installer.mjs [--out <folder>] [--published <version> | --package <file.tgz>]
        node --experimental-strip-types scripts/build-installer.mjs prompt [--published <version>]
@@ -65,6 +66,7 @@ function dataFor(family, { brain, pins, locks, names }) {
     pins: rows.map(({ tool, system, version, url, sha256: hash }) => [tool, system, version, url, hash].join("\t")).join("\n"),
     ...Object.fromEntries(systems.map((system) => [`lock-${system}`, locks[system]])),
     ...Object.fromEntries(Object.entries(texts).map(([language, said]) => [`texts-${language}`, Object.entries(said).map(([key, text]) => `${key}\t${text}`).join("\n")])),
+    scan: SCAN_CALL,
     ignored: LEFT_BY_SYSTEMS.join("\n"),
     ...(family === "macos" ? { protected: [...PROTECTED_IN_HOME, ["other-disk", OTHER_DISKS]].map((row) => row.join("\t")).join("\n") } : {}),
     sample: installerSource("sample.pdf"),

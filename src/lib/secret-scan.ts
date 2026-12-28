@@ -13,6 +13,7 @@ import { findSecrets, secretFingerprint } from "./secret-rules.ts";
 
 const exec = promisify(execFile);
 const HASH = /^sha256:[0-9a-f]{64}$/;
+export const SCAN_CALL = `^([^#]*[^#"'])?brain secrets scan`;
 const HOOK_MARKER = "ultimate_brain_hook=secret-scan";
 
 function secretScanHook(chosen: Language): string {
@@ -244,7 +245,7 @@ export async function commitsScanned(root: string): Promise<boolean> {
   try {
     const hook = resolve(root, (await hookPlace(root)).path);
     await access(hook, constants.X_OK);
-    return (await readFile(hook, "utf8")).includes("brain secrets scan");
+    return new RegExp(SCAN_CALL, "m").test(await readFile(hook, "utf8"));
   } catch {
     return false;
   }

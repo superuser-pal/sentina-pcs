@@ -7,7 +7,7 @@ import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
 import { brain, fixtureCopy, initCopy, testPackageRoot } from "./helpers.ts";
-import { installSecretScanHook } from "../src/lib/secret-scan.ts";
+import { installSecretScanHook, SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
 
 const EMPTY_GLOBAL = join(await mkdtemp(join(tmpdir(), "setup-gitconfig-")), "gitconfig");
 await writeFile(EMPTY_GLOBAL, "");
@@ -197,6 +197,12 @@ test("a brain is ready only when the pre-commit hook Git uses for it runs the ch
   await mkdir(join(target, ".git", "hooks"), { recursive: true });
   await writeFile(hook, "#!/bin/sh\nnpm test\n", { mode: 0o755 });
   assert.equal(await scanned(), false, "the user's own hook, without the line");
+  await writeFile(hook, '#!/bin/sh\nnpm test\n# brain secrets scan --brain "." || exit 1\n');
+  assert.equal(await scanned(), false, "the line is there, commented out");
+  await writeFile(hook, SECRET_SCAN_HOOK.replace("  brain secrets scan", "  # brain secrets scan"));
+  assert.equal(await scanned(), false, "our hook, whose message names the scan, with its call commented out");
+  await writeFile(hook, SECRET_SCAN_HOOK);
+  assert.equal(await scanned(), true, "our hook");
   await writeFile(hook, '#!/bin/sh\nnpm test\nbrain secrets scan --brain "." || exit 1\n');
   assert.equal(await scanned(), true, "the user's own hook, with the line");
   if (process.platform !== "win32") {
