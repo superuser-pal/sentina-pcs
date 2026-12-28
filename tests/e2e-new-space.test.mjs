@@ -95,6 +95,19 @@ test("the reference brain has the Area that the requests are about, with its pag
   for (const key of ["projects", "areas", "documents", "meetings"]) assert.ok(brain.notion.databases[key], key);
 });
 
+test("the made-up menu has the names of the product's, in both languages", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../notion/manifest.json", import.meta.url), "utf8"));
+  const spaces = manifest.databases.find(({ key }) => key === "spaces");
+  const menu = manifest.pages.find(({ key }) => key === "home").views.find((view) => view.optional === true);
+  for (const [language, words] of Object.entries(WORDS)) {
+    const made = spaceFixture({ brainJson, area: { page: areaPage }, language }).databases.find((one) => one.id === SPACES.id);
+    assert.equal(made.title, spaces.labels[language]);
+    assert.deepEqual(Object.keys(made.schema).sort(), spaces.properties.map(({ labels }) => labels[language]).sort(), language);
+    assert.deepEqual(made.schema[words.section].options, spaces.properties.find(({ type }) => type === "select").options.map(({ labels }) => labels[language]));
+    assert.equal(words.menu, menu.labels[language]);
+  }
+});
+
 test("the made-up connection refuses a view in a column, moves one through the text, and never drops one without a yes", async () => {
   const space = hostedSpace();
   const { call, given } = space;
