@@ -86,20 +86,21 @@ Bold is over 3,000 ms.
 
 ## CC-742: a search within 3 seconds on slower computers (2026-12-28)
 
-**Windows runner: the limit is met** ([spec/retrieval.md](../../spec/retrieval.md) §7.1), on the processor that missed it in 0.24.0-rc.3. **macOS runner: not measured yet.** GitHub had no macOS runner free on 2026-12-28 and dropped the job each time.
+**The limit is met on GitHub's macOS and Windows runners** ([spec/retrieval.md](../../spec/retrieval.md) §7.1), the Windows one on the processor that missed it in 0.24.0-rc.3.
 
-A made-up brain of 10,000 notes, ten runs of each search, each in a new process, 0.24.0 and this change in turn on the same computer (`speed.yml` with `before=v0.24.0`, run 52270228606). Each cell is the 95th percentile in ms, with the median in brackets; bold is over 3,000 ms.
+A made-up brain of 10,000 notes, ten runs of each search, each in a new process, 0.24.0 and this change in turn on the same computer (`speed.yml` with `before=v0.24.0`; Windows in run 52270228606, macOS in run 52274263523). Each cell is the 95th percentile in ms, with the median in brackets; bold is over 3,000 ms.
 
-| Search | Windows runner, 0.24.0 | Windows runner, CC-742 | Windows with the virus scan on, 0.24.0 | Windows with the virus scan on, CC-742 |
-|---|---|---|---|---|
-| `query --candidates`, English | **7367** (5983) | 2500 (1949) | **22829** (3558) | 1744 (1500) |
-| `query --candidates`, Spanish | **7933** (6808) | 2676 (2217) | **3837** (3641) | 1623 (1527) |
-| `recall --search`, English | **3831** (3743) | 1354 (1278) | 2017 (1837) | 1040 (978) |
-| `recall --search`, Spanish | **3791** (3726) | 1316 (1261) | **3063** (1890) | 1607 (986) |
-| `recall --pack` | **3832** (3758) | 1311 (1287) | 2285 (2139) | 1447 (1279) |
+| Search | macOS runner, 0.24.0 | macOS runner, CC-742 | Windows runner, 0.24.0 | Windows runner, CC-742 | Windows with the virus scan on, 0.24.0 | Windows with the virus scan on, CC-742 |
+|---|---|---|---|---|---|---|
+| `query --candidates`, English | **4173** (3325) | 1343 (1143) | **7367** (5983) | 2500 (1949) | **22829** (3558) | 1744 (1500) |
+| `query --candidates`, Spanish | **4166** (3481) | 1630 (1180) | **7933** (6808) | 2676 (2217) | **3837** (3641) | 1623 (1527) |
+| `recall --search`, English | 2758 (1535) | 916 (665) | **3831** (3743) | 1354 (1278) | 2017 (1837) | 1040 (978) |
+| `recall --search`, Spanish | 1819 (1411) | 783 (622) | **3791** (3726) | 1316 (1261) | **3063** (1890) | 1607 (986) |
+| `recall --pack` | 1718 (1482) | 880 (668) | **3832** (3758) | 1311 (1287) | 2285 (2139) | 1447 (1279) |
 
 | Column | Machine | Node |
 |---|---|---|
+| macOS runner | Apple M1 (virtual), 3 cores, 7 GB, load 14.8 before, 6.2 to 13.5 during | 22.24.0 |
 | Windows runner | AMD EPYC 7763, 4 cores, 16 GB | 22.24.0 |
 | Windows with the virus scan on | AMD EPYC 9V45, 4 cores, 16 GB, run 52270740791 | 22.24.0 |
 
@@ -108,6 +109,6 @@ A made-up brain of 10,000 notes, ten runs of each search, each in a new process,
 - **Where 0.24.0's time went,** `query --candidates` on a Windows runner, from a profile of 4.4 s and the trial of reading below: listing every word of every note and counting them 1.4 s; reading and listing the files 0.9 s; the YAML of the notes 0.5 s, half of it for the 9% of the notes that have a list with quotes; loading the program 0.4 s; preparing 11 JSON schemas to use one 0.3 s; exclusions and links 0.3 s. The rest is memory clean-up and the small steps.
 - **Reading 10,000 files, tried apart** on two Windows runners, median ms of five runs: 0.24.0's way 763 to 910, one call for each file 260 to 298, the same in four threads 224 to 334; with the virus scan on 901, 618 and 543. On the M4 Pro, with files the computer hadn't read lately, about 600, 2,200 and 750: that is why one thread alone wasn't kept.
 - **On the M4 Pro,** seven pairs under other work (load 9 to 13): `query --candidates` 0.48 of 0.24.0's time (0.38 to 0.58), `recall --search` 0.60, `recall --pack` 0.56.
-- **Output:** `compare.mjs` found the 20 commands' output the same before and after at 1,000 and at 10,000 notes on macOS, and at 10,000 on Windows. `same-search.mjs` found the same candidates, order, scores and snippets for 593 questions at both sizes.
+- **Output:** `compare.mjs` found the 20 commands' output the same before and after at 1,000 and at 10,000 notes on the M4 Pro, and at 10,000 on both runners. `same-search.mjs` found the same candidates, order, scores and snippets for 593 questions at both sizes.
 - **Tried and left out:** Node's compile cache took 57 to 89 ms off the start on Windows, and writes a folder outside the brain. A bigger thread pool for reading changed nothing.
 - **Not measured:** an ordinary Windows computer.
