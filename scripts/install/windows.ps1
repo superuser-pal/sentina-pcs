@@ -318,7 +318,9 @@ function Set-UserPath([string]$text) {
 function Add-PathEntry {
   $current = Get-UserPath
   if (($current -split ';') -contains $Bin) { return }
-  Set-UserPath $(if ($current) { "$($current.TrimEnd(';'));$Bin" } else { $Bin })
+  $entries = $current.TrimEnd(';')
+  $end = $current.Substring($entries.Length)
+  Set-UserPath $(if ($current) { "$entries;$Bin$end" } else { $Bin })
   Get-Text 'path_added' @{ files = 'PATH' }
 }
 
