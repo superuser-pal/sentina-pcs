@@ -216,7 +216,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 - U-56 says what is credited today and what is left to decide.
 - Only Markdown planning files change. `node scripts/task.mjs check`, the leak and PR format checks pass.
 
-### CC-605 · Installing without a password, tried on a clean Mac and a clean Windows PC · `in progress`
+### CC-605 · Installing without a password, tried on a clean Mac and a clean Windows PC · `done` (#897)
 **Release:** 0.25.0
 **Changelog:** development only: how each tool installs without a password is measured on macOS and written down for Windows.
 **Output:** §3's routes, measured where they can be now, and the procedure for the rest. For each of Node, Git, `gh`, Python, MarkItDown and the CLI, on macOS and Windows: the build that installs in a folder of ours, its address, version, published hash and licence, and the fallback. On macOS each one is run, with the Mac's own tools hidden from the script. What the Claude and ChatGPT apps do with a script comes from their vendors' pages, each point with its page and marked as not tried.
