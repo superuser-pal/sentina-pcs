@@ -24,12 +24,12 @@ Every brain pins the operational skills it uses in `skills.lock.json` at its roo
 - `{…}` is filled in. Paths are brain-relative; a message never contains a machine path.
 - `{package}` is the npm package that holds `{installed_by}`: `sentina-pcs` from 0.25.0 on, the old one before ([product-name.md](../product-name.md) §5).
 - `{install}` is the line that installs `{installed_by}`, `npm install -g {package}@{installed_by}`. When another of the two packages is the installed one, the line that uninstalls it comes first, on a line of its own.
-- On a copy the install script made (0.25.0), `{install}` is the script's own update line ([install.md](../install.md) §8).
+- On a copy the install script made (0.25.0), `{install}` is the script's own update line, whatever the version, and never two lines ([install.md](../install.md) §8). So is the line after `Reinstall:`, for `{running}`.
 - "Newer" and "older" than the range are as skills-delivery §2.1 defines them. A version that is both gets the newer message.
 
 | Code | Message |
 |---|---|
-| `SKILLS_INCOMPATIBLE` (newer) | `This brain's skills ({name} {version}) need {package} {cli}; this CLI is {running}. Run brain upgrade to install the skills this CLI ships, or keep these skills with {install}.` With an `{install}` of two lines, the end is `… ships. To keep these skills instead, run these lines, one at a time:` and the lines. On a copy the script made, and an `{installed_by}` before 0.25.0, it ends at `ships.` |
+| `SKILLS_INCOMPATIBLE` (newer) | `This brain's skills ({name} {version}) need {package} {cli}; this CLI is {running}. Run brain upgrade to install the skills this CLI ships, or keep these skills with {install}.` With an `{install}` of two lines, the end is `… ships. To keep these skills instead, run these lines, one at a time:` and the lines. |
 | `SKILLS_INCOMPATIBLE` (older) | `This brain's skills ({name} {version}) need {package} {cli}; this CLI is {running}. Install the version that pinned them: {install}.` |
 | `SKILLS_PIN_INVALID` | `skills.lock.json is invalid ({reason}). Run brain upgrade to rewrite it.` (`{reason}` per skills-delivery §3) |
 | `SKILLS_SNAPSHOT_MISSING` (guard) | `Pinned skill {skill} is missing from {tree} ({name} {version}). Run brain upgrade to restore it.` (`{tree}` is `.agents/skills` or `.claude/skills`; the first missing skill per skills-delivery §3) |

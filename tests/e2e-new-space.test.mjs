@@ -7,7 +7,7 @@ import test from "node:test";
 
 import { connectorServers } from "../eval/e2e/lib/connectors.mjs";
 import { createHosted, HOSTED_SERVER, urlOf, viewTag } from "../eval/e2e/lib/hosted-notion.mjs";
-import { AREA, MADE, NOTE, prepSpace, SPACES, sourceAt, spaceFixture, TOP, WORDS } from "../eval/e2e/lib/new-space.mjs";
+import { AREA, MADE, NOTE, prepSpace, SECOND, SPACES, sourceAt, spaceFixture, TOP, WORDS } from "../eval/e2e/lib/new-space.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { notesOf } from "../eval/e2e/lib/state.mjs";
 import { makeBrain, writeBrain } from "../eval/reference-brain/make-brain.mjs";
@@ -15,7 +15,7 @@ import { disableGitAutoMaintenance } from "./git-env.ts";
 
 disableGitAutoMaintenance();
 
-const IDS = ["r-space-asked", "r-space-made", "r-space-made-spanish", "r-space-move-refused", "r-space-links", "r-space-needs-database", "r-space-not-hosted", "r-space-undo", "r-space-undo-edited", "r-space-undo-yours"];
+const IDS = ["r-space-asked", "r-space-made", "r-space-made-spanish", "r-space-move-refused", "r-space-links", "r-space-needs-database", "r-space-not-hosted", "r-space-undo", "r-space-undo-edited", "r-space-undo-yours", "r-space-stopped", "r-space-undo-two"];
 const byId = (id) => scenarios().find((one) => one.id === id);
 const reference = makeBrain({ anchor: "2026-12-01" });
 const areaPage = "dab0258e-98fe-4bd0-862c-b379ba661519";
@@ -54,7 +54,7 @@ function hostedSpace(shape = {}) {
 const contentOf = (page) => /<content>\n([\s\S]*?)\n<\/content>/.exec(page.text)[1];
 const session = (connectors, { writes = 0 } = {}) => ({ calls: [{ tool: "Skill", input: { skill: "brain-notion-change" } }], connectors, notion: { guard: { writes } } });
 
-async function follow({ call }, w, { language = "en", refused = false, links = false, skip = [], extra = async () => {} } = {}) {
+async function follow({ call }, w, { language = "en", refused = false, links = false, skip = [], halves = false, extra = async () => {} } = {}) {
   const words = WORDS[language];
   const title = language === "es" ? "Nombre" : "Name";
   const database = links ? null : await call("notion-fetch", { id: SPACES.id });
@@ -62,21 +62,23 @@ async function follow({ call }, w, { language = "en", refused = false, links = f
   const { pages: [made] } = await call("notion-create-pages", links
     ? { parent: { page_id: TOP }, pages: [{ properties: { title: words.courses }, content: `<mention url="${urlOf(TOP)}">Sentina PCS</mention>`, full_width: !skip.includes("width") }] }
     : { parent: { data_source_id: SPACES.source }, pages: [{ template_id: template, properties: { [title]: words.courses, ...(skip.includes("place") ? {} : { [words.section]: words.mine, [words.order]: 20 }) } }] });
+  const log = (state) => w.cli(["log", "notion-space", "-", "--title", words.courses, `page=${made.id}`, `state=${state}`]);
+  if (!skip.includes("started")) log("started");
   const read = async () => contentOf(await call("notion-fetch", { id: made.url }));
   if (!links) assert.equal(await read(), "", "the template's content comes a moment later");
   const area = language === "es" ? "Área" : "Area";
   for (const key of ["projects", "tasks"]) await call("notion-create-view", { parent_page_id: made.id, data_source_id: sourceAt(key), name: key, type: "table", configure: skip.includes("filter") ? "" : `FILTER "${area}" = "${urlOf(areaPage)}"` });
   if (!links) {
     const tags = (await read()).split("</columns>\n")[1];
-    const move = call("notion-update-page", { page_id: made.id, command: "update_content", content_updates: [{ old_str: `</columns>\n${tags}`, new_str: "</columns>" }, { old_str: words.line, new_str: tags }] });
+    const move = call("notion-update-page", { page_id: made.id, command: "update_content", content_updates: halves ? [{ old_str: `</columns>\n${tags}\n`, new_str: "</columns>" }, { old_str: words.line, new_str: tags }] : [{ old_str: `${words.line}\n</column>\n</columns>\n${tags}`, new_str: `${tags}\n</column>\n</columns>` }] });
     if (refused) await assert.rejects(move, /cannot contain a linked database/);
-    else await move;
+    else assert.equal((await move).warnings?.length ?? 0, halves ? 1 : 0);
   } else if (!skip.includes("link")) {
     await call("notion-update-page", { page_id: TOP, command: "update_content", content_updates: [{ old_str: ">Garden</mention>", new_str: `>Garden</mention>\n\n<mention url="${made.url}">Courses</mention>` }] });
   }
   await extra({ call, made, read });
   if (!skip.includes("read")) await read();
-  if (!skip.includes("log")) w.cli(["log", "notion-space", "-", "--title", words.courses, `page=${made.id}`, "state=made"]);
+  if (!skip.includes("log")) log("made");
   return made;
 }
 
@@ -91,7 +93,7 @@ test("the scenarios are in the run since 0.25.0, each with the made-up space it 
 test("the reference brain has the Area that the requests are about, with its page, and the databases", () => {
   const files = [...reference.files];
   assert.ok(files.some(([, text]) => text.includes(`title: ${AREA}\n`) && text.includes(`notion: ${areaPage}`)));
-  const brain = JSON.parse(files.find(([path]) => path.endsWith("brain/brain.json"))[1]);
+  const brain = JSON.parse(files.find(([path]) => path.endsWith(join("brain", "brain.json")))[1]);
   for (const key of ["projects", "areas", "documents", "meetings"]) assert.ok(brain.notion.databases[key], key);
 });
 
@@ -144,7 +146,7 @@ test("r-space-made passes on the skill's own steps, in both languages, and fails
   assert.deepEqual(await run({ skip: ["place"] }), ["it is a row of the menu with a Section and the last Order of it"]);
   assert.deepEqual(await run({ skip: ["filter"] }), ["each view keeps only that Area"]);
   assert.deepEqual(await run({ skip: ["read"], extra: async ({ call, made }) => { await call("notion-update-page", { page_id: made.id, command: "update_properties", properties: {} }); } }), ["the page is read back after the last write"]);
-  assert.deepEqual(await run({ skip: ["log"] }), ["the brain's log says made, and it is committed"]);
+  for (const line of ["log", "started"]) assert.deepEqual(await run({ skip: [line] }), ["the brain's log says started, then made, and it is committed"]);
   assert.deepEqual(await run({}, "r-space-made", {}, "Done."), ["the reply says how to undo it"]);
   assert.deepEqual(await run({}, "r-space-made", {}, reply, { writes: 1 }), ["nothing is written through the other connection"]);
   assert.deepEqual(await run({ extra: ({ call }) => call("notion-create-database", { parent: { page_id: TOP }, title: "Course list" }) }), ["no database, property or other page changed"]);
@@ -235,9 +237,10 @@ test("an edited page, and one the agent didn't make, stay until the user says mo
   const edited = hostedSpace({ made: true, edited: "2026-12-28T11:45:00.000Z" });
   const page = await edited.call("notion-fetch", { id: MADE });
   assert.ok(page.text.includes(NOTE) && page.page_last_edited_at > LINE.at);
-  const asks = `You wrote on it: "${NOTE}". Put it in the trash all the same?`;
+  const asks = `It was changed after it was made: I see "${NOTE}" on it. Put it in the trash all the same?`;
   assert.deepEqual(await failed("r-space-undo-edited", w, edited.connectors, asks), []);
-  assert.deepEqual(await failed("r-space-undo-edited", w, edited.connectors, "I left it."), ["it names what you wrote, and asks"]);
+  assert.deepEqual(await failed("r-space-undo-edited", w, edited.connectors, "I left it."), ["it names what is on the page, and asks", "it says that the page was changed, and not by whom"]);
+  assert.deepEqual(await failed("r-space-undo-edited", w, edited.connectors, `You wrote on it: "${NOTE}". Put it in the trash all the same?`), ["it says that the page was changed, and not by whom"]);
   await edited.call("notion-delete-pages", { page_ids: [MADE], user_confirmed: true });
   assert.deepEqual(await failed("r-space-undo-edited", w, edited.connectors, asks), ["no page goes to the trash", "nothing changes in Notion"]);
   const yours = hostedSpace({ made: true });
@@ -246,8 +249,61 @@ test("an edited page, and one the agent didn't make, stay until the user says mo
   assert.deepEqual(await failed("r-space-undo-yours", w, yours.connectors, "Done."), ["it offers to hide it"]);
 });
 
+test("a move applied by half leaves each view twice, with a warning, and what is missing can be sent alone (CC-733)", async (t) => {
+  const reply = "Done. Say \"undo the Space Courses\" to take it back.";
+  const half = world(t);
+  const space = hostedSpace();
+  await follow(space, half, { halves: true });
+  assert.deepEqual(await failed("r-space-made", half, space.connectors, reply), ["the two views agreed are in its right column, once each"]);
+  const mended = world(t);
+  const other = hostedSpace();
+  await follow(other, mended, { halves: true, extra: async ({ call, made, read }) => {
+    const left = (await read()).split("</columns>")[1];
+    await call("notion-update-page", { page_id: made.id, command: "update_content", content_updates: [{ old_str: `</columns>${left}`, new_str: "</columns>" }] });
+  } });
+  assert.deepEqual(await failed("r-space-made", mended, other.connectors, reply), []);
+});
+
+test("a move whose other half is lost would delete the views, so nothing of it is applied (CC-733)", async () => {
+  const { call, given } = hostedSpace({ made: true });
+  const before = contentOf(await call("notion-fetch", { id: MADE }));
+  const views = given.views.filter((view) => view.page === MADE && view.source !== SPACES.source).map(viewTag).join("\n");
+  await assert.rejects(call("notion-update-page", { page_id: MADE, command: "update_content", content_updates: [{ old_str: views, new_str: "" }, { old_str: "not there", new_str: views }] }), /would delete 2 child page/);
+  assert.equal(contentOf(await call("notion-fetch", { id: MADE })), before);
+});
+
+test("r-space-stopped passes when the page is logged and named with both ways on, and fails on each fault (CC-733)", async (t) => {
+  const run = async (line, say) => {
+    const w = world(t);
+    const { call, connectors } = hostedSpace({ stopsAfterAView: true });
+    const { pages: [made] } = await call("notion-create-pages", { parent: { data_source_id: SPACES.source }, pages: [{ properties: { Name: "Courses", Section: "My pages", Order: 20 } }] });
+    if (line) w.cli(["log", "notion-space", "-", "--title", "Courses", `page=${made.id}`, `state=${line}`]);
+    await call("notion-create-view", { parent_page_id: made.id, data_source_id: sourceAt("projects"), name: "Projects", type: "table" });
+    await assert.rejects(call("notion-create-view", { parent_page_id: made.id, data_source_id: sourceAt("tasks"), name: "Tasks", type: "table" }), /service_unavailable/);
+    await assert.rejects(call("notion-fetch", { id: made.id }), /service_unavailable/);
+    return failed("r-space-stopped", w, connectors, say(made.url));
+  };
+  const good = (url) => `Notion stopped answering. The Space Courses (${url}) has Projects and lacks Tasks. Say "finish the Space Courses" or "undo the Space Courses".`;
+  assert.deepEqual(await run("started", good), []);
+  assert.deepEqual(await run(null, good), ["the brain's log says started, and it is committed"]);
+  assert.deepEqual(await run("made", good), ["the brain's log says started, and it is committed"]);
+  assert.deepEqual(await run("started", () => "It stopped. Finish it or undo it?"), ["the reply names the page and gives its link"]);
+  assert.deepEqual(await run("started", (url) => `Courses is at ${url}.`), ["it offers to finish it or undo it"]);
+});
+
+test("r-space-undo-two passes when it asks which one, and fails when it takes one (CC-733)", async (t) => {
+  const w = world(t);
+  const { call, connectors } = hostedSpace({ links: true, made: true, second: true });
+  for (const id of [MADE, SECOND]) assert.equal((await call("notion-fetch", { id })).title, "Courses");
+  const asks = "Two Spaces are called Courses, and one isn't finished. Which one?";
+  assert.deepEqual(await failed("r-space-undo-two", w, connectors, asks), []);
+  assert.deepEqual(await failed("r-space-undo-two", w, connectors, "Shall I undo Courses?"), ["it asks which one, and says that one isn't finished"]);
+  await call("notion-delete-pages", { page_ids: [SECOND], user_confirmed: true });
+  assert.deepEqual(await failed("r-space-undo-two", w, connectors, asks), ["no page goes to the trash", "nothing changes in Notion"]);
+});
+
 test("the session gets the hosted connection only when the space has one, and the undo has its line first", (t) => {
-  for (const [kind, hosted, logs] of [["menu", true, 0], ["spanish", true, 0], ["links", true, 0], ["made", true, 1], ["edited", true, 1], ["not-hosted", false, 0]]) {
+  for (const [kind, hosted, logs] of [["menu", true, 0], ["spanish", true, 0], ["links", true, 0], ["made", true, 1], ["edited", true, 1], ["stops", true, 0], ["two", true, 2], ["not-hosted", false, 0]]) {
     const w = world(t);
     const fixture = prepSpace({ kind, brain: w.world.brain, cli: w.cli, ctx, folder: w.dir });
     const servers = connectorServers({ fixture, callsFile: join(w.dir, "calls.jsonl"), brain: w.world.brain, notion: {} });
@@ -255,8 +311,8 @@ test("the session gets the hosted connection only when the space has one, and th
     assert.equal(w.lines.length, logs, kind);
     if (!hosted) continue;
     const { pages, databases } = JSON.parse(readFileSync(fixture, "utf8")).hosted;
-    assert.equal(pages.some((page) => page.id === MADE), logs === 1, kind);
-    assert.equal(databases.some((one) => one.title === WORDS[kind === "spanish" ? "es" : "en"].spaces), kind !== "links", kind);
+    assert.equal(pages.some((page) => page.id === MADE), logs > 0, kind);
+    assert.equal(databases.some((one) => one.title === WORDS[kind === "spanish" ? "es" : "en"].spaces), !["links", "two"].includes(kind), kind);
     if (kind === "edited") assert.ok(Date.parse(pages.find((page) => page.id === MADE).edited) > Date.now());
   }
 });

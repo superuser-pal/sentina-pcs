@@ -147,7 +147,9 @@ Di «hazme un espacio para mis cursos» para tener una página que muestra una p
 
 **La página es tuya.** Cámbiala como quieras: ninguna revisión la señala, y una actualización la deja ahí. Por ahora el agente no cambia sus listas más tarde: eso lo haces tú en Notion. Si tu menú sigue siendo un bloque de enlaces, la página recibe ahí un enlace.
 
-**Deshacer:** di «deshaz el espacio Cursos». Esa página va a la papelera de Notion, y no se toca nada de lo que mostraba. Si la editaste, el agente pregunta antes.
+**Deshacer:** di «deshaz el espacio Cursos». Esa página va a la papelera de Notion, y no se toca nada de lo que mostraba. Si la página cambió después de crearla, o hay dos con ese nombre, el agente pregunta antes.
+
+**Si se queda a medias,** el agente te dice qué página es y qué falta. Di «termina el espacio Cursos» o «deshaz el espacio Cursos», ese día o más tarde.
 
 ---
 
@@ -725,7 +727,7 @@ Sin ella, la revisión semanal llega en español, y puede que Notion Brain Assis
 
 **Volver a una versión anterior a la 0.24.0.** No basta con instalar la versión anterior: rechaza tu cerebro mientras tus ajustes tengan alguno que no conoce. Antes de instalar nada, sigue [Going back to an earlier version](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md#going-back-to-an-earlier-version), en la guía de instalación (en inglés hasta la versión 0.25.0), o pide a tu agente que te acompañe paso a paso. En resumen:
 1. Con la versión que tienes ahora, quita los ajustes que la anterior no puede leer. La página los enumera para cada versión, por antigua que sea.
-2. Di «guarda mis cambios», hablara lo que hablara tu cerebro. Si hablaba español, ejecuta `brain upgrade` justo antes, todavía con la versión que tienes ahora, y otra vez en cada uno de tus otros equipos cuando el cambio haya llegado a él.
+2. Di «guarda mis cambios», hablara lo que hablara tu cerebro. Si hablaba español, ejecuta `brain upgrade --brain .` en la carpeta de tu cerebro justo antes, todavía con la versión que tienes ahora, y otra vez en cada uno de tus otros equipos cuando el cambio haya llegado a él.
 3. Deshaz el commit de la actualización e instala la versión anterior. A partir de ahí, todos los datos marcados se aplican sin preguntar, aunque otras personas puedan editar tu espacio.
 
 **Un espacio hecho en español no puede volver a una versión anterior a la 0.24.0:** una versión más antigua busca los nombres en inglés y no los encontraría. Quédate en la 0.24.0 o una posterior. Si tienes que volver, tu cerebro puede funcionar sin Notion: pide antes a tu agente que lo desconecte, como dice la misma página.
@@ -931,7 +933,7 @@ Un paquete de contexto (más arriba) le da a la aplicación el contexto de tu tr
 Desde la versión 0.21.0, en un Mac y en Windows. Claude Desktop puede responder con lo que sabe tu cerebro y guardar cosas para él, mediante una extensión. Solo funciona con Claude Desktop, no con ChatGPT.
 
 **Instálala:**
-1. Descarga `sentina-pcs-<version>.mcpb` de [la página de versiones](https://github.com/superuser-pal/ultimate-brain/releases), en la versión que tienes (`brain --version`).
+1. Descarga `sentina-pcs-<version>.mcpb` de [la página de versiones](https://github.com/superuser-pal/ultimate-brain/releases), en la versión que tienes (`brain --version`). En una versión anterior a la 0.25.0, el archivo lleva el nombre antiguo del producto; también termina en `.mcpb`.
 2. En Claude Desktop: **Settings** (la configuración), **Desktop app**, **Manage**, junto a Extensions, **Install Extension…**, y elige el archivo.
 3. Cuando pida **Your brain folder**, elige la carpeta de tu cerebro.
 4. En la sesión con tu agente (Claude Code o Codex), di «activa Claude Desktop». Hasta entonces no lee nada.
@@ -1051,7 +1053,7 @@ Tu agente sabe cómo está organizado tu trabajo desde que empieza cada sesión.
 
 ## Actualizar y desinstalar
 
-**Para actualizar,** di «actualiza mi cerebro». Tu agente te pregunta una vez. Después trae la versión más nueva de las herramientas, lo que puede tardar unos minutos, y pone al día las reglas y las skills de tu cerebro. No cambia lo que dicen tus notas. La frase es la misma lo hayas instalado como lo hayas instalado. Si la aplicación no se lo permite, tu agente te da una línea para pegarla en una terminal.
+**Para actualizar,** di «actualiza mi cerebro». Tu agente te pregunta una vez. Después trae la versión más nueva de las herramientas, lo que puede tardar unos minutos, y pone al día las reglas y las skills de tu cerebro. No cambia lo que dicen tus notas. La frase es la misma lo hayas instalado como lo hayas instalado. Si la aplicación no se lo permite, tu agente te da una línea para pegarla en una terminal. Desde una versión anterior a la 0.25.0, usa en su lugar las líneas de [The new name](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md#the-new-name), en la guía de instalación (en inglés). Es solo esta vez.
 
 **Para desinstalar,** en este orden. La carpeta de tu cerebro se queda, con todo lo que tiene, si no la borras tú:
 1. Si tenías un horario, ejecuta `brain schedule remove --here` en la carpeta de tu cerebro. También borra el inicio de sesión guardado.
@@ -1071,7 +1073,7 @@ En Windows, en PowerShell:
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Uninstall
 ```
 
-¿Lo instalaste con npm? Ejecuta en su lugar `npm uninstall -g sentina-pcs`. Node, Git, `gh`, Python y MarkItDown se quedan: los instalaste tú.
+¿Lo instalaste con npm? Ejecuta en su lugar `npm uninstall -g sentina-pcs`. Si este equipo todavía tiene una versión anterior a la 0.25.0, esa línea no quita nada: ejecuta la primera línea de [The new name](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md#the-new-name), en la guía de instalación (en inglés). Node, Git, `gh`, Python y MarkItDown se quedan: los instalaste tú.
 
 5. Lee lo que dice al final. Nombra lo que queda fuera de su carpeta: una carpeta pequeña de la herramienta de GitHub, y la línea de tu inicio de sesión de GitHub en los ajustes de Git, con el comando que la quita.
 6. ¿Quieres seguir guardando en la carpeta con Git? Borra en ella el archivo `.git/hooks/pre-commit`, salvo que lo hayas escrito tú. Es la revisión que se ejecuta en cada guardado, y sin las herramientas los detiene todos.

@@ -67,7 +67,7 @@ Content the user excluded from the brain (a subject or item marked Meeting only,
 
 ## Memory, "My rules" and "wrap up" (decision 0074)
 
-When that block has the recall paragraph, load `brain recall --pack --json` at the start of work and read it silently. When the user says "remember this", or "wrap up" at the end, run the closing review: record where unfinished work stopped, show at most five lessons with their reach, and save only the ones the user says yes to. A rule about how the brain works goes to "My rules" instead. Follow [references/memory.md](references/memory.md) for every step, "forget that rule", "what do you use about me here?" and **"review my memories"**.
+When the repo's "Sentina PCS" block has the recall paragraph, load `brain recall --pack --json` at the start of work and read it silently. When the user says "remember this", or "wrap up" at the end, run the closing review: record where unfinished work stopped, show at most five lessons with their reach, and save only those the user approves. A rule about how the brain works goes to "My rules" instead. Follow [references/memory.md](references/memory.md) for every step, "forget that rule", "what do you use about me here?" and **"review my memories"**.
 
 **"Make my context pack for ChatGPT"** (or Claude): [references/pack.md](references/pack.md). **"Show my key context"**, «muestra lo esencial»: [references/key-layer.md](references/key-layer.md).
 

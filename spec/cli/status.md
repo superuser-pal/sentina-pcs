@@ -28,7 +28,7 @@ Read-only health summary; the first call of every skill.
     "suppressions": { "active": 0, "reconciled": 0, "restricted_notes": 0, "unresolved_lineage": 0, "problems": [] },
     "last_log": "- 2026-12-03T10:22:00Z ingest mtg-8c4n2p7w \"Acme sync\" created=4 proposals=3",
     "skills": { "state": "pinned", "name": "ultimate-brain", "version": "0.9.0", "…": "§5.28" },
-    "product": { "path": "/usr/local/lib/node_modules/sentina-pcs", "install": "npm install -g sentina-pcs@<version>" },
+    "product": { "path": "/usr/local/lib/node_modules/sentina-pcs", "install": "npm install -g sentina-pcs@<version>", "go_back": "npm install -g sentina-pcs@0.25.0" },
     "folder": { "path": "/Users/sam/Brain", "protected": null },
     "setup": {
       "checks": { "git_identity": true, "key_scan": true, "remote": true, "databases": true, "drop_folder": true, "language": true, "owner_person": true },
@@ -200,6 +200,8 @@ A key is **withdrawn** when its condition no longer holds: the next good run of 
 - The version is **compared, not installed:** `status` changes nothing, and the agent runs a fix only on your yes.
 
 `product.install` (0.25.0, always present) is the one line that puts a version of the program on this computer, with `<version>` for the reader to fill in (`latest`, or a number): the install script's own on a copy it installed, npm's otherwise ([install.md](../install.md) §8). The skills and the rules name this field, so that no text of theirs holds a line that is wrong for the other kind.
+
+`product.go_back` (0.25.0, always present) is what undoes an upgrade on this computer, whole, with nothing to fill in: the line, or the lines one below the other, that install the version the brain records. That version is the lock's `installed_by`; without a lock, the one in the brain's last `upgrade: ultimate brain <version>` commit that isn't the running version. It is `null` when neither names one, or the lock is invalid; the rules then name the setup guide's part on going back. After `git revert <upgrade commit>` the brain records the version it had before, so it is read then and not earlier. The package is the one that holds that version, and the line that takes out the other one comes first ([product-name.md](../product-name.md) §5).
 
 `product.path` (always present) is the absolute, symlink-resolved folder of the installed `sentina-pcs` package that is running: the folder holding its `package.json`, or the product repo's root when the CLI runs from source. The Notion build files ship under it, so a skill or a message names them as `<product.path>/<file>`: `notion/CHECKLIST.md`, `notion/prompts/`, `notion/modules/`, `notion/migrations/`, the other `notion/*.md` guides, and `docs/notion-space-design.md`. So does the offline check of a Skills database's pages against those files, `scripts/skills-pages-check.mjs`, the only script that ships (CC-422): `node "<product.path>/scripts/skills-pages-check.mjs" <pages.json>`.
 
