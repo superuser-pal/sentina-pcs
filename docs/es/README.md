@@ -2,6 +2,8 @@
 
 [English](../../README.md) · **Español**
 
+> **0.25.0 todavía no está publicada,** y esta página la describe. Hasta entonces, lee [la página de la 0.24.0](https://github.com/superuser-pal/ultimate-brain/tree/v0.24.0#readme) (en inglés), la última versión publicada, con su nombre anterior.
+
 Sentina PCS es tu sistema de contexto personal. Lo que sabes queda guardado en tu cerebro.
 
 Preguntas por tu propio trabajo, y la respuesta te dice de dónde sale:
@@ -99,7 +101,7 @@ Qué va a cada sitio, con todo detalle: [PRIVACY.md](../../PRIVACY.md), en ingl�
 
 Eres de las primeras personas que lo usan, así que habrá fallos, y pasos que cambian de una versión a otra.
 
-Cuando algo salga mal, dile a tu agente «reporta este problema». Te muestra un reporte corto, sin nombres y sin nada de tus notas, y solo lo envía si dices que sí. Se convierte en una página pública de GitHub, con tu nombre de GitHub. Al final de la configuración te ofrece un reporte de cómo fue, con las mismas condiciones. Para cualquier otra cosa, [escríbenos](https://github.com/superuser-pal/ultimate-brain/issues/new/choose). Esa página también es pública, así que no pongas nombres de clientes ni nada de tus notas.
+Cuando algo salga mal, dile a tu agente «reporta este problema». Te muestra un reporte corto, hecho para no llevar nombres ni nada de tus notas. Léelo antes: la comprobación puede pasar por alto una palabra privada. Solo se envía si dices que sí. Se convierte en una página pública de GitHub, con tu nombre de GitHub. Al final de la configuración te ofrece un reporte de cómo fue, con las mismas condiciones. Para cualquier otra cosa, [escríbenos](https://github.com/superuser-pal/ultimate-brain/issues/new/choose). Esa página también es pública, así que no pongas nombres de clientes ni nada de tus notas.
 
 ## Para personas técnicas
 

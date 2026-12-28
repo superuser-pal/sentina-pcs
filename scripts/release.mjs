@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { releaseProblems as commentProblems } from "./comments.mjs";
 import { packageHash } from "../eval/e2e/lib/verdict.mjs";
 import { verdictGate } from "./release-verdict.mjs";
+import { READMES, withoutNotice } from "./readme-notice.mjs";
 import { ghIo, prepareSkills, publishSkills, readRecord, recordDir } from "./skills-release.mjs";
 import { replaceCopy } from "./skills-snapshot.mjs";
 import { ciWorkflowState, command, donePrNumbers, fail, isPrerelease, ROOT, sleep, taskEntries, tryCommand } from "./common.mjs";
@@ -84,7 +85,9 @@ else {
     writeFileSync(resolve(ROOT, "CHANGELOG.md"), dated);
     const publishArgs = ["publish", ...(isPrerelease(version) ? ["--tag", "next"] : [])];
     if (skills.files !== undefined) replaceCopy(ROOT, skills.files);
-    const staged = tryCommand("git", ["add", "package.json", "package-lock.json", "CHANGELOG.md", ...(skills.files === undefined ? [] : [".agents/skills"])]);
+    const readmes = READMES.filter((path) => existsSync(resolve(ROOT, path)));
+    for (const path of readmes) writeFileSync(resolve(ROOT, path), withoutNotice(readFileSync(resolve(ROOT, path), "utf8"), version));
+    const staged = tryCommand("git", ["add", "package.json", "package-lock.json", "CHANGELOG.md", ...readmes, ...(skills.files === undefined ? [] : [".agents/skills"])]);
     const body = [...(partial === undefined ? [] : ["-m", `Partial release: ${partial}\nOn main and not in it: ${ahead.map(described).join(", ")}`]), ...(verdict.lines.length > 0 ? ["-m", verdict.lines.join("\n")] : [])];
     const committed = staged.ok ? tryCommand("git", ["commit", "-m", version, ...body]) : staged;
     const tagged = committed.ok ? tryCommand("git", ["tag", "-a", `v${version}`, "-m", version]) : committed;

@@ -2,6 +2,8 @@
 
 **English** · [Español](docs/es/README.md)
 
+> **0.25.0 isn't published yet,** and this page describes it. Until then, read [the page of 0.24.0](https://github.com/superuser-pal/ultimate-brain/tree/v0.24.0#readme), the latest published version, under its earlier name.
+
 Sentina PCS is your personal context system. It keeps what you know in your brain.
 
 You ask about your own work, and the answer says where it comes from:
@@ -101,7 +103,7 @@ What goes where, in full: [PRIVACY.md](PRIVACY.md). Read it before you bring in 
 
 You are among the first people to use it, so expect faults, and steps that change from one version to the next.
 
-When something goes wrong, say "report this problem" to your agent. It shows you a short report with no names and nothing from your notes, and sends it only if you say yes. It becomes a public page on GitHub, under your GitHub name. At the end of setup it offers a report of how that went, on the same terms. For anything else, [write to us](https://github.com/superuser-pal/ultimate-brain/issues/new/choose). That page is public too, so leave out clients' names and anything from your notes.
+When something goes wrong, say "report this problem" to your agent. It shows you a short report, made to hold no names and nothing from your notes. Read it first: the check can miss a private word. It is sent only if you say yes. It becomes a public page on GitHub, under your GitHub name. At the end of setup it offers a report of how that went, on the same terms. For anything else, [write to us](https://github.com/superuser-pal/ultimate-brain/issues/new/choose). That page is public too, so leave out clients' names and anything from your notes.
 
 ## For technical people
 
