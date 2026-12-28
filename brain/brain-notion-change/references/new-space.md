@@ -4,7 +4,7 @@
 
 It needs Notion's **hosted connection** (its tools are `notion-fetch`, `notion-create-pages`, `notion-create-view` and so on). Read [menu.md](menu.md) first: its three rules hold here, and the menu, its names and the box are there.
 
-**In a Spanish space** (`notion.language` is `es`), the names here are the English ones: every view takes the space's own, from `names` in `brain sync properties` (for Tasks, the mapped ones), and the menu's from menu.md.
+**In a Spanish space** (`notion.language` is `es`), the names here are the English ones: every view takes the space's own, from `names` in `brain sync properties` (for Tasks, the mapped ones), and the menu's from menu.md's table, since that command doesn't list Spaces.
 
 ## 1. Look, and write nothing
 

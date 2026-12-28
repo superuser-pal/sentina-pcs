@@ -303,3 +303,14 @@ Module: core.
 |---|---|---|---|---|---|
 | Name | `name` | Title | You | you |  |
 | Description | `description` | Text | You | you |  |
+
+## Spaces (`spaces`)
+
+Module: core.
+
+| Property | Key | Type | Owner | Who may write it | Module |
+|---|---|---|---|---|---|
+| Name | `name` | Title | You | you |  |
+| Section | `section` | Select: Work, Brain, My pages | You | you |  |
+| Order | `order` | Number | You | you |  |
+| Hidden | `hidden` | Checkbox | You | you |  |

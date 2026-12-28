@@ -75,7 +75,7 @@ Una página de Notion muestra lo que tu cerebro sabe de ti (0.25.0). Se llama **
 
 ## Los espacios
 
-La navegación que hay a la izquierda de cada página enumera los espacios. Cada uno tiene sus propias pestañas.
+El menú que hay a la izquierda de cada página enumera los espacios, bajo encabezados que se pliegan. Cada espacio tiene sus propias pestañas.
 
 | Espacio | Para qué | Pestañas |
 |---|---|---|
@@ -89,6 +89,8 @@ La navegación que hay a la izquierda de cada página enumera los espacios. Cada
 | **Archivo** (enlazado desde Sistema) | Encontrar lo terminado y lo archivado | Proyectos · Documentos · Objetivos · Áreas · Personas · Organizaciones |
 
 Todos los espacios, y también Archivo, tienen arriba a la izquierda un botón **Inicio**. **Un espacio anterior a la versión 0.20.0** se ve así cuando se ha aplicado su actualización de Notion 0033 (`brain upgrade` la nombra). Hasta entonces, Inicio puede ser una página aparte, no existe Por organizar y algunas pestañas tienen otro nombre u otro orden.
+
+**El menú es una pequeña base de datos, Espacios** (0.25.0), y cada fila es uno de tus espacios: la página misma. En la carpeta de tu cerebro, dile a tu agente «pon Proyectos primero en el menú», «oculta Plan del menú» o «vuelve a mostrarlo». Necesita la conexión alojada de Notion; sin ella, tu agente te dice cómo hacerlo a mano. En Notion, marca **Oculto** en una página para quitarla del menú: nada cambia en ella. El botón de página nueva bajo un encabezado crea una página que ya tiene el menú, la última de esa sección. **Si eliminas una página del menú, eliminas ese espacio, con sus vistas:** ocúltala. Tu agente nunca elimina ninguna, salvo un espacio que creó para ti, cuando le pides deshacerlo. El cerebro no lee las páginas que añadas ahí: para algo que deba saber, usa Captura rápida. En el teléfono, el menú sale primero y el contenido de la página queda debajo: desplázate hacia abajo. **Un espacio anterior a la versión 0.25.0** conserva su menú de enlaces hasta que digas que sí a esa parte de la actualización de Notion 0035. Si dices que no, nada cambia.
 
 **Las páginas de área** muestran arriba De un vistazo y después cinco botones (0.20.0): **Nuevo proyecto**, **Nueva tarea**, **Nueva reunión**, **Nuevo objetivo** y **Captura rápida**. Cada uno crea una fila que ya tiene esta área. Una página de área anterior a la versión 0.20.0 solo tiene los botones si los añades a mano; si un módulo está desactivado, no tiene botón. Después vienen las pestañas: **Proyectos**, **Objetivos**, **Tareas**, **Reuniones**, **Documentos** (sin los reportes) y **Fábricas**. Al final, el cerebro añade un desplegable, **Resumen del área** (**Brief** en un espacio anterior a la versión 0.19.0): primero, su lectura del área, que la revisión semanal escribe una vez por semana (de qué fecha son los datos, hasta tres puntos importantes, una recomendación o ninguna, lo que te espera, los proyectos sin movimiento, la próxima fecha límite, los objetivos y la limpieza de esta semana); luego, los proyectos del área con su estado, y sus decisiones recientes y preguntas abiertas. «Actualiza el resumen de esta área» vuelve a escribir la lectura en el momento. Una recomendación es solo texto: nada cambia hasta que la aceptes en el chat de tu agente. Abre un área desde la pestaña Áreas de Inicio o desde Plan → Áreas.
 
@@ -1146,6 +1148,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Reportar un fallo de Ultimate Brain | «reporta este problema» |
 | Cambiar la estructura de Notion (una propiedad, una opción, una vista) | «añade una propiedad a Proyectos …». La estructura se cambia primero en el producto y después en Notion |
 | Revisar tu espacio de Notion | «revisa mi espacio de Notion» |
+| Cambiar tu menú | «oculta Plan del menú», «pon Proyectos primero en el menú» |
 | Tener una página tuya para una parte de tu trabajo | «hazme un espacio para mis cursos»; «deshaz el espacio Cursos» |
 | Cambiar cómo funciona una skill, solo en tu cerebro | «cambia cómo funciona Ponte al día»; «muestra qué cambió en brain-catch-up»; «vuelve a la del producto»; «deja que mi brain-catch-up se ejecute solo»; «revisa mis skills» |
 | Actualizar el programa del cerebro | «actualiza mi cerebro» |

@@ -41,12 +41,11 @@ const PART_4: Readonly<Record<string, readonly string[]>> = {
   A2: ["Save reusable instructions that agents can apply across your workspace."],
   A3: ["Areas · Factories", "Projects · Factories", "Orgs · Domains"],
   A5: ["⚠️ Missing: …", "Org or Email", "🔴 Overdue", "🟠 Due today", "1 day left", "N days left", "1 meeting · 2 due", "all clear", "N completed · N dropped", "no active tasks"],
-  A7: ["For the brain", "Voice note", "Domain"],
-  A8: ["What I want", "Done when", "Before setting Ready", "Highlights", "Commitments", "Ideas to explore", "Attendees linked", "Project linked", "Minutes follow the format", "Minutes checked and corrected"],
+  A7: ["For the brain", "Voice note", "Domain", "New Space"],
+  A8: ["What I want", "Done when", "Before setting Ready", "Highlights", "Commitments", "Ideas to explore", "Attendees linked", "Project linked", "Minutes follow the format", "Minutes checked and corrected", "Write here."],
   A9: ["Open Tasks", "Kanban", "Set to ready"],
   A10: ["By goal"],
-  A11: ["System", "Quick access", "Spaces", "Start here:", "Put shortcuts to your Domains or Areas here: type @ and pick the page."],
-  A13: ["Tier 1 nav", "Tier 2 nav – <Space>"],
+  A11: ["System", "Quick access", "Start here:", "Put shortcuts to your Domains or Areas here: type @ and pick the page."],
   A14: ["Today", "Check minutes", "Prep", "Weekly review", "Plan check", "Tidy capture", "Voice summary", "Clean email", "Write up", "Refresh report", "Write minutes"],
   B1: ["Keep as document", "Archive this", "Archive this? It leaves your views. Untick Archived to bring it back.", "Cancel"],
   B2: ["Tidy capture"],
@@ -196,7 +195,7 @@ test("the words a formula shows are the ones its table gives, and the Hoy skill 
   assert.ok(read("notion/es/brain-assistant.md").includes(`Tiempo restante dice ${overdue}.`));
 });
 
-test("C4's throwaway brain reads all thirteen databases, and misses no property but the five its text names", () => {
+test("C4's throwaway brain reads all fourteen databases, and misses no property but the five its text names", () => {
   const setup = LIST.split("\n### The throwaway brain of C4\n")[1]!.split("\n## ")[0]!;
   const on = [...setup.matchAll(/`brain modules on ([a-z]+)`/g)].map(([, module]) => module!);
   const template = JSON.parse(read("templates/brain/brain.json")) as { modules: Record<string, boolean>; notion: { tasks: Record<string, unknown> } };
@@ -206,7 +205,7 @@ test("C4's throwaway brain reads all thirteen databases, and misses no property 
     modules: { ...MODULE_DEFAULTS, ...template.modules, ...Object.fromEntries(on.map((module) => [module, true])) },
     notion: {
       language: "es",
-      databases: Object.fromEntries(live.filter(({ key }) => key !== "tasks" && key !== "skills").map(({ key }) => [key, idOf(key)])),
+      databases: Object.fromEntries(live.filter(({ key }) => !["tasks", "skills", "spaces"].includes(key)).map(({ key }) => [key, idOf(key)])),
       tasks: {
         ...template.notion.tasks, database: idOf("tasks"),
         ...Object.fromEntries(names.filter((each) => !each.property).map(({ key, name }) => [key, name])),
@@ -221,7 +220,7 @@ test("C4's throwaway brain reads all thirteen databases, and misses no property 
       .map((property) => ({ name: spanish(property), type: property.type, ...(property.options === undefined ? {} : { options: property.options.map(spanish) }) })) })),
   });
   const whole = checkNotionSpace(copy(), config);
-  assert.equal(live.length, 13);
+  assert.equal(live.length, 14);
   assert.deepEqual(whole.checked.databases, live.map(({ key }) => key));
   assert.deepEqual(whole.drift, []);
   const earlier = copy();
@@ -274,4 +273,15 @@ test("Primeros pasos has the eight items of First things first, unticked, and th
   const version = /\| \*\*Template version\*\* \| `(\d{4})` \|/.exec(read("notion/TEMPLATE.md"))![1]!;
   assert.equal(version, notionManifest().template_version);
   assert.ok(LIST.includes(`written for template \`${version}\``));
+});
+
+test("the menu of the Spanish template is the manifest's Espacios: its view in each box, its seven rows kept, nothing left of the menu of links", () => {
+  const spaces = live.find(({ key }) => key === "spaces")!;
+  const menus = notionManifest().pages.filter(({ kind }) => kind === "space").map((page) => page.views.find(({ key }) => key === "menu")!);
+  assert.deepEqual([...new Set(menus.map(spanish))], ["Menú"]);
+  const boxes = menus.length + 1;
+  assert.equal(boxes, 9);
+  assert.match(section("A13"), new RegExp(`each of the nine views is named ${spanish(menus[0]!)}, shows the database ${spanish(spaces)}`));
+  assert.match(section("Part A"), /empty but Espacios, whose seven rows are the Spaces themselves/);
+  assert.doesNotMatch(LIST, /Tier \d nav|Navegación \d/);
 });

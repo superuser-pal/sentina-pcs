@@ -22,7 +22,7 @@ The database is titled **Spaces** (**Espacios** in Spanish) and sits under the s
 | The menu's view | Menu | Menú |
 | The template, and the line in it | New Space · Write here. | Espacio nuevo · Escribe aquí. |
 
-Use the names the space has, read from the data source: the user may have renamed a section or added one.
+**In a Spanish space** (`notion.language` is `es`), the calls below give the English names: every query and write takes the ones of the Spanish column, the view, the template and the text to write over included. `names` in `brain sync properties` doesn't hold them, since Spaces has no id in the brain. In either language, use the names the space has, read from the data source: the user may have renamed a section or added one.
 
 ## Say what is there
 
@@ -45,6 +45,8 @@ Query the data source, hidden rows too, and list them by section, then by Order.
 Read the options of `Section`, then send them all with the new one added (`ALTER COLUMN "Section" SET SELECT(…)`): an option left out is removed, and its pages lose their section. Read back that every page kept its section. Then look where its heading shows in the menu, and set `GROUP BY … ORDER …` in each page's view only if the user wants it elsewhere.
 
 ## Add a Space
+
+A Space made on request goes in **My pages** (Mis páginas), unless the user names another section.
 
 1. **Fetch the database** for its data source and its default template (`default_page_template`).
 2. **Make the page** in the data source with `notion-create-pages`: `template_id` that template, and its Name, Section and Order (the end of its section). Give the icon if one was agreed.
