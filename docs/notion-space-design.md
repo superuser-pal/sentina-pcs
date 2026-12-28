@@ -718,7 +718,7 @@ The steps, word for word, are the brain-notion-change skill's [references/menu.m
 | A call that Notion answers with "would delete … child page(s), database(s)" | never confirmed: the view or page it names is one to keep |
 | The template as the database's default; the Home button; no picture on the cards | by hand only |
 
-**On a phone** the columns stack: the menu comes first and the page's own content below it, after scrolling.
+**On a phone** the columns stack: the menu comes first and the page's own content below it, after scrolling, as seen on 2026-12-28 in one workspace.
 
 **A space that exists** is offered the menu by [migration 0035](../notion/migrations/0035-what-your-brain-knows-and-the-plan-sentences.md), as an optional part. A no leaves the space exactly as it was. The two tiers of synced navigation of before (Prompt 8 until 0.24.0) are no longer built: the second tier repeated the tabs each Space already shows.
 
