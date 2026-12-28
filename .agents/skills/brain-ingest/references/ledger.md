@@ -43,7 +43,7 @@ The reply's `data` has `run` (the id every later command takes), `resumed` (an e
 | The program or a setting holds it | `--blocked TOO_FRESH`, `CHECKED_FROM_UNKNOWN`, `PUBLISH_ASK`, or `ROW_CONFLICTED --plan <plan.json>` |
 | It needs the user | `--deferred question --code PRE_CHECK`, `WHICH_PARTS`, `NEW_VERSION`, `SELECTION`, `TRANSCRIPT_CHANGED`, `ORIGINAL_WAITS`, `EDITED_DURING_RUN`, `OTHER_RUN` or `OTHER` |
 | The user said "skip" or "stop", in a session | `--deferred question --code LEFT_BY_USER` |
-| Its file can't be read; a command failed | `--deferred unreadable`; `--deferred failed` |
+| Its file can't be read; taking it in failed (a refused command alone isn't that: brain-catch-up references/unattended.md) | `--deferred unreadable`; `--deferred failed` |
 | It is past the budget of a run without the user | `--deferred budget` |
 
 For all that are left at once: `brain inputs close --rest --run <run> --deferred budget` without the user, or `--deferred question --code LEFT_BY_USER` in a session. It leaves out the inputs marked `written`: finish those.

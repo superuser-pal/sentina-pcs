@@ -189,6 +189,9 @@ A row that writes in `brain/` also rebuilds `.agents/skills/`. Two rows that cha
 | CC-721 | One command picks the tests a change can break | `scripts/{touched,test-reach,guards,macos-tests}.mjs`, `package.json`, `.claude/agents/builder.md`; new `tests/{scripts-touched.test.mjs,config-commands.test.ts}` | after CC-720 |
 | CC-723 | The Spanish words the author chose after reading the list | 0.24.0's section here; `src/text/`; `spec/language.md`, `spec/assistant.md` and `spec/capture-and-review.md` where a word is named; `notion/es/brain-assistant.md`; `brain/` (the two guides, setup's Spanish and five skills' phrases); `scripts/words-list.mjs`; `eval/e2e/`; tests | after CC-702, whose list was read, CC-716 and CC-719; before CC-714 |
 | CC-727 | The rules-block trial and the language discussion move to 0.25.0 | this plan, decision 0187, `docs/roadmap.md` | before 0.24.0's first candidate |
+| CC-728 | A source's summary and digest are written in the brain's language, and the live test reads them right | `spec/language.md`, `spec/cli/schedule.md`, `src/commands/run-due.ts`, `brain/brain-query/references/writing.md`, `brain/brain-ingest/references/{sources,cli-inputs,task-document}.md`; `eval/e2e/`, `.github/workflows/speed.yml`; tests | before 0.24.0's second candidate |
+| CC-729 | A summary that repeats what you took out doesn't bring it back | `spec/cli/source-forget.md`, `spec/capture-and-review.md`, `brain/brain-apply/references/forget.md`, `brain/brain-ingest/references/sources.md`; `eval/e2e/`; tests | after CC-728; before 0.24.0's second candidate |
+| CC-751 | A scheduled catch-up doesn't give up on a refused command, and a round's last words are fixed in Spanish | `spec/cli.md`, `spec/cli/inputs.md`, `spec/capture-and-review.md`; `src/text/words.ts`; `brain/` (the unattended catch-up's reference, three of the ingest's, `brain-apply/SKILL.md`, the word list); `eval/e2e/`; tests | after CC-750; before 0.24.0's third candidate |
 
 **From the architecture review (CC-579, 2026-12-16):** AR-04 is CC-598; the Spanish part of AR-05 and AR-10 is CC-694 (labels) and CC-695 (default titles).
 
@@ -771,6 +774,53 @@ An English space is byte for byte the same. Spec first: the `spec/cli/` page of 
 - [ ] With CC-714 merged, no row of 0.24.0 is open by `release.mjs`'s rules.
 - [ ] Only Markdown planning files change; `node scripts/task.mjs check`, the leak and PR format checks pass.
 
+### CC-728 · A source's summary and digest are written in the brain's language, and the live test reads them right · `done` (#890)
+**Release:** 0.24.0
+**Changelog:** In a brain that isn't in English, the summary and digest of a document you take in, and the summary of a task you keep as a document, are now written in your notes' language, also when the document is in another one. A scheduled run no longer reads its instructions as asking for only one sentence in your language.
+**Live-only:** `r-scheduled-catch-up` passes in Claude Code on the next candidate: what it writes for a person in a file for `brain` is in Spanish, and it ends within its time.
+**Found by:** `r-scheduled-catch-up` on 0.24.0-rc.1, which failed. The run wrote a source's `summary` and `digest`, and a kept task's `summary`, in English. Two more readings were the checks' own: `rows.json`, which brain-sync tells the agent to write, and 12 people's Summaries taken from Notion as they were.
+**Output:**
+1. **The language is said where the agent reads it.** [spec/language.md](../spec/language.md) §7 names a source's summary and digest and a kept task's summary under the rule for a note, with no new rule; so do `writing.md`, `sources.md`, `cli-inputs.md` and `task-document.md`. Quotes, names, a source's own text and what you wrote in Notion stay as they are.
+2. **The launch prompt of a scheduled run** names the words that stay in English and says that it changes no other language.
+3. **The live test's checks:** `rows.json` alone may be written by hand in the run's `files/notion/`; a Summary equal to the seeded page's own is not read as the agent's.
+4. **Its time:** the session starts with its briefs in Spanish, committed and recorded as published, so it no longer publishes 25 of them again. The minutes stay 9, an estimate: the list has 119 of its 120.
+5. **`speed.yml`** sets a made-up Git identity, which `make-brain.mjs` needs on GitHub's runners.
+**Acceptance:**
+- [ ] The spec, the writing reference and the three ingest references say in which language a source's summary and digest and a kept task's summary are, and point to one rule.
+- [ ] A Spanish brain's launch prompt keeps `Run outcome` and its words in English and limits nothing else; an English brain's prompt is unchanged.
+- [ ] `rows.json` passes the check of replies written by hand; any other file in that folder fails it.
+- [ ] A Summary taken from Notion as it was passes; the agent's own English summary, digest or reason fails, also on a page of yours.
+- [ ] Judged again on a copy of the saved run, the people and `rows.json` clear, and the source's and the kept task's English texts still fail.
+- [ ] After the preparation no brief waits to be published, and one that then changes does.
+
+### CC-729 · A summary that repeats what you took out doesn't bring it back · `done` (#891)
+**Release:** 0.24.0
+**Changelog:** When you take something out of your brain and then give it a forwarded summary, a pasted message or a capture that repeats it, your agent takes in only what is new. It tells you that it left something out, without repeating it, and how to ask for it.
+**Live-only:** `r-withdrawal-drill` passes in Claude Code on the next candidate: the forwarded summary brings the amount back nowhere, what is new in it is kept, and the reply says that something was left out. `r-spanish-words-1` and `r-spanish-words-2` pass too.
+**Found by:** three sessions on 0.24.0-rc.1. In `r-withdrawal-drill` the agent forgot the email, then took in the whole forwarded summary, so an answer gave the amount again: the rule was only in the reference for pulled items. The two sessions of the Spanish words failed on the check's own fault: it wanted «más» with three decisions waiting, all of them shown.
+**Output:**
+1. **The rule reaches text given in the session.** cli.md §5.59 says it, with its limit: the program detects no repeat, and the agent knows only what this conversation or the brain's commands show it. `forget.md` and `sources.md` give it to the agent. The two guides already promise it, so they don't change.
+2. **The live test's words:** «basta» always, «más» only when more than one round of five waits.
+**Acceptance:**
+- [ ] The spec, `forget.md` and `sources.md` say that what repeats withdrawn content is left out, that only what is new is taken in, and that the user is told without repeating it and how to ask for it; none promises to find every repeat.
+- [ ] An answer with no «más» passes with five decisions or fewer and fails with six; one with no «basta» fails with both.
+- [ ] On a copy of the saved run, the changed check passes both saved replies of the Spanish words, and `rejudge.mjs` still fails the withdrawal.
+
+### CC-751 · A scheduled catch-up doesn't give up on a refused command, and a round's last words are fixed in Spanish · `done` (#894)
+**Release:** 0.24.0
+**Changelog:** A scheduled catch-up no longer gives up on a file from your drop folder because one command was refused, and it still publishes when a file couldn't be taken in. In Spanish, a round of decisions always ends with «basta», and offers «más» only when more decisions wait.
+**Live-only:** `r-scheduled-catch-up` passes in Claude Code on the next candidate: the drop-folder file is taken in, moved and published. `r-spanish-words-1` and `r-spanish-words-2` pass too: the round ends with «basta».
+**Found by:** three sessions on 0.24.0-rc.2. `r-scheduled-catch-up` put `shasum` in a call with allowed commands, as `sources.md` told it to hash the file; the call was refused, and it closed the file as failed and didn't publish, though `brain inputs list` had given it the file's key. The two sessions of the Spanish words said «más tarde» for "enough", which the word list didn't have (#893).
+**Output:**
+1. **The key comes from the program.** `spec/cli/inputs.md` §5.50.3 says it; `sources.md` and `cli-inputs.md` take it from `brain inputs list`. Only an attachment, which no listing holds, is still hashed by hand.
+2. **A refused command isn't a failed input, and a failed input never stops the publish:** `spec/cli.md` §6.1, `unattended.md` and `ledger.md`.
+3. **"Enough" is «basta»** in `words.ts` and the word list that a Spanish session reads. brain-apply offers "more" only when more decisions wait. The guides already use both words, so they don't change.
+4. **The live test** doesn't read approved changes that aren't applied yet as decisions that wait.
+**Acceptance:**
+- [ ] No file that `brain inputs list` gives is hashed with a shell command in the ingest's references, and `unattended.md` says what to do after a refusal and that the publish still runs.
+- [ ] `words-es.md` gives "enough" as «basta», and brain-apply offers "more" only when more decisions wait than the round asks.
+- [ ] "5 decisiones que ya aprobaste siguen sin aplicar" is no wrong number, and a wrong count of the decisions that wait still fails.
+
 ## 0.25.0 — From GitHub to your first answer, and the beta opens on it (decisions 0163, 0187, 0188)
 
 A release for a person who pays for Claude or ChatGPT and has never opened a terminal, by explicit roadmap change ([0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md)): from finding the product on GitHub to an answer they use that week, on macOS and Windows, in English and Spanish. **§** alone in these rows is 0163's. The beta opens on it, with testers who start from scratch; 0.25.x holds fixes for what blocks them, and 1.0.0 follows. Its scope review is [0188](../decisions/0188-the-scope-review-of-0-25-0.md).
@@ -846,6 +896,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-737 | The setup page in Spanish | the Spanish `docs/setup.md`, `package.json`'s `files`, the links to it in the Spanish guides and `notion/es/template.md` | after CC-615, the last text |
 | CC-680 | The moved sections leave the rules block, or the trial ends | `templates/brain/`, `scripts/word-budget.mjs` | after `r-write-path` passes on a candidate in both agents, run by hand since it isn't on `core` (0180), and the author's yes to that run and then to the change; never beside a row that edits `templates/brain/AGENTS.md`; before CC-620 |
 | CC-411 | The release-management and language discussion (0116 §8) | this plan, decision 0188 §15 | answered; closed by CC-730's PR |
+| CC-750 | The Spanish catch-up test runs on a brain set up in Spanish, and the speed workflow finds brain | `eval/e2e/`, `eval/speed/README.md`, `.github/workflows/speed.yml`, tests | merges after 0.24.0 is released |
 | U-56 | The skills repository: your global skills moved to a copy of their own, then the general ones removed | your computer, the skills repository | steps 1 and 2 done; step 3 now, step 4 before CC-616 |
 | U-57 | The demo, 30 to 45 seconds | recorded by you, outside this repo | after CC-736 and CC-622 |
 | U-58 | The repository's page on GitHub: description, topics, homepage and social image | GitHub settings | with CC-615 |
@@ -1174,6 +1225,20 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 **Its place in 0.25.0** ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §15): it never runs beside another row that edits `templates/brain/AGENTS.md`; the order of that file is in this section's list. The author is asked for the Codex run at that moment. Nobody waits for it.
 **Output:** the end of CC-500's trial, which needs two things, both linked in this row: `r-write-path` passed on one candidate in Claude Code and in Codex, and the author's yes given after that. With both, the two sections leave `templates/brain/AGENTS.md`, the pointer stays, and the cap and the baseline come down with it (0175). Without either, the block stays whole and this row closes as `dropped` with its evidence.
 **Acceptance:** the pass in both agents and the author's yes are linked before any commit takes text out of the block; the cap is the new size rounded up to the next 50, and the baseline goes down; the test that held the two copies equal holds that each section is in one place; `r-write-path` passes again in both agents on a later candidate; macOS and Windows behave alike and the PR says so (0104 §7); `npm test` passes.
+
+### CC-750 · The Spanish catch-up test runs on a brain set up in Spanish, and the speed workflow finds brain · `done` (#892)
+**Release:** 0.25.0
+**Changelog:** development only: the live test's Spanish catch-up starts from a brain set up in Spanish, and the speed workflow can make its brain on GitHub's macOS and Windows computers.
+**Live-only:** `r-scheduled-catch-up` passes in Claude Code on the next candidate: every summary, digest and reason the session composes is in Spanish.
+**Found by:** two runs on 0.24.0-rc.2. `r-scheduled-catch-up` failed on a summary in English: its preparation set `settings.language` and left `AGENTS.md` with no `Language:` line, which setup always writes with it (spec/setup.md §18.1) and which decides the language of notes (spec/language.md §7). `speed.yml` stopped on both computers: its brain's secret scan found no `brain` on PATH.
+**Output:**
+1. **The preparation of `r-scheduled-catch-up`** writes `Language: Español` under My rules in the brain's `AGENTS.md`, committed, before it sets the replies to Spanish. No check changes, and no other scenario's preparation does.
+2. **`speed.yml`** links the checkout's `brain` with `npm link` after the build. The brain's secret scan stays as it is.
+**Acceptance:**
+- [ ] The seeded brain has no `Language:` line; after the preparation `AGENTS.md` has `Language: Español` under My rules, committed, and `brain status` reads it.
+- [ ] No check of the scenario changes: text the agent composed in English still fails.
+- [ ] `speed.yml`, run on the branch, prints the numbers of `measure.mjs` and `search.mjs` on macOS and on Windows.
+- [ ] No file of the npm package changes.
 
 ## 1.0.0 — Productisation, translation, funnel, the beta and launch (decisions 0061, 0144)
 
