@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { writeFile } from "node:fs/promises";
+import { cp, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test, type TestContext } from "node:test";
 
 import { area, areaRow, note, project, projectRow, snapshot, task, world, type NoteSpec } from "./assistant-world.ts";
+import { agreeAllNotes } from "./helpers.ts";
 import { brain } from "./pull-fixture.ts";
 import { configure, decide, homeOf, plan, proposalFiles, readText, record, runWeek, select, tree, weeklyLines, withDatabases } from "./weekly-world.ts";
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
@@ -227,6 +229,31 @@ for (const [language, action, ending] of [["en", "approve", "Done."], ["en", "re
     assert.deepEqual(await again(), [], "the line is sent once");
   });
 }
+
+for (const language of ["en", "es"] as const) for (const decision of ["approve", "reject"] as const) test(`a row and a ledger that 0.24.0 wrote keep what was typed on the row, before and after an item is settled (CC-746): ${language}, ${decision}`, async (context) => {
+  const root = await weekOld(context, [launch, lena], language);
+  const fixture = join(dirname(fileURLToPath(import.meta.url)), "fixtures/weekly-row-0.24.0", language);
+  for (const part of ["reports", "_weekly", "_proposals"]) await cp(join(fixture, part), join(root, part), { recursive: true });
+  await agreeAllNotes(root);
+  const report = await readText(root, REPORT);
+  const id = /^id: (vw-\S+)/m.exec(report)![1]!;
+  assert.doesNotMatch(report, /@row_text/, "0.24.0 kept no record of the report's text");
+  const page = `${await readFile(join(fixture, "page.md"), "utf8")}\n${TYPED}`.replace(/^## .+$/m, `$&\n${TYPED}`);
+  const publish = async () => (await command(root, ["sync", "render", "--ids", id, "--row-state"], { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }] }, LATER)).items;
+
+  assert.equal((await plan(root, live(LATER), LATER)).json.data.quiet, true, "the same week with nothing new writes nothing after the upgrade");
+  assert.deepEqual(await publish(), [], "nothing to send right after the upgrade");
+
+  const proposal = parseFrontmatter(await readText(root, `_proposals/${(await proposalFiles(root))[0]}`)).attributes.id as string;
+  const settled = await decide(root, proposal, decision, LATER);
+  assert.equal(settled.code, 0, settled.stdout);
+  const [item] = await publish();
+  assert.deepEqual([item.body, item.opening, item.properties["Brain Status"].value], [null, undefined, "Done"]);
+  assert.equal(written(page, item), page);
+
+  await command(root, ["sync", "record", "--input"], { records: [{ id, notion: PAGE, synced_at: LATER, published: item.published }] }, LATER);
+  assert.deepEqual(await publish(), [], "and nothing at the publish after that");
+});
 
 test("an answered question settles the opening line too, and nothing else of the row (CC-746)", async (context) => {
   const question = note({ id: "que-8d2k4m6p", type: "question", title: "Will Acme sign by 12 Nov?", path: "knowledge/questions/que-8d2k4m6p.md", kind: "question", task: "c0000000-0000-4000-8000-000000000051" });
