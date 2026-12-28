@@ -128,7 +128,7 @@ test("the skill's texts and the rules block start the installer's program before
 
 test("a copy that anyone can open is never called private, nor the brain on this computer only, in both languages (spec/setup.md §19.4)", () => {
   const held = between(STEPS["SKILL.md"], "## Nothing more goes in before the private copy", "## Where each thing is");
-  assert.match(held, /\*\*Anyone can open the copy\*\* \(the check, or an `in_private_copy` that is `null`\): never call it private, nor say "on this computer only"\./);
+  assert.match(held, /\*\*Anyone can open the copy\*\* \(the check, or `in_private_copy: null`\): say the check's words, never "private" or "on this computer only"\./);
   const row = STEPS["private-copy.md"].split("\n").find((line) => line.startsWith("| `isPrivate` is `false` |"))!;
   const said = saidToTheUser(row);
   assert.deepEqual(said, ["Anyone can open your copy on GitHub right now. Shall I make it private?", "Then nothing more goes in until only you can open it."]);

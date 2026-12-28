@@ -77,7 +77,7 @@ Until setup is finished, taking in anything besides the map (a file, a meeting, 
 
 - **`no-map`:** "I can't take that in yet: I don't know your work. Let's agree your map first, about 10 minutes, and then I go straight to it."
 - **`no-private-copy`, `not-checked` or `not-sent`, and the check doesn't pass:** "I can't take that in yet: your brain is on this computer only. Let's make your private copy first, about 5 minutes, and then I go straight to it."
-- **Anyone can open the copy** (the check, or an `in_private_copy` that is `null`): never call it private, nor say "on this computer only". Say the check's own words.
+- **Anyone can open the copy** (the check, or `in_private_copy: null`): say the check's words, never "private" or "on this computer only".
 - **The check couldn't be made:** "I couldn't check your private copy, so I haven't taken anything in. Look at your internet connection and say "try again"."
 
 Once it is free, take up what they asked for at once, without being asked again.
