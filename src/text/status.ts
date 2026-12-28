@@ -101,7 +101,7 @@ export const attentionTexts = texts({
   paused: (until: string) => `Scheduled runs: paused by you ${until}.`,
   github_cli: "The GitHub CLI: off by your choice.",
   markitdown: "MarkItDown: off by your choice.",
-  no_credits: "Notion Brain Assistant: not set up (no Notion credits).",
+  no_credits: "Notion Brain Assistant: not set up (it needs Notion's Business or Enterprise plan).",
   no_minutes_prompt: "The minutes prompt: not set up (your meetings don't use Notion AI).",
 }, {
   jobs: { "catch-up": "Ponte al día", "weekly-review": "La revisión semanal" },
@@ -113,7 +113,7 @@ export const attentionTexts = texts({
     "no-outcome": "se detuvo por un error",
     died: "se interrumpió antes de terminar",
     "git-unreadable": "no se pudo comprobar qué cambió, porque no se pudo leer Git; revisa el cerebro en una sesión",
-    "skill-missing": `no encontró su habilidad: di «${PHRASES.upgrade_my_brain.es}»`,
+    "skill-missing": `no encontró su skill: di «${PHRASES.upgrade_my_brain.es}»`,
     "run-folder": "no pudo crear sus carpetas de trabajo en tu equipo, o ~/.ultimate-brain/weekly contiene una carpeta .claude",
     "recovery-needed": `no se ejecutó: se interrumpió una escritura; di «${PHRASES.recover.es}»`,
     "off-working-branch": `no se ejecutó: el cerebro no está en su rama de trabajo; di «${PHRASES.fix_my_backup.es}»`,
@@ -128,8 +128,8 @@ export const attentionTexts = texts({
     hook: "el hook de la revisión de secretos no se pudo ejecutar: el comando brain no está en su PATH",
   },
   skill_states: { invalid: "no son válidas", incompatible: "no son compatibles", missing: "no están" },
-  its_skill: "su habilidad",
-  skill: "habilidad",
+  its_skill: "su skill",
+  skill: "skill",
   alike: "igual",
   outside: (paths) => `cambió archivos que no debía: ${paths}; revísalos en una sesión y después deshaz los cambios o di «${PHRASES.skip_it.es}»`,
   unchecked: "no se pudo comprobar qué cambió, porque no se pudo leer Git; la próxima ejecución lo comprueba primero",
@@ -148,7 +148,7 @@ export const attentionTexts = texts({
     : `terminó sin ${reached === "nothing" ? "el reporte de esta semana" : "la fila de esta semana en Notion"}; di «${PHRASES.weekly_review.es}» para hacerla ahora`,
   agent_not_found: (agent) => `no encontró ${agent}: di «${PHRASES.schedule_my_brain.es}»`,
   skill_not_allowed: (skill, named) => `no se ejecutó: tu versión de ${skill} aún no tiene permiso en las ejecuciones programadas; di «${PHRASES.let_skill_run(named).es}»`,
-  skill_duplicate: (skill) => `no se ejecutó: hay dos habilidades que se llaman ${skill}; di «${PHRASES.check_my_skills.es}»`,
+  skill_duplicate: (skill) => `no se ejecutó: hay dos skills que se llaman ${skill}; di «${PHRASES.check_my_skills.es}»`,
   git_busy: (operation) => `Git tiene una operación a medias (${operation})`,
   changes_not_saved: (why, paths) => `no empezó: tus cambios no se pudieron guardar de forma segura, porque ${why}: ${paths}; guárdalos o corrígelos en una sesión`,
   review_needed: (paths) => `no empezó: aún te esperan archivos que una ejecución cambió sin permiso: ${paths}; revísalos en una sesión y después deshaz los cambios, haz commit o di «${PHRASES.skip_it.es}»`,
@@ -173,7 +173,7 @@ export const attentionTexts = texts({
   run_waiting: (job, says) => `${job} te necesita: ${says}`,
   suppressions: (count) => `${counted(count, "registro del texto que excluiste no se puede leer", "registros del texto que excluiste no se pueden leer")}, así que ese texto sigue oculto hasta que se ${count === 1 ? "arregle" : "arreglen"}: brain lint dice cuáles son.`,
   old_text: (count) => `${counted(count, "página de Notion aún puede mostrar", "páginas de Notion aún pueden mostrar")} texto que excluiste: di «${PHRASES.publish_the_brain.es}» para poner un aviso en su lugar. Tus marcas y tus notas se quedan.`,
-  skills_invalid: (state) => `Las habilidades del cerebro ${state}: ejecuta brain upgrade.`,
+  skills_invalid: (state) => `Las skills del cerebro ${state}: ejecuta brain upgrade.`,
   not_installed: `Tu horario no está instalado en tu equipo: di «${PHRASES.schedule_my_brain.es}».`,
   mismatch: `El horario de tu equipo no coincide con el del cerebro: di «${PHRASES.schedule_my_brain.es}».`,
   not_recorded: `Tu horario aún no está en el cerebro: di «${PHRASES.schedule_my_brain.es}».`,
@@ -183,8 +183,8 @@ export const attentionTexts = texts({
   old_entries: `Tu horario aún usa sus entradas antiguas en tu equipo: di «${PHRASES.schedule_my_brain.es}» para actualizarlas.`,
   changed_hook: (path) => `El hook de la revisión de secretos del cerebro se cambió en esta copia, así que brain upgrade lo deja como está: ${path}.`,
   repo_not_found: (name) => `El repositorio enlazado ${name} no está en su ruta en tu equipo.`,
-  skills_drift: (count) => `${counted(count, "archivo de habilidades es distinto", "archivos de habilidades son distintos")} de la versión fijada: ejecuta brain upgrade para ${count === 1 ? "restaurarlo" : "restaurarlos"}.`,
-  skills_competing: (count) => `${counted(count, "copia de habilidades compite con las del cerebro; mira data.skills.competing y quítala", "copias de habilidades compiten con las del cerebro; mira data.skills.competing y quítalas")}.`,
+  skills_drift: (count) => `${counted(count, "archivo de skills es distinto", "archivos de skills son distintos")} de la versión fijada: ejecuta brain upgrade para ${count === 1 ? "restaurarlo" : "restaurarlos"}.`,
+  skills_competing: (count) => `${counted(count, "copia de skills compite con las del cerebro; mira data.skills.competing y quítala", "copias de skills compiten con las del cerebro; mira data.skills.competing y quítalas")}.`,
   backlog: "Se acumulan entradas sin procesar: ejecuta Ponte al día más a menudo o sube el límite por ejecución.",
   captures: (waiting) => `${counted(waiting, "captura de Claude Desktop te espera", "capturas de Claude Desktop te esperan")}: di «${PHRASES.show_my_captures.es}».`,
   no_title: "(sin título)",
@@ -197,7 +197,7 @@ export const attentionTexts = texts({
   paused: (until) => `Ejecuciones programadas: en pausa, como elegiste, ${until}.`,
   github_cli: "La CLI de GitHub: sin activar, como elegiste.",
   markitdown: "MarkItDown: sin activar, como elegiste.",
-  no_credits: "Notion Brain Assistant: sin configurar (no tienes créditos de Notion).",
+  no_credits: "Notion Brain Assistant: sin configurar (necesita el plan Business o Enterprise de Notion).",
   no_minutes_prompt: "El prompt de las notas de reunión: sin configurar (tus reuniones no usan Notion AI).",
 });
 
@@ -397,7 +397,7 @@ export const repoHealthTexts = texts({
   kit_missing: (kit, name) => `${kit} ya no está en ${name}`,
   kit_changed: (kit, name) => `${kit} cambió desde que se aplicó: ejecuta brain repo refresh ${name}`,
   kit_uncommitted: (kit, name) => `${kit} no tiene commit en ${name}: haz el commit allí`,
-  no_kit: (name) => `${name} no tiene kit de enlace: la habilidad puede escribir uno, y brain repo refresh ${name} lo aplica`,
+  no_kit: (name) => `${name} no tiene kit de enlace: la skill puede escribir uno, y brain repo refresh ${name} lo aplica`,
   placement_archived: (id, name) => `${id} está en el archivo: coloca ${name} en otro lugar o desenlázalo`,
   commit_unknown: (commit, name) => `El commit registrado ${commit} no es un antecesor de HEAD (se reescribió el historial): ejecuta brain repo record ${name} --reset`,
   changes_waiting: (waiting) => `${counted(waiting, "archivo cambió", "archivos cambiaron")} desde la última vez que se procesó`,
@@ -455,8 +455,8 @@ export const competingTexts = texts({
   duplicate: (path: string, folder: string, name: string) => `${path} and ${folder}/${name} both define the skill ${name}, and neither is your version of the other: rename one, or remove it`,
 }, {
   plugin: (path) => `el plugin ultimate-brain, ya retirado, está activado en ${path}; desactívalo`,
-  global: (path, name) => `${path} compite con la habilidad fijada ${name}; quítala`,
-  duplicate: (path, folder, name) => `${path} y ${folder}/${name} definen la misma habilidad, ${name}, y ninguna es tu versión de la otra: cambia el nombre de una o quítala`,
+  global: (path, name) => `${path} compite con la skill fijada ${name}; quítala`,
+  duplicate: (path, folder, name) => `${path} y ${folder}/${name} definen la misma skill, ${name}, y ninguna es tu versión de la otra: cambia el nombre de una o quítala`,
 });
 
 export const freshnessTexts = texts({
@@ -486,6 +486,7 @@ export const freshnessTexts = texts({
 export const statusTexts = texts({
   sends_unreadable: "The list of tasks kept for Notion (_runs/sends.json) can't be read, so whether one waits for a note that was never saved isn't known.",
   captures_unreadable: "The folder of your captures from Claude Desktop can't be read, so how many wait isn't known.",
+  log_unreadable: (path: string) => `${path} can't be read, so what it recorded isn't known, and no setup step recorded up to then counts as done.`,
   more: (more: number) => `${more} more: say "show my brain's warnings".`,
   report: (title: string, id: string, message: string) => `Report ${title} (${id}): ${message}\n`,
   summary: (first: string, owner: string, notes: number, reports: string, taskNote: string | null) => `${first}Owner: ${owner}\nNotes: ${notes}\n${reports}${taskNote === null ? "" : `${taskNote}\n`}`,
@@ -493,6 +494,7 @@ export const statusTexts = texts({
 }, {
   sends_unreadable: "La lista de tareas guardadas para Notion (_runs/sends.json) no se puede leer, así que no se sabe si alguna espera una nota que nunca se guardó.",
   captures_unreadable: "La carpeta de tus capturas de Claude Desktop no se puede leer, así que no se sabe cuántas te esperan.",
+  log_unreadable: (path) => `${path} no se puede leer, así que no se sabe qué quedó anotado, y ningún paso de la configuración anotado hasta entonces cuenta como hecho.`,
   more: (more) => `${more} más: di «${PHRASES.show_warnings.es}».`,
   report: (title, id, message) => `Reporte ${title} (${id}): ${message}\n`,
   summary: (first, owner, notes, reports, taskNote) => `${first}Cerebro de: ${owner}\nNotas: ${notes}\n${reports}${taskNote === null ? "" : `${taskNote}\n`}`,
@@ -519,7 +521,7 @@ export const statusLineTexts = texts({
   changed: (settings: string) => `${settings} has another status line now, so it is left as it is.`,
   off: "The status line is off.\n",
 }, {
-  trust: { "off-working-branch": "fuera de su rama", "suppressions-unreadable": "no se puede leer qué texto excluiste", "skills-invalid": "habilidades dañadas" },
+  trust: { "off-working-branch": "fuera de su rama", "suppressions-unreadable": "no se puede leer qué texto excluiste", "skills-invalid": "skills dañadas" },
   jobs: { "catch-up": "Ponte al día", "weekly-review": "la revisión semanal" },
   cannot_sign_in: "no puede iniciar sesión",
   failed: (job) => `falló ${job}`,
@@ -560,7 +562,7 @@ export const ackTexts = texts({
   never: {
     "off-working-branch": `de él depende que puedas fiarte del cerebro; di «${PHRASES.fix_my_backup.es}»`,
     "suppressions-unreadable": "el texto que excluiste sigue oculto hasta que se arreglen los registros: brain lint dice cuáles son",
-    "skills-invalid": "hay que reparar las habilidades del cerebro: ejecuta brain upgrade",
+    "skills-invalid": "hay que reparar las skills del cerebro: ejecuta brain upgrade",
     "backup-push-failed": `puede que tu último trabajo esté solo en tu equipo: di «${PHRASES.fix_my_backup.es}»`,
     "backup-unreadable": `nadie puede saber si tu trabajo tiene copia de seguridad: di «${PHRASES.fix_my_backup.es}»`,
     "migration-open": `un espacio de Notion a medias avisa hasta que continúes o deshagas la actualización de Notion: di «${PHRASES.continue_notion_migration("…").es}» con su número`,

@@ -39,6 +39,7 @@ NOTION_TOKEN=… node eval/reference-brain/reset.mjs                            
 NOTION_TOKEN=… node eval/reference-brain/reset.mjs --dry-run                             # sends no write
 NOTION_TOKEN=… node eval/reference-brain/reset.mjs --pull <folder>                       # reads only
 NOTION_TOKEN=… node eval/reference-brain/reset.mjs --check                               # reads only: counts and 20 rows against the seed
+NOTION_TOKEN=… node eval/reference-brain/reset.mjs --root <page id> --state <new folder> --find   # reads only: a fresh copy's state folder, for run.mjs --setup-copy
 ```
 
 - **It knows a row by its seed key.** The state folder (`~/.ub-test-space`, outside this repository) holds `map.json`, from each key to its page. A row is left alone when the seed still gives the same content and Notion's last edited time is the one the last reset read. Any other row is set back, and a property the seed doesn't set is emptied. Notion keeps that time to the minute, so an edit made in the same minute as a reset can be missed.
@@ -155,7 +156,7 @@ The Git brain grows from [`eval/memory-0.12`](../memory-0.12/README.md). Its not
 
 After `make-brain.mjs`, both sides describe one state: **the brain synced on the day before the reset at 07:15 UTC, and since then only the planted things happened.** `link.mjs` builds no baseline by hand. It runs the product on the generated brain, with `--now` at that time:
 
-1. `brain sync snapshot` and `brain sync plan` on the seed's rows as they were at that sync, without the people who are only in Notion, the key results and the tracked tasks, then `brain sync apply` of that plan, which holds only `updates`. Each note gets its `notion_fields` (what Notion owns: Status, Priority, the dates, Email) and the body baselines of a Promoted or Workflow Document. Then `brain views`, as a sync's rebuild runs it: every project's brief and decision log and every area's brief exist, with the Status just applied, before the render. A view it creates gets its id from `ids.mjs` (`view:<path>`) in place of a random one, so two runs give the same bytes (CC-477).
+1. `brain sync snapshot` and `brain sync plan` on the seed's rows as they were at that sync, without the people who are only in Notion, the key results and the tracked tasks, then `brain sync apply` of that plan, which holds only `updates`. Each note gets its `notion_fields` (what Notion owns: Status, Priority, the dates, Email) and the body baselines of a Promoted or Workflow Document. Then `brain views`, as a sync's rebuild runs it: every project's brief and decision log and every area's brief exist, with the Status just applied, before the render. A view it creates gets its id from `ids.mjs` (`view:<path>`) in place of a random one, so two runs give the same bytes (CC-477). The page "What your brain knows" is made too and gets `reach: local`: the test space has no row for it, so it is never published from here (CC-609).
 2. A pull with no rows, then `brain sync render --changed` with its plan. Each rendered property and each page body is compared with the seed's row. What agrees goes to `brain sync record`, which writes `notion_published` and `last_synced`.
 3. `brain sync render --changed` again, with the same plan. It must select nothing. The pull record is then removed: a brain starts with none.
 

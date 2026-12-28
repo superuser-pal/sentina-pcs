@@ -27,7 +27,7 @@ Keep a document, or part of one, as a page you can read, linked to its source, p
 **Notion AI**, on each page in turn:
 > - Projects template (Projects → New ▾ → the default template): in its tabs block, add a tab "Documents", last, with a linked view of Documents where Project is this page and Origin is not Report, sorted Last edited time descending, showing Name, Summary.
 > - Areas template: the same tab, after Meetings, with "Area is this page", also showing Project.
-> - Home (the top page "Ultimate Brain" from 0.20.0): in the tabs block of the right column, a tab "Documents" before Calendar, with one linked view of Documents and two views: "Recents" (Lifecycle is not Archived; sort Last edited time descending; show Name, Origin, Area) and "Favorites" (Favorite is checked; sort Name; show Name, Origin, Area).
+> - Home (the top page "Ultimate Brain" from 0.20.0): in the tabs block of the right column, a tab "Documents" before Calendar, with one linked view of Documents and two views: "Recents" (Lifecycle is not Archived; sort Last edited time descending; show Name, Origin, Area) and "Favorites" (Favorite is checked; sort Name; show Name, Origin, Area). In the left column, below the navigation, a linked view of Documents, List, named "What your brain knows": Origin is Report and Name is "What your brain knows"; show Name.
 > - Knowledge: add a tab "Documents" with a linked view of "Documents", List, named "What did we keep?": Lifecycle is not Archived and Origin is not Report; sort Last edited time descending; show Name, Project, Summary. Put it first. In the same tab, a second view "What did we learn?" (0071): List, Origin is Learned and Lifecycle is not Archived; sort Created time descending; show Name, Project, Summary.
 > - Sort: in its tabs block, a tab "Documents" after Inbox, named "Documents with no place", as [Prompt 7i](../prompts/07i-sort.md) item 3 says.
 > - Archive: add a tab "Documents" with a linked view of "Documents", List, named "Which documents are archived?": Lifecycle is Archived; sort Name; show Name, Project.
@@ -45,7 +45,7 @@ Keep a document, or part of one, as a page you can read, linked to its source, p
 ### Verify
 - [ ] Brain Data holds a Documents database with its relations; `brain modules` shows `documents` on with nothing missing.
 - [ ] Clicking **Keep as document** on an Inbox row ticks Document asked and sets Brain Status to Ready.
-- [ ] Knowledge and Home have a Documents tab; a new project has a Documents tab.
+- [ ] Knowledge and Home have a Documents tab; a new project has a Documents tab. Home's left column has the view What your brain knows, empty until your agent publishes that page.
 - [ ] After the next catch-up, the row's Document asked is cleared and its Documents relation lists the new page. With Only keep filled, the brain first writes the kept part to the Inbox as a changed version (Kind Changed) for you to check, and only that part goes in (decision 0098 §4).
 - [ ] (Tasks) Documents has Task, and Tasks has no new property for it.
 - [ ] Documents has the Domain rollup (Area → Domain, Show original); a Document whose Area has a Domain shows it, and that Domain's page lists it.
@@ -53,4 +53,4 @@ Keep a document, or part of one, as a page you can read, linked to its source, p
 
 ## Turning it off
 
-The brain stops writing Documents and ignores Document asked (a ticked box stays ticked). You may hide: the Documents tab of Knowledge, Archive, Home and the area and project pages, and the buttons and boxes in the Inbox layout. Learned Documents stay in Git and in the brain's answers, unpublished.
+The brain stops writing Documents and ignores Document asked (a ticked box stays ticked). You may hide: the Documents tab of Knowledge, Archive, Home and the area and project pages, Home's view What your brain knows, and the buttons and boxes in the Inbox layout. Learned Documents stay in Git and in the brain's answers, unpublished.

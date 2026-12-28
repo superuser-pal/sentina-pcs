@@ -7,6 +7,7 @@ import { changeSerialized, createExclusive, removeIfStill } from "./file-lock.ts
 import { atomicWriteFile, ensureDirectory } from "./fs-safe.ts";
 import { ID_ALPHABET } from "./ids.ts";
 import { isRecord } from "./input.ts";
+import type { Spent } from "./run-cost.ts";
 import type { Job, Slot } from "./schedule.ts";
 import type { Reached } from "./weekly-reached.ts";
 
@@ -39,6 +40,7 @@ export interface Run {
   review?: string;
   retry?: boolean;
   reached?: Reached;
+  spent?: Spent;
 }
 
 export interface RunLog {

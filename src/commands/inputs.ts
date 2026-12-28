@@ -3,12 +3,14 @@ import type { Command, CommandContext } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { isRecord, readJsonInput } from "../lib/input.ts";
 import { countsOf, failedPlaces, failuresOf, isComplete } from "../lib/inputs-counts.ts";
+import { FIRST_FILES, firstPartOf, LEFT_OUT_OP, leftOutIds, lookAt, type Looked } from "../lib/folder-look.ts";
 import { Effects } from "../lib/inputs-effects.ts";
 import { BLOCKERS, QUESTIONS, readLedgers, REASONS, requireOpenLedger, STEPS, updateLedger, writeLedgers, type Ledger } from "../lib/inputs-ledger.ts";
 import { keyOfDownload } from "../lib/inputs-key.ts";
 import { moveFromQueue } from "../lib/inputs-move.ts";
 import { listPlaces, pageKey, readPullPlan } from "../lib/inputs-places.ts";
 import { closedInputs, closeInputs, goingNow, listInputs, maxInputs, openInputs, reopenLostEffects, restOf, type Wanted } from "../lib/inputs.ts";
+import { appendLog } from "../lib/log.ts";
 import { compareCodePoints } from "../lib/notes.ts";
 import { RUNS_IGNORE } from "../lib/run-log.ts";
 import { catchUpSlot } from "../lib/run-slot.ts";
@@ -206,4 +208,60 @@ const inputsMove: Command = {
   },
 };
 
-export const INPUTS_COMMANDS: readonly Command[] = [inputsList, inputsKey, inputsClose, inputsFinish, inputsMove];
+function printedLook(looked: Looked): string {
+  const said = inputsPrintedTexts();
+  const notes = (file: Looked["files"][number]) => [
+    file.same_as === undefined ? "" : said.same_as(file.same_as), file.older_than === undefined ? "" : (file.sure ? said.older_than : said.maybe_older_than)(file.older_than),
+    file.cannot_read ? said.cannot_read : "", file.left_before ? said.left_before : "",
+  ].filter((note) => note !== "").join("; ");
+  const files = looked.files.map((file) => `${file.modified.slice(0, 10)} ${file.path}${notes(file) === "" ? "" : `: ${notes(file)}`}\n`).join("");
+  const others = [...looked.not_here.map(said.not_here), ...looked.not_opened.map(({ path }) => said.not_opened(path))].join("");
+  return `${files}${others}${said.looked(looked.files.length, looked.more, looked.in_brain, looked.left_before)}`;
+}
+
+const inputsLook: Command = {
+  name: "inputs look",
+  usage: "brain inputs look <folder or file>… [--again] [--json] | brain inputs look --first <file>… [--json]",
+  summary: "List what a folder holds so that the user can choose what goes in, or give the first part of a file. Read-only.",
+  options: { first: "boolean", again: "boolean" },
+  needsBrain: true,
+  async run({ args, brain, environment }) {
+    const { root } = brain!;
+    const env = environment.env ?? process.env;
+    const given = args.positionals;
+    const job = env.UB_RUN_JOB ?? "";
+    if (job !== "") throw new BrainError("NOT_IN_A_JOB", `Nothing was read: choosing what goes in needs the user, and the scheduled job ${job} is running. Leave it for a session with the user.`, { command: "inputs look", job });
+    if (given.length === 0) throw new BrainError("USAGE", "brain inputs look needs a folder or a file");
+    if (args.options.first === true) {
+      if (args.options.again === true) throw new BrainError("USAGE", "--first gives the first part of files: it takes no --again");
+      if (given.length > FIRST_FILES) throw new BrainError("USAGE", `--first takes at most ${FIRST_FILES} files a call`);
+      const files = [];
+      for (const path of given) files.push(await firstPartOf(path, { home: environment.homeDirectory, env }));
+      return { data: { files }, human: files.map((file) => `${file.path}\n${file.text ?? inputsPrintedTexts().no_text[file.why!]}\n`).join("\n") };
+    }
+    const effects = new Effects(await Workspace.open(brain!));
+    const looked = await lookAt({ root, given, home: environment.homeDirectory, env, again: args.options.again === true, inBrain: (key) => effects.newest(key) !== null });
+    return { data: looked, human: printedLook(looked) };
+  },
+};
+
+const INPUT_ID = /^inp-[0-9a-f]{12}$/;
+
+const inputsLeave: Command = {
+  name: "inputs leave",
+  usage: "brain inputs leave <input id>… [--json]",
+  summary: "Remember the files the user left out, so that inputs look doesn't list them again.",
+  options: {},
+  needsBrain: true,
+  async run({ args, brain, now }) {
+    const { root } = brain!;
+    const ids = [...new Set(args.positionals)];
+    if (ids.length === 0 || !ids.every((id) => INPUT_ID.test(id))) throw new BrainError("USAGE", "brain inputs leave needs the ids that brain inputs look gave, such as inp-3f9a1c7e5b20");
+    const before = await leftOutIds(root);
+    const fresh = ids.filter((id) => !before.has(id));
+    if (fresh.length > 0) await appendLog(root, now, [{ op: LEFT_OUT_OP, id: "-", title: "", pairs: [["ids", fresh.join(",")]] }]);
+    return { data: { left: fresh.length, already: ids.length - fresh.length }, human: inputsPrintedTexts().left_out(fresh.length) };
+  },
+};
+
+export const INPUTS_COMMANDS: readonly Command[] = [inputsList, inputsKey, inputsClose, inputsFinish, inputsMove, inputsLook, inputsLeave];

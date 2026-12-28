@@ -247,6 +247,18 @@ test("an existing brain gets the scan through brain upgrade, which never writes 
   await assert.rejects(readFile(join(target, ".myhooks", "pre-commit")));
 });
 
+test("the hook of 0.24.0, in either language, is ours: an upgrade replaces it and doesn't take it for one the user changed (cli.md §5.45.3)", async (context) => {
+  const { root, target } = await gitBrain(context);
+  const hook = join(target, ".git", "hooks", "pre-commit");
+  await mkdir(join(hook, ".."), { recursive: true });
+  for (const language of ["en", "es"]) {
+    await writeFile(hook, (await readFile(join(import.meta.dirname, "fixtures", "earlier-hooks", `0.24.0-${language}`), "utf8")).replaceAll("\r\n", "\n"));
+    const run = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
+    assert.deepEqual(run.json.data.secret_scan, { state: "updated", reason: null }, language);
+    assert.equal(await readFile(hook, "utf8"), SECRET_SCAN_HOOK);
+  }
+});
+
 test("upgrade outside Git and init with Git report the hook's state (cli.md §5.1 step 6a)", async (context) => {
   const root = await scratch(context);
   const plain = join(root, "plain");
@@ -349,7 +361,7 @@ async function failingBrainOnPath(root: string): Promise<NodeJS.ProcessEnv> {
 
 for (const { name, environment, cause, fix } of [
   { name: "brain isn't on PATH", environment: async () => noBrainOnPath(), cause: "the brain command isn't on PATH here", fix: "commit from a terminal where brain --version works, or add the folder brain is in to this app's PATH" },
-  { name: "the scan fails", environment: failingBrainOnPath, cause: "brain secrets scan failed with exit 2", fix: "run npm install -g ultimate-brain, then brain upgrade" },
+  { name: "the scan fails", environment: failingBrainOnPath, cause: "brain secrets scan failed with exit 2", fix: "say 'upgrade my brain' to your agent" },
 ]) {
   test(`when ${name}, the commit stops with the cause and two ways on, and the pass lets one commit through and is recorded (cli.md §5.45.3)`, async (context) => {
     const { root, target } = await gitBrain(context);
@@ -402,7 +414,7 @@ test("an upgrade whose own commit the hook stops keeps nothing, and its error ho
   process.env.PATH = (await failingBrainOnPath(root)).PATH;
   const run = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
   assert.equal(run.json.error?.code, "UPGRADE_NOT_COMMITTED", run.stdout);
-  for (const part of ["brain secrets scan failed with exit 2", "Fix it: run npm install -g ultimate-brain", "git config brain.secretScan pass-once"]) assert.ok(run.json.error.message.includes(part), run.json.error.message);
+  for (const part of ["brain secrets scan failed with exit 2", "Fix it: say 'upgrade my brain'", "git config brain.secretScan pass-once"]) assert.ok(run.json.error.message.includes(part), run.json.error.message);
   assert.equal(await readFile(agents, "utf8"), older);
 });
 

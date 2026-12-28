@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import test from "node:test";
+
+import { areaOf, filesHere, placesIn, problemsOf, readList, report } from "../scripts/old-name.mjs";
+import { disableGitAutoMaintenance } from "./git-env.ts";
+
+disableGitAutoMaintenance();
+
+const source = resolve(import.meta.dirname, "..");
+const list = readList();
+const finished = (...names) => ({ ...list, stays: list.stays.map(({ readBy, ...rule }) => ({ ...rule, from: "a test" })), finished: names });
+const everyArea = list.areas.map(({ name }) => name);
+const marksOf = (path, text) => placesIn({ path, text }, list).map(({ mark, rule }) => `${mark} ${rule?.id}`);
+
+test("every place the old name is in has a mark, and nothing an installed brain depends on is gone", () => {
+  assert.deepEqual(problemsOf(filesHere(), list), []);
+});
+
+test("what an installed brain depends on stays", () => {
+  for (const [path, text, rule] of [
+    ["src/lib/x.ts", "<!-- ultimate-brain:rules:start v1 -->", "file-markers"],
+    ["src/lib/x.ts", "<!-- ultimate-brain:end -->", "file-markers"],
+    ["docs/setup.md", "ultimate_brain_hook=secret-scan", "hook-marker"],
+    ["docs/setup.md", "`~/.config/ultimate-brain/config.json`", "settings-folder"],
+    ["src/lib/x.ts", "join(home, \".config\", \"ultimate-brain\", \"config.json\")", "settings-folder"],
+    ["spec/cli/init.md", "C:\\Users\\<name>\\.config\\ultimate-brain\\config.json", "settings-folder"],
+    ["brain/brain-sync/SKILL.md", "`Read(~/.ultimate-brain/weekly/**)`", "state-folder"],
+    ["docs/setup.md", "~/Library/Logs/ultimate-brain/", "logs-folder"],
+    ["docs/setup.md", "%LOCALAPPDATA%\\ultimate-brain\\tasks", "logs-folder"],
+    ["docs/setup.md", "%LOCALAPPDATA%\\ultimate-brain\\logs\\", "logs-folder"],
+    ["src/lib/x.ts", "join(localAppData(env, home), \"ultimate-brain\", \"tasks\")", "logs-folder"],
+    ["src/lib/x.ts", "`eu.ultimate-brain.${label}.${job}`", "job-and-token-ids"],
+    ["src/lib/x.ts", "\"eu.ultimate-brain.claude-token\"", "job-and-token-ids"],
+    ["src/text/access.ts", "\"Ultimate Brain: your Notion token\"", "token-label"],
+    ["src/text/access.ts", "\"Ultimate Brain: tu token de Notion\"", "token-label"],
+    ["spec/cli/lint.md", "`ultimate-brain-skills 1.2.0`", "snapshot-name"],
+    ["src/lib/x.ts", "[\"enabledPlugins\", \"ultimate-brain@ultimate-brain\"]", "retired-plugin"],
+    ["docs/setup.md", "git log --oneline --grep \"^upgrade: ultimate brain\"", "commit-subject"],
+    ["src/text/upgrade.ts", "npm install -g ultimate-brain@0.16", "old-version"],
+    ["spec/schemas/new.schema.json", "https://ultimate-brain.dev/schemas/v1/new.schema.json", "schema-id"],
+    ["decisions/0001-x.md", "Ultimate Brain", "record"],
+  ]) assert.deepEqual([...new Set(marksOf(path, text))], [`stays ${rule}`], `${path}: ${text}`);
+});
+
+test("what people see changes, in both languages", () => {
+  for (const [path, text, rule] of [
+    ["README.md", "# Ultimate Brain", "product-name"],
+    ["src/text/upgrade.ts", "Tu cerebro de Ultimate Brain está creado", "product-name"],
+    ["notion/es/brain-assistant.md", "mi ayudante para el espacio de Ultimate Brain.", "product-name"],
+    ["brain/brain-sync/SKILL.md", "`npm install -g ultimate-brain`", "install-line"],
+    ["src/lib/x.ts", "`npm install -g ultimate-brain@${version}`", "install-line"],
+    ["docs/setup.md", "npm install -g ultimate-brain@latest", "install-line"],
+    ["docs/setup.md", "https://github.com/superuser-pal/ultimate-brain/releases", "repository-link"],
+    ["docs/setup.md", "the public ultimate-brain-skills repository", "skills-repository"],
+    ["docs/setup.md", "Download `ultimate-brain-<version>.mcpb`", "file-name"],
+    ["src/lib/skills.ts", "value.name === \"ultimate-brain\"", "package-name"],
+    ["docs/setup.md", "$(npm root -g)/ultimate-brain", "package-name"],
+    ["docs/setup.md", "`%LOCALAPPDATA%\\ultimate-brain`", "install-folder"],
+    ["docs/setup.md", "\"$env:LOCALAPPDATA\\ultimate-brain\\install.ps1\" -Update", "install-folder"],
+    ["brain/brain-setup/SKILL.md", "`%LOCALAPPDATA%\\ultimate-brain\\bin\\brain.cmd`", "install-folder"],
+    ["docs/setup.md", "`~/Library/Application Support/ultimate-brain/`", "install-folder"],
+  ]) assert.deepEqual(marksOf(path, text), [`changes ${rule}`], `${path}: ${text}`);
+});
+
+test("the lines that move an installed product may name the old package, and the line that removes the product may not", () => {
+  assert.deepEqual(marksOf("docs/setup.md", "npm uninstall -g ultimate-brain\nnpm install -g another-name\n"), ["stays move-lines"]);
+  assert.deepEqual(marksOf("docs/setup.md", "| npm's global folder | `npm uninstall -g ultimate-brain` |"), ["changes install-line"]);
+  assert.deepEqual(marksOf("scripts/old-package/brain.mjs", "Ultimate Brain has a new name"), ["stays last-old-version"]);
+});
+
+test("one line can hold both", () => {
+  assert.deepEqual(marksOf("spec/cli/x.md", "key `Ultimate Brain`, folder `~/.ultimate-brain/`"), ["changes product-name", "stays state-folder"]);
+});
+
+test("the check fails on the old name only in the areas that are finished", () => {
+  const files = [{ path: "src/x.ts", text: "one\nSay Ultimate Brain here\n" }, { path: "docs/x.md", text: "Ultimate Brain\n" }];
+  assert.deepEqual(problemsOf(files, finished()), []);
+  assert.deepEqual(problemsOf(files, finished("program")), ["src/x.ts:2: the old name in \"program\", which is finished (product-name): \"one Say Ultimate Brain here\""]);
+  assert.equal(problemsOf(files, finished("program", "guides")).length, 2);
+  assert.deepEqual(problemsOf([{ path: "src/x.ts", text: "<!-- ultimate-brain:start -->" }], finished(...everyArea)), []);
+});
+
+test("a form the list doesn't have fails in every area, finished or not", () => {
+  for (const text of ["ultimate_brain_folder", "UltimateBrain", "ultimate\nbrain"]) {
+    assert.match(problemsOf([{ path: "src/x.ts", text }], finished())[0], /^src\/x\.ts:1: the old name in a place the list doesn't have/, text);
+  }
+  assert.match(problemsOf([{ path: "docs/ultimate_brain.md", text: "" }], finished())[0], /^docs\/ultimate_brain\.md \(its name\)/);
+  assert.match(problemsOf([{ path: "elsewhere/x.md", text: "Ultimate Brain" }], finished())[0], /in no area/);
+});
+
+test("a marker renamed by mistake fails, and says what it breaks", () => {
+  const renamed = filesHere().map((file) => (file.path === "src/lib/secret-scan.ts" ? { ...file, text: file.text.replaceAll("ultimate_brain_hook", "new_name_hook") } : file));
+  assert.deepEqual(problemsOf(renamed, list), ["src/lib/secret-scan.ts: no longer holds \"hook-marker\", which stays: the line that says the pre-commit hook is the product's: without it an upgrade takes the hook for the user's own and never updates it"]);
+});
+
+test("a finished area that doesn't exist fails", () => {
+  assert.deepEqual(problemsOf([], finished("progam")), ["scripts/old-name-list.mjs: no area is called \"progam\""]);
+});
+
+test("the nearest folder gives a file its area", () => {
+  assert.equal(areaOf("docs/notion-space-design.md", list.areas).name, "notion");
+  assert.equal(areaOf("docs/setup.md", list.areas).name, "guides");
+  assert.equal(areaOf("elsewhere.md", list.areas), undefined);
+});
+
+test("the report groups by what it is and by file", () => {
+  const places = placesIn({ path: "README.md", text: "# Ultimate Brain\n\nUltimate Brain, Ultimate Brain\n" }, list);
+  const text = report(places, list, "readme");
+  assert.match(text, /^\| `README\.md` \| 3 \| 0 \|$/m);
+  assert.match(text, /^## readme \(CC-615\): 3 change, 0 stay$/m);
+  assert.match(text, /^- `README\.md`: 1, 3 \(2\)$/m);
+});
+
+test("the command checks the files Git has or would add, and refuses what it doesn't know", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "ultimate-brain-old-name-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  execFileSync("git", ["init", "-q"], { cwd: root });
+  mkdirSync(join(root, "src"));
+  writeFileSync(join(root, "src", "new.ts"), "ultimate_brain_folder\n");
+  const run = (...args) => spawnSync(process.execPath, [join(source, "scripts/old-name.mjs"), ...args], { cwd: root, encoding: "utf8", env: { ...process.env, UB_ROOT: root } });
+  const checked = run();
+  assert.equal(checked.status, 1);
+  assert.match(checked.stderr, /^src\/new\.ts:1: the old name in a place the list doesn't have/m);
+  assert.match(checked.stderr, /spec\/product-name\.md$/m);
+  for (const args of [["rename"], ["list", "nowhere"], ["check", "program"]]) {
+    const refused = run(...args);
+    assert.equal(refused.status, 1, args.join(" "));
+    assert.match(refused.stderr, /^Usage: /);
+  }
+});
+
+test("the new name is one value, in scripts/product-name.json, and nothing of this check or the trial repeats it", () => {
+  const name = JSON.parse(readFileSync(join(source, "scripts/product-name.json"), "utf8"));
+  assert.deepEqual(Object.keys(name), ["product", "package", "repository", "skills_repository"]);
+  for (const path of ["scripts/old-name.mjs", "scripts/old-name-list.mjs", "spec/product-name.md", "eval/rename-0.25/move.mjs", "eval/rename-0.25/packages.mjs", "eval/rename-0.25/registry.mjs"]) {
+    const text = readFileSync(join(source, path), "utf8").replace(/\]\([^)]*\)/g, "]").replace(/sentina(?:\(\?:\\\\\)\?)?\\?\.notion/g, "");
+    for (const value of Object.values(name).filter((value) => value !== null)) assert.ok(!text.includes(value), `${path} names ${value}`);
+  }
+});

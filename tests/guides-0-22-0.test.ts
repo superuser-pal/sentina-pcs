@@ -58,7 +58,7 @@ test("the owner's token steps are the contract's, the same on macOS and Windows,
     "**Read content**, **Update content** and **Insert content**",
     "**•••** › **Connections**",
     "**Internal Integration Secret**",
-    "brain notion token set --brain ~/brain",
+    "brain notion token set --brain ~/Brain",
     "the Keychain on a Mac, the Credential Manager on Windows",
     "brain notion token remove",
     "as it did before 0.22.0",
@@ -89,5 +89,5 @@ test("going back removes the settings an earlier version can't read first, and u
 });
 
 test("the README and the setup guide name no later release's feature as present", async () => {
-  for (const path of ["README.md", "docs/setup.md"]) assert.doesNotMatch(await read(path), /\b0\.2[5-9]\.\d|\b1\.0\.0\b/, path);
+  for (const path of ["README.md", "docs/setup.md"]) assert.doesNotMatch(await read(path), /\b0\.2[6-9]\.\d|\b1\.0\.0\b/, path);
 });

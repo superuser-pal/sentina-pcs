@@ -35,6 +35,7 @@ Then do the read-only pass (step 1), but never interpret a What to fix: in step 
    |---|---|
    | A sync conflict | **Skip the whole row**: nothing from it is applied or published (`--skip-conflicted`); named under Needs you |
    | What to fix on a report (`report_fixes`) | **Skip** it: it waits for an attended run, and the report isn't refreshed meanwhile |
+   | The page What your brain knows: out of date, edited in Notion, Refresh asked or What to fix | **Leave it** to the next session (brain-sync references/key-context-page.md); an edit on it is named under Needs you |
    | A meeting or Inbox row with a pre-check blocker, a likely new version, or a long attachment ("which parts matter?") | **Skip** it whole: the meeting or the row stays Ready, a file stays in the queue |
    | An attachment the run can't get: its download failed or was refused, or its conversion was refused | **Skip** its row or meeting whole, before anything of it is written: it stays Ready, never Done, closed `--deferred question --code OTHER`, with the file named under Needs you |
    | An input that is not Ready (unconfirmed), or confirmed less than 2 minutes ago (`TOO_FRESH`) | **Skip**; it is never set to Ready by the run. Named under Needs you |

@@ -13,18 +13,20 @@ import { brain } from "./pull-fixture.ts";
 const BRIEF = "projects/acme-website/brief.md";
 const DECISION_LOG = "projects/acme-website/decision-log.md";
 const AREA_BRIEF = "areas/briefs/clients.md";
+const KEY_CONTEXT = "reports/what-your-brain-knows.md";
 const NOW = "2026-12-06T09:00:00Z";
 
-test("views recognizes the fixture's canonical derived blocks as current", async () => {
+test("views recognizes the fixture's canonical derived blocks as current, and names the one page it was never asked to make", async () => {
   const run = await brain(["views", "--check", "--brain", FIXTURE_BRAIN, "--now", NOW, "--json"]);
-  assert.equal(run.code, 0, run.stdout);
+  assert.equal(run.code, 1, run.stdout);
   assert.deepEqual(run.json.data, {
     projects: 1,
     areas: 1,
     written: [],
-    created: [],
+    created: [KEY_CONTEXT],
     unchanged: [AREA_BRIEF, BRIEF, DECISION_LOG],
     errors: [],
+    page: null,
     check: true,
   });
 });
@@ -47,7 +49,7 @@ test("views rewrites only a stale generated block and preserves the user block b
   assert.match(rebuilt, /updated: 2026-12-06/);
 
   const again = await brain(["views", "--brain", dir, "--now", NOW, "--json"]);
-  assert.deepEqual(again.json.data.unchanged, [AREA_BRIEF, BRIEF, DECISION_LOG]);
+  assert.deepEqual(again.json.data.unchanged, [AREA_BRIEF, BRIEF, DECISION_LOG, KEY_CONTEXT]);
 });
 
 test("views creates missing view notes and --check reports changes without writing", async (context) => {
@@ -57,11 +59,11 @@ test("views creates missing view notes and --check reports changes without writi
 
   const check = await brain(["views", "--check", "--brain", dir, "--now", NOW, "--json"]);
   assert.equal(check.code, 1);
-  assert.deepEqual(check.json.data.created, [BRIEF, DECISION_LOG]);
+  assert.deepEqual(check.json.data.created, [BRIEF, DECISION_LOG, KEY_CONTEXT]);
 
   const created = await brain(["views", "--brain", dir, "--now", NOW, "--json"]);
   assert.equal(created.code, 0, created.stdout);
-  assert.deepEqual(created.json.data.created, [BRIEF, DECISION_LOG]);
+  assert.deepEqual(created.json.data.created, [BRIEF, DECISION_LOG, KEY_CONTEXT]);
   const brief = await readFile(join(dir, BRIEF), "utf8");
   assert.match(brief, /^---\nid: vw-[0-9abcdefghjkmnpqrstvwxyz]{8}/);
   assert.match(brief, /<!-- @generated:start -->/);
@@ -337,12 +339,13 @@ test("the document is named by its title, cut and escaped, or as someone else's 
 test("after an upgrade the changed lines are written once, in the brain and in Notion, and then nothing (schema §16)", async (context) => {
   const dir = await fixtureCopy(context);
   const views = () => brain(["views", "--brain", dir, "--now", NOW, "--json"]);
+  let made = 0;
   const publish = async (): Promise<Array<[string, string[]]>> => {
     const render = await brain(["sync", "render", "--changed", "--brain", dir, "--now", NOW, "--json"]);
     assert.equal(render.code, 0, render.stdout);
     const items = render.json.data.items as Array<{ id: string; page_id: string | null; properties: Record<string, unknown>; published: Record<string, unknown> }>;
     const file = join(dir, "record.json");
-    await writeFile(file, JSON.stringify({ records: items.map((item, index) => ({ id: item.id, notion: item.page_id ?? `10000000-0000-4000-8000-${String(index).padStart(12, "0")}`, synced_at: NOW, published: item.published })) }));
+    await writeFile(file, JSON.stringify({ records: items.map((item) => ({ id: item.id, notion: item.page_id ?? `10000000-0000-4000-8000-${String(made++).padStart(12, "0")}`, synced_at: NOW, published: item.published })) }));
     if (items.length > 0) {
       const record = await brain(["sync", "record", "--input", file, "--brain", dir, "--now", NOW, "--json"]);
       assert.equal(record.code, 0, record.stdout);
@@ -390,7 +393,7 @@ test("briefs change to Spanish at their next rebuild, and back to the same Engli
   assert.match(log!, /^## Reemplazadas\n- .+ → .+ — \[.+\]\([^)]+\) — reemplazada por \[/m);
   assert.deepEqual([await stale(), await rebuild()], [0, []]);
   await speak("en");
-  assert.deepEqual(await rebuild(), paths);
+  assert.deepEqual(await rebuild(), [...paths, KEY_CONTEXT]);
   assert.deepEqual(await blocks(), english);
 });
 

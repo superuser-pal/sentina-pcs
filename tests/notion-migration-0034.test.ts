@@ -1,18 +1,16 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { notionMigrations, notionMigrationsLine } from "../src/lib/notion-migrations.ts";
+import { notionMigrations } from "../src/lib/notion-migrations.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = (path: string) => readFile(join(root, path), "utf8");
 const FILE = "0034-documents-origin-session-and-tasks-for-the-brain.md";
 const MIGRATION = `notion/migrations/${FILE}`;
 
-test("migration 0034 is 0.23.0's one migration, the newest, its version in TEMPLATE.md and the manifest", async () => {
-  const files = (await readdir(join(root, "notion/migrations"))).filter((f) => /^\d{4}-/.test(f)).sort();
-  assert.equal(files.at(-1), FILE);
+test("migration 0034 is 0.23.0's one migration, its parts in order and its row in the index", async () => {
   const migration = await read(MIGRATION);
   const order = ["## Part A · ", "### A1 · ", "## Part B · ", "### B1 · ", "### B2 · ", "### B3 · ", "## Part C · ", "### C1 · ", "## The last steps", "### L1 · ", "## What this migration doesn't do", "## Verify"];
   const at = order.map((h) => migration.indexOf(h));
@@ -21,8 +19,6 @@ test("migration 0034 is 0.23.0's one migration, the newest, its version in TEMPL
   assert.match(migration, /Needs migration 0033\./);
   assert.match(migration, /change it to `Template version: 0034`/);
   assert.match((await read("notion/migrations/README.md")), new RegExp(`^\\| \\[0034\\]\\(${FILE.replace(/\./g, "\\.")}\\) \\| 0\\.23\\.0's one migration\\.`, "m"));
-  assert.equal((await read("notion/TEMPLATE.md")).match(/\| \*\*Template version\*\* \| `(\d{4})` \|/)?.[1], "0034");
-  assert.equal(JSON.parse(await read("notion/manifest.json")).template_version, "0034");
 });
 
 test("A1 adds Session to Documents' Origin with every option kept, says its undo, and Verify reads Session back", async () => {
@@ -46,12 +42,11 @@ test("the design, the manifest and the build prompts carry Session", async () =>
   for (const path of ["notion/prompts/02-databases.md", "notion/modules/documents.md"]) assert.match(await read(path), /Origin \(select: Kept, Learned, Report, Promoted, Workflow, Session\)/, path);
 });
 
-test("brain upgrade names 0034 to a space at 0033, and nothing to a space at 0034", async () => {
+test("brain upgrade names 0034 to a space at 0033, and not to a space at 0034", async () => {
   const at0033 = await notionMigrations(root, { notion: { template_version: "0033" } });
-  assert.deepEqual(at0033.newer, [FILE]);
+  assert.equal(at0033.newer?.[0], FILE);
   const at0034 = await notionMigrations(root, { notion: { template_version: "0034" } });
-  assert.deepEqual(at0034.newer, []);
-  assert.match(notionMigrationsLine(root, at0034), /your space has every migration \(template 0034\)/);
+  assert.equal(at0034.newer?.includes(FILE), false);
 });
 
 test("Part B adds Agent with its one option Brain, the For the brain template and tab, skips a mapped database, and each step says its undo", async () => {

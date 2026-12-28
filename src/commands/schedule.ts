@@ -6,8 +6,10 @@ import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep 
 import { promisify } from "node:util";
 
 import { agentLabel, agentNames } from "../lib/agent-start.ts";
+import { installLine } from "../lib/install-line.ts";
 import { folderTrust, type FolderTrust } from "../lib/claude-trust.ts";
 import type { Command, CommandContext, RunEnvironment, SchedulerProcess, SetupTokenProcess, Warning } from "../lib/command.ts";
+import { protectedFolder } from "../lib/drop-folder.ts";
 import { dropRequest, emptyResult, newTestId, readResult, runScheduleTest, testLines, TEST_POLL_MS, TEST_WAIT_MS, writeRequest, type TestResult } from "../lib/schedule-test.ts";
 import { SetupTokenOutput } from "../lib/setup-token-output.ts";
 import { BrainError } from "../lib/errors.ts";
@@ -16,6 +18,7 @@ import { isRecord } from "../lib/input.ts";
 import { belowKnownCost, JOB_TABLE, jobCost, runsPerMonth } from "../lib/job-table.ts";
 import { readMyRules } from "../lib/my-rules.ts";
 import { runChanges, runChangesLines } from "../lib/run-changes.ts";
+import { runsSpent, type RunSpent } from "../lib/run-cost.ts";
 import { workTreeTop } from "../lib/repos.ts";
 import { RUNS_IGNORE, readRunLog, updateRunLog, writeRunLog } from "../lib/run-log.ts";
 import {
@@ -28,9 +31,10 @@ import { SignInUnconfirmed, TOKEN_NAME, copyLeftMessage, systemStore, tokenItem,
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
 import { LOOKBACK_DAYS, pauseNow, type Pause } from "../lib/slots.ts";
 import { formatTimestamp } from "../lib/time.ts";
-import { weeklySettings } from "../lib/weekly-state.ts";
+import { localDate, weeklySettings } from "../lib/weekly-state.ts";
 import { staysEnglish } from "../text/language.ts";
-import { jobTexts, scheduleTexts, signInTexts } from "../text/schedule.ts";
+import { jobTexts, scheduleTexts, signInTexts, spentTexts } from "../text/schedule.ts";
+import { attentionTexts } from "../text/status.ts";
 
 const SYSTEM_PATH = "/usr/bin:/bin:/usr/sbin:/sbin";
 const PER_JOB = (root: string) => JOB_NAMES.map((job) => labelFor(root, job));
@@ -248,6 +252,8 @@ export const scheduleShowCommand: Command = {
           ? say.ceiling(weeklySettings(config).max_usd)
           : say.weekly_either(weeklySettings(config).max_usd),
     };
+    const plan = object?.token !== undefined ? "subscription" : "unknown";
+    const spent = { "catch-up": [], "weekly-review": runsSpent((await readRunLog(context.brain!.root, "weekly-review")).runs) } satisfies Record<Job, RunSpent[]>;
     const jobs = JOB_NAMES.map((job) => {
       const slot = setting === "off" ? "off" : slotOf(setting, job);
       const fill = (text: string) => text.replace(/\{(\w+)\}/g, (_, key: string) => (key === "slot" ? slotWords(slot) : values[key] ?? `{${key}}`));
@@ -262,6 +268,7 @@ export const scheduleShowCommand: Command = {
         model: object === null ? null : jobModel(object, job),
         own_model: ownModelOf(setting, job) !== null,
         cost: jobCost(job, object === null ? null : jobModel(object, job), runsPerMonth(isSlot(slot) ? slot : null)),
+        spent: spent[job],
       };
     });
     const rules = await readMyRules(context.brain!.root);
@@ -274,16 +281,37 @@ export const scheduleShowCommand: Command = {
         say.writes_elsewhere(item.writes_elsewhere),
         say.never(item.never),
         say.spending(item.ceiling),
+        ...spentLines(item.spent, plan === "subscription"),
         ...(item.model === null ? [] : [say.model(item.model, item.own_model, item.cost.per_run_usd, item.cost.per_month_usd)]),
         say.turn_off(item.off),
       ]),
       ...(rules.length === 0 ? [] : [say.rules, ...rules.map((rule) => `  - ${rule}`)]),
       ...(paused === null ? [] : [say.paused(paused.until)]),
     ];
-    const plan = object?.token !== undefined ? "subscription" : "unknown";
     return { data: { jobs, rules, paused, plan }, human: `${human.join("\n")}\n` };
   },
 };
+
+const SPENT_SHOWN = 8;
+
+function spentLines(runs: readonly RunSpent[], subscription: boolean): string[] {
+  if (runs.length === 0) return [];
+  const say = spentTexts();
+  const rest = runs.length - SPENT_SHOWN;
+  return [
+    say.heading,
+    ...runs.slice(0, SPENT_SHOWN).map((run) => say.run(localDate(new Date(run.slot)), run.retry, spentWords(run))),
+    ...(rest > 0 ? [say.earlier(rest)] : []),
+    subscription && runs.every((run) => run.agent !== "codex") ? say.subscription : say.either,
+  ];
+}
+
+function spentWords({ agent, model, usd, tokens, prices }: RunSpent): string {
+  const say = spentTexts();
+  if (agent === "claude" && usd !== null) return say.reported(usd.toFixed(2));
+  if (tokens === null) return say.unknown;
+  return usd === null || prices === null ? say.no_price(tokens.toLocaleString("en-US"), String(model)) : say.estimate(usd.toFixed(2), tokens.toLocaleString("en-US"), prices);
+}
 
 async function showRun(context: CommandContext, wanted: string) {
   if (wanted.trim() === "") throw new BrainError("USAGE", "--run takes last or a run id");
@@ -439,7 +467,7 @@ export const scheduleSignInCommand: Command = {
     if (!terminal) throw new BrainError("NOT_A_TERMINAL", signInTexts().sign_in_in_terminal);
     const env = envOf(context);
     const platform = platformOf(env);
-    const claude = await which(agentNames("claude", platform === "win32"), env.PATH);
+    const claude = await findAgent("claude", env, home(context));
     if (claude === null) throw new BrainError("AGENT_NOT_FOUND", signInTexts().no_claude);
     const screen = context.environment.terminalOutput ?? process.stderr;
     screen.write(signInTexts().intro(signInTexts().stores[platform === "win32" ? "manager" : "keychain"]));
@@ -548,7 +576,7 @@ export const scheduleTestCommand: Command = {
     if (platform === "other" || emulated) {
       const result = await runScheduleTest({
         root, home: home(context), config: context.brain!.config, setting: object, env, request, context: "direct", clock: () => context.now, output: { write: () => undefined },
-        executable: await which(agentNames(object.agent, platform === "win32"), env.PATH), store: storeOf(context),
+        executable: await findAgent(object.agent, env, home(context)), store: storeOf(context),
         ...(context.environment.agentProcess === undefined ? {} : { process: context.environment.agentProcess }),
         ...(context.environment.hostname === undefined ? {} : { host: context.environment.hostname }),
       });
@@ -605,13 +633,19 @@ function slotWords(slot: Slot | "off" | null): string {
 async function plan(context: CommandContext, jobs: readonly Job[], agent: Agent, warnings: Warning[]): Promise<EntryPlan> {
   const root = context.brain!.root;
   const env = envOf(context);
+  const protectedIn = await protectedFolder(root, home(context), env);
+  if (protectedIn !== null) {
+    const place = attentionTexts().protected_places[protectedIn];
+    if ((await localEntries(root, env, home(context))).length === 0) throw new BrainError("FOLDER_PROTECTED", scheduleTexts().folder_protected(place));
+    warnings.push({ code: "FOLDER_PROTECTED", message: scheduleTexts().folder_may_stop(place) });
+  }
   for (const job of jobs) {
     if (!(await exists(join(root, ".claude", "skills", JOBS[job].skill, "SKILL.md")))) {
       throw new BrainError("SKILL_MISSING", `This brain has no ${JOBS[job].skill} skill for the ${job} job; run brain upgrade with a version that ships it`);
     }
   }
   const windows = platformOf(env) === "win32";
-  const executable = await which(agentNames(agent, windows), env.PATH);
+  const executable = await findAgent(agent, env, home(context));
   if (executable === null) {
     throw new BrainError("AGENT_NOT_FOUND", scheduleTexts().no_agent(agent, agentLabel(agent)));
   }
@@ -619,7 +653,7 @@ async function plan(context: CommandContext, jobs: readonly Job[], agent: Agent,
     throw new BrainError("BRAIN_NOT_GIT", scheduleTexts().not_git(root));
   }
   const brainBin = await which(windows ? ["brain.cmd", "brain.exe"] : ["brain"], env.PATH);
-  if (brainBin === null) throw new BrainError("BRAIN_CLI_NOT_FOUND", scheduleTexts().no_brain_command);
+  if (brainBin === null) throw new BrainError("BRAIN_CLI_NOT_FOUND", scheduleTexts().no_brain_command(installLine("latest")));
   const trust = agent === "claude" ? await folderTrust(root, env, home(context), windows) : null;
   if (trust === "not-trusted") warnings.push({ code: "FOLDER_TRUST", message: scheduleTexts().not_trusted(root) });
   if (trust === "unknown") warnings.push({ code: "FOLDER_TRUST", message: scheduleTexts().trust_unknown(root) });
@@ -1064,7 +1098,13 @@ function processOf(environment: RunEnvironment): SchedulerProcess {
   };
 }
 
-export async function which(names: readonly string[], path: string | undefined): Promise<string | null> {
+export async function findAgent(agent: Agent, env: NodeJS.ProcessEnv, homeDirectory: string): Promise<string | null> {
+  const names = agentNames(agent, platformOf(env) === "win32");
+  const onPath = await which(names, env.PATH);
+  return onPath !== null || agent !== "claude" ? onPath : which(names, join(homeDirectory, ".local", "bin"));
+}
+
+async function which(names: readonly string[], path: string | undefined): Promise<string | null> {
   for (const dir of (path ?? "").split(delimiter).filter(Boolean)) {
     for (const name of names) {
       const candidate = resolve(dir, name);

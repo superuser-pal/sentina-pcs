@@ -1749,7 +1749,8 @@
             "area_brief",
             "area_read",
             "report",
-            "weekly_review"
+            "weekly_review",
+            "key_context"
           ]
         },
         "as_of": {
@@ -2085,6 +2086,13 @@
           },
           "else": {
             "not": { "anyOf": [ { "required": ["as_of"] }, { "required": ["by"] }, { "required": ["inputs"] }, { "required": ["read_from"] } ] }
+          }
+        },
+        {
+          "description": "The page of the key context (spec/schema.md §16.5, 0.25.0) is the whole brain's: none of a project's, an area's or a report's fields.",
+          "if": { "properties": { "view_kind": { "const": "key_context" } } },
+          "then": {
+            "not": { "anyOf": [ { "required": ["project"] }, { "required": ["area"] }, { "required": ["projects"] }, { "required": ["question"] }, { "required": ["asked_in"] }, { "required": ["subject"] }, { "required": ["fixes"] } ] }
           }
         },
         {

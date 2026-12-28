@@ -54,7 +54,7 @@ Detail for the catch-up's steps 1 and 2. Read only the sections of the steps tha
 
 ## Step 1.8: Reports
 
-8. **Reports** *(Reports)*. From `plan.json`: each `refresh_requests` item, and each `report_fixes` item with the proposals its text would become (brain-query, "What to fix on a report"), written down as what the run would propose. Also each report whose last `fixes` entry lists only proposals now applied, rejected or closed, and that wasn't refreshed since: it is due a refresh.
+8. **Reports** *(Reports)*. From `plan.json`: each `refresh_requests` item, and each `report_fixes` item with the proposals its text would become (brain-query, "What to fix on a report"), written down as what the run would propose. Also each report whose last `fixes` entry lists only proposals now applied, rejected or closed, and that wasn't refreshed since: it is due a refresh. An item, or a `wording_held` row, of the page What your brain knows follows brain-sync references/key-context-page.md instead, with Reports off too.
 
 ## Step 1.9: Accepted wording
 

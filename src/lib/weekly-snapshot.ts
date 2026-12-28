@@ -1,5 +1,5 @@
-import type { Snapshot, TaskRow } from "./assistant-findings.ts";
-import { taskStateOf } from "./assistant-findings.ts";
+import type { NotRead, Snapshot, TaskRow } from "./assistant-findings.ts";
+import { NOT_READ, taskStateOf } from "./assistant-findings.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { databaseId, modulesOf } from "./modules.ts";
@@ -7,7 +7,7 @@ import { compareCodePoints, type Note } from "./notes.ts";
 import { equalsAny, ok, openSource, optionNames, readRows, ReadStopped, statusGroups, statusOf, type Filter, type OpenSource, type Reader } from "./notion-read.ts";
 import { englishTaskOption, spaceLanguage } from "./space-names.ts";
 import { normalize } from "./sync-snapshot.ts";
-import { openQuestion, pageKey } from "./weekly-additions.ts";
+import { openQuestion, pageKey, productDatabases } from "./weekly-additions.ts";
 import { isoWeek } from "./weekly-state.ts";
 import { staysEnglish } from "../text/language.ts";
 import { NOTION_TEXT, spellings } from "../text/words.ts";
@@ -26,6 +26,11 @@ export interface WeeklyReadInput {
   local: string;
 }
 export interface LeftOut { field: string; why: string }
+const PART_OF: Readonly<Record<string, NotRead>> = { check: "checks", meetings_to_review: "meetings", goals: "goals", databases: "databases" };
+export const partsNotRead = (left: readonly LeftOut[]): NotRead[] => {
+  const parts = new Set(left.map(({ field }) => PART_OF[field] ?? "links"));
+  return NOT_READ.filter((part) => parts.has(part));
+};
 export type ReadFailure = "Notion unreachable" | "Notion login" | "Notion read";
 export interface WeeklyRead {
   live: Omit<Snapshot, "as_of" | "notion" | "repos"> | null;
@@ -52,6 +57,7 @@ class SavedRead {
   examples = 0;
   failure: WeeklyRead["failure"] = null;
   private readonly reader: Reader;
+  private readonly opened = new Map<string, string>();
 
   constructor(reader: Reader) {
     this.reader = reader;
@@ -124,18 +130,30 @@ class SavedRead {
     return null;
   }
 
-  async databases(registered: ReadonlySet<string>): Promise<NonNullable<Snapshot["databases"]>> {
+  async databases(registered: ReadonlySet<string>, product: ReadonlySet<string>): Promise<NonNullable<Snapshot["databases"]>> {
+    const listed = await this.listedSources();
+    const owner = new Map(this.opened);
+    for (const { source, id } of listed) if (!owner.has(source) && (registered.has(pageKey(id)) || product.has(pageKey(id)))) owner.set(source, id);
+    for (const { source, id } of listed) if (!owner.has(source)) owner.set(source, id);
     const out = new Map<string, { id: string; title: string; parent: string }>();
+    for (const { source, id, title, parent } of listed) {
+      if (out.has(id) || pageKey(owner.get(source)) !== pageKey(id)) continue;
+      out.set(id, { id, title, parent: registered.has(pageKey(id)) ? await this.pageOver(parent) : parentId(parent) });
+    }
+    return [...out.values()];
+  }
+
+  private async listedSources(): Promise<Array<{ source: string; id: string; title: string; parent: unknown }>> {
+    const out: Array<{ source: string; id: string; title: string; parent: unknown }> = [];
     for (let cursor: string | null = null; ;) {
       const answer = await this.reader.request("POST", "/search", { filter: { property: "object", value: "data_source" }, page_size: 100, ...(cursor === null ? {} : { start_cursor: cursor }) });
       if (!ok(answer) || !Array.isArray((answer.body as { results?: unknown }).results)) throw new ReadStopped("answer", statusOf(answer));
       const reply = answer.body as { results: unknown[]; has_more?: unknown; next_cursor?: unknown };
       for (const source of reply.results) {
         if (!isRecord(source) || !isRecord(source.parent) || typeof source.parent.database_id !== "string" || source.in_trash === true || source.archived === true) continue;
-        const id = dashed(source.parent.database_id);
-        if (!out.has(id)) out.set(id, { id, title: String(normalize({ type: "title", title: source.title }, () => undefined) ?? ""), parent: registered.has(pageKey(id)) ? await this.pageOver(source.database_parent) : parentId(source.database_parent) });
+        out.push({ source: dashed(source.id), id: dashed(source.parent.database_id), title: String(normalize({ type: "title", title: source.title }, () => undefined) ?? ""), parent: source.database_parent });
       }
-      if (reply.has_more !== true) return [...out.values()];
+      if (reply.has_more !== true) return out;
       cursor = str(reply.next_cursor);
       if (cursor === null) throw new ReadStopped("answer", answer.status);
     }
@@ -151,8 +169,10 @@ class SavedRead {
     return parentId(over);
   }
 
-  source(id: string): Promise<OpenSource> {
-    return openSource(this.reader, id);
+  async source(id: string): Promise<OpenSource> {
+    const opened = await openSource(this.reader, id);
+    this.opened.set(dashed(opened.source), id);
+    return opened;
   }
 }
 
@@ -260,7 +280,7 @@ export async function readWeekly(reader: Reader, input: WeeklyReadInput): Promis
 
   const databases = async (): Promise<void> => {
     const registry = Array.isArray(config.databases) ? config.databases.filter(isRecord).map((entry) => pageKey(entry.id)) : [];
-    const found = await read.optional("databases", () => read.databases(new Set(registry)));
+    const found = await read.optional("databases", () => read.databases(new Set(registry), productDatabases(config)));
     if (found !== undefined) live.databases = found;
   };
 

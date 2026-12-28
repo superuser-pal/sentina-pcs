@@ -61,6 +61,8 @@ export const SECRET_SCAN_HOOK = secretScanHook("en");
 const EARLIER_HOOKS = new Set([
   "sha256:5d31ce765969e4ed671a1ae9a7c95bdd9297aacc6daffff086845abe27adf941",
   "sha256:8764251a6c57af181be519249c35a6b9532f28ffbe39911ca597744bee177622",
+  "sha256:aef5605aa4f4679f93244b48bd68ba335c8803e45bb8c58cf5ec8c2729c27f40",
+  "sha256:d6b88611a98c636a3bd9f037299001a8b8b2fafb5efe76b707b1aab392d96cef",
 ]);
 
 export interface AddedLine {

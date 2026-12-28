@@ -204,15 +204,15 @@ test("status still answers when the exclusion records can't be read: key_layer i
 test("the weekly line gives the counts, then what each check found, and names no note", () => {
   const counts = { areas: 6, projects: 11, people: 9, rules: 4, memories: 18 };
   const fired = (...names: any[]) => names.map((check) => ({ check }));
-  assert.equal(keyLayerLine({ ...counts, checks: [] }), "Key layer: 6 Areas, 11 projects, 9 people, 4 rules, 18 memories.");
-  assert.equal(keyLayerLine({ ...counts, checks: fired("project-ended", "project-ended") }), `Key layer: 6 Areas, 11 projects, 9 people, 4 rules, 18 memories; 2 ended projects still in it: say "show my key layer".`);
+  assert.equal(keyLayerLine({ ...counts, checks: [] }), "Key context: 6 Areas, 11 projects, 9 people, 4 rules, 18 memories.");
+  assert.equal(keyLayerLine({ ...counts, checks: fired("project-ended", "project-ended") }), `Key context: 6 Areas, 11 projects, 9 people, 4 rules, 18 memories; 2 ended projects still in it: say "show my key context".`);
   assert.equal(
     keyLayerLine({ areas: 1, projects: 1, people: 1, rules: 1, memories: 1, checks: fired("memory-old", "person-quiet", "brief-old", "project-idle", "project-ended") }),
-    `Key layer: 1 Area, 1 project, 1 person, 1 rule, 1 memory; 1 ended project still in it, 1 idle project, 1 old summary, 1 person not seen lately, 1 memory to confirm: say "show my key layer".`,
+    `Key context: 1 Area, 1 project, 1 person, 1 rule, 1 memory; 1 ended project still in it, 1 idle project, 1 old summary, 1 person not seen lately, 1 memory to confirm: say "show my key context".`,
   );
   assert.equal(
     keyLayerLine({ ...counts, checks: ["project-idle", "brief-old", "person-quiet", "memory-old"].flatMap((name) => fired(name, name)) }),
-    `Key layer: 6 Areas, 11 projects, 9 people, 4 rules, 18 memories; 2 idle projects, 2 old summaries, 2 people not seen lately, 2 memories to confirm: say "show my key layer".`,
+    `Key context: 6 Areas, 11 projects, 9 people, 4 rules, 18 memories; 2 idle projects, 2 old summaries, 2 people not seen lately, 2 memories to confirm: say "show my key context".`,
   );
-  assert.equal(keyLayerLine(null), "Key layer: couldn't be read.");
+  assert.equal(keyLayerLine(null), "Key context: couldn't be read.");
 });

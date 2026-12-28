@@ -101,6 +101,7 @@ const NAMED_WITH_NO_RULE: Record<string, [why: string, ...names: string[]]> = {
   "brain-catch-up/references/closed-tasks.md": ["the CLI gives the query", "Tasks"],
   "brain-catch-up/references/read-only-pass.md": ["it reads by brain-sync's by-hand.md and writes by publish.md, which have the rule", "Brain ID", "Done", "Ready"],
   "brain-connect-notion/SKILL.md": ["a Spanish space follows spanish-space.md, and a Tasks database its mapping", "Brain", "Question", "Status", "Tasks"],
+  "brain-connect-notion/references/apps.md": ["the text takes the space's names from the table in apps-es.md", "Brain"],
   "brain-connect-notion/references/modules.md": ["a Spanish space follows spanish-space.md, which covers a module's steps", "Document asked", "Domains"],
   "brain-connect-notion/references/spanish-space.md": ["it is the rule for connecting a Spanish space", "Areas"],
   "brain-ingest/SKILL.md": ["each write is made from sources.md or notion.md, which have the rule", "Done", "Only keep", "Ready"],
@@ -113,9 +114,8 @@ const NAMED_WITH_NO_RULE: Record<string, [why: string, ...names: string[]]> = {
   "brain-ingest/references/track.md": ["the task's status goes out as a notion_change, which the CLI names", "Done"],
   "brain-query/SKILL.md": ["a task's properties are the mapped ones", "Tasks"],
   "brain-repos/SKILL.md": ["it gives the toggle's name in both languages", "Project"],
-  "brain-setup/references/first-value.md": ["the user sets it", "Ready"],
-  "brain-setup/references/report.md": ["the user sets it", "Ready"],
-  "brain-setup/references/settings.md": ["it explains the settings and calls nothing", "Brain", "Ready"],
+  "brain-setup/references/answer.md": ["the project's tasks are read as brain-query reads them, by the mapping", "Tasks"],
+  "brain-setup/references/map.md": ["it is the list the user agrees, written by the CLI", "Projects"],
   "brain-sync/SKILL.md": ["the write is made from accepted-wording.md, which has the rule", "Accepted"],
   "brain-sync/references/formats.md": ["a file's rows are read in either language, and a task's properties are the mapped ones", "Documents", "Tasks"],
   "brain-weekly-review/SKILL.md": ["the user sets them, and the row is read by additions.md, which has the rule", "Brain Status", "Done", "Ready"],
@@ -259,6 +259,12 @@ test("the texts read when a source or a task is taken in say the language of its
   for (const file of ["sources.md", "cli-inputs.md", "task-document.md"]) {
     assert.match(await skill(`brain-ingest/references/${file}`), /`summary`.*in the language of a note, whatever .* own \(\[writing\.md\]\(\.\.\/\.\.\/brain-query\/references\/writing\.md\), "Its language"\)/, file);
   }
+});
+
+test("a digest keeps the value of a figure or a date, not the English words with it: one rule, which the ingest's lines don't contradict (CC-740)", async () => {
+  assert.match(await skill("brain-query/references/writing.md"), /Only the value of a figure or a date stays: the words with it are translated, .*"entrega en seis semanas desde el 3 de marzo"/);
+  for (const file of ["sources.md", "cli-inputs.md"]) assert.match(await skill(`brain-ingest/references/${file}`), /\*\*`digest`\*\*.*the values of the figures and dates (?:exactly )?as stated/, file);
+  assert.match(await skill("brain-catch-up/references/schedule-test.md"), /The sentences, all three, are in the language you answer in/);
 });
 
 test("text that repeats what the user took out is left out, where a forgetting and an ingest of given text read it (CC-729)", async () => {

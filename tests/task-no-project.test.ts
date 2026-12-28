@@ -3,7 +3,7 @@ import { test, type TestContext } from "node:test";
 
 import { namesProject } from "../src/lib/assistant-findings.ts";
 import { area, areaPage, areaRow, daysAgo, domain, findings, project, projectPage, projectRow, snapshot, task, taskPage, world, type TaskRow } from "./assistant-world.ts";
-import { plan, select } from "./weekly-world.ts";
+import { plan, reviewedBefore, select } from "./weekly-world.ts";
 
 const PERSONAL = "area-aaaaaaa1";
 const CLIENTS = "area-aaaaaaa2";
@@ -116,6 +116,7 @@ test("a task with no Area or two is offered no project, even one its title names
 
 test("weekly: a task left alone doesn't keep the week from being quiet; one that names a project does", async (context) => {
   const brain = await brainWith(context, [{ title: "Budget" }]);
+  await reviewedBefore(brain.root);
   const quietWith = async (title: string) => {
     const run = await plan(brain.root, brain.snap(title, {}, [task(2, "Invoice the last job", { areas: [areaPage(2)], ...SETTLED })]), NOW);
     assert.equal(run.code, 0, run.stdout);

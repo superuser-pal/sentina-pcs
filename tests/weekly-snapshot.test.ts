@@ -14,7 +14,7 @@ import { weeklySnapshotPath } from "../src/lib/weekly-state.ts";
 import { weeklyReached } from "../src/lib/weekly-reached.ts";
 import { NOTION_PACE, Reader } from "../src/lib/notion-read.ts";
 import { databaseNames, taskOption } from "../src/lib/space-names.ts";
-import { readWeekly } from "../src/lib/weekly-snapshot.ts";
+import { partsNotRead, readWeekly } from "../src/lib/weekly-snapshot.ts";
 
 const NOW = "2026-11-09T08:00:00Z";
 const DB = {
@@ -230,6 +230,33 @@ test("a database that never comes back whole makes the run brain only, named, wi
   const without = await untilWhole(extra, again, root, SNAPSHOT, NOW);
   assert.deepEqual(without.json.data.left_out.map((entry: any) => entry.field), ["databases"]);
   assert.equal((await made(root)).databases, undefined);
+  assert.deepEqual((await made(root)).not_read, ["databases"]);
+});
+
+test("the parts not read are named once each, in one order, with no id (CC-613)", () => {
+  const left = ["databases", `tasks: Project of ${taskPage(1)}`, "check", `tasks: Area of ${taskPage(2)}`, "goals", "meetings_to_review"].map((field) => ({ field, why: "" }));
+  assert.deepEqual(partsNotRead(left), ["checks", "meetings", "goals", "databases", "links"]);
+  assert.deepEqual(partsNotRead([]), []);
+});
+
+test("a linked view is left out of the databases: the one the brain names stays, whichever the search gives first (#856)", async (context) => {
+  const VIEW = "d1000000-0000-4000-8000-000000000002";
+  const OTHER = "d1000000-0000-4000-8000-000000000003";
+  const source = (id: string, database: string, name: string) => ({ object: "data_source", id, title: [{ plain_text: name }], parent: { type: "database_id", database_id: database }, database_parent: { type: "workspace", workspace: true } });
+  const listOf = async (sources: any[], extra: (config: any) => void = () => undefined) => {
+    const root = await brainWith(context, extra);
+    const fake = space(5);
+    fake.sources = sources;
+    const done = await untilWhole(fake, await scheduledRun(context), root, SNAPSHOT, NOW);
+    assert.equal(done.code, 0, done.stderr + done.stdout);
+    return (await made(root)).databases.map((entry: any) => [entry.id, entry.title]);
+  };
+  const tasks = source(sourceOf(DB.tasks), DB.tasks, "Tasks");
+  const list = source(sourceOf(LIST), LIST, "Reading list");
+  assert.deepEqual(await listOf([source(sourceOf(DB.tasks), VIEW, "My tasks today"), tasks, list]), [[DB.tasks, "Tasks"], [LIST, "Reading list"]]);
+  assert.deepEqual(await listOf([source(sourceOf(LIST), OTHER, "To read"), list], (config) => { config.databases = [{ name: "reading", title: "Reading list", app: "notion", id: LIST, state: "ignored" }]; }), [[LIST, "Reading list"]]);
+  assert.deepEqual(await listOf([list, source(sourceOf(LIST), OTHER, "To read")]), [[LIST, "Reading list"]], "with neither named, the first");
+  assert.deepEqual(await listOf([source("51000000-0000-4000-8000-000000000009", LIST, "Archive"), list]), [[LIST, "Archive"]], "a database with two sources is one");
 });
 
 const refusedBy = (status: number, code: string) => JSON.stringify({ object: "error", status, code, message: "Refused" });

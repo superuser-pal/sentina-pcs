@@ -496,6 +496,16 @@ test("preflight: a journal, a missing skill, a missing agent and an unreadable s
   const gone = (await runDue(missing, iso(2026, 11, 21, 8, 0), { agent: agent.process, env: { ...missing.env, PATH: join(missing.home, "nowhere") } })).json.data.run;
   assert.deepEqual([gone.outcome, gone.reason], ["failed", "agent-not-found"]);
 
+  const installer = await world(context);
+  await rm(join(installer.bin, "claude"));
+  const claude = join(installer.home, ".local", "bin", "claude");
+  await mkdir(dirname(claude), { recursive: true });
+  await writeFile(claude, "#!/bin/sh\n");
+  await chmod(claude, 0o755);
+  const found = fakeAgent({ stdout: "Run outcome: nothing. Nothing waited.\n" });
+  const started = (await runDue(installer, iso(2026, 11, 21, 8, 0), { agent: found.process })).json.data.run;
+  assert.deepEqual([started.outcome, found.calls.map((call) => call.command[0])], ["complete", [claude]], "found where Anthropic's installer puts it, with no PATH to it (CC-736)");
+
   const token = await world(context);
   const config = JSON.parse(await readFile(join(token.dir, "brain.json"), "utf8"));
   config.settings.schedule.token = "claude-token";
@@ -1061,7 +1071,7 @@ test("codex gets every variable of the run's environment, and the weekly review'
   const monday = fakeAgent({ stdout: "Run outcome: complete. The week's row is ready." });
   const ran = await runDue(weekly, iso(2026, 11, 23, 8, 10), { agent: monday.process });
   assert.equal(ran.json.data.job, "weekly-review");
-  assert.deepEqual(monday.calls[0]!.command, [join(weekly.bin, "claude"), "-p", promptOf("weekly-review", ran.json.data.run.id), "--model", CLAUDE_MODEL, "--max-budget-usd", "1.5", ...limitsOf(weekly, ran.json.data.run.id)]);
+  assert.deepEqual(monday.calls[0]!.command, [join(weekly.bin, "claude"), "-p", promptOf("weekly-review", ran.json.data.run.id), "--model", CLAUDE_MODEL, "--output-format", "json", "--max-budget-usd", "1.5", ...limitsOf(weekly, ran.json.data.run.id)]);
 });
 
 test("a weekly review its limit stopped says so in plain words, with what was and wasn't done, and isn't tried again (CC-716)", async (context) => {
@@ -1154,6 +1164,118 @@ test("a weekly review that should publish and didn't is never complete, whatever
     if (words !== null) assert.ok(problem.message.includes(words), problem.message);
     if (reason !== undefined) assert.notEqual((await runDue(w, iso(2026, 11, 23, 9, 30), { agent: agent.process })).json.data.done, "ran", "the next catch-up publishes it");
   }
+});
+
+const costBlock = async (w: World) => {
+  const out: string[] = [];
+  assert.equal(await runCli(["schedule", "show", "--brain", w.dir, "--now", iso(2027, 1, 5, 9, 0)], { io: { stdout: { write: (text) => out.push(String(text)) }, stderr: { write: () => undefined } }, env: w.env, homeDirectory: w.home, hostname: HOST, secureStore: store() }), 0);
+  const lines = out.join("").split("\n");
+  const from = lines.lastIndexOf(lines.filter((line) => /^ {2}(Spending ceiling|Límite de gasto): /.test(line)).at(-1)!);
+  const to = lines.findIndex((line, at) => at > from && /^ {2}(Model|Modelo): /.test(line));
+  return lines.slice(from, to);
+};
+const filesHolding = async (dir: string, text: string) => {
+  const files = (await readdir(dir, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name));
+  return (await Promise.all(files.map(async (file) => ((await readFile(file)).includes(text) ? relative(dir, file) : null)))).filter((file) => file !== null);
+};
+const inSpanish = async (w: World) => assert.equal((await cli(w, ["config", "set", "settings.language", '"es"'])).code, 0);
+const claudeAnswer = (result: string, usd: number) => `${JSON.stringify({ type: "result", subtype: "success", is_error: false, result, total_cost_usd: usd })}\n`;
+
+test("each scheduled weekly review's cost with Claude Code is in its record and in schedule show, and nowhere else (CC-724)", async (context) => {
+  const w = await world(context, { job: "weekly-review" });
+  const ran = await runDue(w, iso(2026, 11, 23, 8, 10), { agent: fakeAgent({ stdout: claudeAnswer("The week.\nRun outcome: complete. Done.", 1.927341) }).process });
+  assert.deepEqual([ran.json.data.run.outcome, ran.json.data.run.says, ran.json.data.run.spent], ["complete", "Done.", { agent: "claude", model: CLAUDE_MODEL, usd: 1.9273 }]);
+  const late = await runDue(w, iso(2026, 11, 30, 8, 10), { agent: fakeAgent({ code: null, timedOut: true }).process });
+  assert.deepEqual([late.json.data.run.reason, late.json.data.run.spent], ["timeout", undefined]);
+  const again = await runDue(w, iso(2026, 11, 30, 9, 30), { agent: fakeAgent({ stdout: claudeAnswer("Run outcome: complete. Done.", 2.5) }).process });
+  assert.deepEqual([again.json.data.run.retry, again.json.data.run.spent.usd], [true, 2.5]);
+  assert.deepEqual(await costBlock(w), [
+    "  Spending ceiling: Claude Code: 6 USD a run (--max-budget-usd)",
+    "  What each run cost, kept only on this computer:",
+    "    2026-11-30, second try: 2.50 USD, as Claude Code reports it",
+    "    2026-11-30: not known: the run ended without saying it",
+    "    2026-11-23: 1.93 USD, as Claude Code reports it",
+    "    On a subscription, this counts against your plan and is not a charge. With an API key, your bill has the exact amount.",
+  ]);
+  const jobs = (await cli(w, ["schedule", "show"])).json.data.jobs;
+  assert.deepEqual([jobs[0].spent, jobs[1].spent.map((run: any) => run.usd)], [[], [2.5, null, 1.9273]]);
+
+  assert.deepEqual(await filesHolding(w.dir, "1.9273"), [join("_runs", "weekly-review.json")]);
+  assert.deepEqual(await filesHolding(w.home, "1.9273"), []);
+  assert.equal((await git(w.dir, "status", "--porcelain")).stdout, "");
+  assert.equal((await git(w.dir, "log", "--all", "-S1.9273", "--format=%H")).stdout, "");
+  for (const args of [["status"], ["schedule", "show", "--run", "last"], ["problem-report", "--agent", "claude"]]) {
+    const { code, json } = await cli(w, args, { now: iso(2026, 11, 30, 10, 0) });
+    assert.equal(code, 0, args.join(" "));
+    assert.doesNotMatch(JSON.stringify(json), /"spent"|2\.5\b|1\.9273/, args.join(" "));
+  }
+
+  const config = JSON.parse(await readFile(join(w.dir, "brain.json"), "utf8"));
+  config.settings.schedule.token = "claude-token";
+  await writeFile(join(w.dir, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
+  assert.equal((await costBlock(w)).at(-1), "    You run it on a subscription: this counts against your plan and is not a charge.");
+  await inSpanish(w);
+  assert.deepEqual(await costBlock(w), [
+    "  Límite de gasto: Claude Code: 6 USD por ejecución (--max-budget-usd)",
+    "  Lo que costó cada ejecución, guardado solo en tu equipo:",
+    "    2026-11-30, segundo intento: 2.50 USD, según Claude Code",
+    "    2026-11-30: no se sabe: la ejecución terminó sin indicarlo",
+    "    2026-11-23: 1.93 USD, según Claude Code",
+    "    Usas una suscripción: esto cuenta para el límite de tu plan y no es un cobro.",
+  ]);
+});
+
+test("with Codex the cost is its tokens and an estimate, or its tokens alone, and it has no spending limit (CC-724)", async (context) => {
+  const w = await world(context, { job: "weekly-review", agent: "codex" });
+  const answer = [
+    { type: "thread.started", thread_id: "t" }, { type: "turn.started" }, { type: "item.completed", item: { id: "item_0", type: "agent_message", text: "The week.\nRun outcome: complete. Done." } },
+    { type: "turn.completed", usage: { input_tokens: 1_200_000, cached_input_tokens: 1_000_000, output_tokens: 34_567, reasoning_output_tokens: 20_000 } },
+  ].map((event) => `${JSON.stringify(event)}\n`).join("");
+  const agent = fakeAgent({ stdout: answer });
+  const run = async (day: number) => (await runDue(w, iso(2026, 11, day, 8, 10), { agent: agent.process, store: store("secret-made-up") })).json.data.run;
+  const alone = await run(23);
+  const tokens = { input: 1_200_000, cached: 1_000_000, cache_write: 0, output: 34_567 };
+  assert.deepEqual([alone.outcome, alone.says, alone.spent], ["complete", "Done.", { agent: "codex", model: CODEX_MODEL, tokens }]);
+  assert.deepEqual(agent.calls[0]!.command.slice(1, 5), ["exec", "--model", CODEX_MODEL, "--json"]);
+  const config = JSON.parse(await readFile(join(w.dir, "brain.json"), "utf8"));
+  config.settings.schedule.model = "gpt-6.2-sol";
+  await writeFile(join(w.dir, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
+  assert.deepEqual((await run(30)).spent, { agent: "codex", model: "gpt-6.2-sol", tokens, usd: 0.8457, prices: "2026-12-27" });
+  assert.deepEqual(await costBlock(w), [
+    "  Spending ceiling: Codex: none, its time and judgment budget only",
+    "  What each run cost, kept only on this computer:",
+    "    2026-11-30: about 0.85 USD, an estimate: the 1,234,567 tokens Codex reports, at OpenAI's prices of 2026-12-27",
+    `    2026-11-23: 1,234,567 tokens, as Codex reports them; the brain has no price for ${CODEX_MODEL}`,
+    "    On a subscription, this counts against your plan and is not a charge. With an API key, your bill has the exact amount.",
+  ]);
+  await inSpanish(w);
+  assert.deepEqual(await costBlock(w), [
+    "  Límite de gasto: Codex: ninguno, solo su límite de tiempo y de análisis",
+    "  Lo que costó cada ejecución, guardado solo en tu equipo:",
+    "    2026-11-30: unos 0.85 USD, una estimación: los 1,234,567 tokens que indica Codex, a los precios de OpenAI del 2026-12-27",
+    `    2026-11-23: 1,234,567 tokens, según Codex; el cerebro no tiene un precio para ${CODEX_MODEL}`,
+    "    Con una suscripción, esto cuenta para el límite de tu plan y no es un cobro. Con una clave de API, el importe exacto está en tu factura.",
+  ]);
+});
+
+test("a weekly run that ends badly is read as before from the answer with its cost, and the schedule's test and the catch-up ask for none (CC-724)", async (context) => {
+  const w = await world(context, { job: "weekly-review" });
+  const failed = (more: object) => `${JSON.stringify({ type: "result", is_error: true, total_cost_usd: 0, ...more })}\n`;
+  const stops: Array<[string, string, number | undefined]> = [
+    [failed({ subtype: "success", result: "Failed to authenticate. API Error: 401 OAuth access token is invalid." }), "sign-in", 0],
+    [failed({ subtype: "error_max_budget_usd", errors: ["Reached maximum budget ($6)"], total_cost_usd: 6.12 }), "spending-limit", 6.12],
+    [failed({ subtype: "success", result: "API Error: Request rejected (429) · made up" }), "exit", 0],
+    ["Killed\n", "exit", undefined],
+  ];
+  let day = 23;
+  for (const [stdout, reason, usd] of stops) {
+    const { run } = (await runDue(w, new Date(2026, 10, day, 8, 10).toISOString().replace(/\.\d{3}Z$/, "Z"), { agent: fakeAgent({ code: 1, stdout }).process })).json.data;
+    assert.deepEqual([run.outcome, run.reason, run.spent?.usd], ["failed", reason, usd], stdout);
+    day += 7;
+  }
+  const test = fakeAgent({ stdout: "Check tools: passed. Ok.\nCheck notion: passed. Ok.\nCheck backup: passed. Ok." });
+  assert.equal((await cli(w, ["schedule", "test"], { agent: test.process })).json.data.checks["sign-in"].result, "passed");
+  assert.equal(test.calls[0]!.command.includes("--output-format"), false);
 });
 
 test("a real agent process reads UB_RUN_SLOT back from its environment, under each agent", async (context) => {
