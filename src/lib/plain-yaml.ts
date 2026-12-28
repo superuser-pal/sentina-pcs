@@ -9,7 +9,7 @@ const UNUSUAL_CHARACTER = /[^\S \n]|[\0-\x08\x0e-\x1f\x7f-\x9f]/;
 const KEY = /^([A-Za-z_][A-Za-z0-9_]{0,99}):(?: (.+))?$/;
 const PLAIN_START = /^[\p{L}\p{N}^/(¿¡$]/u;
 const UNSAFE_IN_PLAIN = /: | #|[: ]$/;
-const FLOW_CHARACTER = /["'[\]{}]/;
+const LIST_ITEM = /\s*(?:("(?:[^"\\]|\\["\\nt])*")|([^"'[\]{},]+))\s*(?:,|$)/y;
 const DOUBLE_QUOTED = /^"(?:[^"\\]|\\["\\nt])*"$/;
 const SHORT_INTEGER = /^[0-9]{1,15}$/;
 const OTHER_NUMBER = /^(?:[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+|[0-9]+\.[0-9]*|[0-9]+(?:\.[0-9]*)?[eE][-+]?[0-9]+)$/;
@@ -99,10 +99,13 @@ function shortList(text: string): Read<PlainValue[]> {
   if (!text.endsWith("]")) return HAND_BACK;
   const inner = text.slice(1, -1).trim();
   if (inner === "") return [];
-  if (FLOW_CHARACTER.test(inner)) return HAND_BACK;
+  if (inner.endsWith(",")) return HAND_BACK;
   const values: PlainValue[] = [];
-  for (const part of inner.split(",")) {
-    const value = plain(part.trim());
+  for (let from = 0; from < inner.length; from = LIST_ITEM.lastIndex) {
+    LIST_ITEM.lastIndex = from;
+    const item = LIST_ITEM.exec(inner);
+    if (item === null) return HAND_BACK;
+    const value = item[1] === undefined ? plain(item[2]!.trim()) : quoted(item[1]);
     if (value === HAND_BACK) return HAND_BACK;
     values.push(value);
   }
