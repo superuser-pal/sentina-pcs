@@ -92,6 +92,45 @@ test("the message on coming back is the contract's, in both languages, with the 
   assert.deepEqual(lengths, [["map", 10], ["notion", 10], ["private-copy", 5], ["project", 15], ["answer", 10]]);
 });
 
+interface NotionMoment { connectedBefore: boolean; tools: boolean; copies: number; mapAgreedHere: boolean }
+const FITS: ReadonlyArray<readonly [string, (moment: NotionMoment) => boolean]> = [
+  ["the space was connected before", ({ connectedBefore }) => connectedBefore],
+  ["finds one or more", ({ tools, copies }) => tools && copies > 0],
+  ["the map was agreed in this chat", ({ mapAgreedHere }) => mapAgreedHere],
+  ["the search finds none", ({ tools, copies }) => tools && copies === 0],
+  ["no Notion tools", ({ tools }) => !tools],
+];
+
+test("the template's link is given only when no copy can be there already: a new chat looks for one, or asks (spec/setup.md §19.3)", () => {
+  const part = between(STEPS["notion.md"], "## 1. Their own space", "## 2. Connect you to Notion");
+  const rows = [...part.matchAll(/^ *\| (.+?) \| ((?:no link|the link|ask)\b.*) \|$/gm)].map(([, when, then]) => {
+    const fits = FITS.filter(([words]) => when!.includes(words));
+    assert.equal(fits.length, 1, when);
+    return { fits: fits[0]![1], then: /^(no link|the link|ask)/.exec(then!)![0] };
+  });
+  assert.equal(rows.length, FITS.length);
+  assert.ok(part.lastIndexOf(" |\n") < part.indexOf("Open this link and choose Duplicate"), "the look comes before the link");
+  const does = (moment: Partial<NotionMoment>) => rows.find(({ fits }) => fits({ connectedBefore: false, tools: false, copies: 0, mapAgreedHere: false, ...moment }))?.then;
+  assert.equal(does({ mapAgreedHere: true }), "the link");
+  assert.equal(does({ mapAgreedHere: true, tools: true }), "the link");
+  assert.equal(does({ mapAgreedHere: true, tools: true, copies: 1 }), "no link");
+  assert.equal(does({ tools: true, copies: 1 }), "no link");
+  assert.equal(does({ tools: true, copies: 2 }), "no link");
+  assert.equal(does({ tools: true }), "ask");
+  assert.equal(does({}), "ask");
+  assert.equal(does({ connectedBefore: true }), "no link");
+  assert.match(part, /\*\*Brain Data\*\* and \*\*Datos del cerebro\*\*/);
+});
+
+test("in a new chat setup asks how far they got, says which copy it uses, and never picks between two, in both languages (spec/setup.md §19.3)", () => {
+  const connect = between(STEPS["notion.md"], "## 2. Connect you to Notion", "## 3. Store the databases");
+  assert.match(connect, /\*\*Found more than once:\*\*[^\n]*unless the latest `connect` line says `database-missing`\. Otherwise ask, and never pick one yourself/);
+  for (const [texts, openings] of [
+    [saidToTheUser(STEPS["notion.md"]), ["How far did we get in Notion?", "I'm in your Notion, and I don't see a copy", "I found a copy of the template", "I found more than one copy"]],
+    [spanishTexts(SPANISH_STEPS["notion.md"]), ["¿Hasta dónde llegamos en Notion?", "Ya estoy en tu Notion y no veo ninguna copia", "Encontré una copia de la plantilla", "Encontré más de una copia"]],
+  ] as const) for (const opening of openings) assert.equal(texts.filter((text) => text.trimStart().startsWith(opening)).length, 1, opening);
+});
+
 test("the map's step publishes What your brain knows with the map and gives its link, and says so when that page failed (spec/setup.md §19.3)", () => {
   const step = between(STEPS["notion.md"], "## 5. The map, once, and look at it", "4. In a space made from the template");
   const order = ["1. `brain views --json`: `page.id`", "2. `brain sync render --first --ids", "3. `brain sync render --pending", "`@notion_body`", "2. **Read it back.**", "`page.url` of `brain views --json`"].map((part) => step.indexOf(part));
