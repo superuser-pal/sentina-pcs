@@ -1240,6 +1240,7 @@ Nothing in a session writes these, so the table has no row for them. A new datab
 |---|---|
 | Factories | written by `brain repos` when a folder is linked as a Factory (connected-workflows.md), never from a request in the brain folder |
 | Skills | Notion Brain Assistant's skills: product text, changed only by a Notion migration (spec/assistant.md §13) |
+| Spaces | the menu of the space: its rows are the Spaces themselves, ordered and hidden when you ask (docs/notion-space-design.md §5.1), and nothing you tell the brain is kept there |
 | Decisions, Questions, Review | retired in 0.16.0 (0096, 0099) |
 
 ### 17.3 Never a copy outside Notion, and the line between the Inbox and Documents

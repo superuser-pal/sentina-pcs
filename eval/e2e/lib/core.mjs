@@ -5,6 +5,7 @@ import { agentsFor } from "./verdict.mjs";
 
 export const CORE = JSON.parse(readFileSync(new URL("../core.json", import.meta.url), "utf8"));
 const AGENTS = ["claude", "codex"];
+export const NO_AGENT = "none";
 const MINUTE = 60_000;
 export const nameOf = ({ scenario, agent }) => `${scenario}/${agent}`;
 
@@ -30,7 +31,8 @@ export function sessionsIn(text, all = scenarios()) {
   const sessions = names.map((name) => {
     const [id, agent, ...more] = name.split("/");
     const scenario = all.find((s) => s.id === id);
-    if (more.length || !scenario || scenario.run === "none" || !AGENTS.includes(agent) || !agentsFor(scenario, [agent]).length) throw new Error(`no such session: ${name}`);
+    const runs = scenario?.run === "none" ? agent === NO_AGENT && !scenario.setupCopy : AGENTS.includes(agent) && Boolean(scenario && agentsFor(scenario, [agent]).length);
+    if (more.length || !runs) throw new Error(`no such session: ${name}`);
     return { scenario: id, agent };
   });
   const twice = names.filter((name, at) => names.indexOf(name) !== at);

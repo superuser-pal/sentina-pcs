@@ -270,3 +270,53 @@ test("brain notion check writes nothing, prints its lines and refuses a wrong sn
   assert.equal((await brain(["notion", "check", "--input", input, "--remove", "home.nowhere", "--brain", root, "--json"])).json.error.code, "USAGE");
   assert.equal((await brain(["notion", "check", "--brain", root, "--json"])).json.error.code, "USAGE");
 });
+
+const menuProperties = (sections = ["Work", "Brain", "My pages"]): Property[] => [
+  p("Name", "title"), p("Section", "select", { options: sections }), p("Order", "number"), p("Hidden", "checkbox"),
+];
+const spaces = (properties = menuProperties(), title = "Spaces") => ({ id: "a1000000-0000-4000-8000-0000000000aa", title, properties });
+const menuFindings = (result: ReturnType<typeof check>) => JSON.stringify([result.drift, result.yours, result.not_checked]).match(/"(?:spaces|Spaces|[a-z_]+\.menu|Menu)[^"]*"/g) ?? [];
+
+test("a space without the menu's database is told nothing about it", () => {
+  const without = check(snapshot());
+  assert.deepEqual(menuFindings(without), []);
+  assert.ok(!without.checked.databases.includes("spaces"));
+  assert.doesNotMatch(without.lines.join("\n"), /spaces|menu/i);
+});
+
+test("a space with the menu is known: the database, its view on a page, and nothing in it is drift", () => {
+  const withMenu = check(snapshot({ extra: [spaces()], views: [...homeViews(), { name: "Menu", tab: null }] }));
+  assert.ok(withMenu.checked.databases.includes("spaces"));
+  assert.deepEqual(menuFindings(withMenu), []);
+  assert.deepEqual(withMenu.drift, check(snapshot()).drift);
+});
+
+test("the sections of the menu are the user's: one renamed is not missing, one added is theirs", () => {
+  const result = check(snapshot({ extra: [spaces(menuProperties(["Office", "Brain", "Family"]))] }));
+  assert.deepEqual(drifts(result), drifts(check(snapshot())));
+  assert.deepEqual(result.yours.filter((entry) => entry.database === "spaces"), ["Office", "Family"].map((name) => ({ kind: "option", database: "spaces", property: "spaces.section", name })));
+});
+
+test("a property the menu lost is named and holds nothing", () => {
+  const result = check(snapshot({ extra: [spaces(menuProperties().filter(({ name }) => name !== "Hidden"))] }));
+  const lost = result.drift.find((entry) => entry.key === "spaces.hidden")!;
+  assert.deepEqual([lost.kind, lost.held], ["missing", []]);
+  assert.ok(result.lines.includes("spaces: Hidden (key spaces.hidden) is missing: nothing is held"));
+});
+
+test("a database of the user's called Spaces is not the menu", () => {
+  const theirs = spaces([p("Name", "title"), p("City", "select", { options: ["Lisbon"] }), p("Order", "number")]);
+  const result = check(snapshot({ extra: [theirs] }));
+  assert.ok(!result.checked.databases.includes("spaces"));
+  assert.deepEqual(result.yours.filter((entry) => entry.kind === "database"), [{ kind: "database", name: "Spaces" }]);
+  assert.deepEqual(result.drift.filter((entry) => entry.database === "spaces"), []);
+  const both = check(snapshot({ extra: [theirs, { ...spaces(), id: "a1000000-0000-4000-8000-0000000000ab" }] }));
+  assert.ok(both.checked.databases.includes("spaces"));
+  assert.deepEqual(both.yours.filter((entry) => entry.kind === "database"), [{ kind: "database", name: "Spaces" }]);
+});
+
+test("a menu in Spanish is known by its Spanish names", () => {
+  const spanish = [p("Nombre", "title"), p("Sección", "select", { options: ["Trabajo", "Cerebro", "Mis páginas"] }), p("Orden", "number"), p("Oculto", "checkbox")];
+  const result = checkNotionSpace({ format: 1, language: "es", databases: [spaces(spanish, "Espacios")], pages: [{ page: "sort_space", views: [{ name: "Menú", tab: null }] }] }, config());
+  assert.deepEqual([result.checked.databases, result.drift.filter((entry) => entry.database === "spaces"), result.yours], [["spaces"], [], []]);
+});

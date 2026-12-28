@@ -96,13 +96,19 @@ interface Context {
   result: NotionCheck;
 }
 
+function hasMostProperties(database: ManifestDatabase, snapshot: SnapshotDatabase, language: string): boolean {
+  const own = database.properties.filter((property) => property.type !== "title" && property.retired === undefined);
+  const found = own.filter((property) => byName(snapshot.properties, (entry) => entry.name, labelsRead(property, language)).length > 0);
+  return found.length * 2 > own.length;
+}
+
 function bindDatabases(snapshot: Snapshot, context: Context): Map<string, SnapshotDatabase> {
   const { manifest, config, language, result } = context;
   const bound = new Map<string, SnapshotDatabase>();
   const live = manifest.databases.filter((database) => database.retired === undefined);
   for (const database of snapshot.databases ?? []) {
     const byId = database.id === undefined ? undefined : live.find((entry) => boundId(config, entry.key) !== "" && sameId(boundId(config, entry.key), database.id!));
-    const byTitle = byId ?? live.find((entry) => boundId(config, entry.key) === "" && !bound.has(entry.key) && byName([database.title], (title) => title, labelsRead(entry, language)).length > 0);
+    const byTitle = byId ?? live.find((entry) => boundId(config, entry.key) === "" && !bound.has(entry.key) && byName([database.title], (title) => title, labelsRead(entry, language)).length > 0 && (entry.optional !== true || hasMostProperties(entry, database, language)));
     if (byTitle !== undefined && !bound.has(byTitle.key)) {
       bound.set(byTitle.key, database);
       continue;
@@ -179,7 +185,7 @@ function checkDatabase(database: ManifestDatabase, snapshot: SnapshotDatabase, c
     for (const option of property.options) {
       const matches = byName(found.options, (entry) => entry, labelsRead(option, language));
       matches.forEach((entry) => claimedOptions.add(entry));
-      if (matches.length > 0) continue;
+      if (matches.length > 0 || database.optional === true) continue;
       const optionLabel = label(option, language);
       result.drift.push({ kind: "missing_option", database: database.key, property: key, key: `${key}.${option.key}`, label: optionLabel, owner: property.owner, held: property.writers.includes("brain") ? ["publish"] : [] });
     }
@@ -226,7 +232,7 @@ function checkPage(page: ManifestPage, snapshot: SnapshotPage, context: Context)
         if (found.tab === undefined && on(view.module)) result.not_checked.push({ kind: "view_tab", page: page.key, key: `${page.key}.${view.key}` });
         continue;
       }
-      if (on(view.module)) result.drift.push({ kind: "missing_view", page: page.key, key: `${page.key}.${view.key}`, label: label(view, language), held: [] });
+      if (on(view.module) && view.optional !== true) result.drift.push({ kind: "missing_view", page: page.key, key: `${page.key}.${view.key}`, label: label(view, language), held: [] });
     }
     for (const entry of snapshot.views) if (!claimed.has(entry)) result.yours.push({ kind: "view", page: page.key, ...(entry.tab === undefined ? {} : { tab: entry.tab }), name: entry.name });
   }
@@ -326,6 +332,7 @@ export function checkNotionSpace(input: unknown, config: Record<string, unknown>
     if (database.retired !== undefined || !context.on(database.module)) continue;
     if (database.key === "tasks" && boundId(config, "tasks") === "") continue;
     const found = bound.get(database.key);
+    if (found === undefined && database.optional === true) continue;
     if (found === undefined) {
       result.not_checked.push({ kind: "database", database: database.key });
       continue;

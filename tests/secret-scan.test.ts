@@ -247,6 +247,35 @@ test("an existing brain gets the scan through brain upgrade, which never writes 
   await assert.rejects(readFile(join(target, ".myhooks", "pre-commit")));
 });
 
+test("our hook that Git wouldn't run gets its mode back, so upgrade and brain status say the same of the scan (cli.md §5.45.3; CC-746)", { skip: process.platform === "win32" && "Windows has no execute bit" }, async (context) => {
+  const { root, target } = await gitBrain(context);
+  const hook = join(target, ".git", "hooks", "pre-commit");
+  const upgrade = async (...options: string[]) => (await brain(["upgrade", "--brain", target, "--now", NOW, "--json", ...options], root)).json.data.secret_scan;
+  const scanned = async () => (await brain(["status", "--brain", target, "--now", NOW, "--json"], root)).json.data.setup.checks.key_scan;
+  await upgrade();
+  assert.equal(await scanned(), true);
+  await chmod(hook, 0o644);
+  assert.equal(await scanned(), false);
+  assert.deepEqual(await upgrade("--dry-run"), { state: "updated", reason: null });
+  assert.equal(await scanned(), false, "a dry run writes nothing");
+  assert.deepEqual(await upgrade(), { state: "updated", reason: null });
+  assert.equal(await scanned(), true);
+  assert.equal(await readFile(hook, "utf8"), SECRET_SCAN_HOOK);
+  assert.deepEqual(await upgrade(), { state: "unchanged", reason: null });
+});
+
+test("the hook of 0.24.0, in either language, is ours: an upgrade replaces it and doesn't take it for one the user changed (cli.md §5.45.3)", async (context) => {
+  const { root, target } = await gitBrain(context);
+  const hook = join(target, ".git", "hooks", "pre-commit");
+  await mkdir(join(hook, ".."), { recursive: true });
+  for (const language of ["en", "es"]) {
+    await writeFile(hook, (await readFile(join(import.meta.dirname, "fixtures", "earlier-hooks", `0.24.0-${language}`), "utf8")).replaceAll("\r\n", "\n"));
+    const run = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
+    assert.deepEqual(run.json.data.secret_scan, { state: "updated", reason: null }, language);
+    assert.equal(await readFile(hook, "utf8"), SECRET_SCAN_HOOK);
+  }
+});
+
 test("upgrade outside Git and init with Git report the hook's state (cli.md §5.1 step 6a)", async (context) => {
   const root = await scratch(context);
   const plain = join(root, "plain");

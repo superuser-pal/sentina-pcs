@@ -21,7 +21,7 @@ With the brain's Notion token in use (§5.57), the program writes the properties
 | The item | What the program does |
 |---|---|
 | `update` | reads the page, then writes its fields as below |
-| `update` with `body` or `sections` | writes its properties only, as `sync render` holds a body (`--plan`'s `WORDING_PENDING`): Refresh asked is left out with the body, and `@content` and `@git_body` aren't recorded. The body waits (`waiting: "body"`) |
+| `update` with `body`, `sections` or `opening` | writes its properties only, as `sync render` holds a body (`--plan`'s `WORDING_PENDING`): Refresh asked is left out with the body, and `@content`, `@git_body` and `@row_text` aren't recorded. The body waits (`waiting: "body"`) |
 | `create` with no `body`, `sections` or `template` | looks for its page by Brain ID first, then creates it (below) |
 | `create` with a `body`, `sections` or `template` | the week's new row in the weekly job: made with its body (below). Any other: nothing; the whole item waits (`waiting: "page"`): the page is made with its body or its template in one go, by the agent |
 | `trash` | nothing; it waits (`waiting: "trash"`): moving a page to the trash is asked in the session (§5.14.4, `--unpublish-drafts`) |

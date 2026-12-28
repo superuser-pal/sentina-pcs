@@ -15,6 +15,7 @@ One script per system, `install-macos.sh` (the Bash 3.2 of macOS) and `install-w
 | The advisories read and accepted (§7) | `scripts/install/accepted.tsv` |
 | The two texts to paste, for a new brain and for one already on GitHub | `scripts/install/prompt-en.txt` and `prompt-es.txt`, one body for both, and `prompt-kinds.json`, the words in which they differ; `build-installer.mjs prompt` prints them with their commands |
 | The places macOS protects | `src/lib/drop-folder.ts`, the list `brain status` uses |
+| What counts as a call of the check for keys (§6.2) | `SCAN_CALL` in `src/lib/scan-call.ts` |
 | The files a system leaves in a folder, which don't count as content | `LEFT_BY_SYSTEMS` in `scripts/build-installer.mjs` |
 
 `brain`'s own pin is the one that isn't in the file, since a package's hash can't be known before it is published. The build takes it from the published version, after checking the file against the hash npm gives.
@@ -96,6 +97,13 @@ A person's second computer has no brain, no tools and no Git name. They make an 
 
 Run again on a brain that is there, it does steps 4 and 5 only. So the same text also repairs a copy the person cloned by hand.
 
+### 6.2 The check for keys, in every brain it calls ready
+
+**No brain is called ready before its commits are checked for keys.** The last look, for both texts, is at the `pre-commit` hook Git uses for that folder (`git rev-parse --git-path hooks/pre-commit`, so a folder of hooks set in Git's settings and a brain inside a larger repository count too). The check is on when the file is there, Git would run it, and one of its lines calls `brain secrets scan`, in our hook or in one of the user's own. **A line calls it** when no `#` stands before the call on that line and it doesn't come right after a quote: one that is commented out, or a message that names the scan, isn't a check. The rule is one pattern, `SCAN_CALL` in `src/lib/scan-call.ts`: `brain status` reads it for `key_scan` ([setup.md](setup.md) §5), and the build puts it in both scripts (§1).
+
+- **The first text on a brain that is already there** leaves it as it is when the check is on. When it isn't (a brain cloned or copied by hand), it does §6.1's step 5, `brain upgrade`, which installs the hook.
+- **Still not on after that** (the user's own hook without the line, or a folder that isn't in Git): the run ends with exit 1, and the message says that the brain is there and what is missing. The agent reads the reason and the line to add from `brain upgrade`, and adds it only after a yes.
+
 ## 7. The pins, and who keeps them current
 
 - **The packages `brain` uses:** `npm pack` puts a copy of `package-lock.json` in the package as `npm-shrinkwrap.json` and deletes it afterwards. It refuses to pack when one of them has no version, address or hash.
@@ -122,6 +130,8 @@ An installed copy moves to another version **by the script, not by `npm install 
 
 `latest` as the version means the latest, the same as none.
 
+**A version from before the scripts** (below 0.25.0) has no script to download. Going back to one, after an undone upgrade (cli/upgrade.md §5.15), is done by the installed copy of the script itself: `npm pack` fetches that version of the package `ultimate-brain`, checked against the hash npm gives, and `npm install` its packages, into the same `cli/`. The other tools stay. Its stamp isn't the pinned one, so the next run of any script installs that script's version again; that, or `--update`, is the way forward, since those versions' own messages give npm's line.
+
 **One line, in one place:** `src/lib/install-line.ts` writes it, and everything else asks for it. `brain status` gives it as `product.install`, with `<version>` to fill in; the skills and the brain's rules name that field. With no `brain` at all, the rules give the launcher's path and then the guide's address, where the text of §6.1 is. The check for keys, whose hook can't ask, says `say 'upgrade my brain' to your agent`.
 
 **The messages say it.** Where a message of `brain` gives the line `npm install -g ultimate-brain@<version>` as the fix (cli/status.md `version_check`, cli/pinned-skills.md), a copy that was started by our launcher gives this instead. The shell fills in the folder, so no message holds the computer's own path; `latest` gives no version:
@@ -129,14 +139,22 @@ An installed copy moves to another version **by the script, not by `npm install 
 - `/bin/bash "$HOME/Library/Application Support/<name>/install.sh" --update <version>`
 - `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\<name>\install.ps1" -Update -Version <version>`
 
-One message keeps npm's line: the 0.16.x one of `src/text/upgrade.ts`, since no script has that version.
+One message keeps npm's line: the 0.16.x one of `src/text/upgrade.ts`, since that version is needed once, beside this copy.
+
+**Beside a run that is under way, an update changes nothing** (0.25.0): it stops with exit 6 (§2) before it downloads anything, and a move to an older version takes its turn before it empties `downloads`, where the other run keeps what it fetched.
 
 ## 9. Uninstalling
 
 It takes out the PATH line or entry, then the names of §4, and the folder itself when nothing else is in it. A `.zprofile` or `.zshrc` that the script made and that is empty afterwards goes too. No brain is touched. The message names what stays outside: the folder of `gh`'s state (`~/.local/state/gh`, `%LOCALAPPDATA%\GitHub CLI`), and the lines of a GitHub sign-in in Git's settings that point to our `gh`, with the command that removes them. A tool that came by the other route (§5) stays.
 
+**The GitHub sign-in stays too.** `gh` keeps it in the computer's password store, and the user may need it for something else, so the script signs nobody out. Afterwards our `gh` is gone, so the user's pages give `gh auth logout --hostname github.com` before this step, and name the sign-in with what is left.
+
+**The scheduled work goes too, when it is ours:** an entry of launchd (`~/Library/LaunchAgents/*.plist`) or of Task Scheduler's root folder whose command starts the `brain` in our `bin`. It would run a program that is gone every 15 minutes. It is stopped and removed, and the message says that this computer no longer does it. An entry that starts another copy of `brain`, or any other program, is left alone. The brain's own setting stays, since it is for all its computers.
+
+**The two shell files keep every other byte,** also when one holds bytes that aren't text.
+
 ## 10. How it is proven
 
 - **`tests/installer*.test.mjs`** run the real macOS script with small stand-ins for the tools, and check the pins, the texts and the prompt.
-- **`scripts/try-installer.mjs`** packs the checkout and installs it for real, from the vendors' addresses, into new home folders. On macOS a sandbox hides Apple's tools, Homebrew and `/usr/local`, and refuses any write in the real home. CI's `installer` job runs it on macOS and Windows, on Intel or x64 and on Arm: on every push to `main`, and on a PR that changes a file `scripts/installer-needed.mjs` lists. On Windows it runs only in CI, since it changes the account's PATH.
+- **`scripts/try-installer.mjs`** packs the checkout and installs it for real, from the vendors' addresses, into new home folders. On macOS a sandbox hides Apple's tools (every Xcode the computer has, by its real name too), Homebrew and `/usr/local`, and refuses any write in the real home. The trial stops when `xcode-select -p` still finds Apple's tools in there. It also opens a new terminal with Apple's tools in view, on a Mac that has them: `brain` is found, and `git` stays Apple's. CI's `installer` job runs it on macOS and Windows, on Intel or x64 and on Arm: on every push to `main`, and on a PR that changes a file `scripts/installer-needed.mjs` lists. On Windows it runs only in CI, since it changes the account's PATH.
 - **Not tried** until the candidate's run (CC-738): everything in setup.md §19.2's "Not proven yet" that needs an app, the routes of §5 on a real computer, and §6.1 with the real GitHub: the sign-in from inside an app, the private copy and its first save.

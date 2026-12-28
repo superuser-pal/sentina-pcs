@@ -3505,6 +3505,89 @@
           ]
         }
       ]
+    },
+    {
+      "key": "spaces",
+      "labels": {
+        "en": "Spaces",
+        "es": "Espacios"
+      },
+      "module": "core",
+      "optional": true,
+      "snapshot": false,
+      "properties": [
+        {
+          "key": "name",
+          "labels": {
+            "en": "Name",
+            "es": "Nombre"
+          },
+          "type": "title",
+          "owner": "you",
+          "writers": [
+            "you"
+          ]
+        },
+        {
+          "key": "section",
+          "labels": {
+            "en": "Section",
+            "es": "Sección"
+          },
+          "type": "select",
+          "options": [
+            {
+              "key": "work",
+              "labels": {
+                "en": "Work",
+                "es": "Trabajo"
+              }
+            },
+            {
+              "key": "brain",
+              "labels": {
+                "en": "Brain",
+                "es": "Cerebro"
+              }
+            },
+            {
+              "key": "my_pages",
+              "labels": {
+                "en": "My pages",
+                "es": "Mis páginas"
+              }
+            }
+          ],
+          "owner": "you",
+          "writers": [
+            "you"
+          ]
+        },
+        {
+          "key": "order",
+          "labels": {
+            "en": "Order",
+            "es": "Orden"
+          },
+          "type": "number",
+          "owner": "you",
+          "writers": [
+            "you"
+          ]
+        },
+        {
+          "key": "hidden",
+          "labels": {
+            "en": "Hidden",
+            "es": "Oculto"
+          },
+          "type": "checkbox",
+          "owner": "you",
+          "writers": [
+            "you"
+          ]
+        }
+      ]
     }
   ],
   "pages": [
@@ -3633,6 +3716,14 @@
             "en": "Meetings",
             "es": "Reuniones"
           }
+        },
+        {
+          "key": "menu",
+          "labels": {
+            "en": "Menu",
+            "es": "Menú"
+          },
+          "optional": true
         }
       ],
       "sections": [
@@ -3732,6 +3823,14 @@
             "en": "For the brain",
             "es": "Para el cerebro"
           }
+        },
+        {
+          "key": "menu",
+          "labels": {
+            "en": "Menu",
+            "es": "Menú"
+          },
+          "optional": true
         }
       ],
       "sections": []
@@ -3798,6 +3897,14 @@
             "en": "Ingested",
             "es": "Procesadas"
           }
+        },
+        {
+          "key": "menu",
+          "labels": {
+            "en": "Menu",
+            "es": "Menú"
+          },
+          "optional": true
         }
       ],
       "sections": []
@@ -3864,6 +3971,14 @@
             "en": "Done",
             "es": "Completados"
           }
+        },
+        {
+          "key": "menu",
+          "labels": {
+            "en": "Menu",
+            "es": "Menú"
+          },
+          "optional": true
         }
       ],
       "sections": []
@@ -3932,6 +4047,14 @@
             "en": "Projects by goal",
             "es": "Proyectos por objetivo"
           }
+        },
+        {
+          "key": "menu",
+          "labels": {
+            "en": "Menu",
+            "es": "Menú"
+          },
+          "optional": true
         }
       ],
       "sections": []
@@ -4025,6 +4148,14 @@
             "es": "Organizaciones"
           },
           "module": "orgs"
+        },
+        {
+          "key": "menu",
+          "labels": {
+            "en": "Menu",
+            "es": "Menú"
+          },
+          "optional": true
         }
       ],
       "sections": []
@@ -4105,6 +4236,14 @@
             "es": "Tareas"
           },
           "module": "tasks"
+        },
+        {
+          "key": "menu",
+          "labels": {
+            "en": "Menu",
+            "es": "Menú"
+          },
+          "optional": true
         }
       ],
       "sections": []
@@ -4185,6 +4324,14 @@
             "es": "Organizaciones"
           },
           "module": "orgs"
+        },
+        {
+          "key": "menu",
+          "labels": {
+            "en": "Menu",
+            "es": "Menú"
+          },
+          "optional": true
         }
       ],
       "sections": []

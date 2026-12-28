@@ -6,7 +6,12 @@ export const AREAS = [
   { name: "notion", task: "CC-622", paths: ["notion/", "docs/notion-space-design.md"] },
   { name: "skills", task: "CC-616", paths: ["brain/", ".agents/skills/", "skills-provenance/"] },
   { name: "readme", task: "CC-615", paths: ["README.md"] },
-  { name: "tests", task: "the task of the file each one tests", paths: ["tests/"] },
+  { name: "tests", task: "the task of the file each one tests", paths: ["tests/"], tasks: [
+    { task: "CC-621", paths: ["tests/factory-starter.test.ts", "tests/guides-0-20-0.test.ts", "tests/guides-0-25-0.test.ts", "tests/repo-kit.test.ts"] },
+    { task: "CC-622", paths: ["tests/notion-brain-assistant-es.test.ts", "tests/notion-brain-assistant-name.test.ts", "tests/notion-es-template.test.ts", "tests/notion-migration-0033.test.ts"] },
+    { task: "CC-616", paths: ["tests/guides-es.test.ts", "tests/setup-spanish.test.ts", "tests/setup-steps.test.ts", "tests/setup-told.test.ts"] },
+    { task: "CC-620", paths: ["tests/"] },
+  ] },
   { name: "record", task: "none", paths: ["decisions/", "build/", "synthesis/", "reviews/", "sources/", "CHANGELOG.md"] },
 ];
 
@@ -46,6 +51,7 @@ export const STAYS = [
   { id: "old-product", text: /OLD_PRODUCT = staysEnglish\("Ultimate Brain"\)/g, reason: "the old name, for the two texts that still meet it: the top page of a space that kept its title, and a report's title in a skill of before 0.25.0", readBy: ["src/lib/product-name.ts"] },
   { id: "old-block", text: /"## Ultimate Brain"/g, files: ["eval/memory-0.12/make-brain.mjs"], reason: "the block that 0.12 wrote in a linked repo, which the skills still have to accept" },
   { id: "move-test", files: ["scripts/package-move.mjs"], reason: "the test of the move from the old package: it installs both, and keeps a line a user wrote with the old name" },
+  { id: "before-the-scripts", text: /BEFORE_THE_SCRIPTS = \{ first: "0\.25\.0", name: "ultimate-brain"|the package `ultimate-brain`, checked/g, files: ["scripts/build-installer.mjs", "spec/install.md"], reason: "the package the install script takes a version before 0.25.0 from (spec/install.md §8)" },
   { id: "move-lines", text: /npm uninstall -g ultimate-brain(?=\s+npm install -g)/g, files: ["docs/setup.md"], from: "CC-621", reason: "the first of the lines that move an installed product: it takes the old package out" },
   { id: "last-old-version", files: ["scripts/old-package/"], reason: "the last version of the old package, which says where to go" },
   { id: "formerly", text: /(?:formerly|antes) Ultimate Brain/g, files: ["docs/setup.md"], from: "CC-621", reason: "said once, for a person who already has a brain" },

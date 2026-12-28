@@ -59,6 +59,7 @@ export interface PlanData {
   budget: { minutes: number; max_judged: number };
   input_hash: string;
   quiet: boolean;
+  failure_alone?: true;
   skill_refusals?: SkillRefusal[];
   additions?: Additions;
   not_read?: NotRead[];
@@ -380,13 +381,14 @@ export function computePlan(input: PlanInput): PlanData {
   const toRewrite = report !== undefined && restsOnLaterExclusion(report, viewDependencies(notes, input.exists ?? (() => true)), contextFor(notes, input.loaded));
   const firstReview = window.first && thisWeek === undefined;
   const quiet = live && !toRewrite && !firstReview && (nothing || unchanged);
+  const failureAlone = !live && !toRewrite && nothing;
 
   return {
     week, as_of: formatTimestamp(now), local_date: local, notion: snapshot.notion,
     window: { from: window.from, to: window.to, first: window.first, days: window.days },
     report: thisWeek === undefined ? null : { id: thisWeek.report, path: thisWeek.path },
     changes, inputs, findings, skipped_signals: result.skipped_signals, task_analysis, clusters, clusters_left, corrections,
-    pending, week_state, earlier_open, budget: { minutes: settings.minutes, max_judged: settings.max_judged }, input_hash, quiet,
+    pending, week_state, earlier_open, budget: { minutes: settings.minutes, max_judged: settings.max_judged }, input_hash, quiet, ...(failureAlone ? { failure_alone: true as const } : {}),
     source: cleanupSource(now), cleanup, cleanup_auto: cleanupSettings.auto !== "off", done, carry, unmatched, additions, ...not_read,
   };
 }

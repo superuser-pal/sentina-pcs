@@ -21,8 +21,11 @@ const family = windows ? "windows" : "macos";
 const system = `${family}-${process.arch}`;
 const { name } = productNames();
 const TOOLS = ["node", "git", "gh", windows ? "python" : "python3", "markitdown", "brain"];
-const HIDDEN_ON_A_MAC = ["/Library/Developer", "/Applications/Xcode.app", "/opt/homebrew", "/usr/local", "/private/var/db/xcode_select_link"];
+const OTHER_TOOLS_ON_A_MAC = ["/opt/homebrew", "/usr/local"];
+const APPLE_TOOLS = ["/Library/Developer", "/private/var/db/xcode_select_link", "/private/var/select/developer_dir"];
 const CHANGES_ON_EACH_RUN = /(?:^|[\\/])(?:install\.log|progress)$/;
+
+const OLDER = "0.24.0";
 
 const said = [];
 const say = (line) => { said.push(line); process.stdout.write(`${line}\n`); };
@@ -58,15 +61,26 @@ function world(work, label) {
   return { home, folder: realpathSync(folder), root: join(local, name), env };
 }
 
-function without(work) {
-  const quoted = (path) => `(subpath ${JSON.stringify(path)})`;
-  return `(version 1)(allow default)(deny file-read* ${HIDDEN_ON_A_MAC.map(quoted).join("")})(deny file-write* ${quoted(realpathSync(homedir()))})(allow file-write* ${quoted(work)})`;
+export function xcodesIn(applications, selected = "") {
+  const apps = readdirSync(applications).filter((entry) => /^Xcode.*\.app$/.test(entry)).map((entry) => join(applications, entry));
+  return [...new Set([...apps, ...(selected === "" ? [] : [selected])].flatMap((path) => [path, existsSync(path) ? realpathSync(path) : path]))];
 }
+
+export function hiding(paths, work) {
+  const quoted = (path) => `(subpath ${JSON.stringify(path)})`;
+  return `(version 1)(allow default)(deny file-read* ${paths.map(quoted).join("")})(deny file-write* ${quoted(realpathSync(homedir()))})(allow file-write* ${quoted(work)})`;
+}
+
+const withAppleTools = (work) => hiding(OTHER_TOOLS_ON_A_MAC, work);
+const selectedXcode = () => spawnSync("/usr/bin/xcode-select", ["-p"], { encoding: "utf8" }).stdout.trim();
+const withoutAppleTools = (work) => hiding([...OTHER_TOOLS_ON_A_MAC, ...APPLE_TOOLS, ...xcodesIn("/Applications", selectedXcode())], work);
+const sandboxed = (profile, env, ...command) => spawnSync("/usr/bin/sandbox-exec", ["-p", profile, ...command], { env, encoding: "utf8" });
+const appleToolsIn = (profile, env) => sandboxed(profile, env, "/usr/bin/xcode-select", "-p");
 
 const powershell = (...args) => [join(process.env.SystemRoot ?? "", "System32\\WindowsPowerShell\\v1.0\\powershell.exe"), ["-NoProfile", "-ExecutionPolicy", "Bypass", ...args]];
 
 function run({ env, folder }, work, script, args, { until } = {}) {
-  const [program, given] = windows ? powershell("-File", script, ...args) : ["/usr/bin/sandbox-exec", ["-p", without(work), "/bin/bash", script, ...args]];
+  const [program, given] = windows ? powershell("-File", script, ...args) : ["/usr/bin/sandbox-exec", ["-p", withoutAppleTools(work), "/bin/bash", script, ...args]];
   const started = performance.now();
   return new Promise((done) => {
     const child = spawn(program, given, { cwd: folder, env, stdio: ["ignore", "pipe", "pipe"], detached: !windows });
@@ -132,6 +146,10 @@ export async function tryInstaller({ files }) {
 
     const first = world(work, "a clean account");
     const real = write("real", {});
+    if (!windows) {
+      const hidden = appleToolsIn(withoutAppleTools(work), first.env);
+      assert.notEqual(hidden.status, 0, `Apple's tools are hidden from the trial, and it still finds them: ${hidden.stdout}`);
+    }
     const whole = await run(first, work, real, flags(first.folder, "en"));
     assert.equal(whole.status, 0, `${whole.output}\n${existsSync(join(first.root, "install.log")) ? readFileSync(join(first.root, "install.log"), "utf8").slice(-6000) : ""}`);
     assert.match(whole.output, /=== Show the user exactly this ===\r?\nYour brain is ready on this computer\.\r?\nOpen a new chat in this same folder and say hello\.\r?\n=== End ===/);
@@ -159,14 +177,20 @@ export async function tryInstaller({ files }) {
     say("Git's hook runs from our folder and stops a commit with a key");
 
     if (windows) {
-      assert.ok(userPath().endsWith(`${join(first.root, "bin")}`), "one entry, the last one");
+      assert.ok(userPath().replace(/;+$/, "").endsWith(join(first.root, "bin")), "one entry, the last one");
       const set = spawnSync(...powershell("-Command", `& '${launcher(first, "brain")}' config set settings.language '"es"' --brain '${first.folder}' --json`), { env: first.env, encoding: "utf8" });
       say(`brain config set settings.language '"es"' in PowerShell 5.1: exit ${set.status}, ${set.stdout.trim().split("\n")[0].slice(0, 200)}`);
       start(first, "git", ["checkout", "--quiet", "--", "."], first.folder);
     } else {
-      const shell = spawnSync("/usr/bin/sandbox-exec", ["-p", without(work), "/bin/zsh", "-lic", "command -v brain git; echo $PATH"], { env: first.env, encoding: "utf8" });
+      const newTerminal = (profile) => sandboxed(profile, first.env, "/bin/zsh", "-lic", "command -v brain git; echo $PATH");
+      const shell = newTerminal(withoutAppleTools(work));
       assert.match(shell.stdout, new RegExp(`${name}/bin/brain\\n.*${name}/bin/git\\n`), shell.stdout + shell.stderr);
       say("A new terminal finds brain and git by name, on a Mac without Apple's tools");
+      if (appleToolsIn(withAppleTools(work), first.env).status === 0) {
+        const theirs = newTerminal(withAppleTools(work));
+        assert.match(theirs.stdout, new RegExp(`${name}/bin/brain\\n/usr/bin/git\\n`), theirs.stdout + theirs.stderr);
+        say("On a Mac with Apple's tools it finds brain, and git stays Apple's");
+      } else say("Not tried: a Mac with Apple's tools, since this one has none");
     }
 
     const before = snapshot(first.root, first.folder);
@@ -176,6 +200,28 @@ export async function tryInstaller({ files }) {
     const changed = differences(before, snapshot(first.root, first.folder)).filter((path) => !path.endsWith(join("state", "language")));
     assert.deepEqual(changed.map((path) => relative(first.home, path)), [], "run twice, it changes nothing");
     say(`Run twice, it changes nothing: ${before.size} files are the same, in ${again.seconds.toFixed(1)} s`);
+
+    const hook = join(first.folder, ".git", "hooks", "pre-commit");
+    const ours = readFileSync(hook, "utf8");
+    rmSync(hook);
+    const repaired = await run(first, work, real, flags(first.folder, "en"));
+    assert.equal(repaired.status, 0, repaired.output);
+    assert.equal(readFileSync(hook, "utf8"), ours);
+    writeFileSync(hook, "#!/bin/sh\necho mine\n");
+    const unscanned = await run(first, work, real, flags(first.folder, "en"));
+    assert.equal(unscanned.status, 1, unscanned.output);
+    assert.match(unscanned.output, /it isn't ready yet: the check that keeps secret keys out of it isn't on in this folder/);
+    writeFileSync(hook, ours);
+    say("A brain without its check for keys gets it from the same text, and one whose own hook lacks it is not called ready");
+
+    const older = await run(first, work, join(first.root, windows ? "install.ps1" : "install.sh"), windows ? ["-Update", "-Version", OLDER] : ["--update", OLDER]);
+    assert.equal(older.status, 0, older.output);
+    assert.equal(start(first, "brain", ["--version"], first.home).stdout.trim(), OLDER);
+    assert.equal(readFileSync(join(first.root, "state", "brain"), "utf8"), OLDER);
+    const forward = await run(first, work, real, flags(first.folder, "en"));
+    assert.equal(forward.status, 0, forward.output);
+    assert.equal(start(first, "brain", ["--version"], first.home).stdout.trim(), version);
+    say(`Going back to ${OLDER} takes it from npm in ${older.seconds.toFixed(1)} s, and the same text comes forward again`);
 
     const full = join(first.home, "Full");
     mkdirSync(full);
@@ -215,15 +261,27 @@ export async function tryInstaller({ files }) {
       say("A folder in Documents gets a question and nothing else");
     }
 
+    const tasks = windows ? [["try-installer-ours", launcher(first, "brain")], ["try-installer-other", "C:\\Other\\brain.cmd"]] : [];
+    for (const [task, program] of tasks) {
+      const made = spawnSync(...powershell("-Command", `$action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/d /s /c "set "PATH=C:\\x" && "${program}" "run-due""'; Register-ScheduledTask -TaskName '${task}' -Action $action -Trigger (New-ScheduledTaskTrigger -Once -At '2100-01-01') -ErrorAction Stop | Out-Null`), { encoding: "utf8" });
+      assert.equal(made.status, 0, made.stderr);
+    }
+
     for (const { env, folder, root, home } of [first, second, third]) {
       const kept = snapshot(folder);
       const removed = await run({ env, folder }, work, join(root, windows ? "install.ps1" : "install.sh"), windows ? ["-Uninstall"] : ["--uninstall"]);
       assert.equal(removed.status, 0, removed.output);
       assert.ok(!existsSync(root), `${root} is gone`);
+      if (windows) assert.equal(/no longer does your brain's scheduled work/.test(removed.output), root === first.root, removed.output);
       assert.deepEqual(differences(kept, snapshot(folder)), []);
       for (const file of [".zprofile", ".zshrc"]) assert.ok(!existsSync(join(home, file)), file);
     }
-    if (windows) assert.equal(userPath(), pathBefore);
+    if (windows) {
+      assert.equal(userPath(), pathBefore);
+      const left = spawnSync(...powershell("-Command", "(Get-ScheduledTask -TaskPath '\\' -TaskName 'try-installer-*').TaskName; Unregister-ScheduledTask -TaskPath '\\' -TaskName 'try-installer-other' -Confirm:$false"), { encoding: "utf8" });
+      assert.equal(left.stdout.trim(), "try-installer-other", left.stderr);
+      say("Uninstalling removes the scheduled entry that starts our brain, and leaves another one");
+    }
     say("Uninstalling leaves the brain, and nothing of ours in the PATH");
     return said;
   } finally { rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 }); }

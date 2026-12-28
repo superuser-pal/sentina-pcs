@@ -244,26 +244,47 @@ function Install-MarkItDown {
   Complete-Piece 'markitdown' $wanted
 }
 
-function Install-Brain {
-  Write-Step 6 "brain $((Get-Pin 'brain').version): $(Get-Text 'tool_download')"
-  $got = Get-Download 'brain'
-  if ($got -ne 'fine') { Stop-Failed 'brain' $got }
-  Remove-Stamp 'brain'
-  if (-not (Expand-Download 'brain' 'cli' 1)) { Stop-Failed 'brain' 'why_disk' }
+function Invoke-Npm([string]$folder, [string[]]$with) {
   $node = Get-Program 'node'
   $npm = Join-Path (Split-Path -Parent $node) 'node_modules\npm\bin\npm-cli.js'
   $settings = Join-Path $Downloads 'npmrc'
   [IO.File]::WriteAllText($settings, '')
   $env:npm_config_userconfig = $settings
-  Push-Location -LiteralPath (Join-Path $Root 'cli.new')
-  $code = Invoke-Logged $node @($npm, 'ci', '--omit=dev', '--ignore-scripts', '--cache', (Join-Path $Downloads 'npm'), '--no-audit', '--no-fund', '--no-update-notifier')
+  Push-Location -LiteralPath $folder
+  Invoke-Logged $node (@($npm) + $with + @('--cache', (Join-Path $Downloads 'npm'), '--no-audit', '--no-fund', '--no-update-notifier'))
   Pop-Location
-  if ($code -ne 0) {
+}
+
+function Complete-Brain([string]$verb, [string]$stamp) {
+  Remove-Stamp 'brain'
+  if (-not (Expand-Download 'brain' 'cli' 1)) { Stop-Failed 'brain' 'why_disk' }
+  if ((Invoke-Npm (Join-Path $Root 'cli.new') @($verb, '--omit=dev', '--ignore-scripts')) -ne 0) {
     $why = if ($script:Said -match 'EINTEGRITY') { 'why_hash' } else { 'why_packages' }
     Stop-Failed 'brain' $why
   }
   if (-not (Set-InPlace 'cli')) { Stop-Failed 'brain' 'why_disk' }
-  Complete-Piece 'brain' (Get-WantedStamp 'brain')
+  Complete-Piece 'brain' $stamp
+}
+
+function Install-Brain {
+  Write-Step 6 "brain $((Get-Pin 'brain').version): $(Get-Text 'tool_download')"
+  $got = Get-Download 'brain'
+  if ($got -ne 'fine') { Stop-Failed 'brain' $got }
+  Complete-Brain 'ci' (Get-WantedStamp 'brain')
+}
+
+function Install-OlderBrain {
+  New-Item -ItemType Directory -Force -Path $State | Out-Null
+  Enter-Turn
+  Remove-Folder $Downloads | Out-Null
+  New-Item -ItemType Directory -Force -Path $Downloads | Out-Null
+  [IO.File]::WriteAllText($Log, '')
+  if ((Invoke-Npm $Downloads @('pack', "$(($Data['before'] -split "`t")[1])@$Version")) -ne 0) { Stop-Failed 'brain' 'why_download' }
+  $packed = @(Get-ChildItem -LiteralPath $Downloads -Filter '*.tgz')[0]
+  if (-not (Move-Entry $packed.FullName (Join-Path $Downloads 'brain'))) { Stop-Failed 'brain' 'why_disk' }
+  Complete-Brain 'install' $Version
+  Remove-Folder $Downloads | Out-Null
+  Write-ForUser @(Get-Text 'older' @{ version = $Version })
 }
 
 function Use-Fallback([string]$tool) {
@@ -318,7 +339,9 @@ function Set-UserPath([string]$text) {
 function Add-PathEntry {
   $current = Get-UserPath
   if (($current -split ';') -contains $Bin) { return }
-  Set-UserPath $(if ($current) { "$($current.TrimEnd(';'));$Bin" } else { $Bin })
+  $entries = $current.TrimEnd(';')
+  $end = $current.Substring($entries.Length)
+  Set-UserPath $(if ($current) { "$entries;$Bin$end" } else { $Bin })
   Get-Text 'path_added' @{ files = 'PATH' }
 }
 
@@ -326,6 +349,23 @@ function Remove-PathEntry {
   $current = Get-UserPath
   if (($current -split ';') -notcontains $Bin) { return }
   Set-UserPath (($current -split ';' | Where-Object { $_ -ne $Bin }) -join ';')
+}
+
+function Remove-Schedule {
+  $ours = "`"$(Join-Path $Bin 'brain.cmd')`"".ToLowerInvariant()
+  $found = $false
+  foreach ($task in @(Get-ScheduledTask -TaskPath '\' -ErrorAction SilentlyContinue)) {
+    if (-not @($task.Actions | Where-Object { "$($_.Arguments)".ToLowerInvariant().Contains($ours) }).Count) { continue }
+    try {
+      Stop-ScheduledTask -TaskPath '\' -TaskName $task.TaskName -ErrorAction SilentlyContinue
+      Unregister-ScheduledTask -TaskPath '\' -TaskName $task.TaskName -Confirm:$false -ErrorAction Stop
+      $found = $true
+    } catch { Write-Log "$_"; continue }
+    $tasks = Join-Path $Root 'tasks'
+    Remove-Item -LiteralPath (Join-Path $tasks "$($task.TaskName).xml") -Force -ErrorAction SilentlyContinue
+    if ((Test-Path -LiteralPath $tasks) -and @(Get-ChildItem -LiteralPath $tasks -Force).Count -eq 0) { Remove-Item -LiteralPath $tasks -Force }
+  }
+  $found
 }
 
 function Get-Names([string]$folder) {
@@ -449,6 +489,18 @@ function Update-Copy {
   exit 1
 }
 
+function Test-Scanned([string]$folder) {
+  if ((Invoke-Git $folder @('rev-parse', '--git-path', 'hooks/pre-commit')) -ne 0) { return $false }
+  $hook = [IO.Path]::Combine($folder, "$(@($script:Said)[0])")
+  (Test-Path -LiteralPath $hook) -and [regex]::IsMatch([IO.File]::ReadAllText($hook), "(?m)$($Data['scan'])")
+}
+
+function Stop-NotScanned {
+  Write-ForUser @(Get-Text 'unscanned')
+  Write-ForAgent "run & `"$(Join-Path $Bin 'brain.cmd')`" upgrade --brain `"$Brain`" and read what it says about the secret scan. Tell the user why it isn't on, and add the line it gives to their own hook only after a yes. If it says nothing about it, the folder isn't in Git: tell the user, and ask before you run git init. When it is on, run: $(Get-Again $Asked)"
+  exit 1
+}
+
 function New-Brain {
   $staging = Join-Path $Brain '.brain-setup'
   $made = Join-Path $staging 'brain'
@@ -483,7 +535,8 @@ function New-Brain {
     }
     if (-not (Remove-Folder $staging)) { Stop-CheckFailed 'check_brain' }
   }
-  if ($From) { Update-Copy }
+  if ($From -or -not (Test-Scanned $Brain)) { Update-Copy }
+  if (-not (Test-Scanned $Brain)) { Stop-NotScanned }
   if ((Invoke-Brain @('status', '--brain', $Brain, '--json')) -ne 0 -or -not ($script:Said -match '"ok": *true')) { Stop-CheckFailed 'check_brain' }
 }
 
@@ -533,7 +586,14 @@ function Install-All {
 }
 
 function Update-All {
+  if ($Version -and $Version -ne 'latest') {
+    if ($Version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { [Console]::Error.WriteLine($Usage); exit 2 }
+    if ([version]($Version -split '-')[0] -lt [version]($Data['before'] -split "`t")[0]) { Install-OlderBrain; return }
+  }
   $address = if ($Version -and $Version -ne 'latest') { "$($Data['address'])/download/v$Version/install-windows.ps1" } else { "$($Data['address'])/latest/download/install-windows.ps1" }
+  New-Item -ItemType Directory -Force -Path $State | Out-Null
+  Enter-Turn
+  $script:Turn.Close()
   $folder = Join-Path $env:TEMP ([Guid]::NewGuid())
   New-Item -ItemType Directory -Path $folder | Out-Null
   $file = Join-Path $folder 'install-windows.ps1'
@@ -556,13 +616,14 @@ function Uninstall-All {
   }
   $ghFolder = Join-Path $env:LOCALAPPDATA 'GitHub CLI'
   $ghLeft = if (Test-Path -LiteralPath $ghFolder) { Get-Text 'left_gh' @{ folder = $ghFolder } } else { '' }
+  $schedule = if (Remove-Schedule) { Get-Text 'uninstalled_schedule' } else { '' }
   Remove-PathEntry
   foreach ($piece in 'node', 'git', 'gh', 'python', 'markitdown', 'cli') { Remove-Folder (Join-Path $Root $piece) | Out-Null; Remove-Folder (Join-Path $Root "$piece.new") | Out-Null }
   foreach ($folder in $Bin, $Downloads, (Join-Path $Root 'check'), $State) { Remove-Folder $folder | Out-Null }
   Remove-Item -LiteralPath (Join-Path $Root 'install.ps1'), $Log -Force -ErrorAction SilentlyContinue
   if (@(Get-ChildItem -LiteralPath $Root -Force).Count -eq 0) { Remove-Item -LiteralPath $Root -Force }
   $signInLeft = if ($signIn.Count -gt 0) { Get-Text 'left_sign_in' @{ command = ($signIn -join '; ') } } else { '' }
-  Write-ForUser @((Get-Text 'uninstalled'), $ghLeft, $signInLeft)
+  Write-ForUser @((Get-Text 'uninstalled'), $schedule, $ghLeft, $signInLeft)
 }
 
 if (-not $Language) { $Language = 'en'; if ((Get-Content -LiteralPath (Join-Path $State 'language') -ErrorAction SilentlyContinue) -eq 'es') { $Language = 'es' } }
@@ -580,7 +641,8 @@ $System = if ($chip -match 'ARM64' -or "$([Environment]::GetEnvironmentVariable(
 if ($Brain) {
   $Brain = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Brain).TrimEnd('\')
   $Asked = "-Brain `"$Brain`" -Language $Language$(if ($From) { " -From $From" })"
-} else { $Asked = "-ToolsOnly -Language $Language" }
+} elseif ($Update) { $Asked = "-Update$(if ($Version) { " -Version $Version" }) -Language $Language" }
+else { $Asked = "-ToolsOnly -Language $Language" }
 
 if ($Update) { Update-All }
 elseif ($Uninstall) { Uninstall-All }

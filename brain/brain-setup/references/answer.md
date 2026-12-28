@@ -2,9 +2,11 @@
 
 Setup ends when an answer from their brain has gone into something they really do this week. Being shown an answer isn't that.
 
-**Coming back with an answer that wasn't used yet** (the latest `answer` line has `reason=answer-not-used`, or `setup.first_value.answer` is `pass` with no `answer` line): don't ask for a question. Ask, once in this chat: "Did you get to use the answer about <project>?" The project is in `setup.brought`'s notes; the question itself is recorded nowhere.
+**Coming back with an answer that wasn't used yet** (the latest `answer` line has `reason=answer-not-used` and no `asked=yes`, or `setup.first_value.answer` is `pass` with no `answer` line): don't ask for a question. Log `step=answer result=failed reason=answer-not-used cited=pass asked=yes`, commit, then ask: "Did you get to use the answer about <project>?" The project is in `setup.brought`'s notes; the question itself is recorded nowhere.
 - **Yes:** log it with `used=said` (part 4) and end.
 - **Not yet:** "Shall I write it for you now, as an email or a message?" A yes: ask what it is about, and go to part 2. A no: leave it there, and log nothing again.
+
+**With `asked=yes`,** never ask that again, in any chat: the next step is a new question, part 1. If they say by themselves that they used the answer, log it with `used=said` (part 4) and end.
 
 ## 1. The question
 

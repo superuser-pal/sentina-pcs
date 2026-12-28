@@ -312,7 +312,7 @@ Immutable snapshot of input. **Its body and the fields above `summary` in the ta
 | `keep` | the same, written before 0.6.0 (0045); read as `only_keep`. Never written again | as `only_keep` |
 | `area`, `projects` | the Area and Project(s) the user set on the Inbox row or meeting when it was taken in (0050). `area` changes later only through an applied `set_field`, which also moves the source's whole Documents (0092) | |
 | `summary` | string, aim for ≤200 chars: one line on what the source taught, written at creation; the Inbox Summary | |
-| `digest` | Markdown, written at creation by the ingest skill: the key points by section and the figures and dates as stated (0043). The Inbox row body (cli.md §5.14.4) | |
+| `digest` | Markdown, written at creation by the ingest skill: the key points by section and the values of the figures and dates as stated (0043; its language: language.md §7). The Inbox row body (cli.md §5.14.4) | |
 | `notion_text` | `digest` or `full`. Whether the Inbox row also shows the source's text (0043). **Retired in 0.6.0 (0049):** kept on sources written before, never written again; Keep as document replaces it | |
 | `notion_parts` | non-empty list of part ranges, each `"<n>"` or `"<n>-<m>"` (1-based, inclusive, `n < m`), ascending and not overlapping; absent = all parts. Only with `notion_text: full`. Parts are defined below | |
 | `notion_text_requested` | timestamp of the last request for the text (system; retired with `notion_text`) | |

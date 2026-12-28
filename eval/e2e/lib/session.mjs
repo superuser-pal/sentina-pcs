@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +16,26 @@ import { noteArrivals, TIMES_FILE } from "./first-reply.mjs";
 import { allowProgramPull, alone, PULL_ALONE } from "./program-pull.mjs";
 
 export const AS_PERSON_FILE = "as-person.json";
+export const FIRST_SESSION = "first";
+const SESSION_FILES = ["trace.jsonl", "session.json", "reply.md", "reply.codex.md", "stderr.txt", "notion-calls.log", "notion-replies.jsonl", AS_PERSON_FILE];
+
+export function setApart(dir) {
+  const first = join(dir, FIRST_SESSION);
+  mkdirSync(first, { recursive: true });
+  for (const name of SESSION_FILES) if (existsSync(join(dir, name))) renameSync(join(dir, name), join(first, name));
+  return first;
+}
+
+const added = (one, two) => Object.fromEntries([...new Set([...Object.keys(one ?? {}), ...Object.keys(two ?? {})])].map((key) => [key, typeof (two?.[key] ?? one?.[key]) === "number" ? (one?.[key] ?? 0) + (two?.[key] ?? 0) : two?.[key] ?? one?.[key]]));
+
+export function bothSessions(first, second) {
+  return {
+    ...second, ms: first.ms + second.ms, models: [...new Set([...(first.models ?? []), ...(second.models ?? [])])], usage: first.usage || second.usage ? added(first.usage, second.usage) : null,
+    warnings: [...first.warnings, ...second.warnings], private_text: [...first.private_text, ...second.private_text],
+    isolation: { ...second.isolation, problems: [...first.isolation.problems, ...second.isolation.problems] },
+    notion: { ...second.notion, guard: { ...added(first.notion.guard, second.notion.guard), refused: [...first.notion.guard.refused, ...second.notion.guard.refused] } },
+  };
+}
 const MCP_SERVER = resolve(fileURLToPath(new URL(".", import.meta.url)), "notion-mcp.mjs");
 
 export function mcpServer({ root, tokenFile, callsFile }) {

@@ -65,12 +65,11 @@ Each line that says what to install comes from one function. It takes the versio
 | Version | A copy installed with npm | A copy the install script made |
 |---|---|---|
 | 0.25.0 or later | `npm install -g {package}@<version>` | The script's own line, with `--update <version>` ([install.md](install.md) §8) |
-| Before 0.25.0 | `npm install -g ultimate-brain@<version>` | npm's line too, since no script has such a version |
+| Before 0.25.0 | `npm install -g ultimate-brain@<version>` | The script's own line too: it takes that version from npm by itself ([install.md](install.md) §8) |
 
-If the package that is installed now isn't the one in the line, the line that uninstalls it comes first, on its own line. The function is `installLine` in `src/lib/install-line.ts`, and `packageOf` in `src/lib/product-name.ts` says which package holds a version, its candidates included.
+If the package that npm installed isn't the one in the line, the line that uninstalls it comes first, on its own line. The script replaces its own copy, so it needs no such line. The function is `installLine` in `src/lib/install-line.ts`, and `packageOf` in `src/lib/product-name.ts` says which package holds a version, its candidates included.
 
-- **In a copy the install script made,** the offer to keep a brain's older skills is left out when they are from before 0.25.0, and `brain upgrade` is the one way on.
-- **For Notion migration 0027,** which only 0.16.x can apply, the message gives both ways: the lines to 0.16.x, and the lines back to the version that is running.
+- **For Notion migration 0027,** which only 0.16.x can apply, the message gives both ways: npm's lines to 0.16.x, whatever installed this copy, and the lines back to the version that is running.
 - **The range a brain needs** is named with the package that holds it: `need ultimate-brain >=0.24.0-0 <0.25.0`.
 
 `src/lib/skills-pin.ts` (SKILLS_INCOMPATIBLE), `src/lib/version-check.ts` and the texts in `src/text/` use this function. With only the name replaced, the line for going back would name a version that doesn't exist.
@@ -152,7 +151,8 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 - a place marked "changes" is in an area that is finished;
 - a file is in no area;
 - a file named as the reader of something that stays no longer holds it, for example after a replace-all;
-- something on the "stays" list is nowhere any more.
+- something on the "stays" list is nowhere any more;
+- a task the list names for the `tests` area has no row in `build/TASKS.md` or `build/HISTORY.md`. Where `build/TASKS.md` isn't there, as in CI's suites, this isn't checked, so `npm run guards` is what holds it.
 
 `node scripts/old-name.mjs list [area]` prints the places. The area is the first argument after `list`:
 
@@ -163,7 +163,7 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 | `notion` | `notion/`, `docs/notion-space-design.md` | CC-622 |
 | `skills` | `brain/`, `.agents/skills/`, `skills-provenance/` | CC-616 |
 | `readme` | `README.md` | CC-615 |
-| `tests` | `tests/`: each task changes the tests of its own files | the last of them |
+| `tests` | `tests/`: each task changes the tests of its own files, and `list` ends each line that changes with its task | the last of them |
 
 **The repositories' addresses stay** while `scripts/product-name.json` holds today's ones: a finished area may name them. The day a value changes, the same places fail.
 
