@@ -710,7 +710,7 @@ Written in CC-606. Built by CC-607 (the install), CC-608 (the state in `brain st
 - **The order is fixed** (0163 §5 to §8). A step that is already done is passed over, whichever version did it (§19.10).
 - **The user can stop after any step** and comes back with any message (0163 §4, §9). Each step saves and commits what it did before the next one begins.
 - **One yes for each thing that is written,** as today (§1): one for the map, one for the piles, one for each file's content (capture-and-review §7.3).
-- **Notion AI and meetings are not asked about** (0163 §10): step 1's two questions (§13) leave setup, and `minutes-prompt` and `brain-assistant` stop being steps. When and how the choice comes up is CC-612's.
+- **Notion AI and meetings are not asked about** (0163 §10): step 1's two questions (§13) leave setup, and `minutes-prompt` and `brain-assistant` stop being steps. The agent names Notion AI only when the user asks (0188 §16); what it says then is CC-736's.
 
 ### 19.2 Step 1: ready (0163 §3, §4)
 
