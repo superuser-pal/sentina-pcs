@@ -311,14 +311,14 @@ Downloads one file attached to a Notion page and gives its key. A scheduled run 
 1. **The saved token, when there is one** (`notionAccess`, §5.57.4): the program asks Notion for the block or the page itself. The address is new, no agent sees it, and nobody has to pass it on. A token Notion refuses is recorded as in every other read (§5.57.5).
 2. **Else `--from`,** a file with the reply in which the agent's own connection gave the address: in a scheduled run, the one the product saved in `<files>/notion/replies/` (§5.21.9). In a scheduled run it must be in the run's own folder, and in a session outside the brain, else `OUTSIDE_ROOT`. The program takes from it only the address of the file asked for. The agent never puts an address on a command line.
 
-**What the program opens.** Only an `https` address, with no user name and no port, on a host where Notion keeps files:
+**What the program opens.** Only an `https` address, with no user name and no port, at one of two places where Notion keeps files. The host and the bucket must be exactly these, never an ending or a part of the name:
 
-| Host | Path |
-|---|---|
-| `s3.<region>.amazonaws.com`, `s3.amazonaws.com` | begins with `/secure.notion-static.com/` or `/prod-files-secure/`, Notion's own stores |
-| `prod-files-secure.s3.<region>.amazonaws.com`, `prod-files-secure.s3.amazonaws.com` | any |
+| Host | Bucket | From |
+|---|---|---|
+| `s3.us-west-2.amazonaws.com` | `secure.notion-static.com`, the first part of the path | the example in Notion's documents |
+| `prod-files-secure.s3.us-west-2.amazonaws.com` | `prod-files-secure`, the first part of the host | community sources only: it was not found in Notion's documents (read on 2026-12-28) |
 
-The first form is the one Notion's documents show; the second is the store its answers name today, which they don't promise. A file that is only a link to another site (`external`) is never opened. A redirect is followed at most 3 times, and each new address passes the same test. The request holds no token, no cookie and nothing about the brain.
+The release candidate's live run checks that a real attachment's address is one of the two. A file kept anywhere else, another region included, answers `other-host` with the host's name, and its row waits. A file that is only a link to another site (`external`) is never opened. A redirect is followed at most 3 times, and each new address passes the same test. The request holds no token, no cookie and nothing about the brain.
 
 **The limits:** 50 MB, 20 seconds without a byte, 75 seconds for the download. A file cut short, by a limit or a failure, is deleted.
 

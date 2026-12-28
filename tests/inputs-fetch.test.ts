@@ -137,10 +137,11 @@ test("a token Notion refuses falls back on the saved reply (CC-743)", async (con
 
 test("only the hosts where Notion keeps files are opened, over https (CC-743)", () => {
   const opens = (address: string) => isNotionStore(new URL(address));
-  for (const address of [`${STORE}/a.docx${SIGNED}`, "https://prod-files-secure.s3.amazonaws.com/a", "https://s3.us-west-2.amazonaws.com/secure.notion-static.com/a/b.docx", "https://s3-us-west-2.amazonaws.com/prod-files-secure/a"]) assert.ok(opens(address), address);
+  for (const address of [`${STORE}/a.docx${SIGNED}`, "https://s3.us-west-2.amazonaws.com/secure.notion-static.com/a/b.docx"]) assert.ok(opens(address), address);
   for (const address of [
     "http://prod-files-secure.s3.us-west-2.amazonaws.com/a", "https://prod-files-secure.s3.us-west-2.amazonaws.com:8443/a", "https://me@prod-files-secure.s3.us-west-2.amazonaws.com/a",
-    "https://prod-files-secure.s3.us-west-2.amazonaws.com.example.invalid/a", "https://other.s3.us-west-2.amazonaws.com/a", "https://s3.us-west-2.amazonaws.com/other/secure.notion-static.com/a",
+    "https://prod-files-secure.s3.us-west-2.amazonaws.com.example.invalid/a", "https://other.s3.us-west-2.amazonaws.com/a", "https://my-prod-files-secure.s3.us-west-2.amazonaws.com/a", "https://prod-files-secure.s3.eu-west-1.amazonaws.com/a", "https://prod-files-secure.s3.amazonaws.com/a",
+    "https://s3.eu-west-1.amazonaws.com/secure.notion-static.com/a", "https://s3.us-west-2.amazonaws.com/secure.notion-static.com.other/a", "https://s3.us-west-2.amazonaws.com/prod-files-secure/a", "https://s3.us-west-2.amazonaws.com/other/secure.notion-static.com/a",
     "https://s3.us-west-2.amazonaws.com/secure.notion-static.com/../other/a", "https://www.notion.so/a", "http://127.0.0.1:80/a", "https://169.254.169.254/a", "file:///etc/hosts",
   ]) assert.ok(!opens(address), address);
 });

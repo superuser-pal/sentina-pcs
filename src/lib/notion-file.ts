@@ -27,9 +27,10 @@ export const FETCH_LIMITS: FetchLimits = { bytes: MOST_FILE_BYTES, silentMs: 20_
 const MOST_REDIRECTS = 3;
 const MOST_CHILD_PAGES = 5;
 export const NOTION_ID = /^[0-9a-f]{32}$/;
-const PATH_STORE = /^s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$/;
-const NAMED_STORE = /^prod-files-secure\.s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com$/;
-const NOTION_FOLDER = /^\/(?:secure\.notion-static\.com|prod-files-secure)\/./;
+const NOTION_STORES = [
+  { host: "s3.us-west-2.amazonaws.com", bucket: "/secure.notion-static.com/" },
+  { host: "prod-files-secure.s3.us-west-2.amazonaws.com", bucket: "/" },
+];
 const ADDRESS = /https?:\/\/[^\s"'<>\\?]+(?:\?[^\s"'<>\\)]*)?/g;
 const DECORATION = new Set(["icon", "cover"]);
 
@@ -38,7 +39,7 @@ export const plainId = (id: string): string => id.replaceAll("-", "").toLowerCas
 export function isNotionStore(address: URL, testOrigin: string | null = null): boolean {
   if (testOrigin !== null && address.origin === testOrigin) return true;
   if (address.protocol !== "https:" || address.port !== "" || address.username !== "" || address.password !== "") return false;
-  return NAMED_STORE.test(address.hostname) || (PATH_STORE.test(address.hostname) && NOTION_FOLDER.test(address.pathname));
+  return NOTION_STORES.some(({ host, bucket }) => address.hostname === host && address.pathname.startsWith(bucket));
 }
 
 function parsed(address: string): URL | null {

@@ -1263,7 +1263,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 ### CC-743 · A scheduled catch-up reads Word, PowerPoint and Excel files, and files attached to Notion pages · `in progress`
 **Release:** 0.25.0
 **Changelog:** A scheduled catch-up now takes in the Word, PowerPoint and Excel files in your drop folder, and the files attached to your Notion pages. Before, those waited until you were there.
-**Live-only:** a scheduled Claude Code run on the candidate takes in the Word file of `r-scheduled-catch-up` with `brain inputs text`, with no permission added. A file attached in Notion, taken in by a scheduled run with `brain inputs fetch`, with a saved token and without one, on macOS and on Windows: no scenario has one, so it is tried once by hand on the candidate.
+**Live-only:** a scheduled Claude Code run on the candidate takes in the Word file of `r-scheduled-catch-up` with `brain inputs text`, with no permission added. A file attached in Notion, taken in by a scheduled run with `brain inputs fetch`, with a saved token and without one, on macOS and on Windows: no scenario has one, so it is tried once by hand on the candidate. That try also checks that the real attachment's address is at one of the two places of §5.50.12: an answer `other-host` fails it, and names the host.
 **Found by:** CC-741. A scheduled run is refused `markitdown` and `curl` (`tests/fixtures/run-refusals.json`), so it could read neither kind of file. The owner said yes to building it in 0.25.0 on 2026-12-28.
 **Output:**
 1. **`brain inputs text <file> --output <new file>`** (`spec/cli/inputs.md` §5.50.11): converts a file of the drop folder or of the run's folder with MarkItDown and saves its whole text, with the converter's line for the source. Limits: 50 MB, 100 seconds, 10 million characters.
@@ -1271,7 +1271,9 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 3. **`brain inputs fetch <page or block id> [--name <file name>] [--from <saved reply>] --output <new file>`** (§5.50.12): downloads a file attached in Notion, only from the places Notion keeps files in, and gives its key. With your saved Notion token the program asks Notion for the address itself, so it is always fresh and no agent sees it; without one, it takes the address from the reply the run saved.
 4. **The skills and the contract** (`sources.md`, `unattended.md`, `spec/cli.md` §6.1): such a file waits only when these fail.
 5. **A file that fails never uses up the run's budget:** the counts of §5.50.5 already cover it, `unreadable` for a drop-folder file and `question` for a row, and a test holds it.
-**Not covered:** a linked repo's Word files in a scheduled run (`inputs text` reads the drop folder and the run's folder only). The agent still writes the text into the source itself, as it does for a `.md` file.
+6. **Decision 0169** has the amendment for the download.
+
+**Not covered (#901):** a linked repo's Word files in a scheduled run (`inputs text` reads the drop folder and the run's folder only). The agent still writes the text into the source itself, as it does for a `.md` file.
 **Acceptance:**
 - [ ] In a scheduled run `brain inputs text` saves the whole text of a Word, PowerPoint or Excel file of the drop folder or of the run's folder, with the text, the converter's line and the key an attended session gives. It refuses any other place, a link that leads out included, and adds no permission.
 - [ ] A missing MarkItDown, a file that can't be read, one with no text, one that is too large and one that never ends each get their own answer, and no text is left behind.
