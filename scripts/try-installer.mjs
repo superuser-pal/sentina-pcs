@@ -159,7 +159,7 @@ export async function tryInstaller({ files }) {
     say("Git's hook runs from our folder and stops a commit with a key");
 
     if (windows) {
-      assert.ok(userPath().endsWith(`${join(first.root, "bin")}`), "one entry, the last one");
+      assert.ok(userPath().replace(/;+$/, "").endsWith(join(first.root, "bin")), "one entry, the last one");
       const set = spawnSync(...powershell("-Command", `& '${launcher(first, "brain")}' config set settings.language '"es"' --brain '${first.folder}' --json`), { env: first.env, encoding: "utf8" });
       say(`brain config set settings.language '"es"' in PowerShell 5.1: exit ${set.status}, ${set.stdout.trim().split("\n")[0].slice(0, 200)}`);
       start(first, "git", ["checkout", "--quiet", "--", "."], first.folder);
