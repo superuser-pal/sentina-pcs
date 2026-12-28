@@ -6,7 +6,7 @@ Each Space, and Archive, has a narrow left column holding a **Home** button (Not
 
 | Order | Page | Prompt |
 |---|---|---|
-| a | Home (the top page "Ultimate Brain", decision 0136 §2) | [07a-home.md](07a-home.md) |
+| a | Home (the top page "Sentina PCS", decision 0136 §2) | [07a-home.md](07a-home.md) |
 | b | Meetings | [07d-meetings.md](07d-meetings.md) |
 | c | Tasks | [07g-tasks.md](07g-tasks.md) |
 | d | Projects | [07c-projects.md](07c-projects.md) |

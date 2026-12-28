@@ -10,7 +10,7 @@ export const AREAS = [
   { name: "record", task: "none", paths: ["decisions/", "build/", "synthesis/", "reviews/", "sources/", "CHANGELOG.md"] },
 ];
 
-export const FINISHED = ["program"];
+export const FINISHED = ["program", "notion"];
 
 const ADDRESSES = [
   { id: "repository-link", value: "repository", text: /(?:github\.com(?:\\)?[/:](?:[^\s/]+|\[\^\/\\s\]\+)\/|(?:superuser-pal|<owner>|example)\/)ultimate-brain(?!-skills)/g, reason: "the product's repository; GitHub sends an old link on while nobody takes the old name" },
@@ -29,6 +29,8 @@ export const STAYS = [
   { id: "old-studies", files: ["docs/acceptance-0.9.0.md", "docs/acceptance-0.10.0.md", "docs/skills-inventory.md", "docs/staged-publication.md", "docs/v2-ideas.md"], reason: "the past: each is dated and tells what was found or run then" },
   { id: "old-runs", files: ["eval/"], except: LIVE_EVAL, reason: "the past: results, and the scripts of the release they checked" },
   { id: "old-migrations", files: ["notion/migrations/0004-ai-prompts-and-guide.md", "notion/migrations/0027-one-place-to-decide.md", "notion/migrations/0030-your-fields-after-your-yes-the-path-without-notion-ai-and-the-weekly-row.md"], reason: "migrations already released: a space may still run them, and they quote the text a page holds" },
+  { id: "text-to-replace", text: /(?<=\*\*Before:\*\* [^\n]*)Ultimate Brain|^Ultimate Brain is now called|"Ultimate Brain · Test"/gm, files: ["notion/migrations/0035-what-your-brain-knows-and-the-plan-sentences.md"], reason: "the migration that writes the new name: it finds each text of the product's by the old one" },
+  { id: "earlier-title", text: /"Ultimate Brain" in one from before 0\.25\.0|\(Ultimate Brain before 0\.25\.0\)|Ultimate Brain became|"Ultimate Brain" or "Segundo Cerebro"/g, files: ["notion/brain-assistant.md", "notion/TEMPLATE.md", "docs/notion-space-design.md"], reason: "the title a top page has in a space from before 0.25.0, for a person who looks for it" },
   { id: "another-product", files: ["docs/ultimate-brain-for-notion-factual-architecture-appendix.md", "docs/notion-second-brain-template-comparison.md", "docs/easlo-second-brain-factual-architecture-appendix.md"], reason: "Ultimate Brain for Notion is Thomas Frank's template, another product; the studies of it are research" },
   { id: "another-product-named", text: /\| Ultimate Brain \| (?:Milestones|Focused|Low-friction|Cold)|Easlo vs Ultimate Brain comparison|\[Ultimate Brain appendix\]|ultimate-brain-for-notion-factual/g, files: ["docs/notion-space-design.md"], reason: "Thomas Frank's template again: the space's design says which idea came from it" },
 

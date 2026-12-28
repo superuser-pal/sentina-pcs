@@ -23,7 +23,7 @@ Goals and key results above your areas and projects (decisions 0020, 0048; docs/
 ### 3 · Pages and views
 
 **Notion AI**:
-1. On **Ultimate Brain**, create a page "Plan" right after "Projects". Then, on that page, paste [Prompt 7b](../prompts/07b-plan.md).
+1. On your top page (**Sentina PCS**, or the name it has), create a page "Plan" right after "Projects". Then, on that page, paste [Prompt 7b](../prompts/07b-plan.md).
 2. On each template in turn, with "Add only these. Don't change anything else.": the Areas template's button "New goal" and tab "Goals" (after "Projects") and the Goals template, all from the `[Planning]` lines of [Prompt 6](../prompts/06-templates.md). On **Sort**: the `[Planning]` line of [Prompt 7i](../prompts/07i-sort.md) (the tab "Goals").
 3. On **Archive**: the `[Planning]` line of [Prompt 7h](../prompts/07h-archive.md) (the Goals tab).
 

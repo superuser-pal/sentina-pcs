@@ -31,8 +31,8 @@ Use the Task Progress and Due formulas in [Prompt 4](../prompts/04-formula-rollu
 ### 3 · Pages and views
 
 **Notion AI**:
-1. On **Ultimate Brain**, create a page "Tasks" right after "First things first". Then, on that page, paste [Prompt 7g](../prompts/07g-tasks.md). On **Sort**: the `[Tasks]` line of [Prompt 7i](../prompts/07i-sort.md) (the tab "Tasks", last).
-2. On **Home** (the top page "Ultimate Brain" from 0.20.0): [Prompt 7a](../prompts/07a-home.md)'s `[Tasks]` lines only (the New task button, the "Tasks" tab and "Due" in the Areas tab), with "Add only these. Don't change anything else."
+1. On your top page (**Sentina PCS**, or the name it has), create a page "Tasks" right after "First things first". Then, on that page, paste [Prompt 7g](../prompts/07g-tasks.md). On **Sort**: the `[Tasks]` line of [Prompt 7i](../prompts/07i-sort.md) (the tab "Tasks", last).
+2. On **Home** (your top page from 0.20.0): [Prompt 7a](../prompts/07a-home.md)'s `[Tasks]` lines only (the New task button, the "Tasks" tab and "Due" in the Areas tab), with "Add only these. Don't change anything else."
 3. On each template in turn: the `[Tasks]` lines of [Prompt 6](../prompts/06-templates.md) for Areas (the button "New task" and the tab "Tasks"), Projects (the tab "Tasks") and Meetings (the toggle "Tasks"), with "Add only these. Don't change anything else."
 
 **By hand:**

@@ -1,6 +1,6 @@
 # Prompt 7a — Home
 
-Paste into Notion AI **while you are on the top page "Ultimate Brain"**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md) §1.
+Paste into Notion AI **while you are on the top page "Sentina PCS"**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md) §1.
 
 From 0.20.0 the top page is Home: there is no separate Home page (decision 0136 §2). Home leads with your own work; your Inbox sits with the buttons, and what the brain took in sits closed below. It has one layout, with the Domains module on or off, and every heading, tab and view on it is one or two words, never a question, but three: "What's in my inbox?", "What's active?" and "What did the brain take in?", and one view has the name of the page it lists, "What your brain knows" (docs/notion-space-design.md §4, §5). The open rows with no Area are on the Sort page ([Prompt 7i](07i-sort.md)), not here.
 
@@ -9,7 +9,7 @@ First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md
 ```text
 [Tasks] When mapping your own Tasks database, substitute its mapped status property and Done and Won't Do option names in every Tasks filter below, and add the New task button's page to that database, setting its mapped Kind property to Task, or nothing if it has none.
 Ignore the module names in square brackets at the start of lines.
-On this page ("Ultimate Brain"), below what it already holds, in two columns:
+On this page ("Sentina PCS"), below what it already holds, in two columns:
 
 In the left column, top to bottom:
 1. A callout "Quick access" holding only the text "Put shortcuts to your Domains or Areas here: type @ and pick the page."

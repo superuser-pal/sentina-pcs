@@ -249,7 +249,7 @@ test("a Home button starts the left column of every Space and Archive, above the
   assert.match(await read("notion/prompts/07-spaces-views.md"), /Each Space, and Archive, has a narrow left column holding a \*\*Home\*\* button \(Notion's home icon, opening the top page\) above the navigation/);
   assert.match(await read("notion/prompts/07i-sort.md"), /Leave the left column as it is: the Home button and the navigation go there/);
   const nav = between(await read("notion/prompts/08-navigation.md"), "```text", "\n```\n");
-  assert.match(nav, /"Sort" and "Archive" included, place in a narrow left column: first a button "Home" with Notion's home icon, whose one action is Open page → the top page "Ultimate Brain"; then a gray callout/);
+  assert.match(nav, /"Sort" and "Archive" included, place in a narrow left column: first a button "Home" with Notion's home icon, whose one action is Open page → the top page "Sentina PCS"; then a gray callout/);
   assert.match(await read("notion/TEMPLATE.md"), /each Space and Archive start their left column with a \*\*Home\*\* button \(Notion's home icon, \*Open page\* → the top page\), above the navigation/);
   const migration = await read(MIGRATION);
   const a7 = between(migration, "### A7 · ", "\n### A8");

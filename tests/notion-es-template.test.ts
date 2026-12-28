@@ -37,7 +37,7 @@ const spanish = (entry: { labels: ManifestDatabase["labels"] }): string => label
 const databaseOf = (name: string): ManifestDatabase => live.find((entry) => spanish(entry) === name) ?? assert.fail(`no database ${name}`);
 
 const PART_4: Readonly<Record<string, readonly string[]>> = {
-  A1: ["Ultimate Brain", "First things first", "Brain Data", "How it works"],
+  A1: ["First things first", "Brain Data", "How it works"],
   A2: ["Save reusable instructions that agents can apply across your workspace."],
   A3: ["Areas · Factories", "Projects · Factories", "Orgs · Domains"],
   A5: ["⚠️ Missing: …", "Org or Email", "🔴 Overdue", "🟠 Due today", "1 day left", "N days left", "1 meeting · 2 due", "all clear", "N completed · N dropped", "no active tasks"],
