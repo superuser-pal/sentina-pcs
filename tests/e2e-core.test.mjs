@@ -36,15 +36,13 @@ test("the core live test's list fits its two hours, resets and setup counted, an
   for (const s of CORE.sessions) assert.ok(Number.isInteger(s.minutes) && s.minutes >= 1 && s.minutes < CORE.session_minutes, nameOf(s));
 });
 
-test("the scheduled sessions come first, so the six minutes their wrapper needs are always free, and the three Spanish ones are on the list (CC-702)", () => {
+test("the scheduled sessions come first, so the six minutes their wrapper needs are always free, and the Spanish row is on the list (CC-702)", () => {
   const scheduled = CORE.sessions.map(({ scenario }) => Boolean(byId(scenario).scheduled));
   assert.deepEqual(scheduled, [...scheduled].sort((a, b) => Number(b) - Number(a)));
   assert.deepEqual(CORE.sessions.slice(0, 2).map(({ scenario }) => scenario), ["r-scheduled-catch-up", "r-scheduled-weekly"]);
   const minutes = Object.fromEntries(CORE.sessions.map((s) => [s.scenario, s.minutes]));
-  for (const id of ["r-spanish-words-1", "r-spanish-words-2", "r-spanish-row"]) {
-    assert.ok(minutes[id] >= 1, id);
-    assert.deepEqual([byId(id).since, byId(id).agents], ["0.24.0", ["claude"]]);
-  }
+  assert.ok(minutes["r-spanish-row"] >= 1);
+  assert.deepEqual([byId("r-spanish-row").since, byId("r-spanish-row").agents], ["0.24.0", ["claude"]]);
 });
 
 test("a list that doesn't fit is refused before the run starts, and the time it needs is stated", () => {
