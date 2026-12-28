@@ -204,7 +204,7 @@ node eval/e2e/run.mjs --plan core --package 0.23.0-rc.2 --out $HOME\ub-e2e-runs\
 
 <a id="setup-copy"></a>
 
-**When the release changes setup** (0118 §7), the live test also runs `setup-copy`, on a fresh duplicate of the published template that the existing connection reaches. The duplicate is made once, on the candidate, and trashed after. Give it a state folder of its own first, which writes nothing to Notion, then add that folder to the run, and `--setup-copy` to the rehearsal so that the time it tells is right:
+**When the release changes setup** (0118 §7), the live test also runs `setup-copy`, on a fresh duplicate of the published template that the existing connection reaches. The duplicate is made once, on the candidate, and trashed after, once the **Live-only:** steps that name it are done (0.25.0: CC-733's). Give it a state folder of its own first, which writes nothing to Notion, then add that folder to the run, and `--setup-copy` to the rehearsal so that the time it tells is right:
 
 ```sh
 NOTION_TOKEN=… node eval/reference-brain/reset.mjs --root <the copy's top page id> --state ~/ub-setup-copy --find
