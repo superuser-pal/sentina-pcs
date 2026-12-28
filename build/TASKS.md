@@ -589,7 +589,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] A patch without a scenario of its own fix is refused, and a session that nothing ties to the fix doesn't count.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-746 · Fix what the last round of 0.25.0's reviews found · `in progress`
+### CC-746 · Fix what the last round of 0.25.0's reviews found · `done` (#921)
 **Release:** 0.25.0
 **Changelog:** A report's page that you edited in Notion while your agent was refreshing the report is no longer overwritten; `brain upgrade` turns the check for keys back on when the computer had stopped running it; what you typed on the weekly row stays when its action is done; and your agent moves a file you dropped without putting its name in a command.
 **Live-only:** the paths in single quotes in Windows PowerShell 5.1, in CC-738's journeys. CC-743's try by hand of a file attached in Notion also covers one in a Files property, with a saved token and without one; without one, through Notion's hosted connection, the expected answer is `no-address` and the row waits (73). In a chat with that connection and no token: `notion-get-file-content` gives a text file's text and shows an image, and for a Word file or a PDF the agent asks the user for the file. After "do A1 of my weekly review", the opening line changes in the real page through `update_content`, and a line typed on the row stays.
