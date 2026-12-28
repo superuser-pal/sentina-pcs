@@ -159,8 +159,8 @@ The skills hold one text, in English (0181 §6). In a Spanish brain `styleLines(
 | A report's title and body, an Area's read, the Plan sentences of a Factory's overview | yours |
 | Minutes, by the prompt of your language (`notion/es/minutes-format.md`) | yours; each quote in the transcript's |
 | A task's title and Scope, a workflow item's scope, criteria and progress | yours; the Scope's marks and the names of properties and options are the space's |
-| A note: its title, summary and body (a decision, a question, a meeting, a person, a memory), and the text a proposal puts into one | the `Language:` line of the brain's `AGENTS.md`; with no such line, yours |
-| A quote, a source's text and title, and words you wrote or accepted | their own |
+| A note: its title, summary and body (a decision, a question, a meeting, a person, a memory), the `summary` and `digest` of a source, the `summary` of a task kept as a document, and the text a proposal puts into one | the `Language:` line of the brain's `AGENTS.md`; with no such line, yours |
+| A quote, a name, a source's text and title, and words you wrote, in Notion too, or accepted | their own |
 | Keys, kinds, ids, paths, options, `Source:`, log lines and commit messages | as they are, never translated |
 
 With `Español` chosen at setup, the first six rows are all Spanish. The line of §6 says this to the agent in short, and brain-query's `references/writing.md` says it to every skill that writes for people.

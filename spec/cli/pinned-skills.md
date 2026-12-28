@@ -22,6 +22,7 @@ Every brain pins the operational skills it uses in `skills.lock.json` at its roo
 
 **Messages** (normative wording):
 - `{…}` is filled in. Paths are brain-relative; a message never contains a machine path.
+- On a copy the install script made (0.25.0), the script's own update line stands in place of `npm install -g ultimate-brain@…` ([install.md](../install.md) §8).
 - "Newer" and "older" than the range are as skills-delivery §2.1 defines them. A version that is both gets the newer message.
 
 | Code | Message |
