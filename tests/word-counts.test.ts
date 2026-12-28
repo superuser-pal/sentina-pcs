@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { ENGLISH, QUERY_STOPWORDS, queryTerms } from "../src/lib/query.ts";
-import { SPANISH } from "../src/lib/spanish.ts";
+import { parseNote, type Note } from "../src/lib/notes.ts";
+import { ENGLISH, QUERY_STOPWORDS, queryTerms, queryTypes, searchCandidates } from "../src/lib/query.ts";
+import { languageOf, SPANISH } from "../src/lib/spanish.ts";
 import { wordCounter } from "../src/lib/word-counts.ts";
 import { speedNotes } from "./speed-notes.ts";
 
@@ -54,4 +55,17 @@ test("a word form starts as its word does, except after the letters its language
     assert.deepEqual(wrong.slice(0, 5), [], name);
   }
   assert.equal(SPANISH.stem("uefa")[0], "o");
+});
+
+test("a Spanish question finds a word whose form starts with another letter", () => {
+  const note = (id: string, body: string) => parseNote(`knowledge/${id}.md`, `---\nid: ${id}\ntype: reference\ntitle: Nota\n---\n${body}\n`) as Note;
+  const notes = [note("ref-eeee0001", "El torneo de la UEFA empieza en junio."), note("ref-eeee0002", "El IEPS sube en enero."), note("ref-eeee0003", "Nada de eso.")];
+  for (const [word, form, id] of [["UEFA", "of", "ref-eeee0001"], ["IEPS", "ep", "ref-eeee0002"]] as const) {
+    const question = `¿Qué sabemos de la ${word}?`;
+    const language = languageOf(question);
+    assert.equal(language, SPANISH);
+    assert.equal(SPANISH.stem(word.toLowerCase()), form);
+    const { candidates } = searchCandidates(notes, language.terms(question), queryTypes(undefined), { repo: null, project: null, area: null }, (kept) => kept, undefined, language);
+    assert.deepEqual(candidates.map((candidate) => candidate.id), [id], word);
+  }
 });
