@@ -42,5 +42,4 @@ jobs:
       - name: The brain's secret scan finds this checkout's brain on PATH when the made-up brain is committed
         run: npm link && brain --version
       - run: node eval/speed/make-brain.mjs "$RUNNER_TEMP/speed-brain" "$NOTES"
-      - run: node eval/speed/measure.mjs "$RUNNER_TEMP/speed-brain" --runs "$RUNS" | tee -a "$GITHUB_STEP_SUMMARY"
-      - run: node eval/speed/search.mjs "$RUNNER_TEMP/speed-brain" --runs "$RUNS" | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: node eval/speed/tmp-lab.mjs "$RUNNER_TEMP/speed-brain"
