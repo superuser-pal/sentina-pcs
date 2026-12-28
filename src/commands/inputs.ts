@@ -6,6 +6,7 @@ import { countsOf, failedPlaces, failuresOf, isComplete } from "../lib/inputs-co
 import { FIRST_FILES, firstPartOf, LEFT_OUT_OP, leftOutIds, lookAt, type Looked } from "../lib/folder-look.ts";
 import { Effects } from "../lib/inputs-effects.ts";
 import { BLOCKERS, QUESTIONS, readLedgers, REASONS, requireOpenLedger, STEPS, updateLedger, writeLedgers, type Ledger } from "../lib/inputs-ledger.ts";
+import { keyOfDownload } from "../lib/inputs-key.ts";
 import { moveFromQueue } from "../lib/inputs-move.ts";
 import { listPlaces, pageKey, readPullPlan } from "../lib/inputs-places.ts";
 import { closedInputs, closeInputs, goingNow, listInputs, maxInputs, openInputs, reopenLostEffects, restOf, type Wanted } from "../lib/inputs.ts";
@@ -67,6 +68,21 @@ const inputsList: Command = {
       data: { run: ledger.id, resumed, places: ledger.places, open, closed: closedInputs(ledger, files), budget: unattended ? maxInputs(config) : null },
       human: inputsPrintedTexts().list(ledger.id, open.length, open.map((input) => `${input.id} ${input.kind} ${input.key}\n`).join(""), failedPlaces(ledger).map(inputsPrintedTexts().not_listed).join("")),
     };
+  },
+};
+
+const inputsKey: Command = {
+  name: "inputs key",
+  usage: "brain inputs key <file> [--json]",
+  summary: "Give the source key of a downloaded attachment, which no listing holds. Read-only.",
+  options: {},
+  maxPositionals: 1,
+  needsBrain: true,
+  async run({ args, brain, environment }) {
+    const [file] = args.positionals;
+    if (file === undefined || file.trim() === "") throw new BrainError("USAGE", "brain inputs key needs the downloaded file");
+    const key = await keyOfDownload(file, { root: brain!.root, home: environment.homeDirectory, env: environment.env ?? process.env });
+    return { data: { key }, human: `${key}\n` };
   },
 };
 
@@ -248,4 +264,4 @@ const inputsLeave: Command = {
   },
 };
 
-export const INPUTS_COMMANDS: readonly Command[] = [inputsList, inputsClose, inputsFinish, inputsMove, inputsLook, inputsLeave];
+export const INPUTS_COMMANDS: readonly Command[] = [inputsList, inputsKey, inputsClose, inputsFinish, inputsMove, inputsLook, inputsLeave];

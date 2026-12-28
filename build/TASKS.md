@@ -897,6 +897,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-680 | The moved sections leave the rules block, or the trial ends | `templates/brain/`, `scripts/word-budget.mjs` | after `r-write-path` passes on a candidate in both agents, run by hand since it isn't on `core` (0180), and the author's yes to that run and then to the change; never beside a row that edits `templates/brain/AGENTS.md`; before CC-620 |
 | CC-411 | The release-management and language discussion (0116 §8) | this plan, decision 0188 §15 | answered; closed by CC-730's PR |
 | CC-750 | The Spanish catch-up test runs on a brain set up in Spanish, and the speed workflow finds brain | `eval/e2e/`, `eval/speed/README.md`, `.github/workflows/speed.yml`, tests | merges after 0.24.0 is released |
+| CC-741 | brain gives the key of a file attached to a Notion page | `spec/cli/inputs.md`, `spec/cli.md`, `src/commands/inputs.ts`, `src/lib/`, `brain/brain-ingest`, `brain/brain-catch-up`, tests | now; the download of an attachment in a scheduled run is CC-743 |
 | U-56 | The skills repository: your global skills moved to a copy of their own, then the general ones removed | your computer, the skills repository | steps 1 and 2 done; step 3 now, step 4 before CC-616 |
 | U-57 | The demo, 30 to 45 seconds | recorded by you, outside this repo | after CC-736 and CC-622 |
 | U-58 | The repository's page on GitHub: description, topics, homepage and social image | GitHub settings | with CC-615 |
@@ -1239,6 +1240,24 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] No check of the scenario changes: text the agent composed in English still fails.
 - [ ] `speed.yml`, run on the branch, prints the numbers of `measure.mjs` and `search.mjs` on macOS and on Windows.
 - [ ] No file of the npm package changes.
+
+### CC-741 · brain gives the key of a file attached to a Notion page · `in progress`
+**Release:** 0.25.0
+**Changelog:** The agent no longer uses a shell command that Windows doesn't have to recognise a file attached to a Notion page: brain does it, the same way on Mac and Windows.
+**Live-only:** a scheduled Claude Code run may call `brain inputs key` on a file in its own folder, with no permission added. A whole attachment can't be taken in by one until CC-743.
+**Found by:** the review of CC-751 (#894), item 78 of #856: `sources.md` had the agent hash an attachment with `shasum -a 256`, which a scheduled run is refused.
+**Output:**
+1. **`brain inputs key <file>`** (`spec/cli/inputs.md` §5.50.3): a reading command that returns `file:sha256:<hash>`, the key of today. In a scheduled run it reads only in the run's own folder; in a session, anywhere outside the brain.
+2. **The ingest's references** take every file's key from the program: `sources.md`, `desktop.md`, and the unattended catch-up's `unattended.md`.
+3. **An attachment a scheduled run can't get** leaves its row or meeting Ready, never Done, and the report names the file: `spec/cli.md` §6.1 and `unattended.md`'s table.
+4. **The hash of a page's read-back** (`accepted-wording.md` step 6) comes from the same command instead of `shasum`.
+**Not solved here (CC-743, the owner's question):** a scheduled Claude Code run can't download the file, since Notion gives a link and `curl` is refused (`tests/fixtures/run-refusals.json`), and `markitdown`, which converts Word, PowerPoint and Excel files, isn't in the list offered to the run, for an attachment or a drop-folder file. `brain-workflow/references/notion.md` still hashes an artifact with `shasum`: that file is in a project's folder, and the step runs in a session.
+**Acceptance:**
+- [ ] `brain inputs key` gives a file the key that `brain inputs list` gives the same bytes, and a source written with it is found as a duplicate when the file is listed.
+- [ ] In a scheduled run it reads a file in the run's own folder and refuses any other place, a link that leads out included; in a session it refuses a file in the brain. It writes nothing.
+- [ ] No reference in the ingest, nor `unattended.md` or `accepted-wording.md`, hashes a file with a shell command.
+- [ ] The spec and `unattended.md` say that a row whose attachment the run can't get stays Ready, never Done, and that the report names the file.
+- [ ] The list offered to a scheduled run allows the command as it is, and still refuses `shasum` and `curl`. macOS and Windows alike.
 
 ## 1.0.0 — Productisation, translation, funnel, the beta and launch (decisions 0061, 0144)
 

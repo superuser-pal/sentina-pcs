@@ -117,6 +117,7 @@ export const READING_COMMANDS: readonly string[] = [
   "factory list",
   "factory read",
   "id new",
+  "inputs key",
   "inputs look",
   "lint",
   "log find",

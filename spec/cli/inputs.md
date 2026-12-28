@@ -5,6 +5,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 ```text
 brain inputs list [--snapshot <snapshot.json> | --notion-failed <login|unreachable>] [--pull <plan.json>]… [--unattended]
 brain inputs list --only <place> [--only <place>]… [--file <path>]… [--snapshot …] [--pull …]
+brain inputs key <file>
 brain inputs close <input id> --run <ledger id> <one outcome of §5.50.4>
 brain inputs close --rest --run <ledger id> --deferred <budget | question --code LEFT_BY_USER>
 brain inputs finish --run <ledger id> [--failed <step>]…
@@ -82,7 +83,13 @@ The program, not the agent, lists what a run has to take in, and each input is c
 
 `data` = `{ "run": "<ledger id>", "resumed": false, "places": { … }, "open": [ … ], "closed": [ … ], "budget": 10 }`. `open` is sorted by `at`, then id, with the `pulled` after the others (§6.1): `{ "id", "kind", "key", "place", "at", "before", "written"?, "busy"?, "files"? }`. `closed` has each closed input in the same form, with its outcome. `files` names each file of this listing as `{ "place", "path" }`: its name in the drop folder, its path in the repo, or the path you gave. `budget` is `null` in a session. Listing again at once gives the same ids, states and order.
 
-**A listed file's key comes from here** (0.24.0, CC-751). The skill writes an input's `key` as its source's `source_key`, as given, and reads from `closed` that the brain already has a file. It never hashes a listed file with a shell command: a scheduled run isn't allowed one (`shasum`, `tests/fixtures/run-refusals.json`). An attachment is in no listing (§5.50.2), so this doesn't give its key.
+**A listed file's key comes from here** (0.24.0, CC-751). The skill writes an input's `key` as its source's `source_key`, as given, and reads from `closed` that the brain already has a file. It never hashes a listed file with a shell command: a scheduled run isn't allowed one (`shasum`, `tests/fixtures/run-refusals.json`). An attachment is in no listing (§5.50.2): `inputs key` gives its key.
+
+**An attachment's key: `inputs key <file>`** (0.25.0, CC-741). It reads one file that the run downloaded from a Notion page and returns `data` = `{ "key": "file:sha256:<hash of its bytes>" }`, the key a listing gives the same bytes, so a file taken in before is still found. The skill writes it as the source's `source_key`, as given. It is a reading command (cli.md §4.1): it opens no ledger and writes nothing, and a scheduled run may call it, since `Bash(brain:*)` is in the offered list (weekly-review.md §11). It stands in for `shasum`, which a scheduled run is refused and Windows doesn't have.
+- **Where the file may be,** with links resolved: in a scheduled run, only in the run's own folder (`UB_RUN_FOLDER`, `run_folder` in `brain status`); in a session, anywhere outside the brain. Anywhere else → `OUTSIDE_ROOT`, and the file isn't read.
+- A path that isn't there, a folder, or a file that can't be read → `INPUT_UNREADABLE`. No file → `USAGE`.
+- **It doesn't fetch the file.** The run downloads it from the link Notion gives, and a scheduled Claude Code run is refused `curl` too (`tests/fixtures/run-refusals.json`), so such a run can't take an attachment in yet: its row stays Ready (cli.md §6.1).
+- **The read-back of a page's text** takes its hash from here too: `@notion_body` (§5.14.7) is the `key` of a file holding that text, without `file:`.
 
 #### 5.50.4 `inputs close`
 

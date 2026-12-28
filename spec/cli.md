@@ -36,7 +36,7 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | `brain query` | skill (CC-10) | `query --candidates`, `query --read`, `index`; report mode (0043, 0045): `report new` (with `refresh`), `report fix`, `sync render`, `sync record` |
 | refresh an area's brief (0.19.0, 0121 §3) | skill `brain-weekly-review` (weekly-review.md §16.3) | `status`, `area read`, `area brief --by session`, `sync render --ids`, `sync record` |
 | catch up | skill (0037) | from 0.18.0 with Factories on, `factory list`, `factory read` and `factory overview` (§6); the calls of ingest, apply and sync, plus `proposal backlog` (once, 0041), `repo changes` and `repo record` (0042), `source diff` (re-reads, 0045). (`source full-text`, 0043, is retired in 0.6.0, 0049) |
-| what a run has to take in, and how each input ended (0.20.0, 0142 §3.6) | `brain ingest` and catch up, attended or not | `inputs list`, `inputs close`, `inputs finish`; from 0.21.0 `inputs move`, for a file of the drop folder (§5.50) |
+| what a run has to take in, and how each input ended (0.20.0, 0142 §3.6) | `brain ingest` and catch up, attended or not | `inputs list`, `inputs close`, `inputs finish`; from 0.21.0 `inputs move`, for a file of the drop folder; from 0.25.0 `inputs key`, for an attachment (§5.50) |
 | choosing what goes in from a folder (0.25.0, 0163 §7) | the session (capture-and-review §19) | `inputs look`, `inputs look --first`, `inputs leave` (§5.50.9, §5.50.10), then `inputs list --file` and the ingest's calls for each file you said yes to |
 | turn a module on or off (0048) | skill | `modules`, `config set` |
 | `brain link` | CLI | `link` |
@@ -169,7 +169,7 @@ Failure:
 | `FOLDER_NO_ANSWER` | 5 | `inputs move` on the drop folder or a file in it, and a `repo` or `factory` command on a linked repo's or a Factory's folder: it said nothing within the limit (20 seconds in a scheduled run, 60 in a session, §5.50.2), and nothing was read or moved; `details` `{ path }` (0.24.0, CC-725). `inputs look` on a folder you named (§5.50.9; 0.25.0) |
 | `TARGET_NOT_EMPTY` | 5 | `init` target is non-empty and `--force` not given |
 | `ALREADY_A_BRAIN` | 5 | `init` target already has `brain.json` |
-| `OUTSIDE_ROOT` | 5 | a write would land outside its allowed root |
+| `OUTSIDE_ROOT` | 5 | a write would land outside its allowed root; `inputs key`: the file is not where an attachment may be downloaded, and was not read (§5.50.3; 0.25.0) |
 | `REPLY_NOT_SAVED` | 2 | `run-due reply`: the folder isn't a run's, a link leads out of it, the input isn't one whole Notion reply (one too large for the agent's tool is named as such, with the smaller query to send; 0.23.0), or no free name was found; with `--name`, a name `sync snapshot` doesn't read, a file the hook didn't save, or a target already there; nothing is written. Exit 2 because Claude Code shows a `PostToolUse` hook's standard error to the agent only on exit 2 (§5.21.9; 0.22.0) |
 | `BRAIN_DIRTY` | 5 | `upgrade`: uncommitted work conflicts with what the upgrade would write; `details` lists every conflicting path, why and how to resolve it, and the unrelated paths it would leave alone (§5.15, 0103; before 0.16.1, any uncommitted change, 0038). `pack`: `.gitignore` ignores a file of the pack (§5.48.4; 0.21.0) |
 | `GIT_OPERATION_IN_PROGRESS` | 5 | `upgrade`, and `pack` (§5.48.4; 0.21.0): Git is in the middle of a merge, cherry-pick, revert, rebase or bisect, or has unresolved conflicts; nothing is written (§5.15, 0103) |
@@ -522,6 +522,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `factory list`
   - `factory read`
   - `id new`
+  - `inputs key`
   - `inputs look`
   - `lint`
   - `log find`
@@ -930,6 +931,7 @@ The skill brain-catch-up, started by the prompt `catch up unattended` (a schedul
 | "Which parts matter?" for a long drop-folder file (sources.md, "The drop folder", step 2) | **skip** the file: it stays in the queue |
 | A transcript file in the drop folder (0.17.0, capture-and-review §3.4.3: `meetings/`, or a `.vtt` or `.srt`) | with `settings.publish: auto`: its Meetings row **made** (`minutes row`, §5.37), the file moved to `processed/`, then its minutes as for any meeting with a transcript and no minutes; not an input. With `publish: ask`: the file stays in the queue, named under Needs you. Marking another file "meeting" is attended only |
 | Attachments | **default**: all of them |
+| An attachment the run can't get: its download failed or was refused, or its conversion was refused (0.25.0, CC-741) | **skip** the row or meeting whole, with its attachments, before anything of it is written: it stays Ready, never Done, closed as `question` `OTHER`, and Needs you names the file |
 | A linked repo with more than 10 changed files (which to take, and whether the rest is skipped for good) | **default**: all of them, none skipped for good; the budget takes the oldest that fit, and the repo gets no `repo record` until every listed file is in (budget, below). This replaces sources.md's "never run it unattended" for this run (CC-64 updates sources.md) |
 | *(Reports)* An Ask row: "Report on …?" | **default**: yes, a new report |
 | *(Reports)* A Report row to refresh: Refresh asked ticked (`refresh_requests`), or a report whose last `fixes` entry lists only proposals now applied, rejected or closed and whose `generated_at` is older than the last of those decisions (brain-catch-up, step 1.9) | **default**: yes, refreshed, unless the same report has a `report_fixes` item (previous row) or a wording row (`wording_waiting`, `wording_held`, `accepted_wording`, §5.14.7): then it waits, its Refresh asked box still ticked |

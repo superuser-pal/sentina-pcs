@@ -103,8 +103,8 @@
         },
         {
           "path": "references/unattended.md",
-          "sha256": "d1d5aebe2c95d9efb75af4be31cd3e622cb721712f74de824285b3ef585b3e7a",
-          "bytes": 27483
+          "sha256": "8fcb273b371524af199585ffd2dc2ad59702e401a751bb15a6d6b786314a81a2",
+          "bytes": 27802
         },
         {
           "path": "references/weekly-ticks.md",
@@ -230,8 +230,8 @@
         },
         {
           "path": "references/desktop.md",
-          "sha256": "3219c3db4933a68d8033e2bd4a0295ed09e2e1c4ae890df48b156b605f60050d",
-          "bytes": 2822
+          "sha256": "3c8e9276a65da38a7b2ad6e45cc22541bd9c25e037cfb72af356688dbe2f0a38",
+          "bytes": 2815
         },
         {
           "path": "references/example-batch.json",
@@ -285,8 +285,8 @@
         },
         {
           "path": "references/sources.md",
-          "sha256": "bf06c466639e5b9ae182b7645806567930c29f9c4f056ad9d62fb61d11b770ec",
-          "bytes": 37984
+          "sha256": "e43721ed4f7403fe8aac4e100c811779ca92a8a034c416e6358e36c198b75ba5",
+          "bytes": 37992
         },
         {
           "path": "references/task-document.md",
@@ -532,8 +532,8 @@
         },
         {
           "path": "references/accepted-wording.md",
-          "sha256": "5c80957203e08fb4a0674d7587a7ec92772c50b75e59b360c89b55ad1566b991",
-          "bytes": 17170
+          "sha256": "2321fe22a33b8a862a58e9e8e6aabe6e44091955e3522a6f2fe058607a8cfb1c",
+          "bytes": 17235
         },
         {
           "path": "references/by-hand.md",
