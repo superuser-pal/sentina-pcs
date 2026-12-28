@@ -113,9 +113,8 @@ test("something that stays and is nowhere any more fails, unless it is still to 
 
 test("each test that changes names its task, in the list and in the inventory (contract §8)", () => {
   const tests = list.areas.find(({ name }) => name === "tests");
-  const plan = readFileSync(join(source, "build/TASKS.md"), "utf8");
   for (const { task, paths } of tests.tasks) {
-    assert.ok(plan.includes(`### ${task} · `), task);
+    assert.match(task, /^CC-6\d\d$/);
     for (const path of paths) assert.ok(filesHere().some((file) => file.path.startsWith(path)), path);
   }
   assert.equal(taskOf("tests/notion-es-template.test.ts", tests), "CC-622");
@@ -124,6 +123,15 @@ test("each test that changes names its task, in the list and in the inventory (c
   const changing = inventory.slice(inventory.indexOf("\n## tests (")).split("\n### ").filter((part) => part.startsWith("Changes to ")).flatMap((part) => part.split("\n").filter((line) => line.startsWith("- `tests/")));
   assert.ok(changing.length > 50);
   for (const line of changing) assert.match(line, / · CC-6\d\d$/, line);
+});
+
+test("a task the tests' list names has a row in the plan, open or done, wherever the plan is there", () => {
+  const withTask = { ...finished(), stays: [], areas: [{ name: "tests", paths: ["tests/"], tasks: [{ task: "CC-1", paths: ["tests/"] }] }, { name: "record", paths: ["build/"] }] };
+  const plan = (tasks, history = "") => [{ path: "build/TASKS.md", text: tasks }, { path: "build/HISTORY.md", text: history }];
+  assert.deepEqual(problemsOf(plan("### CC-1 · One · `ready`\n"), withTask), []);
+  assert.deepEqual(problemsOf(plan("", "### CC-1 · One · `done` (#1)\n"), withTask), []);
+  assert.deepEqual(problemsOf(plan("### CC-12 · Another · `ready`\n"), withTask), ["scripts/old-name-list.mjs: CC-1 has no row in build/TASKS.md or build/HISTORY.md"]);
+  assert.deepEqual(problemsOf([], withTask), [], "CI's suites run without the two files");
 });
 
 test("the nearest folder gives a file its area", () => {

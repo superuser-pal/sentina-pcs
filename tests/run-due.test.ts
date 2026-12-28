@@ -1254,7 +1254,7 @@ test("with Codex the cost is its tokens and an estimate, or its tokens alone, an
     assert.deepEqual(await filesHolding(w.home, counted), [], counted);
     assert.equal((await git(w.dir, "log", "--all", `-S${counted}`, "--format=%H")).stdout, "", counted);
   }
-  assert.equal((await git(w.dir, "check-ignore", kept)).stdout.trim(), kept);
+  assert.equal((await git(w.dir, "check-ignore", "_runs/weekly-review.json")).stdout.trim(), "_runs/weekly-review.json");
   for (const args of [["status"], ["schedule", "show", "--run", "last"], ["problem-report", "--agent", "codex"]]) {
     const { code, json } = await cli(w, args, { now: iso(2026, 11, 30, 10, 0) });
     assert.equal(code, 0, args.join(" "));

@@ -137,7 +137,8 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 - a place marked "changes" is in an area that is finished;
 - a file is in no area;
 - a file named as the reader of something that stays no longer holds it, for example after a replace-all;
-- something on the "stays" list is nowhere any more.
+- something on the "stays" list is nowhere any more;
+- a task the list names for the `tests` area has no row in `build/TASKS.md` or `build/HISTORY.md`. Where `build/TASKS.md` isn't there, as in CI's suites, this isn't checked, so `npm run guards` is what holds it.
 
 `node scripts/old-name.mjs list [area]` prints the places. The area is the first argument after `list`:
 
