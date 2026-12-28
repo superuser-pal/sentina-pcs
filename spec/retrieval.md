@@ -162,8 +162,12 @@ The answer-level gates are met by the native runs of CC-186, on the final packag
 - **What it covers:** `brain query --candidates`, `brain recall --search` and `brain recall --pack`, each with an English and, where it takes a question, a Spanish one. `status` and the gateway in Claude Desktop (cli/mcp.md) are outside it: their numbers are recorded and promise nothing.
 - **How it is measured:** on the made-up brain of `eval/speed/`, the wall time of a new process, from its start to its end, as the 95th percentile (nearest rank) of at least 10 runs of each question on a quiet computer. The first search after the computer restarts is slower, because its disk cache is empty, and isn't measured.
 - **Who reads the clock:** a person, once per release. The numbers are kept in `eval/speed/RESULTS.md` with the machine, the load and the Node version. A miss goes back to the author; the limit isn't changed without a decision.
-- **What CI holds is the work, never the time** (0143 §4): a search opens each note's file once, and `query --candidates` looks for snippets in at most 50 notes, however many match.
-- **How it is met:** a search counts only the words the question asks for, by the same matching as step 1 (word forms, groups and whole short stems, in the question's language), and looks for snippets only in the candidates that show them. Neither changes a candidate, its order, its score or its snippets.
+- **What CI holds is the work, never the time** (0143 §4): a search opens each note's file once, hands the YAML library only frontmatter that isn't plain, loads no other command's code, compiles only the schemas it uses, and `query --candidates` looks for snippets in at most 50 notes, however many match.
+- **How it is met,** with no cache (0181 §11), and with no change to a candidate, its order, its score or its snippets:
+  - A search counts only the words the question asks for, by the same matching as step 1 (word forms, groups and whole short stems, in the question's language), and looks for snippets only in the candidates that show them.
+  - From 0.25.0 it doesn't list every word of every note first: a note's words are counted as they are read past, and only a word that can match one the question asks for is looked at. A character is folded to its plain letters as §1's words are, and a text with Chinese, Japanese or Korean is read by §1's word list itself.
+  - From 0.25.0 `query` and `recall` load the code of those two commands only, and a command prepares only the JSON schema it checks something with.
+  - From 0.25.0 a brain of 2,000 notes or more is read in four threads, each file in one call. A thread only reads files: checks, parsing and ranking stay in one place. When a thread can't start, its files are read without it.
 
 ### 7.2 Output tokens
 
