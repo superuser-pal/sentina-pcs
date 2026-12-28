@@ -4,6 +4,7 @@
   "unmeasured_minutes": 10,
   "setup_minutes": 3,
   "last_reset_minutes": 3,
+  "setup_copy_minutes": 8,
   "beside": [{ "what": "the Spanish retrieval test (eval/retrieval-0.24-es)", "minutes": 2 }],
   "sessions": [
     { "scenario": "r-scheduled-catch-up", "agent": "claude", "minutes": 9 },

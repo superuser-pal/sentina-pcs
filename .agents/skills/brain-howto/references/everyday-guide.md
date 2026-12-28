@@ -160,7 +160,7 @@ Your computer runs the schedule while you're logged in; a run missed while it wa
 3. **Open a session in the folder.** It lists those tasks and asks which one; if you open with a request, it stops only when one of them might be it. It agrees with you how, then builds. At the close it sets the status, and offers a task for work that had none.
 4. **Read the Overview:** the plan, what is being built, what is next and what was done lately. It is as fresh as the last session or catch-up, and its first line says when. Don't edit it.
 
-**Domains.** With Domains on, each Domain has its own home page: its areas, then its projects, goals, tasks, meetings, factories and documents. What needs you stays on Home. For example, a task in the Area *Clients* of your Domain *Studio* is on Studio's home. Today's tasks and meetings stay on Home, every Domain together. A task needs an Area to be on a Domain's home: **“Catch up”** fills an empty one from its Project, or with no Project from its Factory. Home's **Domains** callout holds your shortcuts, to Domains or to Areas: type @ and pick the page.
+**Domains.** With Domains on, each Domain has its own home page: its areas, then its projects, goals, tasks, meetings, factories and documents. What needs you stays on Home. For example, a task in the Area *Clients* of your Domain *Studio* is on Studio's home. Today's tasks and meetings stay on Home, every Domain together. A task needs an Area to be on a Domain's home: **“Catch up”** fills an empty one from its Project, or with no Project from its Factory. Home's **Quick access** callout holds your shortcuts, to Domains or to Areas: type @ and pick the page.
 
 ## When something seems stuck
 

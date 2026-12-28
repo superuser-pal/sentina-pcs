@@ -32,7 +32,7 @@ export class FolderUnread extends Error {
   }
 }
 
-type Line = Record<string, unknown>;
+export type Line = Record<string, unknown>;
 
 const FROM_SOURCE = import.meta.url.endsWith(".ts");
 const CHILD = fileURLToPath(new URL(FROM_SOURCE ? "./folder-child.ts" : "./folder-child.js", import.meta.url));
@@ -44,7 +44,7 @@ function whyOf(code: string): Unread {
   return GONE.has(code) ? "missing" : "unreadable";
 }
 
-async function ask(args: readonly string[], waitMs: number, env: NodeJS.ProcessEnv, lines: Line[] = []): Promise<Line[]> {
+export async function ask(args: readonly string[], waitMs: number, env: NodeJS.ProcessEnv, lines: Line[] = []): Promise<Line[]> {
   let failed: Unread | null = null;
   try {
     const { stdout } = await runBounded(process.execPath, [...(FROM_SOURCE ? ["--experimental-strip-types"] : []), CHILD, ...args], waitMs, { ...process.env, ...env }, (text) => {
@@ -73,18 +73,22 @@ export async function hashWithin(path: string, waitMs: number, env: NodeJS.Proce
   return String((await ask(["hash", path], waitMs, env)).find((line) => typeof line.hash === "string")!.hash);
 }
 
+export const PROTECTED_IN_HOME: ReadonlyArray<readonly [ProtectedPlace, string]> = [
+  ["icloud", staysEnglish("library/mobile documents")],
+  ["cloud-storage", "library/cloudstorage"],
+  ["documents", "documents"],
+  ["desktop", "desktop"],
+  ["downloads", "downloads"],
+];
+export const OTHER_DISKS = "/volumes";
+
 export function protectedPlace(real: string, home: string, platform: string): ProtectedPlace | null {
   if (platform !== "darwin") return null;
   const plain = (path: string) => path.normalize("NFC").replaceAll("\\", "/").toLowerCase();
   const path = plain(real);
   const under = (folder: string) => path === folder || path.startsWith(`${folder}/`);
-  const ofHome = (folder: string) => under(`${plain(home)}/${folder}`);
-  if (ofHome(staysEnglish("library/mobile documents"))) return "icloud";
-  if (ofHome("library/cloudstorage")) return "cloud-storage";
-  if (ofHome("documents")) return "documents";
-  if (ofHome("desktop")) return "desktop";
-  if (ofHome("downloads")) return "downloads";
-  return under("/volumes") ? "other-disk" : null;
+  for (const [place, folder] of PROTECTED_IN_HOME) if (under(`${plain(home)}/${folder}`)) return place;
+  return under(OTHER_DISKS) ? "other-disk" : null;
 }
 
 export async function dropFolderFacts(root: string, home: string, env: NodeJS.ProcessEnv): Promise<DropFolderFacts | null> {

@@ -45,7 +45,7 @@ Keep text out of the session that nothing needs: never print an input's text (a 
 
 **Working files.** Keep the saved Notion replies, `snapshot.json`, `plan.json` and the conversions in the **run's folder**: `brain status`'s `run_folder`, else your own from `mktemp -d`, never one with a fixed name.
 
-Run every CLI command as `brain <command> --brain <brain> --json`. If `brain` isn't found, install it with `npm install -g ultimate-brain`, then retry. Before writing, read `.agents/write-path.md`.
+Run every CLI command as `brain <command> --brain <brain> --json`. If `brain` isn't found, do as the brain's `AGENTS.md` says, then retry. Before writing, read `.agents/write-path.md`.
 
 ## 1. Read-only pass
 

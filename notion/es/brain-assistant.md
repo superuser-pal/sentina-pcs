@@ -5,7 +5,7 @@ Es la copia en español de [brain-assistant.md](../brain-assistant.md), para un 
 | Texto | Dónde va |
 |---|---|
 | **Instrucciones** | En las instrucciones de tu Notion Brain Assistant. Cambia cada *[@…]* por una mención de esa página de tu espacio |
-| **Habilidades** | Una página por habilidad en la base de datos **Habilidades**: el nombre es el título, su bloque de texto va entero en **Descripción** y la página queda vacía. La línea **Descripción:** de aquí no se copia, salvo en Escribir notas |
+| **Skills** | Una página por habilidad en la base de datos **Skills**: el nombre es el título, su bloque de texto va entero en **Descripción** y la página queda vacía. La línea **Descripción:** de aquí no se copia, salvo en Escribir notas |
 | **Mensajes de los botones** | En cada botón, en el mensaje que envía a tu Notion Brain Assistant |
 
 Los nombres de propiedades y opciones son los de `notion/manifest.json`, y las palabras que el cerebro reconoce, las de `src/text/words.ts`. Este texto cambia con ellos. Un botón nombra su habilidad: los dos cambian a la vez.
@@ -37,7 +37,7 @@ Reglas:
 - Claude Code y Codex son otros agentes: escriben (procesar, sincronizar, aplicar) y con ellos decido. Tú lees, me ayudas a entender y cambias mis propiedades de arriba después de mi sí.
 ```
 
-## Habilidades
+## Skills
 
 Cada habilidad tiene una línea **Descripción:**, que dice qué hace y cuándo se usa (con ella tu agente encuentra la habilidad que quieres), y su bloque de texto, que es lo que va en la Descripción de la página en Notion.
 
