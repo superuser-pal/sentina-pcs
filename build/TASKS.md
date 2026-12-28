@@ -548,7 +548,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] `speed.yml`, run on the branch, prints the numbers of `measure.mjs` and `search.mjs` on macOS and on Windows.
 - [ ] No file of the npm package changes.
 
-### CC-742 · Searching a brain of 10,000 notes takes at most 3 seconds on an ordinary computer · `in progress`
+### CC-742 · Searching a brain of 10,000 notes takes at most 3 seconds on an ordinary computer · `done` (#917)
 **Release:** 0.25.0
 **Changelog:** A search of a brain with 10,000 notes takes less time, on Windows above all.
 **Found by:** item 77 of [#856](https://github.com/superuser-pal/ultimate-brain/issues/856): 0.24.0's candidates missed the limit of 3 s ([spec/retrieval.md](../spec/retrieval.md) §7.1, [0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §11) on GitHub's macOS and Windows runners ([the numbers](../eval/speed/RESULTS.md#0240s-candidates-2026-12-27)). The author, 2026-12-27: the limit stays, so the program gets faster.
