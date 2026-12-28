@@ -379,6 +379,25 @@ test("a session whose files are missing or damaged is not judged, never a pass",
   }
 });
 
+test("a scenario of two sessions is judged again on both, and not judged when the first is missing", (t) => {
+  const { run, agent, save } = makeRun(t);
+  const dir = agent("r-setup-map-told", { calls: [bash("brain status --brain . --json")] });
+  const other = agent("minutes", { calls: [bash("brain status --brain . --json")], log: ["POST /pages API-post-page"] });
+  save();
+  const again = () => judgeAgain(run, { judgedBy: BY }).scenarios.find((s) => s.id === "r-setup-map-told").agents.claude.runs[0];
+  assert.match(again().not_judged, /the first of its two sessions is missing/);
+  cpSync(other, join(dir, "first"), { recursive: true });
+  assert.deepEqual([again().ok, again().notion_writes], [true, 1]);
+  const session = JSON.parse(readFileSync(join(dir, "first", "session.json"), "utf8"));
+  const trace = join(dir, "first", "trace.jsonl");
+  const planted = "mcp__elsewhere__read";
+  writeFileSync(trace, readFileSync(trace, "utf8").replace('"name":"Bash"', `"name":"${planted}"`));
+  writeFileSync(join(dir, "first", "session.json"), JSON.stringify(session));
+  assert.deepEqual([again().ok, again().problems], [false, [`Notion reached another way: ${planted}`]]);
+  rmSync(trace);
+  assert.match(again().not_judged, /trace\.jsonl is missing/);
+});
+
 test("a timed-out session's cut last line is no damage, a session the results don't list is named, and one never run stays as recorded", (t) => {
   const { run, agent, save } = makeRun(t);
   const dir = agent("weekly", { calls: [bash("brain status --brain . --json")], timedOut: true, error: "timed out after 2400 s" });

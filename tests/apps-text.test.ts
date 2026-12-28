@@ -147,6 +147,27 @@ test("the guide names the Free plan's limit where it says that every plan works,
   assert.match(SPANISH, /no puede obligarla/);
 });
 
+test("with no tasks of the brain's own, the text names none and is tried with another question, and the skill is found from the phone (spec/setup.md §19.7)", () => {
+  assert.match(ENGLISH, /\*\*Tasks is off, or the tasks database is the user's own\*\*[^\n]*leave out the two lines on tasks, "- Tasks:" and "- A new task", and give the other question to try/);
+  for (const lines of [["- Tasks:", "- A new task"], ["- Tareas:", "- Una tarea nueva"]]) {
+    const text = lines[0] === "- Tasks:" ? TEXT.en : TEXT.es;
+    const left = text.split("\n").filter((line) => !lines.some((start) => line.startsWith(start)));
+    assert.equal(left.length, text.split("\n").length - 2);
+    assert.doesNotMatch(left.join("\n"), /\btask|\btarea/i);
+  }
+  assert.match(ENGLISH, /With the lines on tasks left out: "Which projects are active in my brain\?"/);
+  assert.match(SPANISH, /With the lines on tasks left out: «¿Qué proyectos están activos en mi cerebro\?»/);
+  assert.match(GUIDE, /the text leaves tasks out: ask "Which projects are active in my brain\?" instead/);
+  const description = /^description: (.+)$/m.exec(read(`${FOLDER}/SKILL.md`))![1]!;
+  assert.match(description, /from my phone/);
+  assert.match(description, /the app's ordinary chat/);
+  assert.ok(description.length <= 1_024, String(description.length));
+});
+
+test("where Always ask is advised, Always allow is said to end it (spec/setup.md §19.7)", () => {
+  for (const text of [ENGLISH, SPANISH, GUIDE]) for (const line of text.split("\n").filter((each) => each.includes("Always ask") && each.includes("Connectors"))) assert.match(line, /Allow once.*Always allow.*(?:ends it|lo anula|overrides Always ask)/);
+});
+
 test("no text says that an app asks before each write by itself, and each claim about an app has its page and one date (CC-734)", () => {
   for (const [path, text] of [["docs/chatgpt.md", GUIDE], ["apps.md", ENGLISH], ["apps-es.md", SPANISH]] as const) {
     assert.doesNotMatch(text, /(?:asks?|confirm)[^.\n]*(?:each|every) (?:write|change)[^.\n]*by default|by default[^.\n]*(?:asks?|confirm)|pregunta siempre|por defecto/i, path);

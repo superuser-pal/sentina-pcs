@@ -88,16 +88,16 @@ test("made-up and damaged frontmatter is read as the library reads it, errors in
 
 test("what isn't plain goes back to the library", () => {
   for (const yaml of [
-    "", "\n", "# note\na: b\n", "a: b # note\n", "a:\tb\n", "a: b\r\n", "a: b\na: c\n", "a: 'b'\n", "a: |\n  b\n", "a: >\n  b\n", "a: &x b\n", "a: *x\n", "a: !!str 1\n", "a: {b: c}\n", "a: [\"b\"]\n", "a: [b, [c]]\n",
+    "", "\n", "# note\na: b\n", "a: b # note\n", "a:\tb\n", "a: b\r\n", "a: b\na: c\n", "a: 'b'\n", "a: |\n  b\n", "a: >\n  b\n", "a: &x b\n", "a: *x\n", "a: !!str 1\n", "a: {b: c}\n", "a: ['b']\n", "a: [\"b\" c]\n", "a: [\"b\",]\n", "a: [b, [c]]\n",
     "a: 1.5\n", "a: 1e5\n", "a: 0x1F\n", "a: 0o17\n", "a: -1\n", "a: 1234567890123456\n", "a: ~\n", "a: b\n  c\n", "__proto__: a\n", "true: a\n", "1: a\n", "\"a\": b\n", "a: b\u00a0\n", "\u00a0a: b\n", "\ufeffa: b\n", "a: b\u0085\n", "a: b\u0000\n", "a: \"\\u00e9\"\n", "- a\n", "a\n",
     `${"k".repeat(101)}: a\n`, Array.from({ length: 40 }, (_, depth) => `${" ".repeat(depth)}a:\n`).join(""),
   ]) assert.equal(readPlainYaml(yaml), null, JSON.stringify(yaml));
 });
 
 test("what the brain writes is read without the library", () => {
-  const yaml = "id: dec-7k2m9q4x\ntitle: \"Precio: 90k\"\nsummary: ¿Cuánto cuesta la migración?\ncreated: 2026-12-24\nversion: 3\nchecked: true\nexplicit: null\nempty:\naliases: [Diseño, Web site]\nnone: []\nfacts:\n  budget: 90000 EUR\ntimeline:\n  - field: budget\n    items:\n      - s1.i1\n  - field: launch\nsources:\n- src-1a2b3c4d\n";
+  const yaml = "id: dec-7k2m9q4x\ntitle: \"Precio: 90k\"\nsummary: ¿Cuánto cuesta la migración?\ncreated: 2026-12-24\nversion: 3\nchecked: true\nexplicit: null\nempty:\naliases: [Diseño, Web site, \"Fase 2: web, app\"]\nnone: []\nfacts:\n  budget: 90000 EUR\ntimeline:\n  - field: budget\n    items:\n      - s1.i1\n  - field: launch\nsources:\n- src-1a2b3c4d\n";
   assert.deepEqual(readPlainYaml(yaml), {
-    id: "dec-7k2m9q4x", title: "Precio: 90k", summary: "¿Cuánto cuesta la migración?", created: "2026-12-24", version: 3, checked: true, explicit: null, empty: null, aliases: ["Diseño", "Web site"], none: [],
+    id: "dec-7k2m9q4x", title: "Precio: 90k", summary: "¿Cuánto cuesta la migración?", created: "2026-12-24", version: 3, checked: true, explicit: null, empty: null, aliases: ["Diseño", "Web site", "Fase 2: web, app"], none: [],
     facts: { budget: "90000 EUR" }, timeline: [{ field: "budget", items: ["s1.i1"] }, { field: "launch" }], sources: ["src-1a2b3c4d"],
   });
   sameAsLibrary(file(yaml));

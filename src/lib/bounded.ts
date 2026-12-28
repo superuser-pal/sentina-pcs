@@ -4,7 +4,9 @@ export const SCHEDULED_WAIT_MS = 20_000;
 export const ATTENDED_WAIT_MS = 60_000;
 
 export class NoAnswer extends Error {}
+export class TooMuch extends Error {}
 
+export interface WholeLimits { totalMs?: number; mostCharacters?: number }
 export interface Answer { code: number | null; stdout: string; stderr: string }
 
 export function answerWait(env: NodeJS.ProcessEnv, scheduled = (env.UB_RUN_JOB ?? "") !== ""): number {
@@ -13,21 +15,26 @@ export function answerWait(env: NodeJS.ProcessEnv, scheduled = (env.UB_RUN_JOB ?
   return scheduled ? SCHEDULED_WAIT_MS : ATTENDED_WAIT_MS;
 }
 
-export function runBounded(program: string, args: readonly string[], waitMs: number, env: NodeJS.ProcessEnv = process.env, onLines?: (text: string) => void): Promise<Answer> {
+export function runBounded(program: string, args: readonly string[], waitMs: number, env: NodeJS.ProcessEnv = process.env, onLines?: (text: string) => void, { totalMs, mostCharacters = Infinity }: WholeLimits = {}): Promise<Answer> {
   return new Promise((resolvePromise, reject) => {
     const child = spawn(program, [...args], { env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
     const read = { stdout: "", stderr: "" };
-    const giveUp = () => {
+    const stopWith = (reason: Error) => {
+      stopTimers();
       child.kill("SIGKILL");
       child.stdout.destroy();
       child.stderr.destroy();
       child.unref();
-      reject(new NoAnswer(program));
+      reject(reason);
     };
+    const giveUp = () => stopWith(new NoAnswer(program));
     let timer = setTimeout(giveUp, waitMs);
+    const whole = totalMs === undefined ? undefined : setTimeout(giveUp, totalMs);
+    const stopTimers = () => { clearTimeout(timer); clearTimeout(whole); };
     let partial = "";
     const heard = (name: "stdout" | "stderr") => (chunk: string) => {
       read[name] += chunk;
+      if (read[name].length > mostCharacters) return stopWith(new TooMuch(program));
       if (name === "stdout" && onLines !== undefined) {
         partial += chunk;
         const end = partial.lastIndexOf("\n") + 1;
@@ -40,11 +47,11 @@ export function runBounded(program: string, args: readonly string[], waitMs: num
     child.stdout.setEncoding("utf8").on("data", heard("stdout"));
     child.stderr.setEncoding("utf8").on("data", heard("stderr"));
     child.on("error", (error) => {
-      clearTimeout(timer);
+      stopTimers();
       reject(error);
     });
     child.on("close", (code) => {
-      clearTimeout(timer);
+      stopTimers();
       resolvePromise({ code, ...read });
     });
   });

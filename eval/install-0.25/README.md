@@ -73,7 +73,7 @@ echo "Added to everyone's PATH: $(ls /etc/paths.d | tr '\n' ' ')"
 echo "There for every account:"
 ls -d /opt/homebrew /usr/local/bin/{node,git,gh,python3,brain,claude,codex} /Library/Frameworks/Python.framework /Applications/{Claude,ChatGPT,Codex,Xcode}.app 2>/dev/null
 echo "Left by an earlier run (must be empty):"
-ls -d ~/Brain ~/.claude ~/.codex ~/.ultimate-brain ~/.config/ultimate-brain ~/.zprofile ~/.zshrc ~/"Library/Application Support"/*brain* 2>/dev/null
+ls -d ~/Brain ~/.claude ~/.codex ~/.ultimate-brain ~/.config/ultimate-brain ~/.local/state/gh ~/.zprofile ~/.zshrc ~/"Library/Application Support"/*brain* 2>/dev/null
 CHECK
 ```
 

@@ -257,7 +257,7 @@ Hover over a property name to see its owner. Each description starts with "Owner
 - **My notes**, and everything else on a page, is yours.
 - Decisions and questions have no page of their own: they show in the project's or Area's Brief and Decision log, written by the brain. A decision the author of a document took shows whose it is, as `(from Vendor report)`: it isn't yours. A Document's page is written by the brain too, except a promoted one ("Buttons" below): its text is yours once it's made.
 - A capture's text is yours; the brain only adds its Kind, Summary and what it produced. An Ask row's text is yours too.
-- **Inbox rows the brain creates** (a document, email, web page, a repo file) get a **digest** in their body: what the input is, a summary and the key points, with figures and dates as stated. It is written once and never read back, so an edit you make there stays in Notion. To read the whole input in Notion, keep it as a Document ("Buttons" below). The original file is the real copy. A **Full text** toggle on an older row stays as it is.
+- **Inbox rows the brain creates** (a document, email, web page, a repo file) get a **digest** in their body: what the input is, a summary and the key points, with names and quotes as written, and figures and dates with the same values. It is written once and never read back, so an edit you make there stays in Notion. To read the whole input in Notion, keep it as a Document ("Buttons" below). The original file is the real copy. A **Full text** toggle on an older row stays as it is.
 - A task that follows up a question (Kind Question or Risk) is yours like any task: when you set it Done or Won't Do, your agent asks whether the question is answered. The brain sets it Done itself only after your yes, when a meeting or document answers the question.
 
 **Lifecycle** tells you how far to trust a record:
@@ -1010,7 +1010,7 @@ Your agent opens a session with what needs you, at most three lines, most urgent
 
 **When the brain isn't sure Notion got a change,** it reads the page before sending it again: what arrived is recorded, what didn't is sent at the next publish, and a field you changed in Notion since is kept and asked about. For a task it can't tell apart, for example one you renamed, it asks: "Is "Deck for Ana" the task I made from the Acme meeting?", and makes nothing until you answer.
 
-**"Notion stopped accepting the brain's token"** or **"Your Notion token isn't saved on this computer":** the brain reads and writes Notion through your agent until you run `brain notion token set` in a terminal of your own.
+**"Notion stopped accepting the brain's token"** or **"Your Notion token isn't saved on this computer":** the brain reads and writes Notion through your agent until you run `brain notion token set` in a terminal of your own, in your brain's folder.
 
 **Report a problem.** When Ultimate Brain itself goes wrong, say "report this problem". Your agent writes a short report of versions, settings, counts and error codes, with no names and nothing from your notes, and shows it to you whole. It is sent only after your yes, as a public issue under your GitHub name. If something private is still in it, there is nothing to send: your agent says which lines, and stops.
 
@@ -1039,8 +1039,9 @@ Your agent knows how your work is organised from the start of every session. You
 
 **To uninstall,** in this order. Your brain's folder stays, with everything in it, unless you delete it yourself:
 1. If you had a schedule, run `brain schedule remove --here` in your brain's folder. It also deletes the saved sign-in.
-2. If you saved a Notion token, run `brain notion token remove`.
-3. Take the tools out with the line for your computer:
+2. If you saved a Notion token, run `brain notion token remove`, in the same folder.
+3. If you made a private copy, sign out of GitHub on this computer: `gh auth logout --hostname github.com`. Leave it out if you use `gh` for something else. After the next step `gh` is gone, and the sign-in would stay.
+4. Take the tools out with the line for your computer:
 
 On a Mac:
 
@@ -1054,10 +1055,12 @@ On Windows, in PowerShell:
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Uninstall
 ```
 
-4. Read what it says at the end. It names what is left outside its folder: a small folder of the GitHub tool, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
-5. Do you want to go on saving in the folder with Git? Delete the file `.git/hooks/pre-commit` in it, unless you wrote it yourself. It is the check that runs at each save, and without the tools it stops every one.
+Installed with npm? Run `npm uninstall -g ultimate-brain` instead. Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
 
-What else is left, if you used it: the folder for your files, your private copy on GitHub, your Notion space, and the logs of the scheduled runs. Each stays until you delete it.
+5. Read what it says at the end. It names what is left outside its folder: a small folder of the GitHub tool, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
+6. Do you want to go on saving in the folder with Git? Delete the file `.git/hooks/pre-commit` in it, unless you wrote it yourself. It is the check that runs at each save, and without the tools it stops every one.
+
+What else is left, if you used it: your GitHub sign-in, if you didn't do step 3; the folder for your files, your private copy on GitHub, your Notion space, and the logs of the scheduled runs. Each stays until you delete it.
 
 ---
 

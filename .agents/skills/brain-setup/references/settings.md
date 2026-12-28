@@ -8,6 +8,13 @@ What the user reads calls the remote **the private copy** or **the backup** and 
 
 Fill it with what `brain status`, `brain config get settings` and `brain modules` say now. A line that can't be read says so.
 
+**Line 3 needs a look now,** since `brain status` doesn't know who can open the copy: with an `origin`, `gh repo view --json isPrivate` in the brain folder, which changes nothing and logs nothing.
+
+- **`true`:** as below, "up to date" only when `backup.ahead` and `backup.uncommitted` are 0 and `push_failed` is `null`; else "not everything has been sent yet".
+- **`false`:** "Your copy on GitHub: anyone can open it right now", with nothing under it, then [private-copy.md](private-copy.md)'s question.
+- **You couldn't look:** "Copy on GitHub: I couldn't check that only you can open it", with nothing under it.
+- **In these last two, no other line calls it private:** line 8 is "Keeping the copy on GitHub up to date: on" and line 11 "Your copy's connection to GitHub: on". Asked to turn 11 off: "Your brain needs it for now: it keeps your copy on GitHub working."
+
 ```text
 Your brain's settings. To change one, say it: "keep files in ~/Inbox/brain", "copy: remind me".
 
@@ -42,7 +49,7 @@ Your brain's settings. To change one, say it: "keep files in ~/Inbox/brain", "co
 |---|---|---|
 | 1 | the brain's folder | shown, not changed here |
 | 2 | Git's name and email in this brain | `git config user.name "<name>"` and `git config user.email "<email>"` in the brain folder, never `--global`; it counts from the next save on, and nothing saved is rewritten |
-| 3 | the backup | shown; "No private copy yet" without an `origin`: [private-copy.md](private-copy.md). Another Git host isn't offered |
+| 3 | the backup | shown, after the look above; "No private copy yet" without an `origin`. Another Git host isn't offered |
 | 4 | the `Drop folder:` line | "The folder for your files", below. "Not made yet" while there is no line: it comes with the first project |
 | 5 | the `Language:` line and `settings.language` | "The language", below |
 | 6 | `modules` | `brain modules on` or `off <module>` (brain-connect-notion, "Turning a module on or off") |

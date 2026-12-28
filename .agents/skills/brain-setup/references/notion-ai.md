@@ -19,7 +19,7 @@ One short message: what it would do for what they need, what it costs today, the
 - **Meetings:**
   > Notion AI records an online meeting and writes the minutes for you, and I take in what you choose. It comes with Notion's Business plan. <cost> If you go back to the free plan later, Notion limits how much you can add from then on. The free way: paste what was said or drag in the file, and I write the minutes. It's your choice, and your brain works either way.
 - **The phone:**
-  > Notion's own pages don't agree on whether its AI answers on the phone, so I can't promise it. It comes with Notion's Business plan. <cost> The free way: the Claude or ChatGPT app on your phone, which can look at your brain in Notion. Either one sees only what is in Notion, not all of your brain. It's your choice.
+  > Notion Brain Assistant answers questions on the phone: that was seen on 28 December 2026, in one workspace. Whether its buttons work there isn't known. It comes with Notion's Business plan. <cost> The free way: the Claude or ChatGPT app on your phone, which can look at your brain in Notion. Either one sees only what is in Notion, not all of your brain. It's your choice.
 - **The computer off:**
   > Notion's AI can work while your computer is off, but only with what is in Notion, and nothing goes into your brain until your computer is on again. It comes with Notion's Business plan. <cost> The free way: your brain catches up on its own once your computer is on. It's your choice.
 

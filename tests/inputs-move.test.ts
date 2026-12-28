@@ -337,6 +337,47 @@ test("a scheduled job moves no capture and skips no file, also one the brain has
   assert.equal((await move(world, "invoice.pdf")).moved, true);
 });
 
+test("a file moves by its input id, so its name is never typed in a command, and copies move one a call (CC-746)", async (context) => {
+  const world = await newWorld(context);
+  const name = "it's $(touch x) `y`.pdf";
+  await writeFile(join(world.drop, name), "one");
+  await writeFile(join(world.drop, "meetings", "copy.pdf"), "one");
+  await writeFile(join(world.drop, "other.pdf"), "two");
+  const { open } = await ok(world, ["inputs", "list", "--only", "drop-folder"]);
+  const [one, two] = ["one", "two"].map((text) => open.find((input: Json) => input.key === keyOf(text)).id);
+  await assertRefused(world, one, "INPUT_NOT_SETTLED");
+  await writeSource(world, "one");
+  await ok(world, ["inputs", "close", one, "--run", (await ok(world, ["inputs", "list", "--only", "drop-folder"])).run, "--taken", "--no-notes"]);
+  assert.deepEqual(await move(world, one), { moved: true, to: `processed/${name}` });
+  assert.deepEqual(await move(world, one), { moved: true, to: "processed/copy.pdf" });
+  await assertRefused(world, one, "UNKNOWN_ID");
+  await assertRefused(world, two, "INPUT_NOT_SETTLED");
+  assert.deepEqual(await move(world, two, "--skipped"), { moved: true, to: "skipped/other.pdf" });
+  assert.deepEqual(await filesUnder(world.drop), ["processed/copy.pdf=one", `processed/${name}=one`, "skipped/other.pdf=two"]);
+});
+
+test("a capture's id finds it, and a scheduled job still moves none (CC-746)", async (context) => {
+  const world = await newCapture(context, "launch moved");
+  const { open } = await ok(world, ["inputs", "list", "--file", join(world.drop, "claude-desktop", CAPTURE)]);
+  world.env = { UB_RUN_JOB: "catch-up" };
+  await assertRefused(world, open[0].id, "NOT_IN_A_JOB");
+  world.env = {};
+  assert.deepEqual(await move(world, open[0].id, "--skipped"), { moved: true, to: `skipped/${CAPTURE}` });
+});
+
+test("the skills move a listed file by its id, and quote every path that goes in a command by one rule (CC-746)", async () => {
+  const skill = (name: string) => readFile(join(import.meta.dirname, "..", "brain/brain-ingest/references", name), "utf8");
+  const rule = /^\*\*A path in a command\.\*\*[\s\S]*?\n\n`brain` reads/m.exec((await skill("ledger.md")).replaceAll("\r\n", "\n"))![0];
+  for (const part of ["single quotes, when it holds no apostrophe", "holds no `$`, backtick, backslash, `!` or double quote", "in no command"]) assert.ok(rule.includes(part), part);
+  assert.match(await skill("sources.md"), /`brain inputs move <input id> --json`/);
+  for (const name of ["sources.md", "choosing.md", "desktop.md", "minutes.md", "ledger.md"]) {
+    for (const [command] of (await skill(name)).matchAll(/`brain (?:inputs (?:move|look|list)|minutes row) [^`]+`/g)) {
+      assert.doesNotMatch(command, /"[^"]*<|(?:--file|--first|move|look) <(?:path|file|folder|name)/, `${name}: ${command}`);
+    }
+  }
+  for (const name of ["choosing.md", "desktop.md", "minutes.md", "sources.md"]) assert.ok((await skill(name)).includes('[ledger.md](ledger.md), "A path in a command"'), name);
+});
+
 test("brain inputs move takes one file", async (context) => {
   const world = await newWorld(context);
   for (const args of [[], [""], ["a.pdf", "b.pdf"]]) assert.equal((await cli(world, ["inputs", "move", ...args])).error.code, "USAGE");

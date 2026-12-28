@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test as nodeTest } from "node:test";
 import { pathToFileURL } from "node:url";
 
 import { installerText, packagePin } from "../scripts/build-installer.mjs";
+import { hiding, xcodesIn } from "../scripts/try-installer.mjs";
 import { protectedPlace } from "../src/lib/drop-folder.ts";
 import { installLine } from "../src/lib/install-line.ts";
+import { SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
 const test = (name, run) => nodeTest(name, { skip: process.platform === "darwin" ? false : "the macOS install script runs on macOS only" }, run);
@@ -168,6 +170,14 @@ test("stopped halfway it goes on from there, and a second run beside it only say
   const beside = install(me, file);
   assert.equal(beside.status, 6);
   assert.match(shown(beside)[0], /^The install is already running\. It is here: \[5 of 8\] MarkItDown/);
+  const fetched = readdirSync(join(me.root, "downloads"));
+  assert.ok(fetched.length > 0);
+  for (const wanted of [["0.24.0"], []]) {
+    const update = install(me, file, "--update", ...wanted);
+    assert.equal(update.status, 6, update.stdout + update.stderr);
+    assert.match(shown(update)[0], /^The install is already running/);
+    assert.deepEqual(readdirSync(join(me.root, "downloads")), fetched, "what the running install fetched stays");
+  }
   process.kill(-child.pid, "SIGKILL");
   await new Promise((done) => child.on("close", done));
   assert.deepEqual(readdirSync(me.folder), []);
@@ -430,8 +440,8 @@ test("a brain cloned or copied by hand gets its check for keys from the first te
   assert.equal(again().status, 0);
   assert.equal(upgrades(), 1, "a brain with its check is left as it is");
 
-  program(hook, "echo mine");
-  for (const from of [[], ["--from", "github"]]) {
+  for (const [lines, from] of [["echo mine", []], ["echo mine", ["--from", "github"]], ['npm test\n# brain secrets scan --brain "." || exit 1', []], [SECRET_SCAN_HOOK.replace("  brain secrets scan", "  # brain secrets scan"), []]]) {
+    program(hook, lines);
     const stopped = install({ ...me, folder: copy }, file, "--brain", copy, ...from);
     assert.equal(stopped.status, 1, stopped.stdout);
     assert.deepEqual(shown(stopped), ["Your brain is on this computer, but it isn't ready yet: the check that keeps secret keys out of it isn't on in this folder."]);
@@ -517,4 +527,18 @@ test("the GitHub sign-in that would point to a tool that is gone is named on uni
   const lines = shown(install(me, join(me.root, "install.sh"), "--uninstall"));
   assert.match(lines[1], /~\/\.local\/state\/gh/);
   assert.match(lines[2], /git config --global --unset-all credential\.https:\/\/github\.com\.helper$/);
+});
+
+test("the trial hides every Xcode the computer has, by its real name and wherever the selected one is (install.md §10)", () => {
+  const applications = join(work, "Applications");
+  const elsewhere = join(work, "Elsewhere", "Tools.app", "Contents", "Developer");
+  for (const app of ["Xcode_16.4.app", "Xcode-beta.app", "Notes.app"]) mkdirSync(join(applications, app, "Contents", "Developer"), { recursive: true });
+  mkdirSync(elsewhere, { recursive: true });
+  symlinkSync(join(applications, "Xcode_16.4.app"), join(applications, "Xcode.app"));
+  assert.deepEqual(xcodesIn(applications).sort(), ["Xcode-beta.app", "Xcode.app", "Xcode_16.4.app"].map((app) => join(applications, app)));
+  const reads = (hidden, folder) => spawnSync("/usr/bin/sandbox-exec", ["-p", hiding(hidden, work), "/bin/ls", folder], { encoding: "utf8" }).status === 0;
+  const inside = (app) => join(applications, app, "Contents", "Developer");
+  assert.equal(reads([join(applications, "Xcode.app")], inside("Xcode_16.4.app")), true, "hiding the link leaves the real one in view");
+  for (const folder of [...["Xcode.app", "Xcode_16.4.app", "Xcode-beta.app"].map(inside), elsewhere]) assert.equal(reads(xcodesIn(applications, elsewhere), folder), false, folder);
+  assert.equal(reads(xcodesIn(applications, elsewhere), inside("Notes.app")), true);
 });

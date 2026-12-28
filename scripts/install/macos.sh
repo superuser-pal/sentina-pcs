@@ -249,9 +249,10 @@ install_brain() {
 }
 
 install_older_brain() {
-  rm -rf "$downloads"
-  mkdir -p "$state" "$downloads" || exit 1
+  mkdir -p "$state" || exit 1
   take_turn
+  rm -rf "$downloads"
+  mkdir -p "$downloads" || exit 1
   : > "$log"
   npm_in "$downloads" pack "$(data before | cut -f 2)@$version" && mv "$downloads"/*.tgz "$downloads/brain" || failed brain why_download
   finish_brain install "$version"
@@ -423,16 +424,18 @@ check_system() {
 
 gigabytes() { awk -v mb="$1" 'BEGIN { printf "%.1f", mb / 1000 }'; }
 
-take_turn() {
+stop_beside_another() {
   local other
-  if ! mkdir "$root/running" 2>/dev/null; then
-    other="$(cat "$root/running/pid" 2>/dev/null)"
-    if [ -n "$other" ] && ps -p "$other" -o command= 2>/dev/null | grep -q install; then
-      for_the_user "$(say running what "$(cat "$state/progress" 2>/dev/null)")"
-      for_the_agent "wait for that run, or read $state/progress"
-      exit 6
-    fi
+  other="$(cat "$root/running/pid" 2>/dev/null)"
+  if [ -n "$other" ] && ps -p "$other" -o command= 2>/dev/null | grep -q install; then
+    for_the_user "$(say running what "$(cat "$state/progress" 2>/dev/null)")"
+    for_the_agent "wait for that run, or read $state/progress"
+    exit 6
   fi
+}
+
+take_turn() {
+  mkdir "$root/running" 2>/dev/null || stop_beside_another
   mkdir -p "$root/running"
   echo $$ > "$root/running/pid"
   trap 'rm -rf "$root/running"' EXIT
@@ -510,7 +513,7 @@ is_scanned() {
   local hook
   hook="$("$bin/git" -C "$1" rev-parse --git-path hooks/pre-commit 2>> "$log")" || return 1
   case "$hook" in /*) ;; *) hook="$1/$hook" ;; esac
-  [ -x "$hook" ] && grep -qF "brain secrets scan" "$hook"
+  [ -x "$hook" ] && grep -qE "$(data scan)" "$hook"
 }
 
 not_scanned() {
@@ -605,6 +608,7 @@ update() {
     if ! is_newer_or_same "$(data before | cut -f 1)" "${version%%-*}"; then install_older_brain; return; fi
   fi
   case "$version" in ""|latest) address="$address/latest/download/install-macos.sh" ;; *) address="$address/download/v$version/install-macos.sh" ;; esac
+  stop_beside_another
   file="$(mktemp -d)/install-macos.sh"
   curl --fail --silent --show-error --location --retry 3 --connect-timeout 30 --output "$file" "$address" || { for_the_user "$(say failed tool brain why "$(say why_download)")"; exit 1; }
   rm -f "$state/brain"

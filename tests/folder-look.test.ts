@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { chmod, mkdir, mkdtemp, readdir, readFile, realpath, rm, stat, symlink, truncate, utimes, writeFile } from "node:fs/promises";
+import { chmod, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, stat, symlink, truncate, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { delimiter, dirname, join, relative } from "node:path";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { runCli } from "../src/cli.ts";
 import { GOVERNING_COMMANDS, READING_COMMANDS, WRITING_COMMANDS } from "../src/lib/command-lists.ts";
 import { versionsOf } from "../src/lib/file-versions.ts";
+import { inputId } from "../src/lib/inputs-ledger.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { fixtureCopy, testPackageRoot } from "./helpers.ts";
 
@@ -235,12 +236,64 @@ test("versions are read from names, and a doubt is said as one", () => {
   const day = (n: number) => Date.UTC(2026, 0, n);
   const read = (...files: Array<[path: string, day: number]>) => Object.fromEntries([...versionsOf(files.map(([path, n]) => ({ path, modified: day(n) })))].map(([path, { older_than, sure }]) => [path, `${older_than}${sure ? "" : "?"}`]));
   assert.deepEqual(read(["Contrato_Acme_borrador.docx", 1], ["Contrato Acme.docx", 2], ["contrato-acme-versión 2.docx", 3], ["Contrato Acme FINAL.docx", 4]), {
-    "Contrato_Acme_borrador.docx": "Contrato Acme FINAL.docx", "Contrato Acme.docx": "Contrato Acme FINAL.docx", "contrato-acme-versión 2.docx": "Contrato Acme FINAL.docx",
-  });
+    "Contrato_Acme_borrador.docx": "Contrato Acme FINAL.docx?", "Contrato Acme.docx": "Contrato Acme FINAL.docx?", "contrato-acme-versión 2.docx": "Contrato Acme FINAL.docx?",
+  }, "only a word tells them apart");
   assert.deepEqual(read(["Plan v9.md", 1], ["Plan v10.md", 2]), { "Plan v9.md": "Plan v10.md" });
   assert.deepEqual(read(["Plan v1.md", 9], ["Plan v2.md", 2]), { "Plan v1.md": "Plan v2.md?" }, "the older number was changed last");
   assert.deepEqual(read(["Plan v1.docx", 1], ["Plan v2.pdf", 2]), { "Plan v1.docx": "Plan v2.pdf?" }, "two kinds of file");
   assert.deepEqual(read(["Invoice.pdf", 1], ["Invoice (1).pdf", 2]), { "Invoice.pdf": "Invoice (1).pdf?" }, "a download counter is no version");
   assert.deepEqual(read(["Copia de Plan.md", 2], ["Plan.md", 1]), { "Plan.md": "Copia de Plan.md?" }, "a copy that was changed since");
   assert.deepEqual(read(["2025/Budget.xlsx", 1], ["2026/Budget.xlsx", 2], ["Minutes 2026-03.md", 3], ["Minutes 2026-04.md", 4], ["v1.txt", 1], ["final.txt", 2]), {});
+});
+
+test("a word that can be part of a title never makes an older version sure", () => {
+  const read = (older: string, newer: string) => [...versionsOf([{ path: older, modified: 1 }, { path: newer, modified: 2 }]).values()].map(({ sure }) => sure);
+  for (const [older, newer] of [
+    ["Old Town plan.md", "Town plan.md"], ["Previous Employer letter.md", "Employer letter.md"], ["Casa Vieja reforma.md", "Casa reforma.md"], ["Pueblo Viejo.md", "Pueblo.md"], ["Plan anterior.md", "Plan.md"],
+    ["Old Town plan v1.md", "Town plan v2.md"], ["Town plan v1.md", "Old Town plan v2.md"], ["Fantasy plan.md", "Final Fantasy plan.md"], ["NBA Draft plan.md", "NBA plan.md"], ["Copy Shop plan v1.md", "Shop plan v2.md"], ["Records contract.md", "V2 Records contract.md"],
+  ] as const) assert.deepEqual(read(older, newer), [false], `${older} beside ${newer}`);
+  for (const [older, newer] of [
+    ["Plan.md", "Plan v2.md"], ["Plan v1 draft.md", "Plan v1.1.md"], ["Plan v2.md", "Plan v3 final (1).md"], ["Plan (old).md", "Plan.md"], ["Plan [borrador].md", "Plan.md"], ["Old Town plan v1.md", "Old Town plan v2.md"], ["v1 Contract Acme.pdf", "v2 Contract Acme.pdf"], ["Contract v1 Acme.pdf", "Contract v2 Acme.pdf"],
+  ] as const) assert.deepEqual(read(older, newer), [true], `${older} beside ${newer}`);
+});
+
+test("in a folder of more than 1,000 files, settling the newest brings up the oldest", async (context) => {
+  const world = await newWorld(context);
+  const names = Array.from({ length: 1_010 }, (_, at) => `note ${String(at).padStart(4, "0")}.txt`);
+  for (const [at, name] of names.entries()) await writeFile(await put(world, name, name), name).then(() => utimes(join(world.folder, name), 2_000_000_000 - at, 2_000_000_000 - at));
+  const idOf = (text: string) => inputId(`file:sha256:${createHash("sha256").update(text).digest("hex")}`);
+  const start = await look(world);
+  assert.deepEqual([start.files.length, start.files[0].path, start.more], [200, names[0], 810]);
+  await ok(world, "inputs", "leave", ...names.slice(0, 900).map(idOf));
+  const middle = await look(world);
+  assert.deepEqual([middle.files.map((file: Json) => file.path), middle.left_before, middle.more], [names.slice(900), 900, 0], "the first 1,000 gave fewer than 200 to sort");
+  await ok(world, "inputs", "leave", ...names.slice(900, 1_000).map(idOf));
+  const end = await look(world);
+  assert.deepEqual([end.files.map((file: Json) => file.path), end.left_before, end.more], [names.slice(1_000), 1_000, 0]);
+});
+
+test("nothing of the brain is shown, by the list or by a first part, whatever way the path takes", async (context) => {
+  const world = await newWorld(context);
+  await writeFile(join(world.dir, "sources", "kept-out.md"), "PRIVATE-LINE");
+  const ways = [join(world.dir, "sources", "kept-out.md"), join(world.folder, "..", relative(world.home, world.dir), "sources", "kept-out.md")];
+  if (!WINDOWS) {
+    await symlink(join(world.dir, "sources", "kept-out.md"), join(world.folder, "link.md"));
+    await symlink(join(world.dir, "sources"), join(world.folder, "linked"));
+    ways.push(join(world.folder, "link.md"), join(world.folder, "linked", "kept-out.md"));
+  }
+  if (process.platform !== "linux") ways.push(join(world.dir, "SOURCES", "Kept-Out.md"));
+  await put(world, "plan.md", "plan");
+  for (const way of ways) for (const args of [["--first", way], ["--first", join(world.folder, "plan.md"), way], [way]]) {
+    const { reply, printed } = await run(world, ["inputs", "look", ...args]);
+    assert.equal(reply.error?.code, "INPUT_INVALID", `${args.join(" ")}: ${printed}`);
+    assert.doesNotMatch(printed, /PRIVATE-LINE/);
+  }
+
+  await rm(join(world.dir, ".git"), { recursive: true, force: true });
+  const inside = join(world.folder, "all", "brain");
+  await cp(world.dir, inside, { recursive: true });
+  await put(world, "all/mine.md", "mine");
+  const around = await ok({ ...world, dir: inside }, "inputs", "look", world.folder);
+  assert.deepEqual(around.files.map((file: Json) => file.path).sort(), ["all/mine.md", "plan.md"]);
+  assert.deepEqual(around.not_opened, [{ path: "all/brain", why: "brain" }]);
 });
