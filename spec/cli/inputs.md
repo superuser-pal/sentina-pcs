@@ -230,7 +230,7 @@ What the three piles of [capture-and-review.md](../capture-and-review.md) §19.2
 | `left_before` | how many were left out of the list because you left them out before (§5.50.10). `--again` lists them, each with `left_before: true` |
 | `more` | how many more files there are to sort: settle these first, then look again |
 | `links` | how many links were met; a link inside the folder isn't followed |
-| `not_opened` | folders whose files aren't listed: `{ "path", "why" }`, `repo` (a folder with a `.git` of its own: link it instead, §5.16) or `not-allowed` or `unreadable` |
+| `not_opened` | folders whose files aren't listed: `{ "path", "why" }`, `repo` (a folder with a `.git` of its own: link it instead, §5.16), `brain` (the brain's own folder, somewhere below: none of its files is listed or opened), or `not-allowed` or `unreadable` |
 
 | Key of a file | When |
 |---|---|
@@ -239,10 +239,10 @@ What the three piles of [capture-and-review.md](../capture-and-review.md) §19.2
 | `cannot_read` | `true`: ingest has no way to read this kind of file, such as an archive or a video |
 | `left_before` | `true`, only with `--again` |
 
-- **Subfolders are read too,** hidden files and folders aren't. More than 20,000 files → `INPUT_INVALID`: name a smaller folder. The program compares the bytes of the 1,000 newest; the others count in `more`.
+- **Subfolders are read too,** hidden files and folders aren't. More than 20,000 files → `INPUT_INVALID`: name a smaller folder. The program compares the bytes of the 1,000 newest. While those give fewer than 200 to sort, because the brain has them or you left them out, it goes on with the next 1,000, so settling the newest brings up the oldest. What it didn't reach counts in `more`; it also stops at a file that never answers.
 - **Not on this computer:** a file with a size and nothing stored on the disk, on macOS and Windows, or iCloud's own stand-in (`.name.pdf.icloud`, listed as `name.pdf`). On Windows a file under 1 KB can be stored inside the folder's own record, so it isn't judged this way.
-- **Versions** are read from the names, never from the text, among the files of one folder. A name without its marks (`v2`, `version 2`, `rev 3`, `final`, `draft`, `borrador`, `old`, `antiguo`, `copy`, `copia`, `(1)`), its extension, capitals, accents and separators is the document; two files with one such name are versions of it. A date isn't a mark: `minutes 2026-03` and `minutes 2026-04` are two documents. `older_than` names the newest one: by its mark (old, draft, none, its number, final), then by its date. `sure` is `true` only when the mark and the date agree and both files are of one kind. Otherwise it is a question, not an answer.
-- **A folder that doesn't answer,** by the limit of §5.50.2 → `FOLDER_NO_ANSWER`. One that isn't there or that the computer refuses to open → `INPUT_UNREADABLE`. A folder inside the brain → `INPUT_INVALID`.
+- **Versions** are read from the names, never from the text, among the files of one folder. A name without its marks (`v2`, `version 2`, `rev 3`, `final`, `draft`, `borrador`, `old`, `antiguo`, `copy`, `copia`, `(1)`), its extension, capitals, accents and separators is the document; two files with one such name are versions of it. A date isn't a mark: `minutes 2026-03` and `minutes 2026-04` are two documents. `older_than` names the newest one: by its mark (old, draft, none, its number, final), then by its date. `sure` is `true` only when the mark and the date agree, both files are of one kind, and the two names are one title without the marks that can't be part of it: a version number, `(1)`, a word in brackets (`(old)`), and the words that follow a number at the end (`v3 final`). A word anywhere else can belong to the title: `Old Town plan` beside `Town plan`, `Casa Vieja` beside `Casa`. Otherwise it is a question, not an answer.
+- **A folder that doesn't answer,** by the limit of §5.50.2 → `FOLDER_NO_ANSWER`. One that isn't there or that the computer refuses to open → `INPUT_UNREADABLE`. A folder or a file inside the brain, with links resolved → `INPUT_INVALID`, for `--first` too: a note is read with `brain query --read`, which keeps the exclusions. One such path refuses the whole call.
 
 **The first part.** `--first`, for at most 10 files a call, gives `data` = `{ "files": [ { "path", "text", "cut" } ] }`: the first 2,000 characters of the file's text, blank ones at its start left out, and `cut`, whether there is more. It has no option for more, or for another part. When there is no text, `text` is `null` and `why` says so:
 

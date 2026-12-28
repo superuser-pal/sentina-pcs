@@ -195,6 +195,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-742 | Searching a brain of 10,000 notes takes at most 3 seconds on an ordinary computer | `spec/retrieval.md` §7.1; `bin/brain.js`, `src/searches.ts`, `src/lib/` (notes, read-files, plain-yaml, query, word-counts, schemas, suppressions); `eval/speed/`, `.github/workflows/speed.yml`, tests | after CC-752; reads every note, so no other task that changes `src/lib/notes.ts` or `query.ts` at the same time |
 | CC-750 | The Spanish catch-up test runs on a brain set up in Spanish, and the speed workflow finds brain | `eval/e2e/`, `eval/speed/README.md`, `.github/workflows/speed.yml`, tests | merges after 0.24.0 is released |
 | CC-744 | What 0.25.0's own reviews found, checked on the whole and fixed before its candidate | `spec/setup.md`, `spec/cli/`; `src/lib/`, `scripts/touched.mjs`; `brain/brain-setup/`, `brain/brain-catch-up/`; the plan and the decisions' lines; tests | after CC-730 to CC-739 are joined; before CC-620 and the first candidate |
+| CC-745 | Fix what the second round of 0.25.0's reviews found | `spec/`; `src/lib/`, `scripts/install/`, `eval/e2e/lib/`; `brain/brain-ingest/`, `brain/brain-connect-notion/`, `brain/brain-weekly-review/`; `docs/`; tests | after CC-744; before CC-620 and the first candidate |
 
 | CC-741 | brain gives the key of a file attached to a Notion page | `spec/cli/inputs.md`, `spec/cli.md`, `src/commands/inputs.ts`, `src/lib/`, `brain/brain-ingest`, `brain/brain-catch-up`, tests | now; the download of an attachment in a scheduled run is CC-743, stacked on it |
 | CC-743 | A scheduled catch-up reads Word, PowerPoint and Excel files, and files attached to Notion pages | `spec/cli/inputs.md`, `spec/cli.md`, `spec/cli/schedule.md`, `src/commands/inputs.ts`, `src/lib/`, `brain/brain-ingest`, `brain/brain-catch-up`, `eval/e2e/`, `PRIVACY.md`, tests | stacked on CC-741; asked for by the owner on 2026-12-28 |
@@ -562,6 +563,13 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] `key_scan` is true only when the `pre-commit` hook Git uses for the brain's folder can run and holds `brain secrets scan`, also with a folder of hooks of the user's own and inside a larger repository; without it `next` is `ready`.
 - [ ] The decisions change only in their Amends and Amended by lines.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-745 · Fix what the second round of 0.25.0's reviews found · `in progress`
+**Release:** 0.25.0
+**Changelog:** in progress
+**Output:** findings 22 to 50 of #901, each checked first on the joined 0.25.0.
+**Acceptance:**
+- [ ] Each finding has its outcome above, and each one that changes what a user sees has a test.
 
 ### CC-742 · Searching a brain of 10,000 notes takes at most 3 seconds on an ordinary computer · `in progress`
 **Release:** 0.25.0

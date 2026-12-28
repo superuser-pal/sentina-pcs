@@ -240,7 +240,7 @@ const inputsLook: Command = {
       if (args.options.again === true) throw new BrainError("USAGE", "--first gives the first part of files: it takes no --again");
       if (given.length > FIRST_FILES) throw new BrainError("USAGE", `--first takes at most ${FIRST_FILES} files a call`);
       const files = [];
-      for (const path of given) files.push(await firstPartOf(path, { home: environment.homeDirectory, env }));
+      for (const path of given) files.push(await firstPartOf(path, { root, home: environment.homeDirectory, env }));
       return { data: { files }, human: files.map((file) => `${file.path}\n${file.text ?? inputsPrintedTexts().no_text[file.why!]}\n`).join("\n") };
     }
     const effects = new Effects(await Workspace.open(brain!));
