@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { NAMES } from "./product-name.mjs";
 import { parseFrontmatter } from "./skills-style.mjs";
-import { buildSnapshot, checkCopy, readSource, releaseMeta, Refusal, writeFolder } from "./skills-snapshot.mjs";
+import { buildSnapshot, checkCopy, readSource, releaseMeta, Refusal, SNAPSHOT_NAME, writeFolder } from "./skills-snapshot.mjs";
 import { comparePrecedence, parseVersion, satisfies } from "../src/lib/skills-range.ts";
 import { validateSnapshot } from "../src/lib/skills-snapshot.ts";
 
@@ -154,7 +154,7 @@ export async function prepareSkills({ root, gitDir, productVersion, head, io, id
   writeFolder(snapshot, built.files);
   const invalid = validateSnapshot(snapshot).reason;
   if (invalid !== null) return { problems: [`the release copy is invalid (${invalid})`] };
-  const tarball = join(dir, `${PUBLIC_NAME}-${version}.tar.gz`);
+  const tarball = join(dir, `${SNAPSHOT_NAME}-${version}.tar.gz`);
   execFileSync("tar", ["-czf", tarball, "-C", snapshot, ...readdirSync(snapshot).sort()]);
   const tarballSha = sha256(readFileSync(tarball));
   const tag = `brain-v${version}`;
@@ -167,11 +167,11 @@ export async function prepareSkills({ root, gitDir, productVersion, head, io, id
   }
   const record = {
     product: productVersion, source: head, skills: version, integrity: built.manifest.integrity, cli: built.manifest.cli,
-    tarball: { name: `${PUBLIC_NAME}-${version}.tar.gz`, sha256: tarballSha }, tag, target: target.commit, parent: target.parent, timestamp, identity,
+    tarball: { name: `${SNAPSHOT_NAME}-${version}.tar.gz`, sha256: tarballSha }, tag, target: target.commit, parent: target.parent, timestamp, identity,
     notes: releaseNotes({ productVersion, sourceCommit: head, manifest: built.manifest, tarballSha }),
   };
   writeFileSync(join(dir, "record.json"), `${JSON.stringify(record, null, 2)}\n`);
-  return { problems: [], record, dir, files: built.files, line: `Skills: ${PUBLIC_NAME} ${version} (${built.manifest.integrity})` };
+  return { problems: [], record, dir, files: built.files, line: `Skills: ${SNAPSHOT_NAME} ${version} (${built.manifest.integrity})` };
 }
 
 export function readRecord(dir) {

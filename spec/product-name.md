@@ -2,7 +2,7 @@
 
 The contract for the new name: what changes, what stays, and how an installed product moves. It writes down decision [0164](../decisions/0164-the-product-is-called-sentina-from-0-25-0.md) §2 to §4 from the trial in [eval/rename-0.25](../eval/rename-0.25/RESULTS.md). CC-620 to CC-622, CC-616 and CC-615 follow it.
 
-**Settled by the author on 2026-12-27:** the exact name and the package (0188 §6, in CC-730's pull request), and the choices in §2, §3, §6.2 and §7. **Settled on 2026-12-28:** the repositories' new names, `superuser-pal/sentina-pcs` and `superuser-pal/sentina-pcs-skills`, in the same account. **Still theirs (U-59):** renaming them on GitHub, and publishing on npm.
+**Settled by the author on 2026-12-27:** the exact name and the package (0188 §6, in CC-730's pull request), and the choices in §2, §3, §6.2 and §7. **Settled on 2026-12-28:** the repositories' new names, in the same account; U-59 in [build/TASKS.md](../build/TASKS.md) has them. **Still theirs (U-59):** renaming them on GitHub, and publishing on npm.
 
 **The order:** the product's own words first (CC-731, from issue #887), then the name. Each text is then written again once, and CC-620 to CC-622 start from the new words.
 
@@ -37,7 +37,7 @@ The list, with the reason and the code that reads each one, is `STAYS` in [scrip
 - **The past:** decisions, `build/`, the published changelog, research, released migrations and dated results.
 - **Names of other things:** Ultimate Brain for Notion is another author's template.
 
-`ultimate-brain-skills` is two things. As the set's name in a brain it stays; as the repository's name it changes.
+`ultimate-brain-skills` is two things. As the set's name it stays: in a brain, in the changelog's `Skills:` line, and in the file of each skills release (`ultimate-brain-skills-<version>.tar.gz`), which the skills' repository looks for by that name. As the repository's name it changes.
 
 `Ultimate Assistant` stays, by the author's answer of 2026-12-27. It is a skill's name, which 0164 §3 keeps, and not the product's. The check doesn't look for it.
 
