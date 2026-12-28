@@ -511,7 +511,7 @@ export const syncRenderCommand: Command = {
     const rowStatePath = options["row-state"] as string | undefined;
     const rowStates = rowStatePath === undefined ? undefined : parseRowStates(await readJsonInput(rowStatePath, "sync render"));
     const rewritten = options.rewrite === true ? pageToRewrite(workspace, ids) : null;
-    const data = earlier === undefined ? render(workspace, now, ids, holds, rowStates, rewritten !== null) : { ...renderPending(workspace, now, earlier, holds), warnings: [] };
+    const data = earlier === undefined ? render(workspace, now, ids, holds, rowStates, rewritten === null ? undefined : given!.plan) : { ...renderPending(workspace, now, earlier, holds), warnings: [] };
     if (mode === "first") requireFirst(workspace, data.items);
     const held = given === undefined ? data : holdRows(rewritten === null ? given.plan : withoutHoldsOn(given.plan, rewritten), options["skip-conflicted"] === true, data.items, data.skipped);
     const named = held.items.map((item) => renderForSpace(spaceLanguage(brain!.config), item));
