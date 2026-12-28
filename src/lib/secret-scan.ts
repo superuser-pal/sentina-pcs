@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmod, lstat, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, chmod, constants, lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { promisify } from "node:util";
 
@@ -9,6 +9,7 @@ import { language, LANGUAGES, staysEnglish, type Language } from "../text/langua
 import type { Warning } from "./command.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
+import { SCAN_CALL } from "./scan-call.ts";
 import { findSecrets, secretFingerprint } from "./secret-rules.ts";
 
 const exec = promisify(execFile);
@@ -240,6 +241,19 @@ async function hookPlace(root: string): Promise<{ path: string; folder: string }
   return { path: path!, folder: prefix === "" ? "." : prefix!.replace(/\/$/, "") };
 }
 
+async function gitRuns(hook: string): Promise<boolean> {
+  return access(hook, constants.X_OK).then(() => true, () => false);
+}
+
+export async function commitsScanned(root: string): Promise<boolean> {
+  try {
+    const hook = resolve(root, (await hookPlace(root)).path);
+    return await gitRuns(hook) && new RegExp(SCAN_CALL, "m").test(await readFile(hook, "utf8"));
+  } catch {
+    return false;
+  }
+}
+
 export async function installSecretScanHook(root: string, dryRun: boolean): Promise<HookInstall> {
   if (!(await isGitWorkTree(root))) return { result: { state: "not_git", reason: null }, path: "", folder: "." };
   const { path, folder } = await hookPlace(root);
@@ -250,7 +264,11 @@ export async function installSecretScanHook(root: string, dryRun: boolean): Prom
   const { file } = await readHook(target);
   if (file === "changed") return refuse("hook_changed");
   if (file === "other") return refuse("hook_exists");
-  if (file === "current") return { result: { state: "unchanged", reason: null }, path, folder };
+  if (file === "current") {
+    if (await gitRuns(target)) return { result: { state: "unchanged", reason: null }, path, folder };
+    if (!dryRun) await chmod(target, 0o755);
+    return { result: { state: "updated", reason: null }, path, folder };
+  }
   if (!dryRun) {
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, secretScanHook(language()), { mode: 0o755 });

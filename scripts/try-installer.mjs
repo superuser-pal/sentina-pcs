@@ -21,7 +21,8 @@ const family = windows ? "windows" : "macos";
 const system = `${family}-${process.arch}`;
 const { name } = productNames();
 const TOOLS = ["node", "git", "gh", windows ? "python" : "python3", "markitdown", "brain"];
-const HIDDEN_ON_A_MAC = ["/Library/Developer", "/Applications/Xcode.app", "/opt/homebrew", "/usr/local", "/private/var/db/xcode_select_link"];
+const OTHER_TOOLS_ON_A_MAC = ["/opt/homebrew", "/usr/local"];
+const APPLE_TOOLS = ["/Library/Developer", "/private/var/db/xcode_select_link", "/private/var/select/developer_dir"];
 const CHANGES_ON_EACH_RUN = /(?:^|[\\/])(?:install\.log|progress)$/;
 
 const OLDER = "0.24.0";
@@ -60,15 +61,26 @@ function world(work, label) {
   return { home, folder: realpathSync(folder), root: join(local, name), env };
 }
 
-function without(work) {
-  const quoted = (path) => `(subpath ${JSON.stringify(path)})`;
-  return `(version 1)(allow default)(deny file-read* ${HIDDEN_ON_A_MAC.map(quoted).join("")})(deny file-write* ${quoted(realpathSync(homedir()))})(allow file-write* ${quoted(work)})`;
+export function xcodesIn(applications, selected = "") {
+  const apps = readdirSync(applications).filter((entry) => /^Xcode.*\.app$/.test(entry)).map((entry) => join(applications, entry));
+  return [...new Set([...apps, ...(selected === "" ? [] : [selected])].flatMap((path) => [path, existsSync(path) ? realpathSync(path) : path]))];
 }
+
+export function hiding(paths, work) {
+  const quoted = (path) => `(subpath ${JSON.stringify(path)})`;
+  return `(version 1)(allow default)(deny file-read* ${paths.map(quoted).join("")})(deny file-write* ${quoted(realpathSync(homedir()))})(allow file-write* ${quoted(work)})`;
+}
+
+const withAppleTools = (work) => hiding(OTHER_TOOLS_ON_A_MAC, work);
+const selectedXcode = () => spawnSync("/usr/bin/xcode-select", ["-p"], { encoding: "utf8" }).stdout.trim();
+const withoutAppleTools = (work) => hiding([...OTHER_TOOLS_ON_A_MAC, ...APPLE_TOOLS, ...xcodesIn("/Applications", selectedXcode())], work);
+const sandboxed = (profile, env, ...command) => spawnSync("/usr/bin/sandbox-exec", ["-p", profile, ...command], { env, encoding: "utf8" });
+const appleToolsIn = (profile, env) => sandboxed(profile, env, "/usr/bin/xcode-select", "-p");
 
 const powershell = (...args) => [join(process.env.SystemRoot ?? "", "System32\\WindowsPowerShell\\v1.0\\powershell.exe"), ["-NoProfile", "-ExecutionPolicy", "Bypass", ...args]];
 
 function run({ env, folder }, work, script, args, { until } = {}) {
-  const [program, given] = windows ? powershell("-File", script, ...args) : ["/usr/bin/sandbox-exec", ["-p", without(work), "/bin/bash", script, ...args]];
+  const [program, given] = windows ? powershell("-File", script, ...args) : ["/usr/bin/sandbox-exec", ["-p", withoutAppleTools(work), "/bin/bash", script, ...args]];
   const started = performance.now();
   return new Promise((done) => {
     const child = spawn(program, given, { cwd: folder, env, stdio: ["ignore", "pipe", "pipe"], detached: !windows });
@@ -134,6 +146,10 @@ export async function tryInstaller({ files }) {
 
     const first = world(work, "a clean account");
     const real = write("real", {});
+    if (!windows) {
+      const hidden = appleToolsIn(withoutAppleTools(work), first.env);
+      assert.notEqual(hidden.status, 0, `Apple's tools are hidden from the trial, and it still finds them: ${hidden.stdout}`);
+    }
     const whole = await run(first, work, real, flags(first.folder, "en"));
     assert.equal(whole.status, 0, `${whole.output}\n${existsSync(join(first.root, "install.log")) ? readFileSync(join(first.root, "install.log"), "utf8").slice(-6000) : ""}`);
     assert.match(whole.output, /=== Show the user exactly this ===\r?\nYour brain is ready on this computer\.\r?\nOpen a new chat in this same folder and say hello\.\r?\n=== End ===/);
@@ -166,9 +182,15 @@ export async function tryInstaller({ files }) {
       say(`brain config set settings.language '"es"' in PowerShell 5.1: exit ${set.status}, ${set.stdout.trim().split("\n")[0].slice(0, 200)}`);
       start(first, "git", ["checkout", "--quiet", "--", "."], first.folder);
     } else {
-      const shell = spawnSync("/usr/bin/sandbox-exec", ["-p", without(work), "/bin/zsh", "-lic", "command -v brain git; echo $PATH"], { env: first.env, encoding: "utf8" });
+      const newTerminal = (profile) => sandboxed(profile, first.env, "/bin/zsh", "-lic", "command -v brain git; echo $PATH");
+      const shell = newTerminal(withoutAppleTools(work));
       assert.match(shell.stdout, new RegExp(`${name}/bin/brain\\n.*${name}/bin/git\\n`), shell.stdout + shell.stderr);
       say("A new terminal finds brain and git by name, on a Mac without Apple's tools");
+      if (appleToolsIn(withAppleTools(work), first.env).status === 0) {
+        const theirs = newTerminal(withAppleTools(work));
+        assert.match(theirs.stdout, new RegExp(`${name}/bin/brain\\n/usr/bin/git\\n`), theirs.stdout + theirs.stderr);
+        say("On a Mac with Apple's tools it finds brain, and git stays Apple's");
+      } else say("Not tried: a Mac with Apple's tools, since this one has none");
     }
 
     const before = snapshot(first.root, first.folder);

@@ -47,10 +47,6 @@ export interface ScheduleFacts {
 
 export const OFFER_AFTER_CATCH_UPS = 3;
 
-export async function scheduleOffered(root: string, config: Record<string, unknown>): Promise<boolean> {
-  return offeredIn(config, await allLogLines(root));
-}
-
 function offeredIn(config: Record<string, unknown>, lines: readonly ParsedLogLine[]): boolean {
   if (scheduleSetting(config) !== null) return false;
   if (lines.some((line) => line.op === "upgrade")) return true;

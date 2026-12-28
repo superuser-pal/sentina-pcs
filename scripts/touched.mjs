@@ -8,13 +8,14 @@ import { parseArgs } from "node:util";
 import { command, fail, ROOT, tryCommand } from "./common.mjs";
 import { readerOf, touchedTests } from "./test-reach.mjs";
 
-const USAGE = `Usage: npm run touched [-- [<base>] [--all] [--list] [--why]]
+const USAGE = `Usage: npm run touched [-- [<base>] [--all] [--list] [--why] [--concurrency <n>]]
   Runs the test files nearest to the changes since <base>, committed or not: those that
   read, import or run a changed file themselves. The joined full suite runs the rest.
   <base>   a branch or commit; without it, main
   --all    run every test file that the changes can affect, however far
   --list   print the test files and run nothing
-  --why    print also why each one was picked`;
+  --why    print also why each one was picked
+  --concurrency <n>  run at most <n> test files at once; without it, Node decides`;
 
 const INSTALLED = /^(?:ultimate-)?brain(?:\.(?:cmd|ps1|exe|bat))?$/i;
 const paths = (text) => text.split("\0").filter(Boolean);
@@ -65,14 +66,19 @@ export function pathWithoutBrain(path, scratch, platform = process.platform) {
   }).join(separator);
 }
 
-function runTests(tests) {
+export function testArguments(tests, concurrency) {
+  if (concurrency !== undefined && !/^[1-9]\d*$/.test(concurrency)) throw new Error(`--concurrency takes a whole number from 1, not "${concurrency}"`);
+  return ["--experimental-strip-types", "--test", ...(concurrency === undefined ? [] : [`--test-concurrency=${concurrency}`]), ...tests];
+}
+
+function runTests(tests, concurrency) {
   const scratch = mkdtempSync(join(tmpdir(), "ultimate-brain-touched-"));
   try {
     const env = { ...process.env };
     delete env.NODE_TEST_CONTEXT;
     const key = Object.keys(env).find((name) => name.toUpperCase() === "PATH") ?? "PATH";
     env[key] = pathWithoutBrain(env[key] ?? "", scratch);
-    return spawnSync(process.execPath, ["--experimental-strip-types", "--test", ...tests], { cwd: ROOT, env, stdio: "inherit" }).status ?? 1;
+    return spawnSync(process.execPath, testArguments(tests, concurrency), { cwd: ROOT, env, stdio: "inherit" }).status ?? 1;
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -100,15 +106,16 @@ export function report({ commit, changed, tests, picked, near, every, unread }, 
 }
 
 function main(args) {
-  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { all: { type: "boolean" }, list: { type: "boolean" }, why: { type: "boolean" }, help: { type: "boolean" } } });
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { all: { type: "boolean" }, list: { type: "boolean" }, why: { type: "boolean" }, concurrency: { type: "string" }, help: { type: "boolean" } } });
   if (values.help) return void process.stdout.write(`${USAGE}\n`);
   if (positionals.length > 1) throw new Error(USAGE);
+  testArguments([], values.concurrency);
   const { commit, changed, files } = changesSince(positionals[0]);
   const found = touchedTests({ files, changed, read: readerOf(ROOT) });
   process.stdout.write(report({ commit, changed, ...found }, values));
   const chosen = values.all ? found.picked : found.near;
   if (values.list || chosen.size === 0) return undefined;
-  process.exitCode = runTests([...chosen.keys()].sort());
+  process.exitCode = runTests([...chosen.keys()].sort(), values.concurrency);
   return undefined;
 }
 

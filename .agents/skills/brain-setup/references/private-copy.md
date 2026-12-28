@@ -6,6 +6,8 @@ A copy of the brain in the user's own GitHub account, that only they can open. I
 
 > Your map is saved, but on this computer only. Let's keep a private copy so you never lose this. It goes to GitHub, a free service that keeps files safe online, in an account that only you can open. It takes about 5 minutes. Shall we?
 
+**It is asked once.** A yes to SKILL.md's "Next: a private copy" line, or asking for the copy themselves, is already the yes: say this without "Shall we?" and go straight on to part 2.
+
 - **No, or "later":** "That's fine. Your brain is on this computer only, so I'll take nothing more in until there is a copy. Say "make my private copy" when you want it." Log nothing. The map can still be corrected, shown and asked about.
 - **An `origin` is there already** (`checks.remote` passes), from an earlier version or an earlier chat: don't ask. Make "The check" below; when it passes, log `step=backup result=done`, commit, and say nothing but the last message.
 
@@ -57,7 +59,7 @@ Made here, on coming back, and before the first thing taken in in each chat unti
 | both pass | `step=backup result=done`, only when its latest line isn't `done` | nothing more, or "your private copy is up to date" on coming back |
 | no internet, GitHub out of reach, a time-out | nothing: you couldn't check | "I couldn't check your private copy." |
 | not signed in | `result=failed reason=gh-signed-out` | "GitHub asks you to sign in again." Then part 2 |
-| `isPrivate` is `false` | `result=failed reason=remote-public` | "Anyone can open your copy on GitHub right now. Shall I make it private?" On the yes, `gh repo edit --visibility private --accept-visibility-change-consequences`, then the check again |
+| `isPrivate` is `false` | `result=failed reason=remote-public` | "Anyone can open your copy on GitHub right now. Shall I make it private?" On the yes, `gh repo edit --visibility private --accept-visibility-change-consequences`, then the check again. On a no: "Then nothing more goes in until only you can open it." |
 | `gh` can't open it (deleted, another host, no access) | `result=failed reason=remote-failed` | "I can't open your copy on GitHub: it may have been deleted or moved. Shall I make a new one?" On the yes, `git remote remove origin`, then part 3 |
 | the send is refused | `result=failed reason=push-failed` | [backup.md](backup.md)'s words for that failure, and "fix my backup" |
 

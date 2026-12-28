@@ -199,7 +199,7 @@ Tu equipo ejecuta el horario mientras tienes la sesión iniciada; lo que faltó 
 | Refinar captura, Redactar o Actualizar reporte no hacen nada | En la configuración del botón, elige tu propio Notion Brain Assistant en **Enviar mensaje a** (lo explica Primeros pasos) y di **«Comprueba otra vez Notion Brain Assistant».** |
 | Una versión con cambios sigue en **Nuevo** | Espera a que la revises: di **«Adelante»,** o márcala como **Listo**. |
 | «No se escribió el resumen del cerebro en …» | Ponle a un desplegable de esa página el nombre **Resumen del proyecto** (o **Resumen del área**) y di **«Escribe el resumen otra vez».** |
-| «Notion ya no acepta el token del cerebro» | En Notion, crea un secreto nuevo para tu integración y ejecuta `brain notion token set` en una terminal tuya. Hasta entonces, lo hace tu agente. |
+| «Notion ya no acepta el token del cerebro» | En Notion, crea un secreto nuevo para tu integración y ejecuta `brain notion token set` en una terminal tuya, en la carpeta de tu cerebro. Hasta entonces, lo hace tu agente. |
 | Tu agente no pudo crear una base de datos en Notion | Sigue los pasos que te da: escribe `/database` en la página que te indica, ponle el nombre y envíale el enlace. O di que prefieres dejarlo. |
 | Una ejecución programada «no empezó: tus cambios no se pudieron guardar de forma segura» | Arregla lo que indica (una fusión a medias, una clave en un archivo) y di **«Ponte al día».** |
 

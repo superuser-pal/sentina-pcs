@@ -193,7 +193,7 @@ export function currentWarnings(input: AttentionInput): Array<{ key: string; mes
   }
   if (block.entry.matches === false) add("schedule-mismatch", said.mismatch);
   if (scheduleSetting(input.config) === "on") add("schedule-not-recorded", said.not_recorded);
-  if (input.schedule.offer === true) add("schedule-offer", said.offer);
+  if (input.schedule.offer === true && input.setupFinished) add("schedule-offer", said.offer);
   if (block.entry.old.length > 0) add("schedule-old-entries", said.old_entries, [...block.entry.old]);
   const folder = input.dropFolder ?? null;
   if (folder !== null && folder.protected !== null && block.entry.installed === true) add("drop-folder-protected", said.drop_folder_protected(said.protected_places[folder.protected]), [folder.real]);

@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { words } from "../../scripts/word-budget.mjs";
 import { parseClaude, parseCodex } from "../memory-0.12/native/lib/trace.mjs";
+import { FIRST_SESSION } from "./lib/session.mjs";
 import { WORLD_DIR } from "../memory-0.12/native/lib/world.mjs";
 
 export const BASELINE = fileURLToPath(new URL("instructions-baseline.json", import.meta.url));
@@ -75,7 +76,9 @@ export function measureRun(run) {
   for (const s of results.scenarios) for (const agent of AGENTS) for (const recorded of s.agents?.[agent]?.runs ?? []) {
     const one = sessionAt(join(run, agent, s.id, `run-${recorded.n}`), agent);
     if (!one) continue;
-    const files = filesRead(one.parsed, one).map((file) => ({ file, words: wordsIn(brain, file) }));
+    const dir = join(run, agent, s.id, `run-${recorded.n}`);
+    const both = [sessionAt(join(dir, FIRST_SESSION), agent), one].filter(Boolean);
+    const files = [...new Set(both.flatMap((each) => filesRead(each.parsed, each)))].map((file) => ({ file, words: wordsIn(brain, file) }));
     const counted = files.filter((f) => f.words !== null);
     sessions.push({ scenario: s.id, agent, n: recorded.n, files: counted, not_counted: files.filter((f) => f.words === null).map((f) => f.file), words: counted.reduce((sum, f) => sum + f.words, 0) });
   }

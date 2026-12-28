@@ -274,9 +274,10 @@ function Install-Brain {
 }
 
 function Install-OlderBrain {
-  Remove-Folder $Downloads | Out-Null
-  New-Item -ItemType Directory -Force -Path $State, $Downloads | Out-Null
+  New-Item -ItemType Directory -Force -Path $State | Out-Null
   Enter-Turn
+  Remove-Folder $Downloads | Out-Null
+  New-Item -ItemType Directory -Force -Path $Downloads | Out-Null
   [IO.File]::WriteAllText($Log, '')
   if ((Invoke-Npm $Downloads @('pack', "$(($Data['before'] -split "`t")[1])@$Version")) -ne 0) { Stop-Failed 'brain' 'why_download' }
   $packed = @(Get-ChildItem -LiteralPath $Downloads -Filter '*.tgz')[0]
@@ -491,7 +492,7 @@ function Update-Copy {
 function Test-Scanned([string]$folder) {
   if ((Invoke-Git $folder @('rev-parse', '--git-path', 'hooks/pre-commit')) -ne 0) { return $false }
   $hook = [IO.Path]::Combine($folder, "$(@($script:Said)[0])")
-  (Test-Path -LiteralPath $hook) -and [IO.File]::ReadAllText($hook).Contains('brain secrets scan')
+  (Test-Path -LiteralPath $hook) -and [regex]::IsMatch([IO.File]::ReadAllText($hook), "(?m)$($Data['scan'])")
 }
 
 function Stop-NotScanned {
@@ -590,6 +591,9 @@ function Update-All {
     if ([version]($Version -split '-')[0] -lt [version]($Data['before'] -split "`t")[0]) { Install-OlderBrain; return }
   }
   $address = if ($Version -and $Version -ne 'latest') { "$($Data['address'])/download/v$Version/install-windows.ps1" } else { "$($Data['address'])/latest/download/install-windows.ps1" }
+  New-Item -ItemType Directory -Force -Path $State | Out-Null
+  Enter-Turn
+  $script:Turn.Close()
   $folder = Join-Path $env:TEMP ([Guid]::NewGuid())
   New-Item -ItemType Directory -Path $folder | Out-Null
   $file = Join-Path $folder 'install-windows.ps1'

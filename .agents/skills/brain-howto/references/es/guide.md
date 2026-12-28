@@ -90,7 +90,7 @@ El menú que hay a la izquierda de cada página enumera los espacios, bajo encab
 
 Todos los espacios, y también Archivo, tienen arriba a la izquierda un botón **Inicio**. **Un espacio anterior a la versión 0.20.0** se ve así cuando se ha aplicado su actualización de Notion 0033 (`brain upgrade` la nombra). Hasta entonces, Inicio puede ser una página aparte, no existe Por organizar y algunas pestañas tienen otro nombre u otro orden.
 
-**El menú es una pequeña base de datos, Espacios** (0.25.0), y cada fila es uno de tus espacios: la página misma. En la carpeta de tu cerebro, dile a tu agente «pon Proyectos primero en el menú», «oculta Plan del menú» o «vuelve a mostrarlo». Necesita la conexión alojada de Notion; sin ella, tu agente te dice cómo hacerlo a mano. En Notion, marca **Oculto** en una página para quitarla del menú: nada cambia en ella. El botón de página nueva bajo un encabezado crea una página que ya tiene el menú, la última de esa sección. **Si eliminas una página del menú, eliminas ese espacio, con sus vistas:** ocúltala. Tu agente nunca elimina ninguna, salvo un espacio que creó para ti, cuando le pides deshacerlo. El cerebro no lee las páginas que añadas ahí: para algo que deba saber, usa Captura rápida. En el teléfono, el menú sale primero y el contenido de la página queda debajo: desplázate hacia abajo. **Un espacio anterior a la versión 0.25.0** conserva su menú de enlaces hasta que digas que sí a esa parte de la actualización de Notion 0035. Si dices que no, nada cambia.
+**El menú es una pequeña base de datos, Espacios** (0.25.0), y cada fila es uno de tus espacios: la página misma. En la carpeta de tu cerebro, dile a tu agente «pon Proyectos primero en el menú», «oculta Plan del menú» o «vuelve a mostrarlo». Necesita la conexión de Notion en la que entras con tu cuenta de Notion; sin ella, tu agente te dice cómo hacerlo a mano. En Notion, marca **Oculto** en una página para quitarla del menú: nada cambia en ella. El botón de página nueva bajo un encabezado crea una página que ya tiene el menú, la última de esa sección. **Si eliminas una página del menú, eliminas ese espacio, con sus vistas:** ocúltala. Tu agente nunca elimina ninguna, salvo un espacio que creó para ti, cuando le pides deshacerlo. El cerebro no lee las páginas que añadas ahí: para algo que deba saber, usa Captura rápida. En el teléfono, el menú sale primero y el contenido de la página queda debajo, como se vio el 2026-12-28 en un espacio de trabajo: desplázate hacia abajo. **Un espacio anterior a la versión 0.25.0** conserva su menú de enlaces hasta que digas que sí a esa parte de la actualización de Notion 0035. Si dices que no, nada cambia.
 
 **Las páginas de área** muestran arriba De un vistazo y después cinco botones (0.20.0): **Nuevo proyecto**, **Nueva tarea**, **Nueva reunión**, **Nuevo objetivo** y **Captura rápida**. Cada uno crea una fila que ya tiene esta área. Una página de área anterior a la versión 0.20.0 solo tiene los botones si los añades a mano; si un módulo está desactivado, no tiene botón. Después vienen las pestañas: **Proyectos**, **Objetivos**, **Tareas**, **Reuniones**, **Documentos** (sin los reportes) y **Fábricas**. Al final, el cerebro añade un desplegable, **Resumen del área** (**Brief** en un espacio anterior a la versión 0.19.0): primero, su lectura del área, que la revisión semanal escribe una vez por semana (de qué fecha son los datos, hasta tres puntos importantes, una recomendación o ninguna, lo que te espera, los proyectos sin movimiento, la próxima fecha límite, los objetivos y la limpieza de esta semana); luego, los proyectos del área con su estado, y sus decisiones recientes y preguntas abiertas. «Actualiza el resumen de esta área» vuelve a escribir la lectura en el momento. Una recomendación es solo texto: nada cambia hasta que la aceptes en el chat de tu agente. Abre un área desde la pestaña Áreas de Inicio o desde Plan → Áreas.
 
@@ -273,7 +273,7 @@ Pasa el cursor sobre el nombre de una propiedad para ver de quién es. Cada desc
 - **Mis notas**, y todo lo demás de una página, es tuyo.
 - Las decisiones y las preguntas no tienen página propia: aparecen en el Resumen y el Registro de decisiones de su proyecto o área, que escribe el cerebro. Una decisión que tomó el autor de un documento dice de quién es, como `(de Reporte del proveedor)`: no es tuya. La página de un Documento también la escribe el cerebro, salvo la que salió de una decisión («Botones», más abajo): una vez creada, su texto es tuyo.
 - El texto de una captura es tuyo; el cerebro solo añade su Tipo, su Resumen y lo que salió de ella. El texto de una fila Consulta también es tuyo.
-- **Las filas que el cerebro crea en la bandeja de entrada** (un documento, un correo, una página web, un archivo de un repo) llevan en su página una **síntesis**: qué es la entrada, un resumen y los puntos principales, con las cifras y fechas tal como están. Se escribe una sola vez y nunca se lee de vuelta, así que lo que cambies ahí se queda en Notion. Para leer la entrada completa en Notion, guárdala como Documento («Botones», más abajo). La copia que vale es el archivo original. Un desplegable **Full text** en una fila antigua se queda como está.
+- **Las filas que el cerebro crea en la bandeja de entrada** (un documento, un correo, una página web, un archivo de un repo) llevan en su página una **síntesis**: qué es la entrada, un resumen y los puntos principales, con los nombres y las citas tal como están, y las cifras y fechas con los mismos valores. Se escribe una sola vez y nunca se lee de vuelta, así que lo que cambies ahí se queda en Notion. Para leer la entrada completa en Notion, guárdala como Documento («Botones», más abajo). La copia que vale es el archivo original. Un desplegable **Full text** en una fila antigua se queda como está.
 - Una tarea que da seguimiento a una pregunta (de Tipo Pregunta o Riesgo) es tuya, como cualquier otra: cuando la pones en Completado o Descartada, tu agente pregunta si la pregunta ya tiene respuesta. El cerebro solo la pone en Completado si dices que sí, cuando una reunión o un documento responde a la pregunta.
 
 El **Ciclo de vida** te dice cuánto puedes fiarte de una nota:
@@ -1026,7 +1026,7 @@ Tu agente empieza cada sesión con lo que te necesita, en tres líneas como much
 
 **Cuando el cerebro no sabe si un cambio llegó a Notion,** lee la página antes de enviarlo otra vez: lo que llegó se registra, lo que no llegó se envía la próxima vez que se publique, y una propiedad que tú cambiaste en Notion después se conserva y se te pregunta. Si no puede distinguir una tarea, por ejemplo porque le cambiaste el nombre, pregunta: «¿Es “Presentación para Ana” la tarea que creé a partir de la reunión de Acme?», y no crea nada hasta que respondas.
 
-**«Notion ya no acepta el token del cerebro»** o **«Tu token de Notion no está guardado en tu equipo»:** el cerebro lee y escribe en Notion a través de tu agente hasta que ejecutes `brain notion token set` en una terminal tuya.
+**«Notion ya no acepta el token del cerebro»** o **«Tu token de Notion no está guardado en tu equipo»:** el cerebro lee y escribe en Notion a través de tu agente hasta que ejecutes `brain notion token set` en una terminal tuya, en la carpeta de tu cerebro.
 
 **Reporta un problema.** Cuando falle el propio Ultimate Brain, di «reporta este problema». Tu agente escribe un reporte corto con versiones, ajustes, recuentos y códigos de error, sin nombres y sin nada de tus notas, y te lo enseña entero. Solo se envía si dices que sí, como una incidencia pública con tu nombre de GitHub. Si todavía contiene algo privado, no hay nada que enviar: tu agente dice en qué líneas está, y se detiene.
 
@@ -1055,8 +1055,9 @@ Tu agente sabe cómo está organizado tu trabajo desde que empieza cada sesión.
 
 **Para desinstalar,** en este orden. La carpeta de tu cerebro se queda, con todo lo que tiene, si no la borras tú:
 1. Si tenías un horario, ejecuta `brain schedule remove --here` en la carpeta de tu cerebro. También borra el inicio de sesión guardado.
-2. Si guardaste un token de Notion, ejecuta `brain notion token remove`.
-3. Quita las herramientas con la línea de tu equipo:
+2. Si guardaste un token de Notion, ejecuta `brain notion token remove`, en la misma carpeta.
+3. Si hiciste una copia privada, cierra la sesión de GitHub en este equipo: `gh auth logout --hostname github.com`. No lo hagas si usas `gh` para otra cosa. Después del paso siguiente `gh` ya no está, y la sesión se quedaría.
+4. Quita las herramientas con la línea de tu equipo:
 
 En un Mac:
 
@@ -1070,10 +1071,12 @@ En Windows, en PowerShell:
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Uninstall
 ```
 
-4. Lee lo que dice al final. Nombra lo que queda fuera de su carpeta: una carpeta pequeña de la herramienta de GitHub, y la línea de tu inicio de sesión de GitHub en los ajustes de Git, con el comando que la quita.
-5. ¿Quieres seguir guardando en la carpeta con Git? Borra en ella el archivo `.git/hooks/pre-commit`, salvo que lo hayas escrito tú. Es la revisión que se ejecuta en cada guardado, y sin las herramientas los detiene todos.
+¿Lo instalaste con npm? Ejecuta en su lugar `npm uninstall -g ultimate-brain`. Node, Git, `gh`, Python y MarkItDown se quedan: los instalaste tú.
 
-Lo demás que queda, si lo usaste: la carpeta para tus archivos, tu copia privada en GitHub, tu espacio de Notion y los registros de las ejecuciones programadas. Cada cosa se queda hasta que la borres.
+5. Lee lo que dice al final. Nombra lo que queda fuera de su carpeta: una carpeta pequeña de la herramienta de GitHub, y la línea de tu inicio de sesión de GitHub en los ajustes de Git, con el comando que la quita.
+6. ¿Quieres seguir guardando en la carpeta con Git? Borra en ella el archivo `.git/hooks/pre-commit`, salvo que lo hayas escrito tú. Es la revisión que se ejecuta en cada guardado, y sin las herramientas los detiene todos.
+
+Lo demás que queda, si lo usaste: tu sesión de GitHub, si no hiciste el paso 3; la carpeta para tus archivos, tu copia privada en GitHub, tu espacio de Notion y los registros de las ejecuciones programadas. Cada cosa se queda hasta que la borres.
 
 ---
 

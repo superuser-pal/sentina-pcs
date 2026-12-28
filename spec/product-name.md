@@ -137,7 +137,8 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 - a place marked "changes" is in an area that is finished;
 - a file is in no area;
 - a file named as the reader of something that stays no longer holds it, for example after a replace-all;
-- something on the "stays" list is nowhere any more.
+- something on the "stays" list is nowhere any more;
+- a task the list names for the `tests` area has no row in `build/TASKS.md` or `build/HISTORY.md`. Where `build/TASKS.md` isn't there, as in CI's suites, this isn't checked, so `npm run guards` is what holds it.
 
 `node scripts/old-name.mjs list [area]` prints the places. The area is the first argument after `list`:
 
@@ -148,6 +149,6 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 | `notion` | `notion/`, `docs/notion-space-design.md` | CC-622 |
 | `skills` | `brain/`, `.agents/skills/`, `skills-provenance/` | CC-616 |
 | `readme` | `README.md` | CC-615 |
-| `tests` | `tests/`: each task changes the tests of its own files | the last of them |
+| `tests` | `tests/`: each task changes the tests of its own files, and `list` ends each line that changes with its task | the last of them |
 
 A task that finishes an area adds its name to `FINISHED` in `scripts/old-name-list.mjs`, in the same pull request. From then on the old name can't come back there. When all six are in it, the check covers the repo.

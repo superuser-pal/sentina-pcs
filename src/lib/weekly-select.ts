@@ -57,6 +57,7 @@ export function selectProblems(input: SelectInput, notes: ReadonlyMap<string, No
   const { plan, judged } = input;
   if (isoWeek(plan.local_date) !== plan.week) problems.push({ pointer: "/plan/week", message: `is not the week of local_date ${plan.local_date}` });
   if (plan.quiet) problems.push({ pointer: "/plan/quiet", message: "is true: a quiet run selects nothing (weekly-review.md §9.1)" });
+  if (plan.failure_alone) problems.push({ pointer: "/plan/failure_alone", message: "is true: there is nothing to select (weekly-review.md §9.1)" });
   const clusterKeys = new Set(plan.clusters.map((cluster) => cluster.key));
   judged.clusters.forEach((key, index) => { if (!clusterKeys.has(key)) problems.push({ pointer: `/judged/clusters/${index}`, message: `${key} is not a cluster of the plan` }); });
   const judgedKeys = new Set(judged.clusters);

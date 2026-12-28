@@ -260,8 +260,8 @@ test("the list offered allows brain inputs move, the drop-folder move (CC-576), 
   const offer = contract.split("\n").find((line) => line.includes("**The tools it may use**"))!;
   const prefixes = [...offer.matchAll(/`Bash\(([^`]+):\*\)`/g)].map((match) => match[1]!);
   const allowed = (command: string) => command.split(" && ").every((part) => prefixes.some((prefix) => part === prefix || part.startsWith(`${prefix} `)));
-  for (const command of ['brain inputs move "/Users/jo doe/Drop/plan.pdf" --brain "/Users/jo doe/brain" --json', "brain status --json", "git push", "date -u"]) assert.ok(allowed(command), command);
-  for (const command of ["curl https://example.invalid", 'mkdir -p "/Users/jo doe/Drop/processed"', 'mv -n "/Users/jo doe/Drop/plan.pdf" "/Users/jo doe/Drop/processed/"', "mktemp -d", "rm -r notes", "jq . notion.json"]) assert.equal(allowed(command), false, command);
+  for (const command of ['brain inputs move "/Users/jo doe/Drop/plan.pdf" --brain "/Users/jo doe/brain" --json', 'brain inputs key "/private/var/T/ultimate-brain-run-a1b2c3d4/files/quote.pdf" --json', "brain status --json", "git push", "date -u"]) assert.ok(allowed(command), command);
+  for (const command of ["curl https://example.invalid", "shasum -a 256 quote.pdf", 'mkdir -p "/Users/jo doe/Drop/processed"', 'mv -n "/Users/jo doe/Drop/plan.pdf" "/Users/jo doe/Drop/processed/"', "mktemp -d", "rm -r notes", "jq . notion.json"]) assert.equal(allowed(command), false, command);
 });
 
 test("a scheduled catch-up moves the file it took in with brain inputs move, and not one it didn't (CC-576)", async (context) => {
@@ -1248,6 +1248,18 @@ test("with Codex the cost is its tokens and an estimate, or its tokens alone, an
     `    2026-11-23: 1,234,567 tokens, as Codex reports them; the brain has no price for ${CODEX_MODEL}`,
     "    On a subscription, this counts against your plan and is not a charge. With an API key, your bill has the exact amount.",
   ]);
+  const kept = join("_runs", "weekly-review.json");
+  for (const counted of ["1200000", "34567", "0.8457"]) {
+    assert.deepEqual(await filesHolding(w.dir, counted), [kept], counted);
+    assert.deepEqual(await filesHolding(w.home, counted), [], counted);
+    assert.equal((await git(w.dir, "log", "--all", `-S${counted}`, "--format=%H")).stdout, "", counted);
+  }
+  assert.equal((await git(w.dir, "check-ignore", "_runs/weekly-review.json")).stdout.trim(), "_runs/weekly-review.json");
+  for (const args of [["status"], ["schedule", "show", "--run", "last"], ["problem-report", "--agent", "codex"]]) {
+    const { code, json } = await cli(w, args, { now: iso(2026, 11, 30, 10, 0) });
+    assert.equal(code, 0, args.join(" "));
+    assert.doesNotMatch(JSON.stringify(json), /"spent"|"tokens"|1[,.]?200[,.]?000|34[,.]?567|1,234,567|0\.8457/, args.join(" "));
+  }
   await inSpanish(w);
   assert.deepEqual(await costBlock(w), [
     "  Límite de gasto: Codex: ninguno, solo su límite de tiempo y de análisis",
@@ -1256,6 +1268,28 @@ test("with Codex the cost is its tokens and an estimate, or its tokens alone, an
     `    2026-11-23: 1,234,567 tokens, según Codex; el cerebro no tiene un precio para ${CODEX_MODEL}`,
     "    Con una suscripción, esto cuenta para el límite de tu plan y no es un cobro. Con una clave de API, el importe exacto está en tu factura.",
   ]);
+});
+
+test("schedule show lists the newest eight runs' costs, then how many are earlier, and its data has them all (schedule.md §5.21.14)", async (context) => {
+  const w = await world(context, { job: "weekly-review" });
+  assert.equal((await runDue(w, iso(2026, 11, 23, 8, 10), { agent: fakeAgent({ stdout: claudeAnswer("Run outcome: complete. Done.", 1) }).process })).json.data.run.spent.usd, 1);
+  const file = join(w.dir, "_runs", "weekly-review.json");
+  const log = JSON.parse(await readFile(file, "utf8"));
+  const [run] = log.runs;
+  const weeks = (count: number) => Array.from({ length: count }, (_, week) => ({ ...run, id: `${run.id}-${week}`, slot: new Date(Date.parse(run.slot) - (count - 1 - week) * 7 * 86_400_000).toISOString().replace(".000Z", "Z"), spent: { ...run.spent, usd: week + 1 } }));
+  const costs = async (count: number) => {
+    await writeFile(file, JSON.stringify({ ...log, runs: weeks(count) }));
+    const block = await costBlock(w);
+    assert.equal((await cli(w, ["schedule", "show"])).json.data.jobs[1].spent.length, count);
+    return block.slice(2, -1);
+  };
+  const eight = await costs(8);
+  assert.deepEqual([eight.length, eight[0], eight.at(-1)], [8, "    2026-11-23: 8.00 USD, as Claude Code reports it", "    2026-10-05: 1.00 USD, as Claude Code reports it"]);
+  const ten = await costs(10);
+  assert.deepEqual([ten.length, ten[0], ten[7], ten[8]], [9, "    2026-11-23: 10.00 USD, as Claude Code reports it", "    2026-10-05: 3.00 USD, as Claude Code reports it", "    and 2 earlier"]);
+  await inSpanish(w);
+  assert.equal((await costs(10))[8], "    y 2 anteriores");
+  assert.equal((await costs(9))[8], "    y 1 anterior");
 });
 
 test("a weekly run that ends badly is read as before from the answer with its cost, and the schedule's test and the catch-up ask for none (CC-724)", async (context) => {
