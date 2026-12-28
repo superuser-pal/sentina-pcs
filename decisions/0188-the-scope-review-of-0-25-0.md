@@ -152,6 +152,8 @@ Also settled by Claude Code, and accepted by the merge.
 ### 14. Open
 **Which sessions leave `core`** so that setup's fit in two hours. The author is asked with the measured times of 0.24.0's candidate (CC-617). It stops no row that can start now.
 
+**Closed on 2026-12-28.** Asked "Do you agree to take the five sessions out of the live test, so the new setup fits in two hours?", the author said: "i agree". The five are `r-spanish-words-1`, `r-spanish-words-2`, `r-closed-tasks`, `r-person-report` and `r-folder-where`. The two Spanish ones run first if time is left on the day.
+
 ### 15. Releases, and the two languages
 CC-411's discussion, which 0116 §8 left open. CC-411 and CC-680, two rows of 0.24.0, are both in 0.25.0's scope by the author's word ([0187](0187-the-rules-block-trial-and-the-language-discussion-move-to-0-25-0.md) moved them), and this answers what 0187 §2 asks.
 
