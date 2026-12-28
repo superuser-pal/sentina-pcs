@@ -4,6 +4,8 @@
 
 It needs Notion's **hosted connection** (its tools are `notion-fetch`, `notion-create-pages`, `notion-create-view` and so on). Read [menu.md](menu.md) first: its three rules hold here, and the menu, its names and the box are there.
 
+**In a Spanish space** (`notion.language` is `es`), the names here are the English ones: every view takes the space's own, from `names` in `brain sync properties` (for Tasks, the mapped ones), and the menu's from menu.md.
+
 ## 1. Look, and write nothing
 
 1. **What it is about.** Find it in the brain: an Area, a Project, a Domain, an Org or a person, and its page in Notion (`notion` in its note). Several fit: take the closest and say which.
@@ -57,7 +59,7 @@ The user said no to it, or hasn't upgraded. The menu is a box of links, a synced
 
 Write nothing, not even with the local connection's tools (`API-…`), which can't make a view. Say so, and offer both ways:
 - **Connect it:** "connect the brain to Notion" (brain-connect-notion), then ask again.
-- **By hand:** in the menu, **+ New page** under My pages; give it its name; in place of "Write here." type `/linked view`, choose the database, and set the filter you name. Give the views of the proposal, each with its filter.
+- **By hand:** in the menu, **+ New page** under My pages; give it its name; in place of "Write here." type `/linked view`, choose the database, and set the filter you name. Give the views of the proposal, each with its filter. With a menu of links (§4), it is a new page under the top page, then its link.
 
 ## 6. Undo
 
