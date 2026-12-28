@@ -1059,7 +1059,7 @@ The menu on the left of each page is a small database, **Spaces**, from 0.25.0. 
 
 - **Change it by asking,** in your brain folder: "put Projects first in the menu", "hide Plan from my menu". Your agent needs Notion's hosted connection for this. Without it, it gives you the step to do in Notion.
 - **Or change it in Notion.** Open **Spaces**, from System on your top page. **Order** gives a page its place, lowest first, and **Hidden** takes it out of the menu. **+ New page** under a heading of the menu makes a page that has the menu too, last in that section.
-- **Hide, don't delete.** Deleting a row, or the database, deletes the Space with its views. Your agent never does it. If it happens, restore the page from Notion's trash.
+- **Hide, don't delete.** Deleting a row, or the database, deletes the Space with its views. Your agent never deletes one, except a Space it made for you, when you ask to undo it. If it happens, restore the page from Notion's trash.
 - **What the brain reads:** nothing in Spaces. A page you add there stays in Notion.
 - **On a phone** the menu comes first, and the page's content is below it: scroll down.
 - **In a space you already have,** the menu of links stays until you want this one. It is part C of migration 0035, and your agent asks once when it applies that migration. It moves one Space first, so that you can look. A no changes nothing.

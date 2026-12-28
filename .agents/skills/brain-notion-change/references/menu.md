@@ -22,7 +22,7 @@ The database is titled **Spaces** (**Espacios** in Spanish) and sits under the s
 | The menu's view | Menu | Menú |
 | The template, and the line in it | New Space · Write here. | Espacio nuevo · Escribe aquí. |
 
-Use the names the space has, read from the data source: the user may have renamed a section or added one.
+**In a Spanish space** (`notion.language` is `es`), the calls below give the English names: every query and write takes the ones of the Spanish column, the view, the template and the text to write over included. `names` in `brain sync properties` doesn't hold them, since Spaces has no id in the brain. In either language, use the names the space has, read from the data source: the user may have renamed a section or added one.
 
 ## Say what is there
 
