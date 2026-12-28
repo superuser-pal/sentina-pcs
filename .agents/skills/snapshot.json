@@ -182,8 +182,8 @@
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "9fae2bd3752d87ab4c0f7837ebfe9aaff92affcea29dcc5e188d5699bc7f049a",
-          "bytes": 164966
+          "sha256": "530acc95851e7b009c488d5ef9700b1832204aa6b90e8185422e91669cb1446b",
+          "bytes": 165244
         },
         {
           "path": "references/everyday-guide.md",
@@ -192,8 +192,8 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "6d67761a943c8db2ff19419649ff94d771ad01e5d6f5830f954862709bd4a64d",
-          "bytes": 142383
+          "sha256": "4176af8372ce4ce1f3475d848bf1cf6b7a625752070172e5c569b5f27eaf61cd",
+          "bytes": 142648
         },
         {
           "path": "references/problem-report.md",
@@ -464,8 +464,8 @@
         },
         {
           "path": "references/es.md",
-          "sha256": "4410d457ced2ea1291bc9c1eac9187705e0f9851466955abdeebadd2a492c5f4",
-          "bytes": 33514
+          "sha256": "4d5e2a401e98f02227b650ab82d31fa5f6029a4d0a9467ec94630e07b19adaf5",
+          "bytes": 34196
         },
         {
           "path": "references/map.md",
@@ -479,8 +479,8 @@
         },
         {
           "path": "references/notion.md",
-          "sha256": "b8f5ce446e0cd11ca75d5cac9f76c69266d56cc7d324024a67dcf59d8680effe",
-          "bytes": 32619
+          "sha256": "d0367185e71ea85ac1927aabef5119f2fa8366302242c0f921c7287515cb7878",
+          "bytes": 34069
         },
         {
           "path": "references/own-skills.md",
@@ -547,8 +547,8 @@
         },
         {
           "path": "references/key-context-page.md",
-          "sha256": "1034470fb2363577e7e9ed79969aab973f3afaaf0c498aae85a187eca767a83a",
-          "bytes": 2928
+          "sha256": "7aac02f16965142052c8ee8d57403d12158e2fbe45140bff7abdaa03de87f92e",
+          "bytes": 3607
         },
         {
           "path": "references/notion-markdown.md",

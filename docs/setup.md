@@ -1227,7 +1227,8 @@ Your notes are plain text files. Keep your brain's folder and you keep everythin
 
 1. **The schedule, if you had one,** so that no run starts while you remove the rest. In your brain's folder: `brain schedule remove --here`. It also deletes the saved sign-in.
 2. **Your Notion token, if you saved one:** `brain notion token remove`.
-3. **The tools,** with the line for your computer.
+3. **Your GitHub sign-in,** which your private copy used: `gh auth logout --hostname github.com`. Leave it out if you use `gh` for something else. Do it before the next step, which takes `gh` away and leaves the sign-in on this computer.
+4. **The tools,** with the line for your computer.
 
    On a Mac:
 
@@ -1242,8 +1243,8 @@ Your notes are plain text files. Keep your brain's folder and you keep everythin
    ```
 
    **Installed with npm?** `npm uninstall -g ultimate-brain`. Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
-4. **Read what it says at the end.** "The tools are gone from this computer, with the line that let your chats find them." It then names what is left outside its folder, when there is something: a small folder of GitHub's tool, which you can delete, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
-5. **If you want to go on saving in your brain's folder with Git,** [remove the check for keys](#removing-the-check-for-keys) from it, on each computer that has a copy. Without the tools, that check stops every save there.
+5. **Read what it says at the end.** "The tools are gone from this computer, with the line that let your chats find them." It then names what is left outside its folder, when there is something: a small folder of GitHub's tool, which you can delete, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
+6. **If you want to go on saving in your brain's folder with Git,** [remove the check for keys](#removing-the-check-for-keys) from it, on each computer that has a copy. Without the tools, that check stops every save there.
 
 **Everything that was outside your brain's folder,** and how each part goes. Remove the ones you used:
 
@@ -1252,10 +1253,11 @@ Your notes are plain text files. Keep your brain's folder and you keep everythin
 | The scheduled runs | On a Mac, `~/Library/LaunchAgents/eu.ultimate-brain.*.plist`. On Windows, Task Scheduler tasks named `eu.ultimate-brain.*`, with copies in `%LOCALAPPDATA%\ultimate-brain\tasks`. On Linux, lines you added to your crontab. | On a Mac or Windows, in your brain folder: `brain schedule remove --here` (every run of this brain on this computer). On Linux, delete the lines with `crontab -e`. |
 | The sign-in for scheduled runs, if you saved one (the token that `claude setup-token` makes) | On a Mac, the Keychain: an item named `Ultimate Brain: scheduled Claude Code runs`. On Windows, the Credential Manager, under Windows Credentials: `eu.ultimate-brain/claude-token/…`. | `brain schedule remove --here`, the row above, deletes it too. If it says the token couldn't be deleted, run `brain schedule token remove` in a terminal. Do it before you remove the `brain` command, and on each computer where you saved one. |
 | Your Notion token, if you saved one (0.22.0) | On a Mac, the Keychain: an item named `Ultimate Brain: your Notion token`. On Windows, the Credential Manager, under Windows Credentials: `eu.ultimate-brain/notion-token/…`. | `brain notion token remove` (with more than one brain, add `--brain` and the brain's folder), on each computer where you saved it, before you remove the `brain` command. `brain schedule remove --here` leaves it. In Notion, delete the integration you made for the brain. |
-| The tools | On a Mac, `~/Library/Application Support/ultimate-brain/`. On Windows, `%LOCALAPPDATA%\ultimate-brain\`. Installed with npm: the `brain` command, in npm's global folder. | Step 3, above. |
-| The line that lets your chats find the tools | On a Mac, the last line of `~/.zprofile` and `~/.zshrc`. On Windows, one entry in your account's PATH. | Step 3 takes it out. |
-| What GitHub's tool leaves | On a Mac, `~/.local/state/gh/`. On Windows, `%LOCALAPPDATA%\GitHub CLI\`. | Delete the folder, unless you use `gh` for something else. |
-| Your GitHub sign-in, in Git's settings | A line for `github.com` and one for `gist.github.com` that point to the `gh` you removed | `git config --global --unset-all credential.https://github.com.helper` and `git config --global --unset-all credential.https://gist.github.com.helper`. Step 3 gives you these when they are needed. If Git isn't on your computer any more, there is nothing to do. |
+| The tools | On a Mac, `~/Library/Application Support/ultimate-brain/`. On Windows, `%LOCALAPPDATA%\ultimate-brain\`. Installed with npm: the `brain` command, in npm's global folder. | Step 4, above. |
+| The line that lets your chats find the tools | On a Mac, the last line of `~/.zprofile` and `~/.zshrc`. On Windows, one entry in your account's PATH. | Step 4 takes it out. |
+| Your GitHub sign-in, if you made a private copy | On a Mac, the Keychain. On Windows, the Credential Manager. Without one of those, a file in the settings folder of GitHub's tool: `~/.config/gh/`, on Windows `%AppData%\GitHub CLI\`. | Step 3, above, on each computer where you signed in, before you remove the tools. Without `gh`, delete the item for `gh:github.com` there. |
+| What GitHub's tool leaves | On a Mac, `~/.local/state/gh/` and `~/.config/gh/`. On Windows, `%LOCALAPPDATA%\GitHub CLI\` and `%AppData%\GitHub CLI\`. | Delete the folders, unless you use `gh` for something else. |
+| What the GitHub sign-in wrote in Git's settings | A line for `github.com` and one for `gist.github.com` that point to the `gh` you removed | `git config --global --unset-all credential.https://github.com.helper` and `git config --global --unset-all credential.https://gist.github.com.helper`. Step 4 gives you these when they are needed. If Git isn't on your computer any more, there is nothing to do. |
 | Claude's own command, if your agent installed it for the schedule | On a Mac, `~/.local/bin/claude`. On Windows, `%USERPROFILE%\.local\bin\claude.exe`. | It is Anthropic's, and other work of yours may use it. [Anthropic's page](https://code.claude.com/docs/en/setup) says how to remove it. |
 | The default brain setting | `~/.config/ultimate-brain/` | Delete the folder. |
 | What the runs kept, and their logs | `~/.ultimate-brain/`; on a Mac, `~/Library/Logs/ultimate-brain/`; on Windows, `%LOCALAPPDATA%\ultimate-brain\logs` and `%LOCALAPPDATA%\ultimate-brain\tasks` | Delete the folders. |

@@ -1038,7 +1038,8 @@ Your agent knows how your work is organised from the start of every session. You
 **To uninstall,** in this order. Your brain's folder stays, with everything in it, unless you delete it yourself:
 1. If you had a schedule, run `brain schedule remove --here` in your brain's folder. It also deletes the saved sign-in.
 2. If you saved a Notion token, run `brain notion token remove`.
-3. Take the tools out with the line for your computer:
+3. If you made a private copy, sign out of GitHub on this computer: `gh auth logout --hostname github.com`. Leave it out if you use `gh` for something else. After the next step `gh` is gone, and the sign-in would stay.
+4. Take the tools out with the line for your computer:
 
 On a Mac:
 
@@ -1052,10 +1053,10 @@ On Windows, in PowerShell:
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Uninstall
 ```
 
-4. Read what it says at the end. It names what is left outside its folder: a small folder of the GitHub tool, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
-5. Do you want to go on saving in the folder with Git? Delete the file `.git/hooks/pre-commit` in it, unless you wrote it yourself. It is the check that runs at each save, and without the tools it stops every one.
+5. Read what it says at the end. It names what is left outside its folder: a small folder of the GitHub tool, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
+6. Do you want to go on saving in the folder with Git? Delete the file `.git/hooks/pre-commit` in it, unless you wrote it yourself. It is the check that runs at each save, and without the tools it stops every one.
 
-What else is left, if you used it: the folder for your files, your private copy on GitHub, your Notion space, and the logs of the scheduled runs. Each stays until you delete it.
+What else is left, if you used it: your GitHub sign-in, if you didn't do step 3; the folder for your files, your private copy on GitHub, your Notion space, and the logs of the scheduled runs. Each stays until you delete it.
 
 ---
 
