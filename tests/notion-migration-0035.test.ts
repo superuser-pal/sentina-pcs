@@ -183,13 +183,31 @@ test("D5 never loses what a person added to a guide page, with words or without:
   const [yours, replaced, whole] = [...step.matchAll(/^\d\. (.+)$/gm)].map(([, text]) => text!) as [string, string, string];
   assert.match(yours, /^\*\*Is anything on the page yours\?\*\* The agent reads the page's blocks, not only its words\./);
   assert.match(yours, /A line of the page that is in none of them, compared by its words, is yours/);
-  assert.match(yours, /\*\*So is every block without words of its own,\*\* except a divider: an image, a file, a video, an embed, a bookmark, a drawing, a database, a page inside it, or a block the connection can't read\./);
+  assert.match(yours, /\*\*So is a link\*\* to an address that none of those versions has, but for the link between the two guides, and one Notion made of the words it is on/);
+  assert.match(replaced, /a colour, bold or other format you gave to the guide's own words goes with it/);
   assert.match(replaced, /^\*\*Nothing is:\*\* the page takes the installed guide's text\./);
   assert.match(whole, /^\*\*Something is, or your brain has no such history:\*\* the page stays whole, and nothing on it is written\./);
-  assert.match(whole, /names each of those blocks with the heading it is under/);
+  assert.match(whole, /names each of those blocks and links with the heading it is under/);
   assert.match(whole, /It never carries them over to a new text\./);
   assert.match(between(await partD(), "### D1 · ", "### D2 · "), /each guide page that stays whole, with what keeps it so \(D5\)/);
-  for (const guide of ["guide.md", "everyday-guide.md", "es/guide.md", "es/everyday-guide.md"]) assert.doesNotMatch(await read(`brain/brain-howto/references/${guide}`), /!\[|^https?:\/\/\S+$|<(?:img|video|iframe)/m, guide);
+});
+
+test("D5 replaces a guide page that holds only the guide's own tables, dividers and empty lines, and leaves whole one with an image, a file or an embed (CC-747)", async () => {
+  const [yours] = [...between(await partD(), "### D5 · ", "### D6 · ").matchAll(/^1\. (.+)$/gm)].map(([, text]) => text!) as [string];
+  const theirs = /\*\*So is every one of these, words or not:\*\* (.+?)\. The guides have none of them\./.exec(yours)![1]!;
+  const never = /\*\*Never yours by themselves:\*\* (.+?)\. The guides are full of them\./.exec(yours)![1]!;
+  const kinds = { table: /^\|/m, divider: /^---$/m, "empty line": /^$/m, image: /!\[|<img/, file: /<file/, video: /<video/, embed: /<(?:embed|iframe)/, bookmark: /^https?:\/\/\S+$/m };
+  const staysWhole = (page: string) => Object.entries(kinds).filter(([, mark]) => mark.test(page)).some(([kind]) => {
+    assert.notEqual(theirs.includes(kind), never.includes(kind), `${kind} is on exactly one of the two lists`);
+    return theirs.includes(kind);
+  });
+  const guides = await Promise.all(["guide.md", "everyday-guide.md", "es/guide.md", "es/everyday-guide.md"].map((name) => read(`brain/brain-howto/references/${name}`)));
+  for (const guide of guides) {
+    assert.ok(kinds.table.test(guide) && kinds["empty line"].test(guide));
+    assert.equal(staysWhole(guide), false, guide.slice(0, 40));
+    for (const added of ["![](https://example.com/a.png)", "<file src=\"a.pdf\"></file>", "<embed src=\"https://example.com\"></embed>"]) assert.equal(staysWhole(`${guide}\n${added}\n`), true, added);
+  }
+  assert.ok(guides.some((guide) => kinds.divider.test(guide)));
 });
 
 test("the Instructions to paste are the product's: the lines of D6 are theirs, the one on the language of the answer included", async () => {
