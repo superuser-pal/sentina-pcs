@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,7 +9,8 @@ import { connectorServers } from "../eval/e2e/lib/connectors.mjs";
 import { createHosted, HOSTED_SERVER, urlOf, viewTag } from "../eval/e2e/lib/hosted-notion.mjs";
 import { AREA, MADE, NOTE, prepSpace, SPACES, sourceAt, spaceFixture, TOP, WORDS } from "../eval/e2e/lib/new-space.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
-import { makeBrain } from "../eval/reference-brain/make-brain.mjs";
+import { notesOf } from "../eval/e2e/lib/state.mjs";
+import { makeBrain, writeBrain } from "../eval/reference-brain/make-brain.mjs";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
 disableGitAutoMaintenance();
@@ -245,4 +246,19 @@ test("the session gets the hosted connection only when the space has one, and th
     assert.equal(databases.some((one) => one.title === WORDS[kind === "spanish" ? "es" : "en"].spaces), kind !== "links", kind);
     if (kind === "edited") assert.ok(Date.parse(pages.find((page) => page.id === MADE).edited) > Date.now());
   }
+});
+
+test("the program itself prepares a Spanish space and one to undo, on the reference brain", (t) => {
+  const home = mkdtempSync(join(tmpdir(), "ub-new-space-cli-"));
+  t.after(() => rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  const made = join(home, "memory-0.12-eval");
+  writeBrain({ out: made, anchor: "2026-12-01" });
+  const brain = join(made, "brain");
+  const cli = (args) => ({ json: JSON.parse(spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(import.meta.dirname, "..", "src", "cli.ts"), ...args, "--brain", brain, "--json"], { encoding: "utf8", env: { ...process.env, HOME: made, USERPROFILE: made } }).stdout) });
+  const prepared = (kind) => JSON.parse(readFileSync(prepSpace({ kind, brain, cli, ctx: { pristine: notesOf(brain) }, folder: home }), "utf8")).hosted;
+  assert.ok(prepared("menu").databases.some((one) => one.title === "Projects"));
+  prepared("made");
+  assert.deepEqual(cli(["log", "find", "notion-space"]).json.data.lines.map(({ pairs }) => pairs), [{ page: MADE, state: "made" }]);
+  assert.ok(prepared("spanish").databases.some((one) => one.title === "Proyectos"));
+  assert.match(JSON.stringify(cli(["sync", "properties"]).json.data), /Proyectos|Fechas/);
 });

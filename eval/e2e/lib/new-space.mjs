@@ -75,7 +75,13 @@ export function prepSpace({ kind, brain, cli, ctx, folder }) {
   const fixture = join(folder, "connectors.json");
   const run = (args) => { const r = cli(args); if (!r.json?.ok) throw new Error(`the made-up space couldn't be prepared: brain ${args.slice(0, 3).join(" ")}: ${r.json?.error?.message ?? r.stderr}`); };
   const shape = KINDS[kind];
-  if (shape?.language) run(["config", "set", "settings.language", JSON.stringify(shape.language)]);
+  if (shape?.language) {
+    const file = join(brain, "brain.json");
+    const config = JSON.parse(readFileSync(file, "utf8"));
+    config.notion.language = shape.language;
+    writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
+    run(["config", "set", "settings.language", JSON.stringify(shape.language)]);
+  }
   if (shape?.made) run(["log", "notion-space", "-", "--title", WORDS.en.courses, `page=${MADE}`, "state=made"]);
   const later = new Date(Date.now() + 5_000).toISOString();
   const earlier = new Date(Date.now() - 60_000).toISOString();
