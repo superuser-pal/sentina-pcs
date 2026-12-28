@@ -18,42 +18,28 @@ permissions:
   contents: read
 
 jobs:
-  measure:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    env:
-      NOTES: ${{ inputs.notes }}
-      RUNS: ${{ inputs.runs }}
-      BEFORE: ${{ inputs.before }}
-    defaults:
-      run:
-        shell: bash
+  author:
+    runs-on: windows-latest
     steps:
-      - run: |
-          git config --global core.autocrlf false
-          git config --global user.name speed
-          git config --global user.email speed@reference-brain.example
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - name: The brain's secret scan finds this checkout's brain on PATH when the made-up brain is committed
-        run: npm link && brain --version
-      - run: node eval/speed/make-brain.mjs "$RUNNER_TEMP/speed-brain" "$NOTES"
-      - run: node eval/speed/measure.mjs "$RUNNER_TEMP/speed-brain" --runs "$RUNS" | tee -a "$GITHUB_STEP_SUMMARY"
-      - if: inputs.before != ''
+      - run: |
+          foreach ($path in (Get-MpPreference).ExclusionPath) { Remove-MpPreference -ExclusionPath $path }
+          Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false
+          Start-Sleep 15
+        shell: powershell
+      - shell: powershell
         run: |
-          git fetch --depth 1 origin "$BEFORE"
-          git worktree add "$RUNNER_TEMP/before" FETCH_HEAD
-          cd "$RUNNER_TEMP/before"
-          npm ci
-          npm run build
-      - run: node eval/speed/search.mjs "$RUNNER_TEMP/speed-brain" --runs "$RUNS" ${BEFORE:+--before "$RUNNER_TEMP/before"} | tee -a "$GITHUB_STEP_SUMMARY"
-      - if: inputs.before != ''
-        run: node eval/speed/compare.mjs "$RUNNER_TEMP/before" . "$RUNNER_TEMP/speed-brain" | tee -a "$GITHUB_STEP_SUMMARY"
+          $d = "$env:LOCALAPPDATA\ub-speed"; $url = "https://github.com/superuser-pal/ultimate-brain"
+          mkdir "$d" | Out-Null
+          $env:GIT_AUTHOR_NAME = "speed"; $env:GIT_COMMITTER_NAME = "speed"; $env:GIT_AUTHOR_EMAIL = "speed@reference-brain.example"; $env:GIT_COMMITTER_EMAIL = "speed@reference-brain.example"
+          $env:GIT_CONFIG_COUNT = "1"; $env:GIT_CONFIG_KEY_0 = "core.autocrlf"; $env:GIT_CONFIG_VALUE_0 = "false"
+          git clone -q --depth 1 -b v0.24.0 $url "$d\before"
+          git clone -q --depth 1 -b claude/CC-742-searching-a-brain-of-10-000-notes-takes-at-most-3-seconds-on-an-ordinary-computer $url "$d\after"
+          foreach ($p in "before", "after") { cd "$d\$p"; npm.cmd ci --silent; npm.cmd run build --silent }
+          npm.cmd install --silent --prefix "$d\tool" "$d\after"
+          $env:PATH = "$d\tool\node_modules\.bin;$env:PATH"
+          node "$d\after\eval\speed\make-brain.mjs" "$d\brain" 10000
+          node "$d\after\eval\speed\search.mjs" "$d\brain" --before "$d\before"
+          "Virus scan on: $((Get-MpComputerStatus).RealTimeProtectionEnabled)"
