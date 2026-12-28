@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-import { areaOf, filesHere, placesIn, problemsOf, readList, report } from "../scripts/old-name.mjs";
+import { areaOf, filesHere, placesIn, problemsOf, readList, report, taskOf } from "../scripts/old-name.mjs";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
 disableGitAutoMaintenance();
@@ -99,6 +99,31 @@ test("a marker renamed by mistake fails, and says what it breaks", () => {
 
 test("a finished area that doesn't exist fails", () => {
   assert.deepEqual(problemsOf([], finished("progam")), ["scripts/old-name-list.mjs: no area is called \"progam\""]);
+});
+
+test("something that stays and is nowhere any more fails, unless it is still to come or its files aren't there", () => {
+  const gone = { id: "gone", text: /ultimate-brain-gone/g, files: ["src/x.ts"], reason: "a made-up one" };
+  const files = [{ path: "src/x.ts", text: "nothing of it here\n" }];
+  const withRule = (rule) => ({ ...finished(), stays: [rule] });
+  assert.deepEqual(problemsOf(files, withRule(gone)), ["scripts/old-name-list.mjs: \"gone\" is nowhere: take it out"]);
+  assert.deepEqual(problemsOf([{ ...files[0], text: "ultimate-brain-gone\n" }], withRule(gone)), []);
+  assert.deepEqual(problemsOf(files, withRule({ ...gone, from: "CC-620" })), []);
+  assert.deepEqual(problemsOf([{ path: "src/y.ts", text: "" }], withRule(gone)), []);
+});
+
+test("each test that changes names its task, in the list and in the inventory (contract §8)", () => {
+  const tests = list.areas.find(({ name }) => name === "tests");
+  const plan = readFileSync(join(source, "build/TASKS.md"), "utf8");
+  for (const { task, paths } of tests.tasks) {
+    assert.ok(plan.includes(`### ${task} · `), task);
+    for (const path of paths) assert.ok(filesHere().some((file) => file.path.startsWith(path)), path);
+  }
+  assert.equal(taskOf("tests/notion-es-template.test.ts", tests), "CC-622");
+  assert.equal(taskOf("tests/anything-new.test.ts", tests), "CC-620");
+  const inventory = readFileSync(join(source, "eval/rename-0.25/INVENTORY.md"), "utf8");
+  const changing = inventory.slice(inventory.indexOf("\n## tests (")).split("\n### ").filter((part) => part.startsWith("Changes to ")).flatMap((part) => part.split("\n").filter((line) => line.startsWith("- `tests/")));
+  assert.ok(changing.length > 50);
+  for (const line of changing) assert.match(line, / · CC-6\d\d$/, line);
 });
 
 test("the nearest folder gives a file its area", () => {

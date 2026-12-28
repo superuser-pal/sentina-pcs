@@ -138,9 +138,11 @@ The order of decision [0118](../decisions/0118-one-release-per-planned-set-the-r
 
 **2. Candidate.**
 
-**Before the first candidate, check the installer's pins** (from 0.25.0, [spec/install.md](../spec/install.md) §7):
+**Before the first candidate, check the installer's pins** (from 0.25.0, [spec/install.md](../spec/install.md) §7), on `main` as it is now:
 
 ```sh
+cd ~/GitHub/ultimate-brain
+git pull
 node --experimental-strip-types scripts/installer-pins.mjs check
 ```
 

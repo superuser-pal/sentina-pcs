@@ -148,6 +148,6 @@ Claude Desktop builds an extension's id from the manifest's `author.name` and `n
 | `notion` | `notion/`, `docs/notion-space-design.md` | CC-622 |
 | `skills` | `brain/`, `.agents/skills/`, `skills-provenance/` | CC-616 |
 | `readme` | `README.md` | CC-615 |
-| `tests` | `tests/`: each task changes the tests of its own files | the last of them |
+| `tests` | `tests/`: each task changes the tests of its own files, and `list` ends each line that changes with its task | the last of them |
 
 A task that finishes an area adds its name to `FINISHED` in `scripts/old-name-list.mjs`, in the same pull request. From then on the old name can't come back there. When all six are in it, the check covers the repo.

@@ -77,11 +77,14 @@ const count = (places, mark) => places.filter((place) => place.mark === mark).le
 const topOf = ({ path }) => (path.includes("/") && !/^(?:docs\/notion-space-design\.md)$/.test(path) ? `${path.split("/")[0]}/` : path);
 const row = (cells) => `| ${cells.map((cell) => String(cell).replaceAll("|", "\\|")).join(" | ")} |`;
 
-function linesOf(places) {
+export const taskOf = (path, area) => area?.tasks?.find(({ paths }) => inPaths(path, paths))?.task;
+
+function linesOf(places, area) {
   const files = Map.groupBy(places, ({ path }) => path);
   return [...files].map(([path, found]) => {
     const lines = [...Map.groupBy(found, ({ line }) => line)].map(([line, same]) => `${line === 0 ? "its name" : line}${same.length > 1 ? ` (${same.length})` : ""}`);
-    return `- \`${path}\`: ${lines.join(", ")}`;
+    const task = area === undefined ? undefined : taskOf(path, area);
+    return `- \`${path}\`: ${lines.join(", ")}${task === undefined ? "" : ` · ${task}`}`;
   });
 }
 
@@ -101,7 +104,7 @@ export function report(all, list, only) {
       for (const rule of rules) {
         const found = here.filter((place) => place.rule === rule);
         const readers = rule.readBy === undefined ? "" : ` Read or written by ${rule.readBy.map((path) => `\`${path}\``).join(", ")}.`;
-        out.push(`### ${mark === "changes" ? `Changes to ${rule.becomes}` : "Stays"}: ${rule.id} (${found.length})`, "", `${rule.reason[0].toUpperCase()}${rule.reason.slice(1)}.${readers}`, "", ...linesOf(found), "");
+        out.push(`### ${mark === "changes" ? `Changes to ${rule.becomes}` : "Stays"}: ${rule.id} (${found.length})`, "", `${rule.reason[0].toUpperCase()}${rule.reason.slice(1)}.${readers}`, "", ...linesOf(found, mark === "changes" ? area : undefined), "");
       }
     }
   }

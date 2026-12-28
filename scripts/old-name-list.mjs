@@ -4,7 +4,12 @@ export const AREAS = [
   { name: "notion", task: "CC-622", paths: ["notion/", "docs/notion-space-design.md"] },
   { name: "skills", task: "CC-616", paths: ["brain/", ".agents/skills/", "skills-provenance/"] },
   { name: "readme", task: "CC-615", paths: ["README.md"] },
-  { name: "tests", task: "the task of the file each one tests", paths: ["tests/"] },
+  { name: "tests", task: "the task of the file each one tests", paths: ["tests/"], tasks: [
+    { task: "CC-621", paths: ["tests/factory-starter.test.ts", "tests/guides-0-20-0.test.ts", "tests/guides-0-25-0.test.ts", "tests/repo-kit.test.ts"] },
+    { task: "CC-622", paths: ["tests/notion-brain-assistant-es.test.ts", "tests/notion-brain-assistant-name.test.ts", "tests/notion-es-template.test.ts", "tests/notion-migration-0033.test.ts"] },
+    { task: "CC-616", paths: ["tests/guides-es.test.ts", "tests/setup-spanish.test.ts", "tests/setup-steps.test.ts", "tests/setup-told.test.ts"] },
+    { task: "CC-620", paths: ["tests/"] },
+  ] },
   { name: "record", task: "none", paths: ["decisions/", "build/", "synthesis/", "reviews/", "sources/", "CHANGELOG.md"] },
 ];
 

@@ -1,6 +1,6 @@
 # Every place the old name is in
 
-Written by `node scripts/old-name.mjs list` on 2026-12-28, with every task of the 0.25.0 stack below CC-739 merged in. The marks and reasons are rules in [scripts/old-name-list.mjs](../../scripts/old-name-list.mjs), and the contract is [spec/product-name.md](../../spec/product-name.md). Run the command again for today's list: line numbers move.
+Written by `node scripts/old-name.mjs list` on 2026-12-28, with every task of the 0.25.0 stack below CC-739 merged in. The marks and reasons are rules in [scripts/old-name-list.mjs](../../scripts/old-name-list.mjs), and the contract is [spec/product-name.md](../../spec/product-name.md). Run the command again for today's list: line numbers move. The part on `tests/` was written again with CC-745, which gave each of its lines a task.
 
 Each line is a file and the lines in it; a number in brackets is how many times on that line. The check's own files, its contract and the trial are left out.
 
@@ -31,8 +31,8 @@ Each line is a file and the lines in it; a number in brackets is how many times 
 | `src/` | 45 | 74 |
 | `synthesis/` | 0 | 4 |
 | `templates/` | 12 | 5 |
-| `tests/` | 97 | 312 |
-| **All** | 585 | 1095 |
+| `tests/` | 98 | 313 |
+| **All** | 586 | 1096 |
 
 ## program (CC-620): 107 change, 207 stay
 
@@ -886,104 +886,105 @@ The npm package, as npm or the program calls it.
 
 - `README.md`: 153
 
-## tests (the task of the file each one tests): 97 change, 312 stay
+## tests (the task of the file each one tests): 98 change, 313 stay
 
 ### Changes to repository: repository-link (6)
 
 The product's repository; GitHub sends an old link on while nobody takes the old name.
 
-- `tests/fixtures/github-mock.mjs`: 7
-- `tests/guides-es.test.ts`: 180
-- `tests/mcp-reads.test.ts`: 388
-- `tests/skills-release-fixture.mjs`: 59
-- `tests/skills-release.test.mjs`: 147, 166
+- `tests/fixtures/github-mock.mjs`: 7 · CC-620
+- `tests/guides-es.test.ts`: 180 · CC-616
+- `tests/mcp-reads.test.ts`: 388 · CC-620
+- `tests/skills-release-fixture.mjs`: 59 · CC-620
+- `tests/skills-release.test.mjs`: 147, 166 · CC-620
 
 ### Changes to skills_repository: skills-repository (8)
 
 The skills' public repository, its files and its releases.
 
-- `tests/fixtures/github-mock.mjs`: 8
-- `tests/scripts-skills-release.test.mjs`: 56, 74
-- `tests/skills-release-fixture.mjs`: 59, 60
-- `tests/skills-release.test.mjs`: 62, 111, 135
+- `tests/fixtures/github-mock.mjs`: 8 · CC-620
+- `tests/scripts-skills-release.test.mjs`: 56, 74 · CC-620
+- `tests/skills-release-fixture.mjs`: 59, 60 · CC-620
+- `tests/skills-release.test.mjs`: 62, 111, 135 · CC-620
 
-### Changes to package: install-line (16)
+### Changes to package: install-line (17)
 
 What a person or an agent installs; with a version in it, the name depends on the version (spec/product-name.md §5).
 
-- `tests/fixtures/earlier-hooks/0.24.0-en`: 18
-- `tests/fixtures/earlier-hooks/0.24.0-es`: 18
-- `tests/guides-0-20-0.test.ts`: 82
-- `tests/guides-0-25-0.test.ts`: 125
-- `tests/installer.test.mjs`: 191
-- `tests/knowledge-retired.test.ts`: 222
-- `tests/migration-record.test.ts`: 106 (2)
-- `tests/product-path.test.ts`: 11
-- `tests/schedule.test.ts`: 474
-- `tests/text-access.test.ts`: 123 (2)
-- `tests/text-schedule.test.ts`: 141
-- `tests/upgrade-0-12-fixture.ts`: 69, 71, 108
+- `tests/fixtures/earlier-hooks/0.24.0-en`: 18 · CC-620
+- `tests/fixtures/earlier-hooks/0.24.0-es`: 18 · CC-620
+- `tests/guides-0-20-0.test.ts`: 82 · CC-621
+- `tests/guides-0-25-0.test.ts`: 125 · CC-621
+- `tests/installer.test.mjs`: 206 · CC-620
+- `tests/knowledge-retired.test.ts`: 222 · CC-620
+- `tests/migration-record.test.ts`: 106 (2) · CC-620
+- `tests/product-path.test.ts`: 11 · CC-620
+- `tests/schedule.test.ts`: 474 · CC-620
+- `tests/setup-told.test.ts`: 173 · CC-616
+- `tests/text-access.test.ts`: 123 (2) · CC-620
+- `tests/text-schedule.test.ts`: 141 · CC-620
+- `tests/upgrade-0-12-fixture.ts`: 69, 71, 108 · CC-620
 
 ### Changes to package: file-name (3)
 
 The name of a file that a release attaches or npm packs.
 
-- `tests/native-run.test.mjs`: 180
-- `tests/upgrade-0-12-fixture.ts`: 64, 70
+- `tests/native-run.test.mjs`: 180 · CC-620
+- `tests/upgrade-0-12-fixture.ts`: 64, 70 · CC-620
 
 ### Changes to product: product-name (33)
 
 The product's name, read by a person or an agent.
 
-- `tests/factory-starter.test.ts`: 46, 136, 183
-- `tests/first-hour.test.ts`: 20
-- `tests/link-recall.test.ts`: 13
-- `tests/mcp-protocol.test.ts`: 198
-- `tests/mcp-reads.test.ts`: 392, 395
-- `tests/notion-brain-assistant-es.test.ts`: 84, 186
-- `tests/notion-brain-assistant-name.test.ts`: 54, 104 (2), 111
-- `tests/notion-es-template.test.ts`: 40
-- `tests/notion-migration-0033.test.ts`: 251
-- `tests/notion-token.test.ts`: 257
-- `tests/problem-report.test.ts`: 26, 37, 123
-- `tests/repo-kit.test.ts`: 1211, 1226
-- `tests/setup-spanish.test.ts`: 24
-- `tests/setup-steps.test.ts`: 359
-- `tests/setup.test.ts`: 82
-- `tests/skill-commits.test.ts`: 75, 116, 119, 123
-- `tests/skills-link.test.ts`: 100
-- `tests/style.test.ts`: 191
-- `tests/text-access.test.ts`: 85
-- `tests/text-remaining.test.ts`: 253
+- `tests/factory-starter.test.ts`: 46, 136, 183 · CC-621
+- `tests/first-hour.test.ts`: 20 · CC-620
+- `tests/link-recall.test.ts`: 13 · CC-620
+- `tests/mcp-protocol.test.ts`: 198 · CC-620
+- `tests/mcp-reads.test.ts`: 392, 395 · CC-620
+- `tests/notion-brain-assistant-es.test.ts`: 84, 186 · CC-622
+- `tests/notion-brain-assistant-name.test.ts`: 54, 104 (2), 111 · CC-622
+- `tests/notion-es-template.test.ts`: 40 · CC-622
+- `tests/notion-migration-0033.test.ts`: 251 · CC-622
+- `tests/notion-token.test.ts`: 257 · CC-620
+- `tests/problem-report.test.ts`: 26, 37, 123 · CC-620
+- `tests/repo-kit.test.ts`: 1211, 1226 · CC-621
+- `tests/setup-spanish.test.ts`: 24 · CC-616
+- `tests/setup-steps.test.ts`: 368 · CC-616
+- `tests/setup.test.ts`: 83 · CC-620
+- `tests/skill-commits.test.ts`: 75, 116, 119, 123 · CC-620
+- `tests/skills-link.test.ts`: 100 · CC-620
+- `tests/style.test.ts`: 191 · CC-620
+- `tests/text-access.test.ts`: 85 · CC-620
+- `tests/text-remaining.test.ts`: 253 · CC-620
 
 ### Changes to package: install-folder (4)
 
 The folder the install script makes: it takes its name from the package (`productNames` in scripts/build-installer.mjs), and no release before 0.25.0 made one.
 
-- `tests/guides-0-25-0.test.ts`: 31, 32
-- `tests/setup-told.test.ts`: 125 (2)
+- `tests/guides-0-25-0.test.ts`: 31, 32 · CC-621
+- `tests/setup-told.test.ts`: 127 (2) · CC-616
 
 ### Changes to package: package-name (27)
 
 The npm package, as npm or the program calls it.
 
-- `tests/assistant-subagent.test.ts`: 46
-- `tests/e2e-run.test.mjs`: 1473
-- `tests/fixtures/github-mock.mjs`: 140, 154
-- `tests/mcp-protocol.test.ts`: 98
-- `tests/native-run.test.mjs`: 191
-- `tests/run-reply.test.ts`: 58, 59
-- `tests/saved-replies-world.ts`: 92
-- `tests/schedule.test.ts`: 333
-- `tests/scripts-skills-release.test.mjs`: 53
-- `tests/scripts-touched.test.mjs`: 150
-- `tests/skills-link.test.ts`: 80
-- `tests/skills-lint.test.ts`: 45
-- `tests/skills-pin.test.ts`: 37, 98, 103
-- `tests/skills-release.test.mjs`: 11, 64, 80, 166
-- `tests/skills-upgrade.test.ts`: 86, 105, 202 (2)
-- `tests/upgrade-0-12-fixture.ts`: 15
-- `tests/upgrade.test.ts`: 199
+- `tests/assistant-subagent.test.ts`: 46 · CC-620
+- `tests/e2e-run.test.mjs`: 1473 · CC-620
+- `tests/fixtures/github-mock.mjs`: 140, 154 · CC-620
+- `tests/mcp-protocol.test.ts`: 98 · CC-620
+- `tests/native-run.test.mjs`: 191 · CC-620
+- `tests/run-reply.test.ts`: 58, 59 · CC-620
+- `tests/saved-replies-world.ts`: 92 · CC-620
+- `tests/schedule.test.ts`: 333 · CC-620
+- `tests/scripts-skills-release.test.mjs`: 53 · CC-620
+- `tests/scripts-touched.test.mjs`: 156 · CC-620
+- `tests/skills-link.test.ts`: 80 · CC-620
+- `tests/skills-lint.test.ts`: 45 · CC-620
+- `tests/skills-pin.test.ts`: 37, 98, 103 · CC-620
+- `tests/skills-release.test.mjs`: 11, 64, 80, 166 · CC-620
+- `tests/skills-upgrade.test.ts`: 86, 105, 202 (2) · CC-620
+- `tests/upgrade-0-12-fixture.ts`: 15 · CC-620
+- `tests/upgrade.test.ts`: 199 · CC-620
 
 ### Stays: file-markers (72)
 
@@ -992,7 +993,7 @@ The marks around the product's blocks in a brain's and a linked repo's files: wi
 - `tests/drop-folder.test.ts`: 151
 - `tests/e2e-factory-starter-skills.test.mjs`: 126
 - `tests/e2e-gateway-answers.test.mjs`: 85
-- `tests/e2e-spanish.test.mjs`: 164
+- `tests/e2e-spanish.test.mjs`: 182
 - `tests/link-recall.test.ts`: 13, 19
 - `tests/link.test.ts`: 46, 70, 72, 93, 122, 179
 - `tests/lint.test.ts`: 25 (4)
@@ -1000,8 +1001,8 @@ The marks around the product's blocks in a brain's and a linked repo's files: wi
 - `tests/recall-list.test.ts`: 89
 - `tests/scripts-word-budget.test.mjs`: 16, 30
 - `tests/secret-scan.test.ts`: 408
-- `tests/setup-told.test.ts`: 117 (2)
-- `tests/setup.test.ts`: 363
+- `tests/setup-told.test.ts`: 119 (2)
+- `tests/setup.test.ts`: 408
 - `tests/skills-link.test.ts`: 100, 105, 123, 131
 - `tests/structure.test.ts`: 14, 136, 137 (2), 143, 273 (2)
 - `tests/style.test.ts`: 15, 27, 29, 43, 89 (3), 148, 150 (2), 191, 200, 314 (2), 331, 347 (2)
@@ -1040,7 +1041,7 @@ Where a computer keeps which brain is the default one; also the author's list of
 - `tests/init.test.ts`: 178, 180
 - `tests/leak-check.test.mjs`: 64
 - `tests/robustness.test.ts`: 108
-- `tests/setup.test.ts`: 387, 388, 438, 439
+- `tests/setup.test.ts`: 432, 433, 483, 484
 - `tests/text-desktop.test.ts`: 54, 55
 - `tests/text-upgrade.test.ts`: 145, 146
 - `tests/unattended-guard.test.ts`: 146, 147
@@ -1051,7 +1052,7 @@ Where a computer keeps which brain is the default one; also the author's list of
 Where the weekly review's files, a schedule test's request and Linux logs are; a scheduled run's allow rules and the skills name it. Read or written by `src/lib/weekly-state.ts`, `src/lib/schedule-test.ts`, `src/commands/schedule.ts`.
 
 - `tests/agent-start.test.ts`: 140, 141
-- `tests/e2e-scheduled.test.mjs`: 81, 129, 246, 288, 291
+- `tests/e2e-scheduled.test.mjs`: 81, 129, 264, 306, 309
 - `tests/run-due.test.ts`: 155, 188, 350
 - `tests/schedule-guided.test.ts`: 265
 - `tests/schedule.test.ts`: 543 (2)
@@ -1064,7 +1065,7 @@ Where the weekly review's files, a schedule test's request and Linux logs are; a
 Where a scheduled run's output and Windows' copies of the tasks are; an entry already installed holds the path. On Windows only these two folders: the rest of that folder is the install's. Read or written by `src/commands/schedule.ts`, `src/lib/schedule.ts`.
 
 - `tests/schedule.test.ts`: 306, 327
-- `tests/setup.test.ts`: 452
+- `tests/setup.test.ts`: 497
 
 ### Stays: job-and-token-ids (33)
 
@@ -1074,9 +1075,9 @@ The name of each scheduled job and of each saved token: another name would leave
 - `tests/guides-0-22-0.test.ts`: 85, 88
 - `tests/notion-token.test.ts`: 211 (2), 234 (2), 430, 432
 - `tests/notion-weekly-row.test.ts`: 61
-- `tests/schedule-guided.test.ts`: 112, 227, 296, 468
+- `tests/schedule-guided.test.ts`: 112, 227, 296, 470
 - `tests/schedule.test.ts`: 543, 618, 713, 772
-- `tests/setup.test.ts`: 395, 441, 455
+- `tests/setup.test.ts`: 440, 486, 500
 - `tests/text-access.test.ts`: 336 (2), 337
 - `tests/unattended.test.ts`: 313, 372
 - `tests/weekly.test.ts`: 554, 574
@@ -1086,7 +1087,7 @@ The name of each scheduled job and of each saved token: another name would leave
 The mark before what a scheduled job says about itself, in the entry's own file. Read or written by `src/lib/schedule.ts`, `src/commands/schedule.ts`.
 
 - `tests/schedule.test.ts`: 86, 162, 309
-- `tests/setup.test.ts`: 395, 441, 455
+- `tests/setup.test.ts`: 440, 486, 500
 
 ### Stays: token-label (4)
 
@@ -1143,13 +1144,13 @@ The subject of an upgrade's commit: going back reads the version before from it,
 - `tests/skills-upgrade.test.ts`: 53, 101, 105, 117, 220
 - `tests/text-upgrade.test.ts`: 98
 
-### Stays: run-folder (38)
+### Stays: run-folder (39)
 
 The folder a scheduled run works in; the guard on what a run may write knows it by name. Read or written by `src/lib/run-folder.ts`, `src/commands/run-reply.ts`.
 
 - `tests/agent-start.test.ts`: 140 (2), 141 (2)
-- `tests/e2e-scheduled.test.mjs`: 235, 236, 288 (2), 291
-- `tests/run-due.test.ts`: 154, 161, 249 (2), 251 (2)
+- `tests/e2e-scheduled.test.mjs`: 253, 254, 306 (2), 309
+- `tests/run-due.test.ts`: 154, 161, 249 (2), 251 (2), 263
 - `tests/run-reply.test.ts`: 20, 58 (3), 59 (3), 97 (2), 100 (2), 109 (2), 110, 215, 216, 217, 218, 220, 221, 258, 264, 269
 
 ### Stays: schema-id (5)
@@ -1165,7 +1166,7 @@ The id of each JSON schema: an identifier, no page is read from it. Read or writ
 
 A version before 0.25.0 is only under the old package's name. Read or written by `src/text/upgrade.ts`.
 
-- `tests/installer-macos.test.mjs`: 499
+- `tests/installer-macos.test.mjs`: 508
 - `tests/migration-record.test.ts`: 104 (2)
 - `tests/skills-lint.test.ts`: 45
 - `tests/skills-pin.test.ts`: 37, 98, 103
