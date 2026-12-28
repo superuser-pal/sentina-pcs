@@ -103,10 +103,15 @@ test("the first pin names the CLI of the brain's last upgrade commit as previous
   await commitAll(brain, "the user's own commit");
   await writeFile(join(brain, "same.md"), "z\n");
   await commitAll(brain, "upgrade: ultimate brain 0.9.0, skills ultimate-brain 0.9.0");
+  const goBack = async () => (await run(["status", "--brain", brain, "--json"], { product, home })).json.data.product.go_back;
+  assert.equal(await goBack(), "npm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0.8.1");
   const pin = await run(["upgrade", "--brain", brain, "--now", NOW, "--json"], { product, home });
   assert.equal(pin.code, 0, pin.stdout);
   assert.deepEqual(pin.json.data.files, [{ path: "skills.lock.json", action: "created" }]);
   assert.equal(pin.json.data.skills.previous_cli, "0.8.1");
+  assert.equal(await goBack(), "npm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0.9.0");
+  await writeFile(join(brain, "skills.lock.json"), "{");
+  assert.equal(await goBack(), null, "an invalid lock names no version");
 });
 
 test("a history Git can't read is GIT_UNREADABLE, never no previous CLI, and the lock isn't written", async (context) => {
@@ -119,6 +124,8 @@ test("a history Git can't read is GIT_UNREADABLE, never no previous CLI, and the
   await writeFile(join(brain, "user.md"), "y\n");
   await commitAll(brain, "the user's own commit");
   await rm(join(brain, ".git/objects", lost.slice(0, 2), lost.slice(2)), { force: true });
+  const told = await run(["status", "--brain", brain, "--json"], { product, home });
+  assert.deepEqual([told.code, told.json.data?.product.go_back], [0, null], "status still answers");
   const refused = await run(["upgrade", "--brain", brain, "--now", NOW, "--json"], { product, home });
   assert.deepEqual([refused.code, refused.json.error.code], [5, "GIT_UNREADABLE"], refused.stdout);
   await assert.rejects(readFile(join(brain, "skills.lock.json")), { code: "ENOENT" });

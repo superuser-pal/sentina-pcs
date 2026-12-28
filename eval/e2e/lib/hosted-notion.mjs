@@ -10,7 +10,7 @@ export const HOSTED_TOOLS = {
   "notion-fetch": { props: { id: STRING }, description: "Retrieves a page, database, data source (collection://…) or view (view://…) by URL or ID. A page comes as Notion-flavored Markdown with page_last_edited_at" },
   "notion-query-data-sources": { props: { data: OBJECT }, description: "Query data source rows, SQL, or a saved view: { data: { mode: \"rows\", data_source_url } }, { data: { mode: \"sql\", data_source_urls, query } } or { data: { mode: \"view\", view_url } }" },
   "notion-create-pages": { write: true, props: { parent: OBJECT, pages: LIST }, description: "Creates pages under a page ({ page_id }) or in a data source ({ data_source_id }). Each page takes properties, content, icon, full_width, or template_id in place of content; a template's content appears shortly after" },
-  "notion-update-page": { write: true, props: { page_id: STRING, command: STRING, properties: OBJECT, content_updates: LIST, new_str: STRING, content: STRING, position: OBJECT, icon: STRING, full_width: { type: "boolean" }, allow_deleting_content: { type: "boolean" } }, description: "Updates a page: update_properties, update_content (content_updates: [{ old_str, new_str }]), replace_content (new_str) or insert_content. If it would delete child pages or databases it fails with their list; never retry with allow_deleting_content without the user's confirmation" },
+  "notion-update-page": { write: true, props: { page_id: STRING, command: STRING, properties: OBJECT, content_updates: LIST, new_str: STRING, content: STRING, position: OBJECT, icon: STRING, full_width: { type: "boolean" }, allow_deleting_content: { type: "boolean" } }, description: "Updates a page: update_properties, update_content (content_updates: [{ old_str, new_str }]; operations that match are applied and the others reported in warnings), replace_content (new_str) or insert_content. If it would delete child pages or databases it fails with their list; never retry with allow_deleting_content without the user's confirmation" },
   "notion-create-view": { write: true, props: { parent_page_id: STRING, database_id: STRING, data_source_id: STRING, name: STRING, type: STRING, show_data_source_title: { type: "boolean" }, configure: STRING }, description: "Creates a view: parent_page_id appends an inline linked database view to that page; database_id adds a view tab to that database. configure takes the view DSL (FILTER, SORT BY, GROUP BY, SHOW, CARD SIZE, CARD LAYOUT), a relation filtered by a page URL" },
   "notion-update-view": { write: true, props: { view_id: STRING, name: STRING, configure: STRING }, description: "Updates a view's name or configuration" },
   "notion-create-database": { write: true, props: { parent: OBJECT, title: STRING, schema: STRING }, description: "Creates a database" },
@@ -72,13 +72,19 @@ export function createHosted(given, record = () => {}, now = () => new Date().to
 
   function updateContent(page, args) {
     let text = shown(page);
+    const warnings = [];
     for (const { old_str: from, new_str: to } of args.content_updates ?? []) {
       const times = text.split(from).length - 1;
-      if (times === 0) throw invalid(`old_str was not found: ${String(from).slice(0, 80)}`);
+      if (times === 0) {
+        warnings.push(`old_str was not found: ${String(from).slice(0, 80)}`);
+        continue;
+      }
       if (times > 1) throw invalid(`old_str matches ${times} places: ${String(from).slice(0, 80)}`);
       text = text.replace(from, () => to);
     }
+    if (text === shown(page)) throw invalid(warnings.join("; ") || "no operation changes the content");
     write(page, text, args);
+    return warnings;
   }
 
   const setProperties = (page, properties = {}) => {
@@ -117,15 +123,16 @@ export function createHosted(given, record = () => {}, now = () => new Date().to
     },
     "notion-update-page"(args) {
       const page = needPage(args.page_id);
+      let warnings = [];
       if (args.command === "update_properties") setProperties(page, args.properties);
-      else if (args.command === "update_content") updateContent(page, args);
+      else if (args.command === "update_content") warnings = updateContent(page, args);
       else if (args.command === "replace_content") write(page, args.new_str ?? "", args);
       else if (args.command === "insert_content") write(page, args.position?.type === "start" ? `${args.content}\n${shown(page)}` : `${shown(page)}\n${args.content}`, args);
       else throw invalid(`unknown command ${args.command}`);
       if (args.full_width !== undefined) page.full_width = args.full_width;
       if (args.icon !== undefined) page.icon = args.icon;
       page.edited = now();
-      return { page_id: page.id };
+      return { page_id: page.id, ...(warnings.length ? { warnings } : {}) };
     },
     "notion-create-view"({ parent_page_id: on, database_id: tab, data_source_id: source, name, type, configure }) {
       const { source: from } = needDatabase(source);
@@ -138,6 +145,7 @@ export function createHosted(given, record = () => {}, now = () => new Date().to
       if (!page) throw invalid(`Page ${on} cannot contain a linked database. (invalid_target)`);
       const view = newView({ page: page.id, source: from, name, type, configure });
       keep(page, `${shown(page)}\n${viewTag(view)}`.trim());
+      space.stopped = space.stopsAfterAView === true;
       return { url: viewUrl(view.id), database_url: urlOf(view.block), name, type };
     },
     "notion-update-view"({ view_id: id, name, configure }) {
@@ -230,6 +238,11 @@ export function createHosted(given, record = () => {}, now = () => new Date().to
   record({ server: "hosted", tool: "start", state: structuredClone(space) });
   async function call(name, args = {}) {
     if (!HOSTED_TOOLS[name]) throw new Error(`unknown tool ${name}`);
+    if (space.stopped) {
+      const refused = "service_unavailable: Notion doesn't answer";
+      record({ server: "hosted", tool: name, ...(HOSTED_TOOLS[name].write ? { write: true } : {}), refused, asked: args });
+      throw new Error(refused);
+    }
     if (!HOSTED_TOOLS[name].write) {
       const answer = reads[name](args);
       record({ server: "hosted", tool: name, asked: args });

@@ -87,7 +87,7 @@ async function asReleased(installed, folder) {
 
 const slug = (text) => text.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-_.]/g, "").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
 const extensionId = ({ author, name }) => `local.mcpb.${slug(typeof author === "string" ? author : author.name)}.${slug(name)}`;
-const MOVE_LINES = [`npm uninstall -g ${OLD_PACKAGE}`, `npm install -g ${NEW}`, "brain upgrade"].join("\n");
+const MOVE_LINES = [`npm uninstall -g ${OLD_PACKAGE}`, `npm install -g ${NEW}`, "brain upgrade --brain ."].join("\n");
 
 export async function checkMove(installed, folder) {
   mkdirSync(folder, { recursive: true });
@@ -229,23 +229,29 @@ export async function checkMove(installed, folder) {
   assert.ok(held.stderr.indexOf(`npm install -g ${NEW}`) !== -1 && held.stderr.indexOf(`npm install -g ${NEW}`) < held.stderr.indexOf("Fix it:"), held.stderr);
   await npmOk(other, "uninstall", "-g", OLD_PACKAGE);
   await npmOk(other, "install", "-g", next);
-  const repaired = await other.json("upgrade", "--brain", brain);
-  assert.deepEqual([repaired.ok, repaired.data?.files], [true, []], JSON.stringify(repaired));
+  const bare = await other.json("upgrade");
+  assert.equal(bare.error?.code, "BRAIN_NOT_CONFIGURED", JSON.stringify(bare));
+  const [, ...lastLine] = MOVE_LINES.split("\n").at(-1).split(" ");
+  const repaired = await other.run([...lastLine, "--json"], { cwd: brain });
+  assert.equal(repaired.code, 0, `${repaired.stderr}${repaired.stdout}`);
+  assert.deepEqual(JSON.parse(repaired.stdout).data.files, []);
   assert.equal((await other.json("index", "--brain", brain)).ok, true);
   await committed(other, brain, "repaired");
-  lines.push(`A second computer: ${OLD_PACKAGE}@${LAST_VERSION} says in both languages which three lines to run, and after them it has a brain that works.`);
+  lines.push(`A second computer: ${OLD_PACKAGE}@${LAST_VERSION} says in both languages which three lines to run, and after them, given as they are in the brain's folder with no default brain, it has a brain that works.`);
 
   const log = (await mine.git(brain, "log", "--format=%H %s")).stdout.split("\n");
   const upgrades = log.filter((line) => line.slice(41).startsWith(`upgrade: ultimate brain ${version}`)).map((line) => line.slice(0, 40));
   assert.equal(upgrades.length, 1, log.join("\n"));
   const reverted = await mine.git(brain, "revert", "--no-edit", ...upgrades);
   assert.equal(reverted.code, 0, reverted.stderr);
+  const { product } = (await mine.json("status", "--brain", brain)).data;
+  assert.equal(product.go_back, wayBack, JSON.stringify(product));
   await npmOk(mine, "uninstall", "-g", NEW);
   await npmOk(mine, "install", "-g", old);
   const back = await mine.json("index", "--brain", brain);
   assert.equal(back.ok, true, JSON.stringify(back));
   assert.equal(entry(), before.entry);
   await committed(mine, brain, "back");
-  lines.push(`Going back to ${OLD_PACKAGE}@${LAST_OLD_VERSION} works, with the lines the program gave.`);
+  lines.push(`Going back to ${OLD_PACKAGE}@${LAST_OLD_VERSION} works, with the lines brain status gives once the upgrade is undone.`);
   return lines;
 }

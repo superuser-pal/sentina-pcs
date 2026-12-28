@@ -48,6 +48,13 @@ test("the line that says what to install takes the other package out first, on i
   assert.equal(installLine("0.25.0", byScript, OLD_PACKAGE), 'npm uninstall -g ultimate-brain\n/bin/bash "$HOME/x/install.sh" --update 0.25.0', "what npm put beside it goes first");
 });
 
+test("a brain's rules undo an upgrade with the lines brain status gives whole, and never with a version to fill in", async () => {
+  for (const path of ["templates/brain/AGENTS.md", "templates/brain/.agents/write-path.md"]) {
+    const undo = /To undo an upgrade: (.+)$/m.exec(await read(path))![1];
+    assert.equal(undo, "`git revert <upgrade commit>`, then, one at a time, the lines of `brain status`'s `product.go_back` (`null`: docs/setup.md#going-back-to-an-earlier-version), then `brain lint`.", path);
+  }
+});
+
 test("a newer program on an older brain offers upgrade first, then what keeps its skills, in both languages", () => {
   const { en, es } = pinTexts.all;
   assert.equal(en.newer_cli("Head.", "one line"), "Head. Run brain upgrade to install the skills this CLI ships, or keep these skills with one line.");
@@ -73,7 +80,7 @@ test("the old package's last version holds only its message, made from the one v
   assert.deepEqual(manifest.bin, { "ultimate-brain": "bin/brain.js", brain: "bin/brain.js" });
   const program = join(folder, "bin", "brain.js");
   const said = async (...args: string[]) => run(process.execPath, [program, ...args]).then(() => assert.fail("exit 0"), ({ code, stdout, stderr }) => ({ code, stdout, stderr }));
-  const move = "\nnpm uninstall -g ultimate-brain\nnpm install -g sentina-pcs\nbrain upgrade";
+  const move = "\nnpm uninstall -g ultimate-brain\nnpm install -g sentina-pcs\nbrain upgrade --brain .";
   for (const args of [[], ["--version"], ["status"], ["secrets", "scan", "--brain", "."]]) {
     const { code, stdout, stderr } = await said(...args);
     assert.deepEqual([code, stdout], [3, ""], args.join(" "));
@@ -89,6 +96,8 @@ test("the old package's last version holds only its message, made from the one v
   for (const text of texts) {
     assert.doesNotMatch(text, /@[A-Z]+@|--force/);
     assert.ok(text.includes("npm uninstall -g ultimate-brain") && text.includes("npm install -g sentina-pcs"), text);
+    assert.match(text, /in your brain's folder/);
+    assert.doesNotMatch(text, /brain upgrade(?! --brain \.)/);
   }
   assert.doesNotMatch(notice(), /\n/);
 });

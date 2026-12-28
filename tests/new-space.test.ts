@@ -16,10 +16,11 @@ test("the line that proves the agent made a Space is written and found by its pa
   const log = async (state: string) => assert.equal((await brain(["log", "notion-space", "-", "--title", "Courses", `page=${PAGE}`, `state=${state}`, "--brain", root])).code, 0);
   const find = async () => (await brain(["log", "find", "notion-space", "--brain", root, "--json"])).json.data.lines as Array<{ at: string; pairs: Record<string, string> }>;
   assert.deepEqual(await find(), []);
+  await log("started");
   await log("made");
   await log("undone");
   const lines = await find();
-  assert.deepEqual(lines.map(({ pairs }) => pairs), [{ page: PAGE, state: "made" }, { page: PAGE, state: "undone" }]);
+  assert.deepEqual(lines.map(({ pairs }) => pairs), [{ page: PAGE, state: "started" }, { page: PAGE, state: "made" }, { page: PAGE, state: "undone" }]);
   assert.ok(lines.every(({ at }) => !Number.isNaN(Date.parse(at))));
   assert.doesNotMatch(JSON.stringify(lines), /Courses/);
 });
@@ -56,4 +57,13 @@ test("the skill starts on the request in both languages and sends it to the step
   const steps = await read(REFERENCE);
   assert.ok(steps.includes("(menu.md)") && steps.includes("**Nothing is written before the yes.**"));
   for (const flag of ["allow_deleting_content", "erase_content"]) assert.ok(!steps.includes(flag), `${flag} is only ever refused, in menu.md`);
+});
+
+test("a page is recorded as soon as it exists, and a finished or unfinished one can be undone (CC-733)", async () => {
+  const steps = await read(REFERENCE);
+  const order = ["state=started", "`notion-create-view` with", "state=made", "state=undone"].map((part) => steps.indexOf(part));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? 0)), order.join(", "));
+  assert.ok(steps.includes("whose last line says `state=made` or `state=started`"));
+  assert.ok(steps.includes("**Two with that name:** ask which one."));
+  assert.doesNotMatch(steps, /You wrote on it/);
 });

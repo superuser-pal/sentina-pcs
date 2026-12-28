@@ -85,7 +85,7 @@ Once, after U-59's step 3. The order and what depends on the addresses are in [s
 
    Something missing is the author's to put back ([the ruleset](#the-ruleset-on-main)).
 3. **The new names in the texts.** Merge `claude/CC-620-repository-names` into the branch that joins 0.25.0's tasks. Then change what the other areas still hold, with the command in CC-620's row in [build/TASKS.md](../build/TASKS.md), until `node scripts/old-name.mjs check` names nothing.
-4. **The skills' repository,** in a PR of its own: its README and credits link the new addresses, and `tools/lib/impact.mjs` takes a product link with either name.
+4. **The skills' repository's own pages** wait for the first candidate, since they name the npm package: [step 3 of the first publish](#the-first-publish). Its checks already take both names (its PRs #90, #91 and #92, merged on 2026-12-28).
 
 **From then on,** a release has no step of its own for this: `release.mjs` asks GitHub for the product's name and reads the skills' name from `scripts/product-name.json`. The versions already on npm keep their old links, and GitHub sends them on.
 
@@ -184,6 +184,16 @@ node scripts/release.mjs 0.19.0-rc.1
 
 It publishes the candidate on npm's `next` tag, never `latest`, so no brain on `latest` gets it. `release.mjs` refuses a candidate on the same checks as a release ([step 5](#step-5)), but for rules 4 and 6, which count only the rows of the exact version: a candidate doesn't need every row `done`.
 
+**A candidate of 0.25.0 in a brain that a second computer shares.** Once a computer with the candidate upgrades the brain, a computer still on 0.24.0 or older answers `SKILLS_INCOMPATIBLE`, and the line it gives asks the old package for the candidate and fails with `ETARGET`: that package has none, and the published 0.24.0 can't be changed ([product-name.md](../spec/product-name.md) §6.3). Nothing is lost. On each such computer, right after the first one upgrades, in the brain's folder once Git has brought the upgrade, with the candidate's own number:
+
+```sh
+npm uninstall -g ultimate-brain
+npm install -g sentina-pcs@0.25.0-rc.1
+brain upgrade --brain .
+```
+
+For the next candidates and for 0.25.0 itself, the second and third lines are enough.
+
 **3. The run**, on that candidate (decision 0118 §4, §5; [the runner](../eval/e2e/README.md)). Six parts, in this order:
 
 *a. The release's migration on the test space, through the guard.* The releasing agent applies the release's Notion migration, the newest file in the candidate's `notion/migrations/`, to the one test space, as the migration says for a space with no brain: each agent step with its read-back, and its last step's Template version line. It asks no yes for these writes (0118 §6 step 3, §9). Every call goes through [the guard](../eval/guard/README.md), never through the agent's own Notion MCP:
@@ -232,7 +242,7 @@ node eval/e2e/run.mjs --plan core --package 0.23.0-rc.2 --out $HOME\ub-e2e-runs\
 
 <a id="setup-copy"></a>
 
-**When the release changes setup** (0118 §7), the live test also runs `setup-copy`, on a fresh duplicate of the published template that the existing connection reaches. The duplicate is made once, on the candidate, and trashed after. Give it a state folder of its own first, which writes nothing to Notion, then add that folder to the run, and `--setup-copy` to the rehearsal so that the time it tells is right:
+**When the release changes setup** (0118 §7), the live test also runs `setup-copy`, on a fresh duplicate of the published template that the existing connection reaches. The duplicate is made once, on the candidate, and trashed after, once the **Live-only:** steps that name it are done (0.25.0: CC-733's). Give it a state folder of its own first, which writes nothing to Notion, then add that folder to the run, and `--setup-copy` to the rehearsal so that the time it tells is right:
 
 ```sh
 NOTION_TOKEN=… node eval/reference-brain/reset.mjs --root <the copy's top page id> --state ~/ub-setup-copy --find
@@ -361,13 +371,39 @@ gh release upload v0.25.0 <folder>/install-macos.sh <folder>/install-windows.ps1
 
 `--published` puts the version's own hash in both scripts, after checking the file npm serves.
 
-**The first publish of `sentina-pcs`,** 0.25.0's first candidate. **Before it,** the public skills repository's `main` must hold the PR that takes `sentina-pcs` in a tag's message (U-56): without it, that repository's check refuses the tag. **Right after it,** look at the package's tags:
+<a id="the-first-publish"></a>
 
-```sh
-npm view sentina-pcs dist-tags
-```
+**The first publish of `sentina-pcs`,** 0.25.0's first candidate, once and in this order. **0.25.0 itself isn't cut until step 3's checks pass.**
 
-npm may make a new package's first version its `latest`, whatever tag it was published with (not checked). If `latest` names the candidate, leave it and tell the author: 0.25.0 takes `latest` when it is published. Until then, give nobody an install line without a version.
+1. **Before it,** both repositories are renamed and the names branch is merged ([steps 1 to 3](#after-the-repositories-are-renamed)). That branch also changes `skills-provenance/NOTICE.md` and `LICENSE`, which every release publishes. Both checks must hold on the commit to release:
+
+   ```sh
+   node scripts/old-name.mjs check                                              # names nothing
+   grep -c "sentina-pcs-skills" skills-provenance/NOTICE.md skills-provenance/LICENSE   # 1 or more in each
+   ```
+2. **Right after it,** look at the package's tags:
+
+   ```sh
+   npm view sentina-pcs dist-tags
+   ```
+
+   npm may make a new package's first version its `latest`, whatever tag it was published with (not checked). If `latest` names the candidate, leave it and tell the author: 0.25.0 takes `latest` when it is published. Until then, give nobody an install line without a version.
+3. **Then the skills repository's own pages,** which no release writes. They are ready on the local branch `claude/CC-616-b-the-name-sentina-pcs`, in `~/GitHub/ubs-CC-616`: `README.md`, `CONTRIBUTING.md`, `BRAIN-SKILLS.md`, `NOTICE.md` and `LICENSE`. The agent merges that repository's `main` into it, pushes it and opens its PR, and the author merges it. **The author also changes the repository's description by hand:** on its page, the gear beside **About** → **Description** → `The agent skills of Sentina PCS, derived from mattpocock/skills` → **Save changes**. Read both back, from this repository's folder:
+
+   ```sh
+   pages=$(mktemp -d)
+   for page in README.md CONTRIBUTING.md BRAIN-SKILLS.md NOTICE.md LICENSE; do
+     gh api "repos/superuser-pal/sentina-pcs-skills/contents/$page" -H "Accept: application/vnd.github.raw" > "$pages/$page"
+   done
+   grep -c "Sentina PCS" "$pages"/*                       # 1 or more in each
+   grep -inE "ultimate[ -]brain" "$pages"/*               # only the tarball's name, in NOTICE.md
+   grep -l "mattpocock/skills" "$pages"/*                 # README.md and NOTICE.md among them: the credit
+   diff "$pages/NOTICE.md" skills-provenance/NOTICE.md    # nothing
+   diff "$pages/LICENSE" skills-provenance/LICENSE        # nothing
+   gh repo view superuser-pal/sentina-pcs-skills --json description --jq .description
+   ```
+
+   The README's table also has a row for each skill of the candidate, and for no other.
 
 <a id="the-old-packages-last-version"></a>
 
@@ -533,7 +569,7 @@ The reasons behind `scripts/` and the launcher that their code alone doesn't sho
 ```sh
 npm install -g sentina-pcs@0.25.0     # the exact version: right after a publish, @latest can still serve the old one
 brain --version                       # must print 0.25.0; if not: npm cache clean --force, then install again
-cd <your brain> && brain upgrade
+cd <your brain> && brain upgrade --brain .
 ```
 
 On a computer that still has the old package, uninstall that one first ([the three lines](setup.md#the-new-name)). Run `brain upgrade` only after `brain --version` prints the new version: the old CLI upgrades to itself and changes nothing. `brain upgrade` leaves uncommitted work it doesn't need to change alone (and out of its commit), refuses with the exact paths when a change of yours conflicts with its files (`BRAIN_DIRTY`, spec/cli.md §5.15), refreshes the product-owned files (the AGENTS.md rules block, `.agents/skills/`, `.claude/skills/`, `skills.lock.json`), runs lint, commits `upgrade: ultimate brain <version>, skills <snapshot> <version>` and pushes. `skills.lock.json` pins the skill snapshot the brain uses, so Claude Code and Codex load the same version (decision 0059, spec/skills-delivery.md); a brain without one is pinned by its first upgrade.
