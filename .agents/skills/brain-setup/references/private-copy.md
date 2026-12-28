@@ -6,6 +6,8 @@ A copy of the brain in the user's own GitHub account, that only they can open. I
 
 > Your map is saved, but on this computer only. Let's keep a private copy so you never lose this. It goes to GitHub, a free service that keeps files safe online, in an account that only you can open. It takes about 5 minutes. Shall we?
 
+**It is asked once.** A yes to SKILL.md's "Next: a private copy" line, or asking for the copy themselves, is already the yes: say this without "Shall we?" and go straight on to part 2.
+
 - **No, or "later":** "That's fine. Your brain is on this computer only, so I'll take nothing more in until there is a copy. Say "make my private copy" when you want it." Log nothing. The map can still be corrected, shown and asked about.
 - **An `origin` is there already** (`checks.remote` passes), from an earlier version or an earlier chat: don't ask. Make "The check" below; when it passes, log `step=backup result=done`, commit, and say nothing but the last message.
 

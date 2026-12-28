@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { signInTexts } from "../src/text/schedule.ts";
+
 const root = join(import.meta.dirname, "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8").replaceAll("\r\n", "\n");
 const SETUP = "brain/brain-setup";
@@ -136,7 +138,14 @@ test("a copy that anyone can open is never called private, nor the brain on this
   assert.equal(spanish.length, 2);
   for (const text of [...said, ...spanish]) assert.doesNotMatch(text, /private copy|copia privada|this computer only|solo en este equipo/, text);
   assert.match(reference("the-end.md"), /one that anyone can open is said in \[private-copy\.md\]\(private-copy\.md\)'s words, never as private/);
-  assert.match(reference("settings.md"), /"Your copy on GitHub: anyone can open it right now", with nothing under it, while the latest `backup` line has `reason=remote-public`/);
+  const screen = reference("settings.md");
+  const look = between(screen, "**Line 3 needs a look now,**", "```text");
+  assert.match(look, /`gh repo view --json isPrivate`/, "the settings look before they say who can open it");
+  assert.match(look, /\*\*`false`:\*\* "Your copy on GitHub: anyone can open it right now", with nothing under it/);
+  assert.match(look, /"up to date" only when `backup\.ahead` and `backup\.uncommitted` are 0 and `push_failed` is `null`/);
+  const unseen = "Copy on GitHub: I couldn't check that only you can open it";
+  assert.ok(look.includes(`"${unseen}", with nothing under it`));
+  assert.match(reference("es.md"), /^- "Copy on GitHub: I couldn't check" → Copia en GitHub: no pude comprobar que solo tú puedas abrirla$/m);
   assert.doesNotMatch(read("docs/setup.md"), /private copy is public/i);
 });
 
@@ -150,5 +159,21 @@ test("the settings written with the map are the ones the contract names, and the
 
 test("a text setting has its form for Windows PowerShell 5.1 (CC-611)", () => {
   assert.ok(reference("settings.md").includes("`'\\\"es\\\"'`"));
-  assert.ok(reference("map.md").includes('settings.md, "A setting from PowerShell"'));
+  const saving = between(STEPS["map.md"], "## 3. After the yes: save it, in one go", "## Later");
+  const named = saving.indexOf('"A setting from PowerShell"');
+  assert.ok(named >= 0 && named < saving.indexOf("brain config set owner.person"), "named before the first setting the map writes");
+  const connect = read("brain/brain-connect-notion/SKILL.md");
+  const ids = connect.split("\n").find((line) => line.startsWith("4. **Store the ids.**"))!;
+  assert.match(ids, /\*\*In PowerShell,\*\* write every value as .*"A setting from PowerShell"/);
+});
+
+test("the private copy is asked about once, whichever text comes first (spec/setup.md §19.4)", () => {
+  assert.match(STEPS["SKILL.md"], /^- \*\*`private-copy`:\*\* "Next: a private copy, .* Shall we\?"$/m);
+  assert.match(STEPS["private-copy.md"], /A yes to SKILL\.md's "Next: a private copy" line, or asking for the copy themselves, is already the yes: say this without "Shall we\?" and go straight on to part 2\./);
+});
+
+test("the word the user waits for after the sign-in is the one the program prints, in both languages", () => {
+  const waited = { en: /Tell me when it says (\w+)\./.exec(reference("the-end.md"))![1]!, es: /Avísame cuando diga «(\w+)»\./.exec(reference("es.md"))![1]! };
+  for (const language of ["en", "es"] as const) assert.ok(signInTexts.all[language].signed_in(false).startsWith(`${waited[language]}.`), waited[language]);
+  assert.ok(read("brain/brain-catch-up/references/schedule.md").includes(`«${waited.es}»`));
 });

@@ -7,7 +7,7 @@ import { parseArgs } from "node:util";
 
 import { command, fail, isPrerelease, ROOT } from "./common.mjs";
 import { OTHER_DISKS, PROTECTED_IN_HOME } from "../src/lib/drop-folder.ts";
-import { SCAN_CALL } from "../src/lib/secret-scan.ts";
+import { SCAN_CALL } from "../src/lib/scan-call.ts";
 
 const USAGE = `Usage: node --experimental-strip-types scripts/build-installer.mjs [--out <folder>] [--published <version> | --package <file.tgz>]
        node --experimental-strip-types scripts/build-installer.mjs prompt [--published <version>]

@@ -9,7 +9,8 @@ import { INSTALLER_FILES } from "../scripts/installer-needed.mjs";
 import { checkPins, failing, fits, lockLines, readAccepted, report, saysHash } from "../scripts/installer-pins.mjs";
 import { readLock, unpinned } from "../scripts/shrinkwrap.mjs";
 import { installLine } from "../src/lib/install-line.ts";
-import { SCAN_CALL, SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
+import { SCAN_CALL } from "../src/lib/scan-call.ts";
+import { SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
 import { fakeCommands, run, source, temporaryRoot, test } from "./scripts-helpers.mjs";
 
 const ALL = Object.values(SYSTEMS).flat();

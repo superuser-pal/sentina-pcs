@@ -208,7 +208,9 @@ La configuración de tu cerebro. Para cambiar algo, dilo: «guarda los archivos 
 14. Una línea debajo del chat con lo que te espera: desactivada
 ```
 
+- "not everything has been sent yet" → todavía no se ha enviado todo
 - "Your copy on GitHub: anyone" → Tu copia en GitHub: ahora mismo cualquiera puede abrirla
+- "Copy on GitHub: I couldn't check" → Copia en GitHub: no pude comprobar que solo tú puedas abrirla
 - "Your brain needs it for now: it keeps quotes" → Tu cerebro lo necesita por ahora: con él, las citas de tus documentos son exactas.
 - "Your brain needs it for now: it keeps your private copy" → Tu cerebro lo necesita por ahora: con él funciona tu copia privada.
 
@@ -488,7 +490,8 @@ Tus otras áreas y proyectos están aquí cuando los quieras.
 ### They only have the Claude app
 
 - "For this your computer needs one more piece" → Para esto falta una pieza en tu equipo: el comando de Claude, que funciona con la aplicación cerrada. Lo instalo yo desde Anthropic, y después inicias sesión en Claude una vez más, en un terminal. Es la misma cuenta.
-- "One last step, in a terminal" → Un último paso, en un terminal tuyo, no en este chat. Pega esta línea y pulsa Intro. Se abre tu navegador: apruébalo y ya está. Avísame cuando diga Saved.
+- "One last step, in a terminal" → Un último paso, en un terminal tuyo, no en este chat. Pega esta línea y pulsa Intro. Se abre tu navegador: apruébalo y ya está. Avísame cuando diga «Guardado».
+- "Claude opens first" → Primero se abre Claude: elige que confías en esta carpeta y escribe /exit. Después se abre tu navegador.
 
 ## notion-ai.md
 

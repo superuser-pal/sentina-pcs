@@ -9,11 +9,11 @@ import { language, LANGUAGES, staysEnglish, type Language } from "../text/langua
 import type { Warning } from "./command.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
+import { SCAN_CALL } from "./scan-call.ts";
 import { findSecrets, secretFingerprint } from "./secret-rules.ts";
 
 const exec = promisify(execFile);
 const HASH = /^sha256:[0-9a-f]{64}$/;
-export const SCAN_CALL = `^([^#]*[^#"'])?brain secrets scan`;
 const HOOK_MARKER = "ultimate_brain_hook=secret-scan";
 
 function secretScanHook(chosen: Language): string {

@@ -72,4 +72,14 @@ A scheduled run needs the `claude` command. Before the question, look with `brai
    & "<launcher>" schedule sign-in --brain "<brain folder>"
    ```
 
-   With `FOLDER_TRUST`, the line starts by opening Claude there once, as the reference's section 3 says.
+   With `FOLDER_TRUST`, the same line opens Claude in the brain folder first. Claude too goes by its full path, where Anthropic's installer puts it:
+
+   ```sh
+   cd "<brain folder>" && ~/.local/bin/claude; "<launcher>" schedule sign-in --brain "<brain folder>"
+   ```
+
+   ```powershell
+   cd "<brain folder>"; & "$env:USERPROFILE\.local\bin\claude.exe"; & "<launcher>" schedule sign-in --brain "<brain folder>"
+   ```
+
+   and you add: "Claude opens first: choose to trust this folder, then type /exit. After that your browser opens."

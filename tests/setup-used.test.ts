@@ -92,7 +92,11 @@ test("the claude command is named after the end only, before the yes to the sche
   assert.match(part, /saved to a file in a temporary folder and then run, never piped/);
   assert.doesNotMatch(part, /\| *(?:ba)?sh\b|\| *iex\b/);
   assert.match(part, /schedule install catch-up .*--dry-run/);
-  assert.doesNotMatch(part, /\.local|\$env:Path|PATH=/, "the program finds claude, so no line sets a path");
+  assert.doesNotMatch(part, /\$env:Path|PATH=/, "no line sets a path");
+  const [before, trust] = part.split("With `FOLDER_TRUST`,") as [string, string];
+  assert.doesNotMatch(before, /\.local/, "the program finds claude");
+  assert.ok(trust.includes('cd "<brain folder>" && ~/.local/bin/claude; "<launcher>" schedule sign-in'), "a new terminal may not find claude by its name");
+  assert.ok(trust.includes('cd "<brain folder>"; & "$env:USERPROFILE\\.local\\bin\\claude.exe"; & "<launcher>" schedule sign-in'));
 });
 
 test("the program says which folder a Mac protects, so the skill holds no list of its own (§19.2)", () => {
