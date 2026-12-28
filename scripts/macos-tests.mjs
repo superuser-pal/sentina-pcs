@@ -61,6 +61,7 @@ export const MACOS_FILES = [
   "src/lib/factory-overview.ts",
   "src/lib/folder-child.ts",
   "src/lib/fs-safe.ts",
+  "src/lib/inputs-key.ts",
   "src/lib/inputs-move.ts",
   "src/lib/link-kit.ts",
   "src/lib/managed-block.ts",
