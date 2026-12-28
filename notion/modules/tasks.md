@@ -39,7 +39,7 @@ Use the Task Progress and Due formulas in [Prompt 4](../prompts/04-formula-rollu
 1. **Tasks → Keep:** open Tasks as a full page → `•••` → Properties → **New property** → **Button**, named "Keep", with the label "Keep as document". Action **Edit property** on **This page**: Document asked → checked. Nothing else. On your own tasks database, only if you said yes to it at the mapping.
 2. **Page layout** (open any task → **Customize layout**): pin Alert first in the heading, then Keep, Status, Due and Kind; Document asked at the top of the property group, then Countdown, and People after Factory ([views-guide.md](../views-guide.md) §9).
 3. With the Domains module on: Domain after Area in the Tasks layout (hide it with Domains off), and the Tasks views of the Domains page template ([views-guide.md](../views-guide.md) §9a). With Factories on: its board and layout ([factories.md](factories.md), steps 5 and 6).
-4. Add Tasks to the menu: a page in Spaces with Section Work and Order 10 ([views-guide.md](../views-guide.md) §10), or a link in the menu of a space from before 0.25.0. If its row is there and hidden, untick Hidden.
+4. Add Tasks to the menu: move the page Tasks you made above into Spaces, never a new page, and give it Section Work and Order 10 ([views-guide.md](../views-guide.md) §10), or a link in the menu of a space from before 0.25.0. If its row is there and hidden, untick Hidden.
 
 ### Verify
 - [ ] `brain modules` shows `tasks` on with nothing missing; `brain status` shows `tasks_database: true`.

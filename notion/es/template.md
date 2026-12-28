@@ -42,7 +42,7 @@ A step whose read-back fails stops, and moves to your part.
 
 **Before A1:**
 - The author's yes to write in this copy, and only in it. Every page, database and block the agent writes is under the copy's top page; it checks that by id before each write.
-- Every database of the copy is empty but Espacios, whose seven rows are the Spaces themselves (docs/notion-space-design.md §3.21). With a row in another one, or a page of yours in Espacios, stop: A4 would clear its values.
+- Every database of the copy is empty but two: Espacios, whose seven rows are the Spaces themselves (docs/notion-space-design.md §3.21), and Skills, with its eleven pages, which A14 changes. With a row in another one, or a page of yours in either, stop: A4 would clear its values.
 - Save what the copy holds today: each data source, template, view, tab, block and description. The English in the tables below is what the design says: a text that isn't there word for word is shown to the author, never guessed.
 - Renaming a heading, and the tool that trashes a block by default: [the agent notes](../migrations/README.md#notes-for-the-agent-every-migration). Send back the style and the links a text had. Notion may turn a plain file name or address into a link: take it out.
 - Delete nothing, and never send `erase_content` or `allow_deleting_content`.
@@ -119,7 +119,7 @@ One request per property, with the complete list: every option by its id, in tod
 | Fábricas | Flujo de trabajo | Standard · Connected | Estándar · Conectado |
 | Espacios | Sección | Work · Brain · My pages | Trabajo · Cerebro · Mis páginas |
 
-**Espacios is the exception:** it has rows, and the menu's view groups by Sección. Before the write, note the Sección of each row. After it, write each row's Sección again, with the Spanish name, and set the order of the groups (Trabajo, Cerebro, Mis páginas) in the view Menú of each box: the top page, the seven rows and the template. This has not been tried on a copy.
+**Espacios is the exception:** it has rows, and the menu's view groups by Sección. Before the write, note the Sección of each row. After it, write each row's Sección again, with the Spanish name, and set the order of the groups (Trabajo, Cerebro, Mis páginas) in the view of each box (still called Menu: A13 names it Menú): the top page, the seven rows and the template. This has not been tried on a copy.
 
 **Read back:** each property's options, in order: the Spanish ones, and those of part B still in English with the ids they had. Each view that groups or sorts by one of these properties still does. Each row of Espacios has the section it had, in Spanish.
 
@@ -703,7 +703,7 @@ Reading only, but for the filters of C2 and the five pages of C3.
 |---|---|---|
 | C1 | every property's options | they are the manifest's `es` labels, in the order they had, and no English one is left. Those of part B have the id, colour and group they had |
 | C2 | every view's filter and group order, and Tareas · Estado's `default_option` | each names the same options as before, in Spanish ([below](#c2--the-filters-after-the-options)). The default is Por hacer: where the connection shows none, you look |
-| C3 | the five pages your clicks made | Captura rápida: Tipo Captura, Estado del cerebro Listo. Consultar al cerebro: Consulta, Nuevo. Nueva reunión: today, Nuevo. Nuevo proyecto: Planificado. Nueva tarea: Tarea, Por hacer. Each opened its own page. Then the five pages go to the trash, and every database but Espacios is empty again |
+| C3 | the five pages your clicks made | Captura rápida: Tipo Captura, Estado del cerebro Listo. Consultar al cerebro: Consulta, Nuevo. Nueva reunión: today, Nuevo. Nuevo proyecto: Planificado. Nueva tarea: Tarea, Por hacer. Each opened its own page. Then the five pages go to the trash, and every database but Espacios and Skills is empty again |
 | C4 | a snapshot of the copy's fourteen databases, with `"language": "es"` and `"pages": []`, through `brain notion check --input` ([spec](../../spec/cli/notion-check.md)) in a throwaway brain set up as [below](#the-throwaway-brain-of-c4) | `checked.databases` holds the fourteen, `drift` is empty and `not_checked` names no database. With the pages in it, `drift` also names 49 views and 2 sections, in which [the published template differs from the design](../TEMPLATE.md#where-the-published-template-differs-from-the-design) |
 | C5 | every text of the copy | no English but the product's name, the names in A1 and A4 that stay, `Template version: 0035`, and the four properties of A3 |
 

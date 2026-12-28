@@ -1075,7 +1075,7 @@ The menu on the left of each page is a small database, **Spaces**, from 0.25.0. 
 - **What the brain reads:** nothing in Spaces. A page you add there stays in Notion.
 - **On a phone** the menu comes first, and the page's content is below it, as seen on 2026-12-28 in one workspace: scroll down.
 - **In a space you already have,** the menu of links stays until you want this one. It is part C of migration 0035, and your agent asks once when it applies that migration. It moves one Space first, so that you can look. A no changes nothing.
-- **By hand, once, after that part:** open Spaces → the arrow beside **New** → ••• beside **New Space** → **Set as default**. A duplicate of the published template already has it.
+- **By hand, once, after that part:** open Spaces → the arrow beside **New** → ••• beside **New Space** → **Set as default**. In a duplicate of the template it is done already, if its System callout says `Template version: 0035` or a later one.
 
 ### A space from before 0.18.0
 
