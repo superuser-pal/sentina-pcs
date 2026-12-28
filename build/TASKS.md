@@ -566,10 +566,23 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 
 ### CC-745 · Fix what the second round of 0.25.0's reviews found · `in progress`
 **Release:** 0.25.0
-**Changelog:** in progress
-**Output:** findings 22 to 50 of #901, each checked first on the joined 0.25.0.
+**Changelog:** Your agent no longer takes a file for an older version because of a word in its title, looks before it calls your copy private, and asks for that copy once; a week with nothing but a failed run gets no first review; and the setup page says that Notion Brain Assistant answers on a phone, as seen in one workspace.
+**Live-only:** on 0.25.0's candidate, `r-setup-map-told` with its second session, in Claude Code (`tests/e2e-setup-map.test.mjs` proves its brain and its checks, `tests/e2e-core.test.mjs` its two sessions with a stand-in); the words passed to `brain config set` in Windows PowerShell 5.1, by `tests/powershell-values.test.ts` in CI's Windows job; and the changed lines of `windows.ps1`, by CC-738 on a Windows PC.
+**Output:** findings 22 to 57 of #901, each checked first on the joined 0.25.0: all were true but 25, whose line was already gone, and part of 45. 18 stays out, 20 and 21 are CC-620's, and 58 came after the list was closed.
+- **For the user, in the program:** a version word that can belong to a title makes a doubt, never a sure older version (27); a big folder's oldest files are reached (28); `inputs look --first` shows nothing of the brain (29); a commented-out line is no key check, by one rule for the two scripts and `key_scan` (30, `spec/install.md` §6.2); the install script removes no download and starts none while another run is alive (31); a first week with nothing but a failure writes no report and no state (45); the row's opening line is settled when its actions are (46), and never sends to a row that isn't there (47).
+- **For the user, in the texts, in both languages:** which Free plan has the 5,000 blocks (24); Notion's pages disagree on Notetaker (25); what asks for the phone or the ordinary chat reaches its skill (42); with tasks left out, the first question isn't one on tasks (43); what "Always allow" does in Claude (44); a copy is looked at before it is called private (49); PowerShell's form is given before the first value (50); how to uninstall what npm installed (51); which steps ask before they start (52); the token's commands say "in your brain's folder" (53); the private copy is asked for once (54); «Guardado», as the command prints it (55); Claude's full path where it was just installed (56). And Notion Brain Assistant answers on a phone, as seen on 2026-12-28 in one workspace; whether its buttons work there isn't known (U-64).
+- **The live test's judges:** the setup copy fails without a Template version line (34); an open question passes by what it asks, not by a word in it (38, 39).
+- **Tests that were missing, each failed by its planted fault:** 22, 26, 32, 37, 40, 41, 48.
+- **For builders:** each renamed test names its task (23); a patch is held to the scenario of its own fix, by its `since` or its `fixes`, with a model or without one, and `--plan core` runs `<scenario>/none` (33); the pins are checked after the pull (35); two texts that named what isn't there (36, 57).
+- **The live test's list,** by the author's answer of 2026-12-28 (CC-617): the five sessions leave it, and `r-setup-map-told` joins it. No scenario covered the map, a stop, a new chat that takes it up and a first answer, so this one gained a second session (`then`, [the runner](../eval/e2e/README.md#add-a-scenario)). It counts as 10 minutes until it has run; the whole is 114 of 120, `setup-copy` in it. Its answer comes from the map; the one that ends setup is `r-setup-answer-draft`, by hand, and CC-738.
 **Acceptance:**
-- [ ] Each finding has its outcome above, and each one that changes what a user sees has a test.
+- [ ] Each finding has its outcome above, and each one that changes what a user sees has a test or changes only a text.
+- [ ] `Old Town plan.md` beside a newer `Town plan.md` is a doubt; a folder of 1,010 files is looked at whole; and `inputs look --first` on a file of the brain gives no text.
+- [ ] A hook whose only `brain secrets scan` is commented out doesn't count, in both scripts and in `brain status`.
+- [ ] No text for the user calls a copy private before the check, in English or Spanish.
+- [ ] The list, `setup-copy` and what runs beside them add up to 120 minutes or less, by a test, with the session never measured named.
+- [ ] A patch without a scenario of its own fix is refused, and a session that nothing ties to the fix doesn't count.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-742 · Searching a brain of 10,000 notes takes at most 3 seconds on an ordinary computer · `in progress`
 **Release:** 0.25.0
