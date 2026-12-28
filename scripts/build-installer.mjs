@@ -18,6 +18,7 @@ const USAGE = `Usage: node --experimental-strip-types scripts/build-installer.mj
 export const FILES = { macos: "install-macos.sh", windows: "install-windows.ps1" };
 export const SYSTEMS = { macos: ["macos-arm64", "macos-x64"], windows: ["windows-x64", "windows-arm64"] };
 export const LEFT_BY_SYSTEMS = [".DS_Store", ".localized", "Thumbs.db", "desktop.ini"];
+export const BEFORE_THE_SCRIPTS = { first: "0.25.0", name: "ultimate-brain" };
 const UTF8_MARK = "\uFEFF";
 
 const read = (path) => readFileSync(resolve(ROOT, path), "utf8");
@@ -60,6 +61,7 @@ function dataFor(family, { brain, pins, locks, names }) {
   const texts = readTexts();
   return {
     address: names.releases,
+    before: `${BEFORE_THE_SCRIPTS.first}\t${BEFORE_THE_SCRIPTS.name}`,
     pins: rows.map(({ tool, system, version, url, sha256: hash }) => [tool, system, version, url, hash].join("\t")).join("\n"),
     ...Object.fromEntries(systems.map((system) => [`lock-${system}`, locks[system]])),
     ...Object.fromEntries(Object.entries(texts).map(([language, said]) => [`texts-${language}`, Object.entries(said).map(([key, text]) => `${key}\t${text}`).join("\n")])),
