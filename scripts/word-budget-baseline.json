@@ -34,7 +34,7 @@
     {
       "operation": "pull Notion edits and new rows, republish notes",
       "skill": "brain-sync",
-      "words": 2625
+      "words": 2631
     },
     {
       "operation": "answer a question from the brain, write a report on a subject, or \"make my context pack\"",
@@ -94,7 +94,7 @@
     {
       "operation": "review the week: your week, at most five actions and the clean-up, ticked in the week's Inbox row (\"weekly review\"); the rest that waited, the notes that still say a corrected value, or its schedule",
       "skill": "brain-weekly-review",
-      "words": 3973
+      "words": 4007
     },
     {
       "operation": "learn how the system works (\"how do I…\", \"why didn't…\"), or \"report this problem\"",
@@ -104,7 +104,7 @@
     {
       "operation": "change the Notion structure (databases, properties, views)",
       "skill": "brain-notion-change",
-      "words": 2003
+      "words": 2023
     },
     {
       "operation": "change how the brain talks to them (\"talk to me more simply\", \"shorter answers\", \"go back to normal\")",

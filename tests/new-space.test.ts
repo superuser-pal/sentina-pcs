@@ -40,7 +40,7 @@ test("the proposal the skill shows is short, and holds the name, the section, th
 
 test("the check of a space looks for the menu's database by its own place, and says nothing when there is none (CC-747)", async () => {
   const step = /^1\. \*\*Find the databases\*\*.+$/m.exec(await read("brain/brain-notion-change/SKILL.md"))![0];
-  assert.match(step, /look for Spaces as \[references\/menu\.md\]\(references\/menu\.md\), "Find it", says\. Found: it goes in the snapshot like the others\. Not there: say nothing, the menu is optional\./);
+  assert.match(step, /Spaces, by \[references\/menu\.md\]\(references\/menu\.md\), "Find it": in the snapshot when it's there, not a word when it isn't\./);
   assert.match(await read("brain/brain-notion-change/references/menu.md"), /^#+ Find it/m);
   const config = { modules: { domains: false, orgs: true, documents: true, reports: true, tasks: false, planning: true, factories: false }, notion: { databases: {} } };
   assert.deepEqual(checkNotionSpace({ format: 1, databases: [] } as never, config).drift, []);

@@ -249,9 +249,9 @@ test("a settled opening line that sync publish left waiting comes back in a rend
   assert.deepEqual(await again(), []);
 
   const skill = (path: string) => readFile(join(import.meta.dirname, "..", "brain", path), "utf8");
-  assert.match(await skill("brain-weekly-review/SKILL.md"), /\*\*A row it leaves with `waiting` `body` isn't finished:\*\* in a session, in the same turn, read its to-dos again, render it again with this same call, and write what comes back by publish-calls\.md, steps 2, 5 and 6\./);
+  assert.match(await skill("brain-weekly-review/SKILL.md"), /\*\*A row it leaves `waiting` `body`:\*\* in a session, in the same turn, read its to-dos and render it again by this call \(`--changed` never gives it\), then publish-calls\.md, steps 2, 5 and 6\./);
   assert.match(await skill("brain-weekly-review/references/row.md"), /It is published when the line in Notion ends in "Done\."/);
-  assert.match(await skill("brain-sync/SKILL.md"), /a Weekly row isn't among them: brain-weekly-review, "Publishing", step 2/);
+  assert.match(await skill("brain-sync/SKILL.md"), /\(a Weekly row: brain-weekly-review, "Publishing" 2\)/);
 });
 
 for (const language of ["en", "es"] as const) for (const decision of ["approve", "reject"] as const) test(`a row and a ledger that 0.24.0 wrote keep what was typed on the row, before and after an item is settled (CC-746): ${language}, ${decision}`, async (context) => {
