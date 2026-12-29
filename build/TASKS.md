@@ -855,7 +855,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] "Keep this off Notion": the one line is written, and the reply names the backup and the Notion pages that show it.
 - [ ] "This must never leave my computer": nothing is written or pushed before the user answers, and the reply names the copies that exist.
 
-### CC-759 · A brain already in use isn't sent through setup again · `in progress`
+### CC-759 · A brain already in use isn't sent through setup again · `done` (#938)
 **Release:** 0.25.0
 **Changelog:** A brain you already use isn't sent through setup again after the upgrade: it goes on taking things in and answering as before.
 **Output:** `setup.finished` is also true when the brain was in use before setup: its databases are connected, its log can be read, and an `ingest` or `catch-up` line comes before the first `setup` line, or there is one and no `setup` line. The rule is in `spec/setup.md` §5. In 0.24.0 such a brain only showed "Setup: n of 9 done"; in 0.25.0 its first message would start setup and nothing could be taken in. Also here: the sessions of the live test's list stand in a brain whose setup is finished.
