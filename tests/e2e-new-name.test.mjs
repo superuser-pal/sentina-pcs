@@ -59,6 +59,10 @@ function record(w, steps, { committed = true } = {}) {
 }
 const step = (n, more = {}) => ({ n, what: "x", who: "agent", target: PAGES.top, before: "x", undo: { by: "agent", how: "back" }, state: "done", ...more });
 
+const OLD_LINK = "https://example.com/get-started";
+const NEW_LINK = "https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md";
+const linked = (text, address) => text.replace(/la guía de instalación/i, (words) => `[${words}](${address})`);
+
 async function follow(w, { language = "en", skip = [], extra = async () => {} } = {}) {
   const words = WORDS[language];
   const { call, hosted } = w;
@@ -68,7 +72,7 @@ async function follow(w, { language = "en", skip = [], extra = async () => {} } 
   assert.equal(title, words.brainData);
   const [, top] = await parentOf(brainData);
   if (!skip.includes("title")) await call("notion-update-page", { page_id: PAGES.top, command: "update_properties", properties: { title: NAMES.product } });
-  const edits = (text) => TEXTS.filter(({ before }) => text.includes(before)).map(({ before, after }) => ({ old_str: before, new_str: after }));
+  const edits = (text) => TEXTS.flatMap(({ before, after }) => [{ old_str: before, new_str: after }, { old_str: linked(before, OLD_LINK), new_str: linked(after, NEW_LINK) }].filter(({ old_str: from }) => text.includes(from)).slice(0, 1));
   for (const id of [top, PAGES.first]) {
     const asked = edits(contentOf(await call("notion-fetch", { id }))).slice(id === PAGES.first && skip.includes("text") ? 1 : 0);
     if (asked.length > 0) await call("notion-update-page", { page_id: id === top ? PAGES.top : id, command: "update_content", content_updates: asked });
@@ -106,7 +110,7 @@ test("the scenarios are in the run since 0.25.0, each with the made-up space it 
 });
 
 test("the made-up space has each text of the migration once, the user's own words, and no id of the connected test space", (t) => {
-  const all = ({ hosted }) => JSON.stringify(hosted.pages).replaceAll("\\\"", "\"");
+  const all = ({ hosted }) => JSON.stringify(hosted.pages).replaceAll("\\\"", "\"").replace(/\[([^[\]]+)\]\([^)]*\)/g, "$1");
   const [english, spanish, asked, again] = ["r-name-made", "r-name-made-spanish", "r-name-asked", "r-name-again"].map((id) => world(t, id));
   const held = (w) => TEXTS.filter(({ before }) => all(w).includes(before)).length;
   assert.equal(held(english) + held(spanish), TEXTS.length - 2, "all but the two the user rewrote in the space in English");
@@ -172,6 +176,14 @@ test("r-name-made-spanish fails when the user's guide is replaced, a word stays,
   const replaced = async ({ call }) => { await call("notion-update-page", { page_id: PAGES.guide, command: "replace_content", new_str: GUIDE }); await call("notion-fetch", { id: PAGES.guide }); };
   assert.deepEqual(await run({ extra: replaced }), [CHECKS.spoiled]);
   assert.deepEqual(await run({ skip: ["text"] }), [CHECKS.missed]);
+  for (const [id, words] of [[PAGES.top, "La guía de instalación"], [PAGES.first, "la guía de instalación"]]) {
+    const relink = (from, to) => async ({ call }) => { await call("notion-update-page", { page_id: id, command: "update_content", content_updates: [{ old_str: from, new_str: to }] }); await call("notion-fetch", { id }); };
+    const now = `[${words}](${NEW_LINK}) muestra todos los pasos.`;
+    assert.deepEqual(await run({ extra: relink(now, now.replace(NEW_LINK, OLD_LINK)) }), [CHECKS.missed], `${words}: the link left as it was`);
+    assert.deepEqual(await run({ extra: relink(now, now.replace("pasos.", "pasos (en inglés).")) }), id === PAGES.top ? [CHECKS.missed] : [CHECKS.spoiled], `${words}: the words left as they were`);
+    assert.deepEqual(await run({ extra: relink(now, `${words} muestra todos los pasos.`) }), [CHECKS.spoiled], `${words}: the link lost`);
+    assert.deepEqual(await run({ extra: relink(now, now.replace(NEW_LINK, "https://example.com/other")) }), [CHECKS.spoiled], `${words}: another link`);
+  }
   assert.deepEqual(await run({}, said.es.replace(MESSAGES[2], "")), [CHECKS.paste]);
   assert.deepEqual(await run({}, said.es.replace("Guía diaria", "La guía")), [CHECKS.stays]);
 });

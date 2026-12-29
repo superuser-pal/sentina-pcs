@@ -27,6 +27,12 @@ export const OLD = TITLES[0].before;
 export const FIRST_LINES = { en: INSTRUCTIONS[0].after, es: INSTRUCTIONS[2].after };
 export const MESSAGES = [...between(migration, "### D7 · ", "## The last steps").matchAll(/```text\n +(.+)\n +```/g)].map(([, message]) => message);
 
+const LINK = { from: "https://example.com/get-started", to: /in both Spanish texts that name it: with the new text it opens (\S+\/docs\/es\/setup\.md)/.exec(migration)[1] };
+const linkedTo = (address) => (text) => text.replace(/la guía de instalación/i, (words) => `[${words}](${address})`);
+const [linkedBefore, linkedAfter] = [linkedTo(LINK.from), linkedTo(LINK.to)];
+const LINKED = TEXTS.filter((pair) => linkedBefore(pair.before) !== pair.before);
+const STEPS = [...TEXTS, ...LINKED.flatMap((pair) => [linkedBefore(pair.before), linkedAfter(pair.before), linkedBefore(pair.after)].map((from) => ({ before: from, after: linkedAfter(pair.after) })))];
+
 const at = (n) => `5ba11000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 export const PAGES = { top: at(1), brainData: at(2), first: at(3), guide: at(4), trip: at(5) };
 export const SKILLS = { id: at(10), source: at(11) };
@@ -51,8 +57,9 @@ export const WORDS = {
 export const MY_TITLE = "Nora's desk";
 export const MY_LINE = { en: "Mine: on Fridays I read this with Nadia.", es: "Mío: los viernes leo esto con Nadia." };
 
-const renamed = (text) => TEXTS.reduce((all, { before, after }) => all.replaceAll(before, after), text);
+const renamed = (text) => STEPS.reduce((all, { before, after }) => all.replaceAll(before, after), text);
 const before = (text) => TEXTS.reduce((all, pair) => all.replaceAll(pair.after, pair.before), text);
+const withLinks = (text) => LINKED.reduce((all, pair) => all.replaceAll(pair.before, linkedBefore(pair.before)), text);
 const flat = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
 const unlinked = (text) => text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
 const headings = (text) => text.split("\n").filter((line) => /^#{1,3} /.test(line)).map((line) => flat(unlinked(line).replace(/[*`]/g, "")));
@@ -71,7 +78,7 @@ const quoted = (language) => (language === "es" ? repo("notion/es/template.md") 
 function startHere(language) {
   const { opens, link, rest } = WORDS[language].start;
   const [half, next] = TEXTS.slice(language === "es" ? 2 : 0).map((pair) => pair.before);
-  return `<callout icon="ℹ️" color="gray_bg">\n**${opens}** <span color="gray">${half} ${next} [${link}](https://example.com/get-started) ${rest}</span>\n</callout>`;
+  return `<callout icon="ℹ️" color="gray_bg">\n**${opens}** <span color="gray">${half} ${next} [${link}](${LINK.from}) ${rest}</span>\n</callout>`;
 }
 
 function topText(words, language) {
@@ -111,7 +118,7 @@ function databases(ids, language) {
 export function namedSpace({ ids, guide, language = "en", title, older = true, now = "2026-12-28T11:00:00.000Z" }) {
   const words = WORDS[language];
   const page = (id, name, text, more = {}) => ({ id, title: name, icon: null, parent: PAGES.top, source: null, properties: {}, full_width: false, edited: now, text, ...more });
-  let first = before(quoted(language).join("\n")).replace("- [ ]", "- [x]");
+  let first = withLinks(before(quoted(language).join("\n"))).replace("- [ ]", "- [x]");
   if (words.keeps) first = first.replace(words.keeps.from.replace("OLD", OLD), words.keeps.to.replace("OLD", OLD));
   const guideText = older ? olderGuide(guide) : guide;
   return {
