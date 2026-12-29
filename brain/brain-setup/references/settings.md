@@ -132,15 +132,13 @@ The response style (decision 0081, spec/setup.md §7). It shapes only what you w
 
 One line with what is waiting. The first reply of a session in the brain says it, in Claude Code and in Codex, without being turned on (decision 0189). Nothing waiting, or setup not finished: no line. The line under the prompt is Claude Code's only, and off until the user asks for it on the screen or with "show my brain in the status line". Offer it nowhere else.
 
-**What line 14 says after its colon:**
+**Line 14, after its colon and under it:**
 
-| `settings.status_line` | Line 14 |
-|---|---|
-| absent, or `show` `on` without the line under the prompt | `in my first reply` |
-| `show` `on`, and the brain's `.claude/settings.json` has the `statusLine` command `brain status-line` | `in my first reply and under the chat` |
-| `show` `off` | `off`, and under it "Say "show my brain in the status line" to have it again." |
-
-In Codex, or with the line under the chat already on, what goes under line 14 is only "Say "remove it" to stop saying it."
+| `settings.status_line` | After the colon | Under it |
+|---|---|---|
+| absent, or `show` `on` without the line under the prompt | `in my first reply` | in Claude Code, the screen's two choices; in Codex, "Say "remove it" to stop saying it." |
+| `show` `on`, and the brain's `.claude/settings.json` has the `statusLine` command `brain status-line` | `in my first reply and under the chat` | "Say "remove it" to stop saying it." |
+| `show` `off` | `off` | in both agents, "Say "show my brain in the status line" to have it again." |
 
 - **On "show my brain in the status line":** `brain status-line on --agent <claude|codex>`, the agent you are running in, then commit `brain.json`, and with Claude Code the brain's `.claude/settings.json`.
 - **Claude Code** shows it under the prompt, only in sessions in the brain folder, and only once the folder is trusted: until the user accepts the trust question, it stays blank. The user's own settings aren't touched.

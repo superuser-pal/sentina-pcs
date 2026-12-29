@@ -159,6 +159,17 @@ test("problem-report builds the fields from status, keeps only fixed-grammar log
   assert.equal(noAgent.json.error.code, "USAGE");
 });
 
+test("problem-report tells a status line that was never set from one that was turned off", async (context) => {
+  const { dir, home } = await brain(context);
+  const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
+  for (const [statusLine, said] of [[undefined, "never set"], [{}, "never set"], [{ show: "on" }, "on"], [{ show: "off" }, "off"]] as const) {
+    await writeFile(join(dir, "brain.json"), JSON.stringify({ ...config, settings: { ...config.settings, status_line: statusLine } }));
+    const text: string = (await cli(home, ["problem-report", "--agent", "claude", "--brain", dir])).json.data.text;
+    assert.ok(text.split("\n").find((line) => line.startsWith("Settings: "))!.endsWith(` · status line ${said}`), text);
+  }
+  assert.deepEqual(scanText("status line never set", terms({ names: ["Never"] }), await fixedText()), []);
+});
+
 test("a note titled like a label leaves the label as it is", async (context) => {
   const { dir, home } = await brain(context);
   await mkdir(join(dir, "knowledge", "references"), { recursive: true });
