@@ -142,7 +142,7 @@ Because of the `ETARGET` row, the lines are also where that person looks next: t
 
 ## 7. The Claude Desktop extension
 
-Claude Desktop builds an extension's id from the manifest's `author.name` and `name`. The same id replaces the old one and keeps its settings. Another id adds a second extension, which asks for the brain's folder and isn't turned on. This was read in the app's code (20.3155.1); Claude's documentation doesn't say it, so a person checks it by hand ([steps](../eval/rename-0.25/README.md#the-extension-by-hand)). **What follows is settled once that test confirms it,** and CC-620 merges after it.
+Claude Desktop builds an extension's id from the manifest's `author.name` and `name`. The same id replaces the old one and keeps its settings. Another id adds a second extension, which asks for the brain's folder and isn't turned on. This was read in the app's code (20.3155.1); Claude's documentation doesn't say it, and nobody has tried it. The author, the only one with the old extension, sees it when updating to 0.25.0 (U-66), and no merge waits for that (the author's decision of 2026-12-29). If the app asks for the brain's folder again, the person chooses it again.
 
 - `name` is `ultimate-brain`, fixed in `scripts/build-extension.mjs` as `EXTENSION_NAME`, and no longer comes from `package.json`.
 - `author.name` stays as it is.
