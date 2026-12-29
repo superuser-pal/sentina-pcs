@@ -799,7 +799,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] No text of the study is copied in.
 - [ ] `npm run guards` passes.
 
-### CC-754 · The baseline: twelve scenarios in Claude Code and Codex · `todo`
+### CC-754 · The baseline: twelve scenarios in Claude Code and Codex · `in progress`
 **Release:** 0.25.0
 **Changelog:** development only: twelve scenarios have a recorded run in Claude Code and in Codex.
 **Live-only:** on the candidate, each of the 12 scenarios has a verdict again in both agents, and each one that passed before and fails after is fixed before the release.
