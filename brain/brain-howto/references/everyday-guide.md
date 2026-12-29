@@ -136,7 +136,7 @@ The weekly review itself is written by your agent ("weekly review", or every Mon
 | Know what the scheduled weekly reviews cost | **“What did my weekly reviews cost?”** On a subscription it isn't a charge. |
 | Pause the schedule while you're away | **“Pause my schedule until Monday.”** / **“Resume my schedule.”** |
 | Deal with a run that was missed | **“Catch up”** or **“Weekly review”** to run it now, or **“Skip it.”** |
-| See what waits under the prompt | **“Show my brain in the status line.”** / **“Remove it.”** |
+| See what is waiting for you | Nothing to say: when something waits, the first reply of a session in your brain opens with it. To keep it under the prompt too, in Claude Code: **“Show my brain in the status line.”** To stop both: **“Turn off the status line.”** |
 | Take your context to ChatGPT or Claude | **“Make my context pack for ChatGPT”** (or **“for Claude”**). It names the file and the steps to upload it. In ChatGPT, delete the old file first. If you changed the old pack by hand, it asks before replacing it. |
 | Use your brain in Notion from the Claude or ChatGPT app, also on your phone | **“Give me the text for ChatGPT”** (or **“for Claude”**). You paste one text in the app, once. It asks the app to wait for your yes before each change, and can't force it to. |
 | Know whether Notion AI is worth paying for | **“Should I pay for Notion AI?”** What it does, what it costs today, and the free way. You decide. |

@@ -203,7 +203,7 @@ Setup uses the usual settings and doesn't stop to ask about them. Say "show my s
     - **Not set up yet?** After a few catch-ups by hand, or after an upgrade, your brain offers the schedule once, if setup is finished. Say no and it isn't offered again.
     - **Change it later** by saying "schedule my brain", or say what you want ("the weekly review on Fridays at 17:00", "stop the daily catch-up"). `brain schedule list` shows what is set on this computer. A Windows brain set up before 0.17.0 never had the question: your agent offers it once after the upgrade.
 13. **How the brain talks to you.** Standard, unless you change it. Simple uses plain words, short answers and the answer first. Custom lets you choose how much it explains, how long its answers are and what comes first. Change it any time: "talk to me more simply", "shorter answers", "go back to normal".
-14. **A line under the chat with what is waiting for you.** Off. A short line that names what waits for you ([The status line](#the-status-line)). Turn it on later with "show my brain in the status line"; "remove it" takes it away.
+14. **What is waiting for you.** From 0.25.0, the first reply of a session says it in one short line ([The status line](#the-status-line)). The same line can also stay under the prompt, in Claude Code: "show my brain in the status line". "Remove it" stops both.
 
 ## Your Notion token, for the workspace's owner
 
@@ -559,10 +559,11 @@ When it says "Scheduled runs can't sign in to Claude Code", do the one step of *
 
 ### The status line
 
-A short line with what waits for you, such as `Brain: weekly missed · 3 decisions waiting`. Say "show my brain in the status line"; "remove it" takes it away. With nothing waiting, there is no line.
+A short line with what waits for you, such as `Brain: weekly missed · 3 decisions waiting`. With nothing waiting, there is no line.
 
-- **In Claude Code** it is under the prompt, only in your brain folder. It stays blank until you accept Claude Code's question about trusting the folder.
-- **In Codex** it is the first line of the session.
+- **In the first reply of a session,** from 0.25.0, in Claude Code and in Codex, in your brain folder and once setup is finished. You don't have to turn it on.
+- **Under the prompt,** in Claude Code only, when you say "show my brain in the status line". It stays blank until you accept Claude Code's question about trusting the folder.
+- **To stop it,** say "turn off the status line" or "remove it": both go. A brain where you had already turned it off stays quiet.
 
 ### Documents someone else wrote
 

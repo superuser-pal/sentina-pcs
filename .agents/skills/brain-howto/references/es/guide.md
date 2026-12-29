@@ -1004,7 +1004,9 @@ Si tu espacio de trabajo de Notion es tuyo, el propio programa del cerebro puede
 
 Tu agente empieza cada sesión con lo que te necesita, en tres líneas como mucho, primero lo más urgente. «Muestra los avisos de mi cerebro» enumera el resto. Di **«ya lo sé»**, y un aviso no vuelve a salir hasta que cambie lo que nombra. Así no se pueden callar una copia de seguridad que falló, una ejecución que faltó ni un inicio de sesión que dejó de funcionar: arréglalo, o di «sáltalo» si es una ejecución que faltó.
 
-**La línea de estado** muestra lo mismo de un vistazo, por ejemplo `Cerebro: falta la revisión semanal · 3 decisiones te esperan`. Di «muestra mi cerebro en la línea de estado»; «quítala» la retira. En Claude Code está debajo del prompt, solo en la carpeta de tu cerebro, y sigue vacía hasta que aceptas la pregunta de Claude Code sobre si confías en la carpeta. En Codex es la primera línea de la sesión. Si no hay nada pendiente, no hay línea.
+**La primera respuesta de una sesión** en la carpeta de tu cerebro empieza con lo que te espera, en una línea, por ejemplo `Cerebro: falta la revisión semanal · 3 decisiones te esperan`. Lo hace en Claude Code y en Codex, y no tienes que activarlo. Si no hay nada pendiente, o si la configuración no ha terminado, no hay línea. Cuando pides ponerte al día o la revisión semanal, te lo dicen a su manera. Para que deje de salir, di «desactiva la línea de estado».
+
+**La línea de estado** mantiene esa misma línea debajo del prompt, solo en Claude Code. Di «muestra mi cerebro en la línea de estado». Sale solo en la carpeta de tu cerebro y sigue vacía hasta que aceptas la pregunta de Claude Code sobre si confías en la carpeta. «Quítala» la retira, y con ella la línea de la primera respuesta. Para recuperar las dos, di otra vez «muestra mi cerebro en la línea de estado».
 
 **¿Tiene mi cerebro copia de seguridad?** `brain status` y tu agente avisan cuando no la tiene:
 
@@ -1148,7 +1150,8 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, también en el teléfono | «dame el texto para ChatGPT», «dame el texto para Claude» |
 | Saber si vale la pena pagar Notion AI | «¿me conviene pagar Notion AI?» |
 | Ver de dónde parten tu paquete de contexto y Claude Desktop | «muestra lo esencial» |
-| Ver debajo del prompt lo que te espera | «muestra mi cerebro en la línea de estado»; «quítala» |
+| Ver debajo del prompt lo que te espera, en Claude Code | «muestra mi cerebro en la línea de estado» |
+| Dejar de ver lo que te espera, en la primera respuesta y debajo del prompt | «desactiva la línea de estado»; «quítala» |
 | Ocuparte de un aviso | «muestra los avisos de mi cerebro», «ya lo sé», «arregla mi copia de seguridad», «guarda mis cambios», «ese cambio es mío» |
 | Reportar un fallo de Sentina PCS | «reporta este problema» |
 | Cambiar la estructura de Notion (una propiedad, una opción, una vista) | «añade una propiedad a Proyectos …». La estructura se cambia primero en el producto y después en Notion |
