@@ -3,7 +3,7 @@
 **Status:** Accepted (by the author's yes of 2026-12-29, to all its sections)
 **Date:** 2026-12-29
 **Release:** 0.25.0 (§1 to §7); after 1.0.0 (§8)
-**Amends:** [0112](0112-0-18-0-fourteen-features-and-espanol-in-0-19-0.md) §6 (a session's first reply says what is waiting, in both agents, without opting in; the line under Claude Code's prompt stays opt-in); [0188](0188-the-scope-review-of-0-25-0.md) §5 (Codex runs the sessions of §1; it still builds and reviews nothing) and §12 (these items join the release); [0157](0157-one-field-keeps-a-note-on-your-computer.md) §5 and its Consequences (what the agent says when it marks a note)
+**Amends:** [0081](0081-response-style-working-principles-and-plain-writing.md) §2 (a reply ends with one next step, and its place, only when something is left for the user); [0112](0112-0-18-0-fourteen-features-and-espanol-in-0-19-0.md) §6 (a session's first reply says what is waiting, in both agents, without opting in; the line under Claude Code's prompt stays opt-in); [0188](0188-the-scope-review-of-0-25-0.md) §5 (Codex runs the sessions of §1; it still builds and reviews nothing) and §12 (these items join the release); [0157](0157-one-field-keeps-a-note-on-your-computer.md) §5 and its Consequences (what the agent says when it marks a note)
 **Keeps:** [0175](0175-the-rules-block-cap-is-2-850-words-until-the-split-trial.md) (the cap of 2,850 words); [0180](0180-a-release-s-live-test-takes-at-most-two-hours.md) (the live test, `core`, in Claude Code, at most two hours: §1's sessions aren't in it); [0188](0188-the-scope-review-of-0-25-0.md)'s amendment of 2026-12-28 (CC-680 is closed and the block stays whole); [0086](0086-the-brain-works-on-main-and-early-access-requires-gh.md) §4 (the words for a failed backup); [0157](0157-one-field-keeps-a-note-on-your-computer.md)'s other rules
 **Amended by:** —
 
@@ -55,7 +55,7 @@ The constitution, the smaller block, the design pages, and the study's other che
 ## Consequences
 - [build/TASKS.md](../build/TASKS.md): CC-753 to CC-758. [docs/roadmap.md](../docs/roadmap.md): 0.25.0's line. [docs/releasing.md](../docs/releasing.md): 0.25.0's line in the table of checks names §1's sessions.
 - The block's order: CC-756 comes after CC-747 and before the change of the repositories' addresses.
-- "Amended by 0189" lines in 0112, 0157 and 0188.
+- "Amended by 0189" lines in 0081, 0112, 0157 and 0188.
 
 ## Evidence
 Read on 2026-12-29 on `main` 9900f7271 and on CC-747's branch 5b8d13663. The block has 2,842 words there; a draft with §2 to §4 has 2,847.

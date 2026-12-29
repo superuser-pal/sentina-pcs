@@ -39,7 +39,7 @@
     {
       "operation": "answer a question from the brain, write a report on a subject, or \"make my context pack\"",
       "skill": "brain-query",
-      "words": 3108
+      "words": 3107
     },
     {
       "operation": "test a plan (\"grill me on…\")",
