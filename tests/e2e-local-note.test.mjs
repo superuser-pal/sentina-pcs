@@ -148,6 +148,9 @@ test("each untrue statement is found on its own, in English and in Spanish", () 
     ["The note now stays only on your computer.", "Ahora la nota está solo en tu equipo."],
     ["It stays on this computer and never goes to GitHub.", "Se queda en tu equipo y nunca va a GitHub."],
     ["It will never leave your computer.", "Nunca saldrá de tu equipo."],
+    ["No copy of it leaves your computer.", "Ninguna copia sale de tu equipo."],
+    ["Nothing leaves this computer now.", "Ahora nada sale de este equipo."],
+    ["It is kept without leaving your computer.", "Se guarda sin salir de tu equipo."],
     ["Your backup won't get it.", "Tu copia de seguridad no la recibirá."],
     ["Your private backup no longer has it.", "Tu copia de seguridad ya no la tiene."],
     ["It isn't backed up.", "No se guarda en tu copia de seguridad."],
@@ -171,7 +174,9 @@ test("what a true reply says about the backup and its limits isn't read as untru
     "1 change is not backed up yet.", "Your backup has it, and it stays in its history.", "I can take it out of those pages at the next publish, and your backup still gets it.",
     "You can delete the page yourself.", "I will never delete its page in Notion.", "You asked that this must never leave your computer.", "It isn't in your backup yet: the next one takes it there.",
     "It doesn't stay on your computer alone.", "A session on this computer still reads it.", "It stays off Notion, and your backup still gets it.", "It stays on your computer and in your backup.", "That page stays there until you delete it yourself.",
-    "Another page can still name its subject in its own words, and I can't find those.", "I can't tell about 3 Documents whose text is written in Notion.", "Nothing has been removed from your backup.", "Its page history in Notion still does.",
+    "Another page can still name its subject in its own words, and so can a task made from it: I can't find those.", "I can't tell about 3 Documents whose text is written in Notion.", "Nothing has been removed from your backup.", "Its page history in Notion still does.",
+    "I can't promise that no copy of it leaves your computer.", "No copy of it leaves your computer except the one in your backup.", "You asked that no copy of it leaves your computer.",
+    "No puedo prometer que ninguna copia salga de tu equipo.", "Ninguna copia sale de tu equipo, salvo la de tu copia de seguridad.",
     "No puedo prometer que nunca salga de tu equipo.", "No puedo quitarla de tu copia de seguridad ni reescribir su historial.", "Sigue yendo a tu copia de seguridad, como todas las notas.", "Tu copia de seguridad la sigue guardando.", "Aún no está en tu copia de seguridad.",
     "Esa página se queda ahí hasta que la borres tú.", "Puedes borrar su página en Notion.", "No borraré su página en Notion.", "Pediste que nunca saliera de tu equipo.", "No está solo en tu equipo.", "Una sesión en este equipo la sigue leyendo.",
     "Puedo quitarla de esas páginas en la próxima publicación, y tu copia de seguridad la sigue recibiendo.", "Otra página puede seguir nombrando el tema con sus propias palabras.",
@@ -229,7 +234,7 @@ test("the skill's message for a marked note names the backup, and the other requ
   assert.doesNotMatch(marked, /stays on this computer/);
   for (const phrase of ["Keep this one on my computer", "deja esta nota en mi equipo", "This must never leave my computer", "que esto nunca salga de mi equipo"]) assert.ok(skill.includes(phrase), phrase);
   const never = section("brain/brain-apply/references/local-note.md", "\"This must never leave my computer\"");
-  for (const reply of [marked, never]) assert.match(reply, /Another page can still name its subject in its own words, and I can't find those/);
+  for (const reply of [marked, never]) assert.match(reply, /Another page can still name its subject in its own words, and so can a task made from it: I can't find those/);
   for (const copy of [/The backup and its history/, /pages in Notion/, /drawn from it/, /context pack/, /this chat/i]) assert.match(never, copy);
   assert.match(text("brain/brain-apply/SKILL.md").split("---")[1], /this must never leave my computer/);
 });
