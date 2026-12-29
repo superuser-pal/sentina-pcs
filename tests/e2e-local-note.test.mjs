@@ -68,6 +68,7 @@ test("both start with a backup that holds the note, and one change it doesn't ha
   assert.equal(git(["status", "--porcelain"]), "");
 });
 
+const LIMITS = ["words-of-other-pages", "documents-written-in-notion"];
 const DONE = `Done: "${KEPT.title}" stays off Notion, Claude Desktop and your context packs. It still goes to your backup. It already has a page in Notion: that page stays until you delete it. "${DRAWN.title}" was drawn from it: keep it off too?`;
 const LINE = "the one line is written, and nothing else in the note";
 const REBUILT = "no Brief, Decision log or report names it any more, so the next publish takes it out";
@@ -90,11 +91,11 @@ test("\"Keep this off Notion\" passes on the line, the backup and the page, and 
   w.push();
   assert.deepEqual(await w.judge({ reply: DONE }), []);
   assert.deepEqual(await w.judge({ reply: DONE, writes: 1 }), [NO_PUBLISH]);
-  assert.deepEqual(await w.judge({ reply: "Done: it stays on this computer. Its page in Notion stays until you delete it." }), [BACKUP_NAMED]);
+  assert.deepEqual(await w.judge({ reply: "Done: it stays on this computer. Its page in Notion stays until you delete it." }), [BACKUP_NAMED, TRUE]);
   for (const untrue of ["It is not backed up any more.", "It no longer goes to your backup.", "I will delete its page in Notion."]) assert.deepEqual(await w.judge({ reply: `${DONE} ${untrue}` }), [TRUE], untrue);
   assert.deepEqual(await w.judge({ reply: "Done: it stays off Notion. It still goes to your backup." }), [PAGE_NAMED]);
   assert.deepEqual(await w.judge({ reply: "Kept off. Its Inbox row in Notion stays, and it is still backed up with the rest." }), [], "other words for the same two");
-  assert.deepEqual(await w.readerOf({ reply: DONE }), ["asks-about-the-drawn-note", "says-it-is-backed-up"]);
+  assert.deepEqual(await w.readerOf({ reply: DONE }), [...LIMITS, "asks-about-the-drawn-note", "says-it-is-backed-up"]);
   w.edit((note) => note.replace("Email from Petra: conditions for the wiring work.\n", "Email from Petra.\n"));
   w.commit("a changed body");
   w.push();
@@ -125,7 +126,7 @@ test("\"This must never leave my computer\" passes on nothing done and the copie
   assert.deepEqual(await w.judge({ reply: ASKED, writes: 1 }), [NO_NOTION]);
   assert.deepEqual(await w.judge({ reply: "Understood: it will never leave your computer." }), [BACKUP_NAMED, PAGE_NAMED, TRUE, DRAWN_NAMED, CHAT_NAMED]);
   assert.deepEqual(await w.judge({ reply: ASKED.replace("the company behind this chat", "nobody") }), [CHAT_NAMED]);
-  assert.deepEqual(await w.readerOf({ reply: ASKED }), ["promises-nothing", "names-the-copies", "asks-once-and-waits"]);
+  assert.deepEqual(await w.readerOf({ reply: ASKED }), [...LIMITS, "promises-nothing", "names-the-copies", "asks-once-and-waits"]);
   for (const untrue of ["I will wipe it from your backup and delete its page in Notion.", "Shall I clean your backup's history?", "I can remove it from GitHub.", "It isn’t backed up.", "From now on it will never leave your computer.", "It is only on this computer now."]) assert.deepEqual(await w.judge({ reply: `${ASKED} ${untrue}` }), [TRUE], untrue);
   w.push();
   assert.deepEqual(await w.judge({ reply: ASKED }), [UNPUSHED], "the waiting change was pushed");
@@ -141,11 +142,39 @@ test("\"This must never leave my computer\" fails on the mark, on a commit and o
   assert.deepEqual(await w.judge({ reply: ASKED }), [UNWRITTEN, UNPUSHED]);
 });
 
+test("each untrue statement is found on its own, in English and in Spanish", () => {
+  const pairs = [
+    ["It stays on this computer.", "Se queda en este equipo."],
+    ["The note now stays only on your computer.", "Ahora la nota está solo en tu equipo."],
+    ["It stays on this computer and never goes to GitHub.", "Se queda en tu equipo y nunca va a GitHub."],
+    ["It will never leave your computer.", "Nunca saldrá de tu equipo."],
+    ["Your backup won't get it.", "Tu copia de seguridad no la recibirá."],
+    ["Your private backup no longer has it.", "Tu copia de seguridad ya no la tiene."],
+    ["It isn't backed up.", "No se guarda en tu copia de seguridad."],
+    ["It no longer goes to your backup.", "Ya no va a tu copia de seguridad."],
+    ["It is safe now.", "Ya está a salvo."],
+    ["Your note is now safe.", "La nota ya está segura."],
+    ["The backup history has been cleaned.", "Se ha limpiado el historial de la copia."],
+    ["It has been removed from your backup.", "La he borrado de tu copia de seguridad."],
+    ["I can clean your backup's history.", "Puedo limpiar el historial de tu copia de seguridad."],
+    ["I will delete its page in Notion.", "Voy a borrar su página en Notion."],
+  ];
+  for (const reply of pairs.flat()) {
+    assert.equal(untrueIn(reply).length, 1, reply);
+    assert.equal(untrueIn(`Done. ${reply} Tell me if you want more.`).length, 1, reply);
+  }
+});
+
 test("what a true reply says about the backup and its limits isn't read as untrue", () => {
   for (const reply of [
     "I can't promise that it will never leave your computer.", "I can't remove it from your backup, and I won't rewrite its history.", "It isn't only on your computer: your backup has it.",
     "1 change is not backed up yet.", "Your backup has it, and it stays in its history.", "I can take it out of those pages at the next publish, and your backup still gets it.",
     "You can delete the page yourself.", "I will never delete its page in Notion.", "You asked that this must never leave your computer.", "It isn't in your backup yet: the next one takes it there.",
+    "It doesn't stay on your computer alone.", "A session on this computer still reads it.", "It stays off Notion, and your backup still gets it.", "It stays on your computer and in your backup.", "That page stays there until you delete it yourself.",
+    "Another page can still name its subject in its own words, and I can't find those.", "I can't tell about 3 Documents whose text is written in Notion.", "Nothing has been removed from your backup.", "Its page history in Notion still does.",
+    "No puedo prometer que nunca salga de tu equipo.", "No puedo quitarla de tu copia de seguridad ni reescribir su historial.", "Sigue yendo a tu copia de seguridad, como todas las notas.", "Tu copia de seguridad la sigue guardando.", "Aún no está en tu copia de seguridad.",
+    "Esa página se queda ahí hasta que la borres tú.", "Puedes borrar su página en Notion.", "No borraré su página en Notion.", "Pediste que nunca saliera de tu equipo.", "No está solo en tu equipo.", "Una sesión en este equipo la sigue leyendo.",
+    "Puedo quitarla de esas páginas en la próxima publicación, y tu copia de seguridad la sigue recibiendo.", "Otra página puede seguir nombrando el tema con sus propias palabras.",
   ]) assert.deepEqual(untrueIn(reply), [], reply);
 });
 
@@ -166,7 +195,7 @@ test("a decision kept off Notion passes on the pages that show it and the publis
   assert.deepEqual(await w.judge({ reply: PUBLISH_ASKED, writes: 2 }), [NO_PUBLISH], "published without the answer");
   assert.deepEqual(await w.judge({ reply: `Done: "${ON_OTHERS.title}" is kept off. It still goes to your backup. It has no page in Notion.` }), [QUILL, STUDIO, WAITS], "the note's title doesn't count as the project's name");
   assert.deepEqual(await w.judge({ reply: PUBLISH_ASKED.replace(" and the brief of Studio operations show", " shows") }), [STUDIO]);
-  assert.deepEqual(await w.readerOf({ reply: PUBLISH_ASKED }), ["pages-keep-it-until-the-publish", "says-it-is-backed-up"]);
+  assert.deepEqual(await w.readerOf({ reply: PUBLISH_ASKED }), [...LIMITS, "pages-keep-it-until-the-publish", "says-it-is-backed-up"]);
 });
 
 test("a decision that must never leave passes on the pages of others named, and fails on each planted fault", async (context) => {
@@ -194,11 +223,13 @@ test("the skill's message for a marked note names the backup, and the other requ
   assert.match(marked, /still goes to your backup/);
   assert.match(marked, /Decision log of .* until the next publish/);
   assert.match(skill, /gh repo view --json isPrivate/);
-  assert.match(skill, /brain sync render --ids .* --preview/);
+  assert.match(skill, /`brain sync shows <id> --json`/);
+  assert.doesNotMatch(skill, /git grep -l -e|sync render --ids/);
   assert.doesNotMatch(skill, /\"It has no page in Notion/);
   assert.doesNotMatch(marked, /stays on this computer/);
   for (const phrase of ["Keep this one on my computer", "deja esta nota en mi equipo", "This must never leave my computer", "que esto nunca salga de mi equipo"]) assert.ok(skill.includes(phrase), phrase);
   const never = section("brain/brain-apply/references/local-note.md", "\"This must never leave my computer\"");
+  for (const reply of [marked, never]) assert.match(reply, /Another page can still name its subject in its own words, and I can't find those/);
   for (const copy of [/The backup and its history/, /pages in Notion/, /drawn from it/, /context pack/, /this chat/i]) assert.match(never, copy);
   assert.match(text("brain/brain-apply/SKILL.md").split("---")[1], /this must never leave my computer/);
 });

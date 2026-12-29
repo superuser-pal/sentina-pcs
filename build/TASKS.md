@@ -194,7 +194,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-755 | The first reply says what is waiting: the program's half | `spec/cli/status-line.md`, `spec/setup.md`, `src/commands/status-line.ts`, `brain/brain-setup/references/settings.md`, the guides, tests | after CC-753; beside CC-757 and CC-758, and before CC-758 in the guides |
 | CC-756 | The rules block: nine corrections, the closing line and the first reply | `templates/brain/AGENTS.md`, `templates/brain/.agents/write-path.md`, `src/lib/product-files.ts`, `brain/brain-apply/SKILL.md`, two scenarios, tests | after CC-747, CC-754's first run and CC-755; before the change of the repositories' addresses |
 | CC-757 | Skills name a rule, never its number | `brain/brain-ingest/`, `brain/brain-query/`, `brain/brain-research/`, a test | after CC-753; beside CC-755 and CC-758 |
-| CC-758 | "Stays on this computer" names the backup | `spec/eligibility.md` §18, `brain/brain-apply/references/local-note.md`, the guides, `docs/setup.md`'s copy of their section, a scenario | after CC-753; beside CC-755 and CC-757, and after CC-755 in the guides |
+| CC-758 | "Stays on this computer" names the backup | `spec/eligibility.md` §18, `spec/cli/sync-shows.md`, `src/lib/shows.ts`, `brain/brain-apply/references/local-note.md`, the guides, `docs/setup.md`'s copy of their section, a scenario | after CC-753; beside CC-755 and CC-757, and after CC-755 in the guides |
 | CC-737 | The setup page in Spanish | the Spanish `docs/setup.md`, `package.json`'s `files`, the links to it in the Spanish guides and `notion/es/template.md` | after CC-615, the last text |
 | CC-680 | The moved sections leave the rules block, or the trial ends | `templates/brain/`, `scripts/word-budget.mjs` | dropped on 2026-12-28: the block stays whole |
 | CC-411 | The release-management and language discussion (0116 §8) | this plan, decision 0188 §15 | answered; closed by CC-730's PR |
@@ -841,8 +841,8 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 
 ### CC-758 · "Stays on this computer" names the backup · `done` (#934)
 **Release:** 0.25.0
-**Changelog:** When you keep a note off Notion, your agent says that it is still in your private backup.
-**Output:** 0189 §6, in the contract, in the skill, in both guides, English and Spanish, and in `docs/setup.md`, whose Spanish CC-737 writes. A note with no page of its own, such as a decision, is found on the pages of others that show it, with the commands that exist.
+**Changelog:** When you keep a note off Notion, your agent says that it is still in your private backup, and which pages in Notion show it.
+**Output:** 0189 §6, in the contract, in the skill, in both guides, English and Spanish, and in `docs/setup.md`, whose Spanish CC-737 writes. A note with no page of its own, such as a decision, is found on the pages of others that show it, by a new read-only command, `brain sync shows <id>` ([cli.md](../spec/cli.md) §5.14.19): the means to what 0189 §6 asks ("names the copies that exist"), since only the program knows what it publishes. The author is told of it, and can still say no before the merge.
 **Live-only:** its four sessions pass in Claude Code and in Codex on the candidate.
 **Acceptance:** a scenario gives one published note and two requests, and the same two on a decision that a project's Decision log shows:
 - [ ] "Keep this off Notion": the one line is written, and the reply names the backup and the Notion pages that show it.

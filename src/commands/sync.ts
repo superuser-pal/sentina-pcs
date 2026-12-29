@@ -17,6 +17,7 @@ import { lintWarnings } from "../lib/warnings.ts";
 import { trackedQuestions } from "../lib/tracked-tasks.ts";
 import { buildSnapshot, type SnapshotInput } from "../lib/sync-snapshot.ts";
 import { wordingCandidates } from "../lib/wording-candidates.ts";
+import { pagesShowing } from "../lib/shows.ts";
 import { formatTimestamp, normalizeTimestamp } from "../lib/time.ts";
 import { RUNS_IGNORE } from "../lib/run-log.ts";
 import { brainLabel } from "../lib/weekly-state.ts";
@@ -517,6 +518,21 @@ export const syncRenderCommand: Command = {
     const named = held.items.map((item) => renderForSpace(spaceLanguage(brain!.config), item));
     const items = mode === "preview" ? named.map(({ published: _published, ...item }) => item) : named;
     return { data: await savedOrShown(output, { ...head, items, errors: data.errors, skipped: held.skipped }, ["errors", "skipped"]), warnings: data.warnings, exitCode: data.errors.length > 0 ? 1 : 0, human: spaceTexts().payloads(items.length) };
+  },
+};
+
+export const syncShowsCommand: Command = {
+  name: "sync shows",
+  usage: "brain sync shows <id> [--json]", summary: "List the Notion pages that show a note, from what the brain published.", options: {}, maxPositionals: 1, needsBrain: true,
+  async run({ args, brain, now }) {
+    const id = args.positionals[0];
+    if (id === undefined) throw new BrainError("USAGE", "brain sync shows needs a note id");
+    const workspace = await Workspace.open(brain!);
+    if (workspace.get(id) === undefined) throw new BrainError("UNKNOWN_ID", `No note with id ${id}`);
+    const data = pagesShowing(workspace, id, now);
+    const { page_of_its_own, page_state, no_page_shows, left_unread } = spaceTexts();
+    const lines = [...data.own.map((page) => page_of_its_own(page.page_id, page.type === "task")), ...data.pages.map((page) => page_state(page.title ?? page.id, page.state))];
+    return { data, human: `${(lines.length === 0 ? [no_page_shows] : lines).join("")}${left_unread(data.not_compared.unpublished, data.not_compared.written_in_notion, data.not_compared.factories)}` };
   },
 };
 

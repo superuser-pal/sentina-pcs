@@ -249,14 +249,15 @@ test("reference brain (linked): the pages that show a note without a page of its
   cpSync(brain, copy, { recursive: true });
   const decision = readdirSync(join(copy, "knowledge/decisions")).find((name) => name.endsWith("store-quill-drafts-as-markdown.md"));
   const file = join(copy, "knowledge/decisions", decision);
-  const naming = ["areas", "projects", "archive", "reports"].flatMap((folder) => tree(join(copy, folder)).filter(([, text]) => text.includes(ON_OTHERS.id) || text.includes(decision)).map(([path]) => `${folder}/${path.split("\\").join("/")}`));
-  assert.deepEqual(naming, ["areas/briefs/studio-operations.md", "projects/quill-newsletter-tool/brief.md", "projects/quill-newsletter-tool/decision-log.md"]);
   const pages = ON_OTHERS.shown.map(({ id }) => id);
+  const shown = () => brainCli(copy, today, ["sync", "shows", ON_OTHERS.id]).data.pages.map(({ id, state }) => [id, state]).sort();
+  assert.deepEqual(shown(), pages.map((id) => [id, "shows"]).sort());
   const preview = () => brainCli(copy, today, ["sync", "render", "--ids", pages.join(","), "--preview"]).data;
   assert.deepEqual([preview().items, preview().skipped], [[], []], "each page holds today's view, which names the note");
   writeFileSync(file, readFileSync(file, "utf8").replace(/^type: decision$/m, "type: decision\nreach: local"));
   assert.equal(brainCli(copy, today, ["views"]).ok, true);
   const items = preview().items;
   assert.deepEqual(items.map(({ id }) => id).sort(), [...pages].sort(), "marked, both wait for a publish");
+  assert.deepEqual(shown(), pages.map((id) => [id, "may_show"]).sort());
   for (const item of items) assert.ok(item.sections !== null && !JSON.stringify(item.sections).includes(ON_OTHERS.title), item.id);
 });

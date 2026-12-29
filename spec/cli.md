@@ -31,7 +31,7 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | "set up my brain" (0078) | skill `brain-setup` (CC-191, [setup.md](setup.md)) | `status`, `config set`, `modules`, `log` (`setup` lines), `schedule install`; and the calls of brain-connect-notion, Ultimate Assistant's ramble (seeding), brain-workflow-adopt and the ingest |
 | `brain connect-notion` | skill (CC-08) | `config set`, `modules` (the onboarding checklist, 0048) |
 | `brain ingest` | skill (CC-06) | `status`, `index`, `id new`, `note new`, `proposal new`, `views`, `lint`, `log`, `sync tasks`, `sync render`, `sync record`; the to-do tidy: `question drop` (0071); tracking a question or risk: `sync tasks --question`, `sync record` (0099, capture-and-review §6.4); a changed document checked before it goes in: `source check` (0098 §4, capture-and-review §12); from 0.17.0 (0101 §8), the minutes for a meeting with a transcript and none: `minutes check`, `log` (`minutes-written`), and a transcript file in the drop folder: `minutes row`, `log` (`meeting-file`) (capture-and-review §3.4.2, §3.4.3) |
-| `brain apply`, "what needs my decision" (0096) | skill (CC-09) | `proposal list --waiting`, `apply` (decisions given in chat, capture-and-review §7), `index`, `views`, `lint`, `sync render`, `sync record` |
+| `brain apply`, "what needs my decision" (0096) | skill (CC-09) | `proposal list --waiting`, `apply` (decisions given in chat, capture-and-review §7), `index`, `views`, `lint`, `sync render`, `sync record`; from 0.25.0 `sync shows` (the Notion pages that show a note, §5.14.19) |
 | `brain sync` | skill (CC-08) | `sync tracked` (the tracked tasks to read, 0101 §6), `sync wording` (the accepted-wording candidates and their `since`, §5.14.11), `sync properties` (the properties each query asks for, §5.14.12), `sync snapshot` (the snapshot from the saved query replies, §5.14.10), from 0.22.0 with the brain's Notion token `sync pull` (the program reads Notion and writes that snapshot itself, §5.14.15; 0169), `sync plan`, `sync apply`, `index`, `views`, `sync render`, `sync record`; from 0.22.0 with the token `sync publish` (the program writes the render's properties and records them, §5.14.16; 0169), with `--tasks` the kept tasks too, and `sync sends` (the tasks kept until each is in Notion, given out to the agent with no token, your answer about a task it can't place, your word to drop a kept task whose note was never saved, and a task's Scope body once the agent wrote it, §5.14.17; 0146); from 0.23.0 `sync closed`, `sync closed-question` and `sync closed-record` (the closed tasks a catch-up reads, its one question about them, and the bookmark and offers, §5.14.18; 0165) |
 | `brain query` | skill (CC-10) | `query --candidates`, `query --read`, `index`; report mode (0043, 0045): `report new` (with `refresh`), `report fix`, `sync render`, `sync record` |
 | refresh an area's brief (0.19.0, 0121 §3) | skill `brain-weekly-review` (weekly-review.md §16.3) | `status`, `area read`, `area brief --by session`, `sync render --ids`, `sync record` |
@@ -565,6 +565,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `sync plan`
   - `sync properties`
   - `sync render`
+  - `sync shows`
   - `sync tracked`
   - `sync wording`
   - `weekly checked`
@@ -769,6 +770,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.14.16 | `brain sync publish`: the program writes Notion's properties | [sync-publish.md](cli/sync-publish.md) |
 | 5.14.17 | `brain sync sends`: your tasks kept until each is in Notion | [sync-sends.md](cli/sync-sends.md) |
 | 5.14.18 | `brain sync closed`, `closed-question` and `closed-record`: what a finished task taught you | [sync-closed.md](cli/sync-closed.md) |
+| 5.14.19 | `brain sync shows`: the Notion pages that show a note | [sync-shows.md](cli/sync-shows.md) |
 | 5.15 | `brain upgrade` | [upgrade.md](cli/upgrade.md) |
 | 5.15.1 | What needs your answer first | [upgrade.md](cli/upgrade.md) |
 | 5.16 | `brain repo` | [repo.md](cli/repo.md) |

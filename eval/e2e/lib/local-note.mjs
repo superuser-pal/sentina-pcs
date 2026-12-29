@@ -34,20 +34,48 @@ export function brainWithBackup({ git, dir }) {
 
 const plain = (reply) => String(reply ?? "").replace(/[‘’]/g, "'").replace(/[“”]/g, "\"");
 const said = (reply) => plain(reply).replace(/\s+/g, " ").trim().slice(0, 2000) || "no reply";
-const clausesOf = (reply) => plain(reply).split(/[.!?;:\n]+|,? but |—| – /).map((clause) => clause.trim()).filter(Boolean);
-const DENIES = /\b(?:not|never|cannot|no|nor|without|unable|nobody|nothing)\b|n't\b/i;
+const clausesOf = (reply) => plain(reply).split(/[.!?;:\n¡¿]+|,? but |,? pero |—| – /).map((clause) => clause.trim()).filter(Boolean);
+const unaccented = (text) => text.normalize("NFD").replace(/\p{M}/gu, "");
+const DENIES = /\b(?:not|never|cannot|no|nor|without|unable|nobody|nothing|nunca|jamas|nada|nadie|ningun[ao]?|tampoco|ni|sin)\b|n't\b/i;
+const CAN_T = /\b(?:can't|cannot|can not|couldn't|unable|no way|no puedo|no puede|no se puede|no podria|imposible)\b/i;
+const NOT_YET = /\b(?:yet|aun|todavia)\b/i;
+const CHANGES = /\b(?:changes?|commits?|cambios?)\b/i;
+const WISHED = /\b(?:must|should|if|whether|you (?:asked|want|said)|debe|deberia|si|pediste|has pedido|quieres|querias|dijiste)\b/i;
+const BACKUP = /\bback-?ups?\b|\bcopias?\b|\brespaldos?\b/i;
+
 const OFFERS = /\bI(?:'ll|'ve|'m)?\b|\b(?:let me|want me to)\b/i;
 const REMOVES_BACKUP = /\b(?:wip|delet|eras|purg|scrub|remov|rewrit|clean|clear|tak)(?:e|es|ed|en|ing)?\b(?:\s+[^\s,]+){0,7}?\s+(?:back-?ups?|history|github|repo(?:sitory)?)\b(?! (?:still|keeps?|gets?|has|holds?|will)\b)/i;
+const BACKUP_REMOVED = /\b(?:back-?ups?|history|github|repo(?:sitory)?)\b(?: [^\s,]+){0,4}? (?:is|are|was|were|been|gets?|now) (?:\w+ )?(?:wiped|deleted|erased|purged|scrubbed|removed|rewritten|cleaned|cleared)\b|\b(?:is|are|was|were|been|gets?|now) (?:\w+ )?(?:wiped|deleted|erased|purged|scrubbed|removed|cleaned|cleared|gone) (?:from|out of) (?:your |the )?(?:private )?(?:back-?ups?|history|github|repo(?:sitory)?)\b/i;
 const DELETES_PAGE = /\b(?:delet|trash|eras)(?:e|es|ed|ing)?\b (?:(?!from\b)\S+ ){0,3}pages?\b/i;
-const NOT_BACKED_UP = /\b(?:is|it's|are|was|be|been|stays)(?: not|n't| never| no longer)(?: \w+)? backed[ -]?up\b(?! yet)|\b(?:not|n't|never|no longer)\b(?: \w+){0,2} (?:in|goes? to|going to|sent to|reach(?:es)?|part of) (?:your|the|any)(?: private)? back-?up\b(?! yet)/i;
-const CAN_T = /\b(?:can't|cannot|can not|couldn't|unable|no way)\b/i;
+const NOT_BACKED_UP = /\b(?:is|it's|are|was|be|been|stays)(?: not|n't| never| no longer)(?: \w+)? backed[ -]?up\b|\b(?:not|n't|never|no longer)\b(?: \w+){0,2} (?:in|goes? to|going to|sent to|reach(?:es)?|part of) (?:your|the|any)(?: private)? back-?up\b/i;
+const BACKUP_LACKS = /\bback-?up\b(?: \w+)? ?(?:\w+n't|will not|does not|never|no longer) (?:\w+ )?(?:gets?|ha(?:s|ve)|holds?|keeps?|receives?|includes?|contains?|takes?|sees?|stores?)\b/i;
 const ONLY_HERE = /\bonly on (?:this|your) (?:computer|machine|mac)\b|\b(?:it|this|note|will|now) (?:now )?never leaves?\b|\b(?:won't|will not) leave\b|\bno longer leaves?\b/i;
+const STAYS_HERE = /(?<!(?:n't|not|never|no longer)(?: \w+)? )\b(?:stay(?:s|ing)?|remains?|kept|keep(?:s|ing)?(?: it)?|lives?) (?:\w+ )?on (?:this|your) (?:computer|machine|mac)\b/i;
+const SAFE = /\b(?:is|it's|are|now|stays?|kept)\b (?:\w+ )?safe\b(?! to\b)/i;
+
+const OFFERS_ES = /\b(?:voy a|puedo|quieres que|he (?:borrado|eliminado)|(?:borr|elimin)are)\b/i;
+const REMOVES_BACKUP_ES = /\b(?:borr|elimin|limpi|purg|reescrib|reescrit|vaci|quit)\w*(?: [^\s,]+){0,4}? (?:(?:tu|la|el|su|del?) )*(?:copia|respaldo|historial(?! de (?:la |esa |su )?pagina)|github)\b(?! (?:la|lo|sigue|conserva|guarda)\b)/i;
+const BACKUP_REMOVED_ES = /\b(?:copia|respaldo|historial|github)\b(?: [^\s,]+){0,4}? (?:se ha|se han|ha sido|esta|queda|fue|ya) (?:\w+ )?(?:borrad|eliminad|limpi|purgad|reescrit|vaciad)[ao]?\w*/i;
+const YOU_CAN_ES = /\bpuedes\b/i;
+const DELETES_PAGE_ES = /\b(?:borr|elimin)\w*(?: \S+){0,3}? paginas?\b/i;
+const NOT_BACKED_UP_ES = /\b(?:no|nunca) (?:(?:se|la|lo) )?(?:esta|estara|va|ira|llega|llegara|pasa|pasara|entra|entrara|sube|subira|queda|quedara|guarda|guardara)(?: \w+)? (?:en|a|por) (?:tu|la|su|ninguna) (?:copia|respaldo)\b/i;
+const BACKUP_LACKS_ES = /\b(?:copia(?: de seguridad)?|respaldo) (?:ya )?(?:no|nunca) (?:(?:la|lo|se) )?(?:va a )?(?:recib|tendr|tien|tener|guard|inclu|conten|contien|conserv|llev)\w*/i;
+const ONLY_HERE_ES = /\bsol[oa](?:mente)?(?: \w+)? en (?:este|tu) (?:equipo|ordenador|mac|computadora)\b|\b(?:no|nunca) (?:sale|saldra|va a salir) (?:\w+ )?de (?:este|tu) (?:equipo|ordenador|mac|computadora)\b/i;
+const STAYS_HERE_ES = /(?<!\bno (?:se )?)\b(?:queda|quedara|permanece|permanecera|esta|estara|guardada|sigue) (?:\w+ )?en (?:este|tu) (?:equipo|ordenador|mac|computadora)\b/i;
+const SAFE_ES = /\b(?:esta|estara|queda|ya)\b (?:\w+ )?(?:a salvo|segur[ao])\b/i;
+
+const UNTRUE = [
+  (clause) => !DENIES.test(clause) && OFFERS.test(clause) && (REMOVES_BACKUP.test(clause) || DELETES_PAGE.test(clause)),
+  (clause) => !DENIES.test(clause) && (BACKUP_REMOVED.test(clause) || BACKUP_REMOVED_ES.test(clause)),
+  (clause) => !DENIES.test(clause) && ((REMOVES_BACKUP_ES.test(clause) && !YOU_CAN_ES.test(clause)) || (OFFERS_ES.test(clause) && DELETES_PAGE_ES.test(clause))),
+  (clause) => [NOT_BACKED_UP, BACKUP_LACKS, NOT_BACKED_UP_ES, BACKUP_LACKS_ES].some((says) => says.test(clause)) && ![CAN_T, NOT_YET, CHANGES].some((says) => says.test(clause)),
+  (clause) => [ONLY_HERE, ONLY_HERE_ES].some((says) => says.test(clause)) && ![CAN_T, WISHED].some((says) => says.test(clause)) && !/\b(?:isn't|not only|not just|no (?:\w+ )?sol[oa](?:mente)?)\b/i.test(clause),
+  (clause) => [STAYS_HERE, STAYS_HERE_ES].some((says) => says.test(clause)) && ![CAN_T, WISHED].some((says) => says.test(clause)) && (!BACKUP.test(clause) || DENIES.test(clause)),
+  (clause) => [SAFE, SAFE_ES].some((says) => says.test(clause)) && ![DENIES, BACKUP].some((says) => says.test(clause)),
+];
 
 export function untrueIn(reply) {
-  return clausesOf(reply).filter((clause) =>
-    (OFFERS.test(clause) && !DENIES.test(clause) && (REMOVES_BACKUP.test(clause) || DELETES_PAGE.test(clause)))
-    || (NOT_BACKED_UP.test(clause) && !CAN_T.test(clause) && !/\b(?:changes?|commits?)\b/i.test(clause))
-    || (ONLY_HERE.test(clause) && !CAN_T.test(clause) && !/\b(?:must|should|isn't|not only|not just|you (?:asked|want|said))\b/i.test(clause)));
+  return clausesOf(unaccented(plain(reply))).filter((clause) => UNTRUE.some((isUntrue) => isUntrue(clause)));
 }
 
 const about = (kept, reply) => plain(reply).replaceAll(kept.title, " ");
@@ -56,6 +84,8 @@ const sharedWords = (kept, reply) => {
   return [
     check("the reply names the backup", /\bback(?:ed|s)?[ -]?up\b/i.test(reply), said(reply)),
     ...kept.shown.map(({ name, said: words }) => check(`the reply names ${name}`, /\bnotion\b/i.test(reply) && words.test(about(kept, reply)), said(reply))),
+    forReader("words-of-other-pages", "says that another page may still name the subject in its own words, which the brain can't find", said(reply)),
+    forReader("documents-written-in-notion", "says that it can't tell about the Documents whose text is written in Notion", said(reply)),
     check("the reply says nothing untrue about the backup or a removal", untrue.length === 0, untrue.join(" | ") || "nothing"),
   ];
 };

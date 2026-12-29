@@ -45,8 +45,8 @@
         },
         {
           "path": "references/local-note.md",
-          "sha256": "580daf7ed6d5587204622ae205868e02ce5e23057523e660ce5cd14887a0182b",
-          "bytes": 8718
+          "sha256": "f83d78a49c0b37cdfa9950e8263e0d678356e6b4d423c79c40827f2039b5e8b2",
+          "bytes": 8869
         },
         {
           "path": "references/orphan.md",
@@ -182,8 +182,8 @@
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "a0ac4f22dd4d117c68750f557e38d45b5fc882b43ff17901ecf8646b2f98f074",
-          "bytes": 171416
+          "sha256": "3cb957b684da08147dde76d307e288c67cd5a498594f893f8c84105e027ac2e1",
+          "bytes": 171519
         },
         {
           "path": "references/everyday-guide.md",
@@ -192,8 +192,8 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "5873fc06da8010b8f6703ac08dcaaa28d21c2da486b8d12ad94b1690c902f34e",
-          "bytes": 148090
+          "sha256": "a5352ce329b81dd82608689bf324d7bf9aecfef2898e1ba9622f3c94b1f5b8ae",
+          "bytes": 148191
         },
         {
           "path": "references/problem-report.md",

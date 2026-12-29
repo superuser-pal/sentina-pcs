@@ -8,15 +8,19 @@
 
 ## Where Notion shows it
 
-Look before you mark it, since the rebuilt views no longer name it. A decision or a question has no page of its own, and its title still reaches a Brief, a Decision log or a report.
+`brain sync shows <id> --json`, before you mark it. It writes nothing. A decision or a question has no page of its own, and its title still reaches a Brief, a Decision log, a Document or a report. Say what it gives, each page by its title:
 
-1. **Its own page:** `notion` in its frontmatter (not on a decision or a question: that page is archived). A question's `task` is its task in Notion.
-2. **The views that name it:** `git grep -l -e <its id> -e <its file name> -- projects areas archive reports`. A `brief.md` or `decision-log.md` is on its project's page, a file of `areas/briefs/` on its Area's, a report on its own. No `notion` in that project, Area or report: it isn't in Notion.
-3. **What those pages hold now:** `brain sync render --ids <their ids, and the note's own projects and area> --preview --json`. It writes nothing.
-   - Not in `items`, or there with no `body` and no `sections`: the page holds today's view. It shows the note when the view names it.
-   - Anything else, `skipped` and `errors` included: the program can't tell. Say that the page **may still show** the note.
+| It gives | Say |
+|---|---|
+| `own` | its own page; `type` `task`: its task |
+| `pages`, `shows` | that page shows it |
+| `pages`, `may_show` | that page **may still show** it. With `local` true the page stays until the user deletes it |
+| `pages`, `cant_tell` | you **can't tell**: they write that Document's text in Notion |
+| `not_compared`, above zero | in one line, how many pages you can't tell about: with something not published yet, written in Notion, Factory overviews |
 
-Name the pages by title: "the Decision log of Office move". Nothing found: "I found no page in Notion that shows it", never "it isn't in Notion".
+- A project's page is its Brief and Decision log, an Area's its brief: "the Decision log of Office move". A `title` of `null`: name the page by its `type`.
+- Both lists empty: "I found no page in Notion that shows it", never "it isn't in Notion".
+- **Every time,** in both replies below: "Another page can still name its subject in its own words, and I can't find those."
 
 ## What to call the backup
 
@@ -30,17 +34,18 @@ Name the pages by title: "the Decision log of Office move". Nothing found: "I fo
 4. **It is a source:** its transcript or meeting, its other versions, its attachments and a Document kept whole from it follow it. The notes drawn from it don't: name them and ask once whether they stay off Notion too.
 5. `brain views`, so the Briefs, Decision logs and Areas are written without it.
 6. `brain lint`, then commit the note and what those commands changed: `local: keep a note off Notion`. Push per `settings.push`.
-7. **A page of another note shows it, or may:** publish, so that the page loses it. As SKILL.md, "Finish", says of publishing: `settings.publish` `auto`, do it now; `ask`, ask once, in the message below. No page shows it: publish nothing for this.
+7. **`pages` has one, `local` false:** publish, so that the page loses it. As SKILL.md, "Finish", says of publishing: `settings.publish` `auto`, do it now; `ask`, ask once, in the message below. None: publish nothing for this. A `cant_tell` page keeps what the user wrote there: say so.
 8. **Tell the user,** all three limits every time, in plain words:
    - **The backup:** "It still goes to your backup, as every note does", with the name found above. With none: "Your brain has no backup yet. Once it has one, this note goes there too." Never say that a note is only on this computer.
    - **Notion:** each page that shows it. Another note's page: "keeps it until the next publish", or, once published, "no longer shows it; its page history in Notion still does". Its own page: "That page stays there, as it is, until you delete it yourself." Never remove, archive or empty a page.
-   - **Other notes:** "Another note can still name its subject in its own words, and that note is still shared. Tell me if one should stay off too."
+   - **Other pages:** "Another page can still name its subject in its own words, and I can't find those. Tell me if one should stay off too."
 
 ```
 Done: "Close the Lisbon office" stays off Notion, Claude Desktop and your context packs from now on.
 It still goes to your backup, as every note does.
 In Notion, the Decision log of Office move and the brief of Operations show it, and keep it until the next publish. Shall I publish now?
-Another note can still name its subject in its own words, and that note is still shared. Tell me if one should stay off too.
+I can't tell about 3 Documents whose text you write in Notion.
+Another page can still name its subject in its own words, and I can't find those. Tell me if one should stay off too.
 ```
 
 A meeting or a source also has a page of its own: "It has its own page in Notion. That page stays there, as it is, until you delete it yourself."
@@ -69,6 +74,8 @@ The brain can't promise that: the backup takes the whole brain and keeps every e
    - in Notion, the Decision log of Office move and the brief of Operations, which show it
    - this chat, which went to the company behind me
    The note "Lisbon team" was drawn from it, and has copies of its own.
+   I can't tell about 3 Documents whose text you write in Notion.
+   Another page can still name its subject in its own words, and I can't find those.
    Shall I keep it off Notion, Claude Desktop and your context packs from now on? Those pages lose it at the next publish, and your backup still gets it. Or leave it as it is? I have changed nothing yet.
    ```
 

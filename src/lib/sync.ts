@@ -53,7 +53,7 @@ export const DATABASES: readonly string[] = snapshotDatabases();
 const CREATABLE = new Set(["domains", "areas", "goals", "projects", "people", "orgs"]);
 const TYPE_FOR_DATABASE: Record<string, string> = { domains: "domain", areas: "area", goals: "goal", projects: "project", people: "person", orgs: "org", documents: "reference" };
 const DATABASE_FOR_TYPE: Record<string, string> = { domain: "domains", area: "areas", goal: "goals", project: "projects", person: "people", org: "orgs", reference: "documents", source: "inbox", meeting: "meetings" };
-const PUBLISHED_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "reference", "source", "meeting"]);
+export const PUBLISHED_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "reference", "source", "meeting"]);
 const RETIRED_DATABASES = new Set(["review", "decisions", "questions"]);
 const NO_DATABASE_TYPES = new Set(["decision", "question"]);
 
@@ -1708,7 +1708,7 @@ function recordQuestionTask(workspace: Workspace, entry: Record<string, unknown>
   return { id, result: "recorded", changed: workspace.changedSince(checkpoint) };
 }
 
-const BODY_YOURS: ReadonlySet<string> = new Set(["promoted", "session"]);
+export const BODY_YOURS: ReadonlySet<string> = new Set(["promoted", "session"]);
 
 function bodyWithoutReadBack(published: unknown): boolean {
   return isRecord(published) && Object.hasOwn(published, "@git_body") && !Object.hasOwn(published, "@notion_body");

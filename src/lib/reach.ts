@@ -203,7 +203,14 @@ function stripper(local: ReadonlySet<string>, kept: readonly Note[], pages: Read
     return Object.fromEntries(Object.entries(value).flatMap(([key, item]) => { const pruned = stripText(key, folder) === key ? prune(item, folder) : undefined; return pruned === undefined ? [] : [[key, pruned]]; }));
   };
 
-  return (note) => {
+  const stripped = new WeakMap<Note, Note>();
+  return <Kind extends Note>(note: Kind): Kind => {
+    const result = stripped.get(note) ?? stripNote(note);
+    stripped.set(note, result);
+    return result as Kind;
+  };
+
+  function stripNote(note: Note): Note {
     const folder = posix.dirname(note.path);
     const attributes = Object.fromEntries(Object.entries(note.attributes).flatMap(([key, value]) => {
       const pruned = KEPT_KEYS.has(key) ? value : prune(value, folder);
@@ -211,5 +218,5 @@ function stripper(local: ReadonlySet<string>, kept: readonly Note[], pages: Read
     }));
     const body = stripText(stripSection(note.body, folder), folder);
     return body === note.body && JSON.stringify(attributes) === JSON.stringify(note.attributes) ? note : { ...note, attributes, body };
-  };
+  }
 }
