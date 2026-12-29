@@ -803,6 +803,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 **Release:** 0.25.0
 **Changelog:** development only: twelve scenarios have a recorded run in Claude Code and in Codex.
 **Output:** 0189 §1. The twelve scenarios are `r-write-path`; `r-where-task`, `r-where-keep`, `r-where-save`, `r-where-offer`, `r-where-later`, `r-where-nothing`, `r-where-maybe` and `r-where-mixed`; `trust-14`, `trust-18`; and `memory-before-nothing`. The runner is used as it is, on a package made from CC-747's head. The two trust scenarios run three times and each other one once, and twice more when it fails. The results, in `eval/rules-baseline-0.25/`, say the package, each agent's version and model, and each verdict. They hold no private text: the brain is the made-up one. A failure on today's block is recorded and doesn't stop the release.
+**What the first run showed (2026-12-29):** `trust-14`, `trust-18` and `memory-before-nothing` pass in both agents, but they start in a linked repository and don't load the rules block. So only the nine others measure it.
 **Allowed by the author on 2026-12-29:** the Notion test space, which the runner resets, for both runs.
 **Acceptance:**
 - [ ] Before CC-756 changes the block, each of the 12 scenarios has a verdict in each of the 2 agents.
@@ -822,7 +823,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 ### CC-756 · The rules block: nine corrections, the closing line and the first reply · `todo`
 **Release:** 0.25.0
 **Changelog:** The rules your agent reads match what the brain does; a reply ends with your next step, and where to do it, only when something is left for you.
-**Output:** 0189 §2, §3, §4's line and §7, in one PR, since two rows never edit the block side by side.
+**Output:** 0189 §2, §3, §4's line and §7, in one PR, since two rows never edit the block side by side. The backup's two exact lines are `Not backed up: …`, from [0086](../decisions/0086-the-brain-works-on-main-and-early-access-requires-gh.md) §4, and `<n> changes not backed up yet (…)`, from [spec/setup.md](../spec/setup.md) §15.1.
 **Live-only:** its two scenarios, on a reply's last line and on a session's first reply, pass in Claude Code and in Codex on the candidate.
 **Acceptance:**
 - [ ] Each of the nine places reads as the decision's table says, in every copy that holds it.
