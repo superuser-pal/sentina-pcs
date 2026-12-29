@@ -4,6 +4,7 @@ import { GLOBAL_OPTIONS } from "./args.ts";
 import type { Command, CommandContext } from "./command.ts";
 import { commandTable } from "./command-table.ts";
 import { BrainError, EXIT_CODES } from "./errors.ts";
+import { isRecord } from "./input.ts";
 import { OLD_PRODUCT, PRODUCT, repositoryAddress } from "./product-name.ts";
 import { waitingProposals } from "./proposals.ts";
 import { allLogLines } from "./runs.ts";
@@ -48,7 +49,7 @@ const LOG_OPS = new Set([
 const TEMPLATE_WORDS = [
   ...[PRODUCT, OLD_PRODUCT].flatMap((product) => [`${product} problem report`, `${product} setup report`]), "CLI", "skills", "ultimate-brain-skills", "agent", "Claude Code", "Codex", "platform", "Failed", "Brain",
   "notes", "proposals pending", "decisions waiting", "index stale", "views stale", "on its branch", "unreadable records", "Settings", "modules", "publish", "push",
-  "status line", "Schedule", "paused", "Runs", "missed", "Warnings", "Log", "none", "unpinned", "pinned", "yes", "no", "on", "off", "ask", "auto",
+  "status line", "never set", "Schedule", "paused", "Runs", "missed", "Warnings", "Log", "none", "unpinned", "pinned", "yes", "no", "on", "off", "ask", "auto",
   "complete", "waiting", "running", "not-run", "Notion credits", "meetings", "notion-ai", "tool", "paste", "files", "Time", "min", "first setup line to the last",
   "done", "failed once", "then done", "template", "examples removed", "custom agent", "personal instructions", "mentions", "pass", "fail", "buttons", "of",
   "first value", "passed on attempt", "unresolved after", "attempts", "not run", "skip", "Tasks off", "not offered", "first value unresolved", "not taken",
@@ -176,8 +177,8 @@ async function reportIn(context: CommandContext, status: StatusData, agent: stri
   const waiting = waitingProposals(await Workspace.open(context.brain!), undefined).counts.waiting;
   const keys = status.attention.warnings.map((warning) => warning.key);
   const settings = context.brain!.config.settings;
-  const statusLine = typeof settings === "object" && settings !== null && typeof (settings as Record<string, unknown>).status_line === "object"
-    && ((settings as Record<string, Record<string, unknown>>).status_line!.show === "on") ? "on" : "off";
+  const recorded = isRecord(settings) && isRecord(settings.status_line) ? settings.status_line.show : undefined;
+  const statusLine = recorded === "on" || recorded === "off" ? recorded : "never set";
   const skills = status.skills.name === null ? `skills ${status.skills.state}` : `skills ${status.skills.name} ${status.skills.version}`;
   const lines = [
     `${PRODUCT} problem report`,

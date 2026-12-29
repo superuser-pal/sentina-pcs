@@ -1,6 +1,6 @@
 ---
 name: brain-setup
-description: Take a new user from an empty brain to an answer they use, and go on where they stopped. Use at any first message in the brain ("hello" too) while `brain status` says setup isn't finished, and for "set up my brain", "continue setup", "where am I in setup?", "show my settings", "fix my backup", "save my changes", "show my brain's warnings", "I know" about one, "show my setup report", "set up my Notion token", "check the minutes prompt again", "check Notion Brain Assistant again", "should I pay for Notion AI?"; or "talk to me more simply", "talk to me in Spanish", "shorter answers", "go back to normal", "show my brain in the status line", "upgrade my brain", "change how catch-up works", "move my drop folder" («mueve la carpeta para mis archivos»), "check my skills". Covers the map of their work, Notion, the private copy, the first project, the settings, the backup and their own skills.
+description: Take a new user from an empty brain to an answer they use, and go on where they stopped. Use at any first message in the brain ("hello" too) while `brain status` says setup isn't done, and for "set up my brain", "continue setup", "where am I in setup?", "show my settings", "fix my backup", "save my changes", "show my brain's warnings", "I know" about one, "show my setup report", "set up my Notion token", "check the minutes prompt again", "check Notion Brain Assistant again", "should I pay for Notion AI?"; or "talk to me more simply", "talk to me in Spanish", "shorter answers", "go back to normal", "show my brain in the status line", "turn off the status line" («desactiva la línea de estado»), "upgrade my brain", "change how catch-up works", "move my drop folder" («mueve la carpeta para mis archivos»), "check my skills". Covers their map, Notion, first project, settings, backup and skills.
 ---
 
 # Set up my brain
@@ -111,7 +111,7 @@ Read the lines back with `brain log find setup --brain <brain> --json`. `LOG_UNR
 
 ## Asked outside the steps
 
-- **"Show my settings"**, or a change to one: [references/settings.md](references/settings.md). So are **"talk to me in Spanish"**, **"answer in English"**, **"talk to me more simply"**, **"shorter answers"**, **"go back to normal"**, **"change my drop folder"**, **"move my drop folder"** and **"show my brain in the status line"**.
+- **"Show my settings"**, or a change to one: [references/settings.md](references/settings.md). So are **"talk to me in Spanish"**, **"answer in English"**, **"talk to me more simply"**, **"shorter answers"**, **"go back to normal"**, **"change my drop folder"**, **"move my drop folder"**, **"show my brain in the status line"**, **"turn off the status line"** («desactiva la línea de estado») and, said of that line, **"remove it"** («quítala»).
 - **"Where am I in setup?":** "Coming back", without the greeting.
 - **"Fix my backup"**, **"save my changes"**, **"show my brain's warnings"**, **"I know"**, **"skip it"**: [references/backup.md](references/backup.md).
 - **"Check the minutes prompt again"**, **"check Notion Brain Assistant again"**, **"set up my Notion token":** [references/notion.md](references/notion.md), each under its own heading, whatever was recorded.
