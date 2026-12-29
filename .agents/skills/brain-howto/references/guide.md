@@ -956,7 +956,7 @@ On Windows, nobody has installed the extension by hand yet.
 
 From 0.21.0. Say "keep this one on my computer" about a note, such as a salary review, and your agent marks it. It then stays off Notion, out of Claude Desktop's answers and out of your context packs. Your agent still reads it when you ask in a session. Nobody sets this for you, and your agent never suggests it.
 
-**Three things it doesn't do,** and your agent says them each time:
+**Three limits,** and your agent says them each time:
 - **It still goes to your private backup,** like every note in your brain, and the backup keeps its earlier versions.
 - **A page already in Notion stays there until you delete it yourself.** The brain stops updating it, and never deletes or empties it. Your agent tells you when there is one.
 - **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Keep those here too if you want.

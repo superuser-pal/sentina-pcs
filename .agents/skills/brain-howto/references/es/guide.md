@@ -956,7 +956,7 @@ En Windows, nadie ha instalado todavía la extensión a mano.
 
 Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como una revisión de sueldos, y tu agente la marca. A partir de ahí no sale a Notion, ni a las respuestas de Claude Desktop, ni a tus paquetes de contexto. Tu agente sí la lee cuando preguntas en una sesión. Nadie lo activa por ti, y tu agente nunca lo sugiere.
 
-**Tres cosas que no hace,** y tu agente te las dice cada vez:
+**Tres límites,** y tu agente te los dice cada vez:
 - **Sigue yendo a tu copia de seguridad privada,** como todas las notas de tu cerebro, y la copia conserva sus versiones anteriores.
 - **Una página que ya está en Notion se queda ahí hasta que la borres tú.** El cerebro deja de actualizarla, y nunca la borra ni la vacía. Tu agente te avisa cuando hay una.
 - **Otra nota puede seguir nombrando el tema con sus propias palabras.** Si dejas aquí «Cerrar la oficina de Lisboa» y las notas de una reunión dicen «Lisboa cierra en mayo», esas notas de reunión se siguen compartiendo. Déjalas aquí también, si quieres.
