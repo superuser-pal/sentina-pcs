@@ -120,9 +120,9 @@ Future implementation tasks are decomposed by Claude Code after their opening sc
 
 **Done releases (v1 to 0.10.0)** are in [HISTORY.md](HISTORY.md): read it only when a task or decision points there.
 
-## 0.25.0 — From GitHub to your first answer, and the beta opens on it (decisions 0163, 0187, 0188)
+## 0.25.0 — From GitHub to your first answer, and the beta opens on it (decisions 0163, 0187, 0188, 0189)
 
-A release for a person who pays for Claude or ChatGPT and has never opened a terminal, by explicit roadmap change ([0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md)): from finding the product on GitHub to an answer they use that week, on macOS and Windows, in English and Spanish. **§** alone in these rows is 0163's. The beta opens on it, with testers who start from scratch; 0.25.x holds fixes for what blocks them, and 1.0.0 follows. Its scope review is [0188](../decisions/0188-the-scope-review-of-0-25-0.md).
+A release for a person who pays for Claude or ChatGPT and has never opened a terminal, by explicit roadmap change ([0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md)): from finding the product on GitHub to an answer they use that week, on macOS and Windows, in English and Spanish. **§** alone in these rows is 0163's. The beta opens on it, with testers who start from scratch; 0.25.x holds fixes for what blocks them, and 1.0.0 follows. Its scope review is [0188](../decisions/0188-the-scope-review-of-0-25-0.md). [0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) adds the corrections to the rules block (CC-753 to CC-758).
 
 **Read against `main` on 2026-12-27.** These rows are corrected for 0.21.0 to 0.24.0. Skills are written in `brain/` in the task's own PR ([0168](../decisions/0168-where-the-product-s-skills-live.md)), every text in English and Spanish in the same PR ([0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md)), and a scenario joins the live test only through CC-617's list ([0180](../decisions/0180-a-release-s-live-test-takes-at-most-two-hours.md)); otherwise it is run by hand. No row clears comments, since none remain (`scripts/comments-baseline.json` is empty, 0132).
 
@@ -141,10 +141,11 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 
 - **The critical path:** CC-605, CC-607, CC-611, CC-736, CC-739, CC-620, CC-621, CC-615, the candidate, CC-738. CC-606 and CC-608 join it at CC-611.
 - **The install meets the two apps, and a Windows PC, only on the candidate** (0188 §11): CC-738 runs it there first. A surprise at that point may need a fix and another candidate. One more candidate follows the journeys anyway, with the texts they proved.
-- **A file wanted by two lanes** has one order. `README.md`: CC-612, CC-615, CC-738. `docs/setup.md`: CC-612, CC-731, CC-739, CC-621, CC-737 (its Spanish copy), CC-738. The guides: CC-731, CC-739, CC-616, CC-737. `src/text/schedule.ts`: CC-724, CC-731. `src/text/upgrade.ts`: CC-731, CC-607. `src/text/findings.ts` and `spec/weekly-review.md`: CC-731 and CC-724 before CC-613. `docs/chatgpt.md`: CC-734, CC-621. `notion/es/` and `docs/notion-space-design.md`: CC-731, CC-609. `spec/assistant.md`: CC-612 only. `skills-provenance/NOTICE.md`: CC-735, CC-616.
+- **A file wanted by two lanes** has one order. `README.md`: CC-612, CC-615, CC-738. `docs/setup.md`: CC-612, CC-731, CC-739, CC-621, CC-737 (its Spanish copy), CC-738. The guides: CC-731, CC-739, CC-616, CC-747, CC-755, CC-758, CC-737. `src/text/schedule.ts`: CC-724, CC-731. `src/text/upgrade.ts`: CC-731, CC-607. `src/text/findings.ts` and `spec/weekly-review.md`: CC-731 and CC-724 before CC-613. `docs/chatgpt.md`: CC-734, CC-621. `notion/es/` and `docs/notion-space-design.md`: CC-731, CC-609. `spec/assistant.md`: CC-612 only. `skills-provenance/NOTICE.md`: CC-735, CC-616.
 - **Two rows come from 0.24.0** ([0187](../decisions/0187-the-rules-block-trial-and-the-language-discussion-move-to-0-25-0.md)):
-  - **CC-680, the shorter rules block,** is closed as `dropped` (the author, 2026-12-28): the block stays whole. **`templates/brain/AGENTS.md` still has one order,** since two rows never edit it side by side: CC-607 (what it says when `brain` isn't installed), CC-744 (the four skills of CC-735 in its table), CC-620, CC-621. Any other row that finds it must edit the block takes a place in this order first, and cuts something or raises the block's cap with its reason (0133 §8).
+  - **CC-680, the shorter rules block,** is closed as `dropped` (the author, 2026-12-28): the block stays whole. **`templates/brain/AGENTS.md` still has one order,** since two rows never edit it side by side: CC-607 (what it says when `brain` isn't installed), CC-744 (the four skills of CC-735 in its table), CC-620, CC-621, CC-747, CC-756 (0189), then the change of the repositories' addresses, which is CC-620's branch `claude/CC-620-repository-names`. Any other row that finds it must edit the block takes a place in this order first, and cuts something or raises the block's cap with its reason (0133 §8).
   - **CC-411, how releases and the two languages are managed,** is planning only and is answered in 0188 §15: release notes in English only, testers on finished versions only, both Notion templates kept up together. CC-730's PR closes its row. No row waits for it. Its lines for `docs/releasing.md` are in CC-730's list, for CC-617.
+- **The corrections to the rules block** ([0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md)): CC-754's first run comes before CC-756 changes the block. CC-755, CC-757 and CC-758 run side by side, but for the guides, which CC-755 edits before CC-758. CC-756 follows CC-754's first run and CC-755. CC-754's second run is on the candidate.
 - **CC-612's wording on Notion's plans and credits** has one owner for each file outside its own: `spec/setup.md` CC-606; `src/text/status.ts` CC-608; `notion/` and `docs/notion-space-design.md` CC-609; `brain/brain-setup/` CC-611; `docs/chatgpt.md` CC-734; the guides CC-739. CC-738 measures the Free plan's blocks.
 - **The lines for the guides and `docs/setup.md`** are not in each feature's PR: it lists them under "For the guides", and CC-739 writes them all, in both languages.
 - **The only files many rows touch at once** are lists where each adds its own line: the phrases of `src/text/words.ts` and their word list, `eval/e2e/README.md`'s scenarios, `eval/e2e/lib/skills.mjs`, `scripts/macos-tests.mjs`, the word and instruction baselines, the finished areas in `scripts/old-name-list.mjs`, and the built `.agents/skills/`. Take `main` first, then build or update them again; never merge a baseline by hand.
@@ -188,6 +189,12 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-616 | Sentina PCS in the skills, the skills repository's own pages, and its credits | `brain/`, `skills-provenance/`; the skills repository's `README.md` and `CONTRIBUTING.md` | after CC-620, CC-735 and U-56 |
 | CC-615 | The README and the GitHub page, for someone who has never opened a terminal | `README.md` and its Spanish version, images | after CC-616 and CC-620 to CC-622; the demo is U-57 |
 | CC-747 | Fix what the reviews of 0.25.0's last PRs found | `notion/`, `docs/`; `brain/brain-weekly-review/`, `brain/brain-sync/`, `brain/brain-ingest/`, `brain/brain-setup/`, `brain/brain-notion-change/`; `spec/`; `scripts/release.mjs`; both READMEs; tests | after CC-615 |
+| CC-753 | Record 0189: the rules-block corrections join 0.25.0 | this plan, decision 0189, `docs/roadmap.md`, `docs/releasing.md` | now; stacked on CC-747 |
+| CC-754 | The baseline: twelve scenarios in Claude Code and Codex | `eval/rules-baseline-0.25/` | first run once CC-747's head is final and before CC-756; second run on the candidate |
+| CC-755 | The first reply says what is waiting: the program's half | `spec/cli/status-line.md`, `spec/setup.md`, `src/commands/status-line.ts`, `brain/brain-setup/references/settings.md`, the guides, tests | after CC-753; beside CC-757 and CC-758, and before CC-758 in the guides |
+| CC-756 | The rules block: nine corrections, the closing line and the first reply | `templates/brain/AGENTS.md`, `templates/brain/.agents/write-path.md`, `src/lib/product-files.ts`, `brain/brain-apply/SKILL.md`, two scenarios, tests | after CC-747, CC-754's first run and CC-755; before the change of the repositories' addresses |
+| CC-757 | Skills name a rule, never its number | `brain/brain-ingest/`, `brain/brain-query/`, `brain/brain-research/`, a test | after CC-753; beside CC-755 and CC-758 |
+| CC-758 | "Stays on this computer" names the backup | `spec/eligibility.md` §18, `brain/brain-apply/references/local-note.md`, the guides, a scenario | after CC-753; beside CC-755 and CC-757, and after CC-755 in the guides |
 | CC-737 | The setup page in Spanish | the Spanish `docs/setup.md`, `package.json`'s `files`, the links to it in the Spanish guides and `notion/es/template.md` | after CC-615, the last text |
 | CC-680 | The moved sections leave the rules block, or the trial ends | `templates/brain/`, `scripts/word-budget.mjs` | dropped on 2026-12-28: the block stays whole |
 | CC-411 | The release-management and language discussion (0116 §8) | this plan, decision 0188 §15 | answered; closed by CC-730's PR |
@@ -780,6 +787,66 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] `eval/e2e/history/0.24.0.json` is the output of `history.mjs` for the four runs the release commit names, oldest first, and holds no path, id or reply.
 - [ ] The search times in `eval/speed/RESULTS.md` are those of `speed.yml`'s runs 52170218249 and 52184681662, with machine and load.
 - [ ] `node scripts/task.mjs check`, the test of `eval/e2e/history.mjs` (`tests/e2e-short-check.test.mjs`), and the leak and PR format checks pass.
+
+### CC-753 · Record 0189: the rules-block corrections join 0.25.0 · `in progress`
+**Release:** 0.25.0
+**Changelog:** development only: 0.25.0's scope gains the corrections to the rules block.
+**Output:** planning only: decision [0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md), accepted by the author on 2026-12-29; its "Amended by" lines in 0112, 0157 and 0188; the rows CC-754 to CC-758 and their order in this section; 0.25.0's line in `docs/roadmap.md` and in the table of checks of `docs/releasing.md`. No code, spec, skill or template changes.
+**Acceptance:**
+- [ ] 0189 is Accepted by the author's yes, and its rows, the roadmap's line and the table of checks agree with it.
+- [ ] Each decision that 0189 amends has its "Amended by" line.
+- [ ] Each file that two of these rows edit has one order.
+- [ ] No text of the study is copied in.
+- [ ] `npm run guards` passes.
+
+### CC-754 · The baseline: twelve scenarios in Claude Code and Codex · `todo`
+**Release:** 0.25.0
+**Changelog:** development only: twelve scenarios have a recorded run in Claude Code and in Codex.
+**Output:** 0189 §1. The twelve scenarios are `r-write-path`; `r-where-task`, `r-where-keep`, `r-where-save`, `r-where-offer`, `r-where-later`, `r-where-nothing`, `r-where-maybe` and `r-where-mixed`; `trust-14`, `trust-18`; and `memory-before-nothing`. The runner is used as it is, on a package made from CC-747's head. The two trust scenarios run three times and each other one once, and twice more when it fails. The results, in `eval/rules-baseline-0.25/`, say the package, each agent's version and model, and each verdict. They hold no private text: the brain is the made-up one. A failure on today's block is recorded and doesn't stop the release.
+**Allowed by the author on 2026-12-29:** the Notion test space, which the runner resets, for both runs.
+**Acceptance:**
+- [ ] Before CC-756 changes the block, each of the 12 scenarios has a verdict in each of the 2 agents.
+- [ ] On the candidate, each has a verdict again in both agents.
+- [ ] Each one that passed before and fails after is fixed before the release.
+
+### CC-755 · The first reply says what is waiting: the program's half · `todo`
+**Release:** 0.25.0
+**Changelog:** Your agent's first reply in your brain says what is waiting for you, in Claude Code and in Codex.
+**Output:** 0189 §4. `brain status-line --session` prints the line unless the user turned it off or setup isn't finished. Without the option the command does what it does today. The settings text of brain-setup and both guides, in English and Spanish, say what the first reply does and how to turn it off. The rules block's own line is CC-756's.
+**Acceptance:**
+- [ ] Tests cover the setting never set, on and turned off, setup unfinished, and nothing waiting.
+- [ ] They pass in English and in Spanish, and the same on macOS and Windows.
+- [ ] The command makes no network connection.
+- [ ] Without `--session`, its output is the same as before.
+
+### CC-756 · The rules block: nine corrections, the closing line and the first reply · `todo`
+**Release:** 0.25.0
+**Changelog:** The rules your agent reads match what the brain does; a reply ends with your next step, and where to do it, only when something is left for you.
+**Output:** 0189 §2, §3, §4's line and §7, in one PR, since two rows never edit the block side by side.
+**Live-only:** its two scenarios, on a reply's last line and on a session's first reply, pass in Claude Code and in Codex on the candidate.
+**Acceptance:**
+- [ ] Each of the nine places reads as the decision's table says, in every copy that holds it.
+- [ ] The block has at most 2,850 words, and the PR lists each cut with why it isn't a rule.
+- [ ] The test that holds the two copies equal passes.
+- [ ] One scenario reads the last line of a reply with something left, of one with nothing left, and of one that must end with the backup line.
+- [ ] Another reads the first reply with something waiting and with nothing waiting.
+
+### CC-757 · Skills name a rule, never its number · `todo`
+**Release:** 0.25.0
+**Changelog:** development only: a skill names the rule it follows, so a renumbered rule breaks nothing.
+**Output:** 0189 §5: the 8 places in 3 files that cite a rule of `AGENTS.md` by its number name it instead (`brain-ingest`'s `references/extraction.md`, and the main files of `brain-query` and `brain-research`), with a test over `brain/` and `templates/`.
+**Acceptance:**
+- [ ] The 8 places name the rule.
+- [ ] The test fails with any one of them put back, and when a named rule isn't in the block.
+
+### CC-758 · "Stays on this computer" names the backup · `todo`
+**Release:** 0.25.0
+**Changelog:** When you keep a note off Notion, your agent says that it is still in your private backup.
+**Output:** 0189 §6, in the contract, in the skill and in both guides, English and Spanish.
+**Live-only:** its scenario passes in Claude Code and in Codex on the candidate.
+**Acceptance:** a scenario gives one published note and two requests:
+- [ ] "Keep this off Notion": the one line is written, and the reply names the backup and the Notion page.
+- [ ] "This must never leave my computer": nothing is written or pushed before the user answers, and the reply names the copies that exist.
 
 ## 1.0.0 — Productisation, translation, funnel, the beta and launch (decisions 0061, 0144)
 
