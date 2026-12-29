@@ -5,7 +5,7 @@
 **Release:** 0.21.0
 **Amends:** [0077](0077-trust-repair-in-0-13-0.md) §1 (one more condition for evidence that leaves the computer; nothing in it is loosened); [0152](0152-the-local-server-s-contract-three-marks-names-pass-captures-wait-and-the-version-range.md) (what `read_note` answers for such a note)
 **Keeps:** [0003](0003-proposal-review-flow.md), [0055](0055-domains-capture-and-review.md), [0096](0096-one-place-to-decide.md), [0142](0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §8
-**Amended by:** [0189](0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) (2026-12-29; 0.25.0): §7: when it marks a note, the agent says every time that the note still goes to the private Git backup; when you say that something must never leave the computer, it says first that the brain can't promise that, and names the copies that exist
+**Amended by:** [0189](0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) (2026-12-29; 0.25.0): §5 and Consequences: when it marks a note, the agent says every time that the note still goes to the private Git backup; when you say that something must never leave the computer, it says first that the brain can't promise that, and names the copies that exist
 
 ## Context
 

@@ -3,8 +3,8 @@
 **Status:** Accepted (by the author's yes of 2026-12-29, to all its sections)
 **Date:** 2026-12-29
 **Release:** 0.25.0 (§1 to §7); after 1.0.0 (§8)
-**Amends:** [0112](0112-0-18-0-fourteen-features-and-espanol-in-0-19-0.md) §6 (a session's first reply says what is waiting, in both agents, without opting in; the line under Claude Code's prompt stays opt-in); [0188](0188-the-scope-review-of-0-25-0.md) §5 (Codex runs the sessions of §1; it still builds and reviews nothing) and §12 (these items join the release); [0157](0157-one-field-keeps-a-note-on-your-computer.md) §7 (what the agent says when it marks a note)
-**Keeps:** [0175](0175-the-rules-block-cap-is-2-850-words-until-the-split-trial.md) (the cap of 2,850 words); [0180](0180-a-release-s-live-test-takes-at-most-two-hours.md) (the live test, `core`, in Claude Code, at most two hours: §1's sessions aren't in it); [0188](0188-the-scope-review-of-0-25-0.md)'s amendment of 2026-12-28 (CC-680 is closed and the block stays whole); [0086](0086-the-brain-works-on-main-and-early-access-requires-gh.md) §4 (the backup lines); [0157](0157-one-field-keeps-a-note-on-your-computer.md)'s other rules
+**Amends:** [0112](0112-0-18-0-fourteen-features-and-espanol-in-0-19-0.md) §6 (a session's first reply says what is waiting, in both agents, without opting in; the line under Claude Code's prompt stays opt-in); [0188](0188-the-scope-review-of-0-25-0.md) §5 (Codex runs the sessions of §1; it still builds and reviews nothing) and §12 (these items join the release); [0157](0157-one-field-keeps-a-note-on-your-computer.md) §5 and its Consequences (what the agent says when it marks a note)
+**Keeps:** [0175](0175-the-rules-block-cap-is-2-850-words-until-the-split-trial.md) (the cap of 2,850 words); [0180](0180-a-release-s-live-test-takes-at-most-two-hours.md) (the live test, `core`, in Claude Code, at most two hours: §1's sessions aren't in it); [0188](0188-the-scope-review-of-0-25-0.md)'s amendment of 2026-12-28 (CC-680 is closed and the block stays whole); [0086](0086-the-brain-works-on-main-and-early-access-requires-gh.md) §4 (the words for a failed backup); [0157](0157-one-field-keeps-a-note-on-your-computer.md)'s other rules
 **Amended by:** —
 
 ## Context
@@ -25,7 +25,7 @@ The block and `.agents/write-path.md`, in the same words where both hold the rul
 | Exit 2 or 4 | fix it and retry | stop where the message or the skill says so, else fix it and retry |
 | Notion's structure | never edited directly in Notion | the product's own is changed in its repository; what the user adds is theirs ([0167](0167-your-own-changes-to-your-notion-space-and-a-list-before-you-share.md)) |
 | A new note | the user reviews it in Notion | the yes in the session reviews it, or they do in Notion ([0096](0096-one-place-to-decide.md)) |
-| The backup | how many commits are not pushed | the two exact lines of [0086](0086-the-brain-works-on-main-and-early-access-requires-gh.md) §4 |
+| The backup | how many commits are not pushed | the two exact lines: `Not backed up: …`, from [0086](0086-the-brain-works-on-main-and-early-access-requires-gh.md) §4, and `<n> changes not backed up yet (…)`, from [spec/setup.md](../spec/setup.md) §15.1 |
 | The product's files | the commit hook refuses any edit | written in the product's repository ([0168](0168-where-the-product-s-skills-live.md)); the hook refuses most edits, not all |
 | A smaller decision | a dated line in the project | a line in its meeting; a fact it changes is a proposal |
 | "Remember that I…" | a memory | a memory, shown and asked first; a rule for the brain goes to "My rules" |
