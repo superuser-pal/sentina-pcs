@@ -684,7 +684,7 @@ Tu agente sigue el **estilo de respuesta** que elijas: cuánto explica, qué lar
 
 Di «háblame más sencillo», «respuestas más cortas», «más detalle», «sin jerga», «ve al grano» o «vuelve a lo normal» para Estándar. El agente lo guarda en los ajustes de tu cerebro, dice en una línea qué cambió y responde así desde la siguiente respuesta. Las carpetas que enlazaste lo siguen la próxima vez que ejecutas `brain link` en ellas; un proyecto enlazado que está registrado en el cerebro también lo sigue en el próximo `brain upgrade`. Pídelo en una sesión en la carpeta de tu cerebro: una carpeta enlazada lee el cerebro, pero no lo cambia.
 
-El estilo afecta a lo que el agente te dice con sus propias palabras. Los reportes y resúmenes que produce un comando se muestran como son. Hay reglas que valen con cualquier estilo: nada de «¡Qué buena pregunta!» ni «Avísame si…», un error viene con su causa y su arreglo, y una respuesta que deja algo pendiente termina con la única acción que sigue.
+El estilo afecta a lo que el agente te dice con sus propias palabras. Los reportes y resúmenes que produce un comando se muestran como son. Hay reglas que valen con cualquier estilo: nada de «¡Qué buena pregunta!» ni «Avísame si…», un error viene con su causa y su arreglo, y una respuesta termina con el siguiente paso, uno solo, y dónde se da, solo cuando te queda algo por hacer, por ejemplo «Siguiente, en Notion: pon Harbor kickoff en Listo»; una respuesta normal no lleva esa línea.
 
 ---
 
@@ -956,11 +956,12 @@ En Windows, nadie ha instalado todavía la extensión a mano.
 
 Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como una revisión de sueldos, y tu agente la marca. A partir de ahí no sale a Notion, ni a las respuestas de Claude Desktop, ni a tus paquetes de contexto. Tu agente sí la lee cuando preguntas en una sesión. Nadie lo activa por ti, y tu agente nunca lo sugiere.
 
-**Dos cosas que no hace:**
-- **Una página que ya está en Notion se queda ahí hasta que la borres tú.** El cerebro deja de actualizarla, y nunca la borra ni la vacía. Tu agente te avisa cuando hay una.
-- **Otra nota puede seguir nombrando el tema con sus propias palabras.** Si dejas aquí «Cerrar la oficina de Lisboa» y las notas de una reunión dicen «Lisboa cierra en mayo», esas notas de reunión se siguen compartiendo. Déjalas aquí también, si quieres.
+**Tres límites,** y tu agente te los dice cada vez:
+- **Sigue yendo a tu copia de seguridad,** como todas las notas de tu cerebro, y la copia conserva sus versiones anteriores.
+- **Una página que ya está en Notion se queda ahí hasta que la borres tú.** El cerebro deja de actualizar la página propia de la nota, y nunca la borra ni la vacía. Un resumen, un Registro de decisiones o un reporte que nombra la nota la conserva hasta la próxima vez que se publique. Tu agente nombra esas páginas y después publica o te pregunta antes, según lo que elegiste en tus ajustes.
+- **Otra nota puede seguir nombrando el tema con sus propias palabras.** Si dejas aquí «Cerrar la oficina de Lisboa» y las notas de una reunión dicen «Lisboa cierra en mayo», esas notas de reunión se siguen compartiendo. Tu agente no puede encontrarlas, ni saber qué dice un Documento que escribes en Notion, y te lo dice. Déjalas aquí también, si quieres.
 
-Se sigue guardando en el repositorio privado de Git de tu cerebro, con tu copia de seguridad.
+**«Que esto nunca salga de mi equipo»** es otra petición, y tu cerebro no puede prometer eso. Antes de escribir algo o de hacer la copia de seguridad, tu agente te lo dice y nombra las copias que existen: tu copia de seguridad y su historial, las páginas de Notion que la muestran, las notas que salieron de ella, un paquete que la incluyó y el propio chat, que pasó por la empresa de tu agente. Después te pregunta qué quieres hacer. La página propia de la nota y un paquete que subiste los puedes borrar tú; la copia de seguridad conserva su historial. Tu cerebro no hace ninguna copia de un archivo que está fuera de su carpeta y de la carpeta para tus archivos, siempre que no se lo muestres a tu agente. Un servicio como iCloud u OneDrive sí puede copiar ese archivo.
 
 - **Lo que va con ella:** una reunión y su transcripción, las otras versiones de un documento y sus archivos adjuntos. Las notas que tu agente sacó de ella no van: te lo pregunta una vez.
 - **Los resúmenes y la revisión semanal** la dejan fuera. Un reporte que se apoya en ella no sale a Notion, y tu agente te ofrece uno sin ella.
@@ -1102,7 +1103,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Traer el correo que etiquetaste en Gmail | «empieza a traer mis correos con la etiqueta Para el cerebro» (una vez), y después «trae mi correo etiquetado» o «ponte al día»; «deja de traer Gmail» |
 | Traer una carpeta de Drive, un canal de Slack o de Teams, o un calendario de Google | «empieza a traer mi carpeta de Drive Para el cerebro» (una vez), y después «trae mi carpeta de Drive»; «trae mi canal de Slack», «trae mi canal de Teams», «trae mi calendario» |
 | Usar tu cerebro desde Claude Desktop | «activa Claude Desktop» (con la extensión ya instalada), «muestra mis capturas», «desactiva Claude Desktop» |
-| Que una nota no salga a Notion, a Claude Desktop ni a tus paquetes de contexto | «deja esta nota en mi equipo»; «vuelve a compartir esta nota» |
+| Que una nota no salga a Notion, a Claude Desktop ni a tus paquetes de contexto | «deja esta nota en mi equipo»; «vuelve a compartir esta nota». Tu copia de seguridad la sigue guardando |
 | Sacar de tu cerebro para siempre un correo, un archivo, un mensaje, un evento o una fila | «saca de mi cerebro el correo del presupuesto de Acme»; «saca de mi cerebro todo lo de Slack» |
 | Que el cerebro lea una base de datos tuya de Notion | «conecta mi base de datos Lista de lecturas» |
 | Procesar las capturas rápidas | «procesa mi bandeja de entrada» |
@@ -1184,7 +1185,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Se rechazó todo lo que venía de una aplicación | En la lista había algo de fuera de la carpeta, el canal o el calendario que nombraste | No se tomó nada. Vuelve a decir de dónde traerlo, u «olvida la regla de Slack» |
 | Se detuvo un guardado porque cambia una skill | Las skills son del producto, y una actualización te preguntaría por ese cambio | Consérvalo como tu propia versión o descártalo: tu agente pregunta |
 | Una ejecución programada no empezó por tu versión de una skill | No has dicho que pueda ejecutarse sin ti | «deja que mi brain-catch-up se ejecute solo» |
-| Una nota que dejaste en tu equipo sigue en Notion | Su página estaba ahí de antes: el cerebro nunca la borra | Borra tú la página en Notion |
+| Una nota que dejaste en tu equipo sigue en Notion | Su página estaba ahí de antes, y el cerebro nunca la borra; o un resumen la nombra hasta la próxima vez que se publique | Borra tú la página en Notion; para lo demás, «publica el cerebro» |
 | Pone que el título se oculta hasta que se limpie («title withheld: awaiting cleanup») junto a una nota | Excluiste algo que esa nota puede conservar todavía, o el cerebro no sabe de qué parte de tu entrada salió, así que no muestra el nombre | «qué tengo que decidir», y responde qué quitar |
 | ChatGPT o Claude usan datos antiguos | El paquete que subiste es una copia | Haz el paquete otra vez, borra allí el archivo anterior y sube el nuevo |
 | Una reunión que creaste para la semana que viene está en Próximas | Las reuniones futuras no entran en la cola de revisión | Nada; pasa a Reuniones → Por revisar después de su fecha |

@@ -1,6 +1,6 @@
 ---
 name: brain-apply
-description: Ask the user, in this chat, what the brain is waiting for them to decide, and apply their answers. Use when the user says "what needs my decision" («qué tengo que decidir»), "apply my decisions", "approve the launch change", "that change is mine", "keep this one on my computer", "don't put this in Notion", "share this note again", "take that email out of my brain", "forget everything from Slack", "more", or at the end of a catch-up. Lists the waiting proposals and asks them in rounds of at most five, most consequential first, with options and a recommended answer (changed facts and decisions, your edits to brain values made in Notion (one listed question), merges, answers to open questions, a tracked question whose task is finished, then each source's notes and additions as one question per source). Applies what the user says, then rebuilds and publishes.
+description: Ask the user, in this chat, what the brain is waiting for them to decide, and apply their answers. Use when the user says "what needs my decision" («qué tengo que decidir»), "apply my decisions", "approve the launch change", "that change is mine", "keep this one on my computer", "this must never leave my computer", "don't put this in Notion", "share this note again", "take that email out of my brain", "forget everything from Slack", "more", or at the end of a catch-up. Asks the waiting proposals in rounds of at most five, most consequential first, with options and a recommended answer (changed facts and decisions, your Notion edits to brain values, merges, answers to open questions, a tracked question whose task finished, then each source's notes and additions, one question each). Applies the answers, then rebuilds and publishes.
 ---
 
 # Decide in the session
@@ -155,7 +155,7 @@ An item with `action: trash` (an `orphan`): [references/orphan.md](references/or
 3. **A failed write** settles nothing and isn't retried in this run: the proposal stays `approved`, the next run carries it out, and the report names it under Needs you.
 4. **Settle:** `brain proposal settle --input` with `{ "settled": [ { "proposal": "<prp id>", "result": "applied" | "stale" } ] }`, then commit the `changed` paths (`apply: <n> Notion changes`).
 
-**"That change is mine"**, or a lint finding `unmatched-edit` or `agreed-state`: [references/edits-without-your-yes.md](references/edits-without-your-yes.md). **"Keep this one on my computer":** [references/local-note.md](references/local-note.md). **"Take that email out of my brain"**, or everything an app brought in: [references/forget.md](references/forget.md). **"Did it happen?"**, a dated expectation whose day has come: [references/expectation.md](references/expectation.md).
+**"That change is mine"**, or a lint finding `unmatched-edit` or `agreed-state`: [references/edits-without-your-yes.md](references/edits-without-your-yes.md). **"Keep this one on my computer"** or **"this must never leave my computer"**: [references/local-note.md](references/local-note.md). **"Take that email out of my brain"**, or everything an app brought in: [references/forget.md](references/forget.md). **"Did it happen?"**, a dated expectation whose day has come: [references/expectation.md](references/expectation.md).
 
 ## Don'ts
 

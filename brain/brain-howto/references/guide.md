@@ -684,7 +684,7 @@ Your agent follows a **response style** you choose: how much it explains, how lo
 
 Say "talk to me more simply", "shorter answers", "more detail", "skip the jargon", "get to the point", or "go back to normal" for Standard. The agent saves it in your brain's settings, says in one line what changed, and answers that way from its next reply. Folders you linked follow the next time you run `brain link` there; a linked project registered in the brain also follows at the next `brain upgrade`. Ask in a session in your brain folder: a linked folder reads the brain but doesn't change it.
 
-The style covers what the agent says to you in its own words. Reports and summaries a command produces are shown as they are. Some rules hold whatever the style: no "Great question!" or "Let me know if…", an error comes with its cause and its fix, and a reply that leaves something open ends with the one next action.
+The style covers what the agent says to you in its own words. Reports and summaries a command produces are shown as they are. Some rules hold whatever the style: no "Great question!" or "Let me know if…", an error comes with its cause and its fix, and only when something is left for you does a reply end with the one next step and its place, such as "Next, in Notion: set Harbor kickoff to Ready"; a plain answer gets no such line.
 
 ---
 
@@ -956,11 +956,12 @@ On Windows, nobody has installed the extension by hand yet.
 
 From 0.21.0. Say "keep this one on my computer" about a note, such as a salary review, and your agent marks it. It then stays off Notion, out of Claude Desktop's answers and out of your context packs. Your agent still reads it when you ask in a session. Nobody sets this for you, and your agent never suggests it.
 
-**Two things it doesn't do:**
-- **A page already in Notion stays there until you delete it yourself.** The brain stops updating it, and never deletes or empties it. Your agent tells you when there is one.
-- **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Keep those here too if you want.
+**Three limits,** and your agent says them each time:
+- **It still goes to your backup,** like every note in your brain, and the backup keeps its earlier versions.
+- **A page already in Notion stays there until you delete it yourself.** The brain stops updating the note's own page, and never deletes or empties it. A brief, a Decision log or a report that names the note keeps it until the next publish. Your agent names these pages, then publishes or asks you first, as you chose in your settings.
+- **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Your agent can't find those, nor tell what a Document you write in Notion says, and it tells you so. Keep those here too if you want.
 
-It is still saved in your brain's private Git repository, with your backup.
+**"This must never leave my computer"** is another request, and your brain can't promise it. Before it writes or backs up anything, your agent says so and names the copies that exist: your backup and its history, the pages in Notion that show it, the notes drawn from it, a pack that held it, and the chat itself, which went to the company behind your agent. Then it asks what you want. You can delete the note's own page and a pack you uploaded yourself; the backup keeps its history. Your brain makes no copy of a file outside its folder and your drop folder, as long as you don't show it to your agent. A service such as iCloud or OneDrive may still copy that file.
 
 - **What goes with it:** a meeting and its transcript, the other versions of a document and its attachments. The notes your agent drew from it don't: it asks you once.
 - **Briefs and the weekly review** leave it out. A report that rests on it stays off Notion, and your agent offers one without it.
@@ -1102,7 +1103,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Bring in mail you labelled in Gmail | "bring in my emails labelled For the brain" (once), then "pull my tagged mail" or "catch up"; "stop pulling Gmail" |
 | Bring in a Drive folder, a Slack or Teams channel, or a Google Calendar | "bring in my Drive folder For the brain" (once), then "pull my Drive folder"; "pull my Slack channel", "pull my Teams channel", "pull my calendar" |
 | Use your brain from Claude Desktop | "switch on Claude Desktop" (once the extension is in), "show my captures", "switch off Claude Desktop" |
-| Keep a note off Notion, Claude Desktop and your context packs | "keep this one on my computer"; "share this note again" |
+| Keep a note off Notion, Claude Desktop and your context packs | "keep this one on my computer"; "share this note again". Your backup still keeps it |
 | Take an email, a file, a message, an event or a row out of your brain for good | "take the Acme quote email out of my brain"; "take everything from Slack out of my brain" |
 | Let the brain read a Notion database of yours | "connect my Reading list database" |
 | Process quick captures | "process my inbox" |
@@ -1184,7 +1185,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | A whole pull from an app was refused | The list held something from outside the folder, channel or calendar you named | Nothing was taken. Name the place again, or "forget the Slack rule" |
 | A save was stopped because it changes a skill | Skills are the product's, and an upgrade would ask you about the edit | Keep it as your own version, or drop it: your agent asks |
 | A scheduled run didn't start because of your version of a skill | You haven't said it may run without you | "let my brain-catch-up run on schedule" |
-| A note you keep on your computer is still in Notion | Its page was there before: the brain never deletes it | Delete the page in Notion yourself |
+| A note you keep on your computer is still in Notion | Its page was there before, and the brain never deletes it; or a brief names it until the next publish | Delete the page in Notion yourself; for the rest, "publish the brain" |
 | "title withheld: awaiting cleanup" beside a note | You excluded something that note may still hold, or the brain can't tell which part of your input the note came from, so it doesn't show the name | "what needs my decision", then answer what to remove |
 | ChatGPT or Claude uses old facts | The pack you uploaded is a copy | Make the pack again, delete the old file there, upload the new one |
 | A meeting you created for next week sits in Upcoming | Future meetings stay out of the review queue | Nothing; it moves to Meetings → Review after its date |

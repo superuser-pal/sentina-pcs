@@ -43,6 +43,14 @@ export const spaceTexts = texts({
   task_payloads: "Task payloads rendered.\n",
   kept_until: (human: string, count: number) => `${human}${count} kept until each is in Notion.\n`,
   records: (count: number) => `${count} records\n`,
+  page_of_its_own: (page: string, task: boolean) => `${task ? "Its task in Notion" : "Its own page in Notion"}: ${page}\n`,
+  page_state: (title: string, state: "shows" | "may_show" | "cant_tell") => `${title}: ${{ shows: "shows it", may_show: "may still show it", cant_tell: "can't tell, its text is written in Notion" }[state]}\n`,
+  no_page_shows: "No page found in Notion that shows it.\n",
+  left_unread: (unpublished: number, written: number, factories: number) => [
+    unpublished === 0 ? "" : `Not compared: ${some(unpublished, "page", "pages")} with something not published yet.\n`,
+    written === 0 ? "" : `Not compared: ${some(written, "Document", "Documents")} whose text is written in Notion.\n`,
+    factories === 0 ? "" : `Not compared: ${some(factories, "Factory overview", "Factory overviews")}.\n`,
+  ].join(""),
 }, {
   tasks_off: "El módulo de Tareas está desactivado: brain modules on tasks",
   documents_off: "El módulo de Documentos está desactivado: brain modules on documents",
@@ -84,6 +92,14 @@ export const spaceTexts = texts({
   task_payloads: "Tareas preparadas.\n",
   kept_until: (human, count) => `${human}${some(count, "tarea guardada", "tareas guardadas")} hasta que cada una esté en Notion.\n`,
   records: (count) => `${some(count, "registro", "registros")}\n`,
+  page_of_its_own: (page, task) => `${task ? "Su tarea en Notion" : "Su propia página en Notion"}: ${page}\n`,
+  page_state: (title, state) => `${title}: ${{ shows: "la muestra", may_show: "puede que aún la muestre", cant_tell: "no se puede saber, su texto se escribe en Notion" }[state]}\n`,
+  no_page_shows: "No se encontró ninguna página en Notion que la muestre.\n",
+  left_unread: (unpublished, written, factories) => [
+    unpublished === 0 ? "" : `Sin comparar: ${some(unpublished, "página", "páginas")} con algo aún sin publicar.\n`,
+    written === 0 ? "" : `Sin comparar: ${some(written, "Documento", "Documentos")} cuyo texto se escribe en Notion.\n`,
+    factories === 0 ? "" : `Sin comparar: ${some(factories, "resumen de Fábrica", "resúmenes de Fábricas")}.\n`,
+  ].join(""),
 });
 
 export const sendsTexts = texts({

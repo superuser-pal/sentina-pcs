@@ -642,6 +642,8 @@ Where it runs: `npm test` (its `pretest`) and `npm run build` (so `prepack`) wit
 
 **The style check.** `node scripts/skills-style.mjs` applies the fork's `skills` check (§10.3 item 1) to `brain/` unchanged, with its messages, and runs in `pretest`. The leak check scans `brain/` and `skills-provenance/` like any tracked path; `scripts/leak-allow.txt` holds the fork's `brain/` entries.
 
+**A rule is cited by its name** (CC-757, [0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §5). A skill or a template that cites a trust rule of the brain's `AGENTS.md` writes the rule's bold lead, whole and without its final period: `AGENTS.md, Decision gate`, never `AGENTS.md rule 6`. `tests/rule-names.test.mjs` fails on a rule cited by its number in `brain/` or `templates/`, and on a name that the rules block doesn't have. A rule that gets a new lead changes in the skills that cite it, in the same PR. A numbered list of a file's own may be cited by number: its phrase is listed in that test.
+
 **The old checks go.** `scripts/vendor-skills.mjs`, `tests/skills-vendor.test.ts` and CI's `vendor-skills.mjs --check --online` steps are removed. The daily integration check keeps running (§11) until the owner retires it (§9.12; CC-668 and CC-671 did) and loses its `--release` gate; its `tested.commit` is set only while the package copy's `source.repository` is the fork's.
 
 ### 9.14 Four skills that follow a general one (CC-735, 0.25.0)
