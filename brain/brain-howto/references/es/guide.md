@@ -956,11 +956,12 @@ En Windows, nadie ha instalado todavía la extensión a mano.
 
 Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como una revisión de sueldos, y tu agente la marca. A partir de ahí no sale a Notion, ni a las respuestas de Claude Desktop, ni a tus paquetes de contexto. Tu agente sí la lee cuando preguntas en una sesión. Nadie lo activa por ti, y tu agente nunca lo sugiere.
 
-**Dos cosas que no hace:**
+**Tres cosas que no hace,** y tu agente te las dice cada vez:
+- **Sigue yendo a tu copia de seguridad privada,** como todas las notas de tu cerebro, y la copia conserva sus versiones anteriores.
 - **Una página que ya está en Notion se queda ahí hasta que la borres tú.** El cerebro deja de actualizarla, y nunca la borra ni la vacía. Tu agente te avisa cuando hay una.
 - **Otra nota puede seguir nombrando el tema con sus propias palabras.** Si dejas aquí «Cerrar la oficina de Lisboa» y las notas de una reunión dicen «Lisboa cierra en mayo», esas notas de reunión se siguen compartiendo. Déjalas aquí también, si quieres.
 
-Se sigue guardando en el repositorio privado de Git de tu cerebro, con tu copia de seguridad.
+**«Que esto nunca salga de mi equipo»** es otra petición, y tu cerebro no puede prometer eso. Antes de escribir algo o de hacer la copia de seguridad, tu agente te lo dice y nombra las copias que existen: tu copia de seguridad y su historial, una página en Notion, las notas que salieron de ella, un paquete que la incluyó y el propio chat, que pasó por la empresa de tu agente. Después te pregunta qué quieres hacer. La página y un paquete que subiste los puedes borrar tú; la copia de seguridad conserva su historial. Si no quieres que haya ninguna copia de algo, no se lo cuentes a tu agente: guárdalo en un archivo fuera de la carpeta de tu cerebro y de la carpeta para tus archivos.
 
 - **Lo que va con ella:** una reunión y su transcripción, las otras versiones de un documento y sus archivos adjuntos. Las notas que tu agente sacó de ella no van: te lo pregunta una vez.
 - **Los resúmenes y la revisión semanal** la dejan fuera. Un reporte que se apoya en ella no sale a Notion, y tu agente te ofrece uno sin ella.
@@ -1102,7 +1103,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Traer el correo que etiquetaste en Gmail | «empieza a traer mis correos con la etiqueta Para el cerebro» (una vez), y después «trae mi correo etiquetado» o «ponte al día»; «deja de traer Gmail» |
 | Traer una carpeta de Drive, un canal de Slack o de Teams, o un calendario de Google | «empieza a traer mi carpeta de Drive Para el cerebro» (una vez), y después «trae mi carpeta de Drive»; «trae mi canal de Slack», «trae mi canal de Teams», «trae mi calendario» |
 | Usar tu cerebro desde Claude Desktop | «activa Claude Desktop» (con la extensión ya instalada), «muestra mis capturas», «desactiva Claude Desktop» |
-| Que una nota no salga a Notion, a Claude Desktop ni a tus paquetes de contexto | «deja esta nota en mi equipo»; «vuelve a compartir esta nota» |
+| Que una nota no salga a Notion, a Claude Desktop ni a tus paquetes de contexto | «deja esta nota en mi equipo»; «vuelve a compartir esta nota». Tu copia de seguridad privada la sigue guardando |
 | Sacar de tu cerebro para siempre un correo, un archivo, un mensaje, un evento o una fila | «saca de mi cerebro el correo del presupuesto de Acme»; «saca de mi cerebro todo lo de Slack» |
 | Que el cerebro lea una base de datos tuya de Notion | «conecta mi base de datos Lista de lecturas» |
 | Procesar las capturas rápidas | «procesa mi bandeja de entrada» |

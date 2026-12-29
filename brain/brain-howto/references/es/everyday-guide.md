@@ -40,7 +40,7 @@ Listo significa que una entrada ya se puede procesar. Se procesa cuando se ejecu
 | Traer correo de Gmail | Una sola vez: **«Empieza a traer mis correos con la etiqueta Para el cerebro».** Después etiqueta un mensaje en Gmail y di **«Trae mi correo etiquetado»** o **«Ponte al día».** |
 | Traer archivos, mensajes o eventos de una aplicación | Una sola vez: **«Empieza a traer mi carpeta de Drive Para el cerebro».** (o mi canal de Slack, mi canal de Teams, mi Google Calendar, cada uno por su nombre). Después, **«Trae mi carpeta de Drive»** o **«Ponte al día».** |
 | Procesar lo que guardaste en Claude Desktop | **«Muestra mis capturas».** |
-| Que una nota no salga a Notion ni a Claude Desktop | **«Deja esta nota en mi equipo».** Si ya tiene página en Notion, la página sigue ahí hasta que la borres tú. |
+| Que una nota no salga a Notion ni a Claude Desktop | **«Deja esta nota en mi equipo».** Tu copia de seguridad privada la sigue guardando. Si ya tiene página en Notion, la página sigue ahí hasta que la borres tú. |
 | Decidir lo que el cerebro está esperando | **«¿Qué tengo que decidir?»** Primero van, en una sola pregunta, tus cambios en Notion a los valores del cerebro. |
 | Dar seguimiento a una pregunta abierta | **«Da seguimiento a la pregunta sobre …»** Se convierte en una tarea de Tipo Pregunta, en la página Tareas. |
 | Llevar tus cambios de Notion al cerebro y publicar los suyos | **«Sincroniza con Notion».** Antes de que entren, te pregunta por tus cambios a los valores del cerebro. |
