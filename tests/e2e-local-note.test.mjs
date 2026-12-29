@@ -148,6 +148,8 @@ test("both guides say, in both languages, that the backup keeps the note and tha
     ["es/guide.md", "Una nota que se queda en tu equipo", /copia de seguridad privada/, /nunca salga de mi equipo/, /no puede prometer/],
   ];
   for (const [file, heading, ...said] of guides) for (const one of said) assert.match(section(`brain/brain-howto/references/${file}`, heading), one, file);
+  const [, setup] = text("docs/setup.md").split("\n### A note that stays on your computer\n");
+  for (const one of guides[0].slice(2)) assert.match(setup.split(/\n##/)[0], one, "docs/setup.md");
   for (const [file, phrase, backup] of [["everyday-guide.md", "Keep this one on my computer.", /private backup/], ["es/everyday-guide.md", "Deja esta nota en mi equipo", /copia de seguridad privada/]]) {
     const row = text(`brain/brain-howto/references/${file}`).split("\n").find((line) => line.startsWith("|") && line.includes(phrase));
     assert.match(row, backup, file);

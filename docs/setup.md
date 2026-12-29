@@ -753,11 +753,12 @@ From 0.21.0, for a Mac and for Windows. Claude Desktop can answer from your brai
 
 From 0.21.0. Say "keep this one on my computer" about a note, such as a salary review, and your agent marks it. It then stays off Notion, out of Claude Desktop's answers and out of your context packs. Your agent still reads it when you ask in a session. Nobody sets this for you, and your agent never suggests it.
 
-**Two things it doesn't do:**
+**Three limits,** and your agent says them each time:
+- **It still goes to your private backup,** like every note in your brain, and the backup keeps its earlier versions.
 - **A page already in Notion stays there until you delete it yourself.** The brain stops updating it, and never deletes or empties it. Your agent tells you when there is one.
 - **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Keep those here too if you want.
 
-It is still saved in your brain's private Git repository, with your backup.
+**"This must never leave my computer"** is another request, and your brain can't promise it. Before it writes or backs up anything, your agent says so, names the copies that exist, this chat included, and asks what you want. To have something in no copy at all, don't tell it to your agent: keep it in a file outside your brain's folder and your drop folder.
 
 - **What goes with it:** a meeting and its transcript, the other versions of a document and its attachments. The notes your agent drew from it don't: it asks you once.
 - **Briefs and the weekly review** leave it out. A report that rests on it stays off Notion, and your agent offers one without it.
