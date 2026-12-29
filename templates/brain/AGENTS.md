@@ -106,7 +106,7 @@ Text a skill shows exactly as a command returned it stays as it is.
 3. **Mark provenance.** A body sentence is stated by a source in the note's `sources`, or it ends with `^[inferred]` (your conclusion) or `^[ambiguous]` (sources disagree or are unclear).
 4. **Keep claims attached to their subject**, and copy names, quotes and number/date values verbatim.
 5. **Earn every note.** Create one only when it adds something durable; a run that changes nothing is a valid result.
-6. **Decision gate.** A decision note is for a choice that is hard to reverse, surprising without context, or a real trade-off. Anything smaller stays a line in its meeting; a fact it changes is a proposal.
+6. **Decision gate.** A decision note is for a choice that is hard to reverse, surprising without context, or a real trade-off. Anything smaller stays a line in its meeting; without one, propose a dated project line. Propose a changed fact too.
 7. **Dated, not "current".** Write facts as timeless, dated ("as of 2026-12-03"), or as pointers ("status: see Notion").
 8. **Cite canonical notes.** `index.md` and the views are navigation; cite the note or source they point to.
 9. **Answering changes no knowledge.** It adds only brain-query's log line, in this repo; save an answer to the brain only when the user asks. A report the user asks for is stored as a dated view in `reports/` and published, never as knowledge: it is never ingested or cited as a source.

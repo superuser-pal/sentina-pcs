@@ -27,9 +27,11 @@ The block and `.agents/write-path.md`, in the same words where both hold the rul
 | A new note | the user reviews it in Notion | the yes in the session reviews it, or they do in Notion ([0096](0096-one-place-to-decide.md)) |
 | The backup | how many commits are not pushed | the two exact lines: `Not backed up: …`, from [0086](0086-the-brain-works-on-main-and-early-access-requires-gh.md) §4, and `<n> changes not backed up yet (…)`, from [spec/setup.md](../spec/setup.md) §15.1 |
 | The product's files | the commit hook refuses any edit | written in the product's repository ([0168](0168-where-the-product-s-skills-live.md)); the hook refuses most edits, not all |
-| A smaller decision | a dated line in the project | a line in its meeting; a fact it changes is a proposal |
+| A smaller decision | a dated line in the project | a line in its meeting; without a meeting, a dated line in its project, through a proposal; a fact it changes is a proposal |
 | "Remember that I…" | a memory | a memory, shown and asked first; a rule for the brain goes to "My rules" |
 | A scheduled run | applies only decisions given in a session | also a plain tick on a row set Ready and the clean-up left on ([0110](0110-the-weekly-row-scheduling-on-mac-and-windows-and-0-16-x-folded-into-0-17-0.md)). A tick with a note, or on a fact in a space not known to be theirs alone, waits ([0181](0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §9). Status and dates are copied in |
+
+**A smaller decision, the author's answer of 2026-12-29:** the row first said only "a line in its meeting", which gave no place to one made in a chat, an email or a document. It goes in its project as a dated line, through a proposal, even though the project's page in Notion doesn't show it.
 
 ### 3. A reply ends with the next step only when something is left
 The last line is the one next step and its place: "Next, in Notion: set Harbor kickoff to Ready." A plain answer gets no such line. A line that a skill or the program requires last, such as "Not backed up: …", stays last.
