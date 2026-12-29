@@ -684,7 +684,7 @@ Tu agente sigue el **estilo de respuesta** que elijas: cuánto explica, qué lar
 
 Di «háblame más sencillo», «respuestas más cortas», «más detalle», «sin jerga», «ve al grano» o «vuelve a lo normal» para Estándar. El agente lo guarda en los ajustes de tu cerebro, dice en una línea qué cambió y responde así desde la siguiente respuesta. Las carpetas que enlazaste lo siguen la próxima vez que ejecutas `brain link` en ellas; un proyecto enlazado que está registrado en el cerebro también lo sigue en el próximo `brain upgrade`. Pídelo en una sesión en la carpeta de tu cerebro: una carpeta enlazada lee el cerebro, pero no lo cambia.
 
-El estilo afecta a lo que el agente te dice con sus propias palabras. Los reportes y resúmenes que produce un comando se muestran como son. Hay reglas que valen con cualquier estilo: nada de «¡Qué buena pregunta!» ni «Avísame si…», un error viene con su causa y su arreglo, y una respuesta que deja algo pendiente termina con la única acción que sigue.
+El estilo afecta a lo que el agente te dice con sus propias palabras. Los reportes y resúmenes que produce un comando se muestran como son. Hay reglas que valen con cualquier estilo: nada de «¡Qué buena pregunta!» ni «Avísame si…», un error viene con su causa y su arreglo, y una respuesta termina con el siguiente paso, uno solo, y dónde se da, solo cuando te queda algo por hacer, por ejemplo «Siguiente, en Notion: pon Harbor kickoff en Listo»; una respuesta normal no lleva esa línea.
 
 ---
 
