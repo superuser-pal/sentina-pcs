@@ -172,6 +172,29 @@ test("a Document whose body is written in Notion can't be told, unless its title
   }
 });
 
+test("a draft Document that already has a page is found, its own or another's, whatever its origin", async (context) => {
+  const dir = await world(context);
+  for (const origin of ["promoted", "session"]) {
+    const draft = { origin, lifecycle: "draft", notion: page(52) };
+    await reference(dir, draft);
+    assert.deepEqual(states(await shows(dir)), { [REFERENCE]: "cant_tell" }, `${origin}, not published since`);
+    await publish(dir);
+    assert.deepEqual(states(await shows(dir)), { [REFERENCE]: "cant_tell" }, origin);
+    await reference(dir, draft, "Nothing here.\n");
+    await publish(dir);
+    const silent = await shows(dir);
+    assert.deepEqual([silent.pages, silent.not_compared.written_in_notion], [[], 1], `${origin}, that doesn't name it`);
+    await reference(dir, { ...draft, title: `Why ${RATE}` });
+    await publish(dir);
+    assert.deepEqual(states(await shows(dir)), { [REFERENCE]: "shows" }, `${origin}, by its title`);
+  }
+  await reference(dir, { origin: "promoted", promoted_from: RATE, lifecycle: "draft", notion: page(52) });
+  await publish(dir);
+  assert.deepEqual((await shows(dir)).own, [{ id: REFERENCE, type: "reference", page_id: page(52) }], "made from the note");
+  await reference(dir, { origin: "session", lifecycle: "draft" });
+  assert.deepEqual((await shows(dir)).pages, [], "a draft never published has no page");
+});
+
 test("a page of a part that is off, and a page of another local note, may still show it", async (context) => {
   const dir = await world(context);
   await reference(dir);

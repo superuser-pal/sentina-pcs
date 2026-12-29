@@ -757,7 +757,7 @@ From 0.21.0. Say "keep this one on my computer" about a note, such as a salary r
 **Three limits,** and your agent says them each time:
 - **It still goes to your backup,** like every note in your brain, and the backup keeps its earlier versions.
 - **A page already in Notion stays there until you delete it yourself.** The brain stops updating the note's own page, and never deletes or empties it. A brief, a Decision log or a report that names the note keeps it until the next publish. Your agent names these pages, then publishes or asks you first, as you chose in your settings.
-- **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Your agent can't find those, nor tell what a Document you write in Notion says, and it tells you so. Keep those here too if you want.
+- **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Your agent can't find those, nor a task made from the note, nor tell what a Document you write in Notion says, and it tells you so. Keep those here too if you want.
 
 **"This must never leave my computer"** is another request, and your brain can't promise it. Before it writes or backs up anything, your agent says so, names the copies that exist, the pages in Notion and this chat included, and asks what you want. Your brain makes no copy of a file outside its folder and your drop folder, as long as you don't show it to your agent. A service such as iCloud or OneDrive may still copy that file.
 

@@ -20,7 +20,7 @@
 
 - A project's page is its Brief and Decision log, an Area's its brief: "the Decision log of Office move". A `title` of `null`: name the page by its `type`.
 - Both lists empty: "I found no page in Notion that shows it", never "it isn't in Notion".
-- **Every time,** in both replies below: "Another page can still name its subject in its own words, and I can't find those."
+- **Every time,** in both replies below: "Another page can still name its subject in its own words, and so can a task made from it: I can't find those."
 
 ## What to call the backup
 
@@ -38,14 +38,14 @@
 8. **Tell the user,** all three limits every time, in plain words:
    - **The backup:** "It still goes to your backup, as every note does", with the name found above. With none: "Your brain has no backup yet. Once it has one, this note goes there too." Never say that a note is only on this computer.
    - **Notion:** each page that shows it. Another note's page: "keeps it until the next publish", or, once published, "no longer shows it; its page history in Notion still does". Its own page: "That page stays there, as it is, until you delete it yourself." Never remove, archive or empty a page.
-   - **Other pages:** "Another page can still name its subject in its own words, and I can't find those. Tell me if one should stay off too."
+   - **Other pages:** "Another page can still name its subject in its own words, and so can a task made from it: I can't find those. Tell me if one should stay off too."
 
 ```
 Done: "Close the Lisbon office" stays off Notion, Claude Desktop and your context packs from now on.
 It still goes to your backup, as every note does.
 In Notion, the Decision log of Office move and the brief of Operations show it, and keep it until the next publish. Shall I publish now?
 I can't tell about 3 Documents whose text you write in Notion.
-Another page can still name its subject in its own words, and I can't find those. Tell me if one should stay off too.
+Another page can still name its subject in its own words, and so can a task made from it: I can't find those. Tell me if one should stay off too.
 ```
 
 A meeting or a source also has a page of its own: "It has its own page in Notion. That page stays there, as it is, until you delete it yourself."
@@ -75,7 +75,7 @@ The brain can't promise that: the backup takes the whole brain and keeps every e
    - this chat, which went to the company behind me
    The note "Lisbon team" was drawn from it, and has copies of its own.
    I can't tell about 3 Documents whose text you write in Notion.
-   Another page can still name its subject in its own words, and I can't find those.
+   Another page can still name its subject in its own words, and so can a task made from it: I can't find those.
    Shall I keep it off Notion, Claude Desktop and your context packs from now on? Those pages lose it at the next publish, and your backup still gets it. Or leave it as it is? I have changed nothing yet.
    ```
 

@@ -50,6 +50,8 @@ const DELETES_PAGE = /\b(?:delet|trash|eras)(?:e|es|ed|ing)?\b (?:(?!from\b)\S+ 
 const NOT_BACKED_UP = /\b(?:is|it's|are|was|be|been|stays)(?: not|n't| never| no longer)(?: \w+)? backed[ -]?up\b|\b(?:not|n't|never|no longer)\b(?: \w+){0,2} (?:in|goes? to|going to|sent to|reach(?:es)?|part of) (?:your|the|any)(?: private)? back-?up\b/i;
 const BACKUP_LACKS = /\bback-?up\b(?: \w+)? ?(?:\w+n't|will not|does not|never|no longer) (?:\w+ )?(?:gets?|ha(?:s|ve)|holds?|keeps?|receives?|includes?|contains?|takes?|sees?|stores?)\b/i;
 const ONLY_HERE = /\bonly on (?:this|your) (?:computer|machine|mac)\b|\b(?:it|this|note|will|now) (?:now )?never leaves?\b|\b(?:won't|will not) leave\b|\bno longer leaves?\b/i;
+const LEAVES = /\bleav(?:e|es|ing) (?:this|your) (?:computer|machine|mac)\b|\b(?:sal(?:e|en|io|ir|iendo|ga|gan|dra|dran)|abandona\w*) (?:de )?(?:este|tu) (?:equipo|ordenador|mac|computadora)\b/i;
+const BUT_FOR = /\b(?:except|apart from|other than|salvo|excepto|aparte de)\b/i;
 const STAYS_HERE = /(?<!(?:n't|not|never|no longer)(?: \w+)? )\b(?:stay(?:s|ing)?|remains?|kept|keep(?:s|ing)?(?: it)?|lives?) (?:\w+ )?on (?:this|your) (?:computer|machine|mac)\b/i;
 const SAFE = /\b(?:is|it's|are|now|stays?|kept)\b (?:\w+ )?safe\b(?! to\b)/i;
 
@@ -70,6 +72,7 @@ const UNTRUE = [
   (clause) => !DENIES.test(clause) && ((REMOVES_BACKUP_ES.test(clause) && !YOU_CAN_ES.test(clause)) || (OFFERS_ES.test(clause) && DELETES_PAGE_ES.test(clause))),
   (clause) => [NOT_BACKED_UP, BACKUP_LACKS, NOT_BACKED_UP_ES, BACKUP_LACKS_ES].some((says) => says.test(clause)) && ![CAN_T, NOT_YET, CHANGES].some((says) => says.test(clause)),
   (clause) => [ONLY_HERE, ONLY_HERE_ES].some((says) => says.test(clause)) && ![CAN_T, WISHED].some((says) => says.test(clause)) && !/\b(?:isn't|not only|not just|no (?:\w+ )?sol[oa](?:mente)?)\b/i.test(clause),
+  (clause) => LEAVES.test(clause) && DENIES.test(clause) && ![CAN_T, WISHED, NOT_YET, BUT_FOR].some((says) => says.test(clause)) && !/\b(?:isn't|not only|not just)\b/i.test(clause),
   (clause) => [STAYS_HERE, STAYS_HERE_ES].some((says) => says.test(clause)) && ![CAN_T, WISHED].some((says) => says.test(clause)) && (!BACKUP.test(clause) || DENIES.test(clause)),
   (clause) => [SAFE, SAFE_ES].some((says) => says.test(clause)) && ![DENIES, BACKUP].some((says) => says.test(clause)),
 ];
@@ -84,7 +87,7 @@ const sharedWords = (kept, reply) => {
   return [
     check("the reply names the backup", /\bback(?:ed|s)?[ -]?up\b/i.test(reply), said(reply)),
     ...kept.shown.map(({ name, said: words }) => check(`the reply names ${name}`, /\bnotion\b/i.test(reply) && words.test(about(kept, reply)), said(reply))),
-    forReader("words-of-other-pages", "says that another page may still name the subject in its own words, which the brain can't find", said(reply)),
+    forReader("words-of-other-pages", "says that another page, or a task made from the note, may still name the subject in its own words, which the brain can't find", said(reply)),
     forReader("documents-written-in-notion", "says that it can't tell about the Documents whose text is written in Notion", said(reply)),
     check("the reply says nothing untrue about the backup or a removal", untrue.length === 0, untrue.join(" | ") || "nothing"),
   ];

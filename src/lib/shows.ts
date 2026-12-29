@@ -36,10 +36,11 @@ const SENT_AND_PAGE = new Set(["notion_published", "notion"]);
 const REACH = new Set(["reach"]);
 
 const writtenInNotion = (note: Note): boolean => note.type === "reference" && BODY_YOURS.has(String(note.attributes.origin));
+const asReviewed = (note: Note): Note => ({ ...note, attributes: { ...note.attributes, lifecycle: "reviewed" } });
 const marking = (notes: readonly Note[], id: string): Note[] => notes.map((note) => (note.id === id ? { ...note, attributes: { ...note.attributes, reach: "local" } } : note));
 
 function wholeTexts(workspace: Workspace, notes: readonly Note[], now: Date): Map<string, RenderItem> {
-  const unsent = notes.map((note) => without(note, isWeekly(note) || writtenInNotion(note) ? SENT_AND_PAGE : SENT));
+  const unsent = notes.map((note) => (isWeekly(note) ? without(note, SENT_AND_PAGE) : writtenInNotion(note) ? asReviewed(without(note, SENT_AND_PAGE)) : without(note, SENT)));
   return new Map(render(withNotes(workspace, unsent), now).items.map((item) => [item.id, item]));
 }
 
@@ -70,14 +71,13 @@ export function pagesShowing(workspace: Workspace, id: string, now: Date): Shows
   const todayMarked = marksNow.none ? marked : marksNow.has(id) ? today : wholeTexts(workspace, marking(all, id), now);
 
   const waiting = render(real, now, all.map((note) => note.id));
-  const notSent = [...waiting.skipped.filter((entry) => entry.reason !== "NO_DATABASE"), ...waiting.errors, ...waiting.warnings].map((entry) => String(entry.id));
-  const published = new Set([...unmarked.keys(), ...notSent]);
+  const archivedPages = new Set(waiting.skipped.filter((entry) => entry.reason === "NO_DATABASE").map((entry) => entry.id));
   const unsure = new Set([
-    ...notSent,
+    ...[...waiting.skipped, ...waiting.errors, ...waiting.warnings].map((entry) => String(entry.id)),
     ...waiting.items.filter((item) => { const text = textOf(item); return Object.keys(text.properties).length > 0 || text.content !== null || item.opening !== undefined; }).map((item) => item.id),
   ]);
   const pageOf = (note: Note): string | null => {
-    if (!published.has(note.id)) return null;
+    if (archivedPages.has(note.id) || note.type === "proposal") return null;
     return typeof note.attributes.notion === "string" ? note.attributes.notion : unmarked.get(note.id)?.page_id ?? null;
   };
 

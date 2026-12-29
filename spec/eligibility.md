@@ -355,7 +355,7 @@ A passage mark whose source is local is taken out whole.
 **18.8 What the agent says when it marks a note (0.25.0).** Each time, without being asked:
 1. **The backup.** The note still goes to the brain's backup, as every note does. It is called private only when the session found it private (`gh repo view --json isPrivate` is `true`, setup.md §19.4). When anyone can open it, the agent says so and offers to make it private. When that couldn't be checked, it is "your backup". With no backup set up, the agent says that there is none yet and that the note goes there once there is one. It never says that the note is only on this computer.
 2. **Notion.** Every page that shows the note, by name (§18.9): its own, and the pages of others. The pages of others keep its text until the next publish. When one of them shows it, or may, that publish is made or offered as `settings.publish` says, behind a current pull (cli.md §5.14.4): `auto` makes it, `ask` asks once. A publish that isn't made, or fails, is said: those pages keep the text until then. The note's own page, and a question's task, are never changed by it: they stay until the person deletes them (§18.4). No page is ever deleted.
-3. **Other pages.** Another note or page can name the same subject in its own words. The brain can't find those, and they are still shared (§18.6).
+3. **Other pages and tasks.** Another note or page can name the same subject in its own words, and so can a task made from the note. The brain can't find those, and they are still shared (§18.6).
 
 **18.9 Where Notion shows a note (0.25.0).** A decision, a question or a memory never has a page of its own (schema §4), and its title or text can still be on others' pages: a Brief, a Decision log, a Document, a report. `brain sync shows <id>` (cli.md §5.14.19) finds them, whatever kind of page `sync render` publishes, and writes nothing, so it runs before the mark and before any answer. The agent says what it gives, by title:
 1. **`own`:** the note's own page, and a question's task.
@@ -379,7 +379,7 @@ With nothing found it says "I found no page in Notion that shows it", never that
 | A context pack | a file in `packs/`, now or in its history, holds the note. Only the person knows whether it was uploaded |
 | This chat | always: what was typed or read in it went to the company behind the agent |
 
-- **It says what it can't find,** every time: another page may name the subject in its own words (§18.6).
+- **It says what it can't find,** every time: another page, or a task made from the note, may name the subject in its own words (§18.6).
 - **It asks one question, with what can be done.** For a note in the brain: keep it off Notion, the local server and the packs, with the backup as it is (§18.7), or leave it as it is. For something not in the brain yet: leave it out, or take it in with the mark, and the backup gets it.
 - **Outside the brain, it promises nothing.** The brain makes no copy of a file outside its folder and the drop folder. Another service may: iCloud or OneDrive can copy that folder too, and the agent says so.
 - **It offers no removal it can't make.** The agent never rewrites the backup's history, never deletes a Notion page (§18.4) and can't reach an uploaded pack. It says which copies the person can delete by hand: the note's own page and the pack. Turning the backup off is not offered: it would leave the whole brain with no copy.
