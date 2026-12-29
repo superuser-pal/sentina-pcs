@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 import { test } from "node:test";
 
+import { secureStoreTexts } from "../src/text/access.ts";
+import { attentionTexts, backupTexts } from "../src/text/status.ts";
 import * as words from "../src/text/words.ts";
 import { REPOSITORY_LINK } from "./area-name.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
@@ -11,11 +13,14 @@ import { brain, fixtureCopy } from "./helpers.ts";
 const root = join(import.meta.dirname, "..");
 const GUIDES = "brain/brain-howto/references";
 const FILES = ["everyday-guide.md", "guide.md"];
+const SETUP = { en: "docs/setup.md", es: "docs/es/setup.md" };
+const PAGES = [...FILES, "setup.md"];
 const read = async (path: string) => (await readFile(join(root, path), "utf8")).replace(/\r\n/g, "\n");
 const lines = async (file: string) => {
-  const [en, es] = await Promise.all([`${GUIDES}/${file}`, `${GUIDES}/es/${file}`].map(read)) as [string, string];
+  const [en, es] = await Promise.all((file === "setup.md" ? [SETUP.en, SETUP.es] : [`${GUIDES}/${file}`, `${GUIDES}/es/${file}`]).map(read)) as [string, string];
   return { en: en.split("\n"), es: es.split("\n") };
 };
+const setupPage = await lines("setup.md");
 
 const TEMPLATE_NAMES: Record<string, string> = {
   "First things first": "Primeros pasos",
@@ -52,11 +57,32 @@ const EXAMPLES: Record<string, string> = {
   "Dropped: Hiring (section 3)": "Descartado: Contratación (sección 3)",
   "Altered: depot count 9 → 11": "Modificado: número de almacenes 9 → 11",
   "Brain: weekly missed · 3 decisions waiting": "Cerebro: falta la revisión semanal · 3 decisiones te esperan",
+  "<n> changes not backed up yet (Back up after each run: remind me).": "<n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).",
+  'Not run: off-working-branch. The brain is not on its working branch; say "fix my backup" in a session in the brain.': "Not run: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.",
+  "Backup fixed: <n> changes backed up.": "Copia de seguridad arreglada: <n> cambios guardados en ella.",
+  "Backup checked: nothing to fix.": "Copia de seguridad revisada: no hay nada que arreglar.",
+  ...theProgramSays(),
 };
+
+function theProgramSays(): Record<string, string> {
+  const { en, es } = attentionTexts.all;
+  const before = (text: string) => text.split(/[:]? (?:[Ss]ay "|[Dd]i «)/)[0]!;
+  const said: Array<[string, string]> = [
+    [en.push_failed("<reason>"), es.push_failed("<motivo>")], [en.backup_unreadable, es.backup_unreadable], [en.no_backup, es.no_backup], [en.ahead(3), es.ahead(3)], [en.uncommitted(2), es.uncommitted(2)],
+  ];
+  const { reasons } = backupTexts.all.en;
+  const labels = secureStoreTexts.all;
+  return Object.fromEntries([
+    ...said.map((pair) => pair.map(before)),
+    ...Object.keys(reasons).map((key) => [reasons[key as keyof typeof reasons], backupTexts.all.es.reasons[key as keyof typeof reasons]]),
+    [labels.en.claudeLabel, labels.es.claudeLabel], [labels.en.notionLabel, labels.es.notionLabel],
+  ]);
+}
 
 const NOT_A_NAME: Record<string, string[]> = {
   "everyday-guide.md": ["Capture", "Ask"],
   "guide.md": ["Label", "On", "Standard", "Simple", "Custom", "Linked repos", "Connected work", "Archived"],
+  "setup.md": ["Meetings"],
 };
 
 async function names(): Promise<Map<string, Set<string>>> {
@@ -76,7 +102,12 @@ async function names(): Promise<Map<string, Set<string>>> {
 
 const spans = (line: string, pattern: RegExp) => [...line.matchAll(pattern)].map((match) => match[1]!);
 const bold = (line: string) => spans(line, /\*\*(.+?)\*\*/g);
-const code = (line: string) => spans(line, /`([^`]+)`/g);
+const code = (line: string) => [...line.matchAll(/(?<!`)(`{1,2})(?!`)(.+?)(?<!`)\1(?!`)/g)].map((match) => match[2]!);
+const wholeWord = (word: string) => new RegExp(`(?<!\\p{L})${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "gu");
+const asTheEnglishSaysIt = (line: string) => (["claudeLabel", "notionLabel"] as const)
+  .map((key) => ({ en: secureStoreTexts.all.en[key], es: secureStoreTexts.all.es[key] }))
+  .reduce((all, { en, es }) => all.replace(`\`${es}\` (o \`${en}\`, si lo guardaste cuando tu cerebro hablaba inglés)`, `\`${es}\``), line)
+  .replace("no reconoce `gh` (o ", "no reconoce (o ");
 const bare = (text: string) => text.replace(/[`:.,]+$/g, "").replace(/^`+/, "");
 const folded = (text: string) => text.toLowerCase().replace(/[¿?¡!.,]/g, "").trim();
 const shape = (line: string) => {
@@ -84,10 +115,17 @@ const shape = (line: string) => {
   return `${mark[1]!.length}${mark[2] ?? (line === "" ? "" : "text")}${line.startsWith("|") ? line.split("|").length : ""}`;
 };
 const slug = (heading: string) => heading.trim().toLowerCase().replace(/[^\p{L}\p{N} -]/gu, "").replace(/ /g, "-");
-const placeOf = (text: string[], link: string) => (link.startsWith("#") ? `line ${text.findIndex((line) => /^#+ /.test(line) && slug(line.replace(/^#+ /, "")) === link.slice(1)) + 1}` : link);
+const lineOf = (text: string[], anchor: string) => `line ${text.findIndex((line) => /^#+ /.test(line) && slug(line.replace(/^#+ /, "")) === anchor) + 1}`;
+const placeOf = (text: string[], link: string, folder: string) => {
+  if (link.startsWith("#")) return lineOf(text, link.slice(1));
+  const target = folder === "" || /^https?:/.test(link) ? link : posix.join(folder, link);
+  const setup = /\/docs\/(es\/)?setup\.md(?:#(.+))?$/.exec(target);
+  if (setup !== null) return `the setup page, ${setup[2] === undefined ? "whole" : lineOf(setupPage[setup[1] === undefined ? "en" : "es"], setup[2])}`;
+  return target.replace(/#readme$|\/blob\/main\/docs\/es\/README\.md$/, ", the README");
+};
 const located = (file: string, problems: string[]) => assert.deepEqual(problems, [], `${file}: English → Spanish`);
 
-for (const file of FILES) {
+for (const file of PAGES) {
   test(`${file} has the same headings, lists, tables and blocks in both languages, line by line`, async () => {
     const { en, es } = await lines(file);
     located(file, en.flatMap((line, i) => (shape(line) === shape(es[i] ?? "") ? [] : [`${i + 1}: ${line.slice(0, 60)} → ${(es[i] ?? "").slice(0, 60)}`])));
@@ -96,13 +134,14 @@ for (const file of FILES) {
 
   test(`${file} keeps every figure, link and piece of code in Spanish`, async () => {
     const { en, es } = await lines(file);
-    const kept = (line: string, text: string[]) => [...spans(line, /(\d+)/g), ...spans(line, /\]\(([^)]+)\)/g).map((link) => placeOf(text, link))].sort();
-    const said = (text: string) => Object.values({ ...words.SELECTION, ...words.MINUTES_PREFIXES, ...words.WEEKLY }).reduce((all, each) => all.replaceAll(each.en, each.es), EXAMPLES[text] ?? text);
+    const folder = (text: string[]) => (file === "setup.md" ? posix.dirname(text === en ? SETUP.en : SETUP.es) : "");
+    const kept = (line: string, text: string[]) => [...spans(line, /(\d+)/g), ...spans(line, /\]\(([^)]+)\)/g).map((link) => placeOf(text, link, folder(text)))].sort();
+    const said = (text: string) => Object.values({ ...words.SELECTION, ...words.MINUTES_PREFIXES, ...words.WEEKLY }).reduce((all, each) => all.replace(wholeWord(each.en), each.es), EXAMPLES[text] ?? text);
     located(file, en.flatMap((line, i) => {
       const other = es[i] ?? "";
-      const same = JSON.stringify(kept(line, en)) === JSON.stringify(kept(other, es)) && !kept(other, es).includes("line 0");
+      const same = JSON.stringify(kept(line, en)) === JSON.stringify(kept(other, es)) && !kept(other, es).some((each) => each.endsWith("line 0"));
       const plain = (text: string) => text.replace(/<[^>]*>/g, "<>").replace(/"[^"]*"|«[^»]*»/g, "<>");
-      const codes = JSON.stringify(code(line).map((text) => plain(said(text))).sort()) === JSON.stringify(code(other).map(plain).sort());
+      const codes = JSON.stringify(code(line).map((text) => plain(said(text))).sort()) === JSON.stringify(code(asTheEnglishSaysIt(other)).map(plain).sort());
       return same && codes ? [] : [`${i + 1}: ${[...kept(line, en), ...code(line)].join(" ")} → ${[...kept(other, es), ...code(other)].join(" ")}`];
     }));
   });
@@ -143,8 +182,8 @@ for (const file of FILES) {
 }
 
 test("each Spanish guide gives the button setting's English name once, where it first names the setting", async () => {
-  for (const file of FILES) {
-    const text = await read(`${GUIDES}/es/${file}`);
+  for (const file of PAGES) {
+    const text = (await lines(file)).es.join("\n");
     assert.equal(text.split("Send message to").length, 2, file);
     assert.equal(text.indexOf(SETTING_IN_ENGLISH), text.indexOf("**Enviar mensaje a**") + "**Enviar mensaje a**".length, file);
   }
@@ -178,8 +217,9 @@ test("the table of names in both languages is the manifest's", async () => {
   }
 });
 
-const SETUP_GUIDE = `${REPOSITORY_LINK}/blob/main/docs/setup.md`;
+const SETUP_GUIDE = { en: `${REPOSITORY_LINK}/blob/main/${SETUP.en}`, es: `${REPOSITORY_LINK}/blob/main/${SETUP.es}` };
 const GOING_BACK = "#going-back-to-an-earlier-version";
+const GOING_BACK_ES = "#volver-a-una-versión-anterior";
 
 test("the setup guide has the section on going back that both guides send you to, and it holds what the short version leaves out", async () => {
   const setup = await read("docs/setup.md");
@@ -195,7 +235,7 @@ test("the short way back tells everyone to save, and a brain that spoke Spanish 
     ["es/guide.md", "Di «guarda mis cambios», hablara lo que hablara tu cerebro.", "Si hablaba español", "en cada uno de tus otros equipos cuando el cambio haya llegado a él"],
   ] as const) {
     const text = (await read(`${GUIDES}/${file}`)).split("\n");
-    const at = text.findIndex((line) => line.includes(GOING_BACK));
+    const at = text.findIndex((line) => line.includes(file === "guide.md" ? GOING_BACK : GOING_BACK_ES));
     const [remove, step, undo] = text.slice(at + 1, at + 4) as [string, string, string];
     assert.ok(step.startsWith(`2. ${save} ${condition}, `), step);
     assert.ok(step.includes("`brain upgrade --brain .`") && step.includes(others), step);
@@ -266,7 +306,7 @@ test("both guides say how to change the language, that a space keeps its own, ho
   ] as const) {
     const part = section(text, title);
     for (const word of words) assert.ok(part.includes(word), word);
-    const steps = ["`brain config unset settings.language`", `](${SETUP_GUIDE}${GOING_BACK})`, "\n1. ", "\n2. ", "`brain upgrade --brain .`", "\n3. "].map((step) => part.indexOf(step));
+    const steps = ["`brain config unset settings.language`", text === en ? `](${SETUP_GUIDE.en}${GOING_BACK})` : `](${SETUP_GUIDE.es}${GOING_BACK_ES})`, "\n1. ", "\n2. ", "`brain upgrade --brain .`", "\n3. "].map((step) => part.indexOf(step));
     assert.ok(steps.every((at, i) => at >= 0 && (i === 0 || at > steps[i - 1]!)), steps.join(", "));
   }
   assert.match(en, /\*\*A tick is trusted, not proven\.\*\*/);
@@ -279,16 +319,18 @@ test("updating, uninstalling with npm and the extension's file each say what dif
     ["es/guide.md", "**Para actualizar,**", "`npm uninstall -g sentina-pcs`", "el archivo lleva el nombre antiguo del producto"],
   ] as const) {
     const line = async (text: string) => (await read(`${GUIDES}/${file}`)).split("\n").find((each) => each.includes(text)) ?? "";
-    for (const start of [update, uninstall]) assert.ok((await line(start)).includes("docs/setup.md#the-new-name)"), `${file}: ${start}`);
+    for (const start of [update, uninstall]) assert.ok((await line(start)).includes(file === "guide.md" ? "docs/setup.md#the-new-name)" : "docs/es/setup.md#el-nombre-nuevo)"), `${file}: ${start}`);
     assert.ok((await line("`sentina-pcs-<version>.mcpb`")).includes(extension), file);
   }
 });
 
-test("a link to the README or the setup guide says that page is in English until 0.25.0", async () => {
-  for (const [file, says] of [["guide.md", "in English"], ["es/guide.md", "en inglés"], ["everyday-guide.md", "in English"], ["es/everyday-guide.md", "en inglés"]] as const) {
-    const linked = (await read(`${GUIDES}/${file}`)).split("\n").filter((line) => /\]\([^)]*(#readme|README\.md|docs\/setup\.md)[^)]*\)/.test(line));
-    assert.equal(linked.length, file.endsWith("everyday-guide.md") ? 0 : 4, file);
-    for (const line of linked) assert.ok(line.includes(says) && line.includes("0.25.0"), line);
+test("a link to the README or the setup guide opens the page in the guide's language, and none says that page is only in English", async () => {
+  for (const [file, other, says] of [["guide.md", /docs\/es\//, /setup guide[^.]{0,20}\(in English/], ["es/guide.md", /#readme|docs\/setup\.md/, /guía de instalación[^.]{0,20}\(en inglés/]] as const) {
+    const text = await read(`${GUIDES}/${file}`);
+    const linked = [...text.matchAll(/\]\(([^)]*(?:#readme|README\.md|setup\.md)[^)]*)\)/g)].map((match) => match[1]!);
+    assert.equal(linked.length, 5, file);
+    for (const link of linked) assert.doesNotMatch(link, other, `${file}: ${link}`);
+    assert.doesNotMatch(text, says, file);
   }
 });
 

@@ -723,9 +723,9 @@ Without it, the weekly review comes in Spanish, and Notion Brain Assistant may n
 | Lifecycle: Draft, Reviewed, Disputed, Archived | Ciclo de vida: Borrador, Revisado, En duda, Archivado |
 | Project brief, Area brain brief, Decision log | Resumen del proyecto, Resumen del área, Registro de decisiones |
 
-**What is only in English:** the project's [README](https://github.com/superuser-pal/sentina-pcs#readme) and its [setup guide](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md), until 0.25.0; and the commands, their help and their technical errors, which your agent explains to you.
+**What is only in English:** the commands, their help and their technical errors, which your agent explains to you. The project's [README](https://github.com/superuser-pal/sentina-pcs#readme) and its [setup guide](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md) are in both languages from 0.25.0.
 
-**Going back to a version before 0.24.0.** Installing the older version isn't enough: it refuses your brain while your settings hold one it doesn't know. Before you install anything, follow [Going back to an earlier version](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#going-back-to-an-earlier-version) in the setup guide (in English until 0.25.0), or ask your agent to take you through it. In short:
+**Going back to a version before 0.24.0.** Installing the older version isn't enough: it refuses your brain while your settings hold one it doesn't know. Before you install anything, follow [Going back to an earlier version](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#going-back-to-an-earlier-version) in the setup guide, or ask your agent to take you through it. In short:
 1. With the version you have now, take out the settings the older one can't read. The page lists them for each version, however old.
 2. Say "save my changes", whatever your brain spoke. If it spoke Spanish, run `brain upgrade --brain .` in your brain's folder just before that, still with the version you have now, and again on each other computer once the change has reached it.
 3. Undo the upgrade's commit and install the older version. From then on, every ticked fact is applied without asking, even if others can edit your space.
@@ -1056,7 +1056,7 @@ Your agent knows how your work is organised from the start of every session. You
 
 ## Updating, and uninstalling
 
-**To update,** say "upgrade my brain". Your agent asks you once. Then it gets the newest version of the tools, which can take a few minutes, and brings your brain's rules and skills up to date. It doesn't change what your notes say. It is the same phrase however you installed it. If the app doesn't let your agent do it, it gives you one line to paste in a terminal. From a version before 0.25.0, use the lines in [The new name](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#the-new-name) in the setup guide (in English) instead, this one time.
+**To update,** say "upgrade my brain". Your agent asks you once. Then it gets the newest version of the tools, which can take a few minutes, and brings your brain's rules and skills up to date. It doesn't change what your notes say. It is the same phrase however you installed it. If the app doesn't let your agent do it, it gives you one line to paste in a terminal. From a version before 0.25.0, use the lines in [The new name](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#the-new-name) in the setup guide instead, this one time.
 
 **To uninstall,** in this order. Your brain's folder stays, with everything in it, unless you delete it yourself:
 1. If you had a schedule, run `brain schedule remove --here` in your brain's folder. It also deletes the saved sign-in.
@@ -1076,7 +1076,7 @@ On Windows, in PowerShell:
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Uninstall
 ```
 
-Installed with npm? Run `npm uninstall -g sentina-pcs` instead. If this computer still has a version from before 0.25.0, that line takes nothing out: run the first line in [The new name](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#the-new-name) in the setup guide (in English). Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
+Installed with npm? Run `npm uninstall -g sentina-pcs` instead. If this computer still has a version from before 0.25.0, that line takes nothing out: run the first line in [The new name](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#the-new-name) in the setup guide. Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
 
 5. Read what it says at the end. It names what is left outside its folder: a small folder of the GitHub tool, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
 6. Do you want to go on saving in the folder with Git? Delete the file `.git/hooks/pre-commit` in it, unless you wrote it yourself. It is the check that runs at each save, and without the tools it stops every one.

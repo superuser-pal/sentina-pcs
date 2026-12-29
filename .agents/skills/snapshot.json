@@ -182,7 +182,7 @@
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "32a4e3cb97247dee02137a307a957c771fa0b0a06486124a1b4a9c27ecb7cf01",
+          "sha256": "ed1e6f68392d92c11e6cd670351ac830a0ffdb4485e94688bc1dbf5198a49adf",
           "bytes": 171535
         },
         {
@@ -192,8 +192,8 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "0a8dd84f63c9a28ba187ce411ffd948c8e14c328cab9d388acfe74ef4e70f34f",
-          "bytes": 148198
+          "sha256": "3ac409f8c533fdfb95fb645fa5c31b635fe800f8715e005e291d3f05a5d0c900",
+          "bytes": 148162
         },
         {
           "path": "references/problem-report.md",
@@ -474,8 +474,8 @@
         },
         {
           "path": "references/es.md",
-          "sha256": "aa0e90b05b01872a64523173924868aab724e9ca228a436dd956d3275536485c",
-          "bytes": 36025
+          "sha256": "ceaba503689e37c6a8121e1deaaa1e4ae3a8c40375fa29714ccae355e6d83384",
+          "bytes": 36018
         },
         {
           "path": "references/map.md",

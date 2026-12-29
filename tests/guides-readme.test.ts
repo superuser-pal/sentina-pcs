@@ -130,7 +130,13 @@ test("both languages have the same parts, places, commands and links, in the sam
   const [linksEn, linksEs] = [linksOf(READMES[0].path, en), linksOf(READMES[1].path, es)];
   assert.equal(linksEn[0], READMES[1].path);
   assert.equal(linksEs[0], READMES[0].path);
-  assert.deepEqual(linksEs.slice(1), linksEn.slice(1));
+  const reached = async (link: string, setup: string) => {
+    const [file, anchor] = link.split("#") as [string, string?];
+    if (!/^docs\/(?:es\/)?setup\.md$/.test(file)) return link;
+    assert.equal(file, setup, link);
+    return anchor === undefined ? "the setup page" : `the setup page, heading ${headings(await read(file)).findIndex((heading) => heading.slug === anchor)}`;
+  };
+  assert.deepEqual(await Promise.all(linksEs.slice(1).map((link) => reached(link, "docs/es/setup.md"))), await Promise.all(linksEn.slice(1).map((link) => reached(link, "docs/setup.md"))));
   const count = (text: string, mark: RegExp) => (text.match(mark) ?? []).length;
   for (const mark of [/^- /gm, /^\| /gm, /^> \S/gm]) assert.equal(count(es, mark), count(en, mark), String(mark));
 });

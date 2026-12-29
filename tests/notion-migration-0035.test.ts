@@ -159,13 +159,13 @@ test("each text of part D is the one the product writes now, and only the name o
   assert.deepEqual(pairsIn(between(part, "### D2 · ", "### D3 · ")), [{ before: "Ultimate Brain", after: "Sentina PCS" }, { before: "Segundo Cerebro", after: "Sentina PCS" }]);
   const texts = pairsIn(between(part, "### D3 · ", "### D4 · "));
   const skills = pairsIn(between(part, "### D4 · ", "### D5 · "));
-  assert.deepEqual([texts.length, skills.length], [11, 10]);
+  assert.deepEqual([texts.length, skills.length], [12, 10]);
   for (const [found, places] of [[texts, `${design}\n${spanishSpace}`], [skills, `${english}\n${spanish}\n${minutes}`]] as const) {
     for (const { before, after } of found) {
       assert.ok(places.includes(after), after);
       assert.ok(!places.includes(before), before);
       assert.doesNotMatch(after, /Ultimate Brain|Segundo Cerebro|habilidad/);
-      if (before.includes("Ultimate Brain")) assert.equal(before.replace("Ultimate Brain", "Sentina PCS"), after);
+      if (before.includes("Ultimate Brain")) assert.equal(before.replace("Ultimate Brain", "Sentina PCS").replace(" (en inglés)", ""), after);
     }
   }
 });
@@ -174,7 +174,7 @@ test("each Before of D3 and D4 is a text a space of 0.24.0 has, word for word (C
   const part = await partD();
   const released = unstyled(await read("tests/fixtures/notion-0.24.0.md"));
   const befores = pairsIn(between(part, "### D3 · ", "### D5 · ")).map(({ before }) => before);
-  assert.equal(befores.length, 21);
+  assert.equal(befores.length, 22);
   for (const before of befores) assert.ok(released.includes(before), before);
 });
 

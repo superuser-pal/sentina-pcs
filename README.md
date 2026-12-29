@@ -143,7 +143,7 @@ Or `codex` in the last line. Then say hello.
 | [AGENTS.md](AGENTS.md) | The rules for an agent that works on this repository |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 
-This page and what your brain says to you are in English and in Spanish. The documents in this table are in English only.
+This page, the setup page (docs/setup.md) and what your brain says to you are in English and in Spanish. The other documents in this table are in English only.
 
 ## Credits
 

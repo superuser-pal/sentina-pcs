@@ -53,10 +53,10 @@ test("the Free plan's limit is said where any Notion plan is said to work", asyn
   const promise = lines.findIndex((line) => /any Notion plan works/i.test(line));
   assert.ok(promise >= 0);
   assert.match(lines.slice(promise, promise + 6).join("\n"), /23 November 2026[^\n]*5,000/);
-  for (const path of ["README.md", "docs/es/README.md"]) {
+  for (const [path, limit] of [["README.md", "docs/setup.md#the-free-plans-limit"], ["docs/es/README.md", "setup.md#el-límite-del-plan-gratuito"]] as const) {
     const text = await read(path);
     assert.doesNotMatch(text, /any (?:Notion )?plan works|cualquier plan/i, path);
-    assert.ok(text.includes("setup.md#the-free-plans-limit"), path);
+    assert.ok(text.includes(`](${limit})`), path);
   }
 });
 

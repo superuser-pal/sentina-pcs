@@ -723,9 +723,9 @@ Sin ella, la revisión semanal llega en español, y puede que Notion Brain Assis
 | Lifecycle: Draft, Reviewed, Disputed, Archived | Ciclo de vida: Borrador, Revisado, En duda, Archivado |
 | Project brief, Area brain brief, Decision log | Resumen del proyecto, Resumen del área, Registro de decisiones |
 
-**Lo que solo está en inglés:** el [README](https://github.com/superuser-pal/sentina-pcs#readme) del proyecto y su [guía de instalación](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md), hasta la versión 0.25.0; y los comandos, su ayuda y sus errores técnicos, que tu agente te explica.
+**Lo que solo está en inglés:** los comandos, su ayuda y sus errores técnicos, que tu agente te explica. El [README](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/README.md) del proyecto y su [guía de instalación](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md) están en los dos idiomas desde la versión 0.25.0.
 
-**Volver a una versión anterior a la 0.24.0.** No basta con instalar la versión anterior: rechaza tu cerebro mientras tus ajustes tengan alguno que no conoce. Antes de instalar nada, sigue [Going back to an earlier version](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#going-back-to-an-earlier-version), en la guía de instalación (en inglés hasta la versión 0.25.0), o pide a tu agente que te acompañe paso a paso. En resumen:
+**Volver a una versión anterior a la 0.24.0.** No basta con instalar la versión anterior: rechaza tu cerebro mientras tus ajustes tengan alguno que no conoce. Antes de instalar nada, sigue [Volver a una versión anterior](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md#volver-a-una-versión-anterior), en la guía de instalación, o pide a tu agente que te acompañe paso a paso. En resumen:
 1. Con la versión que tienes ahora, quita los ajustes que la anterior no puede leer. La página los enumera para cada versión, por antigua que sea.
 2. Di «guarda mis cambios», hablara lo que hablara tu cerebro. Si hablaba español, ejecuta `brain upgrade --brain .` en la carpeta de tu cerebro justo antes, todavía con la versión que tienes ahora, y otra vez en cada uno de tus otros equipos cuando el cambio haya llegado a él.
 3. Deshaz el commit de la actualización e instala la versión anterior. A partir de ahí, todos los datos marcados se aplican sin preguntar, aunque otras personas puedan editar tu espacio.
@@ -1056,7 +1056,7 @@ Tu agente sabe cómo está organizado tu trabajo desde que empieza cada sesión.
 
 ## Actualizar y desinstalar
 
-**Para actualizar,** di «actualiza mi cerebro». Tu agente te pregunta una vez. Después trae la versión más nueva de las herramientas, lo que puede tardar unos minutos, y pone al día las reglas y las skills de tu cerebro. No cambia lo que dicen tus notas. La frase es la misma lo hayas instalado como lo hayas instalado. Si la aplicación no se lo permite, tu agente te da una línea para pegarla en una terminal. Desde una versión anterior a la 0.25.0, usa en su lugar las líneas de [The new name](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#the-new-name), en la guía de instalación (en inglés). Es solo esta vez.
+**Para actualizar,** di «actualiza mi cerebro». Tu agente te pregunta una vez. Después trae la versión más nueva de las herramientas, lo que puede tardar unos minutos, y pone al día las reglas y las skills de tu cerebro. No cambia lo que dicen tus notas. La frase es la misma lo hayas instalado como lo hayas instalado. Si la aplicación no se lo permite, tu agente te da una línea para pegarla en una terminal. Desde una versión anterior a la 0.25.0, usa en su lugar las líneas de [El nombre nuevo](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md#el-nombre-nuevo), en la guía de instalación. Es solo esta vez.
 
 **Para desinstalar,** en este orden. La carpeta de tu cerebro se queda, con todo lo que tiene, si no la borras tú:
 1. Si tenías un horario, ejecuta `brain schedule remove --here` en la carpeta de tu cerebro. También borra el inicio de sesión guardado.
@@ -1076,7 +1076,7 @@ En Windows, en PowerShell:
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Uninstall
 ```
 
-¿Lo instalaste con npm? Ejecuta en su lugar `npm uninstall -g sentina-pcs`. Si este equipo todavía tiene una versión anterior a la 0.25.0, esa línea no quita nada: ejecuta la primera línea de [The new name](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#the-new-name), en la guía de instalación (en inglés). Node, Git, `gh`, Python y MarkItDown se quedan: los instalaste tú.
+¿Lo instalaste con npm? Ejecuta en su lugar `npm uninstall -g sentina-pcs`. Si este equipo todavía tiene una versión anterior a la 0.25.0, esa línea no quita nada: ejecuta la primera línea de [El nombre nuevo](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md#el-nombre-nuevo), en la guía de instalación. Node, Git, `gh`, Python y MarkItDown se quedan: los instalaste tú.
 
 5. Lee lo que dice al final. Nombra lo que queda fuera de su carpeta: una carpeta pequeña de la herramienta de GitHub, y la línea de tu inicio de sesión de GitHub en los ajustes de Git, con el comando que la quita.
 6. ¿Quieres seguir guardando en la carpeta con Git? Borra en ella el archivo `.git/hooks/pre-commit`, salvo que lo hayas escrito tú. Es la revisión que se ejecuta en cada guardado, y sin las herramientas los detiene todos.

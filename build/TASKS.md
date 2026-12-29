@@ -534,7 +534,7 @@ One expression changes both repositories' addresses, and an issue keeps its numb
 - [ ] No text sets a label on a setup report, and the count finds the report by its first line.
 - [ ] `npm run guards`, the touched tests, `npm run typecheck` and `npm run lint:comments` pass.
 
-### CC-737 · The setup page in Spanish · `todo`
+### CC-737 · The setup page in Spanish · `in progress`
 **Release:** 0.25.0
 **Changelog:** The setup page is in Spanish too.
 **Output:** `docs/setup.md` in Spanish, which [0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §1 left to this release and [0188](../decisions/0188-the-scope-review-of-0-25-0.md) makes a row of its own. It is the last text, written once the English no longer changes (CC-739, CC-621). The file ships in the package, and the links that say «(en inglés)» in the Spanish README, the Spanish guides and `notion/es/template.md` change to it. `docs/chatgpt.md` and `docs/meetings-from-other-tools.md` stay in English. If time runs short, the author is asked whether it moves to a 0.25.x; it never moves without asking (0188 §12).

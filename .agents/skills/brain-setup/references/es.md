@@ -552,7 +552,7 @@ The setup report stays in English: it goes to the product's repository, which ot
 
 - "Not backed up: <reason>." → Sin copia de seguridad: <reason>. Di «arregla mi copia de seguridad».
 - "<n> changes not backed up yet" → <n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).
-- "Not run: off-working-branch." → No se ejecutó: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.
+- "Not run: off-working-branch." → Not run: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.
 - "no backup is set up" → no hay ninguna copia de seguridad configurada
 - "the brain is not on its working branch" → el cerebro no está en su rama de trabajo
 - "your backup has changes" → tu copia de seguridad tiene cambios que no están en tu equipo

@@ -135,6 +135,7 @@ Decision [0118](../decisions/0118-one-release-per-planned-set-the-reference-brai
   | English | Spanish |
   |---|---|
   | any change to the English Notion template, with a migration in `notion/migrations/` or without one | the same change in the Spanish template (0181, 0188 §15): its new texts in `notion/es/template.md`, and an `es` label in `notion/manifest.json` for each new name ([the Spanish template](../notion/TEMPLATE.md#the-spanish-template)) |
+  | the setup page, `docs/setup.md` | `docs/es/setup.md`, line for line |
   | the guides, `brain/brain-howto/references/{guide,everyday-guide}.md` | `brain/brain-howto/references/es/`, under the same file names |
   | `notion/brain-assistant.md`, `notion/minutes-format.md` | `notion/es/`, under the same file names |
   | a screen, question or sentence of brain-setup | `brain/brain-setup/references/es.md` |
