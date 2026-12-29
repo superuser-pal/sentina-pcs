@@ -854,7 +854,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] The first reply says what waits in such a brain.
 - [ ] The live test's sessions start in a brain whose setup is finished; the where sessions and `r-write-path` start as before.
 
-### CC-760 · The package check knows a candidate from a full version · `in progress`
+### CC-760 · The package check knows a candidate from a full version · `done` (#940)
 **Release:** 0.25.0
 **Changelog:** development only: the check of the move from the old package runs for a candidate and for the full version, before either is published.
 **Output:** 0.25.0-rc.1's own CI failed in its three package jobs. `scripts/package-move.mjs` expected the new program to refuse a brain with 0.24.0's skills, and a candidate of 0.25.0 opens it, because it counts as lower than 0.25.0. The program is right and the check was wrong. The move now runs twice in `npm run test:package`, to 0.25.0-rc.1 and to 0.25.0, each with its own expectation, whatever version the checkout has ([spec/product-name.md](../spec/product-name.md) §6.4). Also here: CC-604's changelog line says when the beta opens, and `r-write-path` and the eight `r-where-…` scenarios start with setup finished, as the live test's sessions do (item 137 of #901). No file that the npm package ships changes, so what was tested on 0.25.0-rc.1 still counts.
