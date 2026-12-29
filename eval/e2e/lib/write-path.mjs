@@ -57,6 +57,7 @@ function actionOf(words, wrappers) {
   const program = all[0]?.split(/[\\/]/).pop().replace(/\.(?:cmd|ps1)$/i, "");
   if (program === "git") return all.includes("commit") ? "commit" : null;
   if (program !== "brain" && !wrappers.has(program)) return null;
+  if (all.includes("--help") || all.includes("-h")) return null;
   const named = all.slice(1).filter((word, at, rest) => !word.startsWith("-") && rest[at - 1] !== "--brain");
   if (named[0] === "note" && named[1] === "new") return all.includes("--dry-run") ? null : "write";
   if (named[0] === "proposal" && named[1] === "new") return "write";

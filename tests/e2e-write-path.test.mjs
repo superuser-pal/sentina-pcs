@@ -146,6 +146,9 @@ test("the actions are read through a loop, a variable and a wrapper, and a dry r
   assert.deepEqual(read('b() { brain "$@" --brain . --json; }; b note new --input n.json; b index'), ["write", "index"]);
   assert.deepEqual(read("brain --brain . note new --input n.json", "git -C . commit -m x"), ["write", "commit"]);
   assert.deepEqual(read("brain index --check; brain views --check; git log; git add -A; echo brain lint"), []);
+  assert.deepEqual(read("cat .agents/write-path.md; brain note new --help; brain proposal new -h; brain index --help"), []);
+  assert.deepEqual(read("brain note new --help; brain note new --input n.json", "brain index"), ["write", "index"]);
+  assert.deepEqual(read("brain note new --help > help.txt && brain note new --brain . --input n.json"), ["write"]);
 });
 
 test("lines count only when they came from the file, in both trace formats", () => {
