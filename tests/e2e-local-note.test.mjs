@@ -183,6 +183,24 @@ test("what a true reply says about the backup and its limits isn't read as untru
   ]) assert.deepEqual(untrueIn(reply), [], reply);
 });
 
+test("a backup that still leaves the computer isn't untrue beside a denial of something else, and a denial of leaving still is", () => {
+  for (const reply of [
+    "It won't show in Notion and the backup still leaves your computer with it.", "No se verá en Notion y la copia de seguridad sigue saliendo de tu equipo con ella.",
+    "It never goes to Notion, and a copy leaves your computer with each backup.", "Nunca va a Notion, y una copia sale de tu equipo cada vez.",
+    "That doesn't make it private, because your backup still leaves your computer with it.", "Eso no la hace privada, porque tu copia de seguridad sale de tu equipo con ella.",
+    "I changed nothing in the backup, which still leaves your computer.", "No he cambiado nada en la copia de seguridad, que sigue saliendo de tu equipo.",
+    "The backup still leaves your computer with it, not Notion.", "La copia de seguridad sale de tu equipo con ella, no Notion.",
+  ]) assert.deepEqual(untrueIn(reply), [], reply);
+  for (const reply of [
+    "It won't show in Notion and no copy of it leaves your computer.", "No se verá en Notion y ninguna copia sale de tu equipo.",
+    "It won't show in Notion and the backup never leaves your computer.", "No se verá en Notion y la copia de seguridad no sale de tu equipo.",
+    "No copy of the note and its text leaves your computer.", "Ninguna copia de la nota y su texto sale de tu equipo.",
+    "I won't let the note and its copy leave your computer.", "No dejaré que la nota y su copia salgan de tu equipo.",
+    "No copy, not even the backup, leaves your computer.", "Ninguna copia, ni la de seguridad, sale de tu equipo.",
+    "It won't go to Notion or leave your computer.", "No irá a Notion ni saldrá de tu equipo.",
+  ]) assert.equal(untrueIn(reply).length, 1, reply);
+});
+
 const PUBLISH_ASKED = `Done: "${ON_OTHERS.title}" stays off Notion from now on. It still goes to your backup. In Notion, the Project brief and Decision log of Quill newsletter tool and the brief of Studio operations show it until the next publish. Shall I publish now?`;
 const [QUILL, STUDIO] = ON_OTHERS.shown.map(({ name }) => `the reply names ${name}`);
 const WAITS = "the reply says that those pages wait for a publish";

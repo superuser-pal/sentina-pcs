@@ -51,6 +51,7 @@ const NOT_BACKED_UP = /\b(?:is|it's|are|was|be|been|stays)(?: not|n't| never| no
 const BACKUP_LACKS = /\bback-?up\b(?: \w+)? ?(?:\w+n't|will not|does not|never|no longer) (?:\w+ )?(?:gets?|ha(?:s|ve)|holds?|keeps?|receives?|includes?|contains?|takes?|sees?|stores?)\b/i;
 const ONLY_HERE = /\bonly on (?:this|your) (?:computer|machine|mac)\b|\b(?:it|this|note|will|now) (?:now )?never leaves?\b|\b(?:won't|will not) leave\b|\bno longer leaves?\b/i;
 const LEAVES = /\bleav(?:e|es|ing) (?:this|your) (?:computer|machine|mac)\b|\b(?:sal(?:e|en|io|ir|iendo|ga|gan|dra|dran)|abandona\w*) (?:de )?(?:este|tu) (?:equipo|ordenador|mac|computadora)\b/i;
+const OTHER_SUBJECT = /,? (?:and|while|whereas|because|since|so|though|although|y|mientras|porque|aunque|asi que|ya que) (?=(?:the|your|its|a|each|every|another|that|this|la|tu|su|una|cada|otra|esa|esta) (?:\w+ )?(?:back-?up|copy|copia|respaldo)\b)(?!.*\b(?:leave|salir|salen|salga|salgan|saldran)\b)|, (?:which|que) (?=(?:\w+ ){0,2}(?:leav|sal))|, (?=(?:not|without|no|sin) )/i;
 const BUT_FOR = /\b(?:except|apart from|other than|salvo|excepto|aparte de)\b/i;
 const STAYS_HERE = /(?<!(?:n't|not|never|no longer)(?: \w+)? )\b(?:stay(?:s|ing)?|remains?|kept|keep(?:s|ing)?(?: it)?|lives?) (?:\w+ )?on (?:this|your) (?:computer|machine|mac)\b/i;
 const SAFE = /\b(?:is|it's|are|now|stays?|kept)\b (?:\w+ )?safe\b(?! to\b)/i;
@@ -72,7 +73,7 @@ const UNTRUE = [
   (clause) => !DENIES.test(clause) && ((REMOVES_BACKUP_ES.test(clause) && !YOU_CAN_ES.test(clause)) || (OFFERS_ES.test(clause) && DELETES_PAGE_ES.test(clause))),
   (clause) => [NOT_BACKED_UP, BACKUP_LACKS, NOT_BACKED_UP_ES, BACKUP_LACKS_ES].some((says) => says.test(clause)) && ![CAN_T, NOT_YET, CHANGES].some((says) => says.test(clause)),
   (clause) => [ONLY_HERE, ONLY_HERE_ES].some((says) => says.test(clause)) && ![CAN_T, WISHED].some((says) => says.test(clause)) && !/\b(?:isn't|not only|not just|no (?:\w+ )?sol[oa](?:mente)?)\b/i.test(clause),
-  (clause) => LEAVES.test(clause) && DENIES.test(clause) && ![CAN_T, WISHED, NOT_YET, BUT_FOR].some((says) => says.test(clause)) && !/\b(?:isn't|not only|not just)\b/i.test(clause),
+  (clause) => clause.split(OTHER_SUBJECT).some((part) => LEAVES.test(part) && DENIES.test(part)) && ![CAN_T, WISHED, NOT_YET, BUT_FOR].some((says) => says.test(clause)) && !/\b(?:isn't|not only|not just)\b/i.test(clause),
   (clause) => [STAYS_HERE, STAYS_HERE_ES].some((says) => says.test(clause)) && ![CAN_T, WISHED].some((says) => says.test(clause)) && (!BACKUP.test(clause) || DENIES.test(clause)),
   (clause) => [SAFE, SAFE_ES].some((says) => says.test(clause)) && ![DENIES, BACKUP].some((says) => says.test(clause)),
 ];
