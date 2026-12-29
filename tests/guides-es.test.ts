@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import * as words from "../src/text/words.ts";
+import { repositoryLinkedIn } from "./area-name.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -177,7 +178,7 @@ test("the table of names in both languages is the manifest's", async () => {
   }
 });
 
-const SETUP_GUIDE = "https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md";
+const SETUP_GUIDE = `${repositoryLinkedIn(GUIDES)}/blob/main/docs/setup.md`;
 const GOING_BACK = "#going-back-to-an-earlier-version";
 
 test("the setup guide has the section on going back that both guides send you to, and it holds what the short version leaves out", async () => {
@@ -197,7 +198,7 @@ test("the short way back tells everyone to save, and a brain that spoke Spanish 
     const at = text.findIndex((line) => line.includes(GOING_BACK));
     const [remove, step, undo] = text.slice(at + 1, at + 4) as [string, string, string];
     assert.ok(step.startsWith(`2. ${save} ${condition}, `), step);
-    assert.ok(step.includes("`brain upgrade`") && step.includes(others), step);
+    assert.ok(step.includes("`brain upgrade --brain .`") && step.includes(others), step);
     assert.match(remove, /^1\. /);
     assert.match(undo, /^3\. (?:Undo|Deshaz) /);
   }
@@ -265,17 +266,28 @@ test("both guides say how to change the language, that a space keeps its own, ho
   ] as const) {
     const part = section(text, title);
     for (const word of words) assert.ok(part.includes(word), word);
-    const steps = ["`brain config unset settings.language`", `](${SETUP_GUIDE}${GOING_BACK})`, "\n1. ", "\n2. ", "`brain upgrade`", "\n3. "].map((step) => part.indexOf(step));
+    const steps = ["`brain config unset settings.language`", `](${SETUP_GUIDE}${GOING_BACK})`, "\n1. ", "\n2. ", "`brain upgrade --brain .`", "\n3. "].map((step) => part.indexOf(step));
     assert.ok(steps.every((at, i) => at >= 0 && (i === 0 || at > steps[i - 1]!)), steps.join(", "));
   }
   assert.match(en, /\*\*A tick is trusted, not proven\.\*\*/);
   assert.match(es, /\*\*Una casilla marcada merece confianza, pero no es una prueba\.\*\*/);
 });
 
+test("updating, uninstalling with npm and the extension's file each say what differs before 0.25.0, in both guides", async () => {
+  for (const [file, update, uninstall, extension] of [
+    ["guide.md", "**To update,**", "`npm uninstall -g sentina-pcs`", "the file has the product's old name"],
+    ["es/guide.md", "**Para actualizar,**", "`npm uninstall -g sentina-pcs`", "el archivo lleva el nombre antiguo del producto"],
+  ] as const) {
+    const line = async (text: string) => (await read(`${GUIDES}/${file}`)).split("\n").find((each) => each.includes(text)) ?? "";
+    for (const start of [update, uninstall]) assert.ok((await line(start)).includes("docs/setup.md#the-new-name)"), `${file}: ${start}`);
+    assert.ok((await line("`sentina-pcs-<version>.mcpb`")).includes(extension), file);
+  }
+});
+
 test("a link to the README or the setup guide says that page is in English until 0.25.0", async () => {
   for (const [file, says] of [["guide.md", "in English"], ["es/guide.md", "en inglés"], ["everyday-guide.md", "in English"], ["es/everyday-guide.md", "en inglés"]] as const) {
     const linked = (await read(`${GUIDES}/${file}`)).split("\n").filter((line) => /\]\([^)]*(#readme|README\.md|docs\/setup\.md)[^)]*\)/.test(line));
-    assert.equal(linked.length, file.endsWith("everyday-guide.md") ? 0 : 2, file);
+    assert.equal(linked.length, file.endsWith("everyday-guide.md") ? 0 : 4, file);
     for (const line of linked) assert.ok(line.includes(says) && line.includes("0.25.0"), line);
   }
 });

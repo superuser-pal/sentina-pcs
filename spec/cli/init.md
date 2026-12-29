@@ -58,7 +58,7 @@ brain init ~/brain --owner "Alex" --set-default --json
 **Human output** (without `--json`): what was made, then **one next step** (0078 §2, from 0.14.0; before, CC-156's two steps named the checklist under `product.path`). It names no path under `product.path`: the setup skill gives the Notion template and every guide (setup.md §1).
 
 ```text
-Initialized Ultimate Brain at /Users/me/brain
+Initialized Sentina PCS at /Users/me/brain
 Next: open Claude Code or Codex in /Users/me/brain and say "set up my brain"
 ```
 

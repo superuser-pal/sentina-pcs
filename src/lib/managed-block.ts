@@ -5,6 +5,7 @@ import { KEBAB, parseMarker, type RepoMarker } from "./brain-marker.ts";
 import { BrainError } from "./errors.ts";
 import { factoriesOn, factoryAt, factoryWorkflow } from "./factories.ts";
 import type { Note } from "./notes.ts";
+import { PRODUCT } from "./product-name.ts";
 import { assertPlainPath } from "./skills.ts";
 import { modulesOf } from "./modules.ts";
 import { styleLines, styleParagraph } from "./style.ts";
@@ -156,7 +157,7 @@ const factoryParagraph = (name: string): string => `This folder is the Factory *
 export function instructionBlock(project: Note | undefined, area: Note | undefined, linked: readonly string[], recall: boolean, style: readonly string[] = [], domain?: Note, factory: string | null = null): string {
   const lines = [
     START,
-    "## Ultimate Brain",
+    `## ${PRODUCT}`,
     "",
     "Managed by `brain link`; edits inside this block are overwritten.",
     "",
@@ -198,7 +199,7 @@ function replaceOrAppend(existing: string | null, block: string, file: string): 
   const range = blockRange(existing);
   if (range !== undefined) return `${existing.slice(0, range.start)}${block}${existing.slice(range.end)}`;
   if (existing.includes(START) || existing.includes(END)) {
-    throw new BrainError("INPUT_INVALID", `${file} has malformed Ultimate Brain markers`);
+    throw new BrainError("INPUT_INVALID", `${file} has malformed ${PRODUCT} markers`);
   }
   return `${existing}${existing.endsWith("\n\n") ? "" : existing.endsWith("\n") ? "\n" : "\n\n"}${block}\n`;
 }
@@ -208,7 +209,7 @@ export function blockRange(content: string): { start: number; end: number } | un
   const end = markerPositions(content, END);
   if (start.length === 0 && end.length === 0) return undefined;
   if (start.length !== 1 || end.length !== 1 || start[0]! >= end[0]!) {
-    throw new BrainError("INPUT_INVALID", "Ultimate Brain markers must appear exactly once and in order");
+    throw new BrainError("INPUT_INVALID", `${PRODUCT} markers must appear exactly once and in order`);
   }
   return { start: start[0]!, end: end[0]! + END.length };
 }

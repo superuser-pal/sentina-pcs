@@ -1,6 +1,6 @@
 {
   "product": "Sentina PCS",
   "package": "sentina-pcs",
-  "repository": null,
-  "skills_repository": null
+  "repository": "superuser-pal/ultimate-brain",
+  "skills_repository": "superuser-pal/ultimate-brain-skills"
 }

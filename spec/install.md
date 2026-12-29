@@ -61,7 +61,7 @@ One script per system, `install-macos.sh` (the Bash 3.2 of macOS) and `install-w
 
 ## 4. Our folder, the launchers and the PATH
 
-- **The folder** is `~/Library/Application Support/<name>` and `%LOCALAPPDATA%\<name>`. On Windows the scheduled runs already keep their own files there (cli/schedule.md), so the scripts touch only the names they made: `node`, `git`, `gh`, `python`, `markitdown`, `cli`, `bin`, `state`, `downloads`, `check`, `install.log`, `path.sh` (macOS) and a copy of the script itself, `install.sh` or `install.ps1`.
+- **The folder** is `~/Library/Application Support/<name>` and `%LOCALAPPDATA%\<name>`. On Windows the scheduled runs keep their files in another folder, `%LOCALAPPDATA%\ultimate-brain\logs` and `%LOCALAPPDATA%\ultimate-brain\tasks` ([product-name.md](product-name.md) §3). In theirs the scripts touch only the names they made: `node`, `git`, `gh`, `python`, `markitdown`, `cli`, `bin`, `state`, `downloads`, `check`, `install.log`, `path.sh` (macOS) and a copy of the script itself, `install.sh` or `install.ps1`.
 - **The launchers** in `bin` are `node`, `git`, `gh`, `python3` (`python` on Windows), `markitdown` and `brain`, with `.cmd` on Windows, where `brain` also has one for Git's `sh`. Each puts our folder first in the PATH of what it starts. `brain`'s also sets `BRAIN_INSTALL_SCRIPT` to the copy of the script (§8).
 - **On macOS** the one line added at the end of `.zprofile` and `.zshrc` reads `path.sh`, which adds `bin` after everything the user has. Where Apple's tools are missing it goes just before `/usr/bin`, because the `git` and `python3` there only open Apple's window.
 - **On Windows** `bin` becomes the last entry of the user's PATH. The rest of the value and its kind stay as they were.
@@ -132,14 +132,14 @@ An installed copy moves to another version **by the script, not by `npm install 
 
 **A version from before the scripts** (below 0.25.0) has no script to download. Going back to one, after an undone upgrade (cli/upgrade.md §5.15), is done by the installed copy of the script itself: `npm pack` fetches that version of the package `ultimate-brain`, checked against the hash npm gives, and `npm install` its packages, into the same `cli/`. The other tools stay. Its stamp isn't the pinned one, so the next run of any script installs that script's version again; that, or `--update`, is the way forward, since those versions' own messages give npm's line.
 
-**One line, in one place:** `src/lib/install-line.ts` writes it, and everything else asks for it. `brain status` gives it as `product.install`, with `<version>` to fill in; the skills and the brain's rules name that field. With no `brain` at all, the rules give the launcher's path and then the guide's address, where the text of §6.1 is. The check for keys, whose hook can't ask, says `say 'upgrade my brain' to your agent`.
+**One line, in one place:** `src/lib/install-line.ts` writes it, and everything else asks for it. `brain status` gives it as `product.install`, with `<version>` to fill in, and the lines that undo an upgrade as `product.go_back`; the skills and the brain's rules name those fields. With no `brain` at all, the rules give the launcher's path and then the guide's address, where the text of §6.1 is. The check for keys, whose hook can't ask, says `say 'upgrade my brain' to your agent`.
 
-**The messages say it.** Where a message of `brain` gives the line `npm install -g ultimate-brain@<version>` as the fix (cli/status.md `version_check`, cli/pinned-skills.md), a copy that was started by our launcher gives this instead. The shell fills in the folder, so no message holds the computer's own path; `latest` gives no version:
+**The messages say it.** Where a message of `brain` gives the line `npm install -g sentina-pcs@<version>` as the fix (cli/status.md `version_check`, cli/pinned-skills.md), a copy that was started by our launcher gives this instead. The shell fills in the folder, so no message holds the computer's own path; `latest` gives no version:
 
 - `/bin/bash "$HOME/Library/Application Support/<name>/install.sh" --update <version>`
 - `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\<name>\install.ps1" -Update -Version <version>`
 
-One message keeps npm's line: the 0.16.x one of `src/text/upgrade.ts`, since no script has that version.
+One message keeps npm's line: the 0.16.x one of `src/text/upgrade.ts`, since that version is needed once, beside this copy.
 
 **Beside a run that is under way, an update changes nothing** (0.25.0): it stops with exit 6 (§2) before it downloads anything, and a move to an older version takes its turn before it empties `downloads`, where the other run keeps what it fetched.
 

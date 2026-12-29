@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { changeKind, chooseVersion, ghIo, nameClashes, publicReleases, publishSkills } from "../scripts/skills-release.mjs";
 
 const SOURCE = "c".repeat(40);
-const product = (version) => `Product: ultimate-brain ${version} at ${SOURCE}`;
+const product = (version) => `Product: sentina-pcs ${version} at ${SOURCE}`;
 const released = (version, body = "") => ({ version, prerelease: version.includes("-"), body });
 const base = { version: "1.18.0", names: ["brain-apply", "brain-query"], cli: ">=0.22.0-0 <0.23.0" };
 
@@ -163,7 +163,7 @@ test("a general skill whose frontmatter has no readable name is refused, since i
     const sha = /\/git\/blobs\/(\w+)$/.exec(path)?.[1];
     return { ok: true, stdout: JSON.stringify({ content: Buffer.from(blobs[sha]).toString("base64") }), message: "" };
   };
-  const general = (paths) => ghIo({ product: "example/ultimate-brain", packageName: "ultimate-brain", run: world(paths), remote: "unused" }).generalSkills();
+  const general = (paths) => ghIo({ product: "example/ultimate-brain", packageName: "sentina-pcs", run: world(paths), remote: "unused" }).generalSkills();
   assert.deepEqual(await general([["skills/misc/tdd/SKILL.md", "a"]]), [{ path: "skills/misc/tdd/SKILL.md", name: "tdd" }]);
   for (const [file, sha] of [["skills/misc/broken/SKILL.md", "b"], ["skills/misc/bare/SKILL.md", "c"]]) {
     await assert.rejects(general([["skills/misc/tdd/SKILL.md", "a"], [file, sha]]), { message: `general skill ${file} has no readable name` });

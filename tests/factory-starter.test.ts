@@ -43,7 +43,7 @@ const AGENTS = [
   "",
   "- Record a decision in decisions/ (copy decisions/_template.md) before acting on it.",
   "- Plans and notes go in docs/.",
-  "- Start from the Factory's open tasks. When the Ultimate Brain block connects this Factory, follow it to agree which task to take. Notion says what is wanted next. The detailed plan lives in TASKS.md.",
+  "- Start from the Factory's open tasks. When the Sentina PCS block connects this Factory, follow it to agree which task to take. Notion says what is wanted next. The detailed plan lives in TASKS.md.",
   "- Give each task a section in TASKS.md before work starts. Record what it produces and how to check it, then set the status to in progress when you take it.",
   "- When a session ends with the task still open, replace its Stopped line with where work stopped and the next step.",
   "- For a pull request, copy the acceptance criteria into its template. Add a test name or a command and its output for each criterion. Mark the task done when each criterion has evidence. Remove the Stopped line when the task closes.",
@@ -133,7 +133,7 @@ test("repo new --starter factory, tracked in the repo: every file byte for byte 
   assert.equal(result.json.data.sha256, check.confirm_sha256);
   assert.deepEqual((await c.call(["repo", "kit", "check", "--path", target])).json.data.problems, []);
   assert.equal(await git(target, "rev-list", "--count", "HEAD"), "1");
-  assert.equal(await git(target, "log", "-1", "--format=%s"), "Start from the Ultimate Brain factory starter");
+  assert.equal(await git(target, "log", "-1", "--format=%s"), "Start from the Sentina PCS factory starter");
   assert.equal(await git(target, "status", "--porcelain"), "");
 });
 
@@ -180,7 +180,7 @@ test("repo new with no --starter is the generic starter, unchanged; an unknown s
   assert.equal(await readFile(join(target, "TASKS.md"), "utf8"), "# Tasks\n\n- [ ] First task\n");
   assert.ok((await readFile(join(target, "AGENTS.md"), "utf8")).includes('\n- Tasks are in TASKS.md: one line "- [ ] title" each; "[x]" when done.\n'));
   assert.deepEqual(await filesIn(target), [".gitignore", "AGENTS.md", "CLAUDE.md", "README.md", "TASKS.md", "brain-kit.json", "decisions/_template.md", "docs/README.md"]);
-  assert.equal(await git(target, "log", "-1", "--format=%s"), "Start from the Ultimate Brain generic starter");
+  assert.equal(await git(target, "log", "-1", "--format=%s"), "Start from the Sentina PCS generic starter");
   const other = await c.create(generic, "vault", "other");
   assert.equal(other.result.json.error?.code, "USAGE");
   assert.equal(await readdir(other.target).then(() => true, () => false), false);

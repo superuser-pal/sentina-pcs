@@ -27,7 +27,7 @@ It is derived from [docs/notion-space-design.md](../docs/notion-space-design.md)
 
 ## How a Space is arranged
 
-- **Left column (narrow),** top to bottom: a button **Home**, with Notion's home icon, whose one action is *Open page* → the top page (Home) (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §5), then the synced Spaces navigation (§10). Every Space has it, Sort included, and so has Archive (§8). Home itself, the top page, has no Home button.
+- **Left column (narrow),** top to bottom: a button **Home**, with Notion's home icon, whose one action is *Open page* → the top page (Home) (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §5), then the menu box (§10). Every Space has it, Sort included, and so has Archive (§8). Home itself, the top page, has no Home button.
 - **Right column:** one **tabs** block (`/tabs`). Each tab holds one linked view, with *Show database title* turned off. The tab label is short ("Today"); in a Space the view's name is the question it answers ("What's due today?"). Home, the Domain home and the Area and Project pages use one or two words for both (§1, §9, §9a).
 - **Lifecycle order:** tabs run from now, to later, to done, as in Easlo's dashboards. The Projects, Meetings and Archive tabs keep the author's order instead (0.20.0, 0136 §5; §3, §4, §8).
 - **Properties:** each view shows what you need to act on from that view, usually 2–4 properties. Anything else is one click away, on the page.
@@ -38,8 +38,8 @@ It is derived from [docs/notion-space-design.md](../docs/notion-space-design.md)
 
 **Job:** see in ten seconds what you have to do today, then what the brain took in.
 
-**Home is the top page** (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §2): the page "Ultimate Brain" holds this layout, and there is no separate Home page. A space made before 0.20.0 may keep its Home page, laid out the same: [migration 0033](migrations/0033-sort-home-on-the-top-page-the-areas-buttons-and-no-example-rows.md)'s part C moves it, if you want. **One layout, with the Domains module on or off** (0.19.0, the author's layout, CC-433). Every heading, tab and view here is one or two words, never a question, but three the author keeps: **What's in my inbox?**, **What's active?** and **What did the brain take in?**, and one view that has the name of the page it lists: **What your brain knows** (docs/notion-space-design.md §4).
-**Left column,** top to bottom: a callout **Quick access** (Domains in a space made earlier) holding the text "Put shortcuts to your Domains or Areas here: type @ and pick the page." (add a shortcut to each Domain or Area you want at hand, with the module on or off: type `@` and pick its page; the brain never writes Home); then the synced Spaces navigation callout; then the view **What your brain knows** *(Documents)* (view 5f); then the **System** callout: First things first, How it works, Skills, Brain Data, Archive, then the line "**Everyday guide** · Daily actions, buttons and Notion AI prompts." (a link to the Everyday guide page), then, in the published template, `Template version: NNNN` as inline code (docs/notion-space-design.md §10). A space built from the prompts keeps its System page, and the callout links it.
+**Home is the top page** (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §2): the page "Sentina PCS", or the name it has, holds this layout, and there is no separate Home page. A space made before 0.20.0 may keep its Home page, laid out the same: [migration 0033](migrations/0033-sort-home-on-the-top-page-the-areas-buttons-and-no-example-rows.md)'s part C moves it, if you want. **One layout, with the Domains module on or off** (0.19.0, the author's layout, CC-433). Every heading, tab and view here is one or two words, never a question, but three the author keeps: **What's in my inbox?**, **What's active?** and **What did the brain take in?**, and one view that has the name of the page it lists: **What your brain knows** (docs/notion-space-design.md §4).
+**Left column,** top to bottom: a callout **Quick access** (Domains in a space made earlier) holding the text "Put shortcuts to your Domains or Areas here: type @ and pick the page." (add a shortcut to each Domain or Area you want at hand, with the module on or off: type `@` and pick its page; the brain never writes Home); then the menu box (§10); then the view **What your brain knows** *(Documents)* (view 5f); then the **System** callout: First things first, How it works, Skills, Brain Data, Archive, then the line "**Everyday guide** · Daily actions, buttons and Notion AI prompts." (a link to the Everyday guide page), then, in the published template, `Template version: NNNN` as inline code (docs/notion-space-design.md §10). A space built from the prompts keeps its System page, and the callout links it.
 **Right column,** top to bottom: the **Start here** callout (docs/notion-space-design.md §10); then a callout holding the buttons in five columns, then a divider, then the view **What's in my inbox?** (view 5b); then one tabs block, **Areas**, **Projects**, **Tasks**, **Documents**, **Calendar** (views 0, 0b, 5, 3 and 5c to 5e); then a toggle heading 3 **What did the brain take in?**, collapsed, holding a tabs block **Came in** and **Meetings** (views 6–7). You decide what the brain proposes in your agent session, not here (decision 0096), except the weekly row's actions and clean-up, which you tick in that row (decision 0110); the week's review is an Inbox row, Kind Weekly, in the Inbox view ([the weekly row](#the-weekly-row)).
 
 **Gone in 0.20.0** (0136 §1, §2): the heading **Needs you** with its view **To review** (view 2; the Meetings Space's "Which minutes need review?" lists the same meetings), and **Needs a place** (views 8a to 8f), which is now the Sort Space (§7a). In 0.19.0 the tabs block and the toggle heading sat below the two columns. **Gone in 0.19.0:** the heading "What's on today?" and its Domains tab, with the cards "Which domain?" (the Quick access callout replaces them) and "Which areas have no domain?" (now in Plan, §5, view 3b, with the Domains module; every Area is also in the Areas tab); the Meetings tab "Which meetings are today?" (the Calendar tab shows today); and the two variants: the Areas and Projects tabs are there with Domains on too. The views below that had another name before say it in their row.
@@ -193,7 +193,7 @@ There is no Decisions or Questions tab since 0.16.0 (decision 0099): a project's
 
 **Job:** one place to go and put open rows in their place: fill in the Area, or whatever else a row lacks (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §1). A row with no Area is on no area home and no Domain home (decision 0120 §1).
 
-**Layout:** the Space pattern ([How a Space is arranged](#how-a-space-is-arranged)): the narrow left column holds the Home button, then the synced navigation, and the right column one tabs block, with no heading above it. The tabs, in this order, each holding one linked view, List layout, with *Show database title* off. The views keep the numbers and names 0120 gave them (decision 0120 §7); Home's left column held them as **Needs a place** in 0.19.0.
+**Layout:** the Space pattern ([How a Space is arranged](#how-a-space-is-arranged)): the narrow left column holds the Home button, then the menu, and the right column one tabs block, with no heading above it. The tabs, in this order, each holding one linked view, List layout, with *Show database title* off. The views keep the numbers and names 0120 gave them (decision 0120 §7); Home's left column held them as **Needs a place** in 0.19.0.
 
 | # | Tab | View name | Database | Layout | Filter | Sort | Show | Use case |
 |---|---|---|---|---|---|---|---|---|
@@ -210,7 +210,7 @@ A tab of a module you left off is left out. The Meetings and Inbox filters use N
 
 ## 8. Archive (under System)
 
-**Job:** find what's finished without cluttering the Spaces. A page named "Archive" on System, linked from the navigation, with one tab per database. Its narrow left column is a Space's: the Home button, then the navigation ([How a Space is arranged](#how-a-space-is-arranged)). In a space migrated to 0.16.0 it also holds the archived Review, Decisions and Questions databases, as full pages, with no tab. The tabs run in the author's order, Documents second (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §5; before 0.20.0 Documents came after Areas).
+**Job:** find what's finished without cluttering the Spaces. A page named "Archive" on System (with the menu of §10, a row of Spaces), linked from the navigation, with one tab per database. Its narrow left column is a Space's: the Home button, then the menu ([How a Space is arranged](#how-a-space-is-arranged)). In a space migrated to 0.16.0 it also holds the archived Review, Decisions and Questions databases, as full pages, with no tab. The tabs run in the author's order, Documents second (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §5; before 0.20.0 Documents came after Areas).
 
 | Tab | View name | Database | Layout | Filter | Sort | Show |
 |---|---|---|---|---|---|---|
@@ -378,21 +378,33 @@ A Domain page made before the template changed keeps its old body: [migration 00
 
 ## 10. Navigation (instead of Prompt 8)
 
-1. **On the "System" page,** create a synced block named "Tier 1 nav": one line of links, Home · Tasks · Meetings · Projects · Plan · Knowledge · Sort · Archive · How it works, unthemed (Tasks with the Tasks module, Plan with Planning). **Home** links the top page, which is Home from 0.20.0, and **Sort** comes right after Knowledge (decision 0136 §1, §2). For questions, use Notion Brain Assistant ([brain-assistant.md](brain-assistant.md)).
-2. **Still on "System",** create one synced block per Space, "Tier 2 nav – Plan" and so on. Each lists that Space's view names as links (right-click a view tab → *Copy link to view*), with its own icon and a light background color.
-3. **On each Space page,** Sort included, **and on Archive,** add a narrow left column containing: first a button **Home**, with Notion's home icon, whose one action is *Open page* → the top page (Home) (by hand: `/button` → name it `Home`, pick the home icon → **Add action** → **Open page** → the top page; or by Notion AI, Prompt 8), then Tier 1 nav, a divider, then that Space's Tier 2 nav. Home, the top page, gets only Tier 1, in its left column below the Quick access callout (§1).
-4. **Above each page title,** add a small gray text label with the page name. It's a plain block, not synced.
+The menu is a small database, **Spaces**, shown in a box on each page (0.25.0, docs/notion-space-design.md §3.21 and §5.1). **Quicker:** an agent with Notion's hosted connection does steps 1 to 4 when you say "run migration 0035": part C of [migration 0035](migrations/0035-what-your-brain-knows-and-the-plan-sentences.md). Keeping a menu of links is fine too: the brain never reads either.
 
-**Check:** edit Tier 1 on System, and the change appears everywhere.
+1. **Make the database,** full page, on **System** (in a copy of the published template, on the top page), never on Brain Data. Name it **Spaces**, with these properties, in this order: Name; **Section** (select: Work, blue; Brain, purple; My pages, green); **Order** (number); **Hidden** (checkbox). Descriptions: [Prompt 8](prompts/08-navigation.md).
+2. **Move the pages in.** Drag each Space, and Archive, from the sidebar into Spaces: the page becomes a row and keeps what is on it. Fill in Section and Order: Work: Tasks 10, Meetings 20, Projects 30, Plan 40. Brain: Knowledge 10, Sort 20, Archive 30. Leave out those of a module you don't have. Home isn't a row: it is the page all this sits under.
+3. **Make the menu box** on each of those pages, right below the **Home** button (by hand: `/button` → name it `Home`, pick the home icon → **Add action** → **Open page** → the top page), and on Home below the Quick access callout: a callout with a compass icon and a gray background. Then make a **linked view of Spaces** on the page, and drag it into the callout:
+
+   | View name | Database | Layout | Filter | Sort | Group | Show |
+   |---|---|---|---|---|---|---|
+   | Menu | Spaces | Gallery, small cards, compact | Hidden is not ticked | Order, ascending | Section, in the order above, empty groups hidden | Name |
+
+   Turn off *Show database title*, and set the cards' picture (**Layout** → **Card preview**) to none if Notion offers it. **Each page has a box and a view of its own: never make the box a synced block.** Notion removes every copy when the original of more than 10 is deleted.
+4. **Make the template "New Space"** in Spaces: two columns, narrow and wide; on the left the menu box, with a link to the top page and a divider above the view; on the right "Write here.". Then the arrow beside **New** → ••• beside the template → **Set as default** → for every view. In **Customize layout**, turn on full width.
+
+**Not tried by hand:** dragging a Space from the sidebar into Spaces (step 2), and dragging a view into a callout. An agent has done both through Notion's hosted connection. So drag one Space first and look at it: its tabs and views have to be there. If they aren't, undo it at once and ask your agent. For the view: an agent moves it through the page's text. If yours doesn't go in, leave the view in the left column with no callout.
+
+**To hide a Space,** tick Hidden. **Never delete its row to take it off the menu: the row is the page.** A change to the box itself (its link to Home, the view's settings) is made on each page.
+
+**Check:** hide a page in Spaces, and it leaves the menu on Home and on every Space; show it, and it comes back to its place. **+ New page** under a heading opens a page with the menu on its left, in that section.
 
 ---
 
 ## 11. Done checklist
 
-- [ ] Every Space holds only linked views (plus the buttons on Home); no database lives outside Brain Data.
+- [ ] Every Space holds only linked views (plus the buttons on Home); no database lives outside Brain Data but Skills and Spaces (docs/notion-space-design.md §3.21).
 - [ ] The Meetings Space's "Which minutes need review?" leaves out meetings dated after today.
 - [ ] Tasks has the statuses Waiting On and Someday, and the Done tab groups by week.
-- [ ] Archive is on System and linked from the navigation, its tabs Projects, Documents, Goals, Areas, People, Orgs (those of your modules).
+- [ ] Archive is on System, or a row of Spaces, and linked from the menu, its tabs Projects, Documents, Goals, Areas, People, Orgs (those of your modules).
 - [ ] View names match this guide exactly: question marks included in the Spaces, and no question on Home, the Domain home and the Area and Project pages.
 - [ ] Home has no Review list, and no page or view shows a Review, Decisions or Questions database; the Tasks Space has no Questions or Risks tab, and Knowledge no Inbox tab.
 - [ ] Quick capture creates an Inbox row with Kind Capture and Brain Status Ready; New meeting and New project open a page with the default template.
@@ -406,4 +418,4 @@ A Domain page made before the template changed keeps its old body: [migration 00
 - [ ] A new Area opens with At a glance (and Domain) in its heading, the callout of five buttons (those of your modules; each new row gets the Area), the tabs Projects, Goals, Tasks, Meetings, Documents, Factories, and the Area brain brief last; a new Project with the tabs Inbox, Tasks, Meetings, People, Documents, then Project brief, Decision log and the gray line.
 - [ ] (Factories) A new Factory opens with Overview, the board of its own tasks and My notes; a new Area has the tab Factories, and the Projects Space has none (0.20.0).
 - [ ] The Projects Space's tabs are Active, Deadlines, By area, Gone quiet, Done, and Done's view is "What's finished?" (Status is Done); the Meetings Space's are Calendar, Review, Upcoming, Ready, Ingested.
-- [ ] Editing Tier 1 nav on System updates every Space.
+- [ ] A page hidden in Spaces leaves the menu on Home and on every Space, and comes back to its place when shown.

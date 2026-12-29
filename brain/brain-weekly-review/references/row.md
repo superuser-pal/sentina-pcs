@@ -38,7 +38,7 @@ A brain's first review opens with **One change you know** (or **A quiet first we
 2. **Check it still waits:** `brain proposal list` gives it as `pending`. `applied`: say it is done already. `closed` or `rejected`: say so, and stop.
 3. **Apply it.** The user's words are the yes to the change that line shows; a yes with a condition or another value is a fix, shown first. `brain apply` with `decided_by: chat` and `note` = their words, then its Notion write, settled (brain-apply, "Notion writes"). A stale answer: nothing was applied; say what changed.
 4. `brain index`, `brain views`, `brain lint`, and commit the paths written: `weekly: do <label> <week>`.
-5. **Publish the row** as SKILL.md, "Publishing", says, its to-dos read just before: it keeps the ticks and notes, says in its opening that the item is done, and turns Done when nothing else in it waits. With `publish: ask`, ask first.
+5. **Publish the row** as SKILL.md, "Publishing", says, its to-dos read just before: it keeps the ticks and notes, says in its opening that the item is done, and turns Done when nothing else in it waits. With `publish: ask`, ask first. It is published when the line in Notion ends in "Done.", not when `sync publish` returns: `waiting` `body` means the line is still to write ("Publishing", step 2).
 6. **Read it back,** in one line: what changed, from the note or the Notion page as it is now, and whether the row is Done or what still waits in it.
 
 ## Rules

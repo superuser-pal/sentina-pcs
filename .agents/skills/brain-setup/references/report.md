@@ -1,13 +1,13 @@
 # The setup report
 
-Whenever the user asks "show my setup report", and once setup is finished, write the report and show it **whole**. After the end of setup, introduce it: "One favour, if you like. This is a short report of how setup went: only counts and codes, no names and none of your words." Then ask: "Shall I send this report to the people who make Ultimate Brain, to help them improve setup? It becomes a public page on GitHub, under your GitHub name. Nothing else is sent." It is filed **only after a yes**. There is no telemetry: nothing is sent any other way.
+Whenever the user asks "show my setup report", and once setup is finished, write the report and show it **whole**. After the end of setup, introduce it: "One favour, if you like. This is a short report of how setup went: only counts and codes, no names and none of your words." Then ask: "Shall I send this report to the people who make Sentina PCS, to help them improve setup? It becomes a public page on GitHub, under your GitHub name. Nothing else is sent." It is filed **only after a yes**. There is no telemetry: nothing is sent any other way.
 
 ## What it holds
 
 Counts and codes only, from the `setup` log lines, `brain status` and your own name as the agent:
 
 ```text
-Ultimate Brain setup report
+Sentina PCS setup report
 CLI 0.25.0 · skills ultimate-brain-skills 1.21.0 · agent Claude Code · platform darwin
 modules: orgs, documents, reports, tasks
 Time: 52 min (first setup line to the last)
@@ -20,7 +20,7 @@ Time: 52 min (first setup line to the last)
 schedule: weekly review Mon 08:00 · catch-up 07:30 · Claude Code
 ```
 
-- **Header:** the CLI version (`brain --version`), the skills snapshot's name and version (`skills` in `brain status`), the agent (Claude Code or Codex), the platform (`node -p process.platform`), then the modules that are on.
+- **Header:** the title, which is `Ultimate Brain setup report` in a report from before 0.25.0 (send that one as it is), the CLI version (`brain --version`), the skills snapshot's name and version (`skills` in `brain status`), the agent (Claude Code or Codex), the platform (`node -p process.platform`), then the modules that are on.
 - **Time:** from the first `setup` line to the last, in minutes (hours and minutes above 90).
 - **One line per step,** by its place in `setup.steps`, from all the lines of its parts in order, the latest deciding its state: `done`, `failed (<reason>)`, `failed <n> times (<reason>, <reason>), then done`, or `not reached`. An `answer` line with `asked=yes` isn't one more failure. In brackets, only what the example shows, from the latest line's keys. `unknown` when `template_version` is `null`.
 - **The schedule** has a line only once it was asked: `off` when declined, else the kept slots and the agent, never the model's name.
@@ -33,8 +33,8 @@ schedule: weekly review Mon 08:00 · catch-up 07:30 · Claude Code
 
 The product repository is the one named by the `repository` field of `<product.path>/package.json` (a string, or an object with a `url`; take its GitHub `owner/name`).
 
-- **`settings.gh` `on`:** `gh issue create --repo <owner/name> --label beta-setup --title "Setup report: <CLI version>, <agent>" --body-file <a temporary file holding the report>`. Give the user the issue's link. A failure (no network, the label missing): give the text and the link below instead.
-- **`gh` off, or no `repository` field:** give the text, ready to copy, and the new-issue link `https://github.com/<owner/name>/issues/new?labels=beta-setup` (with no `repository` field, only the text, and say the report can be sent to whoever invited them).
+- **`settings.gh` `on`:** `gh issue create --repo <owner/name> --title "Setup report: <CLI version>, <agent>" --body-file <a temporary file holding the report>`. Give the user the issue's link. A failure (no network, no access): give the text and the link below instead.
+- **`gh` off, or no `repository` field:** give the text, ready to copy, and the new-issue link `https://github.com/<owner/name>/issues/new?title=Setup%20report` (with no `repository` field, only the text, and say the report can be sent to whoever invited them).
 - **No:** nothing is sent.
 
 **The answer** is kept once setup is finished, and only then: `step=finished result=done report=sent` or `report=declined`, commit `setup: report`. `setup.report` set means that it was answered: never offer it again. A report shown before that writes no line.

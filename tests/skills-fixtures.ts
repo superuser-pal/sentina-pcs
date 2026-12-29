@@ -73,7 +73,7 @@ export async function invalidSnapshots(context: TestContext): Promise<Record<str
 
 export async function productRoot(context: TestContext, snapshot: string, version = "0.9.0"): Promise<string> {
   const root = await temp(context, "skills-product-");
-  await writeFile(join(root, "package.json"), `${JSON.stringify({ name: "ultimate-brain", version })}\n`);
+  await writeFile(join(root, "package.json"), `${JSON.stringify({ name: "sentina-pcs", version })}\n`);
   await mkdir(join(root, "templates", "brain"), { recursive: true });
   await cp(join(REPO, "templates", "brain", "AGENTS.md"), join(root, "templates", "brain", "AGENTS.md"));
   await cp(join(REPO, "templates", "brain", "gitattributes"), join(root, "templates", "brain", "gitattributes"));

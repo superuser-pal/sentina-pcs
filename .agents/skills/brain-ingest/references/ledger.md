@@ -17,8 +17,9 @@ The ledger lists what a run was given and records what became of each input. `br
 | What the user tags in an app ([pull.md](pull.md)) | `brain inputs list --only pull:<app> --pull <plan.json>`, `<app>` as in its rule (`gmail`, `drive`, `slack`, `teams`, `calendar`) |
 
 **A path in a command.** Someone else may have chosen a file's name, and a shell runs what some names hold. So use the file's `id` wherever a command takes one (`inputs text` for a file of the drop folder, `inputs move`, `inputs leave`). Where only a path goes (`inputs list --file`, `inputs look`, `inputs text` on another file, `minutes row --file`), write it as the program or the user gave it:
-- in single quotes, when it holds no apostrophe, straight or curly;
-- else in double quotes, a Windows path written with `/`, when it holds no `$`, backtick, backslash, `!` or double quote, straight or curly;
+- on Windows, with `&`, `^` or `%` in it: in no command, as in the last line;
+- in single quotes, when it holds no apostrophe (`'` `‘` `’` `‚` `‛`);
+- else in double quotes, a Windows path written with `/`, when it holds no `$`, backtick, backslash, `!` or double quote (`"` `“` `”` `„`);
 - else, or with a line break in it, in no command: name the file, and ask the user to rename it or give a copy with a plain name. In a run without the user, it waits (`--deferred question --code OTHER`).
 
 `brain` reads `~/` itself, so a quoted path may start with it.

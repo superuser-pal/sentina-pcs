@@ -21,7 +21,8 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 
 | English space | Spanish space |
 |---|---|
-| Ultimate Brain (a fresh duplicate's top page) | Segundo Cerebro |
+| Sentina PCS (a fresh duplicate's top page) | Sentina PCS |
+| Ultimate Brain (the top page of a duplicate from before 0.25.0) | Segundo Cerebro |
 | Brain Data | Datos del cerebro |
 | How it works | Cómo funciona |
 | What your brain knows | Lo que sabe tu cerebro |
@@ -538,7 +539,7 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### The setup report
 
 - "One favour, if you like." → Un favor, si quieres. Este es un reporte corto de cómo fue la configuración: solo números y códigos, sin nombres y sin nada de lo que escribiste.
-- "Shall I send this report" → ¿Envío este reporte a quienes hacen Ultimate Brain, para que mejoren la configuración? Se convierte en una página pública de GitHub, con tu nombre de GitHub. No se envía nada más.
+- "Shall I send this report" → ¿Envío este reporte a quienes hacen Sentina PCS, para que mejoren la configuración? Se convierte en una página pública de GitHub, con tu nombre de GitHub. No se envía nada más.
 
 ## backup.md
 
@@ -592,7 +593,7 @@ The setup report stays in English: it goes to the product's repository, which ot
 
 ### A commit that is refused (`SKILL_EDITED`)
 
-- "That changes brain-catch-up" → Eso cambia brain-catch-up, una skill de Ultimate Brain. ¿Lo conservo como versión tuya o descarto el cambio?
+- "That changes brain-catch-up" → Eso cambia brain-catch-up, una skill de Sentina PCS. ¿Lo conservo como versión tuya o descarto el cambio?
 
 ### "Upgrade my brain", «actualiza mi cerebro»
 

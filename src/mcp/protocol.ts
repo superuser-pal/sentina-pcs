@@ -1,4 +1,5 @@
 import type { Refusal } from "./refusals.ts";
+import { PRODUCT } from "../lib/product-name.ts";
 import type { Reply } from "./reads.ts";
 import type { Titles } from "./titles.ts";
 import { INSTRUCTIONS, listedTool, TOOLS, type Tool } from "./tools.ts";
@@ -48,7 +49,7 @@ export async function answerLine(line: string, server: Server): Promise<Message 
 async function resultOf(method: string, params: Message, server: Server): Promise<Message> {
   const meta = isObject(params._meta) ? params._meta : {};
   const requested = meta[`${META}protocolVersion`];
-  const serverInfo = { name: "ultimate-brain", title: "Ultimate Brain", version: server.version };
+  const serverInfo = { name: "ultimate-brain", title: PRODUCT, version: server.version };
   if (method === "initialize") {
     const asked = params.protocolVersion;
     return {

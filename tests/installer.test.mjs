@@ -10,6 +10,7 @@ import { checkPins, failing, fits, lockLines, readAccepted, report, saysHash } f
 import { readLock, unpinned } from "../scripts/shrinkwrap.mjs";
 import { installLine } from "../src/lib/install-line.ts";
 import { SCAN_CALL } from "../src/lib/scan-call.ts";
+import { windowsTasksDir } from "../src/lib/schedule.ts";
 import { SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
 import { fakeCommands, run, source, temporaryRoot, test } from "./scripts-helpers.mjs";
 
@@ -90,6 +91,16 @@ test("the name and the address have one home, package.json, and a rename there r
     assert.ok(!text.replace(before, "").includes(name) && !text.includes(releases), family);
     assert.doesNotMatch(readFileSync(join(source, "scripts/install", family === "macos" ? "macos.sh" : "windows.ps1"), "utf8"), new RegExp(name));
   }
+});
+
+test("the scripts' program has the package's folder, and Windows' scheduled runs keep theirs apart (product-name.md §3, §4)", () => {
+  const { name } = productNames();
+  assert.ok(built.macos.includes(`\nNAME="${name}"\n`) && built.macos.includes('root="$HOME/Library/Application Support/$NAME"'));
+  assert.ok(built.windows.includes(`$Name = '${name}'`) && built.windows.includes("$Root = Join-Path $env:LOCALAPPDATA $Name"));
+  const local = join("somewhere", "Local");
+  const tasks = windowsTasksDir({ LOCALAPPDATA: local }, "home");
+  assert.equal(tasks, join(local, "ultimate-brain", "tasks"));
+  assert.ok(!tasks.startsWith(join(local, name)));
 });
 
 test("each script holds its own systems' pins and nothing left to fill in, and Windows can read its file", () => {
@@ -203,13 +214,15 @@ test("a package fits a system only with a file made for it, and a vendor's hash 
 });
 
 test("a copy the script installed is updated by the script, and the line holds no path of the computer (install.md §8)", () => {
-  assert.equal(installLine("1.2.0", {}), "npm install -g ultimate-brain@1.2.0");
+  assert.equal(installLine("1.2.0", {}), "npm install -g sentina-pcs@1.2.0");
   const mac = { HOME: "/Users/ada", BRAIN_INSTALL_SCRIPT: "/Users/ada/Library/Application Support/x/install.sh" };
   assert.equal(installLine("1.2.0", mac), '/bin/bash "$HOME/Library/Application Support/x/install.sh" --update 1.2.0');
   assert.equal(installLine("latest", mac), '/bin/bash "$HOME/Library/Application Support/x/install.sh" --update');
   const windows = { LOCALAPPDATA: "C:\\Users\\Ada\\AppData\\Local", BRAIN_INSTALL_SCRIPT: "c:\\Users\\Ada\\AppData\\Local\\x\\bin\\..\\install.ps1" };
   assert.equal(installLine("1.2.0", windows), 'powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\x\\install.ps1" -Update -Version 1.2.0');
   assert.equal(installLine("latest", windows), 'powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\\x\\install.ps1" -Update');
+  assert.match(installLine("0.24.0", mac), /--update 0\.24\.0$/, "the script also goes back to a version of before it");
+  assert.match(installLine("0.24.0", windows), /-Update -Version 0\.24\.0$/);
 });
 
 test("CI tries the install on both systems and both chips, on main always and on a PR when its files change (install.md §10)", (t) => {

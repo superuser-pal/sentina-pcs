@@ -1,10 +1,10 @@
-# Ultimate Brain: pillars, capabilities and roadmap
+# Sentina PCS: pillars, capabilities and roadmap
 
 **Status:** agreed with the author on 2026-12-10 ([0145](../decisions/0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md)). The product's intent is in [vision.md](vision.md), the open tasks in [build/TASKS.md](../build/TASKS.md), the parked ideas in [v2-ideas.md](v2-ideas.md). A decision wins over this file. Each release's planning task brings this file up to date.
 
 ## The product in short
 
-Ultimate Brain is a personal context system: one trusted memory you own, which every agent and tool you use reads from ([0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md)). It is for one person's work and life: CEOs, project managers and other knowledge workers, each with their own brain.
+Sentina PCS is a personal context system: one trusted memory you own, which every agent and tool you use reads from ([0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md)). It is for one person's work and life: CEOs, project managers and other knowledge workers, each with their own brain.
 
 **The product manages their context, wherever they use it.** They work in Claude Code, Codex and the Claude and ChatGPT apps, and some connect an agent framework of their own.
 

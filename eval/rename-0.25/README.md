@@ -2,7 +2,12 @@
 
 CC-619's trial for [spec/product-name.md](../../spec/product-name.md). What was found: [RESULTS.md](RESULTS.md). Every place the old name is in: [INVENTORY.md](INVENTORY.md).
 
+**It has done its work.** The move that was built (CC-620) is tried by `scripts/package-move.mjs`, on Linux, macOS and Windows at each push, as part of `npm run test:package`. It starts from `ultimate-brain` 0.24.0 as npm has it.
+
 ## Run it
+
+These scripts make both packages from the checkout, as it was before the rename. So run them on a commit from before CC-620, such as `d3fe841c`.
+
 
 ```
 npm ci
@@ -16,7 +21,7 @@ The two packages are made from this checkout: `ultimate-brain`, and `renamed-bra
 
 ## Windows
 
-Not run. CC-620 tries the move on Windows in CI instead, before it merges. To run this script there: on a Windows computer with Git and Node 22.6 or later, in Windows PowerShell 5.1, one line at a time:
+Never run by hand: CC-620 tries the move on Windows in CI instead, before it merges, and `scripts/package-move.mjs` now covers the first three points below, but for the forced install, which no text gives. On a Windows computer with Git and Node 22.6 or later, in Windows PowerShell 5.1, one line at a time:
 
 ```
 git clone https://github.com/superuser-pal/ultimate-brain
@@ -35,9 +40,9 @@ It is the same script, and until it runs there, a part of it that is only for Wi
 
 ## The extension, by hand
 
-The author's check before CC-620 merges (U-66). On a computer or a user account that isn't the author's own, with a made-up brain. Do it on macOS and on Windows. Write down the version of Claude Desktop.
+Not needed before CC-620 merges: on 2026-12-29 the author decided to see it when updating their own Claude Desktop to 0.25.0 (U-66). These are the full steps, for whoever wants to try it apart: on a computer or a user account of its own, with a made-up brain. Write down the version of Claude Desktop.
 
-1. **Make three files.** Run `move.mjs --keep`: the first is the old extension and the second has the new package's name. For the third, build with `name` fixed as `ultimate-brain` and another `display_name` and version (what CC-620 will ship).
+1. **Make three files.** The first is the old extension: `ultimate-brain-0.24.0.mcpb`, from the 0.24.0 release. The third is the new one: `npm run build`, then `node scripts/build-extension.mjs`. The second is only to see the difference: the third with another `name` in its `manifest.json`.
 2. **Install the old one:** Settings → Extensions, or open the file. Choose the brain's folder, turn it on, and set one tool to "Always allow".
 3. **Install the third.** Expected: one extension, with the new name; the folder is kept, it is on, and the tool's permission is kept. Ask a question that uses the brain.
 4. **Install the second.** Expected: two extensions; the new one asks for the folder and is off.

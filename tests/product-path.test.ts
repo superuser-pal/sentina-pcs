@@ -4,9 +4,9 @@ import { test } from "node:test";
 
 import { brain, fixtureCopy, testPackageRoot } from "./helpers.ts";
 
-test("status reports the installed package's folder and the line that installs a version, as product (cli.md §5.2)", async (context) => {
+test("status reports the installed package's folder and the lines that install a version, as product (cli.md §5.2)", async (context) => {
   const root = await fixtureCopy(context);
   const result = await brain(["status", "--brain", root, "--json"]);
   assert.equal(result.code, 0, result.stdout);
-  assert.deepEqual(result.json.data.product, { path: realpathSync(await testPackageRoot()), install: "npm install -g ultimate-brain@<version>" });
+  assert.deepEqual(result.json.data.product, { path: realpathSync(await testPackageRoot()), install: "npm install -g sentina-pcs@<version>", go_back: null });
 });

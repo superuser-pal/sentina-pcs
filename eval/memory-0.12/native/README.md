@@ -24,13 +24,13 @@ Tests: `tests/native-run.test.mjs` (in `npm test`) covers the classifier, both t
 ```sh
 npm ci --prefix eval/memory-0.12/adapters                      # the tokenizer for retrieval costs, once
 npm pack --pack-destination /tmp/pkg                           # the package under test, from the head being accepted
-node eval/memory-0.12/native/run.mjs --package /tmp/pkg/ultimate-brain-<version>.tgz --commit "$(git rev-parse HEAD)" \
+node eval/memory-0.12/native/run.mjs --package /tmp/pkg/sentina-pcs-<version>.tgz --commit "$(git rev-parse HEAD)" \
   --out /tmp/native-run --claude-config ~/ub-assess-agents/claude --codex-home ~/ub-assess-agents/codex
 ```
 
 | Option | Meaning |
 |---|---|
-| `--package` | a tarball, or a published version (`0.13.0`, fetched with `npm pack ultimate-brain@<version>`) |
+| `--package` | a tarball, or a published version (`0.13.0`, fetched with `npm pack`, from the package of that version: `packageOf` in [scripts/product-name.mjs](../../../scripts/product-name.mjs)) |
 | `--out` | a new or empty folder for the run |
 | `--agents` | `claude,codex` (default), or one of them |
 | `--cases` | case ids, comma-separated (default: all 108) |

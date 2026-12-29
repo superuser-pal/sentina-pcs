@@ -80,7 +80,7 @@ test("init's human output ends with one next step: say \"set up my brain\" in th
   const result = await brain(["init", target, "--owner", "Test Owner", "--no-git", "--now", NOW], home);
   assert.equal(result.code, 0, result.stderr);
   assert.equal(result.stdout, [
-    `Initialized Ultimate Brain at ${target}`,
+    `Initialized Sentina PCS at ${target}`,
     `Next: open Claude Code or Codex in ${target} and say "set up my brain"`,
     "",
   ].join("\n"));

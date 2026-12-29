@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { chmodSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { PRODUCT, writePackage } from "./fixtures/github-mock.mjs";
+import { withoutNotice } from "../scripts/readme-notice.mjs";
 import { test, VENDORED, temporaryRoot, run, runAsync, githubMock, command, fakeCommands, npmOwner, releaseDryRun, releaseRepository, gateDryRun } from "./scripts-helpers.mjs";
 
 test("release refuses before any change when npm is not logged in as a package owner", (t) => {
@@ -349,6 +350,29 @@ test("releasing the version package.json already holds runs npm version with --a
     const result = await runAsync("release.mjs", ["0.8.3"], { root, env: { ...env, PATH: path } });
     assert.equal(result.status, 0, result.stderr);
     assert.ok(readFileSync(log, "utf8").split("\n").includes(expected), readFileSync(log, "utf8"));
+  }
+});
+
+test("a finished version takes its own notice out of both READMEs in the release commit; a candidate and another version leave it (CC-747)", async (t) => {
+  const notices = { "README.md": "> **0.8.3 isn't published yet,** and this page describes it.\n\n", "docs/es/README.md": "> **0.8.3 todavía no está publicada,** y esta página la describe.\n\n" };
+  for (const [version, named, stays] of [["0.8.3", "0.8.3", false], ["0.8.3-rc.1", "0.8.3", true], ["0.8.3", "0.8.4", true]]) {
+    const root = temporaryRoot();
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    mkdirSync(join(root, "docs/es"), { recursive: true });
+    const page = (path) => `# Name\n\n${notices[path].replace("0.8.3", named)}The first line.\n`;
+    for (const path of Object.keys(notices)) writeFileSync(join(root, path), page(path));
+    const { path: bin } = releaseRepository(t, root, npmOwner);
+    const { env } = await githubMock(t);
+    const result = await runAsync("release.mjs", [version], { root, env: { ...env, PATH: bin } });
+    assert.equal(result.status, 0, result.stderr);
+    for (const path of Object.keys(notices)) assert.equal(command(root, ["show", `v${version}:${path}`]), stays ? page(path) : "# Name\n\nThe first line.\n", `${version}, ${named}, ${path}`);
+    assert.equal(command(root, ["status", "--porcelain"]), "");
+  }
+});
+
+test("the notice goes from a README with Windows line endings too, and the rest keeps them (CC-747)", () => {
+  for (const line of ["> **0.8.3 isn't published yet,** and this page describes it.", "> **0.8.3 todavía no está publicada,** y esta página la describe."]) {
+    assert.equal(withoutNotice(`# Name\r\n\r\n${line}\r\n\r\nThe first line.\r\n`, "0.8.3"), "# Name\r\n\r\nThe first line.\r\n");
   }
 });
 

@@ -34,7 +34,7 @@ test("init refuses an invalid or incompatible package snapshot and writes nothin
   const fresh = await run(["init", join(parent, "brain"), "--no-git", "--json"], { product: broken, home });
   assert.equal(fresh.code, 3);
   assert.equal(fresh.json.error.code, "SKILLS_SNAPSHOT_INVALID");
-  assert.equal(fresh.json.error.message, "The skills shipped with ultimate-brain 0.9.0 are unusable (integrity). Reinstall: npm install -g ultimate-brain@0.9.0.");
+  assert.equal(fresh.json.error.message, "The skills shipped with sentina-pcs 0.9.0 are unusable (integrity). Reinstall: npm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0.9.0.");
   assert.deepEqual(fresh.json.error.details, { reason: "integrity", running: "0.9.0" });
   assert.deepEqual(await readdir(parent), []);
 
@@ -95,12 +95,12 @@ test("each state of §3, and the guard on write and read commands", async (conte
   const tooNew = await guarded(["index"], newer);
   assert.equal(tooNew.code, 3);
   assert.equal(tooNew.json.error.code, "SKILLS_INCOMPATIBLE");
-  assert.equal(tooNew.json.error.message, "This brain's skills (ultimate-brain-skills 1.0.0) need ultimate-brain >=0.9.0 <0.10.0; this CLI is 0.10.0. Run brain upgrade to install the skills this CLI ships, or keep these skills with npm install -g ultimate-brain@0.9.0.");
+  assert.equal(tooNew.json.error.message, "This brain's skills (ultimate-brain-skills 1.0.0) need ultimate-brain >=0.9.0 <0.10.0; this CLI is 0.10.0. Run brain upgrade to install the skills this CLI ships. To keep these skills instead, run these lines, one at a time:\nnpm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0.9.0");
   assert.deepEqual(tooNew.json.error.details, { state: "incompatible", name: "ultimate-brain-skills", version: "1.0.0", cli: ">=0.9.0 <0.10.0", running: "0.10.0", installed_by: "0.9.0" });
   const older = await productRoot(context, A, "0.8.1");
   const tooOld = await guarded(["query", "--candidates", "x"], older);
   assert.equal(tooOld.json.error.code, "SKILLS_INCOMPATIBLE");
-  assert.equal(tooOld.json.error.message, "This brain's skills (ultimate-brain-skills 1.0.0) need ultimate-brain >=0.9.0 <0.10.0; this CLI is 0.8.1. Install the version that pinned them: npm install -g ultimate-brain@0.9.0.");
+  assert.equal(tooOld.json.error.message, "This brain's skills (ultimate-brain-skills 1.0.0) need ultimate-brain >=0.9.0 <0.10.0; this CLI is 0.8.1. Install the version that pinned them: npm uninstall -g sentina-pcs\nnpm install -g ultimate-brain@0.9.0.");
   assert.equal((await status(older)).state, "incompatible");
   assert.equal((await guarded(["index", "--check"], older)).json.error.code, "SKILLS_INCOMPATIBLE");
 

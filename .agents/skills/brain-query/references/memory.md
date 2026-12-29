@@ -4,7 +4,7 @@ The product's contract is its spec/memory.md (decision 0074). This file is how t
 
 ## 1. At the start: read the pack
 
-When the repo's "Ultimate Brain" block has the recall paragraph, run `brain recall --pack --json` in the repo before substantive work. Add `--task "<the task in the user's words>"` when you know it. Read its `text`.
+When the repo's "Sentina PCS" block ("Ultimate Brain" before 0.25.0) has the recall paragraph, run `brain recall --pack --json` in the repo before substantive work. Add `--task "<the task in the user's words>"` when you know it. Read its `text`.
 
 - **Read it silently.** Don't recite it, and don't list what you loaded.
 - **Mention a memory only when it shapes your approach,** in one line with its origin: "Using your rule for this repo: ask before running migrations." Say `(inferred)` when the pack says so: the user approved it, but it is still the brain's inference.

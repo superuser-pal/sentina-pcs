@@ -55,9 +55,10 @@ test("both Instructions ask for an answer in the language of the question", () =
   assert.match(pairs[0]!.es, /\nReglas:\n- Responde en el idioma en que te escribo\./);
 });
 
-test("where the Spanish says the next catch-up applies the ticks, it says a changed fact may wait; the English gets it with CC-622", () => {
+test("where a text says the next catch-up applies the ticks, it says a changed fact may wait, in both languages", () => {
   const applied = lines.filter(({ en }) => /the next catch-up applies/.test(en));
   assert.deepEqual(applied.map(({ name }) => name), ["Instructions", "Weekly review"]);
+  for (const { at, en } of applied) assert.match(en, /the next catch-up applies (?:it|your ticks); a changed fact may wait for (?:my|your) next session in Claude Code or Codex\./, at);
   for (const { at, es } of applied) assert.match(es, /el próximo Ponte al día (?:lo aplica|aplica lo que marcaste); un dato que cambia puede esperar a (?:mi|tu) próxima sesión en Claude Code o Codex\./, at);
 });
 
@@ -81,7 +82,7 @@ function labels(): { en: string; es: string }[] {
   return found;
 }
 const LABELS = labels();
-const LONGER = ["Notion Brain Assistant", "Ultimate Brain", ...Object.keys(PAGES), ...Object.keys(NAMES).filter((name) => name !== "Today" && name !== "Prep"),
+const LONGER = ["Notion Brain Assistant", "Sentina PCS", ...Object.keys(PAGES), ...Object.keys(NAMES).filter((name) => name !== "Today" && name !== "Prep"),
   ...[SELECTION, MINUTES, SCOPE, REPORT].flatMap((group) => Object.values(group as Record<string, Word>).map((word) => word.en)).filter((name) => name.includes(" "))];
 const NO_NAME = [
   "Other databases", "Draft the plan", "Keep answers", "Keep every", "Keep the sender", "Name the Space", "Report differences", "Ask me", "Ask first",
@@ -183,7 +184,7 @@ const ENGLISH_WEEK = ["Week of", "Your week", "Clean-up", "What changed", "Task 
 const KNOWN = [
   ...LABELS.map((entry) => entry.es), ...Object.values(NAMES), ...Object.values(PAGES), ...ENGLISH_MINUTES, ...ENGLISH_WEEK,
   ...[SELECTION, MINUTES, MINUTES_PREFIXES, SCOPE, WEEKLY, REPORT, NOTION_TEXT].flatMap((group) => Object.values(group as Record<string, Word>).map((word) => word.es)),
-  "Notion Brain Assistant", "Ultimate Brain", "Claude Code", "Codex", "Notion AI", "Notion", "Qué decirle a tu agente", "Atrasado", "Aceptar",
+  "Notion Brain Assistant", "Sentina PCS", "Claude Code", "Codex", "Notion AI", "Notion", "Qué decirle a tu agente", "Atrasado", "Aceptar",
   "Propósito", "Contenido principal", "Preguntas abiertas", "Texto anterior", "Compromisos", "Ideas por explorar", "Nota de voz",
   "Tomás Vidal", "Lucía Fernández", "Quarry", "9 Nov 2026", "Redactar el plan", "Documento", "Teams", "Zoom", "Meet", "Cc", "De/Enviado/Para/Asunto", "AAAA-MM-DD", "UNA", "UN", "REPETICIÓN", "PRIMERA",
 ].sort((a, b) => b.length - a.length);

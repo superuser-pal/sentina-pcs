@@ -9,6 +9,7 @@ import { AGENT_SETTINGS, givenSignInRules, planAgentSettings, settingsProblem, s
 import type { Command, Warning } from "../lib/command.ts";
 import { planConceptConversion } from "../lib/concept-upgrade.ts";
 import { BrainError, type ErrorCode } from "../lib/errors.ts";
+import { installLine } from "../lib/install-line.ts";
 import { ownNames } from "../lib/own-skills.ts";
 import { comparableLock } from "../lib/own-skills-write.ts";
 import { failedWrite, keepEvidence, writeLog } from "../lib/journal.ts";
@@ -28,7 +29,7 @@ import { comparePrecedence } from "../lib/skills-range.ts";
 import { packageProblem, packageSnapshot, serializeManifest, TREES, type Manifest } from "../lib/skills-snapshot.ts";
 import { planProjects, projectsHuman, projectWarnings, nextLines, skillsDiffer, writeProjects } from "../lib/upgrade-projects.ts";
 import {
-  commitOnly, commitSubjects, compare, compareUncommitted, conflictLines, fingerprint, firstChange, gitContext, gitOperation, gitOperationMessage, GitFailure,
+  commitOnly, compare, compareUncommitted, conflictLines, fingerprint, firstChange, gitContext, gitOperation, gitOperationMessage, GitFailure, lastUpgradeVersion,
   hasIdentity, headBytes, headCommit, ignoredPaths, indexEntries, isCommitOn, leftAsTheyWere, readStatus, restoreIndex, stageOnly, unstageCommand, type Footprint, type GitContext, type StatusRead,
   type UncommittedReport,
 } from "../lib/upgrade-git.ts";
@@ -251,7 +252,7 @@ export const upgradeCommand: Command = {
         if (old.snapshot.name === manifest.name) {
           const order = comparePrecedence(old.snapshot.version, manifest.version);
           if (order > 0) {
-            refusal = new BrainError("SKILLS_DOWNGRADE", say.downgrade(manifest.name, old.snapshot.version, manifest.version, old.installed_by), { name: manifest.name, pinned: old.snapshot.version, shipped: manifest.version, installed_by: old.installed_by });
+            refusal = new BrainError("SKILLS_DOWNGRADE", say.downgrade(manifest.name, old.snapshot.version, manifest.version, installLine(old.installed_by)), { name: manifest.name, pinned: old.snapshot.version, shipped: manifest.version, installed_by: old.installed_by });
           } else if (order === 0 && serializeManifest(old.snapshot) !== serializeManifest(manifest)) {
             refusal = snapshotInvalid(staysEnglish("same version, different content"), product.version);
           }
@@ -312,7 +313,7 @@ export const upgradeCommand: Command = {
         lock = { format: 1, installed_by: installedBy, snapshot: manifest };
         if (write) {
           changes.push({ path: LOCK, action: previous.kind === "absent" ? "created" : "updated", content: serializeLock(installedBy, manifest) });
-          previousCli = old !== undefined ? old.installed_by : await lastUpgradeCli(root, context, product.version);
+          previousCli = old !== undefined ? old.installed_by : await lastUpgradeVersion(root, context, product.version);
         } else unchanged += 1;
       }
     }
@@ -600,13 +601,4 @@ function renameKey(values: Record<string, unknown>, old: string, key: string): R
     else if (name !== key) next[name] = existing;
   }
   return next;
-}
-
-async function lastUpgradeCli(root: string, context: GitContext | null, running: string): Promise<string | null> {
-  if (context === null || context.head === null) return null;
-  for (const subject of await commitSubjects(root)) {
-    const match = /^upgrade: ultimate brain (\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?:, skills .*)?$/.exec(subject);
-    if (match !== null && match[1] !== running) return match[1]!;
-  }
-  return null;
 }

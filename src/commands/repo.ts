@@ -15,6 +15,7 @@ import { assertKitTarget, FACTORY_PLAN, FACTORY_STATUS_MAP, FACTORY_TASK_SOURCE,
 import { factoriesOf, factoriesOn, linkFactory, readFactories, unlinkFactory, type Factory } from "../lib/factories.ts";
 import { appendLog } from "../lib/log.ts";
 import { scanNotes } from "../lib/notes.ts";
+import { PRODUCT } from "../lib/product-name.ts";
 import { changesToIngest } from "../lib/repo-changes.ts";
 import { repoHealth } from "../lib/repo-health.ts";
 import { checkIssueInput, countItems, parseIssues, parseMarkdownTasks, percentOf, rollupMarkdown, statusMap, unmappedOf, type TaskItem } from "../lib/repo-tasks.ts";
@@ -224,7 +225,7 @@ export const repoKitCheckCommand: Command = {
 
 async function assertWritableRepo(brain: Brain, top: string): Promise<void> {
   if (top === (await realpath(brain.root))) throw new BrainError("REPO_IS_BRAIN", `${top} is the brain itself; it has no link kit`);
-  if (await isProductRepository(top)) throw new BrainError("OUTSIDE_ROOT", `${top} is the Ultimate Brain product repo, whose contents are public: it gets no link kit`);
+  if (await isProductRepository(top)) throw new BrainError("OUTSIDE_ROOT", `${top} is the ${PRODUCT} product repo, whose contents are public: it gets no link kit`);
 }
 
 export const repoKitWriteCommand: Command = {
@@ -588,7 +589,7 @@ export const repoNewCommand: Command = {
     let commit: string | null = null;
     try {
       await git("add", "--", ...written);
-      await git("commit", "-q", "-m", staysEnglish(`Start from the Ultimate Brain ${starter} starter`));
+      await git("commit", "-q", "-m", staysEnglish(`Start from the ${PRODUCT} ${starter} starter`));
       commit = (await git("rev-parse", "--short", "HEAD")).stdout.trim();
     } catch (error) {
       warnings.push({ code: "GIT_COMMIT_SKIPPED", message: repoTexts().commit_failed(error instanceof Error ? error.message.split("\n")[0]! : String(error)) });

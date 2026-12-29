@@ -1,4 +1,4 @@
-<!-- Product-owned (Ultimate Brain). Upgrades replace this file. Your own rules go under "My rules" in AGENTS.md. -->
+<!-- Product-owned (Sentina PCS). Upgrades replace this file. Your own rules go under "My rules" in AGENTS.md. -->
 # Writing in the brain
 
 The rules for every write in this brain. "This block" below is the rules block of `AGENTS.md`.
@@ -20,6 +20,6 @@ The rules for every write in this brain. "This block" below is the rules block o
 
 ## Product files and findings
 
-- **Product-owned files are read-only here:** this block, `.agents/skills/` and `.claude/skills/` (the skills Ultimate Brain ships, installed only by `brain upgrade`), `.claude/agents/ultimate-assistant.md`, `.claude/agents/brain-reader.md`, `.agents/write-path.md`, and `skills.lock.json`. Never edit them, even to fix a bug: the commit hook refuses it, and the product would never learn of it. To change how a skill works here, make it the user's own version first: `brain skills own <name>`, on their yes; no upgrade overwrites that one.
-- **Pinned skills.** `skills.lock.json` records the skill snapshot this brain uses; only `brain upgrade` changes it. When a command stops with a `SKILLS_` error, show the user its message and stop: never use another copy of a skill instead. To undo an upgrade: `git revert <upgrade commit>`, then `brain status`'s `product.install` with `<previous_cli>` (the version the upgrade reported; also the restored `skills.lock.json`'s `installed_by` when there is one), then `brain lint`.
+- **Product-owned files are read-only here:** this block, `.agents/skills/` and `.claude/skills/` (the skills Sentina PCS ships, installed only by `brain upgrade`), `.claude/agents/ultimate-assistant.md`, `.claude/agents/brain-reader.md`, `.agents/write-path.md`, and `skills.lock.json`. Never edit them, even to fix a bug: the commit hook refuses it, and the product would never learn of it. To change how a skill works here, make it the user's own version first: `brain skills own <name>`, on their yes; no upgrade overwrites that one.
+- **Pinned skills.** `skills.lock.json` records the skill snapshot this brain uses; only `brain upgrade` changes it. When a command stops with a `SKILLS_` error, show the user its message and stop: never use another copy of a skill instead. To undo an upgrade: `git revert <upgrade commit>`, then, one at a time, the lines of `brain status`'s `product.go_back` (`null`: docs/setup.md#going-back-to-an-earlier-version), then `brain lint`.
 - **When the product is wrong** (a skill step fails, the CLI misbehaves, a rule gives a bad result), finish or stop the run, then file a finding: `gh issue create --repo superuser-pal/ultimate-brain --label dogfood --template dogfood.md`. Describe it as it would happen in a made-up brain ("a meeting with two projects…"): never names, client text or note content from this brain. Show the user the issue text before filing. If `gh` is missing, give the user the text to file.

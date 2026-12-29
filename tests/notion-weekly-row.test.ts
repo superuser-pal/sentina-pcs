@@ -70,7 +70,7 @@ test("Weekly review reads the two parts, decides nothing in the row, and ends wi
   assert.match(weekly, /\*\*Description:\*\* Optional:[^\n]*Claude Code or Codex writes the row and does its clean-up; this skill only reads it with me\./, "an optional companion (the author's answer of 2026-11-20)");
   assert.match(await read("notion/views-guide.md"), /an optional companion that only reads the row/);
   assert.match(weekly, /Show the change toggle/);
-  assert.ok(weekly.includes("Then set this row's Brain Status to Ready: the next catch-up applies your ticks."));
+  assert.ok(weekly.includes("Then set this row's Brain Status to Ready: the next catch-up applies your ticks; a changed fact may wait for your next session in Claude Code or Codex."));
   assert.match(weekly, /none marked as a suggestion/, "Focus first suggests no value (the author's answer of 2026-11-20)");
   const step8 = section(weekly, "\n8. ", "\n9. ");
   assert.match(step8, /The answer line names only these numbered task options: no row label \(A1, U1, C1\), and never the word tick\. The row's items are only ever ticked in the row\./);

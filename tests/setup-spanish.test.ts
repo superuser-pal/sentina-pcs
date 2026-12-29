@@ -21,7 +21,7 @@ interface Text { file: string; heading: string; text: string }
 const FULL_SENTENCE_WORDS = 5;
 
 const STAYS_ENGLISH: ReadonlyArray<readonly [string, string]> = [
-  ["Ultimate Brain setup report", "the report is filed in the product's repository (language.md §7)"],
+  ["Sentina PCS setup report", "the report is filed in the product's repository (language.md §7)"],
   ["Setup report: <CLI version>, <agent>", "the title of that issue"],
   ["Setup: my work (owner ruling)", "a source note's title"],
   ["Setup check:", "a test page's title, read back by the check"],

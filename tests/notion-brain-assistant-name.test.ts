@@ -51,7 +51,7 @@ test("the agent's page says the old name is the same agent, and its Instructions
   assert.match(assistant, /^# Notion Brain Assistant: the Notion AI agent for daily use$/m);
   assert.match(assistant, /It was called Brain Assistant before 0\.17\.0: the same agent, renamed so it isn't confused with Ultimate Assistant/);
   assert.match(assistant, /A page or an older migration that still says Brain Assistant means this agent\./);
-  assert.match(assistant, /\nYou are Notion Brain Assistant, my helper for the Ultimate Brain workspace\.\n/);
+  assert.match(assistant, /\nYou are Notion Brain Assistant, my helper for the Sentina PCS workspace\.\n/);
   assert.match(assistant, /Agents → New Custom Agent, named \*\*Notion Brain Assistant\*\*, no triggers\. Already have one you created that answers in its chat, perhaps still named Brain Assistant\? Keep it, don't create a second one: rename it \*\*Notion Brain Assistant\*\*/);
   assert.match(assistant, /\*\*Description:\*\* The minutes prompt, kept here so you can copy it\. Notion Brain Assistant doesn't run it:[^\n]*Asked to write minutes, Notion Brain Assistant gives you these steps/);
   assert.match(assistant, /as \*\*Brain Assistant Skills\*\*, keeps it/, "the old database name stays readable");
@@ -108,7 +108,7 @@ test("migration 0030's part B renames the agent by hand and replaces its name, e
   assert.match(migration, /- \*\*Part B changes no database, property, option, view, button or template structure\.\*\*/);
 
   const assistant = await read("notion/brain-assistant.md");
-  assert.ok(assistant.includes("You are Notion Brain Assistant, my helper for the Ultimate Brain workspace."));
+  assert.ok(assistant.includes("You are Notion Brain Assistant, my helper for the Sentina PCS workspace."));
   const design = await read("docs/notion-space-design.md");
   const item2 = "Already have one you created that answers in its chat, perhaps still named Brain Assistant? Keep it, don't create a second one: rename it **Notion Brain Assistant**, check items 3 to 6, then do item 8.";
   assert.ok(design.includes(item2) && partB.includes(item2), "B4 pastes First things first's new sentence");

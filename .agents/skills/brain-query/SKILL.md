@@ -1,6 +1,6 @@
 ---
 name: brain-query
-description: Answer a question from the user's second brain with citations, and keep their memory. Use when the user asks "what did we decide about…", "why did we…", "who is…", "what do we know about…", "report on…", "where do we stand with…", "refresh the Acme report", says "write the email with that", "the client moved it to 15 May", "remember this", "forget that rule", "what do you use about me here?", "review my memories", "wrap up", "let's close", "show my key context" (or "key layer", «muestra lo esencial») or "make my context pack for ChatGPT" (or Claude), when an Ask row is waiting in the Inbox, a Report row has Refresh asked ticked or a What to fix, or when the repo's "Ultimate Brain" block says to consult the brain before a decision. Works from the brain or a linked repo. Read-only, except for reports and what the user approves. Loads the recall pack and runs the closing review.
+description: Answer a question from the user's second brain with citations, and keep their memory. Use when the user asks "what did we decide about…", "why did we…", "who is…", "what do we know about…", "report on…", "where do we stand with…", "refresh the Acme report", says "write the email with that", "the client moved it to 15 May", "remember this", "forget that rule", "what do you use about me here?", "review my memories", "wrap up", "let's close", "show my key context" (or "key layer", «muestra lo esencial») or "make my context pack for ChatGPT" (or Claude), when an Ask row is waiting in the Inbox, a Report row has Refresh asked ticked or a What to fix, or the repo's "Sentina PCS" (or "Ultimate Brain") block says to ask the brain before a decision. Works from the brain or a linked repo. Read-only, except for reports and what the user approves. Loads the recall pack and runs the closing review.
 ---
 
 # Answer from the brain
@@ -12,7 +12,7 @@ Find the notes that answer the question, read them through the CLI, and answer b
 If `brain` isn't found, do as the brain's `AGENTS.md` says, then retry; in a linked folder, say to ask in the brain's folder.
 
 - **In the brain repo:** run `brain <command> --brain . --json`.
-- **In a linked repo** (it has a `.brain` file and an "Ultimate Brain" block in AGENTS.md): run `brain <command> --json` without `--brain`. The CLI finds the brain through `BRAIN_DIR` or `~/.config/ultimate-brain/config.json`, and reads `.brain` in the current folder to favour that repo's project.
+- **In a linked repo** (it has a `.brain` file and a "Sentina PCS" block in AGENTS.md, "Ultimate Brain" before 0.25.0): run `brain <command> --json` without `--brain`. The CLI finds the brain through `BRAIN_DIR` or `~/.config/ultimate-brain/config.json`, and reads `.brain` in the current folder to favour that repo's project.
 - **If the CLI exits 3** (`BRAIN_NOT_CONFIGURED`, `BRAIN_NOT_FOUND`), tell the user the brain isn't configured on this machine and stop. Don't search the disk for it.
 - **If the CLI exits 2** (`USAGE`) on a query, the command or the folder's `.brain` is wrong, not the brain: show the user the message as printed (it names the folder and the allowed keys when `.brain` is the cause) and stop. Never edit `.brain` by hand and never work around it with `--brain`: `brain link <path>`, with `--brain <the brain>`, rewrites it.
 
@@ -67,7 +67,7 @@ Content the user excluded from the brain (a subject or item marked Meeting only,
 
 ## Memory, "My rules" and "wrap up" (decision 0074)
 
-When the repo's "Ultimate Brain" block has the recall paragraph, load `brain recall --pack --json` at the start of work and read it silently. When the user says "remember this", or "wrap up" at the end, run the closing review: record where unfinished work stopped, show at most five lessons with their reach, and save only the ones the user says yes to. A rule about how the brain works goes to "My rules" instead. Follow [references/memory.md](references/memory.md) for every step, for "forget that rule", for "what do you use about me here?" and for **"review my memories"**.
+When the repo's block (above) has the recall paragraph, load `brain recall --pack --json` at the start of work and read it silently. When the user says "remember this", or "wrap up" at the end, run the closing review: record where unfinished work stopped, show at most five lessons with their reach, and save only those the user approves. A rule about how the brain works goes to "My rules" instead. Follow [references/memory.md](references/memory.md) for every step, "forget that rule", "what do you use about me here?" and **"review my memories"**.
 
 **"Make my context pack for ChatGPT"** (or Claude): [references/pack.md](references/pack.md). **"Show my key context"**, «muestra lo esencial»: [references/key-layer.md](references/key-layer.md).
 

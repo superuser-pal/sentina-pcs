@@ -1,4 +1,6 @@
-# Setting up Ultimate Brain
+# Setting up Sentina PCS
+
+Sentina PCS is your personal context system. It keeps what you know in your brain.
 
 This page takes you from nothing to a brain you use. You don't need to have used a terminal before. Do the four things under [Start here](#start-here), and your agent guides you through the rest in the chat.
 
@@ -9,7 +11,7 @@ Everything after that is for looking things up: [what the install did](#what-the
 **You need:**
 
 - a Mac with macOS 13.5 or later, or a PC with Windows 10 or later, with 1.2 GB free and an internet connection;
-- the Claude app or the ChatGPT app on that computer, signed in, with a Claude or ChatGPT plan. Ultimate Brain is open source;
+- the Claude app or the ChatGPT app on that computer, signed in. With Claude you need a paid plan: [its free one doesn't include Code](https://code.claude.com/docs/en/desktop-quickstart). ChatGPT's free plan has Codex, [as a limited trial](https://chatgpt.com/codex/pricing) (read on 2026-12-28). Sentina PCS is open source;
 - a Notion account and a GitHub account. Both have a free plan. If you don't have them yet, make them when your agent asks for them. [What Notion's Free plan holds](#the-free-plans-limit).
 
 **Do these four things:**
@@ -70,7 +72,7 @@ It puts the tools your brain needs in one folder of its own, and it makes your b
 | Python and MarkItDown | To turn PDFs, Word files, slides and spreadsheets into exact text, so that what your brain quotes is exact |
 | `brain` | Your brain's own program |
 
-- **Where they are:** on a Mac, in `~/Library/Application Support/ultimate-brain` (`~` is your home folder). On Windows, in `%LOCALAPPDATA%\ultimate-brain`.
+- **Where they are:** on a Mac, in `~/Library/Application Support/sentina-pcs` (`~` is your home folder). On Windows, in `%LOCALAPPDATA%\sentina-pcs`.
 - **It replaces nothing you have.** If you already had one of these tools, yours stays, and it is still the one your computer uses.
 - **It adds one line outside its folder,** so that your next chats find the tools: in `.zprofile` and `.zshrc` on a Mac, and in your account's PATH on Windows. [Uninstalling](#uninstalling) takes it out.
 - **It checks what it installed** before it says that your brain is ready: each tool starts, a small PDF is read, and the check that keeps secret keys out of your brain works.
@@ -152,7 +154,7 @@ Setup is finished. Your agent then offers four things, one at a time and each on
 
 ### If you installed it with npm
 
-Before 0.25.0 the way was `npm install -g ultimate-brain`, with Node, Git, `gh` and MarkItDown installed one by one, and then `brain init`. If you did it that way, everything goes on working: you don't need the install above. On Linux it is still the way: the install above is only for a Mac and for Windows. Updating is the same for you: say "upgrade my brain". The parts of this page that differ say "installed with npm". Your brain's folder is then the one you chose, usually `~/brain`. Write your own folder where this page says `~/Brain`.
+Before 0.25.0 the way was npm, with Node, Git, `gh` and MarkItDown installed one by one, and then `brain init`. If you did it that way, everything goes on working: you don't need the install above. On Linux it is still the way, with `npm install -g sentina-pcs`: the install above is only for a Mac and for Windows. To come to 0.25.0 from an earlier version, run [three lines](#the-new-name) once. After that, updating is the same for you: say "upgrade my brain". The parts of this page that differ say "installed with npm". Your brain's folder is then the one you chose, usually `~/brain`. Write your own folder where this page says `~/Brain`.
 
 ## The settings
 
@@ -216,7 +218,7 @@ From 0.22.0. After you say yes to the schedule, your agent asks one question: "D
 **The steps,** the same on a Mac and on Windows:
 
 1. **Make the integration.** In Notion, open [your integrations](https://www.notion.so/profile/integrations) and make a new **internal** integration for this workspace. Name it for your brain, such as "My brain". Give it **Read content**, **Update content** and **Insert content**.
-2. **Share your brain's top page with it.** Open the page Brain Data is in ("Ultimate Brain" in a fresh duplicate, or "Segundo Cerebro" in one of the Spanish template), choose **•••** › **Connections**, and add your integration. Every page under it is shared, and nothing else.
+2. **Share your brain's top page with it.** Open the page Brain Data is in ("Sentina PCS" in a fresh duplicate, or "Ultimate Brain" in one from before 0.25.0, "Segundo Cerebro" if its template was the Spanish one), choose **•••** › **Connections**, and add your integration. Every page under it is shared, and nothing else.
 3. **Paste the token once.** On the integration's page in Notion, copy its **Internal Integration Secret**. It starts with `ntn_`. Then open a terminal of your own, not the chat with your agent (on Windows, PowerShell), and run:
 
    ```sh
@@ -251,25 +253,25 @@ You only meet this in a terminal: in the chat, your agent finds the tools by its
 2. **Still not found?** Run the program by its full name. On a Mac:
 
    ```sh
-   "$HOME/Library/Application Support/ultimate-brain/bin/brain" --version
+   "$HOME/Library/Application Support/sentina-pcs/bin/brain" --version
    ```
 
    On Windows, in PowerShell:
 
    ```powershell
-   & "$env:LOCALAPPDATA\ultimate-brain\bin\brain.cmd" --version
+   & "$env:LOCALAPPDATA\sentina-pcs\bin\brain.cmd" --version
    ```
 
    If it answers with a version, use that name in place of `brain`. If it doesn't, the tools aren't there: say "set up my brain" to your agent, and it installs what is missing after your yes.
 
-**Installed with npm:** run `npm install -g ultimate-brain`, then open a new terminal. Still not found? npm's global folder isn't on your PATH. `npm config get prefix` shows where npm installs; on a Mac its `bin` folder must be on your PATH. If `npm install -g` fails with a permission error (`EACCES`) on a Mac, Node came from the nodejs.org installer: install it with `brew install node` instead, then install again.
+**Installed with npm:** run `npm install -g sentina-pcs`, then open a new terminal. Still not found? npm's global folder isn't on your PATH. `npm config get prefix` shows where npm installs; on a Mac its `bin` folder must be on your PATH. If `npm install -g` fails with a permission error (`EACCES`) on a Mac, Node came from the nodejs.org installer: install it with `brew install node` instead, then install again.
 
 ### A command isn't found on Windows (`brain`, `gh`, `node`, `markitdown`)
 
 PowerShell says `The term 'gh' is not recognized` (or `brain`, `node`, `markitdown`):
 
 1. **Close every terminal, and quit the Claude or ChatGPT app** (closing its window is not enough), then open them again. A program keeps the list of tools it had when it started, so it can't find tools installed after that. This is the usual cause.
-2. **Still not found?** All of them are in `%LOCALAPPDATA%\ultimate-brain\bin`. Use the full name, as above.
+2. **Still not found?** All of them are in `%LOCALAPPDATA%\sentina-pcs\bin`. Use the full name, as above.
 
 **Installed with npm:**
 
@@ -334,7 +336,7 @@ Your agent never sees your password. It looks only at your sign-in to github.com
 
 ### Your Notion plan has no Notion AI (`notion-ai-missing`)
 
-Since 0.17.0 you don't need Notion AI, and setup doesn't stop for it. An older setup report may still name this reason: update Ultimate Brain ([Updating later](#updating-later)) and say "set up my brain" again. [Without Notion AI](#without-notion-ai) says what works on your plan.
+Since 0.17.0 you don't need Notion AI, and setup doesn't stop for it. An older setup report may still name this reason: update Sentina PCS ([Updating later](#updating-later)) and say "set up my brain" again. [Without Notion AI](#without-notion-ai) says what works on your plan.
 
 ### The private copy couldn't be made (`remote-failed`)
 
@@ -411,7 +413,7 @@ The same thing can happen to a real meeting. Catch-up then leaves it Ready and s
 
 Setup's check says which Tasks database Today should read: the one under your space's top page › Brain Data. If Today lists a task or meeting from another space, one of two things happened:
 - **The run used another space's Today.** Picking "Today" from the `@` picker can pick another space's skill page, which reads that space. Ask Notion Brain Assistant **Run Today** by name, or mention your Today page by its link (open it from your space's Skills database, ••• → Copy link).
-- **Notion Brain Assistant can see more than your brain.** A Custom Agent: in Tools and access, keep only the Brain Data, How it works and Skills (in an older space, Brain Assistant Skills) under your top page, and remove any other. Personal Instructions: the instruction to stay inside Ultimate Brain is missing or was pasted in part. Paste the whole text again.
+- **Notion Brain Assistant can see more than your brain.** A Custom Agent: in Tools and access, keep only the Brain Data, How it works and Skills (in an older space, Brain Assistant Skills) under your top page, and remove any other. Personal Instructions: the instruction to stay inside Sentina PCS is missing or was pasted in part. Paste the whole text again.
 
 Then say "check Notion Brain Assistant again".
 
@@ -683,6 +685,17 @@ The brain changes a row of yours only if you allowed it for that database, and t
 
 **When it can't be made** (from 0.22.0). When you ask for a new database, your agent makes it in Notion under its Area or Project. If its Notion connection can't, it says so in plain words and gives you the steps in the same message: open the page it names, type `/database` to add one there, give it the name it gives you, and send the link back. Then it records the database. If you'd rather not now, it takes the entry back, so nothing is left half done. When it isn't sure Notion made one, it looks under the page before trying again, so none is made twice. Notion's local connection can't make a database at all: with it, you always get the steps.
 
+### A Space of your own
+
+From 0.25.0, say "make me a Space for my courses" to get one page in Notion that shows a part of your work from the databases you already have, such as the projects and the tasks of one Area.
+
+- **First a proposal, and nothing is written:** the page's name and its section in the menu, each list with what it keeps, any step by hand, and how to undo it. After your yes, your agent makes that page, reads it back and gives you the link.
+- **The menu is on the left and your lists on the right.** Notion may refuse to let the agent put them side by side. Then the lists stay below the menu, and it tells you how to drag them. If you kept the older menu, a box of links, the page gets a link in it instead of a menu of its own.
+- **It makes no database and no property.** When what you ask for needs one, it says so and stops.
+- **It needs [Notion's hosted connection](#your-agent-cant-reach-notion-notion-unreachable),** the one you sign in to with your Notion account. With the local one, which uses a token, it writes nothing and gives you the steps to make the page by hand.
+
+The page is yours: change it in Notion as you like. "Check my Notion space" doesn't list it as a fault, and an upgrade leaves it there. Say "undo the Space Courses" to put that page in Notion's trash, and nothing else. If the page was changed after it was made, or two have that name, your agent asks first. If making it stops halfway, your agent tells you which page it is and what is missing: say "finish the Space Courses" or "undo the Space Courses", that day or later.
+
 ### A context pack for ChatGPT or Claude
 
 A context pack is a file with what matters in your work now: your rules, what you asked the brain to remember everywhere, your Areas, your active projects and the people on them. You upload it yourself, and the app knows the background. The brain sends nothing to the app.
@@ -719,7 +732,7 @@ A context pack (above) gives the app the background of your work, as a file you 
 From 0.21.0, for a Mac and for Windows. Claude Desktop can answer from your brain and save things for it, through an extension. It works with Claude Desktop only, not with ChatGPT.
 
 **Install it:**
-1. Download `ultimate-brain-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/ultimate-brain/releases), in the release of the version you have (`brain --version`).
+1. Download `sentina-pcs-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/ultimate-brain/releases), in the release of the version you have (`brain --version`). In a release before 0.25.0 the file has the product's old name; it also ends in `.mcpb`.
 2. In Claude Desktop: **Settings**, **Desktop app**, **Manage** beside Extensions, **Install Extension…**, and choose the file.
 3. When it asks for **Your brain folder**, pick the folder of your brain.
 4. In your agent session (Claude Code or Codex), say "switch on Claude Desktop". Until then it reads nothing.
@@ -777,7 +790,7 @@ From 0.21.0, in a session started in your brain, Claude Code's file reading refu
 Each time your brain saves (Git calls it a commit), it checks what is new for keys and tokens, the codes that open your accounts. The message says which of two things happened:
 
 - **"1 key or token in what you're committing".** Take the key out of the file it names, then save again. If it isn't a key, tell your agent why, and it allows that one text.
-- **"The brain's secret scan couldn't run".** Nothing was checked, so nothing was saved. Do what the message says: usually update Ultimate Brain, or save from a terminal where `brain --version` works. If you can't wait, say "pass this one commit" to your agent, or run this in your brain folder and save again:
+- **"The brain's secret scan couldn't run".** Nothing was checked, so nothing was saved. Do what the message says: usually update Sentina PCS, or save from a terminal where `brain --version` works. If you can't wait, say "pass this one commit" to your agent, or run this in your brain folder and save again:
 
   ```sh
   git config brain.secretScan pass-once
@@ -817,7 +830,7 @@ Your agent opens a session with what needs you, three lines at most. "Show my br
 
 ### Report a problem
 
-When Ultimate Brain itself goes wrong, say "report this problem". Your agent shows you a short report of versions, settings, counts and error codes, with no names and nothing from your notes. Only after your yes is it sent, as a public issue under your GitHub name. If something private is still in it, there is nothing to send: your agent says which lines, and stops.
+When Sentina PCS itself goes wrong, say "report this problem". Your agent shows you a short report of versions, settings, counts and error codes, with no names and nothing from your notes. Only after your yes is it sent, as a public issue under your GitHub name. If something private is still in it, there is nothing to send: your agent says which lines, and stops.
 
 ## Your backup, and "fix my backup"
 
@@ -951,7 +964,7 @@ If something stops it, don't look for another way and don't ask for a permanent 
 
 **Did you already copy your brain to this computer by hand?** Open that folder in your app and paste the same text. It keeps the brain that is there and gets it ready.
 
-**On Linux,** the text doesn't work. In a terminal, install as [before 0.25.0](#if-you-installed-it-with-npm), run `gh auth login`, bring your brain with `gh repo clone <your GitHub name>/<your brain's name> ~/Brain`, and run `brain upgrade` in that folder.
+**On Linux,** the text doesn't work. In a terminal, install as [before 0.25.0](#if-you-installed-it-with-npm), run `gh auth login`, bring your brain with `gh repo clone <your GitHub name>/<your brain's name> ~/Brain`, and run `brain upgrade --brain .` in that folder.
 
 **If the old computer is gone,** what it hadn't confirmed can't be checked from here. A task it kept for Notion and hadn't made is on that computer only: look at the tasks of your latest meetings in Notion, and ask your agent for any that is missing. "What did the last run change?" shows only the runs of this computer.
 
@@ -1052,6 +1065,18 @@ With the **Domains** module on, each Domain's page in Notion is that Domain's ho
 - **One thing by hand in a duplicate of the template:** Home has the tabs of both cases. With Domains on, delete the tabs **Areas** and **Projects**. With Domains off, ignore or delete **Domains**.
 - **What is on a Domain's home** is what has an Area in that Domain. Example: a task in the Area *Clients*, in the Domain *Studio*, is on Studio's home. The brain fills an unfinished task's empty Area from its Project, or with no Project from its Factory, when it creates the task and at each catch-up that publishes. It never changes an Area you set, and it doesn't ask: the report counts them ("Areas set on tasks: 2").
 
+### The menu
+
+The menu on the left of each page is a small database, **Spaces**, from 0.25.0. Each row is one of your Spaces: the page itself.
+
+- **Change it by asking,** in your brain folder: "put Projects first in the menu", "hide Plan from my menu". Your agent needs the Notion connection you sign in to with your Notion account for this. Without it, it gives you the step to do in Notion.
+- **Or change it in Notion.** Open **Spaces**, from System on your top page. **Order** gives a page its place, lowest first, and **Hidden** takes it out of the menu. **+ New page** under a heading of the menu makes a page that has the menu too, last in that section.
+- **Hide, don't delete.** Deleting a row, or the database, deletes the Space with its views. Your agent never deletes one, except a Space it made for you, when you ask to undo it. If it happens, restore the page from Notion's trash.
+- **What the brain reads:** nothing in Spaces. A page you add there stays in Notion.
+- **On a phone** the menu comes first, and the page's content is below it, as seen on 2026-12-28 in one workspace: scroll down.
+- **In a space you already have,** the menu of links stays until you want this one. It is part C of migration 0035, and your agent asks once when it applies that migration. It moves one Space first, so that you can look. A no changes nothing.
+- **By hand, once, after that part:** open Spaces → the arrow beside **New** → ••• beside **New Space** → **Set as default**. In a duplicate of the template it is done already, if its System callout says `Template version: 0035` or a later one.
+
 ### A space from before 0.18.0
 
 `brain upgrade` names the Notion change of 0.18.0, migration 0031, and your agent applies it when you ask. Its parts for Domain homes, Home and Factories are skipped while their module is off, and "turn on factories" does the Factories part later. Some steps are done by you in Notion; your agent says which and what you should see.
@@ -1069,20 +1094,48 @@ The template is the quick way, and needs no Notion AI. If you prefer to build th
 On a Mac:
 
 ```sh
-/bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --update
+/bin/bash "$HOME/Library/Application Support/sentina-pcs/install.sh" --update
 brain upgrade --brain ~/Brain
 ```
 
 On Windows:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Update
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Update
 brain upgrade --brain "$HOME\Brain"
 ```
 
-with your brain's folder in place of the last part. **Installed with npm?** Then the first line is `npm install -g ultimate-brain@latest`. The first line for your computer is the one your agent gives you when you ask.
+with your brain's folder in place of the last part. **Installed with npm?** Then the first line is `npm install -g sentina-pcs@latest`. From a version before 0.25.0, use the lines in [The new name](#the-new-name) instead, this one time. The first line for your computer is the one your agent gives you when you ask.
 
 `brain upgrade` doesn't change what your notes say, and it saves your brain and sends it to your private copy. It also names any Notion changes a new release adds to your space, and your agent applies them when you ask.
+
+### The new name
+
+Sentina PCS (formerly Ultimate Brain) has this name from 0.25.0. Your brain, its settings, its schedule and your saved sign-ins stay as they are, and you go on saying the same things to your agent. Your Notion space changes its name only after your yes.
+
+**If you had it before 0.25.0,** you installed it with npm, and npm's package has a new name too. So this one time, updating takes three lines. Run them one at a time in your brain's folder, in a terminal of your own. They are the same in a Mac's Terminal and in Windows PowerShell:
+
+```sh
+npm uninstall -g ultimate-brain
+npm install -g sentina-pcs
+brain upgrade --brain .
+```
+
+- **Between the first line and the second there is no `brain` command.** A scheduled run fails then, and a save in your brain is stopped. The second line brings it back.
+- **Every computer that has your brain needs its own three lines.** When another computer already upgraded the brain, the last line changes none of its files.
+
+**The same three lines repair each of these,** which you may see on a computer that hasn't moved yet:
+
+| You see | Why |
+|---|---|
+| `SKILLS_INCOMPATIBLE`: "This brain's skills … need …; this CLI is 0.24.0" | Another computer already upgraded your brain. The line this message gives installs from the old package, so it isn't enough |
+| `ETARGET`: "No matching version found" | That line asked the old package for a version that only the new one has |
+| `EEXIST` | The old package is still there. npm stopped and changed nothing |
+| `PACKAGE_MOVED`, or a message that says the new name and these lines | It is the old package's last version, which holds no program |
+
+**Some things keep the old name on purpose,** since what you have depends on them: the folders with your settings and logs, the names of your scheduled runs and of your saved sign-ins, and the name of each upgrade in your brain's history.
+
+### What each version changed
 
 **Coming to 0.25.0:**
 - **If you hadn't finished setup,** it goes on with the new six steps. What you finished stays finished ([The six steps](#the-six-steps)).
@@ -1091,7 +1144,7 @@ with your brain's folder in place of the last part. **Installed with npm?** Then
 - **If your brain is in a folder your Mac protects** and has a schedule, the schedule stays, and your agent says so when you change it. Its runs may never start there ([why](#why-not-in-documents-or-on-the-desktop)).
 - **New things to say:** "what should I bring from this folder?", "grill me on the Atlas launch", "what do I need to ask Marta?", "research this", "give me the text for ChatGPT", "upgrade my brain".
 - **Another computer** gets your brain with one text to paste in the chat ([more](#your-brain-on-another-computer)).
-- **If you installed it with npm,** go on that way. Nothing asks you to change.
+- **If you installed it with npm,** go on that way. The package has a new name, so this one time you update with [three lines](#the-new-name).
 
 **Coming to 0.22.0:**
 - **A scheduled catch-up in Claude Code finishes again.** In 0.21.0 it could stop before it took anything in. Now the product saves each of Notion's replies in the run's own folder as it arrives, so your agent never copies one by hand. Nothing to do: the next run has it.
@@ -1101,7 +1154,7 @@ with your brain's folder in place of the last part. **Installed with npm?** Then
 - **If your schedule uses Codex,** it no longer starts without your Notion token. A scheduled run in Codex isn't ready yet: change it to Claude Code with "schedule my brain".
 
 **Coming to 0.21.0:**
-- **If you changed a skill that came with Ultimate Brain,** `brain upgrade` stops before it writes anything and names each one. Your agent asks you: keep it as [your own version](#your-own-version-of-a-skill), or take the product's. Then the upgrade runs again.
+- **If you changed a skill that came with Sentina PCS,** `brain upgrade` stops before it writes anything and names each one. Your agent asks you: keep it as [your own version](#your-own-version-of-a-skill), or take the product's. Then the upgrade runs again.
 - **A save that changes such a skill is stopped** from now on, with the same question.
 - **Claude Code stops reading the files that hold your sign-ins** in a session in your brain ([the list](#the-files-claude-code-doesnt-open-in-your-brain)).
 - **Claude Desktop's extension** is a file you install yourself, and again by hand when a newer one comes out.
@@ -1135,9 +1188,9 @@ git revert <its id>
 
 Then install the version you had:
 
-- **Installed with npm:** `npm install -g ultimate-brain@<the version you had>`
-- **Installed with the text in [Start here](#start-here), on a Mac:** `/bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --update <the version you had>`
-- **The same, on Windows:** `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Update -Version <the version you had>`
+- **Installed with npm:** `npm install -g sentina-pcs@<the version you had>`. A version before 0.25.0 is in npm's package with the old name: run `npm uninstall -g sentina-pcs`, and then, for example, `npm install -g ultimate-brain@0.24.0`.
+- **Installed with the text in [Start here](#start-here), on a Mac:** `/bin/bash "$HOME/Library/Application Support/sentina-pcs/install.sh" --update <the version you had>`
+- **The same, on Windows:** `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Update -Version <the version you had>`
 
 The last two also take you to a version from before 0.25.0, and leave the other tools as they are. To come forward again, run the same line without a version.
 
@@ -1200,7 +1253,7 @@ Then go back as [above](#going-back-to-an-earlier-version): undo the upgrade com
 
 ### Removing the check for keys
 
-The check that runs at each save is a small file, `pre-commit`, in a hidden part of your brain folder. Without a version of Ultimate Brain that can run it, it stops every save. These lines delete the file only if it has the line that marks it as Ultimate Brain's, and then say "Removed". Another program's file stays.
+The check that runs at each save is a small file, `pre-commit`, in a hidden part of your brain folder. Without a version of Sentina PCS that can run it, it stops every save. These lines delete the file only if it has the line that marks it as Sentina PCS's, and then say "Removed". Another program's file stays.
 
 On a Mac or Linux, in a terminal:
 
@@ -1232,16 +1285,16 @@ Your notes are plain text files. Keep your brain's folder and you keep everythin
    On a Mac:
 
    ```sh
-   /bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --uninstall
+   /bin/bash "$HOME/Library/Application Support/sentina-pcs/install.sh" --uninstall
    ```
 
    On Windows, in PowerShell:
 
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Uninstall
+   powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Uninstall
    ```
 
-   **Installed with npm?** `npm uninstall -g ultimate-brain`. Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
+   **Installed with npm?** `npm uninstall -g sentina-pcs`. If this computer still has a version from before 0.25.0, run the first line in [The new name](#the-new-name) instead. Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
 5. **Read what it says at the end.** "The tools are gone from this computer, with the line that let your chats find them." It then names what is left outside its folder, when there is something: a small folder of GitHub's tool, which you can delete, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
 6. **If you want to go on saving in your brain's folder with Git,** [remove the check for keys](#removing-the-check-for-keys) from it, on each computer that has a copy. Without the tools, that check stops every save there.
 
@@ -1252,7 +1305,7 @@ Your notes are plain text files. Keep your brain's folder and you keep everythin
 | The scheduled runs | On a Mac, `~/Library/LaunchAgents/eu.ultimate-brain.*.plist`. On Windows, Task Scheduler tasks named `eu.ultimate-brain.*`, with copies in `%LOCALAPPDATA%\ultimate-brain\tasks`. On Linux, lines you added to your crontab. | On a Mac or Windows, in your brain folder: `brain schedule remove --here` (every run of this brain on this computer). On Linux, delete the lines with `crontab -e`. |
 | The sign-in for scheduled runs, if you saved one (the token that `claude setup-token` makes) | On a Mac, the Keychain: an item named `Ultimate Brain: scheduled Claude Code runs`. On Windows, the Credential Manager, under Windows Credentials: `eu.ultimate-brain/claude-token/…`. | `brain schedule remove --here`, the row above, deletes it too. If it says the token couldn't be deleted, run `brain schedule token remove` in a terminal. Do it before you remove the `brain` command, and on each computer where you saved one. |
 | Your Notion token, if you saved one (0.22.0) | On a Mac, the Keychain: an item named `Ultimate Brain: your Notion token`. On Windows, the Credential Manager, under Windows Credentials: `eu.ultimate-brain/notion-token/…`. | `brain notion token remove` (with more than one brain, add `--brain` and the brain's folder), on each computer where you saved it, before you remove the `brain` command. `brain schedule remove --here` leaves it. In Notion, delete the integration you made for the brain. |
-| The tools | On a Mac, `~/Library/Application Support/ultimate-brain/`. On Windows, `%LOCALAPPDATA%\ultimate-brain\`. Installed with npm: the `brain` command, in npm's global folder. | Step 4, above. |
+| The tools | On a Mac, `~/Library/Application Support/sentina-pcs/`. On Windows, `%LOCALAPPDATA%\sentina-pcs\`. Installed with npm: the `brain` command, in npm's global folder. | Step 4, above. |
 | The line that lets your chats find the tools | On a Mac, the last line of `~/.zprofile` and `~/.zshrc`. On Windows, one entry in your account's PATH. | Step 4 takes it out. |
 | Your GitHub sign-in, if you made a private copy | On a Mac, the Keychain. On Windows, the Credential Manager. Without one of those, a file in the settings folder of GitHub's tool: `~/.config/gh/`, on Windows `%AppData%\GitHub CLI\`. | Step 3, above, on each computer where you signed in, before you remove the tools. Without `gh`, delete the item for `gh:github.com` there. |
 | What GitHub's tool leaves | On a Mac, `~/.local/state/gh/` and `~/.config/gh/`. On Windows, `%LOCALAPPDATA%\GitHub CLI\` and `%AppData%\GitHub CLI\`. | Delete the folders, unless you use `gh` for something else. |
@@ -1263,7 +1316,7 @@ Your notes are plain text files. Keep your brain's folder and you keep everythin
 | The folder for your files | By default `~/brain-dropbox/` | Move out any file you still want, then delete it. |
 | Your private copy | A private repository on GitHub | Delete it on github.com (the repository's Settings, Danger Zone), or keep it as an archive. |
 | The Notion space | Your workspace | Delete the duplicated space. In Notion's Settings, under Connections, remove your agent's connection. Delete Notion Brain Assistant, or its text in your personal Instructions. |
-| Linked repositories | Each repository you linked with `brain link` | Unlinking only removes the brain's record of the repository. In the repository itself, delete `.brain`, `brain-kit.json`, `.brain-workflow.json`, the Ultimate Brain block in `AGENTS.md` and `CLAUDE.md`, and the brain's skills under `.agents/skills/` and `.claude/skills/`. |
+| Linked repositories | Each repository you linked with `brain link` | Unlinking only removes the brain's record of the repository. In the repository itself, delete `.brain`, `brain-kit.json`, `.brain-workflow.json`, the Sentina PCS block in `AGENTS.md` and `CLAUDE.md`, and the brain's skills under `.agents/skills/` and `.claude/skills/`. |
 
 **Your name and email in Git.** The install doesn't set them for your whole computer, only for your brain. Setup before 0.25.0 may have, when they were missing. Leave them unless you want them gone: `git config --global --unset user.name` and `git config --global --unset user.email`.
 

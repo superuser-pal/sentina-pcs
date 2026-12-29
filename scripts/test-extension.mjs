@@ -7,6 +7,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { buildExtension } from "./build-extension.mjs";
+import { NAMES } from "./product-name.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const product = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
@@ -14,7 +15,7 @@ const temp = mkdtempSync(join(tmpdir(), "ultimate-brain-extension-"));
 const home = join(temp, "home");
 const brain = join(home, "my brain");
 const PINNED = JSON.parse(readFileSync(join(root, ".agents", "skills", "snapshot.json"), "utf8")).cli;
-const PAGE = `https://github.com/superuser-pal/ultimate-brain/releases/tag/v${product.version}`;
+const PAGE = `https://github.com/${NAMES.repository}/releases/tag/v${product.version}`;
 
 function unpacked(file, folder) {
   mkdirSync(folder, { recursive: true });
@@ -52,13 +53,15 @@ async function handshake(server) {
 
 try {
   const file = await buildExtension(join(temp, "out"));
-  assert.equal(basename(file), `ultimate-brain-${product.version}.mcpb`);
+  assert.equal(basename(file), `${NAMES.package}-${product.version}.mcpb`);
   const again = await buildExtension(join(temp, "again"));
   assert.ok(readFileSync(file).equals(readFileSync(again)), "two builds of one commit are the same file");
 
   const extension = unpacked(file, join(temp, "Claude Extensions", "ultimate brain"));
   const manifest = JSON.parse(readFileSync(join(extension, "manifest.json"), "utf8"));
   assert.equal(manifest.version, product.version);
+  assert.equal(manifest.name, "ultimate-brain");
+  assert.deepEqual([manifest.author, manifest.display_name], [{ name: "Sentina" }, NAMES.product]);
   assert.deepEqual(manifest.compatibility, { platforms: ["darwin", "win32"] });
   assert.equal(manifest.tools_generated, undefined);
   assert.equal(manifest.user_config.brain.type, "directory");
@@ -73,7 +76,7 @@ try {
   for (const locale of ["es-419", "es-ES"]) {
     const spanish = JSON.parse(readFileSync(join(extension, manifest.localization.resources.replace("${locale}", locale)), "utf8"));
     assert.deepEqual(spanish, {
-      display_name: "Ultimate Brain",
+      display_name: NAMES.product,
       description: desktopTexts.all.es.extension,
       tools: manifest.tools.map(({ name }) => ({ name, description: TOOLS_FOR_A_SPANISH_READER[name] })),
     });
@@ -114,8 +117,8 @@ try {
   assert.equal(await on.stop(), 0);
 
   for (const [version, says] of [
-    ["99.0.0", `This brain needs Ultimate Brain ${PINNED}; this Claude Desktop extension is 99.0.0. Say "upgrade my brain" in your agent session, or install the extension of version ${product.version}: ${PAGE}`],
-    ["0.1.0", `This brain needs Ultimate Brain ${PINNED}; this Claude Desktop extension is 0.1.0. Install the extension of version ${product.version}: ${PAGE}`],
+    ["99.0.0", `This brain needs ${NAMES.product} ${PINNED}; this Claude Desktop extension is 99.0.0. Say "upgrade my brain" in your agent session, or install the extension of version ${product.version}: ${PAGE}`],
+    ["0.1.0", `This brain needs ${NAMES.product} ${PINNED}; this Claude Desktop extension is 0.1.0. Install the extension of version ${product.version}: ${PAGE}`],
   ]) {
     const other = unpacked(file, join(temp, version));
     const packed = JSON.parse(readFileSync(join(other, "package.json"), "utf8"));

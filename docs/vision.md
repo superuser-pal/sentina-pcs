@@ -1,10 +1,10 @@
-# Ultimate Brain — Product Vision
+# Sentina PCS — Product Vision
 
 **Status:** Agreed in grilling session, 2026-10-11; the goal, the user, the loop, the interface and the business boundary set by [0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) (2026-11-27). Refines [brief.md](brief.md); where they differ, this file wins.
 
 ## Goal
 
-A **personal context system** ([0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) §1): one trusted memory you own, which every agent and tool you use reads from. Sources and factories plug into it. It never becomes the place where work is run: tasks stay in Notion, code stays in repos. For one person's work and life (consultants, founders, project managers, researchers), it gives their AI agents persistent, trustworthy context and gives them reliable retrieval of what they know. "An operating system for work" is not the product's description.
+**Sentina PCS**, the Sentina Personal Context System, is a **personal context system** ([0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) §1): one trusted memory you own, which every agent and tool you use reads from. Sources and factories plug into it. It never becomes the place where work is run: tasks stay in Notion, code stays in repos. For one person's work and life (consultants, founders, project managers, researchers), it gives their AI agents persistent, trustworthy context and gives them reliable retrieval of what they know. "An operating system for work" is not the product's description.
 
 Built for the author first (dogfooding), structured so it can become open source.
 
@@ -48,7 +48,7 @@ You decide twice: at Select, what the brain may read, and at Agree, what it keep
 
 ## The business boundary ([0116](../decisions/0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) §10)
 
-This repo is the open-source core, published by Sentina under MIT, in English and Spanish chosen by one setting, with everything one person needs for the whole loop. A complete edition (more skills, features and use cases) is a separate, private package that installs on top through the seam 0.20.0 builds for your own skills, never a fork. Nothing released in the core moves to it. Entities, offers and pricing live outside this repo. The test for each feature: if one person's trusted loop needs it, it is core.
+This repo is the open-source core of Sentina PCS, published by Sentina under MIT, in English and Spanish chosen by one setting, with everything one person needs for the whole loop. A complete edition (more skills, features and use cases) is a separate, private package that installs on top through the seam 0.20.0 builds for your own skills, never a fork. Nothing released in the core moves to it. Entities, offers and pricing live outside this repo. The test for each feature: if one person's trusted loop needs it, it is core.
 
 ## Design principles
 

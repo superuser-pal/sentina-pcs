@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { signInTexts } from "../src/text/schedule.ts";
+import { packageNamedIn } from "./area-name.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8").replaceAll("\r\n", "\n");
@@ -167,8 +168,9 @@ test("any first message goes on with setup, by the rules every session reads, an
 });
 
 test("the skill's texts and the rules block start the installer's program before they install one again (CC-607)", () => {
-  for (const text of [read(`${SETUP}/SKILL.md`), read("brain/brain-connect-notion/SKILL.md"), read("templates/brain/AGENTS.md")]) {
-    for (const launcher of ["~/Library/Application Support/ultimate-brain/bin/brain", "%LOCALAPPDATA%\\ultimate-brain\\bin\\brain.cmd"]) assert.ok(text.includes(launcher), launcher);
+  for (const path of [`${SETUP}/SKILL.md`, "brain/brain-connect-notion/SKILL.md", "templates/brain/AGENTS.md"]) {
+    const name = packageNamedIn(path);
+    for (const launcher of [`~/Library/Application Support/${name}/bin/brain`, `%LOCALAPPDATA%\\${name}\\bin\\brain.cmd`]) assert.ok(read(path).includes(launcher), `${path}: ${launcher}`);
   }
 });
 
@@ -219,7 +221,7 @@ test("a text setting has its form for Windows PowerShell 5.1 (CC-611)", () => {
 test("the way out of an npm install, and the folder a token command needs, are in the guides of both languages", () => {
   const guides = { en: read("brain/brain-howto/references/guide.md"), es: read("brain/brain-howto/references/es/guide.md") };
   const uninstalling = [between(guides.en, "**To uninstall,**", "What else is left"), between(guides.es, "**Para desinstalar,**", "Lo demás que queda"), between(read("docs/setup.md"), "## Uninstalling", "**Everything that was outside")];
-  for (const text of uninstalling) assert.match(text, /npm\?\*{0,2} .*`npm uninstall -g ultimate-brain`/);
+  for (const text of uninstalling) assert.match(text, /npm\?\*{0,2} .*`npm uninstall -g sentina-pcs`/);
   for (const path of ["docs/setup.md", "brain/brain-howto/references/guide.md", "brain/brain-howto/references/everyday-guide.md", "brain/brain-howto/references/es/guide.md", "brain/brain-howto/references/es/everyday-guide.md"]) {
     const bare = read(path).split("\n").filter((line) => /`brain notion token (?:set|remove)`/.test(line) && !/your brain's folder|the same folder|la carpeta de tu cerebro|la misma carpeta/.test(line) && !(path === "docs/setup.md" && line.startsWith("| ")));
     assert.deepEqual(bare, [], path);

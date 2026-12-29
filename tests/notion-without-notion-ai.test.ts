@@ -42,20 +42,21 @@ test("migration 0030's part C set item 1 to its text of then, with its check, 00
   }
 });
 
-test("the plan table is the same in the README and the setup guide, each cell with its page and one date", async () => {
-  for (const path of ["README.md", "docs/setup.md"]) {
-    const text = await read(path);
-    for (const row of ROWS) assert.ok(text.includes(row), `${path}: ${row}`);
-    assert.match(text, /read on 2026-12-27/, path);
-  }
+test("the plan table is in the setup guide, each cell with its page and one date", async () => {
+  const setup = await read("docs/setup.md");
+  for (const row of ROWS) assert.ok(setup.includes(row), row);
+  assert.match(setup, /read on 2026-12-27/);
 });
 
 test("the Free plan's limit is said where any Notion plan is said to work", async () => {
-  for (const path of ["README.md", "docs/setup.md"]) {
-    const lines = (await read(path)).split("\n");
-    const promise = lines.findIndex((line) => /any Notion plan works/i.test(line));
-    assert.ok(promise >= 0, path);
-    assert.match(lines.slice(promise, promise + 6).join("\n"), /23 November 2026[^\n]*5,000/, path);
+  const lines = (await read("docs/setup.md")).split("\n");
+  const promise = lines.findIndex((line) => /any Notion plan works/i.test(line));
+  assert.ok(promise >= 0);
+  assert.match(lines.slice(promise, promise + 6).join("\n"), /23 November 2026[^\n]*5,000/);
+  for (const path of ["README.md", "docs/es/README.md"]) {
+    const text = await read(path);
+    assert.doesNotMatch(text, /any (?:Notion )?plan works|cualquier plan/i, path);
+    assert.ok(text.includes("setup.md#the-free-plans-limit"), path);
   }
 });
 
@@ -63,7 +64,7 @@ test("no text says that credits have to be bought, and each says that Notion Bra
   const contract = section(await read("spec/assistant.md"), "## 13. ", "\n## 14. ");
   for (const [path, text] of [["README.md", await read("README.md")], ["docs/setup.md", await read("docs/setup.md")], ["spec/assistant.md", contract]] as const) {
     assert.doesNotMatch(text, /only Business and Enterprise can buy|sells credits only|[Ww]ithout (Notion )?credits|no Notion credits|when you have Notion credits/, path);
-    assert.match(text, /on a phone[^\n]*as seen on 2026-12-28 in one workspace[^\n]*[Ww]hether its buttons work there (?:isn't known yet|is not known)|\*\*On a phone,\*\* Notion Brain Assistant answers: on 2026-12-28[^\n]*in one workspace\. Whether its buttons work there isn't known yet/i, path);
+    if (path !== "README.md") assert.match(text, /on a phone[^\n]*as seen on 2026-12-28 in one workspace[^\n]*[Ww]hether its buttons work there (?:isn't known yet|is not known)|\*\*On a phone,\*\* Notion Brain Assistant answers: on 2026-12-28[^\n]*in one workspace\. Whether its buttons work there isn't known yet/i, path);
   }
   const asked = await read("brain/brain-setup/references/notion-ai.md");
   assert.match(asked, /answers questions on the phone: that was seen on 28 December 2026, in one workspace\. Whether its buttons work there isn't known\./);
@@ -71,13 +72,14 @@ test("no text says that credits have to be bought, and each says that Notion Bra
 });
 
 const ON_A_PHONE: Record<string, string[]> = {
-  "README.md": ["Notion Business bought in the phone app", "It answers on a phone too, as seen on 2026-12-28 in one workspace;"],
+  "README.md": [],
   "docs/setup.md": [
     "**[The text for Claude or ChatGPT],** to use your brain from your phone or in an ordinary chat.",
     "You can also use your brain in Notion from the Claude or ChatGPT app, in an ordinary chat or on your phone.",
     "Notion Business bought in the phone app",
     "**On a phone,** Notion Brain Assistant answers:", "on 2026-12-28 it answered a question asked from a phone, in one workspace.",
     "one says to [use Custom Agents on desktop or web], and another says you can [chat with them in the phone app].",
+    "- **On a phone** the menu comes first, and the page's content is below it, as seen on 2026-12-28 in one workspace:",
   ],
   "spec/assistant.md": ["On a phone it answers, as seen on 2026-12-28 in one workspace (U-64)."],
   "brain/brain-setup/references/notion-ai.md": [
@@ -91,7 +93,7 @@ const ON_A_PHONE: Record<string, string[]> = {
 };
 const IN_THE_TABLE = ["an agent you own runs on the [Select credits] included in your seat each month.", "it [includes monthly credits], but Notion's pages don't say whether you can make the agent"];
 const ON_CREDITS: Record<string, string[]> = {
-  "README.md": IN_THE_TABLE,
+  "README.md": ["## Credits"],
   "docs/setup.md": [
     ...IN_THE_TABLE,
     "**Credits.** Each Business member gets [1,500 Standard and 500 Select credits a month];",

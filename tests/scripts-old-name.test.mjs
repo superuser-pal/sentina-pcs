@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
+import { addressesThatChange, addressesThatStay } from "../scripts/old-name-list.mjs";
 import { areaOf, filesHere, placesIn, problemsOf, readList, report, taskOf } from "../scripts/old-name.mjs";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
@@ -54,8 +55,6 @@ test("what people see changes, in both languages", () => {
     ["brain/brain-sync/SKILL.md", "`npm install -g ultimate-brain`", "install-line"],
     ["src/lib/x.ts", "`npm install -g ultimate-brain@${version}`", "install-line"],
     ["docs/setup.md", "npm install -g ultimate-brain@latest", "install-line"],
-    ["docs/setup.md", "https://github.com/superuser-pal/ultimate-brain/releases", "repository-link"],
-    ["docs/setup.md", "the public ultimate-brain-skills repository", "skills-repository"],
     ["docs/setup.md", "Download `ultimate-brain-<version>.mcpb`", "file-name"],
     ["src/lib/skills.ts", "value.name === \"ultimate-brain\"", "package-name"],
     ["docs/setup.md", "$(npm root -g)/ultimate-brain", "package-name"],
@@ -70,6 +69,49 @@ test("the lines that move an installed product may name the old package, and the
   assert.deepEqual(marksOf("docs/setup.md", "npm uninstall -g ultimate-brain\nnpm install -g another-name\n"), ["stays move-lines"]);
   assert.deepEqual(marksOf("docs/setup.md", "| npm's global folder | `npm uninstall -g ultimate-brain` |"), ["changes install-line"]);
   assert.deepEqual(marksOf("scripts/old-package/brain.mjs", "Ultimate Brain has a new name"), ["stays last-old-version"]);
+});
+
+test("a test keeps the old name only in the text its rule is about, and the next one to write it there fails", () => {
+  for (const [path, rule, near] of [
+    ["tests/text-access.test.ts", "hook-of-0-24-0", "npm install -g ultimate-brain, then brain init"],
+    ["tests/skills-upgrade.test.ts", "first-skills-in-tests", "manifest.name = \"ultimate-brain\"; manifest.version = \"1.0.0\";"],
+    ["tests/skills-pin.test.ts", "pinned-range-in-tests", "need ultimate-brain >=0.25.0 <0.26.0; this CLI is 0.10.0"],
+    ["tests/skills-release.test.mjs", "skills-release-of-0-23-0", "packageName: \"ultimate-brain\", run: world(paths)"],
+    ["tests/upgrade-0-12-fixture.ts", "published-0-12-0", "ultimate-brain@${LATEST}"],
+    ["tests/native-run.test.mjs", "result-of-0-13-0", "ultimate-brain-0.25.0.tgz"],
+    ["tests/scripts-touched.test.mjs", "old-second-command", "program(bin, \"ultimate-brain\", \"kept\")"],
+    ["tests/product-name.test.ts", "last-old-version-in-its-test", "[\"ultimate-brain\", \"0.26.0\", undefined"],
+    ["tests/product-name.test.ts", "move-lines-in-tests", "npm uninstall -g ultimate-brain\\nbrain upgrade"],
+    ["tests/notion-token.test.ts", "old-top-page-in-tests", "open \"Ultimate Brain\" in Notion"],
+    ["tests/problem-report.test.ts", "old-report-title-in-tests", "\"Ultimate Brain weekly report\""],
+    ["tests/text-access.test.ts", "token-label-in-tests", "Brain Data, Ultimate Brain"],
+    ["tests/notion-brain-assistant-name.test.ts", "released-migration-in-tests", "my helper for the Ultimate Brain space"],
+    ["tests/notion-migration-0035.test.ts", "text-to-replace-in-tests", "after: \"Ultimate Brain\""],
+    ["tests/guides-readme.test.ts", "readme-checks-in-tests", "npm install -g ultimate-brain"],
+    ["tests/installer.test.mjs", "tasks-folder-in-tests", "join(local, \"ultimate-brain\", \"bin\")"],
+    ["tests/mcp-protocol.test.ts", "server-name-in-tests", "serverInfo\"].title, \"ultimate-brain\""],
+    ["tests/saved-replies-world.ts", "run-folder-in-tests", "join(base, \"ultimate-brain\", \"files\")"],
+    ["tests/schedule.test.ts", "job-record-in-tests", "`ultimate-brain ${JSON.stringify({ brain: 1 })}`"],
+    ["tests/upgrade.test.ts", "retired-plugin-in-tests", "\"mcpServers\": {\"ultimate-brain\": true}"],
+  ]) {
+    assert.ok(marksOf(path, readFileSync(join(source, path), "utf8")).includes(`stays ${rule}`), `${path}: ${rule}`);
+    for (const mark of marksOf(path, near)) assert.match(mark, /^changes /, `${path}: ${near}`);
+    assert.equal(marksOf("tests/another.test.ts", readFileSync(join(source, path), "utf8")).includes(`stays ${rule}`), false, `${rule} in another file`);
+  }
+});
+
+test("a repository's address stays while it is today's, and changes once scripts/product-name.json has another", () => {
+  const places = [["https://github.com/superuser-pal/ultimate-brain/releases", "repository-link"], ["the public ultimate-brain-skills repository", "skills-repository"]];
+  const values = ["repository", "skills_repository"];
+  const today = { repository: "someone/ultimate-brain", skills_repository: "someone/ultimate-brain-skills" };
+  const both = (names) => places.map(([text]) => placesIn({ path: "docs/setup.md", text }, { ...list, stays: addressesThatStay(names), changes: addressesThatChange(names) }).map(({ mark, rule }) => `${mark} ${rule?.id}`).join());
+  assert.deepEqual(both(today), places.map(([, rule]) => `stays ${rule}`));
+  assert.deepEqual(both({ repository: "someone/new", skills_repository: "someone/new-skills" }), places.map(([, rule]) => `changes ${rule}`));
+  assert.deepEqual(both({ ...today, repository: "someone/new" }), ["changes repository-link", "stays skills-repository"]);
+  const renamed = { repository: "someone/new", skills_repository: "someone/new-skills" };
+  const file = { path: "src/x.ts", text: "github.com/superuser-pal/ultimate-brain" };
+  assert.match(problemsOf([file], { ...finished("program"), stays: [], changes: addressesThatChange(renamed) })[0], /^src\/x\.ts:1: the old name in "program", which is finished \(repository-link\)/);
+  assert.deepEqual(addressesThatChange(renamed).map(({ becomes }) => becomes), values);
 });
 
 test("one line can hold both", () => {

@@ -10,7 +10,7 @@ type Context = Parameters<typeof temp>[0];
 
 const RECALL = "At the start of substantive work, run `brain recall --pack --json` here and read its `text`: the user's lessons for this repo and where its work stopped. Mention a memory only when it shapes your approach. When the user says \"wrap up\", run the closing review of the `brain-query` skill: the lessons the user approves there are the one write this repo makes to the brain.";
 
-const BLOCK_START = "<!-- ultimate-brain:start -->\n## Ultimate Brain\n\nManaged by `brain link`; edits inside this block are overwritten.\n\nThis repo is linked to the user's second brain.\n\n"
+const BLOCK_START = "<!-- ultimate-brain:start -->\n## Sentina PCS\n\nManaged by `brain link`; edits inside this block are overwritten.\n\nThis repo is linked to the user's second brain.\n\n"
   + "The brain holds decisions, key facts, people and meeting history that this repo does not.\n\nConsult it before you:\n"
   + "- make or revisit a decision about scope, architecture, vendors or the client;\n- answer why something was decided, who someone is, or a date, budget or owner;\n"
   + "- rely on a fact about the client or project that this repo does not state.\n\n"
