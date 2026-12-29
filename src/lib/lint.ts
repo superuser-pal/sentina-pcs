@@ -72,6 +72,7 @@ const VIEW_FOLDERS: Readonly<Record<string, RegExp>> = {
   area_read: /^areas\/briefs\/[^/]+\.read\.md$/,
   report: /^reports\/\d{4}-\d{2}-\d{2}-[^/]+\.md$/,
   weekly_review: /^reports\/\d{4}-\d{2}-\d{2}-weekly-review\.md$/,
+  key_context: /^reports\/what-your-brain-knows\.md$/,
 };
 
 const FOLDERS: Readonly<Record<string, RegExp>> = {

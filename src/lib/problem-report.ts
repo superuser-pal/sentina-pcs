@@ -17,12 +17,13 @@ import { Workspace } from "./workspace.ts";
 
 const LOG_LINES = 20;
 
-const COUNT_KEYS = new Set(["inputs", "left", "skipped", "waiting", "failed", "notes_read", "seconds", "created", "proposals", "tasks", "actions", "doubtful", "cleaned", "targets", "queued", "changes", "applied", "declined", "open", "stale", "undone", "restored", "notes", "documents", "examples"]);
-const SETUP_STEPS = ["started", "prerequisites", "settings", "notion-mcp", "connect", "minutes-prompt", "brain-assistant", "identities", "seeding", "first-value", "schedule", "finished", "first-meeting", "notion-token"];
+const COUNT_KEYS = new Set(["inputs", "left", "skipped", "waiting", "failed", "notes_read", "seconds", "created", "proposals", "tasks", "actions", "doubtful", "cleaned", "targets", "queued", "changes", "applied", "declined", "open", "stale", "undone", "restored", "notes", "documents", "examples", "areas", "projects", "domains", "taken", "left_out", "unsure"]);
+const SETUP_STEPS = ["started", "prerequisites", "settings", "notion-mcp", "connect", "minutes-prompt", "brain-assistant", "identities", "seeding", "first-value", "schedule", "finished", "first-meeting", "notion-token", "map", "map-shown", "backup", "project", "answer"];
 const SETUP_REASONS = [
   "missing-prerequisite", "gh-missing", "gh-signed-out", "markitdown-missing", "schedule-unsupported", "schedule-not-loaded", "notion-ai-missing", "notion-unreachable",
   "brain-data-not-found", "database-missing", "shape-wrong", "transcript-missing", "assistant-reads-outside", "assistant-missing", "mentions-outside", "button-unbound",
   "samples-left", "remote-failed", "remote-public", "push-failed", "user-stopped", "examples-left", "first-value-unresolved",
+  "answer-not-used", "no-cited-answer", "folder-protected",
 ];
 const CLOSED: Record<string, readonly string[]> = {
   mode: ["attended", "unattended"],
@@ -30,17 +31,21 @@ const CLOSED: Record<string, readonly string[]> = {
   coverage: ["complete", "partial"],
   report: ["yes", "no", "sent", "declined"],
   published: ["yes", "no"],
-  result: ["done", "failed", "declined", "applied", "closed", "added", "replaced", "removed", "unchanged"],
+  result: ["done", "failed", "declined", "applied", "closed", "added", "replaced", "removed", "unchanged", "missing"],
   step: SETUP_STEPS,
   by: ["weekly", "session", "catch-up"],
   tidy: ["pair_half", "moved_link", "repeated_value", "exact_duplicate", "stale_draft"],
   credits: ["yes", "no"],
+  cited: ["pass"],
+  used: ["draft", "said"],
+  asked: ["yes"],
   reason: [...Object.keys(EXIT_CODES), ...SETUP_REASONS],
 };
 const LOG_OPS = new Set([
   "init", "note-new", "proposal-new", "apply", "sync-create", "sync-update", "upgrade", "repo-add", "repo-record", "full-text", "modules", "report-new", "report-refresh",
-  "report-fix", "question-drop", "sync-question", "assistant-dismiss", "weekly-corrections", "correct", "ingest", "publish", "catch-up", "query", "assistant", "reflect", "setup",
+  "report-fix", "question-drop", "sync-question", "assistant-dismiss", "weekly-corrections", "correct", "ingest", "publish", "catch-up", "query", "assistant", "reflect", "setup", "notion-read",
   "minutes-written", "meeting-file", "weekly", "tidy", "tidy-undo", "weekly-ticks", "area-read", "factory-add", "factory-set", "factory-archive", "factory-overview",
+  "left-out",
 ]);
 const TEMPLATE_WORDS = [
   "Ultimate Brain problem report", "Ultimate Brain setup report", "CLI", "skills", "ultimate-brain-skills", "agent", "Claude Code", "Codex", "platform", "Failed", "Brain",
@@ -54,6 +59,7 @@ const TEMPLATE_WORDS = [
   "Nov", "Dec", "darwin", "win32", "linux", "value", "sign-in", "secret-store", "agent-not-found", "skill-missing", "skill-duplicate", "skill-not-allowed", "run-folder", "timeout", "exit", "spending-limit", "no-outcome", "died",
   "wrote-outside", "git-unreadable", "notion-token", "incomplete", "not-published", "recovery-needed", "off-working-branch",
   "state-unreadable", "not-saved", "review-needed", "check", "outside", "unknown",
+  "ready", "your map", "notion", "your map in Notion", "private-copy", "your private copy", "one project", "an answer you use", "told", "pasted", "document", "left out",
 ];
 
 export async function fixedText(): Promise<string[]> {

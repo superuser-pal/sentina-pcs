@@ -16,6 +16,8 @@ function sharedReason(config: Readonly<Record<string, unknown>>): SharedReason |
   return shared === undefined ? "SPACE_SHARING_UNKNOWN" : "SPACE_SHARED";
 }
 
+export const factsWaitForSession = (config: Readonly<Record<string, unknown>>): boolean => sharedReason(config) !== undefined;
+
 export function heldFact(workspace: Workspace, proposal: Note, label: string): HeldFact | undefined {
   const a = proposal.attributes;
   const reason = a.kind === "update_fact" ? sharedReason(workspace.config) : undefined;

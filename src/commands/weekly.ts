@@ -38,7 +38,8 @@ import { waitingProposals } from "../lib/proposals.ts";
 import { findTidyItems } from "../lib/tidy.ts";
 import { computeSelection, limitProblems, selectProblems, type SelectInput, type Selection } from "../lib/weekly-select.ts";
 import { emptyState, handoffPaths, isoWeek, localDate, mondayOf, readState, serializeState, STATE_PATH, weeklySettings, weeklySnapshotPath } from "../lib/weekly-state.ts";
-import { optionShown, sendInEnglish, spaceLanguage } from "../lib/space-names.ts";
+import { factsWaitForSession } from "../lib/shared-space.ts";
+import { optionShown, propertyName, sendInEnglish, spaceLanguage } from "../lib/space-names.ts";
 import { Workspace } from "../lib/workspace.ts";
 import type { RepoEntry } from "../lib/assistant-findings.ts";
 import type { Brain } from "../lib/brain.ts";
@@ -46,7 +47,7 @@ import { notionAccess, notionCall } from "../lib/notion-token.ts";
 import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
 import { linkedRepos } from "../lib/repos.ts";
 import { firstReadAt, repliesOfRun, SavedReplies } from "../lib/saved-calls.ts";
-import { readWeekly } from "../lib/weekly-snapshot.ts";
+import { partsNotRead, readWeekly } from "../lib/weekly-snapshot.ts";
 import { readForTheBrain } from "../lib/answers.ts";
 import type { ReadNote } from "../lib/query.ts";
 import { evidenceProblems, handOver, type HandedOver } from "../lib/weekly-evidence.ts";
@@ -126,7 +127,8 @@ export const weeklySnapshotCommand: Command = {
     const given = args.options.repos === undefined ? undefined : await readJsonInput(args.options.repos as string, "weekly snapshot");
     const as_of = saved === null ? formatTimestamp(now) : firstReadAt(saved, now);
     const live = failure === null ? read.live : null;
-    const snapshot = { as_of, notion: live === null ? "unreachable" : "live", ...live, repos: await repoEntries(brain!, given, now, environment.homeDirectory) };
+    const not_read = live === null ? [] : partsNotRead(read.left_out);
+    const snapshot = { as_of, notion: live === null ? "unreachable" : "live", ...live, ...(not_read.length === 0 ? {} : { not_read }), repos: await repoEntries(brain!, given, now, environment.homeDirectory) };
     readSnapshot(snapshot, config);
     const path = weeklySnapshotPath(root, environment.homeDirectory ?? homedir());
     await saveHandoff(path, snapshot);
@@ -168,7 +170,7 @@ export const weeklyPlanCommand: Command = {
     }
     const summary = {
       week: data.week, as_of: data.as_of, local_date: data.local_date, notion: data.notion, window: data.window, report: data.report,
-      input_hash: data.input_hash, quiet: data.quiet, file: data.quiet ? null : files.plan,
+      input_hash: data.input_hash, quiet: data.quiet, ...(data.failure_alone ? { failure_alone: true } : {}), file: data.quiet ? null : files.plan,
       counts: {
         changes: data.changes.length, findings: data.findings.length, findings_shown: shown, clusters: data.clusters.length,
         clusters_left: data.clusters_left.length, corrections: data.corrections.length, pending: data.pending.length, earlier_open: data.earlier_open,
@@ -293,7 +295,8 @@ export const weeklyRecordCommand: Command = {
       ...(environment.hostname === undefined ? {} : { host: environment.hostname }),
     });
     const unmatched = nameUnmatched(workspace, input.plan);
-    const rendered = renderBody(input, row, waiting, byPath, runProblemLine(attention.warnings), unmatched, keyLayerLine(await keyLayerSummary(brain!, now, { toCarry: true })), (status) => optionShown(spaceLanguage(brain!.config), "inbox", "Brain Status", status));
+    const statusName = (status: "New" | "Ready") => optionShown(spaceLanguage(brain!.config), "inbox", "Brain Status", status);
+    const rendered = renderBody(input, row, waiting, byPath, runProblemLine(attention.warnings), unmatched, keyLayerLine(await keyLayerSummary(brain!, now, { toCarry: true })), statusName, { field: propertyName(spaceLanguage(brain!.config), "inbox", "Brain Status"), ready: statusName("Ready"), factsWait: factsWaitForSession(brain!.config), row: input.publish && input.plan.notion === "live" });
     assertNoProblems(rendered.problems);
     if (rendered.words > MAX_WORDS) throw new BrainError("WEEKLY_TOO_LONG", `Your week is ${rendered.words} words, over ${MAX_WORDS} (the header, the to-dos and link targets not counted): shorten In short, Highlights and Focus first`);
 

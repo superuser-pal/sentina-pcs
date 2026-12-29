@@ -1,89 +1,175 @@
 # Setting up Ultimate Brain
 
-The README's [Get started](../README.md#get-started) gives the steps. This page explains why each step is there, what every setting does, and what to do when something fails. You don't need it to get set up: "set up my brain" walks you through everything and checks each step. Read it when you want to know why, or when something goes wrong.
+This page takes you from nothing to a brain you use. You don't need to have used a terminal before. Do the four things under [Start here](#start-here), and your agent guides you through the rest in the chat.
 
-## The two templates
+Everything after that is for looking things up: [what the install did](#what-the-install-does), [what to do when it stops](#if-the-install-stops), [the six steps](#the-six-steps), [your settings](#the-settings), [when something goes wrong](#when-something-goes-wrong), [day to day](#day-to-day), [another computer](#your-brain-on-another-computer), [updating](#updating-later) and [uninstalling](#uninstalling).
 
-- **The Notion template** is a ready-made Notion space: every database, view, button and page, plus example rows, one or more in every database on Brain Data ([notion/template-examples.md](../notion/template-examples.md) lists them). You duplicate it into your own workspace. Its link and version are in [notion/TEMPLATE.md](../notion/TEMPLATE.md).
-- **The brain folder** is the Git repository `brain init` creates. Your notes live here, as Markdown files.
+## Start here
 
-The brain folder is where your knowledge is kept. Notion is where you read it, review what the brain proposes and capture new things. The brain publishes its notes to Notion, and reads back what you capture and review there.
+**You need:**
 
-## What you need, and why
+- a Mac with macOS 13.5 or later, or a PC with Windows 10 or later, with 1.2 GB free and an internet connection;
+- the Claude app or the ChatGPT app on that computer, signed in, with a Claude or ChatGPT plan. Ultimate Brain is open source;
+- a Notion account and a GitHub account. Both have a free plan. If you don't have them yet, make them when your agent asks for them. [What Notion's Free plan holds](#the-free-plans-limit).
 
-| What | Why | Required |
+**Do these four things:**
+
+1. **Make an empty folder named `Brain`** in your home folder, the one with your name.
+   - On a Mac: open the Finder, choose **Go** in the menu at the top, then **Home**, and make the new folder there.
+   - On Windows: open File Explorer, write `%USERPROFILE%` in the bar at the top, press Enter, and make the new folder there.
+
+   Don't put it in Documents, the Desktop, Downloads or iCloud Drive ([why](#why-not-in-documents-or-on-the-desktop)).
+2. **Open that folder in your app:** in Claude, in **Code**; in ChatGPT, in **Codex**.
+3. **Copy the text below, all of it, paste it in the chat and send it.** It is the same for a Mac and for Windows. Everything in it is for your agent.
+4. **Say yes when the app asks you.** Your agent runs two commands: one saves the install, the other runs it. The second downloads about 250 MB and takes a few minutes. Your agent tells you how far it is.
+
+```text
+Set up my brain in the folder I have open. Do only what this message says, and change nothing else.
+
+First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message."
+
+If this computer is a Mac, run these two commands, exactly as they are and in this order:
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD"
+
+If it runs Windows, run these two in PowerShell instead:
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD"
+
+The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and makes my brain in this folder.
+
+The second downloads about 250 MB and takes a few minutes. Run it in the background, or give it ten minutes, and tell me how far it is. When it ends, show me its message exactly as it is, and follow its lines that start with "For the agent".
+
+If something stops it, don't look for another way and don't ask for a permanent permission. Tell me the line that fits:
+- It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then run the second command again.
+- I said no: "Nothing was installed. To go on, paste the prompt again and choose to allow it."
+- Claude refused it by itself: "Claude stopped the install by itself. Change the mode of this chat from Auto to Manual, then say 'try again'."
+- This app can't run it at all: "I couldn't install it from here." Then give me the two commands to paste in a terminal, with this folder's full path in place of $PWD.
+- A window offers to install developer tools: "Close it: you don't need them."
+```
+
+**At the end you see this:**
+
+> Your brain is ready on this computer.
+>
+> Open a new chat in this same folder and say hello.
+
+A third line, "Close the app and open it again first.", appears only when your app needs it. Do that before you open the new chat.
+
+**Then say hello,** in English or in Spanish: your agent goes on in that language, with [the six steps](#the-six-steps). There is no phrase to remember.
+
+### What the install does
+
+It puts the tools your brain needs in one folder of its own, and it makes your brain in the folder you opened.
+
+| Tool | What your brain uses it for |
+|---|---|
+| Node | To run the `brain` program |
+| Git | To keep a history of every change, so each one can be undone |
+| `gh`, GitHub's own tool | To make your private copy, and to check that it stays private |
+| Python and MarkItDown | To turn PDFs, Word files, slides and spreadsheets into exact text, so that what your brain quotes is exact |
+| `brain` | Your brain's own program |
+
+- **Where they are:** on a Mac, in `~/Library/Application Support/ultimate-brain` (`~` is your home folder). On Windows, in `%LOCALAPPDATA%\ultimate-brain`.
+- **It replaces nothing you have.** If you already had one of these tools, yours stays, and it is still the one your computer uses.
+- **It adds one line outside its folder,** so that your next chats find the tools: in `.zprofile` and `.zshrc` on a Mac, and in your account's PATH on Windows. [Uninstalling](#uninstalling) takes it out.
+- **It checks what it installed** before it says that your brain is ready: each tool starts, a small PDF is read, and the check that keeps secret keys out of your brain works.
+- **What your brain saves carries a name.** If Git has your name and email on this computer, it uses those. Otherwise it uses the name of your computer's account and a made-up address that gets no mail, for this brain only. To change them, say "show my settings".
+
+### Why not in Documents or on the Desktop
+
+On a Mac, those places are protected, and so are Downloads, iCloud Drive, a cloud app's folder and other disks. macOS asks for a permission there. When your brain works on its own, on its [schedule](#after-the-six-steps), nobody is there to answer, and it may never start. If you open one of those folders, the install changes nothing and asks to make your brain in `Brain`, in your home folder, instead.
+
+### If the install stops
+
+Nothing is lost: when you try again, it goes on from where it was. Your agent shows you one of these:
+
+| You see | What to do |
+|---|---|
+| "Your app will ask you to allow this." | Say yes to the two commands |
+| "Nothing was installed. To go on, paste the prompt again and choose to allow it." | You said no. Paste the text again when you want to go on |
+| "Claude stopped the install by itself." | Change the mode of that chat from **Auto** to **Manual**, then say "try again" |
+| "The install stopped halfway. Nothing is lost: I'm going on from there." | Wait. Your agent runs it again |
+| "This folder isn't empty, so I didn't put anything in it." | Make a new, empty folder, open it in the app and paste the text again |
+| "This folder is in Documents, a place macOS protects." | Say yes. It makes your brain in your home folder and tells you which folder to open. The one you had opened stays as it is |
+| "This needs 1.2 GB free" | Make some room, then say "try again" |
+| "This needs macOS 13.5 or later" (or Windows 10) | Update your computer first. Nothing was installed |
+| "This computer's administrator doesn't allow this install." | Your computer is managed by a company. Ask its administrator to allow PowerShell scripts for your account |
+| A tool "couldn't be installed" | Read the line after it. Your agent may offer another way to get that tool, and does nothing before your yes. Or say "try again" |
+| "The tools are installed, but the last check failed" | Say "try again" |
+| "I couldn't install it from here." | Your agent gives you the two commands with your folder's name in them. On a Mac, open the Terminal app; on Windows, open PowerShell. Paste them there, one after the other |
+| A window that offers to install developer tools | Close it: you don't need them |
+
+## The six steps
+
+In the new chat your agent takes you from your work to an answer you use. The install was the first step. The second, your map, starts with your first message. Before each of the other four, your agent says about how long it takes and asks whether to go on.
+
+| Step | What you do | What you get, and why it comes here |
 |---|---|---|
-| Node 22.6 or later | The `brain` CLI runs on it. | Yes |
-| Git, with your name and email | Every change the brain makes is a commit. Without a name and email, Git saves nothing. | Yes. Set them before `brain init` (Get started, step 1); `init` stops and tells you how when they're missing. |
-| Claude Code or Codex | The agent does the work: it reads your material, writes notes and talks to Notion. | Yes |
-| Notion AI | Its meeting notes record a meeting and write the minutes from the prompt. [AI Meeting Notes](https://www.notion.com/help/ai-meeting-notes) are on Notion's Business and Enterprise plans; Free and Plus get only a [limited number of free AI responses](https://www.notion.com/help/notion-ai-faqs) (both checked 2026-11-20). | No. Without it, bring meetings from another tool and your agent writes the minutes: see [Without Notion AI](#without-notion-ai). |
-| Business or Enterprise, with Notion credits | Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan with Notion credits. Notion Brain Assistant runs as a Custom Agent whose access you limit to your brain's pages, and Custom Agents use Notion credits each time they run; Notion sells credits only on Business and Enterprise ([Notion's help on credits](https://www.notion.com/help/buy-and-track-notion-credits-for-custom-agents)). Without credits, ask Claude Code or Codex for the same skills by name ("prep my 3pm"), and the buttons don't work. | No |
-| The GitHub CLI (`gh`), signed in | Setup creates your backup with it, checks that the backup stays private, and sends your setup report if you say yes. | Yes, for early access. |
-| Python and MarkItDown | MarkItDown turns PDFs, Word files, slides, spreadsheets and saved web pages into exact text, so quotes are exact. It runs on Python. | Yes, for early access. |
+| 1. Ready | [Start here](#start-here), above | What your brain needs, on your computer |
+| 2. Your map | Say what you do, paste what another AI knows about your work, or bring a document. You see one numbered list. Correct it by its numbers ("5 is called Portfolio", "take out 3") and say yes, once | Your Areas (what you look after all the time), your Projects (what has an end) and the people in them. What you bring later has its place from the start |
+| 3. Your map in Notion | Duplicate the template with the link your agent gives you, and let your agent into your Notion. Say whether anyone else can edit it | You see your map in Notion, on a page called **What your brain knows** ([more](#what-your-brain-knows)) |
+| 4. Your private copy | Sign in to GitHub in your browser, with a code your agent gives you | A copy that only you can open, so nothing is lost if the computer is. It comes before your files do |
+| 5. One project | Choose the project that matters this week and say where its material is: a folder, a file, a pasted text, or in your head. From a folder, [you choose what goes in](#choosing-what-to-bring-from-a-folder) | What you said yes to, in your brain and in Notion. Your files stay where they are |
+| 6. An answer you use | Ask something you really need to know about it | An answer that says where it comes from. Then use it: your agent writes the message or the email with you in the chat and never sends it, or you tell it that you used it yourself |
 
-Setup checks all of these at once, at the start. It asks you two questions, since nothing can read your Notion plan: whether you have Business or Enterprise with Notion credits, and where your meeting transcripts come from. Install everything and sign in to `gh` before you say "set up my brain", with the commands for your computer in Get started's step 1 (Mac or Windows): without them, setup stops at step 1 and gives the same commands.
+- **Stop whenever you like.** What you agreed is saved. Come back any day, open a chat in the same folder and write anything: your agent says what it has just checked, and offers one next step.
+- **If you came for something else, that goes first.** Setup goes on after it. "Set up my brain" and "where am I in setup?" work too.
+- **Nothing more goes in before your private copy works.** Until then your brain is on this computer only. You can still correct your map and ask about it.
+- **"I couldn't check Notion"** means only that. It doesn't mean that something failed.
+- **Your agent uses the usual settings** and doesn't stop to ask. "Show my settings" shows them ([The settings](#the-settings)).
+- **The rest of your Areas and Projects wait** as "not started". Nothing is missing.
+- **Setup asks nothing about Notion AI.** Your brain works without paying for it. When you want to know, ask "should I pay for Notion AI?" ([Without Notion AI](#without-notion-ai)).
+- **Did you begin on an earlier version?** What you finished stays finished, and your agent goes on with what is left.
 
-On a Mac and on Windows alike, the weekly review and a daily catch-up can run on their own, with Claude Code (see the settings, item 12). A scheduled run in Codex isn't ready yet. From 0.22.0 it reads Notion with your saved [Notion token](#your-notion-token-for-the-workspaces-owner), and without one it doesn't run and says why. On a Mac, keep it out of Documents, Desktop, Downloads, iCloud Drive and other disks: macOS asks for a permission there, and in a scheduled run nobody answers. If yours is in one of them, say "move my drop folder".
+While setup lasts, your agent says where each thing is, always with the same words:
 
-One step is only for the owner of your Notion workspace, and you can skip it: giving the brain [its own Notion token](#your-notion-token-for-the-workspaces-owner), about five minutes, once.
+| It says | It means |
+|---|---|
+| "saved in your brain" | It is written and kept |
+| "not in Notion yet" | It is in your brain, and Notion doesn't show it yet |
+| "in Notion" | Your agent looked, and it is there |
+| "on this computer only" | Your private copy doesn't have it yet |
+| "waiting for your yes" | It was read or proposed. Nothing is saved |
+| "left out" | You left it out. The file is where it was |
 
-## The steps
+### After the six steps
 
-"Set up my brain" runs these in order, because each step needs the one before it.
+Setup is finished. Your agent then offers four things, one at a time and each once. You can say no to any of them:
 
-| # | Step | What you do | Why it is here |
-|---|---|---|---|
-| 1 | Prerequisites | Answer two questions: do you have Notion's Business or Enterprise plan with Notion credits, and where do your meeting transcripts come from (Notion AI meeting notes, another tool, pasting, or files; several allowed). | Everything after needs them. The answers decide whether steps 4a and 4b are taken. |
-| 2 | Settings | Read one screen, then say "keep these" or change a line. | Setup creates your backup, and later steps use your drop folder. |
-| 3 | Notion template and connection | Duplicate the template, connect your agent to Notion, restart the agent. | The brain needs a space to write to. |
-| 4 | Connect the brain to Notion | Say yes to moving the template's example rows to Notion's trash. | The brain stores each database's id and the template's version. The example rows go before anything reads your space, so none of them ever enters your brain. |
-| 4a | The minutes prompt | Only when your transcripts come from Notion AI meeting notes. Paste a short invented meeting into a new Meetings page. Open the Notion AI chat on that page, paste the prompt followed by the line "Write the minutes on this page, below the transcript, and nothing else.", and send. Delete the test page afterwards. | Your meeting minutes come out in the shape the brain reads, and the transcript stays on the page. |
-| 4b | Notion Brain Assistant | Only with Business or Enterprise and Notion credits. Create your own: duplicating the template doesn't give you one. Follow **First things first**, the page linked from Start here: give it the Brain Data, How it works and Skills under your space's top page, paste its Instructions and replace the mentions, check the mentions in its skills, and select it in **Send message to** of the Tidy capture, Write up and Refresh report buttons. Then ask it **Run Today** once (by name: a Custom Agent doesn't run `/` commands), and click each button on the sample page setup creates for it. | Today must list only the tasks of your space's Tasks database, and each button must reach your own agent. Setup reads the sample pages; what only Notion's interface shows (the agent's access, a button's Send message to) you check and tell it. |
-| 4c | Your Notion token | From 0.22.0, one question: do you own your Notion workspace? If you do, make one integration in Notion, share your brain's top page with it and paste its token once, in a terminal of your own ([the steps](#your-notion-token-for-the-workspaces-owner)). If you don't, or you'd rather not, nothing more is asked. | With it, the brain reads Notion and updates its properties itself, faster. Without it, your agent does that, as before. |
-| 5 | Identities | Say which names you appear under in meetings and in Notion. | The brain knows which tasks and commitments are yours. |
-| 6 | Seeding | Describe your work in a few sentences, answer one preview, then drop 3 to 5 key documents in your drop folder. | Your brain starts with your Areas, Projects, people and documents, so the first meeting doesn't create duplicates. Nothing is written before your yes. |
-| 7 | First value | Judge four checks (below). | It proves the brain works on your own material. |
+1. **A short report on how setup went,** which helps make it better for the next person. You read all of it first. It holds counts and codes, no names and nothing you wrote, and it is sent only after your yes. It becomes a public page on GitHub, under your GitHub name.
+2. **The schedule:** a catch-up every day and the weekly review every Monday, on their own ([the settings](#the-settings), item 12). It needs Claude Code. A scheduled run in Codex isn't ready yet: from 0.22.0 it reads Notion with your saved [Notion token](#your-notion-token-for-the-workspaces-owner), and without one it doesn't run and says why.
+3. **[Your Notion token](#your-notion-token-for-the-workspaces-owner),** only after a yes to the schedule, and only for the owner of the Notion workspace.
+4. **[The text for Claude or ChatGPT](#the-text-for-claude-or-chatgpt),** to use your brain from your phone or in an ordinary chat.
 
-**Only the brain creates a meeting's Tasks.** It creates them once, when it takes in a meeting you set Ready. If a notetaker (Granola, Fireflies or another) or an automation exports tasks into Notion, turn off its export to your brain's Tasks database, or each of those tasks would arrive twice ([Bringing meetings from another tool](meetings-from-other-tools.md#turn-off-the-tools-own-tasks)). Don't ask Notion AI to create Tasks from a meeting either. A task you create yourself stays yours.
-| 8 | The schedule | Keep, change or decline two times: the weekly review (Monday 08:00) and a catch-up (every day at 07:30). | It is offered only once first value passes. |
-| — | Setup report | Read it, and send it if you like. | It helps fix setup for the next person. |
+**Your first weekly review** comes with something in it even after a quiet week: where your work stands and what is still open. After that, a week with nothing new writes nothing.
 
-**Required steps stop setup** until they are done. Setup tells you what is missing and how to fix it. There is no skip list. An optional item is a setting you choose (on or off), so it never holds you up.
+### What you have at the end
 
-**You can stop any time.** Say "set up my brain" again later, and setup picks up at the first unfinished step. Ask "where am I in setup?", or run `brain status`: while setup is unfinished, its first line reads like `Setup: 6 of 9 done · next: connect Notion · say "set up my brain"`.
+- **Your brain folder,** where your knowledge is kept. Your notes are Markdown files, plain text that any program can open.
+- **Your Notion space,** a copy of the template: every database, view, button and page. It is where you read your brain, review what it proposes and bring in new things. The brain publishes its notes there and reads back what you capture and review. The template's link and version are in [notion/TEMPLATE.md](../notion/TEMPLATE.md).
+- **Your private copy** on GitHub, which your brain keeps up to date by itself.
 
-**First value** is four checks on a document you seeded and your main project. No meeting is needed.
-- **Correct tasks:** the tasks taken from one document are exactly your own commitments, with the right project and due date.
-- **A report:** "report on <your main project>" lands in Documents, linked from the project, and cites the document.
-- **Organised:** each new note sits under the Area and Project you expect, and nobody appears twice.
-- **A cited answer:** you say yes to one item the brain read from the document, in your agent session, ask a question you would really ask, and the answer cites the passage it rests on.
+### If you installed it with npm
 
-You judge the parts only you can ("are these your commitments?"). Setup never invents a task, an item or an answer to pass a check.
-
-**Your first meeting** is checked later. The first catch-up after you set a meeting Ready adds one line saying what came in. Say "that's wrong: …" if something did.
+Before 0.25.0 the way was `npm install -g ultimate-brain`, with Node, Git, `gh` and MarkItDown installed one by one, and then `brain init`. If you did it that way, everything goes on working: you don't need the install above. On Linux it is still the way: the install above is only for a Mac and for Windows. Updating is the same for you: say "upgrade my brain". The parts of this page that differ say "installed with npm". Your brain's folder is then the one you chose, usually `~/brain`. Write your own folder where this page says `~/Brain`.
 
 ## The settings
 
-Step 2 shows one screen with every setting filled in. Change any of them later by asking your agent in your brain folder, for example "turn on markitdown", "change my drop folder" or "back up: remind me".
+Setup uses the usual settings and doesn't stop to ask about them. Say "show my settings" to see them, any time, in setup or after it. To change one, say it: "keep files in ~/Inbox/brain", "change my drop folder", "copy: remind me". Your agent shows you the change and makes it after your yes.
 
-1. **Brain folder.** The folder `brain init` made. Everything the brain knows is here. Keep it in an ordinary folder such as `~/brain`, never a temporary one: there, Claude Code may not load your brain's rules, yours included. `--set-default` records it, so `brain` finds it from anywhere.
-2. **Git identity.** Your name and email, for all your repositories or for this one only. Every change the brain makes is a commit with this name, so you can see and undo it.
-3. **Backup.** A private copy of your brain on GitHub, so nothing is lost and another machine can use it. The screen shows `Backup: a private GitHub repository, created for you`: setup creates it with `gh`, named after your brain folder, unless your brain already has one, which it keeps. It must be private, since your notes are about real people and real work: setup checks that it is, and stops if it isn't (see [Your backup is public](#your-backup-is-public-remote-public)).
-4. **Drop folder.** Default `~/brain-dropbox/`, created for you. The next catch-up reads the files you drop here: documents, exports, notes. Each brain has its own: when another brain on this computer already reads `~/brain-dropbox/`, setup proposes a folder named after the new brain, such as `~/client-brain-dropbox/`, and says why.
-5. **The language your notes are written in.** Default: the language you write to your agent in. The brain writes every note in this language, whatever the language of the source, so search and answers stay consistent.
-6. **Modules.** Default: Orgs, Documents, Reports and Tasks on, Planning off, and Domains decided when you describe your work (on when you name two or more contexts, such as work and personal). Factories is off and isn't asked here: linking your first repo, or connecting your first folder, offers it ([Factories and Domain homes](#factories-and-domain-homes)). These are the parts of your Notion space the brain uses. The template holds every part, so turning a module on later needs no work in Notion, except on Home with Domains.
-7. **Publish.** Default `ask`: the brain asks before it publishes to Notion. With `auto`, it publishes after each run.
-8. **Back up after each run.** Default `on`: the brain backs up after each run, so your backup stays current. With `remind me`, it reminds you instead, and the last line of each report says how many changes aren't backed up yet. Change it by saying "back up: remind me".
-9. **Opening recall in linked repos.** Default `off`. When you link a project's repository to the brain, agents working there can load what the brain remembers about that project when a session opens.
-10. **MarkItDown.** Shown `on`, since step 1 already checked that it is installed. PDFs, Word files and slides become exact text, so the brain quotes them exactly. Early access needs it, so it can't be turned off. Check it with:
-
-    ```sh
-    markitdown --version
-    ```
-
-11. **GitHub CLI (`gh`).** Shown `on`, since step 1 already checked that it is signed in. It creates your backup, checks that it stays private, and files your setup report for you. Early access needs it, so it can't be turned off.
-
-12. **The schedule.** Asked in step 8, on a Mac and on Windows alike, as one question: every day at 07:30 a catch-up takes in what you've marked ready, and every Monday at 08:00 the weekly review is written, on this computer while it's on and you're logged in. Keep it, or say a change as you would to a person ("the weekly review on Fridays at 17:00"). "Show me the details" shows exactly what each run reads and writes. It is offered only after first value passes, so nothing runs on its own in a brain that hasn't proved it works.
+1. **Your brain.** The folder on this computer where everything it knows is kept. Keep it in an ordinary folder such as `~/Brain`, never a temporary one: there, Claude Code may not load your brain's rules, yours included.
+2. **Name on what it saves.** Each thing your brain saves carries this name and an address, so you can see and undo it. The address is yours, or a made-up one that gets no mail. A change counts from the next save on. What is already saved keeps the name it has.
+3. **Private copy.** A copy in your GitHub account, so nothing is lost with the computer and another one can use it. Your agent makes it in step 4, named after your brain's folder, unless your brain already has one, which it keeps. It must be private, since your notes are about real people and real work: your agent checks that it is, and stops if it isn't (see [Anyone can open your copy on GitHub](#anyone-can-open-your-copy-on-github-remote-public)).
+4. **Folder for your files.** By default `~/brain-dropbox/`, made with your first project. Put files here, and your brain reads them the next time it catches up: documents, exports, notes. Each brain has its own: when another brain on this computer already reads `~/brain-dropbox/`, the new one gets a folder with its own name, such as `~/client-brain-dropbox/`, and your agent says why. On a Mac, keep it out of [the places macOS protects](#why-not-in-documents-or-on-the-desktop), or a scheduled run may not read it. If yours is in one of them, say "move my drop folder".
+5. **Language.** Your agent speaks to you in English or in Spanish, the one you wrote to it in, and writes your notes in it too. You see it in your map, in step 2, and can change it there: "speak to me in Spanish and write in English". Your notes keep one language, whatever language a document is in, so search and answers stay consistent.
+6. **Parts of your Notion in use.** Orgs, Documents, Reports and Tasks are on. Planning is off. Domains is on when your map has two or more separate parts of your life, such as work and family. This page calls them **modules**. Say "turn on planning" to use one, or "turn off reports" to stop. The template holds every part, so turning one on later needs no work in Notion, except on Home with Domains. Factories is off, and your agent offers it when you link your first repo or connect your first folder ([Factories and Domain homes](#factories-and-domain-homes)).
+7. **Writing in your Notion.** Your agent asks first. Or it writes after each time it takes something in, without asking: say "publish automatically".
+8. **Keeping the private copy up to date.** On: your brain does it after each run. Or your agent only reminds you, and the last line of each report says how many changes aren't in the copy yet: say "copy: remind me".
+9. **What it remembers, in your other projects.** Off. When it is on and you link a project's folder to your brain, the agents that work there start with what your brain remembers about that project.
+10. **Reading PDF, Word and slides.** On. They become exact text, so your brain quotes them exactly. It can't be turned off for now.
+11. **Your private copy's connection to GitHub.** On. It makes the private copy and checks that it stays private, and it sends your setup report if you say yes. It can't be turned off for now.
+12. **The schedule.** Offered after setup, on a Mac and on Windows alike, as one question: every day at 07:30 a catch-up takes in what you've marked ready, and every Monday at 08:00 the weekly review is written, on this computer while it's on and you're logged in. Keep it, or say a change as you would to a person ("the weekly review on Fridays at 17:00"). "Show me the details" shows exactly what each run reads and writes. It is offered only once setup is finished, so nothing runs on its own in a brain you haven't used yet.
     - **Use Claude Code for the schedule.** A scheduled run in Codex isn't ready yet. If you work in Codex, Claude Code can still run the schedule, when it is installed and signed in. A schedule you already set up with Codex is left as it is. From 0.22.0, a scheduled run in Codex doesn't start unless the brain has [your Notion token](#your-notion-token-for-the-workspaces-owner) on that computer: without it, it says "didn't start: a scheduled run in Codex reads Notion with your token", and nothing is left half done. Codex sessions you start yourself don't need it.
     - **What runs.** Your computer's own scheduler (launchd on a Mac, Task Scheduler on Windows) starts `brain run-due` every 15 minutes. When a job is due, that starts Claude Code in your brain folder (`claude -p`) with the model setup pins: a Sonnet model, or another you name. The catch-up only takes in what you've marked ready. The weekly review writes the week's Inbox row and does only the mechanical clean-up on its own, each with an undo; you tick the rest in that row and set it Ready, and the next catch-up applies your ticks ([the weekly row](../notion/views-guide.md#the-weekly-row)), except a changed fact [when someone else can edit your space](#when-someone-else-can-edit-your-notion-space).
     - **Before your yes,** your agent shows what each job reads, what it may write, what it never does, what it can cost and how to turn it off, with the lines of **My rules** it will follow. Say "what runs on its own?" to see it again.
@@ -96,6 +182,8 @@ Step 2 shows one screen with every setting filled in. Change any of them later b
       | You're logged out | It runs at most about 15 minutes after you log in. |
 
       After several missed times, a job runs once, not once for each. More: [A missed run](#a-missed-run).
+    - **If you only have the Claude app** (from 0.25.0), the schedule needs one more piece: Claude's own command, which works when the app is closed. Your agent tells you before you say yes, installs it from Anthropic, and gives you one line to paste in a terminal so that you sign in to Claude there too. It is the same account.
+    - **On a Mac, some folders get no schedule** (from 0.25.0). When your brain is in [a place macOS protects](#why-not-in-documents-or-on-the-desktop), a scheduled run may never start there. Your agent says so and schedules nothing. You can still say "catch up" yourself. A schedule you already had there stays, and you can change it.
     - **Trust the folder first.** A scheduled run never shows Claude Code's trust dialog, and without it the run can't use the tools your brain allows ([Claude Code's permissions](https://code.claude.com/docs/en/permissions)). Your agent checks whether the brain folder is trusted, and asks you to open Claude Code there once only when it isn't, or when it can't tell.
     - **Keep it signed in.** A Claude sign-in ends after a while, and a scheduled run can't renew it. It is one step: in a terminal of your own, not the chat with your agent, go to your brain's folder and run:
 
@@ -103,24 +191,25 @@ Step 2 shows one screen with every setting filled in. Change any of them later b
       brain schedule sign-in
       ```
 
-      It opens your browser through `claude setup-token`: approve access there, and you're done. There is nothing to copy: the brain takes the token from what `claude setup-token` prints, hides it on the screen, checks it and keeps it in your computer's own password store, the Keychain on a Mac and the Credential Manager on Windows. If it can't read the token, it asks you to paste it in the same terminal. Never paste it in a chat. When the year is over, run it again. `brain schedule token remove` takes it away, and `brain schedule token set` still saves a token you pasted from elsewhere.
+      It opens your browser through `claude setup-token`: approve access there, and you're done. There is nothing to copy: the brain takes the token from what `claude setup-token` prints, hides it on the screen, checks it and keeps it in your computer's own password store, the Keychain on a Mac and the Credential Manager on Windows. If it can't read the token, it asks you to paste it in the same terminal. Never paste it in a chat. When the year is over, run it again. `brain schedule token remove` takes it away, and `brain schedule token set` still saves a token you pasted from elsewhere. If the new terminal says that it can't find `brain`, use the whole line your agent gives you.
     - **See that it works before you leave.** At the end of every install your agent runs a test (`brain schedule test`): your computer's scheduler starts the agent the way a scheduled run starts, and it checks that it is signed in, has its tools, reaches Notion, reaches your backup and can read your drop folder. It changes nothing. Then you get a short checklist: this computer, the sign-in, Notion and the next run's day and time, each done or to do. Say "test my schedule" any time to check again.
     - **A model for each job, and what a day costs.** Your agent says what the daily run costs with the model you chose. On a Claude subscription it uses your plan's usage, not money, and Opus uses more of it than Sonnet. You can pick a model for one job only ("Opus for the weekly review"), and with Claude Code cap what each daily run may spend. The weekly review always has a limit, and you set it: the schedule's question proposes 6 USD a run on Sonnet and 16 on Opus, takes any other amount, and tells you at the end which one it kept. It aims to spend much less. A review that reaches the limit stops there, and your brain tells you what it had finished. Say "change my weekly limit to 4 dollars" any time (from 0.24.0). A schedule you set up before 0.23.0 keeps its cap, 3 on Sonnet and 8 on Opus. To set it in a terminal instead, run `brain config set settings.weekly.max_usd 6` in your brain's folder, or `brain config set settings.weekly.max_usd 16` on Opus.
+    - **What your weekly reviews cost.** Ask "what did my weekly reviews cost?", or run `brain schedule show` in your brain's folder (from 0.25.0). You get what each scheduled review cost, as Claude Code reports it. It counts only the runs of this computer, and only those from 0.25.0 on. One that ended without saying its cost shows as "not known". On a Claude or ChatGPT subscription it counts against your plan and isn't a charge. With Codex it is an estimate, and there is no limit to set.
     - **If a run is cut short** (from 0.22.0): a run that ran out of time, stopped with an error or was stopped, a catch-up that couldn't reach Notion, or a run that left a change to Notion unconfirmed is tried once more about an hour later, when no other time of that job is due before then. A run that needs you, such as one that couldn't sign in, isn't tried again on its own. A retry that fails too waits for the job's next time.
     - **Pause it when you're away.** Say "pause my schedule until 5 January", and "resume my schedule" if you're back earlier. The runs that fall inside a pause are not caught up later.
     - **One computer at a time.** The schedule is kept in your brain (`brain.json`), so on another computer `brain schedule install`, in the brain folder, sets the same times there. Then, on the old computer, run `brain schedule remove --here` so it doesn't run there too. On Linux, setup gives you the cron lines to add with `crontab -e`.
-    - **Not set up yet?** After a few catch-ups by hand, or after an upgrade, your brain offers the schedule once, even before setup is finished. Say no and it isn't offered again.
+    - **Not set up yet?** After a few catch-ups by hand, or after an upgrade, your brain offers the schedule once, if setup is finished. Say no and it isn't offered again.
     - **Change it later** by saying "schedule my brain", or say what you want ("the weekly review on Fridays at 17:00", "stop the daily catch-up"). `brain schedule list` shows what is set on this computer. A Windows brain set up before 0.17.0 never had the question: your agent offers it once after the upgrade.
-13. **How the brain talks to you.** Default Standard. Simple uses plain words, short answers and the answer first. Custom lets you choose how much it explains, how long its answers are and what comes first. Change it any time: "talk to me more simply", "shorter answers", "go back to normal".
-14. **The status line.** Default `off`. A short line that names what waits for you ([The status line](#the-status-line)). Turn it on later with "show my brain in the status line"; "remove it" takes it away.
+13. **How the brain talks to you.** Standard, unless you change it. Simple uses plain words, short answers and the answer first. Custom lets you choose how much it explains, how long its answers are and what comes first. Change it any time: "talk to me more simply", "shorter answers", "go back to normal".
+14. **A line under the chat with what is waiting for you.** Off. A short line that names what waits for you ([The status line](#the-status-line)). Turn it on later with "show my brain in the status line"; "remove it" takes it away.
 
 ## Your Notion token, for the workspace's owner
 
-From 0.22.0. Setup asks one question after it connects the brain to Notion: "Do you own your Notion workspace?" Say "set up my Notion token" to be asked again later.
+From 0.22.0. After you say yes to the schedule, your agent asks one question: "Do you own your Notion workspace?" Say "set up my Notion token" to be asked at any other time.
 
 **What it gives you.** The brain's own program reads your Notion databases and updates the properties of its pages itself, with a token of yours. A catch-up's read is faster, and nothing is copied through your agent. Before it changes a field, it reads the page, and an edit you made in Notion since the last read is kept and named, never overwritten. A change of formatting alone, such as bold text, isn't seen as an edit: if the brain changes that field, its value replaces yours. From 0.24.0 a scheduled weekly review also puts the week's new row in your Inbox with its report, in the same run. Your agent keeps its own Notion connection for everything else: all other page text, templates, and every question it asks you. A page whose text waits for your agent is written in your next session; a scheduled run says how many wait.
 
-**Who can do it.** Only the owner of the Notion workspace can make the integration the token comes from. If that isn't you, or you'd rather not, say no: your agent keeps reading and writing Notion for the brain, as it did before 0.22.0, and nothing else is asked or shown. Nothing is missing. The one difference: a scheduled run in Codex needs the token (the settings, item 12).
+**Who can do it.** Only the owner of the Notion workspace can make the integration the token comes from. If that isn't you, or you'd rather not, say no: your agent keeps reading and writing Notion for the brain, as it did before 0.22.0, and nothing else is asked or shown. Two things need the token. A scheduled run in Codex does (the settings, item 12). And from 0.25.0, if your agent uses Notion's hosted connection, scheduled runs need it to read files attached to your Notion pages: without it, a row or meeting with an attached file waits, and the report says why.
 
 **What it costs.** About five minutes, once, in Notion and in a terminal. On each other computer that runs your brain, you paste the token once more.
 
@@ -131,10 +220,10 @@ From 0.22.0. Setup asks one question after it connects the brain to Notion: "Do 
 3. **Paste the token once.** On the integration's page in Notion, copy its **Internal Integration Secret**. It starts with `ntn_`. Then open a terminal of your own, not the chat with your agent (on Windows, PowerShell), and run:
 
    ```sh
-   brain notion token set --brain ~/brain
+   brain notion token set --brain ~/Brain
    ```
 
-   with your brain's folder in place of `~/brain`. Paste the token when it asks. A Mac calls it a password and asks for it twice; Windows asks once. Nothing shows while you paste on a Mac, and only asterisks on Windows. It is the token, not your computer's password.
+   with your brain's folder in place of `~/Brain`. Paste the token when it asks. A Mac calls it a password and asks for it twice; Windows asks once. Nothing shows while you paste on a Mac, and only asterisks on Windows. It is the token, not your computer's password.
 
 It checks the token with Notion before it saves it, so a wrong one never replaces a token that works:
 
@@ -146,44 +235,61 @@ It checks the token with Notion before it saves it, so a wrong one never replace
 **If your agent already uses Notion with a token.** Some people connected their agent through Notion's local connection with an integration token of their own. Setup offers once to give the brain that same token: run the command above and paste it. It then suggests Notion's hosted connection for your agent's own work, since Notion no longer supports the local one. Switching is up to you. To switch in Claude Code, `claude mcp list` shows the local connection's name, and `claude mcp remove` with that name removes it. In Codex, delete its `[mcp_servers.…]` lines from `~/.codex/config.toml`. Then add the hosted one as [Your agent can't reach Notion](#your-agent-cant-reach-notion-notion-unreachable) says.
 
 **Later.**
-- **A token that stopped working:** your agent says "Notion stopped accepting the brain's token". Until you fix it, the brain reads and writes Notion through your agent and says so, and the refused token isn't sent again. In Notion, make a new secret for your integration, then run `brain notion token set` again and paste it.
-- **Another computer:** "Your Notion token isn't saved on this computer" means the brain expects one there. Run `brain notion token set` on that computer. Until then, your agent does the work there.
-- **To take it away:** `brain notion token remove`. Your agent then reads and writes Notion for the brain again, on every computer. To stop the integration too, remove it from your brain's top page in Notion.
+- **A token that stopped working:** your agent says "Notion stopped accepting the brain's token". Until you fix it, the brain reads and writes Notion through your agent and says so, and the refused token isn't sent again. In Notion, make a new secret for your integration, then run `brain notion token set` again in your brain's folder and paste it.
+- **Another computer:** "Your Notion token isn't saved on this computer" means the brain expects one there. Run `brain notion token set` on that computer, in your brain's folder. Until then, your agent does the work there.
+- **To take it away:** `brain notion token remove`, in your brain's folder. Your agent then reads and writes Notion for the brain again, on every computer. To stop the integration too, remove it from your brain's top page in Notion.
 
 ## When something goes wrong
 
-Setup names what failed and how to fix it, then stops at that step. Fix it, then say "set up my brain" again: setup checks it and goes on from there. The code in brackets is what your setup report shows.
+Your agent names what failed and how to fix it. Fix it, then write anything in a chat in your brain's folder: your agent looks again and goes on from there. The code in brackets is what your setup report shows. Did the install itself stop? See [If the install stops](#if-the-install-stops).
 
 ### `brain: command not found`
 
-The CLI isn't installed, or your terminal can't find it. Install it, then open a new terminal:
+You only meet this in a terminal: in the chat, your agent finds the tools by itself.
 
-```sh
-npm install -g ultimate-brain
-```
+1. **Open a new terminal.** One that was open before the install doesn't find what came after.
+2. **Still not found?** Run the program by its full name. On a Mac:
 
-Still not found? npm's global folder isn't on your PATH. `npm config get prefix` shows where npm installs; on a Mac its `bin` folder must be on your PATH. If `npm install -g` fails with a permission error (`EACCES`) on a Mac, Node came from the nodejs.org installer: install it with `brew install node` instead, then install again.
+   ```sh
+   "$HOME/Library/Application Support/ultimate-brain/bin/brain" --version
+   ```
+
+   On Windows, in PowerShell:
+
+   ```powershell
+   & "$env:LOCALAPPDATA\ultimate-brain\bin\brain.cmd" --version
+   ```
+
+   If it answers with a version, use that name in place of `brain`. If it doesn't, the tools aren't there: say "set up my brain" to your agent, and it installs what is missing after your yes.
+
+**Installed with npm:** run `npm install -g ultimate-brain`, then open a new terminal. Still not found? npm's global folder isn't on your PATH. `npm config get prefix` shows where npm installs; on a Mac its `bin` folder must be on your PATH. If `npm install -g` fails with a permission error (`EACCES`) on a Mac, Node came from the nodejs.org installer: install it with `brew install node` instead, then install again.
 
 ### A command isn't found on Windows (`brain`, `gh`, `node`, `markitdown`)
 
 PowerShell says `The term 'gh' is not recognized` (or `brain`, `node`, `markitdown`):
 
-1. **Close every terminal, and quit Claude Code or Codex** (closing its terminal panel is not enough), then open them again. A program keeps the list of tools it had when it started, so it can't find tools installed after that. This is the usual cause.
-2. **Check that it is installed:** `winget list --id GitHub.cli` (or `OpenJS.NodeJS.LTS`, `Git.Git`, `Python.Python.3.12`). For `brain`, run `npm config get prefix`: npm puts `brain` in that folder, which must be on your PATH. For `markitdown`, run `py -m pipx ensurepath`, then reopen as in 1.
-3. **`brain` is found but won't run** (`running scripts is disabled on this system`): PowerShell's script policy blocks npm's launcher. Allow scripts for your account, then open a new PowerShell:
+1. **Close every terminal, and quit the Claude or ChatGPT app** (closing its window is not enough), then open them again. A program keeps the list of tools it had when it started, so it can't find tools installed after that. This is the usual cause.
+2. **Still not found?** All of them are in `%LOCALAPPDATA%\ultimate-brain\bin`. Use the full name, as above.
 
-   ```powershell
-   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-   ```
+**Installed with npm:**
+
+- **Check that it is installed:** `winget list --id GitHub.cli` (or `OpenJS.NodeJS.LTS`, `Git.Git`, `Python.Python.3.12`). For `brain`, run `npm config get prefix`: npm puts `brain` in that folder, which must be on your PATH. For `markitdown`, run `py -m pipx ensurepath`, then reopen as in 1.
+- **`brain` is found but won't run** (`running scripts is disabled on this system`): PowerShell's script policy blocks npm's launcher. Allow scripts for your account, then open a new PowerShell:
+
+  ```powershell
+  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+  ```
 
 ### `brain init` refuses the folder
 
-- **The folder isn't empty** (`TARGET_NOT_EMPTY`): choose a new folder, such as `~/brain`.
-- **It is already a brain** (`ALREADY_A_BRAIN`): you made it before. Open your agent there and say "set up my brain".
+Only when you make a brain by hand, with `brain init` in a terminal:
 
-### `brain init` stops: Git doesn't know your name and email (`GIT_IDENTITY_MISSING`)
+- **The folder isn't empty** (`TARGET_NOT_EMPTY`): choose a new folder, such as `~/Brain`.
+- **It is already a brain** (`ALREADY_A_BRAIN`): you made it before. Open your agent there and say hello.
 
-The brain saves every change with your name and email, so `brain init` stops before it writes anything. Run these with your own name and email, then run the same `brain init` command again:
+### Git doesn't know your name and email (`GIT_IDENTITY_MISSING`)
+
+`brain init` or `brain upgrade` stops before it writes anything, because every change is saved with a name. You meet it when you make a brain, or copy one to a computer, by hand. The install sets one by itself. Run these with your own name and email, then run the same command again:
 
 ```sh
 git config --global user.name "Your Name"
@@ -195,77 +301,75 @@ git config --global user.email "you@example.com"
 
 ### `brain init` didn't commit (`GIT_COMMIT_SKIPPED`)
 
-Git isn't installed, or the commit failed for another reason. Nothing is lost: the files are there. Install Git (Get started, step 1), then say "set up my brain": step 2 commits them.
+Git isn't installed, or saving failed for another reason. Nothing is lost: the files are there. Say "set up my brain": your agent installs what is missing after your yes, and saves them.
 
-### Node, Git or the agent is missing (`missing-prerequisite`)
+### Node or Git is missing (`missing-prerequisite`)
 
-Install what setup names, with the commands for your computer from Get started's step 1: on a Mac, `brew install node` and `xcode-select --install` (Git); on Windows, `winget install --id OpenJS.NodeJS.LTS -e` and `winget install --id Git.Git -e`. Then reopen your terminal and your agent, and say "set up my brain" again. Setup runs in Claude Code or Codex: open one of them in your brain folder.
+Your agent says which piece is missing and what it is for, and asks: "May I install it?" Say yes. It takes a few minutes and changes nothing that is already there. If your agent still can't find it, close the app, open it again, open a new chat in the same folder and say hello.
+
+To install it yourself: on a Mac, `brew install node` and `xcode-select --install` (Git); on Windows, `winget install --id OpenJS.NodeJS.LTS -e` and `winget install --id Git.Git -e`.
 
 ### MarkItDown is missing (`markitdown-missing`)
 
-Setup needs MarkItDown to turn your documents into exact text. It stops at step 1 with the commands for your computer, leaving out what you already have:
+MarkItDown turns your documents into exact text. Your map doesn't need it; your first project does. Your agent offers to install it, as above. To install it yourself:
 
-- **Mac:** `brew install python`, `brew install pipx`, then `pipx install 'markitdown[all]'` and `pipx ensurepath`. Open a new Terminal window.
-- **Windows:** `winget install --id Python.Python.3.12 -e`, then `py -m pip install --user pipx`, `py -m pipx install "markitdown[all]"` and `py -m pipx ensurepath`. Close every terminal, quit your agent and open it again.
+- **Mac:** `brew install python`, `brew install pipx`, then `pipx install 'markitdown[pdf,docx,pptx,xlsx,xls,outlook]'` and `pipx ensurepath`. Open a new Terminal window.
+- **Windows:** `winget install --id Python.Python.3.12 -e`, then `py -m pip install --user pipx`, `py -m pipx install "markitdown[pdf,docx,pptx,xlsx,xls,outlook]"` and `py -m pipx ensurepath`. Close every terminal, quit your app and open it again.
 
-Then say "set up my brain" again. Check it with `markitdown --version`.
+Check it with `markitdown --version`.
 
-### `gh` is missing or signed out (`gh-missing`, `gh-signed-out`)
+### GitHub's tool is missing or signed out (`gh-missing`, `gh-signed-out`)
 
-Setup needs the GitHub CLI, signed in, to create your backup. It stops at step 1 with two steps:
+`gh` makes your private copy, in step 4.
 
-1. Install it. On a Mac:
+- **Missing:** your agent offers to install it, as above. To install it yourself: `brew install gh` on a Mac, `winget install --id GitHub.cli -e` on Windows, or [cli.github.com](https://cli.github.com) on another system.
+- **Signed out:** your agent gives you a page to open and a code to type there. Say "done" when you have finished. A code runs out after a while; your agent gives you a new one.
+- **No code comes out?** Open a terminal of your own, paste this line and follow what it says. Then go back to the chat and say "done":
 
-   ```sh
-   brew install gh
-   ```
+  ```sh
+  gh auth login --hostname github.com --git-protocol https --web
+  ```
 
-   On Windows:
-
-   ```powershell
-   winget install --id GitHub.cli -e
-   ```
-
-   Then close every terminal, quit your agent and open it again. On another system: follow [cli.github.com](https://cli.github.com).
-2. In your terminal, sign in:
-
-   ```sh
-   gh auth login
-   ```
-
-   When it asks, choose to let it set up Git's credentials.
-
-Then say "set up my brain" again. With `gh` installed but signed out, only the second step is shown. Setup checks only your sign-in to github.com.
+Your agent never sees your password. It looks only at your sign-in to github.com.
 
 ### Your Notion plan has no Notion AI (`notion-ai-missing`)
 
-Since 0.17.0 you don't need Notion AI, and setup doesn't stop for it. An older setup report may still name this reason: update Ultimate Brain ([Updating later](#updating-later)) and say "set up my brain" again. Setup asks its two questions, and [Without Notion AI](#without-notion-ai) says what works on your plan.
+Since 0.17.0 you don't need Notion AI, and setup doesn't stop for it. An older setup report may still name this reason: update Ultimate Brain ([Updating later](#updating-later)) and say "set up my brain" again. [Without Notion AI](#without-notion-ai) says what works on your plan.
 
-### The backup couldn't be created (`remote-failed`)
+### The private copy couldn't be made (`remote-failed`)
 
-- **The name is taken, or there is no network:** setup says which and offers another name. It stays at step 2 until the backup is created.
-- **Your brain already has a backup that `gh` can't read** (on another Git host, or one your GitHub account can't access): early access supports only a backup on GitHub. A backup on another Git host becomes possible at 1.0.
+- **There is no network, or GitHub didn't answer:** say "make my private copy" again later. Your brain stays on this computer, and nothing more goes in until there is a copy.
+- **The name is taken:** your agent adds a number to it (`Brain-2`) and tells you the name at the end.
+- **Your brain already has a copy that `gh` can't open:** it was deleted or moved, it is on another service, or your GitHub account has no access to it. Your agent asks whether to make a new one. For now only a copy on GitHub works.
 
-### Your backup is public (`remote-public`)
+### Anyone can open your copy on GitHub (`remote-public`)
 
-Your brain already had a backup, and it is a public repository. Setup stops at step 2 and offers to make it private. Say yes, and it does, then goes on.
+Your brain already had a copy on GitHub, and it isn't private. Your agent stops at step 4 and asks whether to make it private. Say yes, and it does, then goes on. Until then nothing more goes into your brain.
 
 ### A push failed (`push-failed`)
 
-Setup goes on: your work is saved in the brain folder. Say "fix my backup" (see [Your backup](#your-backup-and-fix-my-backup)).
+Sending the changes to your private copy failed. Your work is saved in your brain's folder. Say "fix my backup" (see [Your backup](#your-backup-and-fix-my-backup)).
 
 ### Your agent can't reach Notion (`notion-unreachable`)
 
-Your agent has no Notion connection yet, or it wasn't restarted after you added one. Connect it in your own terminal, then restart the agent in your brain folder.
+Your agent has no Notion connection yet, or the chat was opened before you added one. Connect it the way you use your agent, then open a new chat in your brain's folder and write anything. The names of the menus can change.
 
-- **Claude Code:**
+- **The Claude app:**
+  1. Click the **+** beside the box where you write.
+  2. Choose **Add connectors**, or **Connectors** and then **Browse connectors**. If you see neither, click **Plugins** in the bar on the left.
+  3. Find Notion, add it, and sign in with your Notion account.
+- **The ChatGPT app:**
+  1. Open **Settings**, then **MCP servers**, then **Add server**.
+  2. Name it `notion`, choose `Streamable HTTP`, and paste this address: `https://mcp.notion.com/mcp`
+  3. Save, choose **Restart**, then **Authenticate**, and sign in with your Notion account.
+- **Claude Code in a terminal:**
 
   ```sh
   claude mcp add --transport http notion https://mcp.notion.com/mcp
   ```
 
   Then, in Claude Code, run `/mcp`, choose notion and sign in.
-- **Codex:** add these lines to `~/.codex/config.toml`:
+- **Codex in a terminal:** add these lines to `~/.codex/config.toml`:
 
   ```toml
   [mcp_servers.notion]
@@ -283,15 +387,15 @@ Your agent has no Notion connection yet, or it wasn't restarted after you added 
 - **The duplicate is still being made.** Wait until it opens in your workspace, then say "check again".
 - **Your Notion account can't see it.** The connection reaches what the account you signed in with can reach. Sign in with the account that owns the duplicate.
 - **You connected with an integration token** instead of signing in: open **Brain Data** in Notion, then `•••` → **Connections**, and add your integration.
-- **Two Brain Data pages** (an older space next to the new one): setup asks which one to use, and leaves the other alone. Don't duplicate the template a second time on a resume: that makes a second Brain Data page.
+- **Two Brain Data pages** (an older space next to the new one): your agent asks which one to use, and leaves the other alone. Don't duplicate the template a second time when you come back to setup: that makes a second Brain Data page.
 
 ### A database is missing (`database-missing`)
 
-Setup names the databases it can't find. In a duplicate of the template, either the duplicate is incomplete or the connection can't see it. Check that Brain Data holds the databases with their names unchanged. A duplicate you haven't used yet can be deleted and the template duplicated again.
+Your agent names the databases it can't find. In a duplicate of the template, either the duplicate is incomplete or the connection can't see it. Check that Brain Data holds the databases with their names unchanged. A duplicate you haven't used yet can be deleted and the template duplicated again.
 
 ### The example rows are still there (`examples-left`)
 
-The template's example rows must go before anything reads your space. Their titles start with `Example · `. Say "set up my brain" and answer yes, or delete them in Notion yourself. A row you renamed so its title no longer starts with `Example · ` counts as yours, and is left alone.
+A template from before 0.20.0 has example rows, and they must go before anything reads your space. Their titles start with `Example · `. Say "set up my brain" and answer yes, or delete them in Notion yourself. A row you renamed so its title no longer starts with `Example · ` counts as yours, and is left alone.
 
 ### The minutes check fails (`shape-wrong`)
 
@@ -327,17 +431,30 @@ Setup clicked nothing itself: you clicked the button on a sample page, and setup
 
 Each button check uses a page titled `Setup check: … (delete me)`, and setup moves it to Notion's trash after reading it. When it couldn't, the step stays unfinished until the page is gone. Delete it yourself, then say "check Notion Brain Assistant again". Nothing in your brain is made from a sample.
 
+### The answer couldn't be given (`no-cited-answer`)
+
+What you brought doesn't hold the answer to your question. Your agent says so and never makes one up. Bring one more file, or ask something else about that project. If you stop there, come back any day with another question: setup goes on from there.
+
+### You haven't used the answer yet (`answer-not-used`)
+
+You said that you would use it later. When you come back, your agent asks once: "Did you get to use the answer about Atlas?" Say yes, and setup is finished. Not yet? It offers to write the message or the email with you.
+
 ### First value is unresolved (`first-value-unresolved`)
 
-At least one of the four checks didn't pass. Setup shows one line for each, with the smallest fix:
-- **Failed:** something was wrong, such as a task that is someone else's, a note under the wrong Area or a person listed twice. Fix it, or tell your agent what's wrong.
-- **Couldn't be shown:** your material can't show it. For example, no document you seeded holds one of your own commitments, or you said yes to no item from your documents. Drop a document that holds one of your commitments, or say yes to an item when your agent asks.
+Only in a report from before 0.25.0, whose last step was four checks. Update ([Updating later](#updating-later)) and write anything in your brain's folder: your agent goes on with an answer you use.
 
-Then say "set up my brain": only the checks that didn't pass run again. The schedule waits until all of them pass.
+### Your brain is in a folder your Mac protects (`folder-protected`, `FOLDER_PROTECTED`)
+
+No schedule was installed, because a scheduled run may never start there ([why](#why-not-in-documents-or-on-the-desktop)). Everything else works. Say "catch up" and "weekly review" yourself. For a schedule, your brain has to be in another folder, such as `Brain` in your home folder. A schedule you already had there stays.
 
 ### The schedule didn't install (`schedule-not-loaded`)
 
-Your computer's scheduler refused the entry: launchd on a Mac, Task Scheduler on Windows. Setup shows its message. Your times are kept in your brain all the same, and `brain status` shows the job as not installed on this computer. Fix what the message names, then say "schedule my brain", or run `brain schedule install` in your brain folder: it installs every time your brain holds. When it says your agent can't be found (`AGENT_NOT_FOUND`), the scheduler looks for `claude` or `codex` where your terminal finds it: open a new terminal, check that `claude --version` or `codex --version` works there. In that case your new times weren't saved: say "schedule my brain" and choose them again.
+Your computer's scheduler refused the entry: launchd on a Mac, Task Scheduler on Windows. Your agent shows its message. Your times are kept in your brain all the same, and `brain status` shows the job as not installed on this computer. Fix what the message names, then say "schedule my brain", or run `brain schedule install` in your brain folder: it installs every time your brain holds.
+
+**When it says your agent can't be found** (`AGENT_NOT_FOUND`), your new times weren't saved. Fix it as below, then say "schedule my brain" and choose them again.
+
+- **Claude:** your brain looks for the `claude` command where your terminal finds it, and also where Anthropic's own installer puts it. So it isn't on this computer yet, or it is in another place. The Claude app alone isn't enough: say "schedule my brain", and your agent offers to install it.
+- **Codex:** your brain looks for `codex` only where your terminal finds it. Open a new terminal and check that `codex --version` works there.
 
 ### Something else
 
@@ -346,6 +463,52 @@ Ask "where am I in setup?" or run `brain status`. Say "show my setup report" to 
 ## Day to day
 
 What to say to your agent in your brain folder, and what happens. Your agent has a longer guide and answers from it: ask "how do I…?".
+
+### What your brain knows
+
+From 0.25.0. One page in Notion shows what your brain holds about you. It is called **What your brain knows** and it is on **Home**, in the left column. It has six parts: you, your Areas, your Projects, the people, your rules, and where each thing came from.
+
+- **"Not started"** beside an Area or a Project only means that nothing but your first map is there yet.
+- **To correct it, tell your agent:** "that's wrong: Marta is the supplier, not the client". It corrects your brain, and the page follows. What you type on the page itself changes nothing: it is kept, and your agent asks you about it in your next session.
+- **Your agent refreshes it in a session with you,** never in a scheduled run. A line on the page says when what it holds last changed.
+- **What isn't on it:** your memories, decisions, questions and dates, and any note you keep on your computer.
+
+### Choosing what to bring from a folder
+
+From 0.25.0. You don't have to bring everything. Name a folder and ask "what should I bring from this folder?". Your agent shows three short lists, and you correct them before it reads any file in full:
+
+- **Bring:** what is in force or in use, such as the current contract or the plan.
+- **Leave out:** copies, earlier versions, and what is over, such as paid invoices.
+- **Not sure:** whatever it would have to guess, and files it couldn't look at.
+
+Answer with the numbers: "bring 7", "8 is the good one". Then say "yes". Your agent reads what is in the first list, one file at a time, and asks you before it writes anything from it.
+
+- **What it looks at before your yes:** the names, the dates and the sizes. When a name doesn't say enough, also the first part of that file, at most 2,000 characters.
+- **Your files stay where they are.** Nothing in that folder is moved, changed or deleted.
+- **It remembers what you left out,** and doesn't bring it up again. Ask "what did I leave out?", or say "look at them again".
+
+**What another AI knows about you.** Say "here is what ChatGPT knows about me", and your agent gives you a question to paste there. You bring back the answer and choose which Areas and Projects you want from it. The rest is dropped. Your agent asks you about each date and amount that comes from it.
+
+### Using an answer, and saying what changed
+
+From 0.25.0. After an answer, say "write the email with that". Your agent writes it in the chat, from what your brain holds and what you told it. It never sends anything: you copy it and send it.
+
+When something turns out differently, say it: "the client moved it to 15 May". Your agent shows you the old date and the new one, and changes it after your yes. The old one stays in its history.
+
+### Thinking a plan through, and looking outside
+
+From 0.25.0, four things to say in your brain's folder. They don't work in a folder you linked.
+
+| You want to | Say | What happens |
+|---|---|---|
+| Test a plan or a decision before you act on it | "grill me on the Atlas launch", or "test my plan" | Your agent says what your notes already settle, with their sources. Then it asks one question at a time, each with the answer it recommends |
+| Know what to ask someone | "what do I need to ask Marta?" | It writes the questions your notes leave open for that person, as a text you can copy. You send it |
+| Look something up outside your brain | "research this" | It searches the web and answers with links. What it found waits in your Inbox, and nothing enters your brain without your yes |
+| Hear the last answer again, simpler | "wait, what?" | It says it again, shorter, with what was missing |
+
+To keep a plan or a list of questions, say "save it". It becomes a Document that is yours: the brain doesn't change it, and never cites it in an answer, because a plan or a question proves no fact.
+
+**What leaves your computer when it searches** is the words of the search. Your agent leaves out the names of clients and people, unless your question is about that name.
 
 ### Your rules
 
@@ -390,7 +553,7 @@ Your next session names it: "The weekly review didn't run on Mon 7 Dec at 08:00"
 
 **After a longer absence,** only the times of the last 7 days count. Each job runs once, for the latest of them, and takes in everything that waits. Older times are not run or named.
 
-When it says "Scheduled runs can't sign in to Claude Code", run the two commands of **Keep it signed in** ([the settings](#the-settings), item 12).
+When it says "Scheduled runs can't sign in to Claude Code", do the one step of **Keep it signed in** ([the settings](#the-settings), item 12).
 
 ### The status line
 
@@ -411,13 +574,21 @@ Ask your agent "report on Maria López" or "everything about Acme" for a report 
 
 ### When someone else can edit your Notion space
 
-Setup asks you once: "Can anyone else edit your Notion space?" It matters for one thing. A tick in the weekly row doesn't prove who made it, so when others can edit your space, a ticked change to a fact waits for you.
+Your agent asks you once, when it connects your Notion, whether anyone besides you can make changes there. It matters for one thing. A tick in the weekly row doesn't prove who made it, so when others can edit your space, a ticked change to a fact waits for you.
 
 Example: someone ticks "Set Atlas's budget to 95,000" and sets the row Ready. Monday's scheduled run leaves the fact as it is. When you next say "catch up", your agent asks: "C3 was ticked: change Atlas's budget from 80,000 to 95,000?" Say yes and it is changed; say no and it isn't asked again. Everything else you tick works the same as before.
 
 - **Only you can edit it?** Then your ticks on facts are applied by the next run, scheduled or not.
 - **You haven't answered yet?** Your brain treats the space as shared until you do. After an upgrade, your agent asks the first time a ticked fact is waiting.
 - **It changed?** Tell your agent: "my assistant can edit my Notion space now", or "only I can edit it now".
+
+### Your weekly review
+
+Once a week your brain writes one row in your Inbox, on your work and your notes. Say "weekly review", or have it run every Monday ([the settings](#the-settings), item 12). You tick what you agree with and set the row **Ready**. The next catch-up does what you ticked, except a changed fact [when someone else can edit your space](#when-someone-else-can-edit-your-notion-space).
+
+- **The first one** (from 0.25.0) opens with two lines: **One change you know** and **One action for you**. You can do that action at once: say "do A1 of my weekly review". It writes its row even after a quiet week, and then it says that the week was quiet.
+- **After that,** a week with nothing new writes nothing at all: no empty row.
+- **When a part of Notion couldn't be read,** the row names it: "Not read: …". When Notion didn't answer at all, your agent says "Notion not read: brain only", and the row waits for a run that reaches Notion.
 
 ### What else the weekly row tells you
 
@@ -527,6 +698,22 @@ If you changed a pack by hand, your agent asks before it replaces it. To have so
 
 **It is a copy.** When your work changes, make it and upload it again. Claude Desktop can also read your brain directly, through [an extension](#your-brain-in-claude-desktop).
 
+### The text for Claude or ChatGPT
+
+From 0.25.0. You can also use your brain in Notion from the Claude or ChatGPT app, in an ordinary chat or on your phone. You connect the app to Notion and paste one text in its instructions, once. You don't need this: your brain works the same without it.
+
+1. Say "give me the text for ChatGPT", or "give me the text for Claude". Your agent gives you the text, with the links to your own Notion in it, and the steps for that app.
+2. In the app, connect Notion and paste the text in its instructions. If something is already there, keep it and paste below.
+3. Try it in a new chat: "what is due today in my brain?"
+
+- **It sees your Notion, not your brain's folder.** What your brain hasn't published yet isn't there.
+- **The text asks the app to show you each change and wait for your yes.** It can't force the app to do so, and the app can reach everything you can in Notion. So read each change before you say yes.
+- **What it may do, after your yes:** change a task's status or due date, or a project's status, priority or dates; add a task you ask for; and add a row to your Inbox. It never makes tasks from a meeting: your brain does that.
+- **To save something from there,** say "save this for my brain: …". It goes to your Inbox, and your next "catch up" takes it in.
+- **Not tried yet:** nobody has gone through these steps in the two apps, so a menu may have another name.
+
+A context pack (above) gives the app the background of your work, as a file you upload again when it changes. This text lets it look at your Notion each time. The steps for each app, in full: [Claude or ChatGPT with your brain in Notion](chatgpt.md).
+
 ### Your brain in Claude Desktop
 
 From 0.21.0, for a Mac and for Windows. Claude Desktop can answer from your brain and save things for it, through an extension. It works with Claude Desktop only, not with ChatGPT.
@@ -547,7 +734,7 @@ From 0.21.0, for a Mac and for Windows. Claude Desktop can answer from your brai
 - **Updating it is by hand:** when your agent or Claude Desktop says the extension is too old, download the new file and install it the same way.
 - **To stop:** say "switch off Claude Desktop" in your agent session.
 
-**What it starts from** is your key layer: your rules, the memories that hold everywhere, your Areas, your current projects and the people on them. Say "show my key layer" to read it all and see what looks out of date. Nothing enters it without your yes.
+**What it starts from** is your key context: your rules, the memories that hold everywhere, your Areas, your current projects and the people on them. Say "show my key context" to read it all and see what looks out of date. Nothing enters it without your yes.
 
 ### A note that stays on your computer
 
@@ -667,7 +854,7 @@ With "Back up after each run: remind me", the last line is instead `<n> changes 
 
 **Say "fix my backup"** to your agent in your brain folder. It also offers this itself when `brain status` warns that the brain is off its working branch, or after a failed backup. It checks these in order, fixes each on your yes, and stops at the first one only you can fix, with the one step you take:
 
-1. **`gh` is signed in.** If not, you get the two steps above (install `gh`, then `gh auth login`). Then say "fix my backup" again.
+1. **You are signed in to GitHub.** If not, your agent gives you a page to open and a code to type there, as in setup. Then it goes on.
 2. **The backup is set up.** If not, it creates one, private, named after your brain folder. If the name is taken, it offers another.
 3. **The backup is private.** If not, it makes it private. If it isn't a GitHub repository it can check, it asks you to make sure it is private, and goes on once you say it is.
 4. **The brain is on its working branch.** If your work is on a side copy, it brings it back into your brain's main copy, after one yes that names what will happen, for example "Your work on add-notes, 2 changes, will be brought back into your brain's main copy, and add-notes removed." Changes not yet saved stop it first: it names the files and asks whether to keep them; it never discards them. If two changes touch the same lines, it changes nothing, names the files and asks which to keep.
@@ -706,29 +893,65 @@ Your backup holds your notes, your settings, your rules and the times of your sc
 
 | Comes with the backup | Stays on the old computer |
 |---|---|
-| Notes, sources, reports, packs, `brain.json`, `AGENTS.md`, your switches, your schedule's times | The brain's run records in `_runs/`: what the last runs did, the changes to Notion it hasn't confirmed yet, the tasks it keeps until they are in Notion |
+| Notes, sources, reports, packs, `brain.json`, `AGENTS.md`, your switches, your schedule's times | The brain's run records in `_runs/`: what the last runs did, the changes to Notion it hasn't confirmed yet, the tasks it keeps until they are in Notion, and what each scheduled weekly review cost |
 | | The schedule itself, its saved sign-in and your Notion token, in that computer's password store |
-| | Your agent's connections to Notion and to your apps, `gh`'s sign-in, the drop folder and its files |
+| | Your agent's connections to Notion and to your apps, your GitHub sign-in, the name your changes are saved with, the drop folder and its files |
 
 **Before you leave the old computer,** if it still works:
 1. Say "catch up", and let it publish, so every change to Notion is sent and confirmed. When its report says a change or a task couldn't be confirmed in Notion, catch up again later, until it says none.
 2. Run `brain schedule remove --here` in the brain folder, so only one computer runs the schedule.
 
 **On the new computer:**
-1. Install what you need and the `brain` command: steps 1 and 3 of the README's [Get started](../README.md#get-started).
-2. Get your brain from the backup, in a terminal:
-
-   ```sh
-   gh repo clone <your GitHub name>/<your brain's name> ~/brain
-   cd ~/brain
-   brain upgrade
-   ```
-
-   `brain upgrade` installs the [check for keys](#a-save-that-was-stopped) in this copy. The commands are the same in a Mac's Terminal and in Windows PowerShell.
-3. Connect your agent to Notion and to your apps again, as at setup. If you used [your Notion token](#your-notion-token-for-the-workspaces-owner), run `brain notion token set` here too. Make the drop folder your rules name, if you use one.
+1. **Make an empty folder named `Brain`** in your home folder and open it in your app, as in steps 1 and 2 of [Start here](#start-here).
+2. **Copy the text below, all of it, paste it in the chat and send it.** It isn't the text of Start here: this one brings the brain you have in place of making a new one. Say yes when the app asks you.
+   - **Sign in to GitHub** when your agent gives you a page and a code. It is the account that has your private copy.
+   - **Say which one is your brain** when your agent lists your private copies.
+   - At the end you see "Your brain is ready on this computer." Open a new chat in the same folder.
+3. Connect your agent to Notion and to your apps again, as at setup. If you used [your Notion token](#your-notion-token-for-the-workspaces-owner), run `brain notion token set` here too, in your brain's folder. Make the drop folder your rules name, if you use one.
 4. **Leave the schedule off for now.** A copy of your brain never runs the schedule until you install it on that computer, even though the times came with it.
 5. **Catch up once in a session.** Before the brain makes a page in Notion, it looks for one with the note's Brain ID and links it. So a page the old computer made, even one whose answer was lost, is never made twice. Let 10 minutes pass after the old computer's last run first: Notion can take a few minutes to find a new page.
 6. **Then schedule it here:** `brain schedule install` sets the same times on this computer ([the settings](#the-settings), item 12). Set the scheduled sign-in again with **Keep it signed in**.
+
+**The text to paste on the new computer:**
+
+```text
+Bring my brain from GitHub to this computer, into the folder I have open. Do only what this message says, and change nothing else.
+
+First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message, and to the sign-in to GitHub that may follow."
+
+If this computer is a Mac, run these two commands, exactly as they are and in this order:
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --from github
+
+If it runs Windows, run these two in PowerShell instead:
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -From github
+
+The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and brings my brain's private copy into this folder.
+
+The second downloads about 250 MB and takes a few minutes. Run it in the background, or give it ten minutes, and tell me how far it is. When it ends, show me its message exactly as it is, and follow its lines that start with "For the agent".
+
+If something stops it, don't look for another way and don't ask for a permanent permission. Tell me the line that fits:
+- It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then run the second command again.
+- I said no: "Nothing was installed. To go on, paste the prompt again and choose to allow it."
+- Claude refused it by itself: "Claude stopped the install by itself. Change the mode of this chat from Auto to Manual, then say 'try again'."
+- This app can't run it at all: "I couldn't install it from here." Then give me the two commands to paste in a terminal, with this folder's full path in place of $PWD.
+- A window offers to install developer tools: "Close it: you don't need them."
+```
+
+**If it stops,** nothing is lost. [If the install stops](#if-the-install-stops) has the messages of both texts, and these are only for this one:
+
+| You see | What to do |
+|---|---|
+| "The tools are ready. Your brain's private copy is on GitHub, so sign in there now" | Open the page, type the code and allow it. Your agent goes on by itself |
+| "Which of these is your brain?" | Say its name. Your agent never guesses |
+| Your brain "couldn't be brought from GitHub" | Check its name, and that you signed in with the account that has it. Then say "try again" |
+| It "isn't a brain, so nothing was put in this folder" | You chose another of your private copies. Say which one is your brain |
+| "Your brain is on this computer, but it isn't ready yet" | The new version of the program needs an answer from you first. Your agent asks you, and goes on |
+
+**Did you already copy your brain to this computer by hand?** Open that folder in your app and paste the same text. It keeps the brain that is there and gets it ready.
+
+**On Linux,** the text doesn't work. In a terminal, install as [before 0.25.0](#if-you-installed-it-with-npm), run `gh auth login`, bring your brain with `gh repo clone <your GitHub name>/<your brain's name> ~/Brain`, and run `brain upgrade` in that folder.
 
 **If the old computer is gone,** what it hadn't confirmed can't be checked from here. A task it kept for Notion and hadn't made is on that computer only: look at the tasks of your latest meetings in Notion, and ask your agent for any that is missing. "What did the last run change?" shows only the runs of this computer.
 
@@ -740,21 +963,53 @@ Since 0.17.0 Notion AI is optional (decision [0101](../decisions/0101-where-noti
 
 | Your Notion | Meetings | Notion Brain Assistant and its buttons |
 |---|---|---|
-| Business or Enterprise, with Notion credits | Notion AI meeting notes and the minutes prompt, or any other tool | Yes |
-| Business or Enterprise, without credits | Notion AI meeting notes and the minutes prompt, or any other tool | No: ask Claude Code or Codex for the same skills |
-| Free or Plus | Any other tool, pasting, or transcript files: your agent writes the minutes | No: ask Claude Code or Codex for the same skills |
+| Business or Enterprise | [Notion Notetaker](https://www.notion.com/help/ai-meeting-notes) (Notion's new name for AI Meeting Notes) and the minutes prompt, or any other tool | Yes: an agent you own runs on the [Select credits](https://www.notion.com/help/how-ai-credits-work-for-custom-agents) included in your seat each month. When they run out, it pauses until they reset |
+| Notion Business bought in the phone app | The same, if your subscription [includes Notion AI](https://www.notion.com/help/ai-meeting-notes); or any other tool | Not known: it [includes monthly credits](https://www.notion.com/help/upgrade-or-downgrade-your-plan), but Notion's pages don't say whether you can make the agent |
+| Free (one person, in a workspace made since 23 November 2026: [5,000 blocks in its lifetime](https://developers.notion.com/reference/workspace-block-limits)) or Plus | Any other tool, pasting, or transcript files: your agent writes the minutes | No, the agent [needs Business or Enterprise](https://www.notion.com/help/custom-agents): ask Claude Code or Codex for the same skills |
 
-Checked on 2026-11-20 against Notion's pages: [AI Meeting Notes](https://www.notion.com/help/ai-meeting-notes) need the Business or Enterprise plan; Free and Plus get only a [limited number of free Notion AI responses](https://www.notion.com/help/notion-ai-faqs); [Custom Agents](https://www.notion.com/help/custom-agents) need Business or Enterprise and use [Notion credits](https://www.notion.com/help/buy-and-track-notion-credits-for-custom-agents) each time they run, which only Business and Enterprise can buy. Plans and prices: [Notion's pricing](https://www.notion.com/pricing).
+Each cell comes from the Notion page it links, read on 2026-12-27.
+
+**Credits.** Each Business member gets [1,500 Standard and 500 Select credits a month](https://www.notion.com/help/standard-select-and-notion-credits-eligible-features); an Enterprise contract sets its own amounts. They reset each month and don't roll over. Notion Brain Assistant uses its owner's Select credits, so your workspace doesn't have to buy any. An owner can buy [Notion credits](https://www.notion.com/help/buy-and-track-notion-credits-for-custom-agents) and set a limit, so that work goes on after the included ones run out. An agent made before 2 November 2026 still uses [the workspace's shared credits](https://www.notion.com/help/how-ai-credits-work-for-custom-agents): open the agent, then **Credits**, to see its **Credit source**. Plans and prices: [Notion's pricing](https://www.notion.com/pricing).
+
+**On a phone,** Notion Brain Assistant answers: on 2026-12-28 it answered a question asked from a phone, in one workspace. Whether its buttons work there isn't known yet, and Notion's pages disagree: one says to [use Custom Agents on desktop or web](https://www.notion.com/help/custom-agents), and another says you can [chat with them in the phone app](https://www.notion.com/help/mobile-custom-agents). Making the agent and changing its settings needs a computer.
+
+**Not known yet: Notion Notetaker on Free and Plus.** Don't choose a plan for it: its [help page](https://www.notion.com/help/ai-meeting-notes) asks for Business or Enterprise, and the [pricing page](https://www.notion.com/pricing) ticks it on every plan.
+
+### The Free plan's limit
+
+Any Notion plan works, but a Free workspace can create only [a set number of blocks in its lifetime](https://developers.notion.com/reference/workspace-block-limits) (read on 2026-12-27). A block is one piece of content: a paragraph, a table row, an image.
+
+| Your Free workspace | Blocks it can create |
+|---|---|
+| One person, made since 23 November 2026, or [moved down from a paid plan](https://www.notion.com/help/plan-downgrade) | 5,000 |
+| One person, made before that and always on Free | No limit |
+| Two or more members (guests don't count) | 1,000 |
+
+- **What your brain publishes counts,** as does [all content added through a connected tool](https://www.notion.com/help/understanding-block-usage). Deleting blocks gives none back.
+- **At the limit** you have three days more. After that Notion adds no new blocks, so your brain can't publish new pages there; you can still read and edit what is there. Your notes stay in your brain folder. Notion's paid plans have no block limit.
+- **To see how many you have used:** Settings → Upgrade plan in Notion.
+- **Not known:** whether the template you duplicate counts, which Notion's pages don't say, and how long 5,000 blocks last with a brain, which hasn't been measured.
+
+### What works without it
 
 **Meetings.** A Meetings row holds a transcript, minutes in the format, or both, from any tool: your notetaker's Notion integration, an automation, a transcript you paste under a **Transcript** heading, or a transcript file in your drop folder's `meetings/`. [Bringing meetings from another tool](meetings-from-other-tools.md) shows each way, and what to turn off in the other tool.
 
 **Minutes.** For a meeting with a transcript and no minutes, your agent writes them on the page, in the format, from the same prompt: it offers in a session and writes in a scheduled catch-up, checks every quote against the transcript first, and changes nothing else on the page. You can also run the prompt in another tool and paste the result ([In another tool](../notion/pasting-the-minutes-prompt.md#in-another-tool)). Either way you read the minutes, mark **Meeting only** what stays out, and set the meeting Ready: the choice of what enters your brain works as with Notion AI. A summary that isn't in the format is taken in whole, with no choice.
 
-**Notion Brain Assistant's skills.** Without Notion credits there is no Notion Brain Assistant, and Tidy capture, Write up and Refresh report do nothing. Ask your agent instead, by name or by what the skill does: "prep my 3pm", "what's due today", "tidy that capture", "write up this document", "refresh this report". It runs the same text, and shows a change before it writes it. ChatGPT can run them too, optionally: [ChatGPT with your brain](chatgpt.md).
+**Notion Brain Assistant's skills.** On Free or Plus there is no Notion Brain Assistant, and Tidy capture, Write up and Refresh report do nothing. Ask your agent instead, by name or by what the skill does: "prep my 3pm", "what's due today", "tidy that capture", "write up this document", "refresh this report". It runs the same text, and shows a change before it writes it. Claude and ChatGPT can run them too, in your Notion: [Claude or ChatGPT with your brain in Notion](chatgpt.md).
 
-**Setup** leaves out what your answers don't need: the minutes prompt (step 4a) when your transcripts don't come from Notion AI meeting notes, and Notion Brain Assistant (step 4b) without credits. Setup then has 7, 8 or 9 required items. Change an answer later by asking your agent to ask the two questions again; nothing it installed in Notion is removed.
+**Only the brain creates a meeting's Tasks.** It creates them once, when it takes in a meeting you set Ready. If a notetaker (Granola, Fireflies or another) or an automation exports tasks into Notion, turn off its export to your brain's Tasks database, or each of those tasks would arrive twice ([Bringing meetings from another tool](meetings-from-other-tools.md#turn-off-the-tools-own-tasks)). Don't ask Notion AI to create Tasks from a meeting either. A task you create yourself stays yours.
+
+**Setup** has no step for Notion AI, and asks nothing about your plan. Ask "should I pay for Notion AI?" when you want to know: your agent says what it would do for you, what it costs that day by Notion's own page, and the free way, and you decide. It never brings it up by itself.
 
 **How-to questions** go to your agent, with or without Notion Brain Assistant.
+
+### If you have Notion AI
+
+Two things you can add on Notion's Business or Enterprise plan, on any day after your map is in Notion:
+
+- **The minutes prompt,** so that the minutes of a meeting you record with Notion Notetaker come out in the shape your brain reads. Say "check the minutes prompt again": your agent gives you the prompt and a short invented meeting to try it on. You open the Notion AI chat on that page, paste the prompt followed by the line "Write the minutes on this page, below the transcript, and nothing else.", and send. Delete the test page afterwards.
+- **Notion Brain Assistant.** Create your own: duplicating the template doesn't give you one. Follow **First things first**, the page linked from Start here: give it the Brain Data, How it works and Skills under your space's top page, paste its Instructions and replace the mentions, check the mentions in its skills, and select it in **Send message to** of the Tidy capture, Write up and Refresh report buttons. Then say "check Notion Brain Assistant again". You ask it **Run Today** by name (a Custom Agent doesn't run `/` commands) and click each button on the sample page your agent makes for it. Your agent reads the sample pages. What only Notion shows, you check and tell it: the agent's access, and a button's Send message to.
 
 ## Factories and Domain homes
 
@@ -803,11 +1058,40 @@ With the **Domains** module on, each Domain's page in Notion is that Domain's ho
 
 ## Building the Notion space yourself
 
-The template is the quick way, and needs no Notion AI. If you prefer to build the space yourself from Notion AI prompts (which needs Notion AI), tell your agent at step 3. It gives you the text of [notion/CHECKLIST.md](../notion/CHECKLIST.md), one step at a time, adapted to the modules you chose.
+The template is the quick way, and needs no Notion AI. If you prefer to build the space yourself from Notion AI prompts (which needs Notion AI), tell your agent when it gives you the template's link, in step 3. It gives you the text of [notion/CHECKLIST.md](../notion/CHECKLIST.md), one step at a time, adapted to the modules you chose.
 
 ## Updating later
 
-See the README's [Update](../README.md#update). `brain upgrade` also names any Notion changes a new release adds to your space, and your agent applies them when you ask.
+**Say "upgrade my brain".** Your agent asks you once, gets the newest version of the tools, which can take a few minutes, and brings your brain up to date with it. Then it says what changed. It is the same phrase however you installed it.
+
+**By hand,** if the app doesn't let your agent do it: two lines, in a terminal of your own (on a Mac, the Terminal app; on Windows, PowerShell). The first brings the newest version of the tools and doesn't touch your brain. The second brings your brain's rules and skills up to date.
+
+On a Mac:
+
+```sh
+/bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --update
+brain upgrade --brain ~/Brain
+```
+
+On Windows:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Update
+brain upgrade --brain "$HOME\Brain"
+```
+
+with your brain's folder in place of the last part. **Installed with npm?** Then the first line is `npm install -g ultimate-brain@latest`. The first line for your computer is the one your agent gives you when you ask.
+
+`brain upgrade` doesn't change what your notes say, and it saves your brain and sends it to your private copy. It also names any Notion changes a new release adds to your space, and your agent applies them when you ask.
+
+**Coming to 0.25.0:**
+- **If you hadn't finished setup,** it goes on with the new six steps. What you finished stays finished ([The six steps](#the-six-steps)).
+- **What your brain knows** is a new page in Notion. Your agent writes it in a session with you, and offers the change that shows it on Home ([more](#what-your-brain-knows)).
+- **What your weekly reviews cost** is kept from now on. Reviews from before have no cost ([the settings](#the-settings), item 12).
+- **If your brain is in a folder your Mac protects** and has a schedule, the schedule stays, and your agent says so when you change it. Its runs may never start there ([why](#why-not-in-documents-or-on-the-desktop)).
+- **New things to say:** "what should I bring from this folder?", "grill me on the Atlas launch", "what do I need to ask Marta?", "research this", "give me the text for ChatGPT", "upgrade my brain".
+- **Another computer** gets your brain with one text to paste in the chat ([more](#your-brain-on-another-computer)).
+- **If you installed it with npm,** go on that way. Nothing asks you to change.
 
 **Coming to 0.22.0:**
 - **A scheduled catch-up in Claude Code finishes again.** In 0.21.0 it could stop before it took anything in. Now the product saves each of Notion's replies in the run's own folder as it arrives, so your agent never copies one by hand. Nothing to do: the next run has it.
@@ -829,7 +1113,7 @@ See the README's [Update](../README.md#update). `brain upgrade` also names any N
 
 ## Going back to an earlier version
 
-An upgrade refreshes the rules and skills in your brain, in one commit named `upgrade: ultimate brain <version>, …`. It doesn't change what your notes say; when a release changes how notes are stored, the same commit moves them. To go back, undo that commit and install the version you had, in either order.
+An upgrade refreshes the rules and skills in your brain, in one saved change (a commit) named `upgrade: ultimate brain <version>, …`. It doesn't change what your notes say; when a release changes how notes are stored, the same commit moves them. To go back, undo that commit and install the version you had, in either order.
 
 **Going back to a version before 0.20.0 with a schedule on?** Remove the schedule first, before either of those steps, on the computer that runs it:
 
@@ -837,18 +1121,25 @@ An upgrade refreshes the rules and skills in your brain, in one commit named `up
 brain schedule remove --here
 ```
 
-The older version can't run the entry 0.20.0 installed, and can't remove it either. This also deletes the saved sign-in, if you had one, and keeps your times in your brain. On Linux, delete the line yourself with `crontab -e`. Already went back? [Update](../README.md#update) again, `brain upgrade` included, run the command, then go back once more.
+The older version can't run the entry 0.20.0 installed, and can't remove it either. This also deletes the saved sign-in, if you had one, and keeps your times in your brain. On Linux, delete the line yourself with `crontab -e`. Already went back? [Update](#updating-later) again, `brain upgrade` included, run the command, then go back once more.
 
 **Going back to a version before 0.24.0?** First follow [Settings to remove before going back](#settings-to-remove-before-going-back), with this version: an older version can't read your brain's settings while they hold one it doesn't know.
 
-Then, for any version:
+Then, for any version, in your brain's folder:
 
 ```sh
-cd ~/brain
+cd ~/Brain
 git log --oneline --grep "^upgrade: ultimate brain"   # the newest line is the upgrade to undo
 git revert <its id>
-npm install -g ultimate-brain@<the version you had>
 ```
+
+Then install the version you had:
+
+- **Installed with npm:** `npm install -g ultimate-brain@<the version you had>`
+- **Installed with the text in [Start here](#start-here), on a Mac:** `/bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --update <the version you had>`
+- **The same, on Windows:** `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Update -Version <the version you had>`
+
+The last two also take you to a version from before 0.25.0, and leave the other tools as they are. To come forward again, run the same line without a version.
 
 `brain upgrade --json` names the version you had as `previous_cli`. **Going back to a version before 0.20.0,** also [remove the check for keys](#removing-the-check-for-keys) from your brain folder. The older version can't run it, so it would stop every save. Then, if you had a schedule, set it up again with the older version: `brain schedule install` uses the times kept in your brain. That version doesn't know about pauses, so if yours is paused, wait until you want the runs again.
 
@@ -878,7 +1169,7 @@ You don't need to look up which settings you have: each command below does nothi
 **1. Once, on one computer,** in your brain folder:
 
 ```sh
-cd ~/brain
+cd ~/Brain
 brain config unset settings.language
 brain config unset notion.language
 brain config unset notion.shared
@@ -890,7 +1181,7 @@ brain config unset settings.unattended.max_usd
 
 **2. Only for a version before 0.22.0:**
 
-- On each computer where you saved your Notion token, run `brain notion token remove`. With more than one brain, add `--brain` and the brain's folder. On a Mac this deletes the Keychain item `Ultimate Brain: your Notion token`; on Windows, the Credential Manager entry `eu.ultimate-brain/notion-token/…` under Windows Credentials. The token is never shown or copied. The order of the computers doesn't matter: the command deletes this computer's item even after another computer removed the setting. Your agent then reads and writes Notion for the brain, as it did before 0.22.0.
+- On each computer where you saved your Notion token, run `brain notion token remove` in your brain's folder. On a Mac this deletes the Keychain item `Ultimate Brain: your Notion token`; on Windows, the Credential Manager entry `eu.ultimate-brain/notion-token/…` under Windows Credentials. The token is never shown or copied. The order of the computers doesn't matter: the command deletes this computer's item even after another computer removed the setting. Your agent then reads and writes Notion for the brain, as it did before 0.22.0.
 - Once, on one computer, run `brain config unset notion.properties`.
 
 **3. Only if your brain spoke Spanish: run `brain upgrade`, still with the version you have now.** It puts the check that runs at each save back into English. Each computer has its own copy, so run it on each one, after the change has reached it. If it says that uncommitted files conflict, do step 4 first, then this one.
@@ -901,11 +1192,11 @@ brain config unset settings.unattended.max_usd
 
 Then go back as [above](#going-back-to-an-earlier-version): undo the upgrade commit and install the older version.
 
-**Already went back, and the older version says `BRAIN_CONFIG_INVALID`?** Don't edit `brain.json` by hand: a saved token would stay in your password store, and a version before 0.22.0 can't remove it. Install the version you came from again (`npm install -g ultimate-brain@<that version>`). If you already undid the upgrade commit, run `brain upgrade` when the brain asks for it. Then do steps 1 to 5, and go back once more, undoing the newest upgrade commit.
+**Already went back, and the older version says `BRAIN_CONFIG_INVALID`?** Don't edit `brain.json` by hand: a saved token would stay in your password store, and a version before 0.22.0 can't remove it. Install the version you came from again, with the line above for your computer. If you already undid the upgrade commit, run `brain upgrade` when the brain asks for it. Then do steps 1 to 5, and go back once more, undoing the newest upgrade commit.
 
 **Went back without step 3?** The check still works, in Spanish. To get the older version's own, [remove the check for keys](#removing-the-check-for-keys), then run `brain upgrade` with the older version.
 
-**Coming forward again later:** after `brain upgrade`, run `brain notion token set` in your own terminal on each computer that should use the token, and say "check my Notion space" so the agent records your space's fields again. For tasks for the brain, say "connect the brain to Notion" so it finds the Agent field again. To give a scheduled job its own model or the catch-up a ceiling again, say "schedule my brain". For replies in Spanish, ask your agent to speak Spanish again.
+**Coming forward again later:** after `brain upgrade`, run `brain notion token set` in your own terminal, in your brain's folder, on each computer that should use the token, and say "check my Notion space" so the agent records your space's fields again. For tasks for the brain, say "connect the brain to Notion" so it finds the Agent field again. To give a scheduled job its own model or the catch-up a ceiling again, say "schedule my brain". For replies in Spanish, ask your agent to speak Spanish again.
 
 ### Removing the check for keys
 
@@ -914,14 +1205,14 @@ The check that runs at each save is a small file, `pre-commit`, in a hidden part
 On a Mac or Linux, in a terminal:
 
 ```sh
-cd ~/brain
+cd ~/Brain
 grep -qsx 'ultimate_brain_hook=secret-scan' .git/hooks/pre-commit && rm .git/hooks/pre-commit && echo Removed
 ```
 
 On Windows, in PowerShell:
 
 ```powershell
-cd ~/brain
+cd ~/Brain
 if (Select-String -Quiet -Pattern '^ultimate_brain_hook=secret-scan$' -Path .git/hooks/pre-commit) { Remove-Item .git/hooks/pre-commit; 'Removed' }
 ```
 
@@ -929,23 +1220,51 @@ If you changed that file yourself, copy it first. If you added `brain secrets sc
 
 ## Uninstalling
 
-Your notes are plain Markdown in a Git repository. Keep the brain folder and you keep everything; you need nothing else to read them.
+Your notes are plain text files. Keep your brain's folder and you keep everything; you need nothing else to read them. Nothing below touches that folder.
 
-Setup put things in these places outside your brain folder. Remove the ones you used, the schedule first, so that no run starts while you remove the rest:
+**In this order,** in a terminal of your own:
+
+1. **The schedule, if you had one,** so that no run starts while you remove the rest. In your brain's folder: `brain schedule remove --here`. It also deletes the saved sign-in.
+2. **Your Notion token, if you saved one.** In your brain's folder too: `brain notion token remove`.
+3. **Your GitHub sign-in,** which your private copy used: `gh auth logout --hostname github.com`. Leave it out if you use `gh` for something else. Do it before the next step, which takes `gh` away and leaves the sign-in on this computer.
+4. **The tools,** with the line for your computer.
+
+   On a Mac:
+
+   ```sh
+   /bin/bash "$HOME/Library/Application Support/ultimate-brain/install.sh" --uninstall
+   ```
+
+   On Windows, in PowerShell:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ultimate-brain\install.ps1" -Uninstall
+   ```
+
+   **Installed with npm?** `npm uninstall -g ultimate-brain`. Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
+5. **Read what it says at the end.** "The tools are gone from this computer, with the line that let your chats find them." It then names what is left outside its folder, when there is something: a small folder of GitHub's tool, which you can delete, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
+6. **If you want to go on saving in your brain's folder with Git,** [remove the check for keys](#removing-the-check-for-keys) from it, on each computer that has a copy. Without the tools, that check stops every save there.
+
+**Everything that was outside your brain's folder,** and how each part goes. Remove the ones you used:
 
 | What | Where | How to remove it |
 |---|---|---|
 | The scheduled runs | On a Mac, `~/Library/LaunchAgents/eu.ultimate-brain.*.plist`. On Windows, Task Scheduler tasks named `eu.ultimate-brain.*`, with copies in `%LOCALAPPDATA%\ultimate-brain\tasks`. On Linux, lines you added to your crontab. | On a Mac or Windows, in your brain folder: `brain schedule remove --here` (every run of this brain on this computer). On Linux, delete the lines with `crontab -e`. |
 | The sign-in for scheduled runs, if you saved one (the token that `claude setup-token` makes) | On a Mac, the Keychain: an item named `Ultimate Brain: scheduled Claude Code runs`. On Windows, the Credential Manager, under Windows Credentials: `eu.ultimate-brain/claude-token/…`. | `brain schedule remove --here`, the row above, deletes it too. If it says the token couldn't be deleted, run `brain schedule token remove` in a terminal. Do it before you remove the `brain` command, and on each computer where you saved one. |
 | Your Notion token, if you saved one (0.22.0) | On a Mac, the Keychain: an item named `Ultimate Brain: your Notion token`. On Windows, the Credential Manager, under Windows Credentials: `eu.ultimate-brain/notion-token/…`. | `brain notion token remove` (with more than one brain, add `--brain` and the brain's folder), on each computer where you saved it, before you remove the `brain` command. `brain schedule remove --here` leaves it. In Notion, delete the integration you made for the brain. |
-| The `brain` command | npm's global folder | `npm uninstall -g ultimate-brain` |
+| The tools | On a Mac, `~/Library/Application Support/ultimate-brain/`. On Windows, `%LOCALAPPDATA%\ultimate-brain\`. Installed with npm: the `brain` command, in npm's global folder. | Step 4, above. |
+| The line that lets your chats find the tools | On a Mac, the last line of `~/.zprofile` and `~/.zshrc`. On Windows, one entry in your account's PATH. | Step 4 takes it out. |
+| Your GitHub sign-in, if you made a private copy | On a Mac, the Keychain. On Windows, the Credential Manager. Without one of those, a file in the settings folder of GitHub's tool: `~/.config/gh/`, on Windows `%AppData%\GitHub CLI\`. | Step 3, above, on each computer where you signed in, before you remove the tools. Without `gh`, delete the item for `gh:github.com` there. |
+| What GitHub's tool leaves | On a Mac, `~/.local/state/gh/` and `~/.config/gh/`. On Windows, `%LOCALAPPDATA%\GitHub CLI\` and `%AppData%\GitHub CLI\`. | Delete the folders, unless you use `gh` for something else. |
+| What the GitHub sign-in wrote in Git's settings | A line for `github.com` and one for `gist.github.com` that point to the `gh` you removed | `git config --global --unset-all credential.https://github.com.helper` and `git config --global --unset-all credential.https://gist.github.com.helper`. Step 4 gives you these when they are needed. If Git isn't on your computer any more, there is nothing to do. |
+| Claude's own command, if your agent installed it for the schedule | On a Mac, `~/.local/bin/claude`. On Windows, `%USERPROFILE%\.local\bin\claude.exe`. | It is Anthropic's, and other work of yours may use it. [Anthropic's page](https://code.claude.com/docs/en/setup) says how to remove it. |
 | The default brain setting | `~/.config/ultimate-brain/` | Delete the folder. |
-| Run state and logs | `~/.ultimate-brain/`; on a Mac, `~/Library/Logs/ultimate-brain/`; on Windows, `%LOCALAPPDATA%\ultimate-brain\` | Delete the folders. |
-| The drop folder | The folder you chose in setup, by default `~/brain-dropbox/` | Move out any file you still want, then delete it. |
-| The backup | A private repository on GitHub | Delete it on github.com (the repository's Settings, Danger Zone), or keep it as an archive. |
+| What the runs kept, and their logs | `~/.ultimate-brain/`; on a Mac, `~/Library/Logs/ultimate-brain/`; on Windows, `%LOCALAPPDATA%\ultimate-brain\logs` and `%LOCALAPPDATA%\ultimate-brain\tasks` | Delete the folders. |
+| The folder for your files | By default `~/brain-dropbox/` | Move out any file you still want, then delete it. |
+| Your private copy | A private repository on GitHub | Delete it on github.com (the repository's Settings, Danger Zone), or keep it as an archive. |
 | The Notion space | Your workspace | Delete the duplicated space. In Notion's Settings, under Connections, remove your agent's connection. Delete Notion Brain Assistant, or its text in your personal Instructions. |
 | Linked repositories | Each repository you linked with `brain link` | Unlinking only removes the brain's record of the repository. In the repository itself, delete `.brain`, `brain-kit.json`, `.brain-workflow.json`, the Ultimate Brain block in `AGENTS.md` and `CLAUDE.md`, and the brain's skills under `.agents/skills/` and `.claude/skills/`. |
 
-Setup may also have set your Git name and email for every repository on this computer, when they were missing. Leave them unless you want them gone: `git config --global --unset user.name` and `git config --global --unset user.email`.
+**Your name and email in Git.** The install doesn't set them for your whole computer, only for your brain. Setup before 0.25.0 may have, when they were missing. Leave them unless you want them gone: `git config --global --unset user.name` and `git config --global --unset user.email`.
 
-Then delete the brain folder itself, or keep it. **If you keep it,** [remove the check for keys](#removing-the-check-for-keys) from it, on each computer that has a copy: with the `brain` command gone, that check stops every save in the folder.
+Then keep your brain's folder, or delete it yourself.

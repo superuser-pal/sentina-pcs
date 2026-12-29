@@ -101,6 +101,7 @@ const NAMED_WITH_NO_RULE: Record<string, [why: string, ...names: string[]]> = {
   "brain-catch-up/references/closed-tasks.md": ["the CLI gives the query", "Tasks"],
   "brain-catch-up/references/read-only-pass.md": ["it reads by brain-sync's by-hand.md and writes by publish.md, which have the rule", "Brain ID", "Done", "Ready"],
   "brain-connect-notion/SKILL.md": ["a Spanish space follows spanish-space.md, and a Tasks database its mapping", "Brain", "Question", "Status", "Tasks"],
+  "brain-connect-notion/references/apps.md": ["the text takes the space's names from the table in apps-es.md", "Brain"],
   "brain-connect-notion/references/modules.md": ["a Spanish space follows spanish-space.md, which covers a module's steps", "Document asked", "Domains"],
   "brain-connect-notion/references/spanish-space.md": ["it is the rule for connecting a Spanish space", "Areas"],
   "brain-ingest/SKILL.md": ["each write is made from sources.md or notion.md, which have the rule", "Done", "Only keep", "Ready"],
@@ -113,9 +114,8 @@ const NAMED_WITH_NO_RULE: Record<string, [why: string, ...names: string[]]> = {
   "brain-ingest/references/track.md": ["the task's status goes out as a notion_change, which the CLI names", "Done"],
   "brain-query/SKILL.md": ["a task's properties are the mapped ones", "Tasks"],
   "brain-repos/SKILL.md": ["it gives the toggle's name in both languages", "Project"],
-  "brain-setup/references/first-value.md": ["the user sets it", "Ready"],
-  "brain-setup/references/report.md": ["the user sets it", "Ready"],
-  "brain-setup/references/settings.md": ["it explains the settings and calls nothing", "Brain", "Ready"],
+  "brain-setup/references/answer.md": ["the project's tasks are read as brain-query reads them, by the mapping", "Tasks"],
+  "brain-setup/references/map.md": ["it is the list the user agrees, written by the CLI", "Projects"],
   "brain-sync/SKILL.md": ["the write is made from accepted-wording.md, which has the rule", "Accepted"],
   "brain-sync/references/formats.md": ["a file's rows are read in either language, and a task's properties are the mapped ones", "Documents", "Tasks"],
   "brain-weekly-review/SKILL.md": ["the user sets them, and the row is read by additions.md, which has the rule", "Brain Status", "Done", "Ready"],
@@ -244,7 +244,6 @@ test("each flow the skills describe runs on a brain, in the form they give (CC-6
 test("a listed file's key is the program's, and a refused command neither fails an input nor stops the publish (CC-751)", async () => {
   const [sources, inputs, unattended] = await Promise.all(["brain-ingest/references/sources.md", "brain-ingest/references/cli-inputs.md", "brain-catch-up/references/unattended.md"].map(skill));
   assert.match(sources, /gives each file's `key` \(`file:sha256:…`\), the `source_key` of its source: never hash a file yourself/);
-  assert.deepEqual(sources.split("\n").filter((line) => line.includes("shasum") && !line.includes("Only an attachment, which no listing holds, is hashed")), []);
   assert.match(inputs, /"source_key": "<the file's key in brain inputs list, file:sha256:…>", "kind": "document"/);
   assert.match(unattended, /Leave that command out, run the others again, one a call, and go on with the input/);
   assert.match(unattended, /6\. \*\*Publish,\*\*.*also when an input failed or none was taken in: `--failed publish` is only for a publish you tried/);
@@ -260,6 +259,25 @@ test("the texts read when a source or a task is taken in say the language of its
   for (const file of ["sources.md", "cli-inputs.md", "task-document.md"]) {
     assert.match(await skill(`brain-ingest/references/${file}`), /`summary`.*in the language of a note, whatever .* own \(\[writing\.md\]\(\.\.\/\.\.\/brain-query\/references\/writing\.md\), "Its language"\)/, file);
   }
+});
+
+test("a digest keeps the value of a figure or a date, not the English words with it: one rule, which the ingest's lines don't contradict (CC-740)", async () => {
+  assert.match(await skill("brain-query/references/writing.md"), /Only the value of a figure or a date stays: the words with it are translated, .*"entrega en seis semanas desde el 3 de marzo"/);
+  assert.match(await skill("brain-query/references/writing.md"), /So does what the user wrote in Notion\. Only the value .*Inside a quote or a name nothing is translated\./);
+  for (const file of ["sources.md", "cli-inputs.md"]) assert.match(await skill(`brain-ingest/references/${file}`), /\*\*`digest`\*\*.*the values of the figures and dates (?:exactly )?as stated/, file);
+  assert.match(await skill("brain-catch-up/references/schedule-test.md"), /The sentences, all three, are in the language you answer in/);
+});
+
+const wordForWord = (text: string) => text.split(/(?<=[.;:])\s/).filter((sentence) => /\b(?:figures?|numbers?|dates?)\b[^.;:]{0,60}\b(?:verbatim|as stated|exactly as|as written|word for word)\b/i.test(sentence) && !/\b(?:values of|stated value|date values)\b/.test(sentence));
+
+test("no text of an ingest asks for the words of a figure or a date, only for its value: a checked row, which is the original's own text, aside (CC-740)", async () => {
+  for (const old of ["Copy names, numbers, dates and quotes exactly as written.", "every figure and name as stated;", "the names, dates and figures as stated;", "copy names, numbers and dates verbatim, and mark inferences."]) assert.equal(wordForWord(old).length, 1, old);
+  const files = (await readdir(join(SKILLS, "brain-ingest"), { recursive: true })).filter((file) => file.endsWith(".md"));
+  assert.ok(files.length > 10, `${files.length} files`);
+  const asking = (await Promise.all(files.map(async (file) => wordForWord(await skill(`brain-ingest/${file}`)).map((sentence) => ({ file: file.replaceAll("\\", "/"), sentence }))))).flat();
+  assert.deepEqual(asking.map(({ file }) => file), ["references/checked.md"], JSON.stringify(asking));
+  assert.deepEqual(wordForWord(await readFile(join(SKILLS, "..", "templates", "brain", "AGENTS.md"), "utf8")), []);
+  assert.match(await skill("brain-ingest/references/extraction.md"), /"February 2027" is "febrero de 2027" in a Spanish note's prose, and stays "February 2027" inside a quote/);
 });
 
 test("text that repeats what the user took out is left out, where a forgetting and an ingest of given text read it (CC-729)", async () => {

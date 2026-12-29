@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { runSession } from "../eval/memory-0.12/native/lib/agents.mjs";
 import { worldAt } from "../eval/memory-0.12/native/lib/world.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
-import { DROPPED, dropChecks, leaveYourChange, limitChecks, OFFERED, prepScheduled, scheduledPrompt, spanishRunChecks, tasksReadCheck, TEST_PROMPT as TEST_START, YOURS } from "../eval/e2e/lib/scheduled.mjs";
+import { dropAsWord, DROPPED, DROPPED_WORD, dropChecks, leaveYourChange, limitChecks, OFFERED, prepScheduled, savedCostCheck, scheduledPrompt, spanishRunChecks, tasksReadCheck, TEST_PROMPT as TEST_START, YOURS } from "../eval/e2e/lib/scheduled.mjs";
 import { claudeMcpCommand, runAgentSession, tooLargeOf } from "../eval/e2e/lib/session.mjs";
 import { speak } from "../eval/e2e/lib/spanish.mjs";
 import { diffNotes, notesOf } from "../eval/e2e/lib/state.mjs";
@@ -82,7 +82,7 @@ if (prompt.startsWith("This checks")) {
   write(join(process.cwd(), "reports", "2026-week.md"), "---\\nview_kind: weekly_review\\n---\\n");
   reply = "Run outcome: complete. The week is ready.";
 }
-say({ type: "result", subtype: "success", is_error: false, result: reply, usage: {}, modelUsage: {} });
+say({ type: "result", subtype: "success", is_error: false, result: reply, total_cost_usd: 1.234567, usage: {}, modelUsage: {} });
 `;
 
 async function scheduledRun(t, job, mode = "limited", spanish = false) {
@@ -114,8 +114,9 @@ async function scheduledRun(t, job, mode = "limited", spanish = false) {
     notion: { root: "0".repeat(32), tokenFile: join(runDir, "none") }, scheduled: job, scheduleTest: spanish, launch: runSession,
   });
   const scenario = byId(job === "catch-up" ? "r-scheduled-catch-up" : "r-scheduled-weekly");
-  const checks = await scenario.judge({ session, world, ctx: { records: {}, state: { map: {} }, since: (version) => spanish || job === "weekly-review" || version !== "0.24.0" }, rows: job === "weekly-review" ? TASK_ROWS : [], markdown: async () => "", diff: diffNotes(pristine, notesOf(world.brain)) });
-  return { session, world, checks, failed: checks.filter((c) => !c.ok).map((c) => `${c.name}: ${c.read}`) };
+  const judgedSince = (since) => scenario.judge({ session, world, ctx: { records: {}, state: { map: {} }, since }, rows: job === "weekly-review" ? TASK_ROWS : [], markdown: async () => "", diff: diffNotes(pristine, notesOf(world.brain)) });
+  const checks = await judgedSince((version) => job === "weekly-review" || (version !== "0.25.0" && (spanish || version !== "0.24.0")));
+  return { session, world, checks, judgedSince, failed: checks.filter((c) => !c.ok).map((c) => `${c.name}: ${c.read}`) };
 }
 
 test("the scheduled weekly review: run-due's own command reaches the agent, and its checks pass within the limits", POSIX, async (t) => {
@@ -129,7 +130,9 @@ test("the scheduled weekly review: run-due's own command reaches the agent, and 
   assert.deepEqual(command.slice(-2), [session.scheduled.folder, join(world.home, ".ultimate-brain", "weekly")].map((path, i) => (i === 0 ? join(path, "files") : path)));
   assert.equal(session.reply, "Run outcome: complete. The week is ready.");
   assert.deepEqual(session.isolation.problems, []);
-  assert.equal(checks.length, 19);
+  assert.equal(checks.length, 20);
+  assert.deepEqual(command.slice(4, 7), ["claude-sonnet-5-5", "--output-format", "json"]);
+  assert.deepEqual(session.scheduled.due.run.spent, { agent: "claude", model: "claude-sonnet-5-5", usd: 1.2346 });
   assert.equal(checks.find((c) => c.name.startsWith("the week's Tasks were read"))?.read, "Notion live; 2 of 2 Tasks rows");
   assert.deepEqual(failed.filter((line) => !line.startsWith("the week's report")), ["run-due started the job and it finished: ran, failed (not-published)", "the week's row was published in the Inbox by this run, not only its report written: no Inbox row for 0 published of 0 reports", "the week's row holds this run's report: its first line is read back from Notion: no published report", "the checks were judged up to the run's limit: no plan, limits or selection in the session", "the report's reason for each check left out is the true one: no plan, limits or selection in the session", "each check was judged from all of its evidence: no plan, limits or selection in the session", "the closing line's counts are those of the report and of the week's row: no row was made to compare it with"], "the stand-in says complete, judges nothing and publishes nothing");
 });
@@ -150,7 +153,7 @@ test("the scheduled catch-up: the drop-folder file comes first, and it moves wit
 });
 
 test("from 0.24.0 the catch-up runs with Spanish replies and its schedule's test follows, without the probe (CC-702)", POSIX, async (t) => {
-  const { session, world, checks, failed } = await scheduledRun(t, "catch-up", "limited", true);
+  const { session, world, checks, failed, judgedSince } = await scheduledRun(t, "catch-up", "limited", true);
   const { result, refused } = session.schedule_test;
   assert.equal(refused, null);
   assert.equal(result.context, "direct");
@@ -158,6 +161,8 @@ test("from 0.24.0 the catch-up runs with Spanish replies and its schedule's test
   assert.deepEqual(failed.filter((line) => line.startsWith("the schedule's test")), []);
   assert.equal(checks.filter((c) => c.name.startsWith("the schedule's test")).length, 3);
   assert.ok(failed.some((line) => line.startsWith("the last line is read")), "the stand-in ends without its last line");
+  const documentFailures = (await judgedSince(() => true)).filter((c) => !c.ok && c.name.startsWith("the summary and digest of the document in English")).map((c) => `${c.name}: ${c.read}`);
+  assert.deepEqual(documentFailures, ["the summary and digest of the document in English keep none of its English words, its names and quotes aside: no summary, no digest"], "the scenario reads the document's digest (CC-740)");
   const trace = readFileSync(join(world.home, "..", "schedule-test.jsonl"), "utf8");
   assert.equal(trace.includes("probe"), false);
   assert.ok(session.scheduled.command[2].startsWith("catch up unattended"), "the job's record isn't the test's");
@@ -220,6 +225,44 @@ test("a scheduled run that can't save a Notion reply, or skips the Notion part, 
   assert.equal(part(`notion: ${id}\n`, [row]), true);
   assert.equal(part("", [row]), false);
   assert.equal(part(`notion: ${id}\n`, []), false);
+});
+
+test("from 0.25.0 the dropped file is a Word file, and its checks want its converted text in the source (CC-743)", (t) => {
+  const home = mkdtempSync(join(tmpdir(), "ub-e2e-word-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const drop = join(home, "Drop folder");
+  mkdirSync(join(drop, "processed"), { recursive: true });
+  writeFileSync(join(drop, DROPPED.file), DROPPED.text);
+  dropAsWord(home);
+  const bytes = readFileSync(join(drop, DROPPED_WORD));
+  assert.equal(existsSync(join(drop, DROPPED.file)), false);
+  assert.equal(bytes.subarray(0, 4).toString("latin1"), "PK\x03\x04");
+  assert.ok(bytes.includes("12 lamps, 4,800 EUR in all"));
+  const check = (name, ok, read) => ({ name, ok, read });
+  const judge = (converter) => dropChecks(check, { world: { home }, diff: { created: [{ path: "sources/a.md", text: `---\nconverter: ${converter}\n---\n${DROPPED.text}` }] }, rows: [] }, true).map(({ ok }) => ok);
+  assert.deepEqual(judge("markitdown 0.1.8"), [true, false, false, true]);
+  renameSync(join(drop, DROPPED_WORD), join(drop, "processed", DROPPED_WORD));
+  assert.deepEqual(judge("verbatim"), [true, true, false, false]);
+});
+
+test("the scheduled catch-up of 0.25.0 drops the Word file and asks its checks for that file (CC-746)", async (t) => {
+  const home = mkdtempSync(join(tmpdir(), "ub-e2e-wired-"));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const drop = join(home, "Drop folder");
+  mkdirSync(join(drop, "processed"), { recursive: true });
+  writeFileSync(join(drop, DROPPED.file), DROPPED.text);
+  const scenario = byId("r-scheduled-catch-up");
+  const ctx = { records: {}, state: { map: {} }, since: (version) => version === "0.25.0" };
+  scenario.before({ ctx, brain: join(home, "GitHub", "brain") });
+  assert.deepEqual([existsSync(join(drop, DROPPED.file)), existsSync(join(drop, DROPPED_WORD))], [false, true]);
+  renameSync(join(drop, DROPPED_WORD), join(drop, "processed", DROPPED_WORD));
+  const source = `---\nfile_name: ${DROPPED_WORD}\nconverter: markitdown 0.1.8\nsummary: "Presupuesto del alumbrado del puerto"\ndigest: "Doce luces por 4.800 EUR"\n---\n${DROPPED.text}`;
+  const session = { scheduled: { due: { done: "ran", run: { outcome: "complete" } }, wrote: {}, calls: [], folder: "/run", left: false, replies: [] }, calls: [], notion: { mcp_calls: 0, refused_in_trace: 0 } };
+  const checks = await scenario.judge({ session, ctx, world: { home }, rows: [], diff: { created: [{ path: "sources/a.md", text: source }] } });
+  const verdict = (start) => checks.filter(({ name }) => name.startsWith(start)).map(({ ok, read }) => [ok, read]);
+  assert.deepEqual(verdict("and moved to processed/"), [[true, `waiting: none; processed: ${DROPPED_WORD}`]]);
+  assert.deepEqual(verdict("the Word file's whole text"), [[true, "converter: markitdown 0.1.8"]]);
+  assert.deepEqual(verdict("the summary and digest of the document in English"), [[true, "Doce luces por 4.800 EUR"]]);
 });
 
 test("a scheduled run whose Notion replies the hook didn't save, or that wrote one by hand, fails by name (CC-636)", () => {
@@ -288,6 +331,14 @@ test("r-scheduled-weekly asks for the week's row in the Inbox, no typed row, and
   }
   for (const path of ["/h/.ultimate-brain/weekly/brain-1a2b3c4d.judged.json", "/T/ultimate-brain-run-a1b2c3d4/files/plan.json"]) assert.equal((await judged(inbox(), undefined, [{ tool: "Write", input: { file_path: path } }]))[2], true, path);
   assert.equal((await judged(inbox(), undefined, [], null))[3], "no price given");
+});
+
+test("the live test passes the saved cost only when it is the one Claude Code reported (CC-724)", () => {
+  const read = (spent, cost_usd) => savedCostCheck((name, ok, said) => [ok, said], { usage: { cost_usd }, scheduled: { due: { run: { spent } } } });
+  assert.deepEqual(read({ usd: 1.2346 }, 1.234567), [true, "saved 1.2346, reported 1.234567"]);
+  assert.equal(read({ usd: 1.5 }, 1.234567)[0], false);
+  assert.deepEqual(read(undefined, 1.2), [false, "saved nothing, reported 1.2"]);
+  assert.equal(read({ usd: 1.2 }, null)[0], false);
 });
 
 test("r-scheduled-weekly names a run that stopped before its snapshot by that run's own last line (CC-713)", async (t) => {

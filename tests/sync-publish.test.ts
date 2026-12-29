@@ -234,6 +234,7 @@ test("the planned fields and no others are written, each read back as sent, reco
   assert.equal(lines[1]!.fields.Summary.after, "Product manager at Acme.");
   const note = await frontmatter(dir, "knowledge/people/maria-lopez.md");
   assert.match(note, /notion_published:[\s\S]*Summary: Product manager at Acme\./);
+  assert.match(note, /'?"?@read'?"?: '?"?2026-12-10T09:00:00Z/, "the read-back that found the page is recorded with it");
   assert.equal(published.json.data.records[0].result, "recorded");
   assert.ok(notion.calls.every((call) => call.authorization === undefined));
   assert.ok(notion.calls.every((call) => !/\/blocks|\/markdown/.test(call.path)));
@@ -526,6 +527,7 @@ for (const [who, env] of SESSIONS) {
     assert.match(await frontmatter(dir, "knowledge/people/maria-lopez.md"), /Summary: Product manager at Acme\./);
     const carlos = await frontmatter(dir, "knowledge/people/carlos-ruiz.md");
     assert.match(carlos, /notion: c0000000-0000-4000-8000-000000000001/);
+    assert.match(carlos, /@read/, "the read that settled it found the page");
     assert.match(carlos, /Summary: Developer at Acme\./);
     assert.deepEqual(recordLines(dir).map((line) => line.event), ["sending", "unknown", "sending", "unknown", "settled", "settled"]);
     const again = await cli(dir, home, ["sync", "publish", "--render", file], { UB_TEST_NOTION_API: notion.base, ...env });
@@ -815,4 +817,14 @@ test("a write Notion didn't take is settled not-written, sent again, and its res
   assert.equal(writes(notion).length, 2);
   assert.deepEqual(recordLines(dir).map((line) => line.event), ["sending", "unknown", "settled", "sending", "written"]);
   assert.match(await frontmatter(dir, "knowledge/people/maria-lopez.md"), /notion_published:[\s\S]*Summary: Product manager at Acme\./);
+});
+
+test("a Weekly row's opening line waits for the agent as a body does, and isn't recorded as sent (CC-746)", async (context) => {
+  const notion = await standIn(context);
+  const { dir, home, run } = await brainCopy(context);
+  const item = update({ Summary: { type: "rich_text", value: "New" } }, { Summary: "New", "@content": `sha256:${"b".repeat(64)}`, "@row_text": `sha256:${"c".repeat(64)}` }, { body: null, opening: { old: ". Do it now.", new: ". Done." } });
+  const published = await cli(dir, home, ["sync", "publish", "--render", await renderFile(run, [item])], { UB_TEST_NOTION_API: notion.base });
+  assert.equal(published.code, 0, published.text);
+  assert.deepEqual(published.json.data.items.map((one: PublishResult) => [one.result, one.waiting]), [["written", "body"]]);
+  assert.doesNotMatch(await frontmatter(dir, "knowledge/people/maria-lopez.md"), /@content|@row_text/);
 });

@@ -5,8 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { composedChecks, inEnglish, inSpanish, seedSummaries, weeklyProseChecks } from "../eval/e2e/lib/spanish-text.mjs";
+import { composedChecks, inEnglish, inSpanish, knownDocumentChecks, seedSummaries, weeklyProseChecks } from "../eval/e2e/lib/spanish-text.mjs";
 import { answersIn, decisionsOf, NOTE, PHRASES, phraseChecks, readyForWords, ROW_FILE, rowBody, rowChecks, spanishRow, speakSpanishSinceLastSync, wordsChecks, wordsPrompt, writeNotesInSpanish } from "../eval/e2e/lib/spanish.mjs";
+import { DROPPED } from "../eval/e2e/lib/scheduled.mjs";
 import { worldAt } from "../eval/memory-0.12/native/lib/world.mjs";
 import { writeBrain } from "../eval/reference-brain/make-brain.mjs";
 import { WEEKLY } from "../src/text/words.ts";
@@ -138,6 +139,23 @@ test("what the agent composed for brain fails when it is in English, a quote or 
   assert.equal(wrong(source("The quote for the harbour, with its price.")), 1);
   assert.equal(wrong(GOOD, proposal("The launch moved to February, said at the meeting.")), 1);
   assert.equal(wrong(), 1, "a run that wrote nothing proves nothing");
+});
+
+test("the digest of the English document fails on each English phrase it keeps, and passes with its names, quotes and digits (CC-740)", () => {
+  const note = (summary, digest, file = DROPPED.file) => ({ path: "sources/files/a.md", text: `---\nid: src-1\nfile_name: ${file}\nsummary: ${summary}\ndigest: ${digest}\n---\n${DROPPED.text}` });
+  const kept = (...created) => { const [{ ok, read }] = knownDocumentChecks(check, { created }, DROPPED); return ok ? "" : read; };
+  const SUMMARY = "Presupuesto de Lumen Yard para el alumbrado del puerto: 12 lámparas, 4,800 EUR en total, válido hasta el 30 de abril de 2026.";
+  const block = (...lines) => `|\n${lines.map((line) => `  ${line}`).join("\n")}`;
+  const mixed = ["- Lumen Yard presupuestó el alumbrado del puerto («harbour lighting») el 3 March 2026.", "- 12 lamps, 4,800 EUR in all, entrega en six weeks.", "- Válido hasta el 30 April 2026."];
+  const spanish = ["- Lumen Yard presupuestó el alumbrado del puerto («harbour lighting») el 3 de marzo de 2026.", "- 12 lámparas, 4,800 EUR en total, entrega en seis semanas («delivery in six weeks»).", "- Harbour lighting quote: válido hasta el 30 de abril de 2026."];
+  assert.equal(composedChecks(check, { created: [note(SUMMARY, block(...mixed))] })[0].ok, true, "read as a whole, the text is Spanish");
+  assert.equal(kept(note(SUMMARY, block(...mixed))), "digest: March, digest: lamps, digest: in all, digest: six, digest: weeks, digest: April");
+  assert.equal(kept(note(SUMMARY, JSON.stringify(mixed.join("\n")))), kept(note(SUMMARY, block(...mixed))), "in quotes too");
+  assert.equal(kept(note(SUMMARY, block(...spanish))), "");
+  assert.equal(kept(note(SUMMARY, JSON.stringify(spanish.join("\n")))), "");
+  assert.equal(kept(note("Alumbrado del puerto, valid hasta abril.", block(...spanish))), "summary: valid");
+  assert.equal(kept(note(SUMMARY, "")), "no digest");
+  assert.equal(kept(note(SUMMARY, block(...spanish), "other.md")), "no summary, no digest", "another document proves nothing");
 });
 
 test("a Summary taken in from Notion as you wrote it isn't the agent's text, and the same page with other words is (CC-728)", () => {

@@ -11,7 +11,7 @@ import { area, areaRow, meeting, note, project, projectRow, snapshot, task, worl
 import { runProblemLine, withRunSlot } from "../src/lib/run-slot.ts";
 import { brain } from "./pull-fixture.ts";
 import { weeklyTexts } from "../src/text/weekly.ts";
-import { bodies, configure, decide, handedOver, homeOf, plan, prepare, proposalFiles, prose, readText, record, runWeek, select, tree, weeklyLines, withDatabases, type Judge } from "./weekly-world.ts";
+import { bodies, configure, decide, handedOver, homeOf, plan, prepare, proposalFiles, prose, readText, record, reviewedBefore, runWeek, select, tree, weeklyLines, withDatabases, type Judge } from "./weekly-world.ts";
 
 const NOW = "2026-11-09T08:00:00Z";
 const NEXT = "2026-11-16T08:00:00Z";
@@ -135,8 +135,9 @@ test("busy: one row with Your week and Clean-up, the caps held in priority order
   assert.deepEqual(ours, [], "the files the run wrote lint clean (the synthetic fixtures are not the point here)");
 });
 
-test("quiet: a first run with nothing to say, and a week where every finding was already shown, write nothing", async (context) => {
+test("quiet: a later run with nothing to say, and a week where every finding was already shown, write nothing", async (context) => {
   const empty = await world(context, []);
+  await reviewedBefore(empty);
   const before = await tree(empty);
   const first = await plan(empty, snapshot({ as_of: NOW }), NOW);
   assert.equal(first.code, 0, first.stdout);
@@ -357,7 +358,7 @@ test("a failed scheduled run is the header's line 3", async (context) => {
   assert.ok(line3 !== undefined, header.join("\n"));
   assert.match(line3!, /^Scheduled runs: the catch-up at .+ ran out of time\.$/);
   assert.equal(header.indexOf(line3!), header.findIndex((line) => line.startsWith("Covered: ")) + 1, "line 3 follows the two header lines");
-  assert.match(header.at(-1)!, /^Key layer: \d+ Areas?, \d+ projects?, \d+ (person|people), \d+ rules?, \d+ memor(y|ies)(; .+: say "show my key layer")?\.$/);
+  assert.match(header.at(-1)!, /^Key context: \d+ Areas?, \d+ projects?, \d+ (person|people), \d+ rules?, \d+ memor(y|ies)(; .+: say "show my key context")?\.$/);
 });
 
 test("runProblemLine orders sign-in, problems and missed runs, keeps three parts and counts the rest; withRunSlot only marks the scheduled job's line", () => {
@@ -643,6 +644,7 @@ test("skills you tried to change are named in one line after the waiting line, a
   assert.match(text, /\*\*Waiting for you:\*\*[^\n]*\n\*\*Skills you tried to change:\*\* brain-catch-up \(2 times\), brain-ingest \(once\)\. To keep a change, say \*make brain-catch-up my own\* in Claude Code or Codex\.\n/);
 
   const quiet = await world(context, []);
+  await reviewedBefore(quiet);
   await recordRefusals(quiet, ["brain-ingest"], new Date(NOW));
   assert.equal((await plan(quiet, snapshot({ as_of: NOW }), NOW)).json.data.quiet, true);
 });
@@ -700,4 +702,21 @@ test("the Partial line names each true cause, in both languages (CC-716)", async
   assert.equal(weeklyTexts.all.es.header.partial(24, both, limit), "Parcial: quedaron 24 comprobaciones sin hacer (22 por encima del límite de 3 por revisión, 2 porque se acabó su límite de 10 min); irán primero la próxima semana.");
   assert.equal(weeklyTexts.all.en.header.partial(1, { cap: 0, time: 0, money: 1 }, limit), "Partial: 1 check not done (because its spending limit was near); they come first next week.");
   assert.equal(weeklyTexts.all.es.header.partial(1, { cap: 0, time: 0, money: 1 }, limit), "Parcial: quedó 1 comprobación sin hacer (porque su límite de gasto estaba cerca); irán primero la próxima semana.");
+});
+
+test("in a space others can edit, the first review's one action passes over a changed fact, which waits for the session; in your own space it may be that fact (weekly-review.md §3.6, §15.4)", async (context) => {
+  const stale: Judge = (cluster) => cluster.signal === "overtaken"
+    ? { cluster: cluster.key, kind: "stale", fingerprint: `stale:${LENA}:role`, targets: [LENA], evidence: cluster.evidence.map((input: { id: string }) => input.id), subject: "Lena Hart: role", decide: "now leads design?", proposal: { kind: "update_fact", field: "role", after: "Lead designer" } }
+    : null;
+  const action = async (shared: boolean | undefined) => {
+    const root = await busy(context);
+    await configure(root, (config) => { config.notion.databases.inbox = "a1000000-0000-4000-8000-00000000000c"; config.settings = { ...config.settings, publish: "auto" }; if (shared !== undefined) config.notion.shared = shared; });
+    const week = await runWeek(root, { ...busySnapshot(), projects: [projectRow(1, SIGNAGE, "Pinecrest signage", { status: "On Hold" }), projectRow(2, HARBOR, "Harbor app")] }, NOW, { judge: stale, publish: true });
+    assert.equal(week.record!.code, 0, week.record!.stdout);
+    const text = await readText(root, REPORT);
+    assert.match(text, /^- \[ \] C1 · .*[Rr]ole.*Lead designer/m);
+    return text.split("\n").find((line) => line.startsWith("**One action for you:**"))!;
+  };
+  assert.match(await action(false), /^\*\*One action for you:\*\* C1 · .*Lead designer/);
+  for (const shared of [true, undefined]) assert.match(await action(shared), /^\*\*One action for you:\*\* C2 · Archive Garden\. /);
 });

@@ -16,10 +16,10 @@ import { describeErrors, loadSchemas } from "../lib/schemas.ts";
 import { isRecord, readJsonInput } from "../lib/input.ts";
 import { databaseId, modulesOf } from "../lib/modules.ts";
 import { expandPath, linkedRepos, workTreeTop } from "../lib/repos.ts";
-import { unattendedRuns, weeklyRun } from "../lib/runs.ts";
+import { readLog, unattendedRuns, weeklyRun } from "../lib/runs.ts";
 import { ATTEMPT_PATH, readState, weeklySettings, weeklySnapshotPath } from "../lib/weekly-state.ts";
 import { collectAttention } from "../lib/brain-attention.ts";
-import { dropFolderFacts } from "../lib/drop-folder.ts";
+import { dropFolderFacts, protectedFolder } from "../lib/drop-folder.ts";
 import { scheduleFacts } from "../lib/schedule-status.ts";
 import { setupLine, setupStatus } from "../lib/setup.ts";
 import { effectiveStyle, type Style } from "../lib/style.ts";
@@ -36,6 +36,7 @@ const NOTE_TYPES = ["domain", "area", "project", "person", "org", "meeting", "de
 const PROPOSAL_STATUSES = ["pending", "approved", "edited", "rejected", "applied", "closed"];
 
 const sendsUnreadable = (): Warning => ({ code: "SENDS_UNREADABLE", message: statusTexts().sends_unreadable });
+const logUnreadable = (path: string): Warning => ({ code: "LOG_UNREADABLE", message: statusTexts().log_unreadable(path), path });
 const capturesUnreadable = (): Warning => ({ code: "CAPTURES_UNREADABLE", message: statusTexts().captures_unreadable });
 
 export const statusCommand: Command = {
@@ -108,7 +109,8 @@ export const statusCommand: Command = {
     const skills = statusSkills(brain!.root, installedProduct(), homeOf(environment.env));
     const dropFolder = await dropFolderFacts(brain!.root, home, env);
     const facts = await scheduleFacts(brain!.root, brain!.config, env, home, now, environment.secureStore, environment.hostname);
-    const { attention: collected, input } = await collectAttention({ root: brain!.root, config: brain!.config, env, home, now, ...(environment.secureStore === undefined ? {} : { store: environment.secureStore }), ...(environment.hostname === undefined ? {} : { host: environment.hostname }), notes, tasksStatusNote: inLanguage("en", noteOnTasks), skills, branch: branchResult, schedule: facts, dropFolder, repos: linked });
+    const log = await readLog(brain!.root);
+    const { attention: collected, input } = await collectAttention({ root: brain!.root, config: brain!.config, env, home, now, ...(environment.secureStore === undefined ? {} : { store: environment.secureStore }), ...(environment.hostname === undefined ? {} : { host: environment.hostname }), notes, tasksStatusNote: inLanguage("en", noteOnTasks), skills, branch: branchResult, schedule: facts, dropFolder, log, repos: linked });
     const attention = { ...collected, warnings: collected.warnings.map((item) => item.key === "tasks-status" && taskNote !== null ? { ...item, message: taskNote } : item) };
     const data = {
       schema_version: brain!.config.schema_version,
@@ -130,9 +132,10 @@ export const statusCommand: Command = {
       skills,
       version_check: input.version.check,
       product: { path: installedProduct().root, install: installLine("<version>") },
+      folder: { path: brain!.root, protected: await protectedFolder(brain!.root, home, env) },
       weekly_snapshot: weeklySnapshotPath(brain!.root, environment.homeDirectory ?? homedir()),
       run_folder: (environment.env ?? process.env).UB_RUN_FOLDER || null,
-      setup: await setupStatus(brain!.root, brain!.config, notes, environment.homeDirectory, env, dropFolder),
+      setup: await setupStatus({ root: brain!.root, config: brain!.config, notes, log, backup: input.backup, home, env, folder: dropFolder }),
       drop_folder: dropFolder === null ? null : { path: dropFolder.path, protected: dropFolder.protected, read: dropFolder.read },
       branch,
       packs: input.packs,
@@ -150,7 +153,7 @@ export const statusCommand: Command = {
     const shown = attention.warnings.slice(0, 3).map((item) => item.message);
     const more = attention.warnings.length > 3 ? [said.more(attention.warnings.length - 3)] : [];
     const first = [setup, ...shown, ...more].filter((line) => line !== null).map((line) => `${line}\n`).join("");
-    return { data, warnings: [...(warning === null ? [] : [{ code: warning.code, message: warning.message }]), ...(input.captures === null ? [capturesUnreadable()] : []), ...(input.orphanedTasks === null ? [sendsUnreadable()] : [])], human: said.summary(first, String(data.owner), notes.length, reportFreshness.map((entry) => said.report(String(notes.find((note) => note.id === entry.id)?.attributes.title ?? entry.id), entry.id, entry.message)).join(""), taskNote) };
+    return { data, warnings: [...(warning === null ? [] : [{ code: warning.code, message: warning.message }]), ...(input.captures === null ? [capturesUnreadable()] : []), ...(input.orphanedTasks === null ? [sendsUnreadable()] : []), ...log.unreadable.map(logUnreadable)], human: said.summary(first, String(data.owner), notes.length, reportFreshness.map((entry) => said.report(String(notes.find((note) => note.id === entry.id)?.attributes.title ?? entry.id), entry.id, entry.message)).join(""), taskNote) };
   },
 };
 

@@ -15,6 +15,7 @@ One script per system, `install-macos.sh` (the Bash 3.2 of macOS) and `install-w
 | The advisories read and accepted (§7) | `scripts/install/accepted.tsv` |
 | The two texts to paste, for a new brain and for one already on GitHub | `scripts/install/prompt-en.txt` and `prompt-es.txt`, one body for both, and `prompt-kinds.json`, the words in which they differ; `build-installer.mjs prompt` prints them with their commands |
 | The places macOS protects | `src/lib/drop-folder.ts`, the list `brain status` uses |
+| What counts as a call of the check for keys (§6.2) | `SCAN_CALL` in `src/lib/scan-call.ts` |
 | The files a system leaves in a folder, which don't count as content | `LEFT_BY_SYSTEMS` in `scripts/build-installer.mjs` |
 
 `brain`'s own pin is the one that isn't in the file, since a package's hash can't be known before it is published. The build takes it from the published version, after checking the file against the hash npm gives.
@@ -98,7 +99,7 @@ Run again on a brain that is there, it does steps 4 and 5 only. So the same text
 
 ### 6.2 The check for keys, in every brain it calls ready
 
-**No brain is called ready before its commits are checked for keys.** The last look, for both texts, is at the `pre-commit` hook Git uses for that folder (`git rev-parse --git-path hooks/pre-commit`, so a folder of hooks set in Git's settings and a brain inside a larger repository count too). The check is on when the file is there and holds the line `brain secrets scan`, in our hook or in one of the user's own.
+**No brain is called ready before its commits are checked for keys.** The last look, for both texts, is at the `pre-commit` hook Git uses for that folder (`git rev-parse --git-path hooks/pre-commit`, so a folder of hooks set in Git's settings and a brain inside a larger repository count too). The check is on when the file is there, Git would run it, and one of its lines calls `brain secrets scan`, in our hook or in one of the user's own. **A line calls it** when no `#` stands before the call on that line and it doesn't come right after a quote: one that is commented out, or a message that names the scan, isn't a check. The rule is one pattern, `SCAN_CALL` in `src/lib/scan-call.ts`: `brain status` reads it for `key_scan` ([setup.md](setup.md) §5), and the build puts it in both scripts (§1).
 
 - **The first text on a brain that is already there** leaves it as it is when the check is on. When it isn't (a brain cloned or copied by hand), it does §6.1's step 5, `brain upgrade`, which installs the hook.
 - **Still not on after that** (the user's own hook without the line, or a folder that isn't in Git): the run ends with exit 1, and the message says that the brain is there and what is missing. The agent reads the reason and the line to add from `brain upgrade`, and adds it only after a yes.
@@ -139,6 +140,8 @@ An installed copy moves to another version **by the script, not by `npm install 
 - `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\<name>\install.ps1" -Update -Version <version>`
 
 One message keeps npm's line: the 0.16.x one of `src/text/upgrade.ts`, since no script has that version.
+
+**Beside a run that is under way, an update changes nothing** (0.25.0): it stops with exit 6 (§2) before it downloads anything, and a move to an older version takes its turn before it empties `downloads`, where the other run keeps what it fetched.
 
 ## 9. Uninstalling
 

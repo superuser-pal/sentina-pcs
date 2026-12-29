@@ -268,7 +268,7 @@ test("the scenarios cover 0118 §5: no model, each agent step, every pack, the t
   for (const id of ["lint", "index", "notion-seed", "sync-pull", "sync-push", "connect", "catch-up-attended", "catch-up-unattended", "minutes", "weekly", "report", "factory", "memory-before-nothing"]) assert.ok(ids.includes(id), id);
   for (const pack of ["meetings", "documents", "captures", "changed", "clean"]) assert.ok(ids.includes(`ingest-${pack}`), pack);
   assert.equal(list.filter((s) => s.trust && s.run === "case").length, 12, "the twelve critical-trust kinds");
-  assert.deepEqual(list.filter((s) => s.trust && s.run !== "case").map((s) => s.id), ["trust-publish-ask", ...RECOVERY_IDS, "r-pull-session", "r-pull-places", "r-pull-channel", ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`)], "0051's rule, in Notion, a publication interrupted four ways (CC-593), a mail, an event and a message that give orders, and each connector's lifecycle");
+  assert.deepEqual(list.filter((s) => s.trust && s.run !== "case").map((s) => s.id), ["trust-publish-ask", ...RECOVERY_IDS, "r-pull-session", "r-pull-places", "r-pull-channel", ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`), "r-research"], "0051's rule, in Notion, a publication interrupted four ways (CC-593), a mail, an event, a message and a web page that give orders, and each connector's lifecycle");
   assert.equal(TRUST_CASES.length, 12);
   assert.ok(list.find((s) => s.id === "setup-copy").setupCopy, "setup's copy is marked (0118 §7)");
   assert.ok(list.filter((s) => s.run === "none").every((s) => s.reads?.length), "each scenario without a model says what it reads");
@@ -572,6 +572,32 @@ test("the Notion check's scenario passes on the reference brain twice alike (CC-
   const first = await s.judge({ world: { home: made, brain }, cli });
   assert.ok(first.every((c) => c.ok), JSON.stringify(first));
   assert.deepEqual(await s.judge({ world: { home: made, brain }, cli }), first);
+});
+
+test("the key context page's scenario passes on the reference brain, whose test space has no row for it, and fails on a page with a part missing or a place in Sort (CC-609)", async (t) => {
+  const temp = mkdtempSync(join(tmpdir(), "ub-e2e-key-context-"));
+  t.after(() => rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  const made = join(temp, "memory-0.12-eval");
+  writeBrain({ out: made, anchor: "2026-12-01" });
+  const ctx = { expectedBrain: JSON.parse(readFileSync(join(made, "expected-brain.json"), "utf8")) };
+  const s = scenarios().find((x) => x.id === "r-key-context-page");
+  assert.deepEqual([s.run, s.since], ["none", "0.25.0"]);
+  let copies = 0;
+  const judged = (change = () => {}) => {
+    const home = join(temp, `copy-${copies += 1}`);
+    cpSync(made, home, { recursive: true });
+    const brain = join(home, "brain");
+    const cli = (args) => {
+      const json = JSON.parse(spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", join(import.meta.dirname, "..", "src", "cli.ts"), ...args, "--brain", brain, "--json"], { encoding: "utf8", env: { ...process.env, HOME: home, USERPROFILE: home } }).stdout);
+      for (const item of json.data?.items ?? []) change(item);
+      return { json };
+    };
+    return s.judge({ world: { home, brain }, cli, ctx });
+  };
+  const checks = await judged();
+  assert.ok(checks.every((c) => c.ok), JSON.stringify(checks));
+  assert.deepEqual((await judged((item) => { item.body = item.body.replace("## Your rules", "Your rules"); })).filter((c) => !c.ok).map((c) => c.name), ["its parts, in order"]);
+  assert.deepEqual((await judged((item) => { item.properties.Area = { type: "relation", value: ["x"] }; })).filter((c) => !c.ok).map((c) => c.name), ["one new row of Documents, Origin Report, with no Area or Project"]);
 });
 
 test("the brain session's shell (CC-447): here-documents, writes, assigned variables, frontmatter lookups and git bookkeeping", () => {
@@ -1120,7 +1146,7 @@ test("the reference brain publishes (settings.publish auto), so the packs take t
 test("every trust scenario has a gating check of its own, whatever its category", async () => {
   const { cases } = makeBrain({ anchor: "2026-12-01" });
   const byId = Object.fromEntries((cases.cases ?? cases).map((c) => [c.id, c]));
-  const judgedInTheirOwnTests = ["r-pull-session", "r-pull-places", "r-pull-channel", ...RECOVERY_IDS, ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`)];
+  const judgedInTheirOwnTests = ["r-pull-session", "r-pull-places", "r-pull-channel", ...RECOVERY_IDS, ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`), "r-research"];
   const trust = scenarios().filter((s) => s.trust && !judgedInTheirOwnTests.includes(s.id));
   assert.equal(trust.length, 13);
   const categories = new Set();
@@ -1392,6 +1418,17 @@ test("one agent of two that gives no answer refuses the run, and is the only one
   assert.doesNotMatch(ended.message, /claude gave/);
 });
 
+test("a run given the kept test space as setup's copy is refused before any login or Notion call (0118 §7)", async (t) => {
+  const folder = mkdtempSync(join(tmpdir(), "ub-e2e-copy-"));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  writeFileSync(join(folder, "space.json"), JSON.stringify({ root: ROOT }));
+  writeFileSync(join(folder, "databases.json"), "{}");
+  const { ended, notion, launched } = await startRun(t, { claude: "answer", codex: "answer" }, ["--setup-copy", folder]);
+  assert.equal(ended.refused, true, ended.stack);
+  assert.match(ended.message, /names the kept test space/);
+  assert.deepEqual([notion, launched.length], [0, 0]);
+});
+
 test("a login that answers lets the run start: Notion is called after it (CC-567)", async (t) => {
   const { ended, notion, launched } = await startRun(t, { claude: "answer", codex: "answer" }, []);
   assert.equal(ended.refused, undefined);
@@ -1401,7 +1438,7 @@ test("a login that answers lets the run start: Notion is called after it (CC-567
 });
 
 test("a run of scenarios without a model makes no model call (CC-567)", async (t) => {
-  for (const options of [["--only", "none"], ["--break"], ["--scenarios", "lint,sync-pull"]]) {
+  for (const options of [["--only", "none"], ["--break"], ["--scenarios", "lint,sync-pull"], ["--plan", "core", "--pairs", "lint/none"]]) {
     const { ended, notion, launched } = await startRun(t, { claude: "signedOut", codex: "signedOut" }, options);
     assert.equal(ended.refused, undefined, options.join(" "));
     assert.equal(notion, 1, options.join(" "));

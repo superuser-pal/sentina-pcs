@@ -7,6 +7,7 @@
 **Keeps:** the feature cutoff and accepted release scope; Markdown and Git as canonical; Notion ownership and permitted crossings; existing approval, eligibility, automated and native smoke rules; 0101's complete path without Notion AI in 1.0.0; current Claude Code/Codex support and product development roles
 **Amended by:** [0110](0110-the-weekly-row-scheduling-on-mac-and-windows-and-0-16-x-folded-into-0-17-0.md) (2026-11-20; 0.17.0): §5: the parity epic's scheduling part is delivered in 0.17.0; the audit of every other difference stays post-1.0
 **Amended by:** [0116](0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) (2026-11-27): §8, keep the key context lean (a compact key layer you review in the loop, everything else underneath); §6: apps reach the brain through the access layer, reading under the eligibility rule and writing only as captures, and the development agent stays the primary operator
+**Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): §6: with the text for Claude or ChatGPT, the app may add a task to Notion when the user asks for one and says yes to it, never from a meeting; it is work, not knowledge, and everything else an app adds still goes in as a capture (§13)
 
 ## Context
 

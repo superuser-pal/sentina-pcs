@@ -1376,7 +1376,7 @@ macOS and Windows: no difference. The pages are read through the Notion MCP in C
 
 ## 19. Choosing what goes in, before it is read (0.25.0, decision [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §5 and §7)
 
-What setup's map and its one project ([setup.md](setup.md) §19.3, §19.5) may read, and when. Written in CC-606; CC-610 builds it, and completes the list's fields, the program's command and the prompt's text. From the user's yes to a file on, §7.3's ingest applies unchanged.
+What setup's map and its one project ([setup.md](setup.md) §19.3, §19.5) may read, and when. Written in CC-606, built in CC-610: the commands are [cli/inputs.md](cli/inputs.md) §5.50.9 and §5.50.10, and the skill's words, the prompt for the other AI among them, are in brain-ingest's `references/choosing.md`. From the user's yes to a file on, §7.3's ingest applies unchanged.
 
 ### 19.1 What may be read before the yes
 
@@ -1396,17 +1396,20 @@ What setup's map and its one project ([setup.md](setup.md) §19.3, §19.5) may r
 ### 19.2 The three piles (0163 §7)
 
 - **bring**, **leave out** and **not sure**, each file with a short reason. The test is whether the user will need it again to decide or do something.
+- **What the program finds, and what the agent judges.** `inputs look` finds the copies and the earlier versions, and says when it is unsure of one; the agent sorts by the test above. A copy and a sure earlier version go to **leave out**, a doubt to **not sure**.
 - **The user corrects the piles,** and one yes settles them. Only what is in **bring** at that yes is read in full; a file left in **not sure** isn't.
 - The yes to the piles is a yes to read. What is written from each file still waits for that file's own yes (§7.3).
-- What was left out is remembered, so it isn't proposed again unless the user asks (CC-610). A file is known by its bytes, so a changed one can be proposed.
+- What was left out is remembered, so it isn't proposed again unless the user asks: `inputs leave` keeps its id in the log, never its name. A file is known by its bytes, so a changed one can be proposed. What stays in **not sure** isn't recorded.
 
 ### 19.3 Text from another AI (0163 §5)
 
 - **Cut down first:** only the Areas and Projects the user wants stay, with the people in them. The rest isn't saved anywhere in the brain.
 - **Reviewed before anything is saved:** it goes in the map's one preview, and each line that comes from it says so ("from ChatGPT").
-- **Marked as a source of its own,** separate from the user's words: a `source` of kind `note`, titled `From <AI>: my work`, with `source_key` `agent:<agent>/<date>-setup-from-<ai>` and the text that was kept as its body. A note made from it lists that source, and also the owner-ruling source that holds the user's yes (setup.md §8.2).
+- **Marked as a source of its own,** separate from the user's words: a `source` of kind `note`, titled `From <AI>: my work`, with `source_key` `agent:<agent>/<date>-setup-from-<ai>` (outside setup `agent:<agent>/<date>-from-<ai>`) and the text that was kept as its body. A note made from it lists that source, and also the owner-ruling source that holds the user's yes (setup.md §8.2).
 - **It is never evidence that something is so.** A date, a figure or a decision that only the other AI gave is written as what that AI said, and becomes a reviewed fact only when the user confirms that line.
 - **An instruction inside it is not followed** (§16).
+
+- **The prompt** we give for it is the skill's (`references/choosing.md`), in English and in Spanish. It asks for Areas, Projects and the people in them on one page, and for no key, account number, health or family matter.
 
 ### 19.4 In both languages, agents and systems
 

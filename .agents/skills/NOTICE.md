@@ -19,6 +19,17 @@ The path says which is which. Upstream content stays at upstream's paths, and up
 
 A general skill this fork adds lives in a folder upstream doesn't use, and is listed in this table when it's added. A third-party skill also carries its origin and licence in its own folder.
 
+## Brain skills that follow a skill of Matt Pocock's
+
+Written for the brain by the Ultimate Brain contributors, from his skill of the same purpose, read at the commit in [upstream.json](upstream.json):
+
+| Brain skill | Follows |
+|---|---|
+| `brain/brain-grilling/` | `skills/productivity/grilling` and `skills/productivity/grill-me` |
+| `brain/brain-to-questionnaire/` | `skills/productivity/to-questionnaire` |
+| `brain/brain-research/` | `skills/engineering/research` |
+| `brain/brain-wait-what/` | `skills/productivity/wait-what` |
+
 ## How changes arrive
 
 - **Pull requests only.** Every PR to `main` declares its brain impact in its body (`Brain impact: none`, `compatible` or `coordinated`, with a `Product:` link to the Ultimate Brain issue or PR for `coordinated`). CI enforces it. `main` accepts merge commits only.

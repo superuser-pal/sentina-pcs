@@ -65,7 +65,7 @@ test("each text the names' plan found outside the manifest is in the list once, 
   const expected = new Map<string, string[]>();
   for (const [step, texts] of Object.entries(PART_4)) for (const text of texts) expected.set(text, [...(expected.get(text) ?? []), step].sort());
   for (const [text, steps] of expected) assert.deepEqual(where(text), steps, text);
-  assert.ok(section("A11").includes("**`Template version: 0034` doesn't change:**"));
+  assert.ok(section("A11").includes("**`Template version: 0035` doesn't change:**"));
   assert.ok(pairs.some(({ step, en }) => step === "A1" && en === "Everyday guide"));
 });
 
@@ -244,7 +244,7 @@ test("a name of the manifest, a skill's name, a button's message and a word the 
   for (const { en, es } of pairs.filter(({ step }) => step === "A1")) if (manifestSpaces.has(en)) assert.equal(es, manifestSpaces.get(en), en);
   const assistant = read("notion/es/brain-assistant.md");
   for (const { es } of pairs.filter(({ step }) => step === "A14")) assert.ok(assistant.includes(`\n### ${es}\n`), es);
-  const messages = [...LIST.matchAll(/```text\n(Ejecuta tu habilidad .*)\n```/g)].map(([, message]) => message!);
+  const messages = [...LIST.matchAll(/```text\n(Ejecuta tu skill .*)\n```/g)].map(([, message]) => message!);
   assert.equal(messages.length, 3);
   for (const message of messages) assert.ok(assistant.includes(`| \`${message}\` |`), message);
 

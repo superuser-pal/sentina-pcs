@@ -19,7 +19,7 @@ import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { inLanguage, LANGUAGES, type Language } from "../src/text/language.ts";
 import * as said from "../src/text/schedule.ts";
-import { attentionTexts } from "../src/text/status.ts";
+import { ackTexts, attentionTexts } from "../src/text/status.ts";
 import { PHRASES } from "../src/text/words.ts";
 import { brain, fixtureCopy, testPackageRoot } from "./helpers.ts";
 
@@ -241,6 +241,7 @@ test("a Spanish brain's agent is told which words the program reads in English; 
   assert.ok(!prompts.en![1]!.includes(OUTCOME_IN_ENGLISH));
   assert.ok(prompts.es![1]!.startsWith("catch up unattended. ") && prompts.es![1]!.endsWith(` ${OUTCOME_IN_ENGLISH} ${ONE_COMMAND_A_CALL}`));
   for (const text of [CHECKS_IN_ENGLISH, OUTCOME_IN_ENGLISH]) assert.match(text, /^[\x20-\x7e]+$/);
+  assert.match(CHECKS_IN_ENGLISH, /write all three in Spanish, the one of Check tools too, whether it passed or failed/);
   assert.doesNotMatch(OUTCOME_IN_ENGLISH, /\bonly\b/, "it limits the last line's fixed words, not what else is in Spanish");
   assert.match(OUTCOME_IN_ENGLISH, /This changes no other language: .*all you write for a person/);
   for (const text of [CHECKS_IN_ENGLISH, OUTCOME_IN_ENGLISH]) assert.doesNotMatch(text, /["%|<>&^]/, "safe on a Windows command line");
@@ -264,6 +265,9 @@ test("a refused sign-in names the same step in status and in the schedule's test
     assert.equal((await cli(w, ["run-due"], { now: at(21, 9, 15), agent })).json.data.done, "nothing-due", "never tried again on its own");
     const { warnings } = (await cli(w, ["status"], { now: at(21, 9, 20) })).json.data.attention;
     assert.equal(warnings.find((warning: Json) => warning.key === "agent-sign-in").message, step);
+    const refused = (await cli(w, ["ack", "agent-sign-in"], { now: at(21, 9, 25) })).json.error;
+    assert.deepEqual([refused.code, refused.message], ["NOT_ACKNOWLEDGEABLE", ackTexts.all[language].refused("agent-sign-in", step)]);
+    if (agentName === "claude") assert.match(refused.message, /brain schedule sign-in\.$/);
     await writeResult(w.home, w.dir, (await cli(w, ["schedule", "test"], { agent })).json.data);
     const read = await inLanguage(other(language), () => readResult(w.home, w.dir));
     assert.equal(read!.checks["sign-in"].says, attentionTexts.all[other(language)][key]);

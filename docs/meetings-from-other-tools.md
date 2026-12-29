@@ -18,7 +18,7 @@ Leave Attendees, Project and Area empty if the tool can't fill them: the brain f
 | [Pasting](#pasting) | Nothing | Paste the transcript on the meeting page, under a **Transcript** heading |
 | [A transcript file](#a-transcript-file) | Nothing | Drop the file in your drop folder's `meetings/` |
 
-Setup asks where your transcripts come from and accepts several answers (docs/setup.md, step 1). It changes nothing in Notion for this: the answer only decides whether setup checks the Notion AI minutes prompt.
+Setup doesn't ask where your meetings come from, and there is nothing to choose: use any of these ways, or several, on any day after your map is in Notion. If you record meetings with Notion Notetaker, [the minutes prompt](setup.md#if-you-have-notion-ai) is the one thing to add.
 
 ### Your notetaker's Notion integration
 

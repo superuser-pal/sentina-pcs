@@ -1,19 +1,19 @@
 ---
 name: brain-connect-notion
-description: Connect the brain to the user's Notion space, duplicated from the Notion template or built from the notion/ prompts, and switch its modules. Use when the user says "connect the brain to Notion", "which modules do I have?", "turn on documents", "turn on factories", "turn planning off", "make a database for …", "connect my Reading list database", "others can edit my Notion space", after building the Notion space, when Notion is unreachable, or when a skill reports a Notion database is not configured or a module is off. Gives the agent access to Notion, finds its databases, checks their properties, stores their ids and the template version in brain.json, maps the Tasks database and records the owner's identities. Modules are Domains, Orgs, Documents, Reports, Tasks, Planning and Factories; turning one on walks the user through its Notion steps. Changes Notion only after a yes.
+description: Connect the brain to the user's Notion space, duplicated from the template or built from the prompts, and switch its modules. Use when the user says "connect the brain to Notion", "which modules do I have?", "turn on documents", "make a database for …", "connect my Reading list database", "others can edit my Notion space", "give me the text for ChatGPT" (or Claude), "can I use my brain from my phone?" or from the app's ordinary chat, after building the Notion space, when Notion is unreachable, or when a skill reports a database is not configured or a module is off. Gives the agent access, finds and checks its databases, stores their ids and the template version, maps the Tasks database and records the owner's identities. Modules are Domains, Orgs, Documents, Reports, Tasks, Planning and Factories; turning one on walks the user through its Notion steps. Changes Notion only after a yes.
 ---
 
 # Connect the brain to Notion
 
 Find the user's Notion databases and record their ids in `brain.json` (decision 0015). This skill **only reads Notion**, but for what it asks first: a property on the user's own tasks database, the Factories module's agent steps, and the user's own databases. It writes `brain.json` through `brain config set`, and, only in step 6 and only with the user's answer as their approval, the owner's identities: an owner-ruling source note, plus either alias proposals on the owner's person note (applied in chat) or a new person note.
 
-Run CLI commands as `brain <command> --brain <brain> --json`. If `brain` isn't found, do as the brain's `AGENTS.md` says, then retry. Before writing, read `.agents/write-path.md`.
+Run CLI commands as `brain <command> --brain <brain> --json`. If `brain` isn't found by its name, run its launcher by its full path: `~/Library/Application Support/ultimate-brain/bin/brain` on macOS, `%LOCALAPPDATA%\ultimate-brain\bin\brain.cmd` on Windows. Before writing, read `.agents/write-path.md`.
 
 **Where the Notion files are.** The checklist, the build prompts, each module's steps, the migrations and the space design install with the CLI. `brain status` reports their folder as `product.path`: every `notion/…` and `docs/notion-space-design.md` path in this skill is under it. Read them there, and give the user the full path (`<product.path>/notion/modules/documents.md`), never a bare `notion/…` they can't find.
 
 ## Procedure
 
-0. **Modules** (decision 0048), at the first connection, when the user hasn't chosen yet. In guided setup (the brain-setup skill) the user chose them on its settings screen: skip this step. Run `brain modules` and show the checklist, with what each module adds and its default:
+0. **Modules** (decision 0048), at the first connection, when the user hasn't chosen yet. In guided setup (the brain-setup skill) the usual ones are on: skip this step. Run `brain modules` and show the checklist, with what each module adds and its default:
 
    ```
    Core (always on): Inbox, Meetings, Projects, Areas, People
@@ -29,8 +29,8 @@ Run CLI commands as `brain <command> --brain <brain> --json`. If `brain` isn't f
 1. **Check access.** The Notion connection (MCP) must reach the user's workspace. Search for the page **"Brain Data"** (**"Datos del cerebro"** in a Spanish space):
    - **No Notion tools in this session:** the agent isn't connected to Notion. Give the user the steps in "Connect your agent to Notion" below for the agent they are using, and stop.
    - **Not found:** the connection can't see the page. With the hosted Notion MCP, the user's own Notion account must have access to Brain Data; with an integration token, open Brain Data in Notion → `•••` → **Connections** → add the integration. When the user has no space yet, give the link to duplicate the Notion template from `<product.path>/notion/TEMPLATE.md` (**Link in Spanish** when `settings.language` is `es`; "set up my brain" walks through it), or name `<product.path>/notion/CHECKLIST.md` for someone who prefers to build it. Then stop.
-   - **More than one:** ask which one.
-2. **Find the databases.** List the Brain Data page's child blocks; each `child_database` has a title. Match the titles exactly. **Titles in Spanish**, or in English while `notion.language` is `es`: follow [references/spanish-space.md](references/spanish-space.md) before any id.
+   - **More than one:** ask which.
+2. **Find the databases.** List the Brain Data page's child blocks; each `child_database` has a title. Match titles exactly. **Titles in Spanish**, or in English while `notion.language` is `es`: follow [references/spanish-space.md](references/spanish-space.md) before any id.
 
    | Title | `brain.json` key |
    |---|---|
@@ -50,11 +50,11 @@ Run CLI commands as `brain <command> --brain <brain> --json`. If `brain` isn't f
    A missing database is reported, not invented. **Review, Decisions and Questions** were retired in 0.16.0 (decisions 0096, 0099): never store one. When the space still has them, name the 0.16.0 Notion migration (run with `brain-notion-change`), which reads them once and archives them; decisions and questions show in the project's Brief, and a question you follow up is a task with Kind Question. A **Concepts** database in the space predates 0.9.1 (decision 0071): never write it in `brain.json`; name `notion/migrations/0018-concepts-become-documents.md` (run with `brain-notion-change`), which moves what it held to Documents and retires it. **Domains** is expected in every space, with the module on or off (decision 0065): when it is missing, the space predates 0.8.1, so name `notion/migrations/0014-domains-database-in-every-space.md` (run with `brain-notion-change`). A missing database of a module that is on is the module's Notion steps still to do ("Turning a module on" below); the brain works without it, and the skills that need it say so.
 3. **Check each database** (read-only). Retrieve the database, then its data source (current Notion API: a database has `data_sources`, and its properties live on the data source). Check that every property in docs/notion-space-design.md §3 for that database exists with the right type: relations point to the right database, and selects have the listed options.
    - Report each difference as `Database · Property: expected …, found …`.
-   - Report two select options that share an id, and suggest deleting and re-adding the option by hand.
+   - Report two select options that share an id, and suggest re-adding one by hand.
    - **Workflow settings** (decision 0059, docs/notion-space-design.md §3.19): Projects and Areas each have **Workflow** (select: Standard, Connected), **Work type** (select: Software, General), **Logging level** (select: Tasks only, Tasks + final outputs, Full durable record, Custom) and **Log artifacts** (multi-select: Briefs, Plans, Specifications, Decisions, Final deliverables), in every space. Compare names and types exactly and option labels case-insensitively. When they are missing, the space predates 0.9.0: name `notion/migrations/0015-workflow-settings-on-projects-and-areas.md` (run with `brain-notion-change`). The brain works without them; only connecting work to Notion needs them. They are read by name, so nothing goes in `brain.json`, and this skill never reads or sets their values.
    - **Don't fix anything in Notion.** Structure changes go through `brain-notion-change` (decision 0022).
-4. **Store the ids.** For each database found, run `brain config set notion.databases.<key> '"<database id>"'`. Store the **database** id, not the data source id; skills resolve the data source when they query.
-4a. **Template version** (decisions 0078, 0085). Read the text of the space's **top page** (the page the user duplicated, "Ultimate Brain" or "Segundo Cerebro": Brain Data's topmost parent page), including the blocks inside its callouts and columns, for the line `Template version: NNNN` (four digits). In the template it is a line of its own in the **System** callout, which holds the links to Brain Data, Archive, How it works and Skills (System is not a page there). To match, split each block's text at its line breaks, so a line within a block counts like a block of its own; remove the whitespace and the inline-code backticks around each line; what is left must be exactly `Template version: ` followed by four digits, nothing before or after. Found: run `brain config set notion.template_version '"NNNN"'`, unless the stored value is already that one or higher (brain-notion-change keeps it current after a migration). Not found (built from the prompts, or before the template existed): leave the key absent and say the version is unknown, so `brain upgrade` can't name the Notion migrations the space needs; never guess it.
+4. **Store the ids.** For each database found, run `brain config set notion.databases.<key> '"<database id>"'`. **In PowerShell,** write every value as brain-setup's [settings.md](../brain-setup/references/settings.md) says, "A setting from PowerShell". Store the **database** id, not the data source id.
+4a. **Template version** (decisions 0078, 0085). Read the text of the space's **top page** (the page the user duplicated, "Ultimate Brain" or "Segundo Cerebro": Brain Data's topmost parent page), including the blocks inside its callouts and columns, for the line `Template version: NNNN` (four digits). In the template it is a line of its own in the **System** callout (not a page). To match, split each block's text at its line breaks, so a line within a block counts like a block of its own; remove the whitespace and the inline-code backticks around each line; what is left must be exactly `Template version: ` followed by four digits, nothing before or after. Found: run `brain config set notion.template_version '"NNNN"'`, unless the stored value is already that one or higher (brain-notion-change keeps it current after a migration). Not found (built from the prompts, or before the template existed): leave the key absent and say the version is unknown, so `brain upgrade` can't name the Notion migrations the space needs; never guess it.
 5. **Tasks** (decision 0018):
    - **The default Tasks database on Brain Data:** set `notion.tasks.database` to its id. The template's mapping (Name, Status, Due, Project, Area, Meeting, Source, Brain ID) already matches it; set `notion.tasks.status_type` to `"status"` with `brain config set` when it's absent or different (its Status is Notion's built-in type; a brain made before 0.3.2 has no such field), and check `notion.tasks.properties.source` is `"Source"` when the database has that relation (built from 0.3.0 on, or after migration 0005), and set it to `""` when it doesn't, so sync never writes to a missing property.
    - **The user's own tasks database:** ask which one, read its properties, and propose a mapping for `title` (required), `status`, `due`, `project`, `area`, `owner`, either `meeting` (a relation to Meetings, preferred) or `meeting_url` (a URL property), and `source` (a relation to the Inbox, optional: the backlink for the owner's tasks from documents and emails).
@@ -102,11 +102,29 @@ When the user asks ("turn on documents", "turn planning off", "which modules do 
 
 When the user asks for a database, a tracker or a "space", wants to connect a database of theirs, or asks about or changes a row in one: [references/databases.md](references/databases.md).
 
+## Claude or ChatGPT with the brain in Notion
+
+Asked for the text for Claude or ChatGPT, or to use the brain from a phone or an app's ordinary chat: [references/apps.md](references/apps.md), in Spanish with [references/apps-es.md](references/apps-es.md).
+
 ## Connect your agent to Notion
 
-The agent reads and writes Notion through a Notion MCP server (decision 0015). Give the user the steps for their agent; they run them in their own terminal, then restart the agent in the brain folder.
+The agent reads and writes Notion through a Notion MCP server (decision 0015). Give the user the steps for the agent they use **and the way they use it**: most have only the app and no terminal. When you can't tell which, ask "Are you using the app, or a terminal?" Give one list, never both.
 
 **Hosted Notion MCP (recommended).** Notion runs it; the user signs in with their Notion account, and the agent can reach what that account can.
+
+In the **Claude app** ([Claude's page](https://code.claude.com/docs/en/desktop)); the names of the menu can change, so say what to look for:
+
+> 1. Click the + beside the box where you write.
+> 2. Choose "Add connectors", or "Connectors" and then "Browse connectors". If you see neither, click "Plugins" in the bar on the left.
+> 3. Find Notion, add it, and sign in with your Notion account.
+
+In the **ChatGPT app** ([OpenAI's page](https://learn.chatgpt.com/docs/extend/mcp)):
+
+> 1. Open Settings, then "MCP servers", then "Add server".
+> 2. Name it notion, choose `Streamable HTTP`, and paste this address: https://mcp.notion.com/mcp
+> 3. Save, choose "Restart", then "Authenticate", and sign in with your Notion account.
+
+In a **terminal**, run by the user in their own, then the agent is started again in the brain folder:
 - **Claude Code:** `claude mcp add --transport http notion https://mcp.notion.com/mcp`, then in Claude Code run `/mcp`, choose notion and sign in.
 - **Codex:** add to `~/.codex/config.toml`:
   ```toml

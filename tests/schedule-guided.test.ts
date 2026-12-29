@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { appendFile, chmod, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { appendFile, chmod, cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -410,21 +410,28 @@ test("the daily cost comes from the measured table only, per run and over 30 day
   assert.equal(runsPerMonth({ at: ["07:00", "13:00"], days: ["mon", "tue", "wed", "thu", "fri"] }), 43);
 });
 
-test("the brain offers the schedule once, also before setup is finished, and never again after a no (CC-600)", async (context) => {
+test("the brain offers the schedule once, only after setup is finished, and never again after a no (CC-600, 0188 §13)", async (context) => {
   const w = await world(context);
   const offered = async () => (await cli(w, ["status"])).json.data.attention.warnings.some((warning: any) => warning.key === "schedule-offer");
   const line = (op: string, extra: string) => appendFile(join(w.dir, "log", "2026-12.md"), `- 2026-12-20T10:00:00Z ${op} - "${op}"${extra}\n`);
-  const status = (await cli(w, ["status"])).json.data;
-  assert.notEqual(status.setup?.state ?? status.setup?.done, "finished", "the fixture's setup isn't finished");
+  assert.equal((await cli(w, ["status"])).json.data.setup.finished, false, "the fixture's setup isn't finished");
   assert.equal(await offered(), false, "nothing to offer before the brain has been used");
   await line("catch-up", " mode=live");
   await line("catch-up", " mode=unattended");
   await line("catch-up", " mode=live");
   assert.equal(await offered(), false, "two catch-ups by hand aren't enough, and a scheduled one doesn't count");
   await line("catch-up", " mode=live");
+  await line("upgrade", " files=1");
+  assert.equal(await offered(), false, "three catch-ups and an upgrade, and setup, which offers it at its end, still going on");
+  await line("setup", " step=finished result=done");
   assert.equal(await offered(), true);
   const offer = (await cli(w, ["status"])).json.data.attention.warnings.find((warning: any) => warning.key === "schedule-offer");
   assert.equal(offer.message, 'Your brain can run its catch-up and weekly review on its own: say "schedule my brain", or "no schedule".');
+
+  const documents = join(w.home, "Documents", "Brain");
+  await cp(w.dir, documents, { recursive: true });
+  const held = (await cli({ ...w, dir: documents }, ["status"])).json.data;
+  assert.deepEqual([held.folder.protected, held.attention.warnings.some((warning: any) => warning.key === "schedule-offer")], ["documents", false], "never offered where install refuses (CC-736)");
 
   await cli(w, ["config", "set", "settings.schedule", '"off"']);
   assert.equal(await offered(), false, "a no ends the offer");
@@ -433,7 +440,7 @@ test("the brain offers the schedule once, also before setup is finished, and nev
   assert.equal(await offered(), false, "and it never comes again");
 
   const upgraded = await world(context);
-  await appendFile(join(upgraded.dir, "log", "2026-12.md"), '- 2026-12-20T10:00:00Z upgrade - "0.23.0" files=3\n');
+  await appendFile(join(upgraded.dir, "log", "2026-12.md"), '- 2026-12-20T09:00:00Z setup - "" step=finished result=done\n- 2026-12-20T10:00:00Z upgrade - "0.23.0" files=3\n');
   assert.ok((await cli(upgraded, ["status"])).json.data.attention.warnings.some((warning: any) => warning.key === "schedule-offer"), "after an upgrade too");
 });
 
@@ -469,6 +476,22 @@ test("schedule sign-in runs claude setup-token, keeps the token it prints withou
   for (const text of [shown, signedIn.stdout, signedIn.stderr, JSON.stringify(fake.calls.map((call) => call.claude))]) assert.ok(!text.includes(TOKEN.slice(12, 40)), "no part of the token in any output or argument");
   assert.equal(fake.calls[0]!.claude, join(w.bin, "claude"));
   assert.match(signedIn.json.data.setting ? JSON.stringify(signedIn.json) : "", /^(?!.*sk-ant-oat)/);
+});
+
+test("schedule sign-in runs the claude of Anthropic's installer by its full path when PATH has none (CC-736)", async (context) => {
+  const w = await world(context);
+  await install(w, ["catch-up", "--model", SONNET]);
+  await rm(join(w.bin, "claude"));
+  const missing = await cli(w, ["schedule", "sign-in"], { store: memoryStore().store, setupToken: setupTokenFake([]).process, terminal: true });
+  assert.deepEqual([missing.json.error.code, missing.json.error.message], ["AGENT_NOT_FOUND", "No claude found on this computer: install Claude Code, then run brain schedule sign-in again"]);
+  const claude = join(w.home, ".local", "bin", "claude");
+  await mkdir(join(w.home, ".local", "bin"), { recursive: true });
+  await writeFile(claude, "#!/bin/sh\n");
+  await chmod(claude, 0o755);
+  const fake = setupTokenFake([`Your OAuth token: ${TOKEN}\n`]);
+  const signedIn = await cli(w, ["schedule", "sign-in"], { store: memoryStore().store, setupToken: fake.process, terminal: true, screen: [] });
+  assert.equal(signedIn.code, 0, JSON.stringify(signedIn.json));
+  assert.deepEqual(fake.calls.map((call) => call.claude), [claude]);
 });
 
 test("schedule sign-in falls back to a paste in the same command, stops when setup-token doesn't finish, and needs a terminal (CC-600)", async (context) => {

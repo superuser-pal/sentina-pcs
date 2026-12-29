@@ -10,6 +10,7 @@ import { installerText, packagePin } from "../scripts/build-installer.mjs";
 import { hiding, xcodesIn } from "../scripts/try-installer.mjs";
 import { protectedPlace } from "../src/lib/drop-folder.ts";
 import { installLine } from "../src/lib/install-line.ts";
+import { SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
 const test = (name, run) => nodeTest(name, { skip: process.platform === "darwin" ? false : "the macOS install script runs on macOS only" }, run);
@@ -169,6 +170,14 @@ test("stopped halfway it goes on from there, and a second run beside it only say
   const beside = install(me, file);
   assert.equal(beside.status, 6);
   assert.match(shown(beside)[0], /^The install is already running\. It is here: \[5 of 8\] MarkItDown/);
+  const fetched = readdirSync(join(me.root, "downloads"));
+  assert.ok(fetched.length > 0);
+  for (const wanted of [["0.24.0"], []]) {
+    const update = install(me, file, "--update", ...wanted);
+    assert.equal(update.status, 6, update.stdout + update.stderr);
+    assert.match(shown(update)[0], /^The install is already running/);
+    assert.deepEqual(readdirSync(join(me.root, "downloads")), fetched, "what the running install fetched stays");
+  }
   process.kill(-child.pid, "SIGKILL");
   await new Promise((done) => child.on("close", done));
   assert.deepEqual(readdirSync(me.folder), []);
@@ -431,8 +440,8 @@ test("a brain cloned or copied by hand gets its check for keys from the first te
   assert.equal(again().status, 0);
   assert.equal(upgrades(), 1, "a brain with its check is left as it is");
 
-  program(hook, "echo mine");
-  for (const from of [[], ["--from", "github"]]) {
+  for (const [lines, from] of [["echo mine", []], ["echo mine", ["--from", "github"]], ['npm test\n# brain secrets scan --brain "." || exit 1', []], [SECRET_SCAN_HOOK.replace("  brain secrets scan", "  # brain secrets scan"), []]]) {
+    program(hook, lines);
     const stopped = install({ ...me, folder: copy }, file, "--brain", copy, ...from);
     assert.equal(stopped.status, 1, stopped.stdout);
     assert.deepEqual(shown(stopped), ["Your brain is on this computer, but it isn't ready yet: the check that keeps secret keys out of it isn't on in this folder."]);

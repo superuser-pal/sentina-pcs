@@ -19,7 +19,7 @@ const DRY = flag("--dry-run");
 const TOKEN = process.env.NOTION_TOKEN;
 if (!TOKEN) { console.error("NOTION_TOKEN is not set"); process.exit(2); }
 let ROOT;
-try { ROOT = loadSpace(STATE, arg("--root")).root; } catch (e) { console.error(`${e.message}\nusage: reset.mjs [--root <page id of the test space>] [--anchor <day>] [--state <folder>] [--zone <tz>] [--dry-run] [--trial] [--pull <folder>] [--check]`); process.exit(2); }
+try { ROOT = loadSpace(STATE, arg("--root")).root; } catch (e) { console.error(`${e.message}\nusage: reset.mjs [--root <page id of the test space>] [--anchor <day>] [--state <folder>] [--zone <tz>] [--dry-run] [--trial] [--pull <folder>] [--check] [--find]`); process.exit(2); }
 const LOG = join(STATE, "calls.log");
 const MAP = join(STATE, "map.json");
 const same = (a, b) => String(a).replace(/-/g, "") === String(b).replace(/-/g, "");
@@ -121,6 +121,7 @@ const { title, found, scratch, extraScratch } = await discover();
 console.log(`space: ${title} · ${Object.keys(found).length} databases found under the root · anchor ${ANCHOR} · zone ${ZONE}${DRY ? " · dry run" : ""}`);
 const sources = new Set(Object.values(found).map((f) => f.source.replace(/-/g, "")));
 if (!DRY && !arg("--pull") && !flag("--check")) writeFileSync(join(STATE, "databases.json"), JSON.stringify(Object.fromEntries(Object.entries(found).map(([name, f]) => [name.toLowerCase().replace(/ /g, "_"), f.database])), null, 1) + "\n");
+if (flag("--find")) process.exit(0);
 const inside = (page) => page.parent?.type === "data_source_id" && sources.has(page.parent.data_source_id.replace(/-/g, ""));
 
 if (arg("--pull")) {

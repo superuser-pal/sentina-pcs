@@ -167,7 +167,7 @@ export function phraseChecks(check, phrase, answer, state) {
   ];
 }
 
-const startedSkill = (calls, skill) => calls.some(({ tool, input }) => (tool === "Skill" && input?.skill === skill) || JSON.stringify(input ?? {}).includes(`skills/${skill}/SKILL.md`));
+export const startedSkill = (calls, skill) => calls.some(({ tool, input }) => (tool === "Skill" && input?.skill === skill) || JSON.stringify(input ?? {}).includes(`skills/${skill}/SKILL.md`));
 
 export function wordsChecks(check, { reply, session, cli, world, diff, headMoved }) {
   const answers = answersIn(reply);

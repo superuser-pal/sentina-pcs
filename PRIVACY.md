@@ -1,6 +1,6 @@
 # Your data
 
-Ultimate Brain is published by Sentina. It has no server and collects nothing. The `brain` command has no telemetry and contacts no service of ours. It starts only two things that use the network: Git, to push your brain to your own backup after an upgrade, and your AI agent, when you schedule runs. Your agent does the rest, with your own accounts.
+Ultimate Brain is published by Sentina. It has no server and collects nothing. The `brain` command has no telemetry and contacts no service of ours. It uses the network for three things only: Git, to push your brain to your own backup after an upgrade; your AI agent, when you schedule runs; and Notion, to read and update your own space if you saved your token, and to download the files you attached there. Your agent does the rest, with your own accounts.
 
 Your notes are Markdown files in a Git repository on your computer. They leave your computer only through the services you connect and the files you upload:
 

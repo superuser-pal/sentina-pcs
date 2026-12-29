@@ -2,6 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 
 import { readMarker } from "./brain-marker.ts";
+import { citedIn, type Cited } from "./cited.ts";
 import { BrainError } from "./errors.ts";
 import { FACTORY_PLAN, FACTORY_STATUS_MAP, FACTORY_TASK_SOURCE, hasFactoryPlan, kitBytesIfAny, kitProblems, KIT_FILE, parseKitBytes, type Kit, type TaskSource } from "./link-kit.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
@@ -88,12 +89,12 @@ function reachLevel(note: Note, caller: RecallCaller, areas: readonly string[]):
   }
 }
 
-function sourcesAllLeftOut(note: Note, byId: ReadonlyMap<string, Note>, byKey: ReadonlyMap<string, Note[]>, context: Context): boolean {
+function sourcesAllLeftOut(note: Note, cited: Cited, context: Context): boolean {
   const sources = list(note.attributes.sources);
   if (sources.length === 0) return false;
   return sources.every((entry) => {
-    const named = byId.has(entry) ? [byId.get(entry)!] : (byKey.get(entry) ?? []);
-    return named.length > 0 && named.every((cited) => eligibleNote(cited, context) === null);
+    const named = cited(entry);
+    return named.length > 0 && named.every((source) => eligibleNote(source, context) === null);
   });
 }
 
@@ -104,12 +105,7 @@ export type ReviewCaller = RecallCaller | typeof EVERY_REACH;
 
 function memoriesInReach(notes: readonly Note[], loaded: Exclusions, caller: ReviewCaller): Candidate[] {
   const context = contextFor(notes, loaded);
-  const byId = new Map(notes.map((note) => [note.id, note]));
-  const byKey = new Map<string, Note[]>();
-  for (const note of notes) {
-    if (note.type !== "source" || typeof note.attributes.source_key !== "string") continue;
-    byKey.set(note.attributes.source_key, [...(byKey.get(note.attributes.source_key) ?? []), note]);
-  }
+  const cited = citedIn(notes);
   const areas = caller === EVERY_REACH ? [] : callerAreas(caller, notes);
   const found: Candidate[] = [];
   for (const note of notes) {
@@ -117,7 +113,7 @@ function memoriesInReach(notes: readonly Note[], loaded: Exclusions, caller: Rev
     const level = caller === EVERY_REACH ? 0 : reachLevel(note, caller, areas);
     if (level === null) continue;
     const kept = answerNote(note, context);
-    if (kept === null || sourcesAllLeftOut(note, byId, byKey, context)) continue;
+    if (kept === null || sourcesAllLeftOut(note, cited, context)) continue;
     found.push({ note: kept, original: note, level, supersededBy: relationTarget(note, "superseded_by"), unrestricted: nothingRestricted(note, context) });
   }
   return found;

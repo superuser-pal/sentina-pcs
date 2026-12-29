@@ -27,19 +27,19 @@ Ultimate Brain uses two templates, and you meet both here: the **Notion template
 
 ### 1. Install what you need
 
-Every grey box on this page is a line to paste into a terminal, then press Return (on Windows: Enter). You also need a Notion account and a free GitHub account. Ultimate Brain itself is free: you pay for your agent's plan, and any Notion plan works, Free included.
+Every grey box on this page is a line to paste into a terminal, then press Return (on Windows: Enter). You also need a Notion account and a free GitHub account. Ultimate Brain itself is free: you pay for your agent's plan, and any Notion plan works, Free included. Notion's Free plan has a limit: a one-person workspace made since 23 November 2026 can create [5,000 blocks in its lifetime](https://developers.notion.com/reference/workspace-block-limits), and what your brain publishes there counts ([what that means](docs/setup.md#the-free-plans-limit)).
 
 You need: **Node 22.6 or later**, **Git**, **the GitHub CLI (`gh`)**, **Python with MarkItDown** (it turns PDFs, Word files and slides into exact text), **Claude Code or Codex**, and **Notion**, on any plan.
 
-**What works on your Notion plan** (checked 2026-11-20 against Notion's [AI Meeting Notes](https://www.notion.com/help/ai-meeting-notes), [Notion AI](https://www.notion.com/help/notion-ai-faqs), [Custom Agents](https://www.notion.com/help/custom-agents) and [Notion credits](https://www.notion.com/help/buy-and-track-notion-credits-for-custom-agents) pages):
+**What works on your Notion plan** (from Notion's pages, each linked where it is used and read on 2026-12-27):
 
 | Your Notion | Meetings | Notion Brain Assistant and its buttons |
 |---|---|---|
-| Business or Enterprise, with Notion credits | Notion AI meeting notes and the minutes prompt, or any other tool | Yes |
-| Business or Enterprise, without credits | Notion AI meeting notes and the minutes prompt, or any other tool | No: ask Claude Code or Codex for the same skills |
-| Free or Plus | Any other tool, pasting, or transcript files: your agent writes the minutes | No: ask Claude Code or Codex for the same skills |
+| Business or Enterprise | [Notion Notetaker](https://www.notion.com/help/ai-meeting-notes) (Notion's new name for AI Meeting Notes) and the minutes prompt, or any other tool | Yes: an agent you own runs on the [Select credits](https://www.notion.com/help/how-ai-credits-work-for-custom-agents) included in your seat each month. When they run out, it pauses until they reset |
+| Notion Business bought in the phone app | The same, if your subscription [includes Notion AI](https://www.notion.com/help/ai-meeting-notes); or any other tool | Not known: it [includes monthly credits](https://www.notion.com/help/upgrade-or-downgrade-your-plan), but Notion's pages don't say whether you can make the agent |
+| Free (one person, in a workspace made since 23 November 2026: [5,000 blocks in its lifetime](https://developers.notion.com/reference/workspace-block-limits)) or Plus | Any other tool, pasting, or transcript files: your agent writes the minutes | No, the agent [needs Business or Enterprise](https://www.notion.com/help/custom-agents): ask Claude Code or Codex for the same skills |
 
-Notion Brain Assistant is a Custom Agent, and Custom Agents run on Notion credits, which only Business and Enterprise can buy. Meetings from another notetaker or pasted: [docs/meetings-from-other-tools.md](docs/meetings-from-other-tools.md).
+Notion Brain Assistant is a Custom Agent: you make it in Notion on a computer. It answers on a phone too, as seen on 2026-12-28 in one workspace; whether its buttons work there isn't known yet. [More on each plan](docs/setup.md#without-notion-ai). Meetings from another notetaker or pasted: [docs/meetings-from-other-tools.md](docs/meetings-from-other-tools.md).
 
 #### On a Mac
 
@@ -204,7 +204,7 @@ Your agent walks you through the rest, one step at a time: your settings, connec
 - **Your brain:** Markdown notes in a private Git repository, backed up to a private remote.
 - **Your Notion space,** connected: your Areas, Projects, the people you work with and a few key documents are already in it.
 - **Meetings that feed your brain:** Notion AI, another tool or your agent writes the minutes, you set the meeting Ready, and the next catch-up turns it into your tasks and notes.
-- **Notion Brain Assistant's skills:** in Notion, with its buttons, when you have Notion credits (ask it "Run Today"); otherwise ask your agent for the same skills ("what's due today").
+- **Notion Brain Assistant's skills:** in Notion, with its buttons, on Notion's Business or Enterprise plan (ask it "Run Today"); otherwise ask your agent for the same skills ("what's due today").
 - **A first check that passed:** tasks that are really yours, a report on your main project, notes in the right place, and an answer that cites its source.
 - **A schedule, if you keep it:** on a Mac or on Windows, your computer starts Claude Code for the weekly review every Monday at 08:00 and a catch-up every day at 07:30, or at the times you choose. A scheduled run in Codex isn't ready yet: use Claude Code for the schedule, even if you work in Codex. From 0.22.0 a scheduled run in Codex reads Notion with your saved Notion token, and without one it doesn't run and says why. The weekly review is a row in your Notion Inbox: tick what you agree with, set it Ready, and the next catch-up does it, asking you first about a changed fact if others can edit your space or you haven't said.
 

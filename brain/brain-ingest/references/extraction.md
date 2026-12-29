@@ -11,7 +11,7 @@ How to read one meeting's minutes and decide what becomes a note, what becomes a
 
 ## What an Area tracks (decision 0061)
 
-An area note may hold a `track` list: 1 to 8 short lowercase phrases naming the kinds of thing worth extracting in that Area (`[budget, deadlines, scope changes, risks]`), set in setup's seeding preview or when the user asks ("in Clients, also track renewals"). Absent, the generic rules below apply alone.
+An area note may hold a `track` list: 1 to 8 short lowercase phrases naming the kinds of thing worth extracting in that Area (`[budget, deadlines, scope changes, risks]`), set in the map of setup or when the user asks ("in Clients, also track renewals"). Absent, the generic rules below apply alone.
 
 - **Which list:** the `track` of the Area the input is placed in: its project's `area`, or the Area the user or the row named. An input placed in several Areas uses each one's list for the items about it. A Domain or project has no list of its own.
 - **How it is used:** when you choose what to extract within the budget ("Earn every note", below), favour the items that match a tracked kind: when the budget forces a choice, a tracked kind goes first, and a fact of a tracked kind (a budget, a deadline) is kept as a fact on its subject rather than left in the body. The generic kinds still apply; the list adds weight, it never removes one.
@@ -70,7 +70,7 @@ Minutes follow the table above. For other sources (references/sources.md) there 
 
 What the brain learned from an input, an idea, a method or a definition, is a **learned Document**: a `reference` note with `origin: learned` (there is no `concept` type since 0.9.1; `note new` refuses it).
 - `title`: the idea's name ("Blue-green deploys"); `frontmatter`: `origin: learned`, `summary` (one line: what it is), `sources: [<the input's source or meeting id>]`, and `area`, `projects` or `tags` from what it is about;
-- body: the explanation in your own words, short, every figure and name as stated; `^[inferred]` on what the input implies but doesn't say;
+- body: the explanation in your own words, short, every name as stated and every figure with its stated value; `^[inferred]` on what the input implies but doesn't say;
 - it is a draft like any new note: it goes in its part's `review_notes`. It is written whether or not the Documents module is on: with it off, it stays in Git and in `brain query`, unpublished;
 - one per idea: an idea the brain already has a learned Document for (search `brain query --candidates "<the idea>" --types reference`, and read the candidate with `brain query --read`) gets an `add_to_note` (or `update_body`) on it, never a second one;
 - never for something the user asked to keep (that is `whole` below, or a checked row), nor for a decision, a question or a fact.
@@ -167,8 +167,8 @@ Fact keys are lowercase `snake_case` and stable: `launch_date`, `budget`, `deadl
 ## Subject boundary and verbatim (AGENTS.md rule 4)
 
 - Every claim stays on the note of the thing it is about. Carlos's new role goes on Carlos, not on the project. A client's budget goes on the project, not on the client contact.
-- **Find it, then write it** (decision 0140 §2): before you write a number, a date or a quote, find it in the source, and write it as the source does. A value you worked out (a sum, a difference, a share) carries `^[inferred]`.
-- Copy names, numbers, dates and quotes exactly as written. "February 2027" stays "February 2027" in prose; in `facts`, convert only to the schema's form (`2027-02`) and keep the prose verbatim.
+- **Find it, then write it** (decision 0140 §2): before you write a number, a date or a quote, find it in the source, and keep its value, and a quote's words, as the source has them. A value you worked out (a sum, a difference, a share) carries `^[inferred]`.
+- Copy names and quotes exactly as written, and keep the values of numbers and dates. The words with a value are in the note's language ([writing.md](../../brain-query/references/writing.md), "Its language"): "February 2027" is "febrero de 2027" in a Spanish note's prose, and stays "February 2027" inside a quote. Only in `facts`, convert it to the schema's form (`2027-02`).
 - Never merge two statements into one claim, and never extend a statement beyond what was said: each claim must trace to the words of its source. What you conclude from two statements is a separate sentence marked `^[inferred]`.
 
 ### A quote the CLI can't find in its passage

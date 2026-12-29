@@ -32,7 +32,7 @@ export class FolderUnread extends Error {
   }
 }
 
-type Line = Record<string, unknown>;
+export type Line = Record<string, unknown>;
 
 const FROM_SOURCE = import.meta.url.endsWith(".ts");
 const CHILD = fileURLToPath(new URL(FROM_SOURCE ? "./folder-child.ts" : "./folder-child.js", import.meta.url));
@@ -44,7 +44,7 @@ function whyOf(code: string): Unread {
   return GONE.has(code) ? "missing" : "unreadable";
 }
 
-async function ask(args: readonly string[], waitMs: number, env: NodeJS.ProcessEnv, lines: Line[] = []): Promise<Line[]> {
+export async function ask(args: readonly string[], waitMs: number, env: NodeJS.ProcessEnv, lines: Line[] = []): Promise<Line[]> {
   let failed: Unread | null = null;
   try {
     const { stdout } = await runBounded(process.execPath, [...(FROM_SOURCE ? ["--experimental-strip-types"] : []), CHILD, ...args], waitMs, { ...process.env, ...env }, (text) => {
@@ -89,6 +89,11 @@ export function protectedPlace(real: string, home: string, platform: string): Pr
   const under = (folder: string) => path === folder || path.startsWith(`${folder}/`);
   for (const [place, folder] of PROTECTED_IN_HOME) if (under(`${plain(home)}/${folder}`)) return place;
   return under(OTHER_DISKS) ? "other-disk" : null;
+}
+
+export async function protectedFolder(folder: string, home: string, env: NodeJS.ProcessEnv): Promise<ProtectedPlace | null> {
+  const [real, realHome] = await Promise.all([folder, home].map((path) => realpath(path).catch(() => path)));
+  return protectedPlace(real!, realHome!, rawPlatform(env)) ?? protectedPlace(real!, home, rawPlatform(env));
 }
 
 export async function dropFolderFacts(root: string, home: string, env: NodeJS.ProcessEnv): Promise<DropFolderFacts | null> {

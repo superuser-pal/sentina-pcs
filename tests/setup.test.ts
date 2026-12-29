@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { chmod, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
 import { brain, fixtureCopy, initCopy, testPackageRoot } from "./helpers.ts";
+import { installSecretScanHook, SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
 
 const EMPTY_GLOBAL = join(await mkdtemp(join(tmpdir(), "setup-gitconfig-")), "gitconfig");
 await writeFile(EMPTY_GLOBAL, "");
@@ -157,80 +158,141 @@ test("lint accepts an area's track list of 1 to 8 short lowercase phrases and re
   }
 });
 
-test("status on a fresh brain: no check passes, nothing recorded, template version unknown, next is the Git identity (cli.md §5.2)", async (context) => {
+test("status on a fresh brain: no check passes, nothing recorded, template version unknown, next is the install (cli/status.md §5.2)", async (context) => {
   const { home, target } = await freshBrain(context);
   const { data, human } = await status(target, home, true);
   assert.deepEqual(data.setup, {
-    checks: { git_identity: false, remote: false, databases: false, drop_folder: false, language: false, owner_person: false },
-    recorded: { "notion-mcp": null, "minutes-prompt": null, "brain-assistant": null, seeding: null, "first-value": null, schedule: null, "notion-token": null },
+    checks: { git_identity: false, key_scan: false, remote: false, databases: false, drop_folder: false, language: false, owner_person: false },
+    recorded: { "notion-mcp": null, "minutes-prompt": null, "brain-assistant": null, seeding: null, "first-value": null, schedule: null, "notion-token": null, map: null, "map-shown": null, backup: null, project: null, answer: null },
     first_value: null,
     template_version: null,
-    required: { done: 0, total: 9 },
-    next: "git_identity",
+    steps: [
+      { step: "ready", done: false, at: null, earlier: false, open: ["prerequisites", "git_identity", "key_scan"] },
+      { step: "map", done: false, at: null, earlier: false, open: ["map", "language", "owner_person"] },
+      { step: "notion", done: false, at: null, earlier: false, open: ["notion-mcp", "databases", "connect", "map-shown"] },
+      { step: "private-copy", done: false, at: null, earlier: false, open: ["remote", "backup"] },
+      { step: "project", done: false, at: null, earlier: false, open: ["drop_folder", "project"] },
+      { step: "answer", done: false, at: null, earlier: false, open: ["answer"] },
+    ],
+    required: { done: 0, total: 6 },
+    next: "ready",
     finished: false,
+    loading: { held: true, why: "no-map" },
+    map: [],
+    brought: [],
     report: null,
     drop_folder: { proposed: "~/brain-dropbox/", exists: false, default_read_by: null, others: [] },
   });
-  assert.equal(human.split("\n")[0], `Setup: 0 of 9 done · next: set your Git identity · ${SET_UP}`);
+  assert.equal(human.split("\n")[0], `Setup: 0 of 6 done · next: finish the install · ${SET_UP}`);
   assert.equal(human.split("\n")[1], "Owner: Test Owner");
 });
 
-test("status counts each check and recorded step, and next walks setup's order (setup.md §2, §5)", async (context) => {
+test("a brain is ready only when the pre-commit hook Git uses for it runs the check for keys, in our hook or the user's own (setup.md §5, §19.2)", async (context) => {
   const { home, target } = await freshBrain(context);
-  const expectNext = async (next: string | null, done: number, what: string | null) => {
+  const scanned = async (folder = target) => (await status(folder, home)).data.setup.checks.key_scan;
+  assert.equal(await scanned(), false, "not in Git");
+  await git(target, ["init", "-q"]);
+  assert.equal(await scanned(), false, "no hook, as in a copy or a clone");
+  const hook = join(target, ".git", "hooks", "pre-commit");
+  await mkdir(join(target, ".git", "hooks"), { recursive: true });
+  await writeFile(hook, "#!/bin/sh\nnpm test\n", { mode: 0o755 });
+  assert.equal(await scanned(), false, "the user's own hook, without the line");
+  await writeFile(hook, '#!/bin/sh\nnpm test\n# brain secrets scan --brain "." || exit 1\n');
+  assert.equal(await scanned(), false, "the line is there, commented out");
+  await writeFile(hook, SECRET_SCAN_HOOK.replace("  brain secrets scan", "  # brain secrets scan"));
+  assert.equal(await scanned(), false, "our hook, whose message names the scan, with its call commented out");
+  await writeFile(hook, SECRET_SCAN_HOOK);
+  assert.equal(await scanned(), true, "our hook");
+  await writeFile(hook, '#!/bin/sh\nnpm test\nbrain secrets scan --brain "." || exit 1\n');
+  assert.equal(await scanned(), true, "the user's own hook, with the line");
+  if (process.platform !== "win32") {
+    await chmod(hook, 0o644);
+    assert.equal(await scanned(), false, "Git doesn't run a hook that can't be executed");
+    await chmod(hook, 0o755);
+  }
+  await mkdir(join(home, "hooks"));
+  await git(target, ["config", "core.hooksPath", join(home, "hooks")]);
+  assert.equal(await scanned(), false, "Git reads its hooks from another folder");
+  await cp(hook, join(home, "hooks", "pre-commit"));
+  assert.equal(await scanned(), true);
+
+  const outer = join(home, "outer");
+  await mkdir(outer);
+  await git(outer, ["init", "-q"]);
+  const inside = join(outer, "brain");
+  await cp(target, inside, { recursive: true, filter: (path) => !path.endsWith(".git") });
+  assert.equal(await scanned(inside), false);
+  await mkdir(join(outer, ".git", "hooks"), { recursive: true });
+  await cp(hook, join(outer, ".git", "hooks", "pre-commit"));
+  assert.equal(await scanned(inside), true, "a brain inside a larger repository uses that one's hook");
+});
+
+test("next walks setup's six steps in order, a step is done only with all its parts, and setup ends with the answer (setup.md §19.1)", async (context) => {
+  const { home, target } = await freshBrain(context);
+  const expectNext = async (next: string | null, done: number, open: string[], what: string | null) => {
     const { data, human } = await status(target, home, true);
     assert.equal(data.setup.next, next);
-    assert.deepEqual(data.setup.required, { done, total: 9 });
-    assert.equal(human.split("\n")[0], `Setup: ${done} of 9 done · ${what === null ? "" : `next: ${what} · `}${SET_UP}`);
+    assert.deepEqual(data.setup.required, { done, total: 6 });
+    assert.deepEqual(data.setup.steps.find((step: { step: string }) => step.step === next)?.open ?? [], open);
+    assert.equal(human.split("\n")[0], `Setup: ${done} of 6 done · ${what === null ? "" : `next: ${what} · `}${SET_UP}`);
     return data.setup;
   };
 
   await git(target, ["init", "-q"]);
   await git(target, ["config", "user.name", "Test Owner"]);
-  await expectNext("git_identity", 0, "set your Git identity");
+  await expectNext("ready", 0, ["prerequisites", "git_identity", "key_scan"], "finish the install");
   await git(target, ["config", "user.email", "owner@example.test"]);
-  await expectNext("remote", 1, "add a private remote");
-  await git(target, ["remote", "add", "origin", "git@example.test:owner/brain.git"]);
-  await expectNext("drop_folder", 2, "create the drop folder");
-  await appendRules(target, "Drop folder: `~/Drop/brain`");
-  await expectNext("drop_folder", 2, "create the drop folder");
-  await mkdir(join(home, "Drop", "brain"), { recursive: true });
-  await expectNext("language", 3, "say the language of your notes");
+  await expectNext("ready", 0, ["prerequisites", "key_scan"], "finish the install");
+  await logSetup(target, "2026-12-10T09:05:00Z", ["step=prerequisites", "result=done"]);
+  await expectNext("ready", 0, ["key_scan"], "finish the install");
+  await installSecretScanHook(target, false);
+  await expectNext("map", 1, ["map", "language", "owner_person"], "agree your map");
   await appendRules(target, "Language: English");
-  await expectNext("notion-mcp", 4, "connect your agent to Notion");
-  await logSetup(target, "2026-12-10T09:10:00Z", ["step=notion-mcp", "result=done"]);
-  await expectNext("databases", 5, "connect Notion");
-  await connectDatabases(target);
-  await expectNext("minutes-prompt", 6, "paste the minutes prompt");
-  await logSetup(target, "2026-12-10T09:20:00Z", ["step=minutes-prompt", "result=done"]);
-  await expectNext("brain-assistant", 7, "set up Notion Brain Assistant");
-  await logSetup(target, "2026-12-10T09:30:00Z", ["step=brain-assistant", "result=done"]);
-  await expectNext("owner_person", 8, "set your identities");
   await addOwnerPerson(target);
-  await expectNext("seeding", 9, "seed your work");
-  await logSetup(target, "2026-12-10T09:40:00Z", ["step=seeding", "result=done", "notes=12", "documents=3"]);
-  await expectNext("first-value", 9, "check first value");
-  await logSetup(target, "2026-12-10T09:50:00Z", ["step=first-value", "result=done", "tasks=pass", "report=pass", "organised=pass", "answer=pass"]);
-  await expectNext("schedule", 9, "choose the schedule");
-  await logSetup(target, "2026-12-10T09:55:00Z", ["step=schedule", "result=declined"]);
-  const setup = await expectNext(null, 9, null);
+  await expectNext("map", 1, ["map"], "agree your map");
+  await logSetup(target, "2026-12-10T09:10:00Z", ["step=map", "result=done", "from=told", "areas=2", "projects=1", "domains=0"]);
+  await expectNext("notion", 2, ["notion-mcp", "databases", "connect", "map-shown"], "see your map in Notion");
+  await logSetup(target, "2026-12-10T09:20:00Z", ["step=notion-mcp", "result=done"]);
+  await connectDatabases(target);
+  await logSetup(target, "2026-12-10T09:21:00Z", ["step=connect", "result=done", "examples=15"]);
+  await expectNext("notion", 2, ["map-shown"], "see your map in Notion");
+  await logSetup(target, "2026-12-10T09:25:00Z", ["step=map-shown", "result=done"]);
+  await expectNext("private-copy", 3, ["remote", "backup"], "keep a private copy");
+  await git(target, ["remote", "add", "origin", "git@example.test:owner/brain.git"]);
+  await expectNext("private-copy", 3, ["backup"], "keep a private copy");
+  await logSetup(target, "2026-12-10T09:30:00Z", ["step=backup", "result=done"]);
+  await expectNext("project", 4, ["drop_folder", "project"], "choose one project");
+  await appendRules(target, "Drop folder: `~/Drop/brain`");
+  await expectNext("project", 4, ["drop_folder", "project"], "choose one project");
+  await mkdir(join(home, "Drop", "brain"), { recursive: true });
+  await expectNext("project", 4, ["project"], "choose one project");
+  await logSetup(target, "2026-12-10T09:45:00Z", ["step=project", "result=done", "taken=2", "left_out=4", "unsure=1"]);
+  await expectNext("answer", 5, ["answer"], "use an answer");
+  await logSetup(target, "2026-12-10T09:50:00Z", ["step=answer", "result=failed", "reason=answer-not-used", "cited=pass"]);
+  await expectNext("answer", 5, ["answer"], "use an answer");
+  await logSetup(target, "2026-12-10T09:55:00Z", ["step=answer", "result=done", "cited=pass", "used=draft"]);
+  const setup = await expectNext(null, 6, [], null);
+  assert.deepEqual(setup.steps.map(({ step, at, earlier }: { step: string; at: string; earlier: boolean }) => [step, at, earlier]), [
+    ["ready", "2026-12-10T09:05:00Z", false], ["map", "2026-12-10T09:10:00Z", false], ["notion", "2026-12-10T09:25:00Z", false],
+    ["private-copy", "2026-12-10T09:30:00Z", false], ["project", "2026-12-10T09:45:00Z", false], ["answer", "2026-12-10T09:55:00Z", false],
+  ]);
   assert.deepEqual(setup.recorded, {
-    "notion-mcp": "2026-12-10T09:10:00Z", "minutes-prompt": "2026-12-10T09:20:00Z", "brain-assistant": "2026-12-10T09:30:00Z",
-    seeding: "2026-12-10T09:40:00Z", "first-value": "2026-12-10T09:50:00Z", schedule: "2026-12-10T09:55:00Z", "notion-token": null,
+    "notion-mcp": "2026-12-10T09:20:00Z", "minutes-prompt": null, "brain-assistant": null, seeding: null, "first-value": null, schedule: null, "notion-token": null,
+    map: "2026-12-10T09:10:00Z", "map-shown": "2026-12-10T09:25:00Z", backup: "2026-12-10T09:30:00Z", project: "2026-12-10T09:45:00Z", answer: "2026-12-10T09:55:00Z",
   });
-  assert.equal(setup.finished, false);
+  assert.equal(setup.finished, false, "the skill writes the finished line, status never supposes it");
 
   await logSetup(target, "2026-12-10T10:00:00Z", ["step=finished", "result=done"]);
   const done = await status(target, home, true);
   assert.equal(done.data.setup.finished, true);
-  assert.equal(done.data.setup.report, null, "a finished line from before 0.23.0 has no answer to the report's offer");
+  assert.equal(done.data.setup.report, null, "a finished line has no answer to the report's offer until the user gave one");
   await logSetup(target, "2026-12-10T10:05:00Z", ["step=finished", "result=done", "report=declined"]);
-  assert.equal((await status(target, home, true)).data.setup.report, "declined", "setup.md §3 step 5: not offered again");
+  assert.equal((await status(target, home, true)).data.setup.report, "declined", "setup.md §19.7: not offered again");
   await logSetup(target, "2026-12-10T10:10:00Z", ["step=finished", "result=done", "report=sent"]);
   assert.equal((await status(target, home, true)).data.setup.report, "sent");
   await logSetup(target, "2026-12-10T10:15:00Z", ["step=finished", "result=done", "report=maybe"]);
   assert.equal((await status(target, home, true)).data.setup.report, null, "only sent and declined are answers");
-  assert.deepEqual([done.data.setup.next, done.data.setup.required], [null, { done: 9, total: 9 }]);
+  assert.deepEqual([done.data.setup.next, done.data.setup.required], [null, { done: 6, total: 6 }]);
   assert.doesNotMatch(done.human, /^Setup:/m);
   assert.equal(done.data.backup.worst, "backup-none", "its origin was never pushed to, and setup's line no longer speaks");
 });
@@ -240,16 +302,17 @@ async function brainAtFirstValue(context: TestContext): Promise<{ home: string; 
   await git(target, ["init", "-q"]);
   await git(target, ["config", "user.name", "Test Owner"]);
   await git(target, ["config", "user.email", "owner@example.test"]);
+  await installSecretScanHook(target, false);
   await git(target, ["remote", "add", "origin", "git@example.test:owner/brain.git"]);
   await mkdir(join(home, "drop"));
   await appendRules(target, `Drop folder: ${join(home, "drop")}\nLanguage: English`);
   await connectDatabases(target);
   await addOwnerPerson(target);
-  for (const [minute, step] of ["notion-mcp", "minutes-prompt", "brain-assistant", "seeding"].entries()) {
-    await logSetup(target, `2026-12-10T09:0${minute}:00Z`, [`step=${step}`, "result=done"]);
+  for (const [minute, step] of ["prerequisites", "notion-mcp", "connect", "minutes-prompt", "brain-assistant", "seeding", "backup"].entries()) {
+    await logSetup(target, `2026-12-10T09:0${minute}:00Z`, [`step=${step}`, "result=done", ...(step === "seeding" ? ["notes=9", "documents=3"] : [])]);
   }
   const { data } = await status(target, home);
-  assert.deepEqual([data.setup.next, data.setup.required], ["first-value", { done: 9, total: 9 }]);
+  assert.deepEqual([data.setup.next, data.setup.required], ["answer", { done: 5, total: 6 }]);
   return { home, target };
 }
 
@@ -258,9 +321,9 @@ test("first value is recorded only by a passing line: a result=done line with a 
   const expectUnresolved = async (firstValue: unknown) => {
     const { data, human } = await status(target, home, true);
     assert.equal(data.setup.recorded["first-value"], null);
-    assert.equal(data.setup.next, "first-value");
+    assert.equal(data.setup.next, "answer");
     assert.deepEqual(data.setup.first_value, firstValue);
-    assert.equal(human.split("\n")[0], `Setup: 9 of 9 done · next: check first value · ${SET_UP}`);
+    assert.equal(human.split("\n")[0], `Setup: 5 of 6 done · next: use an answer · ${SET_UP}`);
   };
 
   await logSetup(target, "2026-12-10T10:00:00Z", ["step=first-value", "result=done", "tasks=pass", "report=pass", "organised=fail", "answer=pass"]);
@@ -279,28 +342,28 @@ test("first value is recorded only by a passing line: a result=done line with a 
   await logSetup(target, "2026-12-10T10:30:00Z", ["step=first-value", "result=done", "tasks=pass", "report=pass", "organised=pass", "answer=pass"]);
   let { data, human } = await status(target, home, true);
   assert.equal(data.setup.recorded["first-value"], "2026-12-10T10:30:00Z");
-  assert.equal(data.setup.next, "schedule");
+  assert.equal(data.setup.next, null);
   assert.deepEqual(data.setup.first_value, { at: "2026-12-10T10:30:00Z", tasks: "pass", report: "pass", organised: "pass", answer: "pass" });
-  assert.equal(human.split("\n")[0], `Setup: 9 of 9 done · next: choose the schedule · ${SET_UP}`);
+  assert.equal(human.split("\n")[0], `Setup: 6 of 6 done · ${SET_UP}`);
 
   await logSetup(target, "2026-12-10T10:35:00Z", ["step=first-value", "result=failed", "reason=first-value-unresolved", "tasks=fail", "report=pass", "organised=pass", "answer=pass"]);
   ({ data } = await status(target, home));
-  assert.deepEqual([data.setup.recorded["first-value"], data.setup.next, data.setup.first_value.tasks], [null, "first-value", "fail"]);
+  assert.deepEqual([data.setup.recorded["first-value"], data.setup.next, data.setup.first_value.tasks], [null, "answer", "fail"]);
 });
 
 test("a tasks check skipped passes first value only while the Tasks module is off (setup.md §10)", async (context) => {
   const { home, target } = await brainAtFirstValue(context);
   await logSetup(target, "2026-12-10T10:00:00Z", ["step=first-value", "result=done", "tasks=skip", "report=pass", "organised=pass", "answer=pass"]);
   let { data } = await status(target, home);
-  assert.deepEqual([data.setup.recorded["first-value"], data.setup.next, data.setup.first_value.tasks], [null, "first-value", "skip"]);
+  assert.deepEqual([data.setup.recorded["first-value"], data.setup.next, data.setup.first_value.tasks], [null, "answer", "skip"]);
 
   await editConfig(target, (config) => { config.modules.tasks = false; });
   ({ data } = await status(target, home));
-  assert.deepEqual([data.setup.recorded["first-value"], data.setup.next, data.setup.first_value.tasks], ["2026-12-10T10:00:00Z", "schedule", "skip"]);
+  assert.deepEqual([data.setup.recorded["first-value"], data.setup.next, data.setup.first_value.tasks], ["2026-12-10T10:00:00Z", null, "skip"]);
 
   await editConfig(target, (config) => { config.modules.tasks = true; });
   ({ data } = await status(target, home));
-  assert.deepEqual([data.setup.recorded["first-value"], data.setup.next], [null, "first-value"]);
+  assert.deepEqual([data.setup.recorded["first-value"], data.setup.next], [null, "answer"]);
 });
 
 test("status reads a step's latest setup line across month files: a later failure undoes an earlier done (setup.md §4.1)", async (context) => {
@@ -312,68 +375,28 @@ test("status reads a step's latest setup line across month files: a later failur
   const { data } = await status(target, home);
   assert.equal(data.setup.recorded["notion-mcp"], null);
   assert.equal(data.setup.recorded["minutes-prompt"], "2026-11-30T23:10:00Z");
-  assert.deepEqual(data.setup.required, { done: 1, total: 9 });
+  assert.deepEqual(data.setup.steps.find((step: { step: string }) => step.step === "notion").open, ["notion-mcp", "databases", "connect", "map-shown"]);
   await logSetup(target, "2026-12-02T08:00:00Z", ["step=notion-mcp", "result=done"]);
   assert.equal((await status(target, home)).data.setup.recorded["notion-mcp"], "2026-12-02T08:00:00Z");
 });
 
-test("without Notion AI, status counts 7 required items and leaves the minutes prompt and Brain Assistant out (setup.md §13)", async (context) => {
+test("the credits and meetings answers leave the count: whatever the prerequisites line says, six steps, and never the minutes prompt or the assistant (0163 §10)", async (context) => {
   const { home, target } = await freshBrain(context);
   await git(target, ["init", "-q"]);
   await git(target, ["config", "user.name", "Test Owner"]);
   await git(target, ["config", "user.email", "owner@example.test"]);
-  await git(target, ["remote", "add", "origin", "git@example.test:owner/brain.git"]);
-  await mkdir(join(home, "drop"));
-  await appendRules(target, `Drop folder: ${join(home, "drop")}\nLanguage: English`);
-  await connectDatabases(target);
-  await logSetup(target, "2026-12-10T09:00:00Z", ["step=prerequisites", "result=done", "notion_ai=no", "custom_agents=no"]);
-  await logSetup(target, "2026-12-10T09:01:00Z", ["step=prerequisites", "result=done", "notion_ai=yes", "custom_agents=no"]);
-  await logSetup(target, "2026-12-10T09:10:00Z", ["step=notion-mcp", "result=done"]);
-  let { data, human } = await status(target, home);
-  assert.deepEqual(data.setup.required, { done: 6, total: 9 });
-  assert.equal(data.setup.next, "minutes-prompt");
-
-  await logSetup(target, "2026-12-10T09:11:00Z", ["step=prerequisites", "result=done", "notion_ai=no", "custom_agents=no"]);
-  await logSetup(target, "2026-12-10T09:20:00Z", ["step=brain-assistant", "result=done"]);
-  ({ data, human } = await status(target, home, true));
-  assert.deepEqual(data.setup.required, { done: 6, total: 7 });
-  assert.equal(data.setup.next, "owner_person");
-  assert.equal(human.split("\n")[0], `Setup: 6 of 7 done · next: set your identities · ${SET_UP}`);
-  await addOwnerPerson(target);
-  ({ data } = await status(target, home));
-  assert.deepEqual(data.setup.required, { done: 7, total: 7 });
-  assert.equal(data.setup.next, "seeding");
-});
-
-test("from 0.17.0 the credits and meetings answers decide steps 4a and 4b: 7, 8 or 9 required items (setup.md §13, CC-327)", async (context) => {
-  const { home, target } = await freshBrain(context);
-  await git(target, ["init", "-q"]);
-  await git(target, ["config", "user.name", "Test Owner"]);
-  await git(target, ["config", "user.email", "owner@example.test"]);
-  await git(target, ["remote", "add", "origin", "git@example.test:owner/brain.git"]);
-  await mkdir(join(home, "drop"));
-  await appendRules(target, `Drop folder: ${join(home, "drop")}\nLanguage: English`);
-  await connectDatabases(target);
-  await logSetup(target, "2026-12-10T09:10:00Z", ["step=notion-mcp", "result=done"]);
-  const expect = async (now: string, answers: string[], total: number, next: string, line: string) => {
-    await logSetup(target, now, ["step=prerequisites", "result=done", ...answers]);
-    const { data, human } = await status(target, home, true);
-    assert.deepEqual(data.setup.required, { done: 6, total }, answers.join(" "));
-    assert.equal(data.setup.next, next, answers.join(" "));
-    assert.equal(human.split("\n")[0], `Setup: 6 of ${total} done · next: ${line} · ${SET_UP}`);
-  };
-  await expect("2026-12-10T09:11:00Z", ["credits=no", "meetings=tool,paste"], 7, "owner_person", "set your identities");
-  await expect("2026-12-10T09:12:00Z", ["credits=no", "meetings=notion-ai,files"], 8, "minutes-prompt", "paste the minutes prompt");
-  await expect("2026-12-10T09:13:00Z", ["credits=yes", "meetings=paste"], 8, "brain-assistant", "set up Notion Brain Assistant");
-  await expect("2026-12-10T09:14:00Z", ["credits=yes", "meetings=notion-ai"], 9, "minutes-prompt", "paste the minutes prompt");
-  await logSetup(target, "2026-12-10T09:20:00Z", ["step=brain-assistant", "result=done"]);
-  assert.deepEqual((await status(target, home)).data.setup.required, { done: 7, total: 9 });
-  await logSetup(target, "2026-12-10T09:21:00Z", ["step=prerequisites", "result=done", "credits=no", "meetings=paste"]);
-  const { data } = await status(target, home);
-  assert.deepEqual(data.setup.required, { done: 6, total: 7 });
-  assert.equal(data.setup.recorded["brain-assistant"], "2026-12-10T09:20:00Z");
-  await logSetup(target, "2026-12-10T09:22:00Z", ["step=prerequisites", "result=done", "notion_ai=yes", "custom_agents=no"]);
-  assert.deepEqual((await status(target, home)).data.setup.required, { done: 7, total: 9 });
+  await installSecretScanHook(target, false);
+  const lines = [
+    ["notion_ai=yes", "custom_agents=yes"], ["notion_ai=no", "custom_agents=no"], ["credits=yes", "meetings=notion-ai"], ["credits=yes", "meetings=paste"],
+    ["credits=no", "meetings=notion-ai,files"], ["credits=no", "meetings=tool,paste"], [],
+  ];
+  for (const [minute, answers] of lines.entries()) {
+    await logSetup(target, `2026-12-10T09:1${minute}:00Z`, ["step=prerequisites", "result=done", ...answers]);
+    const { setup } = (await status(target, home)).data;
+    assert.deepEqual([setup.required, setup.next], [{ done: 1, total: 6 }, "map"], answers.join(" "));
+    assert.equal(setup.steps[0].earlier, answers.length > 0, "only a line with those answers is an earlier version's");
+    assert.doesNotMatch(JSON.stringify(setup.steps), /minutes-prompt|brain-assistant/);
+  }
 });
 
 test("the drop folder and language are read only after the rules block's end and outside HTML comments; the first Drop folder line counts (setup.md §5)", async (context) => {
@@ -538,7 +561,7 @@ test("a brain connected before 0.14.0, with no setup line, is finished: no setup
   await logSetup(target, "2026-12-10T09:00:00Z", ["step=started", "result=done"]);
   const started = await status(target, tmpdir(), true);
   assert.equal(started.data.setup.finished, false);
-  assert.match(started.human.split("\n")[0]!, /^Setup: \d of 9 done · next: /);
+  assert.match(started.human.split("\n")[0]!, /^Setup: \d of 6 done · next: /);
 });
 
 async function productWithMigrations(context: TestContext): Promise<string> {

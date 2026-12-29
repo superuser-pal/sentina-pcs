@@ -1,0 +1,47 @@
+# The move between two npm packages, tried
+
+CC-619's trial for [spec/product-name.md](../../spec/product-name.md). What was found: [RESULTS.md](RESULTS.md). Every place the old name is in: [INVENTORY.md](INVENTORY.md).
+
+## Run it
+
+```
+npm ci
+npm run build
+node eval/rename-0.25/move.mjs --out eval/rename-0.25/runs/<system>-npm-<version>.md
+```
+
+It takes about a minute. It needs the network once, for the packages the product depends on. `--npm <npm-cli.js>` uses another version of npm, and `--keep` leaves the temporary folder.
+
+The two packages are made from this checkout: `ultimate-brain`, and `renamed-brain-trial` for the new one, whatever its name will be. A registry on this computer gives them to npm. Nothing is published. The npm folder, the home folder, the brain, its remote and the folder for scheduled jobs are all in a temporary folder. No job is loaded, and the real settings, tokens, npm folder and Claude Desktop aren't touched.
+
+## Windows
+
+Not run. CC-620 tries the move on Windows in CI instead, before it merges. To run this script there: on a Windows computer with Git and Node 22.6 or later, in Windows PowerShell 5.1, one line at a time:
+
+```
+git clone https://github.com/superuser-pal/ultimate-brain
+cd ultimate-brain
+npm ci
+npm run build
+node eval/rename-0.25/move.mjs --out eval/rename-0.25/runs/win32-npm-11.md
+```
+
+It is the same script, and until it runs there, a part of it that is only for Windows can still be wrong. It uses `brain.cmd` and writes no task into the Task Scheduler. Look at these in its output:
+
+1. Group 1: npm refuses with `EEXIST`, or replaces the three files of the command (`brain`, `brain.cmd`, `brain.ps1`).
+2. Group 3: whether the `brain` command is lost, as on macOS.
+3. The kills: whether a half-written `brain.cmd` is left, and whether the same command repairs it.
+4. A locked file: npm can't replace a program that is running. Close Claude Desktop and any `brain` command first; then try once with one open, by hand.
+
+## The extension, by hand
+
+The author's check before CC-620 merges (U-66). On a computer or a user account that isn't the author's own, with a made-up brain. Do it on macOS and on Windows. Write down the version of Claude Desktop.
+
+1. **Make three files.** Run `move.mjs --keep`: the first is the old extension and the second has the new package's name. For the third, build with `name` fixed as `ultimate-brain` and another `display_name` and version (what CC-620 will ship).
+2. **Install the old one:** Settings → Extensions, or open the file. Choose the brain's folder, turn it on, and set one tool to "Always allow".
+3. **Install the third.** Expected: one extension, with the new name; the folder is kept, it is on, and the tool's permission is kept. Ask a question that uses the brain.
+4. **Install the second.** Expected: two extensions; the new one asks for the folder and is off.
+5. **Look in the app's data folder,** `Claude Extensions` and `Claude Extensions Settings`: one folder and one settings file for each extension.
+6. **Remove both,** and look whether anything is left.
+
+If step 3 doesn't keep the folder, `docs/setup.md` needs the steps for choosing it again, and spec/product-name.md §7 changes.

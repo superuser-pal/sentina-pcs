@@ -5,23 +5,25 @@ import { agentsFor } from "./verdict.mjs";
 
 export const CORE = JSON.parse(readFileSync(new URL("../core.json", import.meta.url), "utf8"));
 const AGENTS = ["claude", "codex"];
+export const NO_AGENT = "none";
 const MINUTE = 60_000;
 export const nameOf = ({ scenario, agent }) => `${scenario}/${agent}`;
 
 const measured = ({ scenario, agent }) => CORE.sessions.find((s) => s.scenario === scenario && s.agent === agent)?.minutes;
 export const minutesOf = (session) => measured(session) ?? CORE.unmeasured_minutes;
 
-export function expectedTime(sessions) {
-  const minutes = CORE.setup_minutes + CORE.last_reset_minutes + sessions.reduce((sum, s) => sum + minutesOf(s), 0);
-  return { minutes, unmeasured: sessions.filter((s) => measured(s) === undefined).map(nameOf) };
+export function expectedTime(sessions, { setupCopy = false } = {}) {
+  const copy = setupCopy ? CORE.setup_copy_minutes : 0;
+  const minutes = CORE.setup_minutes + CORE.last_reset_minutes + copy + sessions.reduce((sum, s) => sum + minutesOf(s), 0);
+  return { minutes, copy, unmeasured: sessions.filter((s) => measured(s) === undefined).map(nameOf) };
 }
 
-export function wholeTime() {
+export function wholeTime(options) {
   const beside = CORE.beside.reduce((sum, { minutes }) => sum + minutes, 0);
-  return { minutes: expectedTime(CORE.sessions).minutes + beside, beside, what: CORE.beside.map(({ what }) => what).join(", ") };
+  return { minutes: expectedTime(CORE.sessions, options).minutes + beside, beside, what: CORE.beside.map(({ what }) => what).join(", ") };
 }
 
-export const expectedText = ({ minutes, unmeasured }) => `about ${minutes} minutes${unmeasured.length ? `, counting ${CORE.unmeasured_minutes} for each session never measured (${unmeasured.join(", ")})` : ""}`;
+export const expectedText = ({ minutes, copy, unmeasured }) => `about ${minutes} minutes${copy ? `, ${copy} of them for setup-copy` : ""}${unmeasured.length ? `, counting ${CORE.unmeasured_minutes} for each session never measured (${unmeasured.join(", ")})` : ""}`;
 
 export function sessionsIn(text, all = scenarios()) {
   const names = String(text ?? "").split(",").map((name) => name.trim()).filter(Boolean);
@@ -29,7 +31,8 @@ export function sessionsIn(text, all = scenarios()) {
   const sessions = names.map((name) => {
     const [id, agent, ...more] = name.split("/");
     const scenario = all.find((s) => s.id === id);
-    if (more.length || !scenario || scenario.run === "none" || !AGENTS.includes(agent) || !agentsFor(scenario, [agent]).length) throw new Error(`no such session: ${name}`);
+    const runs = scenario?.run === "none" ? agent === NO_AGENT && !scenario.setupCopy : AGENTS.includes(agent) && Boolean(scenario && agentsFor(scenario, [agent]).length);
+    if (more.length || !runs) throw new Error(`no such session: ${name}`);
     return { scenario: id, agent };
   });
   const twice = names.filter((name, at) => names.indexOf(name) !== at);
