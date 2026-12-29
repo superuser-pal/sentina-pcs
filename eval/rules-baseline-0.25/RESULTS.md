@@ -59,6 +59,7 @@ On the candidate, or on a package with the same files (CC-754's row in [TASKS.md
 - **A scenario that passed here and fails there** is fixed before the release.
 - **One that failed here and fails there** is recorded with its cause again. None of the four was aimed at by CC-756.
 - **The made-up brain stays as it was,** without an owner, so that `r-where-keep` compares.
+- **It starts as the first one did,** with setup not finished in the nine scenarios that load the block. Any run after CC-760 starts them with setup finished, so its verdicts don't compare one to one with these two ([README.md](README.md#run-it)).
 - **The judge differs in one point,** `--help` above. It can only remove a false failure of `r-write-path`.
 - **An agent's version or model that changed** is named beside its verdicts.
 

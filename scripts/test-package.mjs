@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
-import { checkMove } from "./package-move.mjs";
+import { checkMove, MOVES } from "./package-move.mjs";
 import { checkSetupPath } from "./package-setup-path.mjs";
 import { checkUpgradeGit } from "./package-upgrade-git.mjs";
 import { NAMES, packageOf } from "./product-name.mjs";
@@ -145,7 +145,10 @@ try {
   assert.match(await readFile(join(temp, "factory", "TASKS.md"), "utf8"), /^### FT-1 · Deliver the first change · `todo`$/m);
   for (const line of await checkUpgradeGit(installed, join(temp, "upgrade-git"))) process.stdout.write(`${line}\n`);
   for (const line of await checkSetupPath(installed, join(temp, "setup-path"), packedVersion)) process.stdout.write(`${line}\n`);
-  if (published === undefined) for (const line of await checkMove(installed, join(temp, "move"))) process.stdout.write(`${line}\n`);
+  if (published === undefined) for (const move of MOVES) {
+    process.stdout.write(`The move to ${move.version}, whatever version this checkout has:\n`);
+    for (const line of await checkMove(installed, join(temp, `move-${move.version}`), move)) process.stdout.write(`${line}\n`);
+  }
   process.stdout.write("Packed CLI initializes, pins, lints and upgrades a brain successfully.\n");
   process.stdout.write(`Checked ${published === undefined ? "this checkout's" : "the published"} ${name}@${packedVersion} on ${process.platform} (${packed.integrity}).\n`);
 } finally {

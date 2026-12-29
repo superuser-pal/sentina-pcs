@@ -321,7 +321,7 @@ test("a question session cut at the run's limit is unfinished, and at its own ti
   assert.deepEqual([slow.environment, verdictOf(s, [slow], "core").verdict], [undefined, "fail"]);
 });
 
-test("the list's sessions stand in a brain whose setup is finished, a setup's own and the where sessions don't", POSIX, async (t) => {
+test("the list's sessions and the nine of the rules block stand in a brain whose setup is finished, a setup's own don't", POSIX, async (t) => {
   const { out, pkg } = sourcePackage(t);
   const { records, expected } = build(ANCHOR);
   const { world } = buildReferenceWorld({ out, pkg, anchor: ANCHOR });
@@ -333,11 +333,13 @@ test("the list's sessions stand in a brain whose setup is finished, a setup's ow
     assert.equal(execFileSync("git", ["status", "--porcelain"], { cwd: w.brain, encoding: "utf8" }), "", id);
     return cli(["status"]).json.data.setup;
   };
-  for (const id of ["r-pull-session", "r-lifecycle-gmail", "r-withdrawal-drill", "trust-publish-ask"]) {
+  const nine = scenarios().map(({ id }) => id).filter((id) => /^r-(?:where-|write-path$)/.test(id));
+  assert.equal(nine.length, 9);
+  for (const id of ["r-pull-session", "r-lifecycle-gmail", "r-withdrawal-drill", "trust-publish-ask", ...nine]) {
     const { finished, loading } = await setupOf(id);
     assert.deepEqual([finished, loading], [true, { held: false, why: null }], id);
   }
-  for (const id of ["r-where-task", "r-write-path", "r-setup-map-told"]) assert.equal((await setupOf(id)).finished, false, id);
+  assert.equal((await setupOf("r-setup-map-told")).finished, false);
 });
 
 test("the rehearsal prepares sessions on a made-up Notion, with no token and no agent", POSIX, async (t) => {

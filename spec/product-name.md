@@ -138,7 +138,14 @@ Because of the `ETARGET` row, the lines are also where that person looks next: t
 3. **Leave the saved tokens as they are,** with their names and titles.
 4. **Change nothing the second time:** the move and `brain upgrade` given again leave the brain's files as they are.
 
-`scripts/package-move.mjs` tries all of §6 with packed files, from `ultimate-brain` 0.24.0 as npm has it. It is part of `npm run test:package`, which CI runs on Linux, macOS and Windows.
+`scripts/package-move.mjs` tries all of §6 with packed files, from `ultimate-brain` 0.24.0 as npm has it. It is part of `npm run test:package`, which CI runs on Linux, macOS and Windows. It runs twice, whatever version the checkout has:
+
+| The move to | A brain with 0.24.0's skills, before `brain upgrade` |
+|---|---|
+| 0.25.0-rc.1, a candidate | opens. The skills take programs below 0.25.0, and a candidate counts as lower than its version |
+| 0.25.0 | is refused with `SKILLS_INCOMPATIBLE` and the lines that go back |
+
+So `release.mjs`, which runs `test:package` before it sets the version, meets both before it publishes either.
 
 ## 7. The Claude Desktop extension
 
