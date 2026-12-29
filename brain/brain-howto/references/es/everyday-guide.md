@@ -136,7 +136,7 @@ La revisión semanal la escribe tu agente («revisión semanal», o todos los lu
 | Saber lo que cuestan las revisiones semanales programadas | **«¿Cuánto costaron mis revisiones semanales?»** Con una suscripción no es un cobro. |
 | Pausar el horario mientras no estás | **«Pausa mi horario hasta el lunes».** / **«Reanuda mi horario».** |
 | Resolver una ejecución que faltó | **«Ponte al día»** o **«Revisión semanal»** para hacerla ahora, o **«Sáltalo».** |
-| Ver debajo del prompt lo que te espera | **«Muestra mi cerebro en la línea de estado».** / **«Quítala».** |
+| Ver lo que te espera | No hace falta decir nada: si hay algo pendiente, la primera respuesta de una sesión en tu cerebro empieza con eso. Para verlo también debajo del prompt, en Claude Code: **«Muestra mi cerebro en la línea de estado».** Para quitar las dos cosas: **«Desactiva la línea de estado».** |
 | Llevar tu contexto a ChatGPT o Claude | **«Haz mi paquete de contexto para ChatGPT»** (o **«para Claude»**). Te dice qué archivo es y cómo subirlo. En ChatGPT, borra primero el archivo anterior. Si cambiaste a mano el paquete anterior, pregunta antes de reemplazarlo. |
 | Usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, también en el teléfono | **«Dame el texto para ChatGPT»** (o **«para Claude»**). Pegas un texto en la aplicación, una sola vez. Le pide que espere tu sí antes de cada cambio, y no puede obligarla. |
 | Saber si vale la pena pagar Notion AI | **«¿Me conviene pagar Notion AI?»** Qué hace, lo que cuesta hoy y la forma gratuita. Tú decides. |

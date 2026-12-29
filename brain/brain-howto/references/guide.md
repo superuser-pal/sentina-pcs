@@ -1004,7 +1004,9 @@ If you own your Notion workspace, the brain's own program can read your Notion d
 
 Your agent opens a session with what needs you, at most three lines, most urgent first. "Show my brain's warnings" lists the rest. Say **"I know"** and a warning stays quiet until the thing it names changes. A failed backup, a missed run and a sign-in that stopped working can't be silenced that way: fix it, or "skip it" for a missed run.
 
-**The status line** shows the same at a glance, such as `Brain: weekly missed · 3 decisions waiting`. Say "show my brain in the status line"; "remove it" takes it away. In Claude Code it is under the prompt, only in your brain folder, and stays blank until you accept Claude Code's question about trusting the folder. In Codex it is the first line of the session. With nothing waiting, there is no line.
+**The first reply of a session** in your brain folder opens with what is waiting for you, in one line, such as `Brain: weekly missed · 3 decisions waiting`. It does so in Claude Code and in Codex, and you don't have to turn it on. With nothing waiting, or before setup is finished, there is no line. When you ask for a catch-up or a weekly review, they say it in their own words. To stop it, say "turn off the status line".
+
+**The status line** keeps the same line under the prompt, in Claude Code only. Say "show my brain in the status line". It shows only in your brain folder, and stays blank until you accept Claude Code's question about trusting the folder. "Remove it" takes it away, and the line in the first reply with it. To have both back, say "show my brain in the status line" again.
 
 **Is my brain backed up?** `brain status` and your agent say so when it isn't:
 
@@ -1148,7 +1150,8 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Use your brain in Notion from the Claude or ChatGPT app, also on your phone | "give me the text for ChatGPT", "give me the text for Claude" |
 | Know whether Notion AI is worth paying for | "should I pay for Notion AI?" |
 | See what your context pack and Claude Desktop start from | "show my key context" |
-| See what waits for you under the prompt | "show my brain in the status line"; "remove it" |
+| See what waits for you under the prompt, in Claude Code | "show my brain in the status line" |
+| Stop hearing what waits, in the first reply and under the prompt | "turn off the status line"; "remove it" |
 | Deal with a warning | "show my brain's warnings", "I know", "fix my backup", "save my changes", "that change is mine" |
 | Report a fault in Sentina PCS | "report this problem" |
 | Change the Notion structure (a property, an option, a view) | "add a property to Projects …". Structure is changed in the product first, then in Notion |
