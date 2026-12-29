@@ -831,7 +831,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] One scenario reads the last line of a reply with something left, of one with nothing left, and of one that must end with the backup line.
 - [ ] Another reads the first reply with something waiting and with nothing waiting.
 
-### CC-757 · Skills name a rule, never its number · `in progress`
+### CC-757 · Skills name a rule, never its number · `done` (#933)
 **Release:** 0.25.0
 **Changelog:** development only: a skill names the rule it follows, so a renumbered rule breaks nothing.
 **Output:** 0189 §5: the 8 places in 3 files that cite a rule of `AGENTS.md` by its number name it instead (`brain-ingest`'s `references/extraction.md`, and the main files of `brain-query` and `brain-research`), with a test over `brain/` and `templates/`.
