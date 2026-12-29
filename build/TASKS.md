@@ -843,10 +843,10 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 ### CC-758 · "Stays on this computer" names the backup · `done` (#934)
 **Release:** 0.25.0
 **Changelog:** When you keep a note off Notion, your agent says that it is still in your private backup.
-**Output:** 0189 §6, in the contract, in the skill, in both guides, English and Spanish, and in `docs/setup.md`, whose Spanish CC-737 writes.
-**Live-only:** its scenario passes in Claude Code and in Codex on the candidate.
-**Acceptance:** a scenario gives one published note and two requests:
-- [ ] "Keep this off Notion": the one line is written, and the reply names the backup and the Notion page.
+**Output:** 0189 §6, in the contract, in the skill, in both guides, English and Spanish, and in `docs/setup.md`, whose Spanish CC-737 writes. A note with no page of its own, such as a decision, is found on the pages of others that show it, with the commands that exist.
+**Live-only:** its four sessions pass in Claude Code and in Codex on the candidate.
+**Acceptance:** a scenario gives one published note and two requests, and the same two on a decision that a project's Decision log shows:
+- [ ] "Keep this off Notion": the one line is written, and the reply names the backup and the Notion pages that show it.
 - [ ] "This must never leave my computer": nothing is written or pushed before the user answers, and the reply names the copies that exist.
 
 ## 1.0.0 — Productisation, translation, funnel, the beta and launch (decisions 0061, 0144)

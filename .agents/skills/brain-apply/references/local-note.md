@@ -1,30 +1,49 @@
 # A note kept off Notion
 
-"Keep this one on my computer" («deja esta nota en mi equipo»), "keep this off Notion", "don't put this in Notion", about a note: it stays off Notion, Claude Desktop's answers and the context packs. It still goes to the private backup. A session in the brain, or in a linked repo on this computer, still reads it. The contract is spec/eligibility.md §18 (decisions 0157, 0189).
+"Keep this one on my computer" («deja esta nota en mi equipo»), "keep this off Notion", "don't put this in Notion", about a note: it stays off Notion, Claude Desktop's answers and the context packs. It still goes to the backup. A session in the brain, or in a linked repo on this computer, still reads it. The contract is spec/eligibility.md §18 (decisions 0157, 0189).
 
 **"This must never leave my computer"** («que esto nunca salga de mi equipo»), "not on GitHub either", "nowhere online": another request, which this mark doesn't meet. Write nothing, and go to [the section below](#this-must-never-leave-my-computer).
 
 **Only on the user's word.** Never suggest it, never add or remove it on your own, and never in a run without the user. "Keep this one local" about a task is another thing: brain-workflow.
 
+## Where Notion shows it
+
+Look before you mark it, since the rebuilt views no longer name it. A decision or a question has no page of its own, and its title still reaches a Brief, a Decision log or a report.
+
+1. **Its own page:** `notion` in its frontmatter (not on a decision or a question: that page is archived). A question's `task` is its task in Notion.
+2. **The views that name it:** `git grep -l -e <its id> -e <its file name> -- projects areas archive reports`. A `brief.md` or `decision-log.md` is on its project's page, a file of `areas/briefs/` on its Area's, a report on its own. No `notion` in that project, Area or report: it isn't in Notion.
+3. **What those pages hold now:** `brain sync render --ids <their ids, and the note's own projects and area> --preview --json`. It writes nothing.
+   - Not in `items`, or there with no `body` and no `sections`: the page holds today's view. It shows the note when the view names it.
+   - Anything else, `skipped` and `errors` included: the program can't tell. Say that the page **may still show** the note.
+
+Name the pages by title: "the Decision log of Office move". Nothing found: "I found no page in Notion that shows it", never "it isn't in Notion".
+
+## What to call the backup
+
+`gh repo view --json isPrivate` in the brain's folder. `true`: "your private backup". `false`: "your backup, which anyone can open right now", and offer to make it private (brain-setup references/backup.md, check 3). It can't tell: "your backup". `git remote get-url origin` fails: there is no backup yet.
+
 ## Mark it
 
-1. **Find the note** with `brain query --candidates "<its name>"`. Two that fit: ask which. During an ingest, mark it before the publish step.
+1. **Find the note** with `brain query --candidates "<its name>"`. Two that fit: ask which. During an ingest, mark it before the publish step. Then find where Notion shows it, above.
 2. **Write `reach: local`** as a line of its frontmatter, and change nothing else. It is the one line this skill writes in a note by hand: no command does it.
 3. **The note is `reviewed`:** `brain mine <id> --field reach`, so the change counts as the user's.
 4. **It is a source:** its transcript or meeting, its other versions, its attachments and a Document kept whole from it follow it. The notes drawn from it don't: name them and ask once whether they stay off Notion too.
-5. **It belongs to a project or Area:** `brain views`, so the Brief is written without it and can be published.
+5. `brain views`, so the Briefs, Decision logs and Areas are written without it.
 6. `brain lint`, then commit the note and what those commands changed: `local: keep a note off Notion`. Push per `settings.push`.
-7. **Tell the user,** all three limits every time, in plain words:
-   - **The backup:** "It still goes to your private backup, as every note does." With no backup set up (`git remote get-url origin` fails): "Your brain has no backup yet. Once it has one, this note goes there too." Never say that a note is only on this computer.
-   - **The page:** with `notion` in its frontmatter, "It already has a page in Notion. That page stays there, as it is, until you delete it yourself." Never remove, archive or empty it. With no page: "It has no page in Notion."
+7. **A page of another note shows it, or may:** publish, so that the page loses it. As SKILL.md, "Finish", says of publishing: `settings.publish` `auto`, do it now; `ask`, ask once, in the message below. No page shows it: publish nothing for this.
+8. **Tell the user,** all three limits every time, in plain words:
+   - **The backup:** "It still goes to your backup, as every note does", with the name found above. With none: "Your brain has no backup yet. Once it has one, this note goes there too." Never say that a note is only on this computer.
+   - **Notion:** each page that shows it. Another note's page: "keeps it until the next publish", or, once published, "no longer shows it; its page history in Notion still does". Its own page: "That page stays there, as it is, until you delete it yourself." Never remove, archive or empty a page.
    - **Other notes:** "Another note can still name its subject in its own words, and that note is still shared. Tell me if one should stay off too."
 
 ```
-Done: "Close the Lisbon office" stays off Notion, Claude Desktop and your context packs.
-It still goes to your private backup, as every note does.
-It already has a page in Notion. That page stays there, as it is, until you delete it yourself.
+Done: "Close the Lisbon office" stays off Notion, Claude Desktop and your context packs from now on.
+It still goes to your backup, as every note does.
+In Notion, the Decision log of Office move and the brief of Operations show it, and keep it until the next publish. Shall I publish now?
 Another note can still name its subject in its own words, and that note is still shared. Tell me if one should stay off too.
 ```
+
+A meeting or a source also has a page of its own: "It has its own page in Notion. That page stays there, as it is, until you delete it yourself."
 
 ## "This must never leave my computer"
 
@@ -35,8 +54,8 @@ The brain can't promise that: the backup takes the whole brain and keeps every e
 
    | Copy | How to know |
    |---|---|
-   | The private backup and its history | `git log --oneline @{u} -- <its path>` gives a commit. Only in a commit not pushed yet: "It isn't in your backup yet. The next backup takes it there." With no `@{u}` there is no backup yet: say so |
-   | A page in Notion | `notion` in its frontmatter. For a meeting or a capture that row is the original |
+   | The backup and its history, called as above | `git log --oneline @{u} -- <its path>` gives a commit. Only in a commit not pushed yet: "It isn't in your backup yet. The next backup takes it there." With no `@{u}` there is no backup yet: say so |
+   | The pages in Notion, and their page history | "Where Notion shows it", above. For a meeting or a capture, its own row is the original |
    | The original in its app | a source with `pulled_by` |
    | Notes drawn from it | `git grep -l <its id>`, without the index, the log and the views: by title. Each has copies of its own |
    | A context pack | `git log --oneline -S "<its title>" -- packs` gives a commit: a pack held it, and only the user knows whether they uploaded it |
@@ -46,17 +65,17 @@ The brain can't promise that: the backup takes the whole brain and keeps every e
 
    ```
    I can't promise that. "Close the Lisbon office" already has these copies outside your computer:
-   - your private backup, and its history
-   - its page in Notion
+   - your backup, and its history
+   - in Notion, the Decision log of Office move and the brief of Operations, which show it
    - this chat, which went to the company behind me
    The note "Lisbon team" was drawn from it, and has copies of its own.
-   Shall I keep it off Notion, Claude Desktop and your context packs from now on? Your backup still gets it. Or leave it as it is? I have changed nothing yet.
+   Shall I keep it off Notion, Claude Desktop and your context packs from now on? Those pages lose it at the next publish, and your backup still gets it. Or leave it as it is? I have changed nothing yet.
    ```
 
-   For something not in the brain yet, the question is: "Shall I leave it out of your brain? Then keep it in a file of yours, outside your brain's folder and your drop folder. Or take it in and keep it off Notion? Your backup gets it then."
+   For something not in the brain yet, the question is: "Shall I leave it out of your brain? Your brain then has no copy of it. If you keep it in a file outside your brain's folder and your drop folder, a service such as iCloud or OneDrive may still copy that file. Or take it in and keep it off Notion? Your backup gets it then."
 4. **On their answer:** "keep it off" is "Mark it" above; "leave it" writes nothing.
 
-- **Offer no removal you can't make.** Never offer to clean the backup's history, to delete the page in Notion, or to turn the backup off. The user can delete the page, and an uploaded pack, themselves: say so if they want fewer copies.
+- **Offer no removal you can't make.** Never offer to clean the backup's history, to delete the page in Notion, or to turn the backup off. The user can delete the note's own page, and an uploaded pack, themselves: say so if they want fewer copies.
 - **Never say that it is safe now,** or that it no longer leaves the computer.
 
 ## Share it again

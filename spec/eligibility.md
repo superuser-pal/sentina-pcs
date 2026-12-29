@@ -301,9 +301,9 @@ The server for Claude Desktop (cli.md §5.54) is one more reader under §2, with
 - **The private-content scan comes after this rule** (cli.md §5.54.5). It can only take away: an answer it lets pass is one this rule already allowed.
 - **What an app returns is not evidence.** A capture is a file outside the brain until the user takes it in; then it is a source like any other (§10).
 
-## 18. A note that stays on your computer (`reach: local`, 0.21.0, decision [0157](../decisions/0157-one-field-keeps-a-note-on-your-computer.md); §18.8 and §18.9, 0.25.0, [0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §6)
+## 18. A note that stays on your computer (`reach: local`, 0.21.0, decision [0157](../decisions/0157-one-field-keeps-a-note-on-your-computer.md); §18.8 to §18.10, 0.25.0, [0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §6)
 
-`reach: local` (schema §3.1) keeps a note off the surfaces that show the brain's knowledge elsewhere: Notion, the local server (§17) and the context packs. It doesn't keep it off the brain's private backup (§18.8). The agent in a brain session reads it as before: `query`, `recall`, `reflect`, `status`, `index.md` and the proposals don't change, and neither does a linked repository's session on this computer. What only this computer keeps or moves doesn't change either: the count of memories delivered (memory.md §9) and `inputs move` (cli.md §5.50.8).
+`reach: local` (schema §3.1) keeps a note off the surfaces that show the brain's knowledge elsewhere: Notion, the local server (§17) and the context packs. It doesn't keep it off the brain's backup (§18.8). The agent in a brain session reads it as before: `query`, `recall`, `reflect`, `status`, `index.md` and the proposals don't change, and neither does a linked repository's session on this computer. What only this computer keeps or moves doesn't change either: the count of memories delivered (memory.md §9) and `inputs move` (cli.md §5.50.8).
 
 **18.1 It only removes.** §2 decides first, over every note of the brain, the local ones included. Then each surface below drops what is local from what §2 left. So the field never makes a withheld note visible, and a local source still counts in the lineage of what rests on it.
 
@@ -353,23 +353,31 @@ A passage mark whose source is local is taken out whole.
 **18.7 What sets it.** The person's words in a session ("keep this one on my computer", "don't put this in Notion"), after which the agent writes the line and says what §18.8 lists; or the file itself. Taking the line out makes the note as any other at the next publish. Nothing in Notion sets it, and the brain never proposes it.
 
 **18.8 What the agent says when it marks a note (0.25.0).** Each time, without being asked:
-1. **The backup.** The note still goes to the brain's private backup, as every note does. With no backup set up, it says that there is none yet and that the note goes there once there is one. It never says that the note is only on this computer, or stays there, without this.
-2. **Notion.** Whether the note has a page there. If it has, the page stays until the person deletes it (§18.4).
+1. **The backup.** The note still goes to the brain's backup, as every note does. It is called private only when the session found it private (`gh repo view --json isPrivate` is `true`, setup.md §19.4). When anyone can open it, the agent says so and offers to make it private. When that couldn't be checked, it is "your backup". With no backup set up, the agent says that there is none yet and that the note goes there once there is one. It never says that the note is only on this computer.
+2. **Notion.** Every page that shows the note, by name (§18.9): its own, and the pages of others. The pages of others keep its text until the next publish. When one of them shows it, or may, that publish is made or offered as `settings.publish` says, behind a current pull (cli.md §5.14.4): `auto` makes it, `ask` asks once. A publish that isn't made, or fails, is said: those pages keep the text until then. The note's own page, and a question's task, are never changed by it: they stay until the person deletes them (§18.4). No page is ever deleted.
 3. **Other notes.** Another note can name the same subject in its own words, and is still shared (§18.6).
 
-**18.9 "This must never leave my computer" (0.25.0)** asks for more than §18.7, and the brain can't promise it: the backup takes the whole brain, its history is never rewritten, and what an agent reads or is told goes to the service that runs it. The same holds for "not on GitHub either" and "nowhere online", said of a note, or of something the person wants kept.
+**18.9 Where Notion shows a note (0.25.0).** A decision, a question or a memory never has a page of its own (schema §4), and its title or text can still be on others' pages. The agent finds them with what the brain records, before it writes the mark, since the rebuilt views no longer name the note:
+1. **The note's own page:** `notion` in its frontmatter, but not on a decision or a question, whose old value names an archived page. A question's `task` is its task in Notion.
+2. **The views that name it:** the files in `projects/`, `areas/`, `archive/` and `reports/` that hold its id or its file name. A Brief or a Decision log is on its project's page, an Area's brief or read on its Area's, and a report or a weekly review on its own. One whose project, Area or report has no `notion` isn't in Notion.
+3. **What those pages hold now:** `brain sync render --ids <those notes, and the note's own projects and Area> --preview`, which writes nothing. A page that isn't in `items`, or is there with no `body` and no `sections`, holds the text of today's view: it shows the note when the view names it, and doesn't when it doesn't. Any other page, one in `skipped` or `errors` included, holds a text the brain can't compare: the agent says that it **may still show** the note.
+
+With nothing found it says "I found no page in Notion that shows it", never that the note isn't in Notion.
+
+**18.10 "This must never leave my computer" (0.25.0)** asks for more than §18.7, and the brain can't promise it: the backup takes the whole brain, its history is never rewritten, and what an agent reads or is told goes to the service that runs it. The same holds for "not on GitHub either" and "nowhere online", said of a note, or of something the person wants kept.
 
 - **Until the person answers, nothing changes.** The agent may look the note up. It writes no line and no note, commits nothing, pushes nothing, a commit that already waits included, and writes nothing in Notion.
 - **It says that the brain can't promise it, then names the copies that exist.** One that it looked for and didn't find isn't named:
 
 | Copy | It exists when |
 |---|---|
-| The private backup, with its history | the backup's last known commit, or one before it, holds the note's file. A commit that isn't pushed yet is not in the backup, and the next push takes it there |
-| The page in Notion, with its page history | the note has `notion`. For a meeting or a capture, that row is the original |
+| The backup, with its history; called private as §18.8 says | the backup's last known commit, or one before it, holds the note's file. A commit that isn't pushed yet is not in the backup, and the next push takes it there |
+| The pages in Notion that show it, with their page history | §18.9 finds one, its own or another's. For a meeting or a capture, its own row is the original. A page that may still show it is named as such |
 | The original in another app | a source that a pull brought in |
 | The notes drawn from it | a note names its id; each has these copies of its own |
 | A context pack | a file in `packs/`, now or in its history, holds the note. Only the person knows whether it was uploaded |
 | This chat | always: what was typed or read in it went to the company behind the agent |
 
-- **It asks one question, with what can be done.** For a note in the brain: keep it off Notion, the local server and the packs, with the backup as it is (§18.7), or leave it as it is. For something not in the brain yet: leave it out, so that the person keeps it outside the brain's folder and the drop folder, or take it in with the mark, and the backup gets it.
-- **It offers no removal it can't make.** The agent never rewrites the backup's history, never deletes a Notion page (§18.4) and can't reach an uploaded pack. It says which copies the person can delete by hand: the page and the pack. Turning the backup off is not offered: it would leave the whole brain with no copy.
+- **It asks one question, with what can be done.** For a note in the brain: keep it off Notion, the local server and the packs, with the backup as it is (§18.7), or leave it as it is. For something not in the brain yet: leave it out, or take it in with the mark, and the backup gets it.
+- **Outside the brain, it promises nothing.** The brain makes no copy of a file outside its folder and the drop folder. Another service may: iCloud or OneDrive can copy that folder too, and the agent says so.
+- **It offers no removal it can't make.** The agent never rewrites the backup's history, never deletes a Notion page (§18.4) and can't reach an uploaded pack. It says which copies the person can delete by hand: the note's own page and the pack. Turning the backup off is not offered: it would leave the whole brain with no copy.
