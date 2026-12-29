@@ -791,7 +791,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 ### CC-753 · Record 0189: the rules-block corrections join 0.25.0 · `done` (#931)
 **Release:** 0.25.0
 **Changelog:** development only: 0.25.0's scope gains the corrections to the rules block.
-**Output:** planning only: decision [0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md), accepted by the author on 2026-12-29; its "Amended by" lines in 0112, 0157 and 0188; the rows CC-754 to CC-758 and their order in this section; 0.25.0's line in `docs/roadmap.md` and in the table of checks of `docs/releasing.md`. No code, spec, skill or template changes.
+**Output:** planning only: decision [0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md), accepted by the author on 2026-12-29; its "Amended by" lines in 0112, 0157 and 0188; in 0046, the author's yes of 2026-12-29 to a third single merge, for CC-753 to CC-758; the rows CC-754 to CC-758 and their order in this section; 0.25.0's line in `docs/roadmap.md` and in the table of checks of `docs/releasing.md`. No code, spec, skill or template changes.
 **Acceptance:**
 - [ ] 0189 is Accepted by the author's yes, and its rows, the roadmap's line and the table of checks agree with it.
 - [ ] Each decision that 0189 amends has its "Amended by" line.
