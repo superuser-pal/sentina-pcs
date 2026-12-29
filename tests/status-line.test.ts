@@ -77,6 +77,7 @@ test("status-line is fast by the work it does: a few git calls, no file read ove
   const dir = await realpath(await committedFixture(context, { message: "fixture", branch: "main", edit: (config) => { config.settings = { ...(config.settings ?? {}), status_line: { show: "on" } }; } }));
   await mkdir(join(home, "drop"));
   await appendFile(join(dir, "AGENTS.md"), "\nDrop folder: ~/drop\n");
+  assert.equal((await cli(home, ["log", "setup", "-", "step=finished", "result=done", "--brain", dir])).code, 0);
   const processes: string[] = [];
   const waits: unknown[] = [];
   const connections: unknown[] = [];
@@ -103,15 +104,76 @@ test("status-line is fast by the work it does: a few git calls, no file read ove
   syncBuiltinESMExports();
   context.after(() => { context.mock.restoreAll(); syncBuiltinESMExports(); });
 
-  const result = await cli(home, ["status-line", "--brain", dir]);
-  assert.equal(result.code, 0);
-  assert.match(result.json.data.line, /^Brain: /);
-  assert.deepEqual([...new Set(processes)], ["git"]);
-  assert.ok(processes.length <= 8, `${processes.length} git calls`);
-  assert.ok(reads.size > 0);
-  assert.deepEqual([...reads].filter(([, times]) => times > 4), []);
-  assert.deepEqual({ connections, waits }, { connections: [], waits: [] });
+  for (const session of [[], ["--session"]]) {
+    processes.length = 0;
+    reads.clear();
+    const result = await cli(home, ["status-line", ...session, "--brain", dir]);
+    assert.equal(result.code, 0);
+    assert.match(result.json.data.line, /^Brain: /);
+    assert.deepEqual([...new Set(processes)], ["git"]);
+    assert.ok(processes.length <= 8, `${processes.length} git calls`);
+    assert.ok(reads.size > 0);
+    assert.deepEqual([...reads].filter(([, times]) => times > 4), []);
+    assert.deepEqual({ connections, waits }, { connections: [], waits: [] });
+  }
 });
+
+const LINES = { en: "Brain: 1 decision waiting", es: "Cerebro: 1 decisión te espera" } as const;
+const QUIET = { line: null, items: [], left_out: 0 };
+
+async function sessionWorld(context: TestContext, options: { language: "en" | "es"; setup?: "finished" | "started" }) {
+  const { dir, home } = await world(context);
+  const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
+  config.settings = { ...(config.settings ?? {}), language: options.language };
+  await writeFile(join(dir, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
+  assert.equal((await cli(home, ["log", "setup", "-", `step=${options.setup ?? "finished"}`, "result=done", "--brain", dir])).code, 0);
+  const set = async (...args: string[]) => assert.equal((await cli(home, ["status-line", ...args, "--brain", dir])).code, 0);
+  const print = async (...more: string[]) => {
+    const human = await cli(home, ["status-line", ...more, "--brain", dir], { json: false });
+    const { code, json } = await cli(home, ["status-line", ...more, "--brain", dir]);
+    assert.deepEqual([human.code, code], [0, 0]);
+    assert.equal(human.text, json.data.line === null ? "" : `${json.data.line}\n`);
+    return json.data;
+  };
+  return { dir, set, print };
+}
+
+for (const language of ["en", "es"] as const) {
+  test(`status-line --session prints the line when it was never set and when it is on, and nothing once it is turned off (${language})`, async (context) => {
+    const { set, print } = await sessionWorld(context, { language });
+    const unset = await print("--session");
+    assert.equal(unset.line, LINES[language]);
+    assert.deepEqual(await print(), QUIET, "without --session a brain that never set it stays quiet");
+
+    await set("on", "--agent", "codex");
+    assert.deepEqual(await print("--session"), unset);
+    assert.deepEqual(await print(), unset);
+
+    await set("off");
+    assert.deepEqual([await print("--session"), await print()], [QUIET, QUIET]);
+  });
+
+  test(`"remove it" keeps a brain that never set its status line quiet in the first reply (${language})`, async (context) => {
+    const { set, print } = await sessionWorld(context, { language });
+    await set("off");
+    assert.deepEqual(await print("--session"), QUIET);
+  });
+
+  test(`status-line --session prints nothing until setup is finished, and without it the line stays as it was (${language})`, async (context) => {
+    const { dir, print } = await sessionWorld(context, { language, setup: "started" });
+    assert.deepEqual(await print("--session"), QUIET);
+    await show(dir, "on");
+    assert.deepEqual(await print("--session"), QUIET);
+    assert.equal((await print()).line, LINES[language]);
+  });
+
+  test(`status-line --session prints nothing when nothing waits (${language})`, async (context) => {
+    const { dir, print } = await sessionWorld(context, { language });
+    assert.equal((await print("--session")).items.length, 1);
+    await rm(join(dir, "_proposals", "2026-12-03-acme-mobile-app-relaunch.md"));
+    assert.deepEqual(await print("--session"), QUIET);
+  });
+}
 
 test("status-line finds the brain from the session JSON on standard input, and prints nothing without a brain", async (context) => {
   const { dir, home } = await world(context);

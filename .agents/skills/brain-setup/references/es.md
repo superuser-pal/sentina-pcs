@@ -206,7 +206,8 @@ La configuración de tu cerebro. Para cambiar algo, dilo: «guarda los archivos 
     Tu cerebro puede ponerse al día cada día y revisar tu semana por su cuenta. Di «programa mi cerebro».
 13. Cómo te hablo: Estándar
     O Sencillo (palabras sencillas, respuestas cortas, la respuesta primero) o A tu medida, donde eliges tú.
-14. Una línea debajo del chat con lo que te espera: desactivada
+14. Lo que te espera: en mi primera respuesta
+    Di «muestra mi cerebro en la línea de estado» para verlo también debajo del chat, o «quítala» para que deje de salir.
 ```
 
 - "not everything has been sent yet" → todavía no se ha enviado todo
@@ -254,7 +255,11 @@ Elige un nivel para cada cosa, o di «déjalo así» para quedarte con el primer
 
 ### The status line
 
-- "The same line, first in each session." → La misma línea, al principio de cada sesión.
+- "in my first reply and under the chat" → en mi primera respuesta y debajo del chat
+- "off" → desactivado
+- "Say "show my brain in the status line" to have" → Di «muestra mi cerebro en la línea de estado» para que vuelva a salir.
+- "Say "remove it" to stop" → Di «quítala» para que deje de salir.
+- "Done. I won't say what is waiting" → Hecho. Ya no te diré lo que te espera, ni en mi primera respuesta ni debajo del chat.
 
 ### Changing the response style
 

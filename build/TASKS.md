@@ -809,7 +809,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 **Acceptance:**
 - [ ] Before CC-756 changes the block, each of the 12 scenarios has a verdict in each of the 2 agents.
 
-### CC-755 · The first reply says what is waiting: the program's half · `in progress`
+### CC-755 · The first reply says what is waiting: the program's half · `done` (#932)
 **Release:** 0.25.0
 **Changelog:** Your agent's first reply in your brain says what is waiting for you, in Claude Code and in Codex.
 **Output:** 0189 §4. `brain status-line --session` prints the line unless the user turned it off or setup isn't finished. Without the option the command does what it does today. The settings text of brain-setup and both guides, in English and Spanish, say what the first reply does and how to turn it off. The rules block's own line is CC-756's.
@@ -831,7 +831,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] One scenario reads the last line of a reply with something left, of one with nothing left, and of one that must end with the backup line.
 - [ ] Another reads the first reply with something waiting and with nothing waiting.
 
-### CC-757 · Skills name a rule, never its number · `todo`
+### CC-757 · Skills name a rule, never its number · `done` (#933)
 **Release:** 0.25.0
 **Changelog:** development only: a skill names the rule it follows, so a renumbered rule breaks nothing.
 **Output:** 0189 §5: the 8 places in 3 files that cite a rule of `AGENTS.md` by its number name it instead (`brain-ingest`'s `references/extraction.md`, and the main files of `brain-query` and `brain-research`), with a test over `brain/` and `templates/`.
