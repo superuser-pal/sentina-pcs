@@ -25,6 +25,10 @@ const STDIN_MS = 200;
 const STDIN_BYTES = 64 * 1024;
 const OURS = { type: "command", command: "brain status-line" };
 
+type Show = "on" | "off" | "never-set";
+const UNDER_PROMPT: readonly Show[] = ["on"];
+const FIRST_REPLY: readonly Show[] = ["on", "never-set"];
+
 const RUN_ITEMS: ReadonlyArray<[RegExp, (job: string) => string]> = [
   [/^agent-sign-in$/, () => statusLineTexts().cannot_sign_in],
   [/^run-problem:(.+)$/, (job) => statusLineTexts().failed(short(job))],
@@ -55,24 +59,29 @@ export function fitLine(items: readonly string[]): StatusLine {
 
 export const statusLineCommand: Command = {
   name: "status-line",
-  usage: "brain status-line [--brain <path>] [--json]",
-  summary: "Print one short line naming what waits in the brain, or nothing when nothing does. Offline; for Claude Code's status line and the start of a Codex session.",
-  options: {},
+  usage: "brain status-line [--session] [--brain <path>] [--json]",
+  summary: "Print one short line naming what waits in the brain, or nothing when nothing does. Offline; for Claude Code's status line and, with --session, for a session's first reply.",
+  options: { session: "boolean" },
   maxPositionals: 0,
   needsBrain: false,
   async run(context) {
     const brain = await findBrain(context);
-    const empty: StatusLine = { line: null, items: [], left_out: 0 };
-    if (brain === null || showOf(brain.config) !== "on") return { data: empty, resolvedBrain: brain?.root ?? null, human: "" };
-    const result = await inLanguage(languageOf(brain.config), async () => fitLine(await itemsOf(context, brain)));
-    return { data: result, resolvedBrain: brain.root, human: result.line === null ? "" : `${result.line}\n` };
+    const session = context.args.options.session === true;
+    const quiet = { data: fitLine([]), resolvedBrain: brain?.root ?? null, human: "" };
+    if (brain === null || !(session ? FIRST_REPLY : UNDER_PROMPT).includes(showOf(brain.config))) return quiet;
+    return inLanguage(languageOf(brain.config), async () => {
+      const { items, setupFinished } = await waitingIn(context, brain);
+      if (session && !setupFinished) return quiet;
+      const result = fitLine(items);
+      return { data: result, resolvedBrain: brain.root, human: result.line === null ? "" : `${result.line}\n` };
+    });
   },
 };
 
 export const statusLineOnCommand: Command = {
   name: "status-line on",
   usage: "brain status-line on --agent <claude|codex> [--json]",
-  summary: "Show the brain's status line: in Claude Code through the brain's .claude/settings.json, in Codex as a session's first line.",
+  summary: "Show the brain's status line: in Claude Code through the brain's .claude/settings.json, in Codex in a session's first reply.",
   options: { agent: "string" },
   maxPositionals: 0,
   needsBrain: true,
@@ -134,10 +143,10 @@ export const statusLineOffCommand: Command = {
 
 export const STATUS_LINE_COMMANDS: readonly Command[] = [statusLineCommand, statusLineOnCommand, statusLineOffCommand];
 
-function showOf(config: Record<string, unknown>): "on" | "off" {
+function showOf(config: Record<string, unknown>): Show {
   const settings = isRecord(config.settings) ? config.settings : {};
   const status = isRecord(settings.status_line) ? settings.status_line : {};
-  return status.show === "on" ? "on" : "off";
+  return status.show === "on" || status.show === "off" ? status.show : "never-set";
 }
 
 async function findBrain(context: CommandContext): Promise<Brain | null> {
@@ -207,7 +216,7 @@ function processStdin(): InputSource {
   };
 }
 
-async function itemsOf(context: CommandContext, brain: Brain): Promise<string[]> {
+async function waitingIn(context: CommandContext, brain: Brain): Promise<{ items: string[]; setupFinished: boolean }> {
   const env = context.environment.env ?? process.env;
   const root = brain.root;
   const workspace = await Workspace.open(brain);
@@ -232,7 +241,7 @@ async function itemsOf(context: CommandContext, brain: Brain): Promise<string[]>
   const waiting = waitingProposals(workspace, undefined).counts.waiting;
   const decisions = waiting === 0 ? [] : [said.decisions(waiting)];
   const week = await weekToTick(root, workspace);
-  return [...trust, ...runs, ...decisions, ...(week === null ? [] : [week])];
+  return { items: [...trust, ...runs, ...decisions, ...(week === null ? [] : [week])], setupFinished: input.setupFinished };
 }
 
 function backupItem(backup: BackupFacts | null, warnings: ReadonlyArray<{ key: string }>): string[] {
