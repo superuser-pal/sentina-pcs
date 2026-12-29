@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { readOutcome } from "../src/lib/agent-start.ts";
 import { installLine } from "../src/lib/install-line.ts";
 import { OLD_PRODUCT, PACKAGE, PRODUCT } from "../src/lib/product-name.ts";
+import { secureStoreTexts } from "../src/text/access.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = async (path: string) => (await readFile(join(root, path), "utf8")).replaceAll("\r\n", "\n");
@@ -86,6 +87,18 @@ test("a scheduled run off its working branch ends in Spanish with a line the pro
   assert.ok(lines[0]);
   assert.equal(lines[1], lines[0]);
   assert.deepEqual(readOutcome({ code: 0, stdout: `${lines[0]}\n`, stderr: "", timedOut: false, signIn: false }, "catch-up"), { outcome: "not-run", reason: "off-working-branch" });
+});
+
+test("each saved token has both its names wherever the Spanish setup page names it, since the brain's language then chose one", async () => {
+  const [english, spanish] = await Promise.all([ENGLISH, SPANISH].map(read));
+  const { en, es } = secureStoreTexts.all;
+  for (const label of ["claudeLabel", "notionLabel"] as const) {
+    const named = english!.split(`\`${en[label]}\``).length;
+    assert.ok(named > 1, en[label]);
+    const both = `\`${es[label]}\` (o \`${en[label]}\`, si lo guardaste cuando tu cerebro hablaba inglés)`;
+    assert.equal(spanish!.split(both).length, named, both);
+    assert.equal(spanish!.split(`\`${es[label]}\``).length, named, es[label]);
+  }
 });
 
 test("where each thing is has setup's six Spanish words in the Spanish setup page", async () => {
