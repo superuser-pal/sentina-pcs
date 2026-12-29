@@ -10,6 +10,7 @@ import { build } from "../eval/reference-brain/build.mjs";
 import { placeholderPage } from "../eval/reference-brain/ids.mjs";
 import { atLastSync, bodyOf, brainCli, compare, planCounts, planOf, syncedAt, writtenAt } from "../eval/reference-brain/link.mjs";
 import { writeBrain } from "../eval/reference-brain/make-brain.mjs";
+import { ON_OTHERS } from "../eval/e2e/lib/local-note.mjs";
 import { prepareReferenceBrain } from "../eval/e2e/run.mjs";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 import { parseNote } from "../src/lib/notes.ts";
@@ -241,4 +242,21 @@ test("reference brain (linked): a row that says something else than the brain is
   assert.deepEqual(toRecord.map((r) => Object.keys(r.published)), [["@content"], ["@fixes"], ["Kind", "Area"], ["Attendees"]]);
   assert.equal(atLastSync(records.rows.find((r) => r.key === "inb:weekly-ready"), records, page)["Brain Status"], "New");
   assert.deepEqual(atLastSync(records.rows.find((r) => r.key === "inb:email-lena-s-notice-period"), records, page).Documents, [page("doc:developer-role-description")]);
+});
+
+test("reference brain (linked): the pages that show a note without a page of its own are found as eligibility.md §18.9 says", () => {
+  const copy = join(temp("shown"), "brain");
+  cpSync(brain, copy, { recursive: true });
+  const decision = readdirSync(join(copy, "knowledge/decisions")).find((name) => name.endsWith("store-quill-drafts-as-markdown.md"));
+  const file = join(copy, "knowledge/decisions", decision);
+  const naming = ["areas", "projects", "archive", "reports"].flatMap((folder) => tree(join(copy, folder)).filter(([, text]) => text.includes(ON_OTHERS.id) || text.includes(decision)).map(([path]) => `${folder}/${path.split("\\").join("/")}`));
+  assert.deepEqual(naming, ["areas/briefs/studio-operations.md", "projects/quill-newsletter-tool/brief.md", "projects/quill-newsletter-tool/decision-log.md"]);
+  const pages = ON_OTHERS.shown.map(({ id }) => id);
+  const preview = () => brainCli(copy, today, ["sync", "render", "--ids", pages.join(","), "--preview"]).data;
+  assert.deepEqual([preview().items, preview().skipped], [[], []], "each page holds today's view, which names the note");
+  writeFileSync(file, readFileSync(file, "utf8").replace(/^type: decision$/m, "type: decision\nreach: local"));
+  assert.equal(brainCli(copy, today, ["views"]).ok, true);
+  const items = preview().items;
+  assert.deepEqual(items.map(({ id }) => id).sort(), [...pages].sort(), "marked, both wait for a publish");
+  for (const item of items) assert.ok(item.sections !== null && !JSON.stringify(item.sections).includes(ON_OTHERS.title), item.id);
 });
