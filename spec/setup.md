@@ -405,6 +405,8 @@ The user changes the style in any later session in the brain by asking, in their
 
 The new style applies from the agent's next reply. A request made in a linked folder is not written there (the brain is read-only from it): the agent says to ask in a session in the brain. The always-on reply rules and working principles in the rules block (0081 §1, §2) are not part of the style and don't change with it.
 
+**The end of a reply** is one of those rules ([0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §3), in the user's language. When something is left for the user, the last line is the one next step and its place: "Next, in Notion: set Harbor kickoff to Ready." When nothing is, there is no such line. A line that a skill or the program requires last (§15.1's, or a round's `"more" or "enough"`) stays last.
+
 ## 8. Seeding (step 6; 0078 §3)
 
 **From 0.25.0:** the map (§19.3) and one project (§19.5). The writes of §8.2 stay.
@@ -606,6 +608,8 @@ The last line of a report, by what happened after the run's last commit:
 | an authentication failure (`Authentication failed`, `Permission denied`, HTTP 401 or 403) | `GitHub sign-in needed` |
 | a network failure (`Could not resolve host`, `unable to access`, a timeout) | `GitHub can't be reached; check your connection` |
 | anything else | `the push failed` |
+
+The rules block's "Write path" and `.agents/write-path.md` give the two lines for `remind` and for a push that failed in these words, so a session that loads no skill ends with them too ([0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §2). In Spanish they are those of brain-setup's `references/es.md`. The line stays last: a next step for the user (§7.1) comes before it.
 
 ### 15.2 "Fix my backup"
 

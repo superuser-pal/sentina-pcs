@@ -145,6 +145,8 @@ Failure:
 | 5 | Refused: would overwrite a non-empty folder, write outside the allowed root, or clash with an existing brain |
 | 10 | Internal error (a bug). The command restored any files it had replaced, or says which it could not (§3.6, §5.24.1) |
 
+**What an agent does with a 2 or a 4** ([0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §2): it stops where the message or the skill says so (`SWITCH_OFF` is a 4, and retrying it would be wrong), else it fixes the command or the input and tries again. The rules block and each skill that names these codes say it.
+
 ### 3.5 Error codes
 
 | Code | Exit | When |
