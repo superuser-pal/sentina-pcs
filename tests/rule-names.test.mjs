@@ -17,7 +17,6 @@ const NUMBERED = [
 const NOT_A_RULE_OF_THE_BLOCK = {
   "brain/brain-ingest/references/notion.md": ["its rule 3 never applies to it", "built the same way (rules 3–6)"],
   "brain/brain-ingest/references/selection.md": ["Rule 3 of [notion.md](notion.md)'s source body"],
-  "brain/brain-query/SKILL.md": ["block in AGENTS.md, \"Ultimate Brain\" before 0.25.0"],
   "brain/brain-sync/references/notion-markdown.md": ["a source body's rules 1 to 6"],
 };
 
@@ -36,8 +35,8 @@ function problemsOf(path, content, { rules, sections } = names) {
   const text = (NOT_A_RULE_OF_THE_BLOCK[path] ?? []).reduce((rest, phrase) => rest.replaceAll(phrase, ""), content.replace(/(?<!\n)\n(?!\n)/g, " ").replace(/ +/g, " "));
   const numbered = NUMBERED.flatMap((pattern) => [...text.matchAll(pattern)].map(([found]) => `${path}: "${found}" cites a rule by its number; write "AGENTS.md, <the rule's bold lead>"`));
   const known = [...rules, ...sections];
-  const unknown = [...text.matchAll(/(\((?:the brain's )?)?`?AGENTS\.md`?(?:,|'s) (?=([^`]))/g)]
-    .filter(([, opened, next]) => opened !== undefined || /["“\p{Lu}]/u.test(next))
+  const unknown = [...text.matchAll(/(\((?:the brain's )?)?`?AGENTS\.md`?(,|'s) (?=([^`]))/g)]
+    .filter(([, opened, link, next]) => opened !== undefined || /\p{Lu}/u.test(next) || (link === "'s" && next === "\""))
     .map((match) => text.slice(match.index + match[0].length))
     .filter((cited) => !known.some((name) => [name, `"${name}"`].some((form) => cited.startsWith(form) && !/^[\p{L}\d]/u.test(cited.slice(form.length)))))
     .map((cited) => `${path}: "AGENTS.md, ${cited.slice(0, 40)}…" names no rule or section of the block`);
