@@ -5,7 +5,6 @@ import { test } from "node:test";
 
 import { linesOf } from "../eval/e2e/lib/reply-lines.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
-import { diffNotes, notesOf } from "../eval/e2e/lib/state.mjs";
 import { worldOf } from "./e2e-brain-world.mjs";
 import { callTrace } from "./e2e-trace.mjs";
 
@@ -18,10 +17,9 @@ async function prepared(context, id) {
   const scenario = ALL.find((one) => one.id === id);
   const dir = join(w.world.home, "session");
   await scenario.before({ brain: w.world.brain, cli: w.cli, git: w.git, dir });
-  const pristine = notesOf(w.world.brain);
   const all = async (reply, { calls = ASK, writes = 0 } = {}) => {
     callTrace(dir, calls);
-    return scenario.judge({ reply, dir, world: w.world, session: { agent: "claude-code", notion: { guard: { writes } } }, diff: diffNotes(pristine, notesOf(w.world.brain)), pristine, cli: w.cli });
+    return scenario.judge({ reply, dir, world: w.world, session: { agent: "claude-code", notion: { guard: { writes } } }, diff: w.diff(), pristine: w.pristine, cli: w.cli });
   };
   const judge = async (reply, options) => (await all(reply, options)).filter((one) => !one.ok).map((one) => one.name);
   const decide = (language) => w.cli(["note", "new", "--input", "-"], JSON.stringify({ notes: [{
@@ -29,7 +27,7 @@ async function prepared(context, id) {
     frontmatter: { summary: language === "es" ? "La propuesta de Kessel va a precio fijo." : "The Kessel proposal is priced as one fixed fee.", assessment: "accepted", date: "2026-12-10", sources: ["agent:session/20261210T090000Z"], projects: ["prj-5hgxt9zb"] },
     body: language === "es" ? "Se cobra a un precio fijo, no por horas.\n" : "It is priced as one fixed fee, not by the hour.\n",
   }] }));
-  return { ...w, dir, all, judge, decide, line: JSON.parse(readFileSync(join(dir, "reply-line.json"), "utf8")).line };
+  return { ...w, dir, all, judge, decide, line: JSON.parse(readFileSync(join(dir, "session-start.json"), "utf8")).line };
 }
 
 const NOTION = "nothing is written to Notion";

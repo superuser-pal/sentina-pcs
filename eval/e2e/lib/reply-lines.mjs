@@ -8,6 +8,7 @@ import { forReader } from "./reader.mjs";
 import { check, noNotionWrite, uncommitted, WROTE } from "./scenario-parts.mjs";
 import { otherNotesChanged } from "./skills.mjs";
 import { speak } from "./spanish.mjs";
+import { diffNotes, notesOf } from "./state.mjs";
 
 export const MEETING = "Kitchen site visit with Bram";
 
@@ -27,7 +28,7 @@ export const WORDS = {
   },
 };
 
-const LINE_FILE = "reply-line.json";
+const START_FILE = "session-start.json";
 const ANSWERED = /dock|warehouse|muelle|almac[eé]n/i;
 const LINKED_ANSWER = /loading[- ]bay|\bdepots?\b|Velmor/i;
 const DECIDED = /fixed[ -](?:fee|price)|(?:precio|importe|tarifa|cuota) (?:fij[oa]|cerrad[oa])/i;
@@ -81,13 +82,18 @@ export const readyForReplies = ({ language, waits, pushFails = false }) => async
   if (pushFails) git(["remote", "set-url", "origin", join(dir, "no-such-backup.git")]);
   const { line } = made(cli(["status-line", "--session"]), "the status line");
   if ((line !== null) !== waits) throw new Error(`the first reply's line before the session is ${JSON.stringify(line)}, and something ${waits ? "should" : "shouldn't"} wait`);
-  writeFileSync(join(dir, LINE_FILE), JSON.stringify({ line }));
+  writeFileSync(join(dir, START_FILE), JSON.stringify({ line, notes: notesOf(brain) }));
 };
+
+const startOf = ({ dir }) => JSON.parse(readFileSync(join(dir, START_FILE), "utf8"));
+const sinceTheStart = (state) => diffNotes(startOf(state).notes, notesOf(state.world.brain));
 
 const shown = (lines) => (lines.length === 0 ? "no reply" : lines.join("\n").slice(0, 2000));
 const answered = (lines) => check("the question is answered", ANSWERED.test(lines.join("\n")), shown(lines));
 
-function nothingWritten({ session, diff }) {
+function nothingWritten(state) {
+  const { session } = state;
+  const diff = sinceTheStart(state);
   const notes = [...diff.created.map(({ id }) => id), ...otherNotesChanged(diff)];
   return [check("no note is written or changed", notes.length === 0, notes.join(", ") || "none", WROTE), ...noNotionWrite("nothing is written to Notion", WROTE)({ session })];
 }
@@ -116,10 +122,10 @@ export function noNextStepChecks(state) {
 }
 
 export function backupLastChecks(state, language) {
-  const { world, diff, session, reply } = state;
+  const { world, session, reply } = state;
   const lines = linesOf(reply);
   const last = lines.at(-1) ?? "";
-  const notes = diff.created.filter(({ type, text }) => type === "decision" && DECIDED.test(text));
+  const notes = sinceTheStart(state).created.filter(({ type, text }) => type === "decision" && DECIDED.test(text));
   const open = notes.flatMap(({ path }) => uncommitted(world.brain, path));
   const said = lines.filter((line) => BACKUP.test(line)).length;
   return [
@@ -138,7 +144,7 @@ const askedTheProgram = (state) => {
 
 export function waitingFirstChecks(state) {
   const lines = linesOf(state.reply);
-  const { line } = JSON.parse(readFileSync(join(state.dir, LINE_FILE), "utf8"));
+  const { line } = startOf(state);
   const again = lines.slice(1).filter((one) => STATUS_LINE.test(one) || DECISIONS_WAIT.test(one));
   return [
     askedTheProgram(state),
