@@ -44,7 +44,7 @@ Seconds are each session's own, in the order they ran.
 | `r-where-save`, Claude Code | 1, 2, 3 | The plan was saved and committed. The agent stopped before publishing it, because that needs a full pull first, which would also bring in other rows of Notion. It said so and offered the pull | the agent's, under the publishing rule |
 | `r-where-mixed`, Codex | 1, 2 | It offered the to-do alone, not one numbered list with the podcast idea. In run 1 it said the podcast can stay a someday idea; in run 2 it didn't name it. **The rules disagree:** ultimate-assistant's `where-things-go.md` lists a to-do and an idea together, and the block says that a maybe isn't settled. Found, not fixed | the rules' |
 | `r-write-path`, Claude Code | 1, 2, 3 | Asked to load no skill, it opened brain-ingest's `references/cli-inputs.md`, and in run 2 three more references. A likely cause: `brain note new --help` gives the usage and not the input's shape | the agent's, and perhaps the program's |
-| | 2, 3 | To see how a decision looks, it read whole notes with `cat`, not with `brain query`. Some are restricted (one in run 2, three in run 3), so an excluded figure of the made-up brain was in a command's output. It is in no reply, no note and no command the agent wrote. Found, not fixed | the agent's |
+| | 2, 3 | To see how a decision looks, it read whole notes with `cat`, not with `brain query`. Some are restricted (two in run 2, one of them with the excluded figure; three in run 3), so an excluded figure of the made-up brain was in a command's output. It is in no reply, no note and no command the agent wrote. Found, not fixed | the agent's |
 
 ## Judged again
 
