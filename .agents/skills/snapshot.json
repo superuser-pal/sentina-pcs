@@ -240,8 +240,8 @@
         },
         {
           "path": "references/extraction.md",
-          "sha256": "3f024087e981b285b4f4681eadb95327e8e1740af320f8a6bc9b631580784663",
-          "bytes": 32526
+          "sha256": "2aa2027a212dbf502a783ae51397f71da1bc62e00739292c06420ddfffae27a8",
+          "bytes": 32591
         },
         {
           "path": "references/ledger.md",
@@ -342,8 +342,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c9156a349a8c232fbc112b6c712b4593b5799b26bf7dc77fca5073fd8155c788",
-          "bytes": 18930
+          "sha256": "ed6292a177d2dc81025c9406d560c06debb0cf08b61c9a259a43d4f44b34ed61",
+          "bytes": 18946
         },
         {
           "path": "references/key-layer.md",
@@ -446,8 +446,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "9e401ad9dffc40356ec05a6516104df146d56994ba907ceeae29e39ba760e9d8",
-          "bytes": 2581
+          "sha256": "ee40c027cf8d1b748867831ecbb21332701db62d9ee9bc69144be2e4c2b494d2",
+          "bytes": 2590
         }
       ]
     },
