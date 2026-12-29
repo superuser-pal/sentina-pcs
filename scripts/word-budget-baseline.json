@@ -1,5 +1,5 @@
 {
-  "block": 2841,
+  "block": 2844,
   "operations": [
     {
       "operation": "set up the brain, or go on with it (\"set up my brain\"), and its settings",
@@ -79,17 +79,17 @@
     {
       "operation": "put what they ask for or settle where it goes (below): a to-do, a project, a goal, an idea, a plan to save, several at once; list and do their tasks for the brain",
       "skill": "ultimate-assistant",
-      "words": 2336
+      "words": 2326
     },
     {
       "operation": "review the structure of your work: what's overdue, stalled, missing a next step or misplaced",
       "skill": "ultimate-assistant",
-      "words": 2336
+      "words": 2326
     },
     {
       "operation": "tidy the brain: contradictions, duplicates, stale facts and recurring themes in your notes",
       "skill": "brain-reflect",
-      "words": 2192
+      "words": 2182
     },
     {
       "operation": "review the week: your week, at most five actions and the clean-up, ticked in the week's Inbox row (\"weekly review\"); the rest that waited, the notes that still say a corrected value, or its schedule",
@@ -104,7 +104,7 @@
     {
       "operation": "change the Notion structure (databases, properties, views)",
       "skill": "brain-notion-change",
-      "words": 2029
+      "words": 2058
     },
     {
       "operation": "change how the brain talks to them (\"talk to me more simply\", \"shorter answers\", \"go back to normal\")",

@@ -15,7 +15,7 @@ export const RELEASED_PRODUCT_FILES: Readonly<Record<ProductFile, readonly strin
   ],
   ".agents/write-path.md": [
     "35512988c9c649dd54335996a21f80589f4840aacbea35d3b12d8213a924fc68",
-    "0ead3d71766e3826c433206c56ca822de7561580938a73d5484113548f2fe371",
+    "ad486180e9ac31d425e11332bdc10c204c5fab7e3295233f9aa0962ac406bfe8",
   ],
 };
 

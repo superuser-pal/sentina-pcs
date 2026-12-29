@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import test from "node:test";
 
 import { statusLineCommand } from "../src/commands/status-line.ts";
+import { instructionBlock } from "../src/lib/managed-block.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const read = (path) => readFileSync(resolve(root, path), "utf8").replaceAll("\r\n", "\n");
@@ -51,13 +52,33 @@ test("the first reply's line is asked of the program, in both agents, with the u
   assert.ok(read("spec/cli/status-line.md").includes(lines[0].slice(2)), "the contract holds the block's line");
 });
 
-test("what the first reply's line said isn't said again by a skill's own warnings, and the two requests that say it themselves never ask for the line (0189 §4)", () => {
+test("what the first reply's line said isn't said again by a skill's own warnings: the one section that says how to say them leaves it out (0189 §4)", () => {
   assert.match(read("spec/cli/status.md"), /Nor does it repeat what the session's first reply already said in the status line/);
+  const [, section] = read("brain/brain-setup/references/backup.md").split("\n## The brain's warnings, and \"I know\"\n");
+  assert.match(section.split("\n## ")[0], /Leave out what your first reply's status line already said, and count it neither among the 3 nor in `<k>`\./);
+});
+
+test("nothing but the block asks for the line: not a scheduled run, a catch-up, a weekly review or a linked folder's instructions (0189 §4)", () => {
   const files = readdirSync(resolve(root, "brain"), { recursive: true }).map((path) => `brain/${path.replaceAll("\\", "/")}`).filter((path) => path.endsWith(".md"));
-  const says = files.filter((path) => path.endsWith("/SKILL.md") && /Interactive: say its `attention\.warnings`/.test(read(path)));
-  assert.deepEqual(says.sort(), ["brain/brain-reflect/SKILL.md", "brain/ultimate-assistant/SKILL.md"]);
-  for (const path of says) assert.match(read(path), /"The brain's warnings" says, but none that your first reply's status line already said/, path);
-  assert.deepEqual(files.filter((path) => read(path).includes("status-line --session")), [], "only the block asks for the line, so a scheduled run, a catch-up and a weekly review don't");
+  assert.deepEqual(files.filter((path) => read(path).includes("status-line --session")), []);
+  const project = { id: "prj-4z086p0f", attributes: { title: "Harbor" } };
+  const linked = instructionBlock(project, undefined, ["brain-query", "brain-workflow"], true, [], undefined, "Harbor factory");
+  assert.match(linked, /This folder is the Factory \*\*Harbor factory\*\*/);
+  assert.doesNotMatch(linked, /status-line|first reply/);
+});
+
+test("both backup lines point to their Spanish words, which are there (0189 §2)", () => {
+  const words = /Spanish wording: `\.agents\/skills\/(brain-setup\/references\/es\.md)`\./;
+  for (const text of [block, file]) assert.match(text.split("\n").find((line) => line.startsWith("- **After the last commit,**")), words);
+  const spanish = read(`brain/${words.exec(block)[1]}`);
+  for (const line of ["Sin copia de seguridad: <reason>. Di «arregla mi copia de seguridad».", "<n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo)."]) assert.ok(spanish.includes(line), line);
+});
+
+test("the skill that changes the Notion space holds the product's own structure to its repository, and leaves the user's additions theirs (0167 §1)", () => {
+  const skill = read("brain/brain-notion-change/SKILL.md");
+  assert.ok(!skill.includes("Structure is never edited in Notion first"));
+  assert.match(skill, /The product's own structure is never edited in Notion first/);
+  assert.match(skill, /What the user adds to their own space \(a database, a view, a property\) is theirs: it needs no change here, and it is not drift\./);
 });
 
 test("no skill says to retry every exit 2 or 4: it stops where the message or the skill says so (0189 §2)", () => {

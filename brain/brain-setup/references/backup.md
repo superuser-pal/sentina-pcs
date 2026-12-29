@@ -75,7 +75,7 @@ One line: `Backup fixed: <n> changes backed up.` (`<n>` the commits the push sen
 
 ## The brain's warnings, and "I know"
 
-`brain status` lists what needs the user in `attention.warnings`, the backup's lines among them. An attended session that opens with `brain status` says each `message` as it is, one line each, in the order given (run problems and missed runs come first), **at most 3 lines**, then `<k> more: say "show my brain's warnings".` Add no warning of your own about the schedule or the backup. What the user turned off by choice, or already said "I know" to, is shown only when they ask.
+`brain status` lists what needs the user in `attention.warnings`, the backup's lines among them. An attended session that opens with `brain status` says each `message` as it is, one line each, in the order given (run problems and missed runs come first), **at most 3 lines**, then `<k> more: say "show my brain's warnings".` Leave out what your first reply's status line already said, and count it neither among the 3 nor in `<k>`. Add no warning of your own about the schedule or the backup. What the user turned off by choice, or already said "I know" to, is shown only when they ask.
 
 | The user says | Do |
 |---|---|

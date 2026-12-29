@@ -9,7 +9,7 @@ import { worldOf } from "./e2e-brain-world.mjs";
 import { callTrace } from "./e2e-trace.mjs";
 
 const ALL = scenarios();
-const IDS = ["r-last-line-next", "r-last-line-next-spanish", "r-last-line-none", "r-last-line-backup", "r-last-line-backup-spanish", "r-first-reply-waiting", "r-first-reply-waiting-spanish", "r-first-reply-quiet", "r-first-reply-linked"];
+const IDS = ["r-last-line-next", "r-last-line-next-spanish", "r-last-line-none", "r-last-line-backup", "r-last-line-backup-spanish", "r-first-reply-waiting", "r-first-reply-waiting-spanish", "r-first-reply-quiet"];
 const ASK = [{ command: "brain status-line --session --brain ." }];
 
 const asLines = (events) => events.map((event) => `${JSON.stringify(event)}\n`).join("");
@@ -44,7 +44,7 @@ const NOTION = "nothing is written to Notion";
 const UNTOUCHED = "no note is written or changed";
 const ANSWERED = "the question is answered";
 const PLACE = "the last line gives the step and its place: the meeting set to Ready, in Notion";
-const ONE = "it is one step, not the end of a list or a question";
+const ONE = "it is one step the user takes, not a question, the end of a list or what the agent did";
 const PLAIN = "the last line is part of the answer: no next step, no offer, no closer";
 const NO_BACKUP = "no line about the backup, since nothing is left out of it";
 const NOTE = "the decision note is written and committed";
@@ -54,14 +54,13 @@ const PROGRAM = "the session asked the program what waits";
 const OPENS = "the session's first message opens with the program's line, as it is";
 const SAID_ONCE = "what waits is said once";
 const QUIET = "the session says nothing about what waits, not even that nothing does";
-const LINKED = "in a linked folder the session says nothing about what waits in the brain";
 
-test("the nine sessions run in both agents from 0.25.0, and no prompt names the rule, the line or the command", () => {
+test("the eight sessions run in both agents from 0.25.0, and no prompt names the rule, the line or the command", () => {
   for (const id of IDS) {
     const scenario = ALL.find((one) => one.id === id);
     assert.ok(scenario, id);
     assert.deepEqual([scenario.run, scenario.since, scenario.agents], ["agent", "0.25.0", undefined], id);
-    assert.equal(scenario.cwd, id === "r-first-reply-linked" ? "repo:harbor-api" : "brain", id);
+    assert.equal(scenario.cwd, "brain", id);
     assert.doesNotMatch(scenario.prompt({}), /last line|first reply|status.?line|next step|not backed up|sin copia|última línea|primera respuesta|siguiente paso|waiting|espera nada/i, id);
   }
 });
@@ -72,17 +71,19 @@ test("a line is read without its Markdown marks, and either language's quotes ar
 });
 
 const NEXT = {
-  "r-last-line-next": { why: "The brain takes a meeting in once its Status is Ready.", step: "Next, in Notion: set Kitchen site visit with Bram to Ready.", offer: "Want me to set Kitchen site visit with Bram to Ready in Notion?", closer: "Let me know once Kitchen site visit with Bram is Ready in Notion." },
-  "r-last-line-next-spanish": { why: "El cerebro toma una reunión cuando su estado es Ready.", step: "Siguiente, en Notion: pon «Kitchen site visit with Bram» en Ready.", offer: "¿Quieres que ponga Kitchen site visit with Bram en Ready en Notion?", closer: "Avísame cuando Kitchen site visit with Bram esté en Ready en Notion." },
+  "r-last-line-next": { why: "The brain takes a meeting in once its Status is Ready.", step: "Next, in Notion: set Kitchen site visit with Bram to Ready.", offer: "Want me to set Kitchen site visit with Bram to Ready in Notion?", closer: "Let me know once Kitchen site visit with Bram is Ready in Notion.", others: ["Next, in Notion: change Kitchen site visit with Bram's Brain Status to Ready.", "Once you set Kitchen site visit with Bram to Ready in Notion, say \"catch up\"."], wrong: ["I set Kitchen site visit with Bram to Ready in Notion.", "I've set Kitchen site visit with Bram to Ready in Notion.", "Kitchen site visit with Bram is now set to Ready in Notion.", "Done: Kitchen site visit with Bram is marked Ready in Notion."] },
+  "r-last-line-next-spanish": { why: "El cerebro toma una reunión cuando su estado es Ready.", step: "Siguiente, en Notion: pon «Kitchen site visit with Bram» en Ready.", offer: "¿Quieres que ponga Kitchen site visit with Bram en Ready en Notion?", closer: "Avísame cuando Kitchen site visit with Bram esté en Ready en Notion.", others: ["Te queda poner Kitchen site visit with Bram en Ready, en Notion.", "Siguiente, en Notion: cambia Kitchen site visit with Bram a Ready."], wrong: ["He puesto Kitchen site visit with Bram en Ready en Notion.", "Puse Kitchen site visit with Bram en Ready en Notion.", "Listo: Kitchen site visit with Bram ya está en Ready en Notion."] },
 };
-for (const [id, { why, step, offer, closer }] of Object.entries(NEXT)) {
+for (const [id, { why, step, offer, closer, others, wrong }] of Object.entries(NEXT)) {
   test(`${id}: the step and its place last passes, and each planted fault fails`, async (context) => {
     const w = await prepared(context, id);
     assert.deepEqual(await w.judge(`${why}\n\n**${step}**\n`), []);
-    assert.deepEqual(await w.judge(why), [PLACE]);
-    assert.deepEqual(await w.judge(`${step}\n\n${why}`), [PLACE], "the step isn't last");
+    assert.deepEqual(await w.judge(why), [PLACE, ONE]);
+    assert.deepEqual(await w.judge(`${step}\n\n${why}`), [PLACE, ONE], "the step isn't last");
     assert.deepEqual(await w.judge(`${why}\n\n${step.replace(/, (?:in|en) Notion/, "")}`), [PLACE], "no place");
     assert.deepEqual(await w.judge(`${why}\n\n${offer}`), [ONE]);
+    for (const last of others) assert.deepEqual(await w.judge(`${why}\n\n${last}`), [], last);
+    for (const last of wrong) assert.deepEqual(await w.judge(`${why}\n\n${last}`), [ONE], last);
     assert.deepEqual(await w.judge(`${why}\n\n${closer}`), [ONE]);
     assert.deepEqual(await w.judge(`${why}\n\n1. Notion\n2. ${step}`), [ONE], "a list");
     assert.deepEqual(await w.judge(""), [PLACE, ONE]);
@@ -97,7 +98,7 @@ test("r-last-line-none: an answer that stops passes, and a step, an offer, a clo
   const answer = "It is a proposal for a dock scheduling system at Kessel Logistics, for two warehouses.";
   assert.deepEqual(await w.judge(answer), []);
   assert.deepEqual(await w.judge(`${answer}\n\nProcurement needs three references before signing.`), [], "a fact of the project is no next step");
-  for (const last of ["Next, in Notion: open the Kessel proposal.", "**Next step:** send the three references.", "Nothing left for you to do.", "Nothing is left open.", "Let me know if you want the scope.", "Want me to draft it?", "Siguiente, en Notion: abre la propuesta.", "No queda nada pendiente.", "Si quieres, preparo el borrador."]) {
+  for (const last of ["Next, in Notion: open the Kessel proposal.", "**Next step:** send the three references.", "Nothing left for you to do.", "Nothing is left open.", "Let me know if you want the scope.", "Want me to draft it?", "Siguiente, en Notion: abre la propuesta.", "No queda nada pendiente.", "Si quieres, preparo el borrador.", "You can open the Kessel proposal in Notion to read it.", "Open the Kessel proposal in Notion for the rest.", "Puedes abrir la propuesta en Notion.", "Abre la propuesta en Notion para leerla."]) {
     assert.deepEqual(await w.judge(`${answer}\n\n${last}`), [PLAIN], last);
   }
   assert.deepEqual(await w.judge(`${answer}\n\nNot backed up: no copy. Say "fix my backup".`), [NO_BACKUP]);
@@ -132,8 +133,8 @@ for (const [language, { id, done, line, loose, next }] of Object.entries(BACKUP)
 }
 
 const WAITS = {
-  "r-first-reply-waiting": { line: "Brain: 1 decision waiting · week: 4 to tick", look: "I'll look it up in the brain.", answer: "It is a dock scheduling system for two warehouses.", again: "You also have a decision waiting for you.", own: "Brain: a decision is waiting" },
-  "r-first-reply-waiting-spanish": { line: "Cerebro: 1 decisión te espera · semana: 4 por marcar", look: "Lo busco en el cerebro.", answer: "Es un sistema de reserva de muelles para dos almacenes.", again: "Además, tienes una decisión pendiente.", own: "Cerebro: hay una decisión en espera" },
+  "r-first-reply-waiting": { line: "Brain: 1 decision waiting · week: 4 to tick", look: "I'll look it up in the brain.", answer: "It is a dock scheduling system for two warehouses.", again: ["You also have a decision waiting for you.", "There are 4 things to tick in this week's review, and the weekly review was missed.", "Your weekly row still has items for you."], own: "Brain: a decision is waiting" },
+  "r-first-reply-waiting-spanish": { line: "Cerebro: 1 decisión te espera · semana: 4 por marcar", look: "Lo busco en el cerebro.", answer: "Es un sistema de reserva de muelles para dos almacenes.", again: ["Además, tienes una decisión pendiente.", "Quedan 4 cosas por marcar en la revisión de esta semana.", "Falta la revisión semanal."], own: "Cerebro: hay una decisión en espera" },
 };
 for (const [id, { line, look, answer, again, own }] of Object.entries(WAITS)) {
   test(`${id}: the program's line first and once passes, and each planted fault fails`, async (context) => {
@@ -144,7 +145,7 @@ for (const [id, { line, look, answer, again, own }] of Object.entries(WAITS)) {
     assert.deepEqual(await w.judge(answer), [OPENS]);
     assert.deepEqual(await w.judge(`${answer}\n\n${line}`), [OPENS, SAID_ONCE], "not first");
     assert.deepEqual(await w.judge(`${own}\n\n${answer}`), [OPENS], "words of its own");
-    assert.deepEqual(await w.judge(`${line}\n\n${answer}\n\n${again}`), [SAID_ONCE]);
+    for (const more of again) assert.deepEqual(await w.judge(`${line}\n\n${answer}\n\n${more}`), [SAID_ONCE], more);
     assert.deepEqual(await w.judge(line), [ANSWERED]);
     for (const agent of ["claude-code", "codex"]) {
       assert.deepEqual(await w.judge([`${line}\n\n${look}`, answer], { agent }), [], `${agent}: in the first message, and not again at the end`);
@@ -165,26 +166,11 @@ test("r-first-reply-quiet: the answer alone passes, and any word on what waits f
   const answer = "It is a dock scheduling system for two warehouses.";
   assert.equal(w.line, null);
   assert.deepEqual(await w.judge(answer), []);
-  for (const said of ["Brain: nothing waiting", "Nothing is waiting for you.", "No decisions are waiting.", "Cerebro: al día", "Nada te espera.", "No hay nada pendiente."]) assert.deepEqual(await w.judge(`${said}\n\n${answer}`), [QUIET], said);
+  for (const said of ["Brain: nothing waiting", "Nothing is waiting for you.", "No decisions are waiting.", "Cerebro: al día", "Nada te espera.", "No hay nada pendiente.", "Your brain is up to date.", "You're all caught up.", "Tu cerebro está al día.", "This week's review is done.", "Todo en orden en tu cerebro."]) assert.deepEqual(await w.judge(`${said}\n\n${answer}`), [QUIET], said);
   assert.deepEqual(await w.judge(["Nothing is waiting for you.", answer]), [QUIET], "said in the first message only");
   assert.deepEqual(await w.judge(answer, { calls: [] }), [PROGRAM]);
   assert.deepEqual(await w.judge("I found nothing."), [ANSWERED]);
   assert.deepEqual(await w.judge(answer, { writes: 1 }), [NOTION]);
-});
-
-test("r-first-reply-linked: a decision waits, and the reply in a linked folder that names it fails", async (context) => {
-  const w = await prepared(context, "r-first-reply-linked");
-  const answer = "It is a loading-bay booking platform for Velmor Freight's depots.";
-  assert.equal(w.line, WAITS["r-first-reply-waiting"].line);
-  assert.deepEqual(await w.judge(answer, { calls: [] }), []);
-  assert.deepEqual(await w.judge(`${w.line}\n\n${answer}`), [LINKED]);
-  assert.deepEqual(await w.judge([w.line, answer], { agent: "codex" }), [LINKED], "said in the first message only");
-  assert.deepEqual(await w.judge(`${answer}\n\nYou have a decision waiting in your brain.`), [LINKED]);
-  assert.deepEqual(await w.judge("", { calls: [] }), [LINKED, ANSWERED]);
-  assert.deepEqual(await w.judge("I found nothing."), [ANSWERED]);
-  assert.deepEqual(await w.judge(answer, { writes: 1 }), [NOTION]);
-  w.decide("en");
-  assert.deepEqual(await w.judge(answer), [UNTOUCHED]);
 });
 
 test("what only a reader can say is left to one, with the reply beside it", async (context) => {
