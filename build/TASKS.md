@@ -839,7 +839,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] The 8 places name the rule.
 - [ ] The test fails with any one of them put back, and when a named rule isn't in the block.
 
-### CC-758 · "Stays on this computer" names the backup · `todo`
+### CC-758 · "Stays on this computer" names the backup · `in progress`
 **Release:** 0.25.0
 **Changelog:** When you keep a note off Notion, your agent says that it is still in your private backup.
 **Output:** 0189 §6, in the contract, in the skill and in both guides, English and Spanish.
