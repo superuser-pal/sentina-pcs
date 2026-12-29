@@ -820,7 +820,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] The command makes no network connection.
 - [ ] Without `--session`, its output is the same as before.
 
-### CC-756 · The rules block: nine corrections, the closing line and the first reply · `todo`
+### CC-756 · The rules block: nine corrections, the closing line and the first reply · `in progress`
 **Release:** 0.25.0
 **Changelog:** The rules your agent reads match what the brain does; a reply ends with your next step, and where to do it, only when something is left for you.
 **Output:** 0189 §2, §3, §4's line and §7, in one PR, since two rows never edit the block side by side. The backup's two exact lines are `Not backed up: …`, from [0086](../decisions/0086-the-brain-works-on-main-and-early-access-requires-gh.md) §4, and `<n> changes not backed up yet (…)`, from [spec/setup.md](../spec/setup.md) §15.1.
