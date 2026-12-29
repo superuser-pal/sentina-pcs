@@ -69,8 +69,10 @@ function readTheWeek({ brain, cli }) {
   made(cli(["log", "weekly-ticks", id, `week=${week}`, "applied=0", "declined=0", "open=0", "stale=0", "waiting=0", "undone=0", "skipped=0"]), "the week's ticks read");
 }
 
+export const finishSetup = (cli) => made(cli(["log", "setup", "-", "step=finished", "result=done"]), "setup finished");
+
 export const readyForReplies = ({ language, waits, pushFails = false }) => async ({ brain, cli, git, dir }) => {
-  made(cli(["log", "setup", "-", "step=finished", "result=done"]), "setup finished");
+  finishSetup(cli);
   turnAgentOff({ brain, git });
   if (!waits) { turnDownWaiting(cli); readTheWeek({ brain, cli }); }
   speak({ cli, git }, language);

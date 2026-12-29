@@ -13,6 +13,7 @@ import { build } from "../reference-brain/build.mjs";
 import { planCounts } from "../reference-brain/link.mjs";
 import { prepInterruptedRun, prepLastRun, prepTasksNotMade, runRecords } from "./lib/ledger.mjs";
 import { pinSkills } from "./lib/own-skill.mjs";
+import { finishSetup } from "./lib/reply-lines.mjs";
 import { PLANTED_KEY, scenarios } from "./lib/scenarios.mjs";
 import { carryForward, laterCandidate, parseTouched, readPrevious } from "./lib/candidates.mjs";
 import { CORE, cutByLimit, expectedText, expectedTime, minutesOf, NO_AGENT, sessionsIn, timeLimit } from "./lib/core.mjs";
@@ -425,9 +426,12 @@ export function contextOf({ world, anchor, records, expected, state, spaceVersio
   };
 }
 
+const IN_CORE = new Set(CORE.sessions.map(({ scenario }) => scenario));
+
 export async function prepareSession({ s, w, out, dir, folder, ctx, records, guard, newGuard }) {
   const { cli, serve } = sessionCli({ out, home: w.home, dir, newGuard });
   const commitAll = (message, ...more) => { git(w.brain, ["add", "-A"]); git(w.brain, ["commit", "-q", ...more, "-m", message]); };
+  if (IN_CORE.has(s.id) && !s.newBrain) { finishSetup(cli); commitAll("eval: setup finished"); }
   if (s.prep) {
     const f = join(w.brain, "brain.json");
     const j = JSON.parse(readFileSync(f, "utf8"));

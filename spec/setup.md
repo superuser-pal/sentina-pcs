@@ -62,7 +62,7 @@ On "set up my brain", the skill runs `brain status --json` and reads its `setup`
 4. **Starts at the first step of §2 that is unfinished**, saying in one line what is already done: "Setup: 6 of 9 done. Next: paste the minutes prompt." A step before it that fails a check (a Git identity removed since) is fixed first.
 5. When every step is done, says so and offers only what is left: the setup report if it was never offered, the schedule if it was never answered. From 0.23.0 the report counts as offered when the `finished` line has a `report` key (`brain status`'s `setup.report`, cli.md §5.2): `declined` or `sent`, it is not offered again in that setup, and the user can still ask "show my setup report". A `finished` line without the key (before 0.23.0) is offered the report once more.
 
-A brain made before 0.14.0 that has no `setup` line and whose `databases` and `owner_person` checks pass (§5) is treated as set up (`status` shows no setup line, cli.md §5.2); "set up my brain" on it runs §3 normally and records the steps it checks, so the user can use it to check an older brain.
+A brain that was in use before its first `setup` line, or that has no `setup` line and names its owner, is treated as set up (§5; `status` shows no setup line, cli.md §5.2); "set up my brain" on it runs §3 normally and records the steps it checks, so the user can use it to check an older brain. What that records doesn't open setup again in a brain that was in use.
 
 ## 4. What setup stores, and where
 
@@ -135,7 +135,13 @@ The other three of the nine required items (0078 §2) are the recorded steps `no
 
 **`first-value` is recorded as done only when its latest line passes** (§10): `result=done`, `report`, `organised` and `answer` each `pass`, and `tasks` `pass`, or `skip` while the Tasks module is off. Any other latest line leaves first value unresolved, so `next` stays `first-value` and the schedule is not offered. That includes a `result=done` line with a `fail` or without one of the four checks, as CC-188's contract wrote it: it is never read as success.
 
-**Finished** when a `setup` line with `step=finished` exists; or, for a brain with no `setup` line at all, when `databases` and `owner_person` pass: a brain connected to Notion before 0.14.0 (§3), which may have no `Language:` or `Drop folder:` line, since nothing asked for them then. `required` and `next` are computed the same way whether or not setup is finished; once it is, they are information only, and `status` shows no setup line. **Next** is the first item not done in §2's order (a check that fails, or a step not recorded as done), as cli.md §5.2 lists them.
+**Finished** when one of these holds:
+
+1. A `setup` line with `step=finished` exists.
+2. **The brain was in use before setup** (0.25.0, CC-759): `databases` passes, every month file of `log/` can be read, and an `ingest` or `catch-up` line comes before the first `setup` line, or there is one and no `setup` line at all. "Before" is the line's place in the log, the month files in their order and each from top to bottom, never its date. No owner is asked for. So one small thing asked for by name ("set up my Notion token", "check the minutes prompt again"), or a `started` line, never sends a brain already in use through setup.
+3. The brain has no `setup` line, every month file of `log/` can be read, and `databases` and `owner_person` pass: a brain connected to Notion before 0.14.0 (§3).
+
+The brains of 2 and 3 may have no `Language:` or `Drop folder:` line, no map and no `backup` line, since nothing asked for them then, and nothing asks for them now. **A new setup in progress stays unfinished,** also when it has taken things in: its `started` line comes first. `required` and `next` are computed the same way whether or not setup is finished; once it is, they are information only, and `status` shows no setup line. **Next** is the first item not done in §2's order (a check that fails, or a step not recorded as done), as cli.md §5.2 lists them.
 
 ## 6. The checks the skill makes
 
@@ -700,7 +706,7 @@ A brain whose `Language:` line names Spanish, with no `settings.language` and no
 
 - **Yes:** `settings.language` `es`, and `brain log language - answer=yes`.
 - **Anything else:** `brain log language - answer=no`. It is never asked again; asking for Spanish later works (§18.1).
-- It is a line of its own operation, never a `setup` line: a brain from before 0.14.0 has no `setup` line, and its first one would make its setup look unfinished (cli.md §5.2).
+- It is a line of its own operation, never a `setup` line: a brain from before 0.14.0 has no `setup` line, and in one that has taken nothing in yet the first one would make its setup look unfinished (§5).
 - A log that can't be read is not a missing answer: nothing is asked.
 
 ### 18.5 The Spanish texts
@@ -975,7 +981,7 @@ During setup, each thing brought in says where it is. These are the only words f
 | a `failed` line, or none | not done | that step, in the new order |
 
 - **A step done out of the new order counts.** A setup that stopped on 0.24.0 after connecting Notion and before seeding has step 1, step 3's connection and, once checked, step 4. Its next step is the map, and then only the map's publish is left of step 3.
-- **A brain with no `setup` line** that was connected before 0.14.0 is finished, as §3 says.
+- **A brain that was in use before its first `setup` line,** or that has none and was connected before 0.14.0, is finished, as §5 says: its first message isn't about setup, nothing it takes in waits (§19.4), and no step is asked for.
 - **What was already loaded stays,** also in a brain whose private copy fails its check: only new loads wait (§19.4).
 - **Going back to an earlier version** ignores the new lines: a finished setup stays finished there, and one in progress shows its old steps.
 

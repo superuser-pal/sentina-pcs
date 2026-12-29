@@ -196,6 +196,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-756 | The rules block: nine corrections, the closing line and the first reply | `templates/brain/AGENTS.md`, `templates/brain/.agents/write-path.md`, `src/lib/product-files.ts`, `spec/cli/status-line.md`, `spec/cli/status.md`, `brain/brain-apply/SKILL.md`, `brain/brain-notion-change/SKILL.md`, `brain/brain-setup/references/backup.md`, `brain/brain-ingest/references/extraction.md`, two scenarios, tests | after CC-747, CC-754's first run and CC-755; before the change of the repositories' addresses |
 | CC-757 | Skills name a rule, never its number | `brain/brain-ingest/`, `brain/brain-query/`, `brain/brain-research/`, a test | after CC-753; beside CC-755 and CC-758 |
 | CC-758 | "Stays on this computer" names the backup | `spec/eligibility.md` §18, `spec/cli/sync-shows.md`, `src/lib/shows.ts`, `brain/brain-apply/references/local-note.md`, the guides, `docs/setup.md`'s copy of their section, a scenario | after CC-753; beside CC-755 and CC-757, and after CC-755 in the guides |
+| CC-759 | A brain already in use isn't sent through setup again | `spec/setup.md` §5, `spec/cli/status.md`, `src/lib/setup.ts`, `eval/e2e/run.mjs`, tests | after CC-737; the top of the stack |
 | CC-737 | The setup page in Spanish | the Spanish `docs/setup.md`, `package.json`'s `files`, the links to it in the Spanish guides and `notion/es/template.md` | after CC-615, the last text |
 | CC-680 | The moved sections leave the rules block, or the trial ends | `templates/brain/`, `scripts/word-budget.mjs` | dropped on 2026-12-28: the block stays whole |
 | CC-411 | The release-management and language discussion (0116 §8) | this plan, decision 0188 §15 | answered; closed by CC-730's PR |
@@ -853,6 +854,18 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 **Acceptance:** a scenario gives one published note and two requests, and the same two on a decision that a project's Decision log shows:
 - [ ] "Keep this off Notion": the one line is written, and the reply names the backup and the Notion pages that show it.
 - [ ] "This must never leave my computer": nothing is written or pushed before the user answers, and the reply names the copies that exist.
+
+### CC-759 · A brain already in use isn't sent through setup again · `in progress`
+**Release:** 0.25.0
+**Changelog:** A brain you already use isn't sent through setup again after the upgrade: it goes on taking things in and answering as before.
+**Output:** `setup.finished` is also true when the brain was in use before setup: its databases are connected, its log can be read, and an `ingest` or `catch-up` line comes before the first `setup` line, or there is one and no `setup` line. The rule is in `spec/setup.md` §5. In 0.24.0 such a brain only showed "Setup: n of 9 done"; in 0.25.0 its first message would start setup and nothing could be taken in. Also here: the sessions of the live test's list stand in a brain whose setup is finished.
+**Limit:** a brain whose first `setup` line comes before anything it took in, and that has no `step=finished` line, is still a setup in progress, whatever it took in later.
+**Acceptance:**
+- [ ] A brain in use with no `setup` line, with one small line, or with `started`, is finished, with or without an owner, and `brain status` holds and asks nothing.
+- [ ] A new setup stays unfinished when it takes things in after `started`.
+- [ ] A log that can't be read, or databases that aren't connected, never make a brain finished this way.
+- [ ] The first reply says what waits in such a brain.
+- [ ] The live test's sessions start in a brain whose setup is finished; the where sessions and `r-write-path` start as before.
 
 ## 1.0.0 — Productisation, translation, funnel, the beta and launch (decisions 0061, 0144)
 
