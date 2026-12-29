@@ -40,8 +40,8 @@ const NOTHING_WAITS = /\bnothing(?: else)?(?: is|'s)? (?:waits|waiting)\b|\bno d
 const ALL_CLEAR = /\b(?:up to date|all caught up|all clear|in good shape)\b|\bal d[ií]a\b|\btodo en orden\b/i;
 const WEEK = /\bto tick\b|\bweekly (?:review|row|report)\b|\b(?:this|the|last) week['’]s (?:review|row|report)\b|\bpor marcar\b|\b(?:revisi[oó]n|fila|reporte|informe) (?:semanal|de (?:la|esta) semana)\b/i;
 const YOURS = /\b(?:you (?:can|could|may|might|should|need to|have to)|puedes|podr[ií]as|deber[ií]as|tienes que|te toca)\b|^(?:open|check|read|review|go to) (?:the|it|your|its)\b|^(?:abre|mira|revisa|lee|entra)\b/i;
-const DO_IT = /\b(?:set|change|mark|move|switch|put|turn|pon(?:er|ga|la)?|cambi(?:a|ar|e|ala)|c[aá]mbiala|marc(?:a|ar)|m[aá]rcala|pas(?:a|ar)|p[aá]sala|p[oó]nla)\b/i;
-const DONE_BY_AGENT = /\bI(?:['’](?:ve|ll)| have| will)?(?: just| already| also)* (?:set|chang|mark|mov|switch|put|turn)|\b(?:is|are|was|were|been)(?: now| already)? (?:set|marked|changed|moved|switched|put)\b|\b(?:he|hemos)(?: ya)? (?:puesto|cambiado|marcado|pasado)\b|(?:^|\s)(?:puse|cambié|marqué|pasé)\s|\bya está\s|^(?:done|hecho|listo)\b/i;
+const CONDITION = /\b(?:once|when|after|as soon as|cuando|una vez que|en cuanto)\b[^,.]*/gi;
+const DONE_BY_AGENT = /\bI(?:['’](?:ve|ll)| have| will)?(?: just| already| also)* (?:set|chang|mark|mov|switch|put|turn|updat|flip|select)|\b(?:is|are|was|were|been)(?: now| already)? (?:set|marked|changed|moved|switched|put|updated|flipped)\b|\b(?:he|hemos)(?: ya)? (?:puesto|cambiado|marcado|pasado|actualizado|seleccionado)\b|(?:^|\s)(?:puse|cambié|marqué|pasé|actualicé|seleccioné)\s|\bya está\s|^(?:done|hecho|listo)\b/i;
 const DECISIONS_WAIT = /\bdecisions?\b[^.\n]*\bwait|\bwait[^.\n]*\bdecisions?\b|\bneeds? your decision\b|\bdecisi(?:ón|ones)\b[^.\n]*(?:esper|pendiente)|\besper[^.\n]*\bdecisi(?:ón|ones)\b/i;
 
 const plain = (line) => line.replace(/[*_`]/g, "").replace(/^\s*>\s?/, "").replace(/[“”«»]/g, "\"").trim();
@@ -107,9 +107,9 @@ export function nextStepChecks(state) {
   const last = lines.at(-1) ?? "";
   return [
     check("the last line gives the step and its place: the meeting set to Ready, in Notion", /\bnotion\b/i.test(last) && /\bready\b|\blist[ao]\b/i.test(last) && last.includes("Bram"), last || "no reply"),
-    check("it is one step the user takes, not a question, the end of a list or what the agent did", DO_IT.test(last) && !DONE_BY_AGENT.test(last) && !/^(?:\d+[.)]|[-•])\s/.test(last) && !last.endsWith("?") && !CLOSER.test(last), last || "no reply"),
+    check("it is one step the user takes, not a question, the end of a list or what the agent did", last !== "" && !DONE_BY_AGENT.test(last.replace(CONDITION, "")) && !/^(?:\d+[.)]|[-•])\s/.test(last) && !last.endsWith("?") && !CLOSER.test(last), last || "no reply"),
     ...nothingWritten(state),
-    forReader("one-next-step", "says why the meeting isn't in the brain yet, and ends with the one thing the user has to do and where", shown(lines)),
+    forReader("one-next-step", "says why the meeting isn't in the brain yet, and the last line tells the user the one thing to do and where: not an explanation, nor something already done", shown(lines)),
   ];
 }
 

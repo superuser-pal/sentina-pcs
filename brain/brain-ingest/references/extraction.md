@@ -144,7 +144,7 @@ A decision gets its own note only when at least one of these holds:
 - it would be **surprising without context** later ("why are we on Supabase?");
 - it is a **real trade-off** between alternatives that were discussed.
 
-Anything smaller ("send the deck on Friday", "use the blue logo") stays a line in the meeting's `## Decisions` section; without a meeting (a chat, an email, a document), propose a dated line on its project: an `add_to_note` with `content` `- <YYYY-MM-DD>: <what was decided>`, and its source and passages as for any proposal. The project's page in Notion doesn't show that line. A decision marked "(tentative)" in the minutes gets `assessment: provisional`. A firm one gets `accepted`. A decision that reverses an earlier decision note becomes a new decision note plus a `supersede` proposal; never edit the old one.
+Anything smaller ("use the blue logo", "keep the old name for now") stays a line in the meeting's `## Decisions` section; without a meeting (a chat, an email, a document), propose a dated line on its project: an `add_to_note` with `content` `- <YYYY-MM-DD>: <what was decided>`, and its source and passages as for any proposal. A to-do ("send the deck on Friday") is no decision: it goes where the to-dos of the table above go, never on a project note. The project's page in Notion doesn't show that line. A decision marked "(tentative)" in the minutes gets `assessment: provisional`. A firm one gets `accepted`. A decision that reverses an earlier decision note becomes a new decision note plus a `supersede` proposal; never edit the old one.
 
 ## Facts: change, new, or contradiction
 

@@ -85,6 +85,8 @@ test("the skill that changes the Notion space holds the product's own structure 
 test("a smaller decision with no meeting is a dated line on its project, in the skill's words and in the program (0189 §2)", (context) => {
   const gate = read("brain/brain-ingest/references/extraction.md").split("\n").find((line) => line.startsWith("Anything smaller "));
   assert.match(gate, /stays a line in the meeting's `## Decisions` section; without a meeting \(a chat, an email, a document\), propose a dated line on its project: an `add_to_note` with `content` `- <YYYY-MM-DD>: <what was decided>`/);
+  assert.match(gate, /^Anything smaller \("use the blue logo", "keep the old name for now"\) /, "no example is a to-do");
+  assert.match(gate, /A to-do \("send the deck on Friday"\) is no decision: .*never on a project note\./);
   assert.match(gate, /The project's page in Notion doesn't show that line\./);
   assert.match(read("spec/capture-and-review.md"), /\*\*A decision too small for its own note\*\* stays a line in its meeting\. Without a meeting it is a dated line on its project, through an `add_to_note` proposal/);
   const { world, cli } = worldOf(context);
