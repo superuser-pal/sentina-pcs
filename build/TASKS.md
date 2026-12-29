@@ -809,7 +809,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] On the candidate, each has a verdict again in both agents.
 - [ ] Each one that passed before and fails after is fixed before the release.
 
-### CC-755 · The first reply says what is waiting: the program's half · `todo`
+### CC-755 · The first reply says what is waiting: the program's half · `in progress`
 **Release:** 0.25.0
 **Changelog:** Your agent's first reply in your brain says what is waiting for you, in Claude Code and in Codex.
 **Output:** 0189 §4. `brain status-line --session` prints the line unless the user turned it off or setup isn't finished. Without the option the command does what it does today. The settings text of brain-setup and both guides, in English and Spanish, say what the first reply does and how to turn it off. The rules block's own line is CC-756's.
