@@ -44,7 +44,7 @@ Never skip the check (`--no-verify`).
 3. **On the yes,** run the line in the background and say how far it is. It needs the internet and writes outside this folder, so in a sandbox ask to run it outside. Lines of the script that start with `For the agent` are for you. If the app won't let you run it, give the user the line for a terminal, and wait.
 4. **`brain upgrade`,** in the brain. It stops with `UPGRADE_NEEDS_YOU`: below. Then say in two lines what changed, and the Notion changes it names.
 
-**Undo it:** `git revert <upgrade commit>`, then, one at a time, the lines of `brain status`'s `product.go_back`, then `brain lint`. Read them after the revert: only then do they name the version the brain had before. `null`: https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md#going-back-to-an-earlier-version.
+**Undo it:** `git revert <upgrade commit>`, then, one at a time, the lines of `brain status`'s `product.go_back`, then `brain lint`. Read them after the revert: only then do they name the version the brain had before. `null`: https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#going-back-to-an-earlier-version.
 
 ## An upgrade that stops (`UPGRADE_NEEDS_YOU`)
 

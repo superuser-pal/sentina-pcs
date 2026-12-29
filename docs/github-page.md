@@ -33,7 +33,7 @@ It opens the page of each finished version from 0.25.0 to 1.0.0 ([spec/product-n
 ````md
 Sentina PCS (formerly Ultimate Brain) is your personal context system. It keeps what you know in your brain.
 
-**New here?** [Start here](https://github.com/superuser-pal/ultimate-brain#start-here).
+**New here?** [Start here](https://github.com/superuser-pal/sentina-pcs#start-here).
 
 **Already have a brain, from 0.25.0 or later?** Say "upgrade my brain" to your agent.
 

@@ -311,4 +311,4 @@ My message carries my confirmation. When done, reply in at most three lines: wha
 
 **Without a Custom Agent** (on Free or Plus): ask Claude Code or Codex for the skill by name; it runs this page's text ([Without a Custom Agent](#without-a-custom-agent)). **Without Notion AI**, a meeting with a transcript and no minutes gets them from your agent (spec/capture-and-review.md §3.4.2), or you run this prompt in another tool and paste the result on the page ([pasting-the-minutes-prompt.md](pasting-the-minutes-prompt.md)).
 
-The "How it works" page is a copy of the user guide ([.agents/skills/brain-howto/references/guide.md](../.agents/skills/brain-howto/references/guide.md), the vendored copy; the guide is written in the ultimate-brain-skills fork). When a vendored release changes the guide, update the page from it.
+The "How it works" page is a copy of the user guide ([.agents/skills/brain-howto/references/guide.md](../.agents/skills/brain-howto/references/guide.md), the vendored copy; the guide is written in the sentina-pcs-skills fork). When a vendored release changes the guide, update the page from it.

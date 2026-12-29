@@ -2,7 +2,7 @@
 
 Decision [0163](../../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §3 wants one pasted prompt to install Node, Git, `gh`, Python, MarkItDown and the CLI in a folder of ours. This folder holds how each tool gets there, what was measured on macOS on 2026-12-27, and the procedure for what is left. Everything in it is synthetic.
 
-**What is left is CC-738's,** on 0.25.0's release candidate: the runs inside the Claude and ChatGPT apps, and every run on a Windows PC (decision 0188 §11). They happen in **separate new user accounts on two computers in use**, a second Mac and a Windows PC. Nothing is reset or erased, and no virtual machine is used.
+**What is left is CC-738's,** on 0.25.1's release candidate (moved from 0.25.0's on 2026-12-29): the runs inside the Claude and ChatGPT apps, and every run on a Windows PC (decision 0188 §11). They happen in **separate new user accounts on two computers in use**, a second Mac and a Windows PC. Nothing is reset or erased, and no virtual machine is used.
 
 | File | What |
 |---|---|
@@ -131,14 +131,14 @@ Write down where, then find out whether the route or the app is at fault. In the
 
 **On the Mac,** in Terminal:
 ```bash
-mkdir -p ~/trial && curl -fsSL https://codeload.github.com/superuser-pal/ultimate-brain/tar.gz/<commit> | tar -xz -C ~/trial --strip-components 3 '*/eval/install-0.25'
+mkdir -p ~/trial && curl -fsSL https://codeload.github.com/superuser-pal/sentina-pcs/tar.gz/<commit> | tar -xz -C ~/trial --strip-components 3 '*/eval/install-0.25'
 /bin/bash ~/trial/trial-macos.sh --brain "$HOME/Brain-trial"
 ```
 
 **On the Windows PC,** in Windows PowerShell:
 ```powershell
 mkdir "$HOME\trial"
-curl.exe -fsSL -o "$HOME\trial\files.tgz" https://codeload.github.com/superuser-pal/ultimate-brain/tar.gz/<commit>
+curl.exe -fsSL -o "$HOME\trial\files.tgz" https://codeload.github.com/superuser-pal/sentina-pcs/tar.gz/<commit>
 tar.exe -xzf "$HOME\trial\files.tgz" -C "$HOME\trial" --strip-components 3 "*/eval/install-0.25"
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\trial\trial-windows.ps1" -Brain "$HOME\Brain-trial"
 ```

@@ -684,7 +684,7 @@ Tu agente sigue el **estilo de respuesta** que elijas: cuánto explica, qué lar
 
 Di «háblame más sencillo», «respuestas más cortas», «más detalle», «sin jerga», «ve al grano» o «vuelve a lo normal» para Estándar. El agente lo guarda en los ajustes de tu cerebro, dice en una línea qué cambió y responde así desde la siguiente respuesta. Las carpetas que enlazaste lo siguen la próxima vez que ejecutas `brain link` en ellas; un proyecto enlazado que está registrado en el cerebro también lo sigue en el próximo `brain upgrade`. Pídelo en una sesión en la carpeta de tu cerebro: una carpeta enlazada lee el cerebro, pero no lo cambia.
 
-El estilo afecta a lo que el agente te dice con sus propias palabras. Los reportes y resúmenes que produce un comando se muestran como son. Hay reglas que valen con cualquier estilo: nada de «¡Qué buena pregunta!» ni «Avísame si…», un error viene con su causa y su arreglo, y una respuesta que deja algo pendiente termina con la única acción que sigue.
+El estilo afecta a lo que el agente te dice con sus propias palabras. Los reportes y resúmenes que produce un comando se muestran como son. Hay reglas que valen con cualquier estilo: nada de «¡Qué buena pregunta!» ni «Avísame si…», un error viene con su causa y su arreglo, y una respuesta termina con el siguiente paso, uno solo, y dónde se da, solo cuando te queda algo por hacer, por ejemplo «Siguiente, en Notion: pon Harbor kickoff en Listo»; una respuesta normal no lleva esa línea.
 
 ---
 
@@ -723,9 +723,9 @@ Sin ella, la revisión semanal llega en español, y puede que Notion Brain Assis
 | Lifecycle: Draft, Reviewed, Disputed, Archived | Ciclo de vida: Borrador, Revisado, En duda, Archivado |
 | Project brief, Area brain brief, Decision log | Resumen del proyecto, Resumen del área, Registro de decisiones |
 
-**Lo que solo está en inglés:** el [README](https://github.com/superuser-pal/ultimate-brain#readme) del proyecto y su [guía de instalación](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md), hasta la versión 0.25.0; y los comandos, su ayuda y sus errores técnicos, que tu agente te explica.
+**Lo que solo está en inglés:** los comandos, su ayuda y sus errores técnicos, que tu agente te explica. El [README](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/README.md) del proyecto y su [guía de instalación](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md) están en los dos idiomas desde la versión 0.25.0.
 
-**Volver a una versión anterior a la 0.24.0.** No basta con instalar la versión anterior: rechaza tu cerebro mientras tus ajustes tengan alguno que no conoce. Antes de instalar nada, sigue [Going back to an earlier version](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md#going-back-to-an-earlier-version), en la guía de instalación (en inglés hasta la versión 0.25.0), o pide a tu agente que te acompañe paso a paso. En resumen:
+**Volver a una versión anterior a la 0.24.0.** No basta con instalar la versión anterior: rechaza tu cerebro mientras tus ajustes tengan alguno que no conoce. Antes de instalar nada, sigue [Volver a una versión anterior](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md#volver-a-una-versión-anterior), en la guía de instalación, o pide a tu agente que te acompañe paso a paso. En resumen:
 1. Con la versión que tienes ahora, quita los ajustes que la anterior no puede leer. La página los enumera para cada versión, por antigua que sea.
 2. Di «guarda mis cambios», hablara lo que hablara tu cerebro. Si hablaba español, ejecuta `brain upgrade --brain .` en la carpeta de tu cerebro justo antes, todavía con la versión que tienes ahora, y otra vez en cada uno de tus otros equipos cuando el cambio haya llegado a él.
 3. Deshaz el commit de la actualización e instala la versión anterior. A partir de ahí, todos los datos marcados se aplican sin preguntar, aunque otras personas puedan editar tu espacio.
@@ -868,11 +868,11 @@ Trae mi cerebro desde GitHub a este equipo, a la carpeta que tengo abierta. Haz 
 Primero dime: «Tu app te pedirá permiso para esto. Di que sí a los dos comandos de tu mensaje, y al inicio de sesión en GitHub que quizá siga.»
 
 Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
 /bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --from github --language es
 
 Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -From github -Language es
 
 El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y trae la copia privada de mi cerebro a esta carpeta.
@@ -933,7 +933,7 @@ Un paquete de contexto (más arriba) le da a la aplicación el contexto de tu tr
 Desde la versión 0.21.0, en un Mac y en Windows. Claude Desktop puede responder con lo que sabe tu cerebro y guardar cosas para él, mediante una extensión. Solo funciona con Claude Desktop, no con ChatGPT.
 
 **Instálala:**
-1. Descarga `sentina-pcs-<version>.mcpb` de [la página de versiones](https://github.com/superuser-pal/ultimate-brain/releases), en la versión que tienes (`brain --version`). En una versión anterior a la 0.25.0, el archivo lleva el nombre antiguo del producto; también termina en `.mcpb`.
+1. Descarga `sentina-pcs-<version>.mcpb` de [la página de versiones](https://github.com/superuser-pal/sentina-pcs/releases), en la versión que tienes (`brain --version`). En una versión anterior a la 0.25.0, el archivo lleva el nombre antiguo del producto; también termina en `.mcpb`.
 2. En Claude Desktop: **Settings** (la configuración), **Desktop app**, **Manage**, junto a Extensions, **Install Extension…**, y elige el archivo.
 3. Cuando pida **Your brain folder**, elige la carpeta de tu cerebro.
 4. En la sesión con tu agente (Claude Code o Codex), di «activa Claude Desktop». Hasta entonces no lee nada.
@@ -956,11 +956,12 @@ En Windows, nadie ha instalado todavía la extensión a mano.
 
 Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como una revisión de sueldos, y tu agente la marca. A partir de ahí no sale a Notion, ni a las respuestas de Claude Desktop, ni a tus paquetes de contexto. Tu agente sí la lee cuando preguntas en una sesión. Nadie lo activa por ti, y tu agente nunca lo sugiere.
 
-**Dos cosas que no hace:**
-- **Una página que ya está en Notion se queda ahí hasta que la borres tú.** El cerebro deja de actualizarla, y nunca la borra ni la vacía. Tu agente te avisa cuando hay una.
-- **Otra nota puede seguir nombrando el tema con sus propias palabras.** Si dejas aquí «Cerrar la oficina de Lisboa» y las notas de una reunión dicen «Lisboa cierra en mayo», esas notas de reunión se siguen compartiendo. Déjalas aquí también, si quieres.
+**Tres límites,** y tu agente te los dice cada vez:
+- **Sigue yendo a tu copia de seguridad,** como todas las notas de tu cerebro, y la copia conserva sus versiones anteriores.
+- **Una página que ya está en Notion se queda ahí hasta que la borres tú.** El cerebro deja de actualizar la página propia de la nota, y nunca la borra ni la vacía. Un resumen, un Registro de decisiones o un reporte que nombra la nota la conserva hasta la próxima vez que se publique. Tu agente nombra esas páginas y después publica o te pregunta antes, según lo que elegiste en tus ajustes.
+- **Otra nota puede seguir nombrando el tema con sus propias palabras.** Si dejas aquí «Cerrar la oficina de Lisboa» y las notas de una reunión dicen «Lisboa cierra en mayo», esas notas de reunión se siguen compartiendo. Tu agente no puede encontrarlas, ni una tarea hecha a partir de la nota, ni saber qué dice un Documento que escribes en Notion, y te lo dice. Déjalas aquí también, si quieres.
 
-Se sigue guardando en el repositorio privado de Git de tu cerebro, con tu copia de seguridad.
+**«Que esto nunca salga de mi equipo»** es otra petición, y tu cerebro no puede prometer eso. Antes de escribir algo o de hacer la copia de seguridad, tu agente te lo dice y nombra las copias que existen: tu copia de seguridad y su historial, las páginas de Notion que la muestran, las notas que salieron de ella, un paquete que la incluyó y el propio chat, que pasó por la empresa de tu agente. Después te pregunta qué quieres hacer. La página propia de la nota y un paquete que subiste los puedes borrar tú; la copia de seguridad conserva su historial. Tu cerebro no hace ninguna copia de un archivo que está fuera de su carpeta y de la carpeta para tus archivos, siempre que no se lo muestres a tu agente. Un servicio como iCloud u OneDrive sí puede copiar ese archivo.
 
 - **Lo que va con ella:** una reunión y su transcripción, las otras versiones de un documento y sus archivos adjuntos. Las notas que tu agente sacó de ella no van: te lo pregunta una vez.
 - **Los resúmenes y la revisión semanal** la dejan fuera. Un reporte que se apoya en ella no sale a Notion, y tu agente te ofrece uno sin ella.
@@ -1004,7 +1005,9 @@ Si tu espacio de trabajo de Notion es tuyo, el propio programa del cerebro puede
 
 Tu agente empieza cada sesión con lo que te necesita, en tres líneas como mucho, primero lo más urgente. «Muestra los avisos de mi cerebro» enumera el resto. Di **«ya lo sé»**, y un aviso no vuelve a salir hasta que cambie lo que nombra. Así no se pueden callar una copia de seguridad que falló, una ejecución que faltó ni un inicio de sesión que dejó de funcionar: arréglalo, o di «sáltalo» si es una ejecución que faltó.
 
-**La línea de estado** muestra lo mismo de un vistazo, por ejemplo `Cerebro: falta la revisión semanal · 3 decisiones te esperan`. Di «muestra mi cerebro en la línea de estado»; «quítala» la retira. En Claude Code está debajo del prompt, solo en la carpeta de tu cerebro, y sigue vacía hasta que aceptas la pregunta de Claude Code sobre si confías en la carpeta. En Codex es la primera línea de la sesión. Si no hay nada pendiente, no hay línea.
+**La primera respuesta de una sesión** en la carpeta de tu cerebro empieza con lo que te espera, en una línea, por ejemplo `Cerebro: falta la revisión semanal · 3 decisiones te esperan`. Lo hace en Claude Code y en Codex, y no tienes que activarlo. Si no hay nada pendiente, o si la configuración no ha terminado, no hay línea. Cuando pides ponerte al día o la revisión semanal, te lo dicen a su manera. Para que deje de salir, di «desactiva la línea de estado».
+
+**La línea de estado** mantiene esa misma línea debajo del prompt, solo en Claude Code. Di «muestra mi cerebro en la línea de estado». Sale solo en la carpeta de tu cerebro y sigue vacía hasta que aceptas la pregunta de Claude Code sobre si confías en la carpeta. «Quítala» la retira, y con ella la línea de la primera respuesta. Para recuperar las dos, di otra vez «muestra mi cerebro en la línea de estado».
 
 **¿Tiene mi cerebro copia de seguridad?** `brain status` y tu agente avisan cuando no la tiene:
 
@@ -1053,7 +1056,7 @@ Tu agente sabe cómo está organizado tu trabajo desde que empieza cada sesión.
 
 ## Actualizar y desinstalar
 
-**Para actualizar,** di «actualiza mi cerebro». Tu agente te pregunta una vez. Después trae la versión más nueva de las herramientas, lo que puede tardar unos minutos, y pone al día las reglas y las skills de tu cerebro. No cambia lo que dicen tus notas. La frase es la misma lo hayas instalado como lo hayas instalado. Si la aplicación no se lo permite, tu agente te da una línea para pegarla en una terminal. Desde una versión anterior a la 0.25.0, usa en su lugar las líneas de [The new name](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md#the-new-name), en la guía de instalación (en inglés). Es solo esta vez.
+**Para actualizar,** di «actualiza mi cerebro». Tu agente te pregunta una vez. Después trae la versión más nueva de las herramientas, lo que puede tardar unos minutos, y pone al día las reglas y las skills de tu cerebro. No cambia lo que dicen tus notas. La frase es la misma lo hayas instalado como lo hayas instalado. Si la aplicación no se lo permite, tu agente te da una línea para pegarla en una terminal. Desde una versión anterior a la 0.25.0, usa en su lugar las líneas de [El nombre nuevo](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md#el-nombre-nuevo), en la guía de instalación. Es solo esta vez.
 
 **Para desinstalar,** en este orden. La carpeta de tu cerebro se queda, con todo lo que tiene, si no la borras tú:
 1. Si tenías un horario, ejecuta `brain schedule remove --here` en la carpeta de tu cerebro. También borra el inicio de sesión guardado.
@@ -1073,7 +1076,7 @@ En Windows, en PowerShell:
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Uninstall
 ```
 
-¿Lo instalaste con npm? Ejecuta en su lugar `npm uninstall -g sentina-pcs`. Si este equipo todavía tiene una versión anterior a la 0.25.0, esa línea no quita nada: ejecuta la primera línea de [The new name](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md#the-new-name), en la guía de instalación (en inglés). Node, Git, `gh`, Python y MarkItDown se quedan: los instalaste tú.
+¿Lo instalaste con npm? Ejecuta en su lugar `npm uninstall -g sentina-pcs`. Si este equipo todavía tiene una versión anterior a la 0.25.0, esa línea no quita nada: ejecuta la primera línea de [El nombre nuevo](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md#el-nombre-nuevo), en la guía de instalación. Node, Git, `gh`, Python y MarkItDown se quedan: los instalaste tú.
 
 5. Lee lo que dice al final. Nombra lo que queda fuera de su carpeta: una carpeta pequeña de la herramienta de GitHub, y la línea de tu inicio de sesión de GitHub en los ajustes de Git, con el comando que la quita.
 6. ¿Quieres seguir guardando en la carpeta con Git? Borra en ella el archivo `.git/hooks/pre-commit`, salvo que lo hayas escrito tú. Es la revisión que se ejecuta en cada guardado, y sin las herramientas los detiene todos.
@@ -1100,7 +1103,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Traer el correo que etiquetaste en Gmail | «empieza a traer mis correos con la etiqueta Para el cerebro» (una vez), y después «trae mi correo etiquetado» o «ponte al día»; «deja de traer Gmail» |
 | Traer una carpeta de Drive, un canal de Slack o de Teams, o un calendario de Google | «empieza a traer mi carpeta de Drive Para el cerebro» (una vez), y después «trae mi carpeta de Drive»; «trae mi canal de Slack», «trae mi canal de Teams», «trae mi calendario» |
 | Usar tu cerebro desde Claude Desktop | «activa Claude Desktop» (con la extensión ya instalada), «muestra mis capturas», «desactiva Claude Desktop» |
-| Que una nota no salga a Notion, a Claude Desktop ni a tus paquetes de contexto | «deja esta nota en mi equipo»; «vuelve a compartir esta nota» |
+| Que una nota no salga a Notion, a Claude Desktop ni a tus paquetes de contexto | «deja esta nota en mi equipo»; «vuelve a compartir esta nota». Tu copia de seguridad la sigue guardando |
 | Sacar de tu cerebro para siempre un correo, un archivo, un mensaje, un evento o una fila | «saca de mi cerebro el correo del presupuesto de Acme»; «saca de mi cerebro todo lo de Slack» |
 | Que el cerebro lea una base de datos tuya de Notion | «conecta mi base de datos Lista de lecturas» |
 | Procesar las capturas rápidas | «procesa mi bandeja de entrada» |
@@ -1148,7 +1151,8 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, también en el teléfono | «dame el texto para ChatGPT», «dame el texto para Claude» |
 | Saber si vale la pena pagar Notion AI | «¿me conviene pagar Notion AI?» |
 | Ver de dónde parten tu paquete de contexto y Claude Desktop | «muestra lo esencial» |
-| Ver debajo del prompt lo que te espera | «muestra mi cerebro en la línea de estado»; «quítala» |
+| Ver debajo del prompt lo que te espera, en Claude Code | «muestra mi cerebro en la línea de estado» |
+| Dejar de ver lo que te espera, en la primera respuesta y debajo del prompt | «desactiva la línea de estado»; «quítala» |
 | Ocuparte de un aviso | «muestra los avisos de mi cerebro», «ya lo sé», «arregla mi copia de seguridad», «guarda mis cambios», «ese cambio es mío» |
 | Reportar un fallo de Sentina PCS | «reporta este problema» |
 | Cambiar la estructura de Notion (una propiedad, una opción, una vista) | «añade una propiedad a Proyectos …». La estructura se cambia primero en el producto y después en Notion |
@@ -1181,7 +1185,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Se rechazó todo lo que venía de una aplicación | En la lista había algo de fuera de la carpeta, el canal o el calendario que nombraste | No se tomó nada. Vuelve a decir de dónde traerlo, u «olvida la regla de Slack» |
 | Se detuvo un guardado porque cambia una skill | Las skills son del producto, y una actualización te preguntaría por ese cambio | Consérvalo como tu propia versión o descártalo: tu agente pregunta |
 | Una ejecución programada no empezó por tu versión de una skill | No has dicho que pueda ejecutarse sin ti | «deja que mi brain-catch-up se ejecute solo» |
-| Una nota que dejaste en tu equipo sigue en Notion | Su página estaba ahí de antes: el cerebro nunca la borra | Borra tú la página en Notion |
+| Una nota que dejaste en tu equipo sigue en Notion | Su página estaba ahí de antes, y el cerebro nunca la borra; o un resumen la nombra hasta la próxima vez que se publique | Borra tú la página en Notion; para lo demás, «publica el cerebro» |
 | Pone que el título se oculta hasta que se limpie («title withheld: awaiting cleanup») junto a una nota | Excluiste algo que esa nota puede conservar todavía, o el cerebro no sabe de qué parte de tu entrada salió, así que no muestra el nombre | «qué tengo que decidir», y responde qué quitar |
 | ChatGPT o Claude usan datos antiguos | El paquete que subiste es una copia | Haz el paquete otra vez, borra allí el archivo anterior y sube el nuevo |
 | Una reunión que creaste para la semana que viene está en Próximas | Las reuniones futuras no entran en la cola de revisión | Nada; pasa a Reuniones → Por revisar después de su fecha |

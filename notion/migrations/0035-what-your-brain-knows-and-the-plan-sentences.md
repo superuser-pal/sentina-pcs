@@ -199,7 +199,7 @@ Only when you say the new menu is right. The menu of before is one synced block 
 
 Ultimate Brain is now called **Sentina PCS** (Sentina Personal Context System). This part writes the new name where the product wrote the old one in your space: the top page's title, Start here, First things first, the skill pages and the two guides. In a space in Spanish, «habilidad» also becomes «skill». After it, you paste one text by hand, and in Spanish three more.
 
-**Everything works the same with a yes or a no.** The brain finds your space by the ids of its pages and databases, and this part changes none. Links, buttons, databases, properties, options, views, `Template version:` and the names of the skills stay.
+**Everything works the same with a yes or a no.** The brain finds your space by the ids of its pages and databases, and this part changes none. Links, buttons, databases, properties, options, views, `Template version:` and the names of the skills stay. In a space in Spanish one link changes too, the setup guide's (D3).
 
 **The rule for every text.** The agent compares what your page says with the words under **Before**, without their links, bold and colours:
 - **It says those words:** it replaces them with the ones under **After**, and nothing else. The style, links and mentions around them stay, and so does a box you ticked.
@@ -259,6 +259,8 @@ In Spanish (Empieza aquí):
 - **After:** Esta es la mitad de Sentina PCS que vive en Notion.
 - **Before:** Ahora instala Ultimate Brain y, en la carpeta de tu cerebro, dile a tu agente «configura mi cerebro».
 - **After:** Ahora instala Sentina PCS y, en la carpeta de tu cerebro, dile a tu agente «configura mi cerebro».
+- **Before:** La guía de instalación muestra todos los pasos (en inglés).
+- **After:** La guía de instalación muestra todos los pasos.
 
 **First things first,** the page under the top page: its opening line and its item "Set up your brain". In English:
 - **Before:** "Your top page" is the page this one sits under ("Ultimate Brain" unless you renamed it).
@@ -276,13 +278,15 @@ In Spanish (Primeros pasos), the opening line, the items "Dale acceso", "Comprue
 - **Before:** Deja el mensaje como está: el nombre de la habilidad, su «Lo confirmo» y su @Esta página.
 - **After:** Deja el mensaje como está: el nombre de la skill, su «Lo confirmo» y su @Esta página.
 - **Before:** Instala antes Ultimate Brain: la guía de instalación muestra todos los pasos (en inglés).
-- **After:** Instala antes Sentina PCS: la guía de instalación muestra todos los pasos (en inglés).
+- **After:** Instala antes Sentina PCS: la guía de instalación muestra todos los pasos.
+
+**The link of «la guía de instalación»,** in both Spanish texts that name it: with the new text it opens https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md, the setup page in Spanish. It opened the README, in English. Where the text stays because you changed it, so does its link.
 
 **You kept your own title in D2?** The opening line is changed all the same: it says which title the page has when nobody changed it.
 
-**Undo:** the agent puts each earlier sentence back, from the step's record.
+**Undo:** the agent puts each earlier sentence back, with its link, from the step's record.
 
-**Read back** (agent): each text under After once, its Before nowhere, the links open what they opened, and every box is as it was.
+**Read back** (agent): each text under After once, its Before nowhere, the links open what they opened, but for the setup guide's in Spanish, which opens the address above, and every box is as it was.
 
 ### D4 · The skill pages (agent)
 

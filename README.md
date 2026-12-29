@@ -2,7 +2,7 @@
 
 **English** · [Español](docs/es/README.md)
 
-> **0.25.0 isn't published yet,** and this page describes it. Until then, read [the page of 0.24.0](https://github.com/superuser-pal/ultimate-brain/tree/v0.24.0#readme), the latest published version, under its earlier name.
+> **0.25.0 isn't published yet,** and this page describes it. Until then, read [the page of 0.24.0](https://github.com/superuser-pal/sentina-pcs/tree/v0.24.0#readme), the latest published version, under its earlier name.
 
 Sentina PCS is your personal context system. It keeps what you know in your brain.
 
@@ -58,11 +58,11 @@ Set up my brain in the folder I have open. Do only what this message says, and c
 First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message."
 
 If this computer is a Mac, run these two commands, exactly as they are and in this order:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
 /bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD"
 
 If it runs Windows, run these two in PowerShell instead:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD"
 
 The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and makes my brain in this folder.
@@ -103,7 +103,7 @@ What goes where, in full: [PRIVACY.md](PRIVACY.md). Read it before you bring in 
 
 You are among the first people to use it, so expect faults, and steps that change from one version to the next.
 
-When something goes wrong, say "report this problem" to your agent. It shows you a short report, made to hold no names and nothing from your notes. Read it first: the check can miss a private word. It is sent only if you say yes. It becomes a public page on GitHub, under your GitHub name. At the end of setup it offers a report of how that went, on the same terms. For anything else, [write to us](https://github.com/superuser-pal/ultimate-brain/issues/new/choose). That page is public too, so leave out clients' names and anything from your notes.
+When something goes wrong, say "report this problem" to your agent. It shows you a short report, made to hold no names and nothing from your notes. Read it first: the check can miss a private word. It is sent only if you say yes. It becomes a public page on GitHub, under your GitHub name. At the end of setup it offers a report of how that went, on the same terms. For anything else, [write to us](https://github.com/superuser-pal/sentina-pcs/issues/new/choose). That page is public too, so leave out clients' names and anything from your notes.
 
 ## For technical people
 
@@ -143,7 +143,7 @@ Or `codex` in the last line. Then say hello.
 | [AGENTS.md](AGENTS.md) | The rules for an agent that works on this repository |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each version |
 
-This page and what your brain says to you are in English and in Spanish. The documents in this table are in English only.
+This page, the setup page (docs/setup.md) and what your brain says to you are in English and in Spanish. The other documents in this table are in English only.
 
 ## Credits
 

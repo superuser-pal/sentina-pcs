@@ -130,7 +130,7 @@ When the user answers a pre-check question with content (a ruling, a correction,
 
 Answers that only fix the input (a date, attendees, which spellings are one person) are not rulings: use them directly, with no source note.
 
-## The decision gate (AGENTS.md rule 6)
+## The decision gate (AGENTS.md, Decision gate)
 
 - **"(tentative)" does not lower a decision below the gate.** It only sets `assessment: provisional`. A tentative launch date passes the gate; a tentative routine ("send drafts on Fridays") does not, because routines never do.
 - **A decision that changes a fact gets both:** the decision note and an `update_fact` for the fact ("launch on 15 Feb 2027" → `launch_date` 2027-02 → 2027-02-15).
@@ -144,7 +144,7 @@ A decision gets its own note only when at least one of these holds:
 - it would be **surprising without context** later ("why are we on Supabase?");
 - it is a **real trade-off** between alternatives that were discussed.
 
-Anything smaller ("send the deck on Friday", "use the blue logo") stays a line in the meeting's `## Decisions` section. A decision marked "(tentative)" in the minutes gets `assessment: provisional`. A firm one gets `accepted`. A decision that reverses an earlier decision note becomes a new decision note plus a `supersede` proposal; never edit the old one.
+Anything smaller ("use the blue logo", "keep the old name for now") stays a line in the meeting's `## Decisions` section; without a meeting (a chat, an email, a document), propose a dated line on its project: an `add_to_note` with `content` `- <YYYY-MM-DD>: <what was decided>`, and its source and passages as for any proposal. A to-do ("send the deck on Friday") is no decision: it goes where the to-dos of the table above go, never on a project note. The project's page in Notion doesn't show that line. A decision marked "(tentative)" in the minutes gets `assessment: provisional`. A firm one gets `accepted`. A decision that reverses an earlier decision note becomes a new decision note plus a `supersede` proposal; never edit the old one.
 
 ## Facts: change, new, or contradiction
 
@@ -164,7 +164,7 @@ Fact keys are lowercase `snake_case` and stable: `launch_date`, `budget`, `deadl
 - **New person:** create a person note with `title` = their full name as written, `aliases` = the short forms used, `org` if the minutes name their organization and it has a note, `facts.role` + a matching timeline entry only when the role is stated, and `sources` = the meeting. Their note lists the project in `projects`; also propose `add_link` to add them to the project's `people`, because the project note is an existing note. When the dry run skips the new note as `WITHHELD_MATCH`, the person already exists and the brain withholds their name until a cleanup is done: link the `existing` id instead (SKILL.md step 7.2).
 - **Same name, different person, or one name matching two people:** stop and ask (SKILL.md stop conditions).
 
-## Subject boundary and verbatim (AGENTS.md rule 4)
+## Subject boundary and verbatim (AGENTS.md, Keep claims attached to their subject)
 
 - Every claim stays on the note of the thing it is about. Carlos's new role goes on Carlos, not on the project. A client's budget goes on the project, not on the client contact.
 - **Find it, then write it** (decision 0140 §2): before you write a number, a date or a quote, find it in the source, and keep its value, and a quote's words, as the source has them. A value you worked out (a sum, a difference, a share) carries `^[inferred]`.
@@ -215,12 +215,12 @@ No other `^[...]` markers. Prefer leaving an inference out over marking it.
   Link people and notes with relative Markdown links (decision 0002), e.g. `[Maria López](../people/maria-lopez.md)`.
 - **Decision:** `## Decision`, `## Context`, `## Consequences`, `## Sources` (a link to the meeting note).
 - **Question:** one or two sentences on what is open and why it matters, with a link to the meeting.
-- **Person:** one or two sentences on who they are in relation to the work. Volatile status ("currently on leave") is dated or left out (AGENTS.md rule 7).
+- **Person:** one or two sentences on who they are in relation to the work. Volatile status ("currently on leave") is dated or left out (AGENTS.md, Dated, not "current").
 
 ## Summaries
 
 Every new note needs a `summary` of at most 200 characters, written so someone scanning `index.md` can tell what it is: "Acme moves the website launch to 15 Feb 2027 to fit the new CMS." It is not "Decision about the launch."
 
-## Earn every note (AGENTS.md rule 5)
+## Earn every note (AGENTS.md, Earn every note)
 
 Small talk, status updates with no change, and anything already in the brain with the same value produce nothing. A run that creates only the source and the meeting note is a good run.

@@ -56,7 +56,7 @@ try {
   }
   const packedPaths = new Set(packed.files.map((file) => file.path));
   for (const file of notionFiles) assert.ok(packedPaths.has(file), `npm pack does not list ${file}`);
-  assert.ok(packedPaths.has("docs/setup.md"), "npm pack does not list docs/setup.md");
+  for (const file of ["docs/setup.md", "docs/es/setup.md"]) assert.ok(packedPaths.has(file), `npm pack does not list ${file}`);
   for (const file of ["docs/meetings-from-other-tools.md", "docs/chatgpt.md"]) assert.ok(packedPaths.has(file), `npm pack does not list ${file}`);
   if (published === undefined) assert.ok(packedPaths.has("npm-shrinkwrap.json"), "npm pack does not list npm-shrinkwrap.json, the pins of the packages brain uses");
   await exec("npm", ["install", "--ignore-scripts", tarball], { cwd: temp });

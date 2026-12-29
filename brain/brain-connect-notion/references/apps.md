@@ -17,7 +17,7 @@ Before offering, run `brain log find apps --json`. A line there, with any answer
 - **No:** `brain log apps - answer=no`, commit (`apps: answer`), and say: "Fine. If you change your mind, say "give me the text for ChatGPT"." Never offer it again.
 - **No answer:** write nothing, and don't ask again in this session.
 
-It is never a `setup` line: the first one in a brain set up before 0.14.0 would make its setup look unfinished.
+It is never a `setup` line: in a brain from before 0.14.0 that has taken nothing in yet, the first one would make its setup look unfinished.
 
 **Asked for by name** ("give me the text for ChatGPT", "make Claude work with my brain in Notion"), it is always given, whatever was answered. That writes no line.
 

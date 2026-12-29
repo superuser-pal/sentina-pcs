@@ -57,7 +57,7 @@ export function skillsRelease(t, { edit = () => {}, gh = {}, npmFails = false, n
   const state = join(root, "..", `${root.split(/[\\/]/).pop()}-gh.json`);
   t.after(() => rmSync(state, { force: true }));
   writeFileSync(state, JSON.stringify({
-    product: "example/ultimate-brain", public: `example/${PUBLIC_NAME}`, ci: "CI\tpush\tmain\tcompleted\tsuccess\n", calls: [], assets: {},
+    product: "example/sentina-pcs", public: `example/${PUBLIC_NAME}`, ci: "CI\tpush\tmain\tcompleted\tsuccess\n", calls: [], assets: {},
     releases: [{ tag_name: "brain-v1.18.0", draft: false, prerelease: false, body: OLD_NOTES, assets: [{ name: "ultimate-brain-skills-1.18.0.tar.gz" }] }],
     trees: { "brain-v1.18.0": ["brain-apply", "brain-query"] }, general: [{ path: "skills/misc/tdd/SKILL.md", name: "tdd" }], ...gh,
   }));

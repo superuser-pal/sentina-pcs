@@ -40,7 +40,7 @@ Listo significa que una entrada ya se puede procesar. Se procesa cuando se ejecu
 | Traer correo de Gmail | Una sola vez: **«Empieza a traer mis correos con la etiqueta Para el cerebro».** Después etiqueta un mensaje en Gmail y di **«Trae mi correo etiquetado»** o **«Ponte al día».** |
 | Traer archivos, mensajes o eventos de una aplicación | Una sola vez: **«Empieza a traer mi carpeta de Drive Para el cerebro».** (o mi canal de Slack, mi canal de Teams, mi Google Calendar, cada uno por su nombre). Después, **«Trae mi carpeta de Drive»** o **«Ponte al día».** |
 | Procesar lo que guardaste en Claude Desktop | **«Muestra mis capturas».** |
-| Que una nota no salga a Notion ni a Claude Desktop | **«Deja esta nota en mi equipo».** Si ya tiene página en Notion, la página sigue ahí hasta que la borres tú. |
+| Que una nota no salga a Notion ni a Claude Desktop | **«Deja esta nota en mi equipo».** Tu copia de seguridad la sigue guardando. Su propia página en Notion sigue ahí hasta que la borres tú, y un resumen que la nombra la conserva hasta la próxima vez que se publique. |
 | Decidir lo que el cerebro está esperando | **«¿Qué tengo que decidir?»** Primero van, en una sola pregunta, tus cambios en Notion a los valores del cerebro. |
 | Dar seguimiento a una pregunta abierta | **«Da seguimiento a la pregunta sobre …»** Se convierte en una tarea de Tipo Pregunta, en la página Tareas. |
 | Llevar tus cambios de Notion al cerebro y publicar los suyos | **«Sincroniza con Notion».** Antes de que entren, te pregunta por tus cambios a los valores del cerebro. |
@@ -136,7 +136,7 @@ La revisión semanal la escribe tu agente («revisión semanal», o todos los lu
 | Saber lo que cuestan las revisiones semanales programadas | **«¿Cuánto costaron mis revisiones semanales?»** Con una suscripción no es un cobro. |
 | Pausar el horario mientras no estás | **«Pausa mi horario hasta el lunes».** / **«Reanuda mi horario».** |
 | Resolver una ejecución que faltó | **«Ponte al día»** o **«Revisión semanal»** para hacerla ahora, o **«Sáltalo».** |
-| Ver debajo del prompt lo que te espera | **«Muestra mi cerebro en la línea de estado».** / **«Quítala».** |
+| Ver lo que te espera | No hace falta decir nada: si hay algo pendiente, la primera respuesta de una sesión en tu cerebro empieza con eso. Para verlo también debajo del prompt, en Claude Code: **«Muestra mi cerebro en la línea de estado».** Para quitar las dos cosas: **«Desactiva la línea de estado».** |
 | Llevar tu contexto a ChatGPT o Claude | **«Haz mi paquete de contexto para ChatGPT»** (o **«para Claude»**). Te dice qué archivo es y cómo subirlo. En ChatGPT, borra primero el archivo anterior. Si cambiaste a mano el paquete anterior, pregunta antes de reemplazarlo. |
 | Usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, también en el teléfono | **«Dame el texto para ChatGPT»** (o **«para Claude»**). Pegas un texto en la aplicación, una sola vez. Le pide que espere tu sí antes de cada cambio, y no puede obligarla. |
 | Saber si vale la pena pagar Notion AI | **«¿Me conviene pagar Notion AI?»** Qué hace, lo que cuesta hoy y la forma gratuita. Tú decides. |

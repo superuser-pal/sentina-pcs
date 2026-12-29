@@ -419,11 +419,11 @@ Every tab takes the `es` of its `block` in the manifest, by an update of its par
 | Start here: | Empieza aquí: | bold |
 | This is the Notion half of Sentina PCS. | Esta es la mitad de Sentina PCS que vive en Notion. | gray |
 | Next: install Sentina PCS, and in your brain folder tell your agent "set up my brain". | Ahora instala Sentina PCS y, en la carpeta de tu cerebro, dile a tu agente «configura mi cerebro». | gray |
-| Get started shows every step. | La guía de instalación muestra todos los pasos (en inglés). | gray; La guía de instalación keeps Get started's link |
+| Get started shows every step. | La guía de instalación muestra todos los pasos. | gray; La guía de instalación links https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md |
 | Then open First things first: create your own Notion Brain Assistant and select it in its buttons. | Después abre Primeros pasos: crea tu propio Notion Brain Assistant y elígelo en sus botones. | gray; Primeros pasos is a mention of the copy's page |
 | Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan. They run on the credits included in your seat each month: you don't buy any. | Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. | its own paragraph; los créditos incluidos en tu cuenta links https://www.notion.com/help/how-ai-credits-work-for-custom-agents |
 
-**`Template version: 0035` doesn't change:** the brain reads that line, so it is in English in both languages (0181 §8). «(en inglés)» goes when 0.25.0 gives the README its Spanish.
+**`Template version: 0035` doesn't change:** the brain reads that line, so it is in English in both languages (0181 §8).
 
 **The view Lo que sabe tu cerebro** (0.25.0, CC-609) takes its name from the manifest, as every view does, and its filter holds the same name: Origen is Reporte and Nombre is «Lo que sabe tu cerebro». The brain names that row in the space's language, so the English name would find nothing.
 
@@ -441,10 +441,10 @@ The opening paragraph and the eight to-dos of [docs/notion-space-design.md](../.
 > - [ ] **Pega sus instrucciones y cambia las menciones.** Copia las Instrucciones de la página de configuración de Notion Brain Assistant y pégalas en las instrucciones del agente. Cambia cada [@Datos del cerebro] y cada [@Cómo funciona] por una mención con @ de esa página, la que está dentro de tu página principal.
 > - [ ] **Comprueba las menciones de sus skills.** Abre cada página de **Skills** (enlazada desde Sistema, en tu página principal). Cada mención de Datos del cerebro o de Cómo funciona tiene que abrir la página que está dentro de tu página principal. Cambia la que abra la página de otro espacio, o una que no puedas abrir.
 > - [ ] **Elige tu agente en los tres botones.** **Refinar captura** está en Bandeja de entrada; **Redactar** y **Actualizar reporte** están en Documentos (las dos bases de datos están en Datos del cerebro, en tu página principal). Para cada uno, abre la base de datos como página completa → ••• → Propiedades → el botón, y en **Enviar mensaje a** elige tu propio Notion Brain Assistant. Deja el mensaje como está: el nombre de la skill, su «Lo confirmo» y su @Esta página. El agente que eliges es quien recibe el mensaje; @Esta página dice de qué página trata. Uno nunca reemplaza al otro.
-> - [ ] **Configura tu cerebro.** Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro» para conectarlo y llenarlo. ¿Todavía no tienes esa carpeta? Instala antes Sentina PCS: la guía de instalación muestra todos los pasos (en inglés).
+> - [ ] **Configura tu cerebro.** Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro» para conectarlo y llenarlo. ¿Todavía no tienes esa carpeta? Instala antes Sentina PCS: la guía de instalación muestra todos los pasos.
 > - [ ] **Ejecuta Hoy y comprueba los botones.** En el chat de Notion Brain Assistant, escribe **Ejecuta Hoy** (por su nombre, no /Hoy). Después, cuando la configuración te lo pida, haz clic en cada botón en la página de prueba que crea para él. Notion Brain Assistant está preparado cuando la configuración registra estas comprobaciones: marcar esta casilla no es la comprobación.
 
-**Links:** item 1, los créditos incluidos en tu cuenta → A11's address; item 4, la página de configuración de Notion Brain Assistant → `notion/es/brain-assistant.md` in the product repository on GitHub, at `#instrucciones`; item 7, la guía de instalación → the README's `#get-started`.
+**Links:** item 1, los créditos incluidos en tu cuenta → A11's address; item 4, la página de configuración de Notion Brain Assistant → `notion/es/brain-assistant.md` in the product repository on GitHub, at `#instrucciones`; item 7, la guía de instalación → `docs/es/setup.md` in the same repository, the setup page in Spanish.
 
 **Read back:** one paragraph and eight to-dos, in this order, unticked, with their bold words, and the three links.
 

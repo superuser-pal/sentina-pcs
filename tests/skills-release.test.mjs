@@ -144,7 +144,7 @@ test("publication reads npm under the package name it is given", async (t) => {
     if (program === "npm") return { ok: true, stdout: args[1] === "example-brain@0.23.0-rc.1" ? "0.23.0-rc.1" : "", message: "" };
     return { ok: true, stdout: "", message: "" };
   };
-  const io = ghIo({ product: "example/ultimate-brain", packageName: "example-brain", run, remote: "unused" });
+  const io = ghIo({ product: "example/sentina-pcs", packageName: "example-brain", run, remote: "unused" });
   assert.equal(await io.npmHas("0.23.0-rc.1"), true);
   assert.deepEqual(calls, ["npm view example-brain@0.23.0-rc.1 version"]);
   const result = await publishSkills({ dir: prepared(t), io: { ...fakeIo({ npm: false }), packageName: "example-brain" } });
@@ -163,7 +163,7 @@ test("a general skill whose frontmatter has no readable name is refused, since i
     const sha = /\/git\/blobs\/(\w+)$/.exec(path)?.[1];
     return { ok: true, stdout: JSON.stringify({ content: Buffer.from(blobs[sha]).toString("base64") }), message: "" };
   };
-  const general = (paths) => ghIo({ product: "example/ultimate-brain", packageName: "sentina-pcs", run: world(paths), remote: "unused" }).generalSkills();
+  const general = (paths) => ghIo({ product: "example/sentina-pcs", packageName: "sentina-pcs", run: world(paths), remote: "unused" }).generalSkills();
   assert.deepEqual(await general([["skills/misc/tdd/SKILL.md", "a"]]), [{ path: "skills/misc/tdd/SKILL.md", name: "tdd" }]);
   for (const [file, sha] of [["skills/misc/broken/SKILL.md", "b"], ["skills/misc/bare/SKILL.md", "c"]]) {
     await assert.rejects(general([["skills/misc/tdd/SKILL.md", "a"], [file, sha]]), { message: `general skill ${file} has no readable name` });

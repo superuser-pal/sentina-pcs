@@ -31,11 +31,11 @@ Set up my brain in the folder I have open. Do only what this message says, and c
 First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message."
 
 If this computer is a Mac, run these two commands, exactly as they are and in this order:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
 /bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD"
 
 If it runs Windows, run these two in PowerShell instead:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD"
 
 The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and makes my brain in this folder.
@@ -203,7 +203,7 @@ Setup uses the usual settings and doesn't stop to ask about them. Say "show my s
     - **Not set up yet?** After a few catch-ups by hand, or after an upgrade, your brain offers the schedule once, if setup is finished. Say no and it isn't offered again.
     - **Change it later** by saying "schedule my brain", or say what you want ("the weekly review on Fridays at 17:00", "stop the daily catch-up"). `brain schedule list` shows what is set on this computer. A Windows brain set up before 0.17.0 never had the question: your agent offers it once after the upgrade.
 13. **How the brain talks to you.** Standard, unless you change it. Simple uses plain words, short answers and the answer first. Custom lets you choose how much it explains, how long its answers are and what comes first. Change it any time: "talk to me more simply", "shorter answers", "go back to normal".
-14. **A line under the chat with what is waiting for you.** Off. A short line that names what waits for you ([The status line](#the-status-line)). Turn it on later with "show my brain in the status line"; "remove it" takes it away.
+14. **What is waiting for you.** From 0.25.0, the first reply of a session says it in one short line ([The status line](#the-status-line)). The same line can also stay under the prompt, in Claude Code: "show my brain in the status line". "Remove it" stops both.
 
 ## Your Notion token, for the workspace's owner
 
@@ -559,10 +559,11 @@ When it says "Scheduled runs can't sign in to Claude Code", do the one step of *
 
 ### The status line
 
-A short line with what waits for you, such as `Brain: weekly missed · 3 decisions waiting`. Say "show my brain in the status line"; "remove it" takes it away. With nothing waiting, there is no line.
+A short line with what waits for you, such as `Brain: weekly missed · 3 decisions waiting`. With nothing waiting, there is no line.
 
-- **In Claude Code** it is under the prompt, only in your brain folder. It stays blank until you accept Claude Code's question about trusting the folder.
-- **In Codex** it is the first line of the session.
+- **In the first reply of a session,** from 0.25.0, in Claude Code and in Codex, in your brain folder and once setup is finished. You don't have to turn it on.
+- **Under the prompt,** in Claude Code only, when you say "show my brain in the status line". It stays blank until you accept Claude Code's question about trusting the folder.
+- **To stop it,** say "turn off the status line" or "remove it": both go. A brain where you had already turned it off stays quiet.
 
 ### Documents someone else wrote
 
@@ -732,7 +733,7 @@ A context pack (above) gives the app the background of your work, as a file you 
 From 0.21.0, for a Mac and for Windows. Claude Desktop can answer from your brain and save things for it, through an extension. It works with Claude Desktop only, not with ChatGPT.
 
 **Install it:**
-1. Download `sentina-pcs-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/ultimate-brain/releases), in the release of the version you have (`brain --version`). In a release before 0.25.0 the file has the product's old name; it also ends in `.mcpb`.
+1. Download `sentina-pcs-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/sentina-pcs/releases), in the release of the version you have (`brain --version`). In a release before 0.25.0 the file has the product's old name; it also ends in `.mcpb`.
 2. In Claude Desktop: **Settings**, **Desktop app**, **Manage** beside Extensions, **Install Extension…**, and choose the file.
 3. When it asks for **Your brain folder**, pick the folder of your brain.
 4. In your agent session (Claude Code or Codex), say "switch on Claude Desktop". Until then it reads nothing.
@@ -753,11 +754,12 @@ From 0.21.0, for a Mac and for Windows. Claude Desktop can answer from your brai
 
 From 0.21.0. Say "keep this one on my computer" about a note, such as a salary review, and your agent marks it. It then stays off Notion, out of Claude Desktop's answers and out of your context packs. Your agent still reads it when you ask in a session. Nobody sets this for you, and your agent never suggests it.
 
-**Two things it doesn't do:**
-- **A page already in Notion stays there until you delete it yourself.** The brain stops updating it, and never deletes or empties it. Your agent tells you when there is one.
-- **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Keep those here too if you want.
+**Three limits,** and your agent says them each time:
+- **It still goes to your backup,** like every note in your brain, and the backup keeps its earlier versions.
+- **A page already in Notion stays there until you delete it yourself.** The brain stops updating the note's own page, and never deletes or empties it. A brief, a Decision log or a report that names the note keeps it until the next publish. Your agent names these pages, then publishes or asks you first, as you chose in your settings.
+- **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Your agent can't find those, nor a task made from the note, nor tell what a Document you write in Notion says, and it tells you so. Keep those here too if you want.
 
-It is still saved in your brain's private Git repository, with your backup.
+**"This must never leave my computer"** is another request, and your brain can't promise it. Before it writes or backs up anything, your agent says so, names the copies that exist, the pages in Notion and this chat included, and asks what you want. Your brain makes no copy of a file outside its folder and your drop folder, as long as you don't show it to your agent. A service such as iCloud or OneDrive may still copy that file.
 
 - **What goes with it:** a meeting and its transcript, the other versions of a document and its attachments. The notes your agent drew from it don't: it asks you once.
 - **Briefs and the weekly review** leave it out. A report that rests on it stays off Notion, and your agent offers one without it.
@@ -933,11 +935,11 @@ Bring my brain from GitHub to this computer, into the folder I have open. Do onl
 First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message, and to the sign-in to GitHub that may follow."
 
 If this computer is a Mac, run these two commands, exactly as they are and in this order:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
 /bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --from github
 
 If it runs Windows, run these two in PowerShell instead:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -From github
 
 The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and brings my brain's private copy into this folder.

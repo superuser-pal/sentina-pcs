@@ -508,7 +508,7 @@ After a link (or `repo new`), the skill asks once: "Let this repo read the brain
 
 ## 10. The skill (CC-104)
 
-**`brain-repos`**, one of CC-104's three skills. It is written in the ultimate-brain-skills fork's `brain/` since CC-105 (0059, skills-delivery §9.1). These are what the skill must do; the skill decides how it is worded. Every write is preceded by the content and the user's yes.
+**`brain-repos`**, one of CC-104's three skills. It is written in the sentina-pcs-skills fork's `brain/` since CC-105 (0059, skills-delivery §9.1). These are what the skill must do; the skill decides how it is worded. Every write is preceded by the content and the user's yes.
 - **Link:** inspect the repo (top-level layout, instructions, plans, issue tracker), propose a kit (placement from the hub's Areas and Projects; patterns and never-read paths; mode and source; status mapping; methodology summary), show it with the message of §1.2 (with Factories declined, or before 0.18.0, the yes to the kit alone), and on yes `repo kit write --confirm <its sha256>`, `repo add --kit`, then the other parts the user said yes to (§1.2; §8 when the message wasn't shown), and, with tracked-in-repo, the first rollup, or with Factories on the first overview. The first ingest stays attended (0042).
 - **Show:** `repo show` and `repo health` (with `--rollup-as-of` read from the toggle while Factories is off), in two lines (skill-report rule). "Show my factories" is `factory list`, one line each: its name, whether its work is connected, and its overview's date.
 - **Change:** propose the new kit as a diff, and on yes `repo kit write --replace <old> --confirm <new>`, `repo refresh`; when `reingest` is true, `repo record --reset` and a catch-up.

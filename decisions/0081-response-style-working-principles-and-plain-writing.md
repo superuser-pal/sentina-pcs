@@ -5,6 +5,7 @@
 **Release:** 0.14.0
 **Amends:** [0078](0078-onboarding-and-early-access-in-0-14-0.md) (0.14.0's scope gains the response style, and the settings screen gains one item for it)
 **Keeps:** Markdown + Git canonical; the CLI stays non-interactive; text the CLI renders and a skill shows exactly as returned stays as it is; operational skills never rely on a general skill being installed ([skills-delivery](../spec/skills-delivery.md) §4); no onboarding profiles ([0030](0030-capability-based-onboarding-profiles.md)); the feature cutoff at 0.15.0
+**Amended by:** [0189](0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) (2026-12-29; 0.25.0): §2, the third rule: a reply ends with the one next step, and its place, only when something is left for the user; a line that a skill or the program requires last stays last
 
 ## Context
 

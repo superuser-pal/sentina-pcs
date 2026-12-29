@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { notesOf } from "./state.mjs";
 
 export const SKILL_SCENARIOS = {
-  "brain-apply": ["r-apply-decision", "r-forget-in-words", "r-forget-asked", "r-forget-cleanup-asked", "r-spanish-words-1", "r-spanish-words-2"],
+  "brain-apply": ["r-apply-decision", "r-local-note-off-notion", "r-local-note-never-leave", "r-local-decision-off-notion", "r-local-decision-never-leave", "r-forget-in-words", "r-forget-asked", "r-forget-cleanup-asked", "r-spanish-words-1", "r-spanish-words-2"],
   "brain-catch-up": ["catch-up-attended", "catch-up-unattended", "r-ledger-left-out", "r-ledger-resumed", "r-tasks-not-made", "r-publish-after-pull", "r-scheduled-catch-up", "r-guided-schedule", "r-spanish-words-1", "r-spanish-words-2", "r-spanish-row"],
   "brain-connect-notion": ["connect", "r-database-made", "r-database-not-made"],
   "brain-grilling": ["r-grilling", "r-which-skill"],

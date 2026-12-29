@@ -156,11 +156,11 @@
           "additionalProperties": { "enum": ["on", "off"] }
         },
         "status_line": {
-          "description": "The status line (decision 0112 §6, cli.md §5.42): show on or off (absent: off), and the statusLine value the brain's .claude/settings.json held before brain status-line on wrote its own (null when none).",
+          "description": "The status line (decision 0112 §6, cli.md §5.42): show on or off (absent: never set, so nothing under the prompt, and a session's first reply says the line, decision 0189 §4), and the statusLine value the brain's .claude/settings.json held before brain status-line on wrote its own (null when none).",
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "show": { "enum": ["on", "off"], "default": "off" },
+            "show": { "enum": ["on", "off"] },
             "replaced": { "description": "Any JSON value, put back by brain status-line off." }
           }
         },

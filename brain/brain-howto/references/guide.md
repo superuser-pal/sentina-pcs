@@ -684,7 +684,7 @@ Your agent follows a **response style** you choose: how much it explains, how lo
 
 Say "talk to me more simply", "shorter answers", "more detail", "skip the jargon", "get to the point", or "go back to normal" for Standard. The agent saves it in your brain's settings, says in one line what changed, and answers that way from its next reply. Folders you linked follow the next time you run `brain link` there; a linked project registered in the brain also follows at the next `brain upgrade`. Ask in a session in your brain folder: a linked folder reads the brain but doesn't change it.
 
-The style covers what the agent says to you in its own words. Reports and summaries a command produces are shown as they are. Some rules hold whatever the style: no "Great question!" or "Let me know if…", an error comes with its cause and its fix, and a reply that leaves something open ends with the one next action.
+The style covers what the agent says to you in its own words. Reports and summaries a command produces are shown as they are. Some rules hold whatever the style: no "Great question!" or "Let me know if…", an error comes with its cause and its fix, and only when something is left for you does a reply end with the one next step and its place, such as "Next, in Notion: set Harbor kickoff to Ready"; a plain answer gets no such line.
 
 ---
 
@@ -723,9 +723,9 @@ Without it, the weekly review comes in Spanish, and Notion Brain Assistant may n
 | Lifecycle: Draft, Reviewed, Disputed, Archived | Ciclo de vida: Borrador, Revisado, En duda, Archivado |
 | Project brief, Area brain brief, Decision log | Resumen del proyecto, Resumen del área, Registro de decisiones |
 
-**What is only in English:** the project's [README](https://github.com/superuser-pal/ultimate-brain#readme) and its [setup guide](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md), until 0.25.0; and the commands, their help and their technical errors, which your agent explains to you.
+**What is only in English:** the commands, their help and their technical errors, which your agent explains to you. The project's [README](https://github.com/superuser-pal/sentina-pcs#readme) and its [setup guide](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md) are in both languages from 0.25.0.
 
-**Going back to a version before 0.24.0.** Installing the older version isn't enough: it refuses your brain while your settings hold one it doesn't know. Before you install anything, follow [Going back to an earlier version](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md#going-back-to-an-earlier-version) in the setup guide (in English until 0.25.0), or ask your agent to take you through it. In short:
+**Going back to a version before 0.24.0.** Installing the older version isn't enough: it refuses your brain while your settings hold one it doesn't know. Before you install anything, follow [Going back to an earlier version](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#going-back-to-an-earlier-version) in the setup guide, or ask your agent to take you through it. In short:
 1. With the version you have now, take out the settings the older one can't read. The page lists them for each version, however old.
 2. Say "save my changes", whatever your brain spoke. If it spoke Spanish, run `brain upgrade --brain .` in your brain's folder just before that, still with the version you have now, and again on each other computer once the change has reached it.
 3. Undo the upgrade's commit and install the older version. From then on, every ticked fact is applied without asking, even if others can edit your space.
@@ -868,11 +868,11 @@ Bring my brain from GitHub to this computer, into the folder I have open. Do onl
 First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message, and to the sign-in to GitHub that may follow."
 
 If this computer is a Mac, run these two commands, exactly as they are and in this order:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
 /bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --from github
 
 If it runs Windows, run these two in PowerShell instead:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -From github
 
 The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and brings my brain's private copy into this folder.
@@ -933,7 +933,7 @@ A context pack (above) gives the app the background of your work, as a file you 
 From 0.21.0, on a Mac and on Windows. Claude Desktop can answer from your brain and save things for it, through an extension. It works with Claude Desktop only, not with ChatGPT.
 
 **Install it:**
-1. Download `sentina-pcs-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/ultimate-brain/releases), in the release of the version you have (`brain --version`). In a release before 0.25.0 the file has the product's old name; it also ends in `.mcpb`.
+1. Download `sentina-pcs-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/sentina-pcs/releases), in the release of the version you have (`brain --version`). In a release before 0.25.0 the file has the product's old name; it also ends in `.mcpb`.
 2. In Claude Desktop: **Settings**, **Desktop app**, **Manage** beside Extensions, **Install Extension…**, and choose the file.
 3. When it asks for **Your brain folder**, pick the folder of your brain.
 4. In your agent session (Claude Code or Codex), say "switch on Claude Desktop". Until then it reads nothing.
@@ -956,11 +956,12 @@ On Windows, nobody has installed the extension by hand yet.
 
 From 0.21.0. Say "keep this one on my computer" about a note, such as a salary review, and your agent marks it. It then stays off Notion, out of Claude Desktop's answers and out of your context packs. Your agent still reads it when you ask in a session. Nobody sets this for you, and your agent never suggests it.
 
-**Two things it doesn't do:**
-- **A page already in Notion stays there until you delete it yourself.** The brain stops updating it, and never deletes or empties it. Your agent tells you when there is one.
-- **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Keep those here too if you want.
+**Three limits,** and your agent says them each time:
+- **It still goes to your backup,** like every note in your brain, and the backup keeps its earlier versions.
+- **A page already in Notion stays there until you delete it yourself.** The brain stops updating the note's own page, and never deletes or empties it. A brief, a Decision log or a report that names the note keeps it until the next publish. Your agent names these pages, then publishes or asks you first, as you chose in your settings.
+- **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Your agent can't find those, nor a task made from the note, nor tell what a Document you write in Notion says, and it tells you so. Keep those here too if you want.
 
-It is still saved in your brain's private Git repository, with your backup.
+**"This must never leave my computer"** is another request, and your brain can't promise it. Before it writes or backs up anything, your agent says so and names the copies that exist: your backup and its history, the pages in Notion that show it, the notes drawn from it, a pack that held it, and the chat itself, which went to the company behind your agent. Then it asks what you want. You can delete the note's own page and a pack you uploaded yourself; the backup keeps its history. Your brain makes no copy of a file outside its folder and your drop folder, as long as you don't show it to your agent. A service such as iCloud or OneDrive may still copy that file.
 
 - **What goes with it:** a meeting and its transcript, the other versions of a document and its attachments. The notes your agent drew from it don't: it asks you once.
 - **Briefs and the weekly review** leave it out. A report that rests on it stays off Notion, and your agent offers one without it.
@@ -1004,7 +1005,9 @@ If you own your Notion workspace, the brain's own program can read your Notion d
 
 Your agent opens a session with what needs you, at most three lines, most urgent first. "Show my brain's warnings" lists the rest. Say **"I know"** and a warning stays quiet until the thing it names changes. A failed backup, a missed run and a sign-in that stopped working can't be silenced that way: fix it, or "skip it" for a missed run.
 
-**The status line** shows the same at a glance, such as `Brain: weekly missed · 3 decisions waiting`. Say "show my brain in the status line"; "remove it" takes it away. In Claude Code it is under the prompt, only in your brain folder, and stays blank until you accept Claude Code's question about trusting the folder. In Codex it is the first line of the session. With nothing waiting, there is no line.
+**The first reply of a session** in your brain folder opens with what is waiting for you, in one line, such as `Brain: weekly missed · 3 decisions waiting`. It does so in Claude Code and in Codex, and you don't have to turn it on. With nothing waiting, or before setup is finished, there is no line. When you ask for a catch-up or a weekly review, they say it in their own words. To stop it, say "turn off the status line".
+
+**The status line** keeps the same line under the prompt, in Claude Code only. Say "show my brain in the status line". It shows only in your brain folder, and stays blank until you accept Claude Code's question about trusting the folder. "Remove it" takes it away, and the line in the first reply with it. To have both back, say "show my brain in the status line" again.
 
 **Is my brain backed up?** `brain status` and your agent say so when it isn't:
 
@@ -1053,7 +1056,7 @@ Your agent knows how your work is organised from the start of every session. You
 
 ## Updating, and uninstalling
 
-**To update,** say "upgrade my brain". Your agent asks you once. Then it gets the newest version of the tools, which can take a few minutes, and brings your brain's rules and skills up to date. It doesn't change what your notes say. It is the same phrase however you installed it. If the app doesn't let your agent do it, it gives you one line to paste in a terminal. From a version before 0.25.0, use the lines in [The new name](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md#the-new-name) in the setup guide (in English) instead, this one time.
+**To update,** say "upgrade my brain". Your agent asks you once. Then it gets the newest version of the tools, which can take a few minutes, and brings your brain's rules and skills up to date. It doesn't change what your notes say. It is the same phrase however you installed it. If the app doesn't let your agent do it, it gives you one line to paste in a terminal. From a version before 0.25.0, use the lines in [The new name](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#the-new-name) in the setup guide instead, this one time.
 
 **To uninstall,** in this order. Your brain's folder stays, with everything in it, unless you delete it yourself:
 1. If you had a schedule, run `brain schedule remove --here` in your brain's folder. It also deletes the saved sign-in.
@@ -1073,7 +1076,7 @@ On Windows, in PowerShell:
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\sentina-pcs\install.ps1" -Uninstall
 ```
 
-Installed with npm? Run `npm uninstall -g sentina-pcs` instead. If this computer still has a version from before 0.25.0, that line takes nothing out: run the first line in [The new name](https://github.com/superuser-pal/ultimate-brain/blob/main/docs/setup.md#the-new-name) in the setup guide (in English). Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
+Installed with npm? Run `npm uninstall -g sentina-pcs` instead. If this computer still has a version from before 0.25.0, that line takes nothing out: run the first line in [The new name](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#the-new-name) in the setup guide. Node, Git, `gh`, Python and MarkItDown stay: you installed them yourself.
 
 5. Read what it says at the end. It names what is left outside its folder: a small folder of the GitHub tool, and the line of your GitHub sign-in in Git's settings, with the command that takes it out.
 6. Do you want to go on saving in the folder with Git? Delete the file `.git/hooks/pre-commit` in it, unless you wrote it yourself. It is the check that runs at each save, and without the tools it stops every one.
@@ -1100,7 +1103,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Bring in mail you labelled in Gmail | "bring in my emails labelled For the brain" (once), then "pull my tagged mail" or "catch up"; "stop pulling Gmail" |
 | Bring in a Drive folder, a Slack or Teams channel, or a Google Calendar | "bring in my Drive folder For the brain" (once), then "pull my Drive folder"; "pull my Slack channel", "pull my Teams channel", "pull my calendar" |
 | Use your brain from Claude Desktop | "switch on Claude Desktop" (once the extension is in), "show my captures", "switch off Claude Desktop" |
-| Keep a note off Notion, Claude Desktop and your context packs | "keep this one on my computer"; "share this note again" |
+| Keep a note off Notion, Claude Desktop and your context packs | "keep this one on my computer"; "share this note again". Your backup still keeps it |
 | Take an email, a file, a message, an event or a row out of your brain for good | "take the Acme quote email out of my brain"; "take everything from Slack out of my brain" |
 | Let the brain read a Notion database of yours | "connect my Reading list database" |
 | Process quick captures | "process my inbox" |
@@ -1148,7 +1151,8 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Use your brain in Notion from the Claude or ChatGPT app, also on your phone | "give me the text for ChatGPT", "give me the text for Claude" |
 | Know whether Notion AI is worth paying for | "should I pay for Notion AI?" |
 | See what your context pack and Claude Desktop start from | "show my key context" |
-| See what waits for you under the prompt | "show my brain in the status line"; "remove it" |
+| See what waits for you under the prompt, in Claude Code | "show my brain in the status line" |
+| Stop hearing what waits, in the first reply and under the prompt | "turn off the status line"; "remove it" |
 | Deal with a warning | "show my brain's warnings", "I know", "fix my backup", "save my changes", "that change is mine" |
 | Report a fault in Sentina PCS | "report this problem" |
 | Change the Notion structure (a property, an option, a view) | "add a property to Projects …". Structure is changed in the product first, then in Notion |
@@ -1181,7 +1185,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | A whole pull from an app was refused | The list held something from outside the folder, channel or calendar you named | Nothing was taken. Name the place again, or "forget the Slack rule" |
 | A save was stopped because it changes a skill | Skills are the product's, and an upgrade would ask you about the edit | Keep it as your own version, or drop it: your agent asks |
 | A scheduled run didn't start because of your version of a skill | You haven't said it may run without you | "let my brain-catch-up run on schedule" |
-| A note you keep on your computer is still in Notion | Its page was there before: the brain never deletes it | Delete the page in Notion yourself |
+| A note you keep on your computer is still in Notion | Its page was there before, and the brain never deletes it; or a brief names it until the next publish | Delete the page in Notion yourself; for the rest, "publish the brain" |
 | "title withheld: awaiting cleanup" beside a note | You excluded something that note may still hold, or the brain can't tell which part of your input the note came from, so it doesn't show the name | "what needs my decision", then answer what to remove |
 | ChatGPT or Claude uses old facts | The pack you uploaded is a copy | Make the pack again, delete the old file there, upload the new one |
 | A meeting you created for next week sits in Upcoming | Future meetings stay out of the review queue | Nothing; it moves to Meetings → Review after its date |

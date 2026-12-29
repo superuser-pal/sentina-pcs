@@ -23,6 +23,7 @@ const exec = promisify(execFile);
 const RULES_END = "<!-- ultimate-brain:rules:end -->";
 const CORE_DATABASES = ["areas", "projects", "meetings", "people", "inbox"];
 const RECORDED = ["notion-mcp", "minutes-prompt", "brain-assistant", "seeding", "first-value", "schedule", "notion-token", "map", "map-shown", "backup", "project", "answer"] as const;
+const TAKES_IN: ReadonlySet<string> = new Set(["ingest", "catch-up"]);
 const FIRST_VALUE_CHECKS = ["tasks", "report", "organised", "answer"] as const;
 
 export type FirstValueOutcome = "pass" | "fail" | "unsuitable" | "skip" | null;
@@ -126,8 +127,14 @@ const setupLines = (lines: readonly ParsedLogLine[]): ParsedLogLine[] => lines.f
 
 export function setupFinished(config: Record<string, unknown>, log: LogRead, notes: readonly Note[]): boolean {
   const lines = setupLines(log.lines);
-  return lines.some((line) => line.pairs.step === "finished")
-    || (lines.length === 0 && log.unreadable.length === 0 && databasesConnected(config) && ownerPerson(config, notes) !== null);
+  if (lines.some((line) => line.pairs.step === "finished")) return true;
+  if (log.unreadable.length > 0 || !databasesConnected(config)) return false;
+  return usedBeforeSetup(log.lines) || (lines.length === 0 && ownerPerson(config, notes) !== null);
+}
+
+function usedBeforeSetup(lines: readonly ParsedLogLine[]): boolean {
+  const first = lines.find(({ op }) => op === "setup" || TAKES_IN.has(op));
+  return first !== undefined && first.op !== "setup";
 }
 
 function reportAnswer(value: string | undefined): SetupReportAnswer {

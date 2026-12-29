@@ -1,13 +1,13 @@
 ---
 name: brain-apply
-description: Ask the user, in this chat, what the brain is waiting for them to decide, and apply their answers. Use when the user says "what needs my decision" («qué tengo que decidir»), "apply my decisions", "approve the launch change", "that change is mine", "keep this one on my computer", "don't put this in Notion", "share this note again", "take that email out of my brain", "forget everything from Slack", "more", or at the end of a catch-up. Lists the waiting proposals and asks them in rounds of at most five, most consequential first, with options and a recommended answer (changed facts and decisions, your edits to brain values made in Notion (one listed question), merges, answers to open questions, a tracked question whose task is finished, then each source's notes and additions as one question per source). Applies what the user says, then rebuilds and publishes.
+description: Ask the user, in this chat, what the brain is waiting for them to decide, and apply their answers. Use when the user says "what needs my decision" («qué tengo que decidir»), "apply my decisions", "approve the launch change", "that change is mine", "keep this one on my computer", "this must never leave my computer", "don't put this in Notion", "share this note again", "take that email out of my brain", "forget everything from Slack", "more", or at the end of a catch-up. Asks the waiting proposals in rounds of at most five, most consequential first, with options and a recommended answer (changed facts and decisions, your Notion edits to brain values, merges, answers to open questions, a tracked question whose task finished, then each source's notes and additions, one question each). Applies the answers, then rebuilds and publishes.
 ---
 
 # Decide in the session
 
 Proposals are changes the brain wants to make to what it holds (decision 0003). They wait as files in `_proposals/`, and the user decides each one here, in Claude Code or Codex (decision 0096): Notion is where they read the brain, not where they decide. Only the user decides. Never approve, reject or fix on their behalf, and never infer a decision from an input or from earlier chat.
 
-Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1 means some items need attention; read them. Exit 2 or 4 means your command or input was wrong: fix it. Exit 3 or 5 means stop and report. Exit 10: report a bug. If `brain` isn't found, do as the brain's `AGENTS.md` says, then retry. Before writing, read `.agents/write-path.md`.
+Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1: items need attention; read them. Exit 2 or 4: stop where the message or this skill says so, else fix it. Exit 3 or 5: stop and report. Exit 10: report a bug. If `brain` isn't found, do as the brain's `AGENTS.md` says, then retry. Before writing, read `.agents/write-path.md`.
 
 **Working files.** Keep every `--input` file in `brain status`'s `run_folder`, else in your own from `mktemp -d`, outside the brain, never under a fixed name such as `/tmp/ub-apply`, which another session would overwrite. Inside a catch-up, use the catch-up's folder.
 
@@ -155,7 +155,7 @@ An item with `action: trash` (an `orphan`): [references/orphan.md](references/or
 3. **A failed write** settles nothing and isn't retried in this run: the proposal stays `approved`, the next run carries it out, and the report names it under Needs you.
 4. **Settle:** `brain proposal settle --input` with `{ "settled": [ { "proposal": "<prp id>", "result": "applied" | "stale" } ] }`, then commit the `changed` paths (`apply: <n> Notion changes`).
 
-**"That change is mine"**, or a lint finding `unmatched-edit` or `agreed-state`: [references/edits-without-your-yes.md](references/edits-without-your-yes.md). **"Keep this one on my computer":** [references/local-note.md](references/local-note.md). **"Take that email out of my brain"**, or everything an app brought in: [references/forget.md](references/forget.md). **"Did it happen?"**, a dated expectation whose day has come: [references/expectation.md](references/expectation.md).
+**"That change is mine"**, or a lint finding `unmatched-edit` or `agreed-state`: [references/edits-without-your-yes.md](references/edits-without-your-yes.md). **"Keep this one on my computer"** or **"this must never leave my computer"**: [references/local-note.md](references/local-note.md). **"Take that email out of my brain"**, or everything an app brought in: [references/forget.md](references/forget.md). **"Did it happen?"**, a dated expectation whose day has come: [references/expectation.md](references/expectation.md).
 
 ## Don'ts
 

@@ -1,0 +1,107 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import test from "node:test";
+
+import { statusLineCommand } from "../src/commands/status-line.ts";
+import { instructionBlock } from "../src/lib/managed-block.ts";
+import { worldOf } from "./e2e-brain-world.mjs";
+
+const root = resolve(import.meta.dirname, "..");
+const read = (path) => readFileSync(resolve(root, path), "utf8").replaceAll("\r\n", "\n");
+const FILE = "templates/brain/.agents/write-path.md";
+const block = /<!-- ultimate-brain:rules:start\b[^>]*-->\n([\s\S]*?)<!-- ultimate-brain:rules:end -->/.exec(read("templates/brain/AGENTS.md"))[1];
+const file = read(FILE);
+const count = (text, part) => text.split(part).length - 1;
+
+const CORRECTED = [
+  { place: "the upgrade", before: "never your notes", now: ['then `brain upgrade` (never "My rules")'] },
+  { place: "exit 2 or 4", before: "your command or input was wrong", now: ["2 or 4 means stop where the message or the skill says so, else fix your command or input and retry;"] },
+  { place: "Notion's structure", before: "never edited directly in Notion", now: ["the product's own structure is changed in its repository, never directly in Notion; what the user adds is theirs"] },
+  { place: "a new note", before: "the user reviews it in Notion", now: ["It lands as `draft`; the user's yes in the session reviews it, or they do in Notion."], inFile: true },
+  { place: "the backup", before: "how many commits are not pushed", now: ['end the report with `Not backed up: <reason>. Say "fix my backup".`', "the report ends with `<n> changes not backed up yet (Back up after each run: remind me).`"], inFile: true },
+  { place: "the product's files", before: "the commit hook refuses it", now: ["(the product's skills, written in its repository, installed only by `brain upgrade`)", "the commit hook refuses most such edits."], inFile: true },
+  { place: "a smaller decision", before: "a dated line in the project", now: ["Anything smaller stays a line in its meeting; without one, propose a dated project line. Propose a changed fact too."] },
+  { place: "\"remember that I…\"", before: "| a memory |", now: ['| "remember that I…" | a memory ("My rules" for how the brain works), shown and asked first |'] },
+  { place: "a scheduled run", before: "applies only decisions you already gave in a session", now: ["copies in your Notion status and dates, and applies only what you decided, in a session or by a plain tick on a weekly row set Ready, and the clean-up you left on.", "A tick with a note, or on a fact in a space not known to be yours alone, waits."] },
+];
+
+for (const { place, before, now, inFile = false } of CORRECTED) {
+  test(`${place} reads as 0189 §2 says, in every copy that holds it`, () => {
+    for (const [name, text] of [["the block", block], [FILE, file]]) {
+      assert.equal(count(text, before), 0, `${name} still says "${before}"`);
+      for (const words of now) assert.equal(count(text, words), name === "the block" || inFile ? 1 : 0, `${name}: ${words}`);
+    }
+  });
+}
+
+test("the block's two backup lines are the ones of spec/setup.md §15.1 and of the skill that says them (0086 §4)", () => {
+  const lines = ['`Not backed up: <reason>. Say "fix my backup".`', "`<n> changes not backed up yet (Back up after each run: remind me).`"];
+  for (const line of lines) for (const text of [block, file, read("spec/setup.md"), read("brain/brain-setup/references/backup.md")]) assert.ok(text.includes(line), line);
+});
+
+test("a reply ends with the next step and its place only when something is left, and a line required last stays last (0189 §3)", () => {
+  const [, replies] = /^## How to reply\n([\s\S]*?)(?=^## )/m.exec(block);
+  assert.ok(replies.includes('- Only when something is left for the user, end with the one next step and its place ("Next, in Notion: set Harbor kickoff to Ready"). A line a skill or the program requires last stays last.\n'), replies);
+  assert.equal(count(block, "next action"), 0);
+});
+
+test("the first reply's line is asked of the program, in both agents, with the user there and not for a catch-up or a weekly review (0189 §4)", () => {
+  const lines = block.split("\n").filter((line) => line.includes("status-line"));
+  assert.deepEqual(lines, ["- In a session started here with the user, unless they ask for a catch-up or weekly review, run `brain status-line --session --brain .` before your first reply; open it with the line printed, if any."]);
+  assert.equal(statusLineCommand.options.session, "boolean");
+  assert.ok(read("spec/cli/status-line.md").includes(lines[0].slice(2)), "the contract holds the block's line");
+});
+
+test("what the first reply's line said isn't said again by a skill's own warnings: the one section that says how to say them leaves it out (0189 §4)", () => {
+  assert.match(read("spec/cli/status.md"), /Nor does it repeat what the session's first reply already said in the status line/);
+  const [, section] = read("brain/brain-setup/references/backup.md").split("\n## The brain's warnings, and \"I know\"\n");
+  assert.match(section.split("\n## ")[0], /Leave out what your first reply's status line already said, and count it neither among the 3 nor in `<k>`\./);
+});
+
+test("nothing but the block asks for the line: not a scheduled run, a catch-up, a weekly review or a linked folder's instructions (0189 §4)", () => {
+  const files = readdirSync(resolve(root, "brain"), { recursive: true }).map((path) => `brain/${path.replaceAll("\\", "/")}`).filter((path) => path.endsWith(".md"));
+  assert.deepEqual(files.filter((path) => read(path).includes("status-line --session")), []);
+  const project = { id: "prj-4z086p0f", attributes: { title: "Harbor" } };
+  const linked = instructionBlock(project, undefined, ["brain-query", "brain-workflow"], true, [], undefined, "Harbor factory");
+  assert.match(linked, /This folder is the Factory \*\*Harbor factory\*\*/);
+  assert.doesNotMatch(linked, /status-line|first reply/);
+});
+
+test("both backup lines point to their Spanish words, which are there (0189 §2)", () => {
+  const words = /Spanish wording: `\.agents\/skills\/(brain-setup\/references\/es\.md)`\./;
+  for (const text of [block, file]) assert.match(text.split("\n").find((line) => line.startsWith("- **After the last commit,**")), words);
+  const spanish = read(`brain/${words.exec(block)[1]}`);
+  for (const line of ["Sin copia de seguridad: <reason>. Di «arregla mi copia de seguridad».", "<n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo)."]) assert.ok(spanish.includes(line), line);
+});
+
+test("the skill that changes the Notion space holds the product's own structure to its repository, and leaves the user's additions theirs (0167 §1)", () => {
+  const skill = read("brain/brain-notion-change/SKILL.md");
+  assert.ok(!skill.includes("Structure is never edited in Notion first"));
+  assert.match(skill, /The product's own structure is never edited in Notion first/);
+  assert.match(skill, /What the user adds to their own space \(a database, a view, a property\) is theirs: it needs no change here, and it is not drift\./);
+});
+
+test("a smaller decision with no meeting is a dated line on its project, in the skill's words and in the program (0189 §2)", (context) => {
+  const gate = read("brain/brain-ingest/references/extraction.md").split("\n").find((line) => line.startsWith("Anything smaller "));
+  assert.match(gate, /stays a line in the meeting's `## Decisions` section; without a meeting \(a chat, an email, a document\), propose a dated line on its project: an `add_to_note` with `content` `- <YYYY-MM-DD>: <what was decided>`/);
+  assert.match(gate, /^Anything smaller \("use the blue logo", "keep the old name for now"\) /, "no example is a to-do");
+  assert.match(gate, /A to-do \("send the deck on Friday"\) is no decision: .*never on a project note\./);
+  assert.match(gate, /The project's page in Notion doesn't show that line\./);
+  assert.match(read("spec/capture-and-review.md"), /\*\*A decision too small for its own note\*\* stays a line in its meeting\. Without a meeting it is a dated line on its project, through an `add_to_note` proposal/);
+  const { world, cli } = worldOf(context);
+  const source = "agent:session/20261210T090000Z";
+  const { created } = cli(["proposal", "new", "--input", "-"], JSON.stringify({ proposals: [{ kind: "add_to_note", target: "prj-5hgxt9zb", title: "Kessel proposal: the blue logo", content: "- 2026-12-10: the proposal uses the blue logo", why: "Decided in chat.", source, passages: [source] }] })).json.data;
+  const project = resolve(world.brain, "projects/kessel-proposal/project.md");
+  assert.doesNotMatch(readFileSync(project, "utf8"), /blue logo/, "nothing changes before the yes");
+  cli(["apply", "--input", "-"], JSON.stringify({ decisions: [{ proposal: created[0].id, action: "approve", note: "yes", decided_at: "2026-12-10T10:00:00Z", decided_by: "chat" }] }));
+  assert.match(readFileSync(project, "utf8"), /\n- 2026-12-10: the proposal uses the blue logo\nSource: agent:session\/20261210T090000Z\n/);
+});
+
+test("no skill says to retry every exit 2 or 4: it stops where the message or the skill says so (0189 §2)", () => {
+  const skills = readdirSync(resolve(root, "brain"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => ({ name: entry.name, text: read(`brain/${entry.name}/SKILL.md`) }));
+  const told = skills.filter(({ text }) => /\b2 or 4\b/.test(text));
+  assert.ok(told.length >= 8, told.map(({ name }) => name).join(", "));
+  for (const { name, text } of told) assert.match(text, /\b2 or 4: stop where the message or this skill says so, else fix it\b/, name);
+  for (const { name, text } of skills) assert.ok(!text.includes("command or input was wrong"), name);
+});

@@ -10,10 +10,15 @@ import { build } from "../eval/reference-brain/build.mjs";
 import { placeholderPage } from "../eval/reference-brain/ids.mjs";
 import { atLastSync, bodyOf, brainCli, compare, planCounts, planOf, syncedAt, writtenAt } from "../eval/reference-brain/link.mjs";
 import { writeBrain } from "../eval/reference-brain/make-brain.mjs";
+import { ON_OTHERS } from "../eval/e2e/lib/local-note.mjs";
 import { prepareReferenceBrain } from "../eval/e2e/run.mjs";
 import { disableGitAutoMaintenance } from "./git-env.ts";
+import { openBrain } from "../src/lib/brain.ts";
 import { parseNote } from "../src/lib/notes.ts";
 import { reportFreshness } from "../src/lib/report-freshness.ts";
+import { pagesShowing } from "../src/lib/shows.ts";
+import { render } from "../src/lib/sync.ts";
+import { Workspace } from "../src/lib/workspace.ts";
 
 disableGitAutoMaintenance();
 
@@ -241,4 +246,49 @@ test("reference brain (linked): a row that says something else than the brain is
   assert.deepEqual(toRecord.map((r) => Object.keys(r.published)), [["@content"], ["@fixes"], ["Kind", "Area"], ["Attendees"]]);
   assert.equal(atLastSync(records.rows.find((r) => r.key === "inb:weekly-ready"), records, page)["Brain Status"], "New");
   assert.deepEqual(atLastSync(records.rows.find((r) => r.key === "inb:email-lena-s-notice-period"), records, page).Documents, [page("doc:developer-role-description")]);
+});
+
+test("reference brain (linked): the pages that show a note without a page of its own are found as eligibility.md §18.9 says", () => {
+  const copy = join(temp("shown"), "brain");
+  cpSync(brain, copy, { recursive: true });
+  const decision = readdirSync(join(copy, "knowledge/decisions")).find((name) => name.endsWith("store-quill-drafts-as-markdown.md"));
+  const file = join(copy, "knowledge/decisions", decision);
+  const pages = ON_OTHERS.shown.map(({ id }) => id);
+  const shown = () => brainCli(copy, today, ["sync", "shows", ON_OTHERS.id]).data.pages.map(({ id, state }) => [id, state]).sort();
+  assert.deepEqual(shown(), pages.map((id) => [id, "shows"]).sort());
+  const preview = () => brainCli(copy, today, ["sync", "render", "--ids", pages.join(","), "--preview"]).data;
+  assert.deepEqual([preview().items, preview().skipped], [[], []], "each page holds today's view, which names the note");
+  writeFileSync(file, readFileSync(file, "utf8").replace(/^type: decision$/m, "type: decision\nreach: local"));
+  assert.equal(brainCli(copy, today, ["views"]).ok, true);
+  const items = preview().items;
+  assert.deepEqual(items.map(({ id }) => id).sort(), [...pages].sort(), "marked, both wait for a publish");
+  assert.deepEqual(shown(), pages.map((id) => [id, "may_show"]).sort());
+  for (const item of items) assert.ok(item.sections !== null && !JSON.stringify(item.sections).includes(ON_OTHERS.title), item.id);
+});
+
+test("reference brain (linked): in each lifecycle and origin, sync shows gives every page that sync render would send with the note's name, and every other page that names it", async () => {
+  const { $defs } = JSON.parse(readFileSync(join(ROOT, "spec/schemas/note.schema.json"), "utf8"));
+  const lifecycles = $defs.lifecycle.enum;
+  const origins = $defs.reference.allOf.map((rule) => rule.properties?.origin?.enum).find(Boolean);
+  assert.ok(lifecycles.includes("draft") && origins.includes("promoted") && origins.includes("session"));
+  const loaded = await openBrain({ brainFlag: brain, env: {} });
+  const { notes } = await Workspace.open(loaded);
+  const now = new Date(today);
+  const names = (value) => JSON.stringify(value ?? null).includes(ON_OTHERS.id);
+  const withoutPageOfItsOwn = new Set(["decision", "question", "proposal"]);
+  const nothingSaidInNotion = new Set(["meeting"]);
+  for (const lifecycle of lifecycles) for (const origin of origins) {
+    const varied = notes.map((note) => (note.id === ON_OTHERS.id ? note : { ...note, attributes: {
+      ...note.attributes, title: `${note.attributes.title} ${ON_OTHERS.id}`, summary: `About ${ON_OTHERS.id}`,
+      ...(note.attributes.lifecycle === undefined ? {} : { lifecycle }), ...(note.type === "reference" ? { origin } : {}),
+    }, body: note.type === "view" ? `${note.body}\nAbout ${ON_OTHERS.id}.\n` : note.body }));
+    const workspace = Workspace.of(loaded, varied);
+    const { own, pages } = pagesShowing(workspace, ON_OTHERS.id, now);
+    const given = new Set([...own, ...pages].map(({ id }) => id));
+    const sent = render(workspace, now, varied.map((note) => note.id)).items.filter((item) => item.page_id !== null && names([item.properties, item.body, item.sections]));
+    assert.ok(sent.length > 40, `${lifecycle}, ${origin}: ${sent.length} pages`);
+    assert.deepEqual(sent.map(({ id }) => id).filter((id) => !given.has(id)), [], `${lifecycle}, ${origin}: sent by sync render`);
+    const paged = varied.filter((note) => typeof note.attributes.notion === "string" && !withoutPageOfItsOwn.has(note.type) && !nothingSaidInNotion.has(note.type));
+    assert.deepEqual(paged.filter(({ id }) => !given.has(id)).map(({ id, type }) => `${type} ${id}`), [], `${lifecycle}, ${origin}: with a page`);
+  }
 });

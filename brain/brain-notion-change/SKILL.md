@@ -5,7 +5,7 @@ description: Change the structure of the user's Notion space the safe way, run a
 
 # Change or check the Notion space
 
-The Notion space's structure is designed in the product repo, in docs/notion-space-design.md, and built from the prompts in notion/ (decisions 0019, 0022). Structure is never edited in Notion first: the design changes, a prompt is generated for just that change, the user runs it, and this skill checks the result. Content (notes, facts, decisions) is not structure; it goes through ingest, proposals and sync.
+The Notion space's structure is designed in the product repo, in docs/notion-space-design.md, and built from the prompts in notion/ (decisions 0019, 0022). The product's own structure is never edited in Notion first: the design changes, a prompt is generated for just that change, the user runs it, and this skill checks the result. What the user adds to their own space (a database, a view, a property) is theirs: it needs no change here, and it is not drift. Content (notes, facts, decisions) is not structure; it goes through ingest, proposals and sync.
 
 Pick the mode from the request:
 - **Change:** the user wants the structure to be different. Run it in the product repo (`sentina-pcs`), where these files are edited.

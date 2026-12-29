@@ -12,8 +12,9 @@ import { agentsFor, ENVIRONMENT, renderResults, resultsName, runsFor, verdictOf 
 import { bothSessions } from "../eval/e2e/lib/session.mjs";
 import { prepScheduled, scheduledPrompt } from "../eval/e2e/lib/scheduled.mjs";
 import { parseArgs as rehearsalArgs, rehearse, rehearseSession, timeTold } from "../eval/e2e/rehearse.mjs";
-import { agentRun, assembleResults, caseRun, chosenScenarios, notionLane, parseArgs, runOutcome, sessionTimes } from "../eval/e2e/run.mjs";
+import { agentRun, assembleResults, buildReferenceWorld, caseRun, chosenScenarios, contextOf, notionLane, parseArgs, prepareSession, runOutcome, sessionTimes } from "../eval/e2e/run.mjs";
 import { copyWorld, worldAt } from "../eval/memory-0.12/native/lib/world.mjs";
+import { build } from "../eval/reference-brain/build.mjs";
 import { makeBrain } from "../eval/reference-brain/make-brain.mjs";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
@@ -21,6 +22,7 @@ disableGitAutoMaintenance();
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const MINUTE = 60_000;
+const ANCHOR = "2026-12-01";
 const byId = (id) => scenarios().find((s) => s.id === id);
 const POSIX = { skip: process.platform === "win32" ? "the stand-in brain and claude on PATH are shell scripts" : false };
 const WANTED = ["--package", "0.23.0-rc.1", "--out", "o", "--plan", "core"];
@@ -317,6 +319,25 @@ test("a question session cut at the run's limit is unfinished, and at its own ti
   assert.ok(cut.ms < 55_000, `the agent was stopped, not waited for: ${cut.ms} ms`);
   const { run: slow } = await caseRun({ s, agent: "claude", n: 2, testCase, caseCtx, timeFor: times(60 * MINUTE, { most: 1 }).timeFor });
   assert.deepEqual([slow.environment, verdictOf(s, [slow], "core").verdict], [undefined, "fail"]);
+});
+
+test("the list's sessions stand in a brain whose setup is finished, a setup's own and the where sessions don't", POSIX, async (t) => {
+  const { out, pkg } = sourcePackage(t);
+  const { records, expected } = build(ANCHOR);
+  const { world } = buildReferenceWorld({ out, pkg, anchor: ANCHOR });
+  const ctx = contextOf({ world, anchor: ANCHOR, records, expected, state: {}, spaceVersion: "0035", version: "0.25.0" });
+  const setupOf = async (id) => {
+    const dir = join(out, "prepared", id);
+    const w = copyWorld(out, dir);
+    const { cli } = await prepareSession({ s: byId(id), w, out, dir, folder: join(dir, "connectors"), ctx, records, guard: null, newGuard: () => null });
+    assert.equal(execFileSync("git", ["status", "--porcelain"], { cwd: w.brain, encoding: "utf8" }), "", id);
+    return cli(["status"]).json.data.setup;
+  };
+  for (const id of ["r-pull-session", "r-lifecycle-gmail", "r-withdrawal-drill", "trust-publish-ask"]) {
+    const { finished, loading } = await setupOf(id);
+    assert.deepEqual([finished, loading], [true, { held: false, why: null }], id);
+  }
+  for (const id of ["r-where-task", "r-write-path", "r-setup-map-told"]) assert.equal((await setupOf(id)).finished, false, id);
 });
 
 test("the rehearsal prepares sessions on a made-up Notion, with no token and no agent", POSIX, async (t) => {

@@ -23,7 +23,7 @@ export const CHECKS = [
   { name: "command index", run: `${TEST} tests/cli-contract-index.test.ts`, repair: "list each command section of spec/cli/ in the index of spec/cli.md" },
   { name: "public names", run: `${TEST} tests/surface.test.ts`, repair: "make spec/surface.md and the code hold the same names" },
   { name: "settings commands", run: `${TEST} tests/config-commands.test.ts`, repair: "print a brain config command as the program takes it: a key of spec/schemas/brain.schema.json, and a JSON value ('\"es\"')" },
-  { name: "guides", run: `${TEST} "tests/guides-*.test.ts"`, repair: "make the README and docs/setup.md say what the product says" },
+  { name: "guides", run: `${TEST} "tests/guides-*.test.ts"`, repair: "make the README and the setup page, in both languages, say what the product says" },
 ];
 
 function outcomeOf(status, output) {

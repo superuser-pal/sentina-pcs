@@ -2,7 +2,7 @@
 
 [English](../../README.md) · **Español**
 
-> **0.25.0 todavía no está publicada,** y esta página la describe. Hasta entonces, lee [la página de la 0.24.0](https://github.com/superuser-pal/ultimate-brain/tree/v0.24.0#readme) (en inglés), la última versión publicada, con su nombre anterior.
+> **0.25.0 todavía no está publicada,** y esta página la describe. Hasta entonces, lee [la página de la 0.24.0](https://github.com/superuser-pal/sentina-pcs/tree/v0.24.0#readme) (en inglés), la última versión publicada, con su nombre anterior.
 
 Sentina PCS es tu sistema de contexto personal. Lo que sabes queda guardado en tu cerebro.
 
@@ -22,7 +22,7 @@ Tu cerebro es una carpeta en tu equipo. Sabe lo que tú le cuentas y lo que hay 
 
 - Un Mac con macOS 13.5 o posterior, o un PC con Windows 10 o posterior, con 1.2 GB libres y conexión a internet.
 - La aplicación de Claude o la de ChatGPT en ese equipo, con tu sesión iniciada. Con Claude necesitas un plan de pago: el gratuito no incluye Code. El plan gratuito de ChatGPT tiene Codex, como prueba limitada. Sentina PCS es de código abierto.
-- Una cuenta de Notion y otra de GitHub. Las dos tienen un plan gratuito ([qué admite el de Notion](../setup.md#the-free-plans-limit), en inglés). Si todavía no las tienes, créalas cuando tu agente te las pida.
+- Una cuenta de Notion y otra de GitHub. Las dos tienen un plan gratuito ([qué admite el de Notion](setup.md#el-límite-del-plan-gratuito)). Si todavía no las tienes, créalas cuando tu agente te las pida.
 
 <!-- place: free-plan-measure -->
 
@@ -37,7 +37,7 @@ Ponle el nombre `Brain` y créala en tu carpeta personal, la que lleva tu nombre
 - **En un Mac:** abre el Finder, elige **Ir** en el menú de arriba, luego **Inicio**, y crea ahí la carpeta.
 - **En Windows:** abre el Explorador de archivos, escribe `%USERPROFILE%` en la barra de arriba, pulsa Enter y crea ahí la carpeta.
 
-No la pongas en Documentos, en el Escritorio, en Descargas ni en iCloud Drive ([por qué](../setup.md#why-not-in-documents-or-on-the-desktop), en inglés).
+No la pongas en Documentos, en el Escritorio, en Descargas ni en iCloud Drive ([por qué](setup.md#por-qué-no-en-documentos-ni-en-el-escritorio)).
 
 Después abre la carpeta en tu aplicación: en Claude, en **Code**; en ChatGPT, en **Codex**.
 
@@ -56,11 +56,11 @@ Prepara mi cerebro en la carpeta que tengo abierta. Haz solo lo que dice este me
 Primero dime: «Tu app te pedirá permiso para esto. Di que sí a los dos comandos de tu mensaje.»
 
 Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-macos.sh
+curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
 /bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --language es
 
 Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/ultimate-brain/releases/latest/download/install-windows.ps1
+curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -Language es
 
 El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y crea mi cerebro en esta carpeta.
@@ -75,7 +75,7 @@ Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime l
 - Una ventana ofrece instalar herramientas para desarrolladores: «Ciérrala: no las necesitas.»
 ```
 
-[Qué pone en tu equipo](../setup.md#what-the-install-does) y [cómo quitarlo](../setup.md#uninstalling), en inglés. Si se detiene, no se pierde nada: [qué significa cada mensaje](../setup.md#if-the-install-stops), en inglés.
+[Qué pone en tu equipo](setup.md#qué-hace-la-instalación) y [cómo quitarlo](setup.md#desinstalar). Si se detiene, no se pierde nada: [qué significa cada mensaje](setup.md#si-la-instalación-se-detiene).
 
 <!-- place: allow-mac -->
 <!-- place: allow-windows -->
@@ -84,7 +84,7 @@ Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime l
 
 Cuando veas «Tu cerebro está listo en este equipo.», abre un chat nuevo en esa misma carpeta y di hola, en español o en inglés. Si antes te pide que cierres la aplicación y vuelvas a abrirla, hazlo.
 
-A partir de ahí, tu agente te lleva paso a paso: un mapa corto de tu trabajo, que después ves en Notion; una copia privada en GitHub; el proyecto que importa esta semana; y una respuesta que usas de verdad. Puedes parar después de cualquier paso y volver otro día. [Los seis pasos](../setup.md#the-six-steps), en inglés.
+A partir de ahí, tu agente te lleva paso a paso: un mapa corto de tu trabajo, que después ves en Notion; una copia privada en GitHub; el proyecto que importa esta semana; y una respuesta que usas de verdad. Puedes parar después de cualquier paso y volver otro día. [Los seis pasos](setup.md#los-seis-pasos).
 
 <!-- place: first-answer -->
 
@@ -101,13 +101,13 @@ Qué va a cada sitio, con todo detalle: [PRIVACY.md](../../PRIVACY.md), en ingl�
 
 Eres de las primeras personas que lo usan, así que habrá fallos, y pasos que cambian de una versión a otra.
 
-Cuando algo salga mal, dile a tu agente «reporta este problema». Te muestra un reporte corto, hecho para no llevar nombres ni nada de tus notas. Léelo antes: la comprobación puede pasar por alto una palabra privada. Solo se envía si dices que sí. Se convierte en una página pública de GitHub, con tu nombre de GitHub. Al final de la configuración te ofrece un reporte de cómo fue, con las mismas condiciones. Para cualquier otra cosa, [escríbenos](https://github.com/superuser-pal/ultimate-brain/issues/new/choose). Esa página también es pública, así que no pongas nombres de clientes ni nada de tus notas.
+Cuando algo salga mal, dile a tu agente «reporta este problema». Te muestra un reporte corto, hecho para no llevar nombres ni nada de tus notas. Léelo antes: la comprobación puede pasar por alto una palabra privada. Solo se envía si dices que sí. Se convierte en una página pública de GitHub, con tu nombre de GitHub. Al final de la configuración te ofrece un reporte de cómo fue, con las mismas condiciones. Para cualquier otra cosa, [escríbenos](https://github.com/superuser-pal/sentina-pcs/issues/new/choose). Esa página también es pública, así que no pongas nombres de clientes ni nada de tus notas.
 
 ## Para personas técnicas
 
 **Qué hace el texto de arriba.** Descarga un solo script y lo ejecuta: [macos.sh](../../scripts/install/macos.sh) o [windows.ps1](../../scripts/install/windows.ps1), con las versiones y los hashes de [pins.tsv](../../scripts/install/pins.tsv) ya puestos. [Su contrato](../../spec/install.md), en inglés.
 
-**Con npm,** que es también la forma de instalarlo en Linux. Necesitas Node 22.6 o posterior, Git con tu nombre y tu correo puestos, [`gh`, la herramienta de GitHub](https://cli.github.com), [MarkItDown](../setup.md#markitdown-is-missing-markitdown-missing), y Claude Code o Codex:
+**Con npm,** que es también la forma de instalarlo en Linux. Necesitas Node 22.6 o posterior, Git con tu nombre y tu correo puestos, [`gh`, la herramienta de GitHub](https://cli.github.com), [MarkItDown](setup.md#falta-markitdown-markitdown-missing), y Claude Code o Codex:
 
 ```sh
 npm install -g sentina-pcs
@@ -118,7 +118,7 @@ claude
 
 O `codex` en la última línea. Después di hola.
 
-**Para actualizar,** di «actualiza mi cerebro» o hazlo [a mano](../setup.md#updating-later). También puedes [volver a una versión anterior](../setup.md#going-back-to-an-earlier-version). Las dos explicaciones están en inglés.
+**Para actualizar,** di «actualiza mi cerebro» o hazlo [a mano](setup.md#actualizar-más-adelante). También puedes [volver a una versión anterior](setup.md#volver-a-una-versión-anterior).
 
 **Tu cerebro es Markdown en un repositorio de Git,** y tu agente trabaja en él con el comando `brain`: [todos los comandos](../../spec/cli.md), en inglés.
 
@@ -130,7 +130,7 @@ O `codex` en la última línea. Después di hola.
 
 | Documento | Qué contiene |
 |---|---|
-| [docs/setup.md](../setup.md) | Todos los ajustes, qué decir cada día y qué hacer cuando algo falla |
+| [docs/es/setup.md](setup.md) | Todos los ajustes, qué decir cada día y qué hacer cuando algo falla |
 | [docs/chatgpt.md](../chatgpt.md) | Tu cerebro en Notion, desde la aplicación de Claude o la de ChatGPT |
 | [docs/meetings-from-other-tools.md](../meetings-from-other-tools.md) | Las reuniones de otra herramienta de notas |
 | [docs/vision.md](../vision.md) | Para qué sirve el producto y para quién es |
@@ -141,7 +141,7 @@ O `codex` en la última línea. Después di hola.
 | [AGENTS.md](../../AGENTS.md) | Las reglas para un agente que trabaja en este repositorio |
 | [CHANGELOG.md](../../CHANGELOG.md) | Qué cambió en cada versión |
 
-Esta página y lo que te dice tu cerebro están en español y en inglés. Los documentos de esta tabla están solo en inglés.
+Esta página, la guía de instalación (docs/es/setup.md) y lo que te dice tu cerebro están en español y en inglés. Los demás documentos de esta tabla están solo en inglés.
 
 ## Créditos
 

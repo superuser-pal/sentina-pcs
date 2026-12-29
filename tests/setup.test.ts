@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { chmod, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { appendFile, chmod, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -560,8 +560,92 @@ test("a brain connected before 0.14.0, with no setup line, is finished: no setup
 
   await logSetup(target, "2026-12-10T09:00:00Z", ["step=started", "result=done"]);
   const started = await status(target, tmpdir(), true);
-  assert.equal(started.data.setup.finished, false);
-  assert.match(started.human.split("\n")[0]!, /^Setup: \d of 6 done · next: /);
+  assert.equal(started.data.setup.finished, true, "it had taken a meeting in before anyone asked for setup");
+  assert.doesNotMatch(started.human, /^Setup:/m);
+});
+
+const INGEST = 'ingest mtg-8c4n2p7w "Acme sync" created=5 proposals=4 tasks=1';
+const CATCH_UP = 'catch-up - "" inputs=2 left=0 skipped=0 waiting=1 failed=0 report=no';
+const SETUP = (step: string, pairs = "result=done") => `setup - "" step=${step} ${pairs}`;
+
+async function connectedBrain(context: TestContext, lines: readonly string[]): Promise<{ home: string; target: string }> {
+  const made = await freshBrain(context);
+  await connectDatabases(made.target);
+  await appendLog(made.target, "2026-12", lines);
+  return made;
+}
+
+async function appendLog(target: string, month: string, lines: readonly string[]): Promise<void> {
+  await appendFile(join(target, "log", `${month}.md`), lines.map((line, at) => `- ${/^\d{4}-/.test(line) ? line : `${month}-11T09:0${at}:00Z ${line}`}\n`).join(""));
+}
+
+test("a brain in use before its first setup line is finished, with or without an owner, and nothing holds or asks (setup.md §5)", async (context) => {
+  const small = ["notion-token", "minutes-prompt", "brain-assistant", "schedule", "first-meeting", "started"];
+  const used: Array<[string, string[]]> = [
+    ["no setup line, an ingest", [INGEST]],
+    ["no setup line, a catch-up", [CATCH_UP]],
+    ...small.map((step): [string, string[]] => [`${step} alone, after an ingest`, [INGEST, SETUP(step)]]),
+    ["a declined token, after a catch-up", [CATCH_UP, SETUP("notion-token", "result=declined reason=not-owner")]],
+    ["a failed check, after a catch-up", [CATCH_UP, SETUP("minutes-prompt", "result=failed reason=user-stopped")]],
+    ["the log's order counts, not its dates", [`2026-12-20T09:00:00Z ${INGEST}`, `2026-12-10T09:00:00Z ${SETUP("started")}`]],
+  ];
+  for (const [name, lines] of used) {
+    const { home, target } = await connectedBrain(context, lines);
+    const { data, human } = await status(target, home, true);
+    const { setup } = data;
+    assert.equal(setup.checks.owner_person, false, name);
+    assert.deepEqual([setup.finished, setup.next, setup.loading, setup.map, setup.brought, setup.report], [true, null, { held: false, why: null }, [], [], null], name);
+    assert.doesNotMatch(human, /^Setup:/m, name);
+  }
+
+  const { home, target } = await connectedBrain(context, [SETUP("started")]);
+  assert.equal((await status(target, home)).data.setup.finished, false);
+  await appendLog(target, "2026-11", [INGEST]);
+  assert.equal((await status(target, home)).data.setup.finished, true, "an earlier month's file comes first");
+});
+
+test("a brain in use says what waits in the first reply, and a new one doesn't yet (cli/status-line.md §5.42)", async (context) => {
+  const first = async (lines: string[]) => {
+    const { home, target } = await connectedBrain(context, lines);
+    await mkdir(join(target, "_journal"), { recursive: true });
+    await writeFile(join(target, "_journal", "write-1.json"), "{}\n");
+    return (await brain(["status-line", "--session", "--brain", target], home)).stdout;
+  };
+  assert.match(await first([INGEST, SETUP("notion-token")]), /^Brain: recovery needed/);
+  assert.equal(await first([SETUP("started"), INGEST]), "");
+});
+
+test("a new setup stays unfinished whatever it takes in, and so does a brain nobody has used, one not connected, and one whose log can't be read (setup.md §5)", async (context) => {
+  const unfinished: Array<[string, string[]]> = [
+    ["a new setup that has taken things in", [SETUP("started"), SETUP("prerequisites"), SETUP("map"), INGEST, CATCH_UP, SETUP("project")]],
+    ["the log's order counts, not its dates", [`2026-12-20T09:00:00Z ${SETUP("started")}`, `2026-12-10T09:00:00Z ${INGEST}`]],
+    ["nothing taken in, no owner", []],
+    ["only a sync", ['sync-update prj-9x4t1b7e "Acme website"']],
+    ["a small line and nothing taken in", [SETUP("notion-token")]],
+  ];
+  for (const [name, lines] of unfinished) {
+    const { home, target } = await connectedBrain(context, lines);
+    const { setup } = (await status(target, home)).data;
+    assert.equal(setup.finished, false, name);
+    assert.notEqual(setup.next, null, name);
+    assert.equal(setup.loading.held, true, name);
+  }
+
+  const { home, target } = await connectedBrain(context, [INGEST, SETUP("notion-token")]);
+  assert.equal((await status(target, home)).data.setup.finished, true);
+  await mkdir(join(target, "log", "2026-10.md"));
+  assert.equal((await status(target, home)).data.setup.finished, false, "a month that can't be read may hold an earlier setup line");
+  await rm(join(target, "log", "2026-10.md"), { recursive: true });
+  await editConfig(target, (config) => { config.notion.databases.inbox = ""; });
+  assert.equal((await status(target, home)).data.setup.finished, false, "its databases aren't connected");
+});
+
+test("a brain in use whose owner is named stays finished once it is asked for one thing of setup (setup.md §5)", async (context) => {
+  const { home, target } = await connectedBrain(context, []);
+  await addOwnerPerson(target);
+  assert.equal((await status(target, home)).data.setup.finished, true, "no setup line, and its owner named");
+  await appendLog(target, "2026-12", [INGEST, SETUP("notion-token")]);
+  assert.equal((await status(target, home)).data.setup.finished, true);
 });
 
 async function productWithMigrations(context: TestContext): Promise<string> {

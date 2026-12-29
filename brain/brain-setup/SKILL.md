@@ -1,13 +1,13 @@
 ---
 name: brain-setup
-description: Take a new user from an empty brain to an answer they use, and go on where they stopped. Use at any first message in the brain ("hello" too) while `brain status` says setup isn't finished, and for "set up my brain", "continue setup", "where am I in setup?", "show my settings", "fix my backup", "save my changes", "show my brain's warnings", "I know" about one, "show my setup report", "set up my Notion token", "check the minutes prompt again", "check Notion Brain Assistant again", "should I pay for Notion AI?"; or "talk to me more simply", "talk to me in Spanish", "shorter answers", "go back to normal", "show my brain in the status line", "upgrade my brain", "change how catch-up works", "move my drop folder" («mueve la carpeta para mis archivos»), "check my skills". Covers the map of their work, Notion, the private copy, the first project, the settings, the backup and their own skills.
+description: Take a new user from an empty brain to an answer they use, and go on where they stopped. Use at any first message in the brain ("hello" too) while `brain status` says setup isn't finished, and for "set up my brain", "continue setup", "where am I in setup?", "show my settings", "fix my backup", "save my changes", "show my brain's warnings", "I know" about one, "show my setup report", "set up my Notion token", "check the minutes prompt again", "check Notion Brain Assistant again", "should I pay for Notion AI?"; or "talk to me more simply", "talk to me in Spanish", "shorter answers", "go back to normal", "show my brain in the status line", "turn off the status line" («desactiva la línea de estado»), "upgrade my brain", "change how catch-up works", "move my drop folder" («mueve la carpeta para mis archivos»), "check my skills". Covers map, Notion, first project, settings, backup and skills.
 ---
 
 # Set up my brain
 
 Six short steps, from an empty brain to an answer the user uses (spec/setup.md §19 in the Sentina PCS repository). The user can stop after any of them and come back with any message.
 
-Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1 means some items need attention; read them. Exit 2 or 4 means your command or input was wrong: fix it. Exit 3 or 5 means stop and report. Exit 10: report a bug. If `brain` isn't found by its name, run its launcher by its full path, with no word to the user: `~/Library/Application Support/sentina-pcs/bin/brain` on macOS, `%LOCALAPPDATA%\sentina-pcs\bin\brain.cmd` on Windows (`gh`, `git` and `markitdown` are beside it). Before writing, read `.agents/write-path.md`.
+Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1: items need attention; read them. Exit 2 or 4: stop where the message or this skill says so, else fix it. Exit 3 or 5: stop and report. Exit 10: report a bug. If `brain` isn't found by its name, run its launcher by its full path, with no word to the user: `~/Library/Application Support/sentina-pcs/bin/brain` on macOS, `%LOCALAPPDATA%\sentina-pcs\bin\brain.cmd` on Windows (`gh`, `git` and `markitdown` are beside it). Before writing, read `.agents/write-path.md`.
 
 ## Rules for the whole setup
 
@@ -42,7 +42,7 @@ Never in a scheduled run, nor in a linked folder: there, setup neither starts no
 
 After 6, or when `next` is `null` and `finished` is `false`: [references/the-end.md](references/the-end.md). Last, offer the text for Claude or ChatGPT, once: brain-connect-notion's [references/apps.md](../brain-connect-notion/references/apps.md), "When to offer it".
 
-Do them in this order, each by its guide, and run `brain status` again between two. In a step, do only what its `open` names: a part that an earlier version or an earlier chat did is passed over in silence. Between two steps in one chat, say in one line what they have now, then what is next:
+Do them in this order, each by its guide, and run `brain status` between two. In a step, do only what its `open` names: a part that an earlier version or an earlier chat did is passed over in silence. Between two steps in one chat, say in one line what they have now, then what is next:
 
 - **`map`:** "Next: a map of your work, about 10 minutes. Shall we?"
 - **`notion`:** "Next: see your map in Notion, about 10 minutes. Shall we?"
@@ -80,11 +80,11 @@ Until setup is finished, taking in anything besides the map (a file, a meeting, 
 - **Anyone can open the copy** (the check, or `in_private_copy: null`): say the check's words, never "private" or "on this computer only".
 - **The check couldn't be made:** "I couldn't check your private copy, so I haven't taken anything in. Look at your internet connection and say "try again"."
 
-Once it is free, take up what they asked for at once, without being asked again.
+Once it is free, take up what they asked for, without being asked again.
 
 ## Where each thing is
 
-While setup lasts, each thing the user brings in says where it is, in these words and no others:
+While setup lasts, say where each thing is in these words only:
 
 | Say | When |
 |---|---|
@@ -111,7 +111,7 @@ Read the lines back with `brain log find setup --brain <brain> --json`. `LOG_UNR
 
 ## Asked outside the steps
 
-- **"Show my settings"**, or a change to one: [references/settings.md](references/settings.md). So are **"talk to me in Spanish"**, **"answer in English"**, **"talk to me more simply"**, **"shorter answers"**, **"go back to normal"**, **"change my drop folder"**, **"move my drop folder"** and **"show my brain in the status line"**.
+- **"Show my settings"**, or a change to one: [references/settings.md](references/settings.md). So are **"talk to me in Spanish"**, **"answer in English"**, **"talk to me more simply"**, **"shorter answers"**, **"go back to normal"**, **"change my drop folder"**, **"move my drop folder"**, **"show my brain in the status line"**, **"turn off the status line"** and, said of that line, **"remove it"** («quítala»).
 - **"Where am I in setup?":** "Coming back", without the greeting.
 - **"Fix my backup"**, **"save my changes"**, **"show my brain's warnings"**, **"I know"**, **"skip it"**: [references/backup.md](references/backup.md).
 - **"Check the minutes prompt again"**, **"check Notion Brain Assistant again"**, **"set up my Notion token":** [references/notion.md](references/notion.md), each under its own heading, whatever was recorded.
