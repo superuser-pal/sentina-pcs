@@ -46,9 +46,18 @@ test("a reply ends with the next step and its place only when something is left,
 
 test("the first reply's line is asked of the program, in both agents, with the user there and not for a catch-up or a weekly review (0189 §4)", () => {
   const lines = block.split("\n").filter((line) => line.includes("status-line"));
-  assert.deepEqual(lines, ["- In a session here with the user, unless they ask for a catch-up or weekly review, run `brain status-line --session --brain .` before your first reply; open it with the line printed, if any, and don't repeat what it says."]);
+  assert.deepEqual(lines, ["- In a session started here with the user, unless they ask for a catch-up or weekly review, run `brain status-line --session --brain .` before your first reply; open it with the line printed, if any."]);
   assert.equal(statusLineCommand.options.session, "boolean");
   assert.ok(read("spec/cli/status-line.md").includes(lines[0].slice(2)), "the contract holds the block's line");
+});
+
+test("what the first reply's line said isn't said again by a skill's own warnings, and the two requests that say it themselves never ask for the line (0189 §4)", () => {
+  assert.match(read("spec/cli/status.md"), /Nor does it repeat what the session's first reply already said in the status line/);
+  const files = readdirSync(resolve(root, "brain"), { recursive: true }).map((path) => `brain/${path.replaceAll("\\", "/")}`).filter((path) => path.endsWith(".md"));
+  const says = files.filter((path) => path.endsWith("/SKILL.md") && /Interactive: say its `attention\.warnings`/.test(read(path)));
+  assert.deepEqual(says.sort(), ["brain/brain-reflect/SKILL.md", "brain/ultimate-assistant/SKILL.md"]);
+  for (const path of says) assert.match(read(path), /"The brain's warnings" says, but none that your first reply's status line already said/, path);
+  assert.deepEqual(files.filter((path) => read(path).includes("status-line --session")), [], "only the block asks for the line, so a scheduled run, a catch-up and a weekly review don't");
 });
 
 test("no skill says to retry every exit 2 or 4: it stops where the message or the skill says so (0189 §2)", () => {

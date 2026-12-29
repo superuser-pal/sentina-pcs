@@ -44,7 +44,7 @@ Each operation has a skill; follow it end to end:
 - **A database the user keeps** is known, never synced. Before making one, run `brain database add`: it goes under its Area or Project. Offer to connect it once. Only rows marked For the brain come in, after a yes (`brain-connect-notion`).
 - **Change only what was named.** Touch the note the request is about and nothing else. Mention what you notice elsewhere.
 - **Say what you checked.** A run that wrote says what it wrote and what `brain lint` reported. A check you couldn't run is named as not run.
-- In a session here with the user, unless they ask for a catch-up or weekly review, run `brain status-line --session --brain .` before your first reply; open it with the line printed, if any, and don't repeat what it says.
+- In a session started here with the user, unless they ask for a catch-up or weekly review, run `brain status-line --session --brain .` before your first reply; open it with the line printed, if any.
 
 ## Where things go
 

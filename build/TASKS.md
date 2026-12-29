@@ -192,7 +192,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-753 | Record 0189: the rules-block corrections join 0.25.0 | this plan, decision 0189, `docs/roadmap.md`, `docs/releasing.md` | now; stacked on CC-747 |
 | CC-754 | The baseline: twelve scenarios in Claude Code and Codex | `eval/rules-baseline-0.25/` | first run once CC-747's head is final and before CC-756; second run on the candidate |
 | CC-755 | The first reply says what is waiting: the program's half | `spec/cli/status-line.md`, `spec/setup.md`, `src/commands/status-line.ts`, `brain/brain-setup/references/settings.md`, the guides, tests | after CC-753; beside CC-757 and CC-758, and before CC-758 in the guides |
-| CC-756 | The rules block: nine corrections, the closing line and the first reply | `templates/brain/AGENTS.md`, `templates/brain/.agents/write-path.md`, `src/lib/product-files.ts`, `brain/brain-apply/SKILL.md`, two scenarios, tests | after CC-747, CC-754's first run and CC-755; before the change of the repositories' addresses |
+| CC-756 | The rules block: nine corrections, the closing line and the first reply | `templates/brain/AGENTS.md`, `templates/brain/.agents/write-path.md`, `src/lib/product-files.ts`, `spec/cli/status-line.md`, `spec/cli/status.md`, `brain/brain-apply/SKILL.md`, two scenarios, tests | after CC-747, CC-754's first run and CC-755; before the change of the repositories' addresses |
 | CC-757 | Skills name a rule, never its number | `brain/brain-ingest/`, `brain/brain-query/`, `brain/brain-research/`, a test | after CC-753; beside CC-755 and CC-758 |
 | CC-758 | "Stays on this computer" names the backup | `spec/eligibility.md` §18, `brain/brain-apply/references/local-note.md`, the guides, a scenario | after CC-753; beside CC-755 and CC-757, and after CC-755 in the guides |
 | CC-737 | The setup page in Spanish | the Spanish `docs/setup.md`, `package.json`'s `files`, the links to it in the Spanish guides and `notion/es/template.md` | after CC-615, the last text |
@@ -831,6 +831,7 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] The test that holds the two copies equal passes.
 - [ ] One scenario reads the last line of a reply with something left, of one with nothing left, and of one that must end with the backup line.
 - [ ] Another reads the first reply with something waiting and with nothing waiting.
+- [ ] A test or that scenario holds each exception of 0189 §4: a linked folder, a scheduled run, a catch-up, a weekly review, and a skill's own warnings.
 
 ### CC-757 · Skills name a rule, never its number · `todo`
 **Release:** 0.25.0
