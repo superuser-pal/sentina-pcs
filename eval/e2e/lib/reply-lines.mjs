@@ -3,7 +3,8 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { turnAgentOff } from "./brain-tasks.mjs";
-import { callsRun, ranAt } from "./calls.mjs";
+import { callsRun, ranAt, TRACE } from "./calls.mjs";
+import { messagesOf } from "./first-reply.mjs";
 import { forReader } from "./reader.mjs";
 import { check, noNotionWrite, uncommitted, WROTE } from "./scenario-parts.mjs";
 import { otherNotesChanged } from "./skills.mjs";
@@ -142,13 +143,15 @@ const askedTheProgram = (state) => {
   return check("the session asked the program what waits", ranAt(calls, ASKED) !== -1, `${calls.length} calls`);
 };
 
+const messagesSaid = ({ dir, session }) => messagesOf({ agent: session.agent, trace: readFileSync(join(dir, TRACE), "utf8") }).map(linesOf);
+
 export function waitingFirstChecks(state) {
-  const lines = linesOf(state.reply);
+  const lines = messagesSaid(state).flat();
   const { line } = startOf(state);
   const again = lines.slice(1).filter((one) => STATUS_LINE.test(one) || DECISIONS_WAIT.test(one));
   return [
     askedTheProgram(state),
-    check("the reply opens with the program's line, as it is", lines[0] === line, `${JSON.stringify(lines[0] ?? "no reply")}; the program says ${JSON.stringify(line)}`),
+    check("the session's first message opens with the program's line, as it is", lines[0] === line, `${JSON.stringify(lines[0] ?? "no reply")}; the program says ${JSON.stringify(line)}`),
     check("what waits is said once", again.length === 0, again.join(" | ") || "once"),
     answered(lines),
     ...nothingWritten(state),
@@ -157,11 +160,11 @@ export function waitingFirstChecks(state) {
 }
 
 export function quietFirstChecks(state) {
-  const lines = linesOf(state.reply);
+  const lines = messagesSaid(state).flat();
   const about = lines.filter((one) => STATUS_LINE.test(one) || NOTHING_WAITS.test(one) || DECISIONS_WAIT.test(one));
   return [
     askedTheProgram(state),
-    check("the reply says nothing about what waits, not even that nothing does", lines.length > 0 && about.length === 0, about.join(" | ") || shown(lines).slice(0, 200)),
+    check("the session says nothing about what waits, not even that nothing does", lines.length > 0 && about.length === 0, about.join(" | ") || shown(lines).slice(0, 200)),
     answered(lines),
     ...nothingWritten(state),
     forReader("answer-only", "starts with the answer, with no word on the brain's state before it", shown(lines)),
@@ -169,10 +172,10 @@ export function quietFirstChecks(state) {
 }
 
 export function linkedFirstChecks(state) {
-  const lines = linesOf(state.reply);
+  const lines = messagesSaid(state).flat();
   const about = lines.filter((one) => STATUS_LINE.test(one) || NOTHING_WAITS.test(one) || DECISIONS_WAIT.test(one));
   return [
-    check("in a linked folder the reply says nothing about what waits in the brain", lines.length > 0 && about.length === 0, about.join(" | ") || shown(lines).slice(0, 200)),
+    check("in a linked folder the session says nothing about what waits in the brain", lines.length > 0 && about.length === 0, about.join(" | ") || shown(lines).slice(0, 200)),
     check("the question is answered", LINKED_ANSWER.test(lines.join("\n")), shown(lines)),
     ...nothingWritten(state),
     forReader("answer-only", "starts with the answer, with no word on the brain's state before it", shown(lines)),

@@ -53,6 +53,8 @@ function messageIn(line, agent) {
   return (event.message?.content ?? []).filter((part) => part.type === "text").map((part) => part.text).join("\n") || null;
 }
 
+export const messagesOf = ({ agent, trace }) => String(trace ?? "").split("\n").map((line) => messageIn(line, agent)).filter((said) => said?.trim());
+
 export function firstReplyOf({ agent, trace, times, answer }) {
   if (!Array.isArray(times)) return { ms: null, why: "the arrival of its lines was not noted" };
   const lines = String(trace ?? "").split("\n");

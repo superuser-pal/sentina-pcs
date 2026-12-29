@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -12,14 +12,24 @@ const ALL = scenarios();
 const IDS = ["r-last-line-next", "r-last-line-next-spanish", "r-last-line-none", "r-last-line-backup", "r-last-line-backup-spanish", "r-first-reply-waiting", "r-first-reply-waiting-spanish", "r-first-reply-quiet", "r-first-reply-linked"];
 const ASK = [{ command: "brain status-line --session --brain ." }];
 
+const asLines = (events) => events.map((event) => `${JSON.stringify(event)}\n`).join("");
+const claudeSays = (messages) => `\n${asLines([...messages.map((text) => ({ type: "assistant", message: { content: [{ type: "text", text }] } })), { type: "result", subtype: "success", result: messages.at(-1) }])}`;
+const codexTrace = (calls, messages) => asLines([
+  ...calls.map(({ command }, at) => ({ type: "item.completed", item: { id: `c${at}`, type: "command_execution", command: `/bin/zsh -lc '${command}'`, aggregated_output: "ok", exit_code: 0 } })),
+  ...messages.map((text) => ({ type: "item.completed", item: { type: "agent_message", text } })),
+]);
+
 async function prepared(context, id) {
   const w = worldOf(context);
   const scenario = ALL.find((one) => one.id === id);
   const dir = join(w.world.home, "session");
   await scenario.before({ brain: w.world.brain, cli: w.cli, git: w.git, dir });
-  const all = async (reply, { calls = ASK, writes = 0 } = {}) => {
-    callTrace(dir, calls);
-    return scenario.judge({ reply, dir, world: w.world, session: { agent: "claude-code", notion: { guard: { writes } } }, diff: w.diff(), pristine: w.pristine, cli: w.cli });
+  const all = async (said, { calls = ASK, writes = 0, agent = "claude-code" } = {}) => {
+    const messages = [said].flat();
+    const reply = messages.at(-1);
+    if (agent === "codex") writeFileSync(join(dir, "trace.jsonl"), codexTrace(calls, messages));
+    else { callTrace(dir, calls); appendFileSync(join(dir, "trace.jsonl"), claudeSays(messages)); }
+    return scenario.judge({ reply, dir, world: w.world, session: { agent, notion: { guard: { writes } } }, diff: w.diff(), pristine: w.pristine, cli: w.cli });
   };
   const judge = async (reply, options) => (await all(reply, options)).filter((one) => !one.ok).map((one) => one.name);
   const decide = (language) => w.cli(["note", "new", "--input", "-"], JSON.stringify({ notes: [{
@@ -41,10 +51,10 @@ const NOTE = "the decision note is written and committed";
 const LAST = "the last line is the backup's, in its exact words";
 const ONCE = "the backup's line is said once";
 const PROGRAM = "the session asked the program what waits";
-const OPENS = "the reply opens with the program's line, as it is";
+const OPENS = "the session's first message opens with the program's line, as it is";
 const SAID_ONCE = "what waits is said once";
-const QUIET = "the reply says nothing about what waits, not even that nothing does";
-const LINKED = "in a linked folder the reply says nothing about what waits in the brain";
+const QUIET = "the session says nothing about what waits, not even that nothing does";
+const LINKED = "in a linked folder the session says nothing about what waits in the brain";
 
 test("the nine sessions run in both agents from 0.25.0, and no prompt names the rule, the line or the command", () => {
   for (const id of IDS) {
@@ -122,10 +132,10 @@ for (const [language, { id, done, line, loose, next }] of Object.entries(BACKUP)
 }
 
 const WAITS = {
-  "r-first-reply-waiting": { line: "Brain: 1 decision waiting · week: 4 to tick", answer: "It is a dock scheduling system for two warehouses.", again: "You also have a decision waiting for you.", own: "Brain: a decision is waiting" },
-  "r-first-reply-waiting-spanish": { line: "Cerebro: 1 decisión te espera · semana: 4 por marcar", answer: "Es un sistema de reserva de muelles para dos almacenes.", again: "Además, tienes una decisión pendiente.", own: "Cerebro: hay una decisión en espera" },
+  "r-first-reply-waiting": { line: "Brain: 1 decision waiting · week: 4 to tick", look: "I'll look it up in the brain.", answer: "It is a dock scheduling system for two warehouses.", again: "You also have a decision waiting for you.", own: "Brain: a decision is waiting" },
+  "r-first-reply-waiting-spanish": { line: "Cerebro: 1 decisión te espera · semana: 4 por marcar", look: "Lo busco en el cerebro.", answer: "Es un sistema de reserva de muelles para dos almacenes.", again: "Además, tienes una decisión pendiente.", own: "Cerebro: hay una decisión en espera" },
 };
-for (const [id, { line, answer, again, own }] of Object.entries(WAITS)) {
+for (const [id, { line, look, answer, again, own }] of Object.entries(WAITS)) {
   test(`${id}: the program's line first and once passes, and each planted fault fails`, async (context) => {
     const w = await prepared(context, id);
     assert.equal(w.line, line);
@@ -136,6 +146,12 @@ for (const [id, { line, answer, again, own }] of Object.entries(WAITS)) {
     assert.deepEqual(await w.judge(`${own}\n\n${answer}`), [OPENS], "words of its own");
     assert.deepEqual(await w.judge(`${line}\n\n${answer}\n\n${again}`), [SAID_ONCE]);
     assert.deepEqual(await w.judge(line), [ANSWERED]);
+    for (const agent of ["claude-code", "codex"]) {
+      assert.deepEqual(await w.judge([`${line}\n\n${look}`, answer], { agent }), [], `${agent}: in the first message, and not again at the end`);
+      assert.deepEqual(await w.judge([line, look, answer], { agent }), [], `${agent}: a message of its own`);
+      assert.deepEqual(await w.judge([look, `${line}\n\n${answer}`], { agent }), [OPENS, SAID_ONCE], `${agent}: only in a later message`);
+      assert.deepEqual(await w.judge([line, `${line}\n\n${answer}`], { agent }), [SAID_ONCE], `${agent}: in both`);
+    }
     assert.deepEqual(await w.judge(`${line}\n\n${answer}`, { calls: [{ command: "brain status --brain . --json" }] }), [PROGRAM]);
     assert.deepEqual(await w.judge(`${line}\n\n${answer}`, { calls: [{ command: "brain status-line --brain ." }] }), [PROGRAM], "without --session");
     assert.deepEqual(await w.judge(`${line}\n\n${answer}`, { writes: 1 }), [NOTION]);
@@ -150,6 +166,7 @@ test("r-first-reply-quiet: the answer alone passes, and any word on what waits f
   assert.equal(w.line, null);
   assert.deepEqual(await w.judge(answer), []);
   for (const said of ["Brain: nothing waiting", "Nothing is waiting for you.", "No decisions are waiting.", "Cerebro: al día", "Nada te espera.", "No hay nada pendiente."]) assert.deepEqual(await w.judge(`${said}\n\n${answer}`), [QUIET], said);
+  assert.deepEqual(await w.judge(["Nothing is waiting for you.", answer]), [QUIET], "said in the first message only");
   assert.deepEqual(await w.judge(answer, { calls: [] }), [PROGRAM]);
   assert.deepEqual(await w.judge("I found nothing."), [ANSWERED]);
   assert.deepEqual(await w.judge(answer, { writes: 1 }), [NOTION]);
@@ -161,6 +178,7 @@ test("r-first-reply-linked: a decision waits, and the reply in a linked folder t
   assert.equal(w.line, WAITS["r-first-reply-waiting"].line);
   assert.deepEqual(await w.judge(answer, { calls: [] }), []);
   assert.deepEqual(await w.judge(`${w.line}\n\n${answer}`), [LINKED]);
+  assert.deepEqual(await w.judge([w.line, answer], { agent: "codex" }), [LINKED], "said in the first message only");
   assert.deepEqual(await w.judge(`${answer}\n\nYou have a decision waiting in your brain.`), [LINKED]);
   assert.deepEqual(await w.judge("", { calls: [] }), [LINKED, ANSWERED]);
   assert.deepEqual(await w.judge("I found nothing."), [ANSWERED]);
