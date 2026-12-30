@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 
 import { runCli } from "../src/cli.ts";
-import { blockOf, knownFrom, linesOf, planSection, type Block, type Edit } from "../src/lib/brief-lines.ts";
+import { blockOf, knownFrom, linesOf, mineFrom, planSection, type Block, type Edit, type Known, type SectionPlan } from "../src/lib/brief-lines.ts";
 import { TEXTS_DIR } from "../src/lib/brief-page.ts";
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import type { SecureStore } from "../src/lib/secure-store.ts";
@@ -292,7 +292,7 @@ for (const path of ["program", "agent"] as const) {
     await brief();
     await change(dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
     await brief();
-    assert.deepEqual((await readdir(join(dir, TEXTS_DIR))).filter((name) => !name.endsWith(".sent.json")), [first.saved.split("/").at(-1)], "it is saved before the first change, once");
+    assert.deepEqual((await readdir(join(dir, TEXTS_DIR))).filter((name) => !name.endsWith(".record.json")), [first.saved.split("/").at(-1)], "it is saved before the first change, once");
     assert.equal((await brief(["--back"])).state, "put_back");
     assert.equal(JSON.stringify([notion.children(section), notion.text(section), notion.text(log)]), before);
     assert.equal(typeof (await published(dir))["@content"], "string", "the brief isn't written again until it changes");
@@ -401,8 +401,8 @@ for (const path of ["program", "agent"] as const) {
       assert.deepEqual(notion.text(section).slice().sort(), mine.slice().sort(), `cut after ${cut}: every edit of yours is back`);
       assert.equal((await brief(["--back"])).state, "put_back");
       assert.deepEqual(notion.text(section).filter((line) => line === "By hand"), ["By hand"]);
-      assert.deepEqual((await readdir(join(dir, TEXTS_DIR))).filter((name) => !name.endsWith(".sent.json")), [], "every text saved could be reached");
-      assert.equal((await own.cli(["sync", "brief", PROJECT, "--back"])).json.error?.code ?? "read", path === "program" ? "USAGE" : "read");
+      assert.deepEqual((await readdir(join(dir, TEXTS_DIR))).filter((name) => !name.endsWith(".record.json")), [], "every text saved could be reached");
+      assert.equal((await own.cli(["sync", "brief", PROJECT, "--back"])).json.error?.code ?? "read", path === "program" ? "USAGE" : "read", "with nothing left it says so");
     }
   });
 
@@ -476,11 +476,53 @@ for (const path of ["program", "agent"] as const) {
     assert.ok(BY_HAND.every((line) => same.notion.text(section).includes(line)));
   });
 
+  test(`${path}: a way back cut at any step leaves no line of the brain's twice, none called yours, and none it withdrew`, async (context) => {
+    let total = 1;
+    for (let cut = 0; cut <= total; cut++) {
+      const own = await world(context, path);
+      const { dir, notion, brief } = own;
+      const section = notion.toggle(PAGE, "Project brief");
+      notion.toggle(PAGE, "Decision log");
+      await brief();
+      notion.type(section, "mine");
+      await answer(own, "brain");
+      const people = (await readFile(join(dir, BRIEF_FILE), "utf8")).match(/^- .*(?:Carlos Ruiz|Maria López).*\n/gm)!;
+      assert.equal(people.length, 2);
+      await change(dir, people.join(""), people.slice().reverse().join(""));
+      await brief();
+      total = (await brief(["--back"], cut)).edits.length;
+      const run = await brief();
+      assert.ok((run.question ?? []).every((entry: Json) => entry.yours.every((line: string) => line === "mine") && entry.removed.length === 0), JSON.stringify(run.question));
+      assert.deepEqual(without(notion.text(section), ["mine"]), await plainBrief(dir), `cut after ${cut}`);
+      await change(dir, people.slice().reverse().join(""), "");
+      await brief();
+      assert.ok(!notion.text(section).some((line) => /Carlos|Maria/.test(line)), `cut after ${cut}`);
+    }
+  });
+
+  test(`${path}: a line of yours inside one the brain withdrew is on the page once after the way back, and the neutral line is never yours`, async (context) => {
+    const { dir, notion, brief } = await world(context, path);
+    const git = gitIn(dir);
+    git("init", "-q"); git("add", "-A"); git("commit", "-q", "-m", "0.25.0");
+    const section = notion.toggle(PAGE, "Project brief", await plainBrief(dir));
+    notion.toggle(PAGE, "Decision log");
+    notion.type(notion.ids(section).get("Carlos Ruiz — Developer")!, "mine inside");
+    await change(dir, "last_synced: 2026-12-05T08:31:00Z\n", `last_synced: 2026-12-05T08:31:00Z\nnotion_published:\n  "@content": sha256:${"a".repeat(64)}\n`, PROJECT_FILE);
+    await change(dir, /- .*Carlos Ruiz.*\n/.exec(await readFile(join(dir, BRIEF_FILE), "utf8"))![0], "");
+    await brief();
+    assert.equal((await brief(["--back"])).left_out, 1);
+    assert.equal(notion.text(section).filter((line) => line === "mine inside").length, 1);
+    await change(dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
+    const { question } = await brief();
+    assert.deepEqual(question.map((entry: Json) => entry.yours), [["mine inside"]]);
+    assert.match((await brief(["--back"])).state, /put_back/);
+  });
+
   test(`${path}: in a Spanish space a question, both answers and the way back work on the space's own names`, async (context) => {
     const own = await world(context, path);
     const { dir, notion, brief } = own;
     const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
-    config.notion.language = "es"; config.settings = { ...config.settings, language: "es" };
+    config.notion.language = "es";
     await writeFile(join(dir, "brain.json"), JSON.stringify(config, null, 2));
     const section = notion.toggle(PAGE, "Resumen del proyecto");
     notion.toggle(PAGE, "Registro de decisiones");
@@ -500,6 +542,10 @@ for (const path of ["program", "agent"] as const) {
     await brief();
     assert.equal((await answer(own, "yours")).state, "written");
     assert.ok(notion.text(section).some((line) => line.includes("pregúntale a Ana")));
+    notion.type(notion.inside.get(section)!.find((id) => notion.lineOf(id).startsWith("Carlos Ruiz"))!, "dentro");
+    await change(dir, /- .*Carlos Ruiz.*\n/.exec(await readFile(join(dir, BRIEF_FILE), "utf8"))![0], "");
+    await brief();
+    assert.ok(notion.text(section).includes("El cerebro quitó la línea que tenía aquí."), "the neutral line is in the space's language");
   });
 }
 
@@ -605,100 +651,191 @@ test("a reply that is old, or isn't one of Notion's, writes nothing, and a note 
 
 const asBlocks = (notion: Notion, id: string): Block[] => notion.children(id).map((raw) => blockOf(raw, asBlocks(notion, raw.id)));
 
+class Written {
+  record: Pick<Known, "mine" | "sent" | "deleted" | "others"> = { mine: new Map(), sent: new Set(), deleted: new Set(), others: new Set() };
+  lines = "";
+  readonly notion: Notion;
+  readonly section: string;
+  constructor(notion: Notion, section: string) { this.notion = notion; this.section = section; }
+
+  round(text: string): SectionPlan {
+    const { mine, sent, deleted } = this.record;
+    const plan = planSection(this.section, asBlocks(this.notion, this.section), linesOf(text), knownFrom(this.lines, this.record));
+    this.notion.apply(plan.edits);
+    const done = plan.edits.length === 0;
+    if (done) this.lines = plan.lines;
+    this.record = { mine: new Map([...(done ? [] : mine), ...plan.mine, ...plan.absent]), sent: new Set(done ? [] : [...sent, ...plan.sent]), deleted: new Set(done ? [] : [...deleted, ...plan.deleted]), others: new Set(plan.others) };
+    return plan;
+  }
+
+  settle(text: string): SectionPlan {
+    for (let round = 0; round < 8; round++) { const plan = this.round(text); if (plan.edits.length === 0) return plan; }
+    assert.fail("it never settles");
+  }
+}
+
 test("more than 100 new lines go in several writes, and nested lines keep their place", () => {
   const notion = new Notion("page");
   const section = notion.toggle("page", "Brief");
   const text = Array.from({ length: 230 }, (_, at) => `- line ${at}\n  - inside ${at}\n    - deeper ${at}`).join("\n");
-  let lines = "";
-  const sent = new Set<string>();
-  for (let round = 0; ; round++) {
-    assert.ok(round < 8);
-    const plan = planSection(section, asBlocks(notion, section), linesOf(text), knownFrom(lines, sent));
-    plan.sent.forEach((print) => sent.add(print));
-    if (plan.edits.length === 0) { lines = plan.lines; assert.equal(plan.yours.length + plan.removed.length, 0); break; }
-    notion.apply(plan.edits);
-  }
+  const plan = new Written(notion, section).settle(text);
+  assert.equal(plan.yours.length + plan.removed.length, 0);
   assert.deepEqual(notion.text(section), Array.from({ length: 230 }, (_, at) => [`line ${at}`, `inside ${at}`, `deeper ${at}`]).flat());
 });
 
 test("a link that arrives later changes its line, and a long line keeps every character", () => {
   const notion = new Notion("page");
   const section = notion.toggle("page", "Brief");
-  const write = (text: string, lines = "") => { const plan = planSection(section, asBlocks(notion, section), linesOf(text), knownFrom(lines)); notion.apply(plan.edits); return plan; };
+  const written = new Written(notion, section);
   const words = "palabra ".repeat(600).trim();
-  write(`- Acme \\[EU\\]\n${words}`);
+  written.settle(`- Acme \\[EU\\]\n${words}`);
   assert.deepEqual(notion.text(section), ["Acme [EU]", words]);
   const linked = `- [Acme \\[EU\\]](https://www.notion.so/${"a1".repeat(16)})\n${words}`;
-  const held = write(linked).lines;
-  assert.deepEqual(notion.writes.slice(1).map((edit) => edit.do), ["update"]);
+  notion.writes = [];
+  written.settle(linked);
+  assert.deepEqual(notion.writes.map((edit) => edit.do), ["update"]);
   notion.blocks.get(notion.inside.get(section)![0]!)!.bulleted_list_item.rich_text[0].text.link.url = `/${"a1".repeat(16)}`;
-  assert.deepEqual(write(linked, held).edits, [], "Notion's own form of the link is the same link");
+  assert.deepEqual(written.round(linked).edits, [], "Notion's own form of the link is the same link");
 });
 
 test("new lines go above the first one, and headings you wrote with the brain's words stay yours to keep", () => {
   const notion = new Notion("page");
   const section = notion.toggle("page", "Brief");
-  const settle = (text: string, lines = "", theirs = new Set<string>()): string => {
-    const sent = new Set<string>();
-    for (let round = 0; round < 6; round++) {
-      const plan = planSection(section, asBlocks(notion, section), linesOf(text), knownFrom(lines, sent, new Set(), theirs));
-      plan.sent.forEach((print) => sent.add(print));
-      if (plan.edits.length === 0) return plan.lines;
-      notion.apply(plan.edits);
-    }
-    assert.fail("it never settles");
-  };
+  const written = new Written(notion, section);
   const facts = ["## Projects", "- Atlas", "- Boreal"];
-  const lines = settle(facts.join("\n"));
+  written.settle(facts.join("\n"));
   const kept = notion.inside.get(section)!.slice(1);
-  settle(["As of 21 Dec 2026", "Highlights:", "- One", ...facts].join("\n"), lines);
+  written.settle(["As of 21 Dec 2026", "Highlights:", "- One", ...facts].join("\n"));
   assert.deepEqual(notion.text(section), ["As of 21 Dec 2026", "Highlights:", "One", "Projects", "Atlas", "Boreal"]);
   assert.deepEqual(notion.inside.get(section)!.slice(-2), kept);
 
-  for (const id of notion.inside.get(section)!.slice()) notion.remove(id);
-  const typed = ["Goal", "Sell in Spain", "People", "Ana and Luis"];
-  for (const line of typed) notion.type(section, line);
-  const ids = notion.inside.get(section)!.slice();
-  const written = settle("## Status\n- Active\n\n## Goal\n- Grow\n\n## People\n- Ana", "", new Set(ids));
-  assert.deepEqual(notion.inside.get(section)!.filter((id) => ids.includes(id)), ids, "each block of yours is still there");
-  assert.deepEqual(ids.map((id) => notion.lineOf(id)), typed);
-  assert.deepEqual(notion.text(section).slice(4), ["Status", "Active", "Goal", "Grow", "People", "Ana"]);
-  settle("## Status\n- Active", written);
-  for (const line of typed) assert.ok(notion.text(section).includes(line), "two lines that read the same, one of them yours: neither is taken out");
-});
-
-test("whatever you do to a brief and wherever a write stops, your lines stay and the brain's settle", () => {
-  let seed = 764;
-  const random = (below: number): number => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % below; };
-  for (let run = 0; run < 400; run++) {
-    const notion = new Notion("page");
-    const section = notion.toggle("page", "Brief");
-    const facts = Array.from({ length: 6 }, (_, at) => `fact ${at}`);
-    let lines = "";
-    let sent = new Set<string>(); let dropped = new Set<string>();
-    const yours = new Set<string>();
-    const text = () => ["## Status", ...facts.map((fact) => `- ${fact}`), "## Goal", "- None", "## People", "- None"].join("\n");
-    for (let turn = 0; turn < 5; turn++) {
-      for (let round = 0; ; round++) {
-        assert.ok(round < 8, `run ${run} settles`);
-        const plan = planSection(section, asBlocks(notion, section), linesOf(text()), knownFrom(lines, sent, dropped));
-        if (plan.edits.length === 0) { lines = plan.lines; sent = new Set(); dropped = new Set(); break; }
-        plan.sent.forEach((print) => sent.add(print)); plan.dropped.forEach((print) => dropped.add(print));
-        const cut = random(3) === 0 ? random(plan.edits.length + 1) : plan.edits.length;
-        notion.apply(plan.edits.slice(0, cut));
-        if (cut < plan.edits.length && random(2) === 0) facts[random(facts.length)] = `fact ${run}.${turn}.${round} cut`;
-      }
-      for (const line of yours) assert.ok(notion.text(section).includes(line), `run ${run}: ${line} is still there`);
-      assert.ok(notion.text(section).includes("Status"));
-      const blocks = notion.inside.get(section)!;
-      const typed = `yours ${run}.${turn}`;
-      if (random(2) === 0) { notion.type(section, typed, blocks[random(blocks.length)]!); yours.add(typed); }
-      if (random(3) === 0) {
-        const id = blocks[random(blocks.length)]!;
-        if (/^fact/.test(notion.lineOf(id))) { notion.retype(id, `${typed} edited`); yours.add(`${typed} edited`); }
-      }
-      facts[random(facts.length)] = `fact ${run}.${turn}`;
-      if (random(3) === 0) facts.splice(random(facts.length), 0, `new fact ${run}.${turn}`);
-    }
+  for (const elsewhere of [false, true]) {
+    const other = new Notion("page");
+    const toggle = other.toggle("page", "Brief");
+    const typed = ["Goal", "Sell in Spain", "People", "Ana and Luis"];
+    for (const line of typed) other.type(toggle, line);
+    const ids = other.inside.get(toggle)!.slice();
+    const own = new Written(other, toggle);
+    const brief = ["## Status\n- Active", "## Goal\n- Grow", "## People\n- Ana"];
+    own.settle(brief.join("\n"));
+    assert.deepEqual(other.inside.get(toggle)!.filter((id) => ids.includes(id)), ids, "each block of yours is still there");
+    assert.deepEqual(other.text(toggle), [...typed, "Status", "Active", "Goal", "Grow", "People", "Ana"]);
+    if (elsewhere) own.record = { ...own.record, mine: new Map(mineFrom(own.lines)), others: new Set() };
+    own.settle(brief[0]!);
+    assert.deepEqual(other.inside.get(toggle)!.slice(0, 4), ids, elsewhere ? "on a computer with no record of the page, the order of the lines tells" : "of two lines that read the same, only the brain's is taken out");
+    assert.deepEqual(other.text(toggle), [...typed, "Status", "Active"]);
   }
 });
+
+const SEEDS = Number(process.env.SYNC_BRIEF_SEEDS ?? 8);
+
+async function randomRun(context: TestContext, path: Path, language: "en" | "es", seed: number): Promise<void> {
+  let state = seed * 7919 + (path === "agent" ? 1 : 0) + (language === "es" ? 2 : 0);
+  const random = (below: number): number => { state = (state * 1103515245 + 12345) % 2147483648; return Math.floor(state / 65536) % below; };
+  const { dir, notion, step } = await world(context, path);
+  if (language === "es") {
+    const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
+    config.notion.language = "es";
+    await writeFile(join(dir, "brain.json"), JSON.stringify(config, null, 2));
+  }
+  const neutral = language === "es" ? "El cerebro quitó la línea que tenía aquí." : "The brain took its line out here.";
+  const section = notion.toggle(PAGE, language === "es" ? "Resumen del proyecto" : "Project brief", random(2) === 0 ? ["hand one", "hand two"] : []);
+  notion.toggle(PAGE, language === "es" ? "Registro de decisiones" : "Decision log");
+  const everYours = new Set(notion.text(section));
+  let mine = notion.text(section);
+  const story: string[] = [];
+  const told = () => `seed ${seed}\n${story.join("\n")}\non the page:\n${notion.text(section).join("\n")}`;
+  let typed = 0; let facts = 0; let cuts = 5;
+
+  const user = (whole: boolean): void => {
+    const all = (id: string): string[] => notion.inside.get(id)!.flatMap((child) => [child, ...all(child)]);
+    const ids = all(section);
+    if (ids.length === 0) return;
+    const id = ids[random(ids.length)]!;
+    const text = notion.lineOf(id);
+    const kind = random(6);
+    if (kind === 5 && whole && !mine.includes(text) && text !== neutral) { notion.type(section, text); mine.push(text); everYours.add(text); story.push(`you type a copy of ${text}`); return; }
+    const label = /^([^:]+):/.exec(text)?.[1];
+    const line = `${label !== undefined && kind === 1 ? `${label}: ` : ""}yours ${++typed}`;
+    if (kind === 0 || kind === 3 || kind === 5) { notion.type(section, line, notion.inside.get(section)!.includes(id) ? id : null); story.push(`you type ${line} after ${text}`); }
+    else if (kind === 1) { if (mine.includes(text)) mine.splice(mine.indexOf(text), 1); notion.retype(id, line); story.push(`you retype ${text} as ${line}`); }
+    else if (kind === 2) { notion.type(id, line); story.push(`you type ${line} inside ${text}`); }
+    else { for (const gone of [text, ...notion.text(id)]) if (mine.includes(gone)) mine.splice(mine.indexOf(gone), 1); for (const child of [...all(id), id]) notion.remove(child); story.push(`you delete ${text}`); return; }
+    mine.push(line); everYours.add(line);
+  };
+  const brain = async (): Promise<void> => {
+    const text = await readFile(join(dir, BRIEF_FILE), "utf8");
+    const items = text.match(/^- .*$/gm)!.filter((line) => line !== "- None");
+    const item = items[random(items.length)]!;
+    const other = items[random(items.length)]!;
+    const kind = random(4);
+    const next = kind === 0 && items.length > 3 ? "" : kind === 1 ? `${item}\n- fact ${++facts}\n` : item.includes(": ") ? `${item.split(": ")[0]}: value ${++facts}\n` : `- fact ${++facts}\n`;
+    if (kind === 3 && item !== other) await writeFile(join(dir, BRIEF_FILE), text.replace(`${item}\n`, "@@\n").replace(`${other}\n`, `${item}\n`).replace("@@\n", `${other}\n`));
+    else await writeFile(join(dir, BRIEF_FILE), text.replace(`${item}\n`, next));
+    story.push(kind === 3 ? `the brain swaps ${item} and ${other}` : `the brain changes ${item} to ${next.trim() || "nothing"}`);
+  };
+  const drive = async (given: string[]): Promise<Json> => {
+    let args = given;
+    for (let round = 0; round < 25; round++) {
+      const data = await step(args);
+      if (data.state !== "write") return data;
+      const cut = cuts > 0 && random(2) === 0 ? random(data.edits.length + 1) : data.edits.length;
+      notion.apply(data.edits.slice(0, cut));
+      if (cut === data.edits.length) continue;
+      cuts--;
+      story.push(`${args.join(" ") || "a run"} is cut after ${cut} of ${data.edits.length}`);
+      if (random(4) === 0) user(false);
+      if (random(3) === 0) await brain();
+      if (random(2) === 0) args = [];
+    }
+    assert.fail(`it never settles: ${told()}`);
+  };
+  const check = async (data: Json, loose = false): Promise<void> => {
+    const now = notion.text(section);
+    const brief = await plainBrief(dir);
+    const times = (list: readonly string[], line: string): number => list.filter((entry) => entry === line).length;
+    for (const line of new Set(mine)) assert.ok(times(now, line) >= times(mine, line), `your line is lost, ${line}: ${told()}`);
+    for (const line of new Set(now)) {
+      if (line === neutral) continue;
+      assert.ok(brief.includes(line) || everYours.has(line), `the brain withdrew it, ${line}: ${told()}`);
+      if (loose && everYours.has(line)) assert.ok(times(now, line) <= 1 + times(brief, line), `doubled, ${line}: ${told()}`);
+      else assert.ok(times(now, line) <= times(mine, line) + times(brief, line), `doubled, ${line}: ${told()}`);
+    }
+    for (const entry of data.question ?? []) for (const line of entry.yours) assert.ok(everYours.has(line), `the brain's line is called yours, ${line}: ${told()}`);
+  };
+
+  for (let turn = 0; turn < 12; turn++) {
+    const what = random(6);
+    if (what < 2) { user(cuts === 5 || random(2) === 0 && turn === 0); continue; }
+    if (what === 2) { await brain(); continue; }
+    const run = await drive([]);
+    story.push(`a run ends ${run.state}`);
+    await check(run);
+    if (run.state === "asks" && random(3) > 0) {
+      const kind = random(2) === 0 ? "yours" : "brain";
+      const shown = (run.question as Json[]).flatMap((entry) => entry.yours as string[]);
+      const before = mine.slice();
+      if (kind === "brain") mine = mine.filter((line) => !shown.includes(line));
+      const end = await drive(["--answer", kind, "--question", run.asked]);
+      story.push(`${kind} ends ${end.state}`);
+      mine = [...mine, ...before.filter((line) => shown.includes(line) && kind === "brain" && notion.text(section).includes(line) && !mine.includes(line))];
+      await check(end, true);
+    }
+    if (random(4) === 0) {
+      const files = await readdir(join(dir, TEXTS_DIR)).catch(() => [] as string[]);
+      if (files.every((name) => name.endsWith(".record.json"))) continue;
+      const end = await drive(["--back"]);
+      story.push(`the way back ends ${end.state}`);
+      const now = notion.text(section);
+      await check(end, true);
+      const brief = await plainBrief(dir);
+      mine = now.filter((line) => everYours.has(line) && !brief.includes(line)).concat(mine.filter((line) => brief.includes(line) && now.includes(line)));
+    }
+  }
+}
+
+for (const path of ["program", "agent"] as const) for (const language of ["en", "es"] as const) {
+  test(`${path}, ${language}: random edits, cuts, answers, ways back and withdrawals lose or double no line of yours, keep nothing withdrawn and call no line of the brain's yours`, async (context) => {
+    for (let seed = 1; seed <= SEEDS; seed++) await randomRun(context, path, language, seed);
+  });
+}

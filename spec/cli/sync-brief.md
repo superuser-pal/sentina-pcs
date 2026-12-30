@@ -31,14 +31,14 @@ brain sync brief <id> --failed <TEMPLATE_NOT_APPLIED|WRITE_REFUSED> [--code <Not
 
 One line of the brief is one block: a heading, a list item (one inside another when it is indented), a quote, a to-do or a paragraph. Lines that read the same keep their blocks, and so their ids, links and comments. A changed line is one `update`; a new one is appended in its place; one that is gone is deleted. New text is added before old text is changed or deleted, and with more than 100 new lines in a section only additions are given until all are there: **a write cut short leaves extra lines, never a missing half, and the next run settles the rest**, also when the brief changed in between. No section is deleted to be written again.
 
-**Whose line it is.** Notion's token says who edited a block last and nobody before, and a write by the brain hides it, so the text decides. The brain's lines are the ones it recorded writing (`notion_published["@lines"]`, below) or gave in edits not settled yet. Every other line is yours, and so are:
-- every line on a page the brain never wrote a brief in;
-- a line the brain wrote and you changed;
-- a second copy of a line the brain wrote once;
-- an image, a table, a file or any other block that isn't a line of text, which is never asked about;
-- a line of the brain's that holds one of yours inside: its block stays while yours is there. When the brain withdraws that line, its words are replaced with "The brain took its line out here."
+**Whose line it is.** Notion's token says who edited a block last and nobody before, and a write by the brain hides it, so the brain keeps its own record. One rule decides, in every run, answer and `--back`: **a line is the brain's when the record says the brain put that text in that block; every other line is yours.**
+- **The record** is `_runs/notion-text/<page id>.record.json`, on this computer only: the brain's blocks by id with the hash of their text, the text it has handed out and doesn't yet know the block of, the blocks it has given to delete, and the ids of your lines. It holds no text. **It is written before the edits are given**, so a write cut at any step is known as the brain's.
+- **A block the record doesn't know** (Notion gives a new one its id) is the brain's when its text was handed out and not yet settled, or when it stands for a recorded block that is no longer on the page, in the same order first: a line you cut and pasted elsewhere stays the brain's. A block recorded as yours stays yours.
+- **The record is used when it matches `notion_published["@lines"]`** (below), which goes to Git. On another computer, or when the file is gone, the rule starts again from `@lines`, by text and order.
 
-Lines are compared by their words and their links to pages. A change of format alone (bold, colour, kind of list) isn't seen as yours. When you type a line word for word as the brain wrote it before, in place of the brain's, it counts as the brain's.
+So these are yours: every line on a page the brain never wrote a brief in; a line the brain wrote and you changed; and a copy you typed of one of its lines that is still there. An image, a table, a file or any other block that isn't a line of text is never touched or asked about. A line of the brain's that holds one of yours inside keeps its block while yours is there: when the brain withdraws that line, its words are replaced with "The brain took its line out here.", in the space's language.
+
+Lines are compared by their words and their links to pages. A change of format alone (bold, colour, kind of list) isn't seen as yours. When you type a line word for word as the brain wrote it, in place of the brain's, or while a write of that same line is unfinished, it counts as the brain's.
 
 **An empty brief changes nothing** on a page whose text isn't the brain's: with no lines to say, no edit is given, and what is there stays.
 
@@ -51,9 +51,9 @@ Lines are compared by their words and their links to pages. A change of format a
 
 **The text saved.** Before the first edit of a page, and before the first edit of `--answer brain`, the command saves the sections as they are in `_runs/notion-text/<page id>.<n>.json`, on this computer only: ignored by Git and readable by you alone. It marks which blocks are the brain's; a line it can't tell is marked yours.
 
-**`--back`** gives the edits that return the page to the last text saved, by the same steps. When the page is back, that file is deleted, so a further `--back` returns the one before: every text saved can be reached, newest first. With none left → `USAGE`.
-- **Your lines** all return, and what you wrote after that text was saved stays.
-- **The brain's lines** go when they weren't there. One that was there returns only if the brief still says it now. **Text the brain has since withheld, withdrawn or changed never returns:** it may be out for a reason, and the page may be shared. `left_out` counts those lines, and the message says how many and that "write the brief again" writes the brain's text of now; neither quotes them. A line of yours inside one of them returns in its place.
+**`--back`** gives the edits that return the page to the last text saved, by the same steps. When the page is back, that file is deleted, so a further `--back` returns the one before: every text saved can be reached, newest first. With none left, because the page is already back or the brain never changed it from here → `USAGE`.
+- **Your lines** all return, and what you wrote after that text was saved stays. One that is still on the page isn't written again, wherever it is.
+- **The brain's lines** go when they weren't there. One that was there returns only if the brief still says it now, and no more often than the brief does. **Text the brain has since withheld, withdrawn or changed never returns:** it may be out for a reason, and the page may be shared. `left_out` counts those lines, and the message says how many and that "write the brief again" writes the brain's text of now; neither quotes them. A line of yours inside one of them returns in its place.
 - A toggle the brain added goes when nothing of yours is in it. A deleted block returns as a new block, with a new id and without its comments.
 - The brief then waits until it changes in the brain, or for "write the brief again".
 
@@ -66,4 +66,4 @@ Lines are compared by their words and their links to pages. A change of format a
 
 **A page written by 0.25.0 or before** has `@content` and no `@lines`. There the brain's lines are those its brief, decision log or area read ever held in Git, so the first run asks only about yours.
 
-**Limit.** What you type in a line between the read and the edit of that same line is lost, so the page is read just before it is written. The lines the brief doesn't change are never at risk.
+**Limit.** What you type in a line between the read and the edit of that same line is lost, so the page is read just before it is written. The lines the brief doesn't change are never at risk. A write cut short on one computer and gone on with on another has no record there, so the brain's new lines may be asked about as yours.

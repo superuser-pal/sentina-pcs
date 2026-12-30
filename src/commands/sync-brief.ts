@@ -1,8 +1,8 @@
 import type { Command, CommandResult } from "../lib/command.ts";
 import type { Brain } from "../lib/brain.ts";
 import { BRIEF_FAILURE_REASONS } from "../lib/brief-failure.ts";
-import { flatLines, holdsNoOneElses, knownFrom, linesOf, planSection, printOf, textIds, toPutBack, type Edit, type Known, type Line, type SectionPlan } from "../lib/brief-lines.ts";
-import { childrenByToken, childrenFromReplies, endUnderway, forgetSaved, lastSaved, noteUnderway, onceInGit, readPage, readSince, readUnderway, saveText, toRestore, withPrints, type Children, type PageRead, type Underway } from "../lib/brief-page.ts";
+import { flatLines, holdsNoOneElses, knownFrom, linesOf, mineFrom, planSection, printOf, toPutBack, type Edit, type Known, type Line, type SectionPlan } from "../lib/brief-lines.ts";
+import { childrenByToken, childrenFromReplies, forgetSaved, lastSaved, onceInGit, readPage, readPageRecord, readSince, saveText, together, toRestore, writePageRecord, type AnswerInHand, type Children, type PageRead, type PageRecord, type Prints } from "../lib/brief-page.ts";
 import { BrainError } from "../lib/errors.ts";
 import { isRecord } from "../lib/input.ts";
 import type { Note } from "../lib/notes.ts";
@@ -10,7 +10,7 @@ import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
 import { notionAccess, notionCall } from "../lib/notion-token.ts";
 import { PAGE_READ } from "../lib/page-read.ts";
 import { withPublishLock } from "../lib/records-lock.ts";
-import { sectionName } from "../lib/space-names.ts";
+import { inSpaceLanguage, sectionName } from "../lib/space-names.ts";
 import { recordPublication } from "../lib/sync-pull.ts";
 import { briefToWrite, record, type BriefToWrite } from "../lib/sync.ts";
 import { formatTimestamp } from "../lib/time.ts";
@@ -43,7 +43,7 @@ export const syncBriefCommand: Command = {
       const folder = args.options.page as string | undefined;
       const env = environment.env ?? process.env;
       let children: Children;
-      if (folder !== undefined) children = await childrenFromReplies(folder, readSince(now, await readUnderway(brain!.root, brief.page)));
+      if (folder !== undefined) children = await childrenFromReplies(folder, readSince(now, await readPageRecord(brain!.root, brief.page)));
       else {
         const access = await notionAccess(brain!.root, brain!.config, environment.secureStore, env);
         children = access.path === "program" ? childrenByToken(new Reader(async (method, path, body) => notionCall(brain!.root, access, method, path, body), environment.notionPace ?? NOTION_PACE)) : async (block) => ({ block });
@@ -91,58 +91,78 @@ async function write(brain: Brain, workspace: Workspace, note: Note, brief: Brie
 
   const published = publishedOf(note);
   const recorded = linesBySection(published[LINES]);
-  const once = published[LINES] === undefined && typeof published["@content"] === "string" ? await onceInGit(brain.root, note) : new Set<string>();
-  const started = await readUnderway(brain.root, brief.page);
-  const neverWritten = started === null && published[LINES] === undefined && typeof published["@content"] !== "string";
-  let underway: Underway = started ?? { at: "", sent: {}, dropped: {}, theirs: neverWritten ? Object.fromEntries(Object.entries(page.sections).map(([name, section]) => [name, textIds(section.blocks)])) : {}, answer: null };
-  const knownWith = (words: Record<string, string[]>): Record<string, Known> => Object.fromEntries(Object.keys(names).map((name) => [name, knownFrom(recorded[name] ?? "", new Set([...once, ...(underway.sent[name] ?? [])]), new Set(underway.dropped[name] ?? []), new Set(underway.theirs[name] ?? []), new Set(words[name] ?? []))]));
+  const record = await recordNow(brain, note, brief, published, recorded);
+  const known = (words: Prints = {}): Record<string, Known> => Object.fromEntries(Object.keys(names).map((name) => [name, knownFrom(recorded[name] ?? "", { mine: new Map(record.mine[name] ?? []), sent: new Set(record.sent[name] ?? []), deleted: new Set(record.deleted), others: new Set(record.others), taken: new Set(words[name] ?? []) })]));
   const target = Object.fromEntries(Object.entries(brief.sections).map(([name, text]) => [name, linesOf(text)]));
-  if (asked.back) return putBack({ brain, workspace, note, brief, page, target, underway, now }, knownWith({}));
+  const run: Run = { brain, workspace, note, brief, page, target, record, recorded, now };
+  if (asked.back) return putBack(run, known());
 
   const absent = Object.keys(names).filter((name) => page.sections[name]!.heading === null);
   if (absent.length > 0 && (note.type === "area" || page.toggles === 0)) {
     const saved = await saveText(brain.root, { ...head, saved_at: formatTimestamp(now), written_by_the_brain: {} }, page.sections, false);
-    await noteUnderway(brain.root, brief.page, now, underway);
+    await writePageRecord(brain.root, brief.page, now, record);
     return toWrite(head, saved, [{ do: "append", block: brief.page, after: null, children: absent.map((name) => toggleHeading(names[name]!)) }]);
   }
   if (absent.length > 0) return failed(brain, workspace, note, brief, "SECTION_NOT_FOUND", now);
 
-  const plan = (from: Record<string, Known>): Sections => Object.fromEntries(Object.keys(names).map((name) => [name, planSection(page.sections[name]!.heading!, page.sections[name]!.blocks, target[name]!, from[name]!)]));
-  const unanswered = plan(knownWith({}));
-  const keepText = (again: boolean): Promise<string> => saveText(brain.root, { ...head, saved_at: formatTimestamp(now), written_by_the_brain: each(unanswered, (section) => section.brains) }, page.sections, again);
-  let known = knownWith(underway.answer?.words ?? {});
-  const inHand = underway.answer !== null && underway.answer.question === asked.question ? underway.answer : null;
+  const plan = (from: Record<string, Known>): Sections => Object.fromEntries(Object.keys(names).map((name) => [name, inSpaceLanguage(workspace.config, () => planSection(page.sections[name]!.heading!, page.sections[name]!.blocks, target[name]!, from[name]!))]));
+  const unanswered = plan(known());
+  const keepText = (again: boolean): Promise<string> => saveText(brain.root, { ...head, saved_at: formatTimestamp(now), written_by_the_brain: each(unanswered, (section) => section.mine.map(([id]) => id)) }, page.sections, again);
+  const inHand = record.answer !== null && record.answer.question === asked.question ? record.answer : null;
   const words = inHand?.words ?? (asked.answer !== undefined && askedOf(unanswered) === asked.question ? wordsOf(unanswered) : null);
+  let answer = record.answer;
   if (asked.answer === "brain" && words !== null && inHand === null) {
     await keepText(true);
-    underway = await noteUnderway(brain.root, brief.page, now, { ...underway, answer: { question: asked.question!, words } });
-    known = knownWith(words);
+    answer = { question: asked.question!, words };
   }
+  let sections = plan(known(answer?.words));
   if (asked.answer === "yours" && words !== null) {
-    known = Object.fromEntries(Object.entries(knownWith({})).map(([name, own]) => [name, { ...own, yours: new Set([...own.yours, ...marked(words[name], "+")]), out: new Set([...own.out, ...marked(words[name], "-")]) }]));
-    underway = await noteUnderway(brain.root, brief.page, now, { ...underway, answer: null });
-    await save(brain, workspace, note, brief, { [LINES]: each(plan(known), (section) => section.lines), "@content": null }, now);
+    answer = null;
+    sections = plan(Object.fromEntries(Object.entries(known()).map(([name, own]) => [name, { ...own, yours: new Set([...own.yours, ...marked(words[name], "+")]), out: new Set([...own.out, ...marked(words[name], "-")]) }])));
+    run.recorded = each(sections, (section) => section.lines);
+    await save(brain, workspace, note, brief, { [LINES]: run.recorded, "@content": null }, now);
   }
 
-  const sections = plan(known);
   const edits = inSafeOrder(Object.values(sections));
   if (edits.length > 0) {
     const saved = await keepText(false);
-    await noteUnderway(brain.root, brief.page, now, { ...underway, sent: withPrints(underway.sent, each(sections, (section) => section.sent)), dropped: withPrints(underway.dropped, each(sections, (section) => section.dropped)) });
+    await handOut(run, sections, answer);
     return toWrite(head, saved, edits);
   }
 
   const question = Object.entries(sections).filter(([, section]) => asksOf(section).length > 0)
     .map(([name, section]) => ({ section: names[name]!, yours: section.yours, removed: section.removed, instead: section.instead }));
   const lines = each(sections, (section) => section.lines);
-  const same = published["@content"] === undefined && JSON.stringify(recorded) === JSON.stringify(lines);
+  const same = published["@content"] === undefined && sameLines(recorded) === sameLines(lines);
   if (question.length === 0 || !same) await save(brain, workspace, note, brief, { [LINES]: lines, "@content": question.length === 0 ? brief.hash : null, "@content_failed": null }, now);
-  if (question.length > 0) {
-    await noteUnderway(brain.root, brief.page, now, { at: "", sent: {}, dropped: {}, theirs: underway.theirs, answer: null });
-    return { data: { ...head, state: "asks", asked: askedOf(sections), question }, human: spaceTexts().brief_waits };
-  }
-  await endUnderway(brain.root, brief.page);
+  await settle(run, sections);
+  if (question.length > 0) return { data: { ...head, state: "asks", asked: askedOf(sections), question }, human: spaceTexts().brief_waits };
   return { data: { ...head, state: "written" }, human: spaceTexts().brief_written };
+}
+
+interface Run { brain: Brain; workspace: Workspace; note: Note; brief: BriefToWrite; page: PageRead; target: Record<string, Line[]>; record: Omit<PageRecord, "at">; recorded: Record<string, string>; now: Date }
+const sameLines = (lines: Readonly<Record<string, string>>): string => JSON.stringify(Object.entries(lines).sort(([a], [b]) => (a < b ? -1 : 1)));
+
+async function recordNow(brain: Brain, note: Note, brief: BriefToWrite, published: Record<string, unknown>, recorded: Record<string, string>): Promise<Omit<PageRecord, "at">> {
+  const kept = await readPageRecord(brain.root, brief.page);
+  if (kept !== null && kept.lines === sameLines(recorded)) return kept;
+  const once = published[LINES] === undefined && typeof published["@content"] === "string" ? [...await onceInGit(brain.root, note)] : [];
+  return { lines: sameLines(recorded), mine: Object.fromEntries(Object.entries(recorded).map(([name, lines]) => [name, mineFrom(lines)])), sent: Object.fromEntries(Object.keys(brief.sections).map((name) => [name, once])), deleted: [], others: [], answer: null };
+}
+
+const minePerSection = (sections: Sections): PageRecord["mine"] => each(sections, (section) => [...section.mine, ...section.absent]);
+const othersIn = (sections: Sections): string[] => Object.values(sections).flatMap((section) => section.others);
+
+async function handOut({ brain, brief, record, recorded, now }: Run, sections: Sections, answer: AnswerInHand | null): Promise<void> {
+  await writePageRecord(brain.root, brief.page, now, {
+    lines: sameLines(recorded), mine: { ...record.mine, ...minePerSection(sections) }, others: othersIn(sections), answer,
+    sent: { ...record.sent, ...Object.fromEntries(Object.entries(sections).map(([name, section]) => [name, together(record.sent[name], section.sent)])) },
+    deleted: together(record.deleted, Object.values(sections).flatMap((section) => section.deleted)),
+  });
+}
+
+async function settle({ brain, brief, now }: Run, sections: Sections): Promise<void> {
+  await writePageRecord(brain.root, brief.page, now, { lines: sameLines(each(sections, (section) => section.lines)), mine: minePerSection(sections), others: othersIn(sections), sent: {}, deleted: [], answer: null });
 }
 
 const asksOf = (section: SectionPlan): string[] => [...section.yours.map((key) => `+${printOf(key)}`), ...[...section.removed, ...section.instead].map((key) => `-${printOf(key)}`)];
@@ -159,33 +179,30 @@ function toWrite(head: { id: string; page_id: string }, saved: string | null, ed
   return { data: { ...head, state: "write", saved, edits }, human: spaceTexts().brief_to_write(edits.length) };
 }
 
-interface Putting { brain: Brain; workspace: Workspace; note: Note; brief: BriefToWrite; page: PageRead; target: Record<string, Line[]>; underway: Underway; now: Date }
-
-async function putBack({ brain, workspace, note, brief, page, target, underway, now }: Putting, known: Record<string, Known>): Promise<CommandResult> {
+async function putBack(run: Run, known: Record<string, Known>): Promise<CommandResult> {
+  const { brain, workspace, note, brief, page, target, now } = run;
   const head = { id: note.id, page_id: brief.page };
   const last = await lastSaved(brain.root, brief.page);
   if (last === null) throw new BrainError("USAGE", spaceTexts().brief_nothing_saved(note.id));
-  const plans: SectionPlan[] = [];
+  const sections: Sections = {};
   const headings: Edit[] = [];
-  const brains: Record<string, string[]> = {};
   let leftOut = 0;
   for (const [name, section] of Object.entries(page.sections)) {
     if (section.heading === null) continue;
-    const own = toPutBack(known[name]!);
     const was = last.text.sections[name];
-    if (was === null && holdsNoOneElses(section.heading, section.blocks, known[name]!)) { headings.push({ do: "delete", block: section.heading }); continue; }
-    const restored = toRestore(was ?? [], new Set(last.text.written_by_the_brain[name] ?? []), new Map(flatLines(target[name]!).map((line) => [line.key, line])));
+    if (was === null && holdsNoOneElses(section.blocks, known[name]!)) { headings.push({ do: "delete", block: section.heading }); continue; }
+    const own = toPutBack(known[name]!);
+    const restored = toRestore(was ?? [], new Set(last.text.written_by_the_brain[name] ?? []), { brief: flatLines(target[name]!), page: section.blocks, yours: new Set(planSection(section.heading, section.blocks, [], own).others) });
     leftOut += restored.leftOut;
-    brains[name] = restored.brains;
-    plans.push(planSection(section.heading, section.blocks, restored.lines, own));
+    sections[name] = inSpaceLanguage(workspace.config, () => planSection(section.heading!, section.blocks, restored.lines, own));
   }
-  const edits = [...inSafeOrder(plans), ...headings];
+  const edits = [...inSafeOrder(Object.values(sections)), ...headings];
   if (edits.length > 0) {
-    await noteUnderway(brain.root, brief.page, now, { ...underway, sent: withPrints(underway.sent, Object.fromEntries(Object.entries(brains).map(([name, prints]) => [name, prints.filter((print) => !known[name]!.wrote.has(print))]))), answer: null });
+    await handOut(run, sections, null);
     return toWrite(head, last.path, edits);
   }
-  await save(brain, workspace, note, brief, { [LINES]: Object.fromEntries(Object.entries(brains).map(([name, prints]) => [name, prints.join(" ")])), "@content": brief.hash, "@content_failed": null }, now);
+  await save(brain, workspace, note, brief, { [LINES]: each(sections, (section) => section.lines), "@content": brief.hash, "@content_failed": null }, now);
+  await settle(run, sections);
   await forgetSaved(brain.root, last.path);
-  await endUnderway(brain.root, brief.page);
   return { data: { ...head, state: "put_back", left_out: leftOut }, human: spaceTexts().brief_put_back(leftOut) };
 }

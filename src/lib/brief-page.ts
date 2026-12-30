@@ -6,7 +6,7 @@ import { inLanguage, LANGUAGES, staysEnglish } from "../text/language.ts";
 import { spaceTexts } from "../text/space.ts";
 import { pageTexts } from "../text/weekly.ts";
 import { areaReadPath } from "./area-read.ts";
-import { blockOf, linesOf, printOf, richOf, savedLine, textOf, type Block, type Line } from "./brief-lines.ts";
+import { blockOf, flatBlocks, isWithdrawn, linesOf, printOf, richOf, savedLine, textOf, type Block, type Line } from "./brief-lines.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord, readJsonInput } from "./input.ts";
 import { ok, statusOf, type Reader } from "./notion-read.ts";
@@ -75,8 +75,8 @@ export async function childrenFromReplies(folder: string, since: Date): Promise<
   };
 }
 
-export function readSince(now: Date, underway: Underway | null): Date {
-  const handedOut = underway === null ? NaN : Date.parse(underway.at);
+export function readSince(now: Date, record: PageRecord | null): Date {
+  const handedOut = record === null ? NaN : Date.parse(record.at);
   return new Date(Math.max(now.getTime() - FRESH_MS, Number.isNaN(handedOut) ? 0 : handedOut));
 }
 
@@ -112,22 +112,34 @@ interface SavedBlock { block: Raw; children: SavedBlock[] }
 
 const saved = (blocks: readonly Block[]): SavedBlock[] => blocks.map((block) => ({ block: block.raw, children: saved(block.children) }));
 
-export interface Restored { lines: Line[]; brains: string[]; leftOut: number }
+export interface Restored { lines: Line[]; leftOut: number }
+export interface PageNow { brief: readonly Line[]; page: readonly Block[]; yours: ReadonlySet<string> }
 
-export function toRestore(blocks: readonly SavedBlock[], brains: ReadonlySet<string>, brief: ReadonlyMap<string, Line>): Restored {
-  const out: Restored = { lines: [], brains: [], leftOut: 0 };
-  for (const { block, children } of blocks) {
-    if (richOf(block) === null) continue;
-    const inside = toRestore(children, brains, brief);
-    out.brains.push(...inside.brains); out.leftOut += inside.leftOut;
-    const line = savedLine(block, inside.lines);
-    if (!brains.has(String(block.id))) { out.lines.push(line); continue; }
-    const now = brief.get(line.key);
-    if (now === undefined) { out.leftOut++; out.lines.push(...inside.lines); continue; }
-    out.lines.push(now.links.every((link) => line.links.includes(link)) ? line : { ...line, rich: now.rich, links: now.links });
-    out.brains.push(printOf(line.key));
-  }
-  return out;
+const savedIds = (blocks: readonly SavedBlock[]): string[] => blocks.flatMap(({ block, children }) => [String(block.id), ...savedIds(children)]);
+
+export function toRestore(was: readonly SavedBlock[], brains: ReadonlySet<string>, { brief, page, yours }: PageNow): Restored {
+  let leftOut = 0;
+  const there = new Map(flatBlocks(page).filter((block) => yours.has(block.id)).map((block) => [block.id, block.key]));
+  const ids = new Set(savedIds(was));
+  const elsewhere = [...there].filter(([id]) => !ids.has(id)).map(([, key]) => key);
+  const yoursNow = (line: Line, id: string): Line => {
+    const key = there.get(id);
+    if (key !== undefined) return { ...line, key, links: [], yours: "there" };
+    const at = elsewhere.indexOf(line.key);
+    if (at < 0) return { ...line, yours: "gone" };
+    elsewhere.splice(at, 1);
+    return { ...line, links: [], yours: "there" };
+  };
+  const saysNow = [...brief];
+  const linesFrom = (blocks: readonly SavedBlock[]): Line[] => blocks.filter(({ block }) => richOf(block) !== null).flatMap(({ block, children }) => {
+    const line = savedLine(block, linesFrom(children));
+    if (!brains.has(String(block.id))) return [yoursNow(line, String(block.id))];
+    const said = saysNow.findIndex(({ key }) => key === line.key);
+    const now = said < 0 ? undefined : saysNow.splice(said, 1)[0];
+    if (now === undefined) { if (!isWithdrawn(line.key)) leftOut++; return line.children; }
+    return [now.links.every((link) => line.links.includes(link)) ? line : { ...line, rich: now.rich, links: now.links }];
+  });
+  return { lines: linesFrom(was), leftOut };
 }
 
 async function writeWhole(root: string, name: string, value: unknown): Promise<string> {
@@ -159,30 +171,24 @@ export async function lastSaved(root: string, page: string): Promise<{ path: str
 
 export const forgetSaved = (root: string, path: string): Promise<void> => rm(join(root, path), { force: true });
 
-type Prints = Record<string, string[]>;
+export type Prints = Record<string, string[]>;
 export interface AnswerInHand { question: string; words: Prints }
-export interface Underway { at: string; sent: Prints; dropped: Prints; theirs: Prints; answer: AnswerInHand | null }
-const underwayName = (page: string): string => `${compact(page)}.sent.json`;
+export interface PageRecord { at: string; lines: string; mine: Record<string, Array<[string, string]>>; sent: Prints; deleted: string[]; others: string[]; answer: AnswerInHand | null }
+const recordName = (page: string): string => `${compact(page)}.record.json`;
 
-export async function readUnderway(root: string, page: string): Promise<Underway | null> {
+export async function readPageRecord(root: string, page: string): Promise<PageRecord | null> {
   try {
-    return JSON.parse(await readFile(join(root, TEXTS_DIR, underwayName(page)), "utf8")) as Underway;
+    return JSON.parse(await readFile(join(root, TEXTS_DIR, recordName(page)), "utf8")) as PageRecord;
   } catch {
     return null;
   }
 }
 
-export async function noteUnderway(root: string, page: string, now: Date, next: Underway): Promise<Underway> {
-  const noted = { ...next, at: now.toISOString() };
-  await writeWhole(root, underwayName(page), noted);
-  return noted;
+export async function writePageRecord(root: string, page: string, now: Date, next: Omit<PageRecord, "at">): Promise<void> {
+  await writeWhole(root, recordName(page), { ...next, at: now.toISOString() });
 }
 
-export function withPrints(before: Prints, added: Readonly<Record<string, readonly string[]>>): Prints {
-  return { ...before, ...Object.fromEntries(Object.entries(added).map(([section, prints]) => [section, [...new Set([...(before[section] ?? []), ...prints])]])) };
-}
-
-export const endUnderway = (root: string, page: string): Promise<void> => rm(join(root, TEXTS_DIR, underwayName(page)), { force: true });
+export const together = (left: readonly string[] = [], right: readonly string[] = []): string[] => [...new Set([...left, ...right])];
 
 export async function onceInGit(root: string, note: Note): Promise<ReadonlySet<string>> {
   const paths = note.type === "area" ? [areaBriefPath(note), areaReadPath(note)] : [projectViewPath(note, "brief"), projectViewPath(note, "decision_log")];
