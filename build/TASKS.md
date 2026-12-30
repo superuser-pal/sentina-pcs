@@ -339,7 +339,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A write cut short leaves no half section, or the next run repairs it. Tests cover both paths.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-765 · Key facts added or deleted in Notion are noticed · `in progress`
+### CC-765 · Key facts added or deleted in Notion are noticed · `done` (#957)
 **Release:** 0.26.0
 **Changelog:** A key fact you add or delete in Notion is no longer skipped: the brain tells you what it saw and asks, and a new Inbox row gets the day its source is from.
 **Live-only:** in the candidate's run, an agent's sync asks about both edits and leaves the page as it was (`r-key-facts-edited`).
