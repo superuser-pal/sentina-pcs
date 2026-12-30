@@ -14,6 +14,7 @@ import { ownNames } from "../lib/own-skills.ts";
 import { comparableLock } from "../lib/own-skills-write.ts";
 import { failedWrite, keepEvidence, writeLog } from "../lib/journal.ts";
 import { isRecord } from "../lib/input.ts";
+import { logLinesOf } from "../lib/runs.ts";
 import { lintBrain } from "../lib/lint.ts";
 import { storedBlock, storedModules, withModules } from "../lib/modules.ts";
 import { compareCodePoints, isNotePath, parseNote, scanNotes, type Note } from "../lib/notes.ts";
@@ -63,7 +64,7 @@ export function setUpgradeHooksForTests(next: typeof hooks): void {
 
 export const upgradeCommand: Command = {
   name: "upgrade",
-  usage: "brain upgrade [--dry-run] [--anyway] [--claude-memory <off|on>] [--json]",
+  usage: "brain upgrade [--dry-run] [--anyway] [--claude-memory <off|keep>] [--json]",
   summary: "Update the brain's product-owned AGENTS.md block and skills to the installed version.",
   options: { "dry-run": "boolean", anyway: "boolean", "claude-memory": "string" },
   maxPositionals: 0,
@@ -73,7 +74,7 @@ export const upgradeCommand: Command = {
     const root = brain!.root;
     const say = upgradeTexts();
     const memory = args.options["claude-memory"] as string | undefined;
-    if (memory !== undefined && memory !== "off" && memory !== "on") throw new BrainError("USAGE", "upgrade --claude-memory takes off or on");
+    if (memory !== undefined && memory !== "off" && memory !== "keep") throw new BrainError("USAGE", "upgrade --claude-memory takes off or keep");
     requireMigration0027(brain!.config);
     const product = installedProduct();
     if (product.source) throw new BrainError("UNRELEASED_BUILD", say.unreleased);
@@ -191,7 +192,10 @@ export const upgradeCommand: Command = {
       }
     }
 
-    const settings = planAgentSettings(settingsBefore, signInRules, given, memory);
+    const settings = planAgentSettings(settingsBefore, signInRules, given, memory === "off");
+    const memoryAnswered = (await logLinesOf(root, "upgrade")).some((line) => line.pairs.claude_memory !== undefined);
+    const memoryOpen = settings.memoryUnset && !memoryAnswered;
+    const memoryAnswer = memory === "off" && settings.content !== undefined ? "off" : memory === "keep" && memoryOpen ? "kept" : null;
     if (settings.action === "unchanged") unchanged += settingsBefore === null ? 0 : 1;
     else changes.push({ path: AGENT_SETTINGS, action: settings.action, content: settings.content });
     if (settings.problem !== undefined) warnings.push({ code: "SETTINGS_UNPARSEABLE", message: settingsProblem(settings.problem, given, signInRules) });
@@ -326,7 +330,8 @@ export const upgradeCommand: Command = {
     if (refusal !== undefined) throw refusal;
 
     const logPath = staysEnglish(`log/${now.toISOString().slice(0, 7)}.md`);
-    const footprint = footprintOf(root, written, written.length > 0 ? logPath : null, concepts.converted);
+    const logs = written.length > 0 || memoryAnswer !== null;
+    const footprint = footprintOf(root, written, logs ? logPath : null, concepts.converted);
     let uncommitted: UncommittedReport | null = null;
     if (context !== null && status !== null && operation === null) {
       const inputs = new Map<string, string[]>();
@@ -365,7 +370,7 @@ export const upgradeCommand: Command = {
         wouldRefuse ??= "BRAIN_DIRTY";
       }
     }
-    if (context !== null && written.length > 0 && !(await hasIdentity(root))) {
+    if (context !== null && logs && !(await hasIdentity(root))) {
       if (!dryRun) throw new BrainError("GIT_IDENTITY_MISSING", identityMessage());
       wouldRefuse ??= "GIT_IDENTITY_MISSING";
     }
@@ -375,7 +380,7 @@ export const upgradeCommand: Command = {
     const files = [...footprint.files.keys()].sort(compare);
     let entriesBefore = new Map<string, string>();
     const undo: Written = { kept: [], folders: [] };
-    if (!dryRun && written.length > 0) {
+    if (!dryRun && logs) {
       await hooks.afterPlanning?.();
       if (context !== null) {
         const moved = (await headCommit(root)) !== context.head ? "HEAD" : null;
@@ -388,14 +393,14 @@ export const upgradeCommand: Command = {
         await writeChanges(root, written, undo);
         for (const [folder, self] of prune) await pruneEmpty(join(root, folder), self);
         if (concepts.converted.length > 0) await pruneEmpty(join(root, "knowledge/concepts"), true);
-        await writeLog(root, now, [{ op: "upgrade", id: "-", title: version, pairs: [["files", written.length]] }], undo);
+        await writeLog(root, now, [{ op: "upgrade", id: "-", title: version, pairs: [["files", written.length], ...(memoryAnswer === null ? [] : [["claude_memory", memoryAnswer] as [string, string]])] }], undo);
       } catch (error) {
         throw await failedWrite(root, recoveryTexts().what.upgrade, error, undo, now);
       }
     }
     let commit: string | null = null;
     let pushed = false;
-    if (!dryRun && written.length > 0 && context !== null) {
+    if (!dryRun && logs && context !== null) {
       const paths = files.filter((path) => entriesBefore.has(path) || existsSync(join(root, path)));
       const subject = staysEnglish(`upgrade: ultimate brain ${version}, skills ${manifest!.name} ${manifest!.version}`);
       let staged = entriesBefore;
@@ -456,7 +461,7 @@ export const upgradeCommand: Command = {
       }
     }
     const reports = projects.map((project) => project.report);
-    const asks = settings.asksMemory ? [{ kind: "claude-memory", question: say.claude_memory.question, answers: say.claude_memory.answers }] : [];
+    const asks = memoryOpen && memory === undefined ? [{ kind: "claude-memory", question: say.claude_memory.question, answers: say.claude_memory.answers }] : [];
     const asked = asks.map(({ question, answers }) => [question, ...answers].join(" "));
     const yours = yourVersions(root, manifest!);
     const wouldAsk = wouldRefuse === "UPGRADE_NEEDS_YOU";

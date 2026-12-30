@@ -45,7 +45,7 @@ export const upgradeTexts = texts({
   would_stop: (reason: string) => `The upgrade would stop before writing: ${reason}`,
   claude_memory: {
     question: "Claude Code also keeps a memory of its own in this folder, beside your brain. Should it be turned off here? What it already noted isn't deleted.",
-    answers: ["Yes, turn it off: brain upgrade --claude-memory off.", "No, leave it on in this folder: brain upgrade --claude-memory on."],
+    answers: ["Yes, turn it off: brain upgrade --claude-memory off.", "No, leave it as it is: brain upgrade --claude-memory keep."],
   },
   refused: {
     head: (reason: string) => `Git didn't commit the upgrade (${reason})`,
@@ -76,7 +76,7 @@ export const upgradeTexts = texts({
   would_stop: (reason) => `La actualización se detendría antes de escribir: ${reason}`,
   claude_memory: {
     question: "Claude Code también guarda una memoria propia en esta carpeta, además de tu cerebro. ¿La desactivamos aquí? Lo que ya anotó no se borra.",
-    answers: ["Sí, desactivarla: brain upgrade --claude-memory off.", "No, dejarla activada en esta carpeta: brain upgrade --claude-memory on."],
+    answers: ["Sí, desactivarla: brain upgrade --claude-memory off.", "No, dejarla como está: brain upgrade --claude-memory keep."],
   },
   refused: {
     head: (reason) => `Git no hizo el commit de la actualización (${reason})`,

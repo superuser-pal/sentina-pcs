@@ -12,10 +12,9 @@ export interface SettingsPlan {
   content?: string;
   given: string[];
   problem?: string;
-  asksMemory: boolean;
+  memoryUnset: boolean;
 }
 
-export type ClaudeMemory = "on" | "off";
 const MEMORY_KEY = "autoMemoryEnabled";
 
 export function shippedSignInRules(template: string): string[] {
@@ -34,7 +33,7 @@ export function withGivenSignInRules(config: Json, rules: readonly string[]): Js
   return { ...config, settings: { ...settings, sign_in_rules: [...(givenSignInRules(config) ?? []), ...rules] } };
 }
 
-export function planAgentSettings(before: string | null, shipped: readonly string[], given: readonly string[] | null, memory?: ClaudeMemory): SettingsPlan {
+export function planAgentSettings(before: string | null, shipped: readonly string[], given: readonly string[] | null, turnMemoryOff = false): SettingsPlan {
   const say = settingsTexts().problem;
   const fresh = given === null ? [] : shipped.filter((rule) => !given.includes(rule));
   let value: unknown = {};
@@ -42,22 +41,22 @@ export function planAgentSettings(before: string | null, shipped: readonly strin
     try {
       value = JSON.parse(before);
     } catch {
-      return { action: "skipped", given: [], problem: say.not_json, asksMemory: false };
+      return { action: "skipped", given: [], problem: say.not_json, memoryUnset: false };
     }
   }
-  if (!isRecord(value)) return fresh.length === 0 && memory === undefined ? { action: "unchanged", given: [], asksMemory: false } : { action: "skipped", given: [], problem: say.not_an_object, asksMemory: false };
-  const asksMemory = memory === undefined && !(MEMORY_KEY in value);
+  if (!isRecord(value)) return fresh.length === 0 && !turnMemoryOff ? { action: "unchanged", given: [], memoryUnset: false } : { action: "skipped", given: [], problem: say.not_an_object, memoryUnset: false };
+  const memoryUnset = !(MEMORY_KEY in value);
   const cleared = withoutRetiredPlugin(value);
   const permissions = cleared.permissions ?? {};
-  if (fresh.length > 0 && !isRecord(permissions)) return { action: "skipped", given: [], problem: say.permissions, asksMemory };
+  if (fresh.length > 0 && !isRecord(permissions)) return { action: "skipped", given: [], problem: say.permissions, memoryUnset };
   const deny = isRecord(permissions) ? permissions.deny ?? [] : [];
-  if (fresh.length > 0 && !Array.isArray(deny)) return { action: "skipped", given: [], problem: say.deny, asksMemory };
+  if (fresh.length > 0 && !Array.isArray(deny)) return { action: "skipped", given: [], problem: say.deny, memoryUnset };
   const added = Array.isArray(deny) ? fresh.filter((rule) => !deny.includes(rule)) : [];
   const ruled = added.length === 0 ? cleared : { ...cleared, permissions: { ...permissions, deny: [...deny as unknown[], ...added] } };
-  const next = memory === undefined || ruled[MEMORY_KEY] === (memory === "on") ? ruled : { ...ruled, [MEMORY_KEY]: memory === "on" };
-  if (next === value) return { action: "unchanged", given: fresh, asksMemory };
-  if (Object.keys(next).length === 0) return { action: "removed", given: fresh, asksMemory };
-  return { action: before === null ? "created" : "updated", content: `${JSON.stringify(next, null, 2)}\n`, given: fresh, asksMemory };
+  const next = !turnMemoryOff || ruled[MEMORY_KEY] === false ? ruled : { ...ruled, [MEMORY_KEY]: false };
+  if (next === value) return { action: "unchanged", given: fresh, memoryUnset };
+  if (Object.keys(next).length === 0) return { action: "removed", given: fresh, memoryUnset };
+  return { action: before === null ? "created" : "updated", content: `${JSON.stringify(next, null, 2)}\n`, given: fresh, memoryUnset };
 }
 
 export function settingsProblem(problem: string, given: readonly string[] | null, shipped: readonly string[]): string {
