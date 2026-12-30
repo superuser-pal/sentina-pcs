@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 
 import { ANSWERS, answersWorld, EXCLUDED_LINE, INPUT, LIVE_LINE, PARTLY_WITHHELD, put, recordedAnswer } from "./answers-world.ts";
+import { passageHash } from "../src/lib/selection.ts";
 import { brain, type CliRun } from "./helpers.ts";
 import { at, bench, NOW } from "./pull-bench.ts";
 import { emptyReplies } from "./pull-fixture.ts";
@@ -188,6 +189,31 @@ test("a note that is read says how many changes wait for a yes, and one with non
   const run = await brain(["query", "--read", `${WEBSITE},dec-7k2m9q4x,dec-2p9f6h1r,${AREA}`, "--brain", dir, "--json"]);
   assert.deepEqual(run.json.data.notes.map((note: any) => note.waiting), [3, 1, 1, undefined]);
   assert.equal("waiting" in run.json.data.notes[3], false);
+});
+
+test("a change, a link or a whole proposal that rests on something excluded is not counted as waiting", async (context) => {
+  const { dir } = await world(context);
+  const live = [`src-ex1a3b4c#¶1:${passageHash("The vendor stays Acme.")}`];
+  const excluded = [`src-ex1a3b4c#¶2:${passageHash("The quokka budget is 40k.")}`];
+  const proposal = (id: string, extra: Record<string, unknown>) => put(dir, `_proposals/2026-12-09-${id}.md`, { id, type: "proposal", title: id, created: "2026-12-09", updated: "2026-12-09", why: "Said so.", source: "src-ex1a3b4c", status: "pending", ...extra }, "");
+  const waiting = async (id: string): Promise<number | undefined> => (await brain(["query", "--read", id, "--brain", dir, "--json"])).json.data.notes[0].waiting;
+  const listed = async (): Promise<any> => (await brain(["proposal", "list", "--waiting", "--brain", dir, "--json"])).json.data;
+
+  await proposal("prp-bbbb0001", {
+    kind: "review_notes", notes: [],
+    changes: [{ kind: "add_to_note", target: WEBSITE, content: "Excluded." }, { kind: "add_to_note", target: WEBSITE, content: "Live." }],
+    links: [{ target: AREA, field: "tags", value: "excluded" }, { target: AREA, field: "tags", value: "live" }],
+    items: [["it-aaaa0001", "change", 0, excluded], ["it-aaaa0002", "change", 1, live], ["it-aaaa0003", "link", 0, excluded], ["it-aaaa0004", "link", 1, live]].map(([item_id, kind, ref, passages]) => ({ item_id, kind, ref, passages })),
+  });
+  assert.deepEqual((await listed()).waiting.find((item: any) => item.id === "prp-bbbb0001").held, [{ change: 0 }, { link: 0 }], "partly held");
+  assert.equal(await waiting(WEBSITE), 1, "the held change is left out");
+  assert.equal(await waiting(AREA), 1, "the held link is left out");
+
+  await proposal("prp-bbbb0002", { kind: "add_to_note", target: HARBOR, content: "Excluded.", passages: excluded });
+  assert.ok((await listed()).held.some((item: any) => item.id === "prp-bbbb0002"), "wholly held");
+  assert.equal(await waiting(HARBOR), undefined);
+  await proposal("prp-bbbb0003", { kind: "add_to_note", target: HARBOR, content: "Live.", passages: live });
+  assert.equal(await waiting(HARBOR), 1);
 });
 
 test("in a subfolder of a linked folder the recall pack and the search are the root's, and nothing outside the repository is searched", async (context) => {
