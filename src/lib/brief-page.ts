@@ -1,0 +1,175 @@
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { ensureIgnored } from "../commands/schedule.ts";
+import { inLanguage, LANGUAGES, staysEnglish } from "../text/language.ts";
+import { spaceTexts } from "../text/space.ts";
+import { pageTexts } from "../text/weekly.ts";
+import { areaReadPath } from "./area-read.ts";
+import { blockOf, linesOf, printOf, richOf, savedLine, textOf, type Block, type Line } from "./brief-lines.ts";
+import { BrainError } from "./errors.ts";
+import { isRecord, readJsonInput } from "./input.ts";
+import { ok, statusOf, type Reader } from "./notion-read.ts";
+import type { Note } from "./notes.ts";
+import { RUNS_DIR } from "./run-log.ts";
+import { git } from "./upgrade-git.ts";
+import { areaBriefPath, projectViewPath } from "./views.ts";
+
+export type Raw = Record<string, unknown>;
+export interface ToRead { block: string; start_cursor?: string }
+export type Children = (block: string) => Promise<Raw[] | ToRead>;
+export interface Section { heading: string | null; blocks: Block[] }
+export interface PageRead { sections: Record<string, Section>; toggles: number; missing: ToRead[] }
+
+export const TEXTS_DIR = `${RUNS_DIR}/notion-text`;
+const FRESH_MS = 600_000;
+const OTHER_REPLY = /^\d{4,}\.(?!API-get-block-children\.)/;
+const IN_NAME = /[0-9a-f]{8}-?(?:[0-9a-f]{4}-?){3}[0-9a-f]{12}/i;
+const EARLIER_NAME = "Brief";
+const EARLIER_CALLED: ReadonlySet<string> = new Set(["Project brief", "Area brain brief"]);
+
+const compact = (id: string): string => id.replaceAll("-", "").toLowerCase();
+const inOrder = new Intl.Collator("en", { numeric: true });
+
+export function childrenByToken(reader: Reader): Children {
+  return async (block) => {
+    const out: Raw[] = [];
+    for (let cursor: string | null = null; ;) {
+      const answer = await reader.request("GET", staysEnglish(`/blocks/${block}/children?page_size=100${cursor === null ? "" : `&start_cursor=${encodeURIComponent(cursor)}`}`));
+      const body = ok(answer) ? answer.body as Raw : null;
+      if (body === null || !Array.isArray(body.results)) throw new BrainError("NOTION_READ_INCOMPLETE", spaceTexts().brief_not_read(block, statusOf(answer)), { block, status: statusOf(answer) });
+      out.push(...body.results.filter(isRecord));
+      if (body.has_more !== true) return out;
+      if (typeof body.next_cursor !== "string") throw new BrainError("NOTION_READ_INCOMPLETE", spaceTexts().brief_not_read(block, statusOf(answer)), { block, status: statusOf(answer) });
+      cursor = body.next_cursor;
+    }
+  };
+}
+
+const parentOf = (raw: Raw): string => isRecord(raw.parent) ? compact(String(raw.parent.block_id ?? raw.parent.page_id ?? "")) : "";
+
+const isListOfBlocks = (reply: unknown): reply is Raw & { results: Raw[] } => isRecord(reply) && reply.object === "list" && Array.isArray(reply.results) && reply.results.every((block) => isRecord(block) && block.object === "block" && parentOf(block) !== "");
+
+export async function childrenFromReplies(folder: string, since: Date): Promise<Children> {
+  const held = new Map<string, { blocks: Map<string, Raw>; next: string | null }>();
+  const names = (await readdir(folder).catch((error: unknown) => { throw new BrainError("INPUT_UNREADABLE", staysEnglish(`Cannot read input ${folder}: ${error instanceof Error ? error.message : String(error)}`)); })).filter((name) => name.endsWith(".json") && !OTHER_REPLY.test(name)).sort(inOrder.compare);
+  for (const name of names) {
+    const file = join(folder, name);
+    if ((await stat(file)).mtimeMs < since.getTime()) continue;
+    const reply = await readJsonInput(file, "sync brief");
+    if (!isListOfBlocks(reply)) throw new BrainError("INPUT_INVALID", spaceTexts().brief_reply(file));
+    const parent = reply.results.length > 0 ? parentOf(reply.results[0]!) : compact(IN_NAME.exec(name)?.[0] ?? "");
+    if (parent === "") continue;
+    const ids = reply.results.map((block) => compact(String(block.id)));
+    const before = held.get(parent);
+    const goesOn = before !== undefined && before.next !== null && !ids.some((id) => before.blocks.has(id));
+    const known = goesOn ? before : { blocks: new Map<string, Raw>(), next: null };
+    reply.results.forEach((block, at) => known.blocks.set(ids[at]!, block));
+    known.next = reply.has_more === true ? String(reply.next_cursor) : null;
+    held.set(parent, known);
+  }
+  return async (block) => {
+    const known = held.get(compact(block));
+    if (known === undefined) return { block };
+    return known.next === null ? [...known.blocks.values()] : { block, start_cursor: known.next };
+  };
+}
+
+export function readSince(now: Date, underway: Underway | null): Date {
+  const handedOut = underway === null ? NaN : Date.parse(underway.at);
+  return new Date(Math.max(now.getTime() - FRESH_MS, Number.isNaN(handedOut) ? 0 : handedOut));
+}
+
+async function tree(children: Children, block: string, missing: ToRead[]): Promise<Block[]> {
+  const raws = await children(block);
+  if (!Array.isArray(raws)) { missing.push(raws); return []; }
+  const out: Block[] = [];
+  for (const raw of raws.filter((entry) => entry.in_trash !== true && entry.archived !== true)) out.push(blockOf(raw, raw.has_children === true && richOf(raw) !== null ? await tree(children, String(raw.id), missing) : []));
+  return out;
+}
+
+function isToggleHeading(raw: Raw): boolean {
+  const own = raw[String(raw.type)];
+  return /^heading_\d$/.test(String(raw.type)) && isRecord(own) && own.is_toggleable === true;
+}
+
+export async function readPage(children: Children, page: string, names: Readonly<Record<string, string>>): Promise<PageRead> {
+  const missing: ToRead[] = [];
+  const top = await children(page);
+  if (!Array.isArray(top)) return { sections: {}, toggles: 0, missing: [top] };
+  const toggles = top.filter((raw) => isToggleHeading(raw) && raw.in_trash !== true && raw.archived !== true);
+  const called = (name: string): Raw | undefined => toggles.find((raw) => textOf(raw).trim() === name);
+  const sections: Record<string, Section> = {};
+  for (const [name, inSpace] of Object.entries(names)) {
+    const heading = called(inSpace) ?? (EARLIER_CALLED.has(name) ? called(EARLIER_NAME) : undefined);
+    sections[name] = heading === undefined ? { heading: null, blocks: [] } : { heading: String(heading.id), blocks: heading.has_children === true ? await tree(children, String(heading.id), missing) : [] };
+  }
+  return { sections, toggles: toggles.length, missing };
+}
+
+export interface SavedText { v: 1; id: string; page_id: string; saved_at: string; sections: Record<string, SavedBlock[] | null>; written_by_the_brain: Record<string, string[]> }
+interface SavedBlock { block: Raw; children: SavedBlock[] }
+
+const saved = (blocks: readonly Block[]): SavedBlock[] => blocks.map((block) => ({ block: block.raw, children: saved(block.children) }));
+export const linesSaved = (blocks: readonly SavedBlock[]): Line[] => blocks.filter(({ block }) => richOf(block) !== null).map(({ block, children }) => savedLine(block, linesSaved(children)));
+
+async function writeWhole(root: string, name: string, value: unknown): Promise<string> {
+  await ensureIgnored(root, `${RUNS_DIR}/`);
+  await mkdir(join(root, TEXTS_DIR), { recursive: true });
+  const path = join(root, TEXTS_DIR, name);
+  await writeFile(`${path}.new`, `${JSON.stringify(value, null, 2)}\n`, { mode: 0o600 });
+  await rename(`${path}.new`, path);
+  return `${TEXTS_DIR}/${name}`;
+}
+
+async function savedNames(root: string, page: string): Promise<string[]> {
+  const names = await readdir(join(root, TEXTS_DIR)).catch(() => [] as string[]);
+  return names.filter((name) => name.startsWith(`${compact(page)}.`) && /^[0-9a-f]+\.\d+\.json$/.test(name)).sort(inOrder.compare);
+}
+
+export async function saveText(root: string, text: Omit<SavedText, "v" | "sections">, sections: Readonly<Record<string, Section>>, again: boolean): Promise<string> {
+  const names = await savedNames(root, text.page_id);
+  if (names.length > 0 && !again) return `${TEXTS_DIR}/${names.at(-1)}`;
+  const count = Number(names.at(-1)?.split(".")[1] ?? 0) + 1;
+  const whole: SavedText = { v: 1, ...text, sections: Object.fromEntries(Object.entries(sections).map(([name, section]) => [name, section.heading === null ? null : saved(section.blocks)])) };
+  return writeWhole(root, `${compact(text.page_id)}.${count}.json`, whole);
+}
+
+export async function lastSaved(root: string, page: string): Promise<{ path: string; text: SavedText } | null> {
+  const name = (await savedNames(root, page)).at(-1);
+  return name === undefined ? null : { path: `${TEXTS_DIR}/${name}`, text: JSON.parse(await readFile(join(root, TEXTS_DIR, name), "utf8")) as SavedText };
+}
+
+export interface Underway { at: string; sent: Record<string, string[]>; dropped: Record<string, string[]>; theirs: Record<string, string[]> }
+const underwayName = (page: string): string => `${compact(page)}.sent.json`;
+
+export async function readUnderway(root: string, page: string): Promise<Underway | null> {
+  try {
+    return JSON.parse(await readFile(join(root, TEXTS_DIR, underwayName(page)), "utf8")) as Underway;
+  } catch {
+    return null;
+  }
+}
+
+export async function noteUnderway(root: string, page: string, before: Underway, now: Date, name: Exclude<keyof Underway, "at">, added: Readonly<Record<string, readonly string[]>>): Promise<Underway> {
+  const next = { ...before, at: now.toISOString(), [name]: { ...before[name], ...Object.fromEntries(Object.entries(added).map(([section, prints]) => [section, [...new Set([...(before[name][section] ?? []), ...prints])]])) } };
+  await writeWhole(root, underwayName(page), next);
+  return next;
+}
+
+export const endUnderway = (root: string, page: string): Promise<void> => rm(join(root, TEXTS_DIR, underwayName(page)), { force: true });
+
+export async function onceInGit(root: string, note: Note): Promise<ReadonlySet<string>> {
+  const paths = note.type === "area" ? [areaBriefPath(note), areaReadPath(note)] : [projectViewPath(note, "brief"), projectViewPath(note, "decision_log")];
+  const log = await git(root, ["log", "--format=", "-p", "--unified=0", "--no-color", "--no-ext-diff", "--", ...paths], { literal: true }).then(({ stdout }) => stdout.toString("utf8"), () => "");
+  const texts = LANGUAGES.map((language) => inLanguage(language, pageTexts));
+  const prints = new Set<string>(texts.flatMap((said) => [said.withheld, said.out_of_date]).map((text) => printOf(linesOf(text)[0]!.key)));
+  for (const row of log.split("\n")) {
+    if (!row.startsWith("+") || row.startsWith("+++")) continue;
+    for (const said of texts) {
+      const [line] = linesOf(row.slice(1).replace(/\^\[inferred\]/g, said.inferred).replace(/\^\[ambiguous\]/g, said.ambiguous));
+      if (line !== undefined) prints.add(printOf(line.key));
+    }
+  }
+  return prints;
+}

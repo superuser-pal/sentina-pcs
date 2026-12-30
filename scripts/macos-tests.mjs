@@ -147,6 +147,7 @@ export const MACOS_FILES = [
   "tests/space-names.test.ts",
   "tests/status-line.test.ts",
   "tests/stuck-reads.mjs",
+  "tests/sync-brief.test.ts",
   "tests/sync-publish.test.ts",
   "tests/sync-pull-large.test.ts",
   "tests/sync-pull-notion.test.ts",
