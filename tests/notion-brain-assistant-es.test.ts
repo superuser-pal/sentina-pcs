@@ -82,7 +82,7 @@ function labels(): { en: string; es: string }[] {
   return found;
 }
 const LABELS = labels();
-const LONGER = ["Notion Brain Assistant", "Sentina PCS", ...Object.keys(PAGES), ...Object.keys(NAMES).filter((name) => name !== "Today" && name !== "Prep"),
+const LONGER = ["Notion Brain Assistant", "Notion AI", "Sentina PCS", ...Object.keys(PAGES), ...Object.keys(NAMES).filter((name) => name !== "Today" && name !== "Prep"),
   ...[SELECTION, MINUTES, SCOPE, REPORT].flatMap((group) => Object.values(group as Record<string, Word>).map((word) => word.en)).filter((name) => name.includes(" "))];
 const NO_NAME = [
   "Other databases", "Draft the plan", "Keep answers", "Keep every", "Keep the sender", "Name the Space", "Report differences", "Ask me", "Ask first",

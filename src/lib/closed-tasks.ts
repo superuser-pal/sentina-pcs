@@ -5,7 +5,7 @@ import { BrainError } from "./errors.ts";
 import { assertNoProblems, isRecord, type InputProblem } from "./input.ts";
 import { modulesOf, taskFactoryProperty } from "./modules.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
-import { rowInEnglish, spaceLanguage, taskOption } from "./space-names.ts";
+import { isBrainAgent, rowInEnglish, spaceLanguage, taskOption } from "./space-names.ts";
 import { normalize } from "./sync-snapshot.ts";
 import { formatTimestamp, normalizeTimestamp } from "./time.ts";
 import { findingsTexts } from "../text/findings.ts";
@@ -300,7 +300,7 @@ export function planClosed(inputs: readonly ClosedInput[], context: { config: Cl
     const area = pagesOf(row, config.area).map((page) => noteOf("area", page)).find((id): id is string => id !== undefined) ?? null;
     const item: ClosedItem = {
       page_id: row.page_id, title: typeof title === "string" ? title : "", state, status: String(row.status), last_edited: row.last_edited,
-      projects, area, agent: config.agent !== "" && typeof row.properties[config.agent] === "string" && fold(row.properties[config.agent] as string) === "brain",
+      projects, area, agent: config.agent !== "" && typeof row.properties[config.agent] === "string" && isBrainAgent(row.properties[config.agent] as string),
       offer: unchanged && pending ? (offer.answer as "waiting" | "accepted") : null,
     };
     if (item.offer !== null) firstOffers.push(item); else candidates.push(item);

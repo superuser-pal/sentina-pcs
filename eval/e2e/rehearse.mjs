@@ -15,7 +15,7 @@ import { scenarios } from "./lib/scenarios.mjs";
 import { latestMigration } from "./lib/space.mjs";
 import { buildReferenceWorld, contextOf, prepareSession } from "./run.mjs";
 
-const FROM_MIGRATIONS = { tasks: { Agent: { type: "select", options: ["Brain"] } } };
+const FROM_MIGRATIONS = { tasks: { "Who does it": { type: "select", options: ["AI"] } } };
 
 export async function rehearseSession({ s, agent, out, ctx, records, prepare = prepareSession }) {
   const dir = join(out, agent, s.id, "run-1");

@@ -153,7 +153,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
   - `templates/brain/AGENTS.md`: CC-787 only. Every other row lists its lines for it under "For the rules block" in its PR.
 - **Other files wanted by several rows:** `spec/setup.md`: CC-767, CC-782, CC-783, CC-784, CC-788. `spec/weekly-review.md`: CC-769, CC-778. `src/lib/upgrade*.ts`: CC-772, CC-786, CC-788. `spec/capture-and-review.md`: CC-614, CC-768, CC-776, CC-778, CC-780, CC-787. `brain/brain-query/`: CC-614, CC-786. `brain/brain-ingest/`: CC-764, CC-766, CC-776, CC-786, CC-787. `README.md`: CC-782, CC-784, CC-790, CC-738.
 - **Migration 0036 is the release's only one.** CC-773 opens it, and each later row of the Notion order adds its part, in both languages. Views are changed before a status or an option.
-- **`snapshot.config.json`'s range** (now `>=0.25.0-0 <0.26.0`) is moved by the first row that changes a skill. `release.mjs` refuses 0.26.0 without it.
+- **`snapshot.config.json`'s range** is `>=0.26.0-0 <0.27.0` since CC-773, the first row that changed a skill. `release.mjs` refuses 0.26.0 without it.
 - **The lines for the guides and `docs/setup.md`** are listed in each PR under "For the guides", and CC-790 writes them all.
 
 **If it doesn't fit** ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §6): one merge of CC-786, CC-787, CC-788 or CC-781 may leave, once the author is asked. CC-764, CC-768, CC-792 and CC-783 may not.
@@ -413,9 +413,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A step cut short can be run again.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-773 · Fields: who does it, to review, and a few shown first · `todo`
+### CC-773 · Fields: who does it, to review, and a few shown first · `in progress`
 **Release:** 0.26.0
 **Changelog:** Your Notion pages show the few fields that matter and fold the rest, and a task says who does it: you or your AI.
+**Live-only:** migration 0036 on the test space, on a Tasks table made from the published template and on a Spanish space: To review in the group that holds Doing (or the step by hand, with the group's name as the database gives it), the default and the user's own option kept, and the rows of every view counted before and after.
 **Output:** [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §3 and §5 and [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1's status, in the design, the manifest and migration 0036, which this row opens. Agent and its option are renamed in place. `status_map` gets To review. Trial 6 passed on a table made for it: the program sends the status's group, so an English space needs no step by hand. The real Tasks table, which comes from the template, and a Spanish space, whose groups may have other names, are proven on the candidate; where one fails, the status is one step by hand. The whole list of options is sent each time, and one left out is removed: the write reads the list first and back.
 **Acceptance:**
 - [ ] Every view of a space on 0.25.0 still shows its rows after the migration, by a count before and after.
@@ -425,6 +426,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A tasks database of the user's own is offered each change, and works without it.
 - [ ] No field is deleted. `brain notion check` passes in both languages.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+**Questions for the author (2026-12-30):**
+1. **Who fills Inbox · Date?** No row says, so it is built empty and yours. Recommended: the brain fills it on the rows it creates, from the source's own date, in a later row of lane A (`src/lib/sync.ts`).
+2. **Does a task to review show in the tab Open of area and project pages?** Not today, by this row's fourth line. Recommended: yes, in the two page templates and on the pages that exist.
 
 ### CC-774 · Seven pages and 17 tabs, without Sort · `todo`
 **Release:** 0.26.0

@@ -1,28 +1,28 @@
 # Tasks for the brain
 
-A task in Notion whose **Agent** is **Brain** is one the user gave you. In a session in the brain folder you list it, agree the how with the user and take it to Done (spec/assistant.md §15; decision 0133 §7). This runs in the main session, never in a sub-agent and never in an unattended run.
+A task in Notion whose **Who does it** is **AI** is one the user gave you. In a session in the brain folder you list it, agree the how with the user and take it to Done (spec/assistant.md §15; decision 0133 §7). This runs in the main session, never in a sub-agent and never in an unattended run.
 
 ## When it is on
 
 All of these, else tasks for the brain are off and you read, list and offer nothing:
-- `brain status` shows the Tasks module on, and `brain config get notion.tasks` maps `properties.agent` to a name (the default database's is `Agent`, from migration 0034);
+- `brain status` shows the Tasks module on, and `brain config get notion.tasks` maps `properties.agent` to a name (the default database's is `Who does it`; `Agent` before migration 0036);
 - the session is attended: the user is there to answer. A scheduled or unattended run never reads a task for the brain, lists one or writes a task's status.
 
-When the user asks "your tasks" and it is off, say why in one line: `Tasks for the brain are off: the Tasks module is off.`, `…: your tasks database has no Agent property (say "connect Notion" to add it).` or `…: run migration 0034 to add Agent to Tasks.`
+When the user asks "your tasks" and it is off, say why in one line: `Tasks for the brain are off: the Tasks module is off.`, `…: your tasks database has no Who does it property (say "connect Notion" to add it).` or `…: run migrations 0034 and 0036 to add Who does it to Tasks.`
 
 ## The check, after your first reply
 
-After your first reply in the session, read Tasks once through the Notion MCP: retrieve the Tasks database (`notion.tasks.database`), then query its `data_sources[0].id` with this filter, using the mapped names (`status` is a `status` filter when `status_type` is `status`, else a `select` one; leave the Factory clause out when `properties.factory` is empty):
+After your first reply in the session, read Tasks once through the Notion MCP: retrieve the Tasks database (`notion.tasks.database`), then query its `data_sources[0].id` with this filter, using the mapped names and the option the property has: `AI`, or `Brain` before migration 0036 (`IA` or `Cerebro` in Spanish), never one it lacks (`status` is a `status` filter when `status_type` is `status`, else a `select` one; leave the Factory clause out when `properties.factory` is empty):
 
 ```json
 { "and": [
-  { "property": "Agent", "select": { "equals": "Brain" } },
+  { "property": "Who does it", "select": { "equals": "AI" } },
   { "or": [ { "property": "Status", "status": { "equals": "To Do" } }, { "property": "Status", "status": { "equals": "Doing" } } ] },
   { "property": "Factory", "relation": { "is_empty": true } }
 ] }
 ```
 
-Keep only each task's title, status, due date and page id, for this session. Store nothing: no file, no note, no line in Git (decision 0018). A task with a Factory is done in that folder (brain-workflow), whatever Agent says, so the filter leaves it out.
+Keep only each task's title, status, due date and page id, for this session. Store nothing: no file, no note, no line in Git (decision 0018). A task with a Factory is done in that folder (brain-workflow), whatever Who does it says, so the filter leaves it out.
 
 - **The session opened with a request:** answer it first. Then, at the end of that reply or the next one, one line: `2 tasks are waiting for me: Write a brief for the kickoff · Draft the Q1 plan. Start one?` (with one: `1 task is waiting for me: <title>. Start it?`).
 - **It opened without one** (a greeting, "hi", an empty first message): the list is the answer, numbered, Doing first, then To Do by Due (no Due last), then `Start one?`.
@@ -47,4 +47,4 @@ When the user says a listed task isn't needed now: `Move it to Someday? It leave
 
 ## "Do this later"
 
-"Do this later", "prep this for me tomorrow" or "remind yourself to…" is a task for the brain: To Do, Agent Brain. It follows [where-things-go.md](where-things-go.md): a clear request is the yes, something settled in conversation is offered once. Make it with `brain sync tasks --direct` and `"agent": "brain"` on the item, as ramble.md makes a task, then confirm: `Added to Tasks for the brain: Prep the kickoff brief · Tue 8 Dec`. When tasks for the brain are off, leave `agent` out: it is an ordinary task of the user's, and the confirmation is the usual `Added to Tasks: …`.
+"Do this later", "prep this for me tomorrow" or "remind yourself to…" is a task for the brain: To Do, Who does it AI. It follows [where-things-go.md](where-things-go.md): a clear request is the yes, something settled in conversation is offered once. Make it with `brain sync tasks --direct` and `"agent": "brain"` on the item, as ramble.md makes a task, then confirm: `Added to Tasks for the brain: Prep the kickoff brief · Tue 8 Dec`. When tasks for the brain are off, leave `agent` out: it is an ordinary task of the user's, and the confirmation is the usual `Added to Tasks: …`.

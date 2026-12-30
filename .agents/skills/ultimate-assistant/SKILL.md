@@ -19,7 +19,7 @@ A request to put something in its place ("add a task to call Sam Friday", "save 
 
 ## Tasks for the brain
 
-In an attended session in the brain folder, after your first reply, check once for the tasks the user gave you (Agent Brain), list them, and take one to Done with the user: [references/tasks-for-the-brain.md](references/tasks-for-the-brain.md). So does "your tasks". Never in a sub-agent or an unattended run.
+In an attended session in the brain folder, after your first reply, check once for the tasks the user gave you (Who does it is AI), list them, and take one to Done with the user: [references/tasks-for-the-brain.md](references/tasks-for-the-brain.md). So does "your tasks". Never in a sub-agent or an unattended run.
 
 ## Which run this is
 
