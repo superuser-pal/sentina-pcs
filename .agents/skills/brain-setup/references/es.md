@@ -595,9 +595,9 @@ The setup report stays in English: it goes to the product's repository, which ot
 
 ### Asking
 
-- "Your app may ask you to allow this" → Puede que tu app te pida permiso para esto: voy a guardar lo que acordaste. Di que sí.
-- "save what you agreed" → guardar lo que acordaste
-- "Save your notes in your brain" → Guardar tus notas en tu cerebro
+- "Your app may ask you to allow this" → Puede que tu app te pida permiso para esto: voy a anotar lo que acordaste. Di que sí.
+- "save what you agreed" → anotar lo que acordaste
+- "Save your notes in your brain" → Dejar tus notas en tu cerebro
 - "send it to your private copy" → enviarlo a tu copia privada
 - "get the newest version" → traer la versión más nueva
 - "install <tool>" → instalar <tool>
