@@ -3,7 +3,7 @@
 **Status:** Accepted (by the author on 2026-12-30: "yes to all eight decisions", 0190 to 0197)
 **Date:** 2026-12-30
 **Release:** 0.26.0
-**Amends:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §12 (one routine from your own Notion comes in this release) and §13 (what the release before the beta holds; its line of 2026-12-30 already says that there is no 0.25.1); [0188](0188-the-scope-review-of-0-25-0.md) §4 (your edits in Notion and the page for other AIs come before 1.0.0) and §12 (one routine from your own Notion, CC-614, comes in this release); [0189](0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §8 (the constitution and the smaller block come before 1.0.0); [0118](0118-one-release-per-planned-set-the-reference-brain-and-one-end-to-end-run.md) §1 and §6, for this release only (§4 and §5 below); [0145](0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) §2 (what comes before 1.0.0)
+**Amends:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §12 (one routine from your own Notion comes in this release) and §13 (people who start from nothing run the journey, not agents on clean computers; what the release before the beta holds; its line of 2026-12-30 already says that there is no 0.25.1); [0188](0188-the-scope-review-of-0-25-0.md) §4 (your edits in Notion and the page for other AIs come before 1.0.0) §12 (one routine from your own Notion, CC-614, comes in this release), §5 and §11 (who runs the install near the end, and where) and §15 (these people try a candidate); [0189](0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §8 (the constitution and the smaller block come before 1.0.0); [0118](0118-one-release-per-planned-set-the-reference-brain-and-one-end-to-end-run.md) §1 and §6, for this release only (§4 and §5 below); [0145](0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) §2 (what comes before 1.0.0)
 **Keeps:** [0134](0134-the-databases-you-keep-known-placed-under-an-area-and-read-when-the-brain-can-reach-them.md) and [0138](0138-the-smallest-structure-first-and-a-quote-checked-against-its-passage.md) §1 (a database of yours is registered once, read live and never copied, and one that exists is used before a new one is made); [0061](0061-roadmap-and-launch-boundary.md) (a new feature needs an explicit roadmap change: this is one); [0104](0104-product-design-principles.md); [0180](0180-a-release-s-live-test-takes-at-most-two-hours.md) (the live test, `core`, takes at most two hours); [0181](0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) (every text in English and Spanish, in the same PR); 1.0.0's own bar, 0145 §2
 **Amended by:** —
 
@@ -32,7 +32,7 @@
 
 ### 2. There is no 0.25.1, and the beta opens after 0.26.0
 The author's answer of 2026-12-30, recorded in [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) and [0188](0188-the-scope-review-of-0-25-0.md) by CC-761. What it means here:
-- **The journeys** (CC-738, U-63), the path without Notion AI (U-36) and the checks before the invitations (U-31, U-32) run on 0.26.0's candidate.
+- **The journeys** (CC-738, U-63), now run by people who start from nothing (§4), the path without Notion AI (U-36) and the checks before the invitations (U-31, U-32) run on 0.26.0's candidate.
 - **The invitations** (U-28) go out once 0.26.0 is published and the journeys have passed.
 - **The beta does not open** if a new person must paste a command, or if most of about five people who start from nothing need help.
 - **During the beta,** a fix for what blocks a tester ships as a 0.26.x, by the same rule as before.
@@ -41,9 +41,9 @@ The author's answer of 2026-12-30, recorded in [0163](0163-from-github-to-your-f
 ### 3. Seven trials, and each can change the plan
 They need no change to the product: they run on 0.25.0. CC-763 records them. On 2026-12-30 part of four of them was tried: 3, 5 and 6 by the program, on the synthetic test space, and 1 by hand in both apps, on paid accounts. Everything else is **open**: nothing was tried on a free account, on Windows or in a Spanish space.
 
-**Who runs what is left** (the author, 2026-12-30, who makes no new accounts for the trials):
+**Who runs what is left** (the author, 2026-12-30, who makes no new accounts):
 1. **Agents first** try the pasted text on made-up data. That shows whether a model follows it, not what the apps do.
-2. **Then one or two of the first people who start from nothing,** with accounts they already have, run what is left of trials 1, 2, 3, 4, 5 and 7 in the real apps, one of them on Windows. It is done before CC-782 and CC-783 are finished. What their accounts can't show, such as a free plan, stays open, and no text promises it.
+2. **Then one or two of the first people who start from nothing,** with accounts they already have, run what is left of trials 1, 2, 3, 4, 5 and 7 in the real apps, one of them on Windows. It is done before CC-777, CC-782 and CC-783 are finished. What their accounts can't show, such as a free plan, stays open, and no text promises it.
 
 **About the table.** The last column marks what was **tried**; the rest is what the vendors' pages suggest.
 
@@ -66,9 +66,18 @@ Three later results change the plan too:
 0118 §6 puts the author's space and brain last, after publication. This release changes what a brain accepts from Notion, so for this release only:
 
 1. **Backups,** each one restored as a proof: the brain and its history, and the Notion space.
-2. **The rehearsals, on a candidate:** the made-up brain and the test space; a copy of the author's brain pointed at a copy of their space; new accounts on Windows and on a Mac; people who start from nothing. On the copy, it goes forward, is used, goes back to 0.25.0 and goes forward again.
+2. **The rehearsals, on a candidate:** the made-up brain and the test space; a copy of the author's brain pointed at a copy of their space; and the full install, by people who start from nothing. On the copy, it goes forward, is used, goes back to 0.25.0 and goes forward again.
 3. **The author's brain and space, in three steps:** the program, then Notion, then their edits count. The last takes at least 7 days, with three catch-ups, one weekly review, ten edits in Notion, two tasks an AI takes to the end, and one undo asked for on purpose. Until that last step, the switch of [0191](0191-your-edits-in-notion-count-with-an-undo.md) §7 stays off in the author's brain.
 4. **Publication,** then the beta.
+
+**The full install, near the end** (the author, 2026-12-30). First our own automatic install checks pass on macOS and on Windows. Then the people who start from nothing do it on their own computers, at least one Mac and one Windows PC, with accounts they already have. The author makes no accounts. They use the candidate, the one exception to 0188 §15.
+
+**What this can no longer show,** and no text claims it:
+- the same run again in a clean account: a person starts from nothing once, so a fix is tried by someone else, or only by the automatic checks;
+- both apps and both languages on each system, unless those people happen to have them;
+- an install with a Standard account, with no administrator, unless one of them has it;
+- that a missing tool would be noticed, when their computer already had it;
+- the Free plan's blocks from an empty start, unless one of them has a new workspace of that kind.
 
 **It stops, and goes back one step,** when text the user typed is lost, a fact changes and isn't on the list, an undo doesn't put things back, rows are repeated, a rehearsal touches anything outside its copy, or an AI marks its own task Done, or sends or deletes without a yes.
 

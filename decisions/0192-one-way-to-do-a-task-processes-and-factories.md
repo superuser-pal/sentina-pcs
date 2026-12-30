@@ -37,6 +37,9 @@ Whether a chat app also finds a process with no link is open until trial 4 of [0
 ### 3. Every connected folder is a Factory
 - The settings **Workflow, Work type, Logging level** and **Log artifacts** stop being used on Areas and on Projects, eight in all. A Factory keeps its own.
 - **Work tied to a Project or an Area moves to a Factory** on the user's yes, one at a time. Until then it stays readable and nothing new is written under it.
+- **With the Factories module off,** connecting a folder still makes a Factory: the same question says that a yes also turns the module on. A no connects nothing, and the folder isn't tied to a Project or an Area instead. This way was settled by Claude Code, and the author is told.
+
+  Example: `Connect workshop-kit? It becomes a Factory in the Area Training, and this turns on Factories in Notion. (yes / no)`
 - The eight fields are hidden, not deleted ([0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) §5).
 
 **A routine is not a process.** One routine from your own Notion ([0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §12) reads a table of yours to answer a question. It takes no task, needs no Factory and approves nothing.
