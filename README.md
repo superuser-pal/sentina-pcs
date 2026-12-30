@@ -60,11 +60,11 @@ Then do these two steps yourself. I allow both:
 1. Download the install script for this computer, with curl (curl.exe on Windows), with --fail and --location, so that a missing file is an error and is never saved. Save it as it is, under its own name, in the computer's temporary folder and not in the folder I have open.
    For a Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
    For Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-2. Run the file you saved, to the end, only if the download ended with no error and the file starts with #!/bin/bash (Mac) or param( (Windows).
+2. Run the file you saved, to the end, only if the download ended with no error and the file's first line holds #!/bin/bash (Mac) or param( (Windows). Marks you can't read before or after it are normal.
    On a Mac: run it with /bin/bash and give it --brain followed by this folder's full path.
    On Windows: run it with Windows PowerShell (powershell, not pwsh), with -NoProfile and with -ExecutionPolicy Bypass for this run only, and give it -Brain followed by this folder's full path.
 
-If the download ended with an error, or the file starts any other way, tell me that the download failed, and run nothing.
+If the download ended with an error, or the first line doesn't hold that, as in a web page, tell me that the download failed, and run nothing.
 
 The script needs the internet and writes outside this folder, so if you work in a sandbox, ask at once to run both steps outside it, for this time only. It puts its tools in one folder of their own, adds one line so that my next chats find them, and makes my brain in this folder.
 

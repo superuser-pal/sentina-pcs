@@ -111,15 +111,24 @@ test("a missing release file is an error and leaves nothing to run, with the opt
     const code = await new Promise((done) => { execFile("curl", ["-sS", ...download.match(/--[a-z]+/g), "-o", file, `http://127.0.0.1:${server.address().port}/no-such-file.sh`], (error) => done(error?.code ?? 0)); });
     assert.notEqual(code, 0, name);
     assert.ok(!existsSync(file), name);
-    assert.ok(prompt.includes({ en: "If the download ended with an error, or the file starts any other way, tell me that the download failed, and run nothing.", es: "Si la descarga terminó con un error, o el archivo empieza de otra forma, dime que la descarga falló y no ejecutes nada." }[language]), name);
+    assert.ok(prompt.includes({ en: "If the download ended with an error, or the first line doesn't hold that, as in a web page, tell me that the download failed, and run nothing.", es: "Si la descarga terminó con un error, o la primera línea no contiene eso, como en una página web, dime que la descarga falló y no ejecutes nada." }[language]), name);
   }
 });
 
-test("the prompt runs a file only when it starts as our script does, and both scripts do (install.md §11.1)", () => {
-  assert.ok(built.macos.startsWith("#!/bin/bash\n"));
-  assert.ok(built.windows.replace("\uFEFF", "").startsWith("param("));
-  const only = { en: "only if the download ended with no error and the file starts with #!/bin/bash (Mac) or param( (Windows).", es: "solo si la descarga terminó sin errores y el archivo empieza por #!/bin/bash (Mac) o param( (Windows)." };
-  for (const { language, name, prompt } of everyPrompt) assert.ok(prompt.split("\n").some((line) => line.startsWith("2. ") && line.endsWith(only[language])), name);
+test("the prompt's check takes both scripts by their raw bytes, the Windows mark included, and refuses an error page or a web page (install.md §11.1)", () => {
+  const only = {
+    en: /only if the download ended with no error and the file's first line holds (\S+) \(Mac\) or (\S+) \(Windows\)\. Marks you can't read before or after it are normal\.$/,
+    es: /solo si la descarga terminó sin errores y la primera línea del archivo contiene (\S+) \(Mac\) o (\S+) \(Windows\)\. Es normal que antes o después haya marcas que no se leen\.$/,
+  };
+  const windows = Buffer.from(built.windows, "utf8");
+  assert.deepEqual([...windows.subarray(0, 3)], [0xef, 0xbb, 0xbf], "the script is published with its mark");
+  const firstLine = (bytes) => bytes.toString("latin1").split("\n")[0];
+  const refused = ["Not Found", "", "<!DOCTYPE html>\n<html><body>param( #!/bin/bash</body></html>", '\n\n<html lang="en">'].map((text) => Buffer.from(text));
+  for (const { language, name, prompt } of everyPrompt) {
+    const [, mac, win] = only[language].exec(prompt.split("\n").find((line) => line.startsWith("2. ")));
+    assert.ok(firstLine(Buffer.from(built.macos, "utf8")).includes(mac) && firstLine(windows).includes(win), name);
+    for (const page of refused) for (const held of [mac, win]) assert.ok(!firstLine(page).includes(held), name);
+  }
 });
 
 test("the prompt never says that the app will ask, and each no is one line with what goes on without it (install.md §11.2, §11.4)", () => {
