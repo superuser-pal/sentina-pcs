@@ -702,6 +702,27 @@ test("a copy of a synced block that gives nothing is read from its original, wha
   assert.equal((await it.save()).code, 0, "an original with nothing in it");
 });
 
+test("a copy of a synced block whose list stops partway keeps what came and is named, though its original can be read", async (context) => {
+  const made = space();
+  const original = made.notion.block(made.home.id, { type: "synced_block", synced_from: null, children: [paragraph("First of the menu"), paragraph("Last of the menu")] });
+  const copy = made.notion.block(made.inside.id, { type: "synced_block", synced_from: { type: "block_id", block_id: original.id } });
+  const it = await setUp(context, made);
+  const [first] = made.notion.childrenOf(original.id);
+  for (const [status, why] of [[500, "notion_error"], [400, "refused"], [404, "original_not_shared"]]) {
+    it.served.change = (call) => {
+      if (!call.path.startsWith(`/blocks/${bare(copy.id)}/children`)) return null;
+      return call.path.includes("start_cursor") ? { status, body: { code: "stopped" } } : { status: 200, body: { object: "list", results: [first], has_more: true, next_cursor: "second" } };
+    };
+    const { code, file: saved } = await it.save();
+    assert.equal(code, 1, `${status}`);
+    assert.equal(saved.complete, false, `${status}`);
+    assert.deepEqual(saved.unread.map((each) => [each.what, each.id, each.title, each.inside, each.why]), [["blocks", bare(copy.id), "A page in a row", bare(made.inside.id), why]], `${status}`);
+    const kept = JSON.stringify(pageOf(saved, made.inside.id).blocks);
+    assert.match(kept, /First of the menu/, `${status}`);
+    assert.doesNotMatch(kept, /Last of the menu/, `${status}`);
+  }
+});
+
 test("which template is a data source's default is saved and compared, and a list that doesn't say isn't whole", async (context) => {
   const it = await setUp(context);
   const none = await it.save();
