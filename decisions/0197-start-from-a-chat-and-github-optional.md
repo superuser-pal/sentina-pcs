@@ -1,6 +1,6 @@
 # 0197 — Start from a chat, install with no command, and GitHub is optional
 
-**Status:** Proposed
+**Status:** Accepted (by the author on 2026-12-30: "yes to all eight decisions", 0190 to 0197)
 **Date:** 2026-12-30
 **Release:** 0.26.0
 **Amends:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §2 and §5 (a chat can fill Notion before anything is installed), §3 (no prompt with commands to paste) and §6 (the private copy is offered, not required); [0086](0086-the-brain-works-on-main-and-early-access-requires-gh.md) §3 (a GitHub account and `gh` signed in are no longer needed); [0078](0078-onboarding-and-early-access-in-0-14-0.md) §1 and §2 (when the template is copied, and setup's first step); [0188](0188-the-scope-review-of-0-25-0.md) §13 (what waits when the private copy can't be checked); [0084](0084-the-notion-template-is-the-authors-emptied-space-with-example-rows.md) (each version has its own template link)

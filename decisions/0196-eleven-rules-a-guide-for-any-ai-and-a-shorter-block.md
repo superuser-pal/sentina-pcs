@@ -1,6 +1,6 @@
 # 0196 — Eleven rules, a guide for any AI, and a shorter rules block
 
-**Status:** Proposed
+**Status:** Accepted (by the author on 2026-12-30: "yes to all eight decisions", 0190 to 0197)
 **Date:** 2026-12-30
 **Release:** 0.26.0
 **Amends:** [0139](0139-a-wrap-up-offered-once-and-a-word-budget-before-the-rules-block-is-split.md) §3 and [0175](0175-the-rules-block-cap-is-2-850-words-until-the-split-trial.md) (the block and its cap of 2,850 words); [0133](0133-where-things-go-in-notion-and-tasks-for-the-brain-in-0-20-0.md) §8 (its length); [0189](0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §8 (this comes before 1.0.0); [0003](0003-proposal-review-flow.md) and [0096](0096-one-place-to-decide.md) §3 (what goes in directly, and what is shown first); [0188](0188-the-scope-review-of-0-25-0.md) §4 (the page for other AIs) and §13 (the text to paste in a chat now sends the app to the guide); trust rules 9 and 10 of the block

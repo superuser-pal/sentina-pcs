@@ -1,6 +1,6 @@
 # 0190 — 0.26.0: work in Notion with any AI, and the beta opens after it
 
-**Status:** Proposed
+**Status:** Accepted (by the author on 2026-12-30: "yes to all eight decisions", 0190 to 0197)
 **Date:** 2026-12-30
 **Release:** 0.26.0
 **Amends:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §12 (one routine from your own Notion comes in this release) and §13 (what the release before the beta holds; its line of 2026-12-30 already says that there is no 0.25.1); [0188](0188-the-scope-review-of-0-25-0.md) §4 (your edits in Notion and the page for other AIs come before 1.0.0) and §12 (one routine from your own Notion, CC-614, comes in this release); [0189](0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §8 (the constitution and the smaller block come before 1.0.0); [0118](0118-one-release-per-planned-set-the-reference-brain-and-one-end-to-end-run.md) §1 and §6, for this release only (§4 and §5 below); [0145](0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) §2 (what comes before 1.0.0)
@@ -38,8 +38,14 @@ The author's answer of 2026-12-30, recorded in [0163](0163-from-github-to-your-f
 - **During the beta,** a fix for what blocks a tester ships as a 0.26.x, by the same rule as before.
 - **1.0.0** follows the beta's first fixes, with no new feature.
 
-### 3. Seven trials come first, and each can change the plan
-They need no change to the product. CC-763 runs them and records them. On 2026-12-30 part of four of them was tried: 3, 5 and 6 by the program, on the synthetic test space, and 1 by hand in both apps, on paid accounts. Everything else is **open**: nothing was tried on a free account, on Windows or in a Spanish space. The last column marks what was **tried**; the rest is what the vendors' pages suggest.
+### 3. Seven trials, and each can change the plan
+They need no change to the product: they run on 0.25.0. CC-763 records them. On 2026-12-30 part of four of them was tried: 3, 5 and 6 by the program, on the synthetic test space, and 1 by hand in both apps, on paid accounts. Everything else is **open**: nothing was tried on a free account, on Windows or in a Spanish space.
+
+**Who runs what is left** (the author, 2026-12-30, who makes no new accounts for the trials):
+1. **Agents first** try the pasted text on made-up data. That shows whether a model follows it, not what the apps do.
+2. **Then one or two of the first people who start from nothing,** with accounts they already have, run what is left of trials 1, 2, 3, 4, 5 and 7 in the real apps, one of them on Windows. It is done before CC-782 and CC-783 are finished. What their accounts can't show, such as a free plan, stays open, and no text promises it.
+
+**About the table.** The last column marks what was **tried**; the rest is what the vendors' pages suggest.
 
 | # | Trial | If it fails | What is known |
 |---|---|---|---|
@@ -49,7 +55,7 @@ They need no change to the product. CC-763 runs them and records them. On 2026-1
 | 4 | Both apps find a page in Notion's Skills and follow it | 14 skills stay, not 12 ([0195](0195-twelve-skills-in-one-repository.md) §1). A task links to its process whatever this shows ([0192](0192-one-way-to-do-a-task-processes-and-factories.md) §2) | By name, probably. By itself, not dependable |
 | 5 | Notion's connection says who changed a page, and whether it was an AI | Edits are treated as [0191](0191-your-edits-in-notion-count-with-an-undo.md) §1 says, with no difference between you and your AI | **Tried, with the brain's own token:** it gives only the last editor's id, and a write by the brain hides who edited before. **Open:** by Notion's page, its app connection can list who changed what |
 | 6 | The program can add the status To review | One step by hand in the migration, where it fails ([0192](0192-one-way-to-do-a-task-processes-and-factories.md) §1) | **Tried: yes,** when it sends the status's group. The old options, the default and the rows didn't change. **Still to prove on the candidate:** the real Tasks table, which comes from the template, and a Spanish space |
-| 7 | 0.25.0 installs in the ChatGPT app on Windows in a new account, then saves and backs up | The beta starts with Claude only | – |
+| 7 | 0.25.0 installs in the ChatGPT app on Windows in the account of someone who never had the product, then saves and backs up | The beta starts with Claude only | – |
 
 Three later results change the plan too:
 - **A merged skill is picked less often than before:** that merge waits ([0195](0195-twelve-skills-in-one-repository.md) §3).
@@ -101,5 +107,5 @@ The trials of §3 that haven't run, and what is still to prove in the others. Th
 - **During the beta:** detailed pages of rules.
 
 ## Evidence
-- The author's answers of 2026-12-30, on the scope and on the order of the release.
+- The author's answers of 2026-12-30, on the scope and on the order of the release, and their yes to the eight decisions after a summary of each. It named three effects: an edit by a connected AI counts as theirs ([0191](0191-your-edits-in-notion-count-with-an-undo.md) §1), a merged pull request leaves its task in To review ([0192](0192-one-way-to-do-a-task-processes-and-factories.md) §1), and a brain on 0.24.0 goes through 0.25.0 ([0194](0194-what-leaves-in-0-26-0.md) §4).
 - Read at 0.25.0: `docs/releasing.md`, `docs/roadmap.md`, the rows of `build/TASKS.md`.

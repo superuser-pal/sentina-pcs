@@ -1,6 +1,6 @@
 # 0192 — One way to do a task, processes you approve, and every connected folder a Factory
 
-**Status:** Proposed
+**Status:** Accepted (by the author on 2026-12-30: "yes to all eight decisions", 0190 to 0197)
 **Date:** 2026-12-30
 **Release:** 0.26.0
 **Amends:** [0133](0133-where-things-go-in-notion-and-tasks-for-the-brain-in-0-20-0.md) §7 (tasks for the brain: any connected AI, and To review before Done); [0059](0059-shared-skills-and-connected-workflows.md) (what closes a task; the destinations; the settings on a Project or an Area); [0113](0113-factories-and-domain-homes-in-0-18-0-the-fourteen-features-in-0-19-0-espanol-in-0-20-0.md) §3 and §4 (the statuses an agent sets; a Factory is the only destination); [0085](0085-the-template-keeps-a-system-callout-and-a-skills-database.md) §2 (the brain reads the processes in Skills, which it never did); [0018](0018-notion-tasks-mapping.md) (a tasks database of the user's own is offered the new status and fields)

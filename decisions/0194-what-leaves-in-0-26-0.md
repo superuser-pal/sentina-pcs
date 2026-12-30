@@ -1,6 +1,6 @@
 # 0194 — Notion AI, context packs, the Claude Desktop extension and old versions leave
 
-**Status:** Proposed
+**Status:** Accepted (by the author on 2026-12-30: "yes to all eight decisions", 0190 to 0197)
 **Date:** 2026-12-30
 **Release:** 0.26.0
 **Amends:** [0035](0035-notion-ai-prompts-read-only.md), [0054](0054-brain-assistant-buttons.md), [0058](0058-acceptance-is-current-as-of-the-click-minute.md), [0101](0101-where-notion-ai-and-the-brain-each-write.md) §3, §7 and §8, [0103](0103-first-things-first-and-upgrades-with-unrelated-work.md) §1, [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §10 and [0188](0188-the-scope-review-of-0-25-0.md) §16 (Notion AI); [0043](0043-see-what-the-brain-took-in.md) and [0045](0045-review-in-one-row-fix-before-ingest.md) (Refresh asked and What to fix no longer have a button; the living reports themselves stay); [0123](0123-the-access-layer-and-connected-sources-join-0-20-0.md) §4 and [0142](0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §5.1 (context packs); [0140](0140-rules-for-the-local-server-s-tools-numbers-and-dates-checked-and-readers-of-source-text-without-tools.md) §1 and [0152](0152-the-local-server-s-contract-three-marks-names-pass-captures-wait-and-the-version-range.md) (the local server and its extension); [0166](0166-save-this-chat-a-short-handoff-you-approve-once.md) (Save this chat was to use the server); [0109](0109-meetings-use-the-inbox-s-status-names.md) (Meetings' old status names are no longer read)

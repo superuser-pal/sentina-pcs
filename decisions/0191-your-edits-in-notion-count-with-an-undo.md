@@ -1,6 +1,6 @@
 # 0191 — Your edits in Notion count, with an undo, and a brief is never emptied
 
-**Status:** Proposed
+**Status:** Accepted (by the author on 2026-12-30: "yes to all eight decisions", 0190 to 0197)
 **Date:** 2026-12-30
 **Release:** 0.26.0
 **Amends:** [0101](0101-where-notion-ai-and-the-brain-each-write.md) §4 (an edit is taken in and shown, where it was asked about first); [0023](0023-notion-edits-as-user-corrections.md) and [0027](0027-what-notion-corrections-can-change.md) (when an edit applies; a key fact added or deleted is noticed); [0062](0062-changes-reach-the-brain-only-when-you-say-so.md) (a deleted key fact is noticed, and the accepted gap when a page is written gets smaller); [0145](0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) §4 (changed wording there follows this decision); "No unrestricted two-way sync" in [AGENTS.md](../AGENTS.md)

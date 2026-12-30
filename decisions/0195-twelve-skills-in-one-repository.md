@@ -1,6 +1,6 @@
 # 0195 — Twelve skills, in one repository
 
-**Status:** Proposed
+**Status:** Accepted (by the author on 2026-12-30: "yes to all eight decisions", 0190 to 0197)
 **Date:** 2026-12-30
 **Release:** 0.26.0
 **Amends:** [0059](0059-shared-skills-and-connected-workflows.md) (a repository of skills beside this one); [0072](0072-ultimate-assistant.md) §1 (the skill Ultimate Assistant); [0095](0095-the-skills-repo-has-its-own-readme.md) (the skills repository's own pages); [0168](0168-where-the-product-s-skills-live.md) §4 (the public copy each release sends there); [0188](0188-the-scope-review-of-0-25-0.md) §8 (three of its four skills become pages, and one becomes a line)

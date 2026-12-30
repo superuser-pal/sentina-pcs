@@ -1,6 +1,6 @@
 # 0193 — A shorter Notion, and a place for everything
 
-**Status:** Proposed
+**Status:** Accepted (by the author on 2026-12-30: "yes to all eight decisions", 0190 to 0197; Home's layout, §4, isn't settled and waits for U-69)
 **Date:** 2026-12-30
 **Release:** 0.26.0
 **Amends:** [0136](0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §1 (the Sort page leaves), §2 (what Home links to; its layout is not settled here) and §5 (the pages' tabs); [0120](0120-every-open-row-has-an-area-and-domain-homes-in-the-author-s-layout.md) §1 (a Project is a place too, since it gives the Area), §2 and §7 (no list of rows with no place), §3 (what the Alert asks) and §4 (when the question is asked); [0110](0110-the-weekly-row-scheduling-on-mac-and-windows-and-0-16-x-folded-into-0-17-0.md) (the weekly row's line on rows with no place leaves); [0188](0188-the-scope-review-of-0-25-0.md) §2 (the menu's rows)
