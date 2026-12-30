@@ -25,7 +25,7 @@ export const TOOLS = {
   "API-update-a-block": { method: "PATCH", path: (a) => `/blocks/${a.block_id}`, params: ["block_id"], props: id("block_id", "block"), description: "Update a block" },
   "API-delete-a-block": { method: "DELETE", path: (a) => `/blocks/${a.block_id}`, params: ["block_id"], props: id("block_id", "block"), description: "Delete a block" },
   "API-get-block-children": { method: "GET", path: (a) => `/blocks/${a.block_id}/children${query(a, ["page_size", "start_cursor"])}`, params: ["block_id", "page_size", "start_cursor"], props: { ...id("block_id", "block or page"), start_cursor: { type: "string" }, page_size: { type: "integer" } }, description: "Retrieve a block's children" },
-  "API-patch-block-children": { method: "PATCH", path: (a) => `/blocks/${a.block_id}/children`, params: ["block_id"], props: { ...id("block_id", "block or page"), children: { type: "array" } }, description: "Append children to a block" },
+  "API-patch-block-children": { method: "PATCH", path: (a) => `/blocks/${a.block_id}/children`, params: ["block_id"], props: { ...id("block_id", "block or page"), children: { type: "array" }, after: { type: "string", description: "the id of the child block to append after" } }, description: "Append children to a block" },
   "API-post-search": { search: true, props: { query: { type: "string" }, filter: OBJECT }, description: "Search by title, inside the test space only (pages and databases found from its root)" },
 };
 

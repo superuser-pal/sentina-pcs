@@ -316,6 +316,16 @@ export function publishedContentHash(note: Note, workspace: Workspace): string |
   return renderedContent(local.strip(note), leaving(workspace, statesOf(workspace)).workspace).hash;
 }
 
+export interface BriefToWrite { database: string; page: string; sections: Record<string, string>; hash: string }
+
+export function briefToWrite(workspace: Workspace, note: Note): BriefToWrite | null {
+  const { workspace: shared, local } = outbound(workspace);
+  const page = note.attributes.notion;
+  if (local.has(note.id) || typeof page !== "string" || (note.type !== "area" && note.type !== "project")) return null;
+  const { sections, hash: content } = renderedContent(publishable(shared, note), shared);
+  return sections === null || content === undefined ? null : { database: DATABASE_FOR_TYPE[note.type]!, page, sections, hash: content };
+}
+
 function leaving(workspace: Workspace, state: PublishState): Outbound {
   const all = workspace.notes;
   const local = localNotes(all);
