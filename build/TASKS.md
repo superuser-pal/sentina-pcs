@@ -319,7 +319,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] For each no, the rows it changes are corrected in the same PR, as [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3 says.
 - [ ] No account name, address or page id is in the file, and nothing of the people's own: no name and no text of theirs. The leak and PR format checks pass.
 
-### CC-764 · A brief you wrote is read before the brain writes it · `in progress`
+### CC-764 · A brief you wrote is read before the brain writes it · `done` (#949)
 **Release:** 0.26.0
 **Changelog:** What you write in a brief stays: the brain reads the page first, never replaces it with an empty one, and changes only the lines that changed.
 **Live-only:** `r-brief-kept` passes in Claude Code and in Codex on the test space: the edits `brain sync brief` gives are made through the agent's own connection (a block added after another, one updated, one deleted), and the typed lines keep their blocks.
