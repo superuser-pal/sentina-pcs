@@ -9,7 +9,7 @@ import { WORLD_DIR } from "../eval/memory-0.12/native/lib/world.mjs";
 import { foldersFor, neutralFolder } from "../eval/e2e/lib/neutral-folders.mjs";
 import { countRun, wholeNotesOpened, whereTheMaybeWent } from "../eval/rules-baseline-0.25/count.mjs";
 import { briefsOf, briefsRead } from "../eval/skills-0.26/briefs.mjs";
-import { agentCommand, askAll, parseArgs, PHRASES, phrasesOf, placePhrasesOf, render, renderPlaces, skillsOpened } from "../eval/skills-0.26/run.mjs";
+import { agentCommand, askAll, joined, leftBy, parseArgs, PHRASES, phrasesOf, placePhrasesOf, render, renderPlaces, skillsOpened } from "../eval/skills-0.26/run.mjs";
 import { madeUpServers } from "../eval/skills-0.26/tools.mjs";
 
 const SKILLS_OF_0_25_0 = ["brain-apply", "brain-catch-up", "brain-connect-notion", "brain-grilling", "brain-howto", "brain-ingest", "brain-notion-change", "brain-query", "brain-reflect", "brain-repos",
@@ -172,6 +172,19 @@ test("the folder an agent is shown names neither the phrase nor its skill, and e
   const folders = ids.map(neutralFolder);
   assert.equal(new Set(folders).size, ids.length);
   for (const folder of folders) assert.match(folder, /^s-[0-9a-f]{8}$/);
+});
+
+test("a later part asks only what wasn't run, and never replaces a first result, right or wrong", () => {
+  const part = (started, results, agents) => ({ identity: { package: { hash: "h" }, phrases_sha256: "p", anchor: "d", runs: 1, started, minutes: 1, agents }, results });
+  const one = (agent, id, more) => ({ agent, id, run: 1, ...more });
+  const earlier = part("first", [one("codex", "a", { ended: "skill", right: false }), one("codex", "b", { ended: "not run" }), one("codex", "c", { ended: "timeout", right: false }), one("claude", "b", { ended: "skill", right: true })], { claude: { version: "1", models: ["x"] }, codex: { version: "2", models: ["y"] } });
+  const wanted = leftBy(earlier);
+  assert.deepEqual(earlier.results.map((session) => wanted(session)), [false, true, false, false]);
+  const later = part("second", [one("codex", "a", { ended: "skill", right: true }), one("codex", "b", { ended: "skill", right: true })], { codex: { version: "2", models: ["y"] } });
+  const { identity, results } = joined(earlier, later);
+  assert.deepEqual(results.map(({ right, part: of }) => [right, of]), [[false, 1], [true, 2], [false, 1], [true, 1]]);
+  assert.deepEqual(identity.parts.map(({ started, agents, sessions }) => [started, Object.keys(agents), sessions]), [["first", ["claude", "codex"], 3], ["second", ["codex"], 2]]);
+  assert.throws(() => joined(earlier, { ...later, identity: { ...later.identity, package: { hash: "other" } } }), /same package/);
 });
 
 test("a folder kept out is refused to both agents, and Codex gets no app connector of its account", () => {

@@ -26,11 +26,14 @@ node eval/skills-0.26/run.mjs --package 0.25.0 --out <new folder> --claude-confi
 | `--runs <n>` | asks each phrase n times (default 1) |
 | `--groups <skills,places>` | only one group (default both) |
 | `--skills <name,…>`, `--agents <name,…>` | only those skills' phrases, without the places, or one agent |
+| `--after <earlier run>` | asks only the sessions that run has as `not run`, and joins both. Same package, list, `--runs` and `--anchor`, or it refuses |
 | `--keep-out <folder,…>` | folders no session can read, such as your own brain: the sandbox refuses them |
 | `--jobs <n>` | sessions at once for each agent (default 2) |
 | `--timeout <s>` | the longest session (default 180; a phrase that names a place gets at least 300) |
 
 It writes `results.json` and `results.md`, which name the package, each agent's version and its model. It exits 1 when a session could not run, as at a usage limit: those are left out of the counts, never counted as wrong.
+
+**A run in two parts** (a rule set on 2026-12-30, before the second part of the first run was made). A session that ended in a skill, a reply or a timeout keeps that first result, right or wrong, and is never asked again. Only one that is `not run` takes its result from the later part. The results name each part, its agents and when it started.
 
 ## What is measured
 

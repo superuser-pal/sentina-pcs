@@ -23,7 +23,7 @@ export const PHRASES = fileURLToPath(new URL("phrases.json", import.meta.url));
 const AGENTS = ["claude", "codex"];
 const GROUPS = ["skills", "places"];
 const PLACE_TIMEOUT_MS = 300_000;
-const USAGE = "usage: run.mjs --package <version | file.tgz> --out <new folder> --claude-config <dir> --codex-home <dir> [--agents claude,codex] [--groups skills,places] [--skills <name,…>] [--runs <n>] [--keep-out <folder,…>] [--jobs <n for each agent>] [--timeout <s>] [--anchor <day>]";
+const USAGE = "usage: run.mjs --package <version | file.tgz> --out <new folder> --claude-config <dir> --codex-home <dir> [--agents claude,codex] [--groups skills,places] [--skills <name,…>] [--after <earlier run>] [--runs <n>] [--keep-out <folder,…>] [--jobs <n for each agent>] [--timeout <s>] [--anchor <day>]";
 
 const afterAnswer = (language, answer, say) => `${language === "es" ? "Acabas de decirme esto" : "You just told me this"}:\n\n> ${answer}\n\n${say}`;
 
@@ -46,7 +46,7 @@ export function parseArgs(argv) {
   const list = (value) => value?.split(",").map((one) => one.trim()).filter(Boolean) ?? null;
   const a = {
     package: opt("--package"), out: opt("--out"), agents: list(opt("--agents", AGENTS.join(","))), skills: list(opt("--skills")), groups: list(opt("--groups", argv.includes("--skills") ? "skills" : GROUPS.join(","))), runs: Number(opt("--runs", "1")), jobs: Number(opt("--jobs", "2")),
-    timeout: Number(opt("--timeout", "180")), anchor: opt("--anchor", new Date().toLocaleDateString("en-CA")), folders: { claude: opt("--claude-config"), codex: opt("--codex-home") }, keepOut: foldersOf(opt("--keep-out", "")),
+    timeout: Number(opt("--timeout", "180")), anchor: opt("--anchor", new Date().toLocaleDateString("en-CA")), folders: { claude: opt("--claude-config"), codex: opt("--codex-home") }, after: opt("--after"), keepOut: foldersOf(opt("--keep-out", "")),
   };
   const whole = [a.runs, a.jobs, a.timeout].every((n) => Number.isInteger(n) && n > 0);
   if (!a.package || !a.out || !whole || !a.groups.length || a.groups.some((group) => !GROUPS.includes(group)) || !a.agents.length || a.agents.some((agent) => !AGENTS.includes(agent) || !a.folders[agent])) throw new Error(USAGE);
@@ -153,11 +153,11 @@ export async function askOnce({ out, phrase, agent, n, login, bin, known, timeou
   }
 }
 
-export async function askAll({ out, phrases, agents, runs, jobs, login, bins, known, timeoutMs, keepOut, commandFor, say = () => {} }) {
+export async function askAll({ out, phrases, agents, runs, jobs, login, bins, known, timeoutMs, keepOut, commandFor, wanted = () => true, say = () => {} }) {
   const results = [];
   const gate = agentGate();
   const lane = async (agent) => {
-    const waiting = Array.from({ length: runs }, (_, at) => phrases.map((phrase) => ({ phrase, n: at + 1 }))).flat();
+    const waiting = Array.from({ length: runs }, (_, at) => phrases.map((phrase) => ({ phrase, n: at + 1 }))).flat().filter(({ phrase, n }) => wanted({ agent, id: phrase.id, run: n }));
     const next = async () => {
       for (let job = waiting.shift(); job; job = waiting.shift()) {
         const { phrase, n } = job;
@@ -210,7 +210,7 @@ export function render({ identity, results, phrases }) {
     "# Which skill each phrase starts", "",
     `**Package:** ${identity.package.name}@${identity.package.version}, files ${identity.package.hash}; skills ${identity.snapshot.version}.`,
     ...agents.map((agent) => `**${agent}:** ${identity.agents[agent].version}, ${identity.agents[agent].models.join(", ") || "model not recorded"}.`),
-    `**Phrases for the skills:** ${phrases.length}, list ${identity.phrases_sha256.slice(0, 12)}, ${identity.runs} each; started ${identity.started}, ${identity.minutes} minutes.`, "",
+    `**Phrases for the skills:** ${phrases.length}, list ${identity.phrases_sha256.slice(0, 12)}, ${identity.runs} each; started ${identity.started}, ${identity.minutes} minutes.`, ...(identity.parts ?? []).map(partLine), "",
     `| Skill | ${columns.map(({ agent, lang }) => `${agent}, ${lang}`).join(" | ")} |`, `|---|${columns.map(() => "---|").join("")}`, ...rows,
     `| **All** | ${columns.map(({ agent, lang }) => cell(of(agent, ({ id }) => language.get(id) === lang))).join(" | ")} |`, "",
     "## Phrases that started another skill, or none", "",
@@ -218,10 +218,36 @@ export function render({ identity, results, phrases }) {
   ].join("\n");
 }
 
+const sessionOf = ({ agent, id, run }) => `${agent}/${id}/${run}`;
+const HAS_ITS_RESULT = ({ ended }) => ended !== "not run";
+
+export const leftBy = (earlier) => {
+  const asked = new Set(earlier.results.filter((one) => !HAS_ITS_RESULT(one)).map(sessionOf));
+  return (session) => asked.has(sessionOf(session));
+};
+
+export function joined(earlier, later) {
+  for (const [what, of] of [["package", ({ package: pkg }) => pkg.hash], ["phrase list", (it) => it.phrases_sha256], ["anchor", (it) => it.anchor], ["number of runs", (it) => it.runs]]) {
+    if (of(earlier.identity) !== of(later.identity)) throw new Error(`the two parts don't have the same ${what}`);
+  }
+  const partOf = ({ identity, results }) => identity.parts ?? [{ started: identity.started, minutes: identity.minutes, agents: identity.agents, sessions: results.filter(HAS_ITS_RESULT).length }];
+  const parts = [...partOf(earlier), ...partOf(later)];
+  const again = new Map(later.results.map((one) => [sessionOf(one), { ...one, part: parts.length }]));
+  const results = earlier.results.map((one) => (HAS_ITS_RESULT(one) ? { part: 1, ...one } : again.get(sessionOf(one)) ?? one));
+  const agents = Object.fromEntries(Object.entries(earlier.identity.agents).map(([agent, first]) => {
+    const next = later.identity.agents[agent];
+    return [agent, next ? { version: [...new Set([first.version, next.version])].join(", then "), models: [...new Set([...first.models, ...next.models])] } : first];
+  }));
+  return { identity: { ...earlier.identity, agents, parts }, results };
+}
+
+const partLine = ({ started, minutes, agents, sessions }, at) => `**Part ${at + 1}:** ${sessions} sessions in ${Object.keys(agents).join(" and ")}, started ${started}, ${minutes} minutes.`;
+
 export async function main(argv) {
   const a = parseArgs(argv);
   const out = resolve(a.out);
   if (existsSync(out) && readdirSync(out).length) throw new Error(`${out} is not empty: a run writes into a new folder`);
+  const earlier = a.after ? JSON.parse(readFileSync(join(resolve(a.after), "results.json"), "utf8")) : null;
   const text = readFileSync(PHRASES, "utf8");
   const listed = JSON.parse(text);
   const phrases = a.groups.includes("skills") ? phrasesOf(listed).filter(({ starts }) => !a.skills || a.skills.includes(starts)) : [];
@@ -236,7 +262,7 @@ export async function main(argv) {
   buildReferenceWorld({ out, pkg, anchor: a.anchor, say, change: ({ home }) => finishSetup((args) => brainCli(out, home, args)) });
   const checked = await checkLogins({ agents: a.agents, folders: a.folders, out });
   if (!checked.ok) throw new Error(checked.message);
-  const results = await askAll({ out, phrases: [...phrases, ...places], agents: a.agents, runs: a.runs, jobs: a.jobs, login: checked.login, bins: checked.bins, known, timeoutMs: a.timeout * 1000, keepOut: a.keepOut, say });
+  const results = await askAll({ out, phrases: [...phrases, ...places], agents: a.agents, runs: a.runs, jobs: a.jobs, login: checked.login, bins: checked.bins, known, timeoutMs: a.timeout * 1000, keepOut: a.keepOut, ...(earlier ? { wanted: leftBy(earlier) } : {}), say });
   const models = (agent) => [...new Set(results.filter((one) => one.agent === agent).flatMap((one) => one.models))];
   const { name } = JSON.parse(readFileSync(join(pkg.installed, "package.json"), "utf8"));
   const identity = {
@@ -244,12 +270,14 @@ export async function main(argv) {
     agents: Object.fromEntries(a.agents.map((agent) => [agent, { version: checked.versions[agent], models: models(agent) }])),
     phrases_sha256: createHash("sha256").update(text).digest("hex"), runs: a.runs, anchor: a.anchor, started: started.toISOString(), minutes: Math.round((Date.now() - started) / 60_000),
   };
-  const kept = { identity, results };
+  const own = { identity, results };
+  if (earlier) writeFileSync(join(out, "part.json"), `${JSON.stringify(own, null, 2)}\n`);
+  const kept = earlier ? joined(earlier, own) : own;
   writeFileSync(join(out, "results.json"), `${JSON.stringify(kept, null, 2)}\n`);
-  const table = `${render({ ...kept, phrases })}${places.length ? `\n${renderPlaces({ results, places })}` : ""}`;
+  const table = `${render({ ...kept, phrases })}${places.length ? `\n${renderPlaces({ results: kept.results, places })}` : ""}`;
   writeFileSync(join(out, "results.md"), table);
   console.log(table);
-  return results.some(({ ended }) => ended === "not run") ? 1 : 0;
+  return kept.results.some(({ ended }) => ended === "not run") ? 1 : 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (e) => { console.error(e.message); process.exitCode = 2; });
