@@ -141,8 +141,8 @@
         },
         {
           "path": "references/modules.md",
-          "sha256": "f8607158df781041459d46d8af1b614d1bcd4ff61eb7860436bd156559995d16",
-          "bytes": 7996
+          "sha256": "1ec69f078dd7b684a7fd4ebe9469a73b922ef3ecf2f442ea2f2c30080271c9f7",
+          "bytes": 8230
         },
         {
           "path": "references/spanish-space.md",
@@ -423,8 +423,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "e40d9b096fae850aa3a33f8ca0bf369d2a19238e1d2729c8f83c709af1e37d8a",
-          "bytes": 15743
+          "sha256": "929cf43a767fcecba4d2fecfb60de9bd65a007485262184c13d706f198495d4f",
+          "bytes": 15754
         },
         {
           "path": "references/kit.md",
@@ -675,8 +675,8 @@
         },
         {
           "path": "references/factory.md",
-          "sha256": "b6c2b5e998d410961fa0bbba7d05834e6deaab909089536697349937081a1d15",
-          "bytes": 12992
+          "sha256": "dd820874c6990dbe7c3949548a1ecb8f00273c3230a5c2525c404e0579a776a0",
+          "bytes": 13003
         },
         {
           "path": "references/notion.md",
@@ -762,8 +762,8 @@
         },
         {
           "path": "references/tasks-for-the-brain.md",
-          "sha256": "c5bb92d9dede3592271efaff1c5f01cb1303c75de2038d4426bcb1a13e36b4b1",
-          "bytes": 6025
+          "sha256": "37ef28d32223764d61c7b3872225b8af28ac08278a2409677708f04c4a470272",
+          "bytes": 6196
         },
         {
           "path": "references/where-things-go.md",

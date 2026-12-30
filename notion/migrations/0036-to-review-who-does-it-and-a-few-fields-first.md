@@ -50,9 +50,9 @@ Who does each step:
 
 ### A2 · Tasks · Status gains To review (agent; or by hand)
 
-1. **Already done?** Status has an option **To review**, in the group that holds Doing. Then add nothing. It is there in another group: change nothing, and give the step by hand, below.
-2. **Status isn't a status property, or has no Doing** (you renamed or removed it): change nothing, report it and ask which option means work in progress. The rest of this step uses that one.
-3. **Missing:** read Status again just before the write. Send a data source update on Tasks with **every** option it has, each with its id, name, colour and group, in its order, and To review right after Doing. **An option left out of the list is deleted,** and its tasks lose their status, so never send To review alone, nor a list you didn't read in this step. The group's name is the one the database gives for Doing's group, never one you type: `In progress` in a space made in English, and possibly another in yours.
+1. **Already done?** Status has an option **To review** (**Por revisar**, or either name in other capitals), in the group that holds Doing. Then add nothing, whoever added it. It is there in another group: change nothing, and give the step by hand, below.
+2. **Status isn't a status property:** change nothing, report it and stop here, since this write would replace its type. **It has no Doing** (you renamed or removed it): change nothing, report it and ask which option means work in progress. The rest of this step uses that one.
+3. **Missing:** read Status again just before the write, and start at 1 if it changed. Send a data source update on Tasks with **every** option it has, each with its id, name, colour and group, in its order, and To review right after Doing. **An option left out of the list is deleted,** and its tasks lose their status, so never send To review alone, nor a list you didn't read in this step. The group's name is the one the database gives for Doing's group, never one you type: `In progress` in a space made in English, and possibly another in yours.
    ```json
    { "Status": { "status": { "options": [
      { "id": "<its id>", "name": "To Do", "color": "<its colour>", "group": "<its group>" },
@@ -70,7 +70,7 @@ Who does each step:
 
 **What is known:** a write like this put To review in In progress on the test space on 2026-12-30, with every id, the default and every row kept. It hasn't been tried on a Tasks table made from the published template, nor in Spanish ([spec/capture-and-review.md](../../spec/capture-and-review.md) §9.4, T8).
 
-**Undo:** the agent sends every option but To review, each with its id and group. While a task is in To review it doesn't undo: it names those tasks and asks, since removing the option clears their status.
+**Undo:** only where this step added To review (its record says so); one you had stays. The agent reads Status again just before the write and sends every option it has then but To review, each with its id, name, colour and group. While a task is in To review it doesn't undo: it names those tasks and asks, since removing the option clears their status.
 
 **Read back:** To review is in the same group as Doing; every option A1 kept is there with its id, name, colour and group; the default is To Do (the one A1 kept); and the count of tasks per Status is A1's, with none in To review.
 
@@ -81,8 +81,10 @@ Who does each step:
 On the Tasks page, the tab **Today**, the view **What's due today?** (**Hoy**, **¿Qué hay para hoy?**): filter → **Edit advanced filter** → put the two conditions it has in one group, and add a second group beside it, joined with **Or**: **Status is To review**. Or with Notion AI, on the Tasks page:
 
 ```text
-In the view "What's due today?" on this page, change only its filter. It has two conditions now: Status is To Do or Doing, and Due is on or before today. Keep both together in one group, and add beside that group, joined with Or: Status is To review. Don't change the sort, the properties shown or any other view.
+In the view "What's due today?" on this page, change only its filter. It has two conditions now: Status is To Do or Doing, and Due is on or before today. If it has any other, change nothing and tell me. Keep both together in one group, and add beside that group, joined with Or: Status is To review. Don't change the sort, the properties shown or any other view.
 ```
+
+**An agent that writes views** reads the filter just before, and sends it back whole with the Or added: a filter it sends replaces the one there. The same in A4.
 
 **You changed that filter yourself:** keep yours, and add only the Or with Status is To review. **You deleted the view:** skip this step, and the agent tells you that a task to review shows only in the views of every open task.
 
@@ -110,10 +112,10 @@ The tab **Tasks** of an area and a project page has the views Open, Waiting On a
 
 Only after A2 to A4. **Already done?** No connected folder's `status_map` has `review` on Doing. Then change nothing.
 
-1. Each folder of `_workflows/` in the brain is a workflow (`wf-…`). For each connected or paused one whose `status_map.review` is the same option as its `in_progress`, on the default Tasks database, read it (`brain workflow show <wf>`), and send its whole `status_map` with `review` as To review: `brain workflow set <wf> --rev <its rev> --input -` ([spec/connected-workflows.md](../../spec/connected-workflows.md) §12).
+1. Each folder of `_workflows/` in the brain is a workflow (`wf-…`). For each connected or paused one whose `status_map.review` is the same option as its `in_progress`, on the default Tasks database, read it just before the write (`brain workflow show <wf>`), and send its whole `status_map`, each value as read, with `review` as To review: `brain workflow set <wf> --rev <its rev> --input -` ([spec/connected-workflows.md](../../spec/connected-workflows.md) §12).
 2. An item in review now has its task moved from Doing to To review at the next catch-up or session there. A map whose `review` you chose yourself, on another option, stays.
 
-**Undo:** the same command, with `review` on the option it had.
+**Undo:** the same, reading the map again first, with `review` on the option it had.
 
 **Read back:** each workflow named shows `review` on To review, and the rest of its map as it was.
 
@@ -121,14 +123,26 @@ Only after A2 to A4. **Already done?** No connected folder's `status_map` has `r
 
 ### B1 · Agent becomes Who does it, and Brain becomes AI (you, then the agent)
 
-**Already done?** Tasks has **Who does it**, a select whose options include **AI**, and no Agent. Then only do 5.
+**First the agent reads** every property of Tasks: its id, name, type and options. The state it finds decides, whatever ran before. In Spanish, read Agente for Agent, Quién la hace for Who does it, Cerebro for Brain and IA for AI; a name counts in either language.
 
-1. **Tasks has no Agent:** [migration 0034](0034-documents-origin-session-and-tasks-for-the-brain.md)'s part B wasn't run. The agent adds the field with its new names, in one write: a select **Who does it** with the option **AI**, purple, and the description of 3. Then 5. The template and the tab are 0034's B2 and B3, with the new names.
+| Tasks has | Then |
+|---|---|
+| **Who does it**, a select with AI and no Brain; no Agent | **Already done?** Yes: only 5 |
+| **Agent**, a select with Brain and no AI; no Who does it | 2 to 5 |
+| **Agent**, a select with AI and no Brain; no Who does it (it stopped halfway) | 3 to 5 |
+| **Who does it**, a select with Brain and no AI; no Agent (you renamed the field first) | 2 on that field, 3 with the description alone, then 4 and 5 |
+| **Neither,** and no select of another name with Brain or AI | 1, then 5 |
+| **Neither,** but a select of another name with Brain or AI (with a brain, the field `notion.tasks.properties.agent` names) | Change nothing: it is that field under a name of yours, and it works. Say so |
+| **Anything else:** both fields, both options in one field, or a field of either name that is another type or a select with neither option | Change nothing, report what is there and ask. It may be yours |
+
+**No write of this step sends a type or options to a field that exists:** Notion would replace what the field holds, and an option left out is deleted with its tasks' values.
+
+1. **Add it.** [Migration 0034](0034-documents-origin-session-and-tasks-for-the-brain.md)'s part B wasn't run. The agent reads the properties again just before the write, and goes back to the table if a field of either name is there now. Then it adds the field with its new names, in one write: a select **Who does it** with the option **AI**, purple, and the description of 3. The template and the tab are 0034's B2 and B3, with the new names.
 2. **The option first, by you** (Notion's API can't rename an option): open **Tasks** → **•••** → **Edit properties** → **Agent** → **Brain** → type **AI** → Enter. In Spanish: **Agente** → **Cerebro** → **IA**. **Never add a second option** and never delete Brain: the tasks keep their value only when it is renamed. Then tell the agent. Notion AI can do it too, on Brain Data:
    ```text
-   In the database "Tasks" on this page, rename the option "Brain" of the select property "Agent" to "AI". Rename it in place, so that it keeps its id and its colour. Never delete an option and never create one. If you can't rename it in place, leave it as it is and tell me. Change nothing else: no property, view, filter, template or row.
+   In the database "Tasks" on this page, rename the option "Brain" of the select property "Agent" (or "Who does it", if I renamed it already) to "AI". If that property already has an option "AI", change nothing and tell me. Rename it in place, so that it keeps its id and its colour. Never delete an option and never create one. If you can't rename it in place, leave it as it is and tell me. Change nothing else: no property, view, filter, template or row.
    ```
-3. **The field, by the agent:** it reads that the option has the id it had and the name AI, and only then renames the property by its id, with its description:
+3. **The field, by the agent:** it reads that the option has the id it had and the name AI, and only then renames the property by its id, sending its name and description and nothing else:
    ```json
    { "Agent": { "name": "Who does it",
                 "description": "Owner: you. AI means a task for your AI: the next session in the brain lists it and does it with you. The brain sets it only on a task it makes for itself after your yes." } }
@@ -139,35 +153,35 @@ Only after A2 to A4. **Already done?** No connected folder's `status_map` has `r
 
 **You don't want the new names:** leave them. Say so, and the agent skips this step; tasks for the brain go on working with Agent and Brain. Don't stop between 2 and 5: the brain picks the option by the field's name.
 
-**Undo:** the agent renames the property back to Agent by its id and sets the mapping back; you rename the option back to Brain. Going back to a version of the brain before 0.26.0 needs this undo first: it writes Brain, which Notion would add as a second option.
+**Undo:** the agent reads the properties again, renames the property back to Agent by its id (its name alone, and only while no other field is named Agent) and sets the mapping back; you rename the option back to Brain. A field that 1 added is removed instead, and only while no task has a value in it: otherwise the agent names those tasks and asks. Going back to a version of the brain before 0.26.0 needs this undo first: it writes Brain, which Notion would add as a second option.
 
-**Read back:** Who does it has the id Agent had, with the option AI, whose id is the one Brain had, and no option Brain; the count of tasks per option is A1's.
+**Read back:** Who does it has the id Agent had, with the option AI, whose id is the one Brain had, no option Brain, and every other option it had; the count of tasks per option is A1's.
 
 ### B2 · Tasks · Process (agent)
 
-1. **Already done?** Tasks has **Process**, a relation to Skills. Then add nothing.
-2. **No Skills database, or the connection can't see it** (it is on System, outside Brain Data): skip this step and say which. Nothing waits for it. A property of yours named Process is another thing: change nothing, report it and ask.
-3. **Missing:** add it with a data source update on Tasks, sending only the new property, one-way, so Skills gets none:
+1. **Already done?** Tasks has **Process** (**Proceso**), a relation to Skills. Then add nothing. **A property of either name that is anything else** (another type, or a relation to another database) is yours: change nothing, report it and ask.
+2. **No Skills database, or the connection can't see it** (it is on System, outside Brain Data): skip this step and say which. Nothing waits for it.
+3. **Missing:** read the properties again just before the write, and start at 1 if one of either name is there now. Then add it with a data source update on Tasks, sending only the new property, one-way, so Skills gets none:
    ```json
    { "Process": { "relation": { "data_source_id": "<Skills' data source>", "type": "single_property", "single_property": {} },
                   "description": "Owner: you. The page of Skills that says how this kind of task is done. Empty is fine." } }
    ```
    In Spanish: `Proceso`, `Dueño: tú. La página de Skills que dice cómo se hace este tipo de tarea. Puede quedar vacío.`
 
-**Undo:** the agent removes Process from Tasks. While a task has one, it names those tasks and asks first.
+**Undo:** the agent removes Process from Tasks, only where this step added it. While a task has one, it names those tasks and asks first.
 
 **Read back:** Process is a relation to Skills, empty on every task, and Skills has no new property.
 
 ### B3 · Inbox · Date (agent)
 
-1. **Already done?** The Inbox has **Date**, a date. Then add nothing. One of another type, or yours for something else: change nothing, report it and ask.
-2. **Missing:** add it with a data source update on the Inbox, sending only the new property:
+1. **Already done?** The Inbox has **Date** (**Fecha**), a date. Then add nothing. **A property of either name of another type,** or yours for something else: change nothing, report it and ask.
+2. **Missing:** read the properties again just before the write, and start at 1 if one of either name is there now. Then add it with a data source update on the Inbox, sending only the new property:
    ```json
    { "Date": { "date": {}, "description": "Owner: you. The day this is from, when it isn't the day it came in. Empty is fine." } }
    ```
    In Spanish: `Fecha`, `Dueño: tú. El día de esto, cuando no es el día en que llegó. Puede quedar vacío.`
 
-**Undo:** the agent removes Date from the Inbox. While a row has one, it names how many and asks first.
+**Undo:** the agent removes Date from the Inbox, only where this step added it. While a row has one, it names how many and asks first.
 
 **Read back:** Date is a date with its description, empty on every row.
 
@@ -182,7 +196,9 @@ For each database: open any page of it → **•••** → **Customize layout*
 2. In the first group, put the fields of the second column, in that order.
 3. Put every other field in a second group named **More** (**Más**), and set it closed.
 4. For a field of the third column: its **•••** → **Hide when empty**.
-5. A field you added yourself: leave it where it is, or put it where you like. **Delete nothing.** Then **Apply to all pages**.
+5. A field or a group you added yourself: leave it where it is, or put it where you like. **Delete nothing.** Then **Apply to all pages**.
+
+An agent that writes layouts reads the layout first and sends back every group, field and setting it holds, moved and none left out.
 
 | Database · in Spanish | Shown first, below the title | Hidden when empty |
 |---|---|---|

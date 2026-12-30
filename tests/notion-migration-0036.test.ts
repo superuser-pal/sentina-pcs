@@ -7,7 +7,7 @@ import { MODULE_DEFAULTS } from "../src/lib/modules.ts";
 import { checkNotionSpace } from "../src/lib/notion-check.ts";
 import { label, manifestDatabase, notionManifest, type ManifestOption, type ManifestProperty } from "../src/lib/notion-manifest.ts";
 import { notionMigrations, notionMigrationsLine } from "../src/lib/notion-migrations.ts";
-import { isBrainAgent, rowInEnglish, taskForSpace } from "../src/lib/space-names.ts";
+import { isBrainAgent, rowInEnglish, sendInEnglish, taskForSpace } from "../src/lib/space-names.ts";
 import { section, tableRows } from "./notion-design-read.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -101,21 +101,68 @@ async function viewsOfTasks(): Promise<View[]> {
     .flatMap((row) => Object.values(row).flatMap((cell) => [...cell.matchAll(/([A-Z][A-Za-z ]+?) \((Status is [^)]+)\)/g)].map(([, name, filter]) => ({ place: `page · ${name}`, filter: filter! }))));
   return [...page, ...others, ...inTabs];
 }
-const AS_IN_0035: Readonly<Record<string, string>> = {
-  Today: "Status is To Do or Doing · Due is on or before today", "page · Open": "Status is To Do or Doing", "For the brain": "Agent is Brain · Status is To Do or Doing",
-};
+const IN_THE_VIEWS_GUIDE_OF_0_25_0: readonly View[] = [
+  { place: "Today", filter: "Status is To Do or Doing · Due is on or before today" },
+  { place: "Upcoming", filter: "Status is To Do or Doing · Due is after today" },
+  { place: "No date", filter: "Status is To Do or Doing · Due is empty" },
+  { place: "Waiting On", filter: "Status is Waiting On" },
+  { place: "Someday", filter: "Status is Someday" },
+  { place: "Done", filter: "Status is Done" },
+  { place: "For the brain", filter: "Agent is Brain · Status is To Do or Doing" },
+  { place: "Due", filter: "Status is not Done · Status is not Won't Do · Due is on or before today" },
+  { place: "Due today", filter: "Status is To Do or Doing · Due is on or before today" },
+  { place: "Tasks with no place", filter: "Area is empty · Status is not Done · Status is not Won't Do" },
+  { place: "Tasks", filter: "Status is not Done · Status is not Won't Do" },
+  ...["an area", "a project"].flatMap(() => [
+    { place: "page · Open", filter: "Status is To Do or Doing" },
+    { place: "page · Waiting On", filter: "Status is Waiting On" },
+    { place: "page · Done", filter: "Status is Done" },
+  ]),
+];
+const FACTORY_BOARD_OF_0_25_0 = "Board grouped by Status · **Factory** contains **This page**, and (Last edited time is within *Past month* (relative), **or** Status is not Done and Status is not Won't Do)";
 
-test("every view of Tasks shows the rows it showed before the migration", async () => {
+test("every view of Tasks shows the rows it showed in 0.25.0", async () => {
   const views = await viewsOfTasks();
-  assert.ok(views.length >= 12, views.map(({ place }) => place).join(", "));
+  assert.deepEqual(views.map(({ place }) => place), IN_THE_VIEWS_GUIDE_OF_0_25_0.map(({ place }) => place));
   const before = tasksWith(["To Do", "Doing", "Waiting On", "Someday", "Done", "Won't Do", "An option of yours"]);
-  for (const { place, filter } of views) {
-    const rows = (text: string) => before.filter((task) => shows(text, task)).map(({ name }) => name);
-    assert.deepEqual(rows(filter), rows(AS_IN_0035[place] ?? filter), place);
+  const rows = (text: string) => before.filter((task) => shows(text, task)).map(({ name }) => name);
+  for (const [index, { place, filter }] of views.entries()) {
+    assert.deepEqual(rows(filter), rows(IN_THE_VIEWS_GUIDE_OF_0_25_0[index]!.filter), place);
     assert.ok(rows(filter).length > 0, place);
   }
+  assert.ok((await read("notion/views-guide.md")).includes(FACTORY_BOARD_OF_0_25_0));
   const migration = await read(MIGRATION);
   assert.match(between(migration, "### L1 · ", "### L2 · "), /\*\*Every view shows the rows it showed,\*\*/);
+});
+
+test("each step that writes a field reads what is there first, in either language, and changes nothing of another kind", async () => {
+  const migration = await read(MIGRATION);
+  const states = tableRows(between(migration, "### B1 · ", "### B2 · "));
+  const thenOf = (start: string) => states.find((row) => row["Tasks has"]!.startsWith(start))?.Then ?? assert.fail(start);
+  assert.match(thenOf("**Who does it**, a select with AI and no Brain; no Agent"), /only 5/);
+  assert.match(thenOf("**Agent**, a select with Brain and no AI; no Who does it"), /^2 to 5$/);
+  assert.match(thenOf("**Agent**, a select with AI and no Brain; no Who does it"), /^3 to 5$/);
+  assert.match(thenOf("**Who does it**, a select with Brain and no AI; no Agent"), /^2 on that field, 3 with the description alone, then 4 and 5$/);
+  assert.match(thenOf("**Neither,** and no select of another name"), /^1, then 5$/);
+  for (const start of ["**Neither,** but a select of another name", "**Anything else:**"]) assert.match(thenOf(start), /^Change nothing/);
+  assert.equal(states.length, 7);
+  const b1 = between(migration, "### B1 · ", "### B2 · ");
+  assert.match(b1, /\*\*No write of this step sends a type or options to a field that exists:\*\*/);
+  assert.match(b1, /In Spanish, read Agente for Agent, Quién la hace for Who does it, Cerebro for Brain and IA for AI; a name counts in either language/);
+  assert.match(b1, /reads the properties again just before the write, and goes back to the table/);
+  const sent = JSON.parse(b1.match(/```json\n([\s\S]*?)```/)![1]!) as Record<string, object>;
+  assert.deepEqual(Object.values(sent).map((each) => Object.keys(each)), [["name", "description"]]);
+  for (const [from, to, spanish] of [["### B2 · ", "### B3 · ", "Proceso"], ["### B3 · ", "## Part C", "Fecha"]] as const) {
+    const step = between(migration, from, to);
+    assert.ok(step.indexOf(`(**${spanish}**)`) < step.indexOf("```json"), from);
+    assert.match(step, /\*\*A property of either name [^\n]*change nothing, report it and ask/, from);
+    assert.match(step, /\*\*Missing:\*\* read the properties again just before the write, and start at 1/, from);
+    assert.match(step, /\*\*Undo:\*\*[^\n]*only where this step added it/, from);
+  }
+  const status = between(migration, "### A2 · ", "### A3 · ");
+  assert.match(status, /\(\*\*Por revisar\*\*, or either name in other capitals\)/);
+  assert.match(status, /\*\*Status isn't a status property:\*\* change nothing, report it and stop here/);
+  assert.match(status, /\*\*Undo:\*\* only where this step added To review[^\n]*reads Status again just before the write/);
 });
 
 test("a task in To review shows in Today whatever its Due, in Open on area and project pages, in the views of every open task, and nowhere else", async () => {
@@ -180,16 +227,35 @@ test("brain notion check finds nothing missing in a space that has 0036, in eith
   }
 });
 
-test("the option the brain writes is the one the mapped field has, before and after the rename, in either language", () => {
+test("the option the brain writes follows the mapped field's name, before and after the rename, in either language", () => {
   const written = (language: string | undefined, name: string, value = "Brain") => {
     const config = { notion: { ...(language === undefined ? {} : { language }), tasks: { properties: { agent: name } } } };
     return (taskForSpace(config, { [name]: { type: "select", value } })[name] as { value: string }).value;
   };
-  assert.deepEqual([written(undefined, "Agent"), written(undefined, "Who does it"), written(undefined, "Assigned to")], ["Brain", "AI", "AI"]);
+  assert.deepEqual([written(undefined, "Agent"), written(undefined, "Who does it")], ["Brain", "AI"]);
   assert.deepEqual([written("es", "Agente"), written("es", "Quién la hace")], ["Cerebro", "IA"]);
+  assert.deepEqual([written(undefined, "Assigned to"), written("es", "Asignada a")], ["Brain", "Cerebro"], "a field of the user's own name: as before 0.26.0");
   assert.equal(written(undefined, "Who does it", "Someone else's"), "Someone else's");
   const other = { Name: { type: "title", value: "A task" } };
   assert.equal(taskForSpace({ notion: { tasks: { properties: { agent: "Who does it" } } } }, other), other);
+});
+
+test("where the schema is at hand, the option sent is the one the field holds, whatever the field is called", async () => {
+  const database = "c7730000-0000-4000-8000-000000000001";
+  for (const [name, held, expected] of [["Asignada a", "IA", "IA"], ["Asignada a", "Brain", "Brain"], ["Asignada a", "AI", "AI"], ["Quién la hace", "Cerebro", "Cerebro"], ["Agente", "IA", "IA"]] as const) {
+    const bodies: unknown[] = [];
+    const send = sendInEnglish(async (method, _path, body) => {
+      if (method === "POST") bodies.push(body);
+      return { status: 200, headers: new Headers(), body: { object: "data_source", id: database, parent: { type: "database_id", database_id: database }, properties: { [name]: { type: "select", select: { options: [{ name: held }, { name: "Sam" }] } } } } };
+    }, { notion: { language: "es", tasks: { database, properties: { agent: name } } } });
+    await send("GET", `/data_sources/${database}`, undefined);
+    await send("POST", "/pages", { parent: { data_source_id: database }, properties: { [name]: { select: { name: "Brain" } } } });
+    assert.deepEqual(bodies, [{ parent: { data_source_id: database }, properties: { [name]: { select: { name: expected } } } }], `${name}, ${held}`);
+  }
+});
+
+test("the agent that writes a task for the brain reads the field's options first", async () => {
+  for (const path of ["spec/notion-manifest.md", ".agents/skills/ultimate-assistant/references/tasks-for-the-brain.md"]) assert.match(await read(path), /the one of (?:the four it holds|AI, Brain, IA or Cerebro it has)/, path);
 });
 
 test("a task of the brain is known under all four names, and a row handed in says the English one", () => {

@@ -118,9 +118,10 @@ export const isBrainAgent = (value: string): boolean => agentOption(value)?.key 
 function agentOptionFor(language: string, propertyInSpace: string, value: string): string {
   const option = agentOption(value);
   if (option === undefined) return value;
-  const beforeRename = Object.values(taskProperty("Agent")?.former ?? {}).flat();
+  const property = taskProperty("Agent")!;
+  const renamed = matching([propertyInSpace], notionManifest().languages.map((name) => label(property, name))).length > 0;
   const former = option.former?.[language] ?? option.former?.[ENGLISH];
-  return former !== undefined && matching([propertyInSpace], beforeRename).length > 0 ? former[0]! : label(option, language);
+  return renamed || former === undefined ? label(option, language) : former[0]!;
 }
 const taskValueFor = (language: string, property: "Kind" | "Agent", propertyInSpace: string, value: string): string =>
   property === "Agent" ? agentOptionFor(language, propertyInSpace, value) : taskOption(language, property, value);
@@ -383,8 +384,10 @@ export function sendInEnglish(send: NotionSend, config: Readonly<Record<string, 
       if (fixed === undefined || !isRecord(property) || !isRecord(property.select) || typeof property.select.name !== "string") return [name, property];
       const column = taskSchema[name];
       const held = isRecord(column) && isRecord(column.select) ? choicesIn(column.select.options) : [];
-      const translated = taskValueFor(language, fixed, name, property.select.name);
-      return [name, held.includes(property.select.name) && !held.includes(translated) ? property : { ...property, select: { ...property.select, name: translated } }];
+      const { name: sent } = property.select;
+      const translated = taskValueFor(language, fixed, name, sent);
+      const inSpace = [translated, sent, ...(fixed === "Agent" && isBrainAgent(sent) ? held.filter(isBrainAgent) : [])].find((option) => held.includes(option)) ?? translated;
+      return [name, { ...property, select: { ...property.select, name: inSpace } }];
     })) };
   }
 
