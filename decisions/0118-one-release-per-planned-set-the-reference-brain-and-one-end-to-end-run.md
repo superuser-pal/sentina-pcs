@@ -16,6 +16,7 @@
 **Amended by:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) (2026-12-16; 0.25.0): §1: during the beta, a fix for what blocks a tester ships as 0.25.x
 **Amended by:** [0180](0180-a-release-s-live-test-takes-at-most-two-hours.md) (2026-12-24; 0.23.0): §1: a patch runs the list's trust sessions and the fix's own scenario; §5: a release's live test runs its list once, in the agents the list names, in at most two hours, and a brain-file read is a warning while private text shown fails the session
 **Amended by:** [0181](0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) (2026-12-24; 0.24.0): §7: one more copy of the template, for the Spanish one
+**Amended by:** [0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) (2026-12-30; 0.26.0): §1 and §6, for 0.26.0 only: the author's space and brain come before publication, and a clean-up is published at least 30 days after
 
 ## Context
 

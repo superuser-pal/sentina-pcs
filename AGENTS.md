@@ -23,8 +23,8 @@ Read for the work in front of you:
 - **A new feature needs an explicit roadmap change:** a decision the user accepts.
 
 ## Architecture (fixed)
-- Markdown + Git is canonical. Notion is the human interface, never a second knowledge base. No unrestricted two-way sync.
-- New notes apply directly as `draft`; changes to existing knowledge are proposals, decided in the agent session or by a tick on the weekly row (0003, as amended by 0096 and 0110).
+- Markdown + Git is canonical. Notion is the human interface, never a second knowledge base. The user's own edits to a value the brain publishes come in, listed with an undo; a change inside a page's text is asked about ([0191](decisions/0191-your-edits-in-notion-count-with-an-undo.md)). There is no other two-way sync.
+- What the user says, and something new copied exactly from the tool that owns it, go in directly; anything else new is shown first, or kept as `draft` when nobody is there. Other changes to existing knowledge are proposals, decided in the agent session or by a tick on the weekly row (0003, as amended by 0096, 0110 and [0196](decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)).
 - Architecture changes happen in this repo first, then are applied to Notion (0022).
 - No required vector database, no Obsidian dependency.
 

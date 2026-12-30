@@ -8,6 +8,7 @@
 **Amended by:** [0148](0148-the-reader-fetches-each-labelled-mail-itself-and-the-session-handles-only-ids.md) (2026-12-14; 0.20.0): a reader of pulled mail fetches each labelled message with the connector's `get_message`, and the session handles only ids
 **Amended by:** [0152](0152-the-local-server-s-contract-three-marks-names-pass-captures-wait-and-the-version-range.md) (2026-12-15; 0.21.0): §1's "To settle" lines are settled
 **Amended by:** [0153](0153-sign-in-files-denied-in-the-brain-and-a-scheduled-claude-code-run-limited-on-its-command.md) (2026-12-15; 0.21.0): the brain denies Claude Code, its readers included, the files that hold sign-ins (§3)
+**Amended by:** [0194](0194-what-leaves-in-0-26-0.md) (2026-12-30; 0.26.0): §1: the local server leaves; §2 and §3 stay
 
 ## Context
 

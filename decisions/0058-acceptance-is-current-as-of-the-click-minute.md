@@ -3,6 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-10-31
 **Amends:** 0054 (what "accepted exactly" means), 0051 (what an unattended run may import) · **Amended by:** 0062 (a deleted block is not detected)
+**Amended by:** [0194](0194-what-leaves-in-0-26-0.md) (2026-12-30; 0.26.0): there is no Accept step any more, so nothing is read by its minute
 
 ## Context
 Decision 0054 imports only wording the user accepted "exactly" and "still current", and 0051 lets an unattended run import only explicit, exact, current decisions. Accepting is a Notion button that sets Accepted and Accepted at. Notion rounds edit times to the minute and a button cannot copy the text, so an edit made in the same minute as the click, and before the first read, cannot be told from the click's own write. Codex found this reviewing CC-70 (PR #159). On 2026-10-31 the user chose to bound the limit, not remove it.

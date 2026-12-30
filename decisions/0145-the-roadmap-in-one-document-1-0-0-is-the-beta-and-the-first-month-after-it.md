@@ -8,6 +8,8 @@
 **Amended by:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) (2026-12-16; 0.25.0): §2: the beta opens on 0.25.0 and 1.0.0 follows it; §4: the read-only page comes in 0.25.0
 **Amended by:** [0167](0167-your-own-changes-to-your-notion-space-and-a-list-before-you-share.md) (2026-12-16; after 1.0.0): §6: Before you share and Shape my space join what is pulled after the first month
 **Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): §6: three more items after the first month: your direct edits in Notion taken in by the sync, a Factory that picks its structure, and a "For agents" page
+**Amended by:** [0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) (2026-12-30; 0.26.0): §2: 0.26.0 comes before 1.0.0, and the beta opens after it
+**Amended by:** [0191](0191-your-edits-in-notion-count-with-an-undo.md) (2026-12-30; 0.26.0): §4: an edit to the wording counts within a session, with an undo
 
 ## Context
 

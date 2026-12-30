@@ -14,6 +14,7 @@
 **Amended by:** [0168](0168-where-the-product-s-skills-live.md) (2026-12-17; 0.22.0): §9: the brain's skills move into this repository (CC-642, 0.23.0) and the fork gets the standalone copy at each product release
 **Amended by:** [0170](0170-narrow-0-23-0-and-move-four-features-to-1-next.md) (2026-12-18): §6 and §10: 0170 sets the smaller 0.23.0 scope and the post-beta 1.next backlog.
 **Amended by:** [0180](0180-a-release-s-live-test-takes-at-most-two-hours.md) (2026-12-24; 0.23.0): §4.2: the verdict `release.mjs` reads covers the sessions of the `core` list, not every scenario in both agents
+**Amended by:** [0194](0194-what-leaves-in-0-26-0.md) (2026-12-30; 0.26.0): §5.1: context packs leave
 
 ## Context
 

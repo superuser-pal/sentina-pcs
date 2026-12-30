@@ -5,6 +5,7 @@
 **Release:** 0.16.1
 **Amends:** [0038](0038-delivery-lanes-and-release-gates.md), "The brain is always pushed" (an upgrade refuses conflicting uncommitted work, rather than every dirty tree); [0078](0078-onboarding-and-early-access-in-0-14-0.md) §2 (explicit agent and button setup in the duplicated template)
 **Keeps:** [0061](0061-roadmap-and-launch-boundary.md)'s feature cutoff; [0077](0077-trust-repair-in-0-13-0.md) §4's coordinated upgrade; [0101](0101-where-notion-ai-and-the-brain-each-write.md) §7's plan and credits requirement and §8's 1.0.0 placement
+**Amended by:** [0194](0194-what-leaves-in-0-26-0.md) (2026-12-30; 0.26.0): §1: the checklist loses its steps on Notion Brain Assistant and moves to Guide
 
 ## Context
 

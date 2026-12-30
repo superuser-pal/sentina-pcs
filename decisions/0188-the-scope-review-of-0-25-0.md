@@ -9,6 +9,12 @@
 **Amended by:** [0189](0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) (2026-12-29; 0.25.0): §5: Codex runs the twelve scenarios of 0189 §1, by hand and beside the live test; it still builds and reviews nothing; §12: nine corrections to the rules block, a next step only when something is left, what is waiting in a session's first reply, rules named and not numbered, and the backup named for a note kept off Notion join 0.25.0
 **Amended by:** the author's answers of 2026-12-29 (0.25.0 and 0.25.1; CC-754): §11 and §5: the journeys, with the ChatGPT app in them, run on 0.25.1's candidate, and 0.25.0 is published without them. So what only they can show stays unproven in 0.25.0, and no text claims it: the install inside the two apps, a Windows PC in use, "no password", the times, the pictures and the Free plan's measure. The extra candidate that was to follow them isn't needed for 0.25.0; §15: testers install 0.25.1 and then each later 0.25.x
 **Amended by:** the author's answer of 2026-12-30 (0.26.0; CC-761): §11, §5 and §15: there is no 0.25.1. The journeys run on 0.26.0's candidate, and testers install 0.26.0 and then each later 0.26.x
+**Amended by:** [0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) (2026-12-30; 0.26.0): §4: edits in Notion and the page for other AIs come in 0.26.0, and a Factory that picks its structure still waits
+**Amended by:** [0193](0193-a-shorter-notion-and-a-place-for-everything.md) (2026-12-30; 0.26.0): §2: the menu's rows
+**Amended by:** [0194](0194-what-leaves-in-0-26-0.md) (2026-12-30; 0.26.0): §16: Notion AI isn't part of the product
+**Amended by:** [0195](0195-twelve-skills-in-one-repository.md) (2026-12-30; 0.26.0): §8: three of the four skills become pages in Skills, and "wait, what" a line in the rules
+**Amended by:** [0196](0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) (2026-12-30; 0.26.0): §13: the text to paste in a chat sends it to the guide
+**Amended by:** [0197](0197-start-from-a-chat-and-github-optional.md) (2026-12-30; 0.26.0): §13: setup goes on without a private copy
 
 ## Context
 0163 and 0164 were agreed on 2026-12-16, before 0.21.0 to 0.24.0 were built. Before 0.25.0 starts, its rows were read against `main`, Notion's, Claude's and ChatGPT's public pages were read again, and the author answered this scope review on 2026-12-27. Two issues held ideas for it: #886 (the menu, a new Space, one text for the apps) and #887 (the product's words). #742 held the small findings on 0163.

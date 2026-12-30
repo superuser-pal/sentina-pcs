@@ -16,6 +16,7 @@
 **Amended by:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) (2026-12-16; 0.25.0): §2, §3, §5: setup starts with your map, then the private copy, then one project, and ends with an answer used in a real task
 **§2 amended by:** [0099](0099-notion-without-decisions-and-questions.md) (2026-11-16; 0.16.0): a new brain no longer has a Knowledge module
 **§6 amended by:** [0101](0101-where-notion-ai-and-the-brain-each-write.md) (2026-11-16; 1.0.0): without Notion AI, a transcript gets its minutes from the agent and keeps selection, Brain Assistant's skills run in the agent, and setup asks two questions (§8)
+**Amended by:** [0197](0197-start-from-a-chat-and-github-optional.md) (2026-12-30; 0.26.0): §1 and §2: a chat can have the template copied and filled before setup starts
 
 **§2 amended by:** [0103](0103-first-things-first-and-upgrades-with-unrelated-work.md) (2026-11-17; 0.16.1): First things first makes agent creation, page mentions and button bindings explicit, and asks Claude Code or Codex to set up and populate the brain; existing spaces get the checklist through a migration
 **Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): §2: the settings screen is shown on request, and the schedule is offered after setup ends; §3: the people of the map are reviewed with its yes, where they were drafts by the author's choice of 2026-11-11

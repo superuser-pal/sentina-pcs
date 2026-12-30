@@ -4,6 +4,7 @@
 **Date:** 2026-10-11
 **Refined by:** [0077](0077-trust-repair-in-0-13-0.md) (every proposed change names its supporting passages, checked at creation and before apply)
 **Amended by:** [0096](0096-one-place-to-decide.md) (2026-11-15; 0.16.0): proposals are decided in the session, in chat; a change that removes or replaces what the brain holds needs a yes, and text added to a note or a link goes in directly in an attended run; the Review database is removed
+**Amended by:** [0196](0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) (2026-12-30; 0.26.0): "What needs approval": in a session, what the user says and something new copied exactly from the tool that owns it go in directly, a copy that differs from a stored value is asked about, and anything else new is shown first; with nobody there it is kept as `draft`, as before
 
 ## Context
 Agents propose changes (new decisions, fact updates, contradictions, memories). Options: Notion review queue, Git pull requests, chat only.

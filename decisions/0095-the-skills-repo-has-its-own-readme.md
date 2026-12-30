@@ -8,6 +8,7 @@
 **Amended by:** [0164](0164-the-product-is-called-sentina-from-0-25-0.md) (2026-12-16; 0.25.0): §1 and §3: the README names Sentina, and the repository's own name is settled in U-59
 **Amended by:** [0168](0168-where-the-product-s-skills-live.md) (2026-12-17; 0.23.0, CC-642): the fork's `brain/` becomes the published copy that `release.mjs` writes, no longer the place skills are written
 **Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): upstream's general skills leave the repository; its licence, history and credit stay, and the README names Sentina PCS
+**Amended by:** [0195](0195-twelve-skills-in-one-repository.md) (2026-12-30; 0.26.0): the skills repository's own pages end with it, when it is archived
 
 ## Context
 
