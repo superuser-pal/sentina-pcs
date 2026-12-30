@@ -137,7 +137,7 @@ What the author moved here on 2026-12-30, when they decided that there is no 0.2
 | U-31, U-32 | The attended setup, then the readiness recheck | below, under Your tasks | on 0.26.0's candidate, after CC-738 |
 | U-28 | The beta's invitations | below, under Your tasks | once 0.26.0 is released and the journeys have passed |
 
-### CC-761 · Close 0.25.0: move it to HISTORY and keep the record of its runs · `in progress`
+### CC-761 · Close 0.25.0: move it to HISTORY and keep the record of its runs · `done` (#942)
 **Release:** 0.26.0
 **Changelog:** development only: the 0.25.0 section moves to the build history, the results of its candidates are kept in the repository, and what was planned for a 0.25.1 is 0.26.0's.
 **Output:** planning and bookkeeping only, as CC-752 (#895) did for 0.24.0 (no CLI, skill, live Notion, brain or CHANGELOG change; in `spec/`, only the version that three lines wait for). 0.25.0 was released on 2026-12-30 (tag `v0.25.0`, release commit 954a5475, skills `ultimate-brain-skills 1.21.0`, on npm's `latest` as `sentina-pcs`, its GitHub release with the Claude Desktop extension, the two install scripts and the known issue).
