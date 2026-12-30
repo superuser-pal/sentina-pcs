@@ -609,7 +609,7 @@ The setup report stays in English: it goes to the product's repository, which ot
 - "Nothing was updated:" → No se actualizó nada: el permiso fue rechazado. Tu cerebro sigue con la versión que tiene. Di «actualiza mi cerebro» para intentarlo otra vez.
 - "The program is new, but your brain isn't up to it yet:" → El programa ya es nuevo, pero tu cerebro todavía no está al día con él: el permiso fue rechazado. Puedes seguir preguntándome cosas. Di «actualiza mi cerebro» para terminar.
 - "<tool> isn't installed:" → <tool> no está instalado: el permiso fue rechazado. <what goes on without it>. Di «instálalo» para intentarlo otra vez.
-- "Your app decided that by itself." → Tu app lo decidió por su cuenta. Para responder tú, cambia el modo debajo del cuadro de mensaje: en Claude, de Auto a Manual; en ChatGPT, de Approve for me a Ask for approval.
+- "Your app decided that by itself: to answer it yourself" → Tu app lo decidió por su cuenta: para responder tú, cambia el modo debajo del cuadro de mensaje, en Claude de Auto a Manual, en ChatGPT de Approve for me a Ask for approval, y di «inténtalo otra vez».
 
 ## own-skills.md
 

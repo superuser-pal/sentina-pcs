@@ -32,14 +32,14 @@ First tell me: "Your app may ask you to allow this. Say yes, so that I can downl
 
 Then do these two steps yourself. I allow both:
 
-1. Download the install script for this computer, with curl (curl.exe on Windows), following redirects. Save it as it is, under its own name, in the computer's temporary folder and not in the folder I have open.
+1. Download the install script for this computer, with curl (curl.exe on Windows), with --fail and --location, so that a missing file is an error and is never saved. Save it as it is, under its own name, in the computer's temporary folder and not in the folder I have open.
    For a Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
    For Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-2. Run the file you saved, to the end.
+2. Run the file you saved, to the end, only if the download ended with no error and the file starts with #!/bin/bash (Mac) or param( (Windows).
    On a Mac: run it with /bin/bash and give it --brain followed by this folder's full path.
    On Windows: run it with Windows PowerShell (powershell, not pwsh), with -NoProfile and with -ExecutionPolicy Bypass for this run only, and give it -Brain followed by this folder's full path.
 
-If the download fails, tell me and run nothing.
+If the download ended with an error, or the file starts any other way, tell me that the download failed, and run nothing.
 
 The script needs the internet and writes outside this folder, so if you work in a sandbox, ask at once to run both steps outside it, for this time only. It puts its tools in one folder of their own, adds one line so that my next chats find them, and makes my brain in this folder.
 
@@ -47,8 +47,8 @@ It downloads about 250 MB and takes a few minutes. Run it in the background, or 
 
 If something stops it, don't look for another way and don't ask for a permanent permission. Tell me the line that fits:
 - It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then do step 2 again.
-- I said no: "Nothing was installed. You can go on working in Notion without it. When you want it, say 'install it' and choose to allow it." Then wait for me.
-- The app refused it by itself: "Your app stopped the install by itself. Under the message box, change the mode: in Claude, from Auto to Manual; in ChatGPT, from Approve for me to Ask for approval. Then say 'try again'."
+- I said no: "Nothing was installed, and you can go on using everything you already have. When you want it, say 'install it' in this chat, or paste the text again in a new one, and choose to allow it." Then wait for me.
+- The app refused it by itself: "Your app stopped the install by itself. Nothing was installed, and you can go on using everything you already have. To try again, change the mode under the message box: in Claude, from Auto to Manual; in ChatGPT, from Approve for me to Ask for approval. Then say 'try again'."
 - This app can't run it at all: "I couldn't install it from here." Then write the two steps for me as two lines for a terminal, with the full paths filled in.
 - A window offers to install developer tools: "Close it: you don't need them."
 ```
@@ -92,7 +92,7 @@ Nothing is lost: when you try again, it goes on from where it was. Your agent sh
 | You see | What to do |
 |---|---|
 | "Your app may ask you to allow this." | Say yes if it asks |
-| "Nothing was installed. You can go on working in Notion without it." | The permission was refused. Say "install it" when you want to go on, and allow it |
+| "Nothing was installed, and you can go on using everything you already have." | The permission was refused. When you want to go on, say "install it" in that chat, or paste the text again in a new one, and allow it |
 | "Your app stopped the install by itself." | Change the mode, under the message box: in Claude, from **Auto** to **Manual**; in ChatGPT, from **Approve for me** to **Ask for approval**. Then say "try again" |
 | "The install stopped halfway. Nothing is lost: I'm going on from there." | Wait. Your agent runs it again |
 | "This folder isn't empty, so I didn't put anything in it." | Make a new, empty folder, open it in the app and paste the text again |
@@ -939,14 +939,14 @@ First tell me: "Your app may ask you to allow this. Say yes, so that I can downl
 
 Then do these two steps yourself. I allow both:
 
-1. Download the install script for this computer, with curl (curl.exe on Windows), following redirects. Save it as it is, under its own name, in the computer's temporary folder and not in the folder I have open.
+1. Download the install script for this computer, with curl (curl.exe on Windows), with --fail and --location, so that a missing file is an error and is never saved. Save it as it is, under its own name, in the computer's temporary folder and not in the folder I have open.
    For a Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
    For Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-2. Run the file you saved, to the end.
+2. Run the file you saved, to the end, only if the download ended with no error and the file starts with #!/bin/bash (Mac) or param( (Windows).
    On a Mac: run it with /bin/bash and give it --brain followed by this folder's full path and --from github.
    On Windows: run it with Windows PowerShell (powershell, not pwsh), with -NoProfile and with -ExecutionPolicy Bypass for this run only, and give it -Brain followed by this folder's full path and -From github.
 
-If the download fails, tell me and run nothing.
+If the download ended with an error, or the file starts any other way, tell me that the download failed, and run nothing.
 
 The script needs the internet and writes outside this folder, so if you work in a sandbox, ask at once to run both steps outside it, for this time only. It puts its tools in one folder of their own, adds one line so that my next chats find them, and brings my brain's private copy into this folder.
 
@@ -954,8 +954,8 @@ It downloads about 250 MB and takes a few minutes. Run it in the background, or 
 
 If something stops it, don't look for another way and don't ask for a permanent permission. Tell me the line that fits:
 - It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then do step 2 again.
-- I said no: "Nothing was installed. You can go on working in Notion without it. When you want it, say 'install it' and choose to allow it." Then wait for me.
-- The app refused it by itself: "Your app stopped the install by itself. Under the message box, change the mode: in Claude, from Auto to Manual; in ChatGPT, from Approve for me to Ask for approval. Then say 'try again'."
+- I said no: "Nothing was installed, and you can go on using everything you already have. When you want it, say 'install it' in this chat, or paste the text again in a new one, and choose to allow it." Then wait for me.
+- The app refused it by itself: "Your app stopped the install by itself. Nothing was installed, and you can go on using everything you already have. To try again, change the mode under the message box: in Claude, from Auto to Manual; in ChatGPT, from Approve for me to Ask for approval. Then say 'try again'."
 - This app can't run it at all: "I couldn't install it from here." Then write the two steps for me as two lines for a terminal, with the full paths filled in.
 - A window offers to install developer tools: "Close it: you don't need them."
 ```

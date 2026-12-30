@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { rmSync, readFileSync } from "node:fs";
+import { execFile } from "node:child_process";
+import { existsSync, rmSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { join } from "node:path";
 
 import { parse } from "yaml";
@@ -82,12 +84,55 @@ test("the prompt says what to download and how to run it, for both systems, and 
   assert.equal(addressOf("x", "1.2.0"), `${releases}/latest/download/x`);
 });
 
-test("the prompt never says that the app will ask, and a no is one line with what goes on without it (install.md §11.2, §11.4)", () => {
-  const said = { en: ["may ask you to allow this", "Nothing was installed. You can go on working in Notion without it.", /will ask you/], es: ["Puede que tu app te pida permiso", "No se instaló nada. Puedes seguir trabajando en Notion sin esto.", /te pedirá permiso/] };
-  for (const [language, [asks, no, promise]] of Object.entries(said)) for (const kind of PROMPT_KINDS) {
-    const prompt = promptFor(language, undefined, kind);
-    assert.ok(prompt.includes(asks) && prompt.includes(no), `${language} ${kind}`);
+const everyPrompt = ["en", "es"].flatMap((language) => PROMPT_KINDS.map((kind) => ({ language, name: `${language} ${kind}`, prompt: promptFor(language, undefined, kind) })));
+
+test("the prompt keeps what the apps and the user need: both steps allowed, one time only, and no command anywhere in a line (install.md §11.1, §11.3)", () => {
+  const needed = {
+    en: ["Then do these two steps yourself. I allow both:", "ask at once to run both steps outside it, for this time only.", "don't ask for a permanent permission."],
+    es: ["Después haz tú estos dos pasos. Te permito los dos:", "pide desde el principio permiso para hacer los dos pasos fuera de él, solo por esta vez.", "ni pidas un permiso permanente."],
+  };
+  for (const { language, name, prompt } of everyPrompt) {
+    for (const said of needed[language]) assert.ok(prompt.includes(said), `${name}: ${said}`);
+    for (const file of Object.values(FILES)) assert.equal(prompt.split(file).length, 2, `${name}: ${file} is only in its address`);
+    assert.equal(prompt.match(/\bbash\b/g).length, 2, `${name}: /bin/bash to run it, and #!/bin/bash to know it`);
+    assert.doesNotMatch(prompt, /\b(?:bash|sh|powershell|curl(?:\.exe)?) +(?:-|["'/~.]|\S+\.(?:sh|ps1)\b)/i, name);
+  }
+});
+
+test("a missing release file is an error and leaves nothing to run, with the options the prompt gives curl (install.md §11.1)", async (context) => {
+  const folder = temporaryRoot();
+  context.after(() => rmSync(folder, { recursive: true, force: true }));
+  const server = createServer((_, response) => { response.writeHead(404); response.end("Not Found"); });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  context.after(() => server.close());
+  for (const { language, name, prompt } of everyPrompt) {
+    const download = prompt.split("\n").find((line) => line.startsWith("1. "));
+    const file = join(folder, `${name}.sh`);
+    const code = await new Promise((done) => { execFile("curl", ["-sS", ...download.match(/--[a-z]+/g), "-o", file, `http://127.0.0.1:${server.address().port}/no-such-file.sh`], (error) => done(error?.code ?? 0)); });
+    assert.notEqual(code, 0, name);
+    assert.ok(!existsSync(file), name);
+    assert.ok(prompt.includes({ en: "If the download ended with an error, or the file starts any other way, tell me that the download failed, and run nothing.", es: "Si la descarga terminó con un error, o el archivo empieza de otra forma, dime que la descarga falló y no ejecutes nada." }[language]), name);
+  }
+});
+
+test("the prompt runs a file only when it starts as our script does, and both scripts do (install.md §11.1)", () => {
+  assert.ok(built.macos.startsWith("#!/bin/bash\n"));
+  assert.ok(built.windows.replace("\uFEFF", "").startsWith("param("));
+  const only = { en: "only if the download ended with no error and the file starts with #!/bin/bash (Mac) or param( (Windows).", es: "solo si la descarga terminó sin errores y el archivo empieza por #!/bin/bash (Mac) o param( (Windows)." };
+  for (const { language, name, prompt } of everyPrompt) assert.ok(prompt.split("\n").some((line) => line.startsWith("2. ") && line.endsWith(only[language])), name);
+});
+
+test("the prompt never says that the app will ask, and each no is one line with what goes on without it (install.md §11.2, §11.4)", () => {
+  const said = {
+    en: { asks: "may ask you to allow this", goes: "Nothing was installed, and you can go on using everything you already have.", again: "paste the text again in a new one", promise: /will ask you/ },
+    es: { asks: "Puede que tu app te pida permiso", goes: "No se instaló nada, y puedes seguir usando todo lo que ya tienes.", again: "pega el texto otra vez en uno nuevo", promise: /te pedirá permiso/ },
+  };
+  for (const { language, name, prompt } of everyPrompt) {
+    const { asks, goes, again, promise } = said[language];
+    assert.ok(prompt.includes(asks) && prompt.includes(again), name);
+    assert.equal(prompt.split("\n").filter((line) => line.startsWith("- ") && line.includes(goes)).length, 2, `${name}: the user's no and the app's`);
     assert.doesNotMatch(prompt, promise);
+    assert.doesNotMatch(prompt, /Notion/, "a person who installs first may have no space yet");
   }
 });
 

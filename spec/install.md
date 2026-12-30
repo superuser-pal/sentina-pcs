@@ -167,6 +167,7 @@ The user says what they want, gives a permission, and the agent does the rest: t
 
 - **It holds no command.** It says in words what to download, from which address, where to save it, and with which options to run it. The agent writes the commands for its own system. Nothing in the text could be pasted in a terminal and run.
 - **Nothing that must be followed is behind a link** (0197, "Not taken"): the only address is the script's own. An agent that reads a page through a summary would lose the steps.
+- **A missing or broken download is never run.** The text has curl fail on an HTTP error (`--fail`), which then saves nothing, and has the agent run the file only when the download ended with no error and the file starts as our script does: `#!/bin/bash`, or `param(` on Windows. Otherwise it says so and runs nothing.
 - **It says that the user allows it, and names both actions,** the download and the run. Claude's Auto mode and ChatGPT's Approve for me judge a command by what the user wrote (§11.2).
 - **It is one text for both apps and both systems,** in English and in Spanish. The scripts and their options (§2) are the same, so it also works with 0.25.0's.
 - **A terminal is the last resort,** only when the app can't run the install at all. A person who needed it did not install "with no command to paste", and that run counts as failed (0190 §2).
@@ -188,7 +189,7 @@ So a user may see many questions, one, or none. **No text says that the app will
 
 ### 11.3 How the agent asks, for the install and for what comes after
 
-The install's text says it for the install. For the rest it is in `brain/brain-setup/references/permission.md`, which `.agents/write-path.md` names before any write, so every skill has it.
+The install's text says it for the install. For the rest it is in `brain/brain-setup/references/permission.md`, which `.agents/write-path.md` names before any write, so every skill has it. **In a scheduled run nobody can answer,** so nothing of this section applies there: the run does what its job was allowed beforehand, and reports what was refused as any other failure.
 
 - **It runs the thing itself** and lets the app ask. It gives a line for a terminal only where the app can't run it.
 - **One line before the first one of a chat,** in plain words: what it is about to do, and that the app may ask.
@@ -197,15 +198,17 @@ The install's text says it for the install. For the rest it is in `brain/brain-s
 
 ### 11.4 A no
 
-A no, from the user or from the app itself, is said in one line with what can go on without it. The agent doesn't try again until the user asks.
+A no, from the user or from the app itself, is said in one line with what can go on without it. When the app refused by itself, the end of that line says how to answer it oneself: the mode to change, and the words that try again. The agent doesn't try again until the user asks.
 
 | What was refused | What goes on |
 |---|---|
-| the install | nothing was installed; Notion can be used as before |
+| the install | nothing was installed, and what the user already has goes on as it was. No text names Notion here: a person who installs first may not have a space yet. "Install it" tries again in that chat; a new chat needs the text again |
 | a save | the brain answers from what it already has; "save my changes" tries again |
 | the backup | what was saved stays on this computer; "fix my backup" tries again |
 | the first private copy | the map stays on this computer; setup.md §19.4 says what waits |
-| an update | the brain goes on with the version it has; "upgrade my brain" tries again |
+| an update, before the program changed | the brain goes on with the version it has; "upgrade my brain" tries again |
+| `brain upgrade`, once the program is new | the brain can still be asked; it isn't said to be up to date, and "upgrade my brain" finishes it |
+| a piece that is missing (setup.md §6.1) | what works without it, named; "install it" tries again |
 
 ### 11.5 Not proven, by app and system
 

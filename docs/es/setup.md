@@ -32,14 +32,14 @@ Primero dime: «Puede que tu app te pida permiso para esto. Di que sí, para que
 
 Después haz tú estos dos pasos. Te permito los dos:
 
-1. Descarga el script de instalación para este equipo, con curl (curl.exe en Windows) y siguiendo las redirecciones. Guárdalo tal como está, con su propio nombre, en la carpeta temporal del equipo y no en la carpeta que tengo abierta.
+1. Descarga el script de instalación para este equipo, con curl (curl.exe en Windows), con --fail y --location, para que un archivo que no existe sea un error y nunca se guarde. Guárdalo tal como está, con su propio nombre, en la carpeta temporal del equipo y no en la carpeta que tengo abierta.
    Para un Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
    Para Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-2. Ejecuta hasta el final el archivo que guardaste.
+2. Ejecuta hasta el final el archivo que guardaste, solo si la descarga terminó sin errores y el archivo empieza por #!/bin/bash (Mac) o param( (Windows).
    En un Mac: ejecútalo con /bin/bash y dale --brain seguido de la ruta completa de esta carpeta y --language es.
    En Windows: ejecútalo con Windows PowerShell (powershell, no pwsh), con -NoProfile y con -ExecutionPolicy Bypass solo para esta vez, y dale -Brain seguido de la ruta completa de esta carpeta y -Language es.
 
-Si la descarga falla, dímelo y no ejecutes nada.
+Si la descarga terminó con un error, o el archivo empieza de otra forma, dime que la descarga falló y no ejecutes nada.
 
 El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide desde el principio permiso para hacer los dos pasos fuera de él, solo por esta vez. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y crea mi cerebro en esta carpeta.
 
@@ -47,8 +47,8 @@ Descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale d
 
 Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime la línea que corresponda:
 - Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después haz otra vez el paso 2.
-- Dije que no: «No se instaló nada. Puedes seguir trabajando en Notion sin esto. Cuando quieras, di “instálalo” y elige permitirlo.» Después espérame.
-- La app lo rechazó por su cuenta: «Tu app detuvo la instalación por su cuenta. Debajo del cuadro de mensaje, cambia el modo: en Claude, de Auto a Manual; en ChatGPT, de Approve for me a Ask for approval. Después di “intenta otra vez”.»
+- Dije que no: «No se instaló nada, y puedes seguir usando todo lo que ya tienes. Cuando quieras, di “instálalo” en este chat, o pega el texto otra vez en uno nuevo, y elige permitirlo.» Después espérame.
+- La app lo rechazó por su cuenta: «Tu app detuvo la instalación por su cuenta. No se instaló nada, y puedes seguir usando todo lo que ya tienes. Para intentarlo otra vez, cambia el modo debajo del cuadro de mensaje: en Claude, de Auto a Manual; en ChatGPT, de Approve for me a Ask for approval. Después di “intenta otra vez”.»
 - Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después escríbeme los dos pasos como dos líneas para una terminal, con las rutas completas ya puestas.
 - Una ventana ofrece instalar herramientas para desarrolladores: «Ciérrala: no las necesitas.»
 ```
@@ -92,7 +92,7 @@ No se pierde nada: cuando lo intentas otra vez, sigue desde donde estaba. Tu age
 | Ves | Qué hacer |
 |---|---|
 | «Puede que tu app te pida permiso para esto.» | Di que sí si te lo pide |
-| «No se instaló nada. Puedes seguir trabajando en Notion sin esto.» | El permiso fue rechazado. Di «instálalo» cuando quieras seguir, y permítelo |
+| «No se instaló nada, y puedes seguir usando todo lo que ya tienes.» | El permiso fue rechazado. Cuando quieras seguir, di «instálalo» en ese chat, o pega el texto otra vez en uno nuevo, y permítelo |
 | «Tu app detuvo la instalación por su cuenta.» | Cambia el modo, debajo del cuadro de mensaje: en Claude, de **Auto** a **Manual**; en ChatGPT, de **Approve for me** a **Ask for approval**. Después di «intenta otra vez» |
 | «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» | Espera. Tu agente la ejecuta otra vez |
 | «Esta carpeta no está vacía, así que no puse nada en ella.» | Crea una carpeta nueva y vacía, ábrela en la aplicación y pega el texto otra vez |
@@ -939,14 +939,14 @@ Primero dime: «Puede que tu app te pida permiso para esto. Di que sí, para que
 
 Después haz tú estos dos pasos. Te permito los dos:
 
-1. Descarga el script de instalación para este equipo, con curl (curl.exe en Windows) y siguiendo las redirecciones. Guárdalo tal como está, con su propio nombre, en la carpeta temporal del equipo y no en la carpeta que tengo abierta.
+1. Descarga el script de instalación para este equipo, con curl (curl.exe en Windows), con --fail y --location, para que un archivo que no existe sea un error y nunca se guarde. Guárdalo tal como está, con su propio nombre, en la carpeta temporal del equipo y no en la carpeta que tengo abierta.
    Para un Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
    Para Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-2. Ejecuta hasta el final el archivo que guardaste.
+2. Ejecuta hasta el final el archivo que guardaste, solo si la descarga terminó sin errores y el archivo empieza por #!/bin/bash (Mac) o param( (Windows).
    En un Mac: ejecútalo con /bin/bash y dale --brain seguido de la ruta completa de esta carpeta, --from github y --language es.
    En Windows: ejecútalo con Windows PowerShell (powershell, no pwsh), con -NoProfile y con -ExecutionPolicy Bypass solo para esta vez, y dale -Brain seguido de la ruta completa de esta carpeta, -From github y -Language es.
 
-Si la descarga falla, dímelo y no ejecutes nada.
+Si la descarga terminó con un error, o el archivo empieza de otra forma, dime que la descarga falló y no ejecutes nada.
 
 El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide desde el principio permiso para hacer los dos pasos fuera de él, solo por esta vez. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y trae la copia privada de mi cerebro a esta carpeta.
 
@@ -954,8 +954,8 @@ Descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale d
 
 Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime la línea que corresponda:
 - Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después haz otra vez el paso 2.
-- Dije que no: «No se instaló nada. Puedes seguir trabajando en Notion sin esto. Cuando quieras, di “instálalo” y elige permitirlo.» Después espérame.
-- La app lo rechazó por su cuenta: «Tu app detuvo la instalación por su cuenta. Debajo del cuadro de mensaje, cambia el modo: en Claude, de Auto a Manual; en ChatGPT, de Approve for me a Ask for approval. Después di “intenta otra vez”.»
+- Dije que no: «No se instaló nada, y puedes seguir usando todo lo que ya tienes. Cuando quieras, di “instálalo” en este chat, o pega el texto otra vez en uno nuevo, y elige permitirlo.» Después espérame.
+- La app lo rechazó por su cuenta: «Tu app detuvo la instalación por su cuenta. No se instaló nada, y puedes seguir usando todo lo que ya tienes. Para intentarlo otra vez, cambia el modo debajo del cuadro de mensaje: en Claude, de Auto a Manual; en ChatGPT, de Approve for me a Ask for approval. Después di “intenta otra vez”.»
 - Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después escríbeme los dos pasos como dos líneas para una terminal, con las rutas completas ya puestas.
 - Una ventana ofrece instalar herramientas para desarrolladores: «Ciérrala: no las necesitas.»
 ```

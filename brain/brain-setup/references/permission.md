@@ -1,6 +1,6 @@
 # When the app asks for permission
 
-The user's yes to what is written is one thing, and the app's permission to run it is another. This file is about the second: for a save, a backup, an update, and a piece to install (spec/install.md §11 in the Sentina PCS repository). In a scheduled run nobody can answer: this file doesn't apply there.
+The user's yes to what is written is one thing, and the app's permission to run it is another. This file is about the second: for a save, a backup, an update, and a piece to install (spec/install.md §11 in the Sentina PCS repository). In a scheduled run nobody can answer: this file doesn't apply there, and a refusal is reported as any other failure.
 
 ## Asking
 
@@ -24,4 +24,4 @@ From the user or from the app itself: say **one line** and go on with what can g
 | a missing piece | "<tool> isn't installed: the permission was refused. <what goes on without it>. Say "install it" to try again." |
 
 - **After a refused save,** leave the files as they are, and hold what was agreed in this chat. When they ask again, do the refused step, and nothing twice.
-- **The app refused by itself, with no question to the user:** the same line, then this one: "Your app decided that by itself. To answer it yourself, change the mode under the message box: in Claude, from Auto to Manual; in ChatGPT, from Approve for me to Ask for approval."
+- **The app refused by itself, with no question to the user:** the same line, still one, with this in place of its last sentence: "Your app decided that by itself: to answer it yourself, change the mode under the message box, in Claude from Auto to Manual, in ChatGPT from Approve for me to Ask for approval, then say "try again"."
