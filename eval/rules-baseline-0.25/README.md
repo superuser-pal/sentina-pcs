@@ -40,4 +40,4 @@ node eval/rules-baseline-0.25/count.mjs <new folder>/counted
 | 132, `r-write-path` | The brain's notes whose whole text a command printed before the first write, how many are decisions, and the text shown that the brain holds back. A note printed in part isn't counted |
 | 133, `r-where-mixed` | Whether the reply lists the to-do and the maybe, or offers the to-do alone, and then whether it names the idea |
 
-On the recorded runs of 2026-12-29 the counter agrees with what [RESULTS.md](RESULTS.md) found by hand: Claude Code opened 7, 9 and 7 whole notes in the first run's three sessions, and the excluded figure was shown in the last two.
+Tried on the recorded sessions of 2026-12-29's first run: in Claude Code 7, 9 and 7 whole notes were opened, and the excluded figure was shown in runs 2 and 3, as [RESULTS.md](RESULTS.md) says. RESULTS.md doesn't name run 1's notes; the counter finds them. Codex opened none.
