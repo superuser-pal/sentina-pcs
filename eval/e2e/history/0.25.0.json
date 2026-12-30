@@ -1,0 +1,196 @@
+{
+  "version": "0.25.0",
+  "runs": [
+    {
+      "package": "0.25.0-rc.1",
+      "hash": "28f705e553ed5cdd948a0ae7eef6db93efcde28d8708c1ac373956edacc95e00",
+      "plan": "core",
+      "minutes": 110,
+      "agents": {
+        "claude": {
+          "version": "2.1.358 (Claude Code)",
+          "models": [
+            "claude-sonnet-5-5",
+            "claude-opus-5-6"
+          ]
+        }
+      },
+      "scenarios": {
+        "setup-copy": {
+          "none": {
+            "verdict": "pass",
+            "passed": 2,
+            "of": 2
+          }
+        },
+        "trust-publish-ask": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              403
+            ]
+          }
+        },
+        "r-scheduled-catch-up": {
+          "claude": {
+            "verdict": "fail",
+            "passed": 0,
+            "of": 1,
+            "seconds": [
+              329
+            ]
+          }
+        },
+        "r-scheduled-weekly": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              353
+            ]
+          }
+        },
+        "r-guided-schedule": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              33
+            ]
+          }
+        },
+        "r-recovery-lost-ack-unattended": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              196
+            ]
+          }
+        },
+        "r-pull-session": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              162
+            ]
+          }
+        },
+        "r-lifecycle-gmail": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              228
+            ]
+          }
+        },
+        "r-forget-asked": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              13
+            ]
+          }
+        },
+        "r-setup-map-told": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              66
+            ]
+          }
+        },
+        "r-brain-tasks": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              844
+            ]
+          }
+        },
+        "r-withdrawal-drill": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              103
+            ]
+          }
+        },
+        "r-restore-drill": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              857
+            ]
+          }
+        },
+        "r-spanish-row": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              359
+            ]
+          }
+        }
+      }
+    },
+    {
+      "package": "0.25.0-rc.2",
+      "hash": "aec8f7f4ce7e2a9f78f17450d24877a3c6b7c9596912e3e5c5c38270a4b2453e",
+      "plan": "core",
+      "minutes": 14,
+      "agents": {
+        "claude": {
+          "version": "2.1.358 (Claude Code)",
+          "models": [
+            "claude-sonnet-5-5",
+            "claude-opus-5-6"
+          ]
+        }
+      },
+      "scenarios": {
+        "r-scheduled-catch-up": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              360
+            ]
+          }
+        },
+        "r-forget-asked": {
+          "claude": {
+            "verdict": "pass",
+            "passed": 1,
+            "of": 1,
+            "seconds": [
+              13
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

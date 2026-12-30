@@ -2,7 +2,7 @@
 
 The contract for the new name: what changes, what stays, and how an installed product moves. It writes down decision [0164](../decisions/0164-the-product-is-called-sentina-from-0-25-0.md) §2 to §4 from the trial in [eval/rename-0.25](../eval/rename-0.25/RESULTS.md). CC-620 to CC-622, CC-616 and CC-615 follow it.
 
-**Settled by the author on 2026-12-27:** the exact name and the package (0188 §6, in CC-730's pull request), and the choices in §2, §3, §6.2 and §7. **Settled on 2026-12-28:** the repositories' new names, in the same account; U-59 in [build/TASKS.md](../build/TASKS.md) has them. The author renamed them on GitHub, by U-59's step 3. **Still theirs (U-59):** publishing on npm.
+**Settled by the author on 2026-12-27:** the exact name and the package (0188 §6, in CC-730's pull request), and the choices in §2, §3, §6.2 and §7. **Settled on 2026-12-28:** the repositories' new names, in the same account; U-59 in [build/TASKS.md](../build/TASKS.md) has them. The author renamed them on GitHub, by U-59's step 3. Both packages are on npm at 0.25.0 since 2026-12-30, published by the author. **Still theirs (U-59):** the notice on the old package's 0.25.0, which only its earlier versions have.
 
 **The order:** the product's own words first (CC-731, from issue #887), then the name. Each text is then written again once, and CC-620 to CC-622 start from the new words.
 

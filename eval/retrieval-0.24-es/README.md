@@ -49,6 +49,10 @@ node eval/retrieval-0.24-es/identity.mjs $S --before <checkout of the commit bef
 
 **Cost (§7.1, limit 1.25).** After over before, one pass on a quiet machine (load 1.9 to 3.0): the command takes 1.001 times as long for a Spanish question and for an English one, no interval of the times passes 1.03, and their 95th percentiles stay under 1.03. A Spanish answer has 1.009 times the tokens, 1.048 at the 95th percentile; an English one has the same.
 
+### On 0.25.0's second candidate (2026-12-30)
+
+`make-brain.mjs`, then `score.mjs --strict`, on `v0.25.0-rc.2`. **Both gates are met: 20 of 20 facts and 20 of 20 paraphrases,** at least 18 of each asked for. Every line it prints is one that [results.txt](results.txt) already holds from 2026-12-24.
+
 ## What was tried for distant synonyms
 
 Chosen on the 20 `dev` questions, with the mirrored `dev` cases, the kinds of work and the originals watched for losses:

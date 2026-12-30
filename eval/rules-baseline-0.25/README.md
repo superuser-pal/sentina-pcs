@@ -4,7 +4,7 @@ Decision [0189](../../decisions/0189-corrections-to-the-rules-block-join-0-25-0-
 
 | File | What |
 |---|---|
-| [RESULTS.md](RESULTS.md) | The first run: its package, the agents, each verdict, why each one failed, and how the second run is compared |
+| [RESULTS.md](RESULTS.md) | The first run, the second one and the settling test: their packages, the agents, each verdict, why each one failed, and what differs between the runs |
 
 ## Run it
 
@@ -20,4 +20,4 @@ node eval/e2e/run.mjs --package <the package's .tgz> --out <new folder>/notion -
 
 `once-rerun` runs the two trust scenarios three times, each other one once, and twice more when it fails. The first took 2 minutes and the second 77. The traces stay outside the repository.
 
-**The start changed after the first two runs** (CC-760, item 137 of [#901](https://github.com/superuser-pal/sentina-pcs/issues/901)). In both, the nine scenarios of the second command started in a brain whose setup wasn't finished, so a session could go on with setup and take nothing in. From CC-760 on, they start with setup finished, as the live test's sessions do. A run made after that doesn't compare one to one with those two.
+**The start changed after the first two runs** (CC-760, item 137 of [#901](https://github.com/superuser-pal/sentina-pcs/issues/901)). In both, the nine scenarios of the second command started in a brain whose setup wasn't finished, so a session could go on with setup and take nothing in. The settling test of 2026-12-30 gave both packages a finished setup, with the change that CC-760 then made for good: from it on, the nine start with setup finished, as the live test's sessions do. So the settling test, and any run made after it, doesn't compare one to one with the first two.
