@@ -693,7 +693,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] No text names a real person, a private file or anything from a real brain.
 - [ ] The leak and PR format checks pass.
 
-### CC-797 · The program finds the place you name, and knows when Notion was last read · `todo`
+### CC-797 · The program finds the place you name, and knows when Notion was last read · `in progress`
 **Release:** 0.26.0
 **Changelog:** Name a domain, an area or a project, and your agent opens its brief first and tells you which one it took.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §1 to §3 and four fixes of §5, `spec/cli/query.md`, `spec/cli/recall.md` and `spec/memory.md` first:
@@ -703,7 +703,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - **`.brain` found from a subfolder,** up to the repository's root.
 - **The lessons kept for a named place,** in the brain's folder only.
 
-If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC-764.
+If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC-764. It needs none: `_runs/sync.json` has held it since 0.20.0, written after each complete reading and never after one cut short.
 **Acceptance:**
 - [ ] An exact name wins over a part of one; two exact names are both returned; accents and case don't matter; an alias works.
 - [ ] A finished project is returned only when no live place matches, and the line says so.
@@ -713,6 +713,8 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] In a subfolder of a linked folder, the recall pack is the root's. A folder outside the repository isn't searched.
 - [ ] A project's lesson is found in the brain's folder once its place is given, and another project's isn't.
 - [ ] Every existing `--candidates` test gives the same result as before.
+- [ ] An answer to a search carries the date of the last complete reading of Notion, or no date when there was none (#950).
+- [ ] A note that `--read` returns says how many changes wait for a yes, one that would replace it included (#950).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-798 · The agent opens the brief first, and says what it doesn't know · `todo`

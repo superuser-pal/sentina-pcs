@@ -6,11 +6,14 @@ import type { Brain } from "./brain.ts";
 import { carriedNote, type CarriedNote, type Carriers } from "./carried-note.ts";
 import { carriedLines, carriedText, namesIn, type CarriedText } from "./carried-text.ts";
 import type { Warning } from "./command.ts";
+import { BrainError } from "./errors.ts";
 import { refuseInterruptedWrite } from "./journal.ts";
 import { checkLayer, type LayerCheck } from "./key-layer-checks.ts";
 import { keyRules, selectKeyLayer, type KeyLayer, type KeyRule } from "./key-layer.ts";
+import { modulesOf } from "./modules.ts";
 import { readMyRules } from "./my-rules.ts";
 import { scanNotes, type Note } from "./notes.ts";
+import { briefsOf, matchPlaces, placeLine, placeName, type PlaceBrief, type PlaceName } from "./place.ts";
 import { languageOf } from "./spanish.ts";
 import { queryContext, readNotes, searchCandidates, type QueryCandidate, type QueryContext, type QueryType, type ReadNote, type Unresolved } from "./query.ts";
 import { localNotes, restsOnLocal, type LocalNotes } from "./reach.ts";
@@ -22,17 +25,28 @@ import { guardPin } from "./skills-pin.ts";
 import { installedProduct } from "./skills.ts";
 import { styleLines } from "./style.ts";
 import { answerNote, contextFor, nothingRestricted, requireSuppressions, viewDependencies, withheldView, type Loaded, type WithheldView } from "./suppressions.ts";
+import { notionLastRead } from "./sync-pull.ts";
+import { viewDeriver } from "./views-write.ts";
+import { waitingChanges } from "./waiting-changes.ts";
+import { localDate } from "./weekly-state.ts";
 
 export { countDeliveries, type DeliveredItem } from "./memory-deliveries.ts";
 
 export const RULES_BLOCK_LINE = "The brain's own rules, in AGENTS.md between its rules markers; an upgrade changes them, you don't.";
 
-export type AnswerCaller = { folder: string } | "the brain itself";
+export type AnswerCaller = { folder: string; place?: string } | "the brain itself";
 export interface Answer<Data> { data: Data; warnings: Warning[]; unread: number }
 
 export type FoundNote = QueryCandidate & { stance?: string };
 export interface Candidates { query: string; tokens: string[]; context: QueryContext; candidates: FoundNote[]; unresolved?: Unresolved }
 export interface Read { context: QueryContext; notes: (ReadNote & { carried?: CarriedNote })[] }
+export interface FoundPlace {
+  query: string;
+  place: (PlaceName & { briefs: PlaceBrief[]; line: string }) | null;
+  matches: PlaceName[];
+  more: number;
+  notion_last_read?: string;
+}
 export interface Reach {
   caller: RecallCaller & { brain: boolean };
   style: string[];
@@ -75,7 +89,10 @@ export async function readInFull(brain: Brain, caller: AnswerCaller, args: { ids
   const opened = await openWithRule(brain, caller, args.historical);
   const { notes, warnings, unread, context, rule } = opened;
   const read = readNotes(notes, args.ids, rule.eligible, rule.viewWithheld);
-  if (args.toCarry !== true) return { data: { context, notes: read }, warnings, unread: unread.length };
+  if (args.toCarry !== true) {
+    const waiting = waitingChanges(notes, contextFor(notes, opened.loaded));
+    return { data: { context, notes: read.map((note) => (note.status === "ok" && waiting.has(note.id) ? { ...note, waiting: waiting.get(note.id)! } : note)) }, warnings, unread: unread.length };
+  }
   const carry = carriersFrom(brain, opened);
   const { local } = opened;
   const { rule: ruleToCarry } = withoutLocal(opened);
@@ -91,6 +108,28 @@ export async function readInFull(brain: Brain, caller: AnswerCaller, args: { ids
     }) },
     warnings, unread: unread.length,
   };
+}
+
+const MATCHES_SHOWN = 5;
+
+export async function findPlace(brain: Brain, words: string, now: Date): Promise<Answer<FoundPlace>> {
+  const { notes, loaded, warnings, unread, rule } = await openWithRule(brain, "the brain itself", false);
+  const shown = [...new Map(notes.map((note) => [note.id, note])).values()].flatMap((note) => {
+    const kept = ["domain", "area", "project"].includes(note.type) ? rule.eligible(note) : null;
+    return kept === null ? [] : [kept];
+  });
+  const domainsOn = modulesOf(brain.config).domains;
+  const found = matchPlaces(shown, words, domainsOn);
+  const lastRead = await notionLastRead(brain.root);
+  const read = lastRead === undefined ? {} : { notion_last_read: lastRead };
+  const [only] = found;
+  if (only === undefined || found.length > 1) {
+    const matches = found.slice(0, MATCHES_SHOWN).map((note) => placeName(note, shown, domainsOn));
+    return { data: { query: words, place: null, matches, more: found.length - matches.length, ...read }, warnings, unread: unread.length };
+  }
+  const named = placeName(only, shown, domainsOn);
+  const briefs = briefsOf(only, shown, { stored: notes, readable: (view) => rule.eligible(view) !== null, derive: viewDeriver(notes, brain.config, loaded) });
+  return { data: { query: words, place: { ...named, briefs, line: placeLine(named, shown, lastRead, localDate(now)) }, matches: [], more: 0, ...read }, warnings, unread: unread.length };
 }
 
 export async function readForTheBrain(brain: Brain, ids: readonly string[]): Promise<(id: string) => ReadNote> {
@@ -195,9 +234,17 @@ export function guardAnswers(brain: Brain): void {
 
 async function openBrainFor(brain: Brain, caller: AnswerCaller) {
   guardAnswers(brain);
-  const { root, caller: identity } = caller === "the brain itself" ? { root: brain.root, caller: { ...NO_CALLER } } : await readCaller(caller.folder);
+  const { root, caller: own } = caller === "the brain itself" ? { root: brain.root, caller: { ...NO_CALLER } } : await readCaller(caller.folder);
   const { notes, problems } = await scanNotes(brain.root);
+  const identity = caller === "the brain itself" || caller.place === undefined ? own : await inPlace(brain, root, own, notes, caller.place);
   return { notes, local: localNotes(notes), loaded: requireSuppressions(brain.root), warnings: leftOutCounts(problems), leftOut: problems.map((problem) => problem.path), unread: problems.filter(({ code }) => code === "UNREADABLE" || code === "UNPARSEABLE"), root, identity };
+}
+
+async function inPlace(brain: Brain, root: string, own: RecallCaller, notes: readonly Note[], id: string): Promise<RecallCaller> {
+  const place = notes.find((note) => note.id === id && (note.type === "project" || note.type === "area"));
+  if (place === undefined) throw new BrainError("UNKNOWN_ID", `No area or project with id ${id}: --place takes the id brain query --place gives, and a Domain's lessons are kept for its Areas`);
+  if ((await realpath(root)) !== (await realpath(brain.root))) return own;
+  return place.type === "project" ? { ...own, project: id, area: null } : { ...own, project: null, area: id };
 }
 
 async function openWithRule(brain: Brain, caller: AnswerCaller, historical: boolean) {
