@@ -561,7 +561,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] No sentence promises what a trial or a journey hasn't shown.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-783 · Install, save and back up with no command to paste · `in progress`
+### CC-783 · Install, save and back up with no command to paste · `done` (#956)
 **Release:** 0.26.0
 **Changelog:** Your AI installs the brain for you: you give your permission and paste no command.
 **Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §3, `spec/install.md` first, in both apps and on both systems, with the updates and the backup after it. The agent is told how to ask for permission for the later saves too: today only the install's text says it.
