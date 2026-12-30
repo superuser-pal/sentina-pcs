@@ -64,7 +64,7 @@
     {
       "operation": "link a repo with its kit, show, change or unlink a link, check its health, show its tasks, start a new repo",
       "skill": "brain-repos",
-      "words": 2614
+      "words": 2616
     },
     {
       "operation": "track and run the work in a folder, standard or connected to a Notion Project or Area: set it up, run a session, pause or end it",
