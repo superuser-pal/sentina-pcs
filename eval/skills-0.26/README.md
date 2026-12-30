@@ -11,7 +11,7 @@ Decision [0195](../../decisions/0195-twelve-skills-in-one-repository.md) §3: wh
 | [keep-out.mjs](keep-out.mjs) | Turns off the Codex account's own app connectors, and closes the folders named with `--keep-out` |
 | [tools.mjs](tools.mjs) | The made-up Notion and web tools of those sessions. Each finds nothing and calls nobody |
 
-**Status:** not run with a model yet.
+**Status:** no usable run yet. A first pass on 2026-12-30 (114 of 114 right in each agent) doesn't count: each session's folder was named after the skill expected, and the agents are shown that folder.
 
 ## Run it
 
@@ -36,6 +36,7 @@ It writes `results.json` and `results.md`, which name the package, each agent's 
 
 - **The brain** is [the reference brain](../reference-brain/README.md) with the package's own skills and rules, and setup finished. Each session has a new copy. `brain-workflow` and `brain-workflow-adopt` are asked in a linked repo, where that work is done; the others in the brain.
 - **The skill started** is the first one opened: Claude Code's `Skill` call, or a command or read that names its `SKILL.md`. The session is stopped there, so nothing is carried out.
+- **The session's folder has a neutral name.** Both agents are shown the folder they work in, so its name gives neither the phrase nor its skill; `folder` in the results says which it was.
 - **Right** means that the first call that opens a skill opens the expected one. Codex sometimes opens two in one command: that is right if one of them is the expected one, and `opened` keeps both.
 - **Wrong** is another skill, a reply with none, or none by the time limit.
 

@@ -132,8 +132,10 @@ export function agentCommand({ agent, bin, dir, cwd, brain, tmp, keepOut = [] })
   return codexKeptOut(codexWithoutApps(command), keepOut, { sessionRoot: dir, brain });
 }
 
+export const sessionFolder = (id) => `s-${createHash("sha256").update(id).digest("hex").slice(0, 8)}`;
+
 export async function askOnce({ out, phrase, agent, n, login, bin, known, timeoutMs, keepOut = [], commandFor = agentCommand }) {
-  const dir = join(out, agent, phrase.id, `run-${n}`);
+  const dir = join(out, agent, sessionFolder(phrase.id), `run-${n}`);
   mkdirSync(dir, { recursive: true });
   const world = copyWorld(out, dir, { keychain: agent === "claude" });
   const tmp = agent === "claude" ? claudeTmp() : null;
@@ -166,7 +168,7 @@ export async function askAll({ out, phrases, agents, runs, jobs, login, bins, kn
         try { result = why ? notRun(why) : await askOnce({ out, phrase, agent, n, login: login[agent], bin: bins[agent], known, timeoutMs, keepOut, commandFor }); }
         catch (e) { result = notRun(String(e.message).slice(0, 300)); }
         if (result.ended === "not run" && !why && agentUnavailable({ error: result.why, answered: false })) gate.hit(agent, result.why);
-        results.push(result);
+        results.push({ ...result, folder: `${agent}/${sessionFolder(phrase.id)}/run-${n}` });
         const verdict = phrase.group ? `${result.briefs_read?.length ?? 0} briefs read` : result.right ? "right" : "wrong";
         say(`${agent} ${phrase.id} run ${n}: ${result.ended === "not run" ? `not run, ${result.why}` : `${verdict}, ${result.opened.join(" + ") || `no skill (${result.ended})`}, ${Math.round(result.ms / 1000)} s`}`);
       }

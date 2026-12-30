@@ -8,7 +8,7 @@ import "./git-env.ts";
 import { WORLD_DIR } from "../eval/memory-0.12/native/lib/world.mjs";
 import { countRun, wholeNotesOpened, whereTheMaybeWent } from "../eval/rules-baseline-0.25/count.mjs";
 import { briefsOf, briefsRead } from "../eval/skills-0.26/briefs.mjs";
-import { agentCommand, askAll, parseArgs, PHRASES, phrasesOf, placePhrasesOf, render, renderPlaces, skillsOpened } from "../eval/skills-0.26/run.mjs";
+import { agentCommand, askAll, parseArgs, PHRASES, phrasesOf, placePhrasesOf, render, renderPlaces, sessionFolder, skillsOpened } from "../eval/skills-0.26/run.mjs";
 import { madeUpServers } from "../eval/skills-0.26/tools.mjs";
 
 const SKILLS_OF_0_25_0 = ["brain-apply", "brain-catch-up", "brain-connect-notion", "brain-grilling", "brain-howto", "brain-ingest", "brain-notion-change", "brain-query", "brain-reflect", "brain-repos",
@@ -104,6 +104,7 @@ test("a session stops at the first skill, and right, wrong and no skill are told
   }
   assert.ok(results.filter(({ agent }) => agent === "claude").every(({ models }) => models[0] === "made-up-model"));
   assert.equal(asked.filter((cwd) => cwd.endsWith("harbor-api")).length, 2);
+  assert.ok(asked.length && asked.every((cwd) => !/[/\\]p-\d+[/\\]/.test(cwd)), "the working folder gives the phrase away");
   assert.equal(existsSync(survived), false);
 });
 
@@ -162,6 +163,14 @@ test("the sessions get no token and no way to Notion: both tool servers are made
     assert.ok(args.some((arg) => arg.includes("tools.mjs")), agent);
     assert.ok(!args.some((arg) => /TOKEN|notion-mcp\.mjs/.test(arg)), agent);
   }
+});
+
+test("the folder an agent is shown names neither the phrase nor its skill, and each phrase has its own", () => {
+  const listed = JSON.parse(readFileSync(PHRASES, "utf8"));
+  const ids = [...phrasesOf(listed), ...placePhrasesOf(listed)].map(({ id }) => id);
+  const folders = ids.map(sessionFolder);
+  assert.equal(new Set(folders).size, ids.length);
+  for (const folder of folders) assert.match(folder, /^s-[0-9a-f]{8}$/);
 });
 
 test("a folder kept out is refused to both agents, and Codex gets no app connector of its account", () => {
