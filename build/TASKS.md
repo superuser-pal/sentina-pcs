@@ -682,7 +682,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Every finding is fixed, or closed with its reason.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-796 · Plan the place rule: the agent opens a place's brief first, and says what it lacks · `in progress`
+### CC-796 · Plan the place rule: the agent opens a place's brief first, and says what it lacks · `done` (#947)
 **Release:** 0.26.0
 **Changelog:** development only: the plan of the place rule and of ten fixes to what a session knows.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md), accepted by the author on 2026-12-30, the "Amended by" lines of the decisions it changes, 0.26.0's line in the roadmap and in the table of checks, the rows CC-797 to CC-800, and lines in CC-777, CC-784, CC-787 and CC-790. From #944: rule 2's table in 0196 names the switch, and CC-784 names the upgrade's files.
