@@ -58,11 +58,13 @@ Sort leaves the menu. Archive stays as a page, linked from Guide. A page the use
 ### 4. Home is not settled here
 Its new layout waits for the author's yes, and U-69 holds it. Until then **today's Home stays**, corrected only where another section takes something from it: Sort, Notion AI, and the tabs and names above. Nothing else in 0.26.0 waits for it.
 
+**If the yes doesn't come before the last candidate,** 0.26.0 is published with today's Home, corrected only as above, and the new one comes in a later release (the author, 2026-12-30).
+
 ### 5. A space that exists
 Views are changed before a status or an option is, so that no task drops out of sight. A page, a view or a field the user added isn't touched. A tasks database of the user's own is offered the changes, one yes at a time.
 
 ## Open
-**Home's layout,** with the author. If the yes doesn't come before the last candidate, *recommended:* 0.26.0 goes out with today's Home, corrected as §4 says, and the new one comes in a planned release.
+**Home's layout,** which needs the author's yes (U-69).
 
 ## Where each part is built
 CC-773 (§3), CC-774 (§2 and the end of Sort), CC-775 (§4, blocked), CC-778 (§1).

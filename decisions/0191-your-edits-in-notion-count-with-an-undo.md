@@ -24,18 +24,23 @@ Example: in Notion you change Atlas's budget from 80,000 to 95,000. You say "cat
 
 - **It covers** the values [0027](0027-what-notion-corrections-can-change.md) lets you correct: key facts, a Name, a Summary, a Why, and the links between notes. The old value stays in the history.
 - **It can't tell you from your AI.** An edit by an AI you connected counts as yours. That is 0101 §4's reason for asking, and it is still true. The list and the undo take the place of the question. 
-- **Open until trial 5 of [0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) is made:** by Notion's pages, its app connection can list who changed what, AIs included, while the brain's own token probably gives only the last editor. So a session might tell the two apart, and a run by the program alone could not. A write by the brain would also hide who edited before it. Nothing here counts on either.
+- **What was tried** (trial 5 of [0190](0190-work-in-notion-with-any-ai-in-0-26-0.md), on 2026-12-30): the brain's own token gives only the last editor's id, and a write by the brain hides who edited before it. So a run by the program alone can't tell the two apart. **Open:** by Notion's page, its app connection can list who changed what, AIs included, so a session might. Nothing here counts on it.
 
 ### 2. When it asks instead
 - **More than five values changed at once.** They become one question, listed.
 - **The change is inside a brief.**
 - **Others can edit that space,** or nobody has said whether they can.
-- **There is no working backup yet** ([0197](0197-start-from-a-chat-and-github-optional.md) §3).
+- **There is no working backup yet** ([0197](0197-start-from-a-chat-and-github-optional.md) §4: a private GitHub copy).
+- **A key fact was deleted** (§3).
 
 With nobody there, a run queues every edit for the next session.
 
 ### 3. Key facts added and deleted are noticed
-Both appear in the list. Neither disappears nor returns without a word. An added one follows §1 and §2. For a deleted one, see Open.
+Both appear in the list. Neither disappears nor returns without a word. An added one follows §1 and §2.
+
+**A deleted one is always asked about:** remove it from the brain too, or put it back in Notion. Several make one question. The old value stays in the history. A line deleted by mistake looks the same as one deleted on purpose.
+
+Example: `Deleted in Notion: Atlas · Budget 80,000. (a) remove it from the brain too (b) put it back.`
 
 ### 4. A page's text is read before the brain writes it
 - **An empty brief never replaces a written one.**
@@ -52,14 +57,17 @@ The upgrade applies none of them. Each is asked about once, until none is left.
 An undo puts the old value back in the brain and in Notion, and the history keeps both. **It can't take back** a message already sent or work already done with the wrong value.
 
 ### 7. It ships behind a switch
-Off until the contract's conditions hold. The step back to 0.25.0 takes the setting out first, since an older version refuses a settings file with a key it doesn't know.
+- **A new brain:** it turns on by itself once there is a working backup and the user said that nobody else can edit the space. Until then each edit is asked about.
+- **A brain upgraded from 0.25.0:** it is asked once. A no is final, and the user can turn it on later.
+- **The author's own brain:** off until the last step of its upgrade ([0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) §4).
+
+The step back to 0.25.0 takes the setting out first, since an older version refuses a settings file with a key it doesn't know.
 
 ### 8. The line in AGENTS.md
 "No unrestricted two-way sync" becomes: "The user's own edits to a value the brain publishes come in, listed with an undo; a change inside a page's text is asked about. There is no other two-way sync."
 
 ## Open
-1. **Is the switch on when 0.26.0 is published?** *Recommended:* on for a new brain, once a backup works and the user said that nobody else edits the space. A brain that exists is asked once.
-2. **A deleted key fact: taken out with an undo, or asked?** *Recommended:* asked. A line deleted by mistake looks the same as one deleted on purpose.
+Whether a session can tell the user's edit from an AI's: the part of trial 5 that hasn't run. Nothing waits for it.
 
 ## Where each part is built
 CC-764 (§4), CC-765 (§3), CC-768 (§1, §2, §5 to §7).

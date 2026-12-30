@@ -18,7 +18,9 @@ They are the source of the block, of the guide and of the user's page. The first
 ### 2. What goes in directly
 **What the user says, and an exact copy from the tool that owns it, go straight in. Everything else new is shown first.** With nobody there, it is kept and marked as not reviewed yet.
 
-Example: you say "the kickoff is on 4 March": it goes in. An email says that the kickoff "will probably slip": it is shown to you first.
+Example: you say "the kickoff is on 4 March": it goes in, as reviewed. An email says that the kickoff "will probably slip": it is shown to you first.
+
+**What the user says is stored as reviewed;** what is copied from a tool keeps "not reviewed yet" until they confirm it. The author, 2026-12-30: "confirmed straight away for what i say myself". So in rule 2, "what comes in new" is what the user didn't say themselves.
 
 **A tool's copy that differs from a value the brain holds is asked about first,** and several at once are one question. Only what the brain didn't have goes straight in. The author, 2026-12-30: "ask first, group several changes into one question".
 
@@ -34,9 +36,6 @@ This changes "new notes apply directly as `draft`" in [AGENTS.md](../AGENTS.md) 
 
 ### 4. A shorter block, if it does as well
 The block is written again from the rules. The same tests run on both texts, in Claude Code and in Codex. **If the short one does worse in either, today's text stays,** with only the corrections 0.26.0 needs. The cap of 2,850 words becomes the new block's own length, set in CC-787 with its reason.
-
-## Open
-**Is what goes straight in marked as reviewed?** Rule 2 says that what comes in new is "not reviewed yet" until confirmed; the table says "Do it". *Recommended:* what you said is reviewed, as [0188](0188-the-scope-review-of-0-25-0.md) §10 does for your first map. A tool's copy keeps the mark until you confirm it.
 
 ## Where each part is built
 CC-777 (§3), CC-785 (the measure), CC-787 (§4). A task that needs a line in the block hands it to CC-787.

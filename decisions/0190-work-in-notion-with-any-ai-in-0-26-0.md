@@ -3,8 +3,8 @@
 **Status:** Proposed
 **Date:** 2026-12-30
 **Release:** 0.26.0
-**Amends:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §13 (what the release before the beta holds; its line of 2026-12-30 already says that there is no 0.25.1); [0188](0188-the-scope-review-of-0-25-0.md) §4 (your edits in Notion and the page for other AIs come before 1.0.0); [0189](0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §8 (the constitution and the smaller block come before 1.0.0); [0118](0118-one-release-per-planned-set-the-reference-brain-and-one-end-to-end-run.md) §1 and §6, for this release only (§4 and §5 below); [0145](0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) §2 (what comes before 1.0.0)
-**Keeps:** [0061](0061-roadmap-and-launch-boundary.md) (a new feature needs an explicit roadmap change: this is one); [0104](0104-product-design-principles.md); [0180](0180-a-release-s-live-test-takes-at-most-two-hours.md) (the live test, `core`, takes at most two hours); [0181](0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) (every text in English and Spanish, in the same PR); 1.0.0's own bar, 0145 §2
+**Amends:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §12 (one routine from your own Notion comes in this release) and §13 (what the release before the beta holds; its line of 2026-12-30 already says that there is no 0.25.1); [0188](0188-the-scope-review-of-0-25-0.md) §4 (your edits in Notion and the page for other AIs come before 1.0.0) and §12 (one routine from your own Notion, CC-614, comes in this release); [0189](0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §8 (the constitution and the smaller block come before 1.0.0); [0118](0118-one-release-per-planned-set-the-reference-brain-and-one-end-to-end-run.md) §1 and §6, for this release only (§4 and §5 below); [0145](0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) §2 (what comes before 1.0.0)
+**Keeps:** [0134](0134-the-databases-you-keep-known-placed-under-an-area-and-read-when-the-brain-can-reach-them.md) and [0138](0138-the-smallest-structure-first-and-a-quote-checked-against-its-passage.md) §1 (a database of yours is registered once, read live and never copied, and one that exists is used before a new one is made); [0061](0061-roadmap-and-launch-boundary.md) (a new feature needs an explicit roadmap change: this is one); [0104](0104-product-design-principles.md); [0180](0180-a-release-s-live-test-takes-at-most-two-hours.md) (the live test, `core`, takes at most two hours); [0181](0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) (every text in English and Spanish, in the same PR); 1.0.0's own bar, 0145 §2
 **Amended by:** —
 
 ## Context
@@ -26,6 +26,7 @@
 | **It works with you every day** | Your own edits in Notion count, with an undo | [0191](0191-your-edits-in-notion-count-with-an-undo.md) |
 | | One way to do a task, with any connected AI. Only you mark it Done | [0192](0192-one-way-to-do-a-task-processes-and-factories.md) |
 | | Your processes, written in Skills, followed once you approve them | [0192](0192-one-way-to-do-a-task-processes-and-factories.md) |
+| | One routine from your own Notion: tried on a few pasted rows, then read live, only the fields you name | [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §12 |
 | | 12 skills instead of 19, shorter rules, one repository | [0195](0195-twelve-skills-in-one-repository.md), [0196](0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) |
 | | Notion AI, context packs, the Claude Desktop extension and versions before 0.25.0 leave | [0194](0194-what-leaves-in-0-26-0.md) |
 
@@ -38,16 +39,16 @@ The author's answer of 2026-12-30, recorded in [0163](0163-from-github-to-your-f
 - **1.0.0** follows the beta's first fixes, with no new feature.
 
 ### 3. Seven trials come first, and each can change the plan
-They need no change to the product. CC-763 runs them and records them. **They are open.** On 2026-12-30 the vendors' pages were read, and nothing was tried in the apps or in Notion. The last column says what those pages suggest, never what was seen.
+They need no change to the product. CC-763 runs them and records them. On 2026-12-30 part of three of them was tried by the program, on the synthetic test space: 3, 5 and 6. Everything else is **open**: nothing was tried in the apps, on Windows or in a Spanish space. The last column marks what was **tried**; the rest is what the vendors' pages suggest.
 
-| # | Trial | If it fails | Read, not tried |
+| # | Trial | If it fails | What is known |
 |---|---|---|---|
 | 1 | ChatGPT and Claude, each in a normal chat on a free and a paid plan, read a start page from the repository's link | Installing comes earlier for that app ([0197](0197-start-from-a-chat-and-github-optional.md) §1) | Claude opens a link it is given. ChatGPT's pages don't say |
 | 2 | Each writes rows, links between rows and page text in a copy of the template | The same | Claude's connection writes, on its free plan too. ChatGPT's depends on the plan |
-| 3 | The template and a first fill fit in a free Notion plan | A smaller first fill, or the README says that a paid plan is needed | By an estimate it fits for one person. With two members the limit is 1,000 blocks, and it may not |
+| 3 | The template and a first fill fit in a free Notion plan | A smaller first fill, or the README says that a paid plan is needed | **Tried:** the template has at least 763 blocks (six parts couldn't be read), and the two long guides are 430 of them. **Open:** whether a duplicated template counts. If it does, one person fits. With two members the limit is 1,000 blocks, and an estimated first fill takes it to about that or over |
 | 4 | Both apps find a page in Notion's Skills and follow it | 14 skills stay, not 12 ([0195](0195-twelve-skills-in-one-repository.md) §1). A task links to its process whatever this shows ([0192](0192-one-way-to-do-a-task-processes-and-factories.md) §2) | By name, probably. By itself, not dependable |
-| 5 | Notion's connection says who changed a page, and whether it was an AI | Edits are treated as [0191](0191-your-edits-in-notion-count-with-an-undo.md) §1 says, with no difference between you and your AI | Notion's app connection can list who changed what. The brain's own token probably gives only the last editor |
-| 6 | The program can add the status To review | One step by hand in the migration ([0192](0192-one-way-to-do-a-task-processes-and-factories.md) §1) | Yes, by Notion's page. An earlier trial of ours saw otherwise |
+| 5 | Notion's connection says who changed a page, and whether it was an AI | Edits are treated as [0191](0191-your-edits-in-notion-count-with-an-undo.md) §1 says, with no difference between you and your AI | **Tried, with the brain's own token:** it gives only the last editor's id, and a write by the brain hides who edited before. **Open:** by Notion's page, its app connection can list who changed what |
+| 6 | The program can add the status To review | One step by hand in the migration, where it fails ([0192](0192-one-way-to-do-a-task-processes-and-factories.md) §1) | **Tried: yes,** when it sends the status's group. The old options, the default and the rows didn't change. **Still to prove on the candidate:** the real Tasks table, which comes from the template, and a Spanish space |
 | 7 | 0.25.0 installs in the ChatGPT app on Windows in a new account, then saves and backs up | The beta starts with Claude only | – |
 
 Three later results change the plan too:
@@ -60,15 +61,17 @@ Three later results change the plan too:
 
 1. **Backups,** each one restored as a proof: the brain and its history, and the Notion space.
 2. **The rehearsals, on a candidate:** the made-up brain and the test space; a copy of the author's brain pointed at a copy of their space; new accounts on Windows and on a Mac; people who start from nothing. On the copy, it goes forward, is used, goes back to 0.25.0 and goes forward again.
-3. **The author's brain and space, in three steps:** the program, then Notion, then their edits count. The last takes at least 7 days, with three catch-ups, one weekly review, ten edits in Notion, two tasks an AI takes to the end, and one undo asked for on purpose.
+3. **The author's brain and space, in three steps:** the program, then Notion, then their edits count. The last takes at least 7 days, with three catch-ups, one weekly review, ten edits in Notion, two tasks an AI takes to the end, and one undo asked for on purpose. Until that last step, the switch of [0191](0191-your-edits-in-notion-count-with-an-undo.md) §7 stays off in the author's brain.
 4. **Publication,** then the beta.
 
 **It stops, and goes back one step,** when text the user typed is lost, a fact changes and isn't on the list, an undo doesn't put things back, rows are repeated, a rehearsal touches anything outside its copy, or an AI marks its own task Done, or sends or deletes without a yes.
 
-The cost: `main` stays frozen for more than a week. A new candidate starts the steps again only for what its fixes touch, as [0135](0135-a-new-candidate-reruns-what-its-fixes-touch-and-what-failed.md) says of the live test.
+**Agreed by the author, for this release only.** The cost: `main` stays frozen for more than a week. A new candidate starts the steps again only for what its fixes touch, as [0135](0135-a-new-candidate-reruns-what-its-fixes-touch-and-what-failed.md) says of the live test.
 
 ### 5. Nothing is deleted for good in 0.26.0
-0.26.0 hides and stops using. A small clean-up at least 30 days after it deletes for good: hidden fields, the old Home, the old skill pages. It also archives the skills repository. It adds nothing for users, and it is the only part with no way back to 0.25.0. It is a 0.26.x of its own, which 0118 §1 doesn't allow today: only a repair may ship between two planned releases.
+0.26.0 hides and stops using. A small clean-up at least 30 days after it deletes for good: hidden fields, the old Home, the old skill pages. It also archives the skills repository. It adds nothing for users, and it is the only part with no way back to 0.25.0. It is a 0.26.x of its own. 0118 §1 lets only a repair ship between two planned releases, so this is an exception, **agreed by the author for this release only**.
+
+**A deleted field comes back only by hand.** Tried on 2026-12-30: a field deleted through Notion's API came back with its values when it was restored in Notion's own settings. Made again by the program, it was new and empty. So neither the clean-up nor the step back to 0.25.0 promises that the program restores a deleted field.
 
 ### 6. If it doesn't fit
 Something that fails in two candidates in a row leaves the release, when the rest works without it. The author is asked first.
@@ -83,9 +86,7 @@ Something that fails in two candidates in a row leaves the release, when the res
 - **macOS and Windows:** the journeys cover both, in both apps.
 
 ## Open
-Each has a recommendation. None is settled here.
-1. **The two exceptions to 0118** (§4 and §5). *Recommended:* yes, for this release only.
-2. **Where CC-614 goes,** one routine from your own Notion: a trial on pasted rows, then a live read of the fields you name. It was for a 0.25.x, and since CC-761 it is unscheduled. The agreed scope doesn't name it, and 1.0.0 takes no new feature. *Recommended:* `1.next`, to be looked at again after the beta: with the guide ([0196](0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3), any connected AI may already answer from such a table.
+The trials of §3 that haven't run, and what is still to prove in the others. The author answered the questions of this plan on 2026-12-30, and each answer is in its section.
 
 ## Where each part is built
 [build/TASKS.md](../build/TASKS.md), "0.26.0".

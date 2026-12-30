@@ -30,13 +30,11 @@ The user says what they want in the app. The AI asks for permission and runs the
 - Setup offers a private copy, with one plain warning for a no: "Your brain is only on this computer. If you lose the computer, you lose it."
 - **Without a backup the brain works,** and says at the end of a run that there is no copy.
 - **Your edits in Notion keep being asked about until a backup exists** ([0191](0191-your-edits-in-notion-count-with-an-undo.md) §2).
+- **Only a private GitHub copy counts as a backup in 0.26.0.** A folder in OneDrive or iCloud doesn't count yet: the warning stays, and edits in Notion go on being asked about. The program can check a private Git copy and nothing else. (The author, 2026-12-30.)
 - The private copy can be added at any time.
 
 ### 5. Each version has its own template link
 0.26.0's template is a new one with a new link, in each language. The link of 0.25.0 stays as it is, so nobody on 0.25.0 copies a space their version doesn't know.
-
-## Open
-**Does another kind of copy count as a backup,** such as a folder a cloud app keeps? *Recommended:* not in 0.26.0. The program can check a private Git copy and nothing else.
 
 ## Where each part is built
 CC-767 (§2), CC-782 (§1), CC-783 (§3), CC-784 (§4), CC-792 (§5).

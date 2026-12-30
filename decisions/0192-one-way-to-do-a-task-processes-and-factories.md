@@ -39,6 +39,8 @@ Whether a chat app also finds a process with no link is open until trial 4 of [0
 - **Work tied to a Project or an Area moves to a Factory** on the user's yes, one at a time. Until then it stays readable and nothing new is written under it.
 - The eight fields are hidden, not deleted ([0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) §5).
 
+**A routine is not a process.** One routine from your own Notion ([0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §12) reads a table of yours to answer a question. It takes no task, needs no Factory and approves nothing.
+
 ## Where each part is built
 CC-773 (the status and the fields), CC-779 (§1), CC-780 (§2), CC-781 (§3).
 
