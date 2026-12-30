@@ -255,7 +255,7 @@ Neither needs the Documents module to be mapped, but a task is kept only with Do
 - **The names,** only where the database has Agent with the option Brain, and no Who does it nor an option AI: "Rename Agent to Who does it, and its option Brain to AI? Every value stays. a) yes b) no: they work as they are". You rename the option, the agent the property, then the mapping.
 - **Process,** only where the space has a Skills database and yours has no property named Process, of any type: "Add a Process relation to your tasks database, to say which of your ways of working a task follows? a) yes b) no".
 
-The For the brain template and tab are added by hand (Notion's API lists a database's templates but documents no way to make one, edit a page template or put a view in a tab; migration 0032's check, design §3.15): on the default database by migrations 0034 and 0036, on yours with the steps the skill gives, after the yes.
+The template For the brain and the tab For AI are added by hand (Notion's API lists a database's templates but documents no way to make one, edit a page template or put a view in a tab; migration 0032's check, design §3.15): on the default database by migrations 0034 and 0036, on yours with the steps the skill gives, after the yes.
 
 ### 6.3 The minutes prompt (step 4a; 0078 §2, 0079)
 

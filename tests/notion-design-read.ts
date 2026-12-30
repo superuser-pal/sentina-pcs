@@ -87,7 +87,7 @@ function withoutModule(cell: string): string { return cell.replace(MODULE_MARK, 
 
 const GUIDE_PAGES: ReadonlyArray<[RegExp, string]> = [
   [/^## 1\. Home/m, "home"], [/^## 2\. Tasks/m, "tasks_space"], [/^## 3\. Meetings/m, "meetings_space"], [/^## 4\. Projects/m, "projects_space"],
-  [/^## 5\. Plan/m, "plan_space"], [/^## 7\. Knowledge/m, "knowledge_space"], [/^## 7a\. Sort/m, "sort_space"], [/^## 8\. Archive/m, "archive"],
+  [/^## 5\. Plan/m, "plan_space"], [/^## 7\. Knowledge/m, "knowledge_space"], [/^## 7b\. Skills/m, "skills_space"], [/^## 8\. Archive/m, "archive"],
   [/^### The Areas page template/m, "areas_template"], [/^### The Projects page template/m, "projects_template"],
   [/^## 9a\. The Domains page template/m, "domains_template"], [/^## 9b\. Factories/m, "factories_database"],
 ];
@@ -120,7 +120,7 @@ export function guideViews(guide: string): DesignView[] {
 
 interface ManifestLike {
   databases: ReadonlyArray<{ key: string; labels: Record<string, string>; retired?: string; properties: ReadonlyArray<{ key: string; labels: Record<string, string>; type: string; target?: string; options?: ReadonlyArray<{ labels: Record<string, string> }>; owner: string; retired?: string }> }>;
-  pages: ReadonlyArray<{ key: string; views: ReadonlyArray<{ labels: Record<string, string>; block?: Record<string, string>; optional?: boolean }>; sections: ReadonlyArray<{ labels: Record<string, string> }> }>;
+  pages: ReadonlyArray<{ key: string; retired?: string; views: ReadonlyArray<{ labels: Record<string, string>; block?: Record<string, string>; optional?: boolean; retired?: string }>; sections: ReadonlyArray<{ labels: Record<string, string> }> }>;
 }
 
 const PROSE: ReadonlyArray<[string, RegExp, RegExp?]> = [
@@ -160,12 +160,12 @@ export function designDifferences(manifest: ManifestLike, design: string, guide:
   for (const page of new Set(views.map((view) => view.page))) {
     const manifestPage = manifest.pages.find((entry) => entry.key === page);
     const want = views.filter((view) => view.page === page).map((view) => `${view.tab ?? ""} / ${view.label}`).sort();
-    const have = (manifestPage?.views ?? []).filter((view) => view.optional !== true).map((view) => `${view.block?.en ?? ""} / ${view.labels.en}`).sort();
+    const have = (manifestPage?.views ?? []).filter((view) => view.optional !== true && view.retired === undefined).map((view) => `${view.block?.en ?? ""} / ${view.labels.en}`).sort();
     if (JSON.stringify(want) !== JSON.stringify(have)) out.push(`${page}: views ${have.join("; ")}, the views guide says ${want.join("; ")}`);
   }
   const templates = section(design, /^## 4\. Templates/m, /^## 5\. /m);
-  for (const page of manifest.pages.filter((entry) => !views.some((view) => view.page === entry.key))) {
-    for (const view of page.views) for (const text of [view.labels.en!, view.block?.en].filter((entry): entry is string => entry !== undefined)) {
+  for (const page of manifest.pages.filter((entry) => entry.retired === undefined && !views.some((view) => view.page === entry.key))) {
+    for (const view of page.views.filter((entry) => entry.optional !== true)) for (const text of [view.labels.en!, view.block?.en].filter((entry): entry is string => entry !== undefined)) {
       if (!templates.includes(text)) out.push(`${page.key}: view "${text}" is not in the design's §4`);
     }
   }

@@ -28,6 +28,10 @@ The database is titled **Spaces** (**Espacios** in Spanish) and sits under the s
 
 Query the data source, hidden rows too, and list them by section, then by Order. Name the hidden ones apart, and those with no section or no Order.
 
+## The product's own pages
+
+From 0.26.0, by Section and Order: Work: Tasks 10, Projects 20, Meetings 30, Plan 40; Brain: Knowledge 10, Skills 20, Guide 30, Archive 40, hidden, since Guide links it. A page Sort from before is hidden, 50: it keeps its lists, and says where things went. Migration 0036's part D gets a space there. A page the user added keeps its place, and so does an order they chose.
+
 ## Order a Space
 
 - `Order` is a number within the section, lowest first. Between two neighbours, take a number between theirs. At the end, the last one's plus 10. None left between: number that section again 10, 20, 30 …, in the same yes.

@@ -44,7 +44,6 @@ const PART_4: Readonly<Record<string, readonly string[]>> = {
   A7: ["For the brain", "Voice note", "Domain", "New Space"],
   A8: ["What I want", "Done when", "Before setting Ready", "Highlights", "Commitments", "Ideas to explore", "Attendees linked", "Project linked", "Minutes follow the format", "Minutes checked and corrected", "Write here."],
   A9: ["Open Tasks", "Kanban", "Set to ready"],
-  A10: ["By goal"],
   A11: ["System", "Quick access", "Start here:", "Put shortcuts to your Domains or Areas here: type @ and pick the page."],
   A14: ["Today", "Check minutes", "Prep", "Weekly review", "Plan check", "Tidy capture", "Voice summary", "Clean email", "Write up", "Refresh report", "Write minutes"],
   B1: ["Keep as document", "Archive this", "Archive this? It leaves your views. Untick Archived to bring it back.", "Cancel"],
@@ -275,13 +274,13 @@ test("Primeros pasos has the eight items of First things first, unticked, and th
   assert.ok(LIST.includes(`written for template \`${version}\``));
 });
 
-test("the menu of the Spanish template is the manifest's Espacios: its view in each box, its seven rows kept, nothing left of the menu of links", () => {
+test("the menu of the Spanish template is the manifest's Espacios: its view in each box, its eight rows kept, nothing left of the menu of links", () => {
   const spaces = live.find(({ key }) => key === "spaces")!;
-  const menus = notionManifest().pages.filter(({ kind }) => kind === "space").map((page) => page.views.find(({ key }) => key === "menu")!);
+  const menus = notionManifest().pages.filter(({ kind, retired }) => kind === "space" && retired === undefined).map((page) => page.views.find(({ key }) => key === "menu")!);
   assert.deepEqual([...new Set(menus.map(spanish))], ["Menú"]);
   const boxes = menus.length + 1;
-  assert.equal(boxes, 9);
-  assert.match(section("A13"), new RegExp(`each of the nine views is named ${spanish(menus[0]!)}, shows the database ${spanish(spaces)}`));
-  assert.match(section("Part A"), /is empty but two: Espacios, whose seven rows are the Spaces themselves [^\n]*, and Skills, with its eleven pages/);
+  assert.equal(boxes, 10);
+  assert.match(section("A13"), new RegExp(`each of the ten views is named ${spanish(menus[0]!)}, shows the database ${spanish(spaces)}`));
+  assert.match(section("Part A"), /is empty but two: Espacios, whose eight rows are the Spaces themselves [^\n]*, and Skills, with its eleven pages/);
   assert.doesNotMatch(LIST, /Tier \d nav|Navegación \d/);
 });

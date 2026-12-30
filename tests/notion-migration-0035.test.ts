@@ -53,11 +53,6 @@ test("Home's view finds the page by the name the brain gives its row, in both la
   assert.ok((await read("notion/es/template.md")).includes(`Nombre is «${es}»`));
 });
 
-test("the page is in no view of Sort: Sort's Documents leave out Origin Report, in the guide and the prompt", async () => {
-  assert.match(await read("notion/views-guide.md"), /\| Documents with no place \| Documents \| List \| Area is empty · Origin is not Report · /);
-  assert.match(await read("notion/prompts/07i-sort.md"), /"Documents with no place"[^\n]*Origin is not Report/);
-});
-
 test("B1 and B2 give the sentence of before and the design's, in both languages, and touch no sentence the user rewrote", async () => {
   const migration = await read(MIGRATION);
   const design = await read("docs/notion-space-design.md");
@@ -111,8 +106,6 @@ test("the menu has the manifest's names in both languages, and the same sections
   const orders = "Tasks 10 · Meetings 20 · Projects 30 · Plan 40 Knowledge 10 · Sort 20 · Archive 30";
   const placed = [...migration!.matchAll(/^\| (?:Work · Trabajo|Brain · Cerebro) \| (.+) \|$/gm)].map(([, row]) => row).join(" ");
   assert.equal(placed, orders);
-  assert.equal([...prompt!.matchAll(/(\w+) \((?:Work|Brain), (\d+)\)/g)].map(([, page, order]) => `${page} ${order}`).join(" · "), orders.replace("40 Knowledge", "40 · Knowledge"));
-  assert.ok(guide!.includes("Work: Tasks 10, Meetings 20, Projects 30, Plan 40. Brain: Knowledge 10, Sort 20, Archive 30."));
 
   const described = [...migration!.matchAll(/^ +\| (\w+) · (\p{L}+) \| (Owner: .+?) \| (Dueño: .+?) \|$/gmu)];
   assert.deepEqual(described.map(([, en, es]) => [en, es]), spaces.properties.map(({ labels }) => [labels.en, labels.es]));

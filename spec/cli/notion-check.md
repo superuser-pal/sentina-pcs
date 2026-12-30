@@ -65,10 +65,10 @@ For each property of a database checked, of the module that is on and not retire
 
 For each page the snapshot holds, of a module that is on (the page's `module`, and its database's module for a template, a database's views or a row's page):
 
-- **Views.** A manifest view is found when a snapshot view has one of its labels and sits in its tab (`tab` is the view's `block` label, or `null` for a view in no tab). A view whose `tab` is absent is matched by name alone, and its tab is **not checked**. No match: the view is **missing**; it holds no write (the brain writes no view). `views` `null` or absent: the page's views are **not checked**. An `optional` view (the menu's, 0.25.0) that is found is the product's, and one that isn't is not reported. A second view with the product's name and tab, and any other view, is **yours**.
+- **Views.** A manifest view is found when a snapshot view has one of its labels and sits in its tab (`tab` is the view's `block` label, or `null` for a view in no tab). A view whose `tab` is absent is matched by name alone, and its tab is **not checked**. No match: the view is **missing**; it holds no write (the brain writes no view). `views` `null` or absent: the page's views are **not checked**. An `optional` view (the menu's, 0.25.0) that is found is the product's, and one that isn't is not reported. A view under a former name, or in a tab under its former name (manifest §3.3), is found as well. A **retired** view (0.26.0) is looked for after the others: found, it is the product's, left from an older release, so it is neither drift nor yours; not found, nothing is said. A second view with the product's name and tab, and any other view, is **yours**.
 - **Sections.** A manifest section is found when a label in `sections` is one of its labels or former labels, a `<placeholder>` matching any text for a `pattern` section. A section a skill appends where it is needed (`added_by: skill`) is never missing. A missing section that the brain writes holds `write`: `projects_template: the section Decision log (key projects_template.decision_log) is missing: writing Decision log is held`. `sections` `null` or absent: not checked. Any other label is yours.
 
-A product page the snapshot doesn't hold is not checked.
+A product page the snapshot doesn't hold is not checked, unless the page is retired (Sort, 0.26.0): that one is never asked for, and in a snapshot that holds it, its views are the product's.
 
 #### 5.56.5 The binding: a renamed field keeps its key
 
@@ -78,7 +78,7 @@ The check writes no binding. It gives `binding`: the brain's `notion.properties`
 
 #### 5.56.6 Before a migration removes a view or a tab
 
-`--remove` (repeatable) names what a migration step is about to delete, by its manifest key: `<page>.<tab>` for a tab (the part before the dot of its views' keys, home's `areas` for the tab Areas) or `<page>.<view>` for one view (`home.areas.due`). A view key is matched first; a page, tab or view the manifest doesn't have is `USAGE`. Then `removal` lists, for each:
+`--remove` (repeatable) names what a migration step is about to delete, by its manifest key: `<page>.<tab>` for a tab (the part before the dot of its views' keys, home's `areas` for the tab Areas) or `<page>.<view>` for one view (`home.areas.due`). A view key is matched first; a retired tab or view can be named, which is what a migration deletes, and a tab is looked for under its former names too; a page, tab or view the manifest doesn't have is `USAGE`. Then `removal` lists, for each:
 
 - `yours`: the views of yours that the snapshot shows in that tab (or the view itself, when it is yours under a product name), by name;
 - `not_checked`: `true` when the snapshot can't show what the tab holds (the page's views not read, or a view in it whose tab wasn't read);

@@ -157,12 +157,10 @@ test("A5 to A8 are the design's buttons, views and layouts", async () => {
   for (const filter of ["Archived is unchecked · Status is not Done · Status is not Cancelled", "Status is Done **or** Status is Cancelled **or** Archived is checked"]) {
     assert.ok(guide.includes(filter) && migration.includes(filter), filter);
   }
-  assert.match(guide, /\| 4 \| Waiting On \| What am I waiting on\? \| List \| Status is Waiting On \| Due, ascending \| — \| Name, People, Project, Due \|/);
+  assert.match(guide, /\| 5 \| Waiting \| What am I waiting on\? \| List \| Status is Waiting On \| Due, ascending \| — \| Name, People, Project, Due \|/);
   const a7 = between(migration, "### A7 · ", "\n###");
   const tabs = [...a7.matchAll(/\*\*(Tasks|Meetings|Inbox|Documents|Projects|Goals)\*\* \((8[a-f])/g)].map((m) => `${m[1]} ${m[2]}`);
   assert.deepEqual(tabs, ["Tasks 8a", "Meetings 8b", "Inbox 8c", "Documents 8d", "Projects 8e", "Goals 8f"]);
-  assert.match(design, /its tabs in this order: \*\*Meetings\*\* · \*\*Inbox\*\* · \*\*Documents\*\* · \*\*Projects\*\* · \*\*Goals\*\* · \*\*Tasks\*\*/);
-  for (const view of ["| 8a | Tasks", "| 8b | Meetings", "| 8c | Inbox", "| 8d | Documents", "| 8e | Projects", "| 8f | Goals"]) assert.ok(guide.includes(view), view);
   const layouts = between(guide, "| Database | Heading (in order) |", "\n\n");
   for (const db of ["Goals", "Projects", "Meetings", "People", "Inbox", "Documents", "Tasks"]) assert.match(layouts, new RegExp(`\\n\\| ${db} \\| Alert(, [^|]+)? \\|`), `${db}: Alert first`);
   for (const db of ["Domains", "Areas", "Goals", "Projects", "Orgs"]) assert.match(layouts, new RegExp(`\\n\\| ${db} \\| ([^|]*, )?Archive \\|`), `${db}: Archive last`);
@@ -241,8 +239,7 @@ test("the build prompts and the module files hold what 0032 adds", async () => {
   assert.match(await read("notion/prompts/02-databases.md"), /Status \(select: Planned, Active, On Hold, Done, Cancelled\)/);
   assert.ok((await read("notion/prompts/03-relations.md")).includes('[Tasks] - Tasks "People" ↔ People "Tasks"'));
   assert.doesNotMatch(blocks(await read("notion/prompts/07a-home.md")).join("\n"), /Needs a place|Needs you/);
-  assert.match(await read("notion/prompts/07i-sort.md"), /named "Projects with no place": "Projects" where Area is empty and Status is not Done and Status is not Cancelled/);
-  for (const prompt of ["07b-plan", "07c-projects"]) assert.match(await read(`notion/prompts/${prompt}.md`), /Status is not Done and Status is not Cancelled/);
+  assert.match(await read("notion/prompts/07c-projects.md"), /Status is not Done and Status is not Cancelled/);
   assert.match(await read("notion/prompts/07h-archive.md"), /Status is Done or Status is Cancelled or Archived is checked/);
   for (const module of ["tasks", "planning", "documents", "orgs"]) assert.ok((await read(`notion/modules/${module}.md`)).includes(`../migrations/${FILE}`), `${module}.md points at 0032`);
 });

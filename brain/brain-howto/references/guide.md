@@ -80,15 +80,16 @@ The menu on the left of every page lists the Spaces, under headings that fold. E
 | Space | Use it to | Tabs |
 |---|---|---|
 | **Home** (the top page) | Start your day | Left: the **Quick access** callout (shortcuts you add to your Domains or Areas), the Spaces, **What your brain knows** (the page above) and **System** (First things first, How it works, Skills, Brain Data, Archive, Everyday guide). Right: **Start here**, the buttons (Quick capture, Ask the brain, New meeting, New project, New task) with **What's in my inbox?** (captures New or Ready, oldest first), then the tabs: **Areas** (one line per area, like "Agency · 4 to review · 1 meeting", or "all clear", then what is due) · **Projects** (What's active?) · **Tasks** · **Documents** · **Calendar**. Last, **What did the brain take in?**, collapsed (Came in, Meetings) |
-| **Tasks** | Do the work | Today · Upcoming · No date · Waiting On · Someday · Done. A question or risk you follow up is a task with that Kind, in the same tabs |
-| **Meetings** | Prepare meetings and get minutes into the brain | Calendar · Review (minutes to check) · Upcoming · Ready · Ingested |
-| **Projects** | Keep projects moving | Active · Deadlines · By area · Gone quiet · Done (What's finished?) |
-| **Plan** | Check that your work serves your goals | Goals · Key results · Areas · Projects by goal |
-| **Knowledge** | Find what the brain knows | Documents · People · Orgs |
-| **Sort** | Put in place the open rows that have no Area | Meetings · Inbox · Documents · Projects · Goals · Tasks (Meetings and Inbox show the past 90 days) |
-| **Archive** (linked from System) | Find finished and archived records | Projects · Documents · Goals · Areas · People · Orgs |
+| **Tasks** | Do the work | Today · Next · Waiting · For AI · Done. Next holds what is coming up, what has no date and what you could do someday. A question or risk you follow up is a task with that Kind, in the same tabs |
+| **Projects** | Keep projects moving | Active · Deadlines · Done (What's finished?) |
+| **Meetings** | Prepare meetings and get minutes into the brain | Calendar · To check (minutes to check, then the ones waiting for the catch-up) · Done |
+| **Plan** | Check that your work serves your goals | Areas · Goals |
+| **Knowledge** | Find what the brain knows | Documents · People · Organisations · Came in |
+| **Skills** | See what your AI can do | None: one list of its skills |
+| **Guide** | Look things up | None: links to First things first, Brain Data and Archive |
+| **Archive** (linked from Guide and System) | Find finished and archived records | Projects · Documents · Goals · Areas · People · Orgs |
 
-Every Space and Archive has a **Home** button at the top left. **A space from before 0.20.0** looks like this once its migration 0033 has run (`brain upgrade` names it). Until then Home may be a page of its own, there is no Sort, and a few tabs have other names or another order.
+Every Space and Archive has a **Home** button at the top left. **A space from before 0.20.0** looks like this once its migration 0033 has run (`brain upgrade` names it). Until then Home may be a page of its own. **A space from before 0.26.0** gets these tabs with part D of its migration 0036. Until then it has more of them, no Skills or Guide in the menu, and a page Sort, for the open rows with no Area. After it, Sort is off the menu, not deleted: a link still opens it.
 
 **The menu is a small database, Spaces** (0.25.0), and each row in it is one of your Spaces: the page itself. In your brain folder, tell your agent "put Projects first in the menu", "hide Plan from my menu" or "show it again". It needs the Notion connection you sign in to with your Notion account; without it, your agent says how to do it by hand. In Notion, tick **Hidden** on a page to take it out of the menu: nothing on it changes. The + New page button under a heading makes a page that already has the menu, last in that section. **Deleting a page of the menu deletes that Space, with its views:** hide it instead. Your agent never deletes one, except a Space it made for you, when you ask to undo it. The brain doesn't read a page you add there: for something it should know, use Quick capture. On a phone the menu comes first and the page's content below it, as seen on 2026-12-28 in one workspace: scroll down. **A space from before 0.25.0** keeps its menu of links until you say yes to that part of migration 0035. If you say no, nothing changes.
 
@@ -157,9 +158,9 @@ Say "make me a Space for my courses" to get a page that shows one part of your w
 
 Every meeting moves through **Brain Status**:
 
-1. **Before the meeting (optional):** create it with **New meeting** on Home. It appears in Meetings → Upcoming. Ask Notion AI to prepare you for it.
+1. **Before the meeting (optional):** create it with **New meeting** on Home. It appears in Meetings → Calendar. Ask Notion AI to prepare you for it.
 2. **During the meeting:** Notion AI takes the notes on the meeting page (or another tool writes the transcript there).
-3. **After the meeting:** the meeting appears in Meetings → Review (status **New**). Work through the "Before setting Ready" checklist on the page:
+3. **After the meeting:** the meeting appears in Meetings → To check (status **New**). Work through the "Before setting Ready" checklist on the page:
    - attendees linked;
    - project linked;
    - minutes follow the format;
@@ -177,7 +178,7 @@ The brain only ingests meetings you set **Ready**, and only when you ask or when
 
 **Without Notion AI** (0.17.0), the meeting page holds a transcript from anywhere: a notetaker (Granola, Fireflies) through its Notion integration or an automation, a transcript you paste under a heading or in a toggle titled **Transcript**, or a transcript file you put in your drop folder's `meetings/` folder (or any `.vtt` or `.srt` file in the drop folder), which becomes a Meetings row, New. When a New meeting has a transcript and no minutes, "catch up" offers to write them: your agent writes them with the same minutes prompt, checks that every quote is in the transcript, and adds them below it, changing nothing else on the page. It writes a page's minutes once; to have them written again, say "write the minutes for <meeting>". A scheduled catch-up writes them without asking when it publishes on its own. The meeting stays **New**: check the minutes, mark what stays out, and set it **Ready** as in step 3. Pasted text with no **Transcript** heading is a summary unless you tell the agent it is a transcript; a summary, and minutes another tool wrote in its own shape, are taken in whole when you set the meeting Ready, with nothing to leave out. Minutes you wrote with the prompt in another tool and pasted on the page are read like Notion AI's.
 
-**Why isn't my meeting in Meetings → Review?** Meetings dated in the future stay in Upcoming until their date has passed.
+**Why isn't my meeting in Meetings → To check?** Meetings dated in the future are only in Calendar until their day.
 
 ---
 
@@ -357,7 +358,7 @@ Meetings have Check minutes and captures have Tidy capture. A document (a file, 
 - Choose **Won't Do** for work you have dropped. It leaves due views and reminders and stays available to reopen; it is counted separately from completed work. Project progress excludes dropped tasks from its denominator and shows no percentage when no active scope remains.
 - **What a task taught you.** When you set a task to Done or Won't Do, the next catch-up reads what you wrote on it and offers, in one question, what is worth keeping: an answer, a fact, why you dropped it. You mark nothing, and nothing changes on the task. Say yes and it is taken in like any capture; a Won't Do reason becomes a decision on its project. Each task is offered once, and again only if you edit it. Text an agent wrote there is shown as the agent's. Tasks closed before you had this, a Factory's tasks and the ones that follow a question are not offered.
 - **Doing**, **Waiting On**, **Someday** and **Done** are for you; the brain sets none of them, and reads Done only for what a task taught you.
-- A task without a due date shows in Tasks → No date.
+- A task without a due date shows in Tasks → Next.
 
 ---
 
@@ -529,7 +530,7 @@ If nothing changed that week, it opens with **A quiet first week** instead. You 
 
 **Clean-up** has two kinds of items:
 - **Already cleaned:** small, mechanical fixes the run made on its own, each in its own change you can undo: the missing half of a link the brain keeps on both sides, a link to a file that moved, a value repeated in a list, two notes that are exact copies (never two people or two organizations with one name), and a draft nobody reviewed or linked in 60 days, archived (nothing is deleted). "Don't clean up on your own" turns this off: these then come as items to tick.
-- **For you to tick:** at most **10** changes the brain isn't sure enough to make alone: a fact that looks out of date, a rule worth adding to a project, two notes that look like duplicates, a project in the wrong Area, a row with no Area put in the one Area its projects or related notes point to. Rows with no Area and no one Area to suggest are counted on a **Needs a place** line: say "place them" to your agent, or set their Area in the **Sort** Space. Each has the brain's recommendation, a **Show the change** toggle with the before and after, and a **Your note:** line.
+- **For you to tick:** at most **10** changes the brain isn't sure enough to make alone: a fact that looks out of date, a rule worth adding to a project, two notes that look like duplicates, a project in the wrong Area, a row with no Area put in the one Area its projects or related notes point to. Rows with no Area and no one Area to suggest are counted on a **Needs a place** line: say "place them" to your agent, or set the Area on each row. Each has the brain's recommendation, a **Show the change** toggle with the before and after, and a **Your note:** line.
 
 **You decide in the row: tick, then set it Ready.** Tick each Action and clean-up item you agree with, then set the row's Brain Status to **Ready**. The next catch-up (yours, or a scheduled one) applies the ticks, except a changed fact that has to wait for you (below). Before it applies one, it checks that nothing it touches changed since the review; if something did, it doesn't apply it and tells you. An item you leave unticked is declined for now and comes back only when something new supports it. To undo something the run cleaned, tick its `U` line before setting Ready, or say "undo clean-up U1" to your agent.
 - **To change an item first,** write on its **Your note:** line ("call the task 'Outline the talk'", "only if the client signs"). That item then waits for a catch-up in Claude Code or Codex, which shows you how it reads your note and asks before applying it. A scheduled run never acts on what you wrote.
@@ -715,7 +716,7 @@ Without it, the weekly review comes in Spanish, and Notion Brain Assistant may n
 | In an English space | In a Spanish space |
 |---|---|
 | Brain Status: New, Ready, Done, Skipped | Estado del cerebro: Nuevo, Listo, Completado, Omitido |
-| Home, Inbox, Sort | Inicio, Bandeja de entrada, Por organizar |
+| Home, Inbox, Guide | Inicio, Bandeja de entrada, Guía |
 | Meetings, Projects, Areas, Domains | Reuniones, Proyectos, Áreas, Dominios |
 | Goals, Key Results, Tasks | Objetivos, Resultados clave, Tareas |
 | Documents, People, Orgs, Factories | Documentos, Personas, Organizaciones, Fábricas |
@@ -1137,7 +1138,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Track a folder's work in Notion | "connect this work to Notion" (new work), "adopt this project" (a project with a plan or issues already), from the folder of the work; "move this work to its Factory" |
 | Work on it | "let's work on the next task", "publish the plan", "keep this one local", "end the workflow" |
 | See what's overdue, stalled, missing a next step or misplaced, and decide what to do | "review my projects", "what's stalled in Clients?", then "yes 1, 2b", "propose 5", "skip 4 because …", "done" (or `claude --agent ultimate-assistant`) |
-| Put the rows that have no Area in one | "place them" (or "review my projects"), then "yes 1", "2: put it in Clients"; or set each row's Area in the **Sort** Space |
+| Put the rows that have no Area in one | "place them" (or "review my projects"), then "yes 1", "2: put it in Clients"; or set the Area on each row |
 | Get a fresh read of an Area at the top of its brief | "refresh this area's brief", "refresh the brief of Clients" |
 | Get what's on your mind into tasks, projects and captures | tell Ultimate Assistant in a few sentences, then "yes to all" |
 | Find contradictions, out-of-date facts, duplicate notes and recurring themes, and decide what to do | "tidy the brain", "any duplicates?", then "yes 2", "1a", "later 4", "skip 5 because …", "done" |
@@ -1191,7 +1192,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | A note you keep on your computer is still in Notion | Its page was there before, and the brain never deletes it; or a brief names it until the next publish | Delete the page in Notion yourself; for the rest, "publish the brain" |
 | "title withheld: awaiting cleanup" beside a note | You excluded something that note may still hold, or the brain can't tell which part of your input the note came from, so it doesn't show the name | "what needs my decision", then answer what to remove |
 | ChatGPT or Claude uses old facts | The pack you uploaded is a copy | Make the pack again, delete the old file there, upload the new one |
-| A meeting you created for next week sits in Upcoming | Future meetings stay out of the review queue | Nothing; it moves to Meetings → Review after its date |
+| A meeting you created for next week is only in Calendar | Future meetings stay out of the review queue | Nothing; it shows in Meetings → To check from its date |
 | Text you typed in a project's Project brief disappeared | Before 0.26.0 the brain rewrote the Project brief and Decision log on every sync; now it changes only its own lines | Update the brain. Your own notes are easier to find on the page outside those toggles (in a page from before 0.19.0, in **My notes**) |
 | Tidy capture, Write up or Refresh report does nothing | The button isn't sending to your own Notion Brain Assistant | In the button's settings, select your Notion Brain Assistant in **Send message to** and keep its message (First things first), then "check Notion Brain Assistant again" |
 | A task isn't on its Domain's home | It has no Area, or its Area has no Domain; or it is Waiting On or Someday and not due | Give it a Project or a Factory, then "catch up"; or set its Area |
@@ -1213,7 +1214,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | A question's task is Done but the question is still open | The agent asks first whether it is answered | "what needs my decision" |
 | A capture wasn't taken in | It is still **New**: the brain takes in only Ready rows | Set it to **Ready**, then "catch up" |
 | You fixed the minutes after the ingest, and nothing changed | The meeting is still Done | Set it back to **Ready**, then "catch up" |
-| You want to see what the brain made from a document | Every input has a row on Home, under **What did the brain take in?** → Came in, and in its project's Inbox tab | Open the row: the body has the digest, and Documents and People list what it produced; its decisions and questions show in the project's Brief |
+| You want to see what the brain made from a document | Every input has a row in Knowledge → Came in, on Home under **What did the brain take in?**, and in its project's Inbox tab | Open the row: the body has the digest, and Documents and People list what it produced; its decisions and questions show in the project's Brief |
 | A Brief says nothing is accepted yet | Its notes are still Draft | "what needs my decision" |
 | A document's row shows only the digest | Inbox rows get a digest; the whole text lives in a Document | Click **Keep as document** on the row, then "catch up" |
 | A changed version (Kind Changed) is still New | It waits for your check | Check its text, then say "go", or set it **Ready** for the next catch-up |

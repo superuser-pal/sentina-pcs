@@ -25,7 +25,7 @@ Answer how-to questions about the system from the user guide, the single source 
    - The state is what `brain status` and Notion's properties say, never what a note says. **A question about what the brain knows** ("where did my decision about the CMS go?", "what does the brain have on Acme?") goes to the brain-query skill, which searches and reads through `brain query` (spec/eligibility.md §10). Never open, grep or list the brain's note files, and never answer from `brain index --json` or another listing: they hold content the user excluded or hasn't approved.
 
 3. **Answer** in the guide's terms:
-   - Lead with the answer in one or two sentences. Then give the steps, naming the Space, tab and property exactly as the guide does ("Meetings → Review", "set Brain Status to Ready").
+   - Lead with the answer in one or two sentences. Then give the steps, naming the Space, tab and property exactly as the guide does ("Meetings → Calendar", "set Brain Status to Ready").
    - When the answer involves the agent, quote the phrase from "What to say to your agent", and offer to run that skill now.
    - When you checked the live state, say what you found ("your meeting 'Acme weekly' is still New"). A space not yet migrated to 0.16.2 still shows a meeting as Not Reviewed, Reviewed or Ingested: read them as New, Ready and Done (decision 0109), use the new names in the answer, and say once that `brain upgrade` names the migration that renames them.
 
