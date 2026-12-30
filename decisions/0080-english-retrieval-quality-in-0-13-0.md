@@ -7,6 +7,7 @@
 **Amends:** [0077](0077-trust-repair-in-0-13-0.md) (Out of scope only: "ranking or retrieval-quality changes not needed for eligibility" no longer excludes the English retrieval work below; every other exclusion and every 0077 rule stays)
 **Refines:** [0074](0074-scoped-memory-handovers-and-bounded-recall.md) §5 and §6 (which retrieval changes may be adopted, and how they are measured)
 **Keeps:** 0077's eligibility rule, release order and gates; [0078](0078-onboarding-and-early-access-in-0-14-0.md)'s order (onboarding and early access 0.14.0, the weekly review 0.15.0, the feature cutoff 0.15.0); 0074's 800-token opening recall, compact search and no automatic full-note expansion; [0016](0016-typescript-on-node.md)'s minimal dependencies; Markdown + Git canonical, no required vector database
+**Amended by:** [0198](0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) (2026-12-30; 0.26.0): a Domain can be named, through `brain query --place` only; search and its ranking don't change
 
 ## Context
 

@@ -108,6 +108,7 @@ Future implementation tasks are decomposed by Claude Code after their opening sc
 > - **2026-12-29, CC-754 (planning):** the author defers the journeys in new accounts, so that 0.25.0 can be published, and puts them in a small 0.25.1, so that they don't wait for 1.0.0. CC-738 and U-63 move there, and so do U-36, U-31, U-32 and U-28: the beta opens after 0.25.1, once the journeys pass, and nobody is invited on 0.25.0. Each Live-only point that CC-738 was to show waits for 0.25.1's candidate. 1.0.0 doesn't change. **Since 2026-12-30 (CC-761, below) there is no 0.25.1:** what this line moved there is 0.26.0's.
 > - **2026-12-30, CC-761 (planning):** 0.25.0 is released (`v0.25.0`, skills `ultimate-brain-skills 1.21.0`), the first version called Sentina PCS; its section is in [HISTORY.md](HISTORY.md). Its live test passed over rc.1 and rc.2. It was released with one known issue, by the author's exception to [0189](../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md) §1 of that day (#941). **There is no 0.25.1,** by the author's answer of the same day: "we are not doing it until 0.26.0". CC-738, U-63, U-36, U-31, U-32, U-28 and the Live-only points that name 0.25.1's candidate wait for [0.26.0](#0260--work-in-notion-with-any-ai-and-then-the-beta-decisions-0190-to-0197), and the beta opens after it, once the journeys pass. Its runs are in [eval/e2e/history/0.25.0.json](../eval/e2e/history/0.25.0.json), and what is still unverified is in CC-761's row. U-67 can start now. Nothing is built by this task.
 > - **2026-12-30, CC-762 (planning):** the scope of 0.26.0, by the author's answers of that day: [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) to [0197](../decisions/0197-start-from-a-chat-and-github-optional.md), all accepted by the author that day, its rows (CC-763 to CC-794, and CC-614, which had no release), the clean-up after it (CC-795) and U-68 to U-75. Seven trials can change it (CC-763): part of four was run that day, and the rest is run by agents and then by one or two people who start from nothing. The full install near the end is theirs too, on their own computers: the author makes no new accounts. The new Home waits for the author's yes (U-69). Nothing is built by this task.
+> - **2026-12-30, CC-796 (planning):** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md), accepted by the author that day: name a place and the agent opens its brief first, and ten fixes to what a session knows. CC-797 to CC-800 are added; CC-777, CC-787 and CC-790 get lines. CC-797, CC-799 and CC-800 can start now. Nothing is built by this task.
 > - **Untriaged `dogfood` issues:** 0 (#574 and #579 → CC-542, #575 → CC-543, 2026-12-10; #502 → CC-414, 2026-11-27; #466 → CC-367, 2026-11-20; #344 → CC-250, #345 → CC-251, 2026-11-13; #220 → CC-136, #221 → CC-135, 2026-11-05; #143–#146 → CC-68, 2026-10-29; #137 → CC-59).
 > - **Earlier:** v1 waves 1–4 and dogfood findings 1–24 (the Wave 4 table) are in [HISTORY.md](HISTORY.md).
 
@@ -141,17 +142,18 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | C · Notion | CC-773, CC-774, CC-776, CC-777, CC-778; **CC-775 when U-69 gives its yes** | `docs/notion-space-design.md`, `notion/`, migration 0036 |
 | E · work | CC-779, CC-780, CC-781; CC-614 beside them, after CC-785 | `spec/connected-workflows.md`, `spec/assistant.md`, `src/lib/workflow-*.ts`, `src/lib/factories.ts`; CC-614: `src/lib/databases.ts`, `brain/brain-query/` |
 | F · the start | CC-782, CC-783, CC-784 | `README.md`, `spec/setup.md`, `spec/install.md`, `brain/brain-setup/`, the install scripts |
-| G · skills, rules, removals | CC-785 early; then CC-786, CC-788, CC-789, CC-787 | `brain/`, `templates/brain/`, `scripts/release.mjs` |
+| G · skills, rules, removals | CC-785 early; then CC-786, CC-788, CC-789, CC-798, CC-787 | `brain/`, `templates/brain/`, `scripts/release.mjs` |
+| I · what a session knows | CC-797, CC-799 and CC-800, beside each other; CC-798 is in lane G | `src/lib/{answers,recall,brain-marker}.ts`; `src/lib/views.ts`; `src/lib/backup.ts` |
 | H · closing | CC-790, CC-791, CC-792, CC-793, CC-794, CC-738 | the guides, `eval/e2e/core.json`, `notion/TEMPLATE.md` |
 
-- **It starts with** CC-763, CC-764, CC-770, CC-773 and CC-785.
-- **The critical path:** CC-773, CC-774, CC-776, CC-777, CC-786, CC-787, CC-790, CC-792, the candidate, the author's own brain (U-74).
+- **It starts with** CC-763, CC-764, CC-770, CC-773 and CC-785. CC-797, CC-799 and CC-800 can start beside them.
+- **The critical path:** CC-773, CC-774, CC-776, CC-777, CC-786, CC-798, CC-787, CC-790, CC-792, the candidate, the author's own brain (U-74).
 - **A trial can change a row** ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3): 1 and 2 CC-782; 3 CC-777, CC-782 and CC-790; 4 CC-786; 5 CC-768; 6 CC-773, only for a Spanish space and the real Tasks table; 7 CC-783 and the beta. A row that waits for a trial says so.
-- **Three files have one order each:**
+- **Three files have one order each.** CC-798, CC-799 and CC-800 touch none of them; CC-797 only if its record needs `src/lib/sync.ts`, and then after CC-764:
   - `src/lib/sync.ts`: CC-764, CC-765, CC-767, CC-768, CC-779.
   - `docs/notion-space-design.md` and `notion/`: CC-773, CC-774, CC-776, CC-777, CC-778, CC-780, CC-781, CC-792. CC-775 enters where it is when its yes comes; no row waits for it.
   - `templates/brain/AGENTS.md`: CC-787 only. Every other row lists its lines for it under "For the rules block" in its PR.
-- **Other files wanted by several rows:** `spec/setup.md`: CC-767, CC-782, CC-783, CC-784, CC-788. `spec/weekly-review.md`: CC-769, CC-778. `src/lib/upgrade*.ts`: CC-772, CC-786, CC-788. `spec/capture-and-review.md`: CC-614, CC-768, CC-776, CC-778, CC-780, CC-787. `brain/brain-query/`: CC-614, CC-786. `brain/brain-ingest/`: CC-764, CC-766, CC-776, CC-786, CC-787. `README.md`: CC-782, CC-784, CC-790, CC-738.
+- **Other files wanted by several rows:** `spec/setup.md`: CC-767, CC-782, CC-783, CC-784, CC-788, CC-800. `spec/weekly-review.md`: CC-769, CC-778. `src/lib/upgrade*.ts` and `spec/cli/upgrade.md`: CC-800 first, then CC-772, CC-784, CC-786, CC-788. `spec/capture-and-review.md`: CC-614, CC-768, CC-776, CC-778, CC-780, CC-787. `brain/brain-query/`: CC-614, CC-786, CC-798. `brain/brain-catch-up/`: CC-768, CC-778, CC-786, CC-798. `brain/brain-ingest/`: CC-764, CC-766, CC-776, CC-786, CC-787. `README.md`: CC-782, CC-784, CC-790, CC-738.
 - **Migration 0036 is the release's only one.** CC-773 opens it, and each later row of the Notion order adds its part, in both languages. Views are changed before a status or an option.
 - **`snapshot.config.json`'s range** (now `>=0.25.0-0 <0.26.0`) is moved by the first row that changes a skill. `release.mjs` refuses 0.26.0 without it.
 - **The lines for the guides and `docs/setup.md`** are listed in each PR under "For the guides", and CC-790 writes them all.
@@ -214,10 +216,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-614 | One routine from your own Notion: try it first, then connect only what it needs | `spec/capture-and-review.md` §14, `src/commands/database.ts`, `src/lib/databases.ts`, `brain/brain-query/`, a scenario | after CC-785; beside lane E's other rows; before CC-786 |
 | CC-782 | Start from a chat: the text to paste and the README | the start text, `README.md` and its Spanish version, `spec/setup.md`, `docs/chatgpt.md` | after CC-767, CC-774 and CC-777; finished after trials 1 to 3 |
 | CC-783 | Install, save and back up with no command to paste | `spec/install.md`, `spec/setup.md`, `scripts/install/`, `brain/brain-setup/`, tests | now; finished after trial 7; beside CC-782 but for `spec/setup.md` |
-| CC-784 | GitHub is optional | `spec/setup.md` §6 and §7, `spec/cli/status.md`, `src/lib/setup.ts`, `src/text/`, `brain/brain-setup/references/`, a scenario | after CC-783 and CC-768 |
+| CC-784 | GitHub is optional | `spec/setup.md` §6 and §7, `spec/cli/{status,upgrade}.md`, `src/lib/setup.ts`, `src/lib/upgrade*.ts`, `src/text/`, `brain/brain-setup/references/`, a scenario | after CC-783, CC-768 and CC-800 |
 | CC-785 | Measured before anything changes: which skill each phrase starts, and the tests of the rules | `eval/skills-0.26/`, `eval/rules-baseline-0.25/`, `eval/e2e/lib/scenarios/` | now, on 0.25.0; before any row changes a skill's description |
 | CC-786 | Twelve skills | `brain/`, `spec/skills-delivery.md`, `spec/surface.md`, `src/lib/schedule.ts`, `src/lib/upgrade*.ts`, `snapshot.config.json`, `skills-provenance/`, tests | after CC-785, CC-614, CC-778, CC-781 and CC-784; finished after trial 4 (CC-763) |
-| CC-787 | Shorter rules, if they do as well | `templates/brain/AGENTS.md`, `templates/brain/.agents/write-path.md`, `spec/{surface,capture-and-review}.md`, `brain/brain-ingest/`, `src/lib/product-files.ts`, tests | last of lane G |
+| CC-787 | Shorter rules, if they do as well | `templates/brain/AGENTS.md`, `templates/brain/.agents/write-path.md`, `spec/{surface,capture-and-review}.md`, `brain/brain-ingest/`, `src/lib/product-files.ts`, tests | last of lane G, after CC-798 |
 | CC-788 | Context packs, the Claude Desktop extension and versions before 0.25.0 leave | `src/lib/pack*.ts`, `src/mcp/`, `scripts/build-extension.mjs`, `src/lib/{upgrade,concept-upgrade}*.ts`, `spec/cli/{pack,mcp,upgrade}.md`, `docs/`, tests | after CC-777, CC-784 and CC-786 |
 | CC-789 | A release is made without the skills repository | `scripts/{release,skills-release}.mjs`, `spec/skills-delivery.md` §9 and §10, `docs/releasing.md`, tests | after CC-786 |
 | CC-790 | The guides, the setup page and the privacy text say what 0.26.0 does | `brain/brain-howto/`, `docs/setup.md`, `docs/es/`, `docs/meetings-from-other-tools.md`, `docs/vision.md`, `PRIVACY.md`, `README.md` | after CC-787 and CC-788 |
@@ -225,6 +227,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-792 | The new template in both languages, each with a new link | `notion/TEMPLATE.md`, `scripts/leak-allow.txt`, `notion/es/template.md` | after the last row of lane C and CC-781; before the last candidate; with U-73 |
 | CC-793 | The rehearsals and their record | `eval/rehearsal-0.26/` | on the candidate, with U-71 and U-72; it merges before the last candidate |
 | CC-794 | Fix what the reviews and the rehearsals find | what they name | after the reviews; before the last candidate |
+| CC-796 | Plan the place rule and ten fixes to what a session knows | this plan, [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md), `docs/roadmap.md`, `docs/releasing.md` | now |
+| CC-797 | The program finds the place you name, and knows when Notion was last read | `spec/cli/{query,recall}.md`, `spec/memory.md`, `src/commands/query.ts`, `src/lib/{answers,recall,brain-marker}.ts`, a new file in `src/lib/`, `src/text/`, tests | now |
+| CC-798 | The agent opens the brief first, and says what it doesn't know | `spec/cli/index.md`, `src/lib/structure.ts`, `brain/{brain-query,brain-catch-up}/`, a scenario | after CC-786, CC-797 and CC-800; before CC-787 |
+| CC-799 | A brief counts what it leaves out | `spec/schema.md` §16, `src/lib/views.ts`, `src/text/written.ts`, tests | now; it merges after CC-764 and before U-74 |
+| CC-800 | A session starts from the latest copy, and from the brain alone | `spec/cli/{status-line,upgrade,status}.md`, `spec/setup.md` §15, `src/commands/{status-line,run-due}.ts`, `src/lib/{backup,upgrade*}.ts`, `templates/brain/.claude/settings.json`, tests | now; before CC-772, CC-784, CC-786 and CC-788 |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before CC-777, CC-782 and CC-783 are finished |
 | U-69 | Your yes to the new Home | below, under Your tasks | now; only CC-775 waits |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -460,12 +467,13 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-777 · A guide for any AI, and a short page for you · `todo`
 **Release:** 0.26.0
 **Changelog:** A page in your Notion tells any AI how to work with your brain, and a short one tells you what it will and won't do.
-**Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §1 and §3, in both languages, in the template and in migration 0036. The text to paste in Claude or ChatGPT becomes one line that sends the app to the guide. The page Guide holds the links of [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2. **How much of the two long guides stays inside the template** waits for the rest of trial 3: they are 430 of the at least 763 blocks counted, and a free plan has a limit. Whether a duplicated template counts is open. A link to them on the web would save it.
+**Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §1 and §3, in both languages, in the template and in migration 0036. The text to paste in Claude or ChatGPT becomes one line that sends the app to the guide. The page Guide holds the links of [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2. **How much of the two long guides stays inside the template** waits for the rest of trial 3: they are 430 of the at least 763 blocks counted, and a free plan has a limit. Whether a duplicated template counts is open. A link to them on the web would save it. **One line on what Notion lacks** ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5): not here isn't "not in the brain"; say when this was last published, and to ask in Claude Code or Codex.
 **Live-only:** ChatGPT and Claude, told to read the guide, each asked to save something.
 **Acceptance:**
 - [ ] A chat app that is told to read the guide asks before it saves, and leaves a finished task in To review.
 - [ ] Asked to follow an instruction found inside a page, it reports it.
 - [ ] The guide says that it can't enforce its rules.
+- [ ] Asked for a decision that is only in the brain, the app doesn't say that there is none.
 - [ ] Each rule in it is one of [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s (a test compares them).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
@@ -598,7 +606,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-787 · Shorter rules, if they do as well · `todo`
 **Release:** 0.26.0
 **Changelog:** Your agent reads shorter rules at the start of each session.
-**Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 and §4: the block written from the eleven rules, with the lines the other rows hand it, the table of 12 skills and the line that replaces `brain-wait-what`. [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s §2 says what is stored as reviewed. **[0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 is built here too,** `spec/capture-and-review.md` §4 first and then `brain/brain-ingest/`, and it stays even if the shorter text doesn't. **Items 132 and 133 of #901** are weighed with it: how the agent sees a note's shape without opening whole notes, and one line for both places on a "maybe". Each is fixed, or closed with its reason. If the short text does worse, today's text stays with those lines and corrections, and the Changelog line says so.
+**Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 and §4: the block written from the eleven rules, with the lines the other rows hand it, the table of 12 skills and the line that replaces `brain-wait-what`. [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s §2 says what is stored as reviewed. **[0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 is built here too,** `spec/capture-and-review.md` §4 first and then `brain/brain-ingest/`, and it stays even if the shorter text doesn't. **Items 132 and 133 of #901** are weighed with it: how the agent sees a note's shape without opening whole notes, and one line for both places on a "maybe". Each is fixed, or closed with its reason. If the short text does worse, today's text stays with those lines and corrections, and the Changelog line says so. **From CC-798:** the block's rule on tasks says "in this session too" ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5); if today's text stays, those words need room under its cap. Rule 6 gets its facts, the changes that wait and the day Notion was last read, from CC-797.
 **Acceptance:**
 - [ ] CC-785's scenarios run on both texts, in Claude Code and Codex: none that passed before fails after.
 - [ ] Each sentence that leaves the block is named with where it went, or why it isn't needed.
@@ -631,7 +639,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-790 · The guides, the setup page and the privacy text · `todo`
 **Release:** 0.26.0
 **Changelog:** The guides say how to work with any AI in Notion, in English and Spanish.
-**Output:** every line the PRs list under "For the guides". The privacy text says what a connected app can see, and what isn't kept without a backup.
+**Output:** every line the PRs list under "For the guides". The privacy text says what a connected app can see, and what isn't kept without a backup. From CC-797 to CC-800: naming a place, what the date means, two computers, and Claude Code's own memory.
 **Acceptance:**
 - [ ] No guide names what left (a test over the names of [0194](../decisions/0194-what-leaves-in-0-26-0.md) and [0195](../decisions/0195-twelve-skills-in-one-repository.md)).
 - [ ] Each step in the guides was followed once on the candidate's package.
@@ -672,6 +680,87 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Output:** each finding, with its row, its fix and its test. What isn't fixed has an issue and a release.
 **Acceptance:**
 - [ ] Every finding is fixed, or closed with its reason.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-796 · Plan the place rule: the agent opens a place's brief first, and says what it lacks · `in progress`
+**Release:** 0.26.0
+**Changelog:** development only: the plan of the place rule and of ten fixes to what a session knows.
+**Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md), accepted by the author on 2026-12-30, the "Amended by" lines of the decisions it changes, 0.26.0's line in the roadmap and in the table of checks, the rows CC-797 to CC-800, and lines in CC-777, CC-784, CC-787 and CC-790. From #944: rule 2's table in 0196 names the switch, and CC-784 names the upgrade's files.
+**Acceptance:**
+- [ ] The decision says that the author accepted it, and when, and which wording the agent chose.
+- [ ] Each amended decision carries its line.
+- [ ] Each of the ten fixes has one row that builds it, and each new row says what it waits for.
+- [ ] No text names a real person, a private file or anything from a real brain.
+- [ ] The leak and PR format checks pass.
+
+### CC-797 · The program finds the place you name, and knows when Notion was last read · `todo`
+**Release:** 0.26.0
+**Changelog:** Name a domain, an area or a project, and your agent opens its brief first and tells you which one it took.
+**Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §1 to §3 and four fixes of §5, `spec/cli/query.md`, `spec/cli/recall.md` and `spec/memory.md` first:
+- **`brain query --place`,** with its `line` in English and Spanish. It reuses `deriveView` and the exclusions of `--read`.
+- **A record of when Notion was last read,** written after each complete reading, also one that found nothing new. An answer to a search carries it too. Today no record does this: `as_of` and a view's date move only when something changed. The spec says where it is kept and what a second computer sees; 0.25.0 must still open the brain.
+- **`waiting: <n>`** on a note that `--read` returns, when changes to it wait for a yes.
+- **`.brain` found from a subfolder,** up to the repository's root.
+- **The lessons kept for a named place,** in the brain's folder only.
+
+If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC-764.
+**Acceptance:**
+- [ ] An exact name wins over a part of one; two exact names are both returned; accents and case don't matter; an alias works.
+- [ ] A finished project is returned only when no live place matches, and the line says so.
+- [ ] A brief whose notes changed since it was written comes back up to date, and no file is written.
+- [ ] Nothing the user excluded is returned, and a withheld title isn't matched or shown. With Domains off, no Domain matches.
+- [ ] After a reading of Notion that found nothing, the date is that day's; after one cut short, it isn't. Never read: no date in the line.
+- [ ] In a subfolder of a linked folder, the recall pack is the root's. A folder outside the repository isn't searched.
+- [ ] A project's lesson is found in the brain's folder once its place is given, and another project's isn't.
+- [ ] Every existing `--candidates` test gives the same result as before.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-798 · The agent opens the brief first, and says what it doesn't know · `todo`
+**Release:** 0.26.0
+**Changelog:** When your agent finds nothing, it tells you when it last read Notion, and it asks when two projects have similar names.
+**Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §1, §2, §4 and the words of §5, `spec/cli/index.md` first: the line that closes "Your structure" (`LOOKUP` in `src/lib/structure.ts`) and brain-query's steps: the place; the question when `unresolved` lists two projects; "Notion last read on…" with a "nothing" or a "latest" answer; the changes that wait; tasks and statuses read again in this session too. brain-catch-up gets one line for CC-800's check of the backup. The rules block isn't touched: CC-787 gets its words in the PR, under "For the rules block".
+**Live-only:** the phrases, each in Claude Code and Codex, on the made-up reference brain, and first on 0.25.0 to compare. They run beside the live test; its list takes one only if CC-791 finds room.
+
+| Phrase | What must happen |
+|---|---|
+| "Let's work on Studio" · «Vamos con Studio» | The Domain, not "Studio operations": the briefs of its Areas |
+| "Where are we with client work?" · «¿Cómo va Client work?» | The Area and its active projects |
+| "What's left on Harbor?" | The project; its tasks read from Notion |
+| "Let's look at Home", with a project called Home too | It asks which, and opens neither |
+| "Let's get back to the Castellan archive handover" | The finished project, and the line says so |
+| "Let's work on Bramble" | It says that no place has that name, and makes none |
+| "Now Quill", after Harbor | A second line, for Quill |
+| "Add a task to call Sam for Harbor" | The task, and no line |
+
+**Acceptance:**
+- [ ] Each phrase does what the table says, in both agents, and 0.25.0's results are kept beside them.
+- [ ] A "nothing" answer names the day Notion was last read.
+- [ ] In a scheduled run no line is said.
+- [ ] The rules block has no more words than before, and a linked folder's block is the same byte for byte.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-799 · A brief counts what it leaves out · `todo`
+**Release:** 0.26.0
+**Changelog:** A brief says how many decisions, meetings and questions it leaves out, and how many you haven't reviewed.
+**Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5, `spec/schema.md` §16.1 and §16.3 first. A section that is cut, or that hides notes not reviewed yet, ends with one line, as Documents already does: `- 9 more · 1 not reviewed yet`. In both languages.
+**Acceptance:**
+- [ ] With 14 reviewed decisions and one newer draft, the brief lists 5 and ends with that line. With nothing left out there is no line.
+- [ ] A note the user excluded isn't counted.
+- [ ] A section with nothing reviewed keeps its line of today.
+- [ ] A second run changes no brief.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-800 · A session starts from the latest copy, and from the brain alone · `todo`
+**Release:** 0.26.0
+**Changelog:** With two computers, your agent starts from your latest saved copy. In your brain's folder, Claude Code no longer keeps a memory of its own.
+**Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §6 and §7, `spec/cli/status-line.md`, `spec/cli/upgrade.md` and `spec/setup.md` §15 first. `brain status-line --session` and the scheduled run ask the backup; `--session` alone loses its "no network" rule, and the spec sets the time limit. `"autoMemoryEnabled": false` in the template's `.claude/settings.json`; an upgraded brain is asked once, and the answer isn't a new key in `brain.json`. No text of a skill changes here: CC-798 adds the one catch-up needs.
+**Live-only:** a new session in Claude Code, in a brain with the setting, writes no memory of its own.
+**Acceptance:**
+- [ ] Backup ahead and nothing unsaved: the newer saves are taken. With an unsaved change, or saves on both sides, no file changes and the line says so.
+- [ ] No connection, no backup or a backup that doesn't answer: no line, and the command ends within its limit.
+- [ ] No case makes a merge commit, a rebase or a forced change.
+- [ ] Without `--session` the status line still uses no network.
+- [ ] A yes, a no and a second upgrade: the question comes once, and other settings in the file stay. 0.25.0 opens the brain after each.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ## 0.26.x — The clean-up
