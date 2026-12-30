@@ -438,7 +438,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 1. **Inbox · Date** is filled by the brain on the rows it creates, and one you set is never overwritten: CC-765's, in lane A.
 2. **A task to review** shows in the view Open of area and project pages too: built here.
 
-### CC-774 · Seven pages and 17 tabs, without Sort · `in progress`
+### CC-774 · Seven pages and 17 tabs, without Sort · `done` (#955)
 **Release:** 0.26.0
 **Changelog:** Your Notion has fewer tabs, and no page to sort things in.
 **Output:** [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2, in the design, the views guide, the prompts, the manifest and migration 0036. Today's Home is corrected only for what this row takes from it (Sort, the tabs' names). Sort's row is hidden, not deleted. The menu's and the new Space's items of #901 (86 to 91 and 102 to 111) are fixed here, in the design and in `brain/brain-notion-change/`.
