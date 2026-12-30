@@ -270,7 +270,7 @@ Hover over a property name to see its owner. Each description starts with "Owner
 | **System** | Brain ID, Last Synced, Ingested At | Don't edit. The brain uses them to match records |
 
 **Page text:**
-- **Project brief and Decision log** on project pages, and the **Area brain brief** on area pages, are rewritten by the brain on every sync. Anything you type inside them is lost.
+- **Project brief and Decision log** on project pages, and the **Area brain brief** on area pages, are kept up to date by the brain on every sync. What you type inside them stays (0.26.0): the brain changes only its own lines, and asks once what to do with yours: keep them, put its own text back, or take yours into the brain. To undo what it wrote there, say "put my brief back": your lines return, and a line the brain has since withdrawn doesn't.
 - **Overview** on a Factory's page is rewritten by the brain and never read back. The rest of the row but Workflow is the brain's too: change it through the folder's link, in a session.
 - **My notes**, and everything else on a page, is yours.
 - Decisions and questions have no page of their own: they show in the project's or Area's Brief and Decision log, written by the brain. A decision the author of a document took shows whose it is, as `(from Vendor report)`: it isn't yours. A Document's page is written by the brain too, except a promoted one ("Buttons" below): its text is yours once it's made.
@@ -1189,7 +1189,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | "title withheld: awaiting cleanup" beside a note | You excluded something that note may still hold, or the brain can't tell which part of your input the note came from, so it doesn't show the name | "what needs my decision", then answer what to remove |
 | ChatGPT or Claude uses old facts | The pack you uploaded is a copy | Make the pack again, delete the old file there, upload the new one |
 | A meeting you created for next week sits in Upcoming | Future meetings stay out of the review queue | Nothing; it moves to Meetings → Review after its date |
-| Text you typed in a project's Project brief disappeared | The brain rewrites the Project brief and Decision log on every sync | Put your notes on the page outside those toggles (in a page from before 0.19.0, in **My notes**) |
+| Text you typed in a project's Project brief disappeared | Before 0.26.0 the brain rewrote the Project brief and Decision log on every sync; now it changes only its own lines | Update the brain. Your own notes are easier to find on the page outside those toggles (in a page from before 0.19.0, in **My notes**) |
 | Tidy capture, Write up or Refresh report does nothing | The button isn't sending to your own Notion Brain Assistant | In the button's settings, select your Notion Brain Assistant in **Send message to** and keep its message (First things first), then "check Notion Brain Assistant again" |
 | A task isn't on its Domain's home | It has no Area, or its Area has no Domain; or it is Waiting On or Someday and not due | Give it a Project or a Factory, then "catch up"; or set its Area |
 | A task's Area stays empty after a catch-up | Its projects are in different Areas (the report names it), it has neither a Project nor a Factory, it is Done or Won't Do, or the catch-up didn't publish | Set its Area in Notion |

@@ -669,7 +669,7 @@ The weekly run renders the Areas whose read it wrote, with the week's row, under
 "Refresh this area's brief" (or "… the brief of <area>"): the skill reads Notion into the assistant snapshot as step 2 does, runs `brain area read`, writes the Highlights and the Recommendation as §16.1 says, runs `brain area brief --by session`, commits the read with the message `area: read <area title>`, and publishes that Area. With `changed: false` it says the read is up to date and writes nothing. Any session may run it; the weekly review's skill holds the steps.
 
 ### 16.4 What the read may do, and what it may not (0121 §4, §6)
-- **It is the brain's, and never read back.** It is replaced whole at each write; an edit made in the toggle in Notion is lost at the next publish, and nothing reads it (schema §16.3.1). It writes into no page but the Area's own toggle, and into no other toggle of that page.
+- **It is the brain's, and never read back.** Its own lines are kept up to date at each write, and nothing typed in the toggle becomes knowledge by itself (schema §16.3.1). From 0.26.0 what you type there stays and is asked about once (cli.md §5.14.20); before, it was lost at the next publish. It writes into no page but the Area's own toggle, and into no other toggle of that page.
 - **A recommendation is words.** Nothing it suggests changes until the user says yes in a session, through an action that exists: a proposal, a `set_field`, a merge (0003, 0096). It writes no proposal of its own.
 - **It shows what a view may show:** `area read` gives only what the eligibility rule lets §16's views show (eligibility.md), so a restricted note is never named.
 - **It adds** no database, property, automation or paid-plan feature, and a catch-up never writes it.
