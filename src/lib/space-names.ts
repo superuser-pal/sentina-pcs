@@ -1,6 +1,6 @@
 import { LANGUAGES, inLanguage } from "../text/language.ts";
 import { isRecord } from "./input.ts";
-import { ENGLISH, label, labelsRead, manifestDatabase, matching, normalName, notionManifest, type ManifestDatabase, type ManifestProperty } from "./notion-manifest.ts";
+import { ENGLISH, label, labelsRead, manifestDatabase, matching, normalName, notionManifest, type ManifestDatabase, type ManifestOption, type ManifestProperty } from "./notion-manifest.ts";
 import type { NotionAnswer, NotionSend } from "./notion-read.ts";
 
 type Row = Record<string, unknown>;
@@ -102,12 +102,29 @@ export function optionShown(language: string, database: string, property: string
 
 type TaskProperty = "Status" | "Kind" | "Agent";
 
+const taskProperty = (property: TaskProperty): ManifestProperty | undefined => manifestDatabase(OWN_MAP)?.properties.find((entry) => entry.key === property.toLowerCase());
+
 const taskOptions = (language: string, property: TaskProperty): OptionName[] => language === ENGLISH ? []
-  : (manifestDatabase(OWN_MAP)?.properties.find((entry) => label(entry) === property)?.options ?? []).map((option) => named(option, language));
+  : (taskProperty(property)?.options ?? []).map((option) => named(option, language));
 
 export function taskOption(language: string, property: TaskProperty, option: string): string {
   return taskOptions(language, property).find((entry) => entry.english === option)?.label ?? option;
 }
+const inEveryLanguage = (entry: ManifestProperty | ManifestOption): string[] => notionManifest().languages.flatMap((language) => labelsRead(entry, language));
+const agentOption = (value: string): ManifestOption | undefined => taskProperty("Agent")?.options?.find((option) => matching([value], inEveryLanguage(option)).length > 0);
+
+export const isBrainAgent = (value: string): boolean => agentOption(value)?.key === "brain";
+
+function agentOptionFor(language: string, propertyInSpace: string, value: string): string {
+  const option = agentOption(value);
+  if (option === undefined) return value;
+  const property = taskProperty("Agent")!;
+  const renamed = matching([propertyInSpace], notionManifest().languages.map((name) => label(property, name))).length > 0;
+  const former = option.former?.[language] ?? option.former?.[ENGLISH];
+  return renamed || former === undefined ? label(option, language) : former[0]!;
+}
+const taskValueFor = (language: string, property: "Kind" | "Agent", propertyInSpace: string, value: string): string =>
+  property === "Agent" ? agentOptionFor(language, propertyInSpace, value) : taskOption(language, property, value);
 
 export function englishTaskOption(language: string, property: TaskProperty, value: string): string {
   return readEither(taskOptions(language, property), value);
@@ -121,10 +138,10 @@ function fixedTaskProperty(config: Readonly<Record<string, unknown>>, name: stri
 
 export function taskForSpace(config: Readonly<Record<string, unknown>>, properties: Row): Row {
   const language = spaceLanguage(config);
-  if (language === ENGLISH) return properties;
+  if (language === ENGLISH && !Object.keys(properties).some((name) => fixedTaskProperty(config, name) === "Agent")) return properties;
   return Object.fromEntries(Object.entries(properties).map(([name, property]) => {
     const fixed = fixedTaskProperty(config, name);
-    return [name, fixed !== undefined && isRecord(property) && typeof property.value === "string" ? { ...property, value: taskOption(language, fixed, property.value) } : property];
+    return [name, fixed !== undefined && isRecord(property) && typeof property.value === "string" ? { ...property, value: taskValueFor(language, fixed, name, property.value) } : property];
   }));
 }
 
@@ -367,8 +384,10 @@ export function sendInEnglish(send: NotionSend, config: Readonly<Record<string, 
       if (fixed === undefined || !isRecord(property) || !isRecord(property.select) || typeof property.select.name !== "string") return [name, property];
       const column = taskSchema[name];
       const held = isRecord(column) && isRecord(column.select) ? choicesIn(column.select.options) : [];
-      const translated = taskOption(language, fixed, property.select.name);
-      return [name, held.includes(property.select.name) && !held.includes(translated) ? property : { ...property, select: { ...property.select, name: translated } }];
+      const { name: sent } = property.select;
+      const translated = taskValueFor(language, fixed, name, sent);
+      const inSpace = [translated, sent, ...(fixed === "Agent" && isBrainAgent(sent) ? held.filter(isBrainAgent) : [])].find((option) => held.includes(option)) ?? translated;
+      return [name, { ...property, select: { ...property.select, name: inSpace } }];
     })) };
   }
 

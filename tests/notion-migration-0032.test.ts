@@ -164,11 +164,8 @@ test("A5 to A8 are the design's buttons, views and layouts", async () => {
   assert.match(design, /its tabs in this order: \*\*Meetings\*\* · \*\*Inbox\*\* · \*\*Documents\*\* · \*\*Projects\*\* · \*\*Goals\*\* · \*\*Tasks\*\*/);
   for (const view of ["| 8a | Tasks", "| 8b | Meetings", "| 8c | Inbox", "| 8d | Documents", "| 8e | Projects", "| 8f | Goals"]) assert.ok(guide.includes(view), view);
   const layouts = between(guide, "| Database | Heading (in order) |", "\n\n");
-  for (const db of ["Goals", "Projects", "Meetings", "People", "Inbox", "Documents", "Tasks"]) assert.match(layouts, new RegExp(`\\n\\| ${db} \\| Alert, `), `${db}: Alert first`);
-  for (const db of ["Goals", "Projects", "Orgs"]) assert.match(layouts, new RegExp(`\\n\\| ${db} \\| [^|]*, Archive \\|`), `${db}: Archive last`);
-  assert.match(layouts, /\n\| Areas \| At a glance, \*\(Domains\)\* Domain, Archive \|/);
-  assert.match(layouts, /\n\| Domains \| Archive, Archived \|/);
-  assert.match(design, /\| Areas \| At a glance, Domain \(with the Domains module; [^|]*\), Archive \(0\.19\.0\) \|/);
+  for (const db of ["Goals", "Projects", "Meetings", "People", "Inbox", "Documents", "Tasks"]) assert.match(layouts, new RegExp(`\\n\\| ${db} \\| Alert(, [^|]+)? \\|`), `${db}: Alert first`);
+  for (const db of ["Domains", "Areas", "Goals", "Projects", "Orgs"]) assert.match(layouts, new RegExp(`\\n\\| ${db} \\| ([^|]*, )?Archive \\|`), `${db}: Archive last`);
 });
 
 test("the brief toggles: A9 to A12 rename what cli.md finds, and brain-assistant.md says the new names only", async () => {

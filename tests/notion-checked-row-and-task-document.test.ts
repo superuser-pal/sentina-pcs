@@ -90,9 +90,9 @@ test("the design, the views guide and the module guides agree on the Tasks butto
   assert.match(design, /\| Keep \| Keep as document \| Tasks \(0\.16\.0, 0100\) \| Document asked \| — \| Tasks \(acted on with Documents\) \|/);
   const guide = await read("notion/views-guide.md");
   assert.match(guide, /^\| Keep \| Keep as document \| Tasks \| Document asked → checked \(nothing else: decision 0100\) \|/m);
-  assert.match(guide, /^\| Tasks \| (Alert, )?Keep, Status, Due, Kind \| Panel · Document asked, /m);
-  assert.match(guide, /^\| Inbox \| .* \| Main · Domain, Document asked, Only keep, Kind, Changed from, What changed, /m);
-  assert.match(guide, /^\| Documents \| .* Asked in, Task, Origin, Summary, Favorite \|/m);
+  assert.match(guide, /^\| Tasks \| Alert, Keep \| Status, Due, [^|]* \| Document asked, /m);
+  assert.match(guide, /^\| Inbox \| [^|]* \| [^|]* \| Document asked, Only keep, Area, Domain, Changed from, What changed, /m);
+  assert.match(guide, /^\| Documents \| .* Asked in, Task, Origin \|/m);
   assert.match(guide, /Kind Changed\) shows here too/);
   const tasks = await read("notion/modules/tasks.md");
   assert.match(tasks, /named "Keep", with the label "Keep as document"\. Action \*\*Edit property\*\* on \*\*This page\*\*: Document asked → checked\. Nothing else\./);

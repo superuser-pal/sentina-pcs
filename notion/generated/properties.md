@@ -2,7 +2,7 @@
 
 <!-- Generated from notion/manifest.json by `npm run manifest` (spec/notion-manifest.md §5). Don't edit it: change the manifest, then run the command. -->
 
-Template version 0035. Owner and who may write each property, as docs/notion-space-design.md §2 defines them.
+Template version 0036. Owner and who may write each property, as docs/notion-space-design.md §2 defines them.
 
 ## Domains (`domains`)
 
@@ -228,6 +228,7 @@ Module: core.
 | Report | `report` | Relation → Documents | Brain | the brain | Reports |
 | Tasks | `tasks` | Relation → Tasks | You | you | Tasks |
 | Alert | `alert` | Formula | You | Notion |  |
+| Date | `date` | Date | You | you |  |
 | Brain ID | `brain_id` | Text | System | the brain |  |
 | Last Synced | `last_synced` | Date | System | the brain |  |
 | Created | `created` | Created time | System | Notion |  |
@@ -242,7 +243,7 @@ Module: Tasks.
 | Property | Key | Type | Owner | Who may write it | Module |
 |---|---|---|---|---|---|
 | Name | `name` | Title | You | you, the brain |  |
-| Status | `status` | Status: To Do, Doing, Waiting On, Someday, Done, Won't Do | You | you, the brain, Notion Brain Assistant |  |
+| Status | `status` | Status: To Do, Doing, To review, Waiting On, Someday, Done, Won't Do | You | you, the brain, Notion Brain Assistant |  |
 | Due | `due` | Date | You | you, Notion Brain Assistant |  |
 | Project | `project` | Relation → Projects | You | you, the brain |  |
 | Area | `area` | Relation → Areas | You | you, the brain |  |
@@ -257,7 +258,8 @@ Module: Tasks.
 | Keep | `keep` | Button | You | you |  |
 | Document asked | `document_asked` | Checkbox | You | you, the brain |  |
 | Factory | `factory` | Relation → Factories | You | you, the brain | Factories |
-| Agent | `agent` | Select: Brain | You | you, the brain |  |
+| Who does it | `agent` | Select: AI | You | you, the brain |  |
+| Process | `process` | Relation → Skills | You | you |  |
 | Last edited time | `last_edited_time` | Last edited time | System | Notion |  |
 
 ## Meetings (`meetings`)

@@ -47,7 +47,7 @@ function properties(spec, { project, factory }) {
     ...(spec.project ? { Project: { relation: [{ id: project }] } } : {}),
     ...(spec.factory ? { Factory: { relation: [{ id: factory }] } } : {}),
     ...(spec.documentAsked ? { "Document asked": { checkbox: true } } : {}),
-    ...(spec.agent ? { Agent: { select: { name: "Brain" } } } : {}),
+    ...(spec.agent ? { "Who does it": { select: { name: "AI" } } } : {}),
   };
 }
 

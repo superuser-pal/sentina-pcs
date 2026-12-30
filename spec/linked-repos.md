@@ -61,7 +61,7 @@ Linking a repo asks one message, with the kit's whole content above it (§3), an
 ```text
 1. Link acme-api: the brain reads the files named above and writes brain-kit.json there.
 2. Show it in Notion: turn on Factories. Each linked folder gets a row with your tasks for it and an overview of what is being built.
-3. Connect its work: sessions in acme-api start from the tasks you write for it. Level: Tasks only. Work type: Software. Statuses: To Do, Doing, Waiting On, Done, Won't Do. It also writes .brain, a block in AGENTS.md and the brain skills there.
+3. Connect its work: sessions in acme-api start from the tasks you write for it. Level: Tasks only. Work type: Software. Statuses: To Do, Doing, To review, Waiting On, Done, Won't Do. It also writes .brain, a block in AGENTS.md and the brain skills there.
 Answer: all / 1 / 1, 2 / no
 ```
 

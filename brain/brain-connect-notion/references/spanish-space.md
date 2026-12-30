@@ -22,13 +22,13 @@ For SKILL.md, from step 2 on (spec/setup.md §18.3). The space decides, never `s
    | `properties.brain_id` | ID del cerebro | Brain ID |
    | `properties.kind` | Tipo | Kind |
    | `properties.document_asked` | Documento pedido | Document asked |
-   | `properties.agent` | Agente | Agent |
+   | `properties.agent` | Quién la hace | Who does it |
    | `properties.factory` | Fábrica | Factory |
    | `new_task_status` | Por hacer | To Do |
    | `waiting_on_status` | En espera | Waiting On |
    | `wont_do_status` | Descartada | Won't Do |
 
-   Tipo has the options Tarea, Pregunta and Riesgo, and Agente the option Cerebro. The button is Guardar. `status_type` and `owner_type` are values of the brain: `"status"` and `"relation"`, as in English.
+   Tipo has the options Tarea, Pregunta and Riesgo, and Quién la hace the option IA. Before migration 0036 they are Agente and Cerebro (Agent and Brain in English): map the name the space has. The button is Guardar. `status_type` and `owner_type` are values of the brain: `"status"` and `"relation"`, as in English.
 5. **The user's own tasks database** is mapped as SKILL.md says, by the names it has.
 6. **The other names of a Spanish space:** How it works is Cómo funciona, First things first is Primeros pasos, the Skills database is Skills too (Habilidades in one made before 2026-12-27), and an example row starts with `Ejemplo · `.
 

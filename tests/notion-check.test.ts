@@ -50,7 +50,7 @@ const inboxProperties = (kinds = ["Capture", "File", "Email", "Chat", "Note", "A
   p("Name", "title"), p("Keep", "button"), p("Kind", "select", { options: kinds }), p("Summary", "rich_text"), p("Documents", "relation"),
   p("People", "relation"), p("Project", "relation"), p("Area", "relation"), p("Brain Status", "select", { options: ["New", "Ready", "Done"] }),
   p("Document asked", "checkbox"), p("Only keep", "rich_text"), p("Changed from", "relation"), p("What changed", "rich_text"),
-  p("Report", "relation"), p("Tasks", "relation"), p("Alert", "formula"), p("Brain ID", "rich_text"), p("Last Synced", "date"),
+  p("Report", "relation"), p("Tasks", "relation"), p("Alert", "formula"), p("Date", "date"), p("Brain ID", "rich_text"), p("Last Synced", "date"),
   p("Created", "created_time"), p("Tidy", "button"),
 ];
 

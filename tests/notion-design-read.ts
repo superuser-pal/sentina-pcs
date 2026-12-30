@@ -11,7 +11,7 @@ const WITH_LIFECYCLE = new Set(["people", "documents"]);
 
 export const DATABASE_LABELS: Readonly<Record<string, string>> = {
   areas: "Areas", domains: "Domains", goals: "Goals", key_results: "Key Results", projects: "Projects", meetings: "Meetings", people: "People",
-  orgs: "Orgs", inbox: "Inbox", tasks: "Tasks", documents: "Documents", factories: "Factories", spaces: "Spaces",
+  orgs: "Orgs", inbox: "Inbox", tasks: "Tasks", documents: "Documents", factories: "Factories", spaces: "Spaces", skills: "Skills",
 };
 const KEY_OF_LABEL: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(DATABASE_LABELS).map(([key, label]) => [label, key]));
 

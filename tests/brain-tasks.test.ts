@@ -32,6 +32,14 @@ test("sync tasks --direct sends Agent Brain on a task for the brain, and nothing
   assert.equal(yours.properties.Agent, undefined);
 });
 
+test("sync tasks --direct sends AI once the field is Who does it, and Brain only while it is Agent", async (context) => {
+  const dir = await fixtureCopy(context);
+  await mapAgent(dir, "Who does it");
+  const result = await run(dir, ["--direct"], { items: [{ title: "Prep the kickoff brief", agent: "brain" }] });
+  assert.equal(result.code, 0, result.stdout + result.stderr);
+  assert.deepEqual(result.json.data.items[0].properties["Who does it"], { type: "select", value: "AI" });
+});
+
 test("sync tasks refuses agent unmapped, with another value, beside waiting_on, and on any form but --direct", async (context) => {
   const dir = await fixtureCopy(context);
   const refused = async (args: string[], item: Record<string, unknown>) => {

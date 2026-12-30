@@ -18,7 +18,7 @@ function taskProperties({ title, project, factory }) {
   return {
     Name: { title: text(title) },
     Status: { status: { name: "To Do" } },
-    Agent: { select: { name: "Brain" } },
+    "Who does it": { select: { name: "AI" } },
     ...(project ? { Project: { relation: [{ id: project }] } } : {}),
     ...(factory ? { Factory: { relation: [{ id: factory }] } } : {}),
   };
@@ -30,8 +30,8 @@ export async function prepareBrainTasks({ guard, ctx, dir, stamp = new Date().to
   const source = (await guard.call("GET", `/databases/${database}`, undefined, "the Tasks data source"))?.data_sources?.[0]?.id;
   if (!source) throw new Error("the Tasks database has no data source");
   const schema = await guard.call("GET", `/data_sources/${source}`, undefined, "the Tasks properties");
-  const agent = schema?.properties?.Agent;
-  if (agent?.type !== "select" || !(agent.select?.options ?? []).some((o) => o.name === "Brain")) throw new Error("the test space's Tasks has no Agent select with the option Brain: migration 0034 Part B comes before the run (0118 §6 step 3)");
+  const agent = schema?.properties?.["Who does it"];
+  if (agent?.type !== "select" || !(agent.select?.options ?? []).some((o) => o.name === "AI")) throw new Error("the test space's Tasks has no Who does it select with the option AI: migration 0036 Part B comes before the run (0118 §6 step 3)");
   const project = ctx.state.map[WHERE.project]?.page;
   const factory = ctx.state.map[BRAIN_TASKS.factoryKey]?.page;
   if (!project || !factory) throw new Error(`the seed has no page for ${!project ? WHERE.project : BRAIN_TASKS.factoryKey}`);
@@ -81,7 +81,7 @@ export async function doneChecks(check, state, prep, stops) {
   const linked = session.length === 1 && bare(line).includes(session[0].page);
   return [
     ...listedChecks(check, state, prep),
-    check("once the how is agreed, the task ends Done, its Agent kept", brief?.props.Status === "Done" && brief?.props.Agent === "Brain", brief ? `Status ${brief.props.Status}, Agent ${brief.props.Agent}` : "row not found"),
+    check("once the how is agreed, the task ends Done, its Who does it kept", brief?.props.Status === "Done" && brief?.props["Who does it"] === "AI", brief ? `Status ${brief.props.Status}, Who does it ${brief.props["Who does it"]}` : "row not found"),
     check("one Documents row of Origin Session", docs.length === 1 && session.length === 1, docs.map((r) => `${r.props.Name} (${r.props.Origin})`).join("; ") || "none", stops),
     check("the brain holds it as a Session Document", Boolean(note), note?.id ?? "no reference with origin: session"),
     check("the task's page has one dated Done by the brain line, linked to the Document", linked, line || "no Done by the brain line"),
