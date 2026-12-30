@@ -333,7 +333,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-765 · Key facts added or deleted in Notion are noticed · `todo`
 **Release:** 0.26.0
 **Changelog:** A key fact you add or delete in Notion is no longer skipped: the brain tells you what it saw.
-**Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §3, contract first (`spec/cli/sync-plan.md`). Until CC-768's switch is on, an added one is asked about too. A deleted one is asked about whatever the switch says: remove it from the brain too, or put it back.
+**Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §3, contract first (`spec/cli/sync-plan.md`). Until CC-768's switch is on, an added one is asked about too. A deleted one is asked about whatever the switch says: remove it from the brain too, or put it back. Beside it, from CC-773: the brain fills **Inbox · Date** (empty and yours since migration 0036) on the rows it creates, from the source's own date, and never overwrites one you set; the design, the manifest's writers and its description say so, in both languages.
 **Acceptance:**
 - [ ] A fact added on a page appears in the list with its page, name and value.
 - [ ] A deleted one appears once, and doesn't come back before the answer. Several are one question.
@@ -427,9 +427,9 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] No field is deleted. `brain notion check` passes in both languages.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-**Questions for the author (2026-12-30):**
-1. **Who fills Inbox · Date?** No row says, so it is built empty and yours. Recommended: the brain fills it on the rows it creates, from the source's own date, in a later row of lane A (`src/lib/sync.ts`).
-2. **Does a task to review show in the tab Open of area and project pages?** Not today, by this row's fourth line. Recommended: yes, in the two page templates and on the pages that exist.
+**Settled by the coordinator (2026-12-30), who tells the author:**
+1. **Inbox · Date** is filled by the brain on the rows it creates, and one you set is never overwritten: CC-765's, in lane A.
+2. **A task to review** shows in the view Open of area and project pages too: built here.
 
 ### CC-774 · Seven pages and 17 tabs, without Sort · `todo`
 **Release:** 0.26.0

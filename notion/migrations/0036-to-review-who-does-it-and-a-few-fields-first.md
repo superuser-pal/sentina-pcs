@@ -3,7 +3,7 @@
 **Design change:** decision [0193](../../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §3 and §5 and decision [0192](../../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1, CC-773 (release 0.26.0; docs/notion-space-design.md §3.11, §3.12, §3.15). It is 0.26.0's one Notion migration: later tasks of the release add their parts to it, and each part stands alone. **Applies to:** every space built or migrated before 0.26.0, in English or Spanish. Needs migration 0034; without 0035's optional menu it works the same. A step already done changes nothing, so running this again is safe.
 
 **What changes:**
-- **Tasks gain the status To review:** the work is finished and waits for you to look at it. It shows in Today until you mark it Done.
+- **Tasks gain the status To review:** the work is finished and waits for you to look at it. It shows in Today, and in the tab Open of its area and project, until you mark it Done.
 - **Agent becomes Who does it, and its option Brain becomes AI.** They are renamed in place, so every task keeps its value.
 - **Two new fields, empty:** Process on Tasks, and Date on the Inbox.
 - **Each page shows a few fields first,** and folds the rest in a group you can open.
@@ -25,13 +25,13 @@
 | Inbox · Date | Bandeja de entrada · Fecha |
 | More, the folded group | Más |
 
-Run it after `brain upgrade` has put 0.26.0 in place, in an attended session (never from a schedule), in this order: A1 to A4, B1 to B3, part C, then the last steps. **The test space** (decision 0118 §4) gets it from the releasing agent, before the end-to-end run (docs/releasing.md).
+Run it after `brain upgrade` has put 0.26.0 in place, in an attended session (never from a schedule), in this order: A1 to A5, B1 to B3, part C, then the last steps. **The test space** (decision 0118 §4) gets it from the releasing agent, before the end-to-end run (docs/releasing.md).
 
-**Why the status comes before the view here.** Decision 0193 §5 changes views before a status, so that no task drops out of sight. A Notion filter can't name an option that doesn't exist yet. So A2 adds To review with no task in it, A3 makes Today show it, and only then does A4 let anything set it. At no point is a task in a status that Today doesn't show.
+**Why the status comes before the view here.** Decision 0193 §5 changes views before a status, so that no task drops out of sight. A Notion filter can't name an option that doesn't exist yet. So A2 adds To review with no task in it, A3 and A4 make Today and the tab Open of your area and project pages show it, and only then does A5 let anything set it. At no point is a task in a status that Today doesn't show.
 
 Who does each step:
 - **agent:** the `brain-notion-change` skill, through your Notion connection, with your yes. Notion's API can answer 200 and still ignore a write, so the agent reads every write back. Before it writes, it reads [the agent notes](README.md#notes-for-the-agent-every-migration) in the README, and records each step with its undo (`brain migration record`, [spec/cli/migration.md](../../spec/cli/migration.md)) before it writes.
-- **by hand:** you, in Notion. An agent whose Notion connection can write views and layouts (Notion's hosted one) may do A3 and part C instead, with your yes, and reads them back.
+- **by hand:** you, in Notion. An agent whose Notion connection can write views and layouts (Notion's hosted one) may do A3, A4 and part C instead, with your yes, and reads them back.
 
 **Nothing of yours is deleted.** No row, field, option, view, page or text goes, and no value you set changes. Fields, options and views you added stay as they are.
 
@@ -86,15 +86,29 @@ In the view "What's due today?" on this page, change only its filter. It has two
 
 **You changed that filter yourself:** keep yours, and add only the Or with Status is To review. **You deleted the view:** skip this step, and the agent tells you that a task to review shows only in the views of every open task.
 
-No other view changes. [views-guide.md](../views-guide.md) §2 lists where a task in To review shows and where it doesn't.
+No other view of this page changes. [views-guide.md](../views-guide.md) §2 lists where a task in To review shows and where it doesn't.
 
 **Undo:** take the Or and its condition out.
 
 **Read back** (agent where it reads views; otherwise you): Today shows the rows A1 counted. Set one task of yours to To review: it is in Today, and in none of Upcoming, No date, Waiting On, Someday, Done and For the brain. Set it back.
 
-### A4 · Folders you connected (agent; with a brain)
+### A4 · The view Open of your area and project pages (by hand, or an agent that can write views)
 
-Only after A2 and A3. **Already done?** No connected folder's `status_map` has `review` on Doing. Then change nothing.
+**Already done?** On a page made from each template, a task in To review shows in the tab **Tasks**, view **Open**. Then change nothing there.
+
+The tab **Tasks** of an area and a project page has the views Open, Waiting On and Done (**Tareas**: **Abiertas**, En espera, Completadas; a copy of the published template may call the first one **Open Tasks**, **Tareas abiertas**). Open names To Do and Doing, so a finished task would be in none of the three. Add **To review** (**Por revisar**) to its Status condition, which then reads **Status is To Do, Doing or To review**:
+
+1. **The two templates first,** so that every new page has it: **Areas** → the arrow beside **New** → **•••** beside the default template → **Edit** → the tab **Tasks** → **Open** → filter → **Status** → tick **To review**. The same in **Projects**.
+2. **Then the pages you have,** which a template doesn't change: the same tick on each area and project you still use. An agent that can write views does them all with your yes. By hand, start with the ones with work in them. A page left as it is loses nothing: its task to review still shows in Today.
+3. **You changed that filter yourself:** keep the rest of it, and add only To review. A page with no such view is skipped, and named.
+
+**Undo:** untick To review in the same places; the record keeps the list of pages changed.
+
+**Read back** (agent where it reads views; otherwise you): Open shows the rows A1 counted, on the two templates and on each page changed. The pages not changed are named.
+
+### A5 · Folders you connected (agent; with a brain)
+
+Only after A2 to A4. **Already done?** No connected folder's `status_map` has `review` on Doing. Then change nothing.
 
 1. Each folder of `_workflows/` in the brain is a workflow (`wf-…`). For each connected or paused one whose `status_map.review` is the same option as its `in_progress`, on the default Tasks database, read it (`brain workflow show <wf>`), and send its whole `status_map` with `review` as To review: `brain workflow set <wf> --rev <its rev> --input -` ([spec/connected-workflows.md](../../spec/connected-workflows.md) §12).
 2. An item in review now has its task moved from Doing to To review at the next catch-up or session there. A map whose `review` you chose yourself, on another option, stays.
@@ -224,6 +238,7 @@ Part A:
 - [ ] *(API)* Every option Status had before keeps its id, name, colour and group, one added by hand included; the default is To Do; no task lost its status.
 - [ ] *(API)* On a Tasks table made from the published template, in English and in Spanish, the same two items hold, or the step by hand was needed: write down which, and the group's name as the database gives it.
 - [ ] *(you)* A task set to To review, with no Due, shows in Today, and in none of Upcoming, No date, Waiting On, Someday, Done and For the brain. Set it back.
+- [ ] *(you)* The same task, placed in a project and its area, shows in the view Open of both pages, and so it does on a page made new from each template.
 - [ ] *(with a brain)* Each connected folder on the default Tasks has `review` on To review.
 
 Part B:

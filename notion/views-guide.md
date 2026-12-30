@@ -94,8 +94,9 @@ All views use the Tasks database. Using your own Tasks database (0018)? Map the 
 
 | Shows it | Doesn't |
 |---|---|
-| **Today** on this page, whatever its Due: that is its place | Upcoming, No date, Waiting On, Someday, Done and For the brain on this page |
-| The views that hold every open task, because it isn't closed: Home's **Due** in the Areas tab (when due), a Domain home's **Tasks**, a Factory's board, and Sort's **Tasks with no place** | Home's **Due today**, and the tabs **Open** and **Waiting On** on area and project pages, which name To Do, Doing or Waiting On |
+| **Today** on this page, whatever its Due: that is its place | Upcoming, No date, Waiting On, Someday, Done and For the brain on this page: Today has it already |
+| **Open**, in the tab Tasks of its area and project pages | **Waiting On** and **Done** on those pages |
+| The views that hold every open task, because it isn't closed: Home's **Due** in the Areas tab (when due), a Domain home's **Tasks**, a Factory's board, and Sort's **Tasks with no place** | Home's **Due today**, which names To Do and Doing: Home's new layout waits for the author (0193 §4) |
 
 ---
 
@@ -297,7 +298,7 @@ Open **Areas** → the **New** arrow (▾) → the default template → **Edit**
 |---|---|---|---|---|---|
 | Projects | Projects | Active (Status is Active) · Planned (Status is Planned) · Done (Status is Done) | — | Name, Status, Countdown | core |
 | Goals | Goals | Goals (Status is Active) | — | Name, Progress, Countdown | Planning |
-| Tasks | Tasks | Open (Status is To Do or Doing) · Waiting On (Status is Waiting On) · Done (Status is Done) | — | Name, Project, Due | Tasks |
+| Tasks | Tasks | Open (Status is To Do, Doing or To review) · Waiting On (Status is Waiting On) · Done (Status is Done) | — | Name, Project, Due | Tasks |
 | Meetings | Meetings | Upcoming (Date is on or after today, Date ascending) · Past (Date is before today, Date descending) | as in each view | Name, Date, Project | core |
 | Documents | Documents | Documents (Origin is not Report) | Last edited time, descending | Name, Summary, Project | Documents |
 | Factories | Factories | Factories (Archived is unchecked) | Name | Name, Workflow | Factories |
@@ -326,7 +327,7 @@ Open **Projects** → the **New** arrow (▾) → the default template → **Edi
 | Tab | Database | Views (filter, besides Project is This page) | Sort | Show | Module |
 |---|---|---|---|---|---|
 | Inbox | Inbox | Inbox | Created, descending | Name, Kind, Summary | core |
-| Tasks | Tasks | Open (Status is To Do or Doing) · Waiting On (Status is Waiting On) · Done (Status is Done) | — | Name, Due, Status | Tasks |
+| Tasks | Tasks | Open (Status is To Do, Doing or To review) · Waiting On (Status is Waiting On) · Done (Status is Done) | — | Name, Due, Status | Tasks |
 | Meetings | Meetings | Upcoming (Date is on or after today, Date ascending) · Past (Date is before today, Date descending) | as in each view | Name, Date, Brain Status | core |
 | People | People | People | — | Name, Role | core |
 | Documents | Documents | Documents (Origin is not Report) | Last edited time, descending | Name, Summary | Documents |

@@ -20,7 +20,7 @@ Create a default page template for each database below. Each item "Heading: data
   Then a tabs block with these tabs, in this order, each holding one linked view where Area is this page, with the database title hidden:
     tab "Projects": Projects (views: "Active" Status is Active; "Planned" Status is Planned; "Done" Status is Done), showing Name, Status, Countdown.
 [Planning]     tab "Goals": Goals where Status is Active, showing Name, Progress, Countdown.
-[Tasks]     tab "Tasks": Tasks (views: "Open" Status is To Do or Doing; "Waiting On" Status is Waiting On; "Done" Status is Done), showing Name, Project, Due.
+[Tasks]     tab "Tasks": Tasks (views: "Open" Status is To Do, Doing or To review; "Waiting On" Status is Waiting On; "Done" Status is Done), showing Name, Project, Due.
     tab "Meetings": Meetings (views: "Upcoming" Date on or after today, Date ascending; "Past" Date before today, Date descending), showing Name, Date, Project.
 [Documents]     tab "Documents": Documents where Origin is not Report, sorted Last edited time descending, showing Name, Summary, Project.
 [Factories]     tab "Factories": Factories where Archived is unchecked, sorted Name, showing Name, Workflow.
@@ -32,7 +32,7 @@ Create a default page template for each database below. Each item "Heading: data
 - Projects (the author's layout from 0.19.0):
   First a tabs block with these tabs, in this order, each holding one linked view with the database title hidden:
     tab "Inbox": Inbox where Project is this page, sorted Created descending, showing Name, Kind, Summary.
-[Tasks]     tab "Tasks": Tasks where Project is this page (views: "Open" Status is To Do or Doing; "Waiting On" Status is Waiting On; "Done" Status is Done), showing Name, Due, Status.
+[Tasks]     tab "Tasks": Tasks where Project is this page (views: "Open" Status is To Do, Doing or To review; "Waiting On" Status is Waiting On; "Done" Status is Done), showing Name, Due, Status.
     tab "Meetings": Meetings where Project is this page (views: "Upcoming" Date on or after today, Date ascending; "Past" Date before today, Date descending), showing Name, Date, Brain Status.
     tab "People": People where Projects contains this page, showing Name, Role.
 [Documents]     tab "Documents": Documents where Project is this page and Origin is not Report, sorted Last edited time descending, showing Name, Summary.

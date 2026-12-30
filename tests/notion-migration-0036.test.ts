@@ -43,7 +43,7 @@ test("migration 0036 is 0.26.0's one migration, the newest, its version in TEMPL
 test("each step of 0036 says its undo and its read-back, and To review exists before Today or a folder names it", async () => {
   const migration = await read(MIGRATION);
   const steps = migration.slice(0, migration.indexOf("## What this migration doesn't do")).split(/^### /m).slice(1);
-  assert.deepEqual(steps.map((step) => step.slice(0, 2)), ["A1", "A2", "A3", "A4", "B1", "B2", "B3", "C1", "L1", "L2"]);
+  assert.deepEqual(steps.map((step) => step.slice(0, 2)), ["A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "C1", "L1", "L2"]);
   for (const step of steps) for (const part of [/\*\*Undo:\*\*/, /\*\*Read back(?::\*\*|\*\* \()/]) assert.match(step, part, step.slice(0, 40));
   for (const step of steps.filter((each) => !/^[AL]1/.test(each))) assert.match(step, /\*\*Already done\?\*\*/, step.slice(0, 40));
   assert.match(migration, /At no point is a task in a status that Today doesn't show/);
@@ -102,7 +102,7 @@ async function viewsOfTasks(): Promise<View[]> {
   return [...page, ...others, ...inTabs];
 }
 const AS_IN_0035: Readonly<Record<string, string>> = {
-  Today: "Status is To Do or Doing · Due is on or before today", "For the brain": "Agent is Brain · Status is To Do or Doing",
+  Today: "Status is To Do or Doing · Due is on or before today", "page · Open": "Status is To Do or Doing", "For the brain": "Agent is Brain · Status is To Do or Doing",
 };
 
 test("every view of Tasks shows the rows it showed before the migration", async () => {
@@ -118,14 +118,17 @@ test("every view of Tasks shows the rows it showed before the migration", async 
   assert.match(between(migration, "### L1 · ", "### L2 · "), /\*\*Every view shows the rows it showed,\*\*/);
 });
 
-test("a task in To review shows in Today whatever its Due, in the views of every open task, and nowhere else", async () => {
+test("a task in To review shows in Today whatever its Due, in Open on area and project pages, in the views of every open task, and nowhere else", async () => {
   const views = await viewsOfTasks();
   const review = tasksWith(["To review"]);
   const whole = views.filter(({ filter }) => review.every((task) => shows(filter, task))).map(({ place }) => place);
   const some = views.filter(({ place, filter }) => !whole.includes(place) && review.some((task) => shows(filter, task))).map(({ place }) => place);
-  assert.deepEqual([whole, some], [["Today", "Tasks"], ["Due", "Tasks with no place"]]);
+  assert.deepEqual([whole, some], [["Today", "Tasks", "page · Open", "page · Open"], ["Due", "Tasks with no place"]]);
   const table = between(await read("notion/views-guide.md"), "**Where a task set to To review shows**", "\n---");
-  for (const place of ["**Today** on this page", "Home's **Due** in the Areas tab", "a Domain home's **Tasks**", "a Factory's board", "**Tasks with no place**", "Home's **Due today**", "**Open** and **Waiting On**"]) assert.ok(table.includes(place), place);
+  for (const place of ["**Today** on this page", "Home's **Due** in the Areas tab", "a Domain home's **Tasks**", "a Factory's board", "**Tasks with no place**", "Home's **Due today**", "**Open**, in the tab Tasks of its area and project pages"]) assert.ok(table.includes(place), place);
+  assert.equal((await read("notion/prompts/06-templates.md")).split('"Open" Status is To Do, Doing or To review;').length - 1, 2);
+  const step = between(await read(MIGRATION), "### A4 · ", "### A5 · ");
+  for (const name of ["**Status is To Do, Doing or To review**", "**Por revisar**", "**Abiertas**", "**Tareas abiertas**"]) assert.ok(step.includes(name), name);
 });
 
 test("the fields shown first are 0193's, in the design, the views guide and the migration, and every other field is in More or hidden", async () => {
