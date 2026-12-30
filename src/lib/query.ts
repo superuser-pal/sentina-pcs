@@ -3,7 +3,7 @@ import { basename, join, resolve } from "node:path";
 
 import { bm25Scores } from "./bm25.ts";
 import { reportFreshness, type Freshness } from "./report-freshness.ts";
-import { readMarker } from "./brain-marker.ts";
+import { markerInReach } from "./brain-marker.ts";
 import type { CarriedText } from "./carried-text.ts";
 import { isCjkTerm, withCjkNgrams } from "./cjk.ts";
 import { BrainError } from "./errors.ts";
@@ -87,18 +87,18 @@ export function queryTypes(value: string | undefined): ReadonlySet<QueryType> {
 }
 
 export async function queryContext(folder: string): Promise<QueryContext> {
-  const root = resolve(folder);
+  const asked = resolve(folder);
   let directory: boolean;
   try {
-    directory = (await stat(root)).isDirectory();
+    directory = (await stat(asked)).isDirectory();
   } catch {
     directory = false;
   }
   if (!directory) throw new BrainError("USAGE", `--repo must be a directory: ${folder}`);
 
-  const read = await readMarker(root, "USAGE", `.brain in ${root}`);
+  const read = await markerInReach(asked);
   if (read === null) return { repo: null, project: null, area: null };
-  const marker = read.value;
+  const { folder: root, value: marker } = read;
   return {
     repo: marker.repo ?? basename(root),
     project: marker.project ?? null,
@@ -533,7 +533,7 @@ function around(text: string, terms: readonly string[], by: Matching): string {
 export type ReadNote =
   | { id: string; status: "withheld"; reason: "unknown" | "restricted" | "not_eligible"; cause?: WithheldView["cause"]; rebuild?: WithheldView["rebuild"] }
   | { id: string; status: "ok"; type: string; title: string | null; path: string | null; cite?: string; lifecycle: string | null; assessment: string | null; date: string | null;
-      restricted: boolean; superseded_by?: string; historical?: true; retired_on?: string; report_freshness?: { status: Freshness["status"]; message?: string }; frontmatter: Record<string, unknown>; body: string };
+      restricted: boolean; superseded_by?: string; waiting?: number; historical?: true; retired_on?: string; report_freshness?: { status: Freshness["status"]; message?: string }; frontmatter: Record<string, unknown>; body: string };
 
 function freshnessOf(report: Note, notes: readonly Note[]): { status: Freshness["status"]; message?: string } {
   const freshness = reportFreshness(report, notes);

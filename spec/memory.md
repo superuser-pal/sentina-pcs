@@ -31,6 +31,8 @@ A memory is **eligible** for a caller when all of these hold:
 
 The caller is the folder the command runs for: `--repo <path>`, else the current directory. Its identity is the `.brain` marker in that folder, the repo's root, where `brain link` writes it (cli.md §5.12): `project`, `area`, `stacks`. A folder with no `.brain` has no project, area or stacks.
 
+**From a subfolder (0.26.0, [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5).** When the folder has no `.brain`, the program looks in the folders above it, up to the root of its Git repository, and the nearest one counts: the caller is that folder, so a session in `src/` gets the root's pack. Nothing outside the repository is looked at, and a folder in no repository is looked at alone (cli.md §5.13 step 4).
+
 Reach follows 0009, default deny:
 
 | Memory `scope` | Reaches the caller when |
@@ -39,6 +41,8 @@ Reach follows 0009, default deny:
 | `project` | the caller's `project` is in `projects` |
 | `area` | the caller's `area` is in `areas`, or the caller's project's `area` is |
 | `stack` | the caller's `stacks` and the memory's `stacks` share one |
+
+**A place named in the brain's folder (0.26.0, 0198 §5).** When the user names an Area or a project there, `--place <id>` (cli.md §5.33, §5.13.1) makes it the caller's place for that one call, and the table applies to it as it does to a folder linked to it: a project brings its own lessons and those of its Area, an Area its own. No other place's come, and `stack` memories stay out. A Domain keeps no lessons: its Areas do, each by its id. In a linked folder, `--place` changes nothing. Only the brain's own folder has it, not a folder inside it.
 
 A caller never widens the reach the writer declared. The brain itself, run with `--repo` naming the brain or with no `.brain`, is a caller with no project, area or stacks: only `general` memories reach it. (One exception: the retirement review in the brain's own session, and Weekly's count of it, cover every memory whatever its reach, §6.5.) So is Claude Desktop, through the local server (0.21.0, cli.md §5.54.1): it starts in no folder of yours, and no tool lets it name one.
 

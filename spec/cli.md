@@ -753,8 +753,9 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.10.2 | A quote, a number and a date against the passage they cite | [lint.md](cli/lint.md) |
 | 5.11 | `brain log` | [log.md](cli/log.md) |
 | 5.12 | `brain link` | [link.md](cli/link.md) |
-| 5.13 | `brain query --candidates` and `--read` | [query.md](cli/query.md) |
+| 5.13 | `brain query --candidates`, `--read` and `--place` | [query.md](cli/query.md) |
 | 5.13.1 | `brain query --read` | [query.md](cli/query.md) |
+| 5.13.2 | `brain query --place` | [query.md](cli/query.md) |
 | 5.14 | `brain sync …` | [sync.md](cli/sync.md) |
 | 5.14.1 | Snapshot (input to `sync plan`) and value conversion | [sync-snapshot-format.md](cli/sync-snapshot-format.md) |
 | 5.14.2 | `brain sync plan` | [sync-plan.md](cli/sync-plan.md) |
