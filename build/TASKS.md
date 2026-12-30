@@ -699,7 +699,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] No text names a real person, a private file or anything from a real brain.
 - [ ] The leak and PR format checks pass.
 
-### CC-797 · The program finds the place you name, and knows when Notion was last read · `todo`
+### CC-797 · The program finds the place you name, and knows when Notion was last read · `done` (#953)
 **Release:** 0.26.0
 **Changelog:** Name a domain, an area or a project, and your agent opens its brief first and tells you which one it took.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §1 to §3 and four fixes of §5, `spec/cli/query.md`, `spec/cli/recall.md` and `spec/memory.md` first:
@@ -709,7 +709,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - **`.brain` found from a subfolder,** up to the repository's root.
 - **The lessons kept for a named place,** in the brain's folder only.
 
-If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC-764.
+If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC-764. It needs none: `_runs/sync.json` has held it since 0.20.0, written after each complete reading and never after one cut short.
 **Acceptance:**
 - [ ] An exact name wins over a part of one; two exact names are both returned; accents and case don't matter; an alias works.
 - [ ] A finished project is returned only when no live place matches, and the line says so.
@@ -719,6 +719,8 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] In a subfolder of a linked folder, the recall pack is the root's. A folder outside the repository isn't searched.
 - [ ] A project's lesson is found in the brain's folder once its place is given, and another project's isn't.
 - [ ] Every existing `--candidates` test gives the same result as before.
+- [ ] An answer to a search carries the date of the last complete reading of Notion, or no date when there was none (#950).
+- [ ] A note that `--read` returns says how many changes wait for a yes, one that would replace it included (#950).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-798 · The agent opens the brief first, and says what it doesn't know · `todo`
@@ -756,14 +758,16 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A second run changes no brief.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-800 · A session starts from the latest copy, and from the brain alone · `todo`
+### CC-800 · A session starts from the latest copy, and from the brain alone · `done` (#954)
 **Release:** 0.26.0
 **Changelog:** With two computers, your agent starts from your latest saved copy. In your brain's folder, Claude Code no longer keeps a memory of its own.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §6 and §7, `spec/cli/status-line.md`, `spec/cli/upgrade.md` and `spec/setup.md` §15 first. `brain status-line --session` and the scheduled run ask the backup; `--session` alone loses its "no network" rule, and the spec sets the time limit. `"autoMemoryEnabled": false` in the template's `.claude/settings.json`; an upgraded brain is asked once, and the answer isn't a new key in `brain.json`. No text of a skill changes here: CC-798 adds the one catch-up needs.
-**Live-only:** a new session in Claude Code, in a brain with the setting, writes no memory of its own.
+**Live-only:** a new session in Claude Code, in a brain with the setting, writes no memory of its own; in the ChatGPT app and in Codex, a session in a brain with a backup either takes the newer changes or opens with the sentence that it couldn't ask.
 **Acceptance:**
 - [ ] Backup ahead and nothing unsaved: the newer saves are taken. With an unsaved change, or saves on both sides, no file changes and the line says so.
 - [ ] No connection, no backup or a backup that doesn't answer: no line, and the command ends within its limit.
+- [ ] In an app that lets the program reach neither the network nor the brain's Git folder (Codex's sandbox), the session says that it couldn't ask ([#950](https://github.com/superuser-pal/sentina-pcs/issues/950)).
+- [ ] The scheduled run asks before its own commit, and a pause or a new time set on the other computer counts.
 - [ ] No case makes a merge commit, a rebase or a forced change.
 - [ ] Without `--session` the status line still uses no network.
 - [ ] A yes, a no and a second upgrade: the question comes once, and other settings in the file stay. 0.25.0 opens the brain after each.

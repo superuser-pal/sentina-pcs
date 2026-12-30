@@ -11,7 +11,7 @@ import { compareCodePoints, type Note } from "./notes.ts";
 import { withRecordsLock } from "./records-lock.ts";
 import { processAlive, RUNS_DIR } from "./run-log.ts";
 import { formatTimestamp, normalizeTimestamp } from "./time.ts";
-import { brainLabel, hashOf } from "./weekly-state.ts";
+import { brainLabel, hashOf, localDate } from "./weekly-state.ts";
 import { textHash } from "./wording.ts";
 import type { Workspace } from "./workspace.ts";
 
@@ -105,6 +105,11 @@ export async function readPull(root: string): Promise<PullState> {
   } catch {
     return { state: "unreadable" };
   }
+}
+
+export async function notionLastRead(root: string): Promise<string | undefined> {
+  const pulled = await readPull(root);
+  return pulled.state === "read" ? localDate(new Date(pulled.pull.snapshot.read_from)) : undefined;
 }
 
 export async function writePull(root: string, pull: Pull): Promise<void> {

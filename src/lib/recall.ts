@@ -1,7 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 
-import { readMarker } from "./brain-marker.ts";
+import { markerInReach } from "./brain-marker.ts";
 import { citedIn, type Cited } from "./cited.ts";
 import { BrainError } from "./errors.ts";
 import { FACTORY_PLAN, FACTORY_STATUS_MAP, FACTORY_TASK_SOURCE, hasFactoryPlan, kitBytesIfAny, kitProblems, KIT_FILE, parseKitBytes, type Kit, type TaskSource } from "./link-kit.ts";
@@ -40,17 +40,17 @@ export const NO_CALLER: RecallCaller = { repo: null, project: null, area: null, 
 export const estimateTokens = (text: string): number => Math.ceil(Buffer.byteLength(text, "utf8") / 3);
 
 export async function readCaller(folder: string): Promise<{ root: string; caller: RecallCaller }> {
-  const root = resolve(folder);
+  const asked = resolve(folder);
   let directory: boolean;
   try {
-    directory = (await stat(root)).isDirectory();
+    directory = (await stat(asked)).isDirectory();
   } catch {
     directory = false;
   }
   if (!directory) throw new BrainError("USAGE", `--repo must be a directory: ${folder}`);
-  const read = await readMarker(root, "USAGE", `.brain in ${root}`);
-  if (read === null) return { root, caller: { ...NO_CALLER } };
-  const marker = read.value;
+  const read = await markerInReach(asked);
+  if (read === null) return { root: asked, caller: { ...NO_CALLER } };
+  const { folder: root, value: marker } = read;
   return {
     root,
     caller: {
