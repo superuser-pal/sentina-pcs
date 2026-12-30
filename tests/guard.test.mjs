@@ -91,6 +91,8 @@ test("the views of a database inside the space are read, and no view outside it,
   await refused(w.guard.call("GET", `/views/${OTHER_VIEW}`));
   await w.guard.call("GET", `/views?data_source_id=${SOURCE}&page_size=100`);
   await refused(w.guard.call("GET", `/views/${OTHER_VIEW}`));
+  await w.guard.call("GET", `/views?data_source_id=${SOURCE}&database_id=${DB}`);
+  await refused(w.guard.call("GET", `/views/${OTHER_VIEW}`));
   for (const path of [`/views?database_id=${OTHER_DB}`, `/views?data_source_id=${OTHER_SOURCE}`, `/views?database_id=${DB}&data_source_id=${OTHER_SOURCE}`, `/views?data_source_id=${SOURCE}&data_source_id=${OTHER_SOURCE}`, "/views", "/views?page_size=100"]) await refused(w.guard.call("GET", path));
   for (const [method, path] of [["PATCH", `/views/${VIEW}`], ["DELETE", `/views/${VIEW}`], ["POST", `/views?database_id=${DB}`]]) await refused(w.guard.call(method, path, {}));
   assert.deepEqual(w.writes(), []);

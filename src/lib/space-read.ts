@@ -341,19 +341,34 @@ class SpaceReader {
     return written;
   }
 
-  private async blocksUnder(id: string, page: { id: string; title: string }, walked: Set<string>, original = ""): Promise<Json[]> {
+  private async blocksUnder(id: string, page: { id: string; title: string }, walked: Set<string>, saysMore = false): Promise<Json[]> {
     if (walked.has(plainId(id))) return [];
     walked.add(plainId(id));
     const { items, failed } = await this.list(`/blocks/${plainId(id)}/children`);
-    if (original !== "" && failed?.why === "not_shared") {
-      if (walked.has(original)) return [];
-      walked.add(original);
-      const there = await this.list(`/blocks/${original}/children`);
-      if (there.failed !== null) this.missed("blocks", { id, title: page.title, inside: page.id }, there.failed.why === "not_shared" ? { ...there.failed, why: "original_not_shared" } : there.failed);
-      return this.blocksIn(there.items, id, page, walked);
-    }
     if (failed !== null) this.missed("blocks", { id, title: page.title, inside: page.id }, failed);
+    else if (saysMore && items.length === 0) this.missed("blocks", { id, title: page.title, inside: page.id }, { why: "notion_error", status: 200 });
     return this.blocksIn(items, id, page, walked);
+  }
+
+  private async blocksOfCopy(id: string, original: string, page: { id: string; title: string }, walked: Set<string>): Promise<Json[]> {
+    if (walked.has(id)) return [];
+    walked.add(id);
+    const missed = (failure: Failure): void => this.missed("blocks", { id, title: page.title, inside: page.id }, failure.why === "not_shared" ? { ...failure, why: "original_not_shared" } : failure);
+    const here = await this.list(`/blocks/${id}/children`);
+    if (here.items.length > 0 || (here.failed !== null && here.failed.why !== "not_shared")) {
+      if (here.failed !== null) missed(here.failed);
+      return this.blocksIn(here.items, id, page, walked);
+    }
+    if (original === "") { missed({ why: "not_shared", status: null }); return []; }
+    if (walked.has(original)) return [];
+    const there = await this.list(`/blocks/${original}/children`);
+    if (there.failed !== null) missed(there.failed);
+    else if (there.items.length === 0) {
+      const block = await this.get(`/blocks/${original}`);
+      if (isFailure(block)) missed(block);
+      else if (block.has_children !== false) missed({ why: "notion_error", status: 200 });
+    } else walked.add(original);
+    return this.blocksIn(there.items, id, page, walked);
   }
 
   private async blocksIn(items: readonly Json[], id: string, page: { id: string; title: string }, walked: Set<string>): Promise<Json[]> {
@@ -370,7 +385,8 @@ class SpaceReader {
         if (type === "unsupported") this.contents.not_given.push({ page: page.id, title: page.title, block: own, type: text(inner.block_type) || type });
         const sections = isRecord(inner.children) ? Object.values(inner.children).filter((each): each is string => typeof each === "string") : [];
         for (const section of sections) blocks.push(...await this.blocksUnder(section, page, walked));
-        if (block.has_children === true && own !== "") blocks.push(...await this.blocksUnder(own, page, walked, isRecord(inner.synced_from) ? plainId(text(inner.synced_from.block_id)) : ""));
+        if (own !== "" && isRecord(inner.synced_from)) blocks.push(...await this.blocksOfCopy(own, plainId(text(inner.synced_from.block_id)), page, walked));
+        else if (block.has_children !== false && own !== "") blocks.push(...await this.blocksUnder(own, page, walked, block.has_children === true));
       }
     }
     return blocks;

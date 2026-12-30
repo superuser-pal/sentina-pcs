@@ -178,7 +178,7 @@ export function createGuard({ root, token, log = () => {}, fetchImpl = globalThi
     if (dry && write) return { id: `dry-${calls++}` };
     const reply = await send(method, path, body, recover);
     learn(reply);
-    if (/^\/views\?(.*&)?database_id=/.test(path)) for (const view of reply.results ?? []) proven.add(bare(view.id));
+    if (path.startsWith("/views?") && touched.every(({ kind }) => kind === "databases")) for (const view of reply.results ?? []) proven.add(bare(view.id));
     if (write && touched[0].id !== ROOT && (path.split("?")[0].endsWith("/move") || body?.in_trash)) proven.delete(touched[0].id);
     return reply;
   }

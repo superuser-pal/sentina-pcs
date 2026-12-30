@@ -652,29 +652,54 @@ test("a database with rows of its own that lists no data source is found through
   assert.equal(code, 0, JSON.stringify(saved?.unread));
   assert.ok(["Work", "Health", "Garden", "From the second source"].every((name) => titles(saved.pages, "row").includes(name)));
   assert.deepEqual(saved.databases.find(({ id }) => id === bare(it.areas.id)).views_of, []);
+  const alone = await it.save({}, ["--page", it.areas.id]);
+  assert.equal(alone.code, 0, JSON.stringify(alone.file?.unread));
+  assert.deepEqual(titles(alone.file.pages, "row"), ["From the second source", "Garden", "Health", "Work"]);
+  assert.equal((await it.compare(alone.output)).json.data.same, true);
 });
 
-test("a copy of a synced block is read from its original, and named with its page when the original can't be opened", async (context) => {
+test("a copy of a synced block that gives nothing is read from its original, whatever Notion says of it, and named with its page when the original gives nothing either", async (context) => {
   const made = space();
   const original = made.notion.block(made.home.id, { type: "synced_block", synced_from: null, children: [paragraph("The menu", [paragraph("Inside the menu")])] });
   const copy = made.notion.block(made.inside.id, { type: "synced_block", synced_from: { type: "block_id", block_id: original.id } });
   const it = await setUp(context, made);
-  it.served.change = (call, usual) => {
+  const gone = { status: 404, body: { code: "object_not_found" } };
+  const empty = { status: 200, body: { object: "list", results: [], has_more: false, next_cursor: null } };
+  const at = (block) => `/blocks/${bare(block.id)}/children`;
+  const answers = (says, ofCopy, ofOriginal = null, theOriginal = null, from = original.id) => (call, usual) => {
+    if (call.path.startsWith(at(copy))) return ofCopy;
+    if (call.path.startsWith(at(original))) return ofOriginal;
+    if (call.path === `/blocks/${bare(original.id)}`) return theOriginal;
+    if (!call.path.startsWith(`/blocks/${bare(made.inside.id)}/children`)) return null;
     const reply = usual();
-    for (const block of call.path.startsWith(`/blocks/${bare(made.inside.id)}/children`) ? reply.body.results : []) if (block.id === copy.id) block.has_children = true;
+    for (const block of reply.body.results) if (block.id === copy.id) { block.has_children = says; block.synced_block = { synced_from: { type: "block_id", block_id: from } }; }
     return reply;
   };
-  const { code, file: saved, output } = await it.save();
-  assert.equal(code, 0, JSON.stringify(saved?.unread));
-  assert.match(JSON.stringify(pageOf(saved, made.inside.id).blocks), /The menu.*Inside the menu/);
-  assert.equal((await it.compare(output)).json.data.same, true);
+  const WAYS = [[true, gone], [false, gone], [true, empty], [false, empty]];
+  for (const [says, ofCopy] of WAYS) {
+    const way = `has_children ${says}, ${ofCopy.status}`;
+    it.served.change = answers(says, ofCopy);
+    const { code, file: saved, output } = await it.save();
+    assert.equal(code, 0, `${way}: ${JSON.stringify(saved?.unread)}`);
+    assert.match(JSON.stringify(pageOf(saved, made.inside.id).blocks), /The menu.*Inside the menu/, way);
+    assert.equal((await it.compare(output)).json.data.same, true, way);
 
-  const whole = it.served.change;
-  it.served.change = (call, usual) => call.path.startsWith(`/blocks/${bare(original.id)}/children`) ? { status: 404, body: { code: "object_not_found" } } : whole(call, usual);
-  const lost = await it.save();
-  assert.equal(lost.code, 1);
-  assert.deepEqual(lost.file.unread.filter(({ id }) => id === bare(copy.id)).map(({ what, title: on, inside, why }) => [what, on, inside, why]), [["blocks", "A page in a row", bare(made.inside.id), "original_not_shared"]]);
+    const named = async (change, why) => {
+      it.served.change = change;
+      const lost = await it.save();
+      assert.equal(lost.code, 1, way);
+      assert.deepEqual(lost.file.unread.filter(({ id }) => id === bare(copy.id)).map((each) => [each.what, each.title, each.inside, each.why]), [["blocks", "A page in a row", bare(made.inside.id), why]], way);
+    };
+    await named(answers(says, ofCopy, gone), "original_not_shared");
+    await named(answers(says, ofCopy, empty, gone), "original_not_shared");
+    await named(answers(says, ofCopy, empty), "notion_error");
+    await named(answers(says, ofCopy, null, null, ""), "original_not_shared");
+  }
+  it.served.change = answers(false, gone, gone);
   assert.match((await it.save({ json: false })).text, /- part of the page "A page in a row": it holds a synced block whose original the brain's token can't open; share/);
+  for (const child of made.notion.childrenOf(original.id)) child.in_trash = true;
+  it.served.change = answers(false, empty);
+  assert.equal((await it.save()).code, 0, "an original with nothing in it");
 });
 
 test("which template is a data source's default is saved and compared, and a list that doesn't say isn't whole", async (context) => {
@@ -693,4 +718,13 @@ test("which template is a data source's default is saved and compared, and a lis
     return reply;
   };
   assert.deepEqual((await it.save()).file.unread.map(({ what, why }) => [what, why]), [["templates", "notion_error"]]);
+});
+
+test("a block that says it holds more, and gives nothing, is named", async (context) => {
+  const it = await setUp(context);
+  const [, list] = it.notion.childrenOf(it.home.id);
+  it.served.change = (call) => call.path.startsWith(`/blocks/${bare(list.id)}/children`) ? { status: 200, body: { object: "list", results: [], has_more: false, next_cursor: null } } : null;
+  const { code, file: saved } = await it.save();
+  assert.equal(code, 1);
+  assert.deepEqual(saved.unread.map(({ what, id, why }) => [what, id, why]), [["blocks", bare(list.id), "notion_error"]]);
 });
