@@ -270,7 +270,7 @@ Every description starts with its owner: `Dueño: tú`, `Dueño: cerebro`, `Due�
 | Dueño: tú. La carpeta donde quieres que se haga: una sesión allí la muestra en su lista y acuerda contigo cómo. | **Tareas:** Fábrica |
 | Dueño: tú. IA marca una tarea para tu IA: la próxima sesión en el cerebro la muestra en su lista y la hace contigo. El cerebro lo pone solo en una tarea que crea para sí mismo después de tu sí. | **Tareas:** Quién la hace |
 | Dueño: tú. La página de Skills que dice cómo se hace este tipo de tarea. Puede quedar vacío. | **Tareas:** Proceso |
-| Dueño: tú. El día de esto, cuando no es el día en que llegó. Puede quedar vacío. | **Bandeja de entrada:** Fecha |
+| Dueño: tú. El día de esto, cuando no es el día en que llegó. El cerebro lo pone en una fila que crea, y después no lo cambia. Puede quedar vacío. | **Bandeja de entrada:** Fecha |
 | Dueño: tú. El título de la propia página. | **Espacios:** Nombre |
 | Dueño: tú. El encabezado del menú bajo el que está esta página. | **Espacios:** Sección |
 | Dueño: tú. Su lugar dentro de su sección, del menor al mayor. Vacío: al final. | **Espacios:** Orden |

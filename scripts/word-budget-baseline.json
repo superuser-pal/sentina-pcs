@@ -29,12 +29,12 @@
     {
       "operation": "decide what the brain is waiting for (proposals, questions), in the session, and apply the answers",
       "skill": "brain-apply",
-      "words": 3467
+      "words": 3553
     },
     {
       "operation": "pull Notion edits and new rows, republish notes",
       "skill": "brain-sync",
-      "words": 2631
+      "words": 2636
     },
     {
       "operation": "answer a question from the brain, write a report on a subject, or \"make my context pack\"",

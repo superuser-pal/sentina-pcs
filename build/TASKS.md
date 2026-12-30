@@ -341,7 +341,8 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 
 ### CC-765 · Key facts added or deleted in Notion are noticed · `in progress`
 **Release:** 0.26.0
-**Changelog:** A key fact you add or delete in Notion is no longer skipped: the brain tells you what it saw.
+**Changelog:** A key fact you add or delete in Notion is no longer skipped: the brain tells you what it saw and asks, and a new Inbox row gets the day its source is from.
+**Live-only:** in the candidate's run, an agent's sync asks about both edits and leaves the page as it was (`r-key-facts-edited`).
 **Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §3, contract first (`spec/cli/sync-plan.md`). Until CC-768's switch is on, an added one is asked about too. A deleted one is asked about whatever the switch says: remove it from the brain too, or put it back. Beside it, from CC-773: the brain fills **Inbox · Date** (empty and yours since migration 0036) on the rows it creates, from the source's own date, and never overwrites one you set; the design, the manifest's writers and its description say so, in both languages.
 **Acceptance:**
 - [ ] A fact added on a page appears in the list with its page, name and value.

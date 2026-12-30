@@ -229,7 +229,7 @@ First a short view of what the brain already has on the subject, then what is ad
 
 "More" asks the next round; "enough" stops, and the rest keeps waiting.
 
-**Your edits in Notion** to a Summary, a Role, a Key Fact or another value the brain owns are asked before they go in, because the brain can't tell your edit from one made by Notion AI or another tool. Turning one down puts the brain's value back in Notion at the next publish; until you answer, your edit stays as it is in Notion.
+**Your edits in Notion** to a Summary, a Role, a Key Fact or another value the brain owns are asked before they go in, because the brain can't tell your edit from one made by Notion AI or another tool. Turning one down puts the brain's value back in Notion at the next publish; until you answer, your edit stays as it is in Notion. A key fact you **add** there is asked about the same way. One you **delete** gets a question of its own, remove it from the brain too or put it back, and its old value stays in the history. Write each as a name, a colon and its value; the brain tells you about a line it can't read, and leaves it there.
 
 **A question you follow up as a task.** When its task is **Done**, the agent asks: a) the question is answered (say the answer), b) drop the question, c) keep it open. The same for a task set to **Won't Do**, one moved to Notion's trash (keeping it open unlinks the task, so you can track it again), or one the brain can't see any more (deleted, or no longer shared with the brain). When a meeting or document answers a question that has a task, the agent asks whether to record the answer and set the task Done.
 

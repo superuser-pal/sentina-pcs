@@ -24,7 +24,7 @@ Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1: items
 ## 2. A round
 
 A round is **at most five questions**, taken from `waiting` in its order. Counting:
-- **Your corrections from Notion** (every `notion_correction`, listed first) are **one** question.
+- **Your corrections from Notion** (every `notion_correction`, listed first) are **one** question; the facts deleted there (`field` `facts.…`, `after` `null`) are **one** more, right after it.
 - **A source's notes and additions** (the `review_notes` of one `source` without `fingerprint`, listed together) are **one** question, whatever number of parts hold them.
 - **Drafts the weekly review checked** are **one** question, taken out of their sources' questions: [references/checked-drafts.md](references/checked-drafts.md).
 - Every other proposal is one question.
@@ -43,7 +43,8 @@ End the round with `Answer each (for example "1a, 2: March, 3 later"), or say "e
 
 | Kind | Ask |
 |---|---|
-| `notion_correction` (all of them, one question) | `<n> corrections from Notion (the brain can't tell who made them):`, then one lettered line each, `<note title> · <property>: <the brain's value> → <Notion's value>`, then `Accept all, all except …, or reject?` Recommend "accept all", unless a correction contradicts what a source in the brain says (read the note with `brain query --read`): then "all except" it, naming the source. Say once that an edit that isn't the user's (Notion AI, an automation) can be turned down here |
+| `notion_correction` with `after` `null` on a `facts.…` (all of them, one question) | `Deleted in Notion:`, then one lettered line each, `<note title> · <the fact's name>: <the brain's value>`, then `Remove them from the brain too, put them back in Notion, or say which?` Recommend nothing: a line deleted by mistake looks the same. Remove is `approve` (the old value stays in the history), put back is `reject` |
+| every other `notion_correction` (one question) | `<n> corrections from Notion (the brain can't tell who made them):`, then one lettered line each, `<note title> · <property>: <the brain's value, or "new"> → <Notion's value>`, then `Accept all, all except …, or reject?` Recommend "accept all", unless a correction contradicts what a source in the brain says (read the note with `brain query --read`): then "all except" it, naming the source. Say once that an edit that isn't the user's (Notion AI, an automation) can be turned down here |
 | `update_fact` with `before`, `contradiction` | `<note> · <field>: <before> → <after>`, both passages. Options: the new value, keep the old one, another value, later. A `contradiction` approved keeps both values as contested; a fix picks the one that holds. When `before` is a list, the brain holds the field only as contested: name each entry's value with its source (`quote_total: 12800 EUR (<source>) or 13900 EUR (<source>) → 14500 EUR`), and say that a yes to the `update_fact` makes the new value the current one and closes the others. |
 | `update_body` | the Document and the lines that change, `-` old and `+` new |
 | `replace_line`, a correction group (`review_notes` with `correction`) | each restated line, old and new, lettered |
