@@ -64,7 +64,7 @@ test("each text the names' plan found outside the manifest is in the list once, 
   const expected = new Map<string, string[]>();
   for (const [step, texts] of Object.entries(PART_4)) for (const text of texts) expected.set(text, [...(expected.get(text) ?? []), step].sort());
   for (const [text, steps] of expected) assert.deepEqual(where(text), steps, text);
-  assert.ok(section("A11").includes("**`Template version: 0035` doesn't change:**"));
+  assert.ok(section("A11").includes("**`Template version: 0036` doesn't change:**"));
   assert.ok(pairs.some(({ step, en }) => step === "A1" && en === "Everyday guide"));
 });
 
@@ -195,7 +195,7 @@ test("the words a formula shows are the ones its table gives, and the Hoy skill 
   assert.ok(read("notion/es/brain-assistant.md").includes(`Tiempo restante dice ${overdue}.`));
 });
 
-test("C4's throwaway brain reads all fourteen databases, and misses no property but the five its text names", () => {
+test("C4's throwaway brain reads all fourteen databases, and misses no property but the six its text names", () => {
   const setup = LIST.split("\n### The throwaway brain of C4\n")[1]!.split("\n## ")[0]!;
   const on = [...setup.matchAll(/`brain modules on ([a-z]+)`/g)].map(([, module]) => module!);
   const template = JSON.parse(read("templates/brain/brain.json")) as { modules: Record<string, boolean>; notion: { tasks: Record<string, unknown> } };

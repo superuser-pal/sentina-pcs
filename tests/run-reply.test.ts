@@ -135,6 +135,13 @@ test("a catch-up's hook line, and one by hand or without a run id, are unchanged
   assert.deepEqual(await readdir(join(files, "notion")), ["replies"]);
 });
 
+test("a read of a block's children names its block, so an empty reply says whose it is; an id that is no Notion id stays out of the name (CC-764)", async (context) => {
+  const { replies } = await runFolder(context);
+  const empty = [{ type: "text", text: '{"object":"list","results":[],"has_more":false,"next_cursor":null}' }];
+  for (const block_id of ["2b3c4d5e-6f7a-4b9c-8d1e-2f3a4b5c6d7e", "../../outside"]) assert.equal((await reply(replies, hookInput({ tool_name: "mcp__notion__API-get-block-children", tool_input: { block_id }, tool_response: empty }))).code, 0);
+  assert.deepEqual((await readdir(replies)).sort(), ["0001.API-get-block-children-2b3c4d5e6f7a4b9c8d1e2f3a4b5c6d7e.json", "0002.API-get-block-children.json"]);
+});
+
 test("in a scheduled weekly review the hook keeps the call beside the reply and shows one short line for a long list, with the reply whole on disk (CC-716)", async (context) => {
   const { files, replies } = await runFolder(context);
   const env = { UB_RUN_JOB: "weekly-review", UB_RUN_ID: "run-a1b2c3d4" };

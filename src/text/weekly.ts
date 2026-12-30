@@ -414,6 +414,7 @@ export const pageTexts = texts({
   report_out_of_date: (_refresh: string) => "Withheld: this report is out of date, so it is not shown. Tick Refresh asked to rebuild it.",
   withheld: "Withheld: this view rests on a note awaiting cleanup, so it is not shown. brain views rebuilds it once that note is cleaned up.",
   out_of_date: "Withheld: this view is out of date, so it is not shown. brain views rebuilds it.",
+  line_withdrawn: "The brain took its line out here.",
   key_context_withheld: "Not shown for now: something this page was made from changed what it may show. Your agent writes it again in the next session.",
   inferred: " (AI inference)",
   ambiguous: " (ambiguous)",
@@ -422,6 +423,7 @@ export const pageTexts = texts({
 }, {
   report_title: (id) => `reporte ${id}, oculto: actualízalo para rehacerlo`,
   report_withheld: (refresh) => `Oculto: este reporte se basa en contenido que excluiste del cerebro, o se escribió antes de que lo excluyeras, así que no se muestra. Marca ${refresh} para rehacerlo con lo que el cerebro puede usar ahora.`,
+  line_withdrawn: "El cerebro quitó la línea que tenía aquí.",
   report_out_of_date: (refresh) => `Oculto: este reporte no está al día, así que no se muestra. Marca ${refresh} para rehacerlo.`,
   withheld: "Oculta: esta vista se basa en una nota que espera su limpieza, así que no se muestra. brain views la rehace cuando esa nota quede limpia.",
   out_of_date: "Oculta: esta vista no está al día, así que no se muestra. brain views la rehace.",

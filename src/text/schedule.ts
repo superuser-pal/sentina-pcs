@@ -243,6 +243,7 @@ export interface RanWords {
   job: string;
   slot: string;
   again: boolean;
+  newer: string;
   outcome: string;
   reason: string | undefined;
   saved: string;
@@ -257,10 +258,11 @@ export const runDueTexts = texts({
     "nothing-due": "Nothing due.",
     tested: "Tested the schedule.",
   },
+  took_first: " Took the newer changes from your backup first.",
   saved_first: " Saved your changes first.",
   outside: (paths: string) => ` It changed files it may not: ${paths}.`,
   unchecked: " What it changed couldn't be checked.",
-  ran: ({ job, slot, again, outcome, reason, saved, checked }: RanWords) => `Ran the ${job} for ${slot}${again ? " once more" : ""}: ${outcome}${reason === undefined ? "" : ` (${reason})`}.${saved}${checked}`,
+  ran: ({ job, slot, again, outcome, reason, newer, saved, checked }: RanWords) => `Ran the ${job} for ${slot}${again ? " once more" : ""}: ${outcome}${reason === undefined ? "" : ` (${reason})`}.${newer}${saved}${checked}`,
   codex_needs_token: "A scheduled run in Codex reads Notion with your token. Without it, schedule with Claude Code, or say catch up yourself.",
   folder_left: (path: string) => `The run's folder couldn't be removed: ${path}\n`,
 }, {
@@ -271,10 +273,11 @@ export const runDueTexts = texts({
     "nothing-due": "No toca nada ahora.",
     tested: "Horario probado.",
   },
+  took_first: " Antes se trajeron los cambios más nuevos de tu copia de seguridad.",
   saved_first: " Antes se guardaron tus cambios.",
   outside: (paths) => ` Cambió archivos que no debía: ${paths}.`,
   unchecked: " No se pudo comprobar qué cambió.",
-  ran: ({ job, slot, again, outcome, reason, saved, checked }) => `${again ? "Segundo intento" : "Ejecución"} de ${trabajo(job)} para ${slot}: ${named(RESULTADOS, outcome)}${reason === undefined ? "" : ` (${reason})`}.${saved}${checked}`,
+  ran: ({ job, slot, again, outcome, reason, newer, saved, checked }) => `${again ? "Segundo intento" : "Ejecución"} de ${trabajo(job)} para ${slot}: ${named(RESULTADOS, outcome)}${reason === undefined ? "" : ` (${reason})`}.${newer}${saved}${checked}`,
   codex_needs_token: `En Codex, una ejecución programada lee Notion con tu token. Sin él, programa con Claude Code o di tú «${PHRASES.catch_up.es}».`,
   folder_left: (path) => `No se pudo quitar la carpeta de la ejecución: ${path}\n`,
 });

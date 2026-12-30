@@ -168,7 +168,8 @@ test("one brain upgrade on a 0.12.0 installation reaches the brain and its regis
     assert.match(human.stdout, /^Projects: 0 upgraded, 2 unchanged, 4 unfinished\.$/m);
     assert.match(human.stdout, /^ {2}unreachable: .+$/m);
     assert.equal(first.json.data.next.at(-1), lines.at(-1));
-    assert.equal(first.json.data.next[0], "Commit what changed in each upgraded project.");
+    assert.match(first.json.data.next[0], /^Claude Code also keeps a memory of its own/);
+    assert.equal(first.json.data.next[1], "Commit what changed in each upgraded project.");
   });
 
   await context.test("nothing outside the synthetic folders changes", async () => {
@@ -260,7 +261,8 @@ test("a brain with no linked projects reports none, and still ends with the fres
   const dir = await fixtureCopy(context);
   const { run } = await upgradeIn(dir, join(dir, ".."));
   assert.deepEqual(run.json.data.projects, []);
-  assert.deepEqual(run.json.data.next, [
+  assert.equal(run.json.data.asks.length, 1);
+  assert.deepEqual(run.json.data.next.slice(1), [
     "Folders linked with brain link alone aren't tracked by the upgrade: register them with brain repo add, or run brain link there again.",
     "Start fresh agent sessions in the brain and in every project: a session opened before the upgrade keeps the old instructions.",
   ]);

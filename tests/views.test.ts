@@ -458,20 +458,40 @@ test("a section that is cut, or that hides notes not reviewed yet, ends with one
   assert.match(render.json.data.items[0].sections["Project brief"], /^- 9 more · 1 not reviewed yet$/m, "Notion gets the same line");
 });
 
+const EXCLUDED = "11111111-2222-4333-8444-555555555555";
+async function excludableExtract(dir: string): Promise<void> {
+  const extract = (id: string, version: number, extra: Record<string, unknown>) => put(dir, `sources/notion/vendor-v${version}.md`, { id, type: "source", title: `Vendor v${version}`, source_key: `notion:${EXCLUDED}`, kind: "minutes", extract: true, extract_of: EXCLUDED, extract_version: version, transcript_hash: "a".repeat(64), selection: [{ id: "s1", effective: "use" }], passages: [], captured: NOW, content_hash: "b".repeat(64), ...extra }, "Kept.\n");
+  await extract("src-ex1a3b4c", 1, {});
+  await extract("src-ex2a3b4c", 2, { replaces: "src-ex1a3b4c" });
+}
+async function excludeExtract(dir: string): Promise<void> {
+  await mkdir(join(dir, "_suppressions"), { recursive: true });
+  await writeFile(join(dir, "_suppressions", `${EXCLUDED}.json`), JSON.stringify({ input: EXCLUDED, records: [{ version: 2, passages: [{ extract_of: EXCLUDED, transcript_hash: "a".repeat(64), n: 2 }], full_copies: [], status: "active" }] }));
+}
+
+test("a fact of the project's own that you excluded is out of its brief, and lint leaves out the same (schema §16)", async (context) => {
+  const dir = await fixtureCopy(context);
+  await excludableExtract(dir);
+  const project = join(dir, "projects/acme-website/project.md");
+  await writeFile(project, (await readFile(project, "utf8")).replace(/^facts:\n/m, "facts:\n  discount: 40 percent\n").replace(/^timeline:\n/m, "timeline:\n  - field: discount\n    value: 40 percent\n    from: 2026-12-01\n    learned: 2026-12-01\n    source: src-ex1a3b4c\n    assessment: accepted\n"));
+  const brief = async () => { assert.equal((await brain(["views", "--brain", dir, "--now", NOW, "--json"])).code, 0); return readFile(join(dir, BRIEF), "utf8"); };
+  assert.match(await brief(), /^- Discount: 40 percent /m);
+  await excludeExtract(dir);
+  assert.doesNotMatch(await brief(), /Discount|40 percent/);
+  const lint = await brain(["lint", "--brain", dir, "--json"]);
+  assert.deepEqual(lint.json.data.issues.filter((issue: { rule: string }) => issue.rule === "view-stale"), []);
+});
+
 test("a note you excluded is in neither number (schema §16.1, 0198 §5)", async (context) => {
   const dir = await fixtureCopy(context);
   for (let n = 1; n <= 7; n++) await decisionBy(dir, `dec-${day(n)}h6j8k2`, `Choice ${n}`, `2026-11-${day(n)}`, { sources: ["mtg-8c4n2p7w"] });
-  const excluded = "11111111-2222-4333-8444-555555555555";
-  const extract = (id: string, version: number, extra: Record<string, unknown>) => put(dir, `sources/notion/vendor-v${version}.md`, { id, type: "source", title: `Vendor v${version}`, source_key: `notion:${excluded}`, kind: "minutes", extract: true, extract_of: excluded, extract_version: version, transcript_hash: "a".repeat(64), selection: [{ id: "s1", effective: "use" }], passages: [], captured: NOW, content_hash: "b".repeat(64), ...extra }, "Kept.\n");
-  await extract("src-ex1a3b4c", 1, {});
-  await extract("src-ex2a3b4c", 2, { replaces: "src-ex1a3b4c" });
+  await excludableExtract(dir);
   await decisionBy(dir, "dec-21h6j8k2", "Withheld", "2026-10-01", { sources: ["src-ex1a3b4c"] });
   await decisionBy(dir, "dec-22h6j8k2", "Withheld draft", "2026-10-02", { sources: ["src-ex1a3b4c"], lifecycle: "draft" });
   const last = async () => { assert.equal((await brain(["views", "--brain", dir, "--now", NOW, "--json"])).code, 0); return Promise.all([BRIEF, AREA_BRIEF].map(async (path) => (await listed(dir, path, "## Recent decisions")).at(-1))); };
   assert.deepEqual(await last(), Array(2).fill("- 3 more · 2 not reviewed yet"));
 
-  await mkdir(join(dir, "_suppressions"), { recursive: true });
-  await writeFile(join(dir, "_suppressions", `${excluded}.json`), JSON.stringify({ input: excluded, records: [{ version: 2, passages: [{ extract_of: excluded, transcript_hash: "a".repeat(64), n: 2 }], full_copies: [], status: "active" }] }));
+  await excludeExtract(dir);
   assert.deepEqual(await last(), Array(2).fill("- 2 more · 1 not reviewed yet"));
 });
 

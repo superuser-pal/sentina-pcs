@@ -6,7 +6,9 @@ import { agentCommand, readOutcome, startAgent, type ReadOutcome } from "../lib/
 import { weeklyOutcome, type Reached } from "../lib/weekly-reached.ts";
 import type { Command, CommandContext } from "../lib/command.ts";
 import { leftOutBy } from "../lib/inputs-outcome.ts";
+import { openBrain } from "../lib/brain.ts";
 import { interruptedWrite } from "../lib/journal.ts";
+import { saidOf, SCHEDULED_LIMIT_MS, takeNewerChanges, type NewerState } from "../lib/newer-changes.ts";
 import { notionAccess } from "../lib/notion-access.ts";
 import {
   changeOwner, createLock, LOCK_PATH, lockIsLive, lockOf, lockText, newRunId, readRunLog, removeLockIf, unreadableLockIsHeld, updateRunLog, type Lock, type Run, type RunLog,
@@ -38,6 +40,7 @@ interface RunDueData {
   job: Job | null;
   slot: string | null;
   run: Run | null;
+  backup: NewerState | null;
 }
 
 export const OUTCOME_IN_ENGLISH = staysEnglish("The program reads your last line, and what you give brain log: write the words Run outcome, complete, nothing, incomplete, waiting and Not run, and each key and value of brain log, in English as the skill gives them. This changes no other language: the sentence after those words in the last line, and all you write for a person, in a file for brain too, stay in the language the brain's AGENTS.md gives them.");
@@ -59,9 +62,11 @@ function lineOf(data: RunDueData): string {
   const say = runDueTexts();
   if (data.done !== "ran") return say.done[data.done];
   const run = data.run!;
+  const says = data.backup === null ? null : saidOf(data.backup);
+  const newer = data.backup === "taken" ? say.took_first : says === null ? "" : ` ${says}`;
   const saved = run.saved === undefined ? "" : say.saved_first;
   const checked = run.check === "outside" ? say.outside((run.paths ?? []).join(", ")) : run.check === "unknown" ? say.unchecked : "";
-  return say.ran({ job: data.job!, slot: data.slot!, again: run.retry === true, outcome: run.outcome, reason: run.reason, saved, checked });
+  return say.ran({ job: data.job!, slot: data.slot!, again: run.retry === true, outcome: run.outcome, reason: run.reason, newer, saved, checked });
 }
 
 interface Bound {
@@ -76,7 +81,7 @@ async function runDue(context: CommandContext): Promise<RunDueData> {
   const setting = scheduleSetting(config);
   const clock = () => (context.args.options.now === undefined ? new Date() : context.now);
   const host = context.environment.hostname ?? hostname();
-  const none = (done: Done): RunDueData => ({ done, job: null, slot: null, run: null });
+  const none = (done: Done): RunDueData => ({ done, job: null, slot: null, run: null, backup: null });
   if (typeof setting !== "object" || setting === null) return none("nothing-scheduled");
 
   const home = context.environment.homeDirectory ?? homedir();
@@ -123,11 +128,11 @@ async function runDue(context: CommandContext): Promise<RunDueData> {
     if (!taken) return none("locked");
   }
 
-  const dueOf = async (item: Bound): Promise<{ time: Date; retry: boolean } | undefined> => {
+  const dueOf = async (item: Bound, paused: readonly Pause[] = pauses): Promise<{ time: Date; retry: boolean } | undefined> => {
     const log = await readRunLog(root, item.job);
     const lines = await gitSlotLines(root, item.job);
     const counted = [...log.runs.map((run) => run.slot), ...lines.map((line) => line.pairs.slot!)];
-    const latest = dueSlots({ slot: item.slot, boundSince: log.bound!.since, dismissedTo: log.dismissed_to, pauses, counted }, now)[0];
+    const latest = dueSlots({ slot: item.slot, boundSince: log.bound!.since, dismissedTo: log.dismissed_to, pauses: paused, counted }, now)[0];
     if (latest !== undefined) return { time: latest, retry: false };
     const again = await retryOf(root, log, lines, now);
     return again === null ? undefined : { time: again, retry: true };
@@ -145,18 +150,27 @@ async function runDue(context: CommandContext): Promise<RunDueData> {
   await context.environment.runDueHold?.("due-found");
   const own = await createLock(root, { job, slot, pid: process.pid, host, started }).catch(() => null);
   if (own === null) return none("locked");
-  if ((await dueOf(chosen.item))?.time.getTime() !== chosen.time.getTime()) {
-    await removeLockIf(root, now, own).catch(() => false);
-    return none("nothing-due");
-  }
+  const stillDue = async (item: Bound, paused?: readonly Pause[]): Promise<boolean> => (await dueOf(item, paused))?.time.getTime() === chosen.time.getTime();
 
   try {
+    if (!(await stillDue(chosen.item))) return none("nothing-due");
+    const earlier = await checkEarlierLaunch(root, formatTimestamp(now)).catch(() => "unreadable" as const);
+    const backup = earlier === "unreadable" ? null : await takeNewerChanges(root, { limitMs: SCHEDULED_LIMIT_MS, now, env: context.environment.env ?? process.env, host, scheduled: true });
+    const brain = backup === "taken" ? await openBrain({ brainFlag: root }).catch(() => null) : context.brain!;
+    const asSet = brain === null ? setting : scheduleSetting(brain.config);
+    if (brain !== null && backup === "taken") {
+      const slotNow = typeof asSet === "object" && asSet !== null ? slotOf(asSet, job) : null;
+      const pausesNow = pausesOf(brain.config);
+      if (slotNow === null || slotNow === "off" || pauseNow(pausesNow, now) !== null) return none("nothing-due");
+      if (!(await stillDue({ ...chosen.item, slot: slotNow }, pausesNow))) return none("nothing-due");
+    }
     const id = newRunId();
     const running: Run = { id, slot, started, ended: null, outcome: "running", ...(chosen.retry ? { retry: true } : {}) };
     await updateRunLog(root, job, (log) => ({ ...log, runs: [...log.runs, running] }));
-    const ended = await attempt(context, setting, job, slot, id);
+    const readable = earlier === "checked" && brain !== null;
+    const ended: Attempted = readable ? await attempt({ ...context, brain }, asSet as ScheduleObject, job, slot, id) : { outcome: { outcome: "not-run", reason: "state-unreadable" }, saved: null };
     let outcome = ended.outcome;
-    if (job === "weekly-review") outcome = await weeklyOutcome(root, config, started, outcome) as Ended;
+    if (job === "weekly-review") outcome = await weeklyOutcome(root, brain?.config ?? config, started, outcome) as Ended;
     const checked = ended.baseline === undefined ? null : await checkRun(root, job, id, ended.baseline, slot, formatTimestamp(clock()));
     if (job === "catch-up" && outcome.outcome === "complete" && checked?.check === "passed") {
       const leftOut = await leftOutBy(root, running);
@@ -164,7 +178,7 @@ async function runDue(context: CommandContext): Promise<RunDueData> {
     }
     const finished: Run = { ...running, ended: formatTimestamp(clock()), ...recordOf(outcome), ...(checked ?? {}), ...(ended.saved === null ? {} : { saved: ended.saved }), ...(ended.spent ? { spent: ended.spent } : {}) };
     await updateRunLog(root, job, (log) => ({ ...log, runs: log.runs.map((run) => (run.id === id ? finished : run)) }));
-    return { done: "ran", job, slot, run: finished };
+    return { done: "ran", job, slot, run: finished, backup };
   } finally {
     await removeLockIf(root, clock(), own).catch(() => false);
   }
@@ -210,7 +224,6 @@ function recordOf(outcome: Ended): Partial<Run> {
 async function attempt(context: CommandContext, setting: ScheduleObject, job: Job, slot: string, runId: string): Promise<Attempted> {
   const root = context.brain!.root;
   const unreadable: Ended = { outcome: "not-run", reason: "state-unreadable" };
-  if ((await checkEarlierLaunch(root, formatTimestamp(context.now)).catch(() => "unreadable" as const)) === "unreadable") return { outcome: unreadable, saved: null };
   const stopped = await preflight(context, setting, job);
   if ("outcome" in stopped) return { outcome: stopped, saved: null };
   const before = await saveYourChanges(root, job, context.brain!.config);

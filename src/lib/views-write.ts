@@ -57,22 +57,24 @@ export function viewTargets(projects: Note[], areas: Note[]): ViewTarget[] {
   ];
 }
 
-export function viewsOf(notes: readonly Note[], loaded: Loaded, config: Record<string, unknown>): (project: Note, kind: ViewKind) => { owner: Note; derived: DerivedView } {
+export type DeriveFor = (owner: Note, kind: ViewKind) => { owner: Note; derived: DerivedView };
+
+export function viewDeriver(notes: readonly Note[], config: Record<string, unknown>, loaded: Loaded): DeriveFor {
   const eligible = eligibleNotes(notes, loaded);
   const local = localNotes(notes);
   const shared = local.shared(eligible).map(local.strip);
   const context = contextFor(notes, loaded);
   const options = { documents: typeIsOn(config, "reference"), space: spaceLanguage(config) };
-  return (project, kind) => {
-    const stays = local.has(project.id);
-    const owner = (stays ? NONE : local).strip(publishableNote(project, context));
+  return (note, kind) => {
+    const stays = local.has(note.id);
+    const owner = (stays ? NONE : local).strip(publishableNote(note, context));
     return { owner, derived: deriveView(owner, kind, stays ? eligible : shared, options) };
   };
 }
 
 export function stageViews(workspace: Workspace, targets: ViewTarget[], now: Date, check: boolean, loaded?: Loaded): StagedViews {
   const state = loaded ?? requireSuppressions(workspace.root);
-  const view = viewsOf(workspace.notes, state, workspace.config);
+  const deriveFor = viewDeriver(workspace.notes, workspace.config, state);
   const written: string[] = [];
   const created: string[] = [];
   const unchanged: string[] = [];
@@ -82,7 +84,7 @@ export function stageViews(workspace: Workspace, targets: ViewTarget[], now: Dat
   for (const { owner: project, kind, path } of targets) {
     {
       const existing = workspace.notes.find((note) => note.path === path);
-      const { owner, derived } = view(project, kind);
+      const { owner, derived } = deriveFor(project, kind);
       if (existing === undefined && workspace.exists(path)) {
         errors.push({ path, reason: "MARKERS_INVALID" });
         continue;

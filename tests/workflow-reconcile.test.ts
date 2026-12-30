@@ -315,6 +315,23 @@ test("an option shared by in_progress and review keeps the item's current meanin
   assert.deepEqual(await c.openOps(p.id, "update_task"), []);
 });
 
+test("a map moved to To review by migration 0036 sends an item in review there once, and leaves one in progress alone", async (context) => {
+  const c = await setup(context);
+  const review = await c.published("Add rate limiting", page(1));
+  const doing = await c.published("Write the docs", page(2), [review.task]);
+  assert.equal((await c.patchItem(review.id, { status: "review" })).code, 0);
+  assert.equal((await c.patchItem(doing.id, { status: "in_progress" })).code, 0);
+  const inDoing = [{ ...review.task, status: "Doing" }, { ...doing.task, status: "Doing" }];
+  await c.reconcileOk(inDoing);
+  assert.deepEqual(await c.openOps(undefined, "update_task"), []);
+  const map = { ...STATUS_MAP, review: "To review" };
+  await c.ok(["workflow", "set", c.wf, "--rev", String((await c.show()).workflow.rev), "--input", await c.file({ status_map: map })]);
+  assert.deepEqual((await c.show()).workflow.status_map, map);
+  await c.reconcileOk(inDoing);
+  assert.deepEqual((await c.openOps(undefined, "update_task")).map((op: any) => [op.target, op.payload.status]), [[review.id, "To review"]]);
+  assert.deepEqual([(await c.item(review.id)).status, (await c.item(doing.id)).status], ["review", "in_progress"]);
+});
+
 test("an archived or trashed task is TASK_ARCHIVED", async (context) => {
   const c = await setup(context);
   const a = await c.published("Archived one", page(1));

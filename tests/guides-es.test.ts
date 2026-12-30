@@ -80,7 +80,7 @@ function theProgramSays(): Record<string, string> {
 }
 
 const NOT_A_NAME: Record<string, string[]> = {
-  "everyday-guide.md": ["Capture", "Ask"],
+  "everyday-guide.md": ["Capture", "Ask", "Process"],
   "guide.md": ["Label", "On", "Standard", "Simple", "Custom", "Linked repos", "Connected work", "Archived"],
   "setup.md": ["Meetings"],
 };

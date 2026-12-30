@@ -20,6 +20,15 @@ export function otherBrainAround(brain: Brain, currentFolder: string | undefined
   }
 }
 
+export function isInside(root: string, currentFolder: string | undefined): boolean {
+  const start = realFolder(currentFolder);
+  if (start === null) return false;
+  for (let folder = start; ; folder = dirname(folder)) {
+    if (folderKey(folder) === folderKey(root)) return true;
+    if (dirname(folder) === folder) return false;
+  }
+}
+
 export function guardWrongBrain(command: string, brain: Brain, inside: string): string {
   if (WRITING_COMMANDS.includes(command)) {
     throw new BrainError(

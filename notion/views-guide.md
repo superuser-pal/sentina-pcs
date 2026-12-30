@@ -80,15 +80,23 @@ A module that is off loses its button and its column.
 
 | # | Tab | View name | Layout | Filter | Sort | Group | Show | Use case |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Today | What's due today? | List | Status is To Do or Doing · Due is on or before today | Due, ascending | — | Name, Project, Due, Status | Your day, overdue first. Set Doing when you start |
+| 1 | Today | What's due today? | List | (Status is To Do or Doing · Due is on or before today) **or** Status is To review | Due, ascending | — | Name, Project, Due, Status | Your day, overdue first, and what is finished and waits for you to look at it (To review, whatever its Due; 0.26.0, [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1). Set Doing when you start |
 | 2 | Upcoming | What's coming up? | List | Status is To Do or Doing · Due is after today | Due, ascending | Due (by day) | Name, Project | The days ahead, one group per day |
 | 3 | No date | What has no date? | List | Status is To Do or Doing · Due is empty | — | Project | Name, Meeting | Meeting tasks often arrive without a date. Give each a Due, or move it to Someday |
 | 4 | Waiting On | What am I waiting on? | List | Status is Waiting On | Due, ascending | — | Name, People, Project, Due | Things that depend on someone else. Chase them, or set them back to To Do |
 | 5 | Someday | What could I do someday? | List | Status is Someday | — | Project | Name | Ideas you're not committing to yet |
 | 6 | Done | What did I finish? | List | Status is Done | Last edited time, descending | Last edited time (by week) | Name, Project | Easlo's logbook: what you got done, week by week |
-| 7 | For the brain | What have I given the brain? | List | Agent is Brain · Status is To Do or Doing | Status (Doing first), then Due, ascending | — | Name, Status, Project, Due | The tasks you gave the brain (0.23.0, [0133](../decisions/0133-where-things-go-in-notion-and-tasks-for-the-brain-in-0-20-0.md) §7): the next session in the brain lists them and does them with you. A finished one shows in Done, its Agent kept |
+| 7 | For the brain | What have I given the brain? | List | Who does it is AI · Status is To Do or Doing | Status (Doing first), then Due, ascending | — | Name, Status, Project, Due | The tasks you gave the brain (0.23.0, [0133](../decisions/0133-where-things-go-in-notion-and-tasks-for-the-brain-in-0-20-0.md) §7): the next session in the brain lists them and does them with you. A finished one shows in Done, its Who does it kept |
 
 All views use the Tasks database. Using your own Tasks database (0018)? Map the same filters to your own properties.
+
+**Where a task set to To review shows** (0.26.0; the statuses each view names decide it):
+
+| Shows it | Doesn't |
+|---|---|
+| **Today** on this page, whatever its Due: that is its place | Upcoming, No date, Waiting On, Someday, Done and For the brain on this page: Today has it already |
+| **Open**, in the tab Tasks of its area and project pages | **Waiting On** and **Done** on those pages |
+| The views that hold every open task, because it isn't closed: Home's **Due** in the Areas tab (when due), a Domain home's **Tasks**, a Factory's board, and Sort's **Tasks with no place** | Home's **Due today**, which names To Do and Doing: Home's new layout waits for the author (0193 §4) |
 
 ---
 
@@ -227,14 +235,15 @@ A tab of a module you left off is left out. The Meetings and Inbox filters use N
 
 Notion lets you shape how each database page opens. Set it once per database: open any row as a full page → `•••` → **Customize layout**. It applies to every page of that database.
 
-- **Heading:** the title plus pinned properties, left to right. Pin what *you* change; keep it to 2–4 so nothing falls into the side scroller.
-- **Property group:** placed in the **main** page area or the **details panel**; pinned properties leave it. A layout may hold several groups, each of which can be collapsed (the Areas layout does, from 0.19.0).
+- **Heading:** the title, the Alert line and the buttons.
+- **Property group:** placed in the **main** page area or the **details panel**. A layout may hold several groups, each of which can be collapsed. Each layout here has two: the fields **shown first**, open, and **More** (**Más** in Spanish), collapsed.
+- **Hide when empty:** a property's own setting in the layout: it shows once it has a value.
 - **Hidden:** shown only on *Show all properties*.
 - **Backlinks:** *Show always*, *On hover* or *Off*.
 
-**The rule** (decision 0048; docs/notion-space-design.md §3.15): what you act on is **pinned in the heading**; what the brain wrote comes next, in the property group; system fields (Brain ID, Last Synced, timestamps) are **hidden**. Relations the template already shows as linked views (meetings, tasks) stay in the panel, out of the way. A property of a module you left off isn't there: skip it.
+**The rule** (0.26.0, decision [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §3; docs/notion-space-design.md §3.15): **a few fields first, the rest folded**. Every other field is in More, collapsed; system fields (Brain ID, Last Synced, timestamps) are **hidden**. Nothing is deleted, and a field you added stays where you put it. A property of a module you left off isn't there: skip it.
 
-**Buttons** (decision 0048) are properties too, so they go in the heading; the box each one ticks goes at the top of the property group (#144). The API can't create them; add each by hand: database `•••` → Properties → **New property** → **Button**, action **Edit property** on **This page**:
+**Buttons** (decision 0048) are properties too, and they go in the heading; the box each one ticks goes at the top of More (#144). The API can't create them; add each by hand: database `•••` → Properties → **New property** → **Button**, action **Edit property** on **This page**:
 
 | Property name | Button label | Database | Action | Module |
 |---|---|---|---|---|
@@ -258,24 +267,26 @@ The name and the label differ, so the layout doesn't show the same text twice (#
 
 **Select your own agent** (decision 0103 §1). In **Send message to**, select the Notion Brain Assistant you created in your workspace: a duplicate of the template never carries a configured agent, so in a duplicate each of the three buttons is opened (database ••• → Properties → the button) and your agent selected, as **First things first** lists. Selecting the agent says who receives the message; the **@This page** in the message says which page it is about: keep the message as it is, one never replaces the other. The buttons that message Notion Brain Assistant need Notion's Business or Enterprise plan, as Notion Brain Assistant does, and run on the credits included in your seat (decision 0101 §7). A message without the page reference makes Notion Brain Assistant stop and say so. A message carries the confirmation for its skill's page text only, never a yes to set a field: Notion Brain Assistant sets your operational fields only in its chat, after your yes to the change it names with its value (decision 0101 §3, docs/notion-space-design.md §2). The Accept button uses **Edit property** on **This page**: Accepted → checked and Accepted at → Now.
 
-| Database | Heading (in order) | Property group: where · order | Hidden | Backlinks | Why |
-|---|---|---|---|---|---|
-| Areas | At a glance, *(Domains)* Domain, Archive | Panel, in collapsed property groups · Meetings to review, Due, Summary, People via projects, Clients via projects, Goals, Projects, Meetings, Documents, Inbox, Tasks, Factories, Archived, Workflow, Work type, Logging level, Log artifacts | Brain ID, Last Synced | Off | The area's home (0050), in the author's layout from 0.19.0 (CC-433): its counts as one line in the heading, with its Domain; everything else collapsed, and in its tabs ("The Areas page template", below). Its **Area brain brief** toggle ("Brief" before 0.19.0) is the brain's: its weekly read first, then the facts (0121; spec/schema.md §16.3.1) |
-| Goals | Alert, Status, Progress, Countdown, Archive | Panel · Deadline, Why, Area, Domain, Key Results, Projects, Summary, Archived | Brain ID, Last Synced | Off | Progress and status at a glance |
-| Key Results | Progress, Current, Target | Main · Goal, Kind, Start, Unit, Done, Due | — | Off | No body; you edit Current in the heading |
-| Projects | Alert, Status, Priority, Countdown, Task Progress, Archive | Panel · Dates, Key Facts, Client, Area, Domain, Goal, People, Summary, Archived, Meetings, Documents, Inbox, Tasks, Factories, Workflow, Work type, Logging level, Log artifacts | Brain ID, Last Synced, Last edited time | Off | Body = the tabs block, then the Project brief and Decision log toggles ("Brief" before 0.19.0; "The Projects page template", below); Key Facts first in the panel. The Workflow settings close the panel (decision 0059) |
-| Meetings | Alert, Brain Status, Date, Project | Panel · Attendees, Area, Domain, Tasks | Brain ID, Ingested At | Off | Brain Status is the one field you change per meeting |
-| People | Alert, Role, Org | Panel · Email, Projects, Meetings, Sources, Tasks, Summary, Lifecycle | Brain ID, Last Synced | On hover | Who they are and where they work |
-| Domains | Archive, Archived | Panel · Areas, Org, Summary | Brain ID, Last Synced | Off | No Type (decision 0105): a Domain's Name and Summary say what kind of context it is. The body is the Domain's home (§9a) |
-| Orgs | Relationship, Website, Archive | Panel · Meetings via projects, People, Projects, Summary, Archived | Brain ID, Last Synced | On hover | — |
-| Inbox | Alert, Keep, Tidy, Brain Status, Project, Area | Main · Domain, Document asked, Only keep, Kind, Changed from, What changed, Summary, Documents, People, Tasks, Report | Brain ID, Last Synced, Created | Off | What came in, and what the brain made from it. The body is the brain's digest, and the "Full text" toggle when you chose it (0043); on a changed version (Kind Changed), the text you check (0098 §4) |
-| Documents | Alert, Write, Update, Accept, Lifecycle, Project, Area, Sources | Panel · Domain, Accepted, Accepted at, Refresh asked, What to fix, Asked in, Task, Origin, Summary, Favorite | Brain ID, Last Synced, Created time, Last edited time | Show always | The body is brain-written, or yours on a promoted Document (0049) |
-| Tasks | Alert, Keep, Status, Due, Kind | Panel · Document asked, Countdown, Project, Area, Domain, Factory, Agent, People, Meeting, Source | Brain ID, Last edited time | Off | Only if you use the default Tasks database |
-| Factories | Workflow, Area, Projects | Panel · Domain, Tasks, Overview as of, Archived | Brain ID, Last Synced | Off | The Overview and your board are the page (§9b). Pause work there with Workflow |
+| Database | Heading (in order) | Shown first (in order) | More, collapsed (in order) | Hidden | Backlinks | Why |
+|---|---|---|---|---|---|---|
+| Domains | Archive | Summary, Areas | Org, Archived | Brain ID, Last Synced | Off | No Type (decision 0105): a Domain's Name and Summary say what kind of context it is. The body is the Domain's home (§9a) |
+| Areas | Archive | *(Domains)* Domain, At a glance, Summary | Meetings to review, Due, People via projects, Clients via projects, Goals, Projects, Meetings, Documents, Inbox, Tasks, Factories, Archived, Workflow, Work type, Logging level, Log artifacts | Brain ID, Last Synced | Off | The area's home (0050): its counts as one line, and everything else in its tabs ("The Areas page template", below). Its **Area brain brief** toggle ("Brief" before 0.19.0) is the brain's: its weekly read first, then the facts (0121; spec/schema.md §16.3.1) |
+| Projects | Alert, Archive | Status, Area, Dates, Priority, Summary, Key Facts; hidden when empty: Goal, Client, People | Domain, Countdown, Task Progress, Archived, Meetings, Documents, Inbox, Tasks, Factories, Workflow, Work type, Logging level, Log artifacts | Brain ID, Last Synced, Last edited time | Off | Body = the tabs block, then the Project brief and Decision log toggles ("Brief" before 0.19.0; "The Projects page template", below). The Workflow settings close More (decision 0059) |
+| Goals | Alert, Archive | Why, Status, Deadline, Progress | Countdown, Area, Domain, Key Results, Projects, Summary, Archived | Brain ID, Last Synced | Off | Why it matters, and how far along it is |
+| Key Results | — | Goal, Current, Target, Due, Progress | Kind, Start, Unit, Done | — | Off | No body; you edit Current |
+| Tasks | Alert, Keep | Status, Due, Countdown, Project, Who does it; hidden when empty: People | Document asked, Kind, Area, Domain, Factory, Process, Meeting, Source | Brain ID, Last edited time | Off | Only if you use the default Tasks database |
+| People | Alert | Role, Org, Projects, Lifecycle | Email, Meetings, Sources, Tasks, Summary | Brain ID, Last Synced | On hover | Who they are and where they work |
+| Orgs | Archive | Relationship, People, Projects | Website, Domains, Meetings via projects, Summary, Archived | Brain ID, Last Synced | On hover | — |
+| Documents | Alert, Write, Update, Accept | Summary, Project, Lifecycle, Favorite | Refresh asked, What to fix, Accepted, Accepted at, Area, Domain, Sources, Asked in, Task, Origin | Brain ID, Last Synced, Created time, Last edited time | Show always | The body is brain-written, or yours on a promoted Document (0049) |
+| Inbox | Alert, Keep, Tidy | Date, Brain Status, Kind, Project, Summary | Document asked, Only keep, Area, Domain, Changed from, What changed, Documents, People, Tasks, Report | Brain ID, Last Synced, Created | Off | What came in, and what the brain made from it. The body is the brain's digest, and the "Full text" toggle when you chose it (0043); on a changed version (Kind Changed), the text you check (0098 §4) |
+| Meetings | Alert | Date, Brain Status, Project, Attendees | Area, Domain, Tasks | Brain ID, Ingested At | Off | Brain Status is the one field you change per meeting |
+| Factories | Workflow, Area, Projects | — | Domain, Tasks, Overview as of, Archived | Brain ID, Last Synced | Off | As before 0.26.0, its group open: the Overview and your board are the page (§9b). Pause work there with Workflow |
 
-**Alert and Archive (0.19.0, decisions 0119 §1, §2, 0120 §3; [migration 0032](migrations/0032-alert-archive-cancelled-people-countdown-and-needs-a-place.md) A8).** Alert is the first pinned property wherever a database has it, and shows nothing once the row is complete, or closed (a project Done or Cancelled, a task Done or Won't Do, a goal Achieved or Dropped, an archived document). The Archive this button is pinned last on Goals, Projects and Orgs, after At a glance on Areas, and before Archived on Domains; Factories, People and Documents have none.
+The name comes first everywhere: it is the title. [Migration 0036](migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) part C brings a space made earlier to this table.
 
-**Domain on Projects, Meetings, Documents, Tasks, Inbox, Goals and Factories** (decisions 0105, 0113, 0114) is the rollup of Prompt 3: Notion computes it from the Area, and you never edit it. With the Domains module on, it sits in the property group right after Area (on Documents, Inbox and Factories, first in the group, since Area is pinned); with it off, hide it.
+**Alert and Archive (0.19.0, decisions 0119 §1, §2, 0120 §3; [migration 0032](migrations/0032-alert-archive-cancelled-people-countdown-and-needs-a-place.md) A8).** Alert is first in the heading wherever a database has it, and shows nothing once the row is complete, or closed (a project Done or Cancelled, a task Done or Won't Do, a goal Achieved or Dropped, an archived document). The Archive this button is last in the heading on Domains, Areas, Goals, Projects and Orgs; Factories, People and Documents have none.
+
+**Domain on Projects, Meetings, Documents, Tasks, Inbox, Goals and Factories** (decisions 0105, 0113, 0114) is the rollup of Prompt 3: Notion computes it from the Area, and you never edit it. With the Domains module on, it sits in More, right after Area (first in More on Projects, whose Area is shown first); with it off, hide it.
 
 **Hide system properties everywhere.** Brain ID, Last Synced, Created time and Last edited time are plumbing (owner "system"). Hide them in every view and layout, except where a view lists one to show (for example Last edited time in "Which projects have gone quiet?"). Don't delete them, because the brain matches records by Brain ID.
 
@@ -287,7 +298,7 @@ Open **Areas** → the **New** arrow (▾) → the default template → **Edit**
 |---|---|---|---|---|---|
 | Projects | Projects | Active (Status is Active) · Planned (Status is Planned) · Done (Status is Done) | — | Name, Status, Countdown | core |
 | Goals | Goals | Goals (Status is Active) | — | Name, Progress, Countdown | Planning |
-| Tasks | Tasks | Open (Status is To Do or Doing) · Waiting On (Status is Waiting On) · Done (Status is Done) | — | Name, Project, Due | Tasks |
+| Tasks | Tasks | Open (Status is To Do, Doing or To review) · Waiting On (Status is Waiting On) · Done (Status is Done) | — | Name, Project, Due | Tasks |
 | Meetings | Meetings | Upcoming (Date is on or after today, Date ascending) · Past (Date is before today, Date descending) | as in each view | Name, Date, Project | core |
 | Documents | Documents | Documents (Origin is not Report) | Last edited time, descending | Name, Summary, Project | Documents |
 | Factories | Factories | Factories (Archived is unchecked) | Name | Name, Workflow | Factories |
@@ -316,7 +327,7 @@ Open **Projects** → the **New** arrow (▾) → the default template → **Edi
 | Tab | Database | Views (filter, besides Project is This page) | Sort | Show | Module |
 |---|---|---|---|---|---|
 | Inbox | Inbox | Inbox | Created, descending | Name, Kind, Summary | core |
-| Tasks | Tasks | Open (Status is To Do or Doing) · Waiting On (Status is Waiting On) · Done (Status is Done) | — | Name, Due, Status | Tasks |
+| Tasks | Tasks | Open (Status is To Do, Doing or To review) · Waiting On (Status is Waiting On) · Done (Status is Done) | — | Name, Due, Status | Tasks |
 | Meetings | Meetings | Upcoming (Date is on or after today, Date ascending) · Past (Date is before today, Date descending) | as in each view | Name, Date, Brain Status | core |
 | People | People | People | — | Name, Role | core |
 | Documents | Documents | Documents (Origin is not Report) | Last edited time, descending | Name, Summary | Documents |
@@ -403,7 +414,8 @@ The menu is a small database, **Spaces**, shown in a box on each page (0.25.0, d
 
 - [ ] Every Space holds only linked views (plus the buttons on Home); no database lives outside Brain Data but Skills and Spaces (docs/notion-space-design.md §3.21).
 - [ ] The Meetings Space's "Which minutes need review?" leaves out meetings dated after today.
-- [ ] Tasks has the statuses Waiting On and Someday, and the Done tab groups by week.
+- [ ] Tasks has the statuses To review (in the In progress group), Waiting On and Someday, and the Done tab groups by week. A task set to To review shows in Today, with any Due or none, and not in Upcoming, No date or For the brain.
+- [ ] A page of each database shows the few fields of §9 first, and every other one in More, collapsed.
 - [ ] Archive is on System, or a row of Spaces, and linked from the menu, its tabs Projects, Documents, Goals, Areas, People, Orgs (those of your modules).
 - [ ] View names match this guide exactly: question marks included in the Spaces, and no question on Home, the Domain home and the Area and Project pages.
 - [ ] Home has no Review list, and no page or view shows a Review, Decisions or Questions database; the Tasks Space has no Questions or Risks tab, and Knowledge no Inbox tab.

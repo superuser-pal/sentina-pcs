@@ -1,9 +1,9 @@
 # The Spanish Notion template: what the agent changes and what you do by hand
 
-Everything the Spanish template says that [the manifest](../manifest.json) doesn't hold, in Spanish, with who changes it (decision [0181](../../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §3). It is written for template `0035`. The steps around it (the copy, the scan, publishing) are in [TEMPLATE.md](../TEMPLATE.md), "The Spanish template".
+Everything the Spanish template says that [the manifest](../manifest.json) doesn't hold, in Spanish, with who changes it (decision [0181](../../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §3). It is written for template `0036`. The steps around it (the copy, the scan, publishing) are in [TEMPLATE.md](../TEMPLATE.md), "The Spanish template".
 
 - **[Part A](#part-a--what-the-agent-writes):** the agent writes it, in this order, and reads each step back.
-- **[Part B](#part-b--what-you-do-in-notion):** you do it in Notion: Notion AI renames the 34 options, then 30 small changes in nine places by hand. Nobody has timed it.
+- **[Part B](#part-b--what-you-do-in-notion):** you do it in Notion: Notion AI renames the 35 options, then 30 small changes in nine places by hand. Nobody has timed it.
 - **[Part C](#part-c--after-your-part-the-agent-checks):** the agent repairs the filters that kept an old option name, and checks both parts.
 - **[Part D](#part-d--not-in-the-template):** texts no template holds, so nobody changes them there.
 - **[Not known yet](#not-known-yet):** what the first translation, on 2026-12-27, didn't settle.
@@ -268,7 +268,9 @@ Every description starts with its owner: `Dueño: tú`, `Dueño: cerebro`, `Due�
 | Dueño: cerebro. Cuándo se escribió por última vez la Vista general de la página. | **Fábricas:** Fecha de la vista general |
 | Dueño: cerebro. Se marca cuando el repo se desenlaza o termina la conexión de la carpeta. Lo que cambies aquí no se lee. | **Fábricas:** Archivado |
 | Dueño: tú. La carpeta donde quieres que se haga: una sesión allí la muestra en su lista y acuerda contigo cómo. | **Tareas:** Fábrica |
-| Dueño: tú. Cerebro marca una tarea para el cerebro: la próxima sesión en el cerebro la muestra en su lista y la hace contigo. El cerebro lo pone solo en una tarea que crea para sí mismo después de tu sí. | **Tareas:** Agente |
+| Dueño: tú. IA marca una tarea para tu IA: la próxima sesión en el cerebro la muestra en su lista y la hace contigo. El cerebro lo pone solo en una tarea que crea para sí mismo después de tu sí. | **Tareas:** Quién la hace |
+| Dueño: tú. La página de Skills que dice cómo se hace este tipo de tarea. Puede quedar vacío. | **Tareas:** Proceso |
+| Dueño: tú. El día de esto, cuando no es el día en que llegó. Puede quedar vacío. | **Bandeja de entrada:** Fecha |
 | Dueño: tú. El título de la propia página. | **Espacios:** Nombre |
 | Dueño: tú. El encabezado del menú bajo el que está esta página. | **Espacios:** Sección |
 | Dueño: tú. Su lugar dentro de su sección, del menor al mayor. Vacío: al final. | **Espacios:** Orden |
@@ -423,11 +425,11 @@ Every tab takes the `es` of its `block` in the manifest, by an update of its par
 | Then open First things first: create your own Notion Brain Assistant and select it in its buttons. | Después abre Primeros pasos: crea tu propio Notion Brain Assistant y elígelo en sus botones. | gray; Primeros pasos is a mention of the copy's page |
 | Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan. They run on the credits included in your seat each month: you don't buy any. | Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. | its own paragraph; los créditos incluidos en tu cuenta links https://www.notion.com/help/how-ai-credits-work-for-custom-agents |
 
-**`Template version: 0035` doesn't change:** the brain reads that line, so it is in English in both languages (0181 §8).
+**`Template version: 0036` doesn't change:** the brain reads that line, so it is in English in both languages (0181 §8).
 
 **The view Lo que sabe tu cerebro** (0.25.0, CC-609) takes its name from the manifest, as every view does, and its filter holds the same name: Origen is Reporte and Nombre is «Lo que sabe tu cerebro». The brain names that row in the space's language, so the English name would find nothing.
 
-**Read back:** the text of the four callouts, the blocks inside them included; each link and mention opens the page or address named above; `Template version: 0035` is there once.
+**Read back:** the text of the four callouts, the blocks inside them included; each link and mention opens the page or address named above; `Template version: 0036` is there once.
 
 ### A12 · Primeros pasos
 
@@ -484,22 +486,19 @@ Cómo funciona and Guía diaria take the whole text of the two Spanish guides of
 
 ### A16 · The section names of the page layouts
 
-Four databases have named sections in their layout. Áreas has none.
+From 0.26.0 every database's layout has one named section, the folded one, after the fields shown first ([migration 0036](../migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) part C).
 
-| Database | English | Spanish |
-|---|---|---|
-| Proyectos | Relations · Other | Relaciones · Otros |
-| Documentos | Relations · Others | Relaciones · Otros |
-| Bandeja de entrada | Main · Relations · Other | Principal · Relaciones · Otros |
-| Reuniones | Relations | Relaciones |
+| English | Spanish |
+|---|---|
+| More | Más |
 
-**Read back:** each layout: only the section names changed; the same properties, in the same order, shown or hidden as before.
+**Read back:** each layout: only the section's name changed; the same properties, in the same order, shown or hidden as before.
 
 ## Part B · What you do in Notion
 
 Do it in the Spanish copy, after the agent finishes part A.
 
-**First the 34 options, with Notion AI.** The tables of B2 to B7 hold them. The agent saves every option's id, colour and group, and every view's filters. Then it writes the prompt with the rows filled in, and you paste it into Notion AI on the copy's Datos del cerebro page:
+**First the 35 options, with Notion AI.** The tables of B2 to B7 hold them. The agent saves every option's id, colour and group, and every view's filters. Then it writes the prompt with the rows filled in, and you paste it into Notion AI on the copy's Datos del cerebro page:
 
 ```text
 In the databases on this page only, rename these select and status options. Rename each one in place, so that it keeps its id, its colour and its group. Never delete an option, never create one, and never add a second one with the new name. If you can't rename one in place, leave it as it is and tell me which. Change nothing else: no property, view, filter, button, template or row.
@@ -599,12 +598,13 @@ Ejecuta tu skill Actualizar reporte en este reporte: @Esta página. Lo confirmo:
 |---|---|---|
 | Estado | To Do | Por hacer |
 | Estado | Doing | En curso |
+| Estado | To review | Por revisar |
 | Estado | Waiting On | En espera |
 | Estado | Someday | Algún día |
 | Estado | Done | Completado |
 | Estado | Won't Do | Descartada |
 | Tipo | Task | Tarea |
-| Agente | Brain | Cerebro |
+| Quién la hace | AI | IA |
 
 Then the **Keep** button (B1).
 
@@ -705,7 +705,7 @@ Reading only, but for the filters of C2 and the five pages of C3.
 | C2 | every view's filter and group order, and Tareas · Estado's `default_option` | each names the same options as before, in Spanish ([below](#c2--the-filters-after-the-options)). The default is Por hacer: where the connection shows none, you look |
 | C3 | the five pages your clicks made | Captura rápida: Tipo Captura, Estado del cerebro Listo. Consultar al cerebro: Consulta, Nuevo. Nueva reunión: today, Nuevo. Nuevo proyecto: Planificado. Nueva tarea: Tarea, Por hacer. Each opened its own page. Then the five pages go to the trash, and every database but Espacios and Skills is empty again |
 | C4 | a snapshot of the copy's fourteen databases, with `"language": "es"` and `"pages": []`, through `brain notion check --input` ([spec](../../spec/cli/notion-check.md)) in a throwaway brain set up as [below](#the-throwaway-brain-of-c4) | `checked.databases` holds the fourteen, `drift` is empty and `not_checked` names no database. With the pages in it, `drift` also names 49 views and 2 sections, in which [the published template differs from the design](../TEMPLATE.md#where-the-published-template-differs-from-the-design) |
-| C5 | every text of the copy | no English but the product's name, the names in A1 and A4 that stay, `Template version: 0035`, and the four properties of A3 |
+| C5 | every text of the copy | no English but the product's name, the names in A1 and A4 that stay, `Template version: 0036`, and the four properties of A3 |
 
 What the API can't read is the author's to look at: the buttons' labels, texts and messages, the options they set and the page they open, and the group names of Tareas · Estado.
 
@@ -727,7 +727,7 @@ The check leaves out, without a word, a database whose module is off, and Tareas
 4. The copy's ids: `brain config set notion.databases.<key> '"<id>"'` for each key of the manifest but `tasks`, `skills` and `spaces`, and `brain config set notion.tasks.database '"<id>"'` for Tareas. Skills and Espacios have no key in the brain: the check knows them by their title.
 5. Each `notion.tasks` name of the column "Spanish space" in [spanish-space.md](../../brain/brain-connect-notion/references/spanish-space.md), `properties.factory` included.
 
-The check calls no Notion and writes nothing there. In Tareas it reads only the properties that step 5 names, so compare these five with the manifest yourself, by name and type: Dominio, Tiempo restante, Alerta, Guardar, Última edición. Then delete the folder.
+The check calls no Notion and writes nothing there. In Tareas it reads only the properties that step 5 names, so compare these six with the manifest yourself, by name and type: Dominio, Tiempo restante, Alerta, Guardar, Proceso, Última edición. Then delete the folder.
 
 ## Part D · Not in the template
 
