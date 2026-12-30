@@ -160,7 +160,7 @@ Every meeting moves through **Brain Status**:
 
 1. **Before the meeting (optional):** create it with **New meeting** on Home. It appears in Meetings → Calendar. Ask Notion AI to prepare you for it.
 2. **During the meeting:** Notion AI takes the notes on the meeting page (or another tool writes the transcript there).
-3. **After the meeting:** the meeting appears in Meetings → Review (status **New**). Work through the "Before setting Ready" checklist on the page:
+3. **After the meeting:** the meeting appears in Meetings → To check (status **New**). Work through the "Before setting Ready" checklist on the page:
    - attendees linked;
    - project linked;
    - minutes follow the format;

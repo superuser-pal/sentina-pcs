@@ -343,3 +343,17 @@ test("brain-howto reads the Spanish guides when settings.language is es, and lin
   for (const file of FILES) for (const path of [`references/${file}`, `references/es/${file}`]) assert.ok(skill.includes(`](${path})`), path);
   assert.match(skill, /when `settings\.language` is `es`[^\n]*references\/es\/everyday-guide\.md[^\n]*references\/es\/guide\.md/);
 });
+
+test("each tab a guide sends the reader to, as Space → tab, is one the product ships", async () => {
+  const { en, es } = await lines("guide.md");
+  const pages = (JSON.parse(await read("notion/manifest.json")) as { pages: Array<{ kind: string; labels: words.Word; views: Array<{ block?: words.Word; retired?: string }> }> }).pages.filter(({ kind }) => kind === "space");
+  for (const [language, text] of [["en", en], ["es", es]] as const) {
+    let checked = 0;
+    for (const page of pages) for (const line of text) for (const [, after] of line.matchAll(new RegExp(`(?<![\\p{L}])${page.labels[language]} → ([^\\n]+)`, "gu"))) {
+      const tabs = page.views.filter(({ block, retired }) => block !== undefined && retired === undefined).map(({ block }) => block![language]);
+      assert.ok(tabs.some((tab) => after!.startsWith(tab)), `${page.labels[language]} → ${after!.slice(0, 30)}`);
+      checked += 1;
+    }
+    assert.ok(checked >= 5, `${language}: ${checked}`);
+  }
+});

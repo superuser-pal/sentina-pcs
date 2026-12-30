@@ -449,6 +449,8 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The issue's items on the menu are each done, or closed with a reason.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
+**Until CC-778 is built,** whose own acceptance has the phrase D7 gives and the projects and goals: "place them" and the weekly review's Needs a place line find tasks, meetings, documents and captures; sync's `MISSING_REQUIRED` names projects and goals; each row's Alert says what it is missing; and Sort, hidden, still lists them all by its link.
+
 **Live-only:** part D of migration 0036 on the test space, in English and with the menu of links, and on a Spanish space with the database Spaces: each step read back, a tab, a view and a page of the menu added beforehand still there, D1's row counts equal to L1's, and a view moved into a tab by rewriting the page's text, or the step by hand written down as needed. By the releasing agent, before the end-to-end run.
 
 ### CC-775 · The new Home · `todo`
@@ -487,12 +489,14 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-778 · A place for everything, asked at catch-up · `todo`
 **Release:** 0.26.0
 **Changelog:** What has no area or project is asked about at catch-up, once, with a suggestion for each.
-**Output:** [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §1, specs first: `spec/assistant.md` §3, `spec/weekly-review.md` §3.3 (its line goes) and `spec/capture-and-review.md`. "Leave it" is remembered.
+**Output:** [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §1, specs first: `spec/assistant.md` §3, `spec/weekly-review.md` §3.3 (its line goes) and `spec/capture-and-review.md`. "Leave it" is remembered. The question also comes when the user asks for it: "what has no place?" («¿qué no tiene lugar?»), the phrase the page Sort gives since CC-774 (migration 0036, D7). It finds what Sort listed: tasks, meetings, documents, captures, and projects and goals with no Area, which aren't in the brain yet, so they are read from Notion.
+**Until it is built:** "place them" and the weekly review's Needs a place line find tasks, meetings, documents and captures; sync's `MISSING_REQUIRED` names projects and goals; each row's Alert says what it is missing; and Sort, hidden, still lists them all by its link.
 **Acceptance:**
 - [ ] A row with a sure place is placed and listed; the others are one question with a suggestion each.
 - [ ] Nothing stays without a place and without having been asked about once.
 - [ ] "Leave it" isn't asked about again.
 - [ ] No area is created, and no guess is written. With nobody there, only sure places are filled.
+- [ ] "What has no place?" and «¿qué no tiene lugar?», said in a session, list every open row with no Area, in a space in English and in Spanish: tasks, meetings, documents, captures, projects and goals.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-779 · One way to do a task, with any AI · `todo`

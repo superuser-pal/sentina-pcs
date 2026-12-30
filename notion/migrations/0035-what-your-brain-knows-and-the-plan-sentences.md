@@ -144,6 +144,8 @@ The agent asks one question: "Your menu can become a small database: you order, 
 
 **Already done?** Every Space you have, and Archive, is a row with a Section and an Order. Then change nothing.
 
+**Part D of [migration 0036](0036-to-review-who-does-it-and-a-few-fields-first.md) ran before this one?** It did when your space has a page Guide (Guía) of ours, or the page Sort (Por organizar) starts by saying that it left the menu. Then the table below is out of date: take the pages, the Order and the Hidden of that migration's D8. Skills and Guide go in, and Sort and Archive get **Hidden** ticked in the same write as their Section and Order, so neither shows in the new menu.
+
 | Section | Pages, with their Order (those of your modules) |
 |---|---|
 | Work · Trabajo | Tasks 10 · Meetings 20 · Projects 30 · Plan 40 |

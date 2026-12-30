@@ -358,3 +358,29 @@ test("Sort says where things went, in both languages, above its lists, and is ne
   assert.match(step, /Write at its top, above its tabs, as plain text, and change nothing else on it/);
   assert.match(step, /\*\*Never delete the page:\*\*/);
 });
+
+test("a tab of ours goes only when all four conditions hold, and stays when a row would be shown nowhere else", async () => {
+  const part = await partD();
+  const [, conditions] = /A leaving tab or view is deleted only when all four hold: ([^\n]+)\n/.exec(part) ?? assert.fail("the four conditions");
+  assert.deepEqual(conditions!.split("; "), [
+    "D1's list named it and you said yes to that list", "it holds nothing of yours", "the view that replaces it shows the rows D1 counted",
+    "and what is deleted is a linked view, never a database.",
+  ]);
+  const d3 = between(part, "### D3 · ", "### D4 · ");
+  assert.match(d3, /A calendar you filtered may leave some out: then Upcoming stays, and the agent names them\. Otherwise delete \*\*Upcoming\*\*/);
+  const d4 = between(part, "### D4 · ", "### D5 · ");
+  assert.match(d4, /\*\*Active\*\* shows every project that \*\*By area\*\* and \*\*Gone quiet\*\* show, those with no area too\. A filter of yours may leave some out: name them, and those tabs stay\. Otherwise delete the two tabs/);
+  assert.match(d4, /It doesn't [^:]*: \*\*Key results\*\* and \*\*Projects by goal\*\* stay, and the agent says so\. A key result with no goal, which only the tab shows, is named: give it a goal first, or keep the tab\. Otherwise delete the two tabs/);
+});
+
+test("0035's menu, taken after part D, doesn't bring Sort back: its C3 says so before its own table", async () => {
+  const c3 = between(await read("notion/migrations/0035-what-your-brain-knows-and-the-plan-sentences.md"), "### C3 · ", "### C4 · ");
+  const correction = c3.indexOf("take the pages, the Order and the Hidden of that migration's D8");
+  assert.ok(correction > 0 && correction < c3.indexOf("| Section | Pages"));
+  assert.match(c3, /Sort and Archive get \*\*Hidden\*\* ticked in the same write as their Section and Order/);
+});
+
+test("Sort's page gives the phrase that asks for what has no place, in both languages", async () => {
+  const d7 = between(await partD(), "### D7 · ", "### D8 · ");
+  for (const phrase of ["what has no place?", "¿qué no tiene lugar?"]) assert.ok(d7.includes(phrase), phrase);
+});
