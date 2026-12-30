@@ -7,6 +7,7 @@ import { atomicCreateFile } from "../lib/fs-safe.ts";
 import { isRecord, readJsonInput } from "../lib/input.ts";
 import { requireNewOutput } from "../lib/plan-file.ts";
 import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
+import { plainId } from "../lib/notion-file.ts";
 import { databaseIds, notionAccess, notionCall } from "../lib/notion-token.ts";
 import { compareSpaces, savedSpace, type Comparison, type Named } from "../lib/space-compare.ts";
 import { idIn, readKnownSpace, readOnePage, readRoots, SPACE_FILE_FORMAT, type SavedSpace, type SpaceContents, type Unread } from "../lib/space-read.ts";
@@ -39,18 +40,28 @@ function unreadLines(unread: readonly Unread[]): string {
   return lines(unread, ({ what, title, field, why }) => say.unread_line(say.what[what], title || say.no_title, field ?? null, say.why[why]));
 }
 
-const LEFT_OUT = ["attached_files", "trash", "comments", "page_history", "views", "automations", "access"];
+const LEFT_OUT = ["attached_files", "trash", "comments", "page_history", "views", "page_layouts", "automations", "agents", "access", "not_shared", "relations_to_databases_not_shared", "outside_the_space"];
 
-const outsideOf = ({ databases, sources }: SpaceContents) => {
-  const saved = new Set(sources.map(({ id }) => id));
-  const shown = databases.flatMap(({ views_of }) => views_of).filter(({ source }) => !saved.has(source));
-  return [...new Map(shown.map((view) => [view.source, view])).values()];
+function keptDatabases(config: Record<string, unknown>): Array<{ source: null; title: string; database: string }> {
+  const kept = Array.isArray(config.databases) ? config.databases.filter(isRecord) : [];
+  return kept.filter(({ id, app, state }) => app === "notion" && typeof id === "string" && id !== "" && state !== "ignored").map(({ id, title }) => ({ source: null, title: typeof title === "string" ? title : "", database: plainId(id as string) }));
+}
+
+const outsideOf = ({ databases, sources }: SpaceContents, kept: ReturnType<typeof keptDatabases>) => {
+  const saved = new Set(sources.flatMap(({ id, inside }) => [id, inside]));
+  const related = sources.flatMap(({ title, object }) => Object.entries(isRecord(object.properties) ? object.properties : {}).flatMap(([name, property]) => {
+    const to = isRecord(property) && isRecord(property.relation) ? property.relation : {};
+    return typeof to.data_source_id === "string" ? [{ source: plainId(to.data_source_id), title: `${title}: ${name}`, database: typeof to.database_id === "string" ? plainId(to.database_id) : null }] : [];
+  }));
+  const named = [...databases.flatMap(({ views_of }) => views_of), ...related, ...kept].filter(({ source, database }) => !saved.has(source ?? database));
+  const once = named.filter(({ source, database }, at) => named.findIndex((other) => other.source !== null && source !== null ? other.source === source : other.database === database) === at);
+  return once;
 };
 
-const countsOf = ({ databases, sources, pages, files, not_given }: SpaceContents) => ({
+const countsOf = ({ databases, sources, pages, files, not_given, text_gaps }: SpaceContents) => ({
   databases: databases.filter((database) => database.views_of.length === 0).length, data_sources: sources.length,
   rows: pages.filter(({ kind }) => kind === "row").length, pages: pages.filter(({ kind }) => kind === "page").length, templates: pages.filter(({ kind }) => kind === "template").length,
-  files: files.length, not_given: not_given.length,
+  files: files.length, not_given: not_given.length, text_gaps: text_gaps.length,
 });
 
 const callsOf = (reader: Reader) => ({ calls: reader.calls, retries: reader.retries, waited_ms: Math.round(reader.waited), ms: reader.ms });
@@ -63,7 +74,7 @@ function tasksDatabase(config: Record<string, unknown>): Array<{ key: string; id
 const saveCommand: Command = {
   name: "notion save",
   usage: "brain notion save --output <new file> [--page <link or id>] [--json]",
-  summary: "Save everything in your Notion in one file outside the brain: every row, every field and the text of every page. It only reads Notion, and names what it couldn't read.",
+  summary: "Save every row, every field and the text of every page of your Notion in one file outside the brain. Attached files aren't in it. It only reads Notion, and names what it couldn't read.",
   options: { output: "string", page: "string" },
   maxPositionals: 0,
   needsBrain: true,
@@ -85,15 +96,16 @@ const saveCommand: Command = {
     const space: SavedSpace = { format: SPACE_FILE_FORMAT, scope: page === null ? "space" : "page", started: formatTimestamp(now), finished: formatTimestamp(new Date(now.getTime() + reader.ms)), ...contents };
     await atomicCreateFile(place!.folder, place!.file, `${JSON.stringify(space)}\n`);
     const counts = countsOf(contents);
-    const outside = outsideOf(contents);
+    const outside = outsideOf(contents, page === null ? keptDatabases(brain!.config) : []);
     const human = [
       contents.complete ? say.complete(output) : `${say.incomplete(output, contents.unread.length)}${unreadLines(contents.unread)}`,
       say.held(counts.databases, counts.rows, counts.pages, counts.templates),
       page === null ? "" : say.one_page,
       outside.length === 0 ? "" : say.outside(outside.map(({ title }) => title || say.no_title).join(", ")),
+      lines(contents.text_gaps, ({ title }) => say.no_markdown(title || say.no_title)),
       say.files_not_in(counts.files), say.not_given(counts.not_given), say.not_a_backup,
     ].join("");
-    return { data: { output, scope: space.scope, complete: contents.complete, counts, unread: contents.unread, outside, left_out: LEFT_OUT, notion: callsOf(reader) }, exitCode: contents.complete ? 0 : 1, human };
+    return { data: { output, scope: space.scope, complete: contents.complete, counts, unread: contents.unread, text_gaps: contents.text_gaps, outside, left_out: LEFT_OUT, notion: callsOf(reader) }, exitCode: contents.complete ? 0 : 1, human };
   },
 };
 

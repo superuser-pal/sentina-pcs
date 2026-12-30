@@ -341,7 +341,7 @@ export async function openSource(reader: Reader, id: string): Promise<OpenSource
   return { source, schema: (isRecord(properties) ? properties : {}) as Schema, columns: (isRecord(whole) ? whole : {}) as Schema };
 }
 
-export async function readRows(reader: Reader, { source, schema, controls = [], also = {} }: OpenSource, asked: string[] | null, shaped: Filter | undefined, onPage: (reply: { results: unknown[] }, answer: NotionAnswer, page: number) => Promise<void> | void): Promise<PageCount> {
+export async function readRows(reader: Reader, { source, schema, controls = [], also = {} }: OpenSource, asked: string[] | null, shaped: Filter | undefined, onPage: (reply: { results: unknown[]; has_more?: unknown }, answer: NotionAnswer, page: number) => Promise<void> | void): Promise<PageCount> {
   const path = staysEnglish(`/data_sources/${source}/query${filterQuery(schema, asked, controls)}`);
   const count: PageCount = { pages: 0, results: 0, windows: 0 };
   for (let from: string | null = null; ;) {

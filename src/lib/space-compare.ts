@@ -2,9 +2,9 @@ import { isDeepStrictEqual } from "node:util";
 
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
-import { plainId } from "./notion-file.ts";
+import { NOTION_ID, plainId } from "./notion-file.ts";
 import { normalName } from "./notion-manifest.ts";
-import { SPACE_FILE_FORMAT, type SavedPage, type SavedSpace, type SpaceContents, type Unread } from "./space-read.ts";
+import { PARTS_OF_THEIR_OWN, SPACE_FILE_FORMAT, type SavedPage, type SavedSpace, type SpaceContents, type Unread } from "./space-read.ts";
 import { spaceFileTexts } from "../text/space-file.ts";
 
 type Json = Record<string, unknown>;
@@ -30,17 +30,36 @@ const WORKED_OUT = new Set(["formula", "rollup", "created_time", "created_by", "
 const SET_BY_NOTION = new Set(["id", "created_time", "last_edited_time", "created_by", "last_edited_by", "parent", "request_id", "has_children", "expiry_time"]);
 const HEX_ID = /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/gi;
 const NOTION_ADDRESS = /https:\/\/(?:www\.|app\.)?notion\.(?:so|com)\/[^\s"'<>()\\]*/g;
+const RUNS = new Set(["rich_text", "caption"]);
 const PARTS: ReadonlyArray<"icon" | "cover"> = ["icon", "cover"];
 
 const text = (value: unknown): string => typeof value === "string" ? value : "";
 const records = (value: unknown): Json[] => Array.isArray(value) ? value.filter(isRecord) : [];
 const named = ({ kind, id, title }: Node): Named => ({ kind, id, title });
 
+type Shape = Readonly<Record<string, (value: unknown) => boolean>>;
+const isText = (value: unknown): value is string => typeof value === "string";
+const isId = (value: unknown): boolean => isText(value) && NOTION_ID.test(value);
+const isPlace = (value: unknown): boolean => value === null || isId(value);
+const oneOf = (...allowed: string[]) => (value: unknown): boolean => isText(value) && allowed.includes(value);
+const everyOne = (value: unknown, shape: Shape): boolean => Array.isArray(value) && value.every((entry) => isRecord(entry) && Object.entries(shape).every(([key, holds]) => holds(entry[key])));
+const isStatus = (value: unknown): boolean => value === null || typeof value === "number";
+const ENTRIES: Readonly<Record<string, Shape>> = {
+  roots: { id: isId, kind: oneOf("page", "database"), above: isText },
+  databases: { id: isId, inside: isPlace, title: isText, object: isRecord, sources: (value) => Array.isArray(value) && value.every(isId), views_of: (value) => everyOne(value, { source: isId, title: isText, database: isId }) },
+  sources: { id: isId, inside: isPlace, title: isText, object: isRecord },
+  pages: { id: isId, inside: isPlace, kind: oneOf("page", "row", "template"), title: isText, object: (value) => isRecord(value) && isRecord(value.properties), text: (value) => value === null || isText(value), blocks: (value) => everyOne(value, {}) },
+  unread: { what: (value) => isText(value) && Object.hasOwn(spaceFileTexts().what, value), why: (value) => isText(value) && Object.hasOwn(spaceFileTexts().why, value), id: isText, title: isText, inside: (value) => value === null || isText(value), field: (value) => value === undefined || isText(value), status: isStatus },
+  not_given: { page: isId, title: isText, type: isText },
+  text_gaps: { page: isId, title: isText, why: isText, status: isStatus },
+  files: { page: isId, title: isText, name: isText },
+};
+
 export function savedSpace(value: unknown): SavedSpace {
-  const lists = ["roots", "databases", "sources", "pages", "unread", "not_given", "files"];
-  if (!isRecord(value) || value.format !== SPACE_FILE_FORMAT || typeof value.complete !== "boolean" || lists.some((list) => !Array.isArray(value[list]) || (value[list] as unknown[]).some((entry) => !isRecord(entry)))) {
-    throw new BrainError("INPUT_INVALID", spaceFileTexts().not_a_space_file);
-  }
+  const whole = isRecord(value) && value.format === SPACE_FILE_FORMAT && (value.scope === "space" || value.scope === "page") && isText(value.started)
+    && Object.entries(ENTRIES).every(([list, shape]) => everyOne(value[list], shape))
+    && (value.roots as unknown[]).length > 0 && value.complete === ((value.unread as unknown[]).length === 0);
+  if (!whole) throw new BrainError("INPUT_INVALID", spaceFileTexts().not_a_space_file);
   return value as unknown as SavedSpace;
 }
 
@@ -102,12 +121,15 @@ class Reading {
     if (typeof value === "string") return this.address(value);
     if (Array.isArray(value)) return value.map((entry) => this.any(entry));
     if (!isRecord(value)) return value;
-    return Object.fromEntries(Object.entries(value).filter(([key]) => !SET_BY_NOTION.has(key)).map(([key, entry]) => [key, /_id$/.test(key) && typeof entry === "string" ? this.idOf(entry) : this.any(entry)]));
+    return Object.fromEntries(Object.entries(value).filter(([key]) => !SET_BY_NOTION.has(key)).map(([key, entry]) => [key, RUNS.has(key) ? this.runs(entry) : key === "cells" && Array.isArray(entry) ? entry.map((cell) => this.runs(cell)) : /_id$/.test(key) && typeof entry === "string" ? this.idOf(entry) : this.any(entry)]));
   }
 
   private file(value: unknown): unknown {
     if (!isRecord(value)) return value ?? null;
-    if (value.type === "file" || isRecord(value.file)) return { name: text(value.name) };
+    if (isRecord(value.file)) {
+      const { file, type: _type, name, ...rest } = value;
+      return { name: text(name) || (text(file.url).split(/[?#]/)[0]!.split("/").at(-1) ?? ""), rest: this.any(rest) };
+    }
     return this.any(value);
   }
 
@@ -153,8 +175,14 @@ class Reading {
     return this.file(object[part]);
   }
 
-  apart(page: SavedPage): unknown {
-    return page.apart.map((block) => this.any(block));
+  blocks(page: SavedPage): unknown {
+    const depths = new Map<string, number>();
+    return page.blocks.filter((block) => !PARTS_OF_THEIR_OWN.has(text(block.type))).map((block) => {
+      const type = text(block.type);
+      const depth = 1 + (depths.get(isRecord(block.parent) ? plainId(text(block.parent.block_id)) : "") ?? 0);
+      depths.set(plainId(text(block.id)), depth);
+      return { depth, type, inner: this.file(block[type]) };
+    });
   }
 }
 
@@ -225,6 +253,7 @@ export function compareSpaces(file: SpaceContents, now: SpaceContents): Comparis
     sharedColumns.set(source.id, new Set(Object.keys(columns).filter((name) => name in next)));
     report(before.get(source.id)!, current, fieldChanges(columns, next, (property, side) => (side === "before" ? was : is).column(property)), []);
   }
+  const shortTexts = { file: new Set(file.text_gaps.map(({ page }) => page)), now: new Set(now.text_gaps.map(({ page }) => page)) };
   const nowPages = new Map(now.pages.map((page) => [page.id, page]));
   for (const page of file.pages) {
     const current = nowOf.get(page.id);
@@ -235,8 +264,8 @@ export function compareSpaces(file: SpaceContents, now: SpaceContents): Comparis
     const fields = fieldChanges(held, holds, (property, side) => (side === "before" ? was : is).value(property), columns);
     const parts: Change["parts"] = PARTS.filter((part) => !isDeepStrictEqual(was.decoration(page.object, part), is.decoration(next.object, part)));
     if ((page.object.is_archived === true) !== (next.object.is_archived === true)) parts.push("archived");
-    if ((page.text === null) !== (next.text === null)) result.not_compared.push({ ...named(before.get(page.id)!), why: page.text === null ? "unread_in_file" : "unread_now" });
-    else if (was.text(page.text ?? "") !== is.text(next.text ?? "") || !isDeepStrictEqual(was.apart(page), is.apart(next))) parts.push("text");
+    const written = !shortTexts.file.has(page.id) && !shortTexts.now.has(next.id);
+    if ((written && was.text(page.text ?? "") !== is.text(next.text ?? "")) || !isDeepStrictEqual(was.blocks(page), is.blocks(next))) parts.push("text");
     report(before.get(page.id)!, current, fields, parts);
   }
   result.same = file.complete && now.complete && [result.missing, result.added, result.changed, result.not_compared].every((list) => list.length === 0);

@@ -12,9 +12,10 @@ export type What = "page" | "database" | "data_source" | "blocks" | "field" | "r
 export type PageKind = "page" | "row" | "template";
 
 export interface Unread { what: What; id: string; title: string; inside: string | null; field?: string; why: Why; status: number | null }
-export interface NotGiven { page: string; title: string; block: string; type: string }
+export interface NotGiven { page: string; title: string; block?: string; field?: string; type: string }
+export interface TextGap { page: string; title: string; why: Why | "no_answer" | "truncated"; status: number | null }
 export interface UnsavedFile { page: string; title: string; name: string }
-export interface SavedPage { id: string; inside: string | null; kind: PageKind; title: string; object: Json; text: string | null; apart: Json[] }
+export interface SavedPage { id: string; inside: string | null; kind: PageKind; title: string; object: Json; text: string | null; blocks: Json[] }
 export interface SavedDatabase { id: string; inside: string | null; title: string; object: Json; sources: string[]; views_of: Array<{ source: string; title: string; database: string }> }
 export interface SavedSource { id: string; inside: string; title: string; object: Json }
 export interface Root { id: string; kind: "page" | "database"; above: string }
@@ -31,6 +32,7 @@ export interface SavedSpace {
   pages: SavedPage[];
   unread: Unread[];
   not_given: NotGiven[];
+  text_gaps: TextGap[];
   files: UnsavedFile[];
 }
 
@@ -44,7 +46,8 @@ interface Failure { why: Why; status: number | null }
 const MOST_FAILURES_IN_A_ROW = 3;
 const MOST_MENTIONS = 25;
 const MOST_PARENTS = 50;
-const NO_TEXT_OF_THEIR_OWN = new Set(["divider", "column_list", "column", "table", "synced_block"]);
+export const PARTS_OF_THEIR_OWN: ReadonlySet<string> = new Set(["child_page", "child_database"]);
+const NO_VALUE = new Set(["unsupported", "incomplete"]);
 const ADDRESS = /https:\/\/[^\s"'<>()\\]+/g;
 const SIGNED_HOSTS = new Set(["file.notion.so", "file.notion.com"]);
 const PARENTS: Readonly<Record<string, string>> = { page_id: "pages", block_id: "blocks", database_id: "databases", data_source_id: "data_sources" };
@@ -54,7 +57,8 @@ const records = (value: unknown): Json[] => Array.isArray(value) ? value.filter(
 const plainText = (parts: unknown): string => records(parts).map((part) => text(part.plain_text)).join("");
 
 export function idIn(given: string): string | null {
-  const id = plainId(given.split(/[?#]/)[0]!).slice(-32);
+  const peeked = plainId(given.match(/[?&]p=([0-9a-f-]+)/i)?.[1] ?? "");
+  const id = NOTION_ID.test(peeked) ? peeked : plainId(given.split(/[?#]/)[0]!).slice(-32);
   return NOTION_ID.test(id) ? id : null;
 }
 
@@ -92,36 +96,6 @@ export function withoutSignatures<T>(value: T, found: (address: string) => void 
   return Object.fromEntries(Object.entries(value).filter(([key]) => key !== "expiry_time").map(([key, entry]) => [key, withoutSignatures(entry, found)])) as T;
 }
 
-const letters = (value: string): string => value.normalize("NFC").replace(/[^\p{L}\p{N}]/gu, "");
-
-function saidBy(block: Json): string[] | null {
-  const inner = block[text(block.type)];
-  if (!isRecord(inner)) return null;
-  const runs = [inner.rich_text, inner.caption, inner.title, ...(Array.isArray(inner.cells) ? inner.cells : [])].flatMap((parts) => records(parts).map((part) => text(part.plain_text)));
-  const held = [inner.external, inner.file].filter(isRecord).map((entry) => entry.url);
-  const addresses = [inner.url, ...held].map((url) => text(url).split("?")[0]!);
-  const others = [text(inner.expression), ...[inner.page_id, inner.database_id].map((id) => plainId(text(id)))];
-  const said = [...runs, ...addresses, ...others].map(letters).filter((each) => each !== "");
-  return said.length > 0 || "rich_text" in inner || "cells" in inner || NO_TEXT_OF_THEIR_OWN.has(text(block.type)) ? said : null;
-}
-
-export function blocksLeftOut(markdown: string | null, blocks: readonly Json[]): Json[] {
-  const page = letters(markdown ?? "");
-  let from = 0;
-  return blocks.filter((block) => {
-    const said = saidBy(block);
-    if (markdown === null || said === null) return true;
-    let at = from;
-    for (const run of said) {
-      const place = page.indexOf(run, at);
-      if (place < 0) return true;
-      at = place + run.length;
-    }
-    from = at;
-    return false;
-  });
-}
-
 function cutShort(type: string, value: unknown): boolean {
   const parts = records(value);
   if (type === "people") return parts.length >= MOST_MENTIONS;
@@ -135,12 +109,15 @@ const whyOf = (answer: NotionAnswer): Why => {
 };
 
 class SpaceReader {
-  readonly contents: SpaceContents = { complete: false, roots: [], databases: [], sources: [], pages: [], unread: [], not_given: [], files: [] };
+  readonly contents: SpaceContents = { complete: false, roots: [], databases: [], sources: [], pages: [], unread: [], not_given: [], text_gaps: [], files: [] };
   private readonly reader: Reader;
   private readonly waiting: Waiting[] = [];
   private readonly met = new Set<string>();
   private readonly opened = new Map<string, Json | Failure>();
+  private readonly addresses = new Set<string>();
+  private readonly told = new Set<string>();
   private failuresInARow = 0;
+  private textsFailedInARow = 0;
 
   constructor(reader: Reader) {
     this.reader = reader;
@@ -173,7 +150,9 @@ class SpaceReader {
       const reply = await this.get(`${path}?page_size=100${cursor === "" ? "" : `&start_cursor=${encodeURIComponent(cursor)}`}`);
       if (isFailure(reply)) return { items, failed: reply };
       if (!Array.isArray(reply[key])) return { items, failed: { why: "notion_error", status: 200 } };
-      items.push(...records(reply[key]));
+      const given = reply[key];
+      items.push(...records(given));
+      if (records(given).length < given.length || typeof reply.has_more !== "boolean") return { items, failed: { why: "notion_error", status: 200 } };
       if (cappedReply(reply)) return { items, failed: { why: "too_many", status: 200 } };
       if (reply.has_more !== true) return { items, failed: null };
       const next = text(reply.next_cursor);
@@ -247,7 +226,9 @@ class SpaceReader {
   private clean<T>(value: T, page: { id: string; title: string }): T {
     return withoutSignatures(value, (address) => {
       const name = nameOfFile(address);
-      if (!this.contents.files.some((file) => file.page === page.id && file.name === name)) this.contents.files.push({ page: page.id, title: page.title, name });
+      if (this.addresses.has(`${page.id} ${address}`)) return;
+      this.addresses.add(`${page.id} ${address}`);
+      this.contents.files.push({ page: page.id, title: page.title, name });
     });
   }
 
@@ -256,10 +237,24 @@ class SpaceReader {
     if (isFailure(given)) return this.missed("page", waiting, given);
     const page = { id: waiting.id, inside: waiting.inside, title: titleOf(given) || waiting.title };
     if (given.in_trash === true) return this.missed("page", page, { why: "in_trash", status: null });
+    if (!isRecord(given.properties)) this.missed("page", page, { why: "notion_error", status: 200 });
+    if (kind !== "page") this.fieldsNotGiven(given, page);
     const object = { ...given, properties: await this.wholeFields(given, page) };
     const blocks = await this.blocksUnder(page.id, page, new Set());
-    const written = blocks.length === 0 ? "" : await this.textOf(page.id);
-    this.contents.pages.push({ ...page, kind, object: this.clean(object, page), text: this.clean(written, page), apart: this.clean(blocksLeftOut(written, blocks), page) });
+    const written = blocks.every((block) => PARTS_OF_THEIR_OWN.has(text(block.type))) ? "" : await this.textOf(page);
+    this.contents.pages.push({ ...page, kind, object: this.clean(object, page), text: this.clean(written, page), blocks: this.clean(blocks, page) });
+  }
+
+  private fieldsNotGiven(object: Json, page: { id: string; inside: string | null; title: string }): void {
+    const source = this.contents.sources.find(({ id }) => id === page.inside);
+    const [columns, given] = [source?.object.properties, object.properties];
+    if (!isRecord(columns) || !isRecord(given)) return;
+    for (const name of Object.keys(columns)) {
+      const value = given[name];
+      if ((isRecord(value) && text(value.type) in value) || this.told.has(`${page.inside} ${name}`)) continue;
+      this.told.add(`${page.inside} ${name}`);
+      this.missed("field", page, { why: "notion_error", status: 200 }, name);
+    }
   }
 
   private async wholeFields(object: Json, page: { id: string; inside: string | null; title: string }): Promise<Json> {
@@ -268,6 +263,8 @@ class SpaceReader {
       whole[name] = property;
       if (!isRecord(property)) continue;
       const type = text(property.type);
+      const worked = property[type];
+      if ((type === "formula" || type === "rollup") && isRecord(worked) && NO_VALUE.has(text(worked.type))) this.contents.not_given.push({ page: page.id, title: page.title, field: name, type });
       if (!(type === "relation" && property.has_more === true) && !cutShort(type, property[type])) continue;
       const { items, failed } = await this.list(`/pages/${page.id}/properties/${encodeURIComponent(decoded(text(property.id)))}`);
       const values = items.map((item) => item[type]).filter(isRecord);
@@ -278,11 +275,17 @@ class SpaceReader {
     return whole;
   }
 
-  private async textOf(id: string): Promise<string | null> {
+  private async textOf({ id, title }: { id: string; title: string }): Promise<string | null> {
     const answer = await this.reader.request("GET", `/pages/${id}/markdown?markdown_version=v1&include_transcript=true`);
-    if (!ok(answer)) return null;
-    const { markdown } = answer.body as Json;
-    return typeof markdown === "string" ? markdown : null;
+    const status = statusOf(answer);
+    const body = ok(answer) ? answer.body as Json : {};
+    const written = typeof body.markdown === "string" ? body.markdown : null;
+    if (written !== null && body.truncated !== true) { this.textsFailedInARow = 0; return written; }
+    const why = answer === null ? "no_answer" : written === null ? whyOf(answer) : "truncated";
+    this.textsFailedInARow = why === "no_answer" || why === "notion_error" ? this.textsFailedInARow + 1 : 0;
+    if (status === 429 || this.textsFailedInARow >= MOST_FAILURES_IN_A_ROW) throw this.stopped(status);
+    this.contents.text_gaps.push({ page: id, title, why, status });
+    return written;
   }
 
   private async blocksUnder(id: string, page: { id: string; title: string }, walked: Set<string>): Promise<Json[]> {
@@ -295,15 +298,15 @@ class SpaceReader {
       const type = text(block.type);
       const own = plainId(text(block.id));
       const inner = isRecord(block[type]) ? block[type] : {};
-      if (type === "" || own === "") this.missed("blocks", { id: own || id, title: page.title, inside: page.id }, { why: "notion_error", status: 200 });
-      else if (type === "child_page") this.meet({ kind: "page", id: own, inside: page.id, title: text(inner.title) });
+      blocks.push(block);
+      if (type === "" || own === "" || !isRecord(block[type])) this.missed("blocks", { id: own || id, title: page.title, inside: page.id }, { why: "notion_error", status: 200 });
+      if (type === "child_page") this.meet({ kind: "page", id: own, inside: page.id, title: text(inner.title) });
       else if (type === "child_database") this.meet({ kind: "database", id: own, inside: page.id, title: text(inner.title) });
-      else if (type === "unsupported") this.contents.not_given.push({ page: page.id, title: page.title, block: own, type: text(inner.block_type) || type });
       else {
-        blocks.push(block);
+        if (type === "unsupported") this.contents.not_given.push({ page: page.id, title: page.title, block: own, type: text(inner.block_type) || type });
         const sections = isRecord(inner.children) ? Object.values(inner.children).filter((each): each is string => typeof each === "string") : [];
         for (const section of sections) blocks.push(...await this.blocksUnder(section, page, walked));
-        if (block.has_children === true) blocks.push(...await this.blocksUnder(own, page, walked));
+        if (block.has_children === true && own !== "") blocks.push(...await this.blocksUnder(own, page, walked));
       }
     }
     return blocks;
@@ -325,6 +328,7 @@ class SpaceReader {
     const object = await this.get(`/data_sources/${id}`);
     if (isFailure(object)) return this.missed("data_source", { id, title, inside }, object);
     const home = isRecord(object.parent) ? plainId(text(object.parent.database_id)) : "";
+    if (object.in_trash === true) return this.missed("data_source", { id, title: titleOf(object) || title, inside }, { why: "in_trash", status: null });
     if (database !== undefined && home !== "" && home !== database.id) { database.views_of.push({ source: id, title: titleOf(object) || title, database: home }); return; }
     if (this.contents.sources.some((source) => source.id === id)) return;
     database?.sources.push(id);
@@ -344,6 +348,7 @@ class SpaceReader {
     try {
       await readRows(this.reader, { source: source.id, schema: {}, columns: {}, also }, null, undefined, (reply) => {
         this.failuresInARow = 0;
+        if (typeof reply.has_more !== "boolean") this.missed(what, source, { why: "notion_error", status: 200 });
         for (const row of reply.results) {
           const id = isRecord(row) ? plainId(text(row.id)) : "";
           if (!isRecord(row) || id === "") { this.missed(what, source, { why: "notion_error", status: 200 }); continue; }

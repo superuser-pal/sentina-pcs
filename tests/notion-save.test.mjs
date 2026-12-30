@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 import { runCli } from "../src/cli.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
-import { blocksLeftOut, idIn, withoutSignatures } from "../src/lib/space-read.ts";
+import { idIn, withoutSignatures } from "../src/lib/space-read.ts";
 import { fixtureCopy, testPackageRoot } from "./helpers.ts";
 import { madeUpNotion, rich, served } from "./made-up-notion.mjs";
 
@@ -83,7 +83,7 @@ test("save reads every page, database, source, row, template and archived row to
   for (const name of ["Garden", "From the second source", "Person 30"]) assert.ok(titles(saved.pages, "row").includes(name), name);
   assert.deepEqual(titles(saved.pages, "template"), ["New area"]);
   assert.deepEqual(titles(saved.sources), ["Areas", "People", "Second source"]);
-  assert.deepEqual(json.data.counts, { databases: 2, data_sources: 3, rows: 34, pages: 3, templates: 1, files: 2, not_given: 1 });
+  assert.deepEqual(json.data.counts, { databases: 2, data_sources: 3, rows: 34, pages: 3, templates: 1, files: 2, not_given: 1, text_gaps: 0 });
   assert.deepEqual(json.data.outside, []);
 
   const work = pageOf(saved, it.work.id);
@@ -209,6 +209,54 @@ test("a reply that is cut short without an error is not complete either", async 
   });
 });
 
+test("a last page that isn't the last is named, whichever way Notion says so, with nothing else missing", async (context) => {
+  const it = await setUp(context);
+  const LAST = [
+    [{ has_more: false, request_status: { type: "incomplete" } }, "too_many"],
+    [{ has_more: true, next_cursor: null }, "notion_error"],
+    [{ has_more: undefined }, "notion_error"],
+  ];
+  for (const [more, why] of LAST) {
+    it.served.change = (call, usual) => call.path.startsWith(`/blocks/${bare(it.inside.id)}/children`) ? { ...usual(), body: { ...usual().body, ...more } } : null;
+    const { code, file: saved } = await it.save();
+    assert.equal(code, 1, JSON.stringify(more));
+    assert.deepEqual(saved.unread.map((each) => [each.what, each.title, each.why]), [["blocks", "A page in a row", why]]);
+  }
+  it.served.change = (call, usual) => call.path.startsWith(`/blocks/${bare(it.inside.id)}/children`) ? { ...usual(), body: { ...usual().body, results: [null, ...usual().body.results] } } : null;
+  assert.deepEqual((await it.save()).file.unread.map(({ what }) => what), ["blocks"], "an entry that is no block");
+  const query = `/data_sources/${bare(it.areaSource.id)}/query`;
+  it.served.change = (call, usual) => call.path.startsWith(query) && usual().body.has_more === false ? { ...usual(), body: { ...usual().body, has_more: undefined } } : null;
+  assert.deepEqual((await it.save()).file.unread.map(({ what }) => what), ["rows", "archived_rows"]);
+});
+
+test("a page, a database or a data source in the trash is named and not saved as if it were there", async (context) => {
+  const it = await setUp(context);
+  for (const [path, what, list, id] of [[`/pages/${bare(it.inside.id)}`, "page", "pages", it.inside.id], [`/data_sources/${bare(it.second.id)}`, "data_source", "sources", it.second.id]]) {
+    it.served.change = (call, usual) => call.path === path ? { ...usual(), body: { ...usual().body, in_trash: true } } : null;
+    const { code, file: saved } = await it.save();
+    assert.equal(code, 1);
+    assert.deepEqual(saved.unread.map((each) => [each.what, each.id, each.why]), [[what, bare(id), "in_trash"]]);
+    assert.ok(!saved[list].some((each) => each.id === bare(id)));
+  }
+});
+
+test("a field its database has and a row doesn't give is named once, and a value Notion couldn't work out is named", async (context) => {
+  const it = await setUp(context);
+  it.work.properties.Score.formula = { type: "unsupported", unsupported: {} };
+  const computed = await it.save();
+  assert.equal(computed.code, 0);
+  assert.deepEqual(computed.file.not_given.filter(({ field }) => field !== undefined).map(({ title: name, field, type }) => [name, field, type]), [["Work", "Score", "formula"]]);
+  it.served.change = (call, usual) => {
+    if (!call.path.startsWith(`/data_sources/${bare(it.areaSource.id)}/query`)) return null;
+    const reply = usual();
+    for (const row of reply.body.results) delete row.properties.Summary;
+    return reply;
+  };
+  const { code, file: saved } = await it.save();
+  assert.equal(code, 1);
+  assert.deepEqual(saved.unread.map(({ what, field, why }) => [what, field, why]), [["field", "Summary", "notion_error"]]);
+});
+
 test("a read that Notion stops halfway leaves no file, and says so", async (context) => {
   const STOPS = [["no answer", () => ({ hang: true }), null], ["a 429 that never ends", () => ({ status: 429, headers: { "retry-after": "9999" }, body: {} }), 429], ["one failure after another", () => ({ status: 503, body: {} }), 503]];
   for (const [name, stop, status] of STOPS) await context.test(name, async (inner) => {
@@ -261,6 +309,19 @@ test("the Tasks database somewhere else is saved alone, and a view of a database
   assert.deepEqual(json.data.outside.map(({ title: name }) => name), ["Clients"]);
 });
 
+test("a database a relation points to, or one you keep, is named when it isn't in the file", async (context) => {
+  const made = space();
+  const elsewhere = made.notion.titled({ workspace: true }, "My other pages");
+  const [offers] = made.notion.sourcesOf(made.notion.database(elsewhere.id, "Offers", { Name: { title: {} } }));
+  made.notion.database(made.data.id, "Deals", { Name: { title: {} }, Offer: { relation: { data_source_id: offers.id } } });
+  const it = await setUp(context, made);
+  const kept = (title, id, more = {}) => ({ name: title.toLowerCase(), title, app: "notion", id, state: "reference", ...more });
+  await writeFile(it.path, JSON.stringify({ ...it.config, databases: [kept("Books", "d".repeat(32)), kept("Areas again", it.areas.id), kept("Old", "e".repeat(32), { state: "ignored" }), kept("Sheet", "a.csv", { app: "file" })] }, null, 2));
+  const { json } = await it.save();
+  assert.deepEqual(json.data?.outside.map(({ title: name }) => name).sort(), ["Books", "Deals: Offer"], JSON.stringify(json.error));
+  assert.deepEqual((await it.save({}, ["--page", it.home.id])).json.data.outside.map(({ title: name }) => name), ["Deals: Offer"]);
+});
+
 test("a parent the token can't open ends the way up, and a parent that fails stops the read", async (context) => {
   const it = await setUp(context);
   it.home.hidden = true;
@@ -273,31 +334,60 @@ test("a parent the token can't open ends the way up, and a parent that fails sto
   assert.equal(failed.file, null);
 });
 
-test("Markdown that leaves something out, or doesn't come, loses nothing: its blocks are kept whole", async (context) => {
-  const made = space();
-  made.notion.block(made.inside.id, { type: "bookmark", url: "https://example.com/atlas", caption: [] });
-  const it = await setUp(context, made);
-  const { file: saved, code } = await it.save();
-  assert.equal(code, 0);
-  assert.deepEqual(pageOf(saved, it.inside.id).apart.map(({ type }) => type), ["bookmark"]);
+const under = (page) => page.blocks.map(({ type }) => type);
 
-  it.served.change = (call) => call.path.startsWith(`/pages/${bare(it.inside.id)}/markdown`) ? { status: 400, body: {} } : null;
-  const without = await it.save();
-  assert.equal(without.code, 0);
-  const page = pageOf(without.file, it.inside.id);
-  assert.equal(page.text, null);
-  assert.deepEqual(page.apart.map(({ type }) => type), ["paragraph", "bookmark"]);
-  it.served.change = (call, usual) => call.path.startsWith(`/pages/${bare(it.home.id)}/markdown`) ? { ...usual(), body: { ...usual().body, markdown: "Welcome", truncated: true } } : null;
-  const cut = await it.save();
-  assert.ok(JSON.stringify(pageOf(cut.file, it.home.id).apart).includes("Three, four levels down"));
+test("every block is in the file, whatever the Markdown says, nested ones with what holds them", async (context) => {
+  const made = space();
+  const said = ["???", "Yes", "Yes and no"].map((each) => made.notion.block(made.inside.id, paragraph(each)));
+  made.notion.block(made.inside.id, { type: "bookmark", url: "https://example.com/atlas", caption: [] });
+  made.notion.block(made.inside.id, { type: "table", table_width: 1, children: [{ type: "table_row", cells: [rich("A cell")] }] });
+  made.notion.block(made.inside.id, { type: "unsupported", block_type: "form", children: [paragraph("Inside a form")] });
+  const it = await setUp(context, made);
+  it.served.change = (call, usual) => call.path.startsWith(`/pages/${bare(made.inside.id)}/markdown`) ? { ...usual(), body: { ...usual().body, markdown: "Yes and no" } } : null;
+  const { file: saved, code, output } = await it.save();
+  assert.equal(code, 0);
+  const page = pageOf(saved, made.inside.id);
+  assert.deepEqual(under(page), ["paragraph", "paragraph", "paragraph", "paragraph", "bookmark", "table", "table_row", "unsupported", "paragraph"]);
+  assert.deepEqual(page.blocks.slice(1, 4).map((block) => block.paragraph.rich_text[0].plain_text), ["???", "Yes", "Yes and no"]);
+  const [table, row] = page.blocks.slice(5, 7);
+  assert.equal(row.parent.block_id, table.id);
+  assert.equal(row.table_row.cells[0][0].plain_text, "A cell");
+  assert.deepEqual(saved.not_given.find(({ type }) => type === "form")?.title, "A page in a row");
+  assert.deepEqual(under(pageOf(saved, it.home.id)).filter((type) => /^child_/.test(type)), ["child_page", "child_database"], "the place of a page and a database among the blocks");
+
+  assert.equal((await it.compare(output)).json.data.same, true);
+  said[0].paragraph.rich_text = rich("!!!");
+  const { data } = (await it.compare(output)).json;
+  assert.deepEqual(data.changed.map(({ title: name, parts }) => [name, parts]), [["A page in a row", ["text"]]], "a change the Markdown doesn't show");
 });
 
-test("blocks are looked for in the Markdown in their order, so a repeated text that is missing once is kept", () => {
-  const said = (text) => ({ type: "paragraph", paragraph: { rich_text: rich(text) } });
-  assert.deepEqual(blocksLeftOut("Call *Marta*\nSend it", [said("Call Marta"), said("Send it")]), []);
-  assert.equal(blocksLeftOut("Call Marta", [said("Call Marta"), said("Call Marta")]).length, 1);
-  assert.equal(blocksLeftOut("x", [{ type: "breadcrumb", breadcrumb: {} }]).length, 1);
-  assert.equal(blocksLeftOut("x", [{ type: "divider", divider: {} }]).length, 0);
+test("a page saved without its Markdown, or with part of it, is named and counted; its blocks make the file complete", async (context) => {
+  const it = await setUp(context);
+  const whole = await it.save();
+  assert.deepEqual([whole.file.text_gaps, whole.json.data.counts.text_gaps], [[], 0]);
+  const GAPS = [[() => ({ status: 400, body: {} }), "refused"], [() => ({ status: 500, body: {} }), "notion_error"], [() => ({ hang: true }), "no_answer"], [(usual) => ({ ...usual(), body: { ...usual().body, markdown: "Welcome", truncated: true } }), "truncated"]];
+  for (const [answer, why] of GAPS) {
+    it.served.change = (call, usual) => call.path.startsWith(`/pages/${bare(it.home.id)}/markdown`) ? answer(usual) : null;
+    const { code, json, file: saved, output } = await it.save();
+    assert.equal(code, 0, why);
+    assert.deepEqual(saved.text_gaps.map((gap) => [gap.title, gap.why]), [["Home", why]]);
+    assert.deepEqual([json.data.counts.text_gaps, json.data.text_gaps.length], [1, 1]);
+    assert.equal(pageOf(saved, it.home.id).text, why === "truncated" ? "Welcome" : null);
+    assert.ok(JSON.stringify(pageOf(saved, it.home.id).blocks).includes("Three, four levels down"));
+    it.served.change = null;
+    assert.equal((await it.compare(output)).json.data.same, true, "the blocks are compared, not the Markdown one read lacks");
+  }
+  it.served.change = (call) => call.path.startsWith(`/pages/${bare(it.home.id)}/markdown`) ? { status: 400, body: {} } : null;
+  assert.match((await it.save({ json: false })).text, /- "Home": Notion didn't give its text as Markdown/);
+});
+
+test("Markdown that fails page after page, or a 429 that never ends on it, stops the read with no file", async (context) => {
+  const it = await setUp(context);
+  for (const answer of [{ status: 500, body: {} }, { hang: true }, { status: 429, headers: { "retry-after": "9999" }, body: {} }]) {
+    it.served.change = (call) => call.path.includes("/markdown") ? answer : null;
+    const { code, json, file: saved } = await it.save();
+    assert.deepEqual([code, json.error?.code, saved], [3, "NOTION_READ_INCOMPLETE", null], JSON.stringify(answer));
+  }
 });
 
 test("a meeting's notes and transcript are read from the blocks it names", async (context) => {
@@ -348,6 +438,9 @@ test("--page saves only that page and what is under it, from its link", async (c
   assert.equal((await it.save({}, ["--page", "my page"])).json.error.code, "USAGE");
   assert.equal((await it.save({}, ["--page", "f".repeat(32)])).json.error.code, "NOTION_READ_INCOMPLETE");
   assert.equal(idIn(it.work.id), bare(it.work.id));
+  const peek = `https://www.notion.so/ws/${bare(it.areas.id)}?v=${"a".repeat(32)}&p=${bare(it.work.id)}&pm=s`;
+  assert.deepEqual(titles((await it.save({}, ["--page", peek])).file.pages), ["A page in a row", "Work"], "the page a database shows beside it, not the database");
+  assert.equal(idIn(`https://www.notion.so/ws/${bare(it.areas.id)}?v=${"a".repeat(32)}`), bare(it.areas.id));
 });
 
 test("without the token there is no other path, and a refused token stops the read; it is in no output", async (context) => {
@@ -362,13 +455,18 @@ test("without the token there is no other path, and a refused token stops the re
   assert.ok(![without.text, refused.text].some((text) => text.includes(TOKEN)));
 });
 
+const broken = (saved) => [
+  { roots: [{}] }, { roots: [] }, { roots: [{ ...saved.roots[0], id: "../users" }] }, { pages: [{ ...saved.pages[0], object: undefined }, ...saved.pages.slice(1)] }, { pages: [{ ...saved.pages[0], blocks: undefined }] },
+  { databases: [{ ...saved.databases[0], views_of: [{}] }] }, { sources: [{ ...saved.sources[0], title: 1 }] }, { unread: [{ what: "other" }], complete: false }, { complete: false }, { text_gaps: undefined },
+].map((change) => [JSON.stringify({ ...saved, ...change }), "INPUT_INVALID"]);
+
 test("a file cut short or of another kind is refused, and Notion isn't called", async (context) => {
   const it = await setUp(context);
   const { output } = await it.save();
   it.served.calls.length = 0;
   const whole = await readFile(output, "utf8");
   const wrong = join(it.out, "wrong.json");
-  for (const [text, code] of [[whole.slice(0, -200), "INPUT_UNREADABLE"], ["{}", "INPUT_INVALID"], [JSON.stringify({ ...JSON.parse(whole), pages: undefined }), "INPUT_INVALID"], [JSON.stringify({ ...JSON.parse(whole), format: 2 }), "INPUT_INVALID"]]) {
+  for (const [text, code] of [[whole.slice(0, -200), "INPUT_UNREADABLE"], ["{}", "INPUT_INVALID"], [JSON.stringify({ ...JSON.parse(whole), pages: undefined }), "INPUT_INVALID"], [JSON.stringify({ ...JSON.parse(whole), format: 2 }), "INPUT_INVALID"], ...broken(JSON.parse(whole))]) {
     await writeFile(wrong, text);
     assert.equal((await it.compare(wrong)).json.error.code, code);
   }
@@ -378,7 +476,7 @@ test("a file cut short or of another kind is refused, and Notion isn't called", 
 test("what a person reads leads with whether it is complete, in English and Spanish", async (context) => {
   const it = await setUp(context);
   const { text, output } = await it.save({ json: false });
-  assert.match(text, /^Complete: everything Notion gives a program was read\./);
+  assert.match(text, /^Complete: every page, row and field of your space that the brain's token opens was read\./);
   assert.match(text, /Not in it: 2 attached files\./);
   assert.match(text, /This isn't a full backup of your Notion\..*export your Notion by hand, with its files, from Notion's settings\.\n$/);
   assert.ok((await it.save()).json.data.left_out.includes("attached_files"));
@@ -397,4 +495,53 @@ test("an address of Notion's file store loses its signature, any other address s
   const found = [];
   assert.equal(withoutSignatures(`<file src="${signed}">x</file> https://example.com/?q=1`, (address) => found.push(address)), '<file src="https://prod-files-secure.s3.us-west-2.amazonaws.com/a/b.pdf">x</file> https://example.com/?q=1');
   assert.equal(found.length, 1);
+});
+
+test("the same is never said when either read isn't complete, though nothing differs", async (context) => {
+  const it = await setUp(context);
+  const archivedPeople = (call) => call.path.startsWith(`/data_sources/${bare(it.everyone[0].parent.data_source_id)}/query`) && call.body.archive_status === "archived" ? { status: 400, body: {} } : null;
+  const whole = await it.save();
+  it.served.change = archivedPeople;
+  const now = (await it.compare(whole.output)).json.data;
+  const partial = await it.save();
+  it.served.change = null;
+  const file = (await it.compare(partial.output)).json.data;
+  for (const [data, complete] of [[now, { file: true, now: false }], [file, { file: false, now: true }]]) assert.deepEqual([data.same, data.complete, data.missing, data.added, data.changed, data.not_compared], [false, complete, [], [], [], []]);
+});
+
+test("what the file couldn't read is not called new", async (context) => {
+  const it = await setUp(context);
+  it.served.change = (call) => call.path === `/data_sources/${bare(it.second.id)}` ? { status: 403, body: {} } : null;
+  const { output } = await it.save();
+  it.served.change = null;
+  const { data } = (await it.compare(output)).json;
+  assert.deepEqual(data.added, []);
+  assert.deepEqual(data.not_compared.map(({ title: name, why }) => [name, why]).sort(), [["From the second source", "unread_in_file"], ["Second source", "unread_in_file"]]);
+});
+
+test("a row put in the archive and a page moved elsewhere are found", async (context) => {
+  const it = await setUp(context);
+  const { output } = await it.save();
+  it.everyone[4].is_archived = true;
+  it.served.change = (call, usual) => {
+    const [from, to] = [`/blocks/${bare(it.work.id)}/children`, `/blocks/${bare(it.data.id)}/children`];
+    if (call.path === `${from}?page_size=100`) return { status: 200, body: { object: "list", results: it.notion.childrenOf(it.work.id).filter(({ object }) => object === "block"), has_more: false, next_cursor: null } };
+    if (!call.path.startsWith(to) || usual().body.has_more) return null;
+    const reply = usual();
+    return { ...reply, body: { ...reply.body, results: [...reply.body.results, { object: "block", id: it.inside.id, type: "child_page", has_children: true, child_page: { title: "A page in a row" } }] } };
+  };
+  const { data } = (await it.compare(output)).json;
+  assert.deepEqual(data.changed.filter(({ parts }) => !parts.includes("text")).map(({ title: name, parts }) => [name, parts]).sort(), [["A page in a row", ["place"]], ["Person 5", ["archived"]]]);
+});
+
+test("the Spanish summary of what differs agrees in number", async (context) => {
+  const it = await setUp(context);
+  await writeFile(it.path, JSON.stringify({ ...it.config, settings: { ...it.config.settings, language: "es" } }, null, 2));
+  const { output } = await it.save();
+  it.inside.in_trash = true;
+  it.everyone[2].properties.Name.title = rich("Otra");
+  const one = (await it.compare(output, { json: false })).text;
+  assert.match(one, /^Diferente: 1 parte que ya no está en Notion, 0 nuevas y \d+ cambiadas?\./);
+  it.everyone[3].in_trash = true;
+  assert.match((await it.compare(output, { json: false })).text, /^Diferente: 2 partes que ya no están en Notion, /);
 });
