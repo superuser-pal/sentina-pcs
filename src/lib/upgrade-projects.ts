@@ -235,11 +235,11 @@ export function nextLines(reports: readonly ProjectReport[]): string[] {
   ];
 }
 
-export function projectsHuman(reports: readonly ProjectReport[]): string {
+export function projectsHuman(reports: readonly ProjectReport[], asked: readonly string[] = []): string {
   const count = (state: ProjectState) => reports.filter((report) => report.state === state).length;
   const lines = [projectTexts().summary(count("upgraded"), count("unchanged"), count("unfinished"), count("not_linked"))];
   for (const report of reports) if (report.state === "unfinished") lines.push(`  ${report.name}: ${report.message}`);
-  return `${[...lines, ...nextLines(reports)].join("\n")}\n`;
+  return `${[...lines, ...asked, ...nextLines(reports)].join("\n")}\n`;
 }
 
 function messageOf(error: unknown): string {

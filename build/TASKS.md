@@ -757,14 +757,16 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A second run changes no brief.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-800 · A session starts from the latest copy, and from the brain alone · `todo`
+### CC-800 · A session starts from the latest copy, and from the brain alone · `done` (#954)
 **Release:** 0.26.0
 **Changelog:** With two computers, your agent starts from your latest saved copy. In your brain's folder, Claude Code no longer keeps a memory of its own.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §6 and §7, `spec/cli/status-line.md`, `spec/cli/upgrade.md` and `spec/setup.md` §15 first. `brain status-line --session` and the scheduled run ask the backup; `--session` alone loses its "no network" rule, and the spec sets the time limit. `"autoMemoryEnabled": false` in the template's `.claude/settings.json`; an upgraded brain is asked once, and the answer isn't a new key in `brain.json`. No text of a skill changes here: CC-798 adds the one catch-up needs.
-**Live-only:** a new session in Claude Code, in a brain with the setting, writes no memory of its own.
+**Live-only:** a new session in Claude Code, in a brain with the setting, writes no memory of its own; in the ChatGPT app and in Codex, a session in a brain with a backup either takes the newer changes or opens with the sentence that it couldn't ask.
 **Acceptance:**
 - [ ] Backup ahead and nothing unsaved: the newer saves are taken. With an unsaved change, or saves on both sides, no file changes and the line says so.
 - [ ] No connection, no backup or a backup that doesn't answer: no line, and the command ends within its limit.
+- [ ] In an app that lets the program reach neither the network nor the brain's Git folder (Codex's sandbox), the session says that it couldn't ask ([#950](https://github.com/superuser-pal/sentina-pcs/issues/950)).
+- [ ] The scheduled run asks before its own commit, and a pause or a new time set on the other computer counts.
 - [ ] No case makes a merge commit, a rebase or a forced change.
 - [ ] Without `--session` the status line still uses no network.
 - [ ] A yes, a no and a second upgrade: the question comes once, and other settings in the file stay. 0.25.0 opens the brain after each.

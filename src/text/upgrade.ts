@@ -43,6 +43,10 @@ export const upgradeTexts = texts({
   run_again: (problem: string) => `${problem}; run brain upgrade again.`,
   files: (written: number, dryRun: boolean, unchanged: number) => `${written} files ${dryRun ? "would change" : "changed"}, ${unchanged} unchanged`,
   would_stop: (reason: string) => `The upgrade would stop before writing: ${reason}`,
+  claude_memory: {
+    question: "Claude Code also keeps a memory of its own in this folder, beside your brain. Should it be turned off here? What it already noted isn't deleted.",
+    answers: ["Yes, turn it off: brain upgrade --claude-memory off.", "No, leave it as it is: brain upgrade --claude-memory keep."],
+  },
   refused: {
     head: (reason: string) => `Git didn't commit the upgrade (${reason})`,
     nothing_kept: (refused: string) => `${refused}. Nothing of the upgrade was kept, and your own changes are untouched. Fix the cause, then run brain upgrade again.`,
@@ -70,6 +74,10 @@ export const upgradeTexts = texts({
   run_again: (problem) => `${problem}; ejecuta brain upgrade otra vez.`,
   files: (written, dryRun, unchanged) => `${plural(written, `archivo ${dryRun ? "cambiaría" : "cambiado"}`, `archivos ${dryRun ? "cambiarían" : "cambiados"}`)}, ${unchanged} sin cambios`,
   would_stop: (reason) => `La actualización se detendría antes de escribir: ${reason}`,
+  claude_memory: {
+    question: "Claude Code también guarda una memoria propia en esta carpeta, además de tu cerebro. ¿La desactivamos aquí? Lo que ya anotó no se borra.",
+    answers: ["Sí, desactivarla: brain upgrade --claude-memory off.", "No, dejarla como está: brain upgrade --claude-memory keep."],
+  },
   refused: {
     head: (reason) => `Git no hizo el commit de la actualización (${reason})`,
     nothing_kept: (refused) => `${refused}. No quedó nada de la actualización, y tus propios cambios están intactos. Corrige la causa y ejecuta brain upgrade otra vez.`,
