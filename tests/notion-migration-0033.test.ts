@@ -24,7 +24,6 @@ function rows(section: string): string[][] {
 }
 
 const SORT_TABS = ["Meetings", "Inbox", "Documents", "Projects", "Goals", "Tasks"];
-const SORT_VIEWS = ["8b", "8c", "8d", "8e", "8f", "8a"];
 const AREA_BUTTONS = ["New project", "New task", "New meeting", "New goal", "Quick capture"];
 const AREA_BUTTON_DATABASES = ["Projects", "Tasks", "Meetings", "Goals", "Inbox"];
 const PROJECTS_TABS = ["Active", "Deadlines", "By area", "Gone quiet", "Done"];
@@ -65,33 +64,14 @@ test("every step says who does it, how to tell it is done, and how it is read ba
   assert.doesNotMatch(migration, /erase_content/);
 });
 
-test("Sort: the design, the views guide, Prompt 7i and 0033's A1 hold the same tabs, in the author's order, with 0120's views", async () => {
-  const design = await read("docs/notion-space-design.md");
-  const sortRow = design.split("\n").find((l) => l.startsWith("| **Sort** ("))!;
-  assert.ok(sortRow, "the design's Sort row");
-  assert.ok(sortRow.includes(SORT_TABS.map((t) => `**${t}**`).join(" · ")), "the design's order");
-  assert.ok(sortRow.includes("the views 8b, 8c, 8d, 8e, 8f and 8a"));
-  const guide = await read("notion/views-guide.md");
-  const section = between(guide, "## 7a. Sort", "## 8. Archive");
-  const views = rows(between(section, "| # | Tab | View name |", "\n\n"));
-  assert.deepEqual(views.map(([id]) => id), SORT_VIEWS);
-  assert.deepEqual(views.map(([, tab]) => tab!.replace(/\s*\*\([^)]*\)\*/g, "")), SORT_TABS);
-  const prompt = await read("notion/prompts/07i-sort.md");
-  const promptTabs = [...prompt.matchAll(/^(?:\[[A-Za-z]+\] )?\d\. Tab "([^"]+)", named "([^"]+)"/gm)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(promptTabs, views.map(([, tab, name]) => [tab!.replace(/\s*\*\([^)]*\)\*/g, ""), name]), "Prompt 7i's tabs and names are the guide's");
-  assert.match(prompt, /one tabs block, with no heading above it/);
+test("0033's A1 holds Sort's tabs in the author's order, and Home has none of them", async () => {
   const a1 = between(await read(MIGRATION), "### A1 · ", "\n### A2");
   assert.ok(a1.includes(SORT_TABS.map((t) => `**${t}**`).join(", ")), "A1's order");
   assert.match(a1, /\*\*Move to\*\* → \*\*Sort\*\*/);
-  const home = between(guide, "## 1. Home", "## 2. Tasks");
+  const home = between(await read("notion/views-guide.md"), "## 1. Home", "## 2. Tasks");
   assert.doesNotMatch(between(home, "| # | Tab | View name |", "\n\n"), /with no place|\| 2 \| — \| To review/);
-  const homePrompt = await read("notion/prompts/07a-home.md");
-  assert.doesNotMatch(between(homePrompt, "```text", "\n```\n"), /Needs a place|Needs you|"To review"/);
-  assert.match(await read("notion/prompts/08-navigation.md"), /Knowledge \(Brain, 10\), Sort \(Brain, 20\), Archive \(Brain, 30\)/);
-  assert.match(guide, /Brain: Knowledge 10, Sort 20, Archive 30\./);
-  const pages = between(await read("notion/prompts/01-pages.md"), "```text", "\n```\n");
-  assert.ok(pages.indexOf('"Sort"') > pages.indexOf('"Knowledge"'));
-  assert.doesNotMatch(pages, /^"Home"$/m);
+  assert.doesNotMatch(between(await read("notion/prompts/07a-home.md"), "```text", "\n```\n"), /Needs a place|Needs you|"To review"/);
+  assert.doesNotMatch(between(await read("notion/prompts/01-pages.md"), "```text", "\n```\n"), /^"Home"$/m);
 });
 
 test("the Areas buttons: the design, the views guide, Prompt 6 and 0033's A5 name the same five, each setting Area to the page", async () => {
@@ -119,16 +99,11 @@ test("the Areas buttons: the design, the views guide, Prompt 6 and 0033's A5 nam
 test("the Spaces' tabs: no Questions or Risks in Tasks, Done and no Factories in Projects, no Inbox in Knowledge", async () => {
   const tasks = await read("notion/prompts/07g-tasks.md");
   assert.doesNotMatch(between(tasks, "```text", "\n```\n"), /Tab "Questions"|Tab "Risks"/);
-  assert.match(tasks, /add seven tabs/, "six until 0.23.0, when migration 0034 added For the brain");
   const projects = await read("notion/prompts/07c-projects.md");
-  assert.match(projects, /5\. Tab "Done": List, named "What's finished\?": filter Status is Done;/);
+  assert.match(projects, /3\. Tab "Done": List, named "What's finished\?": filter Status is Done;/);
   assert.doesNotMatch(projects, /Tab "Factories"/);
   assert.doesNotMatch(between(await read("notion/prompts/07f-knowledge.md"), "```text", "\n```\n"), /Tab "Inbox"/);
   const guide = await read("notion/views-guide.md");
-  const tasksTabs = rows(between(between(guide, "## 2. Tasks", "## 3. Meetings"), "| # | Tab |", "\n\n")).map((r) => r[1]);
-  assert.deepEqual(tasksTabs, ["Today", "Upcoming", "No date", "Waiting On", "Someday", "Done", "For the brain"]);
-  const projectTabs = rows(between(between(guide, "## 4. Projects", "## 5. Plan"), "| # | Tab |", "\n\n")).map((r) => r[1]);
-  assert.deepEqual(projectTabs, PROJECTS_TABS);
   const knowledgeTabs = rows(between(between(guide, "## 7. Knowledge", "## 7a. Sort"), "| Tab |", "\n\n")).map((r) => r[0]!.replace(/\s*\*\([^)]*\)\*/g, ""));
   assert.ok(!knowledgeTabs.includes("Inbox"));
   assert.match(await read("spec/schema.md"), /- `kind` \(0099 §4, from 0\.16\.0\): a select property with the options Task, Question and Risk/);
@@ -178,7 +153,7 @@ test("the agent notes are in the README, and 0033 points at them", async () => {
 test("the template has no Example rows; setup's search and the guard stay, for duplicates of older templates", async () => {
   const template = await read("notion/TEMPLATE.md");
   assert.match(template, /\*\*The databases on Brain Data are empty:\*\* from 0\.20\.0 it carries no Example rows/);
-  assert.match(template, /7\. \*\*No Example rows\*\* \(0\.20\.0,[^\n]*The twelve databases on Brain Data stay empty, as step 4 left them; Spaces keeps its seven rows and Skills its eleven\./);
+  assert.match(template, /7\. \*\*No Example rows\*\* \(0\.20\.0,[^\n]*The twelve databases on Brain Data stay empty, as step 4 left them; Spaces keeps its eight rows and Skills its eleven\./);
   assert.match(template, /^4\. \*\*Empty every database\.\*\* [^\n]*\*\*Never empty Spaces:\*\*/m);
   assert.doesNotMatch(template, /Leave every database empty/);
   assert.doesNotMatch(template, /These are examples\./);
@@ -243,15 +218,13 @@ test("a Home button starts the left column of every Space and Archive, above the
   assert.match(decision, /the Home button on each Space and Archive\./);
   assert.match(await read("docs/notion-space-design.md"), /Each Space: a narrow left column holding, top to bottom, a button \*\*Home\*\*, with Notion's home icon, whose one action is \*Open page\* → the top page \(Home\)[^\n]*then the menu box \(§5\.1; in a space that kept the menu from before 0\.25\.0, the synced Spaces navigation callout\);[^\n]*Archive \(on System\) has the same left column, the Home button included\./);
   const guide = await read("notion/views-guide.md");
-  assert.match(between(guide, "## How a Space is arranged", "## 1. Home"), /- \*\*Left column \(narrow\),\*\* top to bottom: a button \*\*Home\*\*, with Notion's home icon[^\n]*then the menu box \(§10\)\. Every Space has it, Sort included, and so has Archive \(§8\)\./);
-  assert.match(between(guide, "## 7a. Sort", "## 8. Archive"), /the narrow left column holds the Home button, then the menu/);
+  assert.match(between(guide, "## How a Space is arranged", "## 1. Home"), /- \*\*Left column \(narrow\),\*\* top to bottom: a button \*\*Home\*\*, with Notion's home icon[^\n]*then the menu box \(§10\)\. Every Space has it, Skills and Guide included, and so has Archive \(§8\)\./);
   assert.match(between(guide, "## 8. Archive", "## 9. "), /Its narrow left column is a Space's: the Home button, then the menu/);
   assert.match(between(guide, "## 10. Navigation", "## 11. "), /\*\*Make the menu box\*\* on each of those pages, right below the \*\*Home\*\* button \([^\n]*\*\*Open page\*\* → the top page\)/);
-  for (const path of [MIGRATION, "docs/notion-space-design.md", "notion/views-guide.md", "notion/prompts/07i-sort.md", DECISION]) assert.doesNotMatch(await read(path), /No button goes in that column|left column, with no button there|with no button there|with no button in it/, path);
+  for (const path of [MIGRATION, "docs/notion-space-design.md", "notion/views-guide.md", DECISION]) assert.doesNotMatch(await read(path), /No button goes in that column|left column, with no button there|with no button there|with no button in it/, path);
   assert.match(await read("notion/prompts/07-spaces-views.md"), /Each Space, and Archive, has a narrow left column holding a \*\*Home\*\* button \(Notion's home icon, opening the top page\) above the navigation/);
-  assert.match(await read("notion/prompts/07i-sort.md"), /Leave the left column as it is: the Home button and the navigation go there/);
   const nav = between(await read("notion/prompts/08-navigation.md"), "```text", "\n```\n");
-  assert.match(nav, /"Sort" and "Archive" included, place in a narrow left column: first a button "Home" with Notion's home icon, whose one action is Open page → the top page \("Sentina PCS", or the name it has\); then a gray callout/);
+  assert.match(nav, /"Guide" and "Archive" included, place in a narrow left column: first a button "Home" with Notion's home icon, whose one action is Open page → the top page \("Sentina PCS", or the name it has\); then a gray callout/);
   assert.match(await read("notion/TEMPLATE.md"), /each Space and Archive start their left column with a \*\*Home\*\* button \(Notion's home icon, \*Open page\* → the top page\), above the navigation/);
   const migration = await read(MIGRATION);
   const a7 = between(migration, "### A7 · ", "\n### A8");
@@ -264,24 +237,17 @@ test("a Home button starts the left column of every Space and Archive, above the
   assert.match(between(migration, "## Verify", "Part B:"), /- \[ \] \*\(you\)\* Tasks, Meetings, Projects, Plan, Knowledge, Sort \(those of your modules\) and Archive each start their left column with the Home button, above the navigation; clicking it opens Home\./);
 });
 
-test("the tabs' order of Projects, Meetings and Archive is the author's, in the decision, the design, the views guide, the prompts and 0033's optional A8", async () => {
+test("the tabs' order 0136 gave Projects, Meetings and Archive is in the decision and 0033's optional A8, and Archive's is the design's still", async () => {
   const guide = await read("notion/views-guide.md");
   const strip = (tab: string) => tab.replace(/\s*\*\([^)]*\)\*/g, "");
-  const meetings = rows(between(between(guide, "## 3. Meetings", "## 4. Projects"), "| # | Tab |", "\n\n"));
-  assert.deepEqual(meetings.map((r) => r[1]), MEETINGS_TABS);
-  assert.equal(meetings.find((r) => r[1] === "Review")![2], "Which minutes need review?");
   const projects = rows(between(between(guide, "## 4. Projects", "## 5. Plan"), "| # | Tab |", "\n\n"));
   assert.equal(projects.find((r) => r[1] === "Done")![2], "What's finished?");
   assert.equal(projects.find((r) => r[1] === "Done")![4], "Status is Done");
   const archive = rows(between(between(guide, "## 8. Archive", "## 9. "), "| Tab |", "\n\n"));
   assert.deepEqual(archive.map((r) => strip(r[0]!)), ARCHIVE_TABS);
   const tabs = (prompt: string) => [...between(prompt, "```text", "\n```\n").matchAll(/^(?:\[[A-Za-z]+\] )?\d\. Tab "([^"]+)"/gm)].map((m) => m[1]);
-  assert.deepEqual(tabs(await read("notion/prompts/07c-projects.md")), PROJECTS_TABS);
-  assert.deepEqual(tabs(await read("notion/prompts/07d-meetings.md")), MEETINGS_TABS);
   assert.deepEqual(tabs(await read("notion/prompts/07h-archive.md")), ARCHIVE_TABS);
   const design = (await read("docs/notion-space-design.md")).split("\n");
-  assert.ok(design.find((l) => l.startsWith("| **Meetings** |"))!.includes(MEETINGS_TABS.join(" · ")));
-  assert.ok(design.find((l) => l.startsWith("| **Projects** |"))!.includes("Active (board by Status) · Deadlines (timeline) · By area · Gone quiet · Done"));
   assert.ok(design.find((l) => l.startsWith("| **Archive** ("))!.includes("Projects (Done, Cancelled or Archived) · Documents · Goals (Achieved, Dropped or Archived) · Areas · People · Orgs (Archived)"));
   const a8 = between(await read(MIGRATION), "### A8 · ", "\n## Part B");
   assert.match(a8, /^### A8 · The tabs' order in Projects, Meetings and Archive \(by hand; optional\)/);

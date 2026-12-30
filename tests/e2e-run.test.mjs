@@ -596,7 +596,7 @@ test("the menu's scenario passes on the reference brain, and fails when the chec
   assert.deepEqual(await failed((data) => ({ ...data, yours: [] })), [false, true, false, false, true, false, true]);
 });
 
-test("the key context page's scenario passes on the reference brain, whose test space has no row for it, and fails on a page with a part missing or a place in Sort (CC-609)", async (t) => {
+test("the key context page's scenario passes on the reference brain, whose test space has no row for it, and fails on a page with a part missing or an Area it shouldn't have (CC-609)", async (t) => {
   const temp = mkdtempSync(join(tmpdir(), "ub-e2e-key-context-"));
   t.after(() => rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   const made = join(temp, "memory-0.12-eval");

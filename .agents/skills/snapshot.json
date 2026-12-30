@@ -141,8 +141,8 @@
         },
         {
           "path": "references/modules.md",
-          "sha256": "1ec69f078dd7b684a7fd4ebe9469a73b922ef3ecf2f442ea2f2c30080271c9f7",
-          "bytes": 8230
+          "sha256": "43294069dd05c5f81cdee14f28f1f24fea95d22f32f535ff2f7673bc65661683",
+          "bytes": 8268
         },
         {
           "path": "references/spanish-space.md",
@@ -172,8 +172,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7ba4b41657fc2e49320a48897679781ddb513e728c8ac0fe2a11bd9c437afd65",
-          "bytes": 10639
+          "sha256": "33afa5e945a0fa87369c2fdbd197987dbb6f75a2ec992f105158f95405d4695d",
+          "bytes": 10641
         },
         {
           "path": "references/es/everyday-guide.md",
@@ -182,8 +182,8 @@
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "6beaa6e4ba0fde49374c030a3e051d8e236c7ed1083c63a79c508d38607f7938",
-          "bytes": 171954
+          "sha256": "4d39ea6cc5ad6d215259ded5f6374ad71aa22fbe1a3e28809f449d660a251609",
+          "bytes": 172205
         },
         {
           "path": "references/everyday-guide.md",
@@ -192,8 +192,8 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "a60572cf2125b8012c3fe23d20b13134b4a2fbc4d2a17cdf5910b4df8b32ef09",
-          "bytes": 148518
+          "sha256": "8cd7049a8d1b8596060701d1202aaf30c505f3065ddd0a62cd5dde740f20128d",
+          "bytes": 148730
         },
         {
           "path": "references/problem-report.md",
@@ -318,8 +318,8 @@
         },
         {
           "path": "references/menu.md",
-          "sha256": "fc790d3c24673a4eed3839a2239f2c547c7a4d68b39f542129d77f83a167737a",
-          "bytes": 8266
+          "sha256": "9238bab00d87adefb5a6d8659499497c0f0f65a01b6d4a50f012c2e619be98ed",
+          "bytes": 8668
         },
         {
           "path": "references/migration-record.md",
@@ -372,8 +372,8 @@
         },
         {
           "path": "references/words-es.md",
-          "sha256": "88ede55bb457d0976ba943fc49c5488e3d6e537a69184223f8b7629a3ce5ab60",
-          "bytes": 8912
+          "sha256": "ec97b0fc058cb24c85bbefa4118a89eaa908d8947c0791c447d8d58ec5be6f79",
+          "bytes": 8927
         },
         {
           "path": "references/writing.md",

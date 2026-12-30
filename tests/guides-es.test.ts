@@ -275,8 +275,12 @@ test("each tab and name in the guide's table of the Spaces is the manifest's for
     const name = bold(en[at]!)[0]!;
     const [there, here] = [cells(en[at]!), cells(es[at]!)];
     if (name !== "Home") {
-      const page = pages.find((each) => each.labels.en === name && each.views?.some(({ block }) => block !== undefined));
+      const page = pages.find((each) => each.labels.en === name && each.kind === "space");
       assert.ok(page, name);
+      if (page.views!.every(({ block }) => block === undefined)) {
+        assert.deepEqual([there.split(":")[0], here.split(":")[0]], ["None", "Ninguna"], name);
+        continue;
+      }
       const spanish = tabs(here);
       assert.equal(spanish.length, tabs(there).length, name);
       tabs(there).forEach((tab, i) => {
@@ -294,7 +298,7 @@ test("each tab and name in the guide's table of the Spaces is the manifest's for
     }));
   }
   assert.deepEqual(problems, []);
-  assert.ok(checked > 45, `${checked} names`);
+  assert.ok(checked > 35, `${checked} names`);
 });
 
 test("both guides say how to change the language, that a space keeps its own, how to go back, and that a tick is trusted, not proven", async () => {
@@ -338,4 +342,18 @@ test("brain-howto reads the Spanish guides when settings.language is es, and lin
   const skill = await read("brain/brain-howto/SKILL.md");
   for (const file of FILES) for (const path of [`references/${file}`, `references/es/${file}`]) assert.ok(skill.includes(`](${path})`), path);
   assert.match(skill, /when `settings\.language` is `es`[^\n]*references\/es\/everyday-guide\.md[^\n]*references\/es\/guide\.md/);
+});
+
+test("each tab a guide sends the reader to, as Space → tab, is one the product ships", async () => {
+  const { en, es } = await lines("guide.md");
+  const pages = (JSON.parse(await read("notion/manifest.json")) as { pages: Array<{ kind: string; labels: words.Word; views: Array<{ block?: words.Word; retired?: string }> }> }).pages.filter(({ kind }) => kind === "space");
+  for (const [language, text] of [["en", en], ["es", es]] as const) {
+    let checked = 0;
+    for (const page of pages) for (const line of text) for (const [, after] of line.matchAll(new RegExp(`(?<![\\p{L}])${page.labels[language]} → ([^\\n]+)`, "gu"))) {
+      const tabs = page.views.filter(({ block, retired }) => block !== undefined && retired === undefined).map(({ block }) => block![language]);
+      assert.ok(tabs.some((tab) => after!.startsWith(tab)), `${page.labels[language]} → ${after!.slice(0, 30)}`);
+      checked += 1;
+    }
+    assert.ok(checked >= 5, `${language}: ${checked}`);
+  }
 });
