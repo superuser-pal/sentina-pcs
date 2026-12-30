@@ -459,8 +459,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "eb6b0bfd3a3ce8d7f70f018d22a2cac4e93620c74a7c622e2a0a194c012a4f0f",
-          "bytes": 12824
+          "sha256": "c8561c8664cfc6447bc11e56ad00111f32ea6f06acfe59b31113ab361b40e51c",
+          "bytes": 12865
         },
         {
           "path": "references/answer.md",
@@ -474,8 +474,8 @@
         },
         {
           "path": "references/es.md",
-          "sha256": "a285bf7c371f2ca239b99e4d9c2b21c5d1e06807addb34867611de4c632782dc",
-          "bytes": 37625
+          "sha256": "10a81f4301b07baa4355b9844e071cd42a3260ca3390a103ee75daa6e328ff4e",
+          "bytes": 37783
         },
         {
           "path": "references/map.md",
@@ -499,8 +499,8 @@
         },
         {
           "path": "references/permission.md",
-          "sha256": "318ab69a28cc06dbdb871a7adfbe618dfd3f84413e9214db338d088dd3b60fe7",
-          "bytes": 2976
+          "sha256": "d5c28a1da8d70ecb05263a4da47ced434f5f1faa606fb26751fd2d79b84af705",
+          "bytes": 2996
         },
         {
           "path": "references/prerequisites.md",

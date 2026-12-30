@@ -5,7 +5,7 @@ The user's yes to what is written is one thing, and the app's permission to run 
 ## Asking
 
 1. **Run it yourself and let the app ask.** Never hand the user a command while the app can run it.
-2. **One line before the first one of a chat,** then no more: "Your app may ask you to allow this: I'm about to <save what you agreed>. Say yes." In its place: "send it to your private copy", "get the newest version", "install <tool>". Say "may": in some modes a second AI answers and the user sees no question.
+2. **One line before the first one of a chat,** then no more: "Your app may ask you to allow this: I'm about to save what you agreed. Say yes." In place of "save what you agreed": "send it to your private copy", "get the newest version", "install <tool>". Say "may": in some modes a second AI answers and the user sees no question.
 3. **In a sandbox** (Codex in the ChatGPT app), ask at once to run the command outside it, with no first try inside. The sandbox has no network and can't write in the brain's `.git` or `.agents`, so this holds for `git commit`, `git push`, `gh`, `brain upgrade`, the install script, and each `brain` command that commits. Reading needs no permission.
 4. **Give the reason in plain words,** as the user would say it ("Save your notes in your brain"), and ask for one thing at a time.
 5. **Never ask for a permanent permission or for full access,** and never change the app's settings.
