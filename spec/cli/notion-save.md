@@ -9,7 +9,7 @@ brain notion compare --input <saved file> [--json]
 
 **Decisions:** [0190](../../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4 and §5 (a backup of the space before 0.26.0 touches it, and a deleted field that comes back only by hand); [0169](../../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md) (the program reads with your token); [0134](../../decisions/0134-the-databases-you-keep-known-placed-under-an-area-and-read-when-the-brain-can-reach-them.md) (your own databases are never copied into the brain: this file is outside it).
 
-`save` reads your Notion space whole and writes it in one JSON file on this computer. `compare` reads the space again and says what differs from that file. **Both only read Notion.** Neither writes in the brain, and neither restores anything (§5.61.5). The file holds everything you have in Notion, readable by anyone who opens it.
+`save` reads your Notion space whole and writes it in one JSON file on this computer. `compare` reads the space again and says what differs from that file. **Both only read Notion.** Neither writes in the brain, and neither restores anything (§5.61.5). The file holds the texts and fields of your whole space, readable by anyone who opens it.
 
 **Before Notion is called:**
 1. `--output` is refused with `OUTSIDE_ROOT` when its folder, links followed, is a folder with a `brain.json` or is under one: this brain or any other. So the file never reaches a brain's backup.
