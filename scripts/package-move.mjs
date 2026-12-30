@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 
 import { buildExtension } from "./build-extension.mjs";
 import { buildOldPackage } from "./old-package/build.mjs";
-import { LAST_OLD_VERSION, LAST_VERSION, NAMES, OLD_PACKAGE, packageOf } from "./product-name.mjs";
+import { LAST_OLD_VERSION, LAST_VERSION, NAMES, OLD_PACKAGE } from "./product-name.mjs";
 
 const NEW = NAMES.package;
 const windows = process.platform === "win32";
@@ -74,22 +74,23 @@ async function packed(on, folder, out) {
   return join(out, JSON.parse(stdout.slice(stdout.indexOf("[")))[0].filename);
 }
 
-async function asReleased(installed, folder) {
+const candidate = `${LAST_VERSION}-rc.1`;
+export const MOVES = [{ version: candidate, takesOldSkills: true }, { version: LAST_VERSION, takesOldSkills: false }];
+
+async function asReleased(installed, folder, version) {
   cpSync(installed, folder, { recursive: true });
   const { computeIntegrity } = await import(pathToFileURL(join(installed, "dist", "lib", "skills-snapshot.js")).href);
   const change = (path, edit) => writeFileSync(join(folder, path), `${JSON.stringify(edit(JSON.parse(readFileSync(join(folder, path), "utf8"))), null, 2)}\n`);
-  let version;
-  change("package.json", ({ scripts, ...manifest }) => { version = packageOf(manifest.version) === NEW ? manifest.version : LAST_VERSION; return { ...manifest, version }; });
+  change("package.json", ({ scripts, ...manifest }) => ({ ...manifest, version }));
   const [major, minor] = version.split(".").map(Number);
   change(".agents/skills/snapshot.json", (manifest) => ({ ...manifest, version: MADE_UP_SKILLS, cli: `>=${major}.${minor}.0-0 <${major}.${minor + 1}.0`, integrity: computeIntegrity(manifest.skills) }));
-  return version;
 }
 
 const slug = (text) => text.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-_.]/g, "").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
 const extensionId = ({ author, name }) => `local.mcpb.${slug(typeof author === "string" ? author : author.name)}.${slug(name)}`;
 const MOVE_LINES = [`npm uninstall -g ${OLD_PACKAGE}`, `npm install -g ${NEW}`, "brain upgrade --brain ."].join("\n");
 
-export async function checkMove(installed, folder) {
+export async function checkMove(installed, folder, { version, takesOldSkills }) {
   mkdirSync(folder, { recursive: true });
   folder = realpathSync(folder);
   const files = join(folder, "files");
@@ -99,7 +100,7 @@ export async function checkMove(installed, folder) {
   const read = (path) => readFileSync(path, "utf8");
 
   const released = join(folder, "released");
-  const version = await asReleased(installed, released);
+  await asReleased(installed, released, version);
   const next = await packed(mine, released, files);
   const last = await packed(mine, buildOldPackage(join(folder, "last")), files);
   await npmOk(mine, "pack", `${OLD_PACKAGE}@${LAST_OLD_VERSION}`, "--pack-destination", files);
@@ -166,9 +167,12 @@ export async function checkMove(installed, folder) {
   await npmOk(mine, "install", "-g", next);
   assert.equal(await mine.version(), version);
   const unopened = await mine.json("index", "--brain", brain);
-  assert.equal(unopened.error?.code, "SKILLS_INCOMPATIBLE", JSON.stringify(unopened));
   const wayBack = [`npm uninstall -g ${NEW}`, `npm install -g ${OLD_PACKAGE}@${LAST_OLD_VERSION}`].join("\n");
-  assert.ok(unopened.error.message.endsWith(`run these lines, one at a time:\n${wayBack}`), unopened.error.message);
+  if (takesOldSkills) assert.equal(unopened.ok, true, JSON.stringify(unopened));
+  else {
+    assert.equal(unopened.error?.code, "SKILLS_INCOMPATIBLE", JSON.stringify(unopened));
+    assert.ok(unopened.error.message.endsWith(`run these lines, one at a time:\n${wayBack}`), unopened.error.message);
+  }
   assert.deepEqual([entry(), await tokensOf(NEW)], [before.entry, before.tokens]);
   if (schedule !== null) assert.notEqual((await runEntry()).code, 127, "the schedule's entry starts the new program");
   const { SECRET_SCAN_HOOK } = await import(pathToFileURL(join(mine.modules, NEW, "dist", "lib", "secret-scan.js")).href);

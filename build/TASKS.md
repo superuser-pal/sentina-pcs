@@ -196,6 +196,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 | CC-757 | Skills name a rule, never its number | `brain/brain-ingest/`, `brain/brain-query/`, `brain/brain-research/`, a test | after CC-753; beside CC-755 and CC-758 |
 | CC-758 | "Stays on this computer" names the backup | `spec/eligibility.md` §18, `spec/cli/sync-shows.md`, `src/lib/shows.ts`, `brain/brain-apply/references/local-note.md`, the guides, `docs/setup.md`'s copy of their section, a scenario | after CC-753; beside CC-755 and CC-757, and after CC-755 in the guides |
 | CC-759 | A brain already in use isn't sent through setup again | `spec/setup.md` §5, `spec/cli/status.md`, `src/lib/setup.ts`, `eval/e2e/run.mjs`, tests | after CC-737; the top of the stack |
+| CC-760 | The package check knows a candidate from a full version | `scripts/package-move.mjs`, `scripts/test-package.mjs`, `eval/e2e/run.mjs`, tests; no file of the package | before 0.25.0's second candidate |
 | CC-737 | The setup page in Spanish | the Spanish `docs/setup.md`, `package.json`'s `files`, the links to it in the Spanish guides and `notion/es/template.md` | after CC-615, the last text |
 | CC-680 | The moved sections leave the rules block, or the trial ends | `templates/brain/`, `scripts/word-budget.mjs` | dropped on 2026-12-28: the block stays whole |
 | CC-411 | The release-management and language discussion (0116 §8) | this plan, decision 0188 §15 | answered; closed by CC-730's PR |
@@ -217,7 +218,7 @@ A release for a person who pays for Claude or ChatGPT and has never opened a ter
 
 ### CC-604 · Plan 0.25.0, from GitHub to your first answer, and the beta on it · `done` (#741)
 **Release:** 0.25.0
-**Changelog:** development only: the version that takes a new person from GitHub to their first answer is planned, and the beta opens on it.
+**Changelog:** development only: the version that takes a new person from GitHub to their first answer is planned. The beta opens after 0.25.1.
 **Output:** planning only, from the author's grilling session of 2026-12-16 on the onboarding review and on the four moments before it: decision 0163, this section, the rows U-56 to U-58, the beta's rows moved to 0.25.0, and the release tables. No code, spec or skill changes.
 **Acceptance:**
 - Each of 0163's §2 to §13 is built by at least one row here.
@@ -852,6 +853,16 @@ What changes in `docs/releasing.md` is items 6 to 8 of CC-730's list, which CC-6
 - [ ] A log that can't be read, or databases that aren't connected, never make a brain finished this way.
 - [ ] The first reply says what waits in such a brain.
 - [ ] The live test's sessions start in a brain whose setup is finished; the where sessions and `r-write-path` start as before.
+
+### CC-760 · The package check knows a candidate from a full version · `done` (#940)
+**Release:** 0.25.0
+**Changelog:** development only: the check of the move from the old package runs for a candidate and for the full version, before either is published.
+**Output:** 0.25.0-rc.1's own CI failed in its three package jobs. `scripts/package-move.mjs` expected the new program to refuse a brain with 0.24.0's skills, and a candidate of 0.25.0 opens it, because it counts as lower than 0.25.0. The program is right and the check was wrong. The move now runs twice in `npm run test:package`, to 0.25.0-rc.1 and to 0.25.0, each with its own expectation, whatever version the checkout has ([spec/product-name.md](../spec/product-name.md) §6.4). Also here: CC-604's changelog line says when the beta opens, and `r-write-path` and the eight `r-where-…` scenarios start with setup finished, as the live test's sessions do (item 137 of #901). No file that the npm package ships changes, so what was tested on 0.25.0-rc.1 still counts.
+**Acceptance:**
+- [ ] `npm run test:package` tries the move to a candidate and to the full version, and passes with the checkout at either one.
+- [ ] A candidate that refuses 0.24.0's skills fails the check, and so does a full version that opens them.
+- [ ] The nine rules scenarios start with setup finished; the baseline says that its first two runs didn't.
+- [ ] The package made from this branch has the same files as the one made from 0.25.0-rc.1, but for `source.commit`.
 
 ## 0.25.1 — The start tried in new accounts, and then the beta (0163 §13, 0188 §11)
 

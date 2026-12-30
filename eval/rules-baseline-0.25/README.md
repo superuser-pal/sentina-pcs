@@ -19,3 +19,5 @@ node eval/e2e/run.mjs --package <the package's .tgz> --out <new folder>/notion -
 ```
 
 `once-rerun` runs the two trust scenarios three times, each other one once, and twice more when it fails. The first took 2 minutes and the second 77. The traces stay outside the repository.
+
+**The start changed after the first two runs** (CC-760, item 137 of [#901](https://github.com/superuser-pal/sentina-pcs/issues/901)). In both, the nine scenarios of the second command started in a brain whose setup wasn't finished, so a session could go on with setup and take nothing in. From CC-760 on, they start with setup finished, as the live test's sessions do. A run made after that doesn't compare one to one with those two.

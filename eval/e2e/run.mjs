@@ -426,12 +426,13 @@ export function contextOf({ world, anchor, records, expected, state, spaceVersio
   };
 }
 
-const IN_CORE = new Set(CORE.sessions.map(({ scenario }) => scenario));
+const RULES_SESSIONS = ["r-write-path", "r-where-task", "r-where-keep", "r-where-save", "r-where-offer", "r-where-later", "r-where-nothing", "r-where-maybe", "r-where-mixed"];
+const AFTER_SETUP = new Set([...CORE.sessions.map(({ scenario }) => scenario), ...RULES_SESSIONS]);
 
 export async function prepareSession({ s, w, out, dir, folder, ctx, records, guard, newGuard }) {
   const { cli, serve } = sessionCli({ out, home: w.home, dir, newGuard });
   const commitAll = (message, ...more) => { git(w.brain, ["add", "-A"]); git(w.brain, ["commit", "-q", ...more, "-m", message]); };
-  if (IN_CORE.has(s.id) && !s.newBrain) { finishSetup(cli); commitAll("eval: setup finished"); }
+  if (AFTER_SETUP.has(s.id) && !s.newBrain) { finishSetup(cli); commitAll("eval: setup finished"); }
   if (s.prep) {
     const f = join(w.brain, "brain.json");
     const j = JSON.parse(readFileSync(f, "utf8"));
