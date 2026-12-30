@@ -22,7 +22,7 @@ The cases of step 10 beyond a plain `create` or `update`: what to do with each i
    - `written`: done. `failed`: it recorded why; write nothing more on that page.
    - `asks`: the brain's lines are done and the user changed the brief. **In a session, ask once,** at the end, showing the lines: `You changed the brief of <title>: you wrote "…", took out "…". 1. Keep yours (recommended). 2. Put the brain's text back. 3. Take it into the brain, and keep yours.` Then `--answer yours`, or `--answer brain`. For 3, take their text in as a note first (brain-ingest), then `yours`. **Unattended,** ask nothing and answer nothing: count it under Needs you.
 2. **When it doesn't move on:** an edit Notion refused, or the same edits given twice: `brain sync brief <id> --failed WRITE_REFUSED --code <Notion's code>`. The same block asked for twice after you read it: leave the page and name it.
-3. **"Put my brief back"** (undo what the brain wrote there): `brain sync brief <id> --back`, then as above until `put_back`.
+3. **"Put my brief back"**, «devuelve mi resumen» (undo what the brain wrote there): `brain sync brief <id> --back`, then as above until `put_back`.
 
 ## Writing a block
 
