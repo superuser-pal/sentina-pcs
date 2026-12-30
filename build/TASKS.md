@@ -572,10 +572,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Adding the private copy later backs up all the history.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-785 · Measured before anything changes · `todo`
+### CC-785 · Measured before anything changes · `in progress`
 **Release:** 0.26.0
 **Changelog:** development only: which skill each phrase starts, and how today's rules do, are measured before either changes.
-**Output:** on 0.25.0: a list of phrases in both languages, with the skill each should start, run in Claude Code and Codex; and the rules' scenarios of `eval/rules-baseline-0.25/`, once their missing setup line is fixed (#901, item 137). What items 132 and 133 saw in `r-write-path` and `r-where-mixed` is counted in it; CC-787 decides on both. The numbers are kept as they are.
+**Output:** on 0.25.0: a list of phrases in both languages, with the skill each should start, run in Claude Code and Codex; and the rules' scenarios of `eval/rules-baseline-0.25/`, which start with setup finished since CC-760 (#901, item 137, was already fixed there). What items 132 and 133 saw in `r-write-path` and `r-where-mixed` is counted in it; CC-787 decides on both. The numbers are kept as they are.
+**Order:** the rules' scenarios run on 0.25.0 before the test space takes migration 0036 (CC-773): after it the runner refuses 0.25.0.
 **Acceptance:**
 - [ ] Every skill has at least three phrases in each language, and the 19 skills are covered.
 - [ ] Each result names its agent, model and package.
