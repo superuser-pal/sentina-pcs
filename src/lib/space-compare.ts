@@ -13,7 +13,7 @@ interface Node { id: string; kind: Kind; inside: string | null; title: string }
 
 export interface Named { kind: Kind; id: string; title: string }
 export interface FieldChange { name: string; change: "missing" | "added" | "type" | "changed" }
-export interface Change extends Named { now: string; fields: FieldChange[]; parts: Array<"title" | "description" | "text" | "icon" | "cover" | "place" | "archived"> }
+export interface Change extends Named { now: string; fields: FieldChange[]; parts: Array<"title" | "description" | "text" | "icon" | "cover" | "place" | "archived" | "default_template"> }
 export interface NotCompared extends Named { why: "unread_in_file" | "unread_now" }
 export interface Comparison {
   same: boolean;
@@ -46,7 +46,7 @@ const isStatus = (value: unknown): boolean => value === null || typeof value ===
 const ENTRIES: Readonly<Record<string, Shape>> = {
   roots: { id: isId, kind: oneOf("page", "database"), above: isText },
   databases: { id: isId, inside: isPlace, title: isText, object: isRecord, sources: (value) => Array.isArray(value) && value.every(isId), views_of: (value) => everyOne(value, { source: isId, title: isText, database: isId }) },
-  sources: { id: isId, inside: isPlace, title: isText, object: isRecord },
+  sources: { id: isId, inside: isPlace, title: isText, object: isRecord, default_template: isPlace },
   pages: { id: isId, inside: isPlace, kind: oneOf("page", "row", "template"), title: isText, object: (value) => isRecord(value) && isRecord(value.properties), text: (value) => value === null || isText(value), blocks: (value) => everyOne(value, {}) },
   unread: { what: (value) => isText(value) && Object.hasOwn(spaceFileTexts().what, value), why: (value) => isText(value) && Object.hasOwn(spaceFileTexts().why, value), id: isText, title: isText, inside: (value) => value === null || isText(value), field: (value) => value === undefined || isText(value), status: isStatus },
   not_given: { page: isId, title: isText, type: isText },
@@ -103,6 +103,10 @@ class Reading {
 
   constructor(paired?: ReadonlyMap<string, string>) {
     this.idOf = (id) => paired?.get(plainId(id)) ?? plainId(id);
+  }
+
+  same(id: string): string {
+    return this.idOf(id);
   }
 
   address(value: string): string {
@@ -234,6 +238,7 @@ export function compareSpaces(file: SpaceContents, now: SpaceContents): Comparis
     else result.added.push(named(node));
   }
 
+  const templateOf = (id: string | null, side: Reading): string | null => id === null ? null : side.same(id);
   const sharedColumns = new Map<string, ReadonlySet<string>>();
   const report = (node: Node, current: string, fields: FieldChange[], parts: Change["parts"]): void => {
     const next = after.get(current)!;
@@ -261,7 +266,7 @@ export function compareSpaces(file: SpaceContents, now: SpaceContents): Comparis
     const nextSource = nowSources.get(current)!;
     const [columns, next] = [properties(source.object), properties(nextSource.object)];
     sharedColumns.set(source.id, new Set(Object.keys(columns).filter((name) => Object.hasOwn(next, name))));
-    report(before.get(source.id)!, current, fieldChanges(columns, next, (property, side) => (side === "before" ? was : is).column(property)), outside(source.object, nextSource.object));
+    report(before.get(source.id)!, current, fieldChanges(columns, next, (property, side) => (side === "before" ? was : is).column(property)), [...outside(source.object, nextSource.object), ...(templateOf(source.default_template, was) === templateOf(nextSource.default_template, is) ? [] : ["default_template" as const])]);
   }
   const shortTexts = { file: new Set(file.text_gaps.map(({ page }) => page)), now: new Set(now.text_gaps.map(({ page }) => page)) };
   const nowPages = new Map(now.pages.map((page) => [page.id, page]));

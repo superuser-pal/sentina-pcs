@@ -394,7 +394,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-770 · A saved file of your Notion · `done` (#948)
 **Release:** 0.26.0
 **Changelog:** Your agent can save a file with every row, every field and the text of every page in your Notion. Attached files aren't in it, only their names.
-**Live-only:** `node eval/notion-save/prove.mjs` on the test space, with its token: a page, a database and a deleted field come back and match the file (the author, one step by hand); then `r-notion-save`: the whole test space in one file, with nothing unread.
+**Live-only:** `node eval/notion-save/prove.mjs` on the test space, with its token: a page, a database and a deleted field come back and match the file (the author, one step by hand): passed on 2026-12-30, 8 of 8 (#948); then `r-notion-save`: the whole test space in one file, with nothing unread.
 **Output:** a read-only command, its spec first. The file stays on the computer, outside the brain and its backup. It names what it couldn't read. A second command compares a space with the file. It only reads Notion: a restore is done by hand or by the agent, from the file.
 **Acceptance:**
 - [ ] On the test space, one database, one page and one deleted field are restored and match the file. The field is restored by hand, in Notion's settings: the program can only make a new, empty one.

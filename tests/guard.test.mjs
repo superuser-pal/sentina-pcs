@@ -8,7 +8,7 @@ import { createGuard, loadSpace, Refused, repeatable, RETRIES, TIMEOUT_MS } from
 
 const id = (n) => n.toString(16).padStart(32, "0");
 const ROOT = id(1), DATA = id(2), DB = id(3), SOURCE = id(4), ROW = id(5), CALLOUT = id(6);
-const OTHER = id(20), OTHER_DB = id(21), OTHER_SOURCE = id(22), OTHER_ROW = id(23), MOVED = id(24);
+const OTHER = id(20), OTHER_DB = id(21), OTHER_SOURCE = id(22), OTHER_ROW = id(23), MOVED = id(24), VIEW = id(7), OTHER_VIEW = id(25);
 
 function world(options = {}) {
   const objects = {
@@ -22,6 +22,8 @@ function world(options = {}) {
     [OTHER_DB]: { kind: "databases", parent: { type: "page_id", page_id: OTHER }, data_sources: [{ id: OTHER_SOURCE }] },
     [OTHER_SOURCE]: { kind: "data_sources", parent: { type: "database_id", database_id: OTHER_DB } },
     [OTHER_ROW]: { kind: "pages", parent: { type: "data_source_id", data_source_id: OTHER_SOURCE } },
+    [VIEW]: { kind: "views", parent: { type: "database_id", database_id: DB } },
+    [OTHER_VIEW]: { kind: "views", parent: { type: "database_id", database_id: OTHER_DB } },
     [MOVED]: { kind: "pages", parent: { type: "data_source_id", data_source_id: OTHER_SOURCE } },
   };
   const sent = [];
@@ -30,6 +32,7 @@ function world(options = {}) {
     const path = url.replace("https://notion.test/v1", "").split("?")[0];
     sent.push(`${method} ${path.replace(/-/g, "")}`);
     const [, kind, key, tail] = path.split("/");
+    if (kind === "views" && !key) return reply(200, { object: "list", results: Object.entries(objects).filter(([, v]) => v.kind === "views").map(([k]) => ({ object: "view", id: k })) });
     if (kind === "search") return reply(200, { object: "list", results: Object.keys(objects).map((k) => ({ id: k, parent: objects[k].parent })) });
     if (method === "POST" && kind === "pages" && !key) { const made = id(100 + sent.length); objects[made] = { kind: "pages", parent: JSON.parse(body).parent }; return reply(200, { object: "page", id: made, parent: objects[made].parent }); }
     const o = objects[String(key).replace(/-/g, "")];
@@ -80,6 +83,17 @@ test("a search is refused, and so is a path the guard does not know", async () =
   await refused(w.guard.call("GET", "/users"));
   await refused(w.guard.call("POST", "/comments", { parent: { page_id: ROW } }));
   assert.deepEqual(w.sent, []);
+});
+
+test("the views of a database inside the space are read, and no view outside it, nor a write to one", async () => {
+  const w = world();
+  assert.equal((await w.guard.call("GET", `/views/${VIEW}`)).id, VIEW);
+  await refused(w.guard.call("GET", `/views/${OTHER_VIEW}`));
+  await w.guard.call("GET", `/views?data_source_id=${SOURCE}&page_size=100`);
+  await refused(w.guard.call("GET", `/views/${OTHER_VIEW}`));
+  for (const path of [`/views?database_id=${OTHER_DB}`, `/views?data_source_id=${OTHER_SOURCE}`, `/views?database_id=${DB}&data_source_id=${OTHER_SOURCE}`, `/views?data_source_id=${SOURCE}&data_source_id=${OTHER_SOURCE}`, "/views", "/views?page_size=100"]) await refused(w.guard.call("GET", path));
+  for (const [method, path] of [["PATCH", `/views/${VIEW}`], ["DELETE", `/views/${VIEW}`], ["POST", `/views?database_id=${DB}`]]) await refused(w.guard.call(method, path, {}));
+  assert.deepEqual(w.writes(), []);
 });
 
 test("a page moved out of the space is refused", async () => {

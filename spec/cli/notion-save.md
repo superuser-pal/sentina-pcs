@@ -25,7 +25,7 @@ brain notion compare --input <saved file> [--json]
 | Part | How | Whole when |
 |---|---|---|
 | a database | `GET /databases/<id>`, then **every** data source it lists, not only the first | each one opened |
-| a data source | its fields, with their options and settings; its page templates; its rows | the last page of each list, and it isn't in the trash |
+| a data source | its fields, with their options and settings; its page templates and which is the default; its rows | the last page of each list, and it isn't in the trash |
 | its rows | the query of §5.14.15 with no filter and every field, past Notion's 10,000 by creation time; then the same query with `archive_status` `archived`, since the plain one leaves archived rows out without a word | as there. A row in both answers means that Notion ignored the selector: archived rows are then unread |
 | a field's value | from the row. A relation that says `has_more`, and people, a title or a text at Notion's limit of 25 people or mentions, are read again from the page's property endpoint, to the end | the endpoint's last page, and no fewer values than the row gave. A field its data source has and a row or template doesn't give is named, once for each data source |
 | a page's text | its **blocks**, level by level to the last, a meeting's notes and transcript and what is inside an `unsupported` block included; and its Markdown (v1, `include_transcript`) | every list of blocks reached its last page |
@@ -34,7 +34,15 @@ brain notion compare --input <saved file> [--json]
 
 **A page with no Markdown can still be complete.** The blocks hold each text with its format and links, each block's type and settings, the order and the nesting, a meeting's transcript included, so the page can be made again from them alone. What they can't hold, the Markdown doesn't give either: it is in `not_given`. So a page whose Markdown didn't come, or came cut (`truncated`), is named in `text_gaps`, counted in the reply, and doesn't make the file incomplete. Its blocks that couldn't be read do. No Markdown is asked for a page with nothing but pages and databases on it: its `text` is `""`.
 
-**A linked view** is a database whose data source has another home (`parent.database_id`). It is kept as `views_of`, and its rows are read once, in their home. One whose home isn't in the space is named in `outside`: it isn't saved, and that isn't a gap. So are a database that a relation points to (its rows' ids are in the file, not the rows) and one you keep in the brain's registry (`brain.json` `databases`), when they aren't in the file.
+**A linked view** shows another database's rows and has none of its own. Notion answers for it as for a database, with `data_sources` `[]` (all 450 of the test space's, 2026-12-30), and its documentation doesn't say what `[]` means. So an empty list is never taken for a view on its looks:
+1. its views are listed (`GET /views?database_id=<id>`), and each says whose data source it shows: found in the lists of the saved data sources' views (`GET /views?data_source_id=<id>`), else asked (`GET /views/<id>`);
+2. that data source has another home (`parent.database_id`): it is a linked view, kept as `views_of` and counted in `linked_views`. Its rows are read once, in their home. It is no gap;
+3. its home is this very database: it is a database like any other, and its rows are read;
+4. Notion doesn't say, the view can't be opened, or it has nothing but dashboards: `unread`, `no_source`, and the file isn't complete.
+
+This takes one more call for each linked view, and one for each data source. A database that does list a data source with another home is a linked view too. One whose home isn't in the space is named in `outside`: it isn't saved, and that isn't a gap. So are a database that a relation points to (its rows' ids are in the file, not the rows) and one you keep in the brain's registry (`brain.json` `databases`), when they aren't in the file.
+
+**A copy of a synced block** has the original's blocks, read as its own. Notion can answer `404` for the copy's blocks though the original can be read (6 copies of the test space's menu, 2026-12-30): they are then read from the original. When that can't be opened either, there is text on the page that the file doesn't have. It is `unread`, `original_not_shared`, with the page's title, and the file isn't complete until you share the original's page with the token or unsync the block.
 
 **The end of a list** is `has_more: false` and nothing else. A list that promises more and gives no cursor, has no `has_more`, says `request_status` `incomplete`, or holds an entry that is no object was not read whole.
 
@@ -64,7 +72,8 @@ The file gets its name only once it is whole on the disk, so a computer that sto
 | `refused` | another `4xx` |
 | `notion_error` | a `5xx` after the retries, or a reply that isn't whole: no list, no next page where one was promised, fewer values than before |
 | `in_trash` | the page, database or data source is in the trash |
-| `no_source` | a database that lists no data source |
+| `no_source` | a database that lists no data source, and Notion doesn't say whose rows it shows |
+| `original_not_shared` | a copy of a synced block whose original the token can't open, above |
 | `too_many` | past what Notion gives, and the read can't go on |
 | `selector_ignored` | archived rows, above |
 | `not_in_place` | a database the brain knows, under a top page that was read whole, that was on none of its pages. It is read on its own, but something around it may be missing |
@@ -83,12 +92,12 @@ One line of JSON, readable only by your user on macOS (`0600`):
 | `text_gaps[]` | `{ page, title, why, status }`: `why` as in `unread`, or `no_answer`, or `truncated` |
 | `roots[]` | `{ id, kind, above }`: where the read started, and what is above it (`workspace`, `not_shared`, `not_asked`, `not_in_place`) |
 | `databases[]` | `{ id, inside, title, object, sources, views_of }` |
-| `sources[]` | `{ id, inside, title, object }`: `object.properties` is every field with its settings |
+| `sources[]` | `{ id, inside, title, object, default_template }`: `default_template` is the id of its default page template, or `null`; `object.properties` is every field with its settings |
 | `pages[]` | `{ id, inside, kind, title, object, text, blocks }`: `kind` is `page`, `row` or `template`; `object` is Notion's page, its fields whole; `text` its Markdown, or `null`; `blocks` every block under it, nested ones after what holds them |
 
 `inside` is the id of what holds it: a page for a page or a database, a database for a data source, a data source for a row or a template; `null` for a root. Ids are 32 digits, no dashes. Nothing of the brain, and no token, is in it. The read and these lists are `src/lib/space-read.ts`; CC-771 pairs a space with its copy from them.
 
-`save`'s `data`: `{ output, scope, complete, counts, unread, text_gaps, outside, left_out, notion }`, `counts` `{ databases, data_sources, rows, pages, templates, files, not_given, text_gaps }`, a linked view not counted as a database.
+`save`'s `data`: `{ output, scope, complete, counts, unread, text_gaps, outside, left_out, notion }`, `counts` `{ databases, data_sources, linked_views, rows, pages, templates, files, not_given, text_gaps }`, a linked view not counted as a database.
 
 **It is not a full backup, and every reply says so,** complete or not. `left_out` is always `["attached_files", "trash", "comments", "page_history", "views", "page_layouts", "automations", "agents", "access", "not_shared", "relations_to_databases_not_shared", "outside_the_space"]`. `outside[]` is `{ source, title, database }`; `source` or `database` is `null` when it isn't known. The text ends by asking for an export by hand, with its files, from Notion's settings, before anything is deleted. An agent passes that on with the result.
 
@@ -101,7 +110,7 @@ It reads from the file's `roots`, as `save` does, and pairs the two:
 | In the reply | Means |
 |---|---|
 | `missing`, `added` | in the file and not in Notion now; in Notion now and not in the file |
-| `changed[]` | `fields`: `{ name, change }`, `missing`, `added`, `type` or `changed`, for a data source its fields and for a page its values; `parts`: `title`, `description`, `text`, `icon`, `cover`, `place`, `archived` |
+| `changed[]` | `fields`: `{ name, change }`, `missing`, `added`, `type` or `changed`, for a data source its fields and for a page its values; `parts`: `title`, `description`, `text`, `icon`, `cover`, `place`, `archived`, and for a data source `default_template` |
 | `not_compared` | one of the two reads doesn't have it, or a part above it, so it is called neither missing nor new |
 | `complete`, `unread` | of each read, `file` and `now` |
 | `same` | `true` only when both reads are complete and every list above is empty |
@@ -120,10 +129,11 @@ By hand, or by the agent through its own connection, after your yes. Then `notio
 |---|---|
 | a page, a row or a database | first, Notion's trash: it comes back with its id and links. Gone from there: made again from the file, a page from `text`, or from `blocks` where `text` is `null`, cut or leaves something out, a row from `object.properties`, a database from its `sources`. It has a new id, so a relation to it is set again |
 | **a field** | **by hand only, in Notion's settings for that database,** where deleted fields are listed: it comes back with its values (tried on 2026-12-30). Made again by a program it is new and empty: its values are then set again, row by row, from the file |
+| which template is the default | by hand, in the database's menu of templates: `default_template` says which it was |
 | an attached file | from Notion's trash with its page, or from an export made by hand in Notion, with its files, before anything was deleted. It isn't in this file |
 
 #### 5.61.6 Tests
 
-On a stand-in Notion (`UB_TEST_NOTION_API`), never the real one: a space with nested pages and blocks, a linked view, two data sources, archived rows, templates, long relations and lists of several pages is saved whole; each kind of failure gives a file that isn't complete and names it, and each kind of stop gives no file; every block is in the file, whatever the Markdown leaves out; a page with no Markdown is named and counted, and three in a row stop the read; a list whose end isn't sure, a page or data source in the trash and a field a row doesn't give are named; an `--output` in this brain, another brain, a folder under one or a link into one is refused with no call; no call writes; the token and a file's signature are in no output; fields and options named like Notion's own keys are saved, and a change in each is found. `compare` finds the page, the database and the field that were deleted, and the page made again. The proof on Notion itself is `node eval/notion-save/prove.mjs`, which writes only under the test space's Scratch page (`eval/notion-save/README.md` says how to give it the token).
+On a stand-in Notion (`UB_TEST_NOTION_API`), never the real one: a space with nested pages and blocks, a linked view, two data sources, archived rows, templates, long relations and lists of several pages is saved whole; each kind of failure gives a file that isn't complete and names it, and each kind of stop gives no file; every block is in the file, whatever the Markdown leaves out; a database with no data source listed is a linked view only when Notion says whose rows it shows, and its rows are read when they are its own; a synced copy is read from its original; a page with no Markdown is named and counted, and three in a row stop the read; a list whose end isn't sure, a page or data source in the trash and a field a row doesn't give are named; an `--output` in this brain, another brain, a folder under one or a link into one is refused with no call; no call writes; the token and a file's signature are in no output; fields and options named like Notion's own keys are saved, and a change in each is found. `compare` finds the page, the database and the field that were deleted, and the page made again. The proof on Notion itself is `node eval/notion-save/prove.mjs`, which writes only under the test space's Scratch page (`eval/notion-save/README.md` says how to give it the token).
 
 **Language** ([language.md](../language.md)): what a person reads is in the brain's language. `what`, `why`, `kind`, `change` and every key are the same in both.

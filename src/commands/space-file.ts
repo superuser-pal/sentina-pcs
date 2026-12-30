@@ -60,7 +60,7 @@ const outsideOf = ({ databases, sources }: SpaceContents, kept: ReturnType<typeo
 
 const countsOf = ({ databases, sources, pages, files, not_given, text_gaps }: SpaceContents) => ({
   databases: databases.filter((database) => database.views_of.length === 0).length, data_sources: sources.length,
-  rows: pages.filter(({ kind }) => kind === "row").length, pages: pages.filter(({ kind }) => kind === "page").length, templates: pages.filter(({ kind }) => kind === "template").length,
+  linked_views: databases.filter((database) => database.views_of.length > 0).length, rows: pages.filter(({ kind }) => kind === "row").length, pages: pages.filter(({ kind }) => kind === "page").length, templates: pages.filter(({ kind }) => kind === "template").length,
   files: files.length, not_given: not_given.length, text_gaps: text_gaps.length,
 });
 
@@ -103,7 +103,7 @@ const saveCommand: Command = {
       page === null ? "" : say.one_page,
       outside.length === 0 ? "" : say.outside(outside.map(({ title }) => title || say.no_title).join(", ")),
       lines(contents.text_gaps, ({ title }) => say.no_markdown(title || say.no_title)),
-      say.files_not_in(counts.files), say.not_given(counts.not_given), say.not_a_backup,
+      say.files_not_in(counts.files), say.linked_views(counts.linked_views), say.not_given(counts.not_given), say.not_a_backup,
     ].join("");
     return { data: { output, scope: space.scope, complete: contents.complete, counts, unread: contents.unread, text_gaps: contents.text_gaps, outside, left_out: LEFT_OUT, notion: callsOf(reader) }, exitCode: contents.complete ? 0 : 1, human };
   },

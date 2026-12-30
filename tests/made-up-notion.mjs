@@ -49,6 +49,9 @@ export function madeUpNotion({ pageSize = 2 } = {}) {
     else own.views = views;
     return own;
   }
+  const viewId = (own, n) => `${own.id.slice(0, 24)}${own.id.slice(-10)}0${n}`;
+  const viewsOf = (own) => sourcesOf(own).map((source, n) => ({ object: "view", id: viewId(own, n), parent: { type: "database_id", database_id: own.id }, data_source_id: source.id, type: "table" }));
+  const allViews = () => [...objects.values()].filter((each) => each.object === "database" && !each.in_trash).flatMap(viewsOf);
   const sourcesOf = (own) => own.views ? own.views.map(get) : childrenOf(own.id);
 
   function value(field, given) {
@@ -70,7 +73,7 @@ export function madeUpNotion({ pageSize = 2 } = {}) {
   const signed = (object) => JSON.parse(JSON.stringify(object).replace(/(https:\/\/prod-files-secure[^"\\]+)/g, (address) => `${address}?X-Amz-Signature=${(signature += 1)}secret`));
   const whole = (own) => {
     const { views: _views, templates: _templates, ...shown } = own;
-    if (own.object === "database") return { ...shown, data_sources: sourcesOf(own).map((each) => ({ id: each.id, name: each.title.map((part) => part.plain_text).join("") })) };
+    if (own.object === "database") return { ...shown, data_sources: (own.views && !own.names_sources ? [] : sourcesOf(own)).map((each) => ({ id: each.id, name: each.title.map((part) => part.plain_text).join("") })) };
     if (own.object === "block") return { ...shown, has_children: childrenOf(own.id).length > 0 };
     if (own.object !== "page") return shown;
     const properties = Object.fromEntries(Object.entries(own.properties).map(([name, field]) => [name, field.type === "relation" ? { ...field, relation: field.relation.slice(0, 25), has_more: field.relation.length > 25 } : field.type === "people" ? { ...field, people: field.people.slice(0, 25) } : field]));
@@ -123,14 +126,20 @@ export function madeUpNotion({ pageSize = 2 } = {}) {
       if (body.markdown) append(own.id, body.markdown);
       return { status: 200, body: whole(own) };
     }
+    if (method === "GET" && kind === "views") {
+      if (key !== undefined) { const view = allViews().find(({ id }) => bare(id) === bare(key)); return view === undefined ? NOT_FOUND : { status: 200, body: view }; }
+      const found = allViews().filter((view) => query.database_id === undefined ? bare(view.data_source_id) === bare(query.data_source_id) : bare(view.parent.database_id) === bare(query.database_id));
+      return paged(found.map(({ object, id }) => ({ object, id })), query);
+    }
     const own = get(key);
     if (own === undefined || own.hidden) return NOT_FOUND;
     const is = { pages: "page", databases: "database", data_sources: "data_source", blocks: own.object === "data_source" ? "none" : own.object }[kind];
     if (is !== own.object) return NOT_FOUND;
     if (method === "GET" && tail === undefined) return { status: 200, body: signed(kind === "blocks" ? asBlock(own) : whole(own)) };
+    if (method === "GET" && tail === "children" && own.synced_block?.synced_from) return NOT_FOUND;
     if (method === "GET" && tail === "children") { const reply = paged(childrenOf(key).map(asBlock), query); return { ...reply, body: signed(reply.body) }; }
     if (method === "GET" && tail === "markdown") return { status: 200, body: signed({ object: "page_markdown", id: own.id, markdown: markdown(own), truncated: false, unknown_block_ids: [] }) };
-    if (method === "GET" && tail === "templates") return paged((own.templates ?? []).map((each) => ({ id: each, name: titleOf(get(each)), is_default: false })), query, "templates");
+    if (method === "GET" && tail === "templates") return paged((own.templates ?? []).map((each) => ({ id: each, name: titleOf(get(each)), is_default: own.default_template === each })), query, "templates");
     if (method === "GET" && tail === "properties") {
       const field = Object.values(own.properties).find((each) => decodeURIComponent(each.id) === decodeURIComponent(property));
       return paged(field[field.type].map((each) => ({ object: "property_item", id: field.id, type: field.type, [field.type]: each })), query, "results", 20);

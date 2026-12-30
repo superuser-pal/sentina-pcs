@@ -7,7 +7,7 @@ import { spaceFileTexts } from "../text/space-file.ts";
 export const SPACE_FILE_FORMAT = 1;
 
 type Json = Record<string, unknown>;
-export type Why = "not_shared" | "refused" | "notion_error" | "in_trash" | "no_source" | "too_many" | "selector_ignored" | "not_in_place";
+export type Why = "not_shared" | "refused" | "notion_error" | "in_trash" | "no_source" | "too_many" | "selector_ignored" | "not_in_place" | "original_not_shared";
 export type What = "page" | "database" | "data_source" | "blocks" | "field" | "rows" | "archived_rows" | "templates";
 export type PageKind = "page" | "row" | "template";
 
@@ -17,7 +17,7 @@ export interface TextGap { page: string; title: string; why: Why | "no_answer" |
 export interface UnsavedFile { page: string; title: string; name: string }
 export interface SavedPage { id: string; inside: string | null; kind: PageKind; title: string; object: Json; text: string | null; blocks: Json[] }
 export interface SavedDatabase { id: string; inside: string | null; title: string; object: Json; sources: string[]; views_of: Array<{ source: string; title: string; database: string }> }
-export interface SavedSource { id: string; inside: string; title: string; object: Json }
+export interface SavedSource { id: string; inside: string; title: string; object: Json; default_template: string | null }
 export interface Root { id: string; kind: "page" | "database"; above: string }
 
 export interface SavedSpace {
@@ -139,6 +139,9 @@ class SpaceReader {
   private readonly opened = new Map<string, Json | Failure>();
   private readonly addresses = new Set<string>();
   private readonly told = new Set<string>();
+  private readonly unnamed: SavedDatabase[] = [];
+  private readonly sourceOfView = new Map<string, string>();
+  private readonly viewsListed = new Set<string>();
   private failuresInARow = 0;
   private textsFailedInARow = 0;
 
@@ -170,7 +173,7 @@ class SpaceReader {
   private async list(path: string, key = "results"): Promise<Listed> {
     const items: Json[] = [];
     for (let cursor = ""; ;) {
-      const reply = await this.get(`${path}?page_size=100${cursor === "" ? "" : `&start_cursor=${encodeURIComponent(cursor)}`}`);
+      const reply = await this.get(`${path}${path.includes("?") ? "&" : "?"}page_size=100${cursor === "" ? "" : `&start_cursor=${encodeURIComponent(cursor)}`}`);
       if (isFailure(reply)) return { items, failed: reply };
       if (!Array.isArray(reply[key])) return { items, failed: { why: "notion_error", status: 200 } };
       const given = reply[key];
@@ -208,6 +211,32 @@ class SpaceReader {
       if (next.kind === "database") await this.readDatabase(next);
       else if (next.kind === "data_source") await this.openAndReadSource(next.id, next.inside ?? "", next.title);
       else await this.readPage(next, next.kind);
+    }
+    for (let next = this.unnamed.shift(); next !== undefined; next = this.unnamed.shift()) await this.nameWhatItShows(next);
+    if (this.waiting.length > 0) await this.readAll();
+  }
+
+  private async nameWhatItShows(database: SavedDatabase): Promise<void> {
+    for (const { id } of this.contents.sources) {
+      if (this.viewsListed.has(id)) continue;
+      this.viewsListed.add(id);
+      for (const view of (await this.list(`/views?data_source_id=${id}`)).items) this.sourceOfView.set(plainId(text(view.id)), id);
+    }
+    const views = await this.list(`/views?database_id=${database.id}`);
+    const shown = new Set<string>();
+    let unsure = views.failed !== null;
+    for (const view of views.items.map(({ id }) => plainId(text(id)))) {
+      const known = this.sourceOfView.get(view);
+      const object = known === undefined ? await this.get(`/views/${view}`) : null;
+      const source = known ?? (object === null || isFailure(object) ? "" : plainId(text(object.data_source_id)));
+      if (source !== "") shown.add(source);
+      else if (object === null || isFailure(object) || object.type !== "dashboard") unsure = true;
+    }
+    if (unsure || shown.size === 0) return this.missed("database", database, { why: "no_source", status: null });
+    for (const id of shown) {
+      const saved = this.contents.sources.find((source) => source.id === id);
+      if (saved !== undefined) database.views_of.push({ source: id, title: saved.title, database: saved.inside });
+      else await this.openAndReadSource(id, database.id, "", database);
     }
   }
 
@@ -312,11 +341,22 @@ class SpaceReader {
     return written;
   }
 
-  private async blocksUnder(id: string, page: { id: string; title: string }, walked: Set<string>): Promise<Json[]> {
+  private async blocksUnder(id: string, page: { id: string; title: string }, walked: Set<string>, original = ""): Promise<Json[]> {
     if (walked.has(plainId(id))) return [];
     walked.add(plainId(id));
     const { items, failed } = await this.list(`/blocks/${plainId(id)}/children`);
+    if (original !== "" && failed?.why === "not_shared") {
+      if (walked.has(original)) return [];
+      walked.add(original);
+      const there = await this.list(`/blocks/${original}/children`);
+      if (there.failed !== null) this.missed("blocks", { id, title: page.title, inside: page.id }, there.failed.why === "not_shared" ? { ...there.failed, why: "original_not_shared" } : there.failed);
+      return this.blocksIn(there.items, id, page, walked);
+    }
     if (failed !== null) this.missed("blocks", { id, title: page.title, inside: page.id }, failed);
+    return this.blocksIn(items, id, page, walked);
+  }
+
+  private async blocksIn(items: readonly Json[], id: string, page: { id: string; title: string }, walked: Set<string>): Promise<Json[]> {
     const blocks: Json[] = [];
     for (const block of items) {
       const type = text(block.type);
@@ -330,7 +370,7 @@ class SpaceReader {
         if (type === "unsupported") this.contents.not_given.push({ page: page.id, title: page.title, block: own, type: text(inner.block_type) || type });
         const sections = isRecord(inner.children) ? Object.values(inner.children).filter((each): each is string => typeof each === "string") : [];
         for (const section of sections) blocks.push(...await this.blocksUnder(section, page, walked));
-        if (block.has_children === true && own !== "") blocks.push(...await this.blocksUnder(own, page, walked));
+        if (block.has_children === true && own !== "") blocks.push(...await this.blocksUnder(own, page, walked, isRecord(inner.synced_from) ? plainId(text(inner.synced_from.block_id)) : ""));
       }
     }
     return blocks;
@@ -344,7 +384,8 @@ class SpaceReader {
     database.object = this.clean(object, database);
     this.contents.databases.push(database);
     const sources = records(object.data_sources).map((source) => ({ id: plainId(text(source.id)), title: text(source.name) }));
-    if (sources.length === 0) this.missed("database", database, { why: "no_source", status: null });
+    if (!Array.isArray(object.data_sources)) this.missed("database", database, { why: "notion_error", status: 200 });
+    else if (sources.length === 0) this.unnamed.push(database);
     for (const { id, title } of sources) await this.openAndReadSource(id, database.id, title, database);
   }
 
@@ -357,11 +398,13 @@ class SpaceReader {
     if (this.contents.sources.some((source) => source.id === id)) return;
     database?.sources.push(id);
     this.met.add(id);
-    const source: SavedSource = { id, inside: home || inside, title: titleOf(object) || title, object };
+    const source: SavedSource = { id, inside: home || inside, title: titleOf(object) || title, object, default_template: null };
     this.contents.sources.push(source);
     if (!isRecord(object.properties)) this.missed("data_source", source, { why: "notion_error", status: 200 });
     const templates = await this.list(`/data_sources/${id}/templates`, "templates");
     if (templates.failed !== null) this.missed("templates", source, templates.failed);
+    if (templates.items.some(({ is_default }) => typeof is_default !== "boolean")) this.missed("templates", source, { why: "notion_error", status: 200 });
+    source.default_template = plainId(text(templates.items.find(({ is_default }) => is_default === true)?.id)) || null;
     for (const template of templates.items) this.meet({ kind: "template", id: text(template.id), inside: id, title: text(template.name) });
     const active = await this.rowsOf(source, "rows", {}, new Set());
     await this.rowsOf(source, "archived_rows", { archive_status: "archived" }, active);

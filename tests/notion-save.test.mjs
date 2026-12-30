@@ -83,7 +83,7 @@ test("save reads every page, database, source, row, template and archived row to
   for (const name of ["Garden", "From the second source", "Person 30"]) assert.ok(titles(saved.pages, "row").includes(name), name);
   assert.deepEqual(titles(saved.pages, "template"), ["New area"]);
   assert.deepEqual(titles(saved.sources), ["Areas", "People", "Second source"]);
-  assert.deepEqual(json.data.counts, { databases: 2, data_sources: 3, rows: 34, pages: 3, templates: 1, files: 2, not_given: 1, text_gaps: 0 });
+  assert.deepEqual(json.data.counts, { databases: 2, data_sources: 3, linked_views: 1, rows: 34, pages: 3, templates: 1, files: 2, not_given: 1, text_gaps: 0 });
   assert.deepEqual(json.data.outside, []);
 
   const work = pageOf(saved, it.work.id);
@@ -457,7 +457,7 @@ test("without the token there is no other path, and a refused token stops the re
 
 const broken = (saved) => [
   { roots: [{}] }, { roots: [] }, { roots: [{ ...saved.roots[0], id: "../users" }] }, { pages: [{ ...saved.pages[0], object: undefined }, ...saved.pages.slice(1)] }, { pages: [{ ...saved.pages[0], blocks: undefined }] },
-  { databases: [{ ...saved.databases[0], views_of: [{}] }] }, { sources: [{ ...saved.sources[0], title: 1 }] }, { unread: [{ what: "other" }], complete: false }, { complete: false }, { text_gaps: undefined },
+  { databases: [{ ...saved.databases[0], views_of: [{}] }] }, { sources: [{ ...saved.sources[0], title: 1 }] }, { sources: [{ ...saved.sources[0], default_template: undefined }] }, { unread: [{ what: "other" }], complete: false }, { complete: false }, { text_gaps: undefined },
 ].map((change) => [JSON.stringify({ ...saved, ...change }), "INPUT_INVALID"]);
 
 test("a file cut short or of another kind is refused, and Notion isn't called", async (context) => {
@@ -609,4 +609,88 @@ test("a description, of a database, a data source or an option, is compared", as
   it.areaSource.description = rich("Mine");
   it.areaSource.properties.Status.select.options[0].description = "In use";
   assert.deepEqual((await it.compare(output)).json.data.changed.map(({ kind, title: on, parts, fields }) => [kind, on, parts, fields.map(({ name }) => name)]), [["database", "Areas", ["description"], []], ["data_source", "Areas", ["description"], ["Status"]]]);
+});
+
+test("a database that lists no data source is a linked view when Notion says whose rows it shows, and unread when it doesn't", async (context) => {
+  const made = space();
+  const elsewhere = made.notion.titled({ workspace: true }, "My other pages");
+  const clients = made.notion.database(elsewhere.id, "Clients", { Name: { title: {} } });
+  const [clientSource] = made.notion.sourcesOf(clients);
+  const outside = made.notion.database(made.home.id, "Untitled", {}, [clientSource.id]);
+  const it = await setUp(context, made);
+  const { code, file: saved, json, output } = await it.save();
+  assert.equal(code, 0, JSON.stringify(json.data?.unread));
+  assert.deepEqual([json.data.counts.databases, json.data.counts.linked_views], [2, 2]);
+  assert.deepEqual(saved.databases.find(({ id }) => id === bare(it.view.id)).views_of, [{ source: bare(it.areaSource.id), title: "Areas", database: bare(it.areas.id) }]);
+  assert.deepEqual(json.data.outside.map(({ title: name }) => name), ["Clients"], "a view of a database that isn't in the file is named");
+  assert.equal((await it.compare(output)).json.data.same, true);
+  assert.match((await it.save({ json: false })).text, /Not in it: 2 linked views, which only show the rows of another database\./);
+
+  const viewOf = (own) => it.notion.answer("GET", `/views?database_id=${own.id}`).body.results[0].id;
+  const UNSURE = [
+    ["no list of its views", (call) => call.path.startsWith(`/views?database_id=${bare(outside.id)}`) ? { status: 400, body: {} } : null],
+    ["a list with nothing in it", (call) => call.path.startsWith(`/views?database_id=${bare(outside.id)}`) ? { status: 200, body: { object: "list", results: [], has_more: false, next_cursor: null } } : null],
+    ["a view that can't be opened", (call) => call.path === `/views/${bare(viewOf(outside))}` ? { status: 404, body: {} } : null],
+    ["one view told and another not", (call) => call.path.startsWith(`/views?database_id=${bare(outside.id)}`) ? { status: 200, body: { object: "list", results: [{ object: "view", id: viewOf(it.view) }, { object: "view", id: "f".repeat(32) }], has_more: false, next_cursor: null } } : null],
+    ["a list of its views that is cut", (call) => call.path.startsWith(`/views?database_id=${bare(outside.id)}`) ? { status: 200, body: { object: "list", results: [{ object: "view", id: viewOf(it.view) }], has_more: true, next_cursor: null } } : null],
+    ["a dashboard alone", (call, usual) => call.path === `/views/${bare(viewOf(outside))}` ? { status: 200, body: { ...usual().body, type: "dashboard", data_source_id: null } } : null],
+  ];
+  for (const [name, change] of UNSURE) {
+    it.served.change = change;
+    const unsure = await it.save();
+    assert.equal(unsure.code, 1, name);
+    assert.deepEqual(unsure.file.unread.map((each) => [each.what, each.id, each.why]), [["database", bare(outside.id), "no_source"]], name);
+  }
+  it.served.change = (call) => call.path === `/data_sources/${bare(clientSource.id)}` ? { status: 404, body: {} } : null;
+  assert.deepEqual((await it.save()).file.unread.map((each) => [each.what, each.why]), [["data_source", "not_shared"]], "whose rows they are can't be told");
+});
+
+test("a database with rows of its own that lists no data source is found through its view, and its rows are saved", async (context) => {
+  const it = await setUp(context);
+  it.served.change = (call, usual) => call.path === `/databases/${bare(it.areas.id)}` ? { ...usual(), body: { ...usual().body, data_sources: [] } } : null;
+  const { file: saved, code } = await it.save();
+  assert.equal(code, 0, JSON.stringify(saved?.unread));
+  assert.ok(["Work", "Health", "Garden", "From the second source"].every((name) => titles(saved.pages, "row").includes(name)));
+  assert.deepEqual(saved.databases.find(({ id }) => id === bare(it.areas.id)).views_of, []);
+});
+
+test("a copy of a synced block is read from its original, and named with its page when the original can't be opened", async (context) => {
+  const made = space();
+  const original = made.notion.block(made.home.id, { type: "synced_block", synced_from: null, children: [paragraph("The menu", [paragraph("Inside the menu")])] });
+  const copy = made.notion.block(made.inside.id, { type: "synced_block", synced_from: { type: "block_id", block_id: original.id } });
+  const it = await setUp(context, made);
+  it.served.change = (call, usual) => {
+    const reply = usual();
+    for (const block of call.path.startsWith(`/blocks/${bare(made.inside.id)}/children`) ? reply.body.results : []) if (block.id === copy.id) block.has_children = true;
+    return reply;
+  };
+  const { code, file: saved, output } = await it.save();
+  assert.equal(code, 0, JSON.stringify(saved?.unread));
+  assert.match(JSON.stringify(pageOf(saved, made.inside.id).blocks), /The menu.*Inside the menu/);
+  assert.equal((await it.compare(output)).json.data.same, true);
+
+  const whole = it.served.change;
+  it.served.change = (call, usual) => call.path.startsWith(`/blocks/${bare(original.id)}/children`) ? { status: 404, body: { code: "object_not_found" } } : whole(call, usual);
+  const lost = await it.save();
+  assert.equal(lost.code, 1);
+  assert.deepEqual(lost.file.unread.filter(({ id }) => id === bare(copy.id)).map(({ what, title: on, inside, why }) => [what, on, inside, why]), [["blocks", "A page in a row", bare(made.inside.id), "original_not_shared"]]);
+  assert.match((await it.save({ json: false })).text, /- part of the page "A page in a row": it holds a synced block whose original the brain's token can't open; share/);
+});
+
+test("which template is a data source's default is saved and compared, and a list that doesn't say isn't whole", async (context) => {
+  const it = await setUp(context);
+  const none = await it.save();
+  assert.equal(none.file.sources.find(({ title: name }) => name === "Areas").default_template, null);
+  it.areaSource.default_template = it.template.id;
+  assert.deepEqual((await it.compare(none.output)).json.data.changed.map(({ title: name, parts }) => [name, parts]), [["Areas", ["default_template"]]]);
+  const { file: saved, output } = await it.save();
+  assert.equal(saved.sources.find(({ title: name }) => name === "Areas").default_template, bare(it.template.id));
+  assert.equal((await it.compare(output)).json.data.same, true);
+  it.served.change = (call, usual) => {
+    if (!call.path.includes("/templates")) return null;
+    const reply = usual();
+    for (const each of reply.body.templates) delete each.is_default;
+    return reply;
+  };
+  assert.deepEqual((await it.save()).file.unread.map(({ what, why }) => [what, why]), [["templates", "notion_error"]]);
 });

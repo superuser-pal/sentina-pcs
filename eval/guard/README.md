@@ -35,6 +35,8 @@ NOTION_TOKEN=… node eval/guard/guard.mjs PATCH /pages/<id> --body change.json
 
 A refused call prints `refused: <why>` and exits 3.
 
+**Views are only read:** a list of views (`GET /views`) names a database or a data source inside the space, and `GET /views/<id>` is proven through its database. Any other call to a view is refused.
+
 ## As a local server, for the brain's program (CC-645)
 
 `brain sync pull` (spec/cli/sync-pull.md) calls Notion's API itself. In the end-to-end run it reaches the test space through this guard, never with the token: `serve.mjs` listens on `127.0.0.1` and puts each call it receives through `createGuard`'s `call`, with the same proofs (inside the space, a search refused, a create never sent twice), adding the token itself. The CLI's test API (`UB_TEST_NOTION_API`, spec/cli/notion-token.md §5.57.4) takes its address and sends no `Authorization` header, so the CLI never holds the token.
