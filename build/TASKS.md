@@ -384,7 +384,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] #922's "Done when" holds, with its test, in English and Spanish.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-770 · A saved file of your Notion · `in progress`
+### CC-770 · A saved file of your Notion · `done` (#948)
 **Release:** 0.26.0
 **Changelog:** Your agent can save a file with everything in your Notion: every row, every field and the text of every page.
 **Live-only:** `node eval/notion-save/prove.mjs` on the test space, with its token: a page, a database and a deleted field come back and match the file (the author, one step by hand); then `r-notion-save`: the whole test space in one file, with nothing unread.
