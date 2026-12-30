@@ -1,0 +1,117 @@
+Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4, §6) and the index of every section (§5).
+
+### 5.61 `brain notion save` and `brain notion compare`: a saved file of your Notion (0.26.0, CC-770)
+
+```text
+brain notion save --output <new file> [--page <link or id>] [--json]
+brain notion compare --input <saved file> [--json]
+```
+
+**Decisions:** [0190](../../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4 and §5 (a backup of the space before 0.26.0 touches it, and a deleted field that comes back only by hand); [0169](../../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md) (the program reads with your token); [0134](../../decisions/0134-the-databases-you-keep-known-placed-under-an-area-and-read-when-the-brain-can-reach-them.md) (your own databases are never copied into the brain: this file is outside it).
+
+`save` reads your Notion space whole and writes it in one JSON file on this computer. `compare` reads the space again and says what differs from that file. **Both only read Notion.** Neither writes in the brain, and neither restores anything (§5.61.5). The file holds everything you have in Notion, readable by anyone who opens it.
+
+**Before Notion is called:**
+1. `--output` is refused with `OUTSIDE_ROOT` when its folder, links followed, is a folder with a `brain.json` or is under one: this brain or any other. So the file never reaches a brain's backup.
+2. It must be an absolute path to a file that isn't there, in a folder that is (`USAGE`). In a scheduled run, only in the run's own folder (§5.50.11).
+3. Both need the brain's token (§5.57.4). Without it: `NOTION_TOKEN_NOT_IN_USE`. There is no path through the agent: a read copied by an agent can't be shown to be whole.
+
+`save` is a writing command (§4.1), so it refuses to run by chance on another brain's Notion. `compare` is a reading one. Calls keep §5.14.15's pace and retries: about 3 a second. A page takes 2 calls or more, so 1,000 pages take about 12 minutes or longer. **Nobody should change the space meanwhile:** the read isn't one instant. Running `compare` right after `save` is the check that nothing moved and that both reads agree.
+
+#### 5.61.1 What is read
+
+**Where it starts.** From each database of `notion.databases`, up its parents to the highest page the token can open: the **top page**. From there down: every page, every database on a page, every row, and every page inside a row. Then the Tasks database of `notion.tasks`, if it wasn't on the way: that database alone, not the pages above it. With `--page`, only that page or database and what is under it, and `scope` is `page`.
+
+| Part | How | Whole when |
+|---|---|---|
+| a database | `GET /databases/<id>`, then **every** data source it lists, not only the first | each one opened |
+| a data source | its fields, with their options and settings; its page templates; its rows | the last page of each list |
+| its rows | the query of §5.14.15 with no filter and every field, past Notion's 10,000 by creation time; then the same query with `archive_status` `archived`, since the plain one leaves archived rows out without a word | as there. A row in both answers means that Notion ignored the selector: archived rows are then unread |
+| a field's value | from the row. A relation that says `has_more`, and people, a title or a text at Notion's limit of 25 people or mentions, are read again from the page's property endpoint, to the end | the endpoint's last page, and no fewer values than the row gave |
+| a page's text | its **blocks**, level by level to the last, a meeting's notes and transcript included; and its Markdown (v1, `include_transcript`) | every list of blocks reached its last page |
+
+**The blocks decide, the Markdown is what you read.** Notion's Markdown can leave a block out, or stop in a long page. So each block's text is looked for in the Markdown, in order, and a block that isn't there is kept whole in the page's `apart`. With no Markdown at all (`text` `null`), every block is in `apart`, and the page is still whole.
+
+**A linked view** is a database whose data source has another home (`parent.database_id`). It is kept as `views_of`, and its rows are read once, in their home. One whose home isn't in the space is named in `outside`: it isn't saved, and that isn't a gap.
+
+**What Notion gives no program, or this file leaves out:**
+- **Attached files:** their names only, in `files`. Notion's address for one lasts an hour, so it is kept without its signature.
+- **Blocks with no content in the API** (`unsupported`, such as a button): named in `not_given`, with their page and type.
+- **The trash, comments, a page's history, views with their filters, automations and who has access.** They aren't asked for, and are in no list of the file.
+- **A page never shared with the token,** or a link to one: Notion says nothing about it.
+
+#### 5.61.2 Complete, incomplete, stopped
+
+| | When | The file | Exit |
+|---|---|---|---|
+| **Complete** | every list was read to its last page and nothing failed: `unread` is empty | written, `complete` `true` | 0 |
+| **Not complete** | something couldn't be read: each is in `unread` | written, `complete` `false`. The reply starts `NOT COMPLETE` | 1 |
+| **Stopped** | Notion stopped answering: a call with no answer or a `429` after its retries, or three failures (`5xx`) in a row; a refused token (`NOTION_TOKEN_REFUSED`) | **none**, not even a part: `NOTION_READ_INCOMPLETE`, with how many pages were read | 3 |
+
+The file gets its name only once it is whole on the disk, so a computer that stops in the middle leaves no file with that name.
+
+`unread[]`: `{ "what", "id", "title", "inside", "field"?, "why", "status" }`. `what` is `page`, `database`, `data_source`, `blocks`, `field`, `rows`, `archived_rows` or `templates`. `why`:
+
+| `why` | Means |
+|---|---|
+| `not_shared` | `403` or `404`: the token can't open it, or it is gone |
+| `refused` | another `4xx` |
+| `notion_error` | a `5xx` after the retries, or a reply that isn't whole: no list, no next page where one was promised, fewer values than before |
+| `in_trash` | the page or database is in the trash |
+| `no_source` | a database that lists no data source |
+| `too_many` | past what Notion gives, and the read can't go on |
+| `selector_ignored` | archived rows, above |
+| `not_in_place` | a database the brain knows, under a top page that was read whole, that was on none of its pages. It is read on its own, but something around it may be missing |
+
+#### 5.61.3 The file
+
+One line of JSON, readable only by your user on macOS (`0600`):
+
+| Key | Holds |
+|---|---|
+| `format` | `1` |
+| `scope` | `space`, or `page` with `--page` |
+| `started`, `finished` | the times of the read |
+| `complete`, `unread`, `not_given`, `files` | above |
+| `roots[]` | `{ id, kind, above }`: where the read started, and what is above it (`workspace`, `not_shared`, `not_asked`, `not_in_place`) |
+| `databases[]` | `{ id, inside, title, object, sources, views_of }` |
+| `sources[]` | `{ id, inside, title, object }`: `object.properties` is every field with its settings |
+| `pages[]` | `{ id, inside, kind, title, object, text, apart }`: `kind` is `page`, `row` or `template`; `object` is Notion's page, its fields whole; `text` its Markdown; `apart` the blocks not in it |
+
+`inside` is the id of what holds it: a page for a page or a database, a database for a data source, a data source for a row or a template; `null` for a root. Ids are 32 digits, no dashes. Nothing of the brain, and no token, is in it. The read and these lists are `src/lib/space-read.ts`; CC-771 pairs a space with its copy from them.
+
+`save`'s `data`: `{ output, scope, complete, counts, unread, outside, notion }`, `counts` `{ databases, data_sources, rows, pages, templates, files, not_given }`, a linked view not counted as a database.
+
+#### 5.61.4 `notion compare`
+
+It reads from the file's `roots`, as `save` does, and pairs the two:
+1. **by id;** a page back from the trash keeps its id;
+2. **then by place:** two parts neither of which has a pair, of one kind, with the same title, inside a paired parent, when each is the only one so. That is a page made again from the file. Two rows with one title made again are never guessed: they read as missing and new.
+
+| In the reply | Means |
+|---|---|
+| `missing`, `added` | in the file and not in Notion now; in Notion now and not in the file |
+| `changed[]` | `fields`: `{ name, change }`, `missing`, `added`, `type` or `changed`, for a data source its fields and for a page its values; `parts`: `title`, `text`, `icon`, `cover`, `place`, `archived` |
+| `not_compared` | one of the two reads doesn't have it, or a part above it, so it is called neither missing nor new |
+| `complete`, `unread` | of each read, `file` and `now` |
+| `same` | `true` only when both reads are complete and every list above is empty |
+
+A field missing from the data source is told once there, not again on each row. **Made again with no values, it is told on every row that had one.** Not compared, since a restore can't set them or Notion works them out: ids (a link or relation to a paired page counts as the same), who made or edited something and when, formulas, rollups, unique ids, buttons, and an attached file's content (its name is).
+
+Exit 0 when `same`, else 1. A file that `save` didn't write, or cut short, is `INPUT_UNREADABLE` or `INPUT_INVALID`, and Notion isn't called.
+
+#### 5.61.5 Restoring from the file
+
+By hand, or by the agent through its own connection, after your yes. Then `notion compare`.
+
+| Lost | The way back |
+|---|---|
+| a page, a row or a database | first, Notion's trash: it comes back with its id and links. Gone from there: made again from the file, a page from `text` and `apart`, a row from `object.properties`, a database from its `sources`. It has a new id, so a relation to it is set again |
+| **a field** | **by hand only, in Notion's settings for that database,** where deleted fields are listed: it comes back with its values (tried on 2026-12-30). Made again by a program it is new and empty: its values are then set again, row by row, from the file |
+| an attached file | from Notion's trash with its page, or from your own copy. It isn't in this file |
+
+#### 5.61.6 Tests
+
+On a stand-in Notion (`UB_TEST_NOTION_API`), never the real one: a space with nested pages and blocks, a linked view, two data sources, archived rows, templates, long relations and lists of several pages is saved whole; each kind of failure gives a file that isn't complete and names it, and each kind of stop gives no file; a Markdown that leaves something out loses nothing; an `--output` in this brain, another brain, a folder under one or a link into one is refused with no call; no call writes; the token and a file's signature are in no output. `compare` finds the page, the database and the field that were deleted, and the page made again. The proof on Notion itself is `node eval/notion-save/prove.mjs`, which writes only under the test space's Scratch page.
+
+**Language** ([language.md](../language.md)): what a person reads is in the brain's language. `what`, `why`, `kind`, `change` and every key are the same in both.
