@@ -750,7 +750,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A second run changes no brief.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-800 · A session starts from the latest copy, and from the brain alone · `in progress`
+### CC-800 · A session starts from the latest copy, and from the brain alone · `done` (#954)
 **Release:** 0.26.0
 **Changelog:** With two computers, your agent starts from your latest saved copy. In your brain's folder, Claude Code no longer keeps a memory of its own.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §6 and §7, `spec/cli/status-line.md`, `spec/cli/upgrade.md` and `spec/setup.md` §15 first. `brain status-line --session` and the scheduled run ask the backup; `--session` alone loses its "no network" rule, and the spec sets the time limit. `"autoMemoryEnabled": false` in the template's `.claude/settings.json`; an upgraded brain is asked once, and the answer isn't a new key in `brain.json`. No text of a skill changes here: CC-798 adds the one catch-up needs.
