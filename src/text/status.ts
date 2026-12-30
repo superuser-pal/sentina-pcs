@@ -541,6 +541,14 @@ export const statusLineTexts = texts({
   off: "La línea de estado está desactivada.\n",
 });
 
+export const newerChangesTexts = texts({
+  not_taken: "Your backup has newer changes from another computer. I haven't taken them.",
+  not_allowed: "I couldn't ask your backup for newer changes: the app I'm running in doesn't allow it here.",
+}, {
+  not_taken: "Tu copia de seguridad tiene cambios más nuevos de otro equipo. No los he traído.",
+  not_allowed: "No pude preguntar a tu copia de seguridad si tiene cambios más nuevos: la aplicación en la que me ejecuto no lo permite aquí.",
+});
+
 export const ackTexts = texts({
   never: {
     "off-working-branch": 'it is about trust: say "fix my backup"',

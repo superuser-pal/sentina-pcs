@@ -111,7 +111,7 @@ test("status-line is fast by the work it does: a few git calls, no file read ove
     assert.equal(result.code, 0);
     assert.match(result.json.data.line, /^Brain: /);
     assert.deepEqual([...new Set(processes)], ["git"]);
-    assert.ok(processes.length <= 8, `${processes.length} git calls`);
+    assert.ok(processes.length <= (session.length === 0 ? 8 : 9), `${processes.length} git calls`);
     assert.ok(reads.size > 0);
     assert.deepEqual([...reads].filter(([, times]) => times > 4), []);
     assert.deepEqual({ connections, waits }, { connections: [], waits: [] });
@@ -133,7 +133,9 @@ async function sessionWorld(context: TestContext, options: { language: "en" | "e
     const { code, json } = await cli(home, ["status-line", ...more, "--brain", dir]);
     assert.deepEqual([human.code, code], [0, 0]);
     assert.equal(human.text, json.data.line === null ? "" : `${json.data.line}\n`);
-    return json.data;
+    const { backup, ...line } = json.data;
+    assert.deepEqual(backup, more.includes("--session") ? { state: "none", says: null } : undefined);
+    return line;
   };
   return { dir, set, print };
 }

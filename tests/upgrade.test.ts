@@ -347,8 +347,8 @@ async function brainBeforeSignInRules(context: TestContext, settings: string | n
   };
 }
 
-test("the shipped settings deny exactly the files 0153 §1 lists, and nothing else is set", async () => {
-  assert.deepEqual(JSON.parse(await readFile(join(import.meta.dirname, "..", "templates/brain", SETTINGS_PATH), "utf8")), { permissions: { deny: SIGN_IN_RULES } });
+test("the shipped settings deny exactly the files 0153 §1 lists, turn Claude Code's own memory off, and set nothing else", async () => {
+  assert.deepEqual(JSON.parse(await readFile(join(import.meta.dirname, "..", "templates/brain", SETTINGS_PATH), "utf8")), { autoMemoryEnabled: false, permissions: { deny: SIGN_IN_RULES } });
   const spec = await readFile(join(import.meta.dirname, "..", "spec/capture-and-review.md"), "utf8");
   assert.deepEqual([...spec.matchAll(/^\| `(Read\([^`]+\))` \|/gm)].map((match) => match[1]), SIGN_IN_RULES, "the contract's table");
 });
@@ -452,4 +452,63 @@ test("the settings file and its record are one commit, and an uncommitted edit o
   const again = await old.upgrade();
   assert.equal(again.ok, true, JSON.stringify(again));
   assert.deepEqual(await old.settings(), { other: false, permissions: { deny: SIGN_IN_RULES } });
+});
+
+const MINE = { statusLine: { type: "command", command: "my-line" }, permissions: { allow: ["Bash(brain query *)"], deny: SIGN_IN_RULES }, hooks: {} };
+
+async function brainWithSettings(context: TestContext, settings: string | null) {
+  const { root, target } = await freshBrain(context);
+  const path = join(target, SETTINGS_PATH);
+  if (settings === null) await rm(path);
+  else await writeFile(path, settings);
+  const upgrade = async (...more: string[]) => (await brain(["upgrade", "--brain", target, "--now", NOW, "--json", ...more], root)).json;
+  return { root, target, path, upgrade, settings: async () => JSON.parse(await readFile(path, "utf8")), config: () => readFile(join(target, "brain.json"), "utf8") };
+}
+
+test("a new brain has Claude Code's own memory off, and no upgrade asks about it", async (context) => {
+  const { root, target } = await freshBrain(context);
+  assert.equal(JSON.parse(await readFile(join(target, SETTINGS_PATH), "utf8")).autoMemoryEnabled, false);
+  const run = (await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root)).json;
+  assert.deepEqual([run.data.asks, run.data.files], [[], []]);
+});
+
+for (const [answer, value] of [["off", false], ["on", true]] as const) {
+  test(`an upgraded brain is asked about Claude Code's memory until it is answered, and "${answer}" is the end of it`, async (context) => {
+    const old = await brainWithSettings(context, JSON.stringify(MINE));
+    const config = await old.config();
+    const asked = await old.upgrade();
+    assert.equal(asked.data.asks.length, 1);
+    assert.equal(asked.data.asks[0].kind, "claude-memory");
+    assert.match(asked.data.next[0], /^Claude Code also keeps a memory of its own in this folder.*--claude-memory off\..*--claude-memory on\.$/);
+    assert.match(asked.data.next.at(-1), /^Start fresh agent sessions/);
+    assert.deepEqual(asked.data.files, [], "asking writes nothing");
+    assert.deepEqual(await old.settings(), MINE);
+
+    const answered = await old.upgrade("--claude-memory", answer);
+    assert.deepEqual([answered.data.asks, answered.data.files], [[], [{ path: SETTINGS_PATH, action: "updated" }]]);
+    assert.deepEqual(await old.settings(), { ...MINE, autoMemoryEnabled: value });
+    assert.deepEqual(Object.keys(await old.settings()), [...Object.keys(MINE), "autoMemoryEnabled"]);
+    assert.equal(await old.config(), config, "brain.json is as it was, so 0.25.0 opens the brain");
+
+    const second = await old.upgrade();
+    assert.deepEqual([second.data.asks, second.data.files], [[], []]);
+    assert.deepEqual((await old.upgrade("--claude-memory", answer)).data.files, []);
+  });
+}
+
+test("the answer about Claude Code's memory makes a missing settings file, and leaves one it can't add to", async (context) => {
+  const none = await brainWithSettings(context, null);
+  assert.equal((await none.upgrade()).data.asks.length, 1);
+  assert.deepEqual((await none.upgrade("--claude-memory", "off")).data.files, [{ path: SETTINGS_PATH, action: "created" }]);
+  assert.deepEqual(await none.settings(), { autoMemoryEnabled: false });
+
+  for (const text of ["{bad\n", "[1]\n"]) {
+    const broken = await brainWithSettings(context, text);
+    assert.deepEqual((await broken.upgrade()).data.asks, []);
+    const run = await broken.upgrade("--claude-memory", "off");
+    assert.deepEqual(run.data.files, [{ path: SETTINGS_PATH, action: "skipped" }]);
+    assert.ok(run.warnings.some((one: { code: string }) => one.code === "SETTINGS_UNPARSEABLE"));
+    assert.equal(await readFile(broken.path, "utf8"), text);
+  }
+  assert.equal((await none.upgrade("--claude-memory", "maybe")).error.code, "USAGE");
 });

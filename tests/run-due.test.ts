@@ -1486,3 +1486,99 @@ test("a scheduled Codex run whose pull can't read the token is told to read noth
   assert.ok(status.attention.warnings.some((warning: any) => warning.key === "run-waiting:catch-up" && warning.message.includes("Notion couldn't be read")));
   await assert.rejects(access(join(w.dir, "_runs", "lock")), "the lock is released");
 });
+
+const NEWER = "Your backup has newer changes from another computer. I haven't taken them.";
+
+async function backedUp(w: World) {
+  const remote = join(w.home, "remote.git");
+  await exec("git", ["init", "-q", "--bare", remote]);
+  await git(w.dir, "branch", "-q", "-M", "main");
+  await git(w.dir, "remote", "add", "origin", remote);
+  await git(w.dir, "push", "-q", "-u", "origin", "main");
+  await git(remote, "symbolic-ref", "HEAD", "refs/heads/main");
+  const other = join(w.home, "other");
+  await exec("git", ["clone", "-q", remote, other]);
+  const save = async (path: string, text: string) => {
+    await writeFile(join(other, path), text);
+    await git(other, "add", "-A");
+    await git(other, "commit", "-q", "-m", `there: ${path}`);
+    await git(other, "push", "-q");
+  };
+  return { remote, other, save };
+}
+
+const said = async (w: World, now: string, agent: AgentProcess) => {
+  setInstalledProductRootForTests(await testPackageRoot());
+  const out: string[] = [];
+  await runCli(["run-due", "--brain", w.dir, "--now", now], { io: { stdout: { write: (value) => out.push(String(value)) }, stderr: { write: () => undefined } }, env: w.env, homeDirectory: w.home, hostname: HOST, agentProcess: agent, secureStore: store() });
+  return out.join("");
+};
+
+test("run-due takes the newer changes from the backup before the agent starts, and they aren't read as the run's", async (context) => {
+  const w = await world(context);
+  const { save } = await backedUp(w);
+  await save("newer.txt", "newer\n");
+  let seen = "";
+  const agent = fakeAgent({ stdout: "Run outcome: complete. Done.\n" }, async ({ cwd }) => { seen = await readFile(join(cwd, "newer.txt"), "utf8"); });
+  const { json } = await runDue(w, iso(2026, 11, 21, 7, 40), { agent: agent.process });
+  assert.deepEqual([json.data.done, json.data.backup, json.data.run.outcome, json.data.run.check], ["ran", "taken", "complete", "passed"]);
+  assert.equal(seen, "newer\n");
+  assert.equal((await git(w.dir, "rev-list", "--merges", "--count", "HEAD")).stdout.trim(), "0");
+});
+
+test("run-due says when it took the newer changes", async (context) => {
+  const w = await world(context);
+  await (await backedUp(w)).save("newer.txt", "newer\n");
+  assert.match(await said(w, iso(2026, 11, 21, 7, 40), fakeAgent({ stdout: "Run outcome: complete. Done.\n" }).process), /: complete\. Took the newer changes from your backup first\.\n$/);
+});
+
+test("with an unsaved change run-due takes nothing, saves it, says so and goes on with this copy", async (context) => {
+  const w = await world(context);
+  await (await backedUp(w)).save("newer.txt", "newer\n");
+  await writeFile(join(w.dir, "mine.txt"), "mine\n");
+  const agent = fakeAgent({ stdout: "Run outcome: complete. Done.\n" });
+  const line = await said(w, iso(2026, 11, 21, 7, 40), agent.process);
+  assert.ok(line.endsWith(`: complete. ${NEWER} Saved your changes first.\n`), line);
+  assert.equal(agent.calls.length, 1);
+  await assert.rejects(readFile(join(w.dir, "newer.txt")), { code: "ENOENT" });
+  assert.equal(await readFile(join(w.dir, "mine.txt"), "utf8"), "mine\n");
+  assert.equal((await git(w.dir, "rev-list", "--count", "origin/main..main")).stdout.trim(), "1");
+  assert.equal((await git(w.dir, "rev-list", "--merges", "--count", "main")).stdout.trim(), "0");
+});
+
+test("a schedule paused or moved on the other computer holds this run back once its change is taken", async (context) => {
+  for (const change of [
+    (config: any) => { config.settings.schedule.pauses = [{ since: iso(2026, 11, 21, 7, 0), until: null }]; },
+    (config: any) => { config.settings.schedule = "off"; },
+  ]) {
+    const w = await world(context);
+    const { other, save } = await backedUp(w);
+    const config = JSON.parse(await readFile(join(other, "brain.json"), "utf8"));
+    change(config);
+    await save("brain.json", `${JSON.stringify(config, null, 2)}\n`);
+    const agent = fakeAgent({ stdout: "Run outcome: complete. Done.\n" });
+    const { json } = await runDue(w, iso(2026, 11, 21, 7, 40), { agent: agent.process });
+    assert.equal(json.data.done, "nothing-due");
+    assert.equal(agent.calls.length, 0);
+    await assert.rejects(readFile(join(w.dir, "_runs", "lock")), { code: "ENOENT" });
+  }
+});
+
+test("a brain.json from the backup that can't be read starts no agent", async (context) => {
+  const w = await world(context);
+  await (await backedUp(w)).save("brain.json", "{bad\n");
+  const agent = fakeAgent();
+  const { json } = await runDue(w, iso(2026, 11, 21, 7, 40), { agent: agent.process });
+  assert.deepEqual([json.data.run.outcome, json.data.run.reason, agent.calls.length], ["not-run", "state-unreadable", 0]);
+});
+
+test("run-due asks the backup only when a job is due, and goes on without an answer", async (context) => {
+  const w = await world(context);
+  const { remote } = await backedUp(w);
+  await rm(remote, { recursive: true, force: true });
+  const agent = fakeAgent({ stdout: "Run outcome: complete. Done.\n" });
+  const early = await runDue(w, iso(2026, 11, 21, 7, 0), { agent: agent.process });
+  assert.deepEqual([early.json.data.done, early.json.data.backup], ["nothing-due", null]);
+  const ran = await runDue(w, iso(2026, 11, 21, 7, 40), { agent: agent.process });
+  assert.deepEqual([ran.json.data.backup, ran.json.data.run.outcome], ["no-answer", "complete"]);
+});

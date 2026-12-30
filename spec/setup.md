@@ -80,6 +80,7 @@ A brain that was in use before its first `setup` line, or that has no `setup` li
 | The response style (0081) | `brain.json` `settings.style` (schema §12), and the style block it writes in the brain's `AGENTS.md` (cli.md §5.3.1) | `brain config set` |
 | A rule you stated about how the brain works (0.20.0) | a line under "My rules" in the brain's `AGENTS.md`, placed as the two lines above are ([memory.md](memory.md) §3.4) | the agent, after your yes to its exact words |
 | The status line (0.20.0, §7 item 14) | `brain.json` `settings.status_line`, and with Claude Code the brain's `.claude/settings.json` `statusLine` | `brain status-line on` and `off` (cli.md §5.42) |
+| Whether Claude Code keeps a memory of its own in the brain's folder (0.26.0, decision [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §7) | `autoMemoryEnabled` in the brain's `.claude/settings.json`: `false` in a new brain; an upgraded one is asked once | `brain init`; `brain upgrade --claude-memory off` or `on` (cli/upgrade.md §5.15 step 4b) |
 | Warnings you acknowledged (0.20.0) | `brain.json` `acknowledged` (schema §12) | `brain ack` (cli.md §5.41) |
 | A pause of the schedule (0.20.0) | `brain.json` `settings.schedule.pauses` (schema §12) | `brain schedule pause` and `resume` (cli.md §5.21.7) |
 | The scheduled runs' sign-in, with Claude Code (0.20.0, decision [0137](../decisions/0137-scheduled-runs-sign-in-from-the-secure-store-and-nothing-wakes-the-computer.md)) | the token in this computer's secure store (the Keychain on macOS, the Credential Manager on Windows), never in a file; its name only in `brain.json` `settings.schedule.token` | the user, in a terminal: `claude setup-token`, then `brain schedule token set`, which replaces it when run again; `brain schedule token remove` removes it (cli.md §5.21.8) |
@@ -640,6 +641,19 @@ The user says **"fix my backup"** (or the session offers it, after `brain status
 **Check 5, the push:** a push Git refuses because the backup has commits this copy lacks is **named and not merged** (0086 §4, Out of scope): "Your backup has changes this copy doesn't have, from another machine or from GitHub's website. I haven't merged them: nothing was lost on either side." Nothing is pulled, merged or forced. Any other failure gives §15.1's `<reason>` and its step (sign in again with `gh auth login`; check the connection). After a push that succeeds, `git remote set-head origin <working>` runs when `git symbolic-ref --quiet refs/remotes/origin/HEAD` fails or names another branch, so `brain status` finds the working branch from then on (cli.md §5.2).
 
 **The end:** one line, `Backup fixed: <n> changes backed up.` (or `Backup checked: nothing to fix.`), plus the details on request. "Fix my backup" writes no log line and no `setup` line: it is not a setup step, and Git's history holds what it did.
+
+### 15.3 Newer changes from another computer (0.26.0, [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §6)
+
+With the brain on two computers, each saves to the same backup. At the start of a session, of an attended catch-up and of a scheduled run, the program asks the backup for newer changes and takes them when nothing has to be merged. [cli/status-line.md](cli/status-line.md) §5.42 has every condition and the time limit.
+
+| What it finds | What the user reads |
+|---|---|
+| newer changes, and nothing unsaved or only saved here | nothing: the session starts from them |
+| newer changes, and something here is unsaved, or saved here and not in the backup | `Your backup has newer changes from another computer. I haven't taken them.` No file changed |
+| no backup, no connection, or no answer in time | nothing |
+| the app doesn't let the program ask, as Codex's sandbox by default | `I couldn't ask your backup for newer changes: the app I'm running in doesn't allow it here.` |
+
+"Fix my backup" stays as §15.2 says: it still merges nothing that comes from the backup.
 
 ## 16. Switches and the secret scan (0.20.0, decision [0123](../decisions/0123-the-access-layer-and-connected-sources-join-0-20-0.md) §3)
 

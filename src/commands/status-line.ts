@@ -6,16 +6,19 @@ import { join } from "node:path";
 import { worstBackup, type BackupFacts } from "../lib/backup.ts";
 import { collectAttention } from "../lib/brain-attention.ts";
 import { openBrain, type Brain } from "../lib/brain.ts";
+import { brainWasChosen } from "../lib/brain-path.ts";
 import type { Command, CommandContext, InputSource, Warning } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { atomicWriteFile, ensureDirectory, resolveWritableTarget } from "../lib/fs-safe.ts";
 import { isRecord } from "../lib/input.ts";
 import { interruptedWrite } from "../lib/journal.ts";
+import { saidOf, SESSION_LIMIT_MS, takeNewerChanges, type NewerState } from "../lib/newer-changes.ts";
 import { waitingProposals } from "../lib/proposals.ts";
 import { logLinesOf } from "../lib/runs.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
 import { noStore } from "../lib/secure-store.ts";
 import { Workspace } from "../lib/workspace.ts";
+import { isInside } from "../lib/wrong-brain.ts";
 import { inLanguage, languageOf } from "../text/language.ts";
 import { statusLineTexts } from "../text/status.ts";
 
@@ -60,20 +63,24 @@ export function fitLine(items: readonly string[]): StatusLine {
 export const statusLineCommand: Command = {
   name: "status-line",
   usage: "brain status-line [--session] [--brain <path>] [--json]",
-  summary: "Print one short line naming what waits in the brain, or nothing when nothing does. Offline; for Claude Code's status line and, with --session, for a session's first reply.",
+  summary: "Print one short line naming what waits in the brain, or nothing when nothing does. Offline, for Claude Code's status line; with --session, for a session's first reply, it first takes the newer changes in your backup when nothing has to be merged.",
   options: { session: "boolean" },
   maxPositionals: 0,
   needsBrain: false,
   async run(context) {
-    const brain = await findBrain(context);
+    const found = await findBrain(context);
     const session = context.args.options.session === true;
-    const quiet = { data: fitLine([]), resolvedBrain: brain?.root ?? null, human: "" };
-    if (brain === null || !(session ? FIRST_REPLY : UNDER_PROMPT).includes(showOf(brain.config))) return quiet;
-    return inLanguage(languageOf(brain.config), async () => {
+    const newer = session && found !== null && asksTheBackup(context, found) ? await askBackup(context, found.brain) : null;
+    const brain = newer === "taken" ? await openBrain({ brainFlag: found!.brain.root }) : found?.brain ?? null;
+    return inLanguage(languageOf(brain?.config ?? {}), async () => {
+      const backup = newer === null ? null : { state: newer, says: saidOf(newer) };
+      const print = (line: StatusLine, says: string | null) => {
+        const printed = [says, line.line].filter((part) => part !== null).join(" ");
+        return { data: session ? { ...line, backup } : line, resolvedBrain: brain?.root ?? null, human: printed === "" ? "" : `${printed}\n` };
+      };
+      if (brain === null || !(session ? FIRST_REPLY : UNDER_PROMPT).includes(showOf(brain.config))) return print(fitLine([]), null);
       const { items, setupFinished } = await waitingIn(context, brain);
-      if (session && !setupFinished) return quiet;
-      const result = fitLine(items);
-      return { data: result, resolvedBrain: brain.root, human: result.line === null ? "" : `${result.line}\n` };
+      return print(fitLine(session && !setupFinished ? [] : items), backup?.says ?? null);
     });
   },
 };
@@ -149,7 +156,18 @@ function showOf(config: Record<string, unknown>): Show {
   return status.show === "on" || status.show === "off" ? status.show : "never-set";
 }
 
-async function findBrain(context: CommandContext): Promise<Brain | null> {
+interface Found { brain: Brain; chosen: boolean }
+
+function asksTheBackup(context: CommandContext, { brain, chosen }: Found): boolean {
+  const job = (context.environment.env ?? process.env).UB_RUN_JOB ?? "";
+  return job === "" && (chosen || isInside(brain.root, context.environment.currentFolder));
+}
+
+function askBackup({ now, environment }: CommandContext, brain: Brain): Promise<NewerState> {
+  return takeNewerChanges(brain.root, { limitMs: SESSION_LIMIT_MS, now, env: environment.env ?? process.env, host: environment.hostname });
+}
+
+async function findBrain(context: CommandContext): Promise<Found | null> {
   const env = context.environment.env ?? process.env;
   const home = context.environment.homeDirectory ?? homedir();
   const flag = context.args.options.brain as string | undefined;
@@ -157,16 +175,17 @@ async function findBrain(context: CommandContext): Promise<Brain | null> {
     const stdin = context.environment.stdin ?? processStdin();
     if (stdin.isTTY !== true) {
       for (const folder of foldersOf(await stdin.read(STDIN_BYTES, STDIN_MS))) {
-        if (await exists(join(folder, "brain.json"))) return attempt(() => openBrain({ brainFlag: folder, env, homeDirectory: home }));
+        if (await exists(join(folder, "brain.json"))) return attempt(() => openBrain({ brainFlag: folder, env, homeDirectory: home }), true);
       }
     }
   }
-  return attempt(() => openBrain({ ...(flag === undefined ? {} : { brainFlag: flag }), env, homeDirectory: home }));
+  const which = { ...(flag === undefined ? {} : { brainFlag: flag }), env, homeDirectory: home };
+  return attempt(() => openBrain(which), brainWasChosen(which));
 }
 
-async function attempt(open: () => Promise<Brain>): Promise<Brain | null> {
+async function attempt(open: () => Promise<Brain>, chosen: boolean): Promise<Found | null> {
   try {
-    return await open();
+    return { brain: await open(), chosen };
   } catch (error) {
     if (error instanceof BrainError && ["BRAIN_NOT_FOUND", "BRAIN_NOT_CONFIGURED", "BRAIN_IS_PRODUCT_REPO"].includes(error.code)) return null;
     throw error;

@@ -123,6 +123,7 @@ export const MACOS_FILES = [
   "tests/installer-macos.test.mjs",
   "tests/key-context-page.test.ts",
   "tests/made-up-language.test.ts",
+  "tests/newer-changes.test.ts",
   "tests/notion-token.test.ts",
   "tests/notion-weekly-row.test.ts",
   "tests/problem-report.test.ts",

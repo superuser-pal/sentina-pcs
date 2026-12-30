@@ -63,15 +63,17 @@ export function setUpgradeHooksForTests(next: typeof hooks): void {
 
 export const upgradeCommand: Command = {
   name: "upgrade",
-  usage: "brain upgrade [--dry-run] [--anyway] [--json]",
+  usage: "brain upgrade [--dry-run] [--anyway] [--claude-memory <off|on>] [--json]",
   summary: "Update the brain's product-owned AGENTS.md block and skills to the installed version.",
-  options: { "dry-run": "boolean", anyway: "boolean" },
+  options: { "dry-run": "boolean", anyway: "boolean", "claude-memory": "string" },
   maxPositionals: 0,
   needsBrain: true,
   allowInvalidBrainConfig: true,
   async run({ args, brain, now, environment }) {
     const root = brain!.root;
     const say = upgradeTexts();
+    const memory = args.options["claude-memory"] as string | undefined;
+    if (memory !== undefined && memory !== "off" && memory !== "on") throw new BrainError("USAGE", "upgrade --claude-memory takes off or on");
     requireMigration0027(brain!.config);
     const product = installedProduct();
     if (product.source) throw new BrainError("UNRELEASED_BUILD", say.unreleased);
@@ -189,7 +191,7 @@ export const upgradeCommand: Command = {
       }
     }
 
-    const settings = planAgentSettings(settingsBefore, signInRules, given);
+    const settings = planAgentSettings(settingsBefore, signInRules, given, memory);
     if (settings.action === "unchanged") unchanged += settingsBefore === null ? 0 : 1;
     else changes.push({ path: AGENT_SETTINGS, action: settings.action, content: settings.content });
     if (settings.problem !== undefined) warnings.push({ code: "SETTINGS_UNPARSEABLE", message: settingsProblem(settings.problem, given, signInRules) });
@@ -454,6 +456,8 @@ export const upgradeCommand: Command = {
       }
     }
     const reports = projects.map((project) => project.report);
+    const asks = settings.asksMemory ? [{ kind: "claude-memory", question: say.claude_memory.question, answers: say.claude_memory.answers }] : [];
+    const asked = asks.map(({ question, answers }) => [question, ...answers].join(" "));
     const yours = yourVersions(root, manifest!);
     const wouldAsk = wouldRefuse === "UPGRADE_NEEDS_YOU";
     warnings.push(...projectWarnings(reports));
@@ -464,7 +468,7 @@ export const upgradeCommand: Command = {
         skills: { from, to: { name: manifest!.name, version: manifest!.version }, retired, previous_cli: previousCli, competing, yours }, needs_you: needs.items,
         lint: { errors: lint.filter((x) => x.severity === "error").length, warnings: lint.filter((x) => x.severity === "warning").length }, notion_migrations: migrations, commit, pushed, secret_scan: secretScan,
         uncommitted, would_refuse: dryRun ? wouldRefuse : undefined,
-        projects: reports, next: nextLines(reports) },
+        projects: reports, asks, next: [...asked, ...nextLines(reports)] },
       human: [
         say.files(written.length, dryRun, unchanged),
         ...(wouldRefuse !== null ? [say.would_stop(wouldAsk ? needsError(needs).human! : refusalText(wouldRefuse, operation, uncommitted, agreedRefusal))] : []),
@@ -472,7 +476,7 @@ export const upgradeCommand: Command = {
         ...yourVersionLines(yours),
         ...(wouldRefuse === null && uncommitted !== null && uncommitted.unrelated.length > 0 ? [leftAsTheyWere(uncommitted.unrelated.length)] : []),
         ...(hookLine(secretScan) === null ? [] : [hookLine(secretScan)!]),
-        `${notionMigrationsLine(product.root, migrations)}\n${projectsHuman(reports)}`,
+        `${notionMigrationsLine(product.root, migrations)}\n${projectsHuman(reports, asked)}`,
       ].join("\n"),
     };
   },
