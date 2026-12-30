@@ -19,7 +19,7 @@
 
 | Part | What the user gets | Decision |
 |---|---|---|
-| **Anyone can set it up** | Start from a chat and see your Notion filled before you install anything. Install with no command to paste. GitHub is optional | [0197](0197-start-from-a-chat-and-github-optional.md) |
+| **Anyone can set it up** | Paste a short text in ChatGPT or Claude and see your Notion filled before you install anything. Install with no command to paste. GitHub is optional | [0197](0197-start-from-a-chat-and-github-optional.md) |
 | | A shorter Notion, with a place for everything | [0193](0193-a-shorter-notion-and-a-place-for-everything.md) |
 | | A guide any AI can read, and a short page for you | [0196](0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) |
 | | A brief you wrote is never replaced by an empty one | [0191](0191-your-edits-in-notion-count-with-an-undo.md) |
@@ -39,11 +39,11 @@ The author's answer of 2026-12-30, recorded in [0163](0163-from-github-to-your-f
 - **1.0.0** follows the beta's first fixes, with no new feature.
 
 ### 3. Seven trials come first, and each can change the plan
-They need no change to the product. CC-763 runs them and records them. On 2026-12-30 part of three of them was tried by the program, on the synthetic test space: 3, 5 and 6. Everything else is **open**: nothing was tried in the apps, on Windows or in a Spanish space. The last column marks what was **tried**; the rest is what the vendors' pages suggest.
+They need no change to the product. CC-763 runs them and records them. On 2026-12-30 part of four of them was tried: 3, 5 and 6 by the program, on the synthetic test space, and 1 by hand in both apps, on paid accounts. Everything else is **open**: nothing was tried on a free account, on Windows or in a Spanish space. The last column marks what was **tried**; the rest is what the vendors' pages suggest.
 
 | # | Trial | If it fails | What is known |
 |---|---|---|---|
-| 1 | ChatGPT and Claude, each in a normal chat on a free and a paid plan, read a start page from the repository's link | Installing comes earlier for that app ([0197](0197-start-from-a-chat-and-github-optional.md) §1) | Claude opens a link it is given. ChatGPT's pages don't say |
+| 1 | ChatGPT and Claude, each in a normal chat on a free and a paid plan, follow the start text pasted in it: they check that the Notion is empty and has one copy of the template, show the list and wait for a yes | Installing comes earlier for that app ([0197](0197-start-from-a-chat-and-github-optional.md) §1) | **Tried, on paid accounts, with only the link:** ChatGPT read the repository's page and a linked page exactly. Claude reached them and gave the sense, not the words. So the steps are in the text itself. **Open:** the text, in both apps, and free accounts |
 | 2 | Each writes rows, links between rows and page text in a copy of the template | The same | Claude's connection writes, on its free plan too. ChatGPT's depends on the plan |
 | 3 | The template and a first fill fit in a free Notion plan | A smaller first fill, or the README says that a paid plan is needed | **Tried:** the template has at least 763 blocks (six parts couldn't be read), and the two long guides are 430 of them. **Open:** whether a duplicated template counts. If it does, one person fits. With two members the limit is 1,000 blocks, and an estimated first fill takes it to about that or over |
 | 4 | Both apps find a page in Notion's Skills and follow it | 14 skills stay, not 12 ([0195](0195-twelve-skills-in-one-repository.md) §1). A task links to its process whatever this shows ([0192](0192-one-way-to-do-a-task-processes-and-factories.md) §2) | By name, probably. By itself, not dependable |

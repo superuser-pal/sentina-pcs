@@ -13,12 +13,13 @@ Today a person installs first and sees something of theirs later. Setup stops wi
 ## Decision
 
 ### 1. Start from a chat
-The user pastes the repository's link in ChatGPT or Claude. The app reads a start page, helps them copy the template, asks about their work and fills their Notion: areas, projects, goals, people. Installing comes after, when they want the brain to keep it. Filling an empty Notion is a task the user gave the app, so it fits rule 1 ([0196](0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3).
+The user copies a short text from the repository's page and pastes it in ChatGPT or Claude. The app follows it: it helps them copy the template, asks about their work and fills their Notion: areas, projects, goals, people. Installing comes after, when they want the brain to keep it. Filling an empty Notion is a task the user gave the app, so it fits rule 1 ([0196](0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3).
 
+- **The text itself holds the steps that can't be missed:** check that the Notion is empty and that there is one copy of the template, show the list of what it will write, and wait for a yes. A link in it only adds background: nothing that must be followed is behind one.
 - **It stops** when the Notion already has rows, or when it finds more than one copy of the template.
 - **It says what it can't do:** until the brain is installed, nothing has a history, a source or an undo.
-- **It is one start page for both apps,** in English and Spanish.
-- If an app can't read the link or can't write in Notion (trials 1 and 2 of [0190](0190-work-in-notion-with-any-ai-in-0-26-0.md)), its user installs first, as in 0.25.0.
+- **It is the same text for both apps,** in English and Spanish. It holds no command.
+- If an app doesn't follow the text or can't write in Notion (trials 1 and 2 of [0190](0190-work-in-notion-with-any-ai-in-0-26-0.md)), its user installs first, as in 0.25.0.
 
 ### 2. What the chat filled is taken in once, as one list
 When the brain is installed and connected, it shows one list: what is new, what may be repeated and what lacks something. A row made twice is shown and never taken in twice. A goal with no Why is asked about, not dropped. One yes takes the list in, and one undo takes it back out.
@@ -44,6 +45,7 @@ CC-767 (§2), CC-782 (§1), CC-783 (§3), CC-784 (§4), CC-792 (§5).
 - `docs/chatgpt.md`, the README and the setup page, in both languages.
 
 ## Not taken
+- **Pasting only the link** (the author, 2026-12-30). Tried that day in an ordinary chat, on paid accounts: ChatGPT read the repository's page and a page it links, word for word. Claude reached them and gave the sense, not the exact words; it says that its tool passes on a smaller model's reading. So a step that must be followed can't sit behind a link.
 - **A form or a website that fills Notion:** the product runs no service.
 - **A backup made without asking:** it would need an account the user didn't choose.
 
