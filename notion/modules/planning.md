@@ -23,8 +23,8 @@ Goals and key results above your areas and projects (decisions 0020, 0048; docs/
 ### 3 · Pages and views
 
 **Notion AI**:
-1. On your top page (**Sentina PCS**, or the name it has), create a page "Plan" right after "Projects". Then, on that page, paste [Prompt 7b](../prompts/07b-plan.md).
-2. On each template in turn, with "Add only these. Don't change anything else.": the Areas template's button "New goal" and tab "Goals" (after "Projects") and the Goals template, all from the `[Planning]` lines of [Prompt 6](../prompts/06-templates.md). On **Sort**: the `[Planning]` line of [Prompt 7i](../prompts/07i-sort.md) (the tab "Goals").
+1. On your top page (**Sentina PCS**, or the name it has), create a page "Plan" right after "Meetings". Then, on that page, paste [Prompt 7b](../prompts/07b-plan.md).
+2. On each template in turn, with "Add only these. Don't change anything else.": the Areas template's button "New goal" and tab "Goals" (after "Projects") and the Goals template, all from the `[Planning]` lines of [Prompt 6](../prompts/06-templates.md).
 3. On **Archive**: the `[Planning]` line of [Prompt 7h](../prompts/07h-archive.md) (the Goals tab).
 
 **By hand:** with the Domains module on, put Domain after Area in the Goals layout ([views-guide.md](../views-guide.md) §9; hide it with Domains off), and add the tab "Goals" to the Domains page template (§9a). With Domains on too, add "Which areas have no domain?" below the Areas gallery of Plan ([Prompt 7b](../prompts/07b-plan.md), the `[Domains]` line). Add Plan to the menu: move the page Plan you made above into Spaces, never a new page, and give it Section Work and Order 40 ([views-guide.md](../views-guide.md) §10), or a link in the menu of a space from before 0.25.0. If its row is there and hidden, untick Hidden.
@@ -33,7 +33,7 @@ Goals and key results above your areas and projects (decisions 0020, 0048; docs/
 - [ ] `brain modules` shows `planning` on with nothing missing.
 - [ ] A test goal with a Number key result (Start 4, Current 6, Target 10) shows 33% Progress. Delete it.
 - [ ] Goals has the Domain rollup (Area → Domain, Show original).
-- [ ] The Plan page has four tabs; a new area shows the tab "Goals".
+- [ ] The Plan page has two tabs, Areas and Goals; a new area shows the tab "Goals".
 - [ ] After the next sync, goals you created are in the brain (`brain index`).
 
 ## Turning it off

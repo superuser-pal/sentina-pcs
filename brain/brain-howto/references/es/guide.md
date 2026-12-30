@@ -80,15 +80,16 @@ El menú que hay a la izquierda de cada página enumera los espacios, bajo encab
 | Espacio | Para qué | Pestañas |
 |---|---|---|
 | **Inicio** (la página principal) | Empezar el día | A la izquierda: el bloque destacado **Acceso rápido** (los accesos directos que pongas a tus dominios o áreas), los espacios, **Lo que sabe tu cerebro** (la página de antes) y **Sistema** (Primeros pasos, Cómo funciona, Skills, Datos del cerebro, Archivo, Guía diaria). A la derecha: **Empieza aquí**, los botones (Captura rápida, Consultar al cerebro, Nueva reunión, Nuevo proyecto, Nueva tarea) con **¿Qué hay en mi bandeja de entrada?** (las capturas en Nuevo o Listo, primero la más antigua) y después las pestañas: **Áreas** (una línea por área, como «Agencia · 4 por revisar · 1 reunión» o «todo al día», y después lo que vence) · **Proyectos** (¿Qué proyectos están activos?) · **Tareas** · **Documentos** · **Calendario**. Al final, **¿Qué ha procesado el cerebro?**, cerrado (Recibido, Reuniones) |
-| **Tareas** | Hacer el trabajo | Hoy · Próximas · Sin fecha · En espera · Algún día · Completadas. Una pregunta o un riesgo al que das seguimiento es una tarea de ese Tipo, en las mismas pestañas |
-| **Reuniones** | Preparar reuniones y llevar sus notas al cerebro | Calendario · Por revisar (notas que te falta revisar) · Próximas · Listo · Procesadas |
-| **Proyectos** | Que los proyectos avancen | Activos · Fechas límite · Por área · Sin movimiento · Completados (¿Qué proyectos terminaron?) |
-| **Plan** | Comprobar que tu trabajo sirve a tus objetivos | Objetivos · Resultados clave · Áreas · Proyectos por objetivo |
-| **Conocimiento** | Encontrar lo que sabe el cerebro | Documentos · Personas · Organizaciones |
-| **Por organizar** | Dar un lugar a las filas abiertas que no tienen área | Reuniones · Bandeja de entrada · Documentos · Proyectos · Objetivos · Tareas (Reuniones y Bandeja de entrada muestran los últimos 90 días) |
-| **Archivo** (enlazado desde Sistema) | Encontrar lo terminado y lo archivado | Proyectos · Documentos · Objetivos · Áreas · Personas · Organizaciones |
+| **Tareas** | Hacer el trabajo | Hoy · Próximas · En espera · Para la IA · Completadas. En Próximas está lo que viene, lo que no tiene fecha y lo que podrías hacer algún día. Una pregunta o un riesgo al que das seguimiento es una tarea de ese Tipo, en las mismas pestañas |
+| **Proyectos** | Que los proyectos avancen | Activos · Fechas límite · Completados (¿Qué proyectos terminaron?) |
+| **Reuniones** | Preparar reuniones y llevar sus notas al cerebro | Calendario · Por revisar (las notas que te falta revisar y, debajo, las que entran en el próximo Ponte al día) · Completadas |
+| **Plan** | Comprobar que tu trabajo sirve a tus objetivos | Áreas · Objetivos |
+| **Conocimiento** | Encontrar lo que sabe el cerebro | Documentos · Personas · Organizaciones · Recibido |
+| **Skills** | Ver lo que sabe hacer tu IA | Ninguna: una lista de sus skills |
+| **Guía** | Consultar algo | Ninguna: enlaces a Primeros pasos, Datos del cerebro y Archivo |
+| **Archivo** (enlazado desde Guía y Sistema) | Encontrar lo terminado y lo archivado | Proyectos · Documentos · Objetivos · Áreas · Personas · Organizaciones |
 
-Todos los espacios, y también Archivo, tienen arriba a la izquierda un botón **Inicio**. **Un espacio anterior a la versión 0.20.0** se ve así cuando se ha aplicado su actualización de Notion 0033 (`brain upgrade` la nombra). Hasta entonces, Inicio puede ser una página aparte, no existe Por organizar y algunas pestañas tienen otro nombre u otro orden.
+Todos los espacios, y también Archivo, tienen arriba a la izquierda un botón **Inicio**. **Un espacio anterior a la versión 0.20.0** se ve así cuando se ha aplicado su actualización de Notion 0033 (`brain upgrade` la nombra). Hasta entonces, Inicio puede ser una página aparte. **Un espacio anterior a la versión 0.26.0** recibe estas pestañas con la parte D de su actualización de Notion 0036. Hasta entonces tiene más pestañas, no tiene Skills ni Guía en el menú, y tiene una página Por organizar, para las filas abiertas sin área. Después, Por organizar sale del menú, pero no se borra: un enlace la sigue abriendo.
 
 **El menú es una pequeña base de datos, Espacios** (0.25.0), y cada fila es uno de tus espacios: la página misma. En la carpeta de tu cerebro, dile a tu agente «pon Proyectos primero en el menú», «oculta Plan del menú» o «vuelve a mostrarlo». Necesita la conexión de Notion en la que entras con tu cuenta de Notion; sin ella, tu agente te dice cómo hacerlo a mano. En Notion, marca **Oculto** en una página para quitarla del menú: nada cambia en ella. El botón de página nueva bajo un encabezado crea una página que ya tiene el menú, la última de esa sección. **Si eliminas una página del menú, eliminas ese espacio, con sus vistas:** ocúltala. Tu agente nunca elimina ninguna, salvo un espacio que creó para ti, cuando le pides deshacerlo. El cerebro no lee las páginas que añadas ahí: para algo que deba saber, usa Captura rápida. En el teléfono, el menú sale primero y el contenido de la página queda debajo, como se vio el 2026-12-28 en un espacio de trabajo: desplázate hacia abajo. **Un espacio anterior a la versión 0.25.0** conserva su menú de enlaces hasta que digas que sí a esa parte de la actualización de Notion 0035. Si dices que no, nada cambia.
 
@@ -157,7 +158,7 @@ Di «hazme un espacio para mis cursos» para tener una página que muestra una p
 
 Cada reunión va pasando por los valores de **Estado del cerebro**:
 
-1. **Antes de la reunión (opcional):** créala con **Nueva reunión**, en Inicio. Aparece en Reuniones → Próximas. Pídele a Notion AI que te prepare para ella.
+1. **Antes de la reunión (opcional):** créala con **Nueva reunión**, en Inicio. Aparece en Reuniones → Calendario. Pídele a Notion AI que te prepare para ella.
 2. **Durante la reunión:** Notion AI toma notas en la página de la reunión (u otra herramienta escribe ahí la transcripción).
 3. **Después de la reunión:** aparece en Reuniones → Por revisar (con el estado **Nuevo**). Recorre la lista «Antes de marcar Listo» de la página:
    - asistentes enlazados;
@@ -177,7 +178,7 @@ El cerebro solo procesa las reuniones que marcas como **Listo**, y solo cuando s
 
 **Sin Notion AI** (0.17.0), la página de la reunión puede tener una transcripción de cualquier origen: de una aplicación que toma notas (Granola, Fireflies), mediante su integración con Notion o una automatización; una que pegues bajo un título o en un desplegable llamado **Transcripción**; o un archivo que pongas en la carpeta `meetings/`, dentro de la carpeta para tus archivos (o cualquier archivo `.vtt` o `.srt` que haya en ella), que se convierte en una fila de Reuniones, en Nuevo. Cuando una reunión en Nuevo tiene transcripción y no tiene notas, «ponte al día» se ofrece a escribirlas: tu agente las escribe con el mismo prompt, comprueba que cada cita está en la transcripción y las añade debajo, sin cambiar nada más de la página. Las notas de una página las escribe una sola vez; para que las escriba de nuevo, di «escribe las notas de <reunión>». Un Ponte al día programado las escribe sin preguntar cuando publica por su cuenta. La reunión sigue en **Nuevo**: revisa las notas, marca lo que se queda fuera y ponla en **Listo**, como en el paso 3. Un texto pegado sin el título **Transcripción** es un resumen, salvo que le digas al agente que es una transcripción; un resumen, y las notas que otra herramienta escribió a su manera, se procesan enteros cuando marcas la reunión como Listo, sin que se pueda dejar nada fuera. Las notas que escribiste con el prompt en otra herramienta y pegaste en la página se leen como las de Notion AI.
 
-**¿Por qué mi reunión no está en Reuniones → Por revisar?** Las reuniones con fecha futura están en Próximas hasta que pasa su fecha.
+**¿Por qué mi reunión no está en Reuniones → Por revisar?** Las reuniones con fecha futura están solo en Calendario hasta que llega su día.
 
 ---
 
@@ -357,7 +358,7 @@ Las reuniones tienen Revisar notas, y las capturas, Refinar captura. Un document
 - Elige **Descartada** para lo que ya no vas a hacer. Sale de las vistas y los recordatorios de lo que vence, y puedes reabrirla cuando quieras; se cuenta aparte del trabajo completado. El progreso de un proyecto no cuenta las tareas descartadas en su total, y no muestra porcentaje cuando no queda nada activo.
 - **Lo que te enseñó una tarea.** Cuando pones una tarea en Completado o Descartada, el próximo Ponte al día lee lo que escribiste en ella y te ofrece, en una sola pregunta, lo que vale la pena conservar: una respuesta, un dato, por qué la descartaste. No tienes que marcar nada, y en la tarea no cambia nada. Si dices que sí, se procesa como cualquier captura; el motivo de una Descartada se convierte en una decisión de su proyecto. Cada tarea se ofrece una vez, y otra solo si la editas. Si el texto lo escribió un agente, se dice. No se ofrecen las tareas que cerraste antes de tener esta función, las de una fábrica ni las que dan seguimiento a una pregunta.
 - **En curso**, **En espera**, **Algún día** y **Completado** son para ti; el cerebro no pone ninguno, y lee Completado solo para saber lo que te enseñó una tarea.
-- Una tarea sin fecha límite aparece en Tareas → Sin fecha.
+- Una tarea sin fecha límite aparece en Tareas → Próximas.
 
 ---
 
@@ -529,7 +530,7 @@ Si esa semana no cambió nada, empieza con **Una primera semana tranquila**. La 
 
 **Limpieza** tiene dos tipos de puntos:
 - **Ya limpio:** arreglos pequeños y mecánicos que la ejecución hizo por su cuenta, cada uno en su propio cambio, que puedes deshacer: la mitad que faltaba de un enlace que el cerebro mantiene en los dos lados, un enlace a un archivo que se movió, un valor repetido en una lista, dos notas que son copias exactas (nunca dos personas ni dos organizaciones con el mismo nombre) y un borrador que nadie revisó ni enlazó en 60 días, archivado (no se borra nada). «No limpies por tu cuenta» lo desactiva: entonces estos arreglos llegan como puntos para marcar.
-- **Para que marques:** como mucho **10** cambios que el cerebro no tiene tan claros como para hacerlos solo: un dato que parece desactualizado, una regla que convendría añadir a un proyecto, dos notas que parecen duplicadas, un proyecto en un área que no es la suya, una fila sin área que pasaría a la única área a la que apuntan sus proyectos o notas relacionadas. Las filas sin área y sin una única área que sugerir se cuentan en una línea **Por organizar**: dile «dales un lugar» a tu agente, o ponles el área en el espacio **Por organizar**. Cada punto lleva la recomendación del cerebro, un desplegable **Ver el cambio** con el antes y el después, y una línea **Tu nota:**.
+- **Para que marques:** como mucho **10** cambios que el cerebro no tiene tan claros como para hacerlos solo: un dato que parece desactualizado, una regla que convendría añadir a un proyecto, dos notas que parecen duplicadas, un proyecto en un área que no es la suya, una fila sin área que pasaría a la única área a la que apuntan sus proyectos o notas relacionadas. Las filas sin área y sin una única área que sugerir se cuentan en una línea **Por organizar**: dile «dales un lugar» a tu agente, o pon el área en cada fila. Cada punto lleva la recomendación del cerebro, un desplegable **Ver el cambio** con el antes y el después, y una línea **Tu nota:**.
 
 **Decides en la fila: marca y después ponla en Listo.** Marca cada Acción y cada punto de la limpieza con el que estés de acuerdo y pon el Estado del cerebro de la fila en **Listo**. El próximo Ponte al día (tuyo o programado) aplica lo marcado, salvo un dato que cambia y tiene que esperarte (más abajo). Antes de aplicar cada cosa, comprueba que lo que toca no ha cambiado desde la revisión; si cambió, no la aplica y te lo dice. Lo que dejas sin marcar queda rechazado por ahora, y solo vuelve si algo nuevo lo respalda. Para deshacer algo que limpió la ejecución, marca su línea `U` antes de poner la fila en Listo, o dile a tu agente «deshaz la limpieza U1».
 - **Para cambiar algo antes,** escribe en su línea **Tu nota:** («llama a la tarea “Preparar el guion”», «solo si el cliente firma»). Ese punto espera entonces a un Ponte al día en Claude Code o Codex, que te enseña cómo entiende tu nota y pregunta antes de aplicarlo. Una ejecución programada nunca actúa según lo que escribiste.
@@ -715,7 +716,7 @@ Sin ella, la revisión semanal llega en español, y puede que Notion Brain Assis
 | En un espacio en inglés | En un espacio en español |
 |---|---|
 | Brain Status: New, Ready, Done, Skipped | Estado del cerebro: Nuevo, Listo, Completado, Omitido |
-| Home, Inbox, Sort | Inicio, Bandeja de entrada, Por organizar |
+| Home, Inbox, Guide | Inicio, Bandeja de entrada, Guía |
 | Meetings, Projects, Areas, Domains | Reuniones, Proyectos, Áreas, Dominios |
 | Goals, Key Results, Tasks | Objetivos, Resultados clave, Tareas |
 | Documents, People, Orgs, Factories | Documentos, Personas, Organizaciones, Fábricas |
@@ -1134,7 +1135,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Llevar en Notion el trabajo de una carpeta | «conecta este trabajo con Notion» (trabajo nuevo), «adopta este proyecto» (un proyecto que ya tiene un plan o incidencias), desde la carpeta del trabajo; «mueve este trabajo a su fábrica» |
 | Trabajar en él | «vamos con la siguiente tarea», «publica el plan», «deja esto solo en mi equipo», «termina el flujo de trabajo» |
 | Ver lo atrasado, lo que no se mueve, lo que no tiene próximo paso o está fuera de lugar, y decidir qué hacer | «revisa mis proyectos», «¿qué está sin movimiento en Clientes?», y después «sí 1, 2b», «propón 5», «salta 4 porque …», «ya está» (o `claude --agent ultimate-assistant`) |
-| Poner área a las filas que no la tienen | «dales un lugar» (o «revisa mis proyectos»), y después «sí 1», «2: ponla en Clientes»; o pon el área de cada fila en el espacio **Por organizar** |
+| Poner área a las filas que no la tienen | «dales un lugar» (o «revisa mis proyectos»), y después «sí 1», «2: ponla en Clientes»; o pon el área en cada fila |
 | Una lectura nueva de un área al principio de su resumen | «actualiza el resumen de esta área», «actualiza el resumen de Clientes» |
 | Pasar lo que tienes en la cabeza a tareas, proyectos y capturas | cuéntaselo a Ultimate Assistant en unas frases, y después «sí a todo» |
 | Encontrar contradicciones, datos desactualizados, notas duplicadas y temas que se repiten, y decidir qué hacer | «ordena el cerebro», «¿hay duplicados?», y después «sí 2», «1a», «más tarde 4», «salta 5 porque …», «ya está» |
@@ -1188,7 +1189,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Una nota que dejaste en tu equipo sigue en Notion | Su página estaba ahí de antes, y el cerebro nunca la borra; o un resumen la nombra hasta la próxima vez que se publique | Borra tú la página en Notion; para lo demás, «publica el cerebro» |
 | Pone que el título se oculta hasta que se limpie («title withheld: awaiting cleanup») junto a una nota | Excluiste algo que esa nota puede conservar todavía, o el cerebro no sabe de qué parte de tu entrada salió, así que no muestra el nombre | «qué tengo que decidir», y responde qué quitar |
 | ChatGPT o Claude usan datos antiguos | El paquete que subiste es una copia | Haz el paquete otra vez, borra allí el archivo anterior y sube el nuevo |
-| Una reunión que creaste para la semana que viene está en Próximas | Las reuniones futuras no entran en la cola de revisión | Nada; pasa a Reuniones → Por revisar después de su fecha |
+| Una reunión que creaste para la semana que viene está solo en Calendario | Las reuniones futuras no entran en la cola de revisión | Nada; aparece en Reuniones → Por revisar desde su fecha |
 | Desapareció lo que escribiste en el Resumen del proyecto | El cerebro reescribe el Resumen del proyecto y el Registro de decisiones en cada sincronización | Escribe tus notas en la página, fuera de esos desplegables (en una página anterior a la versión 0.19.0, en **Mis notas**) |
 | Refinar captura, Redactar o Actualizar reporte no hacen nada | El botón no envía a tu propio Notion Brain Assistant | En la configuración del botón, elige tu Notion Brain Assistant en **Enviar mensaje a** (**Send message to** si tu Notion está en inglés) y deja su mensaje (Primeros pasos); después, «comprueba otra vez Notion Brain Assistant» |
 | Una tarea no está en la página de su dominio | No tiene área, o su área no tiene dominio; o está en En espera o Algún día y no vence | Ponle un proyecto o una fábrica y «ponte al día»; o ponle el área |
@@ -1210,7 +1211,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | La tarea de una pregunta está en Completado, pero la pregunta sigue abierta | El agente pregunta antes si ya tiene respuesta | «qué tengo que decidir» |
 | No se procesó una captura | Sigue en **Nuevo**: el cerebro solo procesa las filas en Listo | Ponla en **Listo** y «ponte al día» |
 | Corregiste las notas después de procesarlas y no cambió nada | La reunión sigue en Completado | Vuelve a ponerla en **Listo** y «ponte al día» |
-| Quieres ver qué sacó el cerebro de un documento | Cada entrada tiene una fila en Inicio, en **¿Qué ha procesado el cerebro?** → Recibido, y en la pestaña Bandeja de entrada de su proyecto | Abre la fila: en su página está la síntesis, y Documentos y Personas muestran lo que salió de ella; sus decisiones y preguntas están en el Resumen del proyecto |
+| Quieres ver qué sacó el cerebro de un documento | Cada entrada tiene una fila en Conocimiento → Recibido, en Inicio, en **¿Qué ha procesado el cerebro?**, y en la pestaña Bandeja de entrada de su proyecto | Abre la fila: en su página está la síntesis, y Documentos y Personas muestran lo que salió de ella; sus decisiones y preguntas están en el Resumen del proyecto |
 | Un Resumen dice que aún no hay nada revisado | Sus notas siguen en Borrador | «qué tengo que decidir» |
 | La fila de un documento solo muestra la síntesis | Las filas de la bandeja de entrada llevan una síntesis; el texto completo está en un Documento | Haz clic en **Guardar como documento** en la fila, y «ponte al día» |
 | Una versión con cambios (Tipo Con cambios) sigue en Nuevo | Espera a que la revises | Revisa su texto y di «adelante», o ponla en **Listo** para el próximo Ponte al día |

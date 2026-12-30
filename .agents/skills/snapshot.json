@@ -141,8 +141,8 @@
         },
         {
           "path": "references/modules.md",
-          "sha256": "1ec69f078dd7b684a7fd4ebe9469a73b922ef3ecf2f442ea2f2c30080271c9f7",
-          "bytes": 8230
+          "sha256": "43294069dd05c5f81cdee14f28f1f24fea95d22f32f535ff2f7673bc65661683",
+          "bytes": 8268
         },
         {
           "path": "references/spanish-space.md",
@@ -182,8 +182,8 @@
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "ed1e6f68392d92c11e6cd670351ac830a0ffdb4485e94688bc1dbf5198a49adf",
-          "bytes": 171535
+          "sha256": "26ed45b32c1fab071cb4917fc416282eb46d3b920d192aef349bffcd0f21ed60",
+          "bytes": 171786
         },
         {
           "path": "references/everyday-guide.md",
@@ -192,8 +192,8 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "3ac409f8c533fdfb95fb645fa5c31b635fe800f8715e005e291d3f05a5d0c900",
-          "bytes": 148162
+          "sha256": "0857b12fd54035d086cdfd090457df79e004c97478ac48ea3f482b97d63bc867",
+          "bytes": 148372
         },
         {
           "path": "references/problem-report.md",
@@ -318,8 +318,8 @@
         },
         {
           "path": "references/menu.md",
-          "sha256": "fc790d3c24673a4eed3839a2239f2c547c7a4d68b39f542129d77f83a167737a",
-          "bytes": 8266
+          "sha256": "9238bab00d87adefb5a6d8659499497c0f0f65a01b6d4a50f012c2e619be98ed",
+          "bytes": 8668
         },
         {
           "path": "references/migration-record.md",
@@ -372,8 +372,8 @@
         },
         {
           "path": "references/words-es.md",
-          "sha256": "88ede55bb457d0976ba943fc49c5488e3d6e537a69184223f8b7629a3ce5ab60",
-          "bytes": 8912
+          "sha256": "ec97b0fc058cb24c85bbefa4118a89eaa908d8947c0791c447d8d58ec5be6f79",
+          "bytes": 8927
         },
         {
           "path": "references/writing.md",

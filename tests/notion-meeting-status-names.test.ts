@@ -29,9 +29,9 @@ test("the database prompt, the formula and the views read New, Ready and Done", 
   assert.match(home, /named "Meetings": filter Brain Status is Done; sort Ingested At/);
 
   const meetings = await read("notion/prompts/07d-meetings.md");
-  assert.match(meetings, /Tab "Review": Table, named "Which minutes need review\?": filter Brain Status is New and/);
-  assert.match(meetings, /Tab "Ready": [^\n]*filter Brain Status is Ready;/);
-  assert.match(meetings, /Tab "Ingested": [^\n]*filter Brain Status is Done and Ingested At/, "the tab keeps its label; its filter reads Done");
+  assert.match(meetings, /Tab "To check"[^\n]*\n +a\. Table, named "Which minutes need review\?": filter Brain Status is New and/);
+  assert.match(meetings, /b\. List, named "What's waiting for the catch-up\?": filter Brain Status is Ready;/);
+  assert.match(meetings, /Tab "Done": [^\n]*filter Brain Status is Done and Ingested At/);
 
   const templates = await read("notion/prompts/06-templates.md");
   assert.doesNotMatch(templates, /What needs me here\?/);
@@ -104,7 +104,7 @@ test("no shipped text outside earlier migrations, history and read-before-0.16.2
     /arrives Reviewed|and is Reviewed/,
     /0\.16\.2|0109|migration 0029/,
     /\*\*History \(retired/,
-    /\| Ingested \||Tab "Ingested"|Ready, Ingested, Calendar|Upcoming, Ready, Ingested|Upcoming · Ready · Ingested|\*\*Ready\*\*, \*\*Ingested\*\*/,
+    /Upcoming, Ready, Ingested|\*\*Ready\*\*, \*\*Ingested\*\*|Done(?:\*\*)? was Ingested|Rename \*\*Ingested\*\* to \*\*Done\*\*|Ingested \(Procesadas\) is renamed Done/,
   ];
   for (const path of ["README.md", "docs/notion-space-design.md", "docs/setup.md", ...notionFiles]) {
     if (path.endsWith(MIGRATION_FILE) || path === "notion/migrations/README.md") continue;

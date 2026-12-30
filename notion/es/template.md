@@ -42,7 +42,7 @@ A step whose read-back fails stops, and moves to your part.
 
 **Before A1:**
 - The author's yes to write in this copy, and only in it. Every page, database and block the agent writes is under the copy's top page; it checks that by id before each write.
-- Every database of the copy is empty but two: Espacios, whose seven rows are the Spaces themselves (docs/notion-space-design.md §3.21), and Skills, with its eleven pages, which A14 changes. With a row in another one, or a page of yours in either, stop: A4 would clear its values.
+- Every database of the copy is empty but two: Espacios, whose eight rows are the Spaces themselves (docs/notion-space-design.md §3.21), and Skills, with its eleven pages, which A14 changes. With a row in another one, or a page of yours in either, stop: A4 would clear its values.
 - Save what the copy holds today: each data source, template, view, tab, block and description. The English in the tables below is what the design says: a text that isn't there word for word is shown to the author, never guessed.
 - Renaming a heading, and the tool that trashes a block by default: [the agent notes](../migrations/README.md#notes-for-the-agent-every-migration). Send back the style and the links a text had. Notion may turn a plain file name or address into a link: take it out.
 - Delete nothing, and never send `erase_content` or `allow_deleting_content`.
@@ -56,11 +56,12 @@ A step whose read-back fails stops, and moves to your part.
 | How it works | Cómo funciona |
 | Everyday guide | Guía diaria |
 | Tasks | Tareas |
-| Meetings | Reuniones |
 | Projects | Proyectos |
+| Meetings | Reuniones |
 | Plan | Plan |
 | Knowledge | Conocimiento |
-| Sort | Por organizar |
+| Skills | Skills |
+| Guide | Guía |
 | Archive | Archivo |
 
 The top page isn't in the table: its title is the product's name, **Sentina PCS**, in both languages. Until 0.25.0 it was «Segundo Cerebro» (decision 0188 §13). A copy keeps the working name [TEMPLATE.md](../TEMPLATE.md) gives it until the author publishes it.
@@ -119,7 +120,7 @@ One request per property, with the complete list: every option by its id, in tod
 | Fábricas | Flujo de trabajo | Standard · Connected | Estándar · Conectado |
 | Espacios | Sección | Work · Brain · My pages | Trabajo · Cerebro · Mis páginas |
 
-**Espacios is the exception:** it has rows, and the menu's view groups by Sección. Before the write, note the Sección of each row. After it, write each row's Sección again, with the Spanish name, and set the order of the groups (Trabajo, Cerebro, Mis páginas) in the view of each box (still called Menu: A13 names it Menú): the top page, the seven rows and the template. This has not been tried on a copy.
+**Espacios is the exception:** it has rows, and the menu's view groups by Sección. Before the write, note the Sección of each row. After it, write each row's Sección again, with the Spanish name, and set the order of the groups (Trabajo, Cerebro, Mis páginas) in the view of each box (still called Menu: A13 names it Menú): the top page, the eight rows and the template. This has not been tried on a copy.
 
 **Read back:** each property's options, in order: the Spanish ones, and those of part B still in English with the ids they had. Each view that groups or sorts by one of these properties still does. Each row of Espacios has the section it had, in Spanish.
 
@@ -340,7 +341,7 @@ The published template's Nota de voz holds a meeting notes block and has no `[s1
 | Inbox | Bandeja de entrada | Página principal |
 | Meetings to review | Reuniones por revisar | Página principal |
 | Reports | Reportes | Página principal; Plantilla Área · Documentos; Plantilla Proyecto · Documentos |
-| All | Todas | Página principal · Áreas; Tareas · Sin fecha; Tareas · En espera; Tareas · Completadas; Plan · Áreas; Conocimiento · Personas; Plantilla Proyecto · Personas |
+| All | Todas | Página principal · Áreas; Tareas · Próximas; Tareas · En espera; Tareas · Completadas; Plan · Áreas; Conocimiento · Personas; Plantilla Proyecto · Personas |
 | Business | Negocio | Página principal · Áreas |
 | Personal | Personal | Página principal · Áreas |
 | Active | Activos | Página principal · Proyectos; Plantilla Área · Objetivos; Plantilla Dominio · Proyectos; Plantilla Dominio · Objetivos |
@@ -350,18 +351,16 @@ The published template's Nota de voz holds a meeting notes block and has no `[s1
 | What came in lately? | ¿Qué llegó hace poco? | Página principal · Recibido |
 | Which meetings did it take in? | ¿Qué reuniones procesó? | Página principal · Reuniones |
 | Open | Abiertas | Tareas · Hoy; Plantilla Dominio · Fábricas |
-| Coming up | Próximas | Tareas · Próximas; Reuniones · Próximas |
-| Backlog | Para más adelante | Tareas · Algún día |
+| Coming up | Próximas | Tareas · Próximas |
+| Backlog | Para más adelante | Tareas · Próximas |
 | Set to ready | Por marcar como Listo | Reuniones · Por revisar |
-| Waiting catch-up | Por procesar | Reuniones · Listo |
-| Recently ingested | Procesadas hace poco | Reuniones · Procesadas |
+| Waiting catch-up | Por procesar | Reuniones · Por revisar |
+| Recently ingested | Procesadas hace poco | Reuniones · Completadas |
 | Kanban | Kanban | Proyectos · Activos |
 | Due soon | Vencen pronto | Proyectos · Fechas límite |
-| All | Todos | Proyectos · Por área; Plan · Proyectos por objetivo; Plantilla Proyecto · Documentos; Plantilla Dominio · Documentos |
-| Needs attention | Requieren atención | Proyectos · Sin movimiento |
+| All | Todos | Plantilla Proyecto · Documentos; Plantilla Dominio · Documentos |
 | Completed | Completados | Proyectos · Completados |
 | Open | Abiertos | Plan · Objetivos |
-| List | Lista | Plan · Resultados clave |
 | New reports | Reportes nuevos | Conocimiento · Documentos |
 | Recently saved | Guardados hace poco | Conocimiento · Documentos |
 | Recently ingested | Procesados hace poco | Conocimiento · Documentos |
@@ -401,11 +400,7 @@ An empty title stays empty. Write the title of the linked database, never of its
 
 ### A10 · Tab labels
 
-Every tab takes the `es` of its `block` in the manifest, by an update of its paragraph's text. On Conocimiento and in the templates a label may be the same word as a database: it is still the tab that changes. One tab of the published template has another name than the manifest's Projects by goal:
-
-| English | Spanish | Where |
-|---|---|---|
-| By goal | Proyectos por objetivo | Plan |
+Every tab takes the `es` of its `block` in the manifest, by an update of its paragraph's text. On Conocimiento and in the templates a label may be the same word as a database: it is still the tab that changes.
 
 **Read back:** each `tab` block's paragraphs, in the same order, each still holding the view it held.
 
@@ -452,11 +447,11 @@ The opening paragraph and the eight to-dos of [docs/notion-space-design.md](../.
 
 ### A13 · The menu
 
-The menu is a box on each page, with a view of Espacios in it (docs/notion-space-design.md §5.1). Its cards show the titles A1 gave the pages, and its headings the sections A4 renamed, so neither is typed. What is left is the view's own name, **Menú** in the manifest, and it is written **in each box**, since none is shared: the top page, the seven rows of Espacios and the template Espacio nuevo. The link above the view, in the template, is a mention of the top page: check that it opens the copy's.
+The menu is a box on each page, with a view of Espacios in it (docs/notion-space-design.md §5.1). Its cards show the titles A1 gave the pages, and its headings the sections A4 renamed, so neither is typed. What is left is the view's own name, **Menú** in the manifest, and it is written **in each box**, since none is shared: the top page, the eight rows of Espacios and the template Espacio nuevo. The link above the view, in the template, is a mention of the top page: check that it opens the copy's.
 
 Acceso rápido is the one text repeated on every page: edit it in the original of its synced block.
 
-**Read back:** each of the nine views is named Menú, shows the database Espacios of this copy, and lists the same pages under the same three sections.
+**Read back:** each of the ten views is named Menú, shows the database Espacios of this copy, and lists the same pages under the same three sections.
 
 ### A14 · The skills
 
@@ -685,9 +680,9 @@ Rename the five buttons:
 | New project | Nuevo proyecto |
 | New task | Nueva tarea |
 
-### B10 · The seven Spaces
+### B10 · The eight Spaces
 
-Tareas, Reuniones, Proyectos, Plan, Conocimiento, Por organizar and Archivo each have this button at the top left:
+Tareas, Proyectos, Reuniones, Plan, Conocimiento, Skills, Guía and Archivo each have this button at the top left:
 
 | English | Spanish |
 |---|---|
@@ -715,7 +710,7 @@ A renamed option keeps its id, but a view can keep its old name. On 2026-12-27, 
 
 Read all the views again after the options are renamed. Repair each one that names an option no longer there, through Notion's connector: the same condition, with the Spanish name. Read it back: nothing else changed. Two conditions can't be written as they were:
 - **A quick filter with two values** (Estado is En curso or Por hacer): clear it, and write the same condition as a normal filter. It finds the same rows.
-- **A range such as "past 90 days"** (Capturas sin área, in Por organizar): you change the option in Notion. "Past month" can be written, as on or after one month ago.
+- **A range such as "past 90 days"** (a view of yours, or the page Por organizar of a space from before 0.26.0): you change the option in Notion. "Past month" can be written, as on or after one month ago.
 
 ### The throwaway brain of C4
 

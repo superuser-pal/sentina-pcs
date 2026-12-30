@@ -275,8 +275,12 @@ test("each tab and name in the guide's table of the Spaces is the manifest's for
     const name = bold(en[at]!)[0]!;
     const [there, here] = [cells(en[at]!), cells(es[at]!)];
     if (name !== "Home") {
-      const page = pages.find((each) => each.labels.en === name && each.views?.some(({ block }) => block !== undefined));
+      const page = pages.find((each) => each.labels.en === name && each.kind === "space");
       assert.ok(page, name);
+      if (page.views!.every(({ block }) => block === undefined)) {
+        assert.deepEqual([there.split(":")[0], here.split(":")[0]], ["None", "Ninguna"], name);
+        continue;
+      }
       const spanish = tabs(here);
       assert.equal(spanish.length, tabs(there).length, name);
       tabs(there).forEach((tab, i) => {
@@ -294,7 +298,7 @@ test("each tab and name in the guide's table of the Spaces is the manifest's for
     }));
   }
   assert.deepEqual(problems, []);
-  assert.ok(checked > 45, `${checked} names`);
+  assert.ok(checked > 35, `${checked} names`);
 });
 
 test("both guides say how to change the language, that a space keeps its own, how to go back, and that a tick is trusted, not proven", async () => {

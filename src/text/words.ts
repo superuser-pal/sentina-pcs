@@ -272,7 +272,7 @@ export const GLOSSARY: readonly Term[] = [
   term("capture, quick capture", "captura, captura rápida", "apunte"),
   term("Ready", READY, "Listo para leer"),
   term("set it Ready", `márcalo como ${READY}`, "ponlo en Ready"),
-  term("Sort (the page)", TO_SORT, "Por ubicar"),
+  term("Needs a place (the weekly row)", TO_SORT, "Por ubicar"),
   term("Done", DONE, "Hecho (salvo en «Hecho por el cerebro» y «Hecho: …»), Listo"),
   term("proposal", "propuesta", "sugerencia"),
   term("decision, decision log", "decisión, registro de decisiones", "log"),
