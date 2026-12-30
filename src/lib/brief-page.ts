@@ -6,7 +6,7 @@ import { inLanguage, LANGUAGES, staysEnglish } from "../text/language.ts";
 import { spaceTexts } from "../text/space.ts";
 import { pageTexts } from "../text/weekly.ts";
 import { areaReadPath } from "./area-read.ts";
-import { blockOf, flatBlocks, isWithdrawn, linesOf, nameOf, printOf, richOf, savedLine, textOf, type Block, type Line, type Names, type SectionRecord } from "./brief-lines.ts";
+import { blockOf, flatBlocks, flatLines, isWithdrawn, linesOf, nameOf, printOf, richOf, savedLine, textOf, type Block, type Line, type Names, type SectionRecord } from "./brief-lines.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord, readJsonInput } from "./input.ts";
 import { ok, statusOf, type Reader } from "./notion-read.ts";
@@ -118,14 +118,17 @@ export interface PageNow { brief: readonly Line[]; page: readonly Block[]; yours
 export function toRestore(was: readonly SavedBlock[], brains: ReadonlySet<string>, { brief, page, yours, names, savedNames }: PageNow): Restored {
   let leftOut = 0;
   const there = new Map(flatBlocks(page).filter((block) => yours.has(block.id)).map((block) => [nameOf(names, block.id), block.key]));
+  const given = new Set<string>();
   const yoursNow = (line: Line, id: string): Line => {
-    const name = nameOf(savedNames, id);
-    const key = there.get(name);
-    return key === undefined ? { ...line, name, yours: "gone" } : { ...line, name, key, links: [], yours: "there" };
+    let name = nameOf(savedNames, id);
+    while (given.has(name) || (there.has(name) && there.get(name) !== line.key)) name += "'";
+    given.add(name);
+    return there.has(name) ? { ...line, name, links: [], yours: "there" } : { ...line, name, yours: "gone" };
   };
   const saysNow = [...brief];
   const linesFrom = (blocks: readonly SavedBlock[]): Line[] => blocks.filter(({ block }) => richOf(block) !== null).flatMap(({ block, children }) => {
     const line = savedLine(block, linesFrom(children));
+    if (line.key === "") return flatLines(line.children).some(({ yours: whose }) => whose === "gone") ? [line] : line.children;
     if (!brains.has(String(block.id))) return [yoursNow(line, String(block.id))];
     const said = saysNow.findIndex(({ key }) => key === line.key);
     const now = said < 0 ? undefined : saysNow.splice(said, 1)[0];

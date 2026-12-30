@@ -591,6 +591,41 @@ for (const path of ["program", "agent"] as const) {
     }
   });
 
+  test(`${path}: the way back gives every saved line of yours before its copy goes, with the record gone and with the toggle gone`, async (context) => {
+    for (const lost of ["the record", "the toggle", "nothing"]) {
+      const own = await world(context, path);
+      const { dir, notion, brief } = own;
+      const section = notion.toggle(PAGE, "Project brief");
+      const log = notion.toggle(PAGE, "Decision log");
+      await brief();
+      const budget = notion.ids(section).get("Budget: 80000 EUR (project)")!;
+      notion.retype(budget, "Budget: FIRST");
+      notion.type(section, "");
+      await answer(own, "brain");
+      notion.retype(budget, "Budget: SECOND");
+      if (lost === "the record") await rm(join(dir, TEXTS_DIR, `${PAGE.replaceAll("-", "")}.record.json`));
+      if (lost === "the toggle") notion.remove(section);
+      assert.equal((await brief(["--back"])).state, "put_back", lost);
+      const now = notion.children(PAGE).filter((block) => block.id !== log).flatMap((block) => notion.text(block.id));
+      assert.equal(now.filter((line) => line === "Budget: FIRST").length, 1, lost);
+      assert.equal(now.filter((line) => line === "Budget: SECOND").length, lost === "the toggle" ? 0 : 1, lost);
+    }
+  });
+
+  test(`${path}: a toggle of yours with no words keeps none, and the lines inside it stay`, async (context) => {
+    const own = await world(context, path);
+    const { notion, brief } = own;
+    const section = notion.toggle(PAGE, "Project brief", ["top"]);
+    notion.toggle(PAGE, "Decision log");
+    const blank = notion.type(section, "");
+    notion.type(blank, "inside");
+    const { question } = await brief();
+    assert.deepEqual(question[0].yours, ["top", "inside"]);
+    assert.equal(notion.lineOf(blank), "");
+    assert.equal((await brief(["--back"])).state, "put_back");
+    assert.deepEqual(notion.text(section), ["top", "", "inside"]);
+  });
+
   test(`${path}: in a Spanish space a question, both answers and the way back work on the space's own names`, async (context) => {
     const own = await world(context, path);
     const { dir, notion, brief } = own;
@@ -861,9 +896,10 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
   };
   const files = async (): Promise<string[]> => (await readdir(join(dir, TEXTS_DIR)).catch(() => [] as string[])).filter((name) => /\.\d+\.json$/.test(name)).sort((a, b) => Number(a.split(".")[1]) - Number(b.split(".")[1]));
 
+  const onPage = ({ name, text }: { name: string; text: string }): boolean => [...mine].some(([id, own]) => own === name && notion.blocks.has(id) && notion.lineOf(id) === text);
   const learn = async (returning: Snapshot): Promise<void> => {
     const { sections } = JSON.parse(await readFile(join(dir, TEXTS_DIR, `${PAGE.replaceAll("-", "")}.record.json`), "utf8"));
-    const gone = returning.filter(({ name }) => ![...mine.values()].includes(name));
+    const gone = returning.filter((line) => !onPage(line));
     for (const id of (sections["Project brief"]?.others ?? []) as string[]) {
       if (mine.has(id) || !notion.blocks.has(id)) continue;
       const at = gone.findIndex(({ text }) => text === notion.lineOf(id));
@@ -951,11 +987,10 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
         const last = (await files()).at(-1);
         if (last === undefined) continue;
         const due = saved.get(last)!;
-        const now = new Set(mine.values());
         const end = await drive(["--back"], new Map());
         story.push(`the way back ends ${end.state}`);
         if (end.state === "put_back") {
-          for (const { name, text } of due) if (!now.has(name) && ![...mine.values()].includes(name)) fault(`a line of yours isn't back, ${text}`);
+          for (const line of due) if (!onPage(line)) fault(`a line of yours isn't back, ${line.text}`);
           saved.delete(last);
           keptOut.clear();
         }
@@ -980,3 +1015,76 @@ for (const path of ["program", "agent"] as const) for (const language of ["en", 
     assert.equal(faults.length, 0, `${faults.length} of ${SEEDS} runs\n${faults.join("\n\n")}`);
   });
 }
+
+async function lossRun(context: TestContext, path: Path, seed: number): Promise<void> {
+  let state = seed * 6007 + (path === "agent" ? 1 : 0);
+  const random = (below: number): number => { state = (state * 1103515245 + 12345) % 2147483648; return Math.floor(state / 65536) % below; };
+  const { dir, notion, step } = await world(context, path);
+  let section = notion.toggle(PAGE, "Project brief", ["typed first"]);
+  notion.toggle(PAGE, "Decision log");
+  const record = join(dir, TEXTS_DIR, `${PAGE.replaceAll("-", "")}.record.json`);
+  const story: string[] = [];
+  const fail = (what: string): never => assert.fail(`${path} seed ${seed}: ${what}\n  ${story.join("\n  ")}\n  on the page:\n  ${notion.text(section).join("\n  ")}`);
+  const mine = new Map<string, string>([[notion.ids(section).get("typed first")!, "typed first"]]);
+  const saved = new Map<string, string[]>();
+  const changed = new Set<string>();
+  let count = 0;
+  const inside = (id: string): string[] => notion.inside.get(id)!.flatMap((child) => [child, ...inside(child)]);
+  const drop = (id: string): void => { for (const gone of [...inside(id), id]) mine.delete(gone); notion.remove(id); };
+  const files = async (): Promise<string[]> => (await readdir(join(dir, TEXTS_DIR)).catch(() => [] as string[])).filter((name) => /\.\d+\.json$/.test(name));
+  const user = (): void => {
+    const ids = inside(section);
+    const again = [...changed].filter((id) => ids.includes(id));
+    const same = again.length > 0 && random(3) > 0;
+    const kind = same ? 5 : random(6);
+    const id = same ? again[random(again.length)] : ids[random(Math.max(ids.length, 1))];
+    if (id === undefined || kind === 0) { const made = notion.type(section, random(3) === 0 ? "" : `yours ${++count}`); if (notion.lineOf(made) !== "") mine.set(made, notion.lineOf(made)); }
+    else if (kind === 1) drop(id);
+    else if (kind === 2) { const made = notion.type(id, `yours ${++count}`); mine.set(made, notion.lineOf(made)); }
+    else if (notion.lineOf(id) !== "") { const label = /^([^:]+):/.exec(notion.lineOf(id))?.[1]; notion.retype(id, `${label === undefined ? "" : `${label}: `}yours ${++count}`); mine.set(id, notion.lineOf(id)); changed.add(id); }
+    story.push(`you, ${kind}: ${notion.text(section).join(" | ")}`);
+  };
+  const drive = async (given: string[], mayTake: ReadonlySet<string>): Promise<Json> => {
+    for (let round = 0; round < 25; round++) {
+      if (random(4) === 0) { await rm(record, { force: true }); story.push("the record is lost"); }
+      const before = [...mine.values()];
+      const data = await step(given);
+      const there = await files();
+      for (const name of there) if (!saved.has(name)) saved.set(name, before);
+      for (const [name, lines] of saved) if (!there.includes(name)) {
+        saved.delete(name);
+        for (const line of lines) if (!notion.children(PAGE).some((block) => notion.text(block.id).includes(line))) fail(`the copy went and "${line}" isn't on the page`);
+      }
+      story.push(`${given.join(" ") || "a run"} gives ${data.state} ${JSON.stringify((data.edits ?? []).map((edit: Json) => [edit.do, edit.block.slice(-3)]))}`);
+      if (data.state !== "write") return data;
+      for (const edit of data.edits as Edit[]) if (edit.do !== "append" && mine.has(edit.block) && !mayTake.has(notion.lineOf(edit.block))) fail(`${edit.do} of "${notion.lineOf(edit.block)}"`);
+      const applied = (data.edits as Edit[]).slice(0, random(3) === 0 ? random(data.edits.length + 1) : data.edits.length);
+      notion.apply(applied);
+      section = notion.children(PAGE).find((block) => notion.lineOf(block.id) === "Project brief")?.id ?? section;
+      for (const edit of applied) if (edit.do !== "append") mine.delete(edit.block);
+      for (const id of mine.keys()) if (!notion.blocks.has(id)) mine.delete(id);
+    }
+    return fail("it never settles");
+  };
+  const back = async (): Promise<void> => {
+    if ((await files()).length > 0) await drive(["--back"], new Set());
+  };
+  for (let turn = 0; turn < 14; turn++) {
+    const what = random(8);
+    if (what < 3) { user(); continue; }
+    if (what === 3) { await change(dir, /^- Budget: .*$/m.exec(await readFile(join(dir, BRIEF_FILE), "utf8"))![0], `- Budget: value ${++count}`); continue; }
+    if (what === 4) { await back(); continue; }
+    const run = await drive([], new Set());
+    if (run.state === "asks" && random(3) > 0) {
+      const kind = random(4) === 0 ? "yours" : "brain";
+      await drive(["--answer", kind, "--question", run.asked], new Set((run.question as Json[]).flatMap((entry) => entry.yours as string[])));
+      if (kind === "brain" && random(2) === 0) { user(); await back(); }
+    }
+  }
+  if (random(3) === 0) { drop(section); story.push("you delete the toggle"); }
+  while ((await files()).length > 0) await back();
+}
+
+for (const path of ["program", "agent"] as const) test(`${path}: with the record lost at any moment, no copy of your text goes before the page has it all, and every command ends`, async (context) => {
+  for (let seed = 1; seed <= SEEDS; seed++) await lossRun(context, path, seed);
+});

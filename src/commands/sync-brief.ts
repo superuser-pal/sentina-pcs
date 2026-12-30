@@ -2,7 +2,7 @@ import type { Command, CommandResult } from "../lib/command.ts";
 import type { Brain } from "../lib/brain.ts";
 import { BRIEF_FAILURE_REASONS } from "../lib/brief-failure.ts";
 import { flatLines, holdsNoOneElses, knownFrom, linesOf, nothingHanded, planSection, printOf, toPutBack, type Edit, type Known, type Line, type SectionPlan } from "../lib/brief-lines.ts";
-import { childrenByToken, childrenFromReplies, forgetSaved, lastSaved, onceInGit, readPage, readPageRecord, readSince, saveText, toRestore, writePageRecord, type AnswerInHand, type Children, type PageRead, type PageRecord, type Prints } from "../lib/brief-page.ts";
+import { childrenByToken, childrenFromReplies, forgetSaved, lastSaved, onceInGit, readPage, readPageRecord, readSince, saveText, toRestore, writePageRecord, type AnswerInHand, type Children, type PageNow, type PageRead, type PageRecord, type Prints, type Restored } from "../lib/brief-page.ts";
 import { BrainError } from "../lib/errors.ts";
 import { isRecord } from "../lib/input.ts";
 import type { Note } from "../lib/notes.ts";
@@ -96,7 +96,7 @@ async function write(brain: Brain, workspace: Workspace, note: Note, brief: Brie
   const known = (words: Prints = {}): Record<string, Known> => Object.fromEntries(Object.keys(names).map((name) => [name, knownFrom(recorded[name] ?? "", { record: record.sections[name] ?? null, names: record.names, turn: record.turn, once, taken: new Set(words[name] ?? []) })]));
   const target = Object.fromEntries(Object.entries(brief.sections).map(([name, text]) => [name, linesOf(text)]));
   const run: Run = { brain, workspace, note, brief, page, target, record, recorded, now };
-  if (asked.back) return putBack(run, known());
+  if (asked.back) return putBack(run, known(), names);
 
   const absent = Object.keys(names).filter((name) => page.sections[name]!.heading === null);
   if (absent.length > 0 && (note.type === "area" || page.toggles === 0)) {
@@ -176,25 +176,33 @@ function toWrite(head: { id: string; page_id: string }, saved: string | null, ed
   return { data: { ...head, state: "write", saved, edits }, human: spaceTexts().brief_to_write(edits.length) };
 }
 
-async function putBack(run: Run, known: Record<string, Known>): Promise<CommandResult> {
+async function putBack(run: Run, known: Record<string, Known>, names: Readonly<Record<string, string>>): Promise<CommandResult> {
   const { brain, workspace, note, brief, page, target, now } = run;
   const head = { id: note.id, page_id: brief.page };
   const last = await lastSaved(brain.root, brief.page);
   if (last === null) throw new BrainError("USAGE", spaceTexts().brief_nothing_saved(note.id));
   const sections: Sections = {};
   const headings: Edit[] = [];
+  const toggles: Array<Record<string, unknown>> = [];
   let leftOut = 0;
   for (const [name, section] of Object.entries(page.sections)) {
-    if (section.heading === null) continue;
     const was = last.text.sections[name];
+    const restoredOn = (now: Pick<PageNow, "page" | "yours" | "names">): Restored => toRestore(was ?? [], new Set(last.text.written_by_the_brain[name] ?? []), { ...now, brief: flatLines(target[name]!), savedNames: last.text.names });
+    if (section.heading === null) {
+      const restored = restoredOn({ page: [], yours: new Set(), names: {} });
+      leftOut += restored.leftOut;
+      if (restored.lines.length > 0) toggles.push(toggleHeading(names[name]!));
+      continue;
+    }
     if (was === null && holdsNoOneElses(section.heading, section.blocks, known[name]!)) { headings.push({ do: "delete", block: section.heading }); continue; }
     const own = toPutBack(known[name]!);
     const owners = planSection(section.heading, section.blocks, [], own);
-    const restored = toRestore(was ?? [], new Set(last.text.written_by_the_brain[name] ?? []), { brief: flatLines(target[name]!), page: section.blocks, yours: new Set(owners.others), names: owners.names, savedNames: last.text.names });
+    const restored = restoredOn({ page: section.blocks, yours: new Set(owners.others), names: owners.names });
     leftOut += restored.leftOut;
     sections[name] = inSpaceLanguage(workspace.config, () => planSection(section.heading!, section.blocks, restored.lines, own));
   }
-  const edits = [...inSafeOrder(Object.values(sections)), ...headings];
+  const missing: Edit[] = toggles.length === 0 ? [] : [{ do: "append", block: brief.page, after: null, children: toggles }];
+  const edits = [...missing, ...inSafeOrder(Object.values(sections)), ...headings];
   if (edits.length > 0) {
     await handOut(run, sections, null);
     return toWrite(head, last.path, edits);

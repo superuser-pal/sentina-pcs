@@ -39,7 +39,7 @@ One line of the brief is one block: a heading, a list item (one inside another w
 
 So these are yours: every line on a page the brain never wrote a brief in; a line the brain wrote and you changed; and a copy you typed of one of its lines. A line inside one of yours is asked about like any other, and one of the brain's that you dragged there is still the brain's. An image, a table, a file or any other block that isn't a line of text is never touched or asked about. A line of the brain's that holds one of yours inside keeps its block while yours is there: when the brain withdraws that line, its words are replaced with "The brain took its line out here.", in the space's language.
 
-Lines are compared by their words and their links to pages. A change of format alone (bold, colour, kind of list) isn't seen as yours. One case can't be told apart: after a write was cut, a line you type word for word as the missing one, in the very place it was to go. It counts as the brain's.
+Lines are compared by their words and their links to pages. A change of format alone (bold, colour, kind of list) isn't seen as yours. One case can't be told apart: after a write was cut, a line you type word for word as a missing one, where it was to go. When several new lines were to go in that gap, any of them typed anywhere in the gap counts, not only one in its exact place. It counts as the brain's.
 
 **An empty brief changes nothing** on a page whose text isn't the brain's: with no lines to say, no edit is given, and what is there stays.
 
@@ -52,10 +52,10 @@ Lines are compared by their words and their links to pages. A change of format a
 
 **The text saved.** Before the first edit of a page, and before the first edit of `--answer brain`, the command saves the sections as they are in `_runs/notion-text/<page id>.<n>.json`, on this computer only: ignored by Git and readable by you alone. It marks which blocks are the brain's; a line it can't tell is marked yours.
 
-**`--back`** gives the edits that return the page to the last text saved, by the same steps. When the page is back, that file is deleted, so a further `--back` returns the one before: every text saved can be reached, newest first. With none left, because the page is already back or the brain never changed it from here → `USAGE`.
-- **Your lines** all return, and what you wrote after that text was saved stays. One that is still on the page isn't written again, wherever you dragged it. One that was replaced or deleted since returns, also when you typed the same words again elsewhere: both stay.
+**`--back`** gives the edits that return the page to the last text saved, by the same steps. **That file is deleted only when each of your lines in it is on the page, word for word,** so a further `--back` returns the one before: every text saved can be reached, newest first. With none left, because the page is already back or the brain never changed it from here → `USAGE`.
+- **Your lines** all return, and what you wrote after that text was saved stays. One that is still on the page as it was isn't written again, wherever you dragged it. One that was replaced, deleted or changed since returns, also when you were the one who changed it, or typed the same words again elsewhere: both stay.
 - **The brain's lines** go when they weren't there. One that was there returns only if the brief still says it now, and no more often than the brief does. **Text the brain has since withheld, withdrawn or changed never returns:** it may be out for a reason, and the page may be shared. `left_out` counts those lines, and the message says how many and that "write the brief again" writes the brain's text of now; neither quotes them. A line of yours inside one of them returns in its place.
-- A toggle the brain added goes when nothing of yours is in it. A deleted block returns as a new block, with a new id and without its comments.
+- A toggle you deleted returns, with its lines. One the brain added goes when nothing of yours is in it. A line with no words is never written back, and one of yours that holds others (a toggle with no title) is never given any. A deleted block returns as a new block, with a new id and without its comments.
 - The brief then waits until it changes in the brain, or for "write the brief again".
 
 **A page without the toggle** follows §5.14.4: the toggles are appended (an Area page; a project page with no toggle headings), or it is `failed`, `SECTION_NOT_FOUND`, which the command records by itself. The agent reports the two failures only it can see with `--failed`: the template's toggles never came, or Notion refused an edit, with its code.
@@ -74,4 +74,4 @@ Lines are compared by their words and their links to pages. A change of format a
 - with `--answer yours`, or with no answer, **they stay, also after the brain withdraws or withholds that text.** `--answer brain` takes them out;
 - none of your own lines is deleted without your answer, but for one that reads word for word as a line `@lines` has and the page no longer shows elsewhere: that one counts as the brain's.
 
-So finish a cut write on the computer that began it: run the command again there. A record lost between writes, with nothing cut, does none of this: `@lines` has every line.
+So finish a cut write on the computer that began it: run the command again there. A record lost between writes, with nothing cut, does none of this: `@lines` has every line. Only `--back` may then write a line of yours a second time: when it can't tell that a line on the page is the one it saved, it gives you both.
