@@ -413,7 +413,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A step cut short can be run again.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-773 · Fields: who does it, to review, and a few shown first · `in progress`
+### CC-773 · Fields: who does it, to review, and a few shown first · `done` (#946)
 **Release:** 0.26.0
 **Changelog:** Your Notion pages show the few fields that matter and fold the rest, and a task says who does it: you or your AI.
 **Live-only:** migration 0036 on the test space, on a Tasks table made from the published template and on a Spanish space: To review in the group that holds Doing (or the step by hand, with the group's name as the database gives it), the default and the user's own option kept, and the rows of every view counted before and after.
