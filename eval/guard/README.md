@@ -24,7 +24,7 @@ const guard = createGuard({ root: loadSpace().root, token: process.env.NOTION_TO
 const page = await guard.call("GET", `/pages/${id}`);
 ```
 
-From a shell or a session:
+From a shell or a session. `NOTION_TOKEN=…` marks a command that needs the token: [never type it there](../../docs/releasing.md#once-per-machine).
 
 ```sh
 NOTION_TOKEN=… node eval/guard/guard.mjs GET /pages/<id>

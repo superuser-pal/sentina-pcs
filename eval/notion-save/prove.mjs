@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 
 import { spawn } from "node:child_process";
-import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 
+import { readTemplateVersion } from "../e2e/lib/space.mjs";
 import { createGuard, defaultState, loadSpace } from "../guard/guard.mjs";
 import { serveGuard } from "../guard/serve.mjs";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const FIELD = "Notes";
+const PROOF = "CC-770 restore proof";
+const HOW_TO_GIVE_IT = "NOTION_TOKEN is not set. Don't type the token on the command line, where the shell keeps it: eval/notion-save/README.md has the command that asks for it";
 const bare = (id) => id.replaceAll("-", "");
 const rich = (content) => [{ type: "text", text: { content } }];
 const titled = (content) => ({ title: { title: rich(content) } });
@@ -43,8 +46,9 @@ async function childrenOf(guard, id) {
   }
 }
 
-async function makeProof(guard, scratch) {
-  const page = (parent, name, markdown) => guard.call("POST", "/pages", { parent: { type: "page_id", page_id: parent }, properties: titled(name), ...(markdown === undefined ? {} : { markdown }) });
+const makePage = (guard, parent, name, markdown) => guard.call("POST", "/pages", { parent: { type: "page_id", page_id: parent }, properties: titled(name), ...(markdown === undefined ? {} : { markdown }) });
+
+async function fillProof(guard, proof) {
   const database = async (parent, name) => {
     const made = await guard.call("POST", "/databases", { parent: { type: "page_id", page_id: parent }, title: rich(name), initial_data_source: { properties: {
       Name: { type: "title", title: {} }, [FIELD]: { type: "rich_text", rich_text: {} }, Stage: { type: "select", select: { options: [{ name: "First", color: "blue" }, { name: "Second", color: "green" }] } },
@@ -57,9 +61,8 @@ async function makeProof(guard, scratch) {
     }
     return { id: made.id, source, rows };
   };
-  const proof = await page(scratch, `CC-770 restore proof ${new Date().toISOString().slice(0, 16)}`);
-  const lostPage = await page(proof.id, "The lost page", "## What was agreed\nWe start on *Monday* [or not]\n- the first step\n\t- a step inside it");
-  return { proof, lostPage, lost: await database(proof.id, "The lost database"), kept: await database(proof.id, "The database that loses a field") };
+  const lostPage = await makePage(guard, proof.id, "The lost page", "## What was agreed\nWe start on *Monday* [or not]\n- the first step\n\t- a step inside it");
+  return { lostPage, lost: await database(proof.id, "The lost database"), kept: await database(proof.id, "The database that loses a field") };
 }
 
 async function makeAgain(guard, proof, file) {
@@ -73,23 +76,28 @@ async function makeAgain(guard, proof, file) {
   }
 }
 
-export async function prove({ guard, brain, ask, say }) {
-  const checks = [];
-  const check = (name, ok, read = "") => { checks.push({ name, ok }); say(`${ok ? "ok    " : "FAILED"}  ${name}${ok || read === "" ? "" : `: ${read}`}`); };
+export async function prove({ guard: given, brain, ask, say, signal, report = {} }) {
+  const guard = { root: given.root, call: (...args) => { signal?.throwIfAborted(); return given.call(...args); } };
+  const checks = report.checks = [];
+  const check = (name, ok, read = "") => { signal?.throwIfAborted(); checks.push({ name, ok, ...(ok || read === "" ? {} : { read }) }); say(`${ok ? "ok    " : "FAILED"}  ${name}${ok || read === "" ? "" : `: ${read}`}`); };
   const scratch = (await childrenOf(guard, guard.root)).find((each) => each.type === "child_page" && each.child_page.title === "Scratch");
   if (scratch === undefined) throw new Error("the test space has no Scratch page: run the reset first (docs/releasing.md, The test space)");
   const folder = mkdtempSync(join(tmpdir(), "notion-save-proof-"));
   const output = join(folder, "notion.json");
-  let made = null;
+  let proof = null;
   try {
     say("Making one page and two databases under Scratch…");
-    made = await makeProof(guard, scratch.id);
+    signal?.throwIfAborted();
+    report.left = true;
+    proof = await makePage(guard, scratch.id, `${PROOF} ${new Date().toISOString().slice(0, 16)}`);
+    const made = await fillProof(guard, proof);
     const archived = await guard.call("PATCH", `/pages/${made.kept.rows[2].id}`, { is_archived: true }).then((reply) => reply.is_archived === true, () => false);
+    report.archived_row = archived;
     if (!archived) say("note    Notion didn't let the program archive a row, so an archived row isn't in this proof");
     const compare = async () => (await brain(["notion", "compare", "--input", output])).json?.data ?? null;
     const shown = (data) => JSON.stringify(data === null ? "no reply" : { missing: data.missing, added: data.added, changed: data.changed, unread: data.unread }).slice(0, 1500);
 
-    const saved = await brain(["notion", "save", "--page", made.proof.id, "--output", output]);
+    const saved = await brain(["notion", "save", "--page", proof.id, "--output", output]);
     check("the file is complete", saved.status === 0 && saved.json?.data?.complete === true, JSON.stringify(saved.json?.data?.unread ?? saved.json?.error ?? saved.stderr));
     if (saved.json?.data === undefined) return checks;
     const file = JSON.parse(readFileSync(output, "utf8"));
@@ -106,7 +114,7 @@ export async function prove({ guard, brain, ask, say }) {
     check("the comparison finds the page, the database and the field that went", lost?.same === false && names.includes("page The lost page") && names.includes("database The lost database") && lost.changed.some(({ fields }) => fields.some((field) => field.name === FIELD && field.change === "missing")), shown(lost));
 
     say("Making the page and the database again, from the file alone…");
-    await makeAgain(guard, made.proof, file);
+    await makeAgain(guard, proof, file);
     await ask([
       "", "Now the field, by hand:", "  1. In Notion, open Scratch, then the page \"CC-770 restore proof …\".",
       "  2. On \"The database that loses a field\", open its settings, then Edit properties, then Deleted properties.", `  3. Restore "${FIELD}".`, "  4. Come back here and press Enter. ",
@@ -117,9 +125,7 @@ export async function prove({ guard, brain, ask, say }) {
     check("the whole page is the same as the file", after?.same === true, shown(after));
     return checks;
   } finally {
-    if (made !== null) {
-      await guard.call("PATCH", `/pages/${made.proof.id}`, { in_trash: true }).then(() => say("The proof page is in Notion's trash."), () => say("The proof page is still under Scratch: the next reset empties it."));
-    }
+    if (proof !== null) report.left = await given.call("PATCH", `/pages/${proof.id}`, { in_trash: true }).then(() => false, () => true);
     rmSync(folder, { recursive: true, force: true });
   }
 }
@@ -140,25 +146,51 @@ export function brainThrough(base) {
   return { run, remove: () => rmSync(folder, { recursive: true, force: true }) };
 }
 
+const refusedToken = (error) => [401, 403, 404].includes(error.status) || /can't be shown to be inside/.test(error.message);
+
+export async function run({ guard, template, brain, ask, say, signal }) {
+  const report = { started: new Date().toISOString(), template, checks: [], left: false };
+  let stopped = null;
+  try {
+    say("Checking that this is the test space. Nothing is written yet…");
+    const found = await readTemplateVersion(guard).catch((error) => { throw refusedToken(error) ? new Error("that token doesn't open the test space") : error; });
+    report.space_template = found;
+    if (found !== template) throw new Error(`the space shows version ${found ?? "none"}, not ${template}, so it may not be the test space as it was left`);
+    await prove({ guard, brain, ask, say, signal, report });
+  } catch (error) { stopped = signal?.aborted ? "you closed it" : error.message; }
+  const failed = report.checks.filter(({ ok }) => !ok);
+  const proven = stopped === null && failed.length === 0;
+  const what = stopped !== null ? `STOPPED: ${stopped}.` : proven ? `PROVEN: ${report.checks.length} of ${report.checks.length} checks.` : `NOT PROVEN: ${failed.length} of ${report.checks.length} checks failed (${failed.map(({ name }) => name).join("; ")}).`;
+  const after = report.left ? `LEFT TO CLEAN UP: in the test space, open Scratch and delete the page "${PROOF} …", if it is there.` : "Nothing is left to clean up.";
+  return { ...report, ended: new Date().toISOString(), proven, line: `${what} ${after}` };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  if (!process.env.NOTION_TOKEN) { console.error("NOTION_TOKEN is not set: the test space's token, as for eval/reference-brain/reset.mjs"); process.exit(2); }
-  const at = process.argv.indexOf("--state");
-  const state = at === -1 ? defaultState() : process.argv[at + 1];
-  const guard = createGuard({ root: loadSpace(state).root, token: process.env.NOTION_TOKEN, log: (line) => appendFileSync(join(state, "calls.log"), `${new Date().toISOString()} ${line} (notion-save)\n`) });
+  const option = (name) => { const at = process.argv.indexOf(name); return at === -1 ? null : process.argv[at + 1]; };
+  const token = process.env.NOTION_TOKEN;
+  delete process.env.NOTION_TOKEN;
+  if (!token) { console.error(HOW_TO_GIVE_IT); process.exit(2); }
+  const state = option("--state") ?? defaultState();
+  const results = option("--results");
+  const keep = (report) => { if (results !== null) writeFileSync(results, `${JSON.stringify(report, null, 1)}\n`.replaceAll(token, "[token]")); };
+  const template = option("--template") ?? JSON.parse(readFileSync(join(REPO, "notion", "manifest.json"), "utf8")).template_version;
+  const standIn = /^http:\/\/127\.0\.0\.1:\d+\/v1$/.test(process.env.UB_TEST_NOTION_API ?? "") ? { base: process.env.UB_TEST_NOTION_API, pause: 0 } : {};
+  const { root } = loadSpace(state);
+  keep({ started: new Date().toISOString(), line: "It hasn't ended." });
+  const guard = createGuard({ root, token, ...standIn, log: (line) => appendFileSync(join(state, "calls.log"), `${new Date().toISOString()} ${line} (notion-save)\n`) });
+  const stopping = new AbortController();
+  const stop = () => stopping.abort();
+  const terminal = createInterface({ input: process.stdin, output: process.stdout });
+  terminal.on("SIGINT", stop).on("close", stop);
+  for (const name of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(name, stop);
+  process.stdout.on("error", () => {});
   const server = await serveGuard({ guard });
   const brain = brainThrough(server.base);
-  const terminal = createInterface({ input: process.stdin, output: process.stdout });
-  try {
-    const checks = await prove({ guard, brain: brain.run, ask: (text) => terminal.question(text), say: (line) => console.log(line) });
-    const failed = checks.filter(({ ok }) => !ok).length;
-    console.log(failed === 0 ? `\nProven: ${checks.length} of ${checks.length} checks` : `\nNOT proven: ${failed} of ${checks.length} checks failed`);
-    process.exitCode = failed === 0 ? 0 : 1;
-  } catch (error) {
-    console.error(error.message);
-    process.exitCode = 1;
-  } finally {
-    terminal.close();
-    brain.remove();
-    await server.close();
-  }
+  const report = await run({ guard, template, brain: brain.run, signal: stopping.signal, ask: (text) => terminal.question(text, { signal: stopping.signal }), say: (line) => console.log(line) });
+  keep(report);
+  brain.remove();
+  await server.close();
+  terminal.close();
+  console.log(`\n${report.line}`);
+  process.exit(report.proven ? 0 : 1);
 }

@@ -380,11 +380,15 @@ test("what a person reads leads with whether it is complete, in English and Span
   const { text, output } = await it.save({ json: false });
   assert.match(text, /^Complete: everything Notion gives a program was read\./);
   assert.match(text, /Not in it: 2 attached files\./);
+  assert.match(text, /This isn't a full backup of your Notion\..*export your Notion by hand, with its files, from Notion's settings\.\n$/);
+  assert.ok((await it.save()).json.data.left_out.includes("attached_files"));
   assert.match((await it.compare(output, { json: false })).text, /^The same: \d+ parts compared, no difference\.\n$/);
   it.served.change = (call) => call.path === `/pages/${bare(it.inside.id)}` ? { status: 404, body: {} } : null;
   assert.match((await it.save({ json: false })).text, /^NOT COMPLETE: 1 part of your Notion couldn't be read\..*\n- page "A page in a row": not shared/);
   await writeFile(it.path, JSON.stringify({ ...it.config, settings: { ...it.config.settings, language: "es" } }, null, 2));
-  assert.match((await it.save({ json: false })).text, /^NO ESTÁ COMPLETO: no se pudo leer 1 parte de tu Notion\..*\n- página «A page in a row»: no está compartida/);
+  const enEspanol = (await it.save({ json: false })).text;
+  assert.match(enEspanol, /^NO ESTÁ COMPLETO: no se pudo leer 1 parte de tu Notion\..*\n- página «A page in a row»: no está compartida/);
+  assert.match(enEspanol, /No es una copia de seguridad completa de tu Notion\..*exporta también tu Notion a mano, con sus archivos/);
   assert.match((await it.compare(output, { json: false })).text, /^Ninguna diferencia en las \d+ partes comparadas, pero no se pudo comparar todo\./);
 });
 

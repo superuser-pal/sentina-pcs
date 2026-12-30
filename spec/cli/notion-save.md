@@ -80,7 +80,9 @@ One line of JSON, readable only by your user on macOS (`0600`):
 
 `inside` is the id of what holds it: a page for a page or a database, a database for a data source, a data source for a row or a template; `null` for a root. Ids are 32 digits, no dashes. Nothing of the brain, and no token, is in it. The read and these lists are `src/lib/space-read.ts`; CC-771 pairs a space with its copy from them.
 
-`save`'s `data`: `{ output, scope, complete, counts, unread, outside, notion }`, `counts` `{ databases, data_sources, rows, pages, templates, files, not_given }`, a linked view not counted as a database.
+`save`'s `data`: `{ output, scope, complete, counts, unread, outside, left_out, notion }`, `counts` `{ databases, data_sources, rows, pages, templates, files, not_given }`, a linked view not counted as a database.
+
+**It is not a full backup, and every reply says so,** complete or not. `left_out` is always `["attached_files", "trash", "comments", "page_history", "views", "automations", "access"]`. The text ends by asking for an export by hand, with its files, from Notion's settings, before anything is deleted. An agent passes that on with the result.
 
 #### 5.61.4 `notion compare`
 
@@ -108,10 +110,10 @@ By hand, or by the agent through its own connection, after your yes. Then `notio
 |---|---|
 | a page, a row or a database | first, Notion's trash: it comes back with its id and links. Gone from there: made again from the file, a page from `text` and `apart`, a row from `object.properties`, a database from its `sources`. It has a new id, so a relation to it is set again |
 | **a field** | **by hand only, in Notion's settings for that database,** where deleted fields are listed: it comes back with its values (tried on 2026-12-30). Made again by a program it is new and empty: its values are then set again, row by row, from the file |
-| an attached file | from Notion's trash with its page, or from your own copy. It isn't in this file |
+| an attached file | from Notion's trash with its page, or from an export made by hand in Notion, with its files, before anything was deleted. It isn't in this file |
 
 #### 5.61.6 Tests
 
-On a stand-in Notion (`UB_TEST_NOTION_API`), never the real one: a space with nested pages and blocks, a linked view, two data sources, archived rows, templates, long relations and lists of several pages is saved whole; each kind of failure gives a file that isn't complete and names it, and each kind of stop gives no file; a Markdown that leaves something out loses nothing; an `--output` in this brain, another brain, a folder under one or a link into one is refused with no call; no call writes; the token and a file's signature are in no output. `compare` finds the page, the database and the field that were deleted, and the page made again. The proof on Notion itself is `node eval/notion-save/prove.mjs`, which writes only under the test space's Scratch page.
+On a stand-in Notion (`UB_TEST_NOTION_API`), never the real one: a space with nested pages and blocks, a linked view, two data sources, archived rows, templates, long relations and lists of several pages is saved whole; each kind of failure gives a file that isn't complete and names it, and each kind of stop gives no file; a Markdown that leaves something out loses nothing; an `--output` in this brain, another brain, a folder under one or a link into one is refused with no call; no call writes; the token and a file's signature are in no output. `compare` finds the page, the database and the field that were deleted, and the page made again. The proof on Notion itself is `node eval/notion-save/prove.mjs`, which writes only under the test space's Scratch page (`eval/notion-save/README.md` says how to give it the token).
 
 **Language** ([language.md](../language.md)): what a person reads is in the brain's language. `what`, `why`, `kind`, `change` and every key are the same in both.

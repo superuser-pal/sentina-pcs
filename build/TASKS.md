@@ -690,6 +690,7 @@ At least 30 days after 0.26.0 is published ([0190](../decisions/0190-work-in-not
 **Its check** (`docs/releasing.md`, "0.26.x, the clean-up"): a step with no way back needs its proof before it. `release.mjs` treats this version as a patch and wants a scenario that names it.
 **Acceptance:**
 - [ ] Before anything is deleted, a restore is proven on a copy: the brain from its backup, and the Notion from CC-770's file.
+- [ ] Before anything is deleted, the user is asked for an export of their Notion made by hand, with its files: CC-770's file has only their names. Without their word that it is made, nothing is deleted.
 - [ ] The scenario `r-clean-up`, with this version in its `since`, passes on the candidate: the list, a no that deletes nothing, a yes that deletes only what was listed, and a brain that still opens.
 - [ ] A field that still holds a value the user typed is named on its own line, and stays without its own yes.
 - [ ] Nothing the user made is deleted.

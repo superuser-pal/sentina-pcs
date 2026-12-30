@@ -39,6 +39,8 @@ function unreadLines(unread: readonly Unread[]): string {
   return lines(unread, ({ what, title, field, why }) => say.unread_line(say.what[what], title || say.no_title, field ?? null, say.why[why]));
 }
 
+const LEFT_OUT = ["attached_files", "trash", "comments", "page_history", "views", "automations", "access"];
+
 const outsideOf = ({ databases, sources }: SpaceContents) => {
   const saved = new Set(sources.map(({ id }) => id));
   const shown = databases.flatMap(({ views_of }) => views_of).filter(({ source }) => !saved.has(source));
@@ -89,9 +91,9 @@ const saveCommand: Command = {
       say.held(counts.databases, counts.rows, counts.pages, counts.templates),
       page === null ? "" : say.one_page,
       outside.length === 0 ? "" : say.outside(outside.map(({ title }) => title || say.no_title).join(", ")),
-      say.files_not_in(counts.files), say.not_given(counts.not_given),
+      say.files_not_in(counts.files), say.not_given(counts.not_given), say.not_a_backup,
     ].join("");
-    return { data: { output, scope: space.scope, complete: contents.complete, counts, unread: contents.unread, outside, notion: callsOf(reader) }, exitCode: contents.complete ? 0 : 1, human };
+    return { data: { output, scope: space.scope, complete: contents.complete, counts, unread: contents.unread, outside, left_out: LEFT_OUT, notion: callsOf(reader) }, exitCode: contents.complete ? 0 : 1, human };
   },
 };
 

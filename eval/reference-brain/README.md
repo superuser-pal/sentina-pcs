@@ -31,7 +31,7 @@ node --experimental-strip-types --test tests/reference-brain-git.test.mjs tests/
 
 ## The test space (CC-425)
 
-`reset.mjs` writes the records to the one test space and returns the space to them. Every call goes through [the guard](../guard/README.md).
+`reset.mjs` writes the records to the one test space and returns the space to them. Every call goes through [the guard](../guard/README.md). `NOTION_TOKEN=…` marks a command that needs the token: [never type it there](../../docs/releasing.md#once-per-machine).
 
 ```sh
 NOTION_TOKEN=… node eval/reference-brain/reset.mjs --root <page id of the test space>   # the first time
