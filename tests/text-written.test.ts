@@ -97,6 +97,8 @@ test("counts agree in number, and a state or a kind the catalog doesn't know is 
   inLanguage("es", () => {
     assert.equal(viewTexts().nothingReviewed(1), "- Nada revisado todavía: 1 nota espera tu decisión");
     assert.equal(viewTexts().nothingReviewed(2), "- Nada revisado todavía: 2 notas esperan tu decisión");
+    assert.equal(viewTexts().leftOut(9, 1), "- 9 más · 1 sin revisar todavía");
+    assert.equal(viewTexts().leftOut(0, 2), "- 2 sin revisar todavía");
     assert.equal(areaReadTexts().toReview(1), "1 reunión por revisar");
     assert.equal(areaReadTexts().toReview(2), "2 reuniones por revisar");
     assert.equal(reportTexts().staysLocal(reportTexts().restsOnLocal(2), 2), "Este reporte no se publica en Notion: se basa en 2 notas que se quedan en tu equipo (reach: local)");
