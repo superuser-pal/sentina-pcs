@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { notionMigrations, notionMigrationsLine } from "../src/lib/notion-migrations.ts";
+import { notionMigrations } from "../src/lib/notion-migrations.ts";
 import { NOTION_TEXT } from "../src/text/words.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -19,9 +19,7 @@ function between(text: string, from: string, to: string): string {
   return text.slice(start, end);
 }
 
-test("migration 0035 is 0.25.0's one migration, the newest, its version in TEMPLATE.md, the Spanish copy and the manifest", async () => {
-  const files = (await readdir(join(root, "notion/migrations"))).filter((name) => /^\d{4}-/.test(name)).sort();
-  assert.equal(files.at(-1), FILE);
+test("migration 0035 is 0.25.0's one migration, its parts in order and its row in the index", async () => {
   const migration = await read(MIGRATION);
   const order = ["## Part A · ", "### A1 · ", "## Part B · ", "### B1 · ", "### B2 · ", "## Part C · ", "### C1 · ", "### C2 · ", "### C3 · ", "### C4 · ", "### C5 · ", "### C6 · ", "## Part D · ", "### D1 · ", "### D2 · ", "### D3 · ", "### D4 · ", "### D5 · ", "### D6 · ", "### D7 · ", "## The last steps", "### L1 · ", "## What this migration doesn't do", "## Verify"].map((heading) => migration.indexOf(heading));
   assert.ok(order.every((at) => at >= 0));
@@ -29,9 +27,6 @@ test("migration 0035 is 0.25.0's one migration, the newest, its version in TEMPL
   assert.match(migration, /Needs migration 0034\./);
   assert.match(migration, /change it to `Template version: 0035`/);
   assert.match(await read("notion/migrations/README.md"), new RegExp(`^\\| \\[0035\\]\\(${FILE.replace(/\./g, "\\.")}\\) \\| 0\\.25\\.0's one migration`, "m"));
-  assert.equal((await read("notion/TEMPLATE.md")).match(/\| \*\*Template version\*\* \| `(\d{4})` \|/)?.[1], "0035");
-  assert.equal(JSON.parse(await read("notion/manifest.json")).template_version, "0035");
-  assert.doesNotMatch(await read("notion/es/template.md"), /Template version: 0034/);
 });
 
 test("each step of 0035 says when it is already done, its undo and its read-back", async () => {
@@ -78,11 +73,10 @@ test("B1 and B2 give the sentence of before and the design's, in both languages,
   assert.match(between(migration, "## Part B · ", "### B1 · "), /The agent shows you both texts, changes nothing/);
 });
 
-test("brain upgrade names 0035 to a space at 0034, and nothing to a space at 0035", async () => {
-  assert.deepEqual((await notionMigrations(root, { notion: { template_version: "0034" } })).newer, [FILE]);
+test("brain upgrade names 0035 to a space at 0034, and not to a space at 0035", async () => {
+  assert.deepEqual((await notionMigrations(root, { notion: { template_version: "0034" } })).newer?.[0], FILE);
   const current = await notionMigrations(root, { notion: { template_version: "0035" } });
-  assert.deepEqual(current.newer, []);
-  assert.match(notionMigrationsLine(root, current), /your space has every migration \(template 0035\)/);
+  assert.equal(current.newer?.includes(FILE), false);
 });
 
 test("the menu is optional: one question, a no writes nothing and still ends at 0035, and no step deletes a Space or makes a synced box", async () => {

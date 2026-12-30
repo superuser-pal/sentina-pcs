@@ -8,6 +8,7 @@
 **Amended by:** the author's exception of 2026-12-30 (0.25.0; CC-761; [#941](https://github.com/superuser-pal/sentina-pcs/issues/941)), "make the exception and continue today": §1, for this release and this scenario only: 0.25.0 is released although `r-where-keep` passed in Claude Code before the changes and failed after them. The block is probably not the cause, and that isn't proven; the fix is 0.26.0's. The rule stays
 **Amended by:** [0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) (2026-12-30; 0.26.0): §8: the constitution and the smaller block come before 1.0.0, in 0.26.0
 **Amended by:** [0196](0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) (2026-12-30; 0.26.0): §8: the constitution and the smaller block come in 0.26.0
+**Amended by:** [0198](0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) (2026-12-30; 0.26.0): §4: the first reply's command asks the backup for newer saves, so it is no longer offline; it still never asks Notion
 
 ## Context
 The rules block is the part of `AGENTS.md` that every session in a brain reads. A study compared each of its rules with the program, the skills and the decisions. Nine places are out of date or say less than a decision does. The study also found that nine scenarios on where things go and on writing have never been run on a candidate, so nobody could show that a smaller block is no worse than today's. The author took part of it into 0.25.0 and left the rest for after 1.0.0.

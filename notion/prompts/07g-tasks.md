@@ -6,13 +6,13 @@ Paste into Notion AI **while you are on the "Tasks" page**, after [Prompt 6](06-
 
 ```text
 On this page ("Tasks") add seven tabs, each a linked view of "Tasks", List layout:
-1. Tab "Today", named "What's due today?": filter Status is To Do or Doing and Due is on or before today; sort Due ascending; show Name, Project, Due, Status.
+1. Tab "Today", named "What's due today?": filter group joined with Or: (Status is To Do or Doing and Due is on or before today) or Status is To review; sort Due ascending; show Name, Project, Due, Status.
 2. Tab "Upcoming", named "What's coming up?": filter Status is To Do or Doing and Due is after today; sort Due ascending; group by Due (by day); show Name, Project.
 3. Tab "No date", named "What has no date?": filter Status is To Do or Doing and Due is empty; group by Project; show Name, Meeting.
 4. Tab "Waiting On", named "What am I waiting on?": filter Status is Waiting On; sort Due ascending; show Name, People, Project, Due.
 5. Tab "Someday", named "What could I do someday?": filter Status is Someday; group by Project; show Name.
 6. Tab "Done", named "What did I finish?": filter Status is Done; sort Last edited time descending; group by Last edited time (by week); show Name, Project.
-7. Tab "For the brain", named "What have I given the brain?": filter Agent is Brain and Status is To Do or Doing; sort Status (Doing first), then Due ascending; show Name, Status, Project, Due.
+7. Tab "For the brain", named "What have I given the brain?": filter Who does it is AI and Status is To Do or Doing; sort Status (Doing first), then Due ascending; show Name, Status, Project, Due.
 
 Put the views in a tabs block (one view per tab, tab labels as given). If you can't create tabs, add them as separate views of one linked view instead.
 
@@ -21,6 +21,7 @@ Rules: only add linked views of the existing databases on "Brain Data"; never cr
 
 ## Verify
 - [ ] Seven tabs: Today, Upcoming, No date, Waiting On, Someday, Done, For the brain. No Questions or Risks tab.
-- [ ] A task with Agent Brain and Status To Do shows in For the brain, and leaves it once Done.
+- [ ] A task with Status To review shows in Today, with any Due or none, and in no other tab.
+- [ ] A task with Who does it AI and Status To Do shows in For the brain, and leaves it once Done.
 - [ ] A task with Kind Question that waits on someone shows in Waiting On until it is Done.
 - [ ] A task with no Due shows only in "No date".

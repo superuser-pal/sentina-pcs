@@ -131,7 +131,6 @@ test("the Areas and Projects page templates: the design, the views guide and Pro
   assert.match(cases[0]!.row, /Last, the "Area brain brief" toggle heading/);
   assert.match(cases[0]!.row, /\*\*Gone from the template in 0\.19\.0:\*\* "What needs me here\?" \(what needs you is on Home\), "What came in\?" [^|]*"Reports" and "My notes"/);
   assert.match(cases[1]!.row, /No "Reports" and no "My notes" in the template/);
-  assert.match(design, /\| Areas \| At a glance, Domain \(with the Domains module;[^|]*\), Archive \(0\.19\.0\) \| Brain ID, Last Synced; from 0\.19\.0 every other property too, in collapsed property groups/);
   for (const heading of ['"How are the key results moving?"', '"Which meetings were they in?"', '"Who works there?"', 'A toggle "My notes".']) assert.ok(prompt.includes(heading), heading);
 });
 

@@ -8,7 +8,7 @@ Two templates exist; this one is the **Notion template**. The **brain folder** (
 |---|---|
 | **Link** | https://sentina.notion.site/Sentina-PCS-42f495661e9980bba571d9ca49f44594 |
 | **Link in Spanish** | https://sentina.notion.site/Sentina-PCS-591495661e9982e78a1201319fe0e77e |
-| **Template version** | `0035` |
+| **Template version** | `0036` |
 | **Version of the Spanish one** | `0034`, published 2026-12-27 (U-40) |
 | **Made** | 2026-12-07, for 0.20.0, from a copy of the author's space (CC-443; what was checked is below) |
 
@@ -112,6 +112,10 @@ The copy is the template only: never use it as your own brain's space, and never
 **The skill pages, all of them:** after a release with a migration, or one that changes [brain-assistant.md](brain-assistant.md) or [minutes-format.md](minutes-format.md), compare every page of the template's Skills database with brain-assistant.md's "Skills", not only the pages the migration names, in the layout of step 4 above (the text in Description), and move a page whose skill brain-assistant.md no longer has to the trash. [docs/releasing.md](../docs/releasing.md) step 6 has the command and the offline check.
 
 **In your own space**, your agent makes the same comparison from the installed package, with no copy of this repository: with your yes, it reads every page of your Skills database into a JSON file outside your brain, then runs `node "<product.path>/scripts/skills-pages-check.mjs" <pages.json>`, where `<product.path>` is `data.product.path` of `brain status --json` (run without a file, the script prints the file's form). It compares with the installed version's texts, offline. A skill you wrote yourself is listed as `extra`, and stays.
+
+### What 0.26.0 changes in both templates
+
+The version in the table above is the design's. The published templates get [migration 0036](migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) when 0.26.0 is published (CC-792), the English one first. **Until its Tasks table is migrated, a new duplicate has Agent with Brain and no To review:** connecting it maps the names it has, and it works.
 
 ### What 0.25.0 changes in both templates
 

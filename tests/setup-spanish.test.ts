@@ -306,7 +306,7 @@ test("the commands of a Spanish setup work in the order the skills give: the set
   await run(english, "config", "set", "notion.language", '"es"');
 });
 
-const ORDINARY_WORDS = ["Agent", "Area", "Client", "Domain", "Kept", "Meeting", "Org", "Project", "Standard", "Tidy", "Update", "Write"];
+const ORDINARY_WORDS = ["AI", "Area", "Client", "Domain", "Kept", "Meeting", "Org", "Project", "Standard", "Tidy", "Update", "Write"];
 
 function manifestLabels(value: unknown): Array<{ en: string; es: string }> {
   if (Array.isArray(value)) return value.flatMap(manifestLabels);

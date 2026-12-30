@@ -12,6 +12,12 @@ Paste into Notion AI:
 On the page "System", create one full-page database named "Skills" with exactly two properties: Name (title) and Description (text). Do not add any other property, view or page. Do not create it on "Brain Data".
 ```
 
+**With the Tasks module,** Tasks then takes the relation that says how a kind of task is done (0.26.0). Paste this on "Brain Data", or ask your agent for [migration 0036](../migrations/0036-to-review-who-does-it-and-a-few-fields-first.md)'s B2:
+
+```text
+In the database "Tasks", add one relation named "Process" to the database "Skills". It is one-way: "Skills" gets no property. Don't change anything else.
+```
+
 ## 2 · The skills (your agent, or by hand)
 
 Ask your agent: "publish Notion Brain Assistant's skills to Notion". With your yes, it creates one page in the Skills database per skill under "Skills" in [../brain-assistant.md](../brain-assistant.md), through the Notion MCP, for each skill that has no page there yet; it changes no page that is there:
