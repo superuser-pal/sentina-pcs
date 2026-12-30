@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import "./git-env.ts";
 import { WORLD_DIR } from "../eval/memory-0.12/native/lib/world.mjs";
+import { foldersFor, neutralFolder } from "../eval/e2e/lib/neutral-folders.mjs";
 import { countRun, wholeNotesOpened, whereTheMaybeWent } from "../eval/rules-baseline-0.25/count.mjs";
 import { briefsOf, briefsRead } from "../eval/skills-0.26/briefs.mjs";
-import { agentCommand, askAll, parseArgs, PHRASES, phrasesOf, placePhrasesOf, render, renderPlaces, sessionFolder, skillsOpened } from "../eval/skills-0.26/run.mjs";
+import { agentCommand, askAll, parseArgs, PHRASES, phrasesOf, placePhrasesOf, render, renderPlaces, skillsOpened } from "../eval/skills-0.26/run.mjs";
 import { madeUpServers } from "../eval/skills-0.26/tools.mjs";
 
 const SKILLS_OF_0_25_0 = ["brain-apply", "brain-catch-up", "brain-connect-notion", "brain-grilling", "brain-howto", "brain-ingest", "brain-notion-change", "brain-query", "brain-reflect", "brain-repos",
@@ -168,7 +169,7 @@ test("the sessions get no token and no way to Notion: both tool servers are made
 test("the folder an agent is shown names neither the phrase nor its skill, and each phrase has its own", () => {
   const listed = JSON.parse(readFileSync(PHRASES, "utf8"));
   const ids = [...phrasesOf(listed), ...placePhrasesOf(listed)].map(({ id }) => id);
-  const folders = ids.map(sessionFolder);
+  const folders = ids.map(neutralFolder);
   assert.equal(new Set(folders).size, ids.length);
   for (const folder of folders) assert.match(folder, /^s-[0-9a-f]{8}$/);
 });
@@ -229,4 +230,8 @@ test("a session its agent never answered, as at a usage limit, isn't counted", (
     writeFileSync(join(dir, "session.json"), JSON.stringify({ models: ["m"], ...more }));
   }
   assert.deepEqual(countRun(run).item_133, [{ agent: "codex", run: 1, models: ["m"], maybe: "the to-do alone, the idea not named" }]);
+  renameSync(join(run, "codex", "r-where-mixed"), join(run, "codex", neutralFolder("r-where-mixed")));
+  assert.deepEqual(countRun(run).item_133, []);
+  writeFileSync(join(run, "results-0a.json"), JSON.stringify({ folders: foldersFor([{ id: "r-where-mixed" }]) }));
+  assert.equal(countRun(run).item_133.length, 1);
 });

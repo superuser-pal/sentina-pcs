@@ -25,6 +25,7 @@ import { latestMigration, loadSetupCopy, loadState, migrationCheck, readRows, re
 import { diffNotes, judgeCase, judgeMustCause, lostNotes, notesOf, openAreas } from "./lib/state.mjs";
 import { agentsFor, atLeast, blocks, byRun, DEFAULT_PLAN, ENVIRONMENT, INCOMPLETE, inPlan, packageHash, PLANS, renderResults, rerunsAfter, resultsName, runOk, runsFor, SCENARIO_RUNS, sessionHolds, sortShortCheck, takeTurns, verdictOf } from "./lib/verdict.mjs";
 import { prepConnected } from "./lib/connected.mjs";
+import { foldersFor } from "./lib/neutral-folders.mjs";
 import { leaveYourChange, prepScheduled } from "./lib/scheduled.mjs";
 import { prepNotionSettings } from "./lib/rollback.mjs";
 import { recordRun, table as instructionTable } from "./instructions.mjs";
@@ -62,14 +63,15 @@ export function parseArgs(argv) {
     scenarios: (sessions && [...sessions.map((s) => s.scenario), ...besideSessions]) ?? list(opt("--scenarios")), only: list(opt("--only")), jobs: Number(opt("--jobs", "3")), timeout: Number(opt("--timeout", "1200")),
     claudeConfig: opt("--claude-config", process.env.NATIVE_CLAUDE_CONFIG_DIR), codexHome: opt("--codex-home", process.env.NATIVE_CODEX_HOME),
     state: opt("--state", defaultState()), anchor: opt("--anchor"), break: argv.includes("--break"), memoryNative: opt("--memory-native"),
-    setupCopy, keepWorld: argv.includes("--keep-world"), noSpace: argv.includes("--no-space"), trial: argv.includes("--trial"), gateway: argv.includes("--gateway"),
+    setupCopy, keepWorld: argv.includes("--keep-world"), noSpace: argv.includes("--no-space"), neutralFolders: argv.includes("--neutral-folders"), trial: argv.includes("--trial"), gateway: argv.includes("--gateway"),
     after: opt("--after"), touched: parseTouched(opt("--touched")),
   };
   const bad = !a.package || !a.out || a.agents.some((x) => !planAgents.includes(x)) || !PLANS[a.plan] || !(a.jobs >= 1) || !(a.timeout > 0) || !(a.limit >= 0) || (argv.includes("--limit") && a.limit === 0);
-  if (bad) throw new Error("usage: run.mjs --package <file.tgz | version> --out <new folder> [--plan core [--pairs <scenario>/<agent>,…]] [--limit <minutes>] [--agents claude,codex] [--plan once-rerun|full|codex-once|once|short (claude only)] [--scenarios <id,…>] [--only none,case,agent] [--jobs <n>] [--timeout <s>] [--claude-config <dir>] [--codex-home <dir>] [--state <folder>] [--anchor <day>] [--break] [--memory-native <case,…|all>] [--setup-copy <the copy's state folder>] [--keep-world] [--no-space] [--trial] [--gateway] [--after <the last candidate's run folder> [--touched <task>=<scenario>[+<scenario>…][,…]]]");
+  if (bad) throw new Error("usage: run.mjs --package <file.tgz | version> --out <new folder> [--plan core [--pairs <scenario>/<agent>,…]] [--limit <minutes>] [--agents claude,codex] [--plan once-rerun|full|codex-once|once|short (claude only)] [--scenarios <id,…>] [--only none,case,agent] [--jobs <n>] [--timeout <s>] [--claude-config <dir>] [--codex-home <dir>] [--state <folder>] [--anchor <day>] [--break] [--memory-native <case,…|all>] [--setup-copy <the copy's state folder>] [--keep-world] [--no-space] [--neutral-folders] [--trial] [--gateway] [--after <the last candidate's run folder> [--touched <task>=<scenario>[+<scenario>…][,…]]]");
   if (core && a.limit > CORE.limit_minutes) throw new Error(`a release's live test takes at most ${CORE.limit_minutes} minutes (0180): --limit can only be lower`);
   const expected = core ? expectedTime(sessions, a) : null;
   if (expected?.minutes > a.limit) throw new Error(`these sessions need ${expectedText(expected)}, and the limit is ${a.limit}: name fewer`);
+  if (a.neutralFolders && a.gateway) throw new Error("--gateway's answers are found by the scenario's own folder: it takes no --neutral-folders");
   const unknown = a.plan === "short" ? (a.scenarios ?? []).filter((id) => !scenarios().some((s) => s.id === id)) : [];
   if (unknown.length) throw new Error(`no such scenario: ${unknown.join(", ")}`);
   if (Object.keys(a.touched).length && !a.after) throw new Error("--touched names what a fix touches since the last candidate: give that run's folder with --after");
@@ -266,14 +268,14 @@ export async function settleLanes(lanes) {
   return settled.flatMap((r, i) => (r.status === "rejected" ? [`${names[i]} stopped: ${tail(r.reason)}`] : []));
 }
 
-export function assembleResults({ identity, plan, agents, started, all, torun, skipped, runs, sessions, reported, environment = [], aborted = null, limit = null, part = false, now = Date.now(), later = null }) {
+export function assembleResults({ identity, plan, agents, started, all, torun, skipped, runs, sessions, reported, environment = [], aborted = null, limit = null, part = false, now = Date.now(), later = null, folders = null }) {
   const none = torun.filter((s) => s.run === "none");
   const cut = aborted ?? (limit?.reached ? `the ${limit.minutes}-minute limit was reached` : null);
   const agentsShown = torun.some((s) => s.run !== "none") ? agents : [];
   const results = {
     identity, plan: { name: plan, describe: PLANS[plan].describe }, ...(plan === "short" ? {} : { whole: !part }), agents: ["none", ...agentsShown].filter((x) => x !== "none" || none.length),
     time: { wall_s: Math.round((now - started) / 1000), sessions },
-    ...(limit ? { limit } : {}), ...(aborted ? { aborted } : {}), ...(environment.length ? { environment } : {}),
+    ...(limit ? { limit } : {}), ...(aborted ? { aborted } : {}), ...(environment.length ? { environment } : {}), ...(folders ? { folders } : {}),
     scenarios: [...torun.map((s) => {
       const by = runs[s.id] ?? {};
       if (cut && !Object.keys(by).length) return { id: s.id, title: s.title, run: s.run, trust: Boolean(s.trust), not_run: cut, agents: {} };
@@ -380,7 +382,9 @@ export function chosenScenarios({ a, version, progress, expected }) {
     else if (s.gateway && !a.gateway) progress.skipped[s.id] = "one of the twelve gateway questions (CC-564): --gateway";
     else if (s.needs === "waitingOn" && !expected.waiting_on) progress.skipped[s.id] = "the seed has no Waiting On captures yet (expected.json waiting_on)";
   }
-  return progress.torun = wanted.filter((s) => !progress.skipped[s.id]);
+  progress.torun = wanted.filter((s) => !progress.skipped[s.id]);
+  if (a.neutralFolders) progress.folders = foldersFor(progress.torun);
+  return progress.torun;
 }
 
 const plantBreak = (say) => (world) => {
@@ -487,7 +491,7 @@ export function sessionTimes({ limit, progress, timeout, most = Infinity }) {
 
 export async function caseRun({ s, agent, n, testCase, caseCtx, timeFor }) {
   const { given, cut } = timeFor(s);
-  const r = await runCase({ ...caseCtx, timeoutMs: given }, agent, { ...testCase, id: `${s.id}/run-${n}` });
+  const r = await runCase({ ...caseCtx, timeoutMs: given }, agent, { ...testCase, id: `${caseCtx.folders?.[s.id] ?? s.id}/run-${n}` });
   const judged = judgeCase(testCase, { citations: r.session.citations, reply: r.session.reply ?? "", outcome: r.session.outcome });
   const checks = [...judged.checks, ...(s.extra ? s.extra({ session: r.session }) : [])];
   const answered = r.session.timed_out ? undefined : !noAnswer(r.session, r.session);
@@ -620,7 +624,7 @@ export async function stages({ a, out, token, say, identity, pkg, tarball, lates
     }
   }
 
-  const caseCtx = { runDir: out, login, bins, keepWorld: a.keepWorld, index: indexBrain(world.brain), tasks: tasksOf(world.repos), pristineProposals: new Set(Object.keys(proposalsOf(world.brain))), tokenizer: null };
+  const caseCtx = { runDir: out, folders: progress.folders, login, bins, keepWorld: a.keepWorld, index: indexBrain(world.brain), tasks: tasksOf(world.repos), pristineProposals: new Set(Object.keys(proposalsOf(world.brain))), tokenizer: null };
   const rerunIn = (s, list) => (progress.later ? list.filter((agent) => progress.later.rerun[s.id]?.includes(agent)) : list);
   const jobsOf = (kind) => (a.sessions
     ? a.sessions.flatMap(({ scenario, agent }) => torun.filter((s) => s.id === scenario && s.run === kind).map((s) => ({ s, agent, n: 1 })))
@@ -659,9 +663,10 @@ export async function stages({ a, out, token, say, identity, pkg, tarball, lates
 
   const agentRuns = takeTurns(jobsOf("agent"));
   const session = async ({ s, agent, n }) => {
-    const dir = join(out, agent, s.id, `run-${n}`);
+    const folder = progress.folders?.[s.id] ?? s.id;
+    const dir = join(out, agent, folder, `run-${n}`);
     const w = copyWorld(out, dir, { keychain: agent === "claude" });
-    const { cli, connected, prompt } = await prepareSession({ s, w, out, dir, folder: join(out, "connectors", agent, s.id, `run-${n}`), ctx, records, guard, newGuard });
+    const { cli, connected, prompt } = await prepareSession({ s, w, out, dir, folder: join(out, "connectors", agent, folder, `run-${n}`), ctx, records, guard, newGuard });
     if (s.before) lastWrite = Date.now();
     const before = git(w.brain, ["rev-parse", "HEAD"]);
     if (unattendedPrompt(prompt)) {

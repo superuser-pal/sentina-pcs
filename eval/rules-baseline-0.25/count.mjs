@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { actionsOf } from "../e2e/lib/write-path.mjs";
+import { foldersIn } from "../e2e/lib/neutral-folders.mjs";
 import { notesOf } from "../e2e/lib/state.mjs";
 import { parseClaude, parseCodex } from "../memory-0.12/native/lib/trace.mjs";
 import { WORLD_DIR } from "../memory-0.12/native/lib/world.mjs";
@@ -33,7 +34,7 @@ export function whereTheMaybeWent(reply) {
 
 function sessionsOf(run, scenario) {
   return ["claude", "codex"].flatMap((agent) => {
-    const folder = join(run, agent, scenario);
+    const folder = join(run, agent, foldersIn(run)[scenario] ?? scenario);
     if (!existsSync(folder)) return [];
     return readdirSync(folder).filter((name) => /^run-\d+$/.test(name)).sort((a, b) => a.length - b.length || a.localeCompare(b)).map((name) => {
       const dir = join(folder, name);

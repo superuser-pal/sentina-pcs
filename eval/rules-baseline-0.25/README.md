@@ -25,13 +25,21 @@ node eval/e2e/run.mjs --package <the package's .tgz> --out <new folder>/notion -
 
 ## On 0.25.0 as published (CC-785)
 
-The base that CC-787 compares its shorter block with. **Status:** not run yet. It has the two commands above with `--package 0.25.0`, but `r-write-path` and `r-where-mixed` run apart, three times each whatever the result, so that the two items are counted on the same number of sessions:
+The base that CC-787 compares its shorter block with. **Status:** not run yet. It has the two commands above with `--package 0.25.0` and `--neutral-folders`, but `r-write-path` and `r-where-mixed` run apart, three times each whatever the result, so that the two items are counted on the same number of sessions:
 
 ```sh
 node eval/e2e/run.mjs --package 0.25.0 --out <new folder>/counted --agents claude,codex --plan full \
-  --scenarios r-write-path,r-where-mixed --claude-config <folder> --codex-home <folder>
+  --scenarios r-write-path,r-where-mixed --neutral-folders --claude-config <folder> --codex-home <folder>
 node eval/rules-baseline-0.25/count.mjs <new folder>/counted
 ```
+
+**Every run compared with this one, CC-787's two texts included, needs the same three conditions:**
+
+- `--neutral-folders`: the agents are shown the folder they work in, and `r-where-keep` hints at the answer.
+- Codex's app connectors off: `features.apps=false`, for these sessions only.
+- The tester's own brain and private folders closed to both agents. [keep-out.mjs](../skills-0.26/keep-out.mjs) makes the arguments of both. Each agent's prompt then names the closed folders, so close the same ones.
+
+The run of 2026-12-29 and the settling test had none of the three, so they don't compare one to one with it.
 
 **Before the test space takes migration 0036** (CC-773): the runner refuses 0.25.0 on a newer template.
 

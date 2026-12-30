@@ -68,6 +68,22 @@ test("a list that doesn't fit is refused before the run starts, and the time it 
   assert.equal(minutesOf({ scenario: "r-forget-asked", agent: "codex" }), CORE.unmeasured_minutes, "a time measured in one agent isn't the other's");
 });
 
+test("--neutral-folders gives each scenario a folder that doesn't name it and keeps the map in the results; without it nothing changes", () => {
+  const folders = (...args) => {
+    const progress = { all: scenarios(), skipped: {} };
+    const torun = chosenScenarios({ a: parseArgs([...WANTED.filter((_, i) => WANTED[i] !== "--plan" && WANTED[i - 1] !== "--plan"), "--plan", "full", "--scenarios", "r-where-keep,trust-14", ...args]), version: "0.25.0", progress, expected: {} });
+    const results = assembleResults({ identity: { package: { version: "0.25.0" } }, plan: "full", agents: [], started: 0, reported: {}, sessions: {}, runs: {}, ...progress });
+    assert.deepEqual(torun.map((s) => s.id).sort(), ["r-where-keep", "trust-14"]);
+    return results.folders;
+  };
+  assert.equal(folders(), undefined);
+  const map = folders("--neutral-folders");
+  assert.deepEqual(Object.keys(map).sort(), ["r-where-keep", "trust-14"]);
+  for (const folder of Object.values(map)) assert.match(folder, /^s-[0-9a-f]{8}$/);
+  assert.notEqual(map["r-where-keep"], map["trust-14"]);
+  assert.throws(() => folders("--neutral-folders", "--gateway"), /takes no --neutral-folders/);
+});
+
 test("--plan core runs setup's copy when --setup-copy asks for it, and only then (0118 §7)", () => {
   const chosen = (...args) => {
     const progress = { all: scenarios(), skipped: {} };
