@@ -122,7 +122,7 @@ So each project has one authoritative tracker (0059), and each linked repo has a
   "destination": { "project": "prj-9x4t1b7e" },
   "relations": { "goal": "gol-4h8n2m6c", "people": ["per-3h8w2n6c"] },
   "settings": { "work_type": "software", "logging": "tasks_and_finals", "custom": [], "read_at": "2026-11-03T10:00:00Z" },
-  "status_map": { "todo": "To Do", "in_progress": "Doing", "waiting": "Waiting On", "review": "Doing", "done": "Done", "dropped": "Won't Do" },
+  "status_map": { "todo": "To Do", "in_progress": "Doing", "waiting": "Waiting On", "review": "To review", "done": "Done", "dropped": "Won't Do" },
   "status_read": { "Someday": "todo" },
   "modules_offered": ["documents"],
   "outside": [],
@@ -138,7 +138,7 @@ So each project has one authoritative tracker (0059), and each linked repo has a
   - `ended`: terminal. The records are kept as history, and the pointer is deleted.
 - **`folder`:** `folder.repo` is the `brain.json` `repos` name when the folder is a linked repo; `folder.name` is the folder's base name.
 - **`settings`:** the **saved execution copy** of the Workflow settings (§4), read at `read_at`. With a Factory destination it is the only place they are kept (§4.1).
-- **`status_map`:** maps each of the six meanings to an **existing** option of the Tasks Status property (0059). The example is the default for the default Tasks database; `review` maps to Doing because that database has no review option. For any other database, setup proposes a mapping from its options and asks once. It never adds an option.
+- **`status_map`:** maps each of the six meanings to an **existing** option of the Tasks Status property (0059). The example is the default for the default Tasks database. `review` maps to **To review** from migration 0036 (0.26.0, [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1), and to Doing while the database has no such option. The migration changes the maps made before it, with `brain workflow set` (§12); a map left on Doing keeps working, and §5's rule on a shared option holds for it. For any other database, setup proposes a mapping from its options and asks once. It never adds an option.
 - **`status_read`:** maps the other existing options (here Someday) to a meaning, so that reading Notion back never meets an unknown option. It is filled at setup and by §8.2's `STATUS_UNMAPPED`.
 - **`outside`:** Notion task page ids under the destination that the user kept out of the workflow (§8.2).
 - **`needs_you`:** the open questions of §8.2, kept until `workflow resolve` answers them.
@@ -160,7 +160,7 @@ Setup of §3.1, with these differences.
 
 ```text
 1. Turn on Factories in Notion: each connected folder gets a row with your tasks for it and an overview of what is being built.
-2. Connect workshop-kit as a Factory in the Area Training: sessions here start from the tasks you write for it. Level: Tasks only. Work type: General. Statuses: To Do, Doing, Waiting On, Done, Won't Do. Plan: PLAN.md. It writes .brain-workflow.json, .brain, a block in AGENTS.md and the brain skills here.
+2. Connect workshop-kit as a Factory in the Area Training: sessions here start from the tasks you write for it. Level: Tasks only. Work type: General. Statuses: To Do, Doing, To review, Waiting On, Done, Won't Do. Plan: PLAN.md. It writes .brain-workflow.json, .brain, a block in AGENTS.md and the brain skills here.
 Answer: all / 1 / no
 ```
 
@@ -239,7 +239,7 @@ A Factory's row carries one setting, **Workflow**, with the same options and the
 
 - **Reading Notion back.**
   - An option maps to the meaning whose `status_map` value it is, or else to its `status_read` value.
-  - When several meanings share one option (`in_progress` and `review` → Doing), the item's current meaning is kept if it is one of them; otherwise the first of them in the order of the table applies.
+  - When several meanings share one option (`in_progress` and `review` → Doing, in a map from before migration 0036), the item's current meaning is kept if it is one of them; otherwise the first of them in the order of the table applies.
   - An option in neither map is `STATUS_UNMAPPED` (§8.2).
 - **GitHub owns branches, PRs and checks** (0059). A software item records `links: { branch, pr }`. The skill reads the PR's state with `gh pr view <pr> --json state,mergedAt` and never mirrors checks into Notion beyond the `review` and `done` meanings.
 

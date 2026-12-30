@@ -20,7 +20,7 @@ Create a default page template for each database below. Each item "Heading: data
   Then a tabs block with these tabs, in this order, each holding one linked view where Area is this page, with the database title hidden:
     tab "Projects": Projects (views: "Active" Status is Active; "Planned" Status is Planned; "Done" Status is Done), showing Name, Status, Countdown.
 [Planning]     tab "Goals": Goals where Status is Active, showing Name, Progress, Countdown.
-[Tasks]     tab "Tasks": Tasks (views: "Open" Status is To Do or Doing; "Waiting On" Status is Waiting On; "Done" Status is Done), showing Name, Project, Due.
+[Tasks]     tab "Tasks": Tasks (views: "Open" Status is To Do, Doing or To review; "Waiting On" Status is Waiting On; "Done" Status is Done), showing Name, Project, Due.
     tab "Meetings": Meetings (views: "Upcoming" Date on or after today, Date ascending; "Past" Date before today, Date descending), showing Name, Date, Project.
 [Documents]     tab "Documents": Documents where Origin is not Report, sorted Last edited time descending, showing Name, Summary, Project.
 [Factories]     tab "Factories": Factories where Archived is unchecked, sorted Name, showing Name, Workflow.
@@ -32,7 +32,7 @@ Create a default page template for each database below. Each item "Heading: data
 - Projects (the author's layout from 0.19.0):
   First a tabs block with these tabs, in this order, each holding one linked view with the database title hidden:
     tab "Inbox": Inbox where Project is this page, sorted Created descending, showing Name, Kind, Summary.
-[Tasks]     tab "Tasks": Tasks where Project is this page (views: "Open" Status is To Do or Doing; "Waiting On" Status is Waiting On; "Done" Status is Done), showing Name, Due, Status.
+[Tasks]     tab "Tasks": Tasks where Project is this page (views: "Open" Status is To Do, Doing or To review; "Waiting On" Status is Waiting On; "Done" Status is Done), showing Name, Due, Status.
     tab "Meetings": Meetings where Project is this page (views: "Upcoming" Date on or after today, Date ascending; "Past" Date before today, Date descending), showing Name, Date, Brain Status.
     tab "People": People where Projects contains this page, showing Name, Role.
 [Documents]     tab "Documents": Documents where Project is this page and Origin is not Report, sorted Last edited time descending, showing Name, Summary.
@@ -56,7 +56,7 @@ Create a default page template for each database below. Each item "Heading: data
 [Factories]   First a toggle heading 2 "Overview" containing one empty paragraph.
 [Factories] [Tasks]   "What should happen next here?": a Board of Tasks grouped by Status, where Factory is this page and (Last edited time is within the past month, or Status is not Done and Status is not Won't Do), sorted Due ascending, showing Name, Due, Project.
 [Factories]   Then a toggle "My notes".
-[Tasks] - Tasks, a template named "For the brain" (not the default; Agent Brain, Status To Do; decision 0133 §7):
+[Tasks] - Tasks, a template named "For the brain" (not the default; Who does it AI, Status To Do; decision 0133 §7):
 [Tasks]   A heading 3 "What I want" with one empty paragraph under it, then a heading 3 "Done when" with one empty paragraph under it.
 - Inbox, a second template named "Voice note" (not the default; Brain Status New, Kind Capture; decision 0055, notion/voice-format.md):
   A gray callout: "All subjects included unless marked Meeting only. Mark Ready to confirm. Creating the summary never creates a task." followed by a gray line "Record with your phone or Notion, paste the transcript into the Transcript toggle, then ask Notion Brain Assistant: Voice summary."

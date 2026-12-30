@@ -55,7 +55,7 @@ Nothing connects by itself. Linking a repo offers it, in the link's own message 
 
 ```text
 1. Turn on Factories in Notion: each connected folder gets a row with your tasks for it and an overview of what is being built.
-2. Connect workshop-kit as a Factory in the Area Training: sessions here start from the tasks you write for it. Level: Tasks only. Work type: General. Statuses: To Do, Doing, Waiting On, Done, Won't Do. Plan: PLAN.md. It writes .brain-workflow.json, .brain, a block in AGENTS.md and the brain skills here.
+2. Connect workshop-kit as a Factory in the Area Training: sessions here start from the tasks you write for it. Level: Tasks only. Work type: General. Statuses: To Do, Doing, To review, Waiting On, Done, Won't Do. Plan: PLAN.md. It writes .brain-workflow.json, .brain, a block in AGENTS.md and the brain skills here.
 Answer: all / 1 / no
 ```
 

@@ -604,7 +604,7 @@
                 },
                 "agent": {
                   "type": "string",
-                  "description": "The Tasks database's Agent select, whose option Brain marks a task for the brain (decision 0133 §7, schema.md §12). Empty or absent: the database has none, and tasks for the brain are off."
+                  "description": "The Tasks database's Who does it select, whose option AI marks a task for the brain (decision 0133 §7, schema.md §12; Agent and Brain before migration 0036). Empty or absent: the database has none, and tasks for the brain are off."
                 },
                 "factory": {
                   "type": "string",

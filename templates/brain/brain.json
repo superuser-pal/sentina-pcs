@@ -33,7 +33,7 @@
         "brain_id": "Brain ID",
         "kind": "Kind",
         "document_asked": "Document asked",
-        "agent": "Agent"
+        "agent": "Who does it"
       },
       "new_task_status": "To Do",
       "status_type": "status",

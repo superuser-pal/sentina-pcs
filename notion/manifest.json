@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "template_version": "0035",
+  "template_version": "0036",
   "languages": [
     "en",
     "es"
@@ -2729,6 +2729,18 @@
           ]
         },
         {
+          "key": "date",
+          "labels": {
+            "en": "Date",
+            "es": "Fecha"
+          },
+          "type": "date",
+          "owner": "you",
+          "writers": [
+            "you"
+          ]
+        },
+        {
           "key": "brain_id",
           "labels": {
             "en": "Brain ID",
@@ -2851,6 +2863,13 @@
               "labels": {
                 "en": "Doing",
                 "es": "En curso"
+              }
+            },
+            {
+              "key": "to_review",
+              "labels": {
+                "en": "To review",
+                "es": "Por revisar"
               }
             },
             {
@@ -3100,16 +3119,32 @@
         {
           "key": "agent",
           "labels": {
-            "en": "Agent",
-            "es": "Agente"
+            "en": "Who does it",
+            "es": "Quién la hace"
+          },
+          "former": {
+            "en": [
+              "Agent"
+            ],
+            "es": [
+              "Agente"
+            ]
           },
           "type": "select",
           "options": [
             {
               "key": "brain",
               "labels": {
-                "en": "Brain",
-                "es": "Cerebro"
+                "en": "AI",
+                "es": "IA"
+              },
+              "former": {
+                "en": [
+                  "Brain"
+                ],
+                "es": [
+                  "Cerebro"
+                ]
               }
             }
           ],
@@ -3117,6 +3152,19 @@
           "writers": [
             "you",
             "brain"
+          ]
+        },
+        {
+          "key": "process",
+          "labels": {
+            "en": "Process",
+            "es": "Proceso"
+          },
+          "type": "relation",
+          "target": "skills",
+          "owner": "you",
+          "writers": [
+            "you"
           ]
         },
         {
