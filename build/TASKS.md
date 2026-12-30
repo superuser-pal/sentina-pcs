@@ -693,7 +693,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] No text names a real person, a private file or anything from a real brain.
 - [ ] The leak and PR format checks pass.
 
-### CC-797 · The program finds the place you name, and knows when Notion was last read · `in progress`
+### CC-797 · The program finds the place you name, and knows when Notion was last read · `done` (#953)
 **Release:** 0.26.0
 **Changelog:** Name a domain, an area or a project, and your agent opens its brief first and tells you which one it took.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §1 to §3 and four fixes of §5, `spec/cli/query.md`, `spec/cli/recall.md` and `spec/memory.md` first:
