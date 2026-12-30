@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 
+import { pageTexts } from "../text/weekly.ts";
 import { isRecord } from "./input.ts";
 
 export type RichText = Record<string, unknown>;
@@ -18,7 +19,7 @@ export interface Known {
   yours: ReadonlySet<string>;
   out: ReadonlySet<string>;
   theirs: ReadonlySet<string>;
-  takeAll: boolean;
+  taken: ReadonlySet<string>;
   mayEmpty: boolean;
 }
 
@@ -31,7 +32,7 @@ export interface SectionPlan {
   removed: string[];
   instead: string[];
   lines: string;
-  settled: string;
+  brains: string[];
 }
 
 const TEXT_LIMIT = 2000;
@@ -41,6 +42,7 @@ const LIST_ITEM = /^(\s*)(?:[-*+]\s+(\[[ xX]\]\s+)?|(\d+)[.)]\s+)(.*)$/;
 const INLINE = /\\([!-/:-@[-`{-~])|\[((?:\\.|[^\]\\])+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|`([^`]+)`|(?<![\p{L}\p{N}*])\*(?![\s*])([^*]+?)(?<!\s)\*(?![\p{L}\p{N}*])/gu;
 
 export const keyOf = (text: string): string => text.normalize("NFC").replace(/\s+/g, " ").trim();
+const labelOf = (key: string): string | null => /^([^:]{1,60}):\s/.exec(key)?.[1]!.toLocaleLowerCase("en") ?? null;
 export const printOf = (key: string): string => createHash("sha256").update(key).digest("hex").slice(0, 12);
 
 function linkOf(url: string): string {
@@ -113,7 +115,7 @@ export function linesOf(markdown: string): Line[] {
   return top.filter((entry) => entry.key !== "" || entry.children.length > 0);
 }
 
-const flatLines = (lines: readonly Line[]): Line[] => lines.flatMap((entry) => [entry, ...flatLines(entry.children)]);
+export const flatLines = (lines: readonly Line[]): Line[] => lines.flatMap((entry) => [entry, ...flatLines(entry.children)]);
 const flatBlocks = (blocks: readonly Block[]): Block[] => blocks.flatMap((entry) => [entry, ...flatBlocks(entry.children)]);
 
 export function richOf(raw: Record<string, unknown>): RichText[] | null {
@@ -179,20 +181,26 @@ export function planSection(section: string, page: readonly Block[], target: rea
   const appends: Edit[] = []; const updates: Edit[] = []; const deletes: Edit[] = [];
   const sent: string[] = []; const dropped: string[] = []; const yours: string[] = []; const removed: string[] = []; const instead: string[] = [];
   const settledOut: string[] = [];
+  const WITHDRAWN = (): Line => line("paragraph", pageTexts().line_withdrawn);
   let more = false;
 
   const blocks = flatBlocks(page).filter((block) => block.hasText && block.key !== "");
-  const onPage = counted(blocks.filter((block) => known.takeAll || !known.theirs.has(block.id)).map((block) => printOf(block.key)));
-  const wanted = new Set(flatLines(target).map((entry) => printOf(entry.key)));
-  const gone = new Map([...known.wrote].map(([print, count]) => [print, known.dropped.has(print) ? 0 : Math.max(0, count - (onPage.get(print) ?? 0))]));
+  const taken = (block: Block): boolean => known.taken.has(`+${printOf(block.key)}`);
+  const counts = (block: Block): boolean => taken(block) || !known.theirs.has(block.id);
+  const onPage = counted(blocks.filter(counts).map((block) => printOf(block.key)));
+  const wanted = counted(flatLines(target).map((entry) => printOf(entry.key)));
+  const gone = new Map(known.mayEmpty ? [] : [...known.wrote].map(([print, count]) => [print, known.dropped.has(print) ? 0 : Math.max(0, count - (onPage.get(print) ?? 0))]));
   const missing = [...gone].flatMap(([print, count]) => wanted.has(print) ? [] : Array<string>(count).fill(print));
 
   const wrote = (key: string): boolean => { const print = printOf(key); return known.wrote.has(print) || known.also.has(print); };
-  const extra = new Set<string>();
-  const inExcess = (block: Block): boolean => { const print = printOf(block.key); return !known.takeAll && !known.mayEmpty && known.wrote.has(print) && !known.also.has(print) && onPage.get(print)! > known.wrote.get(print)!; };
-  const isYours = (block: Block): boolean => !known.takeAll && block.key !== "" && (extra.has(block.id) || known.theirs.has(block.id) || known.yours.has(printOf(block.key)) || !(wrote(block.key) || block.parts.every(wrote)));
+  const inExcess = (block: Block): boolean => { const print = printOf(block.key); return !taken(block) && known.wrote.has(print) && !known.also.has(print) && onPage.get(print)! > known.wrote.get(print)! + (known.mayEmpty ? wanted.get(print) ?? 0 : 0); };
+  const isYours = (block: Block): boolean => !taken(block) && block.key !== "" && (inExcess(block) || known.theirs.has(block.id) || known.yours.has(printOf(block.key)) || !(wrote(block.key) || block.parts.every(wrote)));
   const unsettled = (block: Block): boolean => !known.yours.has(printOf(block.key));
   const holdsYours = (block: Block): boolean => !block.hasText || isYours(block) || block.children.some(holdsYours);
+
+  const yourLabels = new Set(blocks.filter((block) => isYours(block) && unsettled(block)).map((block) => labelOf(block.key)));
+  const labels = counted(flatLines(target).map((entry) => labelOf(entry.key) ?? ""));
+  const replaced = ({ key }: Line): boolean => { const label = labelOf(key); return missing.length > 0 && label !== null && yourLabels.has(label) && labels.get(label) === 1; };
 
   function append(parent: string, after: string | null, lines: readonly Line[]): void {
     if (lines.length > AT_ONCE) more = true;
@@ -202,7 +210,7 @@ export function planSection(section: string, page: readonly Block[], target: rea
   }
 
   function level(parent: string, held: readonly Block[], lines: readonly Line[]): void {
-    const texts = held.filter((block) => block.hasText && (known.takeAll || !known.theirs.has(block.id)));
+    const texts = held.filter((block) => block.hasText && counts(block));
     const pairs = matched(texts.map((block) => block.key), lines.map((entry) => entry.key));
     let from = 0; let next = 0; let before: Block | null = null;
     for (const [i, j] of [...pairs, [texts.length, lines.length] as [number, number]]) {
@@ -219,17 +227,17 @@ export function planSection(section: string, page: readonly Block[], target: rea
   }
 
   function gap(parent: string, before: Block | null, held: readonly Block[], kept: Block | null, lines: readonly Line[], keptLine: Line | undefined): boolean {
-    for (const block of held) if (block.hasText && block.key !== "" && inExcess(block)) extra.add(block.id);
     const own = held.filter((block) => block.hasText && isYours(block));
     yours.push(...own.filter(unsettled).map((block) => block.key));
-    let fresh: Line[] = [];
+    const fresh: Line[] = [];
     for (const entry of lines) {
       const print = printOf(entry.key);
-      if (known.out.has(print) && !known.takeAll) { settledOut.push(print); continue; }
-      if (!known.takeAll && (gone.get(print) ?? 0) > 0) { gone.set(print, gone.get(print)! - 1); removed.push(entry.key); continue; }
+      const back = known.taken.has(`-${print}`);
+      if (known.out.has(print) && !back) { settledOut.push(print); continue; }
+      if (!back && replaced(entry)) { instead.push(entry.key); continue; }
+      if (!back && (gone.get(print) ?? 0) > 0) { gone.set(print, gone.get(print)! - 1); removed.push(entry.key); continue; }
       fresh.push(entry);
     }
-    if (own.length > 0 && missing.length > 0 && !known.takeAll && fresh.length > 0) { instead.push(...fresh.map((entry) => entry.key)); return false; }
 
     const stale = held.filter((block) => block.hasText && !isYours(block));
     const place = new Map<Line, Block>();
@@ -247,7 +255,13 @@ export function planSection(section: string, page: readonly Block[], target: rea
     const taken = new Set(place.values());
     for (const block of stale) {
       if (taken.has(block)) continue;
-      if (block.children.some(holdsYours)) { level(block.id, block.children, []); continue; }
+      if (block.children.some(holdsYours)) {
+        level(block.id, block.children, []);
+        if (block.key === WITHDRAWN().key) continue;
+        updates.push({ do: "update", block: block.id, type: block.type, rich_text: WITHDRAWN().rich, holds_blocks: true });
+        sent.push(printOf(WITHDRAWN().key)); dropped.push(...(block.parts.length > 1 ? block.parts : [block.key]).map(printOf));
+        continue;
+      }
       deletes.push({ do: "delete", block: block.id });
       dropped.push(...flatBlocks([block]).map((entry) => printOf(entry.key)));
     }
@@ -282,22 +296,18 @@ export function planSection(section: string, page: readonly Block[], target: rea
   return {
     edits: more ? appends : [...appends, ...updates, ...deletes], more, sent, dropped, yours, removed, instead,
     lines: [...base, ...removed.map(printOf), ...(asked ? missing : [])].join(" "),
-    settled: [...base, ...yours.map((key) => `+${printOf(key)}`), ...[...removed, ...instead].map((key) => `-${printOf(key)}`)].join(" "),
+    brains: blocks.filter((block) => !isYours(block)).map((block) => block.id),
   };
 }
 
-export function knownFrom(lines: string, also: ReadonlySet<string> = new Set(), dropped: ReadonlySet<string> = new Set(), theirs: ReadonlySet<string> = new Set()): Known {
+export function knownFrom(lines: string, also: ReadonlySet<string> = new Set(), dropped: ReadonlySet<string> = new Set(), theirs: ReadonlySet<string> = new Set(), taken: ReadonlySet<string> = new Set()): Known {
   const words = lines.split(" ").filter((word) => word !== "");
   const marked = (mark: string) => new Set(words.filter((word) => word.startsWith(mark)).map((word) => word.slice(1)));
-  return { wrote: counted(words.filter((word) => /^[0-9a-f]/.test(word))), also, dropped, yours: marked("+"), out: marked("-"), theirs, takeAll: false, mayEmpty: false };
+  return { wrote: counted(words.filter((word) => /^[0-9a-f]/.test(word))), also, dropped, yours: marked("+"), out: marked("-"), theirs, taken, mayEmpty: false };
 }
 
-export const toPutBack = (known: Known): Known => ({ ...known, wrote: new Map(), also: new Set([...known.also, ...known.wrote.keys()]), out: new Set(), theirs: new Set(), mayEmpty: true });
-
-export function brainsOwn(page: readonly Block[], known: Known): string[] {
-  return flatBlocks(page).filter((block) => block.hasText && block.key !== "").map((block) => printOf(block.key)).filter((print) => known.wrote.has(print) || known.also.has(print));
-}
+export const toPutBack = (known: Known): Known => ({ ...known, out: new Set(), theirs: new Set(), taken: new Set(), mayEmpty: true });
 
 export const textIds = (page: readonly Block[]): string[] => flatBlocks(page).filter((block) => block.hasText).map((block) => block.id);
 
-export const holdsNoOneElses = (page: readonly Block[], known: Known): boolean => flatBlocks(page).every((block) => block.hasText && (block.key === "" || brainsOwn([{ ...block, children: [] }], known).length > 0));
+export const holdsNoOneElses = (section: string, page: readonly Block[], known: Known): boolean => flatBlocks(page).every((block) => block.hasText) && planSection(section, page, [], known).brains.length === flatBlocks(page).filter((block) => block.hasText && block.key !== "").length;

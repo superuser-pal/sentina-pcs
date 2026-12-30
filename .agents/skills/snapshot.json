@@ -73,8 +73,8 @@
         },
         {
           "path": "references/publish.md",
-          "sha256": "f8e3a80580b98ca3b5425663957ef29e2df84338c03b09a080451f4b7d2e69a0",
-          "bytes": 17677
+          "sha256": "30b1b0ee16dcc18552ea3c5f7644388d39aabec6b497842d29fb01c9e4633a41",
+          "bytes": 17689
         },
         {
           "path": "references/read-only-pass.md",
@@ -182,8 +182,8 @@
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "663178db23181f3b0a7d0945566f9eb355f4dbe37d569fd3fa94056fabd4b044",
-          "bytes": 171879
+          "sha256": "6beaa6e4ba0fde49374c030a3e051d8e236c7ed1083c63a79c508d38607f7938",
+          "bytes": 171954
         },
         {
           "path": "references/everyday-guide.md",
@@ -192,8 +192,8 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "72a39d54e8ac53f81537517e16bfe31734d8e59cd7d0745c1a913e2083c7ff37",
-          "bytes": 148449
+          "sha256": "a60572cf2125b8012c3fe23d20b13134b4a2fbc4d2a17cdf5910b4df8b32ef09",
+          "bytes": 148518
         },
         {
           "path": "references/problem-report.md",
@@ -572,8 +572,8 @@
         },
         {
           "path": "references/writes.md",
-          "sha256": "1ab91bbdbb44369a59a27cec0f41bbfd3dc1909ab9d880b28527b2ec381af2b3",
-          "bytes": 7992
+          "sha256": "38be7e46639a3a210194050f93701b0dfabf348681f33dc21284aadb0e5c738f",
+          "bytes": 8298
         }
       ]
     },

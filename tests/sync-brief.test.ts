@@ -183,6 +183,11 @@ const plainBrief = async (dir: string): Promise<string[]> => {
   const text = await readFile(join(dir, BRIEF_FILE), "utf8");
   return linesOf(text.slice(text.indexOf("generated:start -->") + 19, text.indexOf("<!-- @generated:end")).replace(/\]\([^)]*\)/g, "").replace(/\[/g, "")).map((line) => line.key);
 };
+async function answer({ brief }: World, kind: "yours" | "brain", cut?: number): Promise<Json> {
+  const { asked } = await brief();
+  return brief(["--answer", kind, ...(asked === undefined ? [] : ["--question", asked])], cut);
+}
+const gitIn = (dir: string) => (...args: string[]) => { const run = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: dir, encoding: "utf8" }); assert.equal(run.status, 0, run.stderr); };
 const without = (all: readonly string[], some: readonly string[]): string[] => all.filter((line) => !some.includes(line));
 
 for (const path of ["program", "agent"] as const) {
@@ -250,7 +255,7 @@ for (const path of ["program", "agent"] as const) {
     assert.equal(await readFile(join(dir, PROJECT_FILE), "utf8"), before, "and nothing new is recorded");
     assert.deepEqual(notion.text(section), left);
 
-    assert.equal((await brief(["--answer", "yours"])).state, "written");
+    assert.equal((await answer({ brief } as World, "yours")).state, "written");
     assert.deepEqual(notion.text(section), left);
     await change(dir, "Launch date: 2027-03", "Launch date: 2027-04");
     assert.equal((await brief()).state, "written", "an answered change isn't asked about twice");
@@ -266,7 +271,7 @@ for (const path of ["program", "agent"] as const) {
     await change(dir, "Budget: 80000 EUR", "Budget: 70000 EUR");
     const asked = await brief();
     assert.deepEqual(asked.question, [{ section: "Project brief", yours: ["Budget: ask Ana"], removed: [], instead: ["Budget: 70000 EUR (project)"] }]);
-    assert.equal((await brief(["--answer", "brain"])).state, "written");
+    assert.equal((await answer({ brief } as World, "brain")).state, "written");
     assert.deepEqual(notion.text(section), await plainBrief(dir));
     assert.equal((await brief(["--back"])).state, "put_back", "and the answer can be taken back");
     assert.ok(notion.text(section).includes("Budget: ask Ana"));
@@ -311,6 +316,191 @@ for (const path of ["program", "agent"] as const) {
       assert.deepEqual(notion.text(section).slice(0, 3), BY_HAND);
     }
   });
+
+  test(`${path}: a question holds back only the lines it is about, and keeping yours drops no other line`, async (context) => {
+    const own = await world(context, path);
+    const { dir, notion, brief } = own;
+    const section = notion.toggle(PAGE, "Project brief");
+    notion.toggle(PAGE, "Decision log");
+    await brief();
+    notion.retype(notion.ids(section).get("Budget: 80000 EUR (project)")!, "Budget: ask Ana");
+    notion.type(section, "my own note", notion.ids(section).get("Carlos Ruiz — Developer"));
+    await change(dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
+    await change(dir, "Carlos Ruiz](../../knowledge/people/carlos-ruiz.md) — Developer\n", "Carlos Ruiz](../../knowledge/people/carlos-ruiz.md) — Developer\n- Zoe Newperson — Designer\n");
+    await change(dir, "- Launch date: 2027-02 ([project](project.md))\n", "");
+    const asked = await brief();
+    assert.deepEqual(asked.question, [{ section: "Project brief", yours: ["Budget: ask Ana", "my own note"], removed: [], instead: ["Budget: 95000 EUR (project)"] }]);
+    const waiting = notion.text(section);
+    assert.ok(waiting.includes("Zoe Newperson — Designer"), "a new line goes through while the question waits");
+    assert.ok(!waiting.includes("Launch date: 2027-02 (project)"), "and so does one the brain withdrew");
+    await change(dir, /- .*Carlos Ruiz.*/.exec(await readFile(join(dir, BRIEF_FILE), "utf8"))![0], "- title withheld: awaiting cleanup");
+    await brief();
+    assert.ok(!notion.text(section).includes("Carlos Ruiz — Developer") && notion.text(section).includes("title withheld: awaiting cleanup"));
+
+    assert.equal((await answer(own, "yours")).state, "written");
+    await change(dir, "Zoe Newperson — Designer", "Zoe Newperson — Lead designer");
+    await brief();
+    assert.deepEqual(without(await plainBrief(dir), notion.text(section)), ["Budget: 95000 EUR (project)"], "only the brain's text for the line you kept is left out");
+    assert.ok(["Budget: ask Ana", "my own note"].every((line) => notion.text(section).includes(line)));
+  });
+
+  test(`${path}: putting a page back never returns text the brain has withheld or withdrawn, and says how many lines it left out`, async (context) => {
+    const { dir, notion, brief } = await world(context, path);
+    const git = gitIn(dir);
+    git("init", "-q"); git("add", "-A"); git("commit", "-q", "-m", "0.25.0");
+    const old = await plainBrief(dir);
+    const section = notion.toggle(PAGE, "Project brief", old);
+    notion.type(section, "Typed by hand");
+    notion.toggle(PAGE, "Decision log");
+    await change(dir, "last_synced: 2026-12-05T08:31:00Z\n", `last_synced: 2026-12-05T08:31:00Z\nnotion_published:\n  "@content": sha256:${"a".repeat(64)}\n`, PROJECT_FILE);
+    await change(dir, /- .*Carlos Ruiz.*/.exec(await readFile(join(dir, BRIEF_FILE), "utf8"))![0], "- title withheld: awaiting cleanup");
+    await change(dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
+    await brief();
+    assert.ok(!notion.text(section).includes("Carlos Ruiz — Developer"));
+    const back = await brief(["--back"]);
+    assert.equal(back.state, "put_back");
+    assert.equal(back.left_out, 2);
+    assert.deepEqual(notion.text(section), [...without(old, ["Carlos Ruiz — Developer", "Budget: 80000 EUR (project)"]), "Typed by hand"]);
+    assert.ok(!JSON.stringify(back).includes("Carlos"), "the reply doesn't quote them");
+
+    const later = await world(context, path);
+    const kept = later.notion.toggle(PAGE, "Project brief");
+    later.notion.toggle(PAGE, "Decision log");
+    await later.brief();
+    later.notion.retype(later.notion.ids(kept).get("Budget: 80000 EUR (project)")!, "Budget: ask Ana");
+    await answer(later, "brain");
+    await change(later.dir, /- .*Carlos Ruiz.*/.exec(await readFile(join(later.dir, BRIEF_FILE), "utf8"))![0], "- title withheld: awaiting cleanup");
+    assert.equal((await later.brief(["--back"])).left_out, 1, "also when the page still showed it");
+    assert.ok(later.notion.text(kept).includes("Budget: ask Ana") && !later.notion.text(kept).includes("Carlos Ruiz — Developer"));
+  });
+
+  test(`${path}: an answer cut at any step and given again ends the same, and the page goes back to every edit of yours, then to its first text`, async (context) => {
+    const edits: Array<[string, string]> = [["Budget: 80000 EUR (project)", "Budget: my first edit"], ["Launch date: 2027-02 (project)", "Launch: my second edit"]];
+    let total = 1;
+    for (const again of ["the same answer", "no answer"]) for (let cut = 0; cut <= total; cut++) {
+      const own = await world(context, path);
+      const { dir, notion, brief } = own;
+      const section = notion.toggle(PAGE, "Project brief", ["By hand"]);
+      notion.toggle(PAGE, "Decision log");
+      await answer(own, "yours");
+      for (const [from, to] of edits) notion.retype(notion.ids(section).get(from)!, to);
+      notion.type(section, "my note");
+      notion.remove(notion.ids(section).get("Carlos Ruiz — Developer")!);
+      const mine = notion.text(section);
+      const { asked } = await brief();
+      const first = await brief(["--answer", "brain", "--question", asked], cut);
+      total = first.edits.length;
+      const flags = again === "no answer" ? [] : ["--answer", "brain", "--question", asked];
+      if (cut === 1) await change(dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
+      assert.equal((await brief(flags)).state, "written", `cut after ${cut}, then ${again}`);
+      assert.deepEqual(notion.text(section), ["By hand", ...await plainBrief(dir)]);
+      assert.equal((await brief(["--answer", "brain", "--question", asked])).state, "written", "an answer given twice changes nothing more");
+      if (cut === 1) await change(dir, "Budget: 95000 EUR", "Budget: 80000 EUR");
+      const undone = await brief(["--back"], cut);
+      if (undone.state === "write") assert.equal((await brief(["--back"])).state, "put_back");
+      assert.deepEqual(notion.text(section).slice().sort(), mine.slice().sort(), `cut after ${cut}: every edit of yours is back`);
+      assert.equal((await brief(["--back"])).state, "put_back");
+      assert.deepEqual(notion.text(section).filter((line) => line === "By hand"), ["By hand"]);
+      assert.deepEqual((await readdir(join(dir, TEXTS_DIR))).filter((name) => !name.endsWith(".sent.json")), [], "every text saved could be reached");
+      assert.equal((await own.cli(["sync", "brief", PROJECT, "--back"])).json.error?.code ?? "read", path === "program" ? "USAGE" : "read");
+    }
+  });
+
+  test(`${path}: an answer holds for the question you were shown: what you typed since is asked about, never taken`, async (context) => {
+    for (const kind of ["yours", "brain"] as const) {
+      const { dir, notion, brief } = await world(context, path);
+      const section = notion.toggle(PAGE, "Project brief");
+      notion.toggle(PAGE, "Decision log");
+      await brief();
+      notion.type(section, "my first note");
+      const { asked } = await brief();
+      notion.type(section, "my second note");
+      assert.equal((await brief()).state, "asks", "a scheduled run in between answers nothing");
+      const again = await brief(["--answer", kind, "--question", asked]);
+      assert.equal(again.state, "asks", kind);
+      assert.deepEqual(again.question[0].yours, ["my first note", "my second note"]);
+      const cut = await brief(["--answer", kind, "--question", again.asked], 0);
+      notion.type(section, "my third note");
+      if (cut.state === "write") assert.equal((await brief()).state, "asks");
+      else assert.equal(cut.state, "written");
+      assert.equal(notion.text(section).includes("my first note"), kind === "yours");
+      assert.ok(notion.text(section).includes("my third note"));
+      assert.ok(without(await plainBrief(dir), notion.text(section)).length === 0);
+    }
+    const mind = await world(context, path);
+    const section = mind.notion.toggle(PAGE, "Project brief");
+    mind.notion.toggle(PAGE, "Decision log");
+    await mind.brief();
+    mind.notion.type(section, "my note");
+    const { asked } = await mind.brief();
+    await mind.brief(["--answer", "brain", "--question", asked], 0);
+    assert.equal((await mind.brief(["--answer", "yours", "--question", asked])).state, "written", "you may change your mind while it is being written");
+    assert.ok(mind.notion.text(section).includes("my note"));
+  });
+
+  test(`${path}: a line of yours inside one of the brain's stays when the brain withdraws that line, whose words go`, async (context) => {
+    const { dir, notion, brief } = await world(context, path);
+    const section = notion.toggle(PAGE, "Project brief");
+    notion.toggle(PAGE, "Decision log");
+    await brief();
+    const carlos = notion.ids(section).get("Carlos Ruiz — Developer")!;
+    const inside = notion.type(carlos, "He is away in May");
+    await change(dir, /- .*Carlos Ruiz.*\n/.exec(await readFile(join(dir, BRIEF_FILE), "utf8"))![0], "");
+    assert.equal((await brief()).state, "asks");
+    assert.ok(notion.blocks.has(inside) && notion.text(section).includes("He is away in May"));
+    assert.ok(!notion.text(section).includes("Carlos Ruiz — Developer"));
+    notion.writes = [];
+    assert.equal((await brief()).state, "asks");
+    assert.equal(notion.writes.length, 0);
+  });
+
+  test(`${path}: putting a page back leaves a toggle the brain added while it holds a line of yours`, async (context) => {
+    const { notion, brief } = await world(context, path);
+    notion.type(PAGE, "A line of yours");
+    assert.equal((await brief()).state, "written");
+    const [, briefToggle, log] = notion.children(PAGE);
+    const typed = notion.type(briefToggle!.id, "typed in the new toggle");
+    assert.equal((await brief(["--back"])).state, "put_back");
+    assert.deepEqual(notion.children(PAGE).map((block) => notion.lineOf(block.id)), ["A line of yours", "Project brief"]);
+    assert.ok(notion.blocks.has(typed) && !notion.blocks.has(log!.id));
+    assert.deepEqual(notion.text(briefToggle!.id), ["typed in the new toggle"]);
+
+    const same = await world(context, path);
+    const section = same.notion.toggle(PAGE, "Project brief", BY_HAND);
+    same.notion.toggle(PAGE, "Decision log");
+    await same.brief();
+    same.notion.type(section, "None");
+    assert.equal((await same.brief(["--back"], 2)).state, "write");
+    assert.equal((await same.brief(["--back"])).state, "put_back");
+    assert.ok(same.notion.text(section).filter((line) => line === "None").length >= 2, "a line you typed since stays, also when it reads as one of the brain's");
+    assert.ok(BY_HAND.every((line) => same.notion.text(section).includes(line)));
+  });
+
+  test(`${path}: in a Spanish space a question, both answers and the way back work on the space's own names`, async (context) => {
+    const own = await world(context, path);
+    const { dir, notion, brief } = own;
+    const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
+    config.notion.language = "es"; config.settings = { ...config.settings, language: "es" };
+    await writeFile(join(dir, "brain.json"), JSON.stringify(config, null, 2));
+    const section = notion.toggle(PAGE, "Resumen del proyecto");
+    notion.toggle(PAGE, "Registro de decisiones");
+    await brief();
+    const budget = notion.text(section).find((line) => line.includes("80000"))!;
+    notion.retype(notion.ids(section).get(budget)!, budget.replace(/:.*/, ": pregúntale a Ana"));
+    await change(dir, "80000 EUR", "95000 EUR");
+    const asked = await brief();
+    assert.equal(asked.question[0].section, "Resumen del proyecto");
+    assert.equal(asked.question[0].instead.length, 1);
+    const mine = notion.text(section);
+    assert.equal((await answer(own, "brain")).state, "written");
+    assert.ok(notion.text(section).some((line) => line.includes("95000")));
+    assert.equal((await brief(["--back"])).state, "put_back");
+    assert.deepEqual(notion.text(section), mine);
+    await change(dir, "95000 EUR", "96000 EUR");
+    await brief();
+    assert.equal((await answer(own, "yours")).state, "written");
+    assert.ok(notion.text(section).some((line) => line.includes("pregúntale a Ana")));
+  });
 }
 
 async function rewrite(dir: string): Promise<void> {
@@ -321,7 +511,7 @@ async function rewrite(dir: string): Promise<void> {
 
 test("a page from 0.25.0, with no lines recorded: what the brain wrote is known from Git and replaced, what you typed stays", async (context) => {
   const { dir, notion, brief } = await world(context, "program");
-  const git = (...args: string[]) => { const run = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: dir, encoding: "utf8" }); assert.equal(run.status, 0, run.stderr); };
+  const git = gitIn(dir);
   git("init", "-q"); git("add", "-A"); git("commit", "-q", "-m", "0.25.0");
   const old = await plainBrief(dir);
   const section = notion.toggle(PAGE, "Brief", old);
@@ -388,6 +578,12 @@ test("a scheduled run's folder of replies: the newest read of a block counts, an
   for (const { block } of (await run("2026-12-30T09:00:40Z")).data.read) await save("2026-12-30T09:00:45Z", block);
   assert.equal((await run("2026-12-30T09:00:50Z")).data.state, "written");
   assert.equal(typeof (await published(dir))["@content"], "string");
+
+  const page = parseFrontmatter(await readFile(join(dir, "areas/clients.md"), "utf8")).attributes.notion as string;
+  await save("2026-12-30T09:01:00Z", page, `API-get-block-children-${page.replaceAll("-", "")}`, []);
+  const blank = (await cli(["sync", "brief", AREA, "--page", folder, "--now", "2026-12-30T09:01:10Z"])).json;
+  assert.equal(blank.data.state, "write", "a blank page is known from its reply's name");
+  assert.equal(blank.data.edits[0].children[0].heading_2.rich_text[0].text.content, "Area brain brief");
 });
 
 test("a reply that is old, or isn't one of Notion's, writes nothing, and a note with no brief is refused", async (context) => {

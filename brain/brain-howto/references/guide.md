@@ -270,7 +270,7 @@ Hover over a property name to see its owner. Each description starts with "Owner
 | **System** | Brain ID, Last Synced, Ingested At | Don't edit. The brain uses them to match records |
 
 **Page text:**
-- **Project brief and Decision log** on project pages, and the **Area brain brief** on area pages, are kept up to date by the brain on every sync. What you type inside them stays (0.26.0): the brain changes only its own lines, and asks once what to do with yours: keep them, put its own text back, or take yours into the brain. To undo what it wrote there, say "put my brief back".
+- **Project brief and Decision log** on project pages, and the **Area brain brief** on area pages, are kept up to date by the brain on every sync. What you type inside them stays (0.26.0): the brain changes only its own lines, and asks once what to do with yours: keep them, put its own text back, or take yours into the brain. To undo what it wrote there, say "put my brief back": your lines return, and a line the brain has since withdrawn doesn't.
 - **Overview** on a Factory's page is rewritten by the brain and never read back. The rest of the row but Workflow is the brain's too: change it through the folder's link, in a session.
 - **My notes**, and everything else on a page, is yours.
 - Decisions and questions have no page of their own: they show in the project's or Area's Brief and Decision log, written by the brain. A decision the author of a document took shows whose it is, as `(from Vendor report)`: it isn't yours. A Document's page is written by the brain too, except a promoted one ("Buttons" below): its text is yours once it's made.

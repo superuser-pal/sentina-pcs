@@ -23,7 +23,7 @@ export interface PageRead { sections: Record<string, Section>; toggles: number; 
 
 export const TEXTS_DIR = `${RUNS_DIR}/notion-text`;
 const FRESH_MS = 600_000;
-const OTHER_REPLY = /^\d{4,}\.(?!API-get-block-children\.)/;
+const OTHER_REPLY = /^\d{4,}\.(?!API-get-block-children[-.])/;
 const IN_NAME = /[0-9a-f]{8}-?(?:[0-9a-f]{4}-?){3}[0-9a-f]{12}/i;
 const EARLIER_NAME = "Brief";
 const EARLIER_CALLED: ReadonlySet<string> = new Set(["Project brief", "Area brain brief"]);
@@ -111,7 +111,24 @@ export interface SavedText { v: 1; id: string; page_id: string; saved_at: string
 interface SavedBlock { block: Raw; children: SavedBlock[] }
 
 const saved = (blocks: readonly Block[]): SavedBlock[] => blocks.map((block) => ({ block: block.raw, children: saved(block.children) }));
-export const linesSaved = (blocks: readonly SavedBlock[]): Line[] => blocks.filter(({ block }) => richOf(block) !== null).map(({ block, children }) => savedLine(block, linesSaved(children)));
+
+export interface Restored { lines: Line[]; brains: string[]; leftOut: number }
+
+export function toRestore(blocks: readonly SavedBlock[], brains: ReadonlySet<string>, brief: ReadonlyMap<string, Line>): Restored {
+  const out: Restored = { lines: [], brains: [], leftOut: 0 };
+  for (const { block, children } of blocks) {
+    if (richOf(block) === null) continue;
+    const inside = toRestore(children, brains, brief);
+    out.brains.push(...inside.brains); out.leftOut += inside.leftOut;
+    const line = savedLine(block, inside.lines);
+    if (!brains.has(String(block.id))) { out.lines.push(line); continue; }
+    const now = brief.get(line.key);
+    if (now === undefined) { out.leftOut++; out.lines.push(...inside.lines); continue; }
+    out.lines.push(now.links.every((link) => line.links.includes(link)) ? line : { ...line, rich: now.rich, links: now.links });
+    out.brains.push(printOf(line.key));
+  }
+  return out;
+}
 
 async function writeWhole(root: string, name: string, value: unknown): Promise<string> {
   await ensureIgnored(root, `${RUNS_DIR}/`);
@@ -140,7 +157,11 @@ export async function lastSaved(root: string, page: string): Promise<{ path: str
   return name === undefined ? null : { path: `${TEXTS_DIR}/${name}`, text: JSON.parse(await readFile(join(root, TEXTS_DIR, name), "utf8")) as SavedText };
 }
 
-export interface Underway { at: string; sent: Record<string, string[]>; dropped: Record<string, string[]>; theirs: Record<string, string[]> }
+export const forgetSaved = (root: string, path: string): Promise<void> => rm(join(root, path), { force: true });
+
+type Prints = Record<string, string[]>;
+export interface AnswerInHand { question: string; words: Prints }
+export interface Underway { at: string; sent: Prints; dropped: Prints; theirs: Prints; answer: AnswerInHand | null }
 const underwayName = (page: string): string => `${compact(page)}.sent.json`;
 
 export async function readUnderway(root: string, page: string): Promise<Underway | null> {
@@ -151,10 +172,14 @@ export async function readUnderway(root: string, page: string): Promise<Underway
   }
 }
 
-export async function noteUnderway(root: string, page: string, before: Underway, now: Date, name: Exclude<keyof Underway, "at">, added: Readonly<Record<string, readonly string[]>>): Promise<Underway> {
-  const next = { ...before, at: now.toISOString(), [name]: { ...before[name], ...Object.fromEntries(Object.entries(added).map(([section, prints]) => [section, [...new Set([...(before[name][section] ?? []), ...prints])]])) } };
-  await writeWhole(root, underwayName(page), next);
-  return next;
+export async function noteUnderway(root: string, page: string, now: Date, next: Underway): Promise<Underway> {
+  const noted = { ...next, at: now.toISOString() };
+  await writeWhole(root, underwayName(page), noted);
+  return noted;
+}
+
+export function withPrints(before: Prints, added: Readonly<Record<string, readonly string[]>>): Prints {
+  return { ...before, ...Object.fromEntries(Object.entries(added).map(([section, prints]) => [section, [...new Set([...(before[section] ?? []), ...prints])]])) };
 }
 
 export const endUnderway = (root: string, page: string): Promise<void> => rm(join(root, TEXTS_DIR, underwayName(page)), { force: true });

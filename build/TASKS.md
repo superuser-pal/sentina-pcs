@@ -153,7 +153,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
   - `templates/brain/AGENTS.md`: CC-787 only. Every other row lists its lines for it under "For the rules block" in its PR.
 - **Other files wanted by several rows:** `spec/setup.md`: CC-767, CC-782, CC-783, CC-784, CC-788. `spec/weekly-review.md`: CC-769, CC-778. `src/lib/upgrade*.ts`: CC-772, CC-786, CC-788. `spec/capture-and-review.md`: CC-614, CC-768, CC-776, CC-778, CC-780, CC-787. `brain/brain-query/`: CC-614, CC-786. `brain/brain-ingest/`: CC-764, CC-766, CC-776, CC-786, CC-787. `README.md`: CC-782, CC-784, CC-790, CC-738.
 - **Migration 0036 is the release's only one.** CC-773 opens it, and each later row of the Notion order adds its part, in both languages. Views are changed before a status or an option.
-- **`snapshot.config.json`'s range** (now `>=0.25.0-0 <0.26.0`) is moved by the first row that changes a skill. `release.mjs` refuses 0.26.0 without it.
+- **`snapshot.config.json`'s range** was moved to `>=0.26.0-0 <0.27.0` by CC-764, the first row that changed a skill.
 - **The lines for the guides and `docs/setup.md`** are listed in each PR under "For the guides", and CC-790 writes them all.
 
 **If it doesn't fit** ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §6): one merge of CC-786, CC-787, CC-788 or CC-781 may leave, once the author is asked. CC-764, CC-768, CC-792 and CC-783 may not.
@@ -323,7 +323,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Release:** 0.26.0
 **Changelog:** What you write in a brief stays: the brain reads the page first, never replaces it with an empty one, and changes only the lines that changed.
 **Live-only:** `r-brief-kept` passes in Claude Code and in Codex on the test space: the edits `brain sync brief` gives are made through the agent's own connection (a block added after another, one updated, one deleted), and the typed lines keep their blocks.
-**Questions for the owner:** (1) Should the program make a brief's edits itself? It amends 0169 and 0186; recommended, by a later decision. (2) 0191 names no answers for the one question; built as keep yours (recommended), put the brain's text back, or take it into the brain and keep yours.
+**Settled 2026-12-30:** the one question offers three answers: keep yours (recommended), put the brain's text back, or take it into the brain and keep yours. The program making the edits itself waits for a later decision, since it amends 0169 and 0186.
 **Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §4, contract first, in the program's path and in the agent's. The page's text is saved on the computer before the brain first changes it. Where a brief holds text the brain didn't write, those lines are left alone and one question is asked. The step that deletes a section and writes it again goes.
 **Acceptance:**
 - [ ] A brief written by hand in Notion survives the first sync word for word, with a brain that has nothing to say and with one that has.
