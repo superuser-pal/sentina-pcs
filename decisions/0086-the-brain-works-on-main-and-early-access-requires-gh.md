@@ -8,6 +8,7 @@
 **Keeps:** every other rule of 0078; 0038's `settings.push` default `auto`; 0040 and 0073 (this product repository's own pull requests, merged by the author on GitHub, are unchanged); Markdown + Git canonical with a private remote (docs/vision.md)
 **Amended by:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) (2026-12-16; 0.25.0): §3: the GitHub sign-in comes after the map; the backup is still required and private
 **Amended by:** [0197](0197-start-from-a-chat-and-github-optional.md) (2026-12-30; 0.26.0): §3: a GitHub account and `gh` are optional
+**Amended by:** [0198](0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) (2026-12-30; 0.26.0): the brain takes newer saves from its backup when a session starts, only when nothing has to be merged; it still never merges
 
 ## Context
 
