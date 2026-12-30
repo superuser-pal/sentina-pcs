@@ -16,7 +16,7 @@ export const queryCommand: Command = {
     const read = args.options.read as string | undefined;
     const place = args.options.place as string | undefined;
     if (question === undefined && read === undefined && place === undefined) {
-      throw new BrainError("USAGE", "brain query requires --candidates, --read or --place; use the brain-query skill to answer questions");
+      throw new BrainError("USAGE", "brain query requires --candidates or --read; use the brain-query skill to answer questions");
     }
     if (question !== undefined && read !== undefined) throw new BrainError("USAGE", "brain query takes one of --candidates and --read");
     if (args.positionals.length > 0) throw new BrainError("USAGE", `Unexpected argument: ${args.positionals[0]}`);
