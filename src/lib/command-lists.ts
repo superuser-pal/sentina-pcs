@@ -202,6 +202,7 @@ export const GOVERNING_COMMANDS: readonly string[] = [
   "mine",
   "modules off",
   "modules on",
+  "notion save",
   "notion token remove",
   "notion token set",
   "pack",

@@ -13,10 +13,10 @@ brain notion compare --input <saved file> [--json]
 
 **Before Notion is called:**
 1. `--output` is refused with `OUTSIDE_ROOT` when its folder, links followed, is a folder with a `brain.json` or is under one: this brain or any other. So the file never reaches a brain's backup.
-2. It must be an absolute path to a file that isn't there, in a folder that is (`USAGE`). In a scheduled run, only in the run's own folder (§5.50.11).
+2. It must be an absolute path to a file that isn't there, in a folder that is (`USAGE`).
 3. Both need the brain's token (§5.57.4). Without it: `NOTION_TOKEN_NOT_IN_USE`. There is no path through the agent: a read copied by an agent can't be shown to be whole.
 
-`save` is a writing command (§4.1), so it refuses to run by chance on another brain's Notion. `compare` is a reading one. Calls keep §5.14.15's pace and retries: about 3 a second. A page takes 2 calls or more, so 1,000 pages take about 12 minutes or longer. **Nobody should change the space meanwhile:** the read isn't one instant. Running `compare` right after `save` is the check that nothing moved and that both reads agree.
+`save` is a writing command (§4.1), so it refuses to run by chance on another brain's Notion, and a governing one (§4.2): a scheduled run never makes this copy, only you ask for it. `compare` is a reading one. Calls keep §5.14.15's pace and retries: about 3 a second. A page takes 2 calls or more, so 1,000 pages take about 12 minutes or longer. **Nobody should change the space meanwhile:** the read isn't one instant. Running `compare` right after `save` is the check that nothing moved and that both reads agree.
 
 #### 5.61.1 What is read
 

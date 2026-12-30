@@ -595,7 +595,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
 
 ### 4.2 What an unattended run may not change (0.20.0, decision [0142](../decisions/0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §3.5)
 
-A **governing command** is a writing command (§4.1) that can change what governs the brain: `brain.json` (its settings, switches, modules, allowed secrets, acknowledged warnings, linked repos, Factories and the databases you keep), the sources' rules, the schedule with its entry and its token, your Notion token (0.22.0), the installed version, or which brain is the default; or one that makes a copy of the brain meant to leave it, or that records what only the user can say: that a change is theirs (`mine`), or their answers about the tasks they closed (`sync closed-record`, 0.23.0). Those are a person's to change, to ask for or to say. Every writing command is in exactly one of these lists, by its name, whatever its options; a new one gets its line here, and in `GOVERNING_COMMANDS` in `src/lib/command-lists.ts` when it governs, and a test fails while it has no line.
+A **governing command** is a writing command (§4.1) that can change what governs the brain: `brain.json` (its settings, switches, modules, allowed secrets, acknowledged warnings, linked repos, Factories and the databases you keep), the sources' rules, the schedule with its entry and its token, your Notion token (0.22.0), the installed version, or which brain is the default; or one that makes a copy of the brain meant to leave it, or of your whole Notion (`notion save`, 0.26.0), or that records what only the user can say: that a change is theirs (`mine`), or their answers about the tasks they closed (`sync closed-record`, 0.23.0). Those are a person's to change, to ask for or to say. Every writing command is in exactly one of these lists, by its name, whatever its options; a new one gets its line here, and in `GOVERNING_COMMANDS` in `src/lib/command-lists.ts` when it governs, and a test fails while it has no line.
 
 - **Refused while a job runs:**
   - `ack`
@@ -619,6 +619,7 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `mine`
   - `modules off`
   - `modules on`
+  - `notion save`
   - `notion token remove`
   - `notion token set`
   - `pack`

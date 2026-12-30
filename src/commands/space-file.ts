@@ -5,7 +5,7 @@ import type { Command, CommandContext, CommandResult } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { atomicCreateFile } from "../lib/fs-safe.ts";
 import { isRecord, readJsonInput } from "../lib/input.ts";
-import { requireRunOutput } from "../lib/inputs-key.ts";
+import { requireNewOutput } from "../lib/plan-file.ts";
 import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
 import { databaseIds, notionAccess, notionCall } from "../lib/notion-token.ts";
 import { compareSpaces, savedSpace, type Comparison, type Named } from "../lib/space-compare.ts";
@@ -66,12 +66,12 @@ const saveCommand: Command = {
   maxPositionals: 0,
   needsBrain: true,
   async run(context) {
-    const { args, brain, environment, now } = context;
+    const { args, brain, now } = context;
     const say = spaceFileTexts();
     const output = args.options.output as string | undefined;
     if (output === undefined) throw new BrainError("USAGE", "notion save needs --output");
     const place = await placeOutsideABrain(output);
-    await requireRunOutput(output, { root: brain!.root, home: environment.homeDirectory, env: environment.env ?? process.env });
+    await requireNewOutput(output, brain!.root);
     const given = args.options.page as string | undefined;
     const page = given === undefined ? null : idIn(given);
     if (given !== undefined && page === null) throw new BrainError("USAGE", say.not_an_id(given));
