@@ -561,11 +561,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] No sentence promises what a trial or a journey hasn't shown.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-783 · Install, save and back up with no command to paste · `todo`
+### CC-783 · Install, save and back up with no command to paste · `in progress`
 **Release:** 0.26.0
-**Changelog:** Your AI installs the brain for you: you give your permission and paste nothing.
+**Changelog:** Your AI installs the brain for you: you give your permission and paste no command.
 **Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §3, `spec/install.md` first, in both apps and on both systems, with the updates and the backup after it. The agent is told how to ask for permission for the later saves too: today only the install's text says it.
-**Live-only:** the install on a Mac and on Windows, by people who start from nothing, after CI's install checks pass on both (CC-738). An app nobody ran it in is listed as not proven.
+**Live-only:** the install on a Mac and on Windows, by people who start from nothing, after CI's install checks pass on both (CC-738): the install, the first save, its backup, an update and a no, in the Claude and the ChatGPT app. An app nobody ran it in stays "not proven" in the table of `spec/install.md` §11.5, and trial 7's answer (CC-763) says whether its §11.6 applies.
 **Acceptance:**
 - [ ] A new person on Windows and one on a Mac paste no command, from the start to the first saved note and its backup.
 - [ ] A no to a permission is said in one line, with what can go on without it.

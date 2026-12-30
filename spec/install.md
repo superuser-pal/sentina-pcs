@@ -1,6 +1,6 @@
 # The install scripts
 
-**Status:** contract for release 0.25.0 (CC-607; decisions [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §3, §4 and [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §6, §11, §13). What the user is promised and what setup says is [setup.md](setup.md) §19.2; this file holds how the two scripts keep it.
+**Status:** contract for release 0.25.0 (CC-607), with §11 for 0.26.0 (CC-783, [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §3; decisions [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §3, §4 and [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §6, §11, §13). What the user is promised and what setup says is [setup.md](setup.md) §19.2; this file holds how the two scripts keep it.
 
 ## 1. What they are
 
@@ -13,7 +13,7 @@ One script per system, `install-macos.sh` (the Bash 3.2 of macOS) and `install-w
 | MarkItDown's packages, each with its version and hashes | `scripts/install/locks/markitdown-<system>.txt` |
 | What a person reads, in English and in Spanish | `scripts/install/texts.json` |
 | The advisories read and accepted (§7) | `scripts/install/accepted.tsv` |
-| The two texts to paste, for a new brain and for one already on GitHub | `scripts/install/prompt-en.txt` and `prompt-es.txt`, one body for both, and `prompt-kinds.json`, the words in which they differ; `build-installer.mjs prompt` prints them with their commands |
+| The two texts to paste, for a new brain and for one already on GitHub | `scripts/install/prompt-en.txt` and `prompt-es.txt`, one body for both, and `prompt-kinds.json`, the words in which they differ; `build-installer.mjs prompt` prints them with their addresses (§11.1) |
 | The places macOS protects | `src/lib/drop-folder.ts`, the list `brain status` uses |
 | What counts as a call of the check for keys (§6.2) | `SCAN_CALL` in `src/lib/scan-call.ts` |
 | The files a system leaves in a folder, which don't count as content | `LEFT_BY_SYSTEMS` in `scripts/build-installer.mjs` |
@@ -158,3 +158,69 @@ It takes out the PATH line or entry, then the names of §4, and the folder itsel
 - **`tests/installer*.test.mjs`** run the real macOS script with small stand-ins for the tools, and check the pins, the texts and the prompt.
 - **`scripts/try-installer.mjs`** packs the checkout and installs it for real, from the vendors' addresses, into new home folders. On macOS a sandbox hides Apple's tools (every Xcode the computer has, by its real name too), Homebrew and `/usr/local`, and refuses any write in the real home. The trial stops when `xcode-select -p` still finds Apple's tools in there. It also opens a new terminal with Apple's tools in view, on a Mac that has them: `brain` is found, and `git` stays Apple's. CI's `installer` job runs it on macOS and Windows, on Intel or x64 and on Arm: on every push to `main`, and on a PR that changes a file `scripts/installer-needed.mjs` lists. On Windows it runs only in CI, since it changes the account's PATH.
 - **Not tried** until the run on 0.26.0's candidate, by people who start from nothing (CC-738): everything in setup.md §19.2's "Not proven yet" that needs an app, the routes of §5 on a real computer, and §6.1 with the real GitHub: the sign-in from inside an app, the private copy and its first save.
+
+## 11. With no command to paste (0.26.0, 0197 §3)
+
+The user says what they want, gives a permission, and the agent does the rest: the install, each save, the backup and the updates.
+
+### 11.1 The text for the install
+
+- **It holds no command.** It says in words what to download, from which address, where to save it, and with which options to run it. The agent writes the commands for its own system. Nothing in the text could be pasted in a terminal and run.
+- **Nothing that must be followed is behind a link** (0197, "Not taken"): the only address is the script's own. An agent that reads a page through a summary would lose the steps.
+- **It says that the user allows it, and names both actions,** the download and the run. Claude's Auto mode and ChatGPT's Approve for me judge a command by what the user wrote (§11.2).
+- **It is one text for both apps and both systems,** in English and in Spanish. The scripts and their options (§2) are the same, so it also works with 0.25.0's.
+- **A terminal is the last resort,** only when the app can't run the install at all. A person who needed it did not install "with no command to paste", and that run counts as failed (0190 §2).
+
+### 11.2 How each app asks
+
+Read on the vendors' pages on 2026-12-30. **Nothing in this table was seen in an app:** §11.5.
+
+| | Claude desktop app, Code tab | ChatGPT desktop app, Codex |
+|---|---|---|
+| The mode | the last one picked for that folder, else the user's own setting. No page read says which one a new person's first chat has ([desktop](https://code.claude.com/docs/en/desktop), [modes](https://code.claude.com/docs/en/permission-modes)) | **Approve for me,** unless the person or their company chose another ([permissions](https://learn.chatgpt.com/docs/permission-modes)) |
+| Who answers | Manual: the user, before each command that isn't read-only. Auto: a second model, with no question ([desktop](https://code.claude.com/docs/en/desktop)) | Approve for me: a second model, with no question. Ask for approval: the user ([Auto-review](https://learn.chatgpt.com/docs/sandboxing/auto-review)) |
+| What needs a permission | Manual: the download, the script, each `brain` or `git` command that writes. The person can choose not to be asked again for one ([permissions](https://code.claude.com/docs/en/permissions)) | whatever leaves the sandbox. It has no network and writes only in the open folder, where `.git` and `.agents` are read-only ([sandbox](https://learn.chatgpt.com/docs/agent-approvals-security)). So the install, **every save** (a commit writes in `.git`), the backup and an update |
+| What it may refuse by itself | Auto blocks "downloading and executing code" by default. A message of the user that names the action and its specifics can clear it. A push to the open folder's own repository is let through; to one added in that chat only when the user named it ([modes](https://code.claude.com/docs/en/permission-modes)) | what puts data or the system at risk. It sees the user's messages and the exact request, and the agent must not work round a no ([Auto-review](https://learn.chatgpt.com/docs/sandboxing/auto-review)) |
+| How the user takes the answer back | the mode selector under the message box, to Manual | the permissions control under the message box, to Ask for approval |
+| On Windows | the same modes. A new PATH is seen after the app is closed and opened ([desktop](https://code.claude.com/docs/en/desktop)) | the same modes, in PowerShell with Windows' own sandbox ([Windows app](https://learn.chatgpt.com/docs/windows/windows-app)). Where that sandbox isn't the newest kind, setting it up asks for an administrator ([Windows sandbox](https://learn.chatgpt.com/docs/windows/windows-sandbox)): the app's need, not our install's |
+
+So a user may see many questions, one, or none. **No text says that the app will ask,** only that it may.
+
+### 11.3 How the agent asks, for the install and for what comes after
+
+The install's text says it for the install. For the rest it is in `brain/brain-setup/references/permission.md`, which `.agents/write-path.md` names before any write, so every skill has it.
+
+- **It runs the thing itself** and lets the app ask. It gives a line for a terminal only where the app can't run it.
+- **One line before the first one of a chat,** in plain words: what it is about to do, and that the app may ask.
+- **In a sandbox it asks at once to run outside it,** without a first try inside: a save that can write the notes and not `.git` stops halfway.
+- **It never asks for a permanent permission or for full access,** never changes the app's settings, and never looks for a way round a no.
+
+### 11.4 A no
+
+A no, from the user or from the app itself, is said in one line with what can go on without it. The agent doesn't try again until the user asks.
+
+| What was refused | What goes on |
+|---|---|
+| the install | nothing was installed; Notion can be used as before |
+| a save | the brain answers from what it already has; "save my changes" tries again |
+| the backup | what was saved stays on this computer; "fix my backup" tries again |
+| the first private copy | the map stays on this computer; setup.md §19.4 says what waits |
+| an update | the brain goes on with the version it has; "upgrade my brain" tries again |
+
+### 11.5 Not proven, by app and system
+
+Nobody has run this in an app. The runs are those of CC-738, by people who start from nothing with their own accounts; the sheet they fill is in `eval/install-0.25/RESULTS.md`. **A cell leaves "not proven" only by a run named there,** and until then no text for users claims it.
+
+| | Mac, Claude | Mac, ChatGPT | Windows, Claude | Windows, ChatGPT |
+|---|---|---|---|---|
+| The install from the text, with no command pasted | not proven | not proven | not proven | not proven (trial 7) |
+| The first save | not proven | not proven | not proven | not proven (trial 7) |
+| The private copy and a later backup | not proven | not proven | not proven | not proven (trial 7) |
+| An update | not proven | not proven | not proven | not proven |
+| A no, and going on after it | not proven | not proven | not proven | not proven |
+
+What is proven without an app: the scripts themselves, by CI's `installer` job on both systems (§10).
+
+### 11.6 If ChatGPT can't do it
+
+When trial 7 of [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3 fails and can't be fixed, the owner is told first. Then the texts say "Works with Claude" and the beta starts there. What changes, in both languages: the README's opening, "What you need", step 1 and "What happens to your data", and the repository's description ([github-page.md](../docs/github-page.md)); "You need" and step 2 of the setup page; and ChatGPT's words in the text itself.

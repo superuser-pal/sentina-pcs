@@ -46,32 +46,35 @@ Then open the folder in your app: in Claude, in **Code**; in ChatGPT, in **Codex
 
 ### 2. Paste this text in the chat
 
-Copy all of it, paste it and send it. It is the same for a Mac and for Windows, and everything in it is for your agent, the AI in that chat. When the app asks you to allow its two commands, say yes.
+Copy all of it, paste it and send it. It is the same for a Mac and for Windows, and everything in it is for your agent, the AI in that chat. If the app asks you to allow the install, say yes.
 
 <!-- place: no-password -->
 
 ```text
 Set up my brain in the folder I have open. Do only what this message says, and change nothing else.
 
-First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message."
+First tell me: "Your app may ask you to allow this. Say yes, so that I can download the install and run it."
 
-If this computer is a Mac, run these two commands, exactly as they are and in this order:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
-/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD"
+Then do these two steps yourself. I allow both:
 
-If it runs Windows, run these two in PowerShell instead:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD"
+1. Download the install script for this computer, with curl (curl.exe on Windows), following redirects. Save it as it is, under its own name, in the computer's temporary folder and not in the folder I have open.
+   For a Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
+   For Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
+2. Run the file you saved, to the end.
+   On a Mac: run it with /bin/bash and give it --brain followed by this folder's full path.
+   On Windows: run it with Windows PowerShell (powershell, not pwsh), with -NoProfile and with -ExecutionPolicy Bypass for this run only, and give it -Brain followed by this folder's full path.
 
-The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and makes my brain in this folder.
+If the download fails, tell me and run nothing.
 
-The second downloads about 250 MB and takes a few minutes. Run it in the background, or give it ten minutes, and tell me how far it is. When it ends, show me its message exactly as it is, and follow its lines that start with "For the agent".
+The script needs the internet and writes outside this folder, so if you work in a sandbox, ask at once to run both steps outside it, for this time only. It puts its tools in one folder of their own, adds one line so that my next chats find them, and makes my brain in this folder.
+
+It downloads about 250 MB and takes a few minutes. Run it in the background, or give it ten minutes, and tell me how far it is. When it ends, show me its message exactly as it is, and follow its lines that start with "For the agent".
 
 If something stops it, don't look for another way and don't ask for a permanent permission. Tell me the line that fits:
-- It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then run the second command again.
-- I said no: "Nothing was installed. To go on, paste the prompt again and choose to allow it."
-- Claude refused it by itself: "Claude stopped the install by itself. Change the mode of this chat from Auto to Manual, then say 'try again'."
-- This app can't run it at all: "I couldn't install it from here." Then give me the two commands to paste in a terminal, with this folder's full path in place of $PWD.
+- It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then do step 2 again.
+- I said no: "Nothing was installed. You can go on working in Notion without it. When you want it, say 'install it' and choose to allow it." Then wait for me.
+- The app refused it by itself: "Your app stopped the install by itself. Under the message box, change the mode: in Claude, from Auto to Manual; in ChatGPT, from Approve for me to Ask for approval. Then say 'try again'."
+- This app can't run it at all: "I couldn't install it from here." Then write the two steps for me as two lines for a terminal, with the full paths filled in.
 - A window offers to install developer tools: "Close it: you don't need them."
 ```
 

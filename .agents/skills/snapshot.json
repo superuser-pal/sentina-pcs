@@ -182,8 +182,8 @@
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "ed1e6f68392d92c11e6cd670351ac830a0ffdb4485e94688bc1dbf5198a49adf",
-          "bytes": 171535
+          "sha256": "5c05792fe9457720575d7cb4b276624eb37162c015ecdf86d169dcc1ee0b1ba5",
+          "bytes": 171979
         },
         {
           "path": "references/everyday-guide.md",
@@ -192,8 +192,8 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "3ac409f8c533fdfb95fb645fa5c31b635fe800f8715e005e291d3f05a5d0c900",
-          "bytes": 148162
+          "sha256": "0d6dcb1bd0f8b6b29a87cee34c0785f60fe23105b4b8a4f593d63268e9bb84e9",
+          "bytes": 148528
         },
         {
           "path": "references/problem-report.md",
@@ -469,13 +469,13 @@
         },
         {
           "path": "references/backup.md",
-          "sha256": "a5c5be450d99554ca1b9d557a227c2624b80046baae37dd918a090e25b97ca25",
-          "bytes": 13165
+          "sha256": "231fbbfd53ed60ca73a76efef88d1aadc8c0da237e8dfcedeade21e9c8591539",
+          "bytes": 13324
         },
         {
           "path": "references/es.md",
-          "sha256": "ceaba503689e37c6a8121e1deaaa1e4ae3a8c40375fa29714ccae355e6d83384",
-          "bytes": 36018
+          "sha256": "a285bf7c371f2ca239b99e4d9c2b21c5d1e06807addb34867611de4c632782dc",
+          "bytes": 37625
         },
         {
           "path": "references/map.md",
@@ -494,18 +494,23 @@
         },
         {
           "path": "references/own-skills.md",
-          "sha256": "daa11afb962200ad1374be33fc0f95a8f297a9eacb4ab25f4ba12f82005bac79",
-          "bytes": 7456
+          "sha256": "0c6f25cfad2e42ad17d6257e0a0b207faffc32f4bcbf4f32cde71fd26449aaa4",
+          "bytes": 7512
+        },
+        {
+          "path": "references/permission.md",
+          "sha256": "318ab69a28cc06dbdb871a7adfbe618dfd3f84413e9214db338d088dd3b60fe7",
+          "bytes": 2976
         },
         {
           "path": "references/prerequisites.md",
-          "sha256": "db3597ee92174f6e7330b8eca6907679a7093e65bb685de5904cd9a86f084d06",
-          "bytes": 4182
+          "sha256": "7a60ece7641a46988e12aa3deb940fc8e2e6e04bbdae4033c6269595607ffd7c",
+          "bytes": 4259
         },
         {
           "path": "references/private-copy.md",
-          "sha256": "a95696bad327a99d12985c3cd1b6e3081b04a335a02bb77e71a5082446f30694",
-          "bytes": 5551
+          "sha256": "8eeb708fa28b427c61f0eb30c997df7057beff9cce33a5d0a71526389000552a",
+          "bytes": 5716
         },
         {
           "path": "references/project.md",

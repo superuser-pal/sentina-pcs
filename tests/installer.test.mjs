@@ -62,21 +62,47 @@ test("no text promises that there is no password before the candidate's run has 
   for (const text of [...Object.values(built), ...PROMPT_KINDS.flatMap((kind) => ["en", "es"].map((language) => promptFor(language, undefined, kind)))]) assert.doesNotMatch(text, /no password|sin contraseña|ninguna contraseña/i);
 });
 
-test("the prompt saves the script and then runs it, for both systems, and never pipes it into a shell (setup.md §19.2)", () => {
+test("the prompt says what to download and how to run it, for both systems, and holds no command (0197 §3, install.md §11.1)", () => {
   const { releases } = productNames();
+  const options = {
+    en: { new: ["--brain followed by this folder's full path.", "-Brain followed by this folder's full path."], github: ["--brain followed by this folder's full path and --from github.", "-Brain followed by this folder's full path and -From github."] },
+    es: { new: ["--brain seguido de la ruta completa de esta carpeta y --language es.", "-Brain seguido de la ruta completa de esta carpeta y -Language es."], github: ["--brain seguido de la ruta completa de esta carpeta, --from github y --language es.", "-Brain seguido de la ruta completa de esta carpeta, -From github y -Language es."] },
+  };
   for (const [language, kind] of ["en", "es"].flatMap((one) => PROMPT_KINDS.map((other) => [one, other]))) {
     const prompt = promptFor(language, undefined, kind);
-    const from = kind === "github" ? { mac: " --from github", windows: " -From github" } : { mac: "", windows: "" };
     const lines = prompt.split("\n");
-    const mac = lines.indexOf(`curl -fsSL -o "\${TMPDIR:-/tmp}/install-macos.sh" ${releases}/latest/download/install-macos.sh`);
-    const windows = lines.indexOf(`curl.exe -fsSL -o "$env:TEMP\\install-windows.ps1" ${releases}/latest/download/install-windows.ps1`);
-    assert.ok(mac > 0 && windows > mac, prompt);
-    assert.equal(lines[mac + 1], `/bin/bash "\${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD"${from.mac}${language === "es" ? " --language es" : ""}`);
-    assert.equal(lines[windows + 1], `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\\install-windows.ps1" -Brain "$PWD"${from.windows}${language === "es" ? " -Language es" : ""}`);
-    assert.doesNotMatch(prompt, /\|\s*(?:ba|z)?sh\b|iex|Invoke-Expression|@[A-Z]+@/i);
+    for (const file of Object.values(FILES)) assert.ok(lines.some((line) => line.endsWith(`: ${releases}/latest/download/${file}`)), `${language} ${kind}: ${file}`);
+    const [mac, windows] = options[language][kind];
+    assert.ok(lines.some((line) => line.includes("/bin/bash") && line.endsWith(mac)), `${language} ${kind}: ${mac}`);
+    assert.ok(lines.some((line) => line.includes("-NoProfile") && line.includes("-ExecutionPolicy Bypass") && line.endsWith(windows)), `${language} ${kind}: ${windows}`);
+    for (const line of lines) assert.doesNotMatch(line, /^\s*(?:curl|\/bin\/bash|bash|sh|powershell|pwsh|brain|npm|gh|git)\b/i);
+    assert.doesNotMatch(prompt, /\$(?:PWD|env:|\{|HOME)|`|curl(?:\.exe)? -|\|\s*(?:ba|z)?sh\b|iex|Invoke-Expression|@[A-Z]+@/i);
   }
   assert.match(promptFor("en", "1.2.0-rc.1"), /releases\/download\/v1\.2\.0-rc\.1\/install-macos\.sh/);
   assert.equal(addressOf("x", "1.2.0"), `${releases}/latest/download/x`);
+});
+
+test("the prompt never says that the app will ask, and a no is one line with what goes on without it (install.md §11.2, §11.4)", () => {
+  const said = { en: ["may ask you to allow this", "Nothing was installed. You can go on working in Notion without it.", /will ask you/], es: ["Puede que tu app te pida permiso", "No se instaló nada. Puedes seguir trabajando en Notion sin esto.", /te pedirá permiso/] };
+  for (const [language, [asks, no, promise]] of Object.entries(said)) for (const kind of PROMPT_KINDS) {
+    const prompt = promptFor(language, undefined, kind);
+    assert.ok(prompt.includes(asks) && prompt.includes(no), `${language} ${kind}`);
+    assert.doesNotMatch(prompt, promise);
+  }
+});
+
+test("the agent is told how to ask for each later save, and its words for a no are in both languages (install.md §11.3, §11.4)", () => {
+  const read = (path) => readFileSync(join(source, path), "utf8").replaceAll("\r\n", "\n");
+  assert.ok(read("templates/brain/.agents/write-path.md").split("\n## ")[0].includes("`.agents/skills/brain-setup/references/permission.md`"), "before any write, with or without a skill");
+  const permission = read("brain/brain-setup/references/permission.md");
+  const refused = permission.slice(permission.indexOf("| What was refused | Say |")).split("\n").filter((line) => /^\| .*"/.test(line)).map((line) => /"([^:"]+):/.exec(line)[1]);
+  assert.equal(refused.length, 5);
+  const spanish = read("brain/brain-setup/references/es.md");
+  for (const start of refused) assert.ok(spanish.includes(`"${start}`), start);
+  assert.match(permission, /`git commit`, `git push`, `gh`, `brain upgrade`, the install script/);
+  assert.match(permission, /Never ask for a permanent permission or for full access/);
+  const reason = "the permission was refused; what I saved stays on this computer";
+  for (const path of ["brain/brain-setup/references/backup.md", "spec/setup.md"]) assert.ok(read(path).includes(`\`${reason}\``), path);
 });
 
 test("the name and the address have one home, package.json, and a rename there reaches both scripts (0188 §6)", () => {
