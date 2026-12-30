@@ -4,7 +4,7 @@ import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { NOTION_ID, plainId } from "./notion-file.ts";
 import { normalName } from "./notion-manifest.ts";
-import { PARTS_OF_THEIR_OWN, SPACE_FILE_FORMAT, type SavedPage, type SavedSpace, type SpaceContents, type Unread } from "./space-read.ts";
+import { PARTS_OF_THEIR_OWN, SPACE_FILE_FORMAT, storedFile, type SavedPage, type SavedSpace, type SpaceContents, type Unread } from "./space-read.ts";
 import { spaceFileTexts } from "../text/space-file.ts";
 
 type Json = Record<string, unknown>;
@@ -13,7 +13,7 @@ interface Node { id: string; kind: Kind; inside: string | null; title: string }
 
 export interface Named { kind: Kind; id: string; title: string }
 export interface FieldChange { name: string; change: "missing" | "added" | "type" | "changed" }
-export interface Change extends Named { now: string; fields: FieldChange[]; parts: Array<"title" | "text" | "icon" | "cover" | "place" | "archived"> }
+export interface Change extends Named { now: string; fields: FieldChange[]; parts: Array<"title" | "description" | "text" | "icon" | "cover" | "place" | "archived"> }
 export interface NotCompared extends Named { why: "unread_in_file" | "unread_now" }
 export interface Comparison {
   same: boolean;
@@ -27,7 +27,6 @@ export interface Comparison {
 }
 
 const WORKED_OUT = new Set(["formula", "rollup", "created_time", "created_by", "last_edited_time", "last_edited_by", "unique_id", "button"]);
-const SET_BY_NOTION = new Set(["id", "created_time", "last_edited_time", "created_by", "last_edited_by", "parent", "request_id", "has_children", "expiry_time"]);
 const HEX_ID = /[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}/gi;
 const NOTION_ADDRESS = /https:\/\/(?:www\.|app\.)?notion\.(?:so|com)\/[^\s"'<>()\\]*/g;
 const RUNS = new Set(["rich_text", "caption"]);
@@ -108,8 +107,9 @@ class Reading {
 
   address(value: string): string {
     return value.replace(NOTION_ADDRESS, (address) => {
-      const id = address.split(/[?#]/)[0]!.match(HEX_ID)?.at(-1);
-      return id === undefined ? address : `notion:${this.idOf(id)}`;
+      const page = address.split(/[?#]/)[0]!;
+      const id = page.match(HEX_ID)?.at(-1);
+      return id === undefined ? address : `notion:${this.idOf(id)}${address.slice(page.length)}`;
     });
   }
 
@@ -121,16 +121,16 @@ class Reading {
     if (typeof value === "string") return this.address(value);
     if (Array.isArray(value)) return value.map((entry) => this.any(entry));
     if (!isRecord(value)) return value;
-    return Object.fromEntries(Object.entries(value).filter(([key]) => !SET_BY_NOTION.has(key)).map(([key, entry]) => [key, RUNS.has(key) ? this.runs(entry) : key === "cells" && Array.isArray(entry) ? entry.map((cell) => this.runs(cell)) : /_id$/.test(key) && typeof entry === "string" ? this.idOf(entry) : this.any(entry)]));
+    if (storedFile(value) !== null) return this.file(value);
+    if (value.type === "custom_emoji" && isRecord(value.custom_emoji)) return { emoji: value.custom_emoji.name };
+    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, RUNS.has(key) ? this.runs(entry) : key === "cells" && Array.isArray(entry) ? entry.map((cell) => this.runs(cell)) : typeof entry === "string" && NOTION_ID.test(plainId(entry)) ? this.idOf(entry) : this.any(entry)]));
   }
 
   private file(value: unknown): unknown {
-    if (!isRecord(value)) return value ?? null;
-    if (isRecord(value.file)) {
-      const { file, type: _type, name, ...rest } = value;
-      return { name: text(name) || (text(file.url).split(/[?#]/)[0]!.split("/").at(-1) ?? ""), rest: this.any(rest) };
-    }
-    return this.any(value);
+    const stored = storedFile(value);
+    if (stored === null || !isRecord(value)) return this.any(value ?? null);
+    const { file: _file, type: _type, name, ...rest } = value;
+    return { name: text(name) || (stored.url.split("/").at(-1) ?? ""), rest: this.any(rest) };
   }
 
   private runs(value: unknown): unknown[] {
@@ -166,9 +166,13 @@ class Reading {
     if (!isRecord(config)) return { description };
     const options = records(config.options);
     const nameOf = new Map(options.map((option) => [option.id, option.name]));
-    const groups = records(config.groups).map((group) => ({ name: group.name, options: Array.isArray(group.option_ids) ? group.option_ids.map((id) => nameOf.get(id)) : [] }));
+    const groups = records(config.groups).map((group) => ({ name: group.name, color: group.color, options: Array.isArray(group.option_ids) ? group.option_ids.map((id) => nameOf.get(id)) : [] }));
     const { options: _options, groups: _groups, synced_property_id: _synced, relation_property_id: _relation, rollup_property_id: _rollup, database_id: _database, dual_property: dual, ...rest } = config;
-    return { description, options: options.map(({ name, color }) => ({ name, color })), groups, dual: isRecord(dual) ? text(dual.synced_property_name) : null, rest: this.any(rest) };
+    return { description, options: options.map(({ name, color, description: about }) => ({ name, color, about: text(about) })), groups, dual: isRecord(dual) ? text(dual.synced_property_name) : null, rest: this.any(rest) };
+  }
+
+  description(object: Json): unknown {
+    return this.runs(object.description);
   }
 
   decoration(object: Json, part: "icon" | "cover"): unknown {
@@ -186,12 +190,13 @@ class Reading {
   }
 }
 
+const own = (object: Json, name: string): unknown => Object.hasOwn(object, name) ? object[name] : undefined;
 const properties = (object: Json): Json => isRecord(object.properties) ? object.properties : {};
 
 function fieldChanges(before: Json, now: Json, value: (property: Json, side: "before" | "now") => unknown, both?: ReadonlySet<string>): FieldChange[] {
   const names = [...new Set([...Object.keys(before), ...Object.keys(now)])].filter((name) => both === undefined || both.has(name));
   return names.flatMap((name): FieldChange[] => {
-    const [was, is] = [before[name], now[name]];
+    const [was, is] = [own(before, name), own(now, name)];
     if (!isRecord(is)) return [{ name, change: "missing" }];
     if (!isRecord(was)) return [{ name, change: "added" }];
     if (was.type !== is.type) return [{ name, change: "type" }];
@@ -238,20 +243,25 @@ export function compareSpaces(file: SpaceContents, now: SpaceContents): Comparis
     result.compared += 1;
     if (fields.length + parts.length > 0) result.changed.push({ ...named(node), now: current, fields, parts });
   };
+  const outside = (held: Json, holds: Json): Change["parts"] => [
+    ...PARTS.filter((part) => !isDeepStrictEqual(was.decoration(held, part), is.decoration(holds, part))),
+    ...(isDeepStrictEqual(was.description(held), is.description(holds)) ? [] : ["description" as const]),
+  ];
   const nowDatabases = new Map(now.databases.map((database) => [database.id, database]));
   for (const database of file.databases) {
     const current = nowOf.get(database.id);
     if (current === undefined) continue;
     const next = nowDatabases.get(current)!;
-    report(before.get(database.id)!, current, [], PARTS.filter((part) => !isDeepStrictEqual(was.decoration(database.object, part), is.decoration(next.object, part))));
+    report(before.get(database.id)!, current, [], outside(database.object, next.object));
   }
   const nowSources = new Map(now.sources.map((source) => [source.id, source]));
   for (const source of file.sources) {
     const current = nowOf.get(source.id);
     if (current === undefined) continue;
-    const [columns, next] = [properties(source.object), properties(nowSources.get(current)!.object)];
-    sharedColumns.set(source.id, new Set(Object.keys(columns).filter((name) => name in next)));
-    report(before.get(source.id)!, current, fieldChanges(columns, next, (property, side) => (side === "before" ? was : is).column(property)), []);
+    const nextSource = nowSources.get(current)!;
+    const [columns, next] = [properties(source.object), properties(nextSource.object)];
+    sharedColumns.set(source.id, new Set(Object.keys(columns).filter((name) => Object.hasOwn(next, name))));
+    report(before.get(source.id)!, current, fieldChanges(columns, next, (property, side) => (side === "before" ? was : is).column(property)), outside(source.object, nextSource.object));
   }
   const shortTexts = { file: new Set(file.text_gaps.map(({ page }) => page)), now: new Set(now.text_gaps.map(({ page }) => page)) };
   const nowPages = new Map(now.pages.map((page) => [page.id, page]));

@@ -545,3 +545,68 @@ test("the Spanish summary of what differs agrees in number", async (context) => 
   it.everyone[3].in_trash = true;
   assert.match((await it.compare(output, { json: false })).text, /^Diferente: 2 partes que ya no están en Notion, /);
 });
+
+const NOTIONS_OWN = ["expiry_time", "url", "id", "type", "object", "last_edited_time", "created_time", "created_by", "parent", "file", "properties", "results", "has_more", "in_trash", "title", "rich_text", "cells", "caption", "page_id", "why", "request_id", "constructor", "toString"];
+
+test("fields and options named like Notion's own keys are saved, and a change in any of them is found", async (context) => {
+  const made = space();
+  const table = made.notion.database(made.data.id, "Imported", { Name: { title: {} }, ...Object.fromEntries(NOTIONS_OWN.map((name) => [name, { rich_text: {} }])), Pick: { select: { options: NOTIONS_OWN.map((name) => ({ name })) } } });
+  const [source] = made.notion.sourcesOf(table);
+  const row = made.notion.row(source.id, { Name: title("One"), ...Object.fromEntries(NOTIONS_OWN.map((name) => [name, { rich_text: rich(`My ${name}`) }])), Pick: { select: { name: "expiry_time" } } });
+  const it = await setUp(context, made);
+  const { code, file: saved, output } = await it.save();
+  assert.equal(code, 0);
+  const held = pageOf(saved, row.id).object.properties;
+  assert.deepEqual(Object.keys(held), ["Name", ...NOTIONS_OWN, "Pick"]);
+  for (const name of NOTIONS_OWN) assert.equal(held[name].rich_text[0].plain_text, `My ${name}`);
+  const columns = saved.sources.find(({ id }) => id === bare(source.id)).object.properties;
+  assert.deepEqual([Object.keys(columns).length, columns.Pick.select.options.map(({ name }) => name)], [NOTIONS_OWN.length + 2, NOTIONS_OWN]);
+  assert.equal((await it.compare(output)).json.data.same, true);
+
+  for (const name of NOTIONS_OWN) row.properties[name].rich_text = rich(`Another ${name}`);
+  row.properties.Pick.select = { id: "z", name: "id", color: "default" };
+  const values = (await it.compare(output)).json.data.changed;
+  assert.deepEqual(values.map(({ title: on, fields }) => [on, fields.map(({ name, change }) => `${name} ${change}`)]), [["One", [...NOTIONS_OWN, "Pick"].map((name) => `${name} changed`)]]);
+
+  it.notion.answer("PATCH", `/data_sources/${source.id}`, { properties: Object.fromEntries(NOTIONS_OWN.map((name) => [name, null])) });
+  source.properties.Pick.select.options = source.properties.Pick.select.options.filter(({ name }) => name !== "last_edited_time");
+  const gone = (await it.compare(output)).json.data.changed;
+  const columnsGone = gone.find(({ title: on }) => on === "Imported");
+  assert.deepEqual(gone.find(({ title: on }) => on === "One").fields.map(({ name }) => name), ["Pick"], "a field that went is told once, on its data source");
+  assert.deepEqual(columnsGone.fields.map(({ name, change }) => `${name} ${change}`), [...NOTIONS_OWN.map((name) => `${name} missing`), "Pick changed"]);
+});
+
+test("only Notion's own files lose their signature: an address you wrote stays as it is, in a field and in a block", async (context) => {
+  const made = space();
+  const mine = "https://prod-files-secure.s3.us-west-2.amazonaws.com/mine/a.pdf?X-Amz-Signature=typed";
+  const link = `https://www.notion.so/Work-${bare(made.work.id)}?v=1#part`;
+  const table = made.notion.database(made.data.id, "Links", { Name: { title: {} }, Where: { url: {} } });
+  const [source] = made.notion.sourcesOf(table);
+  const typed = made.notion.row(source.id, { Name: title("Typed"), Where: { url: "https://example.com/?signature=1" } });
+  const linked = made.notion.row(source.id, { Name: title("Linked"), Where: { url: link } });
+  made.notion.block(made.inside.id, { type: "callout", rich_text: rich("Look"), icon: file("face.png") });
+  const it = await setUp(context, made);
+  it.served.change = (call, usual) => {
+    const reply = usual();
+    for (const row of call.path.startsWith(`/data_sources/${bare(source.id)}/query`) ? reply.body.results : []) if (row.id === typed.id) row.properties.Where.url = mine;
+    return reply;
+  };
+  const { file: saved, output } = await it.save();
+  assert.equal(pageOf(saved, typed.id).object.properties.Where.url, mine);
+  assert.equal(pageOf(saved, linked.id).object.properties.Where.url, link);
+  const icon = pageOf(saved, it.inside.id).blocks.at(-1).callout.icon;
+  assert.deepEqual(icon.file, { url: "https://prod-files-secure.s3.us-west-2.amazonaws.com/space/face.png" });
+  assert.ok(saved.files.some(({ name }) => name === "face.png"));
+  assert.equal((await it.compare(output)).json.data.same, true);
+  linked.properties.Where.url = link.replace("v=1", "v=2");
+  assert.deepEqual((await it.compare(output)).json.data.changed.map(({ title: on, fields }) => [on, fields]), [["Linked", [{ name: "Where", change: "changed" }]]], "another view of the same page");
+});
+
+test("a description, of a database, a data source or an option, is compared", async (context) => {
+  const it = await setUp(context);
+  const { output } = await it.save();
+  it.areas.description = rich("What I look after");
+  it.areaSource.description = rich("Mine");
+  it.areaSource.properties.Status.select.options[0].description = "In use";
+  assert.deepEqual((await it.compare(output)).json.data.changed.map(({ kind, title: on, parts, fields }) => [kind, on, parts, fields.map(({ name }) => name)]), [["database", "Areas", ["description"], []], ["data_source", "Areas", ["description"], ["Status"]]]);
+});

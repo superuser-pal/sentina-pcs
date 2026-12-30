@@ -49,6 +49,7 @@ const MOST_PARENTS = 50;
 export const PARTS_OF_THEIR_OWN: ReadonlySet<string> = new Set(["child_page", "child_database"]);
 const NO_VALUE = new Set(["unsupported", "incomplete"]);
 const ADDRESS = /https:\/\/[^\s"'<>()\\]+/g;
+const SIGNATURE = /[?&;](?:X-Amz-Signature|signature|expirationTimestamp)=/i;
 const SIGNED_HOSTS = new Set(["file.notion.so", "file.notion.com"]);
 const PARENTS: Readonly<Record<string, string>> = { page_id: "pages", block_id: "blocks", database_id: "databases", data_source_id: "data_sources" };
 
@@ -72,28 +73,50 @@ export function titleOf(object: Json): string {
   return plainText(properties.find((property) => property.type === "title")?.title);
 }
 
-function storedAddress(address: string): string | null {
-  if (!URL.canParse(address)) return null;
+function storedAddress(address: string): string {
+  return address.split(/[?#]/)[0]!;
+}
+
+function isSigned(address: string): boolean {
+  if (!SIGNATURE.test(address) || !URL.canParse(address)) return false;
   const url = new URL(address);
-  return isNotionStore(url) || SIGNED_HOSTS.has(url.hostname) ? `${url.origin}${url.pathname}` : null;
+  return isNotionStore(url) || SIGNED_HOSTS.has(url.hostname);
 }
 
 function nameOfFile(address: string): string {
   return decoded(address.split("/").at(-1) ?? "");
 }
 
-export function withoutSignatures<T>(value: T, found: (address: string) => void = () => undefined): T {
-  if (typeof value === "string") {
-    return value.replace(ADDRESS, (address) => {
-      const stored = storedAddress(address);
-      if (stored === null) return address;
-      found(stored);
-      return stored;
-    }) as T;
-  }
-  if (Array.isArray(value)) return value.map((entry) => withoutSignatures(entry, found)) as T;
+type Found = (address: string) => void;
+
+export function storedFile(value: unknown): { url: string; [key: string]: unknown } | null {
+  return isRecord(value) && value.type === "file" && isRecord(value.file) && typeof value.file.url === "string" ? value.file as { url: string } : null;
+}
+
+export function withoutSignatures(markdown: string, found: Found = () => undefined): string {
+  return markdown.replace(ADDRESS, (address) => {
+    if (!isSigned(address)) return address;
+    const stored = storedAddress(address);
+    found(stored);
+    return stored;
+  });
+}
+
+export function filesUnsigned<T>(value: T, found: Found = () => undefined): T {
+  if (Array.isArray(value)) return value.map((entry) => filesUnsigned(entry, found)) as T;
   if (!isRecord(value)) return value;
-  return Object.fromEntries(Object.entries(value).filter(([key]) => key !== "expiry_time").map(([key, entry]) => [key, withoutSignatures(entry, found)])) as T;
+  const file = storedFile(value);
+  const emoji = value.type === "custom_emoji" && isRecord(value.custom_emoji) && typeof value.custom_emoji.url === "string" ? value.custom_emoji : null;
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) => {
+    if (file !== null && key === "file") {
+      const { expiry_time: _expiry, ...rest } = file;
+      const url = storedAddress(file.url);
+      found(url);
+      return [key, { ...rest, url }];
+    }
+    if (emoji !== null && key === "custom_emoji" && isSigned(emoji.url as string)) return [key, { ...emoji, url: storedAddress(emoji.url as string) }];
+    return [key, filesUnsigned(entry, found)];
+  })) as T;
 }
 
 function cutShort(type: string, value: unknown): boolean {
@@ -224,12 +247,13 @@ class SpaceReader {
   }
 
   private clean<T>(value: T, page: { id: string; title: string }): T {
-    return withoutSignatures(value, (address) => {
+    const found = (address: string): void => {
       const name = nameOfFile(address);
       if (this.addresses.has(`${page.id} ${address}`)) return;
       this.addresses.add(`${page.id} ${address}`);
       this.contents.files.push({ page: page.id, title: page.title, name });
-    });
+    };
+    return (typeof value === "string" ? withoutSignatures(value, found) : filesUnsigned(value, found)) as T;
   }
 
   private async readPage(waiting: Waiting, kind: PageKind): Promise<void> {
@@ -250,17 +274,17 @@ class SpaceReader {
     const [columns, given] = [source?.object.properties, object.properties];
     if (!isRecord(columns) || !isRecord(given)) return;
     for (const name of Object.keys(columns)) {
-      const value = given[name];
-      if ((isRecord(value) && text(value.type) in value) || this.told.has(`${page.inside} ${name}`)) continue;
+      const value = Object.hasOwn(given, name) ? given[name] : undefined;
+      if ((isRecord(value) && Object.hasOwn(value, text(value.type))) || this.told.has(`${page.inside} ${name}`)) continue;
       this.told.add(`${page.inside} ${name}`);
       this.missed("field", page, { why: "notion_error", status: 200 }, name);
     }
   }
 
   private async wholeFields(object: Json, page: { id: string; inside: string | null; title: string }): Promise<Json> {
-    const whole: Json = {};
+    const whole = new Map<string, unknown>();
     for (const [name, property] of Object.entries(isRecord(object.properties) ? object.properties : {})) {
-      whole[name] = property;
+      whole.set(name, property);
       if (!isRecord(property)) continue;
       const type = text(property.type);
       const worked = property[type];
@@ -270,9 +294,9 @@ class SpaceReader {
       const values = items.map((item) => item[type]).filter(isRecord);
       const fewer = values.length < items.length || values.length < records(property[type]).length;
       if (failed !== null || fewer) { this.missed("field", page, failed ?? { why: "notion_error", status: 200 }, name); continue; }
-      whole[name] = { ...property, [type]: values, ...(type === "relation" ? { has_more: false } : {}) };
+      whole.set(name, { ...property, [type]: values, ...(type === "relation" ? { has_more: false } : {}) });
     }
-    return whole;
+    return Object.fromEntries(whole);
   }
 
   private async textOf({ id, title }: { id: string; title: string }): Promise<string | null> {

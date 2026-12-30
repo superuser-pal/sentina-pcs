@@ -30,7 +30,7 @@ export function madeUpNotion({ pageSize = 2 } = {}) {
   }
   const titled = (parent, title, blocks = [], rest = {}) => page({ parent, properties: { title: { id: "title", type: "title", title: rich(title) } }, blocks, ...rest });
   function block(holder, { type, children = [], ...inner }) {
-    const own = keep({ object: "block", id: id(), ...stamps(), parent: get(holder).object === "block" ? { type: "block_id", block_id: holder } : { type: "page_id", page_id: holder }, type, in_trash: false, [type]: inner }, holder);
+    const own = keep({ object: "block", id: id(), ...stamps(), parent: get(holder).object === "block" ? { type: "block_id", block_id: holder } : { type: "page_id", page_id: holder }, type, in_trash: false, [type]: inner.file?.url === undefined ? inner : { type: "file", ...inner } }, holder);
     for (const child of children) block(own.id, child);
     return own;
   }

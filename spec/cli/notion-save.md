@@ -39,7 +39,7 @@ brain notion compare --input <saved file> [--json]
 **The end of a list** is `has_more: false` and nothing else. A list that promises more and gives no cursor, has no `has_more`, says `request_status` `incomplete`, or holds an entry that is no object was not read whole.
 
 **What Notion gives no program, or this file leaves out:**
-- **Attached files:** their names only, in `files`. Notion's address for one lasts an hour, so it is kept without its signature.
+- **Attached files:** their names only, in `files`. Notion's address for one lasts an hour, so it is kept without its signature and its `expiry_time`. That is the only thing changed in what Notion gives, and only inside its own file objects (`"type": "file"` with `file.url`) and custom emojis, and in the signed addresses of a Markdown. A field, an option or a text of yours is never recognised by its name: a field called `expiry_time` is a field like any other.
 - **Blocks with no content in the API** (`unsupported`, such as a button): named in `not_given`, with their page and type. So is a formula or rollup Notion answers `unsupported` or `incomplete`, with its field: Notion works it out, so there is nothing to restore.
 - **The trash, comments, a page's history, views with their filters, page layouts, automations, agents and who has access.** They aren't asked for, and are in no list of the file.
 - **A relation to a database not shared with the token.** Notion leaves the field out of the data source and out of its rows without a word, so nothing can name it.
@@ -101,12 +101,12 @@ It reads from the file's `roots`, as `save` does, and pairs the two:
 | In the reply | Means |
 |---|---|
 | `missing`, `added` | in the file and not in Notion now; in Notion now and not in the file |
-| `changed[]` | `fields`: `{ name, change }`, `missing`, `added`, `type` or `changed`, for a data source its fields and for a page its values; `parts`: `title`, `text`, `icon`, `cover`, `place`, `archived` |
+| `changed[]` | `fields`: `{ name, change }`, `missing`, `added`, `type` or `changed`, for a data source its fields and for a page its values; `parts`: `title`, `description`, `text`, `icon`, `cover`, `place`, `archived` |
 | `not_compared` | one of the two reads doesn't have it, or a part above it, so it is called neither missing nor new |
 | `complete`, `unread` | of each read, `file` and `now` |
 | `same` | `true` only when both reads are complete and every list above is empty |
 
-A field missing from the data source is told once there, not again on each row. **Made again with no values, it is told on every row that had one.** Not compared, since a restore can't set them or Notion works them out: ids (a link or relation to a paired page counts as the same), who made or edited something and when, formulas, rollups, unique ids, buttons, and an attached file's content (its name is).
+A field missing from the data source is told once there, not again on each row. **Made again with no values, it is told on every row that had one.** Not compared, since a restore can't set them or Notion works them out: ids (a link or relation to a paired page counts as the same), who made or edited something and when, formulas, rollups, unique ids, buttons, an attached file's content (its name is), the order of a relation's, a person field's or a multi-select's values, and a page's or database's own settings (locked, inline, public address). What isn't compared is told by a field's type or by its place in Notion's reply, never by a name you can give. A link to a page counts as the same whatever title is in it; its `?…` and `#…` are compared.
 
 **A page's text** is its Markdown and its blocks. Where one of the reads has it in `text_gaps`, the blocks alone are compared.
 
@@ -124,6 +124,6 @@ By hand, or by the agent through its own connection, after your yes. Then `notio
 
 #### 5.61.6 Tests
 
-On a stand-in Notion (`UB_TEST_NOTION_API`), never the real one: a space with nested pages and blocks, a linked view, two data sources, archived rows, templates, long relations and lists of several pages is saved whole; each kind of failure gives a file that isn't complete and names it, and each kind of stop gives no file; every block is in the file, whatever the Markdown leaves out; a page with no Markdown is named and counted, and three in a row stop the read; a list whose end isn't sure, a page or data source in the trash and a field a row doesn't give are named; an `--output` in this brain, another brain, a folder under one or a link into one is refused with no call; no call writes; the token and a file's signature are in no output. `compare` finds the page, the database and the field that were deleted, and the page made again. The proof on Notion itself is `node eval/notion-save/prove.mjs`, which writes only under the test space's Scratch page (`eval/notion-save/README.md` says how to give it the token).
+On a stand-in Notion (`UB_TEST_NOTION_API`), never the real one: a space with nested pages and blocks, a linked view, two data sources, archived rows, templates, long relations and lists of several pages is saved whole; each kind of failure gives a file that isn't complete and names it, and each kind of stop gives no file; every block is in the file, whatever the Markdown leaves out; a page with no Markdown is named and counted, and three in a row stop the read; a list whose end isn't sure, a page or data source in the trash and a field a row doesn't give are named; an `--output` in this brain, another brain, a folder under one or a link into one is refused with no call; no call writes; the token and a file's signature are in no output; fields and options named like Notion's own keys are saved, and a change in each is found. `compare` finds the page, the database and the field that were deleted, and the page made again. The proof on Notion itself is `node eval/notion-save/prove.mjs`, which writes only under the test space's Scratch page (`eval/notion-save/README.md` says how to give it the token).
 
 **Language** ([language.md](../language.md)): what a person reads is in the brain's language. `what`, `why`, `kind`, `change` and every key are the same in both.
