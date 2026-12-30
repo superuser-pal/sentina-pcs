@@ -475,6 +475,19 @@ test("a note you excluded is in neither number (schema §16.1, 0198 §5)", async
   assert.deepEqual(await last(), Array(2).fill("- 2 more · 1 not reviewed yet"));
 });
 
+test("a note that stays on your computer is in neither number, and lint calls no view stale after brain views (schema §16)", async (context) => {
+  const dir = await fixtureCopy(context);
+  for (let n = 1; n <= 7; n++) await decisionBy(dir, `dec-${day(n)}h6j8k2`, `Choice ${n}`, `2026-11-${day(n)}`, { sources: ["mtg-8c4n2p7w"] });
+  await decisionBy(dir, "dec-21h6j8k2", "Private", "2026-10-01", { sources: ["mtg-8c4n2p7w"], reach: "local" });
+  await decisionBy(dir, "dec-22h6j8k2", "Private draft", "2026-10-02", { sources: ["mtg-8c4n2p7w"], lifecycle: "draft", reach: "local" });
+  const stale = async () => (await brain(["lint", "--brain", dir, "--json"])).json.data.issues.filter((issue: { rule: string }) => issue.rule === "view-stale").map((issue: { path: string }) => issue.path);
+  assert.deepEqual((await stale()).sort(), [AREA_BRIEF, BRIEF, DECISION_LOG], "the new decisions aren't in the views yet");
+  assert.equal((await brain(["views", "--brain", dir, "--now", NOW, "--json"])).code, 0);
+  for (const path of [BRIEF, AREA_BRIEF]) assert.equal((await listed(dir, path, "## Recent decisions")).at(-1), "- 2 more · 1 not reviewed yet", `${path}: the 1 is the fixture's own draft`);
+  assert.doesNotMatch(await readFile(join(dir, DECISION_LOG), "utf8"), /Private|dec-2[12]h6j8k2/);
+  assert.deepEqual(await stale(), []);
+});
+
 test("each section says only what it leaves out: meetings over the limit, questions not reviewed yet, and nothing at the limit", () => {
   const make = (id: string, type: string, attributes: Record<string, unknown>): Note => ({ id, type, path: `knowledge/${id}.md`, attributes: { id, type, title: id, lifecycle: "reviewed", projects: ["prj-aaaaaaa1"], ...attributes }, body: "", raw: "" }) as unknown as Note;
   const project = { ...make("prj-aaaaaaa1", "project", { area: "area-aaaaaaa1" }), path: "projects/a/project.md" };
@@ -485,6 +498,7 @@ test("each section says only what it leaves out: meetings over the limit, questi
     const block = deriveView(owner, kind, [project, area, ...notes]).generatedBlock;
     return block.slice(block.indexOf(heading)).split(/\n\n|\n<!--/)[0]!.split("\n").at(-1);
   };
+  for (const lifecycle of ["archived", "disputed"]) assert.match(last(project, "brief", "## Open questions and risks", [...questions(2, "reviewed"), ...questions(2, lifecycle)])!, /^- \[/, `a question that is ${lifecycle} isn't counted`);
   assert.equal(last(project, "brief", "## Recent meetings", meetings(8)), "- 3 more", "a meeting is listed reviewed or not, so none is called hidden");
   assert.match(last(project, "brief", "## Recent meetings", meetings(5))!, /^- 2026-11-10 — /);
   assert.equal(last(project, "brief", "## Open questions and risks", [...questions(12, "reviewed"), ...questions(2, "draft")]), "- 2 not reviewed yet");

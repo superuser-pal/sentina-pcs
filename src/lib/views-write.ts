@@ -8,7 +8,7 @@ import { formatDate, formatTimestamp } from "./time.ts";
 import { spaceLanguage } from "./space-names.ts";
 import { localNotes, NONE } from "./reach.ts";
 import { eligibleNotes, contextFor, publishableNote, publishedTitle, requireSuppressions, type Loaded } from "./suppressions.ts";
-import { areaBriefPath, deriveView, generatedBlockRange, projectViewPath, type ViewKind } from "./views.ts";
+import { areaBriefPath, deriveView, generatedBlockRange, projectViewPath, type DerivedView, type ViewKind } from "./views.ts";
 import type { Workspace } from "./workspace.ts";
 import { staysEnglish } from "../text/language.ts";
 import { noteTexts } from "../text/remaining.ts";
@@ -57,12 +57,22 @@ export function viewTargets(projects: Note[], areas: Note[]): ViewTarget[] {
   ];
 }
 
+export function viewsOf(notes: readonly Note[], loaded: Loaded, config: Record<string, unknown>): (project: Note, kind: ViewKind) => { owner: Note; derived: DerivedView } {
+  const eligible = eligibleNotes(notes, loaded);
+  const local = localNotes(notes);
+  const shared = local.shared(eligible).map(local.strip);
+  const context = contextFor(notes, loaded);
+  const options = { documents: typeIsOn(config, "reference"), space: spaceLanguage(config) };
+  return (project, kind) => {
+    const stays = local.has(project.id);
+    const owner = (stays ? NONE : local).strip(publishableNote(project, context));
+    return { owner, derived: deriveView(owner, kind, stays ? eligible : shared, options) };
+  };
+}
+
 export function stageViews(workspace: Workspace, targets: ViewTarget[], now: Date, check: boolean, loaded?: Loaded): StagedViews {
   const state = loaded ?? requireSuppressions(workspace.root);
-  const eligible = eligibleNotes(workspace.notes, state);
-  const local = localNotes(workspace.notes);
-  const shared = local.shared(eligible).map(local.strip);
-  const context = contextFor(workspace.notes, state);
+  const view = viewsOf(workspace.notes, state, workspace.config);
   const written: string[] = [];
   const created: string[] = [];
   const unchanged: string[] = [];
@@ -72,9 +82,7 @@ export function stageViews(workspace: Workspace, targets: ViewTarget[], now: Dat
   for (const { owner: project, kind, path } of targets) {
     {
       const existing = workspace.notes.find((note) => note.path === path);
-      const stays = local.has(project.id);
-      const owner = (stays ? NONE : local).strip(publishableNote(project, context));
-      const derived = deriveView(owner, kind, stays ? eligible : shared, { documents: typeIsOn(workspace.config, "reference"), space: spaceLanguage(workspace.config) });
+      const { owner, derived } = view(project, kind);
       if (existing === undefined && workspace.exists(path)) {
         errors.push({ path, reason: "MARKERS_INVALID" });
         continue;

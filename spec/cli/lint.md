@@ -81,7 +81,7 @@ The skill rules (`product-file` for skills, `skills-*`, `skill-*`) have `line` 1
 | `freshness` | warning | schema §10 |
 | `summary-length` | warning | summary longer than 200 characters |
 | `no-sources` | warning | knowledge note without `sources`, except area, goal and project (often created in Notion), decisions (an error, above) and a Session Document (`origin: session`), which names no source by design (0133 §3) |
-| `view-stale` | warning | a view's generated block is out of date |
+| `view-stale` | warning | a view's generated block isn't the one `brain views` would write now, with the same exclusions and `reach` (schema.md §16) |
 | `report-stale` | warning | one per readable report with changed evidence, with the label from [report §5.18.1](report.md#5181-evidence-freshness-0112-7-cc-376-q15) |
 | `report-freshness-unknown` | warning | one per readable report whose evidence freshness is unknown, with that section's refresh message |
 | `index-stale` | warning | `index.md` would change on `brain index` (path `index.md`), or the structure block of `AGENTS.md` would (path `AGENTS.md`, §5.8.1) |

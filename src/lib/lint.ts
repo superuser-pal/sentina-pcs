@@ -10,7 +10,6 @@ import { comparePrecedence, satisfies } from "./skills-range.ts";
 import { packageSnapshot, type Manifest } from "./skills-snapshot.ts";
 
 import { buildIndex } from "./index-builder.ts";
-import { typeIsOn } from "./modules.ts";
 import { planStructureText, structureBlock, structureStale } from "./structure.ts";
 import { compareCodePoints, type Note, type ScanProblem } from "./notes.ts";
 import { rangesProblem, splitParts } from "./parts.ts";
@@ -23,10 +22,10 @@ import { linkMaps, reportLinksIn } from "./report-body.ts";
 import { reportFreshnessList } from "./report-freshness.ts";
 import { DISMISSALS_PATH, readDismissals } from "./assistant-dismissals.ts";
 import { STATE_PATH as WEEKLY_STATE_PATH, stateFileProblems } from "./weekly-state.ts";
-import { contextFor, eligibleNotes, indexNotes, loadSuppressions, restrictionOf } from "./suppressions.ts";
+import { contextFor, indexNotes, loadSuppressions, restrictionOf } from "./suppressions.ts";
 import { describeErrors, loadSchemas } from "./schemas.ts";
-import { spaceLanguage } from "./space-names.ts";
-import { deriveView, generatedBlockRange, type ViewKind } from "./views.ts";
+import { generatedBlockRange, type ViewKind } from "./views.ts";
+import { viewsOf } from "./views-write.ts";
 import { factoryProblems, orphanWorkflows } from "./factories.ts";
 import { connectedProblems } from "./connected.ts";
 import { databaseProblems, strayDatabaseSwitches } from "./databases.ts";
@@ -136,7 +135,7 @@ function issuesOf(input: LintInput, asWritten: <T>(derive: () => T) => T): Issue
 
   let lineageContext: ReturnType<typeof contextFor> | undefined;
   let reportContext: ReturnType<typeof contextFor> | undefined;
-  let viewNotes: Note[] | undefined;
+  let viewOf: ReturnType<typeof viewsOf> | undefined;
   const reportMaps = linkMaps(input.notes);
   const byId = new Map<string, Note>();
   const pathsById = new Map<string, string[]>();
@@ -236,9 +235,8 @@ function issuesOf(input: LintInput, asWritten: <T>(derive: () => T) => T): Issue
       const project = byId.get(String(a.view_kind === "area_brief" ? a.area : a.project));
       const range = generatedBlockRange(note.body);
       if (project?.type === (a.view_kind === "area_brief" ? "area" : "project") && range !== undefined) {
-        viewNotes ??= eligibleNotes(input.notes, loadSuppressions(input.root));
-        const config = typeof input.brainConfig === "object" && input.brainConfig !== null ? input.brainConfig as Record<string, unknown> : {};
-        const derived = asWritten(() => deriveView(project, a.view_kind as ViewKind, viewNotes!, { documents: typeIsOn(config, "reference"), space: spaceLanguage(config) }));
+        viewOf ??= viewsOf(input.notes, loadSuppressions(input.root), typeof input.brainConfig === "object" && input.brainConfig !== null ? input.brainConfig as Record<string, unknown> : {});
+        const { derived } = asWritten(() => viewOf!(project, a.view_kind as ViewKind));
         const generatedFrom = Array.isArray(a.generated_from) ? a.generated_from : [];
         if (note.body.slice(range.start, range.end) !== derived.generatedBlock || !sameStringList(generatedFrom, derived.generatedFrom)) {
           warn("view-stale", 1, "generated block is out of date; run brain views");
