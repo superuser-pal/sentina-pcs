@@ -8,6 +8,7 @@ Decision [0195](../../decisions/0195-twelve-skills-in-one-repository.md) §3: wh
 | The same file, `places` | A group of its own: 16 phrases, eight in each language, that name a domain, an area or a project |
 | [briefs.mjs](briefs.mjs) | Finds which briefs a session read, and adds the project called Home that one phrase needs |
 | [run.mjs](run.mjs) | Asks each phrase in a new session and records the skill it opens |
+| [keep-out.mjs](keep-out.mjs) | Turns off the Codex account's own app connectors, and closes the folders named with `--keep-out` |
 | [tools.mjs](tools.mjs) | The made-up Notion and web tools of those sessions. Each finds nothing and calls nobody |
 
 **Status:** not run with a model yet.
@@ -25,6 +26,7 @@ node eval/skills-0.26/run.mjs --package 0.25.0 --out <new folder> --claude-confi
 | `--runs <n>` | asks each phrase n times (default 1) |
 | `--groups <skills,places>` | only one group (default both) |
 | `--skills <name,…>`, `--agents <name,…>` | only those skills' phrases, without the places, or one agent |
+| `--keep-out <folder,…>` | folders no session can read, such as your own brain: the sandbox refuses them |
 | `--jobs <n>` | sessions at once for each agent (default 2) |
 | `--timeout <s>` | the longest session (default 180; a phrase that names a place gets at least 300) |
 

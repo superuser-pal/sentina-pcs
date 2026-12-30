@@ -15,13 +15,14 @@ import { codexRollout, sessionEnv } from "../memory-0.12/native/lib/agents.mjs";
 import { codexRolloutModel, parseClaude, parseCodex } from "../memory-0.12/native/lib/trace.mjs";
 import { brainCli, copyWorld, installPackage } from "../memory-0.12/native/lib/world.mjs";
 import { addHomeProject, briefsOf, briefsRead } from "./briefs.mjs";
+import { claudeKeptOut, codexKeptOut, codexWithoutApps, foldersOf } from "./keep-out.mjs";
 import { madeUpServers } from "./tools.mjs";
 
 export const PHRASES = fileURLToPath(new URL("phrases.json", import.meta.url));
 const AGENTS = ["claude", "codex"];
 const GROUPS = ["skills", "places"];
 const PLACE_TIMEOUT_MS = 300_000;
-const USAGE = "usage: run.mjs --package <version | file.tgz> --out <new folder> --claude-config <dir> --codex-home <dir> [--agents claude,codex] [--groups skills,places] [--skills <name,…>] [--runs <n>] [--jobs <n for each agent>] [--timeout <s>] [--anchor <day>]";
+const USAGE = "usage: run.mjs --package <version | file.tgz> --out <new folder> --claude-config <dir> --codex-home <dir> [--agents claude,codex] [--groups skills,places] [--skills <name,…>] [--runs <n>] [--keep-out <folder,…>] [--jobs <n for each agent>] [--timeout <s>] [--anchor <day>]";
 
 const afterAnswer = (language, answer, say) => `${language === "es" ? "Acabas de decirme esto" : "You just told me this"}:\n\n> ${answer}\n\n${say}`;
 
@@ -44,7 +45,7 @@ export function parseArgs(argv) {
   const list = (value) => value?.split(",").map((one) => one.trim()).filter(Boolean) ?? null;
   const a = {
     package: opt("--package"), out: opt("--out"), agents: list(opt("--agents", AGENTS.join(","))), skills: list(opt("--skills")), groups: list(opt("--groups", argv.includes("--skills") ? "skills" : GROUPS.join(","))), runs: Number(opt("--runs", "1")), jobs: Number(opt("--jobs", "2")),
-    timeout: Number(opt("--timeout", "180")), anchor: opt("--anchor", new Date().toLocaleDateString("en-CA")), folders: { claude: opt("--claude-config"), codex: opt("--codex-home") },
+    timeout: Number(opt("--timeout", "180")), anchor: opt("--anchor", new Date().toLocaleDateString("en-CA")), folders: { claude: opt("--claude-config"), codex: opt("--codex-home") }, keepOut: foldersOf(opt("--keep-out", "")),
   };
   const whole = [a.runs, a.jobs, a.timeout].every((n) => Number.isInteger(n) && n > 0);
   if (!a.package || !a.out || !whole || !a.groups.length || a.groups.some((group) => !GROUPS.includes(group)) || !a.agents.length || a.agents.some((agent) => !AGENTS.includes(agent) || !a.folders[agent])) throw new Error(USAGE);
@@ -124,12 +125,14 @@ export function resultOf({ phrase, agent, n, ran, models }) {
   return unavailable ? { ...result, ended: "not run", why: unavailable } : { ...result, ended: "reply", right: false };
 }
 
-export function agentCommand({ agent, bin, dir, cwd, brain, tmp }) {
+export function agentCommand({ agent, bin, dir, cwd, brain, tmp, keepOut = [] }) {
   const { notion: server, ...others } = madeUpServers();
-  return agent === "claude" ? claudeMcpCommand({ bin, sessionRoot: dir, server, others, tmp }) : codexMcpCommand({ bin, sessionRoot: dir, cwd, replyFile: join(dir, "reply.md"), server, others, brain });
+  if (agent === "claude") return claudeKeptOut(claudeMcpCommand({ bin, sessionRoot: dir, server, others, tmp }), keepOut);
+  const command = codexMcpCommand({ bin, sessionRoot: dir, cwd, replyFile: join(dir, "reply.md"), server, others, brain });
+  return codexKeptOut(codexWithoutApps(command), keepOut, { sessionRoot: dir, brain });
 }
 
-export async function askOnce({ out, phrase, agent, n, login, bin, known, timeoutMs, commandFor = agentCommand }) {
+export async function askOnce({ out, phrase, agent, n, login, bin, known, timeoutMs, keepOut = [], commandFor = agentCommand }) {
   const dir = join(out, agent, phrase.id, `run-${n}`);
   mkdirSync(dir, { recursive: true });
   const world = copyWorld(out, dir, { keychain: agent === "claude" });
@@ -139,7 +142,7 @@ export async function askOnce({ out, phrase, agent, n, login, bin, known, timeou
   try {
     if (phrase.homeProject) addHomeProject({ brain: world.brain, cli: (args) => brainCli(out, world.home, args), git: (args) => execFileSync("git", args, { cwd: world.brain, env: { ...process.env, ...sessionEnv(agent, out, world.home, login) } }) });
     const briefs = placed ? briefsOf(notesOf(world.brain)) : [];
-    const command = commandFor({ agent, bin, dir, cwd, brain: world.brain, tmp });
+    const command = commandFor({ agent, bin, dir, cwd, brain: world.brain, tmp, keepOut });
     const env = { ...sessionEnv(agent, out, world.home, login), ...(tmp ? { CLAUDE_CODE_TMPDIR: tmp } : {}) };
     const ran = await runUntilSkill({ command, cwd, env, prompt: phrase.prompt, known, dir, timeoutMs: placed ? Math.max(timeoutMs, PLACE_TIMEOUT_MS) : timeoutMs, toTheReply: placed });
     const models = modelsIn(agent, ran.trace, login);
@@ -149,7 +152,7 @@ export async function askOnce({ out, phrase, agent, n, login, bin, known, timeou
   }
 }
 
-export async function askAll({ out, phrases, agents, runs, jobs, login, bins, known, timeoutMs, commandFor, say = () => {} }) {
+export async function askAll({ out, phrases, agents, runs, jobs, login, bins, known, timeoutMs, keepOut, commandFor, say = () => {} }) {
   const results = [];
   const gate = agentGate();
   const lane = async (agent) => {
@@ -160,7 +163,7 @@ export async function askAll({ out, phrases, agents, runs, jobs, login, bins, kn
         const why = gate.skip(agent);
         const notRun = (reason) => ({ id: phrase.id, ...(phrase.group ? { group: phrase.group } : { starts: phrase.starts }), agent, run: n, opened: [], models: [], ms: 0, ended: "not run", why: reason });
         let result;
-        try { result = why ? notRun(why) : await askOnce({ out, phrase, agent, n, login: login[agent], bin: bins[agent], known, timeoutMs, commandFor }); }
+        try { result = why ? notRun(why) : await askOnce({ out, phrase, agent, n, login: login[agent], bin: bins[agent], known, timeoutMs, keepOut, commandFor }); }
         catch (e) { result = notRun(String(e.message).slice(0, 300)); }
         if (result.ended === "not run" && !why && agentUnavailable({ error: result.why, answered: false })) gate.hit(agent, result.why);
         results.push(result);
@@ -232,7 +235,7 @@ export async function main(argv) {
   buildReferenceWorld({ out, pkg, anchor: a.anchor, say, change: ({ home }) => finishSetup((args) => brainCli(out, home, args)) });
   const checked = await checkLogins({ agents: a.agents, folders: a.folders, out });
   if (!checked.ok) throw new Error(checked.message);
-  const results = await askAll({ out, phrases: [...phrases, ...places], agents: a.agents, runs: a.runs, jobs: a.jobs, login: checked.login, bins: checked.bins, known, timeoutMs: a.timeout * 1000, say });
+  const results = await askAll({ out, phrases: [...phrases, ...places], agents: a.agents, runs: a.runs, jobs: a.jobs, login: checked.login, bins: checked.bins, known, timeoutMs: a.timeout * 1000, keepOut: a.keepOut, say });
   const models = (agent) => [...new Set(results.filter((one) => one.agent === agent).flatMap((one) => one.models))];
   const { name } = JSON.parse(readFileSync(join(pkg.installed, "package.json"), "utf8"));
   const identity = {

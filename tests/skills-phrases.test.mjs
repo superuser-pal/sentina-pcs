@@ -164,6 +164,21 @@ test("the sessions get no token and no way to Notion: both tool servers are made
   }
 });
 
+test("a folder kept out is refused to both agents, and Codex gets no app connector of its account", () => {
+  const command = (agent, keepOut) => agentCommand({ agent, bin: agent, dir: "/run", cwd: "/run/brain", brain: "/run/brain", tmp: "/tmp/x", keepOut }).args;
+  const claude = command("claude", ["/own/brain"]);
+  const settings = JSON.parse(claude[claude.indexOf("--settings") + 1]);
+  assert.deepEqual(settings.permissions.deny, ["Read(//own/brain/**)"]);
+  assert.deepEqual(settings.sandbox.filesystem.denyRead, ["/own/brain"]);
+  assert.ok(settings.sandbox.enabled && !settings.sandbox.allowUnsandboxedCommands);
+  const codex = command("codex", ["/own/brain"]);
+  assert.ok(codex.includes('permissions.measured.filesystem={"/run"="write","/run/brain/.git"="write","/own/brain"="deny"}'));
+  assert.ok(!codex.includes("-s") && !codex.some((arg) => arg.startsWith("sandbox_workspace_write.")));
+  assert.ok(codex.every((arg, i) => arg !== "-c" || /^[\w.]+=/.test(codex[i + 1])));
+  assert.ok(command("codex", []).includes("workspace-write"));
+  for (const keepOut of [[], ["/own/brain"]]) assert.ok(command("codex", keepOut).includes("features.apps=false"));
+});
+
 test("a login folder is asked for each agent, and an unknown agent is refused", () => {
   const base = ["--package", "0.25.0", "--out", "x", "--claude-config", "c"];
   assert.throws(() => parseArgs(base), /usage/);
