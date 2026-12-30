@@ -7,6 +7,7 @@
 **Keeps:** [0003](0003-proposal-review-flow.md); [0015](0015-notion-access-via-mcp.md); [0016](0016-typescript-on-node.md); [0074](0074-scoped-memory-handovers-and-bounded-recall.md); [0077](0077-trust-repair-in-0-13-0.md) (one eligibility rule for every read); [0104](0104-product-design-principles.md); [0116](0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) §3 and §4 (an app writes only as a capture; nothing rises without your yes); [0140](0140-rules-for-the-local-server-s-tools-numbers-and-dates-checked-and-readers-of-source-text-without-tools.md) §1, whose "To settle" lines §5 settles; [0142](0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §5.1 and §8
 **Amended by:** [0157](0157-one-field-keeps-a-note-on-your-computer.md) (2026-12-16): what `read_note` answers for a note that stays on your computer
 **Amended by:** [0166](0166-save-this-chat-a-short-handoff-you-approve-once.md) (2026-12-16; 1.next, once built): §3 and §5: a handoff you approved in the chat is taken in without a second question, and saving the same chat again is a new version
+**Amended by:** [0194](0194-what-leaves-in-0-26-0.md) (2026-12-30; 0.26.0): the local server and its extension leave
 
 ## Context
 

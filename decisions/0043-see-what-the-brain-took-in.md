@@ -4,6 +4,7 @@
 **Date:** 2026-10-21
 **Amends:** 0026, 0041
 **Refines:** 0024, 0037
+**Amended by:** [0194](0194-what-leaves-in-0-26-0.md) (2026-12-30; 0.26.0): a report is asked for in a session or with an Ask row, as here; no button does it
 
 ## Context
 U-13 ran 0.3.0 in the first brain: the Notion migration, `brain upgrade`, then two real catch-ups (2026-10-20). The user's findings, from that session and its log:

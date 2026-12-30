@@ -5,7 +5,7 @@
 **Release:** 0.22.0 (the decision); 0.23.0 (the move, CC-642, §4)
 **Amends:** [0142](0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §9 (answers "a decision on where product skills live"); [0144](0144-build-first-one-functional-test-on-0-23-0-the-beta-with-1-0-0-s-candidate.md) §7 (answers whether the rules and skills can reach an agent as an Agent Plugin, §3); [0059](0059-shared-skills-and-connected-workflows.md) ("the fork owns all editable skill source": from CC-642 the brain's skills are written here, and the fork keeps the general skills); [0069](0069-skills-from-the-fork-in-0-9-2.md) (the package takes its skills from the fork: from CC-642 it builds them from its own `brain/`); [0095](0095-the-skills-repo-has-its-own-readme.md) (keeps "`brain/` is the one place operational skills are written" in the fork: from CC-642 the fork's `brain/` is the published copy, written by `release.mjs`)
 **Keeps:** [0104](0104-product-design-principles.md); [0118](0118-one-release-per-planned-set-the-reference-brain-and-one-end-to-end-run.md) (one release per planned set, main always releasable); [0126](0126-code-carries-no-comments.md); the brain's pin by name and hash (spec/skills-delivery.md §3); the public fork, its upstream general skills and its upstream sync (skills-delivery §10.5); spec/skills-delivery.md as it is until CC-642 changes it; 0.22.0's fork release, CC-638, through the fork as planned
-**Amended by:** —
+**Amended by:** [0195](0195-twelve-skills-in-one-repository.md) (2026-12-30; 0.26.0): §4: a release sends no copy to another repository
 
 ## Context
 

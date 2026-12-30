@@ -5,7 +5,7 @@
 **Release:** Unscheduled (1.next), by the author's answer of 2026-12-24; planned for 0.23.0 until then
 **Amends:** [0170](0170-narrow-0-23-0-and-move-four-features-to-1-next.md) (1.next holds one more candidate); [0152](0152-the-local-server-s-contract-three-marks-names-pass-captures-wait-and-the-version-range.md) §3 (a handoff you approved in Claude Desktop is taken in without a second question, also by a scheduled run; any other capture still waits) and §5 (a handoff saved again from the same chat is a new version, not an error)
 **Keeps:** [0003](0003-proposal-review-flow.md) (a change to existing knowledge is a proposal you decide); [0015](0015-notion-access-via-mcp.md); [0096](0096-one-place-to-decide.md) (a run without you decides nothing); [0101](0101-where-notion-ai-and-the-brain-each-write.md) §8.5 (ChatGPT is optional); [0116](0116-a-personal-context-system-the-key-layer-and-the-access-layer-in-0-20-0.md) §3 and §4 (an app writes only as a capture, and nothing rises into the key layer without your yes) and its exclusion of hosting; [0133](0133-where-things-go-in-notion-and-tasks-for-the-brain-in-0-20-0.md) §3 (the brain doesn't learn from its own prose); [0139](0139-a-wrap-up-offered-once-and-a-word-budget-before-the-rules-block-is-split.md) §1 (the wrap-up)
-**Amended by:** —
+**Amended by:** [0194](0194-what-leaves-in-0-26-0.md) (2026-12-30; 0.26.0): §4: the server it was to use leaves; it is planned again with the guide
 
 ## Context
 People think and decide in the Claude and ChatGPT apps, and little of it reaches the brain. Today you ask the chat for a summary and paste it into the Inbox or into your agent. From 0.21.0 Claude Desktop can save a capture, which then waits for your next session and a second yes.

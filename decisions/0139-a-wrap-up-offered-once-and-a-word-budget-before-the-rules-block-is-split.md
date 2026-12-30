@@ -9,6 +9,7 @@
 **Amended by:** [0162](0162-the-rules-block-split-moves-to-0-23-0.md) (2026-12-16; 0.23.0): §3: the split ships in 0.23.0, its rules unchanged
 **Amended by:** [0170](0170-narrow-0-23-0-and-move-four-features-to-1-next.md) (2026-12-18): §1's wrap-up offer moves to 1.next. §3's trial stays in 0.23.0 under 0162.
 **Amended by:** [0175](0175-the-rules-block-cap-is-2-850-words-until-the-split-trial.md) (2026-12-22; 0.23.0): §3's cap that stays is 2,850 words; the PR that removes the moved sections lowers it
+**Amended by:** [0196](0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) (2026-12-30; 0.26.0): §3: the block is written again from the eleven rules, if it does as well
 
 ## Context
 

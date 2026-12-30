@@ -2,7 +2,7 @@
 
 Decision [0163](../../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §3 wants one pasted prompt to install Node, Git, `gh`, Python, MarkItDown and the CLI in a folder of ours. This folder holds how each tool gets there, what was measured on macOS on 2026-12-27, and the procedure for what is left. Everything in it is synthetic.
 
-**What is left is CC-738's,** on 0.26.0's release candidate (moved from 0.25.0's on 2026-12-29, and to 0.26.0's on 2026-12-30): the runs inside the Claude and ChatGPT apps, and every run on a Windows PC (decision 0188 §11). They happen in **separate new user accounts on two computers in use**, a second Mac and a Windows PC. Nothing is reset or erased, and no virtual machine is used.
+**What is left is CC-738's,** on 0.26.0's release candidate (moved from 0.25.0's on 2026-12-29, and to 0.26.0's on 2026-12-30): the runs inside the Claude and ChatGPT apps, and every run on a Windows PC (decision 0188 §11). **Since 2026-12-30** they are done by people who start from nothing, on their own computers, and the author makes no accounts ([0190](../../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4). So the four accounts and the steps to make them, below, aren't used for 0.26.0. They stay as the way to repeat a run in a clean account. The questions and the tables still hold.
 
 | File | What |
 |---|---|

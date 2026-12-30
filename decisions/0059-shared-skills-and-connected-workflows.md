@@ -8,6 +8,8 @@
 **Amended by:** [0113](0113-factories-and-domain-homes-in-0-18-0-the-fourteen-features-in-0-19-0-espanol-in-0-20-0.md) (2026-11-23; 0.18.0): a Factory is a third destination of a connected workflow, beside a Project and an Area, offered at linking with Tasks only as the suggested level; a task the user wrote for a Factory is taken without the unknown-task question; the Factory's overview replaces the counts-only summary there. Nothing connects by itself, and the user's status still wins
 **Amended by:** [0168](0168-where-the-product-s-skills-live.md) (2026-12-17; 0.23.0, CC-642): the brain's operational skills are written in this repository's `brain/` and published to the fork at each product release; the fork keeps all other editable skill source
 **Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): the general skills leave the public skills repository, with their sync; four are made for the brain and ship with it; the licence, the history and the credit stay
+**Amended by:** [0192](0192-one-way-to-do-a-task-processes-and-factories.md) (2026-12-30; 0.26.0): a task is closed only by the user; a connected folder is always a Factory; the workflow settings leave Projects and Areas
+**Amended by:** [0195](0195-twelve-skills-in-one-repository.md) (2026-12-30; 0.26.0): skills have no repository of their own
 
 ## Context
 

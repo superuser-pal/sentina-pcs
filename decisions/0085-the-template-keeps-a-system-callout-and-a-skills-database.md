@@ -5,6 +5,7 @@
 **Release:** 0.14.0
 **Amends:** [0078](0078-onboarding-and-early-access-in-0-14-0.md) §1, two phrases: "The System page carries a **Template version** line" (in the template, System is a callout on the top page, and the line is in that callout), and "the Brain Assistant Skills database" (the database is named **Skills**)
 **Keeps:** every other rule of 0078 and [0084](0084-the-notion-template-is-the-authors-emptied-space-with-example-rows.md): the Template version line itself, its exact form `Template version: NNNN` and `notion.template_version`; a version that is unknown when the line is missing, never guessed; the database's two properties and its eleven skills; Brain Assistant's access to Brain Data, How it works and the skills database only
+**Amended by:** [0192](0192-one-way-to-do-a-task-processes-and-factories.md) (2026-12-30; 0.26.0): §2: the brain reads the processes in Skills. It still depends on no name
 
 ## Context
 
