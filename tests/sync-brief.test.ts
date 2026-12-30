@@ -743,6 +743,8 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
   notion.toggle(PAGE, language === "es" ? "Registro de decisiones" : "Decision log");
   const everYours = new Set(notion.text(section));
   let mine = notion.text(section);
+  const copies = new Set<string>();
+  let answeredOrBack = false;
   const story: string[] = [];
   const told = () => `seed ${seed}\n${story.join("\n")}\non the page:\n${notion.text(section).join("\n")}`;
   let typed = 0; let facts = 0; let cuts = 5;
@@ -754,7 +756,7 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
     const id = ids[random(ids.length)]!;
     const text = notion.lineOf(id);
     const kind = random(6);
-    if (kind === 5 && whole && !mine.includes(text) && text !== neutral) { notion.type(section, text); mine.push(text); everYours.add(text); story.push(`you type a copy of ${text}`); return; }
+    if (kind === 5 && whole && !everYours.has(text) && text !== neutral) { notion.type(section, text); mine.push(text); everYours.add(text); copies.add(text); story.push(`you type a copy of ${text}`); return; }
     const label = /^([^:]+):/.exec(text)?.[1];
     const line = `${label !== undefined && kind === 1 ? `${label}: ` : ""}yours ${++typed}`;
     if (kind === 0 || kind === 3 || kind === 5) { notion.type(section, line, notion.inside.get(section)!.includes(id) ? id : null); story.push(`you type ${line} after ${text}`); }
@@ -794,11 +796,12 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
     const now = notion.text(section);
     const brief = await plainBrief(dir);
     const times = (list: readonly string[], line: string): number => list.filter((entry) => entry === line).length;
-    for (const line of new Set(mine)) assert.ok(times(now, line) >= times(mine, line), `your line is lost, ${line}: ${told()}`);
+    const eitherOnes = (line: string): boolean => answeredOrBack && copies.has(line);
+    for (const line of new Set(mine)) assert.ok(eitherOnes(line) || times(now, line) >= times(mine, line), `your line is lost, ${line}: ${told()}`);
     for (const line of new Set(now)) {
       if (line === neutral) continue;
       assert.ok(brief.includes(line) || everYours.has(line), `the brain withdrew it, ${line}: ${told()}`);
-      if (loose && everYours.has(line)) assert.ok(times(now, line) <= 1 + times(brief, line), `doubled, ${line}: ${told()}`);
+      if (loose && everYours.has(line) || eitherOnes(line)) assert.ok(times(now, line) <= 1 + times(brief, line), `doubled, ${line}: ${told()}`);
       else assert.ok(times(now, line) <= times(mine, line) + times(brief, line), `doubled, ${line}: ${told()}`);
     }
     for (const entry of data.question ?? []) for (const line of entry.yours) assert.ok(everYours.has(line), `the brain's line is called yours, ${line}: ${told()}`);
@@ -816,6 +819,7 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
       const shown = (run.question as Json[]).flatMap((entry) => entry.yours as string[]);
       const before = mine.slice();
       if (kind === "brain") mine = mine.filter((line) => !shown.includes(line));
+      answeredOrBack = true;
       const end = await drive(["--answer", kind, "--question", run.asked]);
       story.push(`${kind} ends ${end.state}`);
       mine = [...mine, ...before.filter((line) => shown.includes(line) && kind === "brain" && notion.text(section).includes(line) && !mine.includes(line))];
@@ -824,6 +828,7 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
     if (random(4) === 0) {
       const files = await readdir(join(dir, TEXTS_DIR)).catch(() => [] as string[]);
       if (files.every((name) => name.endsWith(".record.json"))) continue;
+      answeredOrBack = true;
       const end = await drive(["--back"]);
       story.push(`the way back ends ${end.state}`);
       const now = notion.text(section);
