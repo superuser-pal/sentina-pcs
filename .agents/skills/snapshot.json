@@ -1,11 +1,11 @@
 {
   "format": 1,
   "name": "ultimate-brain-skills",
-  "version": "1.21.0-rc.1",
+  "version": "1.21.0-rc.2",
   "cli": ">=0.25.0-0 <0.26.0",
   "source": {
     "repository": "https://github.com/superuser-pal/sentina-pcs",
-    "commit": "561abf875a4e63961853757dfb5d41373e92cf17"
+    "commit": "774c41e08196491cd4c9191a043b5702b3f88628"
   },
   "upstream": {
     "repository": "https://github.com/mattpocock/skills",
