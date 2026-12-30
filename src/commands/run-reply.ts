@@ -16,6 +16,7 @@ const SAVED_NAME = /^\d{4,}\.[A-Za-z0-9_-]+\.json$/;
 const REPLY_NAME = /^[a-z_]+(?:\.[a-z0-9-]+)?\.[1-9]\d*\.json$/;
 
 const REPLACED_AS_TOO_LARGE = /^[^\n]*\bexceeds maximum allowed tokens\b/;
+const BLOCK_READ = "API-get-block-children";
 const SAVE_OR_STOP = "Save it as brain-sync step 3 says, or stop the pull and say so in the run's report.";
 const RUN_AGAIN = "Run the same brain command again: it names the smaller call to make";
 const ASK_FOR_LESS = "Send the same query again with the same start_cursor and a smaller page_size (15, then fewer), and with filter_properties when the tool takes it (none on a Ready query), then follow next_cursor. If one row alone is too large, stop the pull and say so in the run's report.";
@@ -100,11 +101,16 @@ async function copyToName(saved: string, name: string): Promise<string> {
   return target;
 }
 
-async function saveNew(folder: string, tool: string, text: string): Promise<string> {
+function namePart({ tool, input }: NotionToolCall): string {
+  const block = String(input.block_id ?? "").replaceAll("-", "").toLowerCase();
+  return tool === BLOCK_READ && /^[0-9a-f]{32}$/.test(block) ? `${tool}-${block}` : toolPart(tool);
+}
+
+async function saveNew(folder: string, part: string, text: string): Promise<string> {
   const extension = isJson(text) ? "json" : "txt";
   let number = (await readdir(folder)).length + 1;
   for (let tries = 0; tries < TRIES; tries++, number++) {
-    const path = join(folder, `${String(number).padStart(4, "0")}.${toolPart(tool)}.${extension}`);
+    const path = join(folder, `${String(number).padStart(4, "0")}.${part}.${extension}`);
     try {
       await writeFile(path, text, { encoding: "utf8", flag: "wx", mode: 0o600 });
       return path;
@@ -170,7 +176,7 @@ export const runReplyCommand: Command = {
       const noted = run !== undefined && await recordCall(folder, call, run, null);
       throw notSaved("it was too large for your agent", noted ? RUN_AGAIN : call.tool.includes("query") ? ASK_FOR_LESS : SAVE_OR_STOP);
     }
-    const path = await saveNew(folder, call.tool, text);
+    const path = await saveNew(folder, namePart(call), text);
     const asked = run !== undefined && await programAsked(folder, call, run);
     if (run !== undefined && await recordCall(folder, call, run, { path, bytes: Buffer.byteLength(text, "utf8") })) return { data: { path }, human: `${JSON.stringify({ hookSpecificOutput: weeklyReply(call.tool, text, path, asked) })}\n` };
     const notion = dirname(folder);
