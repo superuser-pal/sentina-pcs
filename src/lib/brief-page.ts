@@ -6,7 +6,7 @@ import { inLanguage, LANGUAGES, staysEnglish } from "../text/language.ts";
 import { spaceTexts } from "../text/space.ts";
 import { pageTexts } from "../text/weekly.ts";
 import { areaReadPath } from "./area-read.ts";
-import { blockOf, flatBlocks, isWithdrawn, linesOf, printOf, richOf, savedLine, textOf, type Block, type Line } from "./brief-lines.ts";
+import { blockOf, flatBlocks, isWithdrawn, linesOf, nameOf, printOf, richOf, savedLine, textOf, type Block, type Line, type Names, type SectionRecord } from "./brief-lines.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord, readJsonInput } from "./input.ts";
 import { ok, statusOf, type Reader } from "./notion-read.ts";
@@ -107,28 +107,21 @@ export async function readPage(children: Children, page: string, names: Readonly
   return { sections, toggles: toggles.length, missing };
 }
 
-export interface SavedText { v: 1; id: string; page_id: string; saved_at: string; sections: Record<string, SavedBlock[] | null>; written_by_the_brain: Record<string, string[]> }
+export interface SavedText { v: 1; id: string; page_id: string; saved_at: string; sections: Record<string, SavedBlock[] | null>; written_by_the_brain: Record<string, string[]>; names: Names }
 interface SavedBlock { block: Raw; children: SavedBlock[] }
 
 const saved = (blocks: readonly Block[]): SavedBlock[] => blocks.map((block) => ({ block: block.raw, children: saved(block.children) }));
 
 export interface Restored { lines: Line[]; leftOut: number }
-export interface PageNow { brief: readonly Line[]; page: readonly Block[]; yours: ReadonlySet<string> }
+export interface PageNow { brief: readonly Line[]; page: readonly Block[]; yours: ReadonlySet<string>; names: Names; savedNames: Names }
 
-const savedIds = (blocks: readonly SavedBlock[]): string[] => blocks.flatMap(({ block, children }) => [String(block.id), ...savedIds(children)]);
-
-export function toRestore(was: readonly SavedBlock[], brains: ReadonlySet<string>, { brief, page, yours }: PageNow): Restored {
+export function toRestore(was: readonly SavedBlock[], brains: ReadonlySet<string>, { brief, page, yours, names, savedNames }: PageNow): Restored {
   let leftOut = 0;
-  const there = new Map(flatBlocks(page).filter((block) => yours.has(block.id)).map((block) => [block.id, block.key]));
-  const ids = new Set(savedIds(was));
-  const elsewhere = [...there].filter(([id]) => !ids.has(id)).map(([, key]) => key);
+  const there = new Map(flatBlocks(page).filter((block) => yours.has(block.id)).map((block) => [nameOf(names, block.id), block.key]));
   const yoursNow = (line: Line, id: string): Line => {
-    const key = there.get(id);
-    if (key !== undefined) return { ...line, key, links: [], yours: "there" };
-    const at = elsewhere.indexOf(line.key);
-    if (at < 0) return { ...line, yours: "gone" };
-    elsewhere.splice(at, 1);
-    return { ...line, links: [], yours: "there" };
+    const name = nameOf(savedNames, id);
+    const key = there.get(name);
+    return key === undefined ? { ...line, name, yours: "gone" } : { ...line, name, key, links: [], yours: "there" };
   };
   const saysNow = [...brief];
   const linesFrom = (blocks: readonly SavedBlock[]): Line[] => blocks.filter(({ block }) => richOf(block) !== null).flatMap(({ block, children }) => {
@@ -173,7 +166,7 @@ export const forgetSaved = (root: string, path: string): Promise<void> => rm(joi
 
 export type Prints = Record<string, string[]>;
 export interface AnswerInHand { question: string; words: Prints }
-export interface PageRecord { at: string; lines: string; mine: Record<string, Array<[string, string]>>; sent: Prints; deleted: string[]; others: string[]; answer: AnswerInHand | null }
+export interface PageRecord { at: string; turn: number; lines: string; names: Names; sections: Record<string, SectionRecord>; answer: AnswerInHand | null }
 const recordName = (page: string): string => `${compact(page)}.record.json`;
 
 export async function readPageRecord(root: string, page: string): Promise<PageRecord | null> {
@@ -187,8 +180,6 @@ export async function readPageRecord(root: string, page: string): Promise<PageRe
 export async function writePageRecord(root: string, page: string, now: Date, next: Omit<PageRecord, "at">): Promise<void> {
   await writeWhole(root, recordName(page), { ...next, at: now.toISOString() });
 }
-
-export const together = (left: readonly string[] = [], right: readonly string[] = []): string[] => [...new Set([...left, ...right])];
 
 export async function onceInGit(root: string, note: Note): Promise<ReadonlySet<string>> {
   const paths = note.type === "area" ? [areaBriefPath(note), areaReadPath(note)] : [projectViewPath(note, "brief"), projectViewPath(note, "decision_log")];

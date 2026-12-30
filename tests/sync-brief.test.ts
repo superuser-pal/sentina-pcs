@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 
 import { runCli } from "../src/cli.ts";
-import { blockOf, knownFrom, linesOf, mineFrom, planSection, type Block, type Edit, type Known, type SectionPlan } from "../src/lib/brief-lines.ts";
+import { blockOf, knownFrom, linesOf, planSection, printOf, type Block, type Edit, type Known, type SectionPlan } from "../src/lib/brief-lines.ts";
 import { TEXTS_DIR } from "../src/lib/brief-page.ts";
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import type { SecureStore } from "../src/lib/secure-store.ts";
@@ -65,6 +65,7 @@ class Notion {
   }
 
   remove(id: string): void {
+    for (const child of this.inside.get(id)!.slice()) this.remove(child);
     for (const list of this.inside.values()) if (list.includes(id)) list.splice(list.indexOf(id), 1);
     this.blocks.delete(id);
   }
@@ -80,7 +81,7 @@ class Notion {
       else if (edit.do === "update") {
         const block = this.blocks.get(edit.block)!;
         assert.equal(block.type, edit.type, "Notion doesn't change a block's type");
-        block[edit.type].rich_text = edit.rich_text.map((part: Json) => ({ ...part, plain_text: part.text?.content ?? "", href: part.text?.link?.url ?? null }));
+        block[edit.type].rich_text = edit.rich_text.map((part: Json) => ({ ...part, annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations }, plain_text: part.text?.content ?? "", href: part.text?.link?.url ?? null }));
       } else {
         assert.ok(edit.children.length > 0 && edit.children.length <= 100, "Notion takes at most 100 children");
         let after = edit.after;
@@ -518,6 +519,78 @@ for (const path of ["program", "agent"] as const) {
     assert.match((await brief(["--back"])).state, /put_back/);
   });
 
+  test(`${path}: a line of yours that the brain says later comes back as yours, with no edit that changes nothing`, async (context) => {
+    const own = await world(context, path);
+    const { dir, notion, brief } = own;
+    const section = notion.toggle(PAGE, "Project brief");
+    notion.toggle(PAGE, "Decision log");
+    await brief();
+    const add = (line: string) => notion.add(section, { type: "bulleted_list_item", bulleted_list_item: { rich_text: [{ type: "text", text: { content: line } }] } });
+    add("Ana decides the colours");
+    await answer(own, "brain");
+    await change(dir, "## Documents\n- None", "## Documents\n- Ana decides the colours");
+    await brief();
+    assert.equal((await brief(["--back"])).state, "put_back");
+    assert.equal(notion.text(section).filter((line) => line === "Ana decides the colours").length, 1);
+    await change(dir, "- Ana decides the colours\n", "- None\n");
+    const { question } = await brief();
+    assert.deepEqual(question[0].yours, ["Ana decides the colours"]);
+    assert.ok(notion.text(section).includes("Ana decides the colours"), "it is yours: the brain can't withdraw it");
+  });
+
+  test(`${path}: in doubt a line is yours: a new line of the brain's dragged away before it was read is asked about, not deleted`, async (context) => {
+    const { dir, notion, brief } = await world(context, path);
+    const section = notion.toggle(PAGE, "Project brief");
+    notion.toggle(PAGE, "Decision log");
+    await brief([], 1);
+    const list = notion.inside.get(section)!;
+    const dragged = notion.ids(section).get("Carlos Ruiz — Developer")!;
+    list.splice(list.indexOf(dragged), 1); list.unshift(dragged);
+    const { question } = await brief();
+    assert.deepEqual(question, [{ section: "Project brief", yours: ["Carlos Ruiz — Developer"], removed: [], instead: [] }]);
+    await change(dir, /- .*Carlos Ruiz.*\n/.exec(await readFile(join(dir, BRIEF_FILE), "utf8"))![0], "");
+    await brief();
+    assert.ok(notion.blocks.has(dragged) && notion.text(section).filter((line) => line === "Carlos Ruiz — Developer").length === 1);
+  });
+
+  test(`${path}: a line of the brain's that you drag inside one of yours is still the brain's`, async (context) => {
+    const { dir, notion, brief } = await world(context, path);
+    const section = notion.toggle(PAGE, "Project brief", ["my heading"]);
+    notion.toggle(PAGE, "Decision log");
+    await brief();
+    const carlos = notion.ids(section).get("Carlos Ruiz — Developer")!;
+    const top = notion.inside.get(section)!;
+    top.splice(top.indexOf(carlos), 1);
+    notion.inside.get(top[0]!)!.push(carlos);
+    await change(dir, /- .*Carlos Ruiz.*\n/.exec(await readFile(join(dir, BRIEF_FILE), "utf8"))![0], "");
+    const { question } = await brief();
+    assert.deepEqual(question[0].yours, ["my heading"]);
+    assert.ok(!notion.text(section).includes("Carlos Ruiz — Developer"), "so it goes when the brain withdraws it");
+  });
+
+  test(`${path}: with the record lost in the middle of a cut write, nothing of yours goes, and the brain's new lines wait for your answer`, async (context) => {
+    for (const kind of ["yours", "brain"] as const) {
+      const own = await world(context, path);
+      const { dir, notion, brief } = own;
+      const section = notion.toggle(PAGE, "Project brief", ["mine"]);
+      notion.toggle(PAGE, "Decision log");
+      await answer(own, "yours");
+      await change(dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
+      await change(dir, "## Documents\n- None", "## Documents\n- None\n- Colour: blue");
+      await brief([], 2);
+      const record = (await readdir(join(dir, TEXTS_DIR))).find((name) => name.endsWith(".record.json"))!;
+      await rm(join(dir, TEXTS_DIR, record));
+      const { question } = await brief();
+      const seen = (line: string) => notion.text(section).filter((entry) => entry === line).length;
+      assert.deepEqual(question, [{ section: "Project brief", yours: ["Budget: 95000 EUR (project)", "Colour: blue"], removed: [], instead: ["Budget: 95000 EUR (project)", "Colour: blue"] }]);
+      assert.equal((await answer(own, kind)).state, "written");
+      await change(dir, "- Colour: blue\n", "");
+      await brief();
+      assert.equal(seen("Colour: blue"), kind === "yours" ? 1 : 0, "what you said is yours stays when the brain withdraws it");
+      assert.equal(seen("mine"), 1);
+    }
+  });
+
   test(`${path}: in a Spanish space a question, both answers and the way back work on the space's own names`, async (context) => {
     const own = await world(context, path);
     const { dir, notion, brief } = own;
@@ -652,19 +725,17 @@ test("a reply that is old, or isn't one of Notion's, writes nothing, and a note 
 const asBlocks = (notion: Notion, id: string): Block[] => notion.children(id).map((raw) => blockOf(raw, asBlocks(notion, raw.id)));
 
 class Written {
-  record: Pick<Known, "mine" | "sent" | "deleted" | "others"> = { mine: new Map(), sent: new Set(), deleted: new Set(), others: new Set() };
+  known: Pick<Known, "record" | "names" | "turn"> = { record: null, names: {}, turn: 0 };
   lines = "";
   readonly notion: Notion;
   readonly section: string;
   constructor(notion: Notion, section: string) { this.notion = notion; this.section = section; }
 
   round(text: string): SectionPlan {
-    const { mine, sent, deleted } = this.record;
-    const plan = planSection(this.section, asBlocks(this.notion, this.section), linesOf(text), knownFrom(this.lines, this.record));
+    const plan = planSection(this.section, asBlocks(this.notion, this.section), linesOf(text), knownFrom(this.lines, this.known));
     this.notion.apply(plan.edits);
-    const done = plan.edits.length === 0;
-    if (done) this.lines = plan.lines;
-    this.record = { mine: new Map([...(done ? [] : mine), ...plan.mine, ...plan.absent]), sent: new Set(done ? [] : [...sent, ...plan.sent]), deleted: new Set(done ? [] : [...deleted, ...plan.deleted]), others: new Set(plan.others) };
+    if (plan.edits.length === 0) this.lines = plan.lines;
+    this.known = { record: plan.record, names: plan.names, turn: this.known.turn + 1 };
     return plan;
   }
 
@@ -720,16 +791,18 @@ test("new lines go above the first one, and headings you wrote with the brain's 
     own.settle(brief.join("\n"));
     assert.deepEqual(other.inside.get(toggle)!.filter((id) => ids.includes(id)), ids, "each block of yours is still there");
     assert.deepEqual(other.text(toggle), [...typed, "Status", "Active", "Goal", "Grow", "People", "Ana"]);
-    if (elsewhere) own.record = { ...own.record, mine: new Map(mineFrom(own.lines)), others: new Set() };
+    if (elsewhere) own.known = { record: null, names: {}, turn: 0 };
     own.settle(brief[0]!);
     assert.deepEqual(other.inside.get(toggle)!.slice(0, 4), ids, elsewhere ? "on a computer with no record of the page, the order of the lines tells" : "of two lines that read the same, only the brain's is taken out");
     assert.deepEqual(other.text(toggle), [...typed, "Status", "Active"]);
   }
 });
 
-const SEEDS = Number(process.env.SYNC_BRIEF_SEEDS ?? 8);
+const SEEDS = Number(process.env.SYNC_BRIEF_SEEDS ?? 10);
 
-async function randomRun(context: TestContext, path: Path, language: "en" | "es", seed: number): Promise<void> {
+type Snapshot = Array<{ name: string; text: string }>;
+
+async function randomRun(context: TestContext, path: Path, language: "en" | "es", seed: number, faults: string[]): Promise<void> {
   let state = seed * 7919 + (path === "agent" ? 1 : 0) + (language === "es" ? 2 : 0);
   const random = (below: number): number => { state = (state * 1103515245 + 12345) % 2147483648; return Math.floor(state / 65536) % below; };
   const { dir, notion, step } = await world(context, path);
@@ -740,107 +813,170 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
   }
   const neutral = language === "es" ? "El cerebro quitó la línea que tenía aquí." : "The brain took its line out here.";
   const section = notion.toggle(PAGE, language === "es" ? "Resumen del proyecto" : "Project brief", random(2) === 0 ? ["hand one", "hand two"] : []);
-  notion.toggle(PAGE, language === "es" ? "Registro de decisiones" : "Decision log");
-  const everYours = new Set(notion.text(section));
-  let mine = notion.text(section);
-  const copies = new Set<string>();
-  let answeredOrBack = false;
+  const log = notion.toggle(PAGE, language === "es" ? "Registro de decisiones" : "Decision log");
+  const inside = (id: string): string[] => notion.inside.get(id)!.flatMap((child) => [child, ...inside(child)]);
+  const mine = new Map<string, string>(inside(section).map((id) => [id, id]));
+  const typed = notion.text(section);
   const story: string[] = [];
-  const told = () => `seed ${seed}\n${story.join("\n")}\non the page:\n${notion.text(section).join("\n")}`;
-  let typed = 0; let facts = 0; let cuts = 5;
+  const shown = (id: string): string => `${mine.has(id) ? "you  " : "brain"} ${id.slice(-3)} ${notion.lineOf(id)}`;
+  const fault = (what: string): void => { faults.push(`${path} ${language} seed ${seed}: ${what}\n  ${story.join("\n  ")}\n  on the page:\n  ${inside(section).map(shown).join("\n  ")}`); throw new Error("fault"); };
+  const texts = (ids: readonly string[]): string[] => ids.map((id) => notion.lineOf(id));
+  const times = (list: readonly string[], line: string): number => list.filter((entry) => entry === line).length;
+  const saved = new Map<string, Snapshot>();
+  const keptOut = new Set<string>();
+  let read = new Set<string>();
+  let count = 0; let cuts = 5; let names = 0;
 
-  const user = (whole: boolean): void => {
-    const all = (id: string): string[] => notion.inside.get(id)!.flatMap((child) => [child, ...all(child)]);
-    const ids = all(section);
+  const user = (): void => {
+    const ids = inside(section);
     if (ids.length === 0) return;
     const id = ids[random(ids.length)]!;
     const text = notion.lineOf(id);
-    const kind = random(6);
-    if (kind === 5 && whole && !everYours.has(text) && text !== neutral) { notion.type(section, text); mine.push(text); everYours.add(text); copies.add(text); story.push(`you type a copy of ${text}`); return; }
+    const kind = random(8);
+    const copied = kind === 5 && text !== neutral ? text : kind === 6 && typed.length > 0 ? typed[random(typed.length)]! : null;
     const label = /^([^:]+):/.exec(text)?.[1];
-    const line = `${label !== undefined && kind === 1 ? `${label}: ` : ""}yours ${++typed}`;
-    if (kind === 0 || kind === 3 || kind === 5) { notion.type(section, line, notion.inside.get(section)!.includes(id) ? id : null); story.push(`you type ${line} after ${text}`); }
-    else if (kind === 1) { if (mine.includes(text)) mine.splice(mine.indexOf(text), 1); notion.retype(id, line); story.push(`you retype ${text} as ${line}`); }
-    else if (kind === 2) { notion.type(id, line); story.push(`you type ${line} inside ${text}`); }
-    else { for (const gone of [text, ...notion.text(id)]) if (mine.includes(gone)) mine.splice(mine.indexOf(gone), 1); for (const child of [...all(id), id]) notion.remove(child); story.push(`you delete ${text}`); return; }
-    mine.push(line); everYours.add(line);
+    const line = copied ?? `${label !== undefined && kind === 1 ? `${label}: ` : ""}yours ${++count}`;
+    if (kind === 1) { if (!mine.has(id)) mine.set(id, `typed ${++names}`); notion.retype(id, line); story.push(`you retype ${id.slice(-3)} ${text} as ${line}`); }
+    else if (kind === 4) { for (const gone of [...inside(id), id]) mine.delete(gone); notion.remove(id); story.push(`you delete ${id.slice(-3)} ${text}`); return; }
+    else if (kind === 7) { const list = notion.inside.get(section)!; if (!list.includes(id) || !mine.has(id) && !read.has(id)) return; list.splice(list.indexOf(id), 1); const into = random(3) === 0 && list.length > 0 ? list[random(list.length)]! : section; const there = notion.inside.get(into)!; there.splice(random(there.length + 1), 0, id); notion.blocks.get(id)!.parent = { type: "block_id", block_id: into }; story.push(`you drag ${id.slice(-3)} ${text} into ${into.slice(-3)}`); return; }
+    else {
+      const top = notion.inside.get(section)!.includes(id);
+      const made = notion.add(kind === 2 ? id : section, { type: random(2) === 0 ? "paragraph" : "bulleted_list_item", paragraph: { rich_text: [{ type: "text", text: { content: line } }] }, bulleted_list_item: { rich_text: [{ type: "text", text: { content: line } }] } }, kind === 2 || !top ? null : id);
+      mine.set(made, made);
+      story.push(`you type ${made.slice(-3)} ${line} ${kind === 2 ? "inside" : "after"} ${id.slice(-3)} ${text}`);
+    }
+    typed.push(line);
   };
   const brain = async (): Promise<void> => {
     const text = await readFile(join(dir, BRIEF_FILE), "utf8");
     const items = text.match(/^- .*$/gm)!.filter((line) => line !== "- None");
     const item = items[random(items.length)]!;
     const other = items[random(items.length)]!;
-    const kind = random(4);
-    const next = kind === 0 && items.length > 3 ? "" : kind === 1 ? `${item}\n- fact ${++facts}\n` : item.includes(": ") ? `${item.split(": ")[0]}: value ${++facts}\n` : `- fact ${++facts}\n`;
+    const kind = random(6);
+    const yours = typed.length > 0 ? typed[random(typed.length)]! : `fact ${++count}`;
+    const next = kind === 0 && items.length > 3 ? "" : kind === 1 ? `${item}\n- fact ${++count}\n` : kind === 4 ? `${item}\n- ${yours}\n` : kind === 5 ? `- ${yours}\n` : item.includes(": ") ? `${item.split(": ")[0]}: value ${++count}\n` : `- fact ${++count}\n`;
     if (kind === 3 && item !== other) await writeFile(join(dir, BRIEF_FILE), text.replace(`${item}\n`, "@@\n").replace(`${other}\n`, `${item}\n`).replace("@@\n", `${other}\n`));
-    else await writeFile(join(dir, BRIEF_FILE), text.replace(`${item}\n`, next));
+    else await writeFile(join(dir, BRIEF_FILE), text.replace(`${item}\n`, () => next));
     story.push(kind === 3 ? `the brain swaps ${item} and ${other}` : `the brain changes ${item} to ${next.trim() || "nothing"}`);
   };
-  const drive = async (given: string[]): Promise<Json> => {
+  const files = async (): Promise<string[]> => (await readdir(join(dir, TEXTS_DIR)).catch(() => [] as string[])).filter((name) => /\.\d+\.json$/.test(name)).sort((a, b) => Number(a.split(".")[1]) - Number(b.split(".")[1]));
+
+  const learn = async (returning: Snapshot): Promise<void> => {
+    const { sections } = JSON.parse(await readFile(join(dir, TEXTS_DIR, `${PAGE.replaceAll("-", "")}.record.json`), "utf8"));
+    const gone = returning.filter(({ name }) => ![...mine.values()].includes(name));
+    for (const id of (sections["Project brief"]?.others ?? []) as string[]) {
+      if (mine.has(id) || !notion.blocks.has(id)) continue;
+      const at = gone.findIndex(({ text }) => text === notion.lineOf(id));
+      if (at < 0) fault(`a line of the brain's counts as yours, ${shown(id)}`);
+      mine.set(id, gone.splice(at, 1)[0]!.name);
+    }
+  };
+  const drive = async (given: string[], mayTake: ReadonlyMap<string, string>): Promise<Json> => {
     let args = given;
+    let returning: Snapshot = [];
     for (let round = 0; round < 25; round++) {
+      const page = inside(section).map((id) => ({ name: mine.get(id)!, text: notion.lineOf(id) })).filter(({ name }) => name !== undefined);
+      const before = new Set(inside(section));
+      const last = (await files()).at(-1);
       const data = await step(args);
+      read = before;
+      const there = await files();
+      for (const name of saved.keys()) if (!there.includes(name) && data.state !== "put_back") saved.delete(name);
+      for (const name of there) if (!saved.has(name)) saved.set(name, page);
+      if (given[0] === "--back" && last !== undefined && saved.has(last)) returning = saved.get(last)!;
+      if (given[0] === "--back") await learn(returning);
       if (data.state !== "write") return data;
+      story.push(`${args.join(" ") || "a run"} gives ${data.edits.map((edit: Json) => `${edit.do} ${edit.block.slice(-3)}${edit.do === "delete" ? "" : ` "${(edit.rich_text === undefined ? edit.children : [edit]).map((line: Json) => (line.rich_text ?? line[line.type].rich_text).map((part: Json) => part.text.content).join("")).join(" | ")}"`}`).join("; ")}`);
+      for (const edit of data.edits as Edit[]) {
+        if (edit.do === "update" && JSON.stringify(edit.rich_text.map((part: Json) => [part.text.content, part.text.link?.url])) === JSON.stringify(notion.blocks.get(edit.block)![edit.type].rich_text.map((part: Json) => [part.text.content, part.text.link?.url])) && notion.lineOf(edit.block) !== "") fault(`an edit that changes nothing, ${shown(edit.block)}`);
+        if (edit.do !== "append" && mine.has(edit.block) && mayTake.get(edit.block) !== notion.lineOf(edit.block)) fault(`${edit.do} of a line of yours, ${shown(edit.block)}`);
+      }
       const cut = cuts > 0 && random(2) === 0 ? random(data.edits.length + 1) : data.edits.length;
-      notion.apply(data.edits.slice(0, cut));
+      const applied = (data.edits as Edit[]).slice(0, cut);
+      notion.apply(applied);
+      for (const edit of applied) if (edit.do !== "append") mine.delete(edit.block);
+      for (const id of mine.keys()) if (!notion.blocks.has(id)) mine.delete(id);
       if (cut === data.edits.length) continue;
       cuts--;
-      story.push(`${args.join(" ") || "a run"} is cut after ${cut} of ${data.edits.length}`);
-      if (random(4) === 0) user(false);
+      story.push(`cut after ${cut} of ${data.edits.length}`);
+      if (random(3) === 0) user();
       if (random(3) === 0) await brain();
       if (random(2) === 0) args = [];
     }
-    assert.fail(`it never settles: ${told()}`);
+    return fault("it never settles") as never;
   };
-  const check = async (data: Json, loose = false): Promise<void> => {
-    const now = notion.text(section);
+  const check = async (data: Json): Promise<void> => {
+    const ids = inside(section);
     const brief = await plainBrief(dir);
-    const times = (list: readonly string[], line: string): number => list.filter((entry) => entry === line).length;
-    const eitherOnes = (line: string): boolean => answeredOrBack && copies.has(line);
-    for (const line of new Set(mine)) assert.ok(eitherOnes(line) || times(now, line) >= times(mine, line), `your line is lost, ${line}: ${told()}`);
-    for (const line of new Set(now)) {
-      if (line === neutral) continue;
-      assert.ok(brief.includes(line) || everYours.has(line), `the brain withdrew it, ${line}: ${told()}`);
-      if (loose && everYours.has(line) || eitherOnes(line)) assert.ok(times(now, line) <= 1 + times(brief, line), `doubled, ${line}: ${told()}`);
-      else assert.ok(times(now, line) <= times(mine, line) + times(brief, line), `doubled, ${line}: ${told()}`);
-    }
-    for (const entry of data.question ?? []) for (const line of entry.yours) assert.ok(everYours.has(line), `the brain's line is called yours, ${line}: ${told()}`);
+    const own = texts(ids.filter((id) => !mine.has(id)));
+    const asks = (data.question ?? []).filter((entry: Json) => !entry.section.includes("Decision") && !entry.section.includes("Registro"));
+    for (const line of new Set(own)) if (line !== neutral && times(own, line) > times(brief, line)) fault(`${brief.includes(line) ? "a line of the brain's is doubled" : "a line the brain withdrew is left"}, ${line}`);
+    const recorded = await published(dir);
+    const yours = texts(ids.filter((id) => mine.has(id))).filter((line) => !acceptedIn(recorded, line));
+    for (const line of asks.flatMap((entry: Json) => entry.yours) as string[]) if (!yours.includes(line)) fault(`a line of the brain's is called yours, ${line}`);
+    if (data.state === "asks") for (const line of new Set(yours)) if (times(asks.flatMap((entry: Json) => entry.yours), line) !== times(yours, line)) fault(`a line of yours isn't told from the brain's, ${line}`);
+    const held = new Set([...keptOut, ...asks.flatMap((entry: Json) => [...entry.removed, ...entry.instead])]);
+    if (data.state !== "put_back") for (const line of new Set(brief)) if (!held.has(line) && times(own, line) < times(brief, line)) fault(`a line of the brain's is missing, ${line}`);
+    if (notion.text(log).length > 0 && data.state !== "put_back" && notion.text(log).length !== new Set(inside(log)).size) fault("the log");
+  };
+  const quiet = async (): Promise<void> => {
+    const again = await step();
+    if (again.state === "write") fault(`with nothing new it writes again: ${JSON.stringify(again.edits).slice(0, 300)}`);
   };
 
-  for (let turn = 0; turn < 12; turn++) {
-    const what = random(6);
-    if (what < 2) { user(cuts === 5 || random(2) === 0 && turn === 0); continue; }
-    if (what === 2) { await brain(); continue; }
-    const run = await drive([]);
-    story.push(`a run ends ${run.state}`);
-    await check(run);
-    if (run.state === "asks" && random(3) > 0) {
-      const kind = random(2) === 0 ? "yours" : "brain";
-      const shown = (run.question as Json[]).flatMap((entry) => entry.yours as string[]);
-      const before = mine.slice();
-      if (kind === "brain") mine = mine.filter((line) => !shown.includes(line));
-      answeredOrBack = true;
-      const end = await drive(["--answer", kind, "--question", run.asked]);
-      story.push(`${kind} ends ${end.state}`);
-      mine = [...mine, ...before.filter((line) => shown.includes(line) && kind === "brain" && notion.text(section).includes(line) && !mine.includes(line))];
-      await check(end, true);
+  try {
+    for (let turn = 0; turn < 12; turn++) {
+      const what = random(6);
+      if (what < 2) { user(); continue; }
+      if (what === 2) { await brain(); continue; }
+      const run = await drive([], new Map());
+      story.push(`a run ends ${run.state}`);
+      await check(run); await quiet();
+      if (run.state === "asks" && random(3) > 0) {
+        const kind = random(2) === 0 ? "yours" : "brain";
+        const asked = new Set((run.question as Json[]).flatMap((entry) => entry.yours as string[]));
+        if (kind === "yours") for (const entry of run.question) for (const line of [...entry.removed, ...entry.instead]) keptOut.add(line);
+        if (random(2) === 0) await brain();
+        const recorded = await published(dir);
+        const shownThen = new Map(kind === "yours" ? [] : inside(section).filter((id) => mine.has(id) && asked.has(notion.lineOf(id)) && !acceptedIn(recorded, notion.lineOf(id))).map((id) => [id, notion.lineOf(id)]));
+        const end = await drive(["--answer", kind, "--question", run.asked], shownThen);
+        story.push(`${kind} ends ${end.state}`);
+        const waits = new Set((end.question ?? []).flatMap((entry: Json) => entry.yours));
+        for (const [id, line] of shownThen) if (mine.has(id) && notion.lineOf(id) === line && !waits.has(line) && (await plainBrief(dir)).includes(line)) mine.delete(id);
+        for (const [id, line] of shownThen) if (mine.has(id) && notion.lineOf(id) === line && !waits.has(line)) fault(`"brain" was answered and the line stays, ${shown(id)}`);
+        await check(end); await quiet();
+      }
+      if (random(4) === 0) {
+        if (random(2) === 0) await brain();
+        const last = (await files()).at(-1);
+        if (last === undefined) continue;
+        const due = saved.get(last)!;
+        const now = new Set(mine.values());
+        const end = await drive(["--back"], new Map());
+        story.push(`the way back ends ${end.state}`);
+        if (end.state === "put_back") {
+          for (const { name, text } of due) if (!now.has(name) && ![...mine.values()].includes(name)) fault(`a line of yours isn't back, ${text}`);
+          saved.delete(last);
+          keptOut.clear();
+        }
+        await check(end);
+      }
     }
-    if (random(4) === 0) {
-      const files = await readdir(join(dir, TEXTS_DIR)).catch(() => [] as string[]);
-      if (files.every((name) => name.endsWith(".record.json"))) continue;
-      answeredOrBack = true;
-      const end = await drive(["--back"]);
-      story.push(`the way back ends ${end.state}`);
-      const now = notion.text(section);
-      await check(end, true);
-      const brief = await plainBrief(dir);
-      mine = now.filter((line) => everYours.has(line) && !brief.includes(line)).concat(mine.filter((line) => brief.includes(line) && now.includes(line)));
+    for (let round = 0; (await files()).length > 0; round++) {
+      cuts = 0;
+      if (round > 9 || (await drive(["--back"], new Map())).state !== "put_back") fault("a text saved can't be reached");
     }
+  } catch (error) {
+    if ((error as Error).message !== "fault") throw new Error(`${path} ${language} seed ${seed}\n${story.join("\n")}`, { cause: error });
   }
 }
 
+const acceptedIn = (recorded: Json, line: string): boolean => Object.values((recorded["@lines"] ?? {}) as Record<string, string>).some((words) => words.split(" ").includes(`+${printOf(line)}`));
+
 for (const path of ["program", "agent"] as const) for (const language of ["en", "es"] as const) {
-  test(`${path}, ${language}: random edits, cuts, answers, ways back and withdrawals lose or double no line of yours, keep nothing withdrawn and call no line of the brain's yours`, async (context) => {
-    for (let seed = 1; seed <= SEEDS; seed++) await randomRun(context, path, language, seed);
+  test(`${path}, ${language}: random edits, cuts, answers, ways back and withdrawals, with words both of you say: each line stays whose it is, by its block`, async (context) => {
+    const faults: string[] = [];
+    for (let seed = 1; seed <= SEEDS; seed++) await randomRun(context, path, language, seed, faults);
+    assert.equal(faults.length, 0, `${faults.length} of ${SEEDS} runs\n${faults.join("\n\n")}`);
   });
 }

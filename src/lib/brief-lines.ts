@@ -5,7 +5,7 @@ import { pageTexts } from "../text/weekly.ts";
 import { isRecord } from "./input.ts";
 
 export type RichText = Record<string, unknown>;
-export interface Line { type: string; key: string; rich: RichText[]; links: string[]; more: Record<string, unknown>; children: Line[]; yours?: "there" | "gone"; was?: string }
+export interface Line { type: string; key: string; rich: RichText[]; links: string[]; more: Record<string, unknown>; children: Line[]; yours?: "there" | "gone"; name?: string }
 export interface Block { id: string; type: string; hasText: boolean; key: string; parts: string[]; links: string[]; raw: Record<string, unknown>; children: Block[] }
 
 export type Edit =
@@ -13,11 +13,17 @@ export type Edit =
   | { do: "update"; block: string; type: string; rich_text: RichText[]; holds_blocks: boolean }
   | { do: "delete"; block: string };
 
+export interface Given { print: string; name?: string; instead?: string; children: Given[] }
+export interface Handed { into: Record<string, Given>; deleted: string[]; order: Record<string, Array<string | Given>> }
+export interface SectionRecord { mine: Array<[string, string]>; others: string[]; handed: Handed }
+export type Names = Readonly<Record<string, string>>;
+
 export interface Known {
-  mine: ReadonlyMap<string, string>;
-  sent: ReadonlySet<string>;
-  deleted: ReadonlySet<string>;
-  others: ReadonlySet<string>;
+  record: SectionRecord | null;
+  names: Names;
+  turn: number;
+  lines: string;
+  once: ReadonlySet<string>;
   yours: ReadonlySet<string>;
   out: ReadonlySet<string>;
   taken: ReadonlySet<string>;
@@ -27,19 +33,20 @@ export interface Known {
 export interface SectionPlan {
   edits: Edit[];
   more: boolean;
-  sent: string[];
-  deleted: string[];
   yours: string[];
+  yourWords: string[];
   removed: string[];
   instead: string[];
   lines: string;
   mine: Array<[string, string]>;
-  absent: Array<[string, string]>;
   others: string[];
+  names: Names;
+  record: SectionRecord;
 }
 
 const TEXT_LIMIT = 2000;
 const AT_ONCE = 100;
+const KNOWN_WEIGHS = 10_000;
 const PAGE_ID = /([0-9a-f]{32})(?:[?#].*)?$/i;
 const LIST_ITEM = /^(\s*)(?:[-*+]\s+(\[[ xX]\]\s+)?|(\d+)[.)]\s+)(.*)$/;
 const INLINE = /\\([!-/:-@[-`{-~])|\[((?:\\.|[^\]\\])+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|`([^`]+)`|(?<![\p{L}\p{N}*])\*(?![\s*])([^*]+?)(?<!\s)\*(?![\p{L}\p{N}*])/gu;
@@ -151,7 +158,7 @@ export function savedLine(raw: Record<string, unknown>, children: Line[]): Line 
     const type = String(part.type ?? "text");
     return { type, [type]: part[type], ...(part.annotations === undefined ? {} : { annotations: part.annotations }) };
   });
-  return { type: block.type, key: block.key, rich, links: block.links, more, children, was: block.id };
+  return { type: block.type, key: block.key, rich, links: block.links, more, children };
 }
 
 function asBlock(entry: Line, nested = true): Record<string, unknown> {
@@ -159,15 +166,15 @@ function asBlock(entry: Line, nested = true): Record<string, unknown> {
   return { object: "block", type: entry.type, [entry.type]: { rich_text: entry.rich, ...entry.more, ...(children.length === 0 ? {} : { children }) } };
 }
 
-export function matched(left: readonly string[], right: readonly string[]): Array<[number, number]> {
+export function matched(left: readonly string[], right: readonly string[], weigh: (entry: string) => number = () => 1): Array<[number, number]> {
   const width = right.length + 1;
   const best = new Uint32Array((left.length + 1) * width);
   for (let i = left.length - 1; i >= 0; i--) for (let j = right.length - 1; j >= 0; j--) {
-    best[i * width + j] = left[i] === right[j] ? best[(i + 1) * width + j + 1]! + 1 : Math.max(best[(i + 1) * width + j]!, best[i * width + j + 1]!);
+    best[i * width + j] = Math.max(left[i] === right[j] ? best[(i + 1) * width + j + 1]! + weigh(left[i]!) : 0, best[(i + 1) * width + j]!, best[i * width + j + 1]!);
   }
   const pairs: Array<[number, number]> = [];
   for (let i = 0, j = 0; i < left.length && j < right.length;) {
-    if (left[i] === right[j]) pairs.push([i++, j++]);
+    if (left[i] === right[j] && best[i * width + j]! === best[(i + 1) * width + j + 1]! + weigh(left[i]!)) pairs.push([i++, j++]);
     else if (best[(i + 1) * width + j]! >= best[i * width + j + 1]!) i++;
     else j++;
   }
@@ -185,38 +192,98 @@ export const isWithdrawn = (key: string): boolean => LANGUAGES.some((language) =
 const notThere = (entry: Line): Line[] => entry.yours === "there" ? entry.children.flatMap(notThere) : [entry];
 const toAppend = (entry: Line): Line => ({ ...entry, children: entry.children.flatMap(notThere).map(toAppend) });
 
-interface Owned { mine: Array<[string, string]>; ids: ReadonlySet<string>; absent: Array<[string, string]> }
+interface Owned { ids: ReadonlySet<string>; absent: Array<[string, string]>; names: Names }
 
-function ownedIn(blocks: readonly Block[], { mine, sent, deleted, others }: Known): Owned {
-  const ids = new Set(blocks.filter((block) => mine.get(block.id) === printOf(block.key) || (!others.has(block.id) && (sent.has(printOf(block.key)) || block.parts.every((part) => sent.has(printOf(part)))))).map((block) => block.id));
-  const absent = [...mine].filter(([id]) => !ids.has(id) && !deleted.has(id));
-  const unseen = blocks.filter((block) => !ids.has(block.id) && !others.has(block.id));
-  for (const [at, own] of matched(absent.map(([, print]) => print), unseen.map((block) => printOf(block.key))).reverse()) { absent.splice(at, 1); ids.add(unseen[own]!.id); }
-  for (const block of unseen.filter((entry) => !ids.has(entry.id))) {
-    const at = absent.findIndex(([, print]) => print === printOf(block.key));
+export const nothingHanded = (): Handed => ({ into: {}, deleted: [], order: {} });
+export const nameOf = (names: Names, id: string): string => names[id] ?? id;
+
+function ownedByWords(blocks: readonly Block[], { lines, once, names }: Known): Owned {
+  const words = lines.split(" ").filter((word) => /^\+?[0-9a-f]/.test(word));
+  const ids = new Set(blocks.filter((block) => once.has(printOf(block.key)) || block.parts.every((part) => once.has(printOf(part)))).map((block) => block.id));
+  const absent = words.map((word, at): [string, string] => [`${at}`, word]);
+  const unseen = blocks.filter((block) => !ids.has(block.id));
+  const settled = new Set<string>();
+  for (const [at, own] of matched(words.map((word) => word.replace("+", "")), unseen.map((block) => printOf(block.key))).reverse()) {
+    const [[, word]] = absent.splice(at, 1) as [[string, string]];
+    settled.add(unseen[own]!.id);
+    if (!word.startsWith("+")) ids.add(unseen[own]!.id);
+  }
+  for (const block of unseen.filter(({ id }) => !settled.has(id))) {
+    const at = absent.findIndex(([, word]) => word === printOf(block.key));
     if (at >= 0) { absent.splice(at, 1); ids.add(block.id); }
   }
-  return { ids, absent, mine: blocks.filter((block) => ids.has(block.id)).map((block) => [block.id, printOf(block.key)]) };
+  return { ids, absent: absent.filter(([, word]) => !word.startsWith("+")), names };
+}
+
+function ownedByBlock(section: string, page: readonly Block[], { mine, others, handed }: SectionRecord, { names: before, turn }: Known): Owned {
+  const was = new Map(mine);
+  const yours = new Set(others);
+  const ids = new Set<string>(); const names: Record<string, string> = { ...before }; const settled = new Set(handed.deleted);
+  const all = new Map(flatBlocks(page).map((block) => [block.id, printOf(block.key)]));
+
+  const arrives = (id: string, given: Given): void => {
+    if (given.name !== undefined) { names[id] = given.name; settled.add(id); }
+    else { ids.add(id); if (yours.has(id)) names[id] = `${id}#${turn}`; }
+    if (given.instead !== undefined) settled.add(given.instead);
+  };
+  const inOrder = (given: readonly Given[], blocks: readonly Block[]): void => {
+    for (const [at, own] of matched(given.map((entry) => entry.print), blocks.map((block) => printOf(block.key)))) {
+      arrives(blocks[own]!.id, given[at]!);
+      inOrder(given[at]!.children, blocks[own]!.children);
+    }
+  };
+  const newIn = (parent: string, held: readonly Block[]): void => {
+    const order = (handed.order[parent] ?? []).filter((entry) => typeof entry === "string" || entry.instead === undefined || all.get(entry.instead) !== entry.print);
+    const known = new Set([...was.keys(), ...yours, ...order.filter((entry) => typeof entry === "string")]);
+    const expected = order.map((entry) => typeof entry === "string" ? `#${entry}` : entry.print);
+    const there = held.map((block) => known.has(block.id) ? `#${block.id}` : block.hasText ? printOf(block.key) : "");
+    for (const [at, own] of matched(expected, there, (entry) => entry.startsWith("#") ? KNOWN_WEIGHS : 1)) {
+      const given = order[at]!;
+      if (typeof given === "string") continue;
+      arrives(held[own]!.id, given);
+      inOrder(given.children, held[own]!.children);
+    }
+    for (const block of held) if (block.children.length > 0) newIn(block.id, block.children);
+  };
+
+  for (const [id, print] of all) {
+    const given = handed.into[id];
+    if (was.get(id) === print) ids.add(id);
+    else if (given?.print === print) arrives(id, given);
+  }
+  newIn(section, page);
+  return { ids, names, absent: mine.filter(([id]) => !ids.has(id) && !settled.has(id)) };
 }
 
 export function planSection(section: string, page: readonly Block[], target: readonly Line[], known: Known): SectionPlan {
   const appends: Edit[] = []; const updates: Edit[] = []; const deletes: Edit[] = [];
-  const sent: string[] = []; const deleted: string[] = []; const yours: string[] = []; const removed: string[] = []; const instead: string[] = [];
+  const handed = nothingHanded(); const yours: Block[] = []; const removed: string[] = []; const instead: string[] = [];
   const settledOut: string[] = [];
   let more = false;
 
   const blocks = flatBlocks(page).filter((block) => block.hasText && block.key !== "");
-  const owned = ownedIn(blocks, known);
+  const owned = known.record === null ? ownedByWords(blocks, known) : ownedByBlock(section, page, known.record, known);
+  const names: Record<string, string> = { ...owned.names };
+  const becameYours = new Set<string>(); const becameMine = new Set<string>();
   const gone = counted(known.restoring ? [] : owned.absent.map(([, print]) => print));
   const wanted = new Set(flatLines(target).map((entry) => printOf(entry.key)));
   const missing = [...gone].flatMap(([print, count]) => wanted.has(print) ? [] : Array<string>(count).fill(print));
 
-  const isYours = (block: Block): boolean => block.key !== "" && !owned.ids.has(block.id) && !known.taken.has(`+${printOf(block.key)}`);
+  const isYours = (block: Block): boolean => block.key !== "" && !owned.ids.has(block.id) && !known.taken.has(`+${printOf(block.key)}@${block.id}`);
   const unsettled = (block: Block): boolean => !known.yours.has(printOf(block.key));
   const holdsYours = (block: Block): boolean => !block.hasText || isYours(block) || block.children.some(holdsYours);
-  const blockKey = (block: Block): string => `${isYours(block) ? "+" : " "}${block.key}`;
-  const lineKey = (entry: Line): string => `${entry.yours !== undefined ? "+" : " "}${entry.key}`;
-  const send = (lines: readonly Line[]): void => { sent.push(...lines.filter((entry) => entry.yours === undefined).map((entry) => printOf(entry.key))); };
+  const blockKey = (block: Block): string => isYours(block) ? `+${nameOf(names, block.id)}` : ` ${block.key}`;
+  const lineKey = (entry: Line): string => entry.yours === undefined ? ` ${entry.key}` : `+${entry.name}`;
+  const given = (entry: Line, nested = true): Given => ({ print: printOf(entry.key), ...(entry.yours === undefined ? {} : { name: entry.name! }), children: nested ? entry.children.slice(0, AT_ONCE).map((child) => given(child, false)) : [] });
+  const update = (block: Block, entry: Line, holdsBlocks = block.children.length > 0): void => {
+    updates.push({ do: "update", block: block.id, type: block.type, rich_text: entry.rich, holds_blocks: holdsBlocks });
+    handed.into[block.id] = { ...given(entry), children: [] };
+  };
+  const remove = (block: Block): void => {
+    deletes.push({ do: "delete", block: block.id });
+    handed.deleted.push(...flatBlocks([block]).map((entry) => entry.id));
+  };
+  const changesNothing = (block: Block, entry: Line): boolean => JSON.stringify(savedLine(block.raw, []).rich) === JSON.stringify(entry.rich);
 
   const yourLabels = new Set(blocks.filter((block) => isYours(block) && unsettled(block)).map((block) => labelOf(block.key)));
   const labels = counted(flatLines(target).map((entry) => labelOf(entry.key) ?? ""));
@@ -226,10 +293,12 @@ export function planSection(section: string, page: readonly Block[], target: rea
     if (lines.length > AT_ONCE) more = true;
     const batch = lines.slice(0, AT_ONCE).map(toAppend);
     appends.push({ do: "append", block: parent, after, children: batch.map((entry) => asBlock(entry)) });
-    send(flatLines(batch));
+    const order = handed.order[parent]!;
+    order.splice(after === null ? order.length : order.indexOf(after) + 1, 0, ...batch.map((entry) => given(entry)));
   }
 
   function level(parent: string, held: readonly Block[], lines: readonly Line[]): void {
+    handed.order[parent] = held.map((block) => block.id);
     const texts = held.filter((block) => block.hasText);
     const pairs = matched(texts.map(blockKey), lines.map(lineKey));
     let from = 0; let next = 0; let before: Block | null = null;
@@ -239,7 +308,8 @@ export function planSection(section: string, page: readonly Block[], target: rea
       const moved = gap(parent, before, held.slice(from, end), kept, lines.slice(next, j), lines[j]);
       if (kept !== null && !moved) {
         const goal = lines[j]!;
-        if (goal.links.some((link) => !kept.links.includes(link))) updates.push({ do: "update", block: kept.id, type: kept.type, rich_text: goal.rich, holds_blocks: kept.children.length > 0 });
+        if (goal.yours === undefined && !owned.ids.has(kept.id)) { becameMine.add(kept.id); names[kept.id] = `${kept.id}#${known.turn}`; }
+        if (goal.links.some((link) => !kept.links.includes(link))) update(kept, goal);
         level(kept.id, kept.children, goal.children);
       }
       from = end + 1; next = j + 1; before = kept;
@@ -248,7 +318,7 @@ export function planSection(section: string, page: readonly Block[], target: rea
 
   function gap(parent: string, before: Block | null, held: readonly Block[], kept: Block | null, lines: readonly Line[], keptLine: Line | undefined): boolean {
     const own = held.filter((block) => block.hasText && isYours(block));
-    yours.push(...own.filter(unsettled).map((block) => block.key));
+    for (const block of own) { if (unsettled(block)) yours.push(block); level(block.id, block.children, []); }
     const fresh: Line[] = [];
     for (const entry of lines.flatMap(notThere)) {
       const print = printOf(entry.key);
@@ -261,17 +331,16 @@ export function planSection(section: string, page: readonly Block[], target: rea
 
     const stale = held.filter((block) => block.hasText && !isYours(block));
     const place = new Map<Line, Block>();
-    const wasIn = new Set(fresh.map((entry) => entry.was));
+    const wasIn = new Set(fresh.map((entry) => entry.name));
     let at = 0;
     for (const [index, entry] of fresh.entries()) {
-      const found = stale.findIndex((block, position) => position >= at && block.type === entry.type && (block.id === entry.was || !wasIn.has(block.id)) && !(index > 0 && before === null && block === held[0] && place.size === 0));
+      const found = stale.findIndex((block, position) => position >= at && block.type === entry.type && (block.id === entry.name || !wasIn.has(block.id)) && !(index > 0 && before === null && block === held[0] && place.size === 0));
       if (found < 0) continue;
       place.set(entry, stale[found]!); at = found + 1;
     }
     for (const [entry, block] of place) {
-      updates.push({ do: "update", block: block.id, type: block.type, rich_text: entry.rich, holds_blocks: block.children.length > 0 });
-      send([entry]);
-      if (entry.yours !== undefined) deleted.push(block.id);
+      if (entry.yours !== undefined && entry.key === block.key) { becameYours.add(block.id); names[block.id] = entry.name!; }
+      if (!changesNothing(block, entry)) update(block, entry);
       level(block.id, block.children, entry.children);
     }
     const taken = new Set(place.values());
@@ -280,12 +349,10 @@ export function planSection(section: string, page: readonly Block[], target: rea
       if (block.children.some(holdsYours)) {
         level(block.id, block.children, []);
         if (block.key === withdrawn().key) continue;
-        updates.push({ do: "update", block: block.id, type: block.type, rich_text: withdrawn().rich, holds_blocks: true });
-        send([withdrawn()]);
+        update(block, withdrawn(), true);
         continue;
       }
-      deletes.push({ do: "delete", block: block.id });
-      deleted.push(...flatBlocks([block]).map((entry) => entry.id));
+      remove(block);
     }
 
     const first = held.find((block) => taken.has(block));
@@ -296,7 +363,7 @@ export function planSection(section: string, page: readonly Block[], target: rea
       if (waiting.length === 0) return;
       if (anchor === null && kept !== null && kept.children.length === 0 && keptLine !== undefined && !isYours(kept)) {
         append(parent, kept.id, [...waiting, keptLine]);
-        if (waiting.length < AT_ONCE) { deletes.push({ do: "delete", block: kept.id }); deleted.push(kept.id); }
+        if (waiting.length < AT_ONCE) remove(kept);
         moved = true;
       } else append(parent, (anchor ?? kept)?.id ?? null, waiting);
       waiting = [];
@@ -312,29 +379,28 @@ export function planSection(section: string, page: readonly Block[], target: rea
 
   if (target.length > 0 || known.restoring) level(section, page, target);
 
-  const print = (block: Block): string[] => isYours(block) ? (!unsettled(block) ? [`+${printOf(block.key)}`] : []) : [printOf(block.key)];
+  const isMine = (block: Block): boolean => becameMine.has(block.id) || owned.ids.has(block.id) && !becameYours.has(block.id);
+  const print = (block: Block): string[] => !isMine(block) ? (!unsettled(block) ? [`+${printOf(block.key)}`] : []) : [printOf(block.key)];
   const base = [...blocks.flatMap(print), ...settledOut.map((entry) => `-${entry}`)];
   const asked = yours.length + removed.length + instead.length > 0;
   const waiting = new Set([...removed.map(printOf), ...(asked ? missing : [])]);
+  for (const [block, line] of Object.entries(handed.into)) for (const order of Object.values(handed.order)) if (order.includes(block)) order.splice(order.indexOf(block) + 1, 0, { ...line, instead: block });
+  const mine = blocks.filter(isMine).map((block): [string, string] => [block.id, printOf(block.key)]);
+  const others = blocks.filter((block) => !isMine(block)).map((block) => block.id);
   return {
-    edits: more ? appends : [...appends, ...updates, ...deletes], more, sent, deleted, yours, removed, instead,
+    edits: more ? appends : [...appends, ...updates, ...deletes], more, yours: yours.map((block) => block.key), yourWords: yours.map((block) => `+${printOf(block.key)}@${block.id}`), removed, instead,
     lines: [...base, ...removed.map(printOf), ...(asked ? missing : [])].join(" "),
-    mine: owned.mine,
-    absent: owned.absent.filter(([, entry]) => waiting.has(entry)),
-    others: blocks.filter(isYours).map((block) => block.id),
+    mine, others, names,
+    record: { mine: [...mine, ...owned.absent.filter(([, entry]) => waiting.has(entry))], others, handed },
   };
 }
 
-const plainWords = (lines: string): string[] => lines.split(" ").filter((word) => /^[0-9a-f]/.test(word));
 const markedWords = (lines: string, mark: string): Set<string> => new Set(lines.split(" ").filter((word) => word.startsWith(mark)).map((word) => word.slice(1)));
 
-export const mineFrom = (lines: string): Array<[string, string]> => plainWords(lines).map((print, at) => [`${at}`, print]);
-
-export function knownFrom(lines: string, record: Partial<Pick<Known, "mine" | "sent" | "deleted" | "others" | "taken">> = {}): Known {
-  const none: ReadonlySet<string> = new Set();
-  return { mine: new Map(mineFrom(lines)), sent: none, deleted: none, others: none, taken: none, ...record, yours: markedWords(lines, "+"), out: markedWords(lines, "-"), restoring: false };
+export function knownFrom(lines: string, { record = null, names = {}, turn = 0, once = new Set(), taken = new Set() }: Partial<Pick<Known, "record" | "names" | "turn" | "once" | "taken">> = {}): Known {
+  return { record, names, turn, lines, once, taken, yours: markedWords(lines, "+"), out: markedWords(lines, "-"), restoring: false };
 }
 
 export const toPutBack = (known: Known): Known => ({ ...known, out: new Set(), taken: new Set(), restoring: true });
 
-export const holdsNoOneElses = (page: readonly Block[], known: Known): boolean => flatBlocks(page).every((block) => block.hasText) && planSection("", page, [], known).others.length === 0;
+export const holdsNoOneElses = (section: string, page: readonly Block[], known: Known): boolean => flatBlocks(page).every((block) => block.hasText) && planSection(section, page, [], known).others.length === 0;
