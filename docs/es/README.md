@@ -2,8 +2,6 @@
 
 [English](../../README.md) · **Español**
 
-> **0.25.0 todavía no está publicada,** y esta página la describe. Hasta entonces, lee [la página de la 0.24.0](https://github.com/superuser-pal/sentina-pcs/tree/v0.24.0#readme) (en inglés), la última versión publicada, con su nombre anterior.
-
 Sentina PCS es tu sistema de contexto personal. Lo que sabes queda guardado en tu cerebro.
 
 Preguntas por tu propio trabajo, y la respuesta te dice de dónde sale:

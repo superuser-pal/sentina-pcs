@@ -2,8 +2,6 @@
 
 **English** · [Español](docs/es/README.md)
 
-> **0.25.0 isn't published yet,** and this page describes it. Until then, read [the page of 0.24.0](https://github.com/superuser-pal/sentina-pcs/tree/v0.24.0#readme), the latest published version, under its earlier name.
-
 Sentina PCS is your personal context system. It keeps what you know in your brain.
 
 You ask about your own work, and the answer says where it comes from:

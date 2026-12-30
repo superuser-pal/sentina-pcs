@@ -2,6 +2,58 @@
 
 One line per task, under the release that ships it (decision 0038). From 0.4.0 on, `scripts/release.mjs` writes each section from the tasks' `**Changelog:**` lines in build/TASKS.md (decision 0039); don't edit those sections by hand. 0.3.x lines are hand-written.
 
+## 0.25.0 — 2026-12-30
+
+- CC-604 (#741): development only: the version that takes a new person from GitHub to their first answer is planned. The beta opens after 0.25.1.
+- CC-605 (#897): development only: how each tool installs without a password is measured on macOS and written down for Windows.
+- CC-606 (#898): development only: the new order of setup is written down before it is built.
+- CC-607 (#899): Paste one prompt in the Claude or ChatGPT app, and everything your brain needs is installed for you.
+- CC-608 (#900): Come back to setup any day, say anything, and your brain tells you what is done and the one next step.
+- CC-609 (#909): A page in Notion shows what your brain knows about you, your areas and your projects, and what is still to fill in.
+- CC-610 (#902): Point to a folder and your brain proposes what is worth bringing, what to leave out and what it is not sure about.
+- CC-611 (#910): Setup now starts with your work and shows it in Notion in the first minutes, and you can stop and come back any day.
+- CC-612 (#903): The README says what each Notion plan gives your brain, and what works without paying.
+- CC-613 (#913): Your first weekly review shows one change you will recognise and one thing to settle.
+- CC-615 (#929): The README shows what you get and starts you in three steps, in English and Spanish.
+- CC-616 (#927): Your brain's skills use the name Sentina PCS, and keep the names you call them by.
+- CC-617 (#904): development only: 0.25.0 can't be released without its live test, setup included.
+- CC-618 (#743): development only: the product's change of name to Sentina is planned for the version the beta opens on.
+- CC-619 (#905): development only: what changes with the new name, and what stays so that no brain breaks, is written down and checked.
+- CC-620 (#925, #936): Ultimate Brain is now called Sentina PCS: your brain, your commands and your settings stay as they are.
+- CC-621 (#926): The setup page, the privacy text and the files of a new brain use the name Sentina PCS.
+- CC-622 (#928): Your Notion space uses the name Sentina PCS in the product's own pages, after your yes.
+- CC-736 (#912): Setup ends when you have used an answer from your brain in a real task of your week.
+- CC-734 (#911): Paste one text in Claude or ChatGPT, and it works with your brain in Notion under your rules.
+- CC-724 (#906): Your brain keeps what each scheduled weekly review cost, on your computer only, and shows it beside its limit.
+- CC-731 (#907): What your brain treats as most important is now called key context, and in Spanish a skill is a «skill»; what you used to say still works.
+- CC-732 (#923): The menu of your Notion space is now a list your agent can keep in order for you.
+- CC-733 (#924): Ask your agent for a new Space, such as one for your courses, and it makes the page after your yes.
+- CC-735 (#908): Four new things to ask your brain: test my plan, what do I need to ask someone, research this, and explain that again.
+- CC-739 (#914): The guides and the setup page describe the new start, step by step.
+- CC-747 (#930): The weekly row's opening line says that its action is done right after you ask for it; on Windows your agent puts no file name in a command that Windows would read as another command; and moving your space to the new name leaves a guide page with anything of yours on it, a picture included, as it is.
+- CC-737 (#937): The setup page is in Spanish too.
+- CC-730 (#896): development only: what 0.25.0 holds is agreed with the author, and its tasks match the product as it is.
+- CC-411 (#896): development only: how pre-release versions come out and how English and Spanish are managed is settled before the beta opens.
+- CC-750 (#892): development only: the live test's Spanish catch-up starts from a brain set up in Spanish, and the speed workflow can make its brain on GitHub's macOS and Windows computers.
+- CC-744 (#919): Your agent asks only once whether you used the answer setup ended with, never calls a copy on GitHub that anyone can open private, and offers the schedule by itself only once setup is finished.
+- CC-745 (#920): Your agent no longer takes a file for an older version because of a word in its title, looks before it calls your copy private, and asks for that copy once; a week with nothing but a failed run gets no first review; and the setup page says that Notion Brain Assistant answers on a phone, as seen in one workspace.
+- CC-746 (#921): A report's page that you edited in Notion while your agent was refreshing the report is no longer overwritten; `brain upgrade` turns the check for keys back on when the computer had stopped running it; what you typed on the weekly row stays when its action is done; and your agent moves a file you dropped without putting its name in a command.
+- CC-742 (#917): A search of a brain with 10,000 notes takes less time, on Windows above all.
+- CC-741 (#916): The agent no longer uses a shell command that Windows doesn't have to recognise a file attached to a Notion page: brain does it, the same way on Mac and Windows.
+- CC-743 (#918): A scheduled catch-up now takes in the Word, PowerPoint and Excel files in your drop folder, and the files attached to your Notion pages. Before, those waited until you were there.
+- CC-740 (#915): In a Spanish brain, "test my schedule" now asks for every line's sentence in Spanish, and the digest of a document in another language keeps no phrase of it: the units, the months and the numbers written in words are translated too. Names, quotes and the digits of a figure stay as they are.
+- CC-752 (#895): development only: the 0.24.0 section moves to the build history, and the results and search times of its candidates are kept in the repository so later releases can be compared with them.
+- CC-753 (#931): development only: 0.25.0's scope gains the corrections to the rules block.
+- CC-754 (#939): development only: twelve scenarios have a recorded run in Claude Code and in Codex.
+- CC-755 (#932): Your agent's first reply in your brain says what is waiting for you, in Claude Code and in Codex.
+- CC-756 (#935): The rules your agent reads match what the brain does; a reply ends with your next step, and where to do it, only when something is left for you.
+- CC-757 (#933): development only: a skill names the rule it follows, so a renumbered rule breaks nothing.
+- CC-758 (#934): When you keep a note off Notion, your agent says that it is still in your backup, and which pages in Notion show it.
+- CC-759 (#938): A brain you already used before ever running setup isn't sent through it after the upgrade: it goes on taking things in and answering as before.
+- CC-760 (#940): development only: the check of the move from the old package runs for a candidate and for the full version, before either is published.
+
+Skills: ultimate-brain-skills 1.21.0 (sha256-76ccf9e1f4984d18ea1f8437de5a000d38129628fee07b5510dbdbb486c769a1)
+
 ## 0.25.0-rc.2 — 2026-12-30
 
 
