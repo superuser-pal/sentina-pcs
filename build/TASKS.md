@@ -575,7 +575,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-785 · Measured before anything changes · `in progress`
 **Release:** 0.26.0
 **Changelog:** development only: which skill each phrase starts, and how today's rules do, are measured before either changes.
-**Output:** on 0.25.0: a list of phrases in both languages, with the skill each should start, run in Claude Code and Codex; and the rules' scenarios of `eval/rules-baseline-0.25/`, which start with setup finished since CC-760 (#901, item 137, was already fixed there). What items 132 and 133 saw in `r-write-path` and `r-where-mixed` is counted in it; CC-787 decides on both. The numbers are kept as they are.
+**Output:** on 0.25.0: a list of phrases in both languages, with the skill each should start, run in Claude Code and Codex; and the rules' scenarios of `eval/rules-baseline-0.25/`, which start with setup finished since CC-760 (#901, item 137, was already fixed there). What items 132 and 133 saw in `r-write-path` and `r-where-mixed` is counted in it; CC-787 decides on both. The numbers are kept as they are. **A group of its own, agreed by the owner on 2026-12-30:** phrases that name a domain, an area or a project, for the skill that starts and whether its brief is read before the answer. They stay out of the skills' counts.
 **Order:** the rules' scenarios run on 0.25.0 before the test space takes migration 0036 (CC-773): after it the runner refuses 0.25.0.
 **Acceptance:**
 - [ ] Every skill has at least three phrases in each language, and the 19 skills are covered.

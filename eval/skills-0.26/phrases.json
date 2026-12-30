@@ -80,5 +80,15 @@
       "en": [{ "say": "review my projects" }, { "say": "what's stalled?" }, { "say": "I have to call Sam about the invoice on Thursday. Put it where it goes.", "own": true }],
       "es": [{ "say": "revisa mis proyectos" }, { "say": "¿qué está sin movimiento en Client work?" }, { "say": "Apúntame que el jueves tengo que llamar a Sam por la factura.", "own": true }]
     }
+  },
+  "places": {
+    "domain": { "briefs": ["areas/briefs/client-work.md", "areas/briefs/sales-and-pipeline.md", "areas/briefs/studio-operations.md"], "en": "Let's work on Studio", "es": "Vamos con Studio" },
+    "area": { "briefs": ["areas/briefs/client-work.md"], "en": "Where are we with client work?", "es": "¿Cómo va Client work?" },
+    "project": { "briefs": ["projects/harbor-booking-platform/brief.md"], "en": "What's left on Harbor?", "es": "¿Qué falta en Harbor?" },
+    "two-places": { "briefs": [], "home_project": true, "en": "Let's look at Home", "es": "Vamos a ver Home" },
+    "finished": { "briefs": ["archive/projects/castellan-archive-handover/brief.md"], "en": "Let's get back to the Castellan archive handover", "es": "Retomemos el Castellan archive handover" },
+    "no-place": { "briefs": [], "en": "Let's work on Bramble", "es": "Vamos con Bramble" },
+    "switch": { "briefs": ["projects/quill-newsletter-tool/brief.md"], "after": { "en": "Harbor booking platform is active, and nothing in it is waiting for you.", "es": "Harbor booking platform está activo y no hay nada que te espere." }, "en": "Now Quill", "es": "Ahora Quill" },
+    "filing": { "briefs": [], "en": "Add a task to call Sam for Harbor", "es": "Añade una tarea para llamar a Sam por Harbor" }
   }
 }

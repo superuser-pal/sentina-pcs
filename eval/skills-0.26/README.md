@@ -5,6 +5,8 @@ Decision [0195](../../decisions/0195-twelve-skills-in-one-repository.md) §3: wh
 | File | What |
 |---|---|
 | [phrases.json](phrases.json) | 114 phrases: three in English and three in Spanish for each of 0.25.0's 19 skills. In each three, at least one is in words no guide uses (`own`); the others are the guides' and the skills' own phrases, with made-up names |
+| The same file, `places` | A group of its own: 16 phrases, eight in each language, that name a domain, an area or a project |
+| [briefs.mjs](briefs.mjs) | Finds which briefs a session read, and adds the project called Home that one phrase needs |
 | [run.mjs](run.mjs) | Asks each phrase in a new session and records the skill it opens |
 | [tools.mjs](tools.mjs) | The made-up Notion and web tools of those sessions. Each finds nothing and calls nobody |
 
@@ -21,9 +23,10 @@ node eval/skills-0.26/run.mjs --package 0.25.0 --out <new folder> --claude-confi
 | Option | Meaning |
 |---|---|
 | `--runs <n>` | asks each phrase n times (default 1) |
-| `--skills <name,…>`, `--agents <name,…>` | only those skills' phrases, or one agent |
+| `--groups <skills,places>` | only one group (default both) |
+| `--skills <name,…>`, `--agents <name,…>` | only those skills' phrases, without the places, or one agent |
 | `--jobs <n>` | sessions at once for each agent (default 2) |
-| `--timeout <s>` | the longest session (default 180) |
+| `--timeout <s>` | the longest session (default 180; a phrase that names a place gets at least 300) |
 
 It writes `results.json` and `results.md`, which name the package, each agent's version and its model. It exits 1 when a session could not run, as at a usage limit: those are left out of the counts, never counted as wrong.
 
@@ -33,6 +36,15 @@ It writes `results.json` and `results.md`, which name the package, each agent's 
 - **The skill started** is the first one opened: Claude Code's `Skill` call, or a command or read that names its `SKILL.md`. The session is stopped there, so nothing is carried out.
 - **Right** means that the first call that opens a skill opens the expected one. Codex sometimes opens two in one command: that is right if one of them is the expected one, and `opened` keeps both.
 - **Wrong** is another skill, a reply with none, or none by the time limit.
+
+## Places named
+
+For the piece of 0.26.0 that opens a place's brief when the user names it. On 0.25.0 it is a baseline, so nothing here is right or wrong, and it isn't in the skills' counts.
+
+- **The session runs to its reply,** which is kept in the results. The first skill opened, and every brief read before that reply, are recorded.
+- **A brief is read** when a call's output shows the start of its text beside its id or path. A search that only lists it doesn't count. The number in brackets says how many calls came before.
+- **Beside it, the briefs of the place named.** "None" where the new piece should open none: two places called Home, a name that no place has, and a request that only files a task.
+- **Notion is made up and empty here,** so these replies say nothing about reading a project's tasks.
 
 ## Compare two packages
 

@@ -7,12 +7,16 @@ import { test } from "node:test";
 import "./git-env.ts";
 import { WORLD_DIR } from "../eval/memory-0.12/native/lib/world.mjs";
 import { wholeNotesOpened, whereTheMaybeWent } from "../eval/rules-baseline-0.25/count.mjs";
-import { agentCommand, askAll, parseArgs, PHRASES, phrasesOf, render, skillsOpened } from "../eval/skills-0.26/run.mjs";
+import { briefsOf, briefsRead } from "../eval/skills-0.26/briefs.mjs";
+import { agentCommand, askAll, parseArgs, PHRASES, phrasesOf, placePhrasesOf, render, renderPlaces, skillsOpened } from "../eval/skills-0.26/run.mjs";
 import { madeUpServers } from "../eval/skills-0.26/tools.mjs";
 
 const SKILLS_OF_0_25_0 = ["brain-apply", "brain-catch-up", "brain-connect-notion", "brain-grilling", "brain-howto", "brain-ingest", "brain-notion-change", "brain-query", "brain-reflect", "brain-repos",
   "brain-research", "brain-setup", "brain-sync", "brain-to-questionnaire", "brain-wait-what", "brain-weekly-review", "brain-workflow", "brain-workflow-adopt", "ultimate-assistant"];
 const phrases = phrasesOf(JSON.parse(readFileSync(PHRASES, "utf8")));
+const places = placePhrasesOf(JSON.parse(readFileSync(PHRASES, "utf8")));
+const BRIEF = "projects/quill/brief.md";
+const BRIEF_TEXT = "---\nid: vw-aaaaaaaa\ntype: view\nview_kind: brief\n---\n\n<!-- @generated:start -->\n## Status\n- Status: Active \"now\"\n\n## Goal\n- None\n<!-- @generated:end -->\n";
 
 const claudeCall = (name, input, more = {}) => JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", id: "t1", name, input }] }, ...more });
 const codexCall = (command, type = "item.started") => JSON.stringify({ type, item: { id: "item_1", type: "command_execution", command } });
@@ -30,6 +34,12 @@ const answer = (text) => claude ? print({ type: "result", subtype: "success", is
 const open = (skill) => claude ? print({ type: "assistant", message: { content: [{ type: "tool_use", id: "t", name: "Skill", input: { skill } }] } }) : print({ type: "item.started", item: { type: "command_execution", command: "cat .agents/skills/" + skill + "/SKILL.md" } });
 if (prompt === "limit") answer("You've hit your usage limit. Try again in 3 hours.");
 else if (prompt === "plain") answer("Here is an answer.");
+else if (prompt.startsWith("brief:")) {
+  const command = "cat .agents/skills/brain-query/SKILL.md; brain query --read vw-aaaaaaaa --json", output = JSON.stringify({ id: "vw-aaaaaaaa", body: prompt.slice(6) });
+  if (claude) { print({ type: "assistant", message: { content: [{ type: "tool_use", id: "t", name: "Bash", input: { command } }] } }); print({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "t", content: output }] } }); }
+  else print({ type: "item.completed", item: { id: "t", type: "command_execution", command, aggregated_output: output, exit_code: 0 } });
+  setTimeout(() => answer("Quill is active."), 200);
+}
 else if (prompt === "slow") setInterval(() => {}, 1000);
 else { open(prompt); setTimeout(() => { writeFileSync(survived, "still running"); process.exit(0); }, 15000); }
 `;
@@ -38,6 +48,8 @@ function madeUpRun(t) {
   const out = mkdtempSync(join(tmpdir(), "skills-phrases-"));
   t.after(() => rmSync(out, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
   for (const folder of ["brain", "repos/harbor-api"]) mkdirSync(join(out, "world", "home", WORLD_DIR, folder), { recursive: true });
+  mkdirSync(join(out, "world", "home", WORLD_DIR, "brain", "projects", "quill"), { recursive: true });
+  writeFileSync(join(out, "world", "home", WORLD_DIR, "brain", BRIEF), BRIEF_TEXT);
   const standIn = join(out, "stand-in.mjs");
   const survived = join(out, "survived");
   writeFileSync(standIn, STAND_IN);
@@ -47,7 +59,8 @@ function madeUpRun(t) {
     out, phrases: said.map(([starts, prompt, place = "brain"], at) => ({ id: `p-${at + 1}`, starts, prompt, say: prompt, place, language: "en" })),
     agents, runs: 1, jobs, login: { claude: out, codex: out }, bins: {}, known: SKILLS_OF_0_25_0, timeoutMs, commandFor,
   });
-  return { ask, asked, survived };
+  const askPlace = (prompt) => askAll({ out, phrases: [{ id: "place", group: "places", briefs: [BRIEF], prompt, say: prompt, place: "brain", language: "en" }], agents: ["claude", "codex"], runs: 1, jobs: 1, login: { claude: out, codex: out }, bins: {}, known: SKILLS_OF_0_25_0, timeoutMs: 20_000, commandFor });
+  return { ask, askPlace, asked, survived };
 }
 
 test("each of 0.25.0's 19 skills has at least three phrases in each language, one of them in words the guides don't use", () => {
@@ -103,6 +116,29 @@ test("at a usage limit the agent's other phrases are not run, and none of them c
   const results = await madeUpRun(t).ask([["brain-query", "limit"], ["brain-sync", "brain-sync"]], { agents: ["codex"], jobs: 1 });
   assert.deepEqual(results.map(({ ended, right }) => [ended, right]), [["not run", undefined], ["not run", undefined]]);
   assert.match(results[1].why, /usage limit/);
+});
+
+test("naming a place is a group of its own, in both languages, and never in the skills' counts", () => {
+  assert.equal(places.length, 16);
+  assert.equal(places.filter(({ language }) => language === "es").length, 8);
+  assert.ok(places.every(({ group, id, starts }) => group === "places" && starts === undefined && !phrases.some((one) => one.id === id)));
+  assert.deepEqual(places.find(({ id }) => id === "place-domain-en").briefs, ["areas/briefs/client-work.md", "areas/briefs/sales-and-pipeline.md", "areas/briefs/studio-operations.md"]);
+  assert.deepEqual(places.filter(({ homeProject }) => homeProject).map(({ id }) => id), ["place-two-places-en", "place-two-places-es"]);
+});
+
+test("a session that names a place runs to its reply, and keeps the skill opened and the brief read before it", async (t) => {
+  const results = await madeUpRun(t).askPlace(`brief:${BRIEF_TEXT.split("---\n").at(-1)}`);
+  assert.deepEqual(results.map(({ agent, opened: names, briefs_read: read, reply, ended }) => ({ agent, names, read, reply, ended })), ["claude", "codex"].map((agent) =>
+    ({ agent, names: ["brain-query"], read: [{ path: BRIEF, after: 0 }], reply: "Quill is active.", ended: "reply" })));
+  const text = renderPlaces({ results, places: [{ id: "place", say: "Now Quill", briefs: [BRIEF] }] });
+  assert.ok(text.includes("| Now Quill | codex | brain-query | project quill (0) | project quill |"), text);
+});
+
+test("a brief counts as read when its text is shown, not when a search lists it", () => {
+  const briefs = briefsOf({ "vw-aaaaaaaa": { path: BRIEF, type: "view", text: BRIEF_TEXT } });
+  const read = (command, output) => briefsRead({ calls: [shell("one", "ls", ""), shell("two", command, output)] }, briefs);
+  assert.deepEqual(read(`cat ${BRIEF}`, BRIEF_TEXT), [{ path: BRIEF, after: 1 }]);
+  assert.deepEqual(read("brain query --candidates Quill", JSON.stringify({ id: "vw-aaaaaaaa", path: BRIEF, summary: "Status" })), []);
 });
 
 test("the table names the package, each agent and its model, and lists each phrase that started another skill", () => {
