@@ -31,7 +31,7 @@ const pulled = async (b: Bench, text: string | null, minute = 0, apply = true) =
   if (apply) await b.ok(["sync", "apply", "--input", path], at(minute));
   return { path, plan };
 };
-const waiting = async (b: Bench): Promise<any[]> => (await b.ok(["proposal", "list", "--waiting"])).waiting.filter((item: any) => item.kind === "notion_correction");
+const waiting = async (b: Bench): Promise<any[]> => (await b.ok(["proposal", "list", "--waiting"])).waiting.filter((item: any) => item.kind === "notion_correction").sort((left: any, right: any) => String(left.field).localeCompare(String(right.field)));
 const decide = async (b: Bench, decisions: object[], minute = 0) => b.ok(["apply", "--input", await b.file({ decisions: decisions.map((each) => ({ decided_by: "chat", decided_at: at(minute), note: "yes", ...each })) })], at(minute));
 const sentText = async (b: Bench, path: string, minute = 0): Promise<unknown> => (await b.ok(["sync", "render", "--ids", PROJECT, "--plan", path], at(minute))).items[0]?.properties[KEY_FACTS]?.value;
 
