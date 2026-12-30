@@ -112,3 +112,27 @@ A made-up brain of 10,000 notes, ten runs of each search, each in a new process,
 - **Output:** `compare.mjs` found the 20 commands' output the same before and after at 1,000 and at 10,000 notes on the M4 Pro, and at 10,000 on both runners. `same-search.mjs` found the same candidates, order, scores and snippets for 593 questions at both sizes.
 - **Tried and left out:** Node's compile cache took 57 to 89 ms off the start on Windows, and writes a folder outside the brain. A bigger thread pool for reading changed nothing.
 - **Not measured:** an ordinary Windows computer.
+
+## 0.25.0's second candidate (2026-12-30)
+
+**The limit is met on an Apple M4 Pro and on GitHub's macOS and Windows runners** ([spec/retrieval.md](../../spec/retrieval.md) §7.1). 0.25.0 itself wasn't measured: it is rc.2 with another version.
+
+A made-up brain of 10,000 notes, ten runs of each search, each in a new process (`search.mjs`). Each cell is the 95th percentile in ms, with the median in brackets.
+
+| Search | M4 Pro | macOS runner | Windows runner |
+|---|---|---|---|
+| `query --candidates`, English | 1031 (715) | 2009 (1661) | 2056 (1976) |
+| `query --candidates`, Spanish | 1875 (830) | 2671 (2090) | 2123 (2096) |
+| `recall --search`, English | 597 (422) | 1641 (989) | 1303 (1287) |
+| `recall --search`, Spanish | 510 (404) | 1872 (1232) | 1548 (1307) |
+| `recall --pack` | 673 (402) | 1460 (1125) | 1909 (1551) |
+
+| Column | Machine | Node | Load |
+|---|---|---|---|
+| M4 Pro | Apple M4 Pro, 12 cores, 24 GB, macOS | 26.5.0 | 5.1 before, 4.9 to 5.6 during |
+| macOS runner | Apple M1 (virtual), 3 cores, 7 GB | 22.24.0 | 17.7 before, 9.1 to 14.2 during |
+| Windows runner | AMD EPYC 7763, 4 cores, 16 GB | 22.24.0 | not given by Windows |
+
+- **Where the runners' numbers come from:** `speed.yml`, run 52732387050, on the tag `v0.25.0-rc.2`.
+- **It isn't a before and after** with 0.24.0's candidates or with CC-742's: the runners differ from run to run, and the macOS one was loaded.
+- **Not measured:** an ordinary Windows computer.

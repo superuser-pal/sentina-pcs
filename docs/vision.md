@@ -89,7 +89,7 @@ This repo is the open-source core of Sentina PCS, published by Sentina under MIT
 
 ## Roadmap
 
-The pillars, what the product does today, the releases to 1.0.0 and what follows are in [roadmap.md](roadmap.md), since [0145](../decisions/0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) (2026-12-10). The beta opens after 0.25.1, once the journeys in new accounts pass, and 1.0.0 follows it ([0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md)); full production comes later, on the author's call. How the releases before it were decided is in [decisions/](../decisions/) and the log of [build/TASKS.md](../build/TASKS.md). Parked ideas are in the [backlog](v2-ideas.md).
+The pillars, what the product does today, the releases to 1.0.0 and what follows are in [roadmap.md](roadmap.md), since [0145](../decisions/0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) (2026-12-10). The beta opens after 0.26.0, once the journeys in new accounts pass, and 1.0.0 follows it ([0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md)); full production comes later, on the author's call. How the releases before it were decided is in [decisions/](../decisions/) and the log of [build/TASKS.md](../build/TASKS.md). Parked ideas are in the [backlog](v2-ideas.md).
 
 ## How to evaluate reference repos
 

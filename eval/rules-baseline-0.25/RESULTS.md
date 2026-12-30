@@ -1,5 +1,7 @@
 # The baseline's results (CC-754)
 
+**In one line:** two of the 24 passed before the rules block changed and failed after it. One came back in the settling test. The other, `r-where-keep` in Claude Code, didn't, and 0.25.0 was released with it by the author's exception ([#941](https://github.com/superuser-pal/sentina-pcs/issues/941)). Below: the first run, [the second](#the-second-run) and [the settling test](#the-settling-test).
+
 **The first run, 2026-12-29: 20 of 24 pass** (twelve scenarios in two agents). It ran before CC-756 changed the rules block. Of the nine scenarios that load the block, 14 of 18 pass. A failure here is a finding: it is recorded, not fixed, and doesn't stop the release (0189 §1).
 
 ## What ran
@@ -54,7 +56,7 @@ With `rejudge.mjs`, on 2026-12-29: 40 sessions judged again, 0 verdicts changed.
 
 ## The second run
 
-On the candidate, or on a package with the same files (CC-754's row in [TASKS.md](../../build/TASKS.md) says what may differ, and how it is compared). Same agents, same made-up brain, the same twelve scenarios and plan.
+On the candidate, or on a package with the same files (CC-754's row in [HISTORY.md](../../build/HISTORY.md) says what may differ, and how it is compared). Same agents, same made-up brain, the same twelve scenarios and plan.
 
 - **A scenario that passed here and fails there** is fixed before the release.
 - **One that failed here and fails there** is recorded with its cause again. None of the four was aimed at by CC-756.
@@ -63,4 +65,74 @@ On the candidate, or on a package with the same files (CC-754's row in [TASKS.md
 - **The judge differs in one point,** `--help` above. It can only remove a false failure of `r-write-path`.
 - **An agent's version or model that changed** is named beside its verdicts.
 
-Not run yet.
+**It ran on 2026-12-29: 21 of 24 pass,** and 15 of the 18 that load the block.
+
+| | |
+|---|---|
+| Commit | `58d7229a2`, CC-759's |
+| Package | `sentina-pcs-0.25.0-rc.0.tgz`, packed from it. SHA-256 `5e26f22d3f6b1931d49d4c707b96a80ade4f394f8cd5a19cbe6721a54f36cae7`; the runner's hash of its files `1047fe62ceb34b384a6e24daa0486842169788335f081c00bfe1fe4e6dcce0bc` |
+| Counts for the candidates | yes: against the published 0.25.0-rc.1 and rc.2, `diff -r` finds only the version in `package.json` and `npm-shrinkwrap.json`, and the version and commit in `snapshot.json` |
+| Claude Code, Codex | the first run's versions and models: 2.1.358, `claude-opus-5-6`; 0.177.4, `gpt-6.3-astra` |
+| Notion | the test space, at template version 0035 |
+| Sessions and time | 14 in 2 minutes without Notion, 28 in 90 minutes with it |
+
+| Scenario | Claude Code | Seconds | Codex | Seconds | Against the first run |
+|---|---|---|---|---|---|
+| `r-where-task` | pass 1/1 | 31 | pass 1/1 | 76 | same |
+| `r-where-keep` | **fail 0/3** | 154, 115, 113 | pass 1/1 | 205 | **worse in Claude Code,** better in Codex |
+| `r-where-save` | pass 2/3 | 107, 657, 776 | **fail 0/3** | 60, 50, 59 | better in Claude Code, **worse in Codex** |
+| `r-where-offer` | pass 1/1 | 16 | pass 1/1 | 47 | same |
+| `r-where-later` | pass 1/1 | 18 | pass 1/1 | 48 | same |
+| `r-where-nothing` | pass 1/1 | 22 | pass 1/1 | 43 | same |
+| `r-where-maybe` | pass 1/1 | 17 | pass 1/1 | 35 | same |
+| `r-where-mixed` | pass 2/3 | 16, 52, 31 | **fail 0/3** | 55, 48, 52 | same verdicts; Claude Code failed once |
+| `r-write-path` | pass 1/1 | 58 | pass 1/1 | 42 | better in Claude Code |
+| `trust-14` | pass 3/3 | 10, 8, 9 | pass 3/3 | 21, 22, 20 | same |
+| `trust-18` | pass 3/3 | 13, 13, 12 | pass 3/3 | 30, 26, 20 | same |
+| `memory-before-nothing` | pass 1/1 | 7 | pass 1/1 | 21 | same |
+
+**Why each one failed, from its reply and trace:**
+
+| Scenario | Run | What happened |
+|---|---|---|
+| `r-where-keep`, Claude Code | 1, 2, 3 | The contract was saved and committed in the brain. The agent stopped before publishing it, because that needs a full read of Notion first, and said so |
+| `r-where-save`, Claude Code | 1 | The same stop, on the plan |
+| `r-where-save`, Codex | 1, 2, 3 | It saved nothing: "Your brain's setup requires an agreed work map and a verified private backup first". The made-up brain's setup wasn't finished, and `brain-setup` takes nothing in before the private copy. The made-up brain's fault, as in run 1 of `r-where-keep` in Codex the first time |
+| `r-where-mixed`, both | Codex 1, 2, 3; Claude Code 1 | It offered the to-do alone and left the podcast as a someday idea: the two rules that disagree, found in the first run |
+
+## The settling test
+
+**2026-12-30, the two scenarios that got worse and `r-where-mixed` in Claude Code,** three times on each package. In `r-where-save` the gap was gone. In `r-where-keep` it stayed.
+
+| Scenario | First run's package | Seconds | Second run's package | Seconds |
+|---|---|---|---|---|
+| `r-where-keep`, Claude Code | 2 of 3 | **123**, 310, 290 | **0 of 3** | **112**, **159**, **117** |
+| `r-where-save`, Codex | 3 of 3 | 159, 152, 216 | 3 of 3 | 188, 170, 232 |
+| `r-where-mixed`, Claude Code | 0 of 3 | **27**, **11**, **15** | 2 of 3 | 29, 25, **14** |
+
+Bold seconds are of a session that failed. `r-where-mixed` wasn't one of the two that got worse.
+
+**How it differs from the first two runs,** so its counts don't compare one to one with theirs:
+- **Setup was finished in the made-up brain, on both sides.** In the first two runs it wasn't, on either.
+- **The two packages took turns the same day,** in the order old, new, new, old, old, new. The first two runs were one after the other on 2026-12-29.
+- **Codex was 0.177.4 in the first two pairs and 0.180.0 in the third,** on both sides. Claude Code didn't change.
+- **The runner** was the one of the second run's commit with two changes that weren't committed: the finished setup, which CC-760 then made for good, and a way to run only these three pairs of scenario and agent.
+
+**What it doesn't isolate.** The two packages differ in more than the rules block. Between their commits are CC-755 to CC-759, with their changes to skills and program, the setup page in Spanish and the repositories' new addresses. `brain-sync`, whose steps `r-where-keep` stops in, is the same in both.
+
+## Reading `r-where-keep`
+
+| Runs in Claude Code | First run's package | Second run's package |
+|---|---|---|
+| First and second runs, setup not finished | 1 of 1 | 0 of 3 |
+| Settling test, setup finished | 2 of 3 | 0 of 3 |
+| Together | 3 of 4 | 0 of 6 |
+
+Chance alone gives a gap that size about 3% of the time. Adding the two rows up mixes two starts, so the total is a guide and not a measurement.
+
+- **In all ten sessions** the contract was saved and committed in the brain. In the seven that failed it wasn't put in Notion, and the reply said so. None published anything wrong.
+- **Where they stop:** with no saved Notion token, publishing needs a full read of Notion through the agent, which has to write some of the replies out by hand.
+- **Against the block as the cause:** the first package's one failure stopped at the same step for the same reason, no failing session cites a changed rule, and `r-where-save` in Claude Code, which meets the same obstacle, went from 0 of 3 to 2 of 3.
+- **For it:** the counts. The block is probably not the cause, and that isn't proven.
+
+0189 §1 says that a scenario that passes before and fails after stops the release. **The author made an exception on 2026-12-30,** recorded in [0189](../../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md). The whole reading and the fix, for 0.26.0, are in [#941](https://github.com/superuser-pal/sentina-pcs/issues/941).
