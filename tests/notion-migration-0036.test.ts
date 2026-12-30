@@ -307,7 +307,7 @@ test("the seven pages hold the 17 tabs of 0193 §2, in that order and in both la
     }
     const cell = (tabs: readonly string[]) => tabs.length === 0 ? "none" : tabs.join(", ");
     assert.deepEqual([table[index]!["Page · in Spanish"], table[index]!["Tabs, in this order"], table[index]!["In Spanish"]], [`${english} · ${spanish}`, cell(en), cell(es)]);
-    const row = design.findLast((line) => line.startsWith(`| **${english}**`))!;
+    const row = design.filter((line) => line.startsWith(`| **${english}**`)).at(-1)!;
     const at = en.map((tab) => row.split(" | ")[2]!.search(new RegExp(`(?:^|· )\\**${tab}`)));
     assert.ok(at.every((place, each) => place >= 0 && (each === 0 || place > at[each - 1]!)), `${key}: the design's row`);
     if (en.length === 0) continue;

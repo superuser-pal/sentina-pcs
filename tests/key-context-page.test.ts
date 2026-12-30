@@ -298,7 +298,7 @@ test("a page made before a note was kept on the computer sends one sentence in p
   assert.doesNotMatch(fresh.body, /Health/);
 });
 
-test("it is a Documents row with Origin Report and no Area or Project, so Sort never lists it, and Documents is all it needs (0188 §13)", async (context) => {
+test("it is a Documents row with Origin Report and no Area or Project, so it is never a row with no place, and Documents is all it needs (0188 §13)", async (context) => {
   const dir = await newBrain(context);
   await map(dir);
   const id = await idOf(dir);

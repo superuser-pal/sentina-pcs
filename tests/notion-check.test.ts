@@ -345,3 +345,8 @@ test("the page Sort is never asked for, and in a space that has it its views are
   assert.deepEqual([found.drift, found.yours.map(({ name }) => name)], [[], ["Mine"]]);
   assert.ok(!sort(null).not_checked.some(({ page }) => page === "sort_space"));
 });
+
+test("a view of yours in the tab the published template calls By goal is asked about too", () => {
+  const plan = checkNotionSpace({ format: 1, databases: [], pages: [{ page: "plan_space", views: [{ tab: "By goal", name: "My board" }] }] }, config(), ["plan_space.projects_by_goal"]);
+  assert.deepEqual(plan.removal.map(({ yours, ask }) => [yours, ask]), [[["My board"], true]]);
+});

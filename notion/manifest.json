@@ -4174,6 +4174,11 @@
             "en": "Projects by goal",
             "es": "Proyectos por objetivo"
           },
+          "former_block": {
+            "en": [
+              "By goal"
+            ]
+          },
           "retired": "0.26.0"
         },
         {

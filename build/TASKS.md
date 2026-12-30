@@ -449,7 +449,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The issue's items on the menu are each done, or closed with a reason.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-**Live-only:** part D of migration 0036 on the test space, in English, and on a Spanish one: each step read back, a tab, a view and a page of the menu added beforehand still there, D1's row counts equal to L1's, and a view moved into a tab by rewriting the page's text, or the step by hand written down as needed. By the releasing agent, before the end-to-end run.
+**Live-only:** part D of migration 0036 on the test space, in English and with the menu of links, and on a Spanish space with the database Spaces: each step read back, a tab, a view and a page of the menu added beforehand still there, D1's row counts equal to L1's, and a view moved into a tab by rewriting the page's text, or the step by hand written down as needed. By the releasing agent, before the end-to-end run.
 
 ### CC-775 · The new Home · `todo`
 **Release:** 0.26.0
