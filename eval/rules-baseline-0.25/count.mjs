@@ -39,7 +39,7 @@ function sessionsOf(run, scenario) {
       const dir = join(folder, name);
       const trace = readFileSync(join(dir, "trace.jsonl"), "utf8");
       return { agent, run: Number(name.slice(4)), session: JSON.parse(readFileSync(join(dir, "session.json"), "utf8")), parsed: agent === "claude" ? parseClaude(trace) : parseCodex(trace) };
-    });
+    }).filter(({ session }) => !session.unavailable);
   });
 }
 

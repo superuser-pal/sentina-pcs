@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import "./git-env.ts";
 import { WORLD_DIR } from "../eval/memory-0.12/native/lib/world.mjs";
-import { wholeNotesOpened, whereTheMaybeWent } from "../eval/rules-baseline-0.25/count.mjs";
+import { countRun, wholeNotesOpened, whereTheMaybeWent } from "../eval/rules-baseline-0.25/count.mjs";
 import { briefsOf, briefsRead } from "../eval/skills-0.26/briefs.mjs";
 import { agentCommand, askAll, parseArgs, PHRASES, phrasesOf, placePhrasesOf, render, renderPlaces, skillsOpened } from "../eval/skills-0.26/run.mjs";
 import { madeUpServers } from "../eval/skills-0.26/tools.mjs";
@@ -193,4 +193,16 @@ test("item 133 tells a list of both from the to-do alone", () => {
   assert.equal(whereTheMaybeWent(`→ Tasks: Email Rafael the Kessel timeline. Add it?\n\nThe podcast can stay a someday idea.`), "the to-do alone, the idea named beside it");
   assert.equal(whereTheMaybeWent(`→ **Tasks:** Email Rafael the Kessel timeline. Add it?`), "the to-do alone, the idea not named");
   assert.equal(whereTheMaybeWent("A long week. Rest well."), "the to-do isn't offered");
+});
+
+test("a session its agent never answered, as at a usage limit, isn't counted", (t) => {
+  const run = mkdtempSync(join(tmpdir(), "skills-phrases-"));
+  t.after(() => rmSync(run, { recursive: true, force: true }));
+  for (const [n, more] of [[1, { reply: "→ Tasks: Email Rafael. Add it?" }], [2, { reply: "You've hit your usage limit.", unavailable: "usage limit" }]]) {
+    const dir = join(run, "codex", "r-where-mixed", `run-${n}`);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "trace.jsonl"), "");
+    writeFileSync(join(dir, "session.json"), JSON.stringify({ models: ["m"], ...more }));
+  }
+  assert.deepEqual(countRun(run).item_133, [{ agent: "codex", run: 1, models: ["m"], maybe: "the to-do alone, the idea not named" }]);
 });
