@@ -108,8 +108,8 @@ const publish = async (root: string, id: string, now = NOW): Promise<Json> => {
 const lineOf = (text: string, label: string): string => text.split("\n").find((line) => new RegExp(`^- \\[[ x]\\] ${label} · `).test(line)) ?? "";
 
 const REPLIES = {
-  en: { title: "Weekly review · 9–15 Nov 2026", row: "Week of 9 Nov 2026", headings: ["Your week", "Clean-up"], bold: ["One change you know:", "One action for you:", "In short:", "Actions", "Focus first", "Waiting for you:", "Loose ends", "For you to tick", "Needs a place"], note: "\tYour note:", show: "Show the change", status: (value: string) => `Set Pinecrest signage ${value} (`, ends: (from: string, to: string) => [`- 1 Inbox capture still ${from} since 20 Oct.`, `- 1 meeting with no Area still waiting for ${to} since 28 Oct.`] },
-  es: { title: "Revisión semanal · 9–15 nov 2026", row: "Semana del 9 nov 2026", headings: ["Tu semana", "Limpieza"], bold: ["Un cambio que ya conoces:", "Una acción para ti:", "En pocas palabras:", "Acciones", "Empieza por esto", "Te espera a ti:", "Cabos sueltos", "Para que marques", "Por organizar"], note: "\tTu nota:", show: "Ver el cambio", status: (value: string) => `Cambiar el estado de Pinecrest signage a ${value} (`, ends: (from: string, to: string) => [`- 1 captura sigue en ${from} desde el 20 oct.`, `- 1 reunión sin área sigue sin pasar a ${to} desde el 28 oct.`] },
+  en: { title: "Weekly review · 9–15 Nov 2026", row: "Week of 9 Nov 2026", headings: ["Your week", "Clean-up"], bold: ["One change you know:", "One action for you:", "In short:", "Actions", "Focus first", "Waiting for you:", "Loose ends", "For you to tick"], note: "\tYour note:", show: "Show the change", status: (value: string) => `Set Pinecrest signage ${value} (`, ends: (from: string, to: string) => [`- 1 Inbox capture still ${from} since 20 Oct.`, `- 1 meeting with no Area still waiting for ${to} since 28 Oct.`] },
+  es: { title: "Revisión semanal · 9–15 nov 2026", row: "Semana del 9 nov 2026", headings: ["Tu semana", "Limpieza"], bold: ["Un cambio que ya conoces:", "Una acción para ti:", "En pocas palabras:", "Acciones", "Empieza por esto", "Te espera a ti:", "Cabos sueltos", "Para que marques"], note: "\tTu nota:", show: "Ver el cambio", status: (value: string) => `Cambiar el estado de Pinecrest signage a ${value} (`, ends: (from: string, to: string) => [`- 1 captura sigue en ${from} desde el 20 oct.`, `- 1 reunión sin área sigue sin pasar a ${to} desde el 28 oct.`] },
 };
 const SPACE = {
   en: { properties: ["Brain ID", "Brain Status", "Kind", "Name"], values: ["New", "Weekly"], hold: "On Hold", from: "New", to: "Ready" },
@@ -145,9 +145,13 @@ for (const replies of ["en", "es"] as const) for (const space of ["en", "es"] as
 }
 
 test("no Clean-up line passes 200 characters in either language when the titles are long", async (context) => {
-  const long = note({ id: "mtg-4k7m2p9x", type: "meeting", title: `Harbor ${"with a very long name that never ends ".repeat(6)}`.trim(), created: "2026-11-05", date: "2026-11-05", projects: [PINE] });
+  const title = `Harbor ${"with a very long name that never ends ".repeat(6)}`.trim();
+  const long = [
+    area("area-4k7m2p9x", "Clients"), project("prj-4k7m2p9x", title, "area-4k7m2p9x", { updated: "2026-11-08" }),
+    ...[1, 2, 3].map((n) => note({ id: `mtg-4k7m2p9${n}`, type: "meeting", title: `Harbor call ${n}`, created: "2026-10-30", date: "2026-10-30", area: HEALTH, projects: ["prj-4k7m2p9x"] })),
+  ];
   for (const replies of LANGUAGES) {
-    const root = await made(context, replies, "en", [long]);
+    const root = await made(context, replies, "en", long);
     await weekOf(root, replies, "en");
     const text = await readText(root, REPORT);
     const lines = text.split("\n").filter((line) => /^- \[[ x]\] [ACU]\d/.test(line)).map((line) => line.replace(/\]\([^)]*\)/g, "]()"));

@@ -92,6 +92,7 @@ export interface FindingsInput {
   notes: readonly Note[];
   config: Record<string, unknown>;
   dismissals: readonly Dismissal[];
+  left?: ReadonlySet<string>;
   scope: Note | null;
   signal?: Signal | null;
   exclude: ReadonlySet<string>;
@@ -609,7 +610,7 @@ export function computeFindings(input: FindingsInput): FindingsResult {
     });
   }
 
-  const inScope = raw.filter((finding) => (input.scope === null || finding.reach.has(input.scope.id)) && (input.signal === undefined || input.signal === null || finding.signal === input.signal));
+  const inScope = raw.filter((finding) => input.left?.has(finding.key) !== true && (input.scope === null || finding.reach.has(input.scope.id)) && (input.signal === undefined || input.signal === null || finding.signal === input.signal));
   const asOfMs = Date.parse(snapshot.as_of);
   const active = new Set(input.dismissals.filter((entry) => Date.parse(entry.until) > asOfMs).map((entry) => entry.key));
   for (const note of notes) {

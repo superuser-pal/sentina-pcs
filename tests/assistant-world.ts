@@ -13,6 +13,7 @@ export const page = (prefix: "a0" | "b0" | "c0" | "d0", n: number): string => `$
 export const taskPage = (n: number) => page("c0", n);
 export const projectPage = (n: number) => page("b0", n);
 export const areaPage = (n: number) => page("a0", n);
+export const goalPage = (n: number) => page("d0", n);
 
 export const daysAgo = (days: number): string => new Date(Date.parse("2026-11-06T00:00:00Z") - days * 86_400_000).toISOString().slice(0, 10);
 export const stampAgo = (days: number): string => `${daysAgo(days)}T09:00:00Z`;

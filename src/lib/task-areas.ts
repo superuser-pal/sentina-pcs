@@ -27,7 +27,7 @@ export function newTaskArea(workspace: Workspace, projects: readonly string[], o
   return { ...(areas.length === 1 ? { area: areas[0]! } : {}), differ: projects.length > 0 && areas.length > 1 };
 }
 
-export interface PlannedCreate { type: string; id?: string; frontmatter: Record<string, unknown> }
+export interface PlannedCreate { type: string; id?: string; title?: string; frontmatter: Record<string, unknown> }
 
 export function planTaskArea(workspace: Workspace, row: TaskRow, creates: readonly PlannedCreate[], out: { task_areas: TaskArea[]; task_areas_unset: TaskAreaUnset[] }): void {
   const property = taskProperty(workspace, "area");
