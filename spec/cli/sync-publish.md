@@ -3,7 +3,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 #### 5.14.16 `brain sync publish`: the program writes Notion's properties (0.22.0, CC-646)
 
 ```text
-brain sync publish (--render <render.json> [--tasks] | --tasks) [--json]
+brain sync publish (--render <render.json> [--again <note id>]… [--tasks] | --tasks) [--json]
 ```
 
 **Decisions:** [0199](../../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §3 (the text of new Documents and reports); [0186](../../decisions/0186-the-program-writes-the-report-in-the-week-s-new-row.md) (the week's new row); [0169](../../decisions/0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md) (the program writes the property changes `sync render` gives, each after reading the page and with a read-back, and keeps a record that settles an interrupted save and can undo; every other page body, templates and every question stay with the agent); [0015](../../decisions/0015-notion-access-via-mcp.md) as amended by 0169; [0146](../../decisions/0146-staged-publication-your-changes-saved-first-an-unsure-task-asked-one-retry-after-an-hour-and-sessions-alike.md) (a write whose end is unknown is read before it is sent again: "Settled by reading", CC-592); [0021](../../decisions/0021-notion-first-creation.md) (Brain ID links a page to its note); [0118](../../decisions/0118-one-release-per-planned-set-the-reference-brain-and-one-end-to-end-run.md) (tests on a stand-in, the end-to-end run through the guard with the test space's existing token); [0104](../../decisions/0104-product-design-principles.md) §7.
