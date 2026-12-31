@@ -8,7 +8,7 @@ Read at a catch-up ("Look", "Ask", "Take in"), and before you replace a Document
 
 After the snapshot and **before `brain sync plan`**, with Documents on:
 
-1. **In a session:** `brain sync wording` lists the pages in `watched`. Read each with `waits: true`, by its id, and each edited at or after its `since`: take the edit times from the Documents rows accepted-wording.md step 1 selects, and query Documents from the earliest `since` in `watched` when that read starts later. Read a page's text as accepted-wording.md steps 2 and 3 say, and put its row, with its `wording` object, in the same rows file, with the promoted ones. Then make the snapshot again with it, and use that one for everything after.
+1. **In a session:** `brain sync wording` lists the pages in `watched`. Read each with `waits: true` or `since: null`, by its id, and each edited at or after its `since`: take the edit times from the Documents rows accepted-wording.md step 1 selects, and query Documents from the earliest `since` in `watched` when that read starts later (a `null` doesn't count: you read that page by its id). Read a page's text as accepted-wording.md steps 2 and 3 say, and put its row, with its `wording` object, in the same rows file, with the promoted ones. Then make the snapshot again with it, and use that one for everything after.
 2. **In a scheduled run,** read none of these pages.
 3. `brain sync added --input <snapshot.json>`, attended or not. In a scheduled run it only keeps the question for the next session. Its notes go in the run's next commit.
 
@@ -31,9 +31,9 @@ Whenever you replace the page of a Document with an item's `body`, attended or n
 
 1. **Read the page as Markdown** and write `{ "note": "<the item's id>", "page_edited_at": "<its last_edited_time>", "markdown": "<the reply's markdown, unchanged>", "whole": true }` in a file. `whole` is `false` when the reply is `truncated` or names `unknown_block_ids`.
 2. **`brain sync added --page <file>`**, and do what its `do` says:
-   - **`replace`:** write the item's `body`.
-   - **`comments`:** the user's lines are there. Ask Notion for the open comments, add `"comments"` to the file and run it again: `none`, `some`, or `unread` when you couldn't ask for all of them. A hosted connection gives a page's comments in one request, those inside the text too. A local one gives those of one block at a time: ask for the page and for each of its blocks.
-   - **`write`:** write the `body` of the reply, not the item's.
+   - **`comments`:** it comes first for every page that can be replaced, also when nobody typed on it. Ask Notion for the open comments, add `"comments"` to the file and run it again: `none`, `some`, or `unread` when you couldn't ask for all of them. A hosted connection gives a page's comments in one request, those inside the text too. A local one gives those of one block at a time: ask for the page and for each of its blocks. Never write `none` without asking: the page stays when you can't.
+   - **`replace`:** the page holds only what the brain sent. Write the item's `body`.
+   - **`write`:** the user's lines are there. Write the `body` of the reply, not the item's.
    - **`stays`:** leave the page's text alone. Write the item's properties, and record it without `@content` and `@git_body`.
 3. **Read the page once more, right before the write.** When its `last_edited_time` or its text isn't the one in the file, go back to 1.
 4. **Say its `text`** in the report when it isn't empty: what was updated with the user's lines kept, or what stayed and why.
