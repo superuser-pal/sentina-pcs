@@ -51,7 +51,7 @@ export interface PlacesRequest {
   only: readonly string[] | null;
   files: readonly string[];
   snapshot: CurrentSnapshot | null;
-  notionFailed: "login" | "unreachable" | null;
+  notionFailed: "login" | "unreachable" | "no-token" | null;
   pulls: readonly PullPlanData[];
 }
 
@@ -145,6 +145,7 @@ function readyInput(row: ReadyRow, readFrom: string): ListedInput {
 function notionPlace({ config, snapshot, notionFailed }: PlacesRequest): ListedPlace {
   const configured = ["inbox", "meetings"].filter((key) => databaseId(config, key) !== "");
   if (configured.length === 0) return place("notion", "not-set");
+  if (notionFailed === "no-token") return place("notion", "not-set");
   if (notionFailed !== null) return place("notion", "failed", [], { reason: notionFailed });
   const inputs = (snapshot?.bound as { inputs?: SnapshotInputs } | undefined)?.inputs;
   if (snapshot === null || inputs === undefined || !configured.every((key) => inputs.databases.includes(key))) return place("notion", "failed", [], { reason: "not-listed" });

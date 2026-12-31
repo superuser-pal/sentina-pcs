@@ -9,6 +9,7 @@ import { leftOutBy } from "../lib/inputs-outcome.ts";
 import { openBrain } from "../lib/brain.ts";
 import { interruptedWrite } from "../lib/journal.ts";
 import { saidOf, SCHEDULED_LIMIT_MS, takeNewerChanges, type NewerState } from "../lib/newer-changes.ts";
+import { ranWithoutToken } from "../lib/no-token.ts";
 import { notionAccess } from "../lib/notion-access.ts";
 import {
   changeOwner, createLock, LOCK_PATH, lockIsLive, lockOf, lockText, newRunId, readRunLog, removeLockIf, unreadableLockIsHeld, updateRunLog, type Lock, type Run, type RunLog,
@@ -170,13 +171,15 @@ async function runDue(context: CommandContext): Promise<RunDueData> {
     const readable = earlier === "checked" && brain !== null;
     const ended: Attempted = readable ? await attempt({ ...context, brain }, asSet as ScheduleObject, job, slot, id) : { outcome: { outcome: "not-run", reason: "state-unreadable" }, saved: null };
     let outcome = ended.outcome;
-    if (job === "weekly-review") outcome = await weeklyOutcome(root, brain?.config ?? config, started, outcome) as Ended;
+    const runConfig = brain?.config ?? config;
+    const noToken = await ranWithoutToken({ root, config: runConfig, env: context.environment.env ?? process.env, home, job, slot, started });
+    if (job === "weekly-review") outcome = await weeklyOutcome(root, runConfig, started, outcome, noToken) as Ended;
     const checked = ended.baseline === undefined ? null : await checkRun(root, job, id, ended.baseline, slot, formatTimestamp(clock()));
     if (job === "catch-up" && outcome.outcome === "complete" && checked?.check === "passed") {
       const leftOut = await leftOutBy(root, running);
       if (leftOut !== null) outcome = { outcome: "failed", reason: "incomplete", ...leftOut };
     }
-    const finished: Run = { ...running, ended: formatTimestamp(clock()), ...recordOf(outcome), ...(checked ?? {}), ...(ended.saved === null ? {} : { saved: ended.saved }), ...(ended.spent ? { spent: ended.spent } : {}) };
+    const finished: Run = { ...running, ended: formatTimestamp(clock()), ...recordOf(outcome), ...(noToken ? { notion: "no-token" as const } : {}), ...(checked ?? {}), ...(ended.saved === null ? {} : { saved: ended.saved }), ...(ended.spent ? { spent: ended.spent } : {}) };
     await updateRunLog(root, job, (log) => ({ ...log, runs: log.runs.map((run) => (run.id === id ? finished : run)) }));
     return { done: "ran", job, slot, run: finished, backup };
   } finally {

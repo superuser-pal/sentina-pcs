@@ -129,7 +129,7 @@ test("a published review and an exclusion after it (CC-726): the ids are recorde
 
   await exclude();
   await cleanUp(dir, decision.path);
-  assert.deepEqual(await oldText(dir), ['1 page in Notion may still show text you excluded: say "publish the brain" to put a notice in its place. Your ticks and notes stay.']);
+  assert.deepEqual(await oldText(dir), ['1 page in Notion may still show text you excluded: say "publish the brain" to put a notice in its place, or clear that text in Notion yourself if your agent says it can\'t. Your ticks and notes stay.']);
   const blind = (await run(dir, ["sync", "render", "--preview", "--changed"], AFTER)).json.data;
   assert.deepEqual(blind.skipped.filter((item: { id: string }) => item.id === id), [{ id, reason: "ROW_STATE_REQUIRED", withheld: true }]);
   const rows = await given(dir, { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }, { label: "C2", ticked: false, note: "keep both" }] });

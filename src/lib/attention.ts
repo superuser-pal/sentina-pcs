@@ -120,9 +120,10 @@ function checkWords(check: string | undefined, paths: readonly string[]): string
 function signInWarning(input: AttentionInput): string | null {
   const { block, latestLocal } = input.schedule;
   const failed = latestLocal !== null && latestLocal.outcome === "failed" && (latestLocal.reason === "sign-in" || latestLocal.reason === "secret-store") ? latestLocal.reason : null;
-  const missing = block.token?.state === "missing" && block.entry.installed === true;
-  if (failed === null && !missing) return null;
+  const token = block.entry.installed === true ? block.token?.state : undefined;
   if (failed === "sign-in") return signInStep(block.agent);
+  if (token === "unreadable") return attentionTexts().sign_in_unreadable;
+  if (failed === null && token !== "missing") return null;
   return attentionTexts().saved_sign_in;
 }
 
@@ -131,6 +132,7 @@ export function notionTokenWarning(token: NotionTokenStatus | null): { message: 
   if (token.refused !== null) {
     return { message: attentionTexts().token_refused, facts: ["refused", token.refused] };
   }
+  if (token.state === "unreadable") return { message: attentionTexts().token_unreadable, facts: ["unreadable"] };
   if (token.state === "missing") return { message: attentionTexts().token_missing, facts: ["missing"] };
   return null;
 }

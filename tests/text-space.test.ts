@@ -32,5 +32,5 @@ test("one and many each have their Spanish form, and the space's name stands whe
     assert.equal(spaceTexts().incomplete("inbox", "Bandeja de entrada", "ready", 1, spaceTexts().no_answer), "La lectura de la base de datos Bandeja de entrada se detuvo antes de la última página (consulta ready, 1 página guardada): Notion no respondió. No se ha planificado nada con ella; vuelve a leer Notion o hazlo con tu agente.");
     assert.equal(spaceTexts().published(1, 1, 1, 1, "", "", null), "1 página escrita en Notion, 1 propiedad tuya conservada, 1 página espera al agente; 1 escritura sin confirmar\n");
   });
-  assert.equal(spaceTexts().incomplete("inbox", "Inbox", null, 0, spaceTexts().answered(500)), "The read of the inbox database stopped before its last page (0 pages saved): Notion answered 500. Nothing was planned from it; read Notion again, or through your agent.");
+  assert.equal(spaceTexts().incomplete("inbox", "Inbox", null, 0, spaceTexts().answered(500)), "The read of the inbox database stopped before its last page (0 pages saved): Notion answered 500. Nothing was planned from it; read Notion again.");
 });

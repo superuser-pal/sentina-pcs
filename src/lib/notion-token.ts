@@ -12,7 +12,7 @@ import type { Refusal } from "./secure-store.ts";
 import { formatTimestamp } from "./time.ts";
 import { REFUSAL_PATH, saysFor, type NotionAccess } from "./notion-access.ts";
 
-export { NOTION_TOKEN_NAME, NOTION_API, REFUSAL_PATH, NOTION_SECRET, saysFor, notionTokenItem, testApi, tokenNamed, storeFor, readRefusal, notionAccess, notionTokenStatus, type AgentReason, type NotionAccess, type NotionTokenStatus, type RefusalRecord } from "./notion-access.ts";
+export { NOTION_TOKEN_NAME, NOTION_API, REFUSAL_PATH, NOTION_SECRET, saysFor, notionTokenItem, testApi, tokenNamed, storeFor, readRefusal, notionAccess, notionTokenStatus, storeOfBothTokens, type AgentReason, type NotionAccess, type NotionTokenStatus, type RefusalRecord } from "./notion-access.ts";
 
 export const NOTION_VERSION = "2026-03-11";
 const TIMEOUT_MS = 10_000;

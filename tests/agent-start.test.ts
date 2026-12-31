@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { agentCommand, agentEnvironment, ONE_COMMAND_A_CALL, readOutcome, startAgent, windowsCommandLine, type AgentProcess, type AgentResult } from "../src/lib/agent-start.ts";
-import { keychainArgs, noStore, tokenItem, windowsScripts } from "../src/lib/secure-store.ts";
+import { keychainArgs, noStore, tokenItem, windowsPresences, windowsScripts } from "../src/lib/secure-store.ts";
 
 const result = (answer: Partial<AgentResult>): AgentResult => ({ code: 0, stdout: "", stderr: "", timedOut: false, signIn: false, ...answer });
 
@@ -182,7 +182,7 @@ test("the secure store's calls name the item by service and account, and never c
   assert.match(scripts.read, /if \(\$null -eq \$value\) \{ exit 3 \}/);
   assert.match(scripts.remove, /\[UbCred\]::Delete\(/);
   assert.match(scripts.prompt, /Persist = 2/, "CRED_PERSIST_LOCAL_MACHINE");
-  assert.match(scripts.presence, /\[Console\]::Out\.Write\(\[UbCred\]::Find\('eu\.ultimate-brain\/claude-token\/o''brien'\)\)$/);
+  assert.match(windowsPresences([{ ...item, target: "eu.ultimate-brain/claude-token/o'brien" }]), /\[Console\]::Out\.WriteLine\(\[UbCred\]::Find\('eu\.ultimate-brain\/claude-token\/o''brien'\)\)/);
 });
 
 test("noStore is what an unsupported system and the status line get: nothing read, nothing written", async () => {

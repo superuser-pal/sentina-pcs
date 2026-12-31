@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 import { NOTION_SECRET } from "../src/lib/notion-access.ts";
-import { credentialManager, windowsScripts, withoutModulePath, type StoreItem } from "../src/lib/secure-store.ts";
+import { credentialManager, windowsPresences, withoutModulePath, type StoreItem } from "../src/lib/secure-store.ts";
 import { macWindow, passwordWindow, WINDOW_SECONDS, windowsWindow, type WindowAnswer, type WindowProcess } from "../src/lib/token-window.ts";
 import { tokenWindowTexts } from "../src/text/access.ts";
 import { inLanguage, LANGUAGES } from "../src/text/language.ts";
@@ -186,14 +186,14 @@ test("the Credential Manager gives back what it was given, for each kind of toke
 
 test("a token's presence on Windows is the credential API's own answer, never a word of a tool that speaks the system's language, and the value is in no output", async () => {
   const item: StoreItem = { service: "s", account: "a", target: "eu.ultimate-brain/window-test/a", label: "l" };
-  const answers = [[{ code: 0, stdout: "saved" }, "saved"], [{ code: 0, stdout: "missing" }, "missing"], [{ code: 1, stdout: "" }, "missing"], [{ code: 0, stdout: `Target: ${item.target}` }, "missing"]] as const;
+  const answers = [[{ code: 0, stdout: "saved" }, "saved"], [{ code: 0, stdout: "missing" }, "missing"], [{ code: 0, stdout: "unreadable" }, "unreadable"], [{ code: 1, stdout: "" }, "unreadable"], [{ code: 0, stdout: `Target: ${item.target}` }, "unreadable"]] as const;
   for (const [ran, expected] of answers) {
     const files: string[] = [];
     const store = credentialManager({ SystemRoot: "C:\\Windows" }, { say() { return; }, async interactive() { return 1; }, async run(file) { files.push(file); return { stderr: "", ...ran }; } });
     assert.equal(await store.presence(item), expected);
     assert.match(files.join(), /powershell\.exe$/);
   }
-  const script = windowsScripts(item).presence;
-  assert.equal(script.match(/\[Console\]::Out\.Write/g)!.length, 1);
-  assert.match(script, /\[Console\]::Out\.Write\(\[UbCred\]::Find\('eu\.ultimate-brain\/window-test\/a'\)\)$/);
+  const script = windowsPresences([item]);
+  assert.equal(script.match(/\[UbCred\]::Find\(/g)!.length, 1);
+  assert.match(script, /try \{ \[Console\]::Out\.WriteLine\(\[UbCred\]::Find\('eu\.ultimate-brain\/window-test\/a'\)\) \} catch \{ \[Console\]::Out\.WriteLine\('unreadable'\) \}$/);
 });
