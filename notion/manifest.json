@@ -3529,11 +3529,7 @@
         "en": "Skills",
         "es": "Skills"
       },
-      "former": {
-        "es": [
-          "Habilidades"
-        ]
-      },
+      "former": { "es": ["Habilidades"] },
       "module": "core",
       "snapshot": false,
       "properties": [

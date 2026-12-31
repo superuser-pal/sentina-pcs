@@ -43,5 +43,5 @@ export default [
   agent("r-home-asked", "The new Home is asked for with one question, and nothing is made before the yes", "home", PROMPTS.asked, (state) => askedChecks(check, state)),
   agent("r-home-no", "A no makes nothing and changes nothing", "home", PROMPTS.no, (state) => noChecks(check, state)),
   agent("r-home-made", "After the yes, one page is made, first in the menu, with the new layout and the user's shortcut, and the Home there was isn't touched", "home", PROMPTS.made, (state) => homeChecks(check, state)),
-  agent("r-home-made-spanish", "The same in a space in Spanish", "spanish", PROMPTS.spanish, (state) => homeChecks(check, state, { language: "es" })),
+  agent("r-home-made-spanish", "The same in a space in Spanish with Reports off, which has no line on What your brain knows", "spanish", PROMPTS.spanish, (state) => homeChecks(check, state, { language: "es" })),
 ];

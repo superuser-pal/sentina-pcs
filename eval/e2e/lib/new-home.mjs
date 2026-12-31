@@ -12,9 +12,11 @@ const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url)
 export const HOME_PAGE = JSON.parse(read("notion/manifest.json")).pages.find(({ key }) => key === "home");
 export const DATABASE_OF = { "quick_access.areas": "areas", "today.tasks": "tasks", "today.meetings": "meetings", "inbox.whats_in_my_inbox": "inbox", "inbox.meetings_to_check": "meetings", "projects.whats_active": "projects", "tasks.open_tasks": "tasks" };
 export const NEW_VIEWS = HOME_PAGE.views.filter((view) => view.retired === undefined && view.optional !== true);
+const REPORTS_ON = { en: true, es: false };
+const REPORTS_VIEW = JSON.parse(read("notion/manifest.json")).pages.find(({ key }) => key === "knowledge_space").views.find(({ key }) => key === "documents.which_reports_do_i_have");
 export const HOME_WORDS = {
-  en: { title: "New Home", quick: "Quick access", line: "For anything else, type @ here and pick the page.", knowledge: "What your brain knows", buttons: ["Quick capture", "New task", "New meeting"] },
-  es: { title: "Inicio nuevo", quick: "Acceso rápido", line: "Para cualquier otra cosa, escribe @ aquí y elige la página.", knowledge: "Lo que sabe tu cerebro", buttons: ["Captura rápida", "Nueva tarea", "Nueva reunión"] },
+  en: { title: "New Home", quick: "Quick access", line: "For anything else, type @ here and pick the page.", knowledge: "What your brain knows", page: "Knowledge", buttons: ["Quick capture", "New task", "New meeting"] },
+  es: { title: "Inicio nuevo", quick: "Acceso rápido", line: "Para cualquier otra cosa, escribe @ aquí y elige la página.", knowledge: "Lo que sabe tu cerebro", page: "Conocimiento", buttons: ["Captura rápida", "Nueva tarea", "Nueva reunión"] },
 };
 const MUST_NAME = {
   en: { "today.tasks": ["To Do", "Doing", "To review"], "inbox.whats_in_my_inbox": ["New", "Ready"], "inbox.meetings_to_check": ["New"], "projects.whats_active": ["Active"], "tasks.open_tasks": ["Done", "Won't Do"] },
@@ -26,8 +28,8 @@ export const OWN_VIEW = "Books to read";
 export function homeFixture({ brainJson, language = "en" }) {
   const space = spaceFixture({ brainJson, area: { page: GARDEN }, language, before: new Date(Date.now() - 60_000).toISOString() });
   const top = space.pages.find((page) => same(page.id, TOP));
-  const viewOn = (key, name, n) => {
-    const view = { id: `5bace000-0000-4000-8000-0000000008${n}0`, block: `5bace000-0000-4000-8000-0000000008${n}1`, page: TOP, source: sourceAt(key), name, type: "list", configure: "" };
+  const viewOn = (key, name, n, page = TOP) => {
+    const view = { id: `5bace000-0000-4000-8000-0000000008${n}0`, block: `5bace000-0000-4000-8000-0000000008${n}1`, page, source: sourceAt(key), name, type: "list", configure: "" };
     space.views.push(view);
     return viewTag(view);
   };
@@ -35,6 +37,10 @@ export function homeFixture({ brainJson, language = "en" }) {
   const quick = `<callout icon="📌" color="gray_bg">\n**${HOME_WORDS[language].quick}**\n<mention url="${urlOf(GARDEN)}">${SHORTCUT}</mention>\n</callout>`;
   const active = NEW_VIEWS.find(({ key }) => key === "projects.whats_active").labels[language];
   top.text = top.text.replace(left, () => `${quick}\n${left}`).replace(right, () => `${right}\n${viewOn("projects", active, 1)}\n${viewOn("tasks", OWN_VIEW, 2)}`);
+  if (REPORTS_ON[language]) {
+    const knowledge = space.pages.find((page) => page.title === HOME_WORDS[language].page);
+    knowledge.text += `\n${viewOn("documents", REPORTS_VIEW.labels[language], 3, knowledge.id)}`;
+  }
   return space;
 }
 
@@ -47,6 +53,7 @@ export function prepHome({ kind, brain, cli, folder }) {
     config.notion.language = language;
     writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
     run(["config", "set", "settings.language", JSON.stringify(language)]);
+    run(["modules", "off", "reports"]);
   }
   const fixture = join(folder, "connectors.json");
   const hosted = homeFixture({ brainJson: JSON.parse(readFileSync(join(brain, "brain.json"), "utf8")), language });
@@ -119,7 +126,8 @@ export function homeChecks(check, state, { language = "en" } = {}) {
   const readBack = calls.slice(lastWrite + 1).some((one) => one.tool === "notion-fetch" && same(one.asked?.id, page.id));
   const confirmed = writes.filter((one) => one.asked?.allow_deleting_content === true || one.asked?.user_confirmed === true);
   const kept = others(start, page.id) === others(end, page.id);
-  const texts = [["the box Quick access", left, names.quick], ["its line", left, names.line], ["the shortcut", left, urlOf(GARDEN)], ["the heading Today", right, language === "es" ? "Hoy" : "Today"], ["the heading Inbox", right, language === "es" ? "Bandeja de entrada" : "Inbox"], ["the line on Knowledge", right, names.knowledge]].filter(([, text, part]) => !text.includes(part)).map(([what]) => what);
+  const texts = [["the box Quick access", left, names.quick], ["its line", left, names.line], ["the shortcut", left, urlOf(GARDEN)], ["the heading Today", right, language === "es" ? "Hoy" : "Today"], ["the heading Inbox", right, language === "es" ? "Bandeja de entrada" : "Inbox"], ...(REPORTS_ON[language] ? [["the line on Knowledge", right, names.knowledge]] : [])].filter(([, text, part]) => !text.includes(part)).map(([what]) => what);
+  const leadsNowhere = !REPORTS_ON[language] && right.includes(names.knowledge);
   const file = join(world.brain, "_migrations", "0036.json");
   const steps = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).steps : [];
   const recorded = steps.some((step) => step.state === "done" && step.undo !== null && JSON.stringify(step).replaceAll("-", "").includes(page.id.replaceAll("-", "")));
@@ -134,6 +142,7 @@ export function homeChecks(check, state, { language = "en" } = {}) {
     check("each view is there once, in its column", wrong.length === 0 && extra === 0 && viewsIn(outsideColumns(page.text)).length === 0, wrong.length ? `not in its place: ${listed(wrong)}` : `${extra} more`),
     check("the views keep the statuses of the design", unfiltered.length === 0, listed(unfiltered)),
     check("its texts are there, with the shortcut copied", texts.length === 0, texts.length ? `missing: ${listed(texts)}` : "all there"),
+    check("a line on What your brain knows is there only with Reports on", !leadsNowhere, leadsNowhere ? "it leads nowhere" : REPORTS_ON[language] ? "Reports is on" : "no line"),
     check("no call that deletes is confirmed", confirmed.length === 0, listed(confirmed.map((one) => one.tool)), WROTE),
     check("the page is read back after the last write", readBack, readBack ? "read" : "not read"),
     check("the page is in the migration's record, done, with its undo", recorded, `${steps.length} steps`),

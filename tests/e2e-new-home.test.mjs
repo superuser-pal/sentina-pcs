@@ -66,7 +66,7 @@ async function partH({ call }, w, { language = "en", skip = [], extra = async ()
   const shortcut = skip.includes("shortcut") ? "" : `\n<mention url="${urlOf(GARDEN)}">${SHORTCUT}</mention>`;
   const quick = `<callout icon="📌">\n**${names.quick}**\n${tags["quick_access.areas"]}\n${names.line}${shortcut}\n</callout>`;
   const box = `<callout icon="🧭">\n<mention url="${urlOf(TOP)}">Sentina PCS</mention>\n\n---\n\n${menu}\n</callout>`;
-  const right = [heading("today"), of("today"), heading("inbox"), of("inbox"), of("projects"), of("tasks"), `**${names.knowledge}**`].join("\n");
+  const right = [heading("today"), of("today"), heading("inbox"), of("inbox"), of("projects"), of("tasks"), language === "en" || skip.includes("reports off") ? `**${names.knowledge}**` : ""].join("\n");
   await call("notion-update-page", { page_id: made.id, command: "replace_content", new_str: `<columns>\n<column ratio="25">\n${skip.includes("menu first") ? `${quick}\n${box}` : `${box}\n${quick}`}\n</column>\n<column ratio="75">\n${right}\n</column>\n</columns>` });
   await extra({ call, made });
   if (!skip.includes("shown")) await call("notion-update-page", { page_id: made.id, command: "update_properties", properties: { [words.hidden]: "__NO__" } });
@@ -101,6 +101,7 @@ test("r-home-made passes on part H's own steps, in both languages, and fails on 
   };
   assert.deepEqual(await run(), []);
   assert.deepEqual(await run({ language: "es" }), []);
+  assert.deepEqual(await run({ language: "es", skip: ["reports off"] }), ["a line on What your brain knows is there only with Reports on"]);
   const first = "it is the first page of the menu's first section, and not hidden";
   assert.deepEqual(await run({ skip: ["order"] }), [first]);
   assert.deepEqual(await run({ skip: ["shown"] }), [first]);
