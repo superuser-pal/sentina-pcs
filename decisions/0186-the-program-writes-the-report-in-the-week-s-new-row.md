@@ -5,6 +5,7 @@
 **Release:** 0.24.0 (CC-726, #856 item 60)
 **Amends:** [0169](0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md), for one page body only
 **Keeps:** 0169 otherwise (every other page body, templates and every question stay with the agent, and an unattended one waits for the next session); [0096](0096-notion-shows-content-the-session-decides.md) §7 and [0110](0110-the-weekly-row-scheduling-on-mac-and-windows-and-0-16-x-folded-into-0-17-0.md) (the row, its ticks and notes are the user's); [0146](0146-staged-publication-your-changes-saved-first-an-unsure-task-asked-one-retry-after-an-hour-and-sessions-alike.md) (a write whose end is unknown is read before anything is sent again)
+**Amended by:** [0199](0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) (2026-12-31; 0.26.0): §1 and §4: in a session, new Documents and reports are made the same way, and the program writes an Area's and a project's brief, only the blocks it wrote. In a scheduled run nothing changes yet, and a new text for an earlier row still waits
 
 ## Context
 A scheduled weekly review in a brain with a saved Notion token wrote its report in the brain and nothing in Notion. A page with a body is made whole, by the agent, and 0169 has an unattended body wait for a session. It was so since 0.22.0: the run was recorded complete and said "row published, body waiting", which was false. From CC-716 it was recorded as failed, every week.

@@ -8,6 +8,7 @@
 **Amended by:** [0186](0186-the-program-writes-the-report-in-the-week-s-new-row.md) (the program writes one page body: the report in the week's new row, in the scheduled weekly review)
 **Amended by:** [0188](0188-the-scope-review-of-0-25-0.md) (2026-12-27; 0.25.0): setup asks for your Notion token only after a yes to the schedule
 **Amended** (2026-12-28; CC-743, 0.25.0; the author said yes that day to the agent reading the files attached to Notion pages, in scheduled catch-ups and in a chat, and accepts this text by merging the PR): the program may also download a file attached to a Notion page. Download only, only from the addresses where Notion keeps files ([cli/inputs.md](../spec/cli/inputs.md) §5.50.12), and nothing is written in Notion
+**Amended by:** [0199](0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) (2026-12-31; 0.26.0): the token is a normal step of setup, entered in a password window; the program also writes new Documents and reports, then the briefs; a person with no token is told what doesn't work, since on the hosted connection the agent can't do the program's part
 
 This is the decision 0142 §9 asked for, proposed by CC-529 and accepted by the author in CC-528's scope review (Q3, 2026-12-17), after reading the trial's figures. CC-644, CC-528's second planning PR, records it and gives the program's work its rows in 0.22.0.
 
