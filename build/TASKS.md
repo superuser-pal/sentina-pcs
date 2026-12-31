@@ -238,6 +238,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-798 | The agent opens the brief first, and says what it doesn't know | `spec/cli/index.md`, `src/lib/structure.ts`, `brain/{brain-query,brain-catch-up}/`, a scenario | after CC-786, CC-797 and CC-800; before CC-787 |
 | CC-799 | A brief counts what it leaves out | `spec/schema.md` §16, `src/lib/views.ts`, `src/text/written.ts`, tests | now; it merges after CC-764 and before U-74 |
 | CC-800 | A session starts from the latest copy, and from the brain alone | `spec/cli/{status-line,upgrade,status}.md`, `spec/setup.md` §15, `src/commands/{status-line,run-due}.ts`, `src/lib/{backup,upgrade*}.ts`, `templates/brain/.claude/settings.json`, tests | now; before CC-772, CC-784, CC-786 and CC-788 |
+| CC-804 | Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds | `tests/{notion-page,sync-brief,sync-row}*.ts`, `scripts/guards.mjs`, `.claude/agents/builder.md` | now; before CC-768 |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | now; only CC-775 waits |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -910,6 +911,16 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A week run again changes the text of its row in Notion, in a session and in a scheduled run with `publish: auto`: every tick and every note the user wrote is still there, word for word, and there is no second row.
 - [ ] On the hosted connection with no token, a week run again says that its row in Notion wasn't changed and where the new report is, and doesn't record it as published.
 - [ ] With the token, a weekly review run in a session puts its new row in Notion whole, and the agent types none of it. A lost answer or a second publish makes no second row, and a row with part of its text isn't recorded as published.
+
+### CC-804 · Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds · `done` (#969)
+**Release:** 0.26.0
+**Changelog:** Internal: the tests of a brief and of the week's row imitate a person's edits in one way, and a fix round tests only what it changed.
+**Output:** three improvements the author accepted on 2026-12-31, in one PR; nothing changes in the product. (1) `Person` in `tests/notion-page.ts`: from a seed, it types, retypes, moves, copies, ticks and deletes blocks, and says which. `tests/sync-brief.test.ts` and `tests/sync-row.test.ts` use it instead of their three generators; CC-768 can too. (2) `.claude/agents/builder.md`: a fix round runs the guards, the test files nearest to what it changed since the head last pushed, and those that failed. CI stays the full run (0179). (3) `tests/skills-commands.test.ts` is one of the guards.
+**Acceptance:**
+- [ ] Both files use the one generator, tell blocks apart by id and print the seed of a failure. With the product's code broken on purpose, both still fail, about as often as before.
+- [ ] `npm run touched -- <commit>` picks the tests of what changed since an earlier commit of the branch.
+- [ ] `npm run guards` fails when a skill lacks a command that `tests/skills-commands.test.ts` asks for.
+
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ## 0.26.x — The clean-up

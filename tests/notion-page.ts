@@ -78,13 +78,19 @@ export class Notion {
   }
 
   move(id: string, parent: string, after: string | null = null): void {
+    const list = this.inside.get(parent)!.filter((each) => each !== id);
+    this.place(id, parent, after === null ? list.length : list.indexOf(after) + 1);
+  }
+
+  place(id: string, parent: string, at: number): void {
     for (const list of this.inside.values()) if (list.includes(id)) list.splice(list.indexOf(id), 1);
-    const list = this.inside.get(parent)!;
-    list.splice(after === null ? list.length : list.indexOf(after) + 1, 0, id);
+    this.inside.get(parent)!.splice(at, 0, id);
     this.blocks.get(id)!.parent = this.pages.has(parent) ? { type: "page_id", page_id: parent } : { type: "block_id", block_id: parent };
   }
 
   parentOf(id: string): string { return [...this.inside].find(([, list]) => list.includes(id))![0]; }
+
+  under(id: string): string[] { return this.inside.get(id)!.flatMap((child) => [child, ...this.under(child)]); }
 
   children(id: string): Json[] {
     return (this.inside.get(id) ?? []).map((child) => ({ ...this.blocks.get(child)!, has_children: (this.inside.get(child) ?? []).length > 0 }));
@@ -118,6 +124,118 @@ export class Notion {
     const block = this.blocks.get(id)!;
     return (block[block.type].rich_text ?? []).map((part: Json) => part.plain_text).join("");
   }
+}
+
+export type Random = (below: number) => number;
+
+export function seeded(seed: number): Random {
+  let state = seed;
+  return (below) => { state = (state * 1103515245 + 12345) % 2147483648; return Math.floor(state / 65536) % below; };
+}
+
+export type Act = "type after" | "type inside" | "type 4 deep" | "type an empty line" | "type its words" | "type your words again"
+  | "retype" | "fill in" | "copy" | "add an image" | "tick" | "delete" | "drag" | "put inside" | "put in columns";
+export type Acts = Partial<Record<Act, number>>;
+export interface PersonEdit { act: Act; block: string | null; text: string; made: string[]; gone: Map<string, string>; said: string }
+
+interface Habits { acts: Acts; keeps: RegExp; prompt?: string; neverTypes?: readonly string[]; may?: (act: Act, block: string) => boolean }
+
+export class Person {
+  readonly typed: string[] = [];
+  #made = 0;
+  readonly #notion: Notion;
+  readonly #random: Random;
+  readonly #habits: Habits;
+
+  constructor(notion: Notion, random: Random, habits: Habits) { this.#notion = notion; this.#random = random; this.#habits = habits; }
+
+  edit(root: string, reach: readonly string[] = this.#notion.under(root), acts = this.#habits.acts): PersonEdit | null {
+    const act = this.#pick(Object.entries(acts).flatMap(([name, weight]) => Array<Act>(weight).fill(name as Act)));
+    if (reach.length === 0) return this.#told("type after", null, "", { made: [this.#type(root, this.#words())] });
+    const block = this.#blockFor(act, reach);
+    if (block === undefined || !(this.#habits.may?.(act, block) ?? true) || act !== "delete" && !this.#hasWords(block)) return null;
+    const text = this.#notion.lineOf(block);
+    const done = this.#do(act, block, text, root, reach);
+    return done === null ? null : this.#told(act, block, text, done);
+  }
+
+  #do(act: Act, block: string, text: string, root: string, reach: readonly string[]): { made?: string[]; gone?: Map<string, string> } | null {
+    const notion = this.#notion;
+    const top = notion.inside.get(root)!;
+    const near = top.includes(block) ? block : null;
+    const { type, [type]: own } = notion.blocks.get(block)!;
+    switch (act) {
+      case "type after": return { made: [this.#type(root, this.#words(), near)] };
+      case "type inside": return { made: [this.#type(block, this.#words())] };
+      case "type an empty line": return { made: [this.#type(root, "", near)] };
+      case "type its words": return { made: [this.#type(root, this.#habits.neverTypes?.includes(text) ? this.#words() : text, near)] };
+      case "type your words again": return { made: [this.#type(root, this.typed.length > 0 ? this.#pick(this.typed) : this.#words(), near)] };
+      case "type 4 deep": {
+        const words = this.#words();
+        const made: string[] = [];
+        for (let depth = 1; depth <= 4; depth++) made.push(this.#type(made.at(-1) ?? block, `${words} depth ${depth}`));
+        return { made };
+      }
+      case "retype": return this.#retype(block, `${this.#habits.keeps.exec(text)?.[0] ?? ""}${this.#words()}`);
+      case "fill in": return this.#retype(block, `${text} ${this.#words()}`);
+      case "copy": return this.#habits.neverTypes?.includes(text) ? null : { made: [notion.add(root, { type, [type]: own }, near)] };
+      case "add an image": return { made: [notion.add(root, { type: "image", image: { type: "external", external: { url: `https://example.com/${++this.#made}.png` } } }, near)] };
+      case "tick": own.checked = true; return {};
+      case "delete": {
+        const gone = new Map([block, ...notion.under(block)].map((id) => [id, notion.lineOf(id)]));
+        notion.remove(block);
+        return { gone };
+      }
+      case "drag": {
+        if (near === null) return null;
+        notion.place(block, root, this.#random(top.length));
+        return {};
+      }
+      case "put inside": {
+        const moving = [block, ...notion.under(block)];
+        const holders = reach.filter((id) => !moving.includes(id) && this.#hasWords(id) && !notion.blocks.get(id)!.type.startsWith("heading"));
+        if (holders.length === 0) return null;
+        const into = this.#pick(holders);
+        notion.place(block, into, this.#random(notion.inside.get(into)!.filter((id) => id !== block).length + 1));
+        return {};
+      }
+      case "put in columns": {
+        const columns = notion.add(root, { type: "column_list", column_list: {} });
+        const column = notion.add(columns, { type: "column", column: {} });
+        notion.move(block, column);
+        return { made: [columns, column] };
+      }
+    }
+  }
+
+  #blockFor(act: Act, reach: readonly string[]): string | undefined {
+    if (act === "fill in") return this.#pick(reach.filter((id) => this.#notion.lineOf(id) === this.#habits.prompt));
+    const boxes = reach.filter((id) => this.#notion.blocks.get(id)!.type === "to_do");
+    if (act === "tick") return this.#pick(boxes);
+    return act.startsWith("put") && boxes.length > 0 && this.#random(2) === 0 ? this.#pick(boxes) : this.#pick(reach);
+  }
+
+  #told(act: Act, block: string | null, text: string, { made = [], gone = new Map<string, string>() }: { made?: string[]; gone?: Map<string, string> }): PersonEdit {
+    const shown = (id: string): string => `${id.slice(-3)} "${this.#notion.lineOf(id)}"`;
+    const now = block === null || gone.has(block) ? "" : `, now ${shown(block)} in ${this.#notion.parentOf(block).slice(-3)}`;
+    return { act, block, text, made, gone, said: `you ${act}: ${block?.slice(-3) ?? "nothing there"} "${text}"${now}${made.length === 0 ? "" : `, made ${made.map(shown).join(", ")}`}` };
+  }
+
+  #type(parent: string, line: string, after: string | null = null): string {
+    if (line !== "") this.typed.push(line);
+    const type = this.#pick(["paragraph", "bulleted_list_item"]);
+    return this.#notion.add(parent, { type, [type]: { rich_text: [{ type: "text", text: { content: line } }] } }, after);
+  }
+
+  #retype(block: string, line: string): object {
+    this.typed.push(line);
+    this.#notion.retype(block, line);
+    return {};
+  }
+
+  #hasWords(block: string): boolean { const raw = this.#notion.blocks.get(block)!; return raw[raw.type].rich_text !== undefined; }
+  #words(): string { return `yours ${++this.#made}`; }
+  #pick<T>(list: readonly T[]): T { return list[this.#random(list.length)]!; }
 }
 
 export async function writtenByLine(root: string, id: string, notion: Notion, now: string): Promise<Edit[]> {

@@ -11,7 +11,7 @@ import { readerOf, touchedTests } from "./test-reach.mjs";
 const USAGE = `Usage: npm run touched [-- [<base>] [--all] [--list] [--why] [--concurrency <n>]]
   Runs the test files nearest to the changes since <base>, committed or not: those that
   read, import or run a changed file themselves. The joined full suite runs the rest.
-  <base>   a branch or commit; without it, main
+  <base>   a branch or commit, such as the head last pushed; without it, main
   --all    run every test file that the changes can affect, however far
   --list   print the test files and run nothing
   --why    print also why each one was picked
