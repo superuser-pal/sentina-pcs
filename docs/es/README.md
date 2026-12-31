@@ -31,12 +31,12 @@ Todo lo que necesitas está en este mensaje, así que no abras ninguna página w
 
 1. Lo primero. Pregúntame si ya hice estas dos cosas y ayúdame con lo que falte:
 - Copiar la plantilla: abro https://sentina.notion.site/Sentina-PCS-591495661e9982e78a1201319fe0e77e, elijo «Duplicar» (o «Duplicate»), arriba a la derecha, y elijo mi propio Notion.
-- Conectar mi Notion contigo. En Claude: Customize y luego Connectors. En ChatGPT: Settings y luego Plugins.
+- Conectar mi Notion contigo. En Claude: Customize y luego Connectors (o Plugins), y comprueba que Notion está activado en este chat, en el +. En ChatGPT: Configuración (o Settings) y luego Complementos (o Plugins).
 Si aun así no llegas a él, dime que abra un chat nuevo y pegue esto otra vez. Si desde aquí no puedes añadir nada, dímelo ya y para.
 
 2. Mira sin cambiar nada. Busca en mi Notion la página «Datos del cerebro» (en inglés, «Brain Data») y mira dentro de todas sus bases de datos.
 - No aparece: para y pídeme que compruebe que mi copia está en el Notion que conecté.
-- Hay más de una: para. Dime dónde está cada una y si está vacía. No elijas por mí: pídeme que borre en Notion la que no uso, y mira otra vez cuando te avise.
+- Hay más de una: para y no elijas por mí. Dime dónde está cada una y si está vacía. Si una está vacía, pídeme que borre solo esa, que va a la Papelera de Notion, y mira otra vez cuando te avise. Si todas tienen algo dentro, no me pidas borrar nada: dime que las deje como están e instale Sentina PCS.
 - Ya hay algo en una base de datos: para y dime: «Tu Notion ya tiene algo dentro, así que no añadí nada. Si es de un intento anterior, vuelve a ese chat y di “sigue”. Si no, déjalo como está e instala Sentina PCS.»
 - No puedes ver dentro de una: no lo supongas. Pídeme que la abra y te diga si está vacía.
 
@@ -49,7 +49,7 @@ Si aun así no llegas a él, dime que abra un chat nuevo y pegue esto otra vez. 
 - Personas: Nombre, Rol
 Después dime: «Yo no puedo deshacer esto. Si luego quieres quitar algo, lo borras tú en Notion.» Pregúntame si puedes añadir la lista y espera mi siguiente mensaje. Si cambio algo, muéstramela entera otra vez y vuelve a preguntar.
 
-5. Después de mi sí, añade esa lista y nada más, cada cosa una sola vez. Empieza por las áreas y enlaza cada proyecto y cada objetivo con su área. En Estado, usa las opciones que ya hay. No cambies, muevas ni borres nada más. Si algo falla o se corta, mira qué hay ya antes de seguir, para que nada quede dos veces.
+5. Después de mi sí, añade esa lista y nada más, cada cosa una sola vez. Empieza por las áreas y enlaza cada proyecto y cada objetivo con su área. En Estado, usa las opciones que ya hay, y pon las fechas sin hora. No cambies, muevas ni borres nada más. Si algo falla o se corta, mira qué hay ya antes de seguir, para que nada quede dos veces.
 
 6. Vuelve a leerlo todo en Notion. Dime qué está y qué falta. Termina con: «Esto está en tu Notion, pero todavía no en un cerebro. Cuando quieras que tu cerebro lo guarde, instala Sentina PCS.»
 ```

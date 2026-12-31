@@ -31,12 +31,12 @@ All you need is in this message, so open no web page: the link below is for me. 
 
 1. Get ready. Ask me if I have done these two things, and help me with what is missing:
 - Copy the template: I open https://sentina.notion.site/Sentina-PCS-42f495661e9980bba571d9ca49f44594, choose "Duplicate" at the top right, and pick my own Notion.
-- Connect my Notion to you. In Claude: Customize, then Connectors. In ChatGPT: Settings, then Plugins.
+- Connect my Notion to you. In Claude: Customize, then Connectors (or Plugins), and check that Notion is on in this chat, under +. In ChatGPT: Settings, then Plugins.
 If you still can't reach it, tell me to open a new chat and paste this again. If you can't add anything to it from here, say so now and stop.
 
 2. Look, and change nothing. In my Notion, find the page "Brain Data" (in Spanish, "Datos del cerebro") and look inside every database on it.
 - No such page: stop, and ask me to check that my copy is in the Notion I connected.
-- More than one: stop. Tell me where each is and whether it is empty. Don't choose for me: ask me to delete the one I don't use, in Notion, and look again when I say so.
+- More than one: stop, and don't choose for me. Tell me where each is and whether it is empty. If one is empty, ask me to delete only that one, which goes to Notion's Trash, and look again when I say so. If all have something in them, ask me to delete nothing: tell me to leave them and install Sentina PCS.
 - Anything already in a database: stop, and tell me: "Your Notion already has something in it, so I added nothing. If it comes from an earlier try, go back to that chat and say 'go on'. If not, leave it as it is and install Sentina PCS."
 - You can't see inside one: don't guess. Ask me to open it and tell you if it is empty.
 
@@ -49,7 +49,7 @@ If you still can't reach it, tell me to open a new chat and paste this again. If
 - People: Name, Role
 Then tell me: "I can't undo this for you. To take something out later, you delete it in Notion." Ask if you may add the list, and wait for my next message. If I change something, show it all again and ask again.
 
-5. After my yes, add that list and nothing else, each thing once. Start with the areas, and link each project and goal to its area. Use the choices Status already has. Change, move or delete nothing else. If something fails or stops halfway, look at what is already there before you go on, so that nothing is there twice.
+5. After my yes, add that list and nothing else, each thing once. Start with the areas, and link each project and goal to its area. Use the choices Status already has, and dates without a time. Change, move or delete nothing else. If something fails or stops halfway, look at what is already there before you go on, so that nothing is there twice.
 
 6. Read it back from Notion and tell me what is there and what is missing. End with: "This is in your Notion, but not in a brain yet. When you want your brain to keep it, install Sentina PCS."
 ```

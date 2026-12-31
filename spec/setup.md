@@ -1009,11 +1009,11 @@ Someone who has installed nothing copies one text from the README, pastes it in 
 **It isn't the text of §19.7.** That one is for a brain that is installed, goes in the app's instructions and sends the app to a guide in Notion. This one is pasted once and sends the app nowhere: a linked page isn't read word by word, so **every step that can't be missed is in the text itself.** Its one link is the template's, for the user to open.
 
 **What it holds,** in this order, the same for both apps and in both languages:
-1. **Ready:** the template was copied and Notion is connected, with where to connect it in each app. An app that can't reach Notion, or can't add to it, says so before it asks about any work.
+1. **Ready:** the template was copied and Notion is connected, with where to connect it in each app, and in Claude that it can be off in one chat. An app that can't reach Notion, or can't add to it, says so before it asks about any work.
 2. **A look that changes nothing:** Brain Data, by both its names, and every database on it.
 3. **Their work:** areas, projects, goals and people. Nothing is made up. A project's area, and a goal's area and reason, are asked for, since the list of [cli/sync-list.md](cli/sync-list.md) would ask for them later. So are two names that look like one thing.
 4. **The list, whole,** with the fields of the first fill in [notion/guide-pages.md](../notion/guide-pages.md) and no other, that the app can't undo it, and the question. The yes is the user's next message, and a list that changed is shown and asked about again.
-5. **The writing:** that list and nothing else, each thing once, areas first and linked. After a failure, what is there is read before anything is sent again.
+5. **The writing:** that list and nothing else, each thing once, areas first and linked, dates without a time, which a project's note can't hold. After a failure, what is there is read before anything is sent again.
 6. **What was read back,** what is missing, and that none of it is in a brain yet.
 
 **It stops, and writes nothing,** in each of these:
@@ -1021,7 +1021,7 @@ Someone who has installed nothing copies one text from the README, pastes it in 
 | The app finds | It says |
 |---|---|
 | no Brain Data | to check that the copy is in the Notion that was connected |
-| more than one | where each is and whether it has anything in it. The user keeps one; the app never picks |
+| more than one | where each is and whether it is empty. Only an empty one is ever offered for deletion, by the user, and it goes to Notion's Trash. When all have something in them, nothing is deleted: one may be the space of a brain. The app never picks |
 | anything in any database of Brain Data | that nothing was added; to go back to the earlier chat if it comes from there; otherwise to leave it and install |
 | a database it can't see inside | nothing is taken for empty: the user opens it and says |
 

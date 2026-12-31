@@ -39,11 +39,13 @@ const fieldsIn = (language: Language, database: Database): string => `${label(ma
 
 const STEPS: ReadonlyArray<readonly [string, number, Record<Language, RegExp>]> = [
   ["asks for the copy and the connection before anything", 1, { en: /^1\. Get ready\. Ask me if I have done these two things/, es: /^1\. Lo primero\. Pregúntame si ya hice estas dos cosas/ }],
-  ["says where to connect, in both apps", 1, { en: /In Claude: Customize, then Connectors\. In ChatGPT: Settings, then Plugins\./, es: /En Claude: Customize y luego Connectors\. En ChatGPT: Settings y luego Plugins\./ }],
+  ["says where to connect, in both apps", 1, { en: /In Claude: Customize, then Connectors \(or Plugins\), and check that Notion is on in this chat, under \+\. In ChatGPT: Settings, then Plugins\./, es: /En Claude: Customize y luego Connectors \(o Plugins\), y comprueba que Notion está activado en este chat, en el \+\. En ChatGPT: Configuración \(o Settings\) y luego Complementos \(o Plugins\)\./ }],
   ["stops when it can't write", 1, { en: /can't add anything to it from here, say so now and stop\./, es: /no puedes añadir nada, dímelo ya y para\./ }],
   ["looks in every database, changing nothing", 2, { en: /^2\. Look, and change nothing\. .*look inside every database on it\./, es: /^2\. Mira sin cambiar nada\. .*mira dentro de todas sus bases de datos\./ }],
   ["stops with no copy", 2, { en: /^- No such page: stop, /m, es: /^- No aparece: para /m }],
-  ["stops with two copies, and picks none", 2, { en: /^- More than one: stop\. .*Don't choose for me: /m, es: /^- Hay más de una: para\. .*No elijas por mí: /m }],
+  ["stops with two copies, and picks none", 2, { en: /^- More than one: stop, and don't choose for me\. /m, es: /^- Hay más de una: para y no elijas por mí\. /m }],
+  ["asks to delete only an empty copy, and says where it goes", 2, { en: /If one is empty, ask me to delete only that one, which goes to Notion's Trash,/, es: /Si una está vacía, pídeme que borre solo esa, que va a la Papelera de Notion,/ }],
+  ["asks to delete nothing when every copy has something", 2, { en: /If all have something in them, ask me to delete nothing: /, es: /Si todas tienen algo dentro, no me pidas borrar nada: / }],
   ["stops when there is anything", 2, { en: /^- Anything already in a database: stop, and tell me: ".*I added nothing\..*install Sentina PCS\."$/m, es: /^- Ya hay algo en una base de datos: para y dime: «.*no añadí nada\..*instala Sentina PCS\.»$/m }],
   ["never takes what it can't see for empty", 2, { en: /^- You can't see inside one: don't guess\. /m, es: /^- No puedes ver dentro de una: no lo supongas\. /m }],
   ["asks for what the brain would ask later", 3, { en: /Each project needs an area; each goal, an area and my reason\. If two names look like the same thing, ask me\./, es: /Cada proyecto necesita un área; cada objetivo, un área y mi motivo\. Si dos nombres parecen la misma cosa, pregúntame\./ }],
@@ -53,6 +55,7 @@ const STEPS: ReadonlyArray<readonly [string, number, Record<Language, RegExp>]> 
   ["waits for the yes in the next message, and asks again about a changed list", 4, { en: /Ask if you may add the list, and wait for my next message\. If I change something, show it all again and ask again\.$/, es: /Pregúntame si puedes añadir la lista y espera mi siguiente mensaje\. Si cambio algo, muéstramela entera otra vez y vuelve a preguntar\.$/ }],
   ["adds only that list, after the yes, once", 5, { en: /^5\. After my yes, add that list and nothing else, each thing once\./, es: /^5\. Después de mi sí, añade esa lista y nada más, cada cosa una sola vez\./ }],
   ["links the areas, which go first", 5, { en: /Start with the areas, and link each project and goal to its area\./, es: /Empieza por las áreas y enlaza cada proyecto y cada objetivo con su área\./ }],
+  ["writes dates without a time", 5, { en: /dates without a time\./, es: /pon las fechas sin hora\./ }],
   ["changes and deletes nothing else", 5, { en: /Change, move or delete nothing else\./, es: /No cambies, muevas ni borres nada más\./ }],
   ["reads before it tries again", 5, { en: /look at what is already there before you go on/, es: /mira qué hay ya antes de seguir/ }],
   ["reads it back, and says it isn't in a brain", 6, { en: /^6\. Read it back from Notion .*what is missing\. .*not in a brain yet\./, es: /^6\. Vuelve a leerlo todo en Notion\. .*qué falta\. .*todavía no en un cerebro\./ }],
