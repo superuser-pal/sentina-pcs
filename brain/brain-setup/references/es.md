@@ -332,12 +332,93 @@ Encontré más de una copia de la plantilla en tu Notion:
 
 - "Notion Brain Assistant isn't part" → Notion Brain Assistant ya no es parte de Sentina PCS, así que no hay nada que comprobar. «Hoy», «prepara mi reunión» y «escribe las notas» funcionan aquí, y en tu aplicación de Claude o de ChatGPT. Si creaste ese agente, es tuyo: te puedo decir cómo borrarlo.
 
-### Your Notion token
+## notion-token.md
 
-- "Do you own your Notion workspace?" → ¿El espacio de trabajo de Notion es tuyo? Si lo es, el cerebro puede leer y actualizar Notion por su cuenta, más rápido y sin consumir el uso de tu plan de Claude o ChatGPT: es un solo paso en Notion, unos cinco minutos, una vez. Si no lo es, o prefieres no hacerlo, todo funciona igual que ahora.
-- "In scheduled runs, your agent also needs that token" → En las ejecuciones programadas, tu agente también necesita ese token para leer los archivos adjuntos a tus páginas de Notion. Sin él, una fila o una reunión con un archivo adjunto se queda en espera, y el informe dice por qué.
-- "Then your agent keeps reading" → Entonces tu agente sigue leyendo y escribiendo en Notion por el cerebro, como ahora: solo el propietario del espacio de trabajo puede crear la integración que haría falta.
-- "Saved: the brain reads" → Guardado: a partir de ahora el cerebro lee y actualiza con él las propiedades de Notion.
+### 1. What it is, and one question
+
+- "One more thing for Notion, about five minutes" →
+
+```text
+Una cosa más para Notion, unos cinco minutos, una vez en cada equipo: un token de Notion. Es una clave con la que el propio programa de tu cerebro lee y actualiza tu Notion.
+Con él, lo que añades o cambias en Notion llega a tu cerebro, y tus notas nuevas llegan a Notion.
+Sin él, sigo guardando tus notas, respondo con ellas y añado tareas a tu Notion. Pero lo que escribes en Notion no entra, y las notas que vengan después no llegan allí. No se pierde nada de lo que hay en este equipo.
+¿Este espacio de trabajo de Notion es tuyo?
+1. Sí, vamos a hacerlo ahora
+2. Sí, pero más tarde
+3. No, es de otra persona
+4. No quiero un token
+```
+
+- "One more thing for Notion, about two minutes" →
+
+```text
+Una cosa más para Notion, unos dos minutos: el propio programa de tu cerebro también puede leer y actualizar tu Notion, más rápido que yo. Solo pegas otra vez el token que ya creaste para mí.
+Sin él no se detiene nada: sigo leyendo y actualizando tu Notion con mi propia conexión.
+¿Lo hacemos? (sí / más tarde / no)
+```
+
+- "Fine, that can wait." → Está bien, puede esperar. Di «configura mi token de Notion» cualquier día.
+- "Fine, I won't ask again." → Está bien, no te lo volveré a preguntar.
+
+### 2. Make it in Notion
+
+- "Three things in Notion:" →
+
+```text
+Tres cosas en Notion:
+1. Abre https://app.notion.com/developers/connections y elige Nueva conexión (New connection). Llámala «Mi cerebro», elige token de API (API token) y después créala (Create connection).
+2. En tu Notion, abre la página «<top page>», elige ••• arriba a la derecha, luego Conexiones, luego Agregar conexiones, y elige «Mi cerebro». Recibe esa página y todo lo que hay dentro, y nada más.
+3. Vuelve a la conexión y abre su pestaña Configuración (Configuration). Comprueba que puede leer, actualizar e insertar contenido, y copia el token de API. No lo pegues aquí.
+Avísame cuando lo hayas copiado.
+```
+
+- "Then only a personal access token can work." →
+
+```text
+Entonces solo sirve un token de acceso personal. Dos cosas que debes saber antes de crear uno:
+- Llega a todo lo que tú puedes ver en ese Notion, no solo a las páginas de tu cerebro.
+- Dura un año como máximo. Después creas otro.
+No todos los Notion lo permiten: en Plus puede crearlo cualquier miembro, en Business y Enterprise lo decide un administrador, y en el plan gratuito solo el propietario. Un invitado no puede.
+¿Quieres uno? (sí / más tarde / no)
+```
+
+- "Two things in Notion:" →
+
+```text
+Dos cosas en Notion:
+1. Abre https://www.notion.so/developers/tokens y elige Nuevo token (New token). Llámalo «Mi cerebro», elige este espacio de trabajo, deja marcado Notion API y elige cuánto dura.
+2. Elige Crear token (Create token) y cópialo. Notion lo muestra una sola vez. No lo pegues aquí.
+Avísame cuando lo hayas copiado, o si Notion no te deja crear uno.
+```
+
+- "Then it has to wait until" → Entonces tiene que esperar hasta que tu Notion lo permita. Di «configura mi token de Notion» si eso cambia.
+
+### 3. Paste it
+
+- "Open a window for your Notion token" → Abrir una ventana para tu token de Notion y comprobarlo con Notion
+- "A window opens now" → Ahora se abre una ventana, «Sentina PCS: el token de Notion de tu cerebro». Pega ahí el token y elige Guardar. Si no la ves, búscala detrás de las otras ventanas.
+- "I'll try to open a password window." → Voy a intentar abrir una ventana de contraseña. Si aparece una, deja el nombre como está, pega el token como contraseña y elige Aceptar. Si no aparece ninguna, abre tú PowerShell, no en este chat, pega esta línea y pulsa Intro. Ahí te pide el token.
+- "Saved. From now on" → Guardado. A partir de ahora el propio programa de tu cerebro lee y actualiza tu Notion.
+- "The window closed before you answered" → La ventana se cerró antes de que respondieras, así que no se guardó nada. ¿La abro otra vez?
+- "Notion didn't answer, so nothing was saved." → Notion no respondió, así que no se guardó nada. ¿Lo intentamos otra vez?
+- "This computer's password store" → El almacén de contraseñas de este equipo no aceptó el token.
+- "The window can't open here." → La ventana no se puede abrir aquí. Abre Terminal, no este chat, pega esta línea y pulsa Intro. Ahí te pide el token. Avísame cuando diga «Guardado», o di «más tarde».
+- "In this app, each later command" → En esta app, cada comando posterior que lea o actualice tu Notion necesita ese mismo permiso, así que puede que la app te lo pida otra vez.
+
+### A new token in place of the old one
+
+- "Your brain needs a new Notion token" →
+
+```text
+Tu cerebro necesita un token de Notion nuevo en este equipo. ¿De qué tipo era el tuyo?
+- Un token de acceso personal: dura un año como máximo, así que puede que haya caducado, y Notion no lo vuelve a mostrar. Abre https://www.notion.so/developers/tokens, elige Nuevo token (New token) y cópialo.
+- El de una conexión: abre https://app.notion.com/developers/connections, elige la tuya y abre su pestaña Configuración (Configuration). Copia su token de API, o renuévalo ahí antes si Notion dejó de aceptarlo.
+No lo pegues aquí. Avísame cuando lo hayas copiado.
+```
+
+### A token pasted in the chat
+
+- "I haven't used that token" → No he usado ese token ni lo voy a repetir, pero este chat ya lo ha visto, así que hay que cambiarlo. Si es de una conexión, renueva su token de API en su pestaña Configuración, en Notion. Si es un token de acceso personal, revócalo y crea uno nuevo. Avísame cuando hayas copiado el nuevo y te lo pediré fuera de este chat.
 
 ## project.md
 
@@ -528,6 +609,7 @@ The setup report stays in English: it goes to the product's repository, which ot
 - "No private copy yet:" → Todavía no hay copia privada: el permiso fue rechazado. Tu mapa sigue en este equipo, y puedes corregirlo y preguntar por él. Di «haz mi copia privada» para intentarlo otra vez.
 - "Nothing was updated:" → No se actualizó nada: el permiso fue rechazado. Tu cerebro sigue con la versión que tiene. Di «actualiza mi cerebro» para intentarlo otra vez.
 - "The program is new, but your brain isn't up to it yet:" → El programa ya es nuevo, pero tu cerebro todavía no está al día con él: el permiso fue rechazado. Puedes seguir preguntándome cosas. Di «actualiza mi cerebro» para terminar.
+- "No Notion token yet:" → Todavía no hay token de Notion: el permiso fue rechazado. La configuración sigue sin él. Di «configura mi token de Notion» para intentarlo otra vez.
 - "<tool> isn't installed:" → <tool> no está instalado: el permiso fue rechazado. <what goes on without it>. Di «instálalo» para intentarlo otra vez.
 - "Your app decided that by itself: to answer it yourself" → Tu app lo decidió por su cuenta: para responder tú, cambia el modo debajo del cuadro de mensaje, en Claude de Auto a Manual, en ChatGPT de Approve for me a Ask for approval, y di «inténtalo otra vez».
 

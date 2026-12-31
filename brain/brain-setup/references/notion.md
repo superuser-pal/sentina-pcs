@@ -98,7 +98,7 @@ A row the user renamed, so its title no longer starts with `Example · `, is the
    Never give the link of a page you didn't find. A part with nothing in it yet is "not started", never missing or wrong.
 4. In a space made from the template, one line, once: "On Home, add a shortcut to each of your Domains or Areas in the Quick access callout: type @ and pick its page." With `notion.template_version` below `"0033"`, the callout still links the Example Domain: end the line with ", in place of the Example one."
 
-Then the private copy ([private-copy.md](private-copy.md)).
+Then the Notion token, asked once ([notion-token.md](notion-token.md)), and the private copy ([private-copy.md](private-copy.md)).
 
 # When the user asks for it
 
@@ -123,20 +123,3 @@ An agent that a user could make in Notion until 0.25.0, with three buttons. It i
 - **How to delete it:** `<product.path>/notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md`, part E, step E4: give it as text in the chat. The user does it; never do it for them, and never press them to.
 - **"Check the mentions in my Skills pages",** or an app that shows things from another space: read the pages **Today**, **Prep** and **Write minutes** of the Skills database under the space's top page through the MCP, and every page mention in them, in Description and in the body. Each must open a page under that top page (its parent chain reaches it). Name one that opens a page elsewhere, or that can't be opened, with the page it should open. Change it only after the user's yes. **Never change a page's other text.**
 - **Two top pages with the same title** in the workspace: say so, and suggest another title for one of them, so an app doesn't take the wrong space. Nothing in the brain depends on the title.
-
-## Your Notion token (spec/setup.md §17)
-
-**When:** "set up my Notion token", at any time, and after a yes to the schedule. Setup never mentions it before.
-
-Ask once: "Do you own your Notion workspace? If you do, the brain can read and update Notion itself, faster and without using your agent for it: one step in Notion, about five minutes, once. If you don't, or you'd rather not, everything works as it does now." When your Notion tools are the hosted connection's (not named `API-…`), end the question with: "In scheduled runs, your agent also needs that token to read files attached to your Notion pages. Without it, a row or meeting with an attached file waits, and the report says why."
-
-- **No, or "not now":** say "Then your agent keeps reading and writing Notion for the brain, as it does now: only the workspace's owner can make the integration the brain would need." Log `step=notion-token result=declined reason=not-owner` (`reason=no` for "not now"), commit, and go on. Nothing more, ever: no setting, no warning, no second question.
-- **Yes:** give the three steps, the same on macOS and Windows:
-  1. In Notion's developer page, make one **internal integration** for this workspace, named for the brain ("My brain"), with read content, update content and insert content.
-  2. Open the brain's **top page** (the page Brain Data is in: "Sentina PCS" in a fresh duplicate; "Ultimate Brain" or "Segundo Cerebro" in one from before 0.25.0), choose ••• › Connections, and add that integration. This shares every page under it, and nothing else.
-  3. Copy the integration's **Internal Integration Secret**, then in a terminal of your own, not in this session, run `brain notion token set --brain <brain folder>` and paste it when asked.
-
-  Wait for "done", then run `brain status`. `notion_token.state` `saved`: log `step=notion-token result=done`, commit, and say "Saved: the brain reads and updates Notion's properties with it from now on." Not saved: ask what the command said and give its fix (the top page not shared, a token that isn't Notion's); log nothing until it is saved or the user says no.
-- **Your Notion tools are the local connection's** (named `API-…`): the owner already made a token for it. Offer once to move it: the user runs `brain notion token set` in their own terminal and pastes the same token. Then suggest the hosted connection for your own work (page bodies, templates, views), since Notion maintains it and the local one is no longer supported; removing the token from the local connection's configuration is the user's choice. A no: `declined reason=no`, and the local connection keeps working.
-
-**Never** the token in the chat, the brain, a log line or the setup report, and never this question again to someone who said they aren't the owner.

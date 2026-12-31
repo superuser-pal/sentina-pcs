@@ -40,6 +40,8 @@ Never in a scheduled run, nor in a linked folder: there, setup neither starts no
 | 5 | `project` | the project that matters this week, with its material | [references/project.md](references/project.md) |
 | 6 | `answer` | an answer from their brain, used in real work | [references/answer.md](references/answer.md) |
 
+**Between 3 and 4, the Notion token,** once, also when the chat stopped there: [references/notion-token.md](references/notion-token.md) says when it was already asked. It holds nothing open.
+
 After 6, or when `next` is `null` and `finished` is `false`: [references/the-end.md](references/the-end.md). Last, offer the text for Claude or ChatGPT, once: brain-connect-notion's [references/apps.md](../brain-connect-notion/references/apps.md), "When to offer it".
 
 Do them in this order, each by its guide, and run `brain status` between two. In a step, do only what its `open` names: a part that an earlier version or an earlier chat did is passed over in silence. Between two steps in one chat, say in one line what they have now, then what is next:
@@ -103,7 +105,7 @@ Record a read made later than the publication with `brain log notion-read <id>` 
 brain log setup - step=<step> result=<done|failed|declined> [<key>=<value>…] --brain <brain> --json
 ```
 
-- `<step>` in these steps: `started`, `prerequisites`, `map` (with `from=<told,pasted,document> areas=<n> projects=<n> domains=<n>`), `identities`, `notion-mcp`, `connect` (with `examples=<n>`), `map-shown`, `backup`, `project` (with `taken=<n> left_out=<n> unsure=<n>`), `answer` (with `cited=pass used=<draft|said>` and the quiet checks), and `finished`. Asked for by name: `schedule`, `notion-token`. A line `minutes-prompt` or `brain-assistant`, from before 0.26.0, is a record.
+- `<step>` in these steps: `started`, `prerequisites`, `map` (with `from=<told,pasted,document> areas=<n> projects=<n> domains=<n>`), `identities`, `notion-mcp`, `connect` (with `examples=<n>`), `map-shown`, `backup`, `project` (with `taken=<n> left_out=<n> unsure=<n>`), `answer` (with `cited=pass used=<draft|said>` and the quiet checks), and `finished`. Outside the steps: `schedule`, and `notion-token` (a "later" is `result=failed reason=later`). A line `minutes-prompt` or `brain-assistant`, from before 0.26.0, is a record.
 - `result=failed` adds `reason=<code>` from [references/report.md](references/report.md), "Reason codes". A part can be logged several times: its latest line is its state.
 - **Values never carry names, paths, ids or the user's words.** Only codes and counts.
 
@@ -114,7 +116,8 @@ Read the lines back with `brain log find setup --brain <brain> --json`. `LOG_UNR
 - **"Show my settings"**, or a change to one: [references/settings.md](references/settings.md). So are **"talk to me in Spanish"**, **"answer in English"**, **"talk to me more simply"**, **"shorter answers"**, **"go back to normal"**, **"change my drop folder"**, **"move my drop folder"**, **"show my brain in the status line"**, **"turn off the status line"** and, said of that line, **"remove it"** («quítala»).
 - **"Where am I in setup?":** "Coming back", without the greeting.
 - **"Fix my backup"**, **"save my changes"**, **"show my brain's warnings"**, **"I know"**, **"skip it"**: [references/backup.md](references/backup.md).
-- **"Check the minutes prompt again"**, **"check Notion Brain Assistant again"**, **"how do I delete my Notion Brain Assistant?"**, **"check the mentions in my Skills pages"**, **"set up my Notion token":** [references/notion.md](references/notion.md), each under its own heading, whatever was recorded.
+- **"Check the minutes prompt again"**, **"check Notion Brain Assistant again"**, **"how do I delete my Notion Brain Assistant?"**, **"check the mentions in my Skills pages":** [references/notion.md](references/notion.md), each under its own heading, whatever was recorded.
+- **"Set up my Notion token":** [references/notion-token.md](references/notion-token.md).
 - **"Should I pay for Notion AI?"**, or a need it could meet (many online meetings, asking from the phone, the computer off): [references/notion-ai.md](references/notion-ai.md).
 - **"Give me the text for ChatGPT"** (or Claude): brain-connect-notion's [references/apps.md](../brain-connect-notion/references/apps.md).
 - **"Show my setup report":** [references/report.md](references/report.md).
