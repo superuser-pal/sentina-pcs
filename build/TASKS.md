@@ -389,7 +389,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] With no token on the hosted connection, nothing is taken in and setup says so; the list comes once the token is saved, with no row repeated.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-768 · Your edits in Notion count, listed with an undo · `todo`
+### CC-768 · Your edits in Notion count, listed with an undo · `in progress`
 **Release:** 0.26.0
 **Changelog:** What you change in Notion counts: the brain takes it in, shows it to you in the same reply, and can put it back.
 **Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §1, §2 and §5 to §7, contract first, behind a switch ([0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §7): in a new brain it turns on by itself once there is a backup and the user said that nobody else can edit the space; a brain from 0.25.0 is asked once. **Tried in trial 5:** the brain's own token gives only the last editor's id, and the brain's own write hides who edited before, so a run by the program can't tell the user's edit from an AI's. **Open:** whether the apps' connection can. Nothing is built on it, and the spec says what each path can know. What waits from before the upgrade is asked about once and never applied by it. "A working backup" is what `brain status` says today, until CC-784 changes it.

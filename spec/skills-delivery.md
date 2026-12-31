@@ -458,7 +458,8 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 | Row | Expected |
 |---|---|
 | CC-614 | the setting that names the fields, as in the example |
-| CC-768 | the switch, as a setting: taken out, and put back with the user's answer. **Edits taken in stay.** The agent lists those since the upgrade, from their log lines, each with its undo command, and asks which to undo before part 2, while 0.26.0 is there to run it. So the row's log line must let them be listed |
+| CC-768 | the switch, `settings.notion_edits`: taken out, and put back with the user's answer. **Edits taken in stay.** The agent lists those since the upgrade, from their log lines (`edits-in`, with the entry's number), each with its undo command, and asks which to undo before part 2, while 0.26.0 is there to run it. **What is queued** stays a pending `notion_correction`, which 0.25.0 asks about; its place in `queued` is never read there. The proposals of what came in have `decided_by: notion`, which 0.25.0's schema has. A waiting question whose value the brain changed has the brain's value as `before`, so 0.25.0 asks and applies it as any other |
+| text added to a Document (CC-768 until it has a row of its own) | nothing: `@asked_text` in a Document's `notion_published` and the log lines `text-added` and `text-left` stay. 0.25.0 keeps the key and never reads it, so it asks nothing |
 | CC-780 | where the approved copy is kept: a file only 0.26.0 reads, or a setting |
 | CC-779 | the task record's form, when 0.25.0 also reads that file |
 | CC-781 | a folder connected as a Factory, and the module it turned on: 0.25.0 knows both, so the row proves it and says **stays**; the eight hidden fields are shown again |

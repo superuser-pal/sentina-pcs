@@ -213,6 +213,7 @@ Failure:
 | `PLAN_OTHER_SNAPSHOT` | 5 | `sync apply`: the plan was made from another snapshot than the newest pull's (§5.14.3; 0.20.0) |
 | `PLAN_APPLIED` | 5 | `sync apply`: the plan is already fully applied (§5.14.3; 0.20.0) |
 | `PLAN_STALE` | 5 | `sync apply`: the brain changed since the plan was made, or a later plan was started (§5.14.3; 0.20.0), or another `sync apply` applies the plan (0.22.0); `sync closed-record`: the plan's bookmark isn't the file's (§5.14.18; 0.23.0) |
+| `PULL_FIRST` | 5 | `sync edits on`: this computer has no pull whose plan was applied to its end (§5.14.24; 0.26.0) |
 | `PULL_REQUIRED` | 5 | `sync render` for a publication without the run's pull behind it (§5.14.4; 0.20.0); `sync publish` on a render whose pull is no longer the one in force (§5.14.16; 0.22.0) |
 | `LEDGER_NOT_OPEN` | 5 | `inputs close`, `inputs finish`: the run has no ledger that can be read, or the run's log line closed it; `inputs list` gives one (§5.50; 0.20.0) |
 | `INPUT_NOT_SETTLED` | 4 | `inputs close`: the program doesn't see the outcome given, such as a source that isn't there or a budget that isn't spent; `details` `{ id, missing }`; the input stays open (§5.50.4; 0.20.0). `inputs move`: the brain hasn't taken the file in; the file stays where it is (§5.50.8; 0.21.0). `sync tasks --keep`: the note has a kept task `sending` or `unsure`; `details` `{ id, keys }`; nothing is saved (§5.14.5; 0.22.0) |
@@ -801,6 +802,8 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.14.21 | `brain sync waiting` | [sync-waiting.md](cli/sync-waiting.md) |
 | 5.14.22 | `brain sync places`, `places-fill`, `places-question` and `places-record`: what has no place | [sync-places.md](cli/sync-places.md) |
 | 5.14.23 | `brain sync list`, `list-again`, `take` and `undo`: a Notion filled before the brain | [sync-list.md](cli/sync-list.md) |
+| 5.14.24 | `brain sync edits` and `sync apply --take-edits`: your edits in Notion count, listed with an undo | [sync-edits.md](cli/sync-edits.md) |
+| 5.14.25 | `brain sync added`: text you add to a document the brain already took in | [sync-added-text.md](cli/sync-added-text.md) |
 | 5.15 | `brain upgrade` | [upgrade.md](cli/upgrade.md) |
 | 5.15.1 | What needs your answer first | [upgrade.md](cli/upgrade.md) |
 | 5.15.2 | `brain upgrade --back`: one step back to 0.25.0 | [upgrade.md](cli/upgrade.md) |
@@ -992,7 +995,8 @@ A request that asks no question runs as attended: a re-read, a `document_request
 
 | In the plan | Unattended |
 |---|---|
-| `corrections`: a brain-owned property changed in Notion (Key Facts, Role, Name, Summary, Why, Deadline, Area, Goal, Client, Org, People) | **waits**, as attended: written as a pending `notion_correction` and applied by nobody (0101 §4); the next attended session asks it with the others as one question, and `sync render` doesn't publish over it meanwhile (§5.14.4) |
+| `corrections`: a brain-owned property changed in Notion (Key Facts, Role, Name, Summary, Why, Deadline, Area, Goal, Client, Org, People) | **waits**, as attended: written as a pending `notion_correction` and applied by nobody (0101 §4); the next attended session asks it with the others as one question, and `sync render` doesn't publish over it meanwhile (§5.14.4). With your edits counting (0.26.0, §5.14.24) it is also noted as queued, and that session takes it in and lists it, when there are five or fewer |
+| Text added to a Document the brain already took in (0.26.0, §5.14.25) | **waits**: no page is read for it and nothing is marked, so the next attended catch-up asks |
 | `withdrawn`: a waiting correction or tracked task that Notion no longer shows | **closed**, as attended (`closed_reason: withdrawn`) |
 | `tracked_tasks`: the task that tracks an open question is finished, in the trash or unreadable | **waits**, as attended: written as a pending `tracked_task`; the next attended session asks whether the question is answered (0101 §6) |
 | `updates`: Lifecycle you set (Reviewed, Archived), Notion-owned fields (Status, Priority, Dates, Progress, Archived, Email, Relationship, Website, Type, Key Results), a `notion` page id | **applied** |
