@@ -43,7 +43,7 @@ It reuses the native harness of [`eval/memory-0.12/native`](../memory-0.12/nativ
 
 ## Run it
 
-On the candidate, after the release's migration has been applied to the test space (0118 §6 step 3; [docs/releasing.md](../../docs/releasing.md) says how):
+On the candidate, after the release's migration has been applied to the test space (0118 §6 step 3; [docs/releasing.md](../../docs/releasing.md) says how). `NOTION_TOKEN=…` marks a command that needs the token: [never type it there](../../docs/releasing.md#once-per-machine).
 
 ```sh
 npm pack --pack-destination /tmp/ub-e2e-pkg                      # or the candidate's version from npm, e.g. 0.19.0-rc.1

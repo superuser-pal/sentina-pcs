@@ -434,7 +434,7 @@ const TAKES_ROWS: Record<string, string> = {
   "sync record": "src/commands/sync.ts", "workflow reconcile": "src/commands/workflow.ts",
 };
 const OTHER_NAMES: Record<string, string> = {
-  status: "the names of the Tasks options, compared as they are", ack: "the names of the Tasks options, compared as they are", "notion check": "a snapshot of the space's design, read by the manifest",
+  status: "the names of the Tasks options, compared as they are", ack: "the names of the Tasks options, compared as they are", "notion compare": "a saved file, compared with the space as Notion names it", "notion check": "a snapshot of the space's design, read by the manifest",
   "sync sends": "titles, ids and creation times", "sync apply": "a page id and the text read back, or a plan of the brain", "sync tasks": "tasks to make",
   "sync closed-question": "a plan of the brain and judgements", "sync closed-record": "a plan of the brain and answers", "inputs close": "a plan of the brain", "cleanup ticks": "labels, ticks and notes",
   "proposal settle": "proposal ids", "pull plan": "ids and times of another app", "database connect": "properties of a database you keep", "migration record": "page ids",

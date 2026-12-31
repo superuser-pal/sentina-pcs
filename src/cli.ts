@@ -49,6 +49,7 @@ import { SECRETS_COMMANDS } from "./commands/secrets.ts";
 import { SKILLS_COMMANDS } from "./commands/skills.ts";
 import { MIGRATION_COMMANDS } from "./commands/migration.ts";
 import { NOTION_COMMANDS } from "./commands/notion.ts";
+import { SPACE_FILE_COMMANDS } from "./commands/space-file.ts";
 import { SWITCH_COMMANDS } from "./commands/switch.ts";
 import { DATABASE_COMMANDS } from "./commands/database.ts";
 import { PULL_COMMANDS } from "./commands/pull.ts";
@@ -156,6 +157,7 @@ export const COMMANDS: readonly Command[] = [
   ...SKILLS_COMMANDS,
   ...MIGRATION_COMMANDS,
   ...NOTION_COMMANDS,
+  ...SPACE_FILE_COMMANDS,
   ...MEMORY_COMMANDS,
   ...AUDIT_COMMANDS,
 ];
