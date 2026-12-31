@@ -270,11 +270,6 @@ function offByChoice(input: AttentionInput): Array<{ key: string; message: strin
   const settings = isRecord(input.config.settings) ? input.config.settings : {};
   if (settings.gh === "off") out.push({ key: "gh", message: said.github_cli });
   if (settings.markitdown === "off") out.push({ key: "markitdown", message: said.markitdown });
-  const prerequisites = input.prerequisites;
-  if (prerequisites?.credits === "no") out.push({ key: "notion-credits", message: said.no_credits });
-  if (prerequisites !== null && prerequisites.meetings !== undefined && !prerequisites.meetings.split(",").map((entry) => entry.trim()).includes("notion-ai")) {
-    out.push({ key: "minutes-prompt", message: said.no_minutes_prompt });
-  }
   return out;
 }
 

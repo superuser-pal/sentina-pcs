@@ -1,6 +1,6 @@
 # Prompt 7f — Knowledge Space views
 
-Paste into Notion AI **while you are on the "Knowledge" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
+Paste into your agent **while you are on the "Knowledge" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
 
 First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md)). Easlo's Notes Dashboard pattern: one tab per database, and inside each tab one linked view with several views.
 

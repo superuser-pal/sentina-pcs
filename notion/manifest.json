@@ -686,7 +686,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "status"
         },
@@ -903,7 +903,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         },
         {
@@ -940,7 +940,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         },
         {
@@ -965,7 +965,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         }
       ]
@@ -1092,7 +1092,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "status"
         },
@@ -1129,7 +1129,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "priority"
         },
@@ -1143,7 +1143,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "dates"
         },
@@ -2905,7 +2905,7 @@
           "writers": [
             "you",
             "brain",
-            "notion_ai"
+            "agent"
           ]
         },
         {
@@ -2918,7 +2918,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         },
         {

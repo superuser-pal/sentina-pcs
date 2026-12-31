@@ -61,7 +61,7 @@ Module: Planning.
 | Last Synced | `last_synced` | Date | System | the brain |  |
 | Why | `why` | Text | Brain | the brain |  |
 | Deadline | `deadline` | Date | Brain | the brain |  |
-| Status | `status` | Select: Not Started, Active, Achieved, Dropped | You | you, Notion Brain Assistant |  |
+| Status | `status` | Select: Not Started, Active, Achieved, Dropped | You | you, your agent |  |
 | Area | `area` | Relation → Areas | You | you, the brain |  |
 | Key Results | `key_results` | Relation → Key Results | You | you |  |
 | Projects | `projects` | Relation → Projects | You | you |  |
@@ -82,12 +82,12 @@ Module: Planning.
 | Goal | `goal` | Relation → Goals | You | you |  |
 | Kind | `kind` | Select: Number, Milestone | You | you |  |
 | Start | `start` | Number | You | you |  |
-| Current | `current` | Number | You | you, Notion Brain Assistant |  |
+| Current | `current` | Number | You | you, your agent |  |
 | Target | `target` | Number | You | you |  |
 | Unit | `unit` | Text | You | you |  |
-| Done | `done` | Checkbox | You | you, Notion Brain Assistant |  |
+| Done | `done` | Checkbox | You | you, your agent |  |
 | Progress | `progress` | Formula | You | Notion |  |
-| Due | `due` | Date | You | you, Notion Brain Assistant |  |
+| Due | `due` | Date | You | you, your agent |  |
 
 ## Projects (`projects`)
 
@@ -99,9 +99,9 @@ Module: core.
 | Summary | `summary` | Text | Brain | the brain |  |
 | Brain ID | `brain_id` | Text | System | the brain |  |
 | Last Synced | `last_synced` | Date | System | the brain |  |
-| Status | `status` | Select: Planned, Active, On Hold, Done, Cancelled | You | you, Notion Brain Assistant |  |
-| Priority | `priority` | Select: High, Medium, Low | You | you, Notion Brain Assistant |  |
-| Dates | `dates` | Date | You | you, Notion Brain Assistant |  |
+| Status | `status` | Select: Planned, Active, On Hold, Done, Cancelled | You | you, your agent |  |
+| Priority | `priority` | Select: High, Medium, Low | You | you, your agent |  |
+| Dates | `dates` | Date | You | you, your agent |  |
 | Area | `area` | Relation → Areas | You | you, the brain |  |
 | Goal | `goal` | Relation → Goals | You | you, the brain | Planning |
 | Client | `client` | Relation → Orgs | Brain | the brain | Orgs |
@@ -243,8 +243,8 @@ Module: Tasks.
 | Property | Key | Type | Owner | Who may write it | Module |
 |---|---|---|---|---|---|
 | Name | `name` | Title | You | you, the brain |  |
-| Status | `status` | Status: To Do, Doing, To review, Waiting On, Someday, Done, Won't Do | You | you, the brain, Notion Brain Assistant |  |
-| Due | `due` | Date | You | you, Notion Brain Assistant |  |
+| Status | `status` | Status: To Do, Doing, To review, Waiting On, Someday, Done, Won't Do | You | you, the brain, your agent |  |
+| Due | `due` | Date | You | you, your agent |  |
 | Project | `project` | Relation → Projects | You | you, the brain |  |
 | Area | `area` | Relation → Areas | You | you, the brain |  |
 | Domain | `domain` | Rollup | Notion | Notion | Domains |

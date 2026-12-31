@@ -32,7 +32,7 @@ One item per module, in the order above. `on` follows schema §12 (all `true` ex
 - `off factories` writes `false` even when the key was absent (that is the recorded "no", linked-repos.md §1.2): then `changed` is `true`, with `on` false before and after. It deletes no entry.
 - The skill then follows `notion/modules/factories.md`, sets `notion.databases.factories` and `notion.tasks.properties.factory` with `config set`, publishes the rows, and writes each Factory's first overview.
 
-Turning a module on in Notion is the skill's job, with the user: it follows the module's steps in `notion/modules/<module>.md` (Notion AI prompts for its databases, buttons and layouts by hand, then `config set` for each id), and the next catch-up uses the module. Turning one off deletes nothing (schema §12).
+Turning a module on in Notion is the skill's job, with the user: it follows the module's steps in `notion/modules/<module>.md` (prompts for its databases, buttons and layouts by hand, then `config set` for each id), and the next catch-up uses the module. Turning one off deletes nothing (schema §12).
 
 **Language** (0.24.0, [language.md](../language.md)): the human lines are in the brain's language; a module's name and the keys in `missing` are what `brain.json` holds, the same in both.
 

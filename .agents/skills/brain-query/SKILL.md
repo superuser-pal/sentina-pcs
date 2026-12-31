@@ -79,7 +79,7 @@ A report gathers everything the brain knows about one subject, as of today: "rep
 
 The report's text, inside its fixed sections and line shapes, follows [references/writing.md](references/writing.md) (decision 0081 §7). That page serves every skill that writes text people read; they link to it here. In Spanish: [references/words-es.md](references/words-es.md).
 
-0. **New or refresh?** A report is kept up to date in place, one per subject (decision 0045). Refresh an existing report when the request names it: its Report row has **Refresh asked** ticked by hand (the Refresh report button no longer ticks it, 0054) (the catch-up hands you `refresh_requests`), or the user says "refresh the Acme report". Otherwise write a new one: an Ask row is always a new report (decision 0048). Never guess that two questions are the same subject.
+0. **New or refresh?** A report is kept up to date in place, one per subject (decision 0045). Refresh an existing report when the request names it: its Report row has **Refresh asked** ticked by hand (the catch-up hands you `refresh_requests`), or the user says "refresh the Acme report". Otherwise write a new one: an Ask row is always a new report (decision 0048). Never guess that two questions are the same subject.
 
 **A report that is behind.** `brain query --read <vw-id>` gives a report's `report_freshness`. When its `status` is `stale` or `unknown`, say its `message` in one line before you quote or summarise the report, and offer to refresh it. Never call an `unknown` one up to date.
 

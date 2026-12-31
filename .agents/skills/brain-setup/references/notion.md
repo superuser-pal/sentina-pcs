@@ -2,7 +2,7 @@
 
 The map is saved; now the user sees it. They make their own copy of the template, connect you to Notion, and find their Areas and Projects there. Every Notion read and write goes through the Notion MCP (decision 0015); this skill builds nothing in Notion's structure (decision 0022). Do only what `open` names: `notion-mcp` is parts 1 and 2, `databases` and `connect` part 3, `map-shown` parts 4 and 5.
 
-**In a Spanish space** (`notion.language` is `es`): every name below is the space's Spanish one, by brain-connect-notion's references/spanish-space.md, and the texts to paste come from `<product.path>/notion/es/`, under the same file names, with the line that follows the minutes prompt. In an English space they are the English ones, also when you speak Spanish to the user.
+**In a Spanish space** (`notion.language` is `es`): every name below is the space's Spanish one, by brain-connect-notion's references/spanish-space.md, and the texts to paste come from `<product.path>/notion/es/`, under the same file names. In an English space they are the English ones, also when you speak Spanish to the user.
 
 ## 1. Their own space
 
@@ -106,139 +106,23 @@ Nothing below is a step of setup, and nothing in setup brings it up.
 
 ## The minutes prompt
 
-Notion AI writes each meeting's minutes with this prompt; the brain reads that shape (decisions 0055, 0067, 0079). For someone who records meetings with Notion Notetaker (AI Meeting Notes before). [Notion's help page](https://www.notion.com/help/ai-meeting-notes) asks for a Business or Enterprise plan, or a subscription bought in the phone app that includes Notion AI; whether Free and Plus have it isn't known, so never tell anyone to choose a plan for it. Without it, the brain's agent writes the minutes of a meeting that has a transcript (brain-ingest references/minutes.md).
+Nothing is set up or checked ahead since 0.26.0 (spec/setup.md §6.3). For "check the minutes prompt again", or a question about minutes, say:
 
-**Where it runs** (`<product.path>/notion/pasting-the-minutes-prompt.md`, spec/capture-and-review.md §3.4): in the **Notion AI chat on the meeting page**, never from Notion AI's settings. The transcript stays on the page: in the meeting-notes block's Transcript when Notion recorded the meeting, or in the page body when it was pasted. The prompt is always followed by this line:
+> There is nothing to set up for minutes now. When a meeting has its transcript on the page, say "write the minutes" here and I write them, or say it in your Claude or ChatGPT app. Say "check my minutes" to check the ones a page has.
 
-```text
-Write the minutes on this page, below the transcript, and nothing else.
-```
-
-**A notetaker** (Granola, Fireflies or another) that writes meetings into Notion: tell the user to turn off its own export of tasks to the brain's Tasks database. The ingest creates a meeting's Tasks, once; a notetaker's tasks would come in twice (decision 0101 §5).
-
-1. **Walk through.** When `TEMPLATE.md` says the Meetings template already carries the minutes prompt, skip to the check. Otherwise give the user the prompt's text (the `text` block of `<product.path>/notion/minutes-format.md`) in the chat, ready to copy, and say that they should keep it handy: it runs on each meeting page, as above. Don't wait here; the sample comes next.
-2. **The sample.** Give the user the sample meeting below, exactly as written. Ask them to create a new page in **Meetings** titled `Setup check: delete me` and paste the sample into its body. Then they open the Notion AI chat on that page, paste the prompt followed by the line above, and send. Wait for "done". Never write the sample from the user's own material.
-3. **Read the page** through the MCP and check its shape against the prompt you gave:
-   - **The lean shape** (the prompt has a **For the brain** toggle): **In one line** (since 0.16.2 a heading with its sentence below; each section's heading has a divider under it, and a subject's prefixed lines are bullets with the prefix in bold: either layout passes); **Quick follow-ups**, each with a `q` id; **Tasks for the brain**, each with its item id; one block per subject with its `s` id; and the collapsed **For the brain** toggle holding each subject's `Selection:` line and the id → quote list.
-   - **The shape before it** (no toggle): the Attendees and Projects lines; one `## [sN] <Subject>` section per subject, each with the line `Selection: Use in brain`; every item on a line of its own with its `[sN.iM]` id and a quote.
-   - **Either shape:** the two subjects of the sample come out as two subjects; the owner's commitment is under Tasks (or Quick follow-ups), and the decision under Decisions (or as a `Decided:` line); every quote occurs word for word in the sample.
-4. **The transcript is still on the page.** Every line of the sample is on the page word for word (spacing aside), outside the minutes and the For the brain toggle: in the body above the minutes, or in the meeting-notes block's Transcript. When the page has the minutes but not the sample, Notion AI replaced the transcript. That fails with `reason=transcript-missing`, whatever the shape. Say:
-
-   > Notion AI replaced the transcript. Put it back on the page above the minutes: restore an earlier version from Notion's version history (••• at the top right), or paste the sample again. Keep the minutes. Next time, run the prompt in the Notion AI chat on the page and add: Write the minutes on this page, below the transcript, and nothing else.
-
-   Add any shape problem from 3 to the same message.
-5. **Pass** (the shape and the transcript): log `step=minutes-prompt result=done`, commit. **Fail:** log `result=failed` with `reason=transcript-missing` (4) or else `reason=shape-wrong`. A page with no minutes at all is `shape-wrong`. For `shape-wrong`, name what is missing ("no `Selection:` line under subject 2", "the quote in [s1.i2] isn't in the sample") and say the likely cause: the prompt was pasted only in part, or run outside the page's Notion AI chat. Either way, offer to check again once they've fixed it.
-6. **Either way:** the test page is never set to Ready, so no catch-up reads it. Ask the user to delete it.
-
-### The sample meeting
-
-```text
-Weekly sync, Harbor Lane renovation
-
-Me: Morning both. Two things today: the kitchen layout and the schedule.
-Robin: On the kitchen, the client signed off on the island layout yesterday afternoon.
-Me: Great, then we go with the island layout and stop drafting the galley option.
-Robin: Agreed, the galley option is dropped as of today.
-Jamie: On the schedule, the tiler can only start on the fourteenth.
-Me: I'll send the client the revised schedule by Friday.
-Jamie: Fine, and I'll check whether the electrician can move earlier.
-Me: Thanks, that's everything for this week.
-```
-
-It has two subjects (the kitchen layout, the schedule), one decision (the island layout, the galley option dropped), one commitment of the owner (the revised schedule by Friday) and one of someone else (Jamie's check with the electrician). The names are invented.
+- **"Write the minutes":** brain-ingest references/minutes.md. **"Check my minutes":** ultimate-assistant references/brain-assistant-skills.md.
+- **"Give me the minutes prompt":** the text block of `<product.path>/notion/minutes-format.md` (`notion/es/` in a Spanish space), in the chat, ready to copy, for a tool of their own.
+- **A notetaker** (Granola, Fireflies or another) that writes meetings into Notion: tell the user to turn off its own export of tasks to the brain's Tasks database. The ingest creates a meeting's Tasks, once; a notetaker's tasks would come in twice (decision 0101 §5).
 
 ## Notion Brain Assistant
 
-Notion Brain Assistant is the Notion AI agent the user chats with in Notion (Today, Check minutes, and the three buttons that message it: **Tidy capture**, **Write up**, **Refresh report**). **It and its buttons need Notion's Business or Enterprise plan.** It is a Custom Agent, and one the user owns runs on the credits included in their seat each month: there are none to buy. On Free or Plus, ask this session for the same skills by name ("prep my 3pm"). It is made in Notion on a computer. It answers questions on a phone, as seen on 2026-12-28 in one workspace; whether its buttons work there isn't known, so say no more than that.
+An agent that a user could make in Notion until 0.25.0, with three buttons. It is no longer part of the product (spec/setup.md §6.4). For "check Notion Brain Assistant again", say:
 
-**Duplicating the template doesn't give the user a configured Notion Brain Assistant** (decision 0103 §1): they create their own, give it access, replace the mentions and select it in the buttons, as the page **First things first** in their space lists. Never assume one came with the template, and never say it is ready before the checks below pass.
+> Notion Brain Assistant isn't part of Sentina PCS any more, so there is nothing to check. "Today", "prep my meeting" and "write the minutes" work here, and in your Claude or ChatGPT app. If you made that agent, it is yours: I can tell you how to delete it.
 
-**Running a skill.** In Notion Brain Assistant's chat the user asks for a skill by its name ("Run Today"), or mentions the skill's page by its link, copied from this space's Skills database (••• → Copy link). A Custom Agent doesn't recognise a skill typed as a `/` command: never tell the user to type `/Today`. Never tell them to pick the page from the `@` picker either: it can offer another space's page of the same name, and a fresh duplicate's skills may not be indexed yet.
-
-**The space's name.** Before the walk-through, read the title of the space's top page (Brain Data's topmost parent page: "Sentina PCS" in a fresh duplicate; "Ultimate Brain" or "Segundo Cerebro" in one from before 0.25.0) through the MCP, and search the workspace (read only) for other pages with that title and for other databases titled `Skills`, `Habilidades` or `Brain Assistant Skills`. Call that title `<top page>` below.
-- Another page has the same title: "Your workspace has two pages called <top page>. Rename this one, for example to <top page> · Test, so you can tell them apart in Notion, then say done." Read the title again after "done". Nothing in the brain depends on it.
-- Other Skills databases exist: say how many, and that the right one is the one under <top page>.
-
-### Your own agent: create it, or keep the one you have
-
-Ask once: "Does this space already have a Notion Brain Assistant you created (named Brain Assistant before 0.17.0), that answers in its chat?" Skip the question when an earlier `brain-assistant` line has `agent=` and a reason other than `assistant-missing`: the agent exists, so go straight to the checks.
-
-- **No** (a fresh duplicate, or not sure): walk through the items below in order, **one at a time**, each message ending with what the user does next ("say done").
-- **Yes:** keep that agent. **Never ask for a second one.** One still named Brain Assistant is the same agent: ask the user to rename it **Notion Brain Assistant** in its settings, and change nothing else about it. Go straight to the checks, and show an item below only when its check fails, as the repair.
-
-The items are those of First things first. Their wording, and the Instructions to paste, come from the "Setup" and "Instructions" of `<product.path>/notion/brain-assistant.md`, their only source: read the file and give each item as its matching step says it, as text in the chat. What each item must make clear:
-
-1. **The plan.** Business or Enterprise, as above; no question on credits. On Free or Plus, stop here and say that you do the same skills. On a `prerequisites` line from before 0.17.0 with `custom_agents=no`, keep the personal-Instructions path (below) that brain already has, and skip items 2, 3 and 6.
-2. **Create the agent:** Agents → New Custom Agent, named **Notion Brain Assistant**, with no triggers.
-3. **Tools and access:** "Add **Brain Data**, **How it works** and **Skills** under <top page>, and nothing else. In the picker each result shows the page it sits under; pick only those under <top page>, and if a result doesn't show it, paste the page's link instead." ("Brain Assistant Skills" in a space built before 0.14.0.) Say that a mention in the Instructions doesn't give the agent access: only Tools and access does. Then say, word for word: "The agent runs the skills of whichever Skills database is in its Tools and access, so keep exactly one there: the one under your top page."
-4. **The Instructions:** the block of brain-assistant.md's "Instructions" to paste, and each `[@Brain Data]` and `[@How it works]` in it replaced with a mention of that page under <top page>.
-5. **The mentions in the skills:** each page of **Skills** under <top page>; every mention of Brain Data or How it works must open the page under <top page>.
-6. **The buttons:** **Tidy capture** (Inbox), **Write up** and **Refresh report** (Documents; each there with its module on). For each: open the database as a full page → ••• → Properties → the button, and in **Send message to** select their own Notion Brain Assistant. Keep the message as it is: its skill name, its "I confirm" and its **@This page**. Selecting the agent says who receives the message; @This page says which page it is about. One never replaces the other.
-
-**Personal Instructions** (`custom_agents=no`, a `prerequisites` line from before 0.17.0 only): the same Instructions text in the user's personal Notion AI Instructions, and the skills as personal skills. Say once that the three buttons won't work on this plan: they message a Custom Agent. Nobody is given this path any more (it stays documented by hand in `<product.path>/notion/brain-assistant.md`).
-
-### The checks
-
-Run them in this order. Each that needs a write asks first; one yes covers the test task and every sample page ("To check it, I'll create a task and up to three sample pages in your space, read them back, and move them to the trash afterwards. OK?").
-
-1. **The test task,** with Tasks on and its database mapped: create it through the MCP in `notion.tasks.database`, titled `Setup check: delete me`, Due today, Status `notion.tasks.new_task_status` when set. With Tasks off, create nothing.
-2. **Today (the scope check).** "In Notion Brain Assistant's chat, ask **Run Today** (by name, not `/Today`). It should list **Setup check: delete me** from the Tasks database under <top page> › Brain Data, and nothing from outside <top page>. Paste or describe what it lists." It passes when the answer lists the test task (with Tasks on) and nothing from outside the brain's databases: no task, page or meeting from another space or elsewhere in the workspace. With Tasks off, it passes when nothing from outside the brain's databases comes back.
-   - **The user has no agent to ask yet:** `assistant-missing`. Go back to item 2 above.
-   - **Today read another space** (a task or meeting the brain's databases don't hold, or the test task missing while other tasks show): `assistant-reads-outside`. Name what came back that shouldn't have, and give the two fixes in this order: (a) **the run used another space's Today** (picked from the `@` picker): ask **Run Today** by name again, or mention the Today page by the link copied from the Skills database under <top page>; (b) **the agent's access reaches another space**: a Custom Agent, in Tools and access remove every Brain Data, How it works or Skills not under <top page>; personal Instructions, the instruction to work only with Brain Data is missing or was pasted in part, so paste the whole text again. Offer to check again.
-3. **Close the test task** on a pass: set its Status to `notion.tasks.wont_do_status` (default `Won't Do`) through the MCP.
-4. **The mentions in the skills** (you read them through the MCP). Read every page of the Skills database under <top page> and every page mention in it, in its Description property and in its body (a skill's text is in Description with an empty body, and Write minutes has the minutes prompt in its body; the earlier layout, with the text in the body, is accepted and never moved). It passes when each mention opens a page under <top page> (its parent chain reaches the top page). A mention that opens a page elsewhere, or one the MCP can't open (another person's space, such as the template author's), is `mentions-outside`: name the skill page and the mention's text, and say to replace it, where that page keeps its text, with a mention of the page of that name under <top page> (item 5).
-5. **Access and Instructions** (the user's check: the API can't read a Custom Agent's settings). "Open Notion Brain Assistant's settings. Does Tools and access hold Brain Data, How it works and Skills under <top page>, and nothing else? And does every mention in its Instructions open the page under <top page> (hover or open it)?" A no shows item 3 or 4 again. A second Skills database in Tools and access is one only the user can see, and removes by hand: you can't read Tools and access, and Today (check 2) can pass with it there. With personal Instructions, ask only the Instructions part.
-6. **The buttons** (Custom Agent only). One at a time, for each button that applies (the table below), with the yes above:
-   1. Create its sample page through the MCP, with the exact title and body below.
-   2. Ask: "Open the button's settings and check that **Send message to** names your own Notion Brain Assistant. Then click **<button>** on the page **<title>** and tell me when Notion Brain Assistant has answered."
-   3. On the user's answer, read the page back through the MCP. It passes when it changed as the table says. Unchanged, or changed otherwise: `button-unbound`; give item 6 as the repair and offer to check again.
-   4. Move the page to Notion's trash (`in_trash: true`) under the same yes. One that couldn't be trashed leaves the step unfinished with `samples-left` until it is gone; the user may delete it by hand.
-
-   | Button | Applies when | The sample page | Passes when the page, read back, shows |
-   |---|---|---|---|
-   | **Tidy capture** | always | an Inbox row (`notion.databases.inbox`) titled `Setup check: Tidy capture (delete me)`, Kind Capture, Brain Status New, its body the Tidy capture sample below | a body that differs from the sample and still holds the name Sam Rivera, the number 1200 (`1,200` counts) and the date 3 March; Brain Status still New |
-   | **Write up** | the Documents module is on | a Documents row titled `Setup check: Write up (delete me)`, Origin Promoted, its body the Write up sample below | a body that differs from the sample |
-   | **Refresh report** | the Reports module is on | a Documents row titled `Setup check: Refresh report (delete me)`, Origin Report, its body the Refresh report sample below | one appended section headed `Proposed refresh · based on Notion`, and the text above it unchanged |
-
-   A button that doesn't apply is `skip`. Nothing in the brain is made from a sample: nothing reads one except this check, and a catch-up never takes in an Inbox row that is still New (the Tidy capture sample stays New, and is trashed right after its read).
-7. **Say what was checked and by whom.** What the user saw in Notion's interface (Today's list, the agent's settings, Send message to) is their check; what you read through the MCP (the mentions, the sample pages) is yours. Never say you verified through the API what only the user saw: "You checked that Tidy capture sends to your Notion Brain Assistant; I read the sample page and it was tidied."
-
-### Recorded
-
-Notion Brain Assistant is done only when Today (check 2), the mentions (check 4) and the user's check 5 pass, and every button that applies passed:
-
-```sh
-brain log setup - step=brain-assistant result=done agent=custom mentions=pass tidy_capture=pass write_up=pass refresh_report=skip --brain <brain> --json
-```
-
-Then commit. **With personal Instructions:** `agent=instructions`, the three buttons `skip`, done on checks 2, 4 and check 5's Instructions part. **Any other ending** is `result=failed` with the first failing reason (`assistant-missing`, `assistant-reads-outside`, `mentions-outside`, `button-unbound`, `samples-left`), the keys of the checks run so far (a check not run is left out; with `assistant-missing`, `agent` is left out too, since there is no agent yet), and one line with the concrete next step, such as "Next: in Tidy capture's settings, select your Notion Brain Assistant in Send message to, then say "check Notion Brain Assistant again"." Ticking First things first's last box records nothing: only this line does.
-
-### The samples
-
-Invented text, never the user's material. Write each body exactly as given, as blocks by the brain-sync skill's references/writes.md, "Writing a block".
-
-Tidy capture:
-
-```text
-call sam rivera re the quote. he said 1200 is ok if we start before 3 march
-also ask about the second room
-```
-
-Write up:
-
-```text
-A short guide to keeping meeting notes in one place.
-```
-
-Refresh report:
-
-```text
-## Where it stands
-- The sample project is on track.
-
-## Gaps
-- None
-```
+- **How to delete it:** `<product.path>/notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md`, part E, step E4: give it as text in the chat. The user does it; never do it for them, and never press them to.
+- **"Check the mentions in my Skills pages",** or an app that shows things from another space: read the pages **Today**, **Prep** and **Write minutes** of the Skills database under the space's top page through the MCP, and every page mention in them, in Description and in the body. Each must open a page under that top page (its parent chain reaches it). Name one that opens a page elsewhere, or that can't be opened, with the page it should open. Change it only after the user's yes. **Never change a page's other text.**
+- **Two top pages with the same title** in the workspace: say so, and suggest another title for one of them, so an app doesn't take the wrong space. Nothing in the brain depends on the title.
 
 ## Your Notion token (spec/setup.md §17)
 

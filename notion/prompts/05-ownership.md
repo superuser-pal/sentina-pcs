@@ -1,8 +1,8 @@
 # Prompt 5 — Property descriptions (ownership)
 
-Paste into Notion AI. Before: [Prompt 4](04-formula-rollup.md). Next: [Prompt 6](06-templates.md).
+Paste into your agent. Before: [Prompt 4](04-formula-rollup.md). Next: [Prompt 6](06-templates.md).
 
-Each description starts with who owns the property, so you can see on hover what the brain writes and what is yours (docs/notion-space-design.md §2). An edit to a brain-owned value is never taken in by itself: your next agent session asks it, since the brain can't tell your edit from one by Notion AI or another tool (decision 0101 §4).
+Each description starts with who owns the property, so you can see on hover what the brain writes and what is yours (docs/notion-space-design.md §2). An edit to a brain-owned value is never taken in by itself: your next agent session asks it, since the brain can't tell your edit from one by another tool (decision 0101 §4).
 
 ```text
 In every database on "Brain Data", set each property's description to start with its owner. Use the first rule that matches; skip a property your space doesn't have:

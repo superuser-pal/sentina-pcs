@@ -1,6 +1,6 @@
 # Prompt 1 — Pages
 
-Paste into Notion AI on a new, empty teamspace page. Next: [Prompt 2](02-databases.md). First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md), "Choose your modules").
+Paste into your agent on a new, empty teamspace page. Next: [Prompt 2](02-databases.md). First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md), "Choose your modules").
 
 ```text
 Ignore the module names in square brackets at the start of lines.
@@ -16,7 +16,7 @@ Create a top-level page named "Sentina PCS". Inside it create these pages, in th
 "Brain Data"
 "System"
 Inside "System" create two pages: "Archive" and "How it works".
-At the top of "Sentina PCS", above these pages, add a callout with Notion's info icon. Its text is "Start here:" in bold, then these sentences, in gray: "This is the Notion half of Sentina PCS. Next: install Sentina PCS, and in your brain folder tell your agent "set up my brain". Get started shows every step. Then open First things first: create your own Notion Brain Assistant and select it in its buttons." Inside the callout, below that text, a paragraph: "Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan. They run on the credits included in your seat each month: you don't buy any."
+At the top of "Sentina PCS", above these pages, add a callout with Notion's info icon. Its text is "Start here:" in bold, then these sentences, in gray: "This is the Notion half of Sentina PCS. Next: install Sentina PCS, and in your brain folder tell your agent "set up my brain". Get started shows every step. Then open First things first: it says what to do next."
 Leave the pages empty for now. Do not add any databases yet.
 ```
 

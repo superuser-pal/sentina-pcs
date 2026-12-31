@@ -16,7 +16,7 @@ Git's history doesn't hold what changes in Notion. So each step of a migration i
 2. **Write in Notion,** and read it back.
 3. **Record how it went:** `{ "step": { "n": 2, "state": "done" } }`, or `failed` when it changed nothing. Commit.
 
-A step the user or Notion AI does is recorded when you give its prompt, and `done` when its check passes. **After the last step:** `{ "outcome": "applied" }`, then the template version (SKILL.md, Migrate step 5). Every step must be `done`.
+A step the user does is recorded when you give it, and `done` when its check passes. **After the last step:** `{ "outcome": "applied" }`, then the template version (SKILL.md, Migrate step 5). Every step must be `done`.
 
 ## One that stopped halfway
 
