@@ -41,7 +41,7 @@ Never skip the check (`--no-verify`).
 
 1. **The line** is `product.install` in `brain status`, with `latest` in place of `<version>`. It is the right one for how this computer got the program, by the install script or by npm: never write one yourself. A `brain status` without it is from before 0.25.0, under the program's old name: the lines are `npm uninstall -g ultimate-brain`, then `npm install -g sentina-pcs@latest`, one at a time and in that order.
 2. **Ask once:** `I'll get the newest version of the program, which can take a few minutes, and then bring your brain up to it. Shall I?`
-3. **On the yes,** run the line in the background and say how far it is. It needs the internet and writes outside this folder, so in a sandbox ask to run it outside. Lines of the script that start with `For the agent` are for you. If the app won't let you run it, give the user the line for a terminal, and wait.
+3. **On the yes,** run the line in the background and say how far it is. It needs the internet and writes outside this folder: ask the app as [permission.md](permission.md) says, whose words are also those for a no. Lines of the script that start with `For the agent` are for you. Only when the app can't run it at all, give the user the line for a terminal, and wait.
 4. **`brain upgrade`,** in the brain. It stops with `UPGRADE_NEEDS_YOU`: below. Then say in two lines what changed, and the Notion changes it names.
 
 **Undo it:** `git revert <upgrade commit>`, then, one at a time, the lines of `brain status`'s `product.go_back`, then `brain lint`. Read them after the revert: only then do they name the version the brain had before. `null`: https://github.com/superuser-pal/sentina-pcs/blob/main/docs/setup.md#going-back-to-an-earlier-version.

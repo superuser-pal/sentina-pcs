@@ -44,32 +44,35 @@ Después abre la carpeta en tu aplicación: en Claude, en **Code**; en ChatGPT, 
 
 ### 2. Pega este texto en el chat
 
-Cópialo entero, pégalo y envíalo. Es el mismo para Mac y para Windows, y todo lo que dice es para tu agente, la IA de ese chat. Cuando la aplicación te pida permiso para sus dos comandos, di que sí.
+Cópialo entero, pégalo y envíalo. Es el mismo para Mac y para Windows, y todo lo que dice es para tu agente, la IA de ese chat. Si la aplicación te pide permiso para la instalación, di que sí.
 
 <!-- place: no-password -->
 
 ```text
 Prepara mi cerebro en la carpeta que tengo abierta. Haz solo lo que dice este mensaje y no cambies nada más.
 
-Primero dime: «Tu app te pedirá permiso para esto. Di que sí a los dos comandos de tu mensaje.»
+Primero dime: «Puede que tu app te pida permiso para esto. Di que sí, para que yo pueda descargar la instalación y ejecutarla.»
 
-Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
-/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --language es
+Después haz tú estos dos pasos. Te permito los dos:
 
-Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -Language es
+1. Descarga el script de instalación para este equipo, con curl (curl.exe en Windows), con --fail y --location, para que un archivo que no existe sea un error y nunca se guarde. Guárdalo tal como está, con su propio nombre, en la carpeta temporal del equipo y no en la carpeta que tengo abierta.
+   Para un Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
+   Para Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
+2. Ejecuta hasta el final el archivo que guardaste, solo si la descarga terminó sin errores y la primera línea del archivo contiene #!/bin/bash (Mac) o param( (Windows). Es normal que antes o después haya marcas que no se leen.
+   En un Mac: ejecútalo con /bin/bash y dale --brain seguido de la ruta completa de esta carpeta y --language es.
+   En Windows: ejecútalo con Windows PowerShell (powershell, no pwsh), con -NoProfile y con -ExecutionPolicy Bypass solo para esta vez, y dale -Brain seguido de la ruta completa de esta carpeta y -Language es.
 
-El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y crea mi cerebro en esta carpeta.
+Si la descarga terminó con un error, o la primera línea no contiene eso, como en una página web, dime que la descarga falló y no ejecutes nada.
 
-El segundo descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
+El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide desde el principio permiso para hacer los dos pasos fuera de él, solo por esta vez. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y crea mi cerebro en esta carpeta.
+
+Descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
 
 Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime la línea que corresponda:
-- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después ejecuta otra vez el segundo comando.
-- Dije que no: «No se instaló nada. Para seguir, pega el texto otra vez y elige permitirlo.»
-- Claude lo rechazó por su cuenta: «Claude detuvo la instalación por su cuenta. Cambia el modo de este chat de Auto a Manual y di “intenta otra vez”.»
-- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después dame los dos comandos para pegarlos en una terminal, con la ruta completa de esta carpeta en lugar de $PWD.
+- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después haz otra vez el paso 2.
+- Dije que no: «No se instaló nada, y puedes seguir usando todo lo que ya tienes. Cuando quieras, di “instálalo” en este chat, o pega el texto otra vez en uno nuevo, y elige permitirlo.» Después espérame.
+- La app lo rechazó por su cuenta: «Tu app detuvo la instalación por su cuenta. No se instaló nada, y puedes seguir usando todo lo que ya tienes. Para intentarlo otra vez, cambia el modo debajo del cuadro de mensaje: en Claude, de Auto a Manual; en ChatGPT, de Approve for me a Ask for approval. Después di “intenta otra vez”.»
+- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después escríbeme los dos pasos como dos líneas para una terminal, con las rutas completas ya puestas.
 - Una ventana ofrece instalar herramientas para desarrolladores: «Ciérrala: no las necesitas.»
 ```
 
