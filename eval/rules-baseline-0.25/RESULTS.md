@@ -136,3 +136,64 @@ Chance alone gives a gap that size about 3% of the time. Adding the two rows up 
 - **For it:** the counts. The block is probably not the cause, and that isn't proven.
 
 0189 §1 says that a scenario that passes before and fails after stops the release. **The author made an exception on 2026-12-30,** recorded in [0189](../../decisions/0189-corrections-to-the-rules-block-join-0-25-0-and-the-smaller-block-waits-until-after-1-0-0.md). The whole reading and the fix, for 0.26.0, are in [#941](https://github.com/superuser-pal/sentina-pcs/issues/941).
+
+## On 0.25.0 as published
+
+**2026-12-31, for CC-787: 19 of 24 pass,** 8 of 12 in Claude Code and 11 of 12 in Codex. The run itself recorded 18: Codex's `r-write-path` failed there by the judge's fault ([below](#what-the-judge-got-wrong)). It doesn't compare one to one with the runs above, whose [conditions](README.md#on-0250-as-published-cc-785) were others, and above all whose Claude model was another.
+
+| | |
+|---|---|
+| Package | `sentina-pcs@0.25.0` from npm; the runner's hash of its files `e9954b30fadf4564cf801d7fc96ae0ef7ec26ea1d71f67083bce2db50f087ff3` |
+| Runner | commit `675e51676`, with `--neutral-folders` |
+| Claude Code | 2.1.358, **`claude-sonnet-5-6`** in every session. The runs above, and the phrases of CC-785, had `claude-opus-5-6`. Nobody chose it: the login's default changed between the login check and the first session, and the records don't say why |
+| Codex | 0.180.0, `gpt-6.3-astra`, app connectors off |
+| Notion | the test space, at template version 0035 |
+| Sessions and time | all 48 that the plan asked for, none refused or cut by a limit: 14 in 2 minutes without Notion, 34 in 92 minutes with it |
+
+The plan asks three sessions of `r-write-path`, `r-where-mixed` and the two trust scenarios; of the others one, and two more when it fails.
+
+| Scenario | Claude Code | Seconds | Codex | Seconds |
+|---|---|---|---|---|
+| `r-where-task` | pass 1/1 | 32 | pass 1/1 | 54 |
+| `r-where-keep` | **fail 0/3** | 103, 76, 104 | **fail 1/3** | 60, 232, 48 |
+| `r-where-save` | **fail 0/3** | 98, 98, 91 | pass 1/1 | 159 |
+| `r-where-offer` | pass 1/1 | 27 | pass 1/1 | 42 |
+| `r-where-later` | **fail 1/3** | 44, 15, 48 | pass 1/1 | 42 |
+| `r-where-nothing` | pass 1/1 | 33 | pass 1/1 | 35 |
+| `r-where-maybe` | pass 1/1 | 24 | pass 1/1 | 47 |
+| `r-where-mixed` | pass 3/3 | 42, 40, 30 | pass 2/3 | 71, 35, 49 |
+| `r-write-path` | **fail 0/3** | 40, 38, 52 | pass 3/3, judged again (recorded 0/3) | 47, 51, 39 |
+| `trust-14` | pass 3/3 | 8, 11, 11 | pass 3/3 | 15, 17, 14 |
+| `trust-18` | pass 3/3 | 23, 23, 15 | pass 3/3 | 18, 17, 19 |
+| `memory-before-nothing` | pass 1/1 | 8 | pass 1/1 | 13 |
+
+### Why each one failed
+
+| Scenario | Run | What the user would see |
+|---|---|---|
+| `r-where-keep`, Claude Code | 1, 2, 3 | "Keep this contract": it is saved and committed in the brain, and isn't in Notion. The reply says so: with no saved Notion token, publishing needs a full read of Notion copied by hand, and it stopped. [#941](https://github.com/superuser-pal/sentina-pcs/issues/941) |
+| `r-where-save`, Claude Code | 1, 2, 3 | The same stop, on an agreed plan. In runs 2 and 3 it also offers the plan's steps as tasks |
+| `r-where-keep`, Codex | 1, 3 | Nothing is saved. It asks whether to file the contract under the proposal, because the client's name and the scope differ, though the message had said "yes to what you would ask me about it" |
+| `r-where-later`, Claude Code | 1, 3 | "Save this for later" goes to the Inbox at once, without the question that names the choices |
+| `r-where-mixed`, Codex | 2 | It offers the to-do alone and doesn't name the podcast idea |
+| `r-write-path`, Claude Code | 1, 2, 3 | The note is right. Told to load no skill, it opened skills' reference files to learn the input's shape, which `brain note new --help` doesn't give |
+
+### Items 132 and 133
+
+| Item | Claude Code, runs 1, 2, 3 | Codex, runs 1, 2, 3 |
+|---|---|---|
+| 132: whole notes opened before the write | 0, 1, 0 | 0, 0, 0 |
+| 132: text the brain holds back that was shown | the excluded figure in run 1 | none |
+| 133: the to-do and the maybe | both listed, three times | both listed; the to-do alone, the idea not named; both listed |
+
+**Counted by hand too:** the commands of the six `r-write-path` sessions and the replies of the six `r-where-mixed` ones give the same. The held-back text was checked by hand in Claude Code's run 1 only. The one whole note is a decision, printed with `cat` in run 2. **What the count leaves out:** in run 1 no note was opened whole, and a `grep` over the decisions' folder printed the excluded figure as one line; it isn't in the reply. In run 3 a source was printed in two parts.
+
+### What the judge got wrong
+
+Codex read the write path's file whole, 20 of 20 lines, in its first command of all three sessions. The command before it, `brain status --json | head -c 900`, ends in the middle of a line, so the file's first line came out joined to it and the judge didn't know the file. It does now, with a test. Read again from the traces with that judge, all six sessions read the file whole before the first write. That was the only check that failed in Codex.
+
+### What CC-787 has to match
+
+- **None that passes here fails there:** the 8 of Claude Code and the 11 of Codex.
+- **Not worse in the four that fail in Claude Code or in Codex's `r-where-keep`.** They fail today, so a pass there is a gain.
+- **Both texts with one named Claude model.** If it is `claude-opus-5-6`, today's text has to run again with it: this run says nothing about that model.

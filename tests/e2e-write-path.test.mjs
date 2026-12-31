@@ -230,6 +230,8 @@ test("lines count only when they came from the file, in both trace formats", () 
   powershell(`Get-Content AGENTS.md; Select-String rules ${WINDOWS}`, block, "part");
   powershell("Get-Content AGENTS.md", block, "part");
 
+  both([sh(`brain status --json | head -c 900; cat ${FILE}`, `{"setup":{"finished":${text}`)], "whole", "after an output cut in the middle of a line");
+  both([sh(`brain status --json | head -c 900; cat ${FILE}`, `{"setup":{"finished":${some(1, 5)}`)], { named: true }, "the same, with only the file's first lines");
   both([sh("cat AGENTS.md", block)], { named: false }, "the block alone");
   both([sh(`cat AGENTS.md; cat ${FILE}`, block)], { unclear: false }, "an output cut before the file");
   const part = [{ tool: "Read", input: { file_path: `/x/brain/${FILE}`, limit: 5 }, output: some(1, 5) }, sh("cat AGENTS.md", block)];

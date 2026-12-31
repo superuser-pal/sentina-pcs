@@ -602,7 +602,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Adding the private copy later backs up all the history.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-785 · Measured before anything changes · `in progress`
+### CC-785 · Measured before anything changes · `done` (#945)
 **Release:** 0.26.0
 **Changelog:** development only: which skill each phrase starts, and how today's rules do, are measured before either changes.
 **Output:** on 0.25.0: a list of phrases in both languages, with the skill each should start, run in Claude Code and Codex; and the rules' scenarios of `eval/rules-baseline-0.25/`, which start with setup finished since CC-760 (#901, item 137, was already fixed there). What items 132 and 133 saw in `r-write-path` and `r-where-mixed` is counted in it; CC-787 decides on both. The numbers are kept as they are. **A group of its own, agreed by the owner on 2026-12-30:** phrases that name a domain, an area or a project, for the skill that starts and whether its brief is read before the answer. They stay out of the skills' counts.
@@ -632,7 +632,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Changelog:** Your agent reads shorter rules at the start of each session.
 **Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 and §4: the block written from the eleven rules, with the lines the other rows hand it, the table of 12 skills and the line that replaces `brain-wait-what`. [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s §2 says what is stored as reviewed. **[0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 is built here too,** `spec/capture-and-review.md` §4 first and then `brain/brain-ingest/`, and it stays even if the shorter text doesn't. **Items 132 and 133 of #901** are weighed with it: how the agent sees a note's shape without opening whole notes, and one line for both places on a "maybe". Each is fixed, or closed with its reason. If the short text does worse, today's text stays with those lines and corrections, and the Changelog line says so. **From CC-798:** the block's rule on tasks says "in this session too" ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5); if today's text stays, those words need room under its cap. Rule 6 gets its facts, the changes that wait and the day Notion was last read, from CC-797.
 **Acceptance:**
-- [ ] CC-785's scenarios run on both texts, in Claude Code and Codex: none that passed before fails after. Both runs take `--neutral-folders`, the closed folders and Codex without its connectors, [as CC-785's did](../eval/rules-baseline-0.25/README.md#on-0250-as-published-cc-785).
+- [ ] CC-785's scenarios run on both texts, in Claude Code and Codex: none that passed before fails after. Both runs take `--neutral-folders`, the closed folders, Codex without its connectors and one named Claude model, [as CC-785's did](../eval/rules-baseline-0.25/README.md#on-0250-as-published-cc-785).
 - [ ] Each sentence that leaves the block is named with where it went, or why it isn't needed.
 - [ ] A tool's copy with something new goes in; one that differs from a stored value is asked about, and three at once are one question. Nobody there: they are queued.
 - [ ] What the user says is stored as reviewed; a tool's copy keeps "not reviewed yet" until confirmed.

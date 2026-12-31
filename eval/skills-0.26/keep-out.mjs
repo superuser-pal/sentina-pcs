@@ -3,11 +3,14 @@ import { join, resolve } from "node:path";
 
 export const foldersOf = (list) => [...new Set(list.split(",").filter(Boolean).flatMap((folder) => [resolve(folder), realpathSync(resolve(folder))]))];
 
+const rulePath = (folder) => folder.replaceAll("\\", "/").replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowerCase()}`);
+export const readRule = (folder) => `Read(/${rulePath(folder)}/**)`;
+
 export function claudeKeptOut({ bin, args }, folders) {
   if (!folders.length) return { bin, args };
   const at = args.indexOf("--settings") + 1;
   const settings = JSON.parse(args[at]);
-  settings.permissions = { ...settings.permissions, deny: [...(settings.permissions?.deny ?? []), ...folders.map((folder) => `Read(/${folder}/**)`)] };
+  settings.permissions = { ...settings.permissions, deny: [...(settings.permissions?.deny ?? []), ...folders.map(readRule)] };
   settings.sandbox.filesystem.denyRead = folders;
   return { bin, args: args.with(at, JSON.stringify(settings)) };
 }

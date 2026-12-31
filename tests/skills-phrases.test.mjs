@@ -6,6 +6,7 @@ import { test } from "node:test";
 
 import "./git-env.ts";
 import { WORLD_DIR } from "../eval/memory-0.12/native/lib/world.mjs";
+import { codexKeptOut, readRule } from "../eval/skills-0.26/keep-out.mjs";
 import { foldersFor, neutralFolder } from "../eval/e2e/lib/neutral-folders.mjs";
 import { countRun, wholeNotesOpened, whereTheMaybeWent } from "../eval/rules-baseline-0.25/count.mjs";
 import { briefsOf, briefsRead } from "../eval/skills-0.26/briefs.mjs";
@@ -195,7 +196,10 @@ test("a folder kept out is refused to both agents, and Codex gets no app connect
   assert.deepEqual(settings.sandbox.filesystem.denyRead, ["/own/brain"]);
   assert.ok(settings.sandbox.enabled && !settings.sandbox.allowUnsandboxedCommands);
   const codex = command("codex", ["/own/brain"]);
-  assert.ok(codex.includes('permissions.measured.filesystem={"/run"="write","/run/brain/.git"="write","/own/brain"="deny"}'));
+  assert.ok(codex.includes(`permissions.measured.filesystem={"/run"="write",${JSON.stringify(join("/run/brain", ".git"))}="write","/own/brain"="deny"}`));
+  const onWindows = codexKeptOut({ bin: "codex", args: ["exec", "-o", "r"] }, ["C:\\own\\brain"], { sessionRoot: "C:\\run", brain: "C:\\run\\brain" }).args;
+  assert.ok(onWindows.some((arg) => arg.includes('"C:\\\\own\\\\brain"="deny"')), "a backslash is escaped inside the quoted key");
+  assert.equal(readRule("C:\\Users\\made-up\\brain"), "Read(//c/Users/made-up/brain/**)");
   assert.ok(!codex.includes("-s") && !codex.some((arg) => arg.startsWith("sandbox_workspace_write.")));
   assert.ok(codex.every((arg, i) => arg !== "-c" || /^[\w.]+=/.test(codex[i + 1])));
   assert.ok(command("codex", []).includes("workspace-write"));

@@ -11,7 +11,7 @@ Decision [0195](../../decisions/0195-twelve-skills-in-one-repository.md) §3: wh
 | [keep-out.mjs](keep-out.mjs) | Turns off the Codex account's own app connectors, and closes the folders named with `--keep-out` |
 | [tools.mjs](tools.mjs) | The made-up Notion and web tools of those sessions. Each finds nothing and calls nobody |
 
-**Status:** no usable run yet. A first pass on 2026-12-30 isn't valid, and its numbers aren't kept here: each session's folder was named after the skill expected, and the agents are shown that folder.
+**Status:** run on 0.25.0 on 2026-12-30: [RESULTS.md](RESULTS.md).
 
 ## Run it
 
