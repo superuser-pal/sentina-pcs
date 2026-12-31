@@ -3,7 +3,7 @@
 **Status:** Accepted (by the author on 2026-12-31: "yes, make the token a normal setup step") for §1 to §4, as they were put to them. What was not put to them is under Open, and nothing is built on it
 **Date:** 2026-12-31
 **Release:** 0.26.0
-**Amends:** [0137](0137-scheduled-runs-sign-in-from-the-secure-store-and-nothing-wakes-the-computer.md) §1 and [0160](0160-the-command-that-saves-the-scheduled-sign-in-checks-it-first.md) (the Notion token can also be entered in a password window; the Claude sign-in stays in a terminal); [0169](0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md) (the program also writes the text of the pages in §3, and a person with no token is told what they miss); [0186](0186-the-program-writes-the-report-in-the-week-s-new-row.md) §1 and §4 (more than one page body); [0188](0188-the-scope-review-of-0-25-0.md) §13 (when setup asks for the token); [0197](0197-start-from-a-chat-and-github-optional.md) §3 (one named exception); [0015](0015-notion-access-via-mcp.md) and [0144](0144-build-first-one-functional-test-on-0-23-0-the-beta-with-1-0-0-s-candidate.md) §7 (page bodies no longer all stay with the agent); [0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) §1 (this joins the release)
+**Amends:** [0137](0137-scheduled-runs-sign-in-from-the-secure-store-and-nothing-wakes-the-computer.md) §1 and [0160](0160-the-command-that-saves-the-scheduled-sign-in-checks-it-first.md) (the Notion token can also be entered in a password window; the Claude sign-in stays in a terminal); [0169](0169-the-brain-s-program-reads-and-writes-notion-properties-with-your-own-token.md) (the program also writes the text of the pages in §3, and a person with no token is told what they miss); [0186](0186-the-program-writes-the-report-in-the-week-s-new-row.md) §1 and §4 (more than one page body); [0188](0188-the-scope-review-of-0-25-0.md) §13 (when setup asks for the token); [0015](0015-notion-access-via-mcp.md) and [0144](0144-build-first-one-functional-test-on-0-23-0-the-beta-with-1-0-0-s-candidate.md) §7 (page bodies no longer all stay with the agent); [0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) §1 (this joins the release)
 **Keeps:** 0137 otherwise (the secure store only, one item per brain on each computer, no fallback to a file, and the agent sees a name and a state); 0160's check before a token replaces the one in use; [0191](0191-your-edits-in-notion-count-with-an-undo.md) §4 (a brief is read before it is written, and your lines are left alone); [0146](0146-staged-publication-your-changes-saved-first-an-unsure-task-asked-one-retry-after-an-hour-and-sessions-alike.md) (a write whose end is unknown is read before anything is sent again); [0104](0104-product-design-principles.md)
 **Amended by:** —
 
@@ -36,7 +36,7 @@ A brain whose agent uses the older local connection, with its `API-…` tools, c
 - **The window says whose it is:** the brain's, for the Notion token, and not for the computer's password. Closing it saves nothing and counts as "later".
 - **It opens only for a user who is there,** never in a scheduled run.
 - **A token pasted in the chat isn't used or repeated.** The agent says so and asks the user to replace it in Notion with a new one.
-- **Where the window can't open, the terminal stays,** with today's command. **This is the one named exception to [0197](0197-start-from-a-chat-and-github-optional.md) §3,** which promises no command to paste. Setup says it in one line, and the step can still be left for later.
+- **Where the window can't open, what the user gets isn't decided** (Open 4). The step can always be left for later.
 - **It is tried small first,** as the author was told. The trial can change this section. Each app and system where nobody has seen the window open is listed as not proven, and no text promises it there.
 
 ### 3. With the token, the program writes the text the agent retypes
@@ -72,8 +72,8 @@ None of these was put to the author, and no row is built on them.
 
 1. **Personal access tokens,** for someone who can't make a connection. By Notion's pages, read on 2026-12-30: any member can make one on the Plus plan, and on Business or Enterprise when an administrator allows it. It reaches everything that person can see, not only the brain's pages, and it lasts one year at most. **Recommended:** offer it, only to someone who isn't the owner, and say both things before they make it.
 2. **Scheduled runs.** §3 was put as what the program writes, not with nobody there. Until the answer, a scheduled run leaves that text for the next session, as today, but for the week's new row (0186). **Recommended:** let it write new Documents, reports and briefs when the brain already publishes by itself. A brief the user edited still waits for them.
-3. **A new text for a week's row that already exists,** which 0186 §4 leaves for a session. **Recommended:** the program writes it like a brief, since the same command already keeps the user's ticks and notes.
-4. **[0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) §2 and the terminal.** The beta doesn't open "if a new person must paste a command". **Recommended reading:** the exception of §2 doesn't stop it, since the step can be left for later; if the window opens in neither app on one of the two systems, the author is asked.
+3. **A new text for a week's row that already exists,** which 0186 §4 leaves for a session. **Recommended:** the program writes it like a brief, since the same command already keeps the user's ticks and notes. Until the answer, on the hosted connection nobody can write that text, with a token or without: the reply says so (CC-806).
+4. **Where the window can't open.** [0197](0197-start-from-a-chat-and-github-optional.md) §3 promises no command to paste, and [0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) §2 keeps the beta closed "if a new person must paste a command". **Recommended:** keep today's command in a terminal there, said in one line, as a named exception to 0197 §3. It wouldn't stop the beta, since the step can be left for later. If the window opens in neither app on one of the two systems, the author is asked again. A yes adds the line to 0197.
 
 **Details chosen by the agent that wrote this record,** inside what the author accepted: the step's place in setup, that an upgraded brain isn't asked, that the line after a no offers nothing, and what happens to a token pasted in the chat.
 
@@ -95,7 +95,7 @@ CC-803 (§1, §2, and §4 in setup and in the token's own messages), CC-766 (§3
 - **Simplest first:** it extends two paths that exist, the week's new row and `brain sync brief`. No new database, setting or service.
 - **The user's effort:** one more step in setup, once on each computer. It takes away the wait for things that would never arrive.
 - **The whole life of each thing:** `brain notion token remove` and a token that stops working stay as they are, with true words.
-- **macOS and Windows, Claude Code and Codex:** one behaviour, with the terminal wherever the window can't open.
+- **macOS and Windows, Claude Code and Codex:** one behaviour wherever the window opens; elsewhere, Open 4.
 
 ## Not taken
 - **The program saves the agent's replies through a hook** (CC-766 as first planned). The hosted replies lack what the brain needs. In Codex each hook must also be approved by the user, and one that isn't is skipped with no warning.
@@ -106,5 +106,6 @@ CC-803 (§1, §2, and §4 in setup and in the token's own messages), CC-766 (§3
 - The author's answer of 2026-12-31. They were asked about the token as a normal step, in a window the program opens and never in the chat; the program writing new documents, reports and briefs with it; and true words about what doesn't work without one. They were told that the window is tried on a small scale first.
 - One reply of the hosted connection to a query on a made-up database, 2026-12-30, with the author's yes: no last edit, no mark for the trash, and "there are more rows" with no way to ask for them.
 - Codex 0.180.0 with a made-up local server, 2026-12-30: a hook that wasn't approved was skipped with no warning.
-- Notion's documentation on tokens, and Microsoft's on its password window. **Not tried here:** the window, in any app.
+- Notion's documentation on tokens, and Microsoft's on its password window.
+- The window, tried on 2026-12-31 with a made-up word on one Mac: it opened, and the word was stored, read back and deleted, when Claude Code and when Codex started it from a terminal app. **Not tried yet:** the Claude and ChatGPT desktop apps, and Windows.
 - `src/lib/{sync-snapshot,sync-pull,notion-write,row-body}.ts`, `spec/cli/{sync-publish,sync-brief,notion-token}.md`, `spec/setup.md` §17 and §19.
