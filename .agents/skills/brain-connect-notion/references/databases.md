@@ -51,11 +51,11 @@ For a database you just made, or one of the user's that you first meet in a sess
 | Known only, or no | not registered: `brain database add <name> … --id <id> --offered`. Registered: nothing more, it is known already (`brain database known <name>` for one that was connected) |
 | Ignore | `brain database ignore <name>`. Not registered: add `--app notion --id <id> --title "<title>"` |
 
-After known or ignore, run `brain switch off database:<name>`. Commit `brain.json` and run `brain index`. An entry with `offered` is never offered again, and a run without the user never offers. When the user wants an ignored database after all, run `add` with the same name and id and its Area, purpose and write setting, then connect it. A database the user made elsewhere keeps its place.
+Both take its switch away too. Commit `brain.json` and run `brain index`. An entry with `offered` is never offered again, and a run without the user never offers. When the user wants an ignored database after all, run `add` with the same name and id and its Area, purpose and write setting, then connect it. A database the user made elsewhere keeps its place.
 
 ## Connect it: "connect my Reading list database"
 
-1. **Which mode?** **Source:** the rows the user marks come in, each part with their yes. **Reference:** read live when they ask, and nothing is kept.
+1. **Which mode?** **Source:** the rows the user marks come in, each part with their yes. **Reference:** read live when they ask, and nothing is kept: a Notion table goes by brain-query's [your-table.md](../../brain-query/references/your-table.md), which tries it on pasted rows first and names each field.
 2. **Map it,** once, from the data source's properties: `title` (required), and those of `status`, `due`, `project`, `area` and `owner` it has. Source mode also needs `tag`, the mark: a **For the brain** checkbox. When the database has none, offer to add it, and add it through the MCP only after the yes. It is the only property the brain adds here.
 3. **Show the mode, the mapping and the never lines, and ask once.** On the yes:
    `brain database connect clients --mode source --input <file>`, then `brain switch on database:clients`.
@@ -69,7 +69,7 @@ After known or ignore, run `brain switch off database:<name>`. Commit `brain.jso
 
 **In source mode** the marked rows come in as brain-ingest references/pull.md says, at each catch-up.
 
-**"Stop reading my Clients database":** `brain switch off database:clients`, then commit `brain.json`. The mapping stays.
+**"Stop reading my Clients database":** in source mode, `brain switch off database:clients`, then commit `brain.json`. The mapping stays. One read when they ask: `brain database known clients`, as your-table.md says.
 
 ## Correct or remove one
 
@@ -79,12 +79,14 @@ After known or ignore, run `brain switch off database:<name>`. Commit `brain.jso
 
 ## Read one in reference mode
 
-When the user asks something it holds ("what stage is Acme in?"):
-1. `brain switch check database:<name>`; off: say its message and stop.
-2. `brain database show <name>`: pass its `read.filter_properties` to the query and read nothing else, in that database only.
-3. Answer and say where it is from: "Your Clients database says Proposal, read now." Keep nothing of it: no source, note, file or log line. It is never a note's evidence, and never stands in for what the brain withholds. What should last becomes a capture, after the user's yes.
+**In Notion:** brain-query's [your-table.md](../../brain-query/references/your-table.md), section 3. To stop, its section 4.
 
-**Notion's `validation_error`:** a mapped property is gone. Say the mapping is out of date, offer to map it again, and read nothing meanwhile. A database that is known only is never read: offer to connect it when the user asks about it.
+**A Google Sheet:** when the user asks something it holds ("what stage is Acme in?"):
+1. `brain switch check database:<name>`; off: say its message and stop.
+2. `brain database show <name>`: read the `read.columns` of that sheet and nothing else.
+3. Answer and say where it is from: "Your Clients sheet says Proposal, read now." Keep nothing of it: no source, note, file or log line. It is never a note's evidence, and never stands in for what the brain withholds. What should last becomes a capture, after the user's yes.
+
+A database that is known only is never read: offer to connect it when the user asks about it.
 
 ## Change a row
 
