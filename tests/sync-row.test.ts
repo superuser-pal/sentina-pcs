@@ -300,6 +300,22 @@ for (const path of ["program", "agent"] as const) for (const language of ["en", 
     });
   }
 
+  test(`${path}, ${language}: a note of yours that you put above "Show the change" stays there, and the row still gets its new text`, async (context) => {
+    const { root, notion, settle, review, publish } = await rows(context, path, language);
+    const [page] = PAGES;
+    const id = await review(NOW);
+    await publish(id, page, NOW);
+    const first = item(notion, page, "C1");
+    const note = child(notion, first, say.note);
+    notion.retype(note, `${say.note} keep both`);
+    notion.place(note, first, 0);
+    const before = [...notion.inside.get(first)!];
+    const file = join(root, REPORTS[0]);
+    await writeFile(file, (await readFile(file, "utf8")).replace(/^(- \[ \] C1 · ).*$/m, "$1other words"));
+    assert.equal((await settle(id, [], "2026-11-09T10:30:00Z")).state, "written");
+    assert.deepEqual([notion.lineOf(first), notion.inside.get(first)], ["C1 · other words", before]);
+  });
+
   test(`${path}, ${language}: an item you put inside another keeps its block and its tick when the review drops the outer one`, async (context) => {
     const { root, notion, settle, review, publish } = await rows(context, path, language);
     const [page] = PAGES;
