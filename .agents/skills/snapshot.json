@@ -121,18 +121,18 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "1da559e003e4381382088d63ae29d209058a14a642bd496211ea1db42749500b",
-          "bytes": 24044
+          "sha256": "e7ed1eebda387ef5a9b99da2c23d37e966cfe282340ca128d7d59063fd2ceff0",
+          "bytes": 24048
         },
         {
           "path": "references/apps-es.md",
-          "sha256": "26110633ac2cfe2d8891f5dd982bfaa47a0db7f3e98916feb40d97775cc1432e",
-          "bytes": 4711
+          "sha256": "98ee89508c0fa2995f4db1fa2f071d1cb3cd9072a33a9bbdd41fdc0908f007c2",
+          "bytes": 4698
         },
         {
           "path": "references/apps.md",
-          "sha256": "386313c1dcc2741b65116c9e9da2d28db1d5d0294c2236ef758a082aaf09d087",
-          "bytes": 7101
+          "sha256": "32594d6e89abe308055af401f74911689097c4bce2bc036186ea20a5841cb11c",
+          "bytes": 9468
         },
         {
           "path": "references/databases.md",
@@ -182,8 +182,8 @@
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "701cca2c9174dd6afeeeb15d569f45e9e09196378e69fe95432bb67a520cf15f",
-          "bytes": 168939
+          "sha256": "011c2f65194e7a29b02e0f488be89a8fe092811add5a911d610793a8e45a45c7",
+          "bytes": 169225
         },
         {
           "path": "references/everyday-guide.md",
@@ -192,8 +192,8 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "a38119964e64467f102f59dbd0dc593208a40f823b232bab8f95570f8cd13e41",
-          "bytes": 145966
+          "sha256": "9989554368c8e709a2fefc6ee478734d2064a83be8e9214164cdc201de201574",
+          "bytes": 146222
         },
         {
           "path": "references/problem-report.md",
@@ -323,8 +323,8 @@
         },
         {
           "path": "references/migration-record.md",
-          "sha256": "d1fc92d0313ccf72be799b32ccd50404f501491d6992387d1919d8e6d421efe8",
-          "bytes": 4507
+          "sha256": "117326ce398f554c373562aa963db21e6f398df7beec8dfd7c32dca298820380",
+          "bytes": 4636
         },
         {
           "path": "references/new-space.md",

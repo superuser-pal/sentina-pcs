@@ -86,7 +86,7 @@ El menú que hay a la izquierda de cada página enumera los espacios, bajo encab
 | **Plan** | Comprobar que tu trabajo sirve a tus objetivos | Áreas · Objetivos |
 | **Conocimiento** | Encontrar lo que sabe el cerebro | Documentos · Personas · Organizaciones · Recibido |
 | **Skills** | Ver lo que sabe hacer tu IA | Ninguna: una lista de sus skills |
-| **Guía** | Consultar algo | Ninguna: enlaces a Primeros pasos, Datos del cerebro y Archivo |
+| **Guía** | Consultar algo | Ninguna: lo que hace y no hace tu IA, y enlaces a Guía para cualquier IA, Primeros pasos, Datos del cerebro y Archivo |
 | **Archivo** (enlazado desde Guía y Sistema) | Encontrar lo terminado y lo archivado | Proyectos · Documentos · Objetivos · Áreas · Personas · Organizaciones |
 
 Todos los espacios, y también Archivo, tienen arriba a la izquierda un botón **Inicio**. **Un espacio anterior a la versión 0.20.0** se ve así cuando se ha aplicado su actualización de Notion 0033 (`brain upgrade` la nombra). Hasta entonces, Inicio puede ser una página aparte. **Un espacio anterior a la versión 0.26.0** recibe estas pestañas con la parte D de su actualización de Notion 0036. Hasta entonces tiene más pestañas, no tiene Skills ni Guía en el menú, y tiene una página Por organizar, para las filas abiertas sin área. Después, Por organizar sale del menú, pero no se borra: un enlace la sigue abriendo.
@@ -907,13 +907,13 @@ Tu agente guarda con él los archivos del paquete, y nada más de lo que tengas 
 
 También puedes usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, en un chat normal o en el teléfono (0.25.0). Conectas la aplicación con Notion y pegas un texto en sus instrucciones, una sola vez. No es necesario: tu cerebro funciona igual sin esto.
 
-1. Di «dame el texto para ChatGPT» o «dame el texto para Claude». Tu agente te da el texto, con los enlaces a tu propio Notion, y los pasos para esa aplicación.
+1. Di «dame el texto para ChatGPT» o «dame el texto para Claude». Tu agente te da el texto, con el enlace a tu propia guía, y los pasos para esa aplicación. La guía es la página **Guía para cualquier IA** de tu Notion: si no la tienes, tu agente te ofrece crearla.
 2. En la aplicación, conecta Notion y pega el texto en sus instrucciones. Si ya hay algo escrito, déjalo y pega debajo.
 3. Pruébalo en un chat nuevo: «¿qué tengo para hoy en mi cerebro?»
 
 - **Ve tu Notion, no la carpeta de tu cerebro.** Lo que tu cerebro todavía no publicó no está ahí.
 - **El texto le pide a la aplicación que te muestre cada cambio y espere a que digas que sí.** No puede obligarla, y la aplicación llega a todo lo que tú puedes ver y cambiar en Notion. Así que lee cada cambio antes de decir que sí.
-- **Qué puede hacer, después de tu sí:** cambiar el estado o la fecha límite de una tarea, o el estado, la prioridad o las fechas de un proyecto; añadir una tarea que le pidas; y añadir una fila a tu Bandeja de entrada. Nunca crea tareas a partir de una reunión: eso lo hace tu cerebro.
+- **Qué puede hacer, después de tu sí,** está en tu guía: cambiar el estado o la fecha límite de una tarea, o el estado, la prioridad o las fechas de un proyecto; añadir una tarea que le pidas; y añadir una fila a tu Bandeja de entrada, entre otras cosas. Una tarea que termina queda en **Por revisar**: solo tú la marcas como completada. Nunca crea tareas a partir de una reunión: eso lo hace tu cerebro.
 - **Para guardar algo desde ahí,** di «guarda esto para mi cerebro: …». Va a tu Bandeja de entrada, y tu próximo «ponte al día» lo procesa.
 - **Sin probar todavía:** nadie ha hecho estos pasos en las dos aplicaciones, así que algún menú puede tener otro nombre.
 

@@ -137,7 +137,7 @@ Decision [0118](../decisions/0118-one-release-per-planned-set-the-reference-brai
   | any change to the English Notion template, with a migration in `notion/migrations/` or without one | the same change in the Spanish template (0181, 0188 §15): its new texts in `notion/es/template.md`, and an `es` label in `notion/manifest.json` for each new name ([the Spanish template](../notion/TEMPLATE.md#the-spanish-template)) |
   | the setup page, `docs/setup.md` | `docs/es/setup.md`, line for line |
   | the guides, `brain/brain-howto/references/{guide,everyday-guide}.md` | `brain/brain-howto/references/es/`, under the same file names |
-  | `notion/brain-assistant.md`, `notion/minutes-format.md` | `notion/es/`, under the same file names |
+  | `notion/brain-assistant.md`, `notion/minutes-format.md`, `notion/guide-pages.md` | `notion/es/`, under the same file names |
   | a screen, question or sentence of brain-setup | `brain/brain-setup/references/es.md` |
   | a text of the program that a person reads | the same key in `src/text/` ([spec/language.md](../spec/language.md)) |
 - **No task asks** for a copy of the template, a new connection or a new token, or for a yes to write in the test space. A task that must learn how Notion behaves (a fact about the API) writes under [the test space's Scratch page](#the-test-space) without asking, names what it wrote in its PR, and trashes it.
@@ -437,7 +437,7 @@ The old package is never removed, and it gets no version after this one.
 
 - **The template** gets the release's migration, as every space does: its agent steps with the author's yes, its by-hand steps and its Verify, then the skill pages below.
 - **Both templates, from 0.24.0:** the English one and [the Spanish one](../notion/TEMPLATE.md#the-spanish-template) get the release's changes, with a migration or not, in the same release: the migration, the skill pages, compared in both, and the guide pages. The agent makes them after the author's yes, and gives the author **one list** with the by-hand steps of both (0188 §15).
-- **The guide pages,** when the release changed a guide (`git diff --stat v0.23.0..v0.24.0 -- brain/brain-howto/references/`, with the previous full release's tag and this one's). Each page takes its guide's text again ([Prompt 9](../notion/prompts/09-assistant-and-guide.md)), read back by its headings. The author's own space gets its two the same way.
+- **The guide pages,** when the release changed a guide (`git diff --stat v0.23.0..v0.24.0 -- brain/brain-howto/references/`, with the previous full release's tag and this one's). Each page is filled again ([Prompt 9](../notion/prompts/09-assistant-and-guide.md)) with what [guide-pages.md](../notion/guide-pages.md#the-two-long-guides) says, and read back. The same for Guide and Guide for any AI when that file's texts changed. The author's own space gets its two the same way.
 
   | Guide | English template | Spanish template |
   |---|---|---|

@@ -445,6 +445,7 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 | CC-772 | `migration-record.schema.json`: the input takes `stays`. The file's own form is 0.25.0's | nothing |
 | CC-773, CC-774 | `notion.tasks.properties.agent` with the new name, and migration 0036 | waited for: the name is set back with the field's, and the record is `undone` |
 | CC-776 | the steps F1 and E1 to E4 of 0036. The brain still reads Accepted, as 0.25.0 does | their lines: the buttons, Accept, the skill pages and the texts as they were; what was settled stays |
+| CC-777 | nothing in the brain's files that 0.25.0 refuses: no setting, no field of a note, and the `apps` line of the log is 0.25.0's own. In Notion, the steps G1 and G2 of 0036: the page Guide for any AI, and the lines on Guide. Outside both, the text the user pasted in the Claude or ChatGPT app, which sends it to that page | their lines: Guide for any AI stays, with one text that tells an app to do nothing there; Guide loses the product's lines on 0.26.0. **No program reaches the pasted text:** the user is told to take it out, and 0.25.0 gives its own |
 | CC-800 | `autoMemoryEnabled` in the brain's `.claude/settings.json`, and the answer on a log line | both stay: 0.25.0 leaves the key as it finds it |
 
 **What each open row must declare,** from its row of `build/TASKS.md`; CC-801 checks that each did, and takes this table out:

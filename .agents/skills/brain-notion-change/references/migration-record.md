@@ -35,7 +35,7 @@ A step the user does is recorded when you give it, and `done` when its check pas
 2. **Notion:** first record and commit `{ "step": { "what": "Go back to 0.25.0", "who": "agent", "target": "the space", "before": null, "undo": null } }`, then its state `done`. Each step of 0036 has a line **Back to 0.25.0**. Run them from the last step to the first, with the user's yes, each read first and recorded. `stays`: leave the step `done`. `instead`: record what it says as a new step.
 3. `{ "outcome": "undone", "stays": [<each step still done>] }`, then the template version back to the record's `from` (`0035` when there was no record): `brain config set notion.template_version '"0035"'`. Commit.
 4. `brain upgrade --back --brain .`. **Before its `next`,** read the page of each of its `weekly_rows` in Notion, with what is inside its items and toggles, and show everything of the user's there, item by item: ticks not yet sent, notes, and each line the brain didn't write (its own are the report's, in `reports/`, and what is under Show the change). 0.25.0 can write it all over. Wait until they say they have copied it.
-5. Give its `next`, line by line. Say that a field someone deleted comes back only by hand in Notion.
+5. Give its `next`, line by line. Say that a field someone deleted comes back only by hand in Notion, and that a text pasted in the Claude or ChatGPT app is taken out by hand: 0.25.0 gives its own ("give me the text for ChatGPT").
 
 **Forward again:** a new step without `n` starts a new record. Read the old one first: it has the tasks to put back in To review.
 

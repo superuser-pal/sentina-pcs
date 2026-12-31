@@ -86,7 +86,7 @@ The menu on the left of every page lists the Spaces, under headings that fold. E
 | **Plan** | Check that your work serves your goals | Areas · Goals |
 | **Knowledge** | Find what the brain knows | Documents · People · Organisations · Came in |
 | **Skills** | See what your AI can do | None: one list of its skills |
-| **Guide** | Look things up | None: links to First things first, Brain Data and Archive |
+| **Guide** | Look things up | None: what your AI does and won't do, and links to Guide for any AI, First things first, Brain Data and Archive |
 | **Archive** (linked from Guide and System) | Find finished and archived records | Projects · Documents · Goals · Areas · People · Orgs |
 
 Every Space and Archive has a **Home** button at the top left. **A space from before 0.20.0** looks like this once its migration 0033 has run (`brain upgrade` names it). Until then Home may be a page of its own. **A space from before 0.26.0** gets these tabs with part D of its migration 0036. Until then it has more of them, no Skills or Guide in the menu, and a page Sort, for the open rows with no Area. After it, Sort is off the menu, not deleted: a link still opens it.
@@ -907,13 +907,13 @@ Your agent saves the pack's files with it, and nothing else you keep in `packs/`
 
 You can also use your brain in Notion from the Claude or ChatGPT app, in an ordinary chat or on your phone (0.25.0). You connect the app to Notion and paste one text in its instructions, once. You don't need this: your brain works the same without it.
 
-1. Say "give me the text for ChatGPT", or "give me the text for Claude". Your agent gives you the text, with the links to your own Notion in it, and the steps for that app.
+1. Say "give me the text for ChatGPT", or "give me the text for Claude". Your agent gives you the text, with the link to your own guide in it, and the steps for that app. The guide is the page **Guide for any AI** in your Notion: if you have none, your agent offers to make it.
 2. In the app, connect Notion and paste the text in its instructions. If something is already there, keep it and paste below.
 3. Try it in a new chat: "what is due today in my brain?"
 
 - **It sees your Notion, not your brain's folder.** What your brain hasn't published yet isn't there.
 - **The text asks the app to show you each change and wait for your yes.** It can't force the app to do so, and the app can reach everything you can in Notion. So read each change before you say yes.
-- **What it may do, after your yes:** change a task's status or due date, or a project's status, priority or dates; add a task you ask for; and add a row to your Inbox. It never makes tasks from a meeting: your brain does that.
+- **What it may do, after your yes,** is on your guide: change a task's status or due date, or a project's status, priority or dates; add a task you ask for; and add a row to your Inbox, among others. A task it finishes goes to **To review**: only you mark it Done. It never makes tasks from a meeting: your brain does that.
 - **To save something from there,** say "save this for my brain: …". It goes to your Inbox, and your next "catch up" takes it in.
 - **Not tried yet:** nobody has gone through these steps in the two apps, so a menu may have another name.
 

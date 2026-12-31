@@ -1,6 +1,6 @@
 # 0036 · 0.26.0: The status To review, who does a task, a few fields first, seven pages, and Notion AI leaves
 
-**Design change:** decision [0193](../../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2, §3 and §5 decision [0192](../../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1 and decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1, CC-773, CC-774 and CC-776 (release 0.26.0; docs/notion-space-design.md §3.11, §3.12, §3.15 to §3.17, §3.21, §5, §10). It is 0.26.0's one Notion migration: later tasks of the release add their parts to it, and each part stands alone. **Applies to:** every space built or migrated before 0.26.0, in English or Spanish. Needs migration 0034; without 0035's optional menu it works the same. A step already done changes nothing, so running this again is safe.
+**Design change:** decision [0193](../../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2, §3 and §5 decision [0192](../../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1 decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1 and decision [0196](../../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3, CC-773, CC-774, CC-776 and CC-777 (release 0.26.0; docs/notion-space-design.md §3.11, §3.12, §3.15 to §3.17, §3.21, §5, §10). It is 0.26.0's one Notion migration: later tasks of the release add their parts to it, and each part stands alone. **Applies to:** every space built or migrated before 0.26.0, in English or Spanish. Needs migration 0034; without 0035's optional menu it works the same. A step already done changes nothing, so running this again is safe.
 
 **What changes:**
 - **Tasks gain the status To review:** the work is finished and waits for you to look at it. It shows in Today, and in the tab Open of its area and project, until you mark it Done.
@@ -9,6 +9,7 @@
 - **Each page shows a few fields first,** and folds the rest in a group you can open.
 - **Fewer tabs, and no page to sort things in:** seven pages, with 17 tabs between them. Sort leaves the menu; it isn't deleted.
 - **"Today", "prep my meeting" and "write the minutes" work with the AI you already use,** from three pages in Skills. Notion Brain Assistant, its buttons and the Accept step are no longer part of Sentina PCS. **A document that waits on Accept is settled first,** and nothing else runs until it is.
+- **Two pages say how an AI works with your brain:** Guide for any AI, which the AI reads, and Guide, which is for you. They can't make an AI follow them, and they say so.
 
 | Part | For | Skip it when |
 |---|---|---|
@@ -18,6 +19,7 @@
 | C · A few fields first | every space | the database isn't in your space |
 | D · Seven pages, 17 tabs | every space | you say no in D1; a page you don't have is skipped |
 | E · Notion AI leaves | every space | each step says so |
+| G · A guide for any AI | every space | you say no in G1; each step says so |
 | The last steps | every space | never: L1 counts the rows again |
 
 **The names in your space.** Each step uses the English name; a space in Spanish has the other one:
@@ -32,10 +34,11 @@
 | Documents · Accepted, Accepted at; the buttons Accept, Write, Update | Documentos · Aceptado, Aceptado el; Aceptar, Redactar, Actualizar |
 | Inbox · the button Tidy | Bandeja de entrada · Refinar |
 | Skills · Today, Prep, Write minutes | Skills · Hoy, Preparar reunión, Escribir notas |
+| Guide, Guide for any AI | Guía, Guía para cualquier IA |
 
 Part D has its own table, with the pages and their tabs.
 
-Run it after `brain upgrade` has put 0.26.0 in place, in an attended session (never from a schedule), in this order: **F1 alone, until it is settled**, then A1 to A5, B1 to B3, part C, D1 to D8, E1 to E4, then the last steps. **The test space** (decision 0118 §4) gets it from the releasing agent, before the end-to-end run (docs/releasing.md).
+Run it after `brain upgrade` has put 0.26.0 in place, in an attended session (never from a schedule), in this order: **F1 alone, until it is settled**, then A1 to A5, B1 to B3, part C, D1 to D8, E1 to E4, G1 and G2, then the last steps. There is no part F: F1 is the first step. **The test space** (decision 0118 §4) gets it from the releasing agent, before the end-to-end run (docs/releasing.md).
 
 **Why the status comes before the view here.** Decision 0193 §5 changes views before a status, so that no task drops out of sight. A Notion filter can't name an option that doesn't exist yet. So A2 adds To review with no task in it, A3 and A4 make Today and the tab Open of your area and project pages show it, and only then does A5 let anything set it. At no point is a task in a status that Today doesn't show. Part D changes no status and no option, so it can come after.
 
@@ -389,6 +392,7 @@ Home keeps its own tab Came in: this migration changes nothing there.
    Datos del cerebro: todas las bases de datos.
    Archivo: lo que está terminado.
    ```
+   Part G adds the rest of its text, above these lines.
 4. Each page starts its left column with the **Home** button and the menu box, like the others. The button is by hand (menu.md, "By hand only").
 
 **Undo:** the agent moves to the trash the two pages this step made, by the ids in its record, and only while you added nothing to them: otherwise it asks. The Skills database and the linked pages stay.
@@ -459,7 +463,7 @@ Only after D6 and D7. Your menu has one of two forms.
 
 ## Part E · Notion AI leaves
 
-Three phrases stay, and work in any AI you already use: "Today", "prep my meeting" and "write the minutes". In Claude Code or Codex you need nothing for them. A Claude or ChatGPT app connected to your Notion follows their pages in **Skills**. The text you may have pasted in that app before 0.26.0 lets it follow no page: say "give me the text for ChatGPT" and paste the new one in its place. Notion Brain Assistant, its three buttons and Accept leave (decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1). **F1 is settled before this part starts;** if a session ended in between, the agent runs F1's check again first.
+Three phrases stay, and work in any AI you already use: "Today", "prep my meeting" and "write the minutes". In Claude Code or Codex you need nothing for them. A Claude or ChatGPT app connected to your Notion follows their pages in **Skills**. The text you may have pasted in that app before 0.26.0 lets it follow no page: after part G, say "give me the text for ChatGPT" and paste the new one in its place. Notion Brain Assistant, its three buttons and Accept leave (decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1). **F1 is settled before this part starts;** if a session ended in between, the agent runs F1's check again first.
 
 ### E1 · The pages of Skills (agent; or by hand)
 
@@ -526,7 +530,7 @@ Each only where the page still says the text under **Before**, word for word. **
 2. With your yes, it writes the new opening, keeps **Set up your brain** where it is with its tick, adds the two new items after it, and takes out the items on Notion Brain Assistant (**Check your plan**, **Create your own Notion Brain Assistant**, **Give it access**, **Paste its Instructions and replace the mentions**, **Check the mentions in its skills**, **Select your agent in the three buttons**, **Run Today and check the buttons**) but the ones you kept. The record keeps each one's text and tick.
 3. **An item you wrote stays,** always.
 
-**The guides, How it works and Everyday guide** (**Cómo funciona**, **Guía diaria**): as step D5 of [migration 0035](0035-what-your-brain-knows-and-the-plan-sentences.md) says, with the installed guides of 0.26.0. A page with anything of yours stays whole.
+**The guides, How it works and Everyday guide** (**Cómo funciona**, **Guía diaria**): as step D5 of [migration 0035](0035-what-your-brain-knows-and-the-plan-sentences.md) says, with the installed guides of 0.26.0. What each page takes is in [guide-pages.md](../guide-pages.md#the-two-long-guides), the one place that says it. A page with anything of yours stays whole.
 
 **Undo:** the agent puts each text back from the record. The guides: you, on the page, **•••** → **Version history**.
 
@@ -550,6 +554,42 @@ Each only where the page still says the text under **Before**, word for word. **
 **Back to 0.25.0:** stays: an assistant you deleted can't be brought back by the brain, and 0.25.0 works without one. You want it again: 0.25.0's `notion/brain-assistant.md` has its text.
 
 **Read back** (you): Agents shows what you left there.
+
+## Part G · A guide for any AI
+
+The text of both pages is in [guide-pages.md](../guide-pages.md), and in Spanish in [es/guide-pages.md](../es/guide-pages.md) (decision [0196](../../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3). It holds only the product's words: nothing private, and nothing your brain knows. **G1 also stands alone:** the agent does it when you ask for the text for ChatGPT or Claude and have no guide yet.
+
+### G1 · The page Guide for any AI (agent; or by hand)
+
+1. **Look first.** Read the pages inside **Guide** (**Guía**) and under your top page, by their parents and never by a search alone. A page there is called **Guide for any AI** (**Guía para cualquier IA**), in either language:
+   - **It has the product's text for your space, whole:** without the lines that guide-pages.md says to leave out for you, and each link opens this space's own page. **Already done?** Yes. Then change nothing.
+   - **It is the product's text, but still has lines your space goes without** (on tasks, when Tasks is off or your tasks are in a database of your own; on Skills and minutes, with no Skills of this space): not done yet. Those lines are the product's, so nobody asks whether you wrote them. The agent shows them and, with your yes, takes out those and nothing else. A no: they stay, and you get no text for ChatGPT or Claude until they are out.
+   - **It has only the text of "Back on 0.25.0"** in guide-pages.md: the way back left it there. With your yes, the agent writes the guide's text again in that same page, so its link stays, and you ask for the text for ChatGPT or Claude again.
+   - **It has any other text:** it is yours. Name it, show the lines that differ, and leave it. Ask what name ours takes, or make none.
+2. **With your yes, make the page** inside **Guide**, or under the top page when you have no Guide. Never on Brain Data. Its text is the block under "Guide for any AI", in your space's language, without the lines that guide-pages.md says to leave out for you.
+3. **Each `[@…]` is a mention** of this space's own page or database, by the id the agent read: Brain Data and Inbox as your brain has them (without a brain, the ones under your top page), and Skills only where its parents lead to your top page.
+
+**You say no:** nothing is made, and G2 leaves out its line on this page. "Give me the text for ChatGPT" offers it again.
+
+**Undo:** the agent moves the page to the trash, by the id in its record, and only while it still has the text the agent wrote. Otherwise it asks. Lines it took out of a page that was there go back where they were.
+
+**Back to 0.25.0:** instead: the page and its link stay, and its text becomes the one under "Back on 0.25.0" in guide-pages.md, in your space's language. The guide sends finished tasks to To review and reads Who does it, which 0.25.0 doesn't know, and an app you gave the text to would go on following it. So this comes before the tasks of A2 move. Record one new step: what changes is "Replace the guide's text", `before` is "the text of Guide for any AI in 0.26.0's guide-pages.md", and its undo writes it again. **A guide you changed, or you say no:** it stays as it is, and the agent names it and says that an app may still follow it. **In each app where you pasted the text:** take it out now. No program can. Once 0.25.0 is installed, "give me the text for ChatGPT" gives its own, which needs no guide. No guide there: nothing to do.
+
+**Read back** (agent): the page's text is the block, with none of the lines your space goes without, its parent is Guide or the top page, and each mention has the id of this space's own page.
+
+### G2 · What the page Guide says (agent; or by hand)
+
+**No page Guide of ours** (you said no to D6): skip this step and say so. **Already done?** Its right column has the text under "Guide" in guide-pages.md, whole. Then change nothing.
+
+1. **The right column has only D6's three lines, word for word,** with one or two missing if D6 left them out: with your yes, the agent writes the rest of the text above them, and the line on Guide for any AI just before them. The three lines stay as they are.
+2. **It has anything else,** one changed word included: the page is yours. Name it and leave it, and show you the text, so that you add what you want by hand.
+3. The Home button and the menu, in the left column, don't change.
+
+**Undo:** the agent takes out the lines it added, where they still read as it wrote them.
+
+**Back to 0.25.0:** undone, since the lines describe 0.26.0: the ones that read as in guide-pages.md go, with the link to Guide for any AI, and D6's three lines stay. A line you wrote or changed stays, and is named.
+
+**Read back** (agent): the text is there once, its links open the pages named, and the left column is as it was.
 
 ## The last steps
 
@@ -576,6 +616,7 @@ Count again what A1 and D1 counted. **Every view shows the rows it showed,** Tod
 ## What this migration doesn't do
 
 - **It doesn't delete your Notion Brain Assistant,** and changes no skill page of yours.
+- **It changes no guide page of yours,** and it can't make an AI follow the guide.
 - **It takes in no document without your yes,** and passes over none that waits.
 - **It deletes no field, option, page or row.** Fields that are used less are folded, not removed; Sort and Archive are hidden from the menu, not removed. The tabs it takes away are D1's list, and only after your yes.
 - **It touches no page, tab or view you added,** and no filter, sort or name of a view that you changed: the change goes with the view.
@@ -619,6 +660,11 @@ Part E:
 - [ ] *(you)* A capture and a Document show none of the four buttons, and Keep is there.
 - [ ] *(API)* Start here, System and First things first name no Notion Brain Assistant, but in words you kept.
 - [ ] *(you)* In your Claude or ChatGPT app: "Today: follow the page Today in Skills, in my Notion." It lists what is due and changes nothing.
+
+Part G:
+- [ ] *(API)* Guide for any AI has the product's text, in English and in Spanish, and each of its links opens this space's own page. One that was there with other words is unchanged, and was named.
+- [ ] *(API)* Guide says what your AI does and won't do, with its links below. A Guide you had changed is unchanged, and was named.
+- [ ] *(you)* In your Claude or ChatGPT app, with the new text pasted: "Save this for my brain: the hall has no power on Mondays." It shows you the row and waits for your yes.
 
 The last steps:
 - [ ] *(API)* The rows of each view, counted in A1 and in L1, are the same.
