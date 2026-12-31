@@ -178,24 +178,33 @@ test("in a session a long Document and a report are each made in one call with t
   assert.deepEqual([left.items.filter((item) => item.action === "create" || item.waiting === "body"), w.made().length], [[], 2], "nothing of either text is left to publish");
 });
 
-test("Documents that start with a # heading keep it in Notion, are recorded whole, and the next pull sees no edit of yours", async (context) => {
+test("Documents whose file has a # heading right after its properties keep it in Notion, a report starts at its first section, all are recorded whole, and the next pull sees no edit of yours", async (context) => {
   const w = await world(context);
   await approveNote(w.root, "knowledge/decisions/2026-12-03-use-supabase-for-auth.md");
   const contract = await w.keep("# Service agreement\n\nKessel Freight pays 1000 EUR.\n", "Service agreement");
   const plan = (await w.run(["note", "new"], { notes: [{ type: "reference", title: "Kickoff plan", frontmatter: { origin: "promoted", promoted_from: "dec-7k2m9q4x", summary: "The kickoff plan." }, body: "# Kickoff\n\nPay Kessel by May.\n" }] })).created[0] as { id: string; path: string };
-  const { code, items } = await w.publishFile((await w.rendered(contract.id, plan.id)).file);
-  assert.deepEqual([code, items.map((item) => [item.result, item.marks_differ])], [0, [["written", undefined], ["written", undefined]]]);
-  for (const [one, heading] of [[contract, "# Service agreement"], [plan, "# Kickoff"]] as const) {
+  const refused = await brain(["report", "new", "--input", await w.saved({ title: "Quorvane: where we stand", question: "Where does Quorvane stand?", body: `# Quorvane\n\n${REPORT}` }), "--brain", w.root, "--json"], w.root);
+  assert.match(JSON.stringify(refused.json.error), /nothing before the first/);
+  const report = await w.report();
+  for (const { path } of [contract, plan]) {
+    const file = join(w.root, path);
+    await writeFile(file, (await readFile(file, "utf8")).replace(/\n---\n+# /, "\n---\n# "));
+  }
+  const { code, items } = await w.publishFile((await w.rendered(contract.id, plan.id, report.id)).file);
+  assert.ok(w.made().slice(0, 2).every(({ body }) => /^\n# /.test(body.markdown)), "one empty line goes before the heading");
+  assert.deepEqual([code, items.map((item) => [item.result, item.marks_differ])], [0, Array(3).fill(["written", undefined])]);
+  for (const [one, heading] of [[contract, "# Service agreement"], [plan, "# Kickoff"], [report, `## ${HEADINGS[0]}`]] as const) {
     const { notion, notion_published: published } = await w.note(one.path);
     assert.ok(w.notion.texts.get(notion)!.split("\n").includes(heading), heading);
     assert.ok(Object.hasOwn(published, "@content"), heading);
     if (Object.hasOwn(published, "@git_body")) assert.equal(published["@notion_body"], textHash(textOfReply(w.notion.texts.get(notion)!)!), "the pull compares the page with the text read back");
   }
-  assert.deepEqual((await w.publishFile((await w.rendered(contract.id, plan.id)).file)).items.filter((item) => item.action === "create" || item.waiting === "body"), []);
+  assert.deepEqual((await w.publishFile((await w.rendered(contract.id, plan.id, report.id)).file)).items.filter((item) => item.action === "create" || item.waiting === "body"), []);
   await new Promise((resolve) => setTimeout(resolve, 1100));
   const page = (await w.note(plan.path)).notion;
   const onPage = textOfReply(w.notion.texts.get(page)!)!;
-  const kept = await w.planned(new Map([[page, onPage]]));
+  const reportPage = (await w.note(report.path)).notion;
+  const kept = await w.planned(new Map([[page, onPage], [reportPage, textOfReply(w.notion.texts.get(reportPage)!)!]]));
   assert.deepEqual([kept.accepted_wording, kept.wording_waiting, kept.wording_held], [[], [], []]);
   const dropped = await w.planned(new Map([[page, onPage.replace("# Kickoff\n\n", "")]]));
   assert.deepEqual([...dropped.accepted_wording, ...dropped.wording_waiting, ...dropped.wording_held].map((item: Json) => item.note), [plan.id], "a page without its heading is read as an edit of yours");
