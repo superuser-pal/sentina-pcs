@@ -949,7 +949,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] With no token, a value typed after the pull isn't overwritten: the render says what the page held, and the skill looks first. With the token, a value typed while the program waits on a 429 isn't either.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-809 · Text added to a document is asked about once · `in progress`
+### CC-809 · Text added to a document is asked about once · `done` (#976)
 **Release:** 0.26.0
 **Changelog:** Text you add to a document that is already in your brain is noticed, and your agent asks you once whether to take it in.
 **Live-only:** a line typed in a document of the test space is noticed by an agent through its own connection and asked about once (`r-text-added`); and a page with the user's lines is replaced with those lines kept, after the agent looked for comments, which no saved answer of Notion shows.
