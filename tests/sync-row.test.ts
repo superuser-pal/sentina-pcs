@@ -14,7 +14,7 @@ import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { area, areaRow, note, project, projectRow, snapshot, task, world } from "./assistant-world.ts";
 import { testPackageRoot } from "./helpers.ts";
-import { Notion } from "./notion-page.ts";
+import { Notion, Person, seeded } from "./notion-page.ts";
 import { brain } from "./pull-fixture.ts";
 import { configure, readText, runWeek, withDatabases } from "./weekly-world.ts";
 
@@ -390,8 +390,7 @@ test("what sync brief refuses on a weekly review: an answer, a failure, a review
 const SEEDS = Number(process.env.SYNC_ROW_SEEDS ?? 8);
 
 async function randomRow(context: TestContext, path: Path, language: Language, seed: number, faults: string[]): Promise<void> {
-  let state = seed * 7919 + (path === "agent" ? 1 : 0) + (language === "es" ? 2 : 0);
-  const random = (below: number): number => { state = (state * 1103515245 + 12345) % 2147483648; return Math.floor(state / 65536) % below; };
+  const random = seeded(seed * 7919 + (path === "agent" ? 1 : 0) + (language === "es" ? 2 : 0));
   const pick = <T>(list: readonly T[]): T => list[random(list.length)]!;
   const say = SAY[language];
   const { root, notion, step, review, publish } = await rows(context, path, language);
@@ -400,7 +399,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
   const id = await review(NOW);
   await publish(id, PAGES[0], NOW);
 
-  const inside = (parent: string): string[] => notion.inside.get(parent)!.flatMap((each) => [each, ...inside(each)]);
+  const inside = (parent: string): string[] => notion.under(parent);
   const pages = (): string[] => [...notion.pages];
   const everywhere = (): string[] => pages().flatMap(inside);
   const mine = new Map<string, string>();
@@ -415,44 +414,25 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
   const fault = (what: string): never => { faults.push(`${path} ${language} seed ${seed}: ${what}\n  ${story.join("\n  ")}\n  on the pages:\n  ${everywhere().map(shown).join("\n  ")}`); throw new Error("fault"); };
   const labelOf = (each: string): string | undefined => notion.blocks.get(each)!.type === "to_do" ? /^([ACU]\d+) · /.exec(notion.lineOf(each))?.[1] : undefined;
   const pageOf = (each: string): string => { const parent = notion.parentOf(each); return notion.pages.has(parent) ? parent : pageOf(parent); };
-  const isBlank = (text: string): boolean => text === say.note || text === say.show;
 
-  const user = (safe: ReadonlySet<string> = new Set()): void => {
+  let safe: ReadonlySet<string> = new Set();
+  const person = new Person(notion, random, {
+    acts: { "type after": 2, "type inside": 1, "type 4 deep": 1, retype: 2, "fill in": 2, tick: 2, copy: 2, delete: 2, drag: 2, "add an image": 2, "put inside": 6, "put in columns": 2 },
+    keeps: /^[ACU]\d+ · /, prompt: say.note, neverTypes: [say.note, say.show],
+    may: (act, each) => act === "delete" ? !inside(each).some((block) => safe.has(block)) : act === "copy" ? recorded.has(pageOf(each)) || mine.has(each) : act !== "tick" || !mine.has(each),
+  });
+  const user = (leave: ReadonlySet<string> = new Set()): void => {
+    safe = leave;
     const page = pick(pages());
-    const ids = inside(page).filter((each) => read.has(each) || mine.has(each)).filter((each) => !safe.has(each));
-    if (ids.length === 0) return;
-    const each = pick(ids);
-    const text = notion.lineOf(each);
-    const line = `yours ${++count}`;
-    const kind = random(13);
-    const own = (block: string): void => { mine.set(block, notion.lineOf(block)); };
-    if (notion.blocks.get(each)![notion.blocks.get(each)!.type].rich_text === undefined && kind !== 4) return;
-    if (kind >= 9) {
-      const boxes = ids.filter((block) => labelOf(block) !== undefined);
-      const moved = random(2) === 0 && boxes.length > 0 ? pick(boxes) : each;
-      const within = new Set([moved, ...inside(moved)]);
-      const into = ids.filter((block) => !within.has(block) && inside(page).includes(moved) && notion.blocks.get(block)![notion.blocks.get(block)!.type].rich_text !== undefined && !notion.blocks.get(block)!.type.startsWith("heading"));
-      if (kind === 12) {
-        const columns = notion.add(page, { type: "column_list", column_list: {} }); const column = notion.add(columns, { type: "column", column: {} });
-        mine.set(columns, ""); mine.set(column, ""); notion.move(moved, column);
-      } else { if (into.length === 0) return; notion.move(moved, pick(into), null); }
-      placed.set(moved, notion.parentOf(moved));
-      story.push(`you put ${moved.slice(-3)} ${notion.lineOf(moved)} in ${notion.parentOf(moved).slice(-3)}`);
-      return;
-    }
-    if (kind === 0) { notion.retype(each, labelOf(each) === undefined ? line : `${labelOf(each)} · ${line}`); if (!mine.has(each)) out.add(text); own(each); story.push(`you retype ${each.slice(-3)} ${text}`); }
-    else if (kind === 1) { const note = ids.find((block) => notion.lineOf(block) === say.note); if (note === undefined) return; notion.retype(note, `${say.note} ${line}`); own(note); story.push(`you fill the note ${note.slice(-3)} with ${line}`); }
-    else if (kind === 2) { const box = ids.find((block) => labelOf(block) !== undefined && !mine.has(block)); if (box === undefined) return; notion.blocks.get(box)!.to_do.checked = true; ticks.set(box, true); story.push(`you tick ${box.slice(-3)}`); }
-    else if (kind === 3) { if (!recorded.has(page) && !mine.has(each)) return; const copy = notion.add(page, { type: notion.blocks.get(each)!.type, [notion.blocks.get(each)!.type]: structuredClone(notion.blocks.get(each)![notion.blocks.get(each)!.type]) }, notion.inside.get(page)!.includes(each) ? each : null); if (!isBlank(text)) own(copy); if (notion.blocks.get(copy)!.to_do?.checked === true) ticks.set(copy, true); story.push(`you copy ${each.slice(-3)} ${text} as ${copy.slice(-3)}`); if (isBlank(text)) { notion.remove(copy); } }
-    else if (kind === 4) { if (inside(each).some((block) => safe.has(block))) return; for (const block of [each, ...inside(each)]) { removed.add(block); if (!mine.has(block)) out.add(notion.lineOf(block)); mine.delete(block); } notion.remove(each); story.push(`you delete ${each.slice(-3)} ${text}`); }
-    else if (kind === 5) { const list = notion.inside.get(page)!; if (!list.includes(each)) return; list.splice(list.indexOf(each), 1); list.splice(random(list.length + 1), 0, each); placed.delete(each); story.push(`you drag ${each.slice(-3)} ${text}`); }
-    else if (kind === 6) { const image = notion.add(page, { type: "image", image: { type: "external", external: { url: `https://example.com/${count}.png` } } }, notion.inside.get(page)!.includes(each) ? each : null); mine.set(image, ""); story.push(`you add the image ${image.slice(-3)}`); }
-    else if (kind === 7 && random(2) === 0) {
-      let under = each;
-      for (let depth = 1; depth <= 4; depth++) { under = notion.type(under, `${line} depth ${depth}`); own(under); }
-      story.push(`you type ${line}, 4 deep, inside ${each.slice(-3)} ${text}`);
-    }
-    else { const block = kind === 7 ? notion.type(each, line) : notion.type(page, line, notion.inside.get(page)!.includes(each) ? each : null); own(block); story.push(`you type ${line} ${kind === 7 ? "inside" : "near"} ${each.slice(-3)} ${text}`); }
+    const done = person.edit(page, inside(page).filter((each) => (read.has(each) || mine.has(each)) && !safe.has(each)));
+    if (done === null) return;
+    for (const [each, text] of done.gone) { removed.add(each); if (!mine.delete(each)) out.add(text); }
+    for (const each of done.made) { mine.set(each, notion.lineOf(each)); if (notion.blocks.get(each)!.to_do?.checked === true) ticks.set(each, true); }
+    if (done.act === "retype" || done.act === "fill in") { if (!mine.has(done.block!)) out.add(done.text); mine.set(done.block!, notion.lineOf(done.block!)); }
+    if (done.act === "tick") ticks.set(done.block!, true);
+    if (done.act === "drag") placed.delete(done.block!);
+    if (done.act.startsWith("put")) placed.set(done.block!, notion.parentOf(done.block!));
+    story.push(done.said);
   };
 
   const edit = async (report: string, change: (body: string) => string): Promise<void> => {
