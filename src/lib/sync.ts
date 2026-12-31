@@ -1398,7 +1398,7 @@ export interface MovedItem { proposal: string; label: string; from: { report: st
 function movedHere(note: Note, workspace: Workspace): MovedItem[] {
   const published = publishedOf(note);
   const row = weeklyRow(note, workspace);
-  if (row === null || (typeof note.attributes.notion === "string" && !Object.hasOwn(published, ROW_LINES))) return [];
+  if (row === null || (typeof note.attributes.notion === "string" && !Object.hasOwn(published, ROW_LINES) && !Object.hasOwn(published, CARRIED))) return [];
   const done = new Set(String(published[CARRIED] ?? "").split(" "));
   const earlier = Object.entries(readState(workspace.root)?.weeks ?? {}).filter(([week]) => week < row.week).sort(([a], [b]) => (a < b ? 1 : -1));
   return Object.entries(row.slots).filter(([label, slot]) => !label.startsWith("U") && !done.has(slot.proposal)).flatMap(([label, { proposal }]) => {

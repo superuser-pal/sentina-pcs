@@ -31,6 +31,7 @@ const EARLIEST = "0.25.0-0";
 const FIRST_AFTER = "0.26.0-0";
 const NOTION_MIGRATION = "0036";
 const LINES = "@lines";
+const CARRIED = "@carried";
 
 export interface BackWait { kind: "notion_migration" | "agent_field" | "fact_deletion" | "kept_settings" | "name_taken" | "added_file"; what: string; do: string; skill?: string; paths?: string[] }
 export interface StepBack {
@@ -126,11 +127,13 @@ async function underOldNames(root: string, earlier: Earlier, current: Lock): Pro
   return waits;
 }
 
-function refuseWaiting(waits: readonly BackWait[], items: readonly NeedItem[], lines: readonly string[]): void {
+export const weeklyRowsLines = (rows: StepBack["weekly_rows"]): string[] => rows.length === 0 ? [] : [backTexts().weekly_rows(rows.map(({ title }) => title).join(", "))];
+
+function refuseWaiting(waits: readonly BackWait[], items: readonly NeedItem[], lines: readonly string[], weeklyRows: StepBack["weekly_rows"]): void {
   if (waits.length + items.length === 0) return;
   const say = backTexts();
   const head = `${say.stopped} ${needsTexts().count(waits.length + items.length)}.`;
-  throw new BrainError("UPGRADE_NEEDS_YOU", head, { items: [...waits, ...items] }, [head, ...waits.flatMap((wait) => [`  ${wait.what}`, `    ${wait.do}`]), ...lines, say.then_again].join("\n"));
+  throw new BrainError("UPGRADE_NEEDS_YOU", head, { items: [...waits, ...items], weekly_rows: weeklyRows }, [head, ...waits.flatMap((wait) => [`  ${wait.what}`, `    ${wait.do}`]), ...lines, ...weeklyRowsLines(weeklyRows), say.then_again].join("\n"));
 }
 
 async function restoreProductFiles(workspace: Workspace, earlier: Earlier, current: Lock): Promise<string[]> {
@@ -193,7 +196,7 @@ function forgetLines(workspace: Workspace): StepBack["your_lines"] {
       yours.push({ id: note.id, title: String(note.attributes.title), notion: typeof note.attributes.notion === "string" ? note.attributes.notion : null });
     }
     const document = workspace.edit(note);
-    document.attributes.notion_published = rest;
+    document.attributes.notion_published = note.attributes.view_kind === "weekly_review" ? { ...rest, [CARRIED]: rest[CARRIED] ?? "" } : rest;
     workspace.save(note.path, document);
   }
   return yours;
@@ -237,9 +240,9 @@ export async function stepBack({ brain, product, home, now, dryRun, added = ADDE
   const pkg = packageSnapshot(product.root, product.version);
   const needs = wasBack ? null : await upgradeNeeds({ root, config, old: current, pinned: true, manifest: current.snapshot, folder: pkg.folder, templates: join(product.root, "templates/brain"), running: current.installed_by, home });
   if (!wasBack) waits.push(...await underOldNames(root, earlier, current));
-  refuseWaiting(waits, needs?.items ?? [], needs === null ? [] : needsLines(needs));
-
   const weeklyRows = rowsWrittenWhole(workspace, now);
+  refuseWaiting(waits, needs?.items ?? [], needs === null ? [] : needsLines(needs), weeklyRows);
+
   const yourLines = forgetLines(workspace);
   const taken = takeOutSettings(config, added);
   if (taken.settings.length > 0) {

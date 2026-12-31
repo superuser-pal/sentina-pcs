@@ -71,6 +71,28 @@ test("the runs of 0.25.0 logged no labels: those of each committed version of th
   assert.deepEqual(await review(), ["C1", "C4"], "from the log alone");
 });
 
+for (const [name, damage] of [
+  ["its lines are gone", (log: string) => log.replace(/^.* weekly - .*\n/gm, "")],
+  ["a hand edit lowered them", (log: string) => log.replace(/ labels=\S+/g, " labels=A0,C0,U0")],
+  ["they can't be read", (log: string) => log.replace(/ labels=\S+/g, " labels=C,2x,C99999999999999999999999")],
+] as const) test(`a label isn't given again when the log is damaged: ${name}`, async (context) => {
+  const { root, open, review, git } = await brainWith(context);
+  git("init", "-q");
+  const saved = async (): Promise<void> => {
+    const before = await readText(root, LOG);
+    assert.notEqual(damage(before), before);
+    await writeFile(join(root, LOG), damage(before));
+    git("add", "-A"); git("commit", "-q", "-m", "week");
+  };
+  assert.deepEqual(await review(), ["C1", "C2"]);
+  await saved();
+  await open(1, false);
+  assert.deepEqual(await review(), ["C1"]);
+  await saved();
+  await open(2, true);
+  assert.deepEqual(await review(), ["C1", "C3"]);
+});
+
 test("the log's pair names the highest label of each part", () => {
   assert.equal(labelsPair(highestOf(["A2", "A10,C1,U0", "C3"])), "A10,C3,U0");
 });

@@ -424,8 +424,21 @@ for (const language of ["en", "es"] as const) test(`each week's row that 0.25.0 
 
   const title = language === "es" ? "Semana del 9 nov 2026" : "Week of 9 Nov 2026";
   const says = language === "es"
-    ? new RegExp(`La 0\\.25\\.0 puede escribir entera la página de estas revisiones semanales: ${title}\\..+cópialo en otro sitio`)
-    : new RegExp(`0\\.25\\.0 can write the page of these weekly reviews whole: ${title}\\..+copy it somewhere else`);
+    ? new RegExp(`La 0\\.25\\.0 puede escribir entera la página de estas revisiones semanales: ${title}\\..+copia en otro sitio todo lo tuyo`)
+    : new RegExp(`0\\.25\\.0 can write the page of these weekly reviews whole: ${title}\\..+copy everything of yours on those pages`);
+  const saysWhatGoes = language === "es" ? /Un punto que pasa a la semana siguiente o sale de la revisión se va entonces de la página con su marca y su nota.+copia en otro sitio todo lo tuyo de esas páginas: las marcas sin enviar, las notas y las líneas\./ : /An item that moves or leaves the review then goes from the page with its tick and its note.+copy everything of yours on those pages somewhere else: ticks not yet sent, notes and lines\./;
+  await setConfig(w.brain, (config) => { config.notion.template_version = "0036"; });
+  await saveAll(w.brain);
+  for (const dryRun of [["--dry-run"], []]) {
+    const stopped = await w.now("upgrade", "--back", ...dryRun);
+    assert.deepEqual([stopped.code, stopped.json.error.code, stopped.json.error.details.items.map((one: { kind: string }) => one.kind)], [5, "UPGRADE_NEEDS_YOU", ["notion_migration"]]);
+    assert.deepEqual(stopped.json.error.details.weekly_rows.map((one: { title: string; at: string }) => [one.title, one.at]), [[title, "next_change"]], "also while Notion's changes wait");
+    const told = (await human(...dryRun)).stderr;
+    assert.match(told, says);
+    assert.match(told, saysWhatGoes);
+  }
+  await setConfig(w.brain, (config) => { config.notion.template_version = "0035"; });
+  await saveAll(w.brain);
   const dry = await w.now("upgrade", "--back", "--dry-run");
   assert.deepEqual(dry.json.data.weekly_rows.map((one: { title: string; at: string }) => [one.title, one.at]), [[title, "next_change"]]);
   assert.match(await readFile(report, "utf8"), /@lines/, "a dry run writes nothing");
@@ -436,6 +449,10 @@ for (const language of ["en", "es"] as const) test(`each week's row that 0.25.0 
   const after = await readFile(report, "utf8");
   assert.doesNotMatch(after, /@lines/);
   assert.match(after, /"@carried": prp-3k8m2q5v/);
+  await writeFile(report, after.replace(/"@carried": .+/, '"@lines":\n    Week: 0123456789ab'));
+  await saveAll(w.brain);
+  await stepBack(await w.input());
+  assert.match(await readFile(report, "utf8"), /"@carried": ""\n/, "a move that waits can still be brought along later");
   assert.match((await human()).stdout, says, "and again when the brain is already back");
 });
 
@@ -573,7 +590,10 @@ test("a way back that stopped halfway can be told from the migration, and the sk
   const reference = await read("brain/brain-notion-change/references/migration-record.md");
   const halfway = reference.slice(reference.indexOf("## One that stopped halfway"), reference.indexOf("## Back to 0.25.0"));
   assert.ok(halfway.includes(`"${mark}"`));
-  assert.ok(reference.slice(reference.indexOf("## Back to 0.25.0")).includes(`"what": "${mark}"`));
+  const back = reference.slice(reference.indexOf("## Back to 0.25.0"));
+  assert.ok(back.includes(`"what": "${mark}"`));
+  const order = ["`{ \"outcome\": \"undone\"", "`brain upgrade --back --brain .`", "`weekly_rows`", "ticks not yet sent, notes", "Wait until they say", "Give its `next`"].map((part) => back.indexOf(part));
+  assert.ok(order.every((at, index) => at > (order[index - 1] ?? 0)), `the person copies what is theirs before the line that installs 0.25.0: ${order}`);
   const files = await readdir(join(ROOT, "notion", "migrations"));
   assert.ok((await read(`notion/migrations/${files.find((name) => name.startsWith("0036-"))!}`)).includes(`"${mark}"`));
   assert.ok((await read("spec/cli/migration.md")).includes(`"${mark}"`));

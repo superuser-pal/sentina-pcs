@@ -205,6 +205,24 @@ for (const path of ["program", "agent"] as const) for (const language of ["en", 
     assert.ok(notion.text(PAGES[1]).includes("Call her on Monday"));
   });
 
+  test(`${path}, ${language}: a move that waited through a step back to 0.25.0 and forward again still brings what you typed (#922)`, async (context) => {
+    const { root, notion, settle, review, publish, changed } = await rows(context, path, language);
+    const id = await review(NOW);
+    await publish(id, PAGES[0], NOW);
+    const first = item(notion, PAGES[0], "C1");
+    notion.retype(child(notion, first, say.note), `${say.note} only if Lena agrees`);
+    notion.type(first, "Ask about the venue");
+    const next = await review(NEXT, "New");
+    await publish(next, PAGES[1], NEXT);
+    for (const report of REPORTS) await writeFile(join(root, report), (await readText(root, report)).replace(/^ {2}"@lines":.*\n(?: {4}.*\n)*/m, '  "@carried": ""\n'));
+    assert.equal((await changed(next, AFTER))?.by_line, true);
+    assert.equal((await settle(id, [], AFTER)).state, "written");
+    const newItem = item(notion, PAGES[1], "C1");
+    assert.equal(notion.lineOf(notion.inside.get(newItem)!.at(-1)!), `${say.note} only if Lena agrees`);
+    assert.deepEqual(notion.text(PAGES[1]).slice(-2), [say.from("C1"), "Ask about the venue"]);
+    assert.equal((await changed(next, "2026-11-16T09:30:00Z")), undefined, "once");
+  });
+
   test(`${path}, ${language}: what you typed on an item that moves goes with it at any depth, in several writes, and a write cut short loses none of it (#922)`, async (context) => {
     const { notion, step, settle, review, publish, changed } = await rows(context, path, language);
     const id = await review(NOW);
