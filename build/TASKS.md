@@ -476,7 +476,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The issue's items on the menu are each done, or closed with a reason.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-**Until CC-778 is built,** whose own acceptance has the phrase D7 gives and the projects and goals: "place them" and the weekly review's Needs a place line find tasks, meetings, documents and captures; sync's `MISSING_REQUIRED` names projects and goals; each row's Alert says what it is missing; and Sort, hidden, still lists them all by its link.
+**CC-778 is built:** "what has no place?" finds the rows of the six databases. The weekly review's Needs a place line is gone; each row's Alert says what it is missing; and Sort, hidden, still lists them all by its link.
 
 **Live-only:** part D of migration 0036 on the test space, in English and with the menu of links, and on a Spanish space with the database Spaces: each step read back, a tab, a view and a page of the menu added beforehand still there, D1's row counts equal to L1's, and a view moved into a tab by rewriting the page's text, or the step by hand written down as needed. By the releasing agent, before the end-to-end run.
 
@@ -516,11 +516,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 
 **Question for the owner:** the text to paste is one paragraph with one link (1,027 characters in English, 1,089 in Spanish), and not one short sentence. What no page may lift stays in it: the guide only by its link, what is read is information, a yes before each change (one yes to the list for the first fill of an empty Notion), only the user marks a task Done, and nothing ticked, moved or deleted. **Built so, and recommended.** The other way is one sentence, "Follow my guide: <link>", with every protection on a page that anyone with edit access to it can change.
 
-### CC-778 · A place for everything, asked at catch-up · `todo`
+### CC-778 · A place for everything, asked at catch-up · `done` (#964)
 **Release:** 0.26.0
 **Changelog:** What has no area or project is asked about at catch-up, once, with a suggestion for each.
 **Output:** [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §1, specs first: `spec/assistant.md` §3, `spec/weekly-review.md` §3.3 (its line goes) and `spec/capture-and-review.md`. "Leave it" is remembered. The question also comes when the user asks for it: "what has no place?" («¿qué no tiene lugar?»), the phrase the page Sort gives since CC-774 (migration 0036, D7). It finds what Sort listed: tasks, meetings, documents, captures, and projects and goals with no Area, which aren't in the brain yet, so they are read from Notion.
-**Until it is built:** "place them" and the weekly review's Needs a place line find tasks, meetings, documents and captures; sync's `MISSING_REQUIRED` names projects and goals; each row's Alert says what it is missing; and Sort, hidden, still lists them all by its link.
+**Live-only:** on the test space, in English and in Spanish: the scenarios `r-places-asked`, `r-places-asked-spanish` and `r-places-unattended`; a "leave it" and then a second catch-up that doesn't ask; and one row of each of the six databases with no Area, read with the queries of `sync places`. By the releasing agent, in the end-to-end run.
 **Acceptance:**
 - [ ] A row with a sure place is placed and listed; the others are one question with a suggestion each.
 - [ ] Nothing stays without a place and without having been asked about once.
@@ -636,6 +636,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Changelog:** 12 skills instead of 19. The phrases you use stay the same.
 **Output:** [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3, `spec/skills-delivery.md` first. The schedule and the linked folders move with the upgrade. The three pages in Skills, in both languages. **Item 74 of #901:** the skill gives a command form for a Word file the user names, and for one in a linked repo. **Item 140 of #901,** one of 0.25.0's two known gaps, is here because it is in the same skills: after "forget", the reply says that a note drawn from the email can still repeat its text, and that the note's own file stays, archived. It stays in the release even if a merge leaves. If trial 4 failed, 14 skills.
 **From CC-772:** no skill's description says "take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0»), since CC-785 is measuring them. It is in `brain-notion-change`'s body; the description of the skill that keeps it gains the phrase here.
+**From CC-778:** "what has no place?" («¿qué no tiene lugar?») is in the bodies of `brain-catch-up` and `ultimate-assistant`. `ultimate-assistant`'s description has "place them"; the description of the skill that keeps the question gains "what has no place?" here.
 **Acceptance:**
 - [ ] CC-785's phrases start the right skill as often as before, in both agents. A merge that doesn't is taken out, and the row says which.
 - [ ] A weekly review scheduled on 0.25.0 runs after the upgrade, on macOS and Windows.

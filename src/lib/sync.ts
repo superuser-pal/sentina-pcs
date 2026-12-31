@@ -934,7 +934,7 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     const properties: Record<string, unknown> = {}; const pending: Array<Record<string, unknown>> = []; const heldProperties = heldNames([...(holds?.properties.get(note.id) ?? []), ...(correcting.get(note.id) ?? [])]);
     const isCreate = note.attributes.notion === undefined && capturePage === undefined;
     const moved = isReport(note) && !isCreate && !Object.hasOwn(published, "Origin");
-    for (const [name, value] of Object.entries(rendered)) { if (name === "@content" || heldProperties.has(name) || (capturePage !== undefined && name === "Name")) continue; const encoded = notionProperty(name, value, shared.get(note.id)!, shared, pending); if (encoded !== undefined && (isCreate || moved || !Object.hasOwn(published, name) || !sameValue(value, renamedValue(database, name, published[name])))) properties[name] = encoded; }
+    for (const [name, value] of Object.entries(rendered)) { if (name === "@content" || heldProperties.has(name) || (capturePage !== undefined && name === "Name")) continue; const encoded = notionProperty(name, value, shared.get(note.id)!, shared, pending); if (encoded !== undefined && (isCreate || moved || !Object.hasOwn(published, name) || !sameValue(value, renamedValue(database, name, published[name])))) properties[name] = isCreate ? encoded : heldToRow(note, name, encoded, published); }
     for (const name of heldProperties) delete rendered[name];
     const day = isCreate && note.type === "source" ? ownDay(note) : undefined;
     if (day !== undefined) properties.Date = { type: "date", value: dateOutput(day) };
@@ -1050,7 +1050,7 @@ function pendingNote(workspace: Workspace, note: Note): RenderItem {
   const properties: Record<string, unknown> = {}; const pending: Array<Record<string, unknown>> = [];
   for (const [name, value] of Object.entries(values)) {
     const encoded = notionProperty(name, value, shared.get(note.id)!, shared, pending);
-    if (!Object.hasOwn(sentBefore, name) || !sameValue(value, sentBefore[name])) properties[name] = encoded;
+    if (!Object.hasOwn(sentBefore, name) || !sameValue(value, sentBefore[name])) properties[name] = heldToRow(note, name, encoded, sentBefore);
   }
   return { id: note.id, type: note.type, database, database_id: databaseIdFor(workspace, database), page_id: String(note.attributes.notion), action: "update", properties, body: null, sections: null, pending_relations: pending, published: values };
 }
@@ -1142,6 +1142,10 @@ function sourceValues(note: Note, workspace: Workspace): Record<string, unknown>
   return { Name: note.attributes.title, ...kind, Summary: note.attributes.summary ?? null, ...(databaseIdFor(workspace, "documents") === "" ? {} : { Documents: relationPages(ids("reference"), workspace) }), People: relationPages(ids("person"), workspace), Project: relationPages(projects, workspace), Area: relationPages(areas, workspace), "Brain Status": "Done", "Brain ID": note.id };
 }
 
+function heldToRow(note: Note, name: string, encoded: unknown, published: Record<string, unknown>): unknown {
+  if (name !== "Area" || (note.type !== "source" && note.type !== "reference") || !isRecord(encoded) || encoded.mode !== undefined) return encoded;
+  return { ...encoded, expect: Array.isArray(published.Area) ? published.Area : [] };
+}
 function notionProperty(name: string, value: unknown, note: Note, workspace: Workspace, pending: Array<Record<string, unknown>>): unknown {
   const relation = ["Domain", "Area", "Goal", "Client", "People", "Org", "Project", "Documents", "Attendees"].includes(name);
   if (relation) {

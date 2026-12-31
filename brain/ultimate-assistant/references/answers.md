@@ -68,11 +68,11 @@ A task move whose new page doesn't exist yet (a survivor or an Area never publis
 
 ## A row with no Area
 
-A `no_area` finding is an open task, meeting, Document or source that has no Area and that the brain can't place by itself. A task whose projects, or with no project its Factories, share one Area gets that Area at the next catch-up, with no question: it is never a finding, and you never mention it.
+A `no_area` finding is an open task, meeting, Document or source that has no Area and that the brain can't place by itself. The catch-up asks about each once (decision 0193 §1); a review still lists them. A task whose projects, or with no project its Factories, share one Area gets that Area at the next catch-up, with no question: it is never a finding, and you never mention it.
 
 - **The change** is `place_note` on a meeting, a Document or a source (`set_field`, `field: area`, `after` = the Area, `target` = `subject.id`; a source and its whole Documents move together, as for `move_note`), and `set_task_area` on a task (`notion_change`, `tasks`, `area`, `value_after` = `[<the Area's page>]`). The finding's `area` is `null`, so the proposal has none.
 - **With no Area suggested** ("put it in an Area (say which)"), "yes N" asks which. The value is an Area the brain has and that isn't archived, found by title and alias as any value. An Area that doesn't exist is never offered or made here: say there is none by that name; the user can ask for a new Area in their own words, which is a ramble item (ramble.md).
-- **"place them"** shows these findings alone (SKILL.md step 5) and they are answered like any other: "yes 1, 3b", "2: put it in Clients", "skip 4".
+- **"leave it"** («déjalo así») isn't "skip": it has no end. Record it with `brain sync places-record`, as the brain-catch-up skill's [references/places.md](../../brain-catch-up/references/places.md) says. **"What has no place?"** and **"place them"** are that page's whole flow, with projects and goals too.
 
 ## Moving notes to another Area
 
