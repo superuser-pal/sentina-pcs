@@ -632,7 +632,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
       const top = notion.inside.get(PAGES[1])!;
       const lead = top.findIndex((each) => new RegExp(`^${say.from("C\\d+")}$`).test(notion.lineOf(each)));
       const came = [...(lead < 0 ? [] : top.slice(lead).flatMap((each) => [each, ...inside(each)])), ...inside(PAGES[1]).filter((each) => notion.lineOf(each).startsWith(`${say.note} `))];
-      for (const each of came) if (!mine.has(each) && labelOf(each) === undefined && (around(each) === "" || notion.lineOf(each).startsWith(`${say.note} `))) mine.set(each, notion.lineOf(each));
+      for (const each of came) if (!mine.has(each) && notion.lineOf(each) !== say.note && labelOf(each) === undefined && (around(each) === "" || notion.lineOf(each).startsWith(`${say.note} `))) mine.set(each, notion.lineOf(each));
       await drive(next);
       await check(PAGES[1], REPORTS[1]);
     }
@@ -697,6 +697,20 @@ for (const known of [false, true]) test(`a link you put on a line of the row sta
   assert.equal((await settle(id)).state, "written");
   assert.equal(JSON.stringify(notion.blocks.get(line)), said);
   assert.equal(notion.text(PAGES[0]).filter((text) => text === "Clean-up").length, 1);
+});
+
+test("an item you put inside another one's empty note stays, also when a note from an earlier row comes into it", async (context) => {
+  const { notion, settle, review, publish } = await rows(context, "program", "en");
+  const id = await review(NOW);
+  await publish(id, PAGES[0], NOW);
+  notion.retype(child(notion, item(notion, PAGES[0], "C1"), "Your note:"), "Your note: only if Lena agrees");
+  const next = await review(NEXT, "New");
+  await publish(next, PAGES[1], NEXT);
+  const [first, second] = [item(notion, PAGES[1], "C1"), item(notion, PAGES[1], "C2")];
+  const note = child(notion, first, "Your note:");
+  notion.move(second, note);
+  assert.equal((await settle(next, [], AFTER)).state, "written");
+  assert.deepEqual([notion.lineOf(note), notion.blocks.has(second) && notion.parentOf(second)], ["Your note: only if Lena agrees", note]);
 });
 
 test("an empty line of yours with text inside is left empty when the review is written again", async (context) => {
