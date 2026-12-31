@@ -2,6 +2,7 @@ import type { SkillRefusal } from "./skill-refusals.ts";
 import { posix } from "node:path";
 
 import { isRecord, type InputProblem } from "./input.ts";
+import { highestOf, type Highest } from "./weekly-labels.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import type { LocalNotes } from "./reach.ts";
 import { pastTitle } from "./tidy.ts";
@@ -120,7 +121,7 @@ export function localProblems(input: RecordInput, notes: ReadonlyMap<string, Not
 }
 
 export interface RowLine { label: string; proposal: string; text: string; change?: string; fact?: boolean }
-export interface Row { A: RowLine[]; C: RowLine[]; U: RowLine[]; highest: Record<string, number>; slots: Record<string, RowSlot>; expectations: Record<string, ExpectationSlot>; moved: Map<string, CarryEntry[]>; queuedCarried: string[]; dropped: string[] }
+export interface Row { A: RowLine[]; C: RowLine[]; U: RowLine[]; highest: Highest; slots: Record<string, RowSlot>; expectations: Record<string, ExpectationSlot>; moved: Map<string, CarryEntry[]>; queuedCarried: string[]; dropped: string[] }
 
 const clip = (text: string, room: number): string => (text.length <= room ? text : `${text.slice(0, Math.max(1, room - 1)).trimEnd()}…`);
 const titleOf = (get: (id: string) => Note | undefined, id: unknown): string => String(get(String(id))?.attributes.title ?? id);
@@ -198,17 +199,16 @@ function cleanedReason(tidy: string): string {
   return (reasons as Record<string, string>)[tidy] ?? other;
 }
 
-export function buildRow(input: RecordInput, previous: Record<string, RowSlot>, proposalOf: (item: Item) => string, get: (id: string) => Note | undefined, notes: readonly Note[], local: LocalNotes, read: (id: string) => ShownProposal, previousExpectations: Record<string, ExpectationSlot> = {}, notion: NotionNames = notionNames({}), used: Readonly<Record<string, number>> = {}): Row {
+export function buildRow(input: RecordInput, previous: Record<string, RowSlot>, proposalOf: (item: Item) => string, get: (id: string) => Note | undefined, notes: readonly Note[], local: LocalNotes, read: (id: string) => ShownProposal, previousExpectations: Record<string, ExpectationSlot> = {}, notion: NotionNames = notionNames({}), used: readonly string[] = []): Row {
   const say = weeklyTexts().item;
   const names = new Map(notes.map((note) => [note.id, note]));
   const { selection, plan } = input;
   const reports = (id: string) => posix.relative("reports", get(id)?.path ?? "");
-  const highest: Record<string, number> = { A: 0, C: 0, U: 0, ...used };
-  for (const label of [...Object.keys(previous), ...Object.keys(previousExpectations)]) highest[label[0]!] = Math.max(highest[label[0]!] ?? 0, Number(label.slice(1)));
+  const highest = { ...highestOf([...used, ...Object.keys(previous), ...Object.keys(previousExpectations)]) };
   const labelOf = (part: "A" | "C" | "U", proposal: string): string => {
     const kept = Object.entries(previous).find(([label, slot]) => label.startsWith(part) && slot.proposal === proposal)?.[0];
     if (kept !== undefined) return kept;
-    highest[part] = (highest[part] ?? 0) + 1;
+    highest[part] += 1;
     return `${part}${highest[part]}`;
   };
   const row: Row = { A: [], C: [], U: [], highest, slots: {}, expectations: {}, moved: new Map(), queuedCarried: [], dropped: [] };
@@ -218,7 +218,7 @@ export function buildRow(input: RecordInput, previous: Record<string, RowSlot>, 
       const { question, task, due, check } = item.expectation;
       const event = input.plan.additions?.expectations.find((entry) => entry.key === item.key)?.title ?? item.subject;
       const kept = Object.entries(previousExpectations).find(([, slot]) => slot.question === question && slot.task === task && slot.due === due)?.[0];
-      const label = kept ?? `A${(highest.A = (highest.A ?? 0) + 1)}`;
+      const label = kept ?? `A${(highest.A += 1)}`;
       const note = get(question);
       const text = expectationQuestion(`[${clip(event, 120)}](${taskUrl(task)})`, dayMonth(due), clip(check, 120));
       row.A.push({ label, proposal: "", text: `${label} · ${text}` });
@@ -489,7 +489,7 @@ export function nextState(current: WeeklyState, input: RecordInput, report: { id
   const items = [...new Set([...(previous?.items ?? []), ...selection.items.map((item) => item.key)])];
   const before = correctionCursor(current, week);
   const counts = { ...selection.counts, cleaned: row.U.length };
-  const weeks: WeeklyState["weeks"] = { ...current.weeks, [week]: { report: report.id, path: report.path, window_from: plan.window.from, window_skip: windowSkip, input_hash: plan.input_hash, counts, items, row: row.slots, highest: row.highest, carried_to: null, corrections_from: before,
+  const weeks: WeeklyState["weeks"] = { ...current.weeks, [week]: { report: report.id, path: report.path, window_from: plan.window.from, window_skip: windowSkip, input_hash: plan.input_hash, counts, items, row: row.slots, carried_to: null, corrections_from: before,
     ...(Object.keys(row.expectations).length === 0 ? {} : { expectations: row.expectations }), ...(plan.additions?.planning?.goal == null ? {} : { goal: plan.additions.planning.goal.id }) } };
   for (const earlier of row.moved.keys()) if (weeks[earlier] !== undefined) weeks[earlier] = { ...weeks[earlier]!, carried_to: week };
   const kept = Object.keys(weeks).sort(compareCodePoints).slice(-KEEP_WEEKS);

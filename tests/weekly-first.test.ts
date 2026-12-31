@@ -320,7 +320,7 @@ test("a part Notion didn't give is named in the header, and the rest of the revi
 });
 
 const line = (label: string, change: string | null, fact = false): RowLine => ({ label, proposal: `prp-${label}`, text: `${label} · x`, ...(change === null ? {} : { change: `${label} · ${change}`, fact }) });
-const rowOf = (A: RowLine[], C: RowLine[] = []): Row => ({ A, C, U: [], highest: {}, slots: {}, expectations: {}, moved: new Map(), queuedCarried: [], dropped: [] });
+const rowOf = (A: RowLine[], C: RowLine[] = []): Row => ({ A, C, U: [], highest: { A: 0, C: 0, U: 0 }, slots: {}, expectations: {}, moved: new Map(), queuedCarried: [], dropped: [] });
 const FINISH: Finish = { field: "Brain Status", ready: "Ready", factsWait: true, row: true };
 const LATE = { key: "task_overdue:notion:x", title: "Send the logo", url: "https://www.notion.so/c0000000000040008000000000000001", evidence: "due 30 Oct, 10 days late" };
 const NO_PROJECT = { ...LATE, key: "task_no_project:notion:y", evidence: "no project" };

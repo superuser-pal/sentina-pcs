@@ -123,7 +123,7 @@ test("busy: one row with Your week and Clean-up, the caps held in priority order
 
   const lines = await weeklyLines(root);
   assert.equal(lines.length, 1);
-  assert.match(lines[0]!, /^- 2026-11-09T08:00:00Z weekly - "" mode=unattended week=2026-W46 coverage=complete actions=5 doubtful=1 cleaned=0 targets=1 queued=1 changes=4 failed=0 published=no notes_read=3 seconds=60$/);
+  assert.match(lines[0]!, /^- 2026-11-09T08:00:00Z weekly - "" mode=unattended week=2026-W46 coverage=complete actions=5 doubtful=1 cleaned=0 targets=1 queued=1 changes=4 failed=0 labels=A5,C1,U0 published=no notes_read=3 seconds=60$/);
 
   const saved = await state(root);
   assert.deepEqual(saved.last_success, { week: "2026-W46", report: data.id, covered_to: NOW, covered_on_to: [], coverage: "complete" });

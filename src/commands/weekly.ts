@@ -54,6 +54,7 @@ import { evidenceProblems, handOver, type HandedOver } from "../lib/weekly-evide
 import { language, staysEnglish } from "../text/language.ts";
 import { withoutExcluded } from "../lib/sync.ts";
 import { weeklyTexts } from "../text/weekly.ts";
+import { labelsPair, usedLabels } from "../lib/weekly-labels.ts";
 import { readSnapshot } from "./assistant.ts";
 import { repoRollup } from "./repo.ts";
 
@@ -277,7 +278,7 @@ export const weeklyRecordCommand: Command = {
     const get = (id: string) => workspace.get(id);
     const previous = current?.weeks[input.plan.week]?.row ?? {};
     const context = contextFor(workspace.notes, requireSuppressions(brain!.root));
-    const row = buildRow(input, previous, (item) => item.proposal ?? proposals.get(item.key)!, get, namedNotes(workspace.notes, context), local, (id) => shownProposal(get(id)!, workspace, context), current?.weeks[input.plan.week]?.expectations ?? {}, notionNames(brain!.config), current?.weeks[input.plan.week]?.highest);
+    const row = buildRow(input, previous, (item) => item.proposal ?? proposals.get(item.key)!, get, namedNotes(workspace.notes, context), local, (id) => shownProposal(get(id)!, workspace, context), current?.weeks[input.plan.week]?.expectations ?? {}, notionNames(brain!.config), await usedLabels(brain!, input.plan.week, workspace.get(current?.weeks[input.plan.week]?.report ?? "")));
     const setWeekly = (id: string, value: string | null) => {
       const note = workspace.get(id);
       if (note === undefined || note.attributes.status !== "pending") return;
@@ -359,7 +360,7 @@ export const weeklyRecordCommand: Command = {
     const pairs = [
       ["mode", input.mode], ["week", plan.week], ["coverage", coverage], ["actions", counts.actions], ["doubtful", counts.doubtful], ["cleaned", counts.cleaned],
       ["targets", counts.targets], ["queued", counts.queued], ["changes", plan.changes.length], ["failed", input.failures.length], ...failures,
-      ["published", input.publish ? "yes" : "no"], ["notes_read", input.notes_read], ["seconds", input.seconds],
+      ["labels", labelsPair(row.highest)], ["published", input.publish ? "yes" : "no"], ["notes_read", input.notes_read], ["seconds", input.seconds],
     ] as const;
     const result = await workspace.commit([{ op: "weekly", id: "-", title: "", pairs: withRunSlot("weekly", pairs, environment.env ?? process.env) }], now);
     await rm(files.plan, { force: true });
