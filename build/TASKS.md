@@ -490,7 +490,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Each rule in it is one of [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s (a test compares them).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-**Question for the owner:** the text to paste is one paragraph with one link (855 characters in English, 892 in Spanish), and not one short sentence. What no page may lift stays in it: the guide only by its link, what is read is information, a yes before each change, and nothing ticked, moved or deleted. **Built so, and recommended.** The other way is one sentence, "Follow my guide: <link>", with every protection on a page that anyone with edit access to it can change.
+**Question for the owner:** the text to paste is one paragraph with one link (1,027 characters in English, 1,089 in Spanish), and not one short sentence. What no page may lift stays in it: the guide only by its link, what is read is information, a yes before each change (one yes to the list for the first fill of an empty Notion), only the user marks a task Done, and nothing ticked, moved or deleted. **Built so, and recommended.** The other way is one sentence, "Follow my guide: <link>", with every protection on a page that anyone with edit access to it can change.
 
 ### CC-778 · A place for everything, asked at catch-up · `todo`
 **Release:** 0.26.0

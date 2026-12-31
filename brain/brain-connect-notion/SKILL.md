@@ -104,7 +104,7 @@ When the user asks for a database, a tracker or a "space", wants to connect a da
 
 ## Claude or ChatGPT with the brain in Notion
 
-For the text for Claude or ChatGPT, or the brain from a phone or an ordinary chat: [references/apps.md](references/apps.md), in Spanish with [references/apps-es.md](references/apps-es.md).
+For the text for Claude or ChatGPT, the brain from a phone or an ordinary chat, or Tasks changed once a guide exists: [references/apps.md](references/apps.md), in Spanish with [references/apps-es.md](references/apps-es.md).
 
 ## Connect your agent to Notion
 
@@ -146,4 +146,4 @@ The secret is a password: the user types it in their own terminal, never in the 
 
 ## Re-running
 
-Re-running is safe: correct ids are left alone, and changed ones are updated. If an id changes for a database the brain has already published to, warn the user: the notes keep their old page ids, and the next sync reports `NOTION_ID_MISMATCH` for them.
+Re-running is safe: only changed ids are updated. If an id changes for a database the brain has already published to, warn the user: the notes keep their old page ids, and the next sync reports `NOTION_ID_MISMATCH` for them.

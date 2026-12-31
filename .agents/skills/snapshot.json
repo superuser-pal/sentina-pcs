@@ -121,18 +121,18 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "58c4e8f65f6e538511424fd590c58801d8160f93bbcf9d9fe6cd84730a000192",
-          "bytes": 24041
+          "sha256": "e7ed1eebda387ef5a9b99da2c23d37e966cfe282340ca128d7d59063fd2ceff0",
+          "bytes": 24048
         },
         {
           "path": "references/apps-es.md",
-          "sha256": "5b5b729bb490c283037a5d0f638016749d9b2668d6e7bb2a297ef34b0e99c86d",
-          "bytes": 4107
+          "sha256": "98ee89508c0fa2995f4db1fa2f071d1cb3cd9072a33a9bbdd41fdc0908f007c2",
+          "bytes": 4698
         },
         {
           "path": "references/apps.md",
-          "sha256": "89d45e880423bc0e37f3d36fa3cddc6bc55b0f5192b86e5ffe1dfa3cb5ee0c96",
-          "bytes": 8072
+          "sha256": "875dbb1d1132283e20cbf713180c81bbf3e1b2f33b2ad5d613a793bf3e704aff",
+          "bytes": 9299
         },
         {
           "path": "references/databases.md",

@@ -514,16 +514,17 @@ The text of both pages is in [guide-pages.md](../guide-pages.md), and in Spanish
 ### G1 · The page Guide for any AI (agent; or by hand)
 
 1. **Look first.** Read the pages inside **Guide** (**Guía**) and under your top page, by their parents and never by a search alone. A page there is called **Guide for any AI** (**Guía para cualquier IA**), in either language:
-   - **It has the product's text, whole,** with or without the lines that guide-pages.md says to leave out, and each link opens this space's own page: **Already done?** Yes. Then change nothing.
+   - **It has the product's text for your space, whole:** without the lines that guide-pages.md says to leave out for you, and each link opens this space's own page. **Already done?** Yes. Then change nothing.
+   - **It is the product's text, but still has lines your space goes without** (on tasks, when Tasks is off or your tasks are in a database of your own; on Skills and minutes, with no Skills of this space): not done yet. Those lines are the product's, so nobody asks whether you wrote them. The agent shows them and, with your yes, takes out those and nothing else. A no: they stay, and you get no text for ChatGPT or Claude until they are out.
    - **It has any other text:** it is yours. Name it, show the lines that differ, and leave it. Ask what name ours takes, or make none.
 2. **With your yes, make the page** inside **Guide**, or under the top page when you have no Guide. Never on Brain Data. Its text is the block under "Guide for any AI", in your space's language, without the lines that guide-pages.md says to leave out for you.
 3. **Each `[@…]` is a mention** of this space's own page or database, by the id the agent read: Brain Data and Inbox as your brain has them (without a brain, the ones under your top page), and Skills only where its parents lead to your top page.
 
 **You say no:** nothing is made, and G2 leaves out its line on this page. "Give me the text for ChatGPT" offers it again.
 
-**Undo:** the agent moves the page to the trash, by the id in its record, and only while it still has the text the agent wrote. Otherwise it asks.
+**Undo:** the agent moves the page to the trash, by the id in its record, and only while it still has the text the agent wrote. Otherwise it asks. Lines it took out of a page that was there go back where they were.
 
-**Read back** (agent): the page's text is the block, its parent is Guide or the top page, and each mention has the id of this space's own page.
+**Read back** (agent): the page's text is the block, with none of the lines your space goes without, its parent is Guide or the top page, and each mention has the id of this space's own page.
 
 ### G2 · What the page Guide says (agent; or by hand)
 
