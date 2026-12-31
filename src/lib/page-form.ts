@@ -1,5 +1,5 @@
 import { staysEnglish } from "../text/language.ts";
-import { matched } from "./brief-lines.ts";
+import { linkOf, matched, ownAddress } from "./brief-lines.ts";
 
 export type WrittenBy = "notion" | "brain";
 export interface FormRow { says: string; depth: number; language: string | null }
@@ -19,7 +19,6 @@ const PIPE_ROW = /^\s*\|/;
 const UNDER_THE_HEADER = /^\s*\|(?:\s*:?-+:?\s*\|)*\s*:?-+:?\s*\|?\s*$/;
 const TABLE_OF_PIPES = staysEnglish("<table header-row=\"true\">");
 const HEADINGS_OF_NOTION = 4;
-const PAGE_ID = /([0-9a-f]{32})(?:[?#].*)?$/i;
 const NO_LANGUAGE_NOTION_KNOWS = "javascript";
 const LANGUAGE_NOTION_RENAMES: Readonly<Record<string, string>> = { sh: "bash" };
 
@@ -43,15 +42,11 @@ const indentOf = (row: string): number => /^\s*/.exec(row)![0].replaceAll("\t", 
 const isWord = (character: string | undefined): boolean => character !== undefined && /[\p{L}\p{N}]/u.test(character);
 const isSpace = (character: string | undefined): boolean => character === undefined || /\s/.test(character);
 
-function addressOf(url: string): string {
-  const bare = url.replace(/^<|>$/g, "");
-  const page = /^(?:https:\/\/(?:www\.|app\.)?notion\.(?:so|com)\/|\/)/i.test(bare) ? PAGE_ID.exec(bare.replaceAll("-", ""))?.[1] : undefined;
-  return page === undefined ? (URL.canParse(bare) ? new URL(bare).href : bare).replace(/\/$/, "") : page.toLowerCase();
-}
+const addressOf = (url: string): string => linkOf(url.replace(/^<|>$/g, ""));
 
 function linkSaid(words: string, url: string): string | null {
   const address = addressOf(url);
-  return ["", "https://", "http://", "mailto:"].some((start) => addressOf(`${start}${words.trim()}`) === address) ? null : address;
+  return ownAddress(words, address) ? null : address;
 }
 
 interface Marks { bold: boolean; italic: boolean; struck: boolean; link: string }

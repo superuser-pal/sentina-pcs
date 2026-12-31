@@ -129,7 +129,7 @@ test("a published review and an exclusion after it (CC-726): the ids are recorde
 
   await exclude();
   await cleanUp(dir, decision.path);
-  assert.deepEqual(await oldText(dir), ['1 page in Notion may still show text you excluded: say "publish the brain" to put a notice in its place. Your ticks and notes stay.']);
+  assert.deepEqual(await oldText(dir), ['1 page in Notion may still show text you excluded: say "publish the brain" to put a notice in its place, or clear that text in Notion yourself if your agent says it can\'t. Your ticks and notes stay.']);
   const blind = (await run(dir, ["sync", "render", "--preview", "--changed"], AFTER)).json.data;
   assert.deepEqual(blind.skipped.filter((item: { id: string }) => item.id === id), [{ id, reason: "ROW_STATE_REQUIRED", withheld: true }]);
   const rows = await given(dir, { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }, { label: "C2", ticked: false, note: "keep both" }] });
@@ -229,7 +229,7 @@ test("the catch-up's own pages count the status's list as waiting work, attended
   for (const start of [/^\| \[references\/weekly-ticks\.md\]/, /^1\. \*\*Status\.\*\*/, /^When nothing blocks/, /^ +1c\. \*\*Weekly rows:\*\*/]) assert.match(line(skill, start), /`old_text_in_notion`/, String(start));
   const stop = line(await page("references/unattended.md"), /^1\. \*\*Nothing waiting and nothing failed: stop\.\*\*/);
   assert.match(stop, /So is a page in `brain status`'s `old_text_in_notion`, with `publish: auto` and `notion_token\.path` `agent`/);
-  assert.match(stop, /With `notion_token\.path` `program` it isn't either: no text of a page that is already in Notion is written here, so it waits for a session/);
+  assert.match(stop, /With `notion_token\.path` `program`, only one of `kind` `area` is, which the program writes in step 6: a `weekly` and a `report` there are written whole, so they wait for a session/);
   assert.match(await page("references/weekly-ticks.md"), /each `weekly` in `brain status`'s `old_text_in_notion`, Ready or not/);
 });
 
@@ -293,7 +293,7 @@ test("an Area's read written before an exclusion is left out of the Area's page 
 
 test("the status line of the old text names a phrase that brings brain-sync up, in both languages (CC-726)", async () => {
   const { en, es } = PHRASES.publish_the_brain;
-  assert.equal(attentionTexts.all.es.old_text(1), `1 página de Notion aún puede mostrar texto que excluiste: di «${es}» para poner un aviso en su lugar. Tus marcas y tus notas se quedan.`);
+  assert.equal(attentionTexts.all.es.old_text(1), `1 página de Notion aún puede mostrar texto que excluiste: di «${es}» para poner un aviso en su lugar, o borra tú ese texto en Notion si tu agente te dice que no puede. Tus marcas y tus notas se quedan.`);
   assert.match(attentionTexts.all.es.old_text(3), /^3 páginas de Notion aún pueden mostrar /);
   assert.match(attentionTexts.all.en.old_text(3), /^3 pages in Notion may still show /);
   const skill = await readFile(new URL("../brain/brain-sync/SKILL.md", import.meta.url), "utf8");

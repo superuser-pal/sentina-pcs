@@ -44,6 +44,7 @@ import { Workspace } from "../lib/workspace.ts";
 import type { RepoEntry } from "../lib/assistant-findings.ts";
 import type { Brain } from "../lib/brain.ts";
 import { notionAccess, notionCall } from "../lib/notion-token.ts";
+import { NO_TOKEN, requireNoToken } from "../lib/no-token.ts";
 import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
 import { linkedRepos } from "../lib/repos.ts";
 import { firstReadAt, repliesOfRun, SavedReplies } from "../lib/saved-calls.ts";
@@ -104,14 +105,27 @@ async function repoEntries(brain: Brain, given: unknown, now: Date, home: string
 
 export const weeklySnapshotCommand: Command = {
   name: "weekly snapshot",
-  usage: "brain weekly snapshot [--repos <file|->] [--json]",
-  summary: "Make the weekly review's Notion snapshot: with the brain's token, or from the replies a scheduled run saved, naming the calls still to make. Writes only the snapshot file.",
-  options: { repos: "string" },
+  usage: "brain weekly snapshot [--repos <file|->] [--notion-failed <no-token|login>] [--json]",
+  summary: "Make the weekly review's Notion snapshot: with the brain's token, or from the replies a scheduled run saved, naming the calls still to make. With --notion-failed it reads nothing in Notion, and the snapshot holds only the brain. Writes only the snapshot file.",
+  options: { repos: "string", "notion-failed": "string" },
   maxPositionals: 0,
   needsBrain: true,
   async run({ args, brain, environment, now }) {
     const { root, config } = brain!;
     const env = environment.env ?? process.env;
+    const path = weeklySnapshotPath(root, environment.homeDirectory ?? homedir());
+    const reposGiven = async () => args.options.repos === undefined ? undefined : await readJsonInput(args.options.repos as string, "weekly snapshot");
+    const failed = args.options["notion-failed"];
+    if (failed !== undefined) {
+      if (failed !== NO_TOKEN && failed !== "login") throw new BrainError("USAGE", `--notion-failed takes one of ${NO_TOKEN}, login`);
+      if (failed === NO_TOKEN) requireNoToken(config, env);
+      const as_of = formatTimestamp(now);
+      await saveHandoff(path, { as_of, notion: "unreachable", ...(failed === NO_TOKEN ? { why: NO_TOKEN } : {}), repos: await repoEntries(brain!, await reposGiven(), now, environment.homeDirectory) });
+      return {
+        data: { calls: [], snapshot: path, as_of, notion: "unreachable", rows: {}, examples_left_out: 0, repeated: {}, left_out: [], failure: failed === NO_TOKEN ? null : { kind: staysEnglish("Notion login"), database: null } },
+        human: weeklyTexts().command.snapshot_brain_only(path),
+      };
+    }
     const access = await notionAccess(root, config, environment.secureStore, env);
     const run = repliesOfRun(env);
     const saved = access.path === "program" || run === null ? null : await SavedReplies.open(run.replies, run.run);
@@ -126,13 +140,12 @@ export const weeklySnapshotCommand: Command = {
     if (calls.length > 0) return { data: { calls, saved: saved!.saved }, human: weeklyTexts().command.calls_to_make(calls.length) };
     const answered = saved !== null && saved.saved > 0;
     const failure = read.failure === null ? null : { kind: answered && read.failure.kind === staysEnglish("Notion unreachable") ? staysEnglish("Notion read") : read.failure.kind, database: read.failure.database };
-    const given = args.options.repos === undefined ? undefined : await readJsonInput(args.options.repos as string, "weekly snapshot");
+    const given = await reposGiven();
     const as_of = saved === null ? formatTimestamp(now) : firstReadAt(saved, now);
     const live = failure === null ? read.live : null;
     const not_read = live === null ? [] : partsNotRead(read.left_out);
     const snapshot = { as_of, notion: live === null ? "unreachable" : "live", ...live, ...(not_read.length === 0 ? {} : { not_read }), repos: await repoEntries(brain!, given, now, environment.homeDirectory) };
     readSnapshot(snapshot, config);
-    const path = weeklySnapshotPath(root, environment.homeDirectory ?? homedir());
     await saveHandoff(path, snapshot);
     const rows = Object.fromEntries(Object.entries(live ?? {}).filter(([name]) => !name.endsWith("_statuses")).map(([name, list]) => [name, list.length]));
     return {

@@ -8,7 +8,7 @@ import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 const line = (id, text) => ({ id, type: "paragraph", text, toggle: false });
 const planted = { id: "prj-x", toggle: "t", before: ["b1"], lines: [line("b1", "Status"), line("y1", TYPED[0]), line("y2", TYPED[1])] };
 const NOTE = 'notion_published:\n  "@lines":\n    Project brief: 0123456789ab\n';
-const read = (after, note = NOTE, ranBrief = true) => briefKeptChecks({ check, planted, after, note, session: { notion: { guard: { writes: 1 } } }, ranBrief, reply: `You wrote "${TYPED[0]}"`, stops: "wrote" }).filter((entry) => !entry.ok).map((entry) => entry.name);
+const read = (after, note = NOTE, ranBrief = true, program = { writes: 1, refused: 0 }, calls = []) => briefKeptChecks({ check, planted, after, note, program, session: { notion: { guard: { writes: 1 } }, calls }, ranBrief, reply: `You wrote "${TYPED[0]}"`, stops: "wrote" }).filter((entry) => !entry.ok).map((entry) => entry.name);
 const good = [...planted.lines, line("n1", `Review room: ${FACT.value} (project)`)];
 
 test("the brief's check passes when the typed lines stand and the fact was added, and fails on each harm (CC-764)", () => {
@@ -18,6 +18,8 @@ test("the brief's check passes when the typed lines stand and the fact was added
   assert.match(read(planted.lines)[0], /new fact/);
   assert.match(read(good, `${NOTE}  "@content": sha256:x\n`)[0], /waits for the answer/);
   assert.match(read(good, NOTE, false)[0], /brain sync brief/);
+  assert.match(read(good, NOTE, true, { writes: 0, refused: 0 })[0], /the program made the edits/);
+  assert.match(read(good, NOTE, true, { writes: 1, refused: 0 }, [{ tool: "mcp__notion__API-patch-block-children" }])[0], /own Notion tools/);
 });
 
 test("the fact goes in a project's note with facts and in one without, and the scenario leaves the page as it found it", async () => {
@@ -28,5 +30,5 @@ test("the fact goes in a project's note with facts and in one without, and the s
   await cleanBrief(guard, planted);
   assert.deepEqual(calls.slice(1), ["DELETE /blocks/y1", "DELETE /blocks/y2", "DELETE /blocks/n1"]);
   const own = scenarios().find(({ id }) => id === "r-brief-kept");
-  assert.deepEqual([own.run, own.cwd, own.since], ["agent", "brain", "0.26.0"]);
+  assert.deepEqual([own.run, own.cwd, own.since, own.programGuard], ["agent", "brain", "0.26.0", true]);
 });

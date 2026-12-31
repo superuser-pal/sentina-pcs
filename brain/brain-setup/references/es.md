@@ -407,7 +407,7 @@ Avísame cuando lo hayas copiado, o si Notion no te deja crear uno.
 - "Open a window for your Notion token" → Abrir una ventana para tu token de Notion y comprobarlo con Notion
 - "A window opens now" → Ahora se abre una ventana, «Sentina PCS: el token de Notion de tu cerebro». Pega ahí el token y elige Guardar. Si no la ves, búscala detrás de las otras ventanas.
 - "I'll try to open a password window." → Voy a intentar abrir una ventana de contraseña. Si aparece una, deja el nombre como está, pega el token como contraseña y elige Aceptar. Si no aparece ninguna, abre tú PowerShell, no en este chat, pega esta línea y pulsa Intro. Ahí te pide el token.
-- "Saved. From now on" → Guardado. A partir de ahora el propio programa de tu cerebro lee tu Notion, actualiza las propiedades de tus páginas y escribe los documentos y los informes nuevos. Yo sigo escribiendo los resúmenes.
+- "Saved. From now on" → Guardado. A partir de ahora el propio programa de tu cerebro lee tu Notion, actualiza las propiedades de tus páginas y escribe tus resúmenes, tu revisión semanal y los documentos e informes nuevos.
 - "The app stopped this before" → La app detuvo esto antes de que yo pudiera ver el token guardado. ¿Abro la ventana otra vez?
 - "The window closed before you answered" → La ventana se cerró antes de que respondieras, así que no se guardó nada. ¿La abro otra vez?
 - "Notion didn't answer, so nothing was saved." → Notion no respondió, así que no se guardó nada. ¿Lo intentamos otra vez?
@@ -416,6 +416,12 @@ Avísame cuando lo hayas copiado, o si Notion no te deja crear uno.
 - "In this app, each later command" → En esta app, cada comando posterior que lea o actualice tu Notion necesita ese mismo permiso, así que puede que la app te lo pida otra vez.
 
 ### A new token in place of the old one
+
+- "This computer's password store didn't answer" →
+
+```text
+El almacén de contraseñas de este equipo no respondió, así que no sé si tu token de Notion sigue ahí. Desbloquéalo o reinicia el equipo, y vuelve a decir «configura mi token de Notion». Puede que no necesites uno nuevo.
+```
 
 - "Your brain needs a new Notion token" →
 
@@ -527,7 +533,7 @@ Tus otras áreas y proyectos están aquí cuando los quieras.
 ### 3. The schedule
 
 - "A scheduled run in Codex isn't ready yet" → Codex todavía no puede hacer las ejecuciones programadas: usa Claude Code para el horario.
-- "A scheduled run in Codex reads Notion" → Una ejecución programada en Codex lee Notion con tu token. Sin él, usa Claude Code para el horario, o di tú «ponte al día».
+- "A scheduled run in Codex starts only" → En Codex, una ejecución programada solo empieza con un token de Notion, y en tu equipo no hay ninguno que funcione. En Claude Code empieza sin él, pero puede que no lea tu Notion.
 - "Until then, say" → Hasta entonces, di «ponte al día» cuando quieras.
 - "Fine. Say" → Está bien. Di «ponte al día» cuando quieras, o «programa mi cerebro» si cambias de idea.
 - "Your brain is in a folder" → Tu cerebro está en una carpeta que tu Mac protege, así que puede que ahí nunca arranque solo. Di «ponte al día» cuando quieras.

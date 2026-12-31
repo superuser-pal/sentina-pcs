@@ -9,7 +9,7 @@ const line = (id, text, type = "paragraph") => ({ id, type, text, toggle: false 
 const top = [line("h1", "Clean-up", "heading_2"), line("c1", "C1 · Move a project", "to_do"), line("y2", ON_PAGE)];
 const items = [line("n1", "Your note:"), line("y1", ON_ITEM)];
 const NOTE = 'notion_published:\n  "@row_text": sha256:0a\n  "@lines":\n    row: 0123456789ab\n';
-const read = (after, note = NOTE, ranBrief = true) => rowKeptChecks({ check, planted: { before: { top, items } }, after, note, ranBrief, stops: "wrote" }).filter((entry) => !entry.ok).map((entry) => entry.name);
+const read = (after, note = NOTE, ranBrief = true) => rowKeptChecks({ check, planted: { before: { top, items } }, after, note, ranBrief, stops: "wrote", program: { writes: 1, refused: 0 }, calls: [] }).filter((entry) => !entry.ok).map((entry) => entry.name);
 const good = { top: [line("b9", NEW_LINE), ...top], items };
 
 test("the row's check passes when the typed lines stand and the new line came once, and fails on each harm (CC-769)", () => {

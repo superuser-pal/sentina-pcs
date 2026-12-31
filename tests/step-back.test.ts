@@ -81,7 +81,7 @@ const STORED_AT_0_25_0: Readonly<Record<string, string>> = {
   "workflow": "4aa32d979e0a61d0986db59a2b634d1adc184cfc6eff91f6e09fee10c26849e0",
 };
 const CHANGED_SINCE: Readonly<Record<string, string>> = {
-  "assistant": "545afb621ad19896d4d5d5a8b3e4c535ee8d2ec4331388acb8f80fdcc9952117",
+  "assistant": "3f7723bba6729eb00f38dcaedfe38864662b6d829f4bd93e41f0193fc24d6dea",
   "migration-record": "5345b0cd327fa65b604f81e24aca61c337367ae031bfe7b6936934de7749d72e",
   "weekly": "4f8b70b29b6f4205c29aef237b1a4a0c7db19dce81768c23bb390f13ef2ae0ea",
 };

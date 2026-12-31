@@ -5,8 +5,9 @@ import { pageTexts } from "../text/weekly.ts";
 import { isRecord } from "./input.ts";
 
 export type RichText = Record<string, unknown>;
+interface Says { key: string; links: string[] }
 export interface Line { type: string; key: string; rich: RichText[]; links: string[]; more: Record<string, unknown>; children: Line[]; yours?: "there" | "gone"; name?: string }
-export interface Block { id: string; type: string; hasText: boolean; key: string; parts: string[]; links: string[]; raw: Record<string, unknown>; children: Block[] }
+export interface Block { id: string; type: string; hasText: boolean; key: string; parts: Says[]; links: string[]; raw: Record<string, unknown>; children: Block[] }
 
 export type Edit =
   | { do: "append"; block: string; after: string | null; children: Array<Record<string, unknown>> }
@@ -39,6 +40,7 @@ export interface SectionPlan {
   more: boolean;
   yours: string[];
   yourWords: string[];
+  outWords: string[];
   removed: string[];
   instead: string[];
   lines: string;
@@ -56,13 +58,14 @@ const LIST_ITEM = /^(\s*)(?:[-*+]\s+(\[[ xX]\]\s+)?|(\d+)[.)]\s+)(.*)$/;
 const ITEM = /^([ACU]\d+) · /;
 const INLINE = /\\([!-/:-@[-`{-~])|\[((?:\\.|[^\]\\])+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|`([^`]+)`|(?<![\p{L}\p{N}*])\*(?![\s*])([^*]+?)(?<!\s)\*(?![\p{L}\p{N}*])/gu;
 
-export const keyOf = (text: string): string => text.normalize("NFC").replace(/\s+/g, " ").trim();
+const wordsKept = (text: string): string => text.replaceAll("\u200b", "");
+export const keyOf = (text: string): string => wordsKept(text).normalize("NFC").replace(/\s+/g, " ").trim();
 const labelOf = (key: string): string | null => /^([^:]{1,60}):\s/.exec(key)?.[1]!.toLocaleLowerCase("en") ?? null;
 export const printOf = (key: string): string => createHash("sha256").update(key).digest("hex").slice(0, 12);
 
-function linkOf(url: string): string {
+export function linkOf(url: string): string {
   const page = /^(?:https:\/\/(?:www\.|app\.)?notion\.(?:so|com)\/|\/)/i.test(url) ? PAGE_ID.exec(url.replaceAll("-", ""))?.[1] : undefined;
-  return page === undefined ? url.replace(/\/$/, "") : page.toLowerCase();
+  return page === undefined ? (URL.parse(url)?.href ?? url).replace(/\/$/, "") : page.toLowerCase();
 }
 
 function run(content: string, link: string | undefined, marks: Record<string, boolean>): RichText[] {
@@ -139,7 +142,7 @@ export function richOf(raw: Record<string, unknown>): RichText[] | null {
 }
 
 export function textOf(raw: Record<string, unknown>): string {
-  return (richOf(raw) ?? []).map((part) => typeof part.plain_text === "string" ? part.plain_text : isRecord(part.text) && typeof part.text.content === "string" ? part.text.content : "").join("");
+  return (richOf(raw) ?? []).map(wordsIn).join("");
 }
 
 function linkIn(part: RichText): string[] {
@@ -148,11 +151,35 @@ function linkIn(part: RichText): string[] {
   return typeof url === "string" ? [linkOf(url)] : [];
 }
 
+const wordsIn = (part: RichText): string => typeof part.plain_text === "string" ? part.plain_text : isRecord(part.text) && typeof part.text.content === "string" ? part.text.content : "";
+export const ownAddress = (words: string, link: string): boolean => ["", "https://", "http://", "mailto:"].some((start) => linkOf(`${start}${words.trim()}`) === link);
+const linksSaid = (rich: readonly RichText[]): string[] => [...new Set(rich.flatMap((part) => isRecord(part.mention) ? linkIn(part) : linkIn(part).filter((link) => !ownAddress(wordsIn(part), link))))];
+const LINKS_AFTER = ".";
+const printSaid = ({ key, links }: Says): string => links.length === 0 ? printOf(key) : `${printOf(key)}${LINKS_AFTER}${printOf(links.join("\n"))}`;
+const wordsOnly = (print: string): string => print.split(LINKS_AFTER)[0]!;
+const saidBy = (entry: Line | Block): Says => ({ key: entry.key, links: linksSaid("raw" in entry ? richOf(entry.raw) ?? [] : entry.rich) });
+export const saysOf = (entry: Line | Block): string => printSaid(saidBy(entry));
+
+const PAGE_LINK = /^[0-9a-f]{32}$/;
+const outsideNotion = ({ key, links }: Says): Says => ({ key, links: links.filter((link) => !PAGE_LINK.test(link)) });
+export const onceSays = (entry: Line): string[] => [...new Set([printOf(entry.key), printSaid(outsideNotion(saidBy(entry)))])];
+const saidOnce = (once: ReadonlySet<string>, says: Says): boolean => once.has(printSaid(outsideNotion(says)));
+
+function partsOf(rich: readonly RichText[]): Says[] {
+  const rows: Array<{ words: string; rich: RichText[] }> = [{ words: "", rich: [] }];
+  for (const part of rich) for (const [at, words] of wordsIn(part).split("\n").entries()) {
+    if (at > 0) rows.push({ words: "", rich: [] });
+    rows.at(-1)!.words += words;
+    if (words !== "") rows.at(-1)!.rich.push({ ...part, plain_text: words });
+  }
+  return rows.map(({ words, rich: own }) => ({ key: keyOf(words), links: linksSaid(own) })).filter(({ key }) => key !== "");
+}
+
 export function blockOf(raw: Record<string, unknown>, children: Block[]): Block {
   const rich = richOf(raw);
   const text = textOf(raw);
   const key = keyOf(text);
-  return { id: String(raw.id), type: String(raw.type), hasText: rich !== null && (key !== "" || children.length > 0), key, parts: text.split("\n").map(keyOf).filter((part) => part !== ""), links: (rich ?? []).flatMap(linkIn), raw, children };
+  return { id: String(raw.id), type: String(raw.type), hasText: rich !== null && (key !== "" || children.length > 0), key, parts: partsOf(rich ?? []), links: (rich ?? []).flatMap(linkIn), raw, children };
 }
 
 export function savedLine(raw: Record<string, unknown>, children: Line[]): Line {
@@ -164,6 +191,17 @@ export function savedLine(raw: Record<string, unknown>, children: Line[]): Line 
     return { type, [type]: part[type], ...(part.annotations === undefined ? {} : { annotations: part.annotations }) };
   });
   return { type: block.type, key: block.key, rich, links: block.links, more, children };
+}
+
+function formOf(rich: readonly RichText[]): string {
+  const parts: Array<{ words: string; form: string }> = [];
+  for (const part of rich) {
+    const { link, content, ...own } = part[String(part.type)] as Record<string, unknown>;
+    const marks = Object.entries((part.annotations ?? {}) as Record<string, unknown>).filter(([, value]) => value !== false && value !== "default").sort(([a], [b]) => (a < b ? -1 : 1));
+    const next = { words: wordsKept(String(content ?? "")), form: JSON.stringify([part.type, own, isRecord(link) ? linkOf(String(link.url)) : null, marks]) };
+    if (parts.at(-1)?.form === next.form) parts.at(-1)!.words += next.words; else parts.push(next);
+  }
+  return JSON.stringify(parts);
 }
 
 function asBlock(entry: Line, nested = true): Record<string, unknown> {
@@ -206,39 +244,43 @@ export const nameOf = (names: Names, id: string): string => names[id] ?? id;
 function ownedByWords(page: readonly Block[], { lines, once, names, asks }: Known): Owned {
   const blocks = page.filter((block) => asks || block.type === "to_do" || !ITEM.test(block.key));
   const words = lines.split(" ").filter((word) => /^\+?[0-9a-f]/.test(word));
-  const ids = new Set(blocks.filter((block) => once.has(printOf(block.key)) || block.parts.every((part) => once.has(printOf(part)))).map((block) => block.id));
+  const ids = new Set(blocks.filter((block) => saidOnce(once, saidBy(block)) || block.parts.every((part) => saidOnce(once, part))).map((block) => block.id));
   const absent = words.map((word, at): [string, string] => [`${at}`, word]);
   const unseen = blocks.filter((block) => !ids.has(block.id));
   const settled = new Set<string>();
-  for (const [at, own] of matched(words.map((word) => word.replace("+", "")), unseen.map((block) => printOf(block.key))).reverse()) {
+  for (const [at, own] of matched(words.map((word) => word.replace("+", "")), unseen.map(saysOf)).reverse()) {
     const [[, word]] = absent.splice(at, 1) as [[string, string]];
     settled.add(unseen[own]!.id);
     if (!word.startsWith("+")) ids.add(unseen[own]!.id);
   }
   for (const block of unseen.filter(({ id, parts }) => !settled.has(id) && parts.length > 1)) {
-    const from = absent.findIndex((_, at) => block.parts.every((part, next) => absent[at + next]?.[1] === printOf(part)));
+    const from = absent.findIndex((_, at) => block.parts.every((part, next) => absent[at + next]?.[1] === printSaid(part)));
     if (from >= 0) { absent.splice(from, block.parts.length); settled.add(block.id); ids.add(block.id); }
   }
   for (const block of unseen.filter(({ id }) => !settled.has(id))) {
-    const at = absent.findIndex(([, word]) => word === printOf(block.key));
+    const at = absent.findIndex(([, word]) => word === saysOf(block));
     if (at >= 0) { absent.splice(at, 1); ids.add(block.id); }
   }
   return { ids, absent: absent.filter(([, word]) => !word.startsWith("+")), names };
 }
 
+const flatGiven = (given: Given): Given[] => [given, ...given.children.flatMap(flatGiven)];
+
 function ownedByBlock(section: string, page: readonly Block[], { mine, others, handed }: SectionRecord, { names: before, turn }: Known): Owned {
   const was = new Map(mine);
   const yours = new Set(others);
-  const ids = new Set<string>(); const names: Record<string, string> = { ...before }; const settled = new Set(handed.deleted);
-  const all = new Map(flatBlocks(page).map((block) => [block.id, printOf(block.key)]));
+  const ids = new Set<string>(); const names: Record<string, string> = { ...before }; const settled = new Set<string>(); const arrived = new Set<Given>();
+  const all = new Map(flatBlocks(page).map((block) => [block.id, saysOf(block)]));
+  const childrenOf = new Map(flatBlocks(page).map((block) => [block.id, block.children]));
 
   const arrives = (id: string, given: Given): void => {
+    arrived.add(given);
     if (given.name !== undefined) { names[id] = given.name; settled.add(id); }
     else { ids.add(id); if (yours.has(id)) names[id] = `${id}#${turn}`; }
     if (given.instead !== undefined) settled.add(given.instead);
   };
   const inOrder = (given: readonly Given[], blocks: readonly Block[]): void => {
-    for (const [at, own] of matched(given.map((entry) => entry.print), blocks.map((block) => printOf(block.key)))) {
+    for (const [at, own] of matched(given.map((entry) => entry.print), blocks.map(saysOf))) {
       arrives(blocks[own]!.id, given[at]!);
       inOrder(given[at]!.children, blocks[own]!.children);
     }
@@ -247,7 +289,7 @@ function ownedByBlock(section: string, page: readonly Block[], { mine, others, h
     const order = (handed.order[parent] ?? []).filter((entry) => typeof entry === "string" || entry.instead === undefined || all.get(entry.instead) !== entry.print);
     const known = new Set([...was.keys(), ...yours, ...order.filter((entry) => typeof entry === "string")]);
     const expected = order.map((entry) => typeof entry === "string" ? `#${entry}` : entry.print);
-    const there = held.map((block) => known.has(block.id) ? `#${block.id}` : block.hasText ? printOf(block.key) : "");
+    const there = held.map((block) => known.has(block.id) ? `#${block.id}` : block.hasText ? saysOf(block) : "");
     for (const [at, own] of matched(expected, there, (entry) => entry.startsWith("#") ? KNOWN_WEIGHS : 1)) {
       const given = order[at]!;
       if (typeof given === "string") continue;
@@ -259,16 +301,30 @@ function ownedByBlock(section: string, page: readonly Block[], { mine, others, h
 
   for (const [id, print] of all) {
     const given = handed.into[id];
-    if (was.get(id) === print) ids.add(id);
-    else if (given?.print === print) arrives(id, given);
+    if (was.get(id) === print) { ids.add(id); if (given?.print === print) arrived.add(given); }
+    else if (given?.print === print) { arrives(id, given); inOrder(given.children, childrenOf.get(id)!); }
   }
   newIn(section, page);
-  return { ids, names, absent: mine.filter(([id]) => !ids.has(id) && !settled.has(id)) };
+  const planned = [...Object.values(handed.into), ...Object.values(handed.order).flat().filter((entry) => typeof entry !== "string" && entry.instead === undefined)] as Given[];
+  const notArrived = new Set(planned.flatMap(flatGiven).filter((given) => given.name === undefined && !arrived.has(given)).map(({ print }) => wordsOnly(print)));
+  const deleted = new Set(handed.deleted);
+  const byTheBrain = ([id, print]: [string, string]): boolean => settled.has(id) || deleted.has(id) && !notArrived.has(wordsOnly(print));
+  return { ids, names, absent: mine.filter((entry) => !ids.has(entry[0]) && !byTheBrain(entry)) };
+}
+
+export function takenIn(record: SectionRecord, parent: string, after: string | null, made: ReadonlyArray<[string, string]>): SectionRecord | null {
+  const order = record.handed.order[parent] ?? [];
+  const fits = (from: number): boolean => made.every(([, print], at) => { const entry = order[from + at]; return typeof entry === "object" && entry.print === print; });
+  const near = after === null ? order.length - made.length : order.indexOf(after) + 1;
+  const from = [near, ...order.keys()].find((at) => at >= 0 && fits(at));
+  if (made.length === 0 || from === undefined) return null;
+  const given = order.slice(from, from + made.length) as Given[];
+  return { ...record, handed: { ...record.handed, into: { ...record.handed.into, ...Object.fromEntries(made.map(([id], at) => [id, given[at]!])) }, order: { ...record.handed.order, [parent]: [...order.slice(0, from), ...made.map(([id]) => id), ...order.slice(from + made.length)] } } };
 }
 
 export function planSection(section: string, page: readonly Block[], target: readonly Line[], known: Known): SectionPlan {
   const appends: Edit[] = []; const updates: Edit[] = []; const deletes: Edit[] = [];
-  const handed = nothingHanded(); const yours: Block[] = []; const removed: string[] = []; const instead: string[] = [];
+  const handed = nothingHanded(); const yours: Block[] = []; const removed: Line[] = []; const instead: Line[] = [];
   const settledOut: string[] = [];
   let more = false;
 
@@ -277,18 +333,20 @@ export function planSection(section: string, page: readonly Block[], target: rea
   const names: Record<string, string> = { ...owned.names };
   const becameYours = new Set<string>(); const becameMine = new Set<string>();
   const absent = owned.absent.filter(([, print]) => !known.form.has(print));
-  const gone = counted(known.restoring ? [] : absent.map(([, print]) => print));
+  const gone = counted(known.restoring ? [] : absent.map(([, print]) => wordsOnly(print)));
+  const out = new Set([...known.out].map(wordsOnly));
+  const takenBack = new Set([...known.taken].filter((word) => word.startsWith("-")).map(wordsOnly));
   const wanted = new Set(flatLines([...target, ...[...known.inside.values()].flat()]).map((entry) => printOf(entry.key)));
   const missing = [...gone].flatMap(([print, count]) => wanted.has(print) ? [] : Array<string>(count).fill(print));
 
-  const isYours = (block: Block): boolean => block.key !== "" && !owned.ids.has(block.id) && !known.taken.has(`+${printOf(block.key)}@${block.id}`);
-  const unsettled = (block: Block): boolean => known.asks && !known.yours.has(printOf(block.key));
+  const isYours = (block: Block): boolean => block.key !== "" && !owned.ids.has(block.id) && !known.taken.has(`+${saysOf(block)}@${block.id}`);
+  const unsettled = (block: Block): boolean => known.asks && !known.yours.has(saysOf(block));
   const holdsYours = (block: Block): boolean => !block.hasText || block.key === "" || isYours(block) || known.inside.has(block.id) || block.children.some(holdsYours);
   const wordsOf = (entry: { type: string; key: string }): string => { const item = itemOf(entry); return item === null ? ` ${entry.key}` : `#${item}`; };
   const blockKey = (block: Block): string => isYours(block) ? `+${nameOf(names, block.id)}` : wordsOf(block);
   const lineKey = (entry: Line): string => entry.yours === undefined ? wordsOf(entry) : `+${entry.name}`;
   const weigh = (key: string): number => key.startsWith("#") || (!known.asks && key.startsWith("+")) ? KNOWN_WEIGHS : 1;
-  const given = (entry: Line, nested = true): Given => ({ print: printOf(entry.key), ...(entry.yours === undefined ? {} : { name: entry.name! }), children: nested ? entry.children.slice(0, AT_ONCE).map((child) => given(child, false)) : [] });
+  const given = (entry: Line, nested = true): Given => ({ print: saysOf(entry), ...(entry.yours === undefined ? {} : { name: entry.name! }), children: nested ? entry.children.slice(0, AT_ONCE).map((child) => given(child, false)) : [] });
   const update = (block: Block, entry: Line, holdsBlocks = block.children.length > 0): void => {
     updates.push({ do: "update", block: block.id, type: block.type, rich_text: entry.rich, holds_blocks: holdsBlocks });
     handed.into[block.id] = { ...given(entry), children: [] };
@@ -297,7 +355,7 @@ export function planSection(section: string, page: readonly Block[], target: rea
     deletes.push({ do: "delete", block: block.id });
     handed.deleted.push(...flatBlocks([block]).map((entry) => entry.id));
   };
-  const changesNothing = (block: Block, entry: Line): boolean => JSON.stringify(savedLine(block.raw, []).rich) === JSON.stringify(entry.rich);
+  const changesNothing = (block: Block, entry: Line): boolean => formOf(savedLine(block.raw, []).rich) === formOf(entry.rich);
 
   const yourLabels = new Set(blocks.filter((block) => isYours(block) && unsettled(block)).map((block) => labelOf(block.key)));
   const labels = counted(flatLines(target).map((entry) => labelOf(entry.key) ?? ""));
@@ -357,11 +415,11 @@ export function planSection(section: string, page: readonly Block[], target: rea
     for (const entry of lines.flatMap(notThere)) {
       const print = printOf(entry.key);
       if (!known.asks && entry.yours !== undefined) { fresh.push(entry); continue; }
-      const back = known.taken.has(`-${print}`);
-      if (known.out.has(print) && !back) { settledOut.push(print); continue; }
-      if (!back && replaced(entry)) { instead.push(entry.key); continue; }
+      const back = takenBack.has(`-${print}`);
+      if (out.has(print) && !back) { settledOut.push(print); continue; }
+      if (!back && replaced(entry)) { instead.push(entry); continue; }
       if (!known.asks && !back && gone.has(print)) continue;
-      if (!back && (gone.get(print) ?? 0) > 0) { gone.set(print, gone.get(print)! - 1); removed.push(entry.key); continue; }
+      if (!back && (gone.get(print) ?? 0) > 0) { gone.set(print, gone.get(print)! - 1); removed.push(entry); continue; }
       fresh.push(entry);
     }
 
@@ -382,7 +440,7 @@ export function planSection(section: string, page: readonly Block[], target: rea
     const taken = new Set(place.values());
     for (const block of stale) {
       if (taken.has(block)) continue;
-      if (block.children.some(holdsYours)) {
+      if (known.inside.has(block.id) || block.children.some(holdsYours)) {
         level(block.id, block.children, []);
         if (block.key === withdrawn().key) continue;
         update(block, withdrawn(), true);
@@ -416,19 +474,24 @@ export function planSection(section: string, page: readonly Block[], target: rea
   if (target.length > 0 || known.restoring) level(section, page, target);
 
   const isMine = (block: Block): boolean => becameMine.has(block.id) || owned.ids.has(block.id) && !becameYours.has(block.id);
-  const print = (block: Block): string[] => !isMine(block) ? (known.asks && !unsettled(block) ? [`+${printOf(block.key)}`] : []) : [printOf(block.key)];
-  const out = known.asks ? settledOut : [...new Set([...known.out, ...gone.keys()])];
-  const base = [...blocks.flatMap(print), ...out.map((entry) => `-${entry}`)];
+  const print = (block: Block): string[] => !isMine(block) ? (known.asks && !unsettled(block) ? [`+${saysOf(block)}`] : []) : [saysOf(block)];
+  const stayOut = known.asks ? settledOut : [...new Set([...out, ...gone.keys()])];
+  const base = [...blocks.flatMap(print), ...stayOut.map((entry) => `-${entry}`)];
   const asked = yours.length + removed.length + instead.length > 0;
-  const waiting = new Set([...removed.map(printOf), ...(asked ? missing : [])]);
+  const waiting = new Set([...removed.map(({ key }) => printOf(key)), ...(asked ? missing : [])]);
   for (const [block, line] of Object.entries(handed.into)) for (const order of Object.values(handed.order)) if (order.includes(block)) order.splice(order.indexOf(block) + 1, 0, { ...line, instead: block });
-  const mine = blocks.filter(isMine).map((block): [string, string] => [block.id, printOf(block.key)]);
+  const alike = new Set(yours.filter((block) => [...removed, ...instead].some((entry) => entry.key === block.key && saysOf(entry) !== saysOf(block))).map(({ key }) => key));
+  const shown = (entry: Line | Block): string => {
+    const { key, links } = saidBy(entry);
+    return alike.has(key) && links.length > 0 ? `${key} (${links.map((link) => PAGE_LINK.test(link) ? `https://www.notion.so/${link}` : link).join(", ")})` : key;
+  };
+  const mine = blocks.filter(isMine).map((block): [string, string] => [block.id, saysOf(block)]);
   const others = blocks.filter((block) => !isMine(block)).map((block) => block.id);
   return {
-    edits: more ? appends : [...appends, ...updates, ...deletes], more, yours: yours.map((block) => block.key), yourWords: yours.map((block) => `+${printOf(block.key)}@${block.id}`), removed, instead,
-    lines: [...base, ...removed.map(printOf), ...(asked ? missing : [])].join(" "),
+    edits: more ? appends : [...appends, ...updates, ...deletes], more, yours: yours.map(shown), yourWords: yours.map((block) => `+${saysOf(block)}@${block.id}`), outWords: [...removed, ...instead].map((entry) => `-${saysOf(entry)}`), removed: removed.map(shown), instead: instead.map(shown),
+    lines: [...base, ...removed.map(saysOf), ...(asked ? missing : [])].join(" "),
     mine, others, names,
-    record: { mine: [...mine, ...absent.filter(([, entry]) => !known.asks || waiting.has(entry))], others, handed },
+    record: { mine: [...mine, ...absent.filter(([, entry]) => !known.asks || waiting.has(wordsOnly(entry)))], others, handed },
   };
 }
 

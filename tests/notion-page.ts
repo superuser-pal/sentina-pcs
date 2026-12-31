@@ -1,17 +1,27 @@
 import assert from "node:assert/strict";
 import { mkdtemp, utimes, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { dirname, join } from "node:path";
+import type { TestContext } from "node:test";
 
 import { linesOf, type Edit } from "../src/lib/brief-lines.ts";
 import { brain } from "./helpers.ts";
 
 type Json = Record<string, any>;
 
+const asNotionKeeps = (rich: readonly Json[]): Json[] => rich.map((part) => {
+  const url = part.text?.link?.url;
+  const href = url === undefined ? null : URL.parse(url)?.href ?? url;
+  const text = part.text === undefined ? {} : { text: { content: part.text.content.replaceAll("\u200b", ""), link: href === null ? null : { url: href } } };
+  return { ...part, ...text, plain_text: part.plain_text ?? text.text?.content ?? "", annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations }, href };
+}).filter((part) => part.text === undefined || part.text.content !== "");
+
 export class Notion {
   made = 0;
   writes: Edit[] = [];
   readonly blocks = new Map<string, Json>();
   readonly inside = new Map<string, string[]>();
+  readonly trash = new Map<string, Json>();
 
   readonly pages = new Set<string>();
 
@@ -42,11 +52,7 @@ export class Notion {
     const id = `b0000000-0000-4000-8000-${String(++this.made).padStart(12, "0")}`;
     const { children = [], ...own } = structuredClone(given[given.type]);
     for (const child of children) for (const inner of child[child.type].children ?? []) assert.ok((inner[inner.type].children ?? []).length === 0, "Notion takes two levels inside a block at a time");
-    for (const part of own.rich_text ?? []) {
-      part.plain_text = part.plain_text ?? part.text?.content ?? "";
-      part.annotations = { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations };
-      part.href = part.text?.link?.url ?? null;
-    }
+    if (own.rich_text !== undefined) own.rich_text = asNotionKeeps(own.rich_text);
     this.blocks.set(id, { object: "block", id, type: given.type, parent: this.pages.has(parent) ? { type: "page_id", page_id: parent } : { type: "block_id", block_id: parent }, in_trash: false, [given.type]: own });
     const list = this.inside.get(parent) ?? [];
     list.splice(after === null ? list.length : list.indexOf(after) + 1, 0, id);
@@ -74,6 +80,7 @@ export class Notion {
   remove(id: string): void {
     for (const child of this.inside.get(id)!.slice()) this.remove(child);
     for (const list of this.inside.values()) if (list.includes(id)) list.splice(list.indexOf(id), 1);
+    this.trash.set(id, { ...this.blocks.get(id)!, in_trash: true });
     this.blocks.delete(id);
   }
 
@@ -103,7 +110,7 @@ export class Notion {
       else if (edit.do === "update") {
         const block = this.blocks.get(edit.block)!;
         assert.equal(block.type, edit.type, "Notion doesn't change a block's type");
-        block[edit.type].rich_text = edit.rich_text.map((part: Json) => ({ ...part, annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations }, plain_text: part.text?.content ?? "", href: part.text?.link?.url ?? null }));
+        block[edit.type].rich_text = asNotionKeeps(edit.rich_text);
       } else {
         assert.ok(edit.children.length > 0 && edit.children.length <= 100, "Notion takes at most 100 children");
         let after = edit.after;
@@ -236,6 +243,104 @@ export class Person {
   #hasWords(block: string): boolean { const raw = this.#notion.blocks.get(block)!; return raw[raw.type].rich_text !== undefined; }
   #words(): string { return `yours ${++this.#made}`; }
   #pick<T>(list: readonly T[]): T { return list[this.#random(list.length)]!; }
+}
+
+export interface Asking { method: string; block: string; edit: Edit | null; children: boolean }
+
+export class CheckedLine {
+  #read = new Set<string>();
+  #line: string | null = null;
+  asked({ block, edit, children }: Asking, page: boolean): string | null {
+    const before = this.#line;
+    if (edit !== null || page) { this.#line = null; this.#read = page && children ? new Set() : this.#read; return before; }
+    if (this.#line === null && (!children || this.#read.has(block))) this.#line = block;
+    if (children) this.#read.add(block);
+    return before;
+  }
+}
+
+export type Fault = "busy" | "asks to wait" | "arrives, unanswered" | "never arrives" | { status: number; code: string } | undefined;
+
+export class NotionOnTheWeb {
+  readonly notion: Notion;
+  readonly wrong: string[] = [];
+  base = "";
+  writesLeft = Infinity;
+  readsAfterACut = true;
+  before: (asking: Asking) => Fault = () => undefined;
+  written: (edit: Edit) => void = () => {};
+
+  constructor(notion: Notion) { this.notion = notion; }
+
+  static async open(context: TestContext, notion: Notion, perReply = 5): Promise<NotionOnTheWeb> {
+    const web = new NotionOnTheWeb(notion);
+    const server = createServer((request, response) => {
+      const parts: Buffer[] = [];
+      request.on("data", (part: Buffer) => parts.push(part));
+      request.on("end", () => {
+        const answer = web.answer(request.method!, new URL(request.url!, "http://stand.in"), parts.length === 0 ? null : JSON.parse(Buffer.concat(parts).toString("utf8")), perReply);
+        if (answer === null) { request.socket.destroy(); return; }
+        response.writeHead(answer.status, { "content-type": "application/json", ...answer.headers });
+        response.end(JSON.stringify(answer.body));
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    context.after(() => new Promise<void>((resolve) => { server.closeAllConnections(); server.close(() => resolve()); }));
+    web.base = `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`;
+    return web;
+  }
+
+  answer(method: string, url: URL, body: Json | null, perReply = 5): { status: number; body: Json; headers?: Record<string, string> } | null {
+    const error = (status: number, code: string, headers = {}) => ({ status, headers, body: { object: "error", status, code, message: code } });
+    const [, block, inside] = /^\/v1\/blocks\/([^/]+)(\/children)?$/.exec(url.pathname) ?? [];
+    if (block === undefined) return error(400, "invalid_request_url");
+    const edit = method === "PATCH" ? this.#editOf(block, inside !== undefined, body!) : null;
+    if (this.writesLeft === 0 && (edit !== null || !this.readsAfterACut)) return error(429, "rate_limited", { "retry-after": "3600" });
+    const fault = this.before({ method, block, edit, children: inside !== undefined });
+    if (fault === "busy") return error(429, "rate_limited", { "retry-after": "3600" });
+    if (fault === "asks to wait") return error(429, "rate_limited", { "retry-after": "1" });
+    if (fault === "never arrives") return null;
+    if (typeof fault === "object") return error(fault.status, fault.code);
+    const trashed = this.notion.trash.get(block);
+    if (trashed !== undefined && edit !== null) return error(400, "validation_error");
+    if (trashed !== undefined && inside === undefined) return { status: 200, body: trashed };
+    if (!this.notion.inside.has(block) || !this.notion.pages.has(block) && !this.notion.blocks.has(block)) return error(404, "object_not_found");
+    if (method === "GET" && inside === undefined) return { status: 200, body: { ...this.notion.blocks.get(block), has_children: this.notion.inside.get(block)!.length > 0 } };
+    if (method === "GET") {
+      const all = this.notion.children(block);
+      const cursor = url.searchParams.get("start_cursor");
+      const from = cursor === null ? 0 : all.findIndex((child) => child.id === cursor);
+      if (from < 0) return error(400, "validation_error");
+      const more = all.length > from + perReply;
+      return { status: 200, body: { object: "list", results: all.slice(from, from + perReply), has_more: more, next_cursor: more ? all[from + perReply]!.id : null } };
+    }
+    if (edit === null) return error(400, "validation_error");
+    if (edit.do === "append" && edit.after !== null && this.notion.trash.has(edit.after)) edit.after = null;
+    if (edit.do === "append" && edit.after !== null && !this.notion.inside.get(block)!.includes(edit.after)) return error(400, "validation_error");
+    const already = new Set(this.notion.blocks.keys());
+    try { this.notion.apply([edit]); } catch (cause) { this.wrong.push(String(cause)); return error(400, "validation_error"); }
+    this.writesLeft -= 1;
+    this.written(edit);
+    return fault === "arrives, unanswered" ? null : { status: 200, body: inside === undefined ? { ...this.notion.blocks.get(block) } : { object: "list", ...this.#answerToAppend(block, already) } };
+  }
+
+  #answerToAppend(block: string, already: ReadonlySet<string>): Json {
+    const all = this.notion.children(block);
+    const from = all.slice(all.findIndex((child) => !already.has(child.id)));
+    return { results: from.slice(0, 100), has_more: from.length > 100, next_cursor: from[100]?.id ?? null };
+  }
+
+  #editOf(block: string, inside: boolean, body: Json): Edit | null {
+    const names = Object.keys(body);
+    const only = (...allowed: string[]): boolean => names.every((name) => allowed.includes(name));
+    if (inside && only("children", "position")) {
+      const { type, after_block, ...more } = body.position ?? { type: "after_block", after_block: { id: null } };
+      if (type === "after_block" && Object.keys(more).length === 0) return { do: "append", block, after: after_block.id, children: body.children };
+    } else if (!inside && only("in_trash") && body.in_trash === true) return { do: "delete", block };
+    else if (!inside && names.length === 1 && Object.keys(body[names[0]!]).join() === "rich_text") return { do: "update", block, type: names[0]!, rich_text: body[names[0]!].rich_text } as Edit;
+    this.wrong.push(`${block} ${JSON.stringify(body)}`);
+    return null;
+  }
 }
 
 export async function writtenByLine(root: string, id: string, notion: Notion, now: string): Promise<Edit[]> {

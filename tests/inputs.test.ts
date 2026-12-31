@@ -713,6 +713,7 @@ test("the Notion database a scheduled run reads is expected, with a plan or not"
   const missing = await list(world, at("06:30"), []);
   assert.deepEqual(missing.places["pull:database:deals"], { state: "failed" });
   assert.deepEqual((await finish(world, missing.run, at("06:31"))).failures, ["database"]);
+  assert.deepEqual((await ok(world, ["inputs", "list", "--unattended", "--notion-failed", "no-token"], at("06:31"))).places["pull:database:deals"], { state: "not-set" }, "with no token, nobody can read it");
   await configure(world, (config) => { config.databases = [{ ...entry, check: { state: "refused" } }]; });
   assert.deepEqual((await list(world, at("06:32"), [])).places["pull:database:deals"], { state: "refused" });
 });

@@ -17,6 +17,7 @@ import { formatTimestamp } from "./time.ts";
 export const WRITES_PATH = `${RUNS_DIR}/notion-writes.jsonl`;
 const TEXT_LIMIT = 2000;
 const CALL_LIMIT_BYTES = 500_000;
+const withFirstHeadingKept = (text: string): string => /^ {0,3}#[ \t]/.test(text) ? `\n${text}` : text;
 const BRAIN_OWNED = "Last Synced";
 const UUID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
@@ -424,7 +425,7 @@ export async function publishItems(send: NotionSend, request: PublishRequest, re
       await record.add({ write, event: "found", note: item.id, database: item.database, database_id: item.database_id, page_id: pageId, action: "create", rendered_at: request.render.rendered_at, snapshot: request.render.snapshot });
       return { ...base, page_id: pageId, result: "written", how: "found", write, fields: [], kept };
     }
-    const body = { parent: { type: "data_source_id", data_source_id: source.source }, properties: payload(staged), ...(text === null ? {} : { markdown: text.body, markdown_version: "v1" }) };
+    const body = { parent: { type: "data_source_id", data_source_id: source.source }, properties: payload(staged), ...(text === null ? {} : { markdown: withFirstHeadingKept(text.body), markdown_version: "v1" }) };
     if (text !== null && Buffer.byteLength(JSON.stringify(body), "utf8") > CALL_LIMIT_BYTES) return notMade("TEXT_TOO_LONG", null);
     return send_(item, "POST", "/pages", body, staged, kept, "created", recordable(published, kept), text);
   }

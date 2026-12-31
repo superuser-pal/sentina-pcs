@@ -4,15 +4,15 @@ Read at a catch-up ("Look", "Ask", "Take in"), and before you replace a Document
 
 **In a Spanish space** (`notion.language` is `es`), every query and write takes the space's own names, from `names` in `brain sync properties`.
 
+**With no Notion token and none of your tools named `API-…`,** do nothing of this file: no page is read or replaced there, and the one line of [no-token.md](no-token.md) covers it.
+
 ## Look
 
 After the snapshot and **before `brain sync plan`**, with Documents on:
 
 1. **`brain sync added --input <snapshot.json>`,** attended or not. With the brain's Notion token the program reads the pages that need it: never read one yourself. In a scheduled run it reads none and only keeps the question for the next session. Its notes go in the run's next commit.
 2. **When `to_read` isn't empty** (in a session), read those pages and no other, by `page_id`, as accepted-wording.md steps 2 and 3 say. Put each row, with its `wording` object, in the same rows file, make the snapshot again with it, use that one for everything after, and run step 1 again. Show the `text` of that last run alone: it has the first one's too. **A page Notion says is in the trash or not found:** add `--gone <page_id>` to that run, one for each. One you couldn't read for another reason stays for the next session.
-3. **Without the token, when Documents were read only since a cut-off:** a page edited before it can be missing. Query Documents from the earliest `since` in `watched` (`brain sync wording`) with `Brain ID` alone, and put the rows edited at or after their own `since` in the rows file before step 1.
-
-**On a connection that can't query Notion** nothing is noticed: say that Notion wasn't read, never that nothing changed.
+3. **Without the token (your tools are named `API-…`), when Documents were read only since a cut-off:** a page edited before it can be missing. Query Documents from the earliest `since` in `watched` (`brain sync wording`) with `Brain ID` alone, and put the rows edited at or after their own `since` in the rows file before step 1.
 
 ## Ask
 
