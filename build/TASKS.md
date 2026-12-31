@@ -814,7 +814,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] `npm run guards` fails when a skill lacks a command that `tests/skills-commands.test.ts` asks for.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-807 · Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first · `in progress`
+### CC-807 · Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first · `done` (#973)
 **Release:** 0.26.0
 **Changelog:** Internal: an agent that hands a step to the program lists every path through it first, a fix that needs a new rule asks for it, and the quick checks before a push hold the tests that failed late.
 **Output:** three improvements the author accepted on 2026-12-31, and one repair, in one PR; nothing changes in the product. (1) When a program takes over a step an agent did, the builder first lists every path through it, with what is done before and after and by whom, as a table in the PR; the reviewer checks it against the code. (2) A fix that needs a rule no spec or decision defines stops and asks, proposing the simplest rule. (3) The guards also run the tests of the installer, the product's name, the lists of commands, the settings that older versions refuse and the setup texts. `tests/step-back.test.ts` stays out: it takes about 55 seconds alone. (4) `scripts/test-package.mjs` retries its clean-up, as `scripts/test-extension.mjs` does, and a clean-up that fails is told beside the first error, never instead of it: on Windows it had hidden why the package's check failed.
