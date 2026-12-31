@@ -13,7 +13,7 @@ import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { area, areaRow, note, project, projectRow, snapshot, task, world } from "./assistant-world.ts";
 import { testPackageRoot } from "./helpers.ts";
-import { Notion, NotionOnTheWeb, Person, seeded } from "./notion-page.ts";
+import { Notion, NotionOnTheWeb, CheckedLine, Person, seeded } from "./notion-page.ts";
 import { brain } from "./pull-fixture.ts";
 import { configure, readText, runWeek, withDatabases } from "./weekly-world.ts";
 
@@ -63,7 +63,7 @@ async function rows(context: TestContext, path: Path, language: Language): Promi
   const raw = async (args: string[], now: string): Promise<Json> => {
     setInstalledProductRootForTests(await testPackageRoot());
     const out: string[] = [];
-    await runCli([...args, "--brain", root, "--now", now, "--json"], { io: { stdout: { write: (text) => out.push(String(text)) }, stderr: { write: () => true } }, env, homeDirectory: dirname(root), secureStore: noStore, notionPace: { sleep: async () => {}, clock: () => 0, interval: 0, timeout: 5000, backoff: [], patience: 0 } });
+    await runCli([...args, "--brain", root, "--now", now, "--json"], { io: { stdout: { write: (text) => out.push(String(text)) }, stderr: { write: () => true } }, env, homeDirectory: dirname(root), secureStore: noStore, notionPace: { sleep: async () => {}, clock: () => 0, interval: 0, timeout: 5000, backoff: [], patience: 60_000 } });
     return JSON.parse(out.join("")) as Json;
   };
   const cli = async (args: string[], now = LATER): Promise<Json> => { const reply = await raw(args, now); assert.ok(reply.ok, JSON.stringify(reply.error)); return reply.data; };
@@ -502,18 +502,24 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
   };
   let acts = 0; let budget = 0;
   const runWithYou = async (asked: string, at: string): Promise<Json> => {
-    let looking: string | null = null;
+    const checked = new CheckedLine();
     let wrong: unknown = null;
     const cut = cuts > 0 && random(3) === 0 ? random(6) : undefined;
     const faulty = cuts > 0 && random(4) === 0;
     acts = 0;
     web!.readsAfterACut = random(2) === 0;
-    web!.before = ({ block, edit }) => {
+    web!.before = (asking) => {
+      const { block, edit } = asking;
+      const looking = checked.asked(asking, notion.pages.has(block));
       try {
         if (edit !== null) {
-          looking = null;
           if (!notion.inside.has(edit.block)) return undefined;
           allowed(edit);
+          if (acts < budget && random(10) === 0) {
+            story.push(`${told(edit)} has to wait`);
+            if (user(new Set()) !== null) acts += 1;
+            return "asks to wait";
+          }
           if (!faulty || random(4) > 0) return undefined;
           const end = random(2) === 0 ? "arrives, unanswered" as const : "never arrives" as const;
           story.push(`${told(edit)} ${end}`);
@@ -521,8 +527,6 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
         }
         const theirs = looking === null || !notion.blocks.has(looking) ? [] : [looking, ...inside(looking)];
         if (acts < budget && random(12) === 0 && user(new Set(theirs)) !== null) acts += 1;
-        if (notion.pages.has(block)) looking = null;
-        else if (looking === null) looking = block;
         for (const each of notion.inside.get(block) ?? []) read.add(each);
       } catch (cause) { wrong ??= cause; return "busy"; }
       return undefined;
@@ -675,6 +679,24 @@ for (const known of [false, true]) test(`an item you move past the program while
   web!.before = () => undefined;
   assert.equal(notion.parentOf(moved), first);
   assert.deepEqual([...notion.blocks.keys()].filter((each) => /^C1 · /.test(notion.lineOf(each))).map((each) => [each, notion.lineOf(each)]), [[moved, "C1 · Tidy the names of Lena"]]);
+});
+
+for (const known of [false, true]) test(`a link you put on a line of the row stays, ${known ? "after a write of the program" : "the first time the program writes there"}, and the line isn't added again`, async (context) => {
+  const { root, notion, settle, review, publish } = await rows(context, "program", "en");
+  const id = await review(NOW);
+  await publish(id, PAGES[0], NOW);
+  if (known) await settle(id);
+  const line = lineAt(notion, PAGES[0], "Clean-up");
+  const raw = notion.blocks.get(line)!;
+  const [part] = raw[raw.type].rich_text;
+  part.href = "https://example.com/mine";
+  part.text.link = { url: part.href };
+  const said = JSON.stringify(raw);
+  await addPerson(root);
+  await review(LATER);
+  assert.equal((await settle(id)).state, "written");
+  assert.equal(JSON.stringify(notion.blocks.get(line)), said);
+  assert.equal(notion.text(PAGES[0]).filter((text) => text === "Clean-up").length, 1);
 });
 
 test("an empty line of yours with text inside is left empty when the review is written again", async (context) => {

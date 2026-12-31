@@ -221,6 +221,7 @@ export class Reader {
   private last = -Infinity;
   private first: number | null = null;
   private end = 0;
+  private patienceLeft: number;
 
   private readonly send: NotionSend;
   private readonly timing: ReadTiming;
@@ -228,6 +229,7 @@ export class Reader {
   constructor(send: NotionSend, timing: ReadTiming) {
     this.send = send;
     this.timing = timing;
+    this.patienceLeft = timing.patience;
   }
 
   get ms(): number { return this.first === null ? 0 : Math.round(this.end - this.first); }
@@ -250,17 +252,24 @@ export class Reader {
   }
 
   async write(method: "POST" | "PATCH", path: string, body: unknown): Promise<NotionAnswer | null> {
-    let patience = this.timing.patience;
     for (;;) {
-      const answer = await this.once(method, path, body);
-      if (answer === null || answer.status !== 429) return answer;
-      const wait = (retryAfter(answer.headers) ?? 1) * 1000;
-      if (wait > patience) return answer;
-      patience -= wait;
-      this.retries += 1;
-      this.waited += wait;
-      await this.timing.sleep(wait);
+      const answer = await this.writeOrWait(method, path, body);
+      if (answer !== "waited") return answer;
     }
+  }
+
+  async writeOrWait(method: "POST" | "PATCH", path: string, body: unknown): Promise<NotionAnswer | null | "waited"> {
+    const answer = await this.once(method, path, body);
+    const wait = answer !== null && answer.status === 429 ? (retryAfter(answer.headers) ?? 1) * 1000 : null;
+    if (wait === null || wait > this.patienceLeft) {
+      this.patienceLeft = this.timing.patience;
+      return answer;
+    }
+    this.patienceLeft -= Math.max(wait, 1000);
+    this.retries += 1;
+    this.waited += wait;
+    await this.timing.sleep(wait);
+    return "waited";
   }
 
   async request(method: "GET" | "POST", path: string, body?: unknown): Promise<NotionAnswer | null> {

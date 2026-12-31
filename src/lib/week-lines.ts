@@ -1,6 +1,6 @@
 import { inLanguage, LANGUAGES } from "../text/language.ts";
 import { weeklyTexts } from "../text/weekly.ts";
-import { flatBlocks, flatLines, itemOf, keyOf, linesOf, matched, nameOf, printOf, richOf, savedLine, textOf, type Block, type Inside, type Line, type RichText, type SectionPlan } from "./brief-lines.ts";
+import { flatBlocks, flatLines, itemOf, keyOf, linesOf, matched, nameOf, onceSays, printOf, richOf, savedLine, textOf, type Block, type Inside, type Line, type RichText, type SectionPlan } from "./brief-lines.ts";
 import { isRecord } from "./input.ts";
 
 export const ROW = "row";
@@ -48,7 +48,7 @@ export function weekLines(markdown: string): Line[] {
   return out;
 }
 
-export const wordsOf = (lines: readonly Line[]): string => flatLines(lines).map(({ key }) => printOf(key)).join(" ");
+export const wordsOf = (lines: readonly Line[]): string => flatLines(lines).flatMap(onceSays).join(" ");
 
 function cutRich(rich: readonly RichText[], from: number, to = Infinity): RichText[] {
   let at = 0;

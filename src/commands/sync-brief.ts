@@ -66,8 +66,8 @@ export const syncBriefCommand: Command = {
       const at = (): Date => new Date(now.getTime() + performance.now() - began);
       return writeByProgram(new Reader(async (method, path, body) => notionCall(brain!.root, access, method, path, body), environment.notionPace ?? NOTION_PACE), {
         plan: (children) => plan(async () => children),
-        unsure: async (of) => { const since = (await readPageRecord(brain!.root, of))?.unsure; return since !== undefined && at().getTime() - Date.parse(since.at) < SURE_AFTER_MS ? since.block : null; },
-        noteUnsure: async (of, block) => { const kept = await readPageRecord(brain!.root, of); if (kept !== null) await writePageRecord(brain!.root, of, now, { ...kept, unsure: { at: at().toISOString(), block } }); },
+        unsure: async (of) => { const since = (await readPageRecord(brain!.root, of))?.unsure; return since !== undefined && at().getTime() - Date.parse(since.at) < SURE_AFTER_MS ? since : null; },
+        noteUnsure: async (of, sent) => { const kept = await readPageRecord(brain!.root, of); if (kept !== null) await writePageRecord(brain!.root, of, now, { ...kept, unsure: { at: at().toISOString(), ...sent } }); },
         noteMade: async (of, edit, made) => {
           const kept = await readPageRecord(brain!.root, of);
           const after = edit.do === "append" ? edit.after : null;
@@ -198,7 +198,7 @@ export async function settle({ brain, brief, record, now }: Run, sections: Secti
   await writePageRecord(brain.root, brief.page, now, { turn: record.turn + 1, lines: sameLines(each(sections, (section) => section.lines)), names: namesIn(record, sections), sections: each(sections, (section) => ({ ...section.record, handed: nothingHanded() })), answer: null });
 }
 
-const asksOf = (section: SectionPlan): string[] => [...section.yourWords, ...[...section.removed, ...section.instead].map((key) => `-${printOf(key)}`)];
+const asksOf = (section: SectionPlan): string[] => [...section.yourWords, ...section.outWords];
 const wordsOf = (sections: Sections): Record<string, string[]> => each(sections, asksOf);
 const askedOf = (sections: Sections): string => printOf(JSON.stringify(wordsOf(sections)));
 const marked = (words: readonly string[] | undefined, mark: string): string[] => (words ?? []).filter((word) => word.startsWith(mark)).map((word) => word.slice(1).split("@")[0]!);
