@@ -262,7 +262,7 @@ test("a linked view is left out of the databases: the one the brain names stays,
 
 const refusedBy = (status: number, code: string) => JSON.stringify({ object: "error", status, code, message: "Refused" });
 
-test("only the databases inside the brain's own space are listed, whatever the token can see: what lies outside is neither named nor counted (CC-803)", async (context) => {
+test("a database nobody registered is listed only inside the brain's own space, whatever the token can see; a registered one keeps its line wherever it is (CC-803)", async (context) => {
   const place = (n: number) => `c0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
   const at = (n: number, name: string, parent: object) => ({ object: "data_source", id: sourceOf(place(n)), title: [{ plain_text: name }], parent: { type: "database_id", database_id: place(n) }, database_parent: parent });
   const under = (page_id: string) => ({ type: "page_id", page_id });
@@ -280,15 +280,45 @@ test("only the databases inside the brain's own space are listed, whatever the t
   const done = await untilWhole(fake, await scheduledRun(context), root, SNAPSHOT, NOW);
   assert.equal(done.code, 0, done.stderr + done.stdout);
   const snapshot = await made(root);
-  assert.deepEqual(snapshot.databases.map((entry: any) => entry.title), ["On the top page", "On an Area's page", "Deep in a Project"]);
+  assert.deepEqual(snapshot.databases.map((entry: any) => entry.title), ["On the top page", "On an Area's page", "Deep in a Project", "Registered, and elsewhere"]);
   assert.equal(snapshot.not_read, undefined);
-  const written = JSON.stringify([done.json, snapshot, (await plan(root, snapshot, NOW)).stdout]);
-  for (const { title: [{ plain_text: name }] } of sources.slice(3) as any[]) assert.ok(!written.includes(name), name);
+  const planned = await plan(root, snapshot, NOW);
+  assert.deepEqual(planned.json.data.additions.databases.find((entry: any) => entry.title === "Registered, and elsewhere")?.kind, "outside");
+  const written = JSON.stringify([done.json, snapshot, planned.stdout]);
+  for (const { title: [{ plain_text: name }] } of sources.slice(3, 8) as any[]) assert.ok(!written.includes(name), name);
   assert.equal(new Set(fake.calls.map((call) => JSON.stringify(call))).size, fake.calls.length, "no page is asked about twice");
 
   const silent: Fake = { ...space(5), sources, places, answer: (call) => call.input.page_id === place(51) ? null : undefined };
   const left = await untilWhole(silent, await scheduledRun(context), root, SNAPSHOT, NOW);
   assert.deepEqual([left.json.data.left_out.map((entry: any) => entry.field), (await made(root)).databases], [["databases"], undefined], "a place Notion doesn't answer about is never guessed");
+});
+
+test("a large shared Notion costs 20 places at most: a shared parent is asked for once, and past them the review stops and says so once (CC-803)", async (context) => {
+  const place = (n: number) => `c0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const at = (n: number, parent: string) => ({ object: "data_source", id: sourceOf(place(n)), title: [{ plain_text: `Theirs ${n}` }], parent: { type: "database_id", database_id: place(n) }, database_parent: { type: "page_id", page_id: parent } });
+  const root = await brainWith(context, (config) => { config.databases = [{ name: "elsewhere", title: "Theirs 1", app: "notion", id: place(1), state: "known" }]; });
+  const numbers = (count: number) => Array.from({ length: count }, (_, n) => n + 1);
+  const outside = (parents: number) => Object.fromEntries(numbers(900).map((n) => [place(1000 + n), n <= parents ? { type: "page_id", page_id: place(1300 + n) } : { type: "workspace", workspace: true }]));
+  const read = async (sources: any[], places: object) => {
+    const fake: Fake = { ...space(5), sources, places };
+    const done = await untilWhole(fake, await scheduledRun(context), root, SNAPSHOT, NOW);
+    assert.equal(done.code, 0, done.stderr + done.stdout);
+    const asked = fake.calls.filter((call) => call.tool === "API-retrieve-a-page" && call.input.page_id.startsWith("c0000000")).map((call) => call.input.page_id);
+    return { asked, snapshot: await made(root), left: done.json.data.left_out };
+  };
+  const shared = await read(numbers(300).map((n) => at(n, place(1001 + (n % 3)))), outside(0));
+  assert.equal(shared.asked.length, 3);
+  assert.equal(shared.snapshot.not_read, undefined);
+
+  const many = await read([...numbers(300).map((n) => at(n, place(1000 + n))), at(301, areaPage(1)), at(302, TOP)], outside(300));
+  assert.equal(many.asked.length, 20);
+  assert.equal(new Set(many.asked).size, 20);
+  assert.deepEqual(many.snapshot.databases.map((entry: any) => entry.title), ["Theirs 1", "Theirs 301", "Theirs 302"], "the registered one, and those inside that need no more looking");
+  assert.deepEqual(many.snapshot.not_read, ["some_databases"]);
+  assert.deepEqual(many.left.map((entry: any) => entry.field), ["some_databases"]);
+
+  const deep = await read(numbers(15).map((n) => at(n + 1, place(1000 + n))), outside(15));
+  assert.deepEqual([deep.asked.length, deep.snapshot.not_read], [20, ["some_databases"]], "a level that doesn't fit is cut too");
 });
 
 test("a refused sign-in is a Notion login, asked for once; a rate limit or an error of Notion's is a Notion read, asked for 3 times; only silence is unreachable (CC-726)", async (context) => {

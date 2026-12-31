@@ -86,7 +86,7 @@ Running `set` again **replaces** the token, only once the new one passed: that i
 
 **The value** goes from that process to the command through a pipe, in memory, and from there to Notion's check and the store. It is written to no item before Notion accepted it, so there is no copy being checked; one that a terminal's `set` left behind is deleted once the new token is saved. The value is in no argument, output, error, log or file. What was typed and refused is dropped, and its message never holds it.
 
-**Windows PowerShell is started without `PSModulePath`,** here and for the secure store. An app started from PowerShell 7 hands its own on, and then Windows PowerShell's own commands may not load ([about_PSModulePath](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath)).
+**Windows PowerShell is started without `PSModulePath`,** here, for the secure store and for the scheduled task. An app started from PowerShell 7 hands its own on, and then Windows PowerShell's own commands may not load ([about_PSModulePath](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath)).
 
 **Before it opens,** step 1's checks are made, except the terminal's. It never opens:
 - in a scheduled run: `NOT_IN_A_JOB` (cli.md §4.2), before anything else;

@@ -45,7 +45,7 @@ export interface TaskRow { page_id: string; title: string; status: string | null
 export interface ProjectRow { page_id: string; brain_id: string | null; title: string; status: string | null; archived: boolean; last_edited: string }
 export interface AreaRow { page_id: string; brain_id: string | null; title: string; archived: boolean }
 export interface RepoEntry { name: string; rollup?: { target?: { project?: string; area?: string }; counts?: Record<string, number> }; error?: string }
-export const NOT_READ = ["checks", "meetings", "goals", "databases", "links"] as const;
+export const NOT_READ = ["checks", "meetings", "goals", "databases", "some_databases", "links"] as const;
 export type NotRead = (typeof NOT_READ)[number];
 export interface Snapshot {
   as_of: string;

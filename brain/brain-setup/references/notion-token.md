@@ -106,7 +106,7 @@ Only once they say that they copied it: the window waits a minute and a half, th
 
 | The command answers | Then |
 |---|---|
-| `state` `saved` | log `step=notion-token result=done`, commit, and say "Saved. From now on your brain's own program reads and updates your Notion." |
+| `state` `saved` | log `step=notion-token result=done`, commit, and say "Saved. From now on your brain's own program reads your Notion, updates your pages' properties, and writes new documents and reports. I still write the briefs." |
 | `not-saved`, `reason` `closed` | it is "later" (part 1) |
 | `not-saved`, `reason` `stopped`, or the app cut it | ask once "The app stopped this before I could see it saved. Shall I open the window again?" |
 | `not-saved`, `reason` `no-answer` | ask once "The window closed before you answered, so nothing was saved. Shall I open it again?" On Windows ask first whether a window appeared at all: if not, the line they have is the way |
