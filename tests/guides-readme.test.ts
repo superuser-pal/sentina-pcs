@@ -75,11 +75,11 @@ test("the text to paste is whole, as the install builds it for a released versio
   }
 });
 
-test("a person meets no command before the technical section, but those inside the text to paste", async () => {
+test("a person meets no command before the technical section, but those inside the install's text to paste", async () => {
   for (const { language, path, technical } of READMES) {
     const text = ownWords(await read(path), language);
     const before = text.slice(0, text.indexOf(`\n${technical}\n`));
-    assert.equal((before.match(/^```/gm) ?? []).length, 2, path);
+    assert.equal([...before.matchAll(/^```(.*)$/gm)].map((match) => match[1]).join(), "text,,text,", `${path}: the text for a chat and the text for the install`);
     assert.deepEqual([...before.matchAll(/`([^`\n]+)`/g)].map((match) => match[1]), ["Brain", "%USERPROFILE%"], path);
     assert.doesNotMatch(before, /terminal|PowerShell|npm|Homebrew|winget/i, path);
   }

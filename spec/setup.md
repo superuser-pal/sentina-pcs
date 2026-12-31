@@ -999,3 +999,36 @@ During setup, each thing brought in says where it is. These are the only words f
 - **A need gets the way that is there:** many online meetings (paste what was said or drag in the file, and say "write the minutes"), asking from the phone (§19.7's text for Claude or ChatGPT), or work with the computer off (the brain catches up once it is on).
 - **Asked "should I pay for Notion AI?",** the agent answers in one message: Sentina doesn't use it, so nothing here needs it; if they want it for something else in Notion, the price is on [Notion's page](https://www.notion.com/pricing). No advice to pay or to wait.
 - **Nothing is recorded.**
+
+## 20. Start from a chat, before the install (0.26.0, decision [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §1)
+
+Someone who has installed nothing copies one text from the README, pastes it in an ordinary chat of ChatGPT or Claude, and the app fills their empty Notion with their areas, projects, goals and people. Built by CC-782. What the brain does with it later is §19.3 and [cli/sync-list.md](cli/sync-list.md).
+
+**One copy of the text in each language:** the README's section "Start from a chat, before you install anything" and its Spanish one. No skill and no other page holds it. `tests/start-from-a-chat.test.ts` reads both.
+
+**It isn't the text of §19.7.** That one is for a brain that is installed, goes in the app's instructions and sends the app to a guide in Notion. This one is pasted once and sends the app nowhere: a linked page isn't read word by word, so **every step that can't be missed is in the text itself.** Its one link is the template's, for the user to open.
+
+**What it holds,** in this order, the same for both apps and in both languages:
+1. **Ready:** the template was copied and Notion is connected, with where to connect it in each app, and in Claude that it can be off in one chat. An app that can't reach Notion, or can't add to it, says so before it asks about any work.
+2. **A look that changes nothing:** Brain Data, by both its names, and every database on it.
+3. **Their work:** areas, projects, goals and people. Nothing is made up. A project's area, and a goal's area and reason, are asked for, since the list of [cli/sync-list.md](cli/sync-list.md) would ask for them later. So are two names that look like one thing.
+4. **The list, whole,** with the fields of the first fill in [notion/guide-pages.md](../notion/guide-pages.md) and no other, that the app can't undo it, and the question. The yes is the user's next message, and a list that changed is shown and asked about again.
+5. **The writing:** that list and nothing else, each thing once, areas first and linked, dates without a time, which a project's note can't hold. After a failure, what is there is read before anything is sent again.
+6. **What was read back,** what is missing, and that none of it is in a brain yet.
+
+**It stops, and writes nothing,** in each of these:
+
+| The app finds | It says |
+|---|---|
+| no Brain Data | to check that the copy is in the Notion that was connected |
+| more than one | where each is and whether it is empty. Only an empty one is ever offered for deletion, by the user, and it goes to Notion's Trash. When all have something in them, nothing is deleted: one may be the space of a brain. The app never picks |
+| anything in any database of Brain Data | that nothing was added; to go back to the earlier chat if it comes from there; otherwise to leave it and install |
+| a database it can't see inside | nothing is taken for empty: the user opens it and says |
+
+Skills and Spaces have rows in every copy of the template. They aren't on Brain Data, so they don't count.
+
+**How it is written:** plain words, no command, no word of the brain's program, and short enough to be read before it is pasted: under 600 words in each language. Names of the app's and Notion's buttons are the ones their own pages use.
+
+**What the README says beside it:** that it is an instruction and not a lock, that nobody has tried it in the apps until the people's trials have (CC-763, CC-794), and what to do when an app can't. Installing comes later, uses the same copy of the template, and takes in what is there after one list and one yes. That needs the Notion token (§17), so the README names the key.
+
+**Each version has its own template link** (0197 §5): the text's is the one of [notion/TEMPLATE.md](../notion/TEMPLATE.md) in that language, and changes with it. The test compares them.

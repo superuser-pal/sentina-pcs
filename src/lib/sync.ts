@@ -702,9 +702,11 @@ function sortPlan(plan: SyncPlan): void {
 
 function notionFields(database: string, p: Record<string, unknown>, asOf: string): Record<string, unknown> {
   const fields: Record<string, unknown> = { as_of: asOf };
-  for (const [name, key] of keptProperties(database)) if (Object.hasOwn(p, name) && p[name] !== null) fields[key] = p[name];
+  for (const [name, key] of keptProperties(database)) if (Object.hasOwn(p, name) && p[name] !== null) fields[key] = withoutEmptyParts(p[name]);
   return fields;
 }
+
+const withoutEmptyParts = (value: unknown): unknown => isRecord(value) ? Object.fromEntries(Object.entries(value).filter(([, part]) => part !== null)) : value;
 
 const TASK_ROLES = ["title", "document_asked", "project", "area", "status", "factory"];
 
