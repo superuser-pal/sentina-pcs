@@ -102,6 +102,8 @@ export function inPageOrder(target: readonly Line[], blocks: readonly Block[], o
       if (child.type === "toggle") return block.children.some((each) => each.type === "toggle" && !yours(each)) ? [child] : [];
       return [note !== undefined && isNote(child.key) ? there(note, child) : child];
     });
+    const toggle = block.children.findIndex((child) => child.type === "toggle" && !yours(child));
+    if (note !== undefined && block.children.indexOf(note) < toggle) children.sort((a, b) => Number(b.yours === "there") - Number(a.yours === "there"));
     return insideOf(block, yours(block) ? { ...there(block, entry), children } : { ...entry, children });
   };
   const insideOf = (block: Block, line: Line): Line[] => {
