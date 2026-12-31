@@ -1,13 +1,13 @@
 import type { CommandResult } from "../lib/command.ts";
 import type { Brain } from "../lib/brain.ts";
-import { knownFrom, nothingHanded, planSection, type Block } from "../lib/brief-lines.ts";
+import { flatLines, knownFrom, nothingHanded, onceSays, planSection, type Block } from "../lib/brief-lines.ts";
 import { blocksOnRecord, bodiesInGit, readWhole, saveText, type Children, type PageRead, type ToRead } from "../lib/brief-page.ts";
 import { BrainError } from "../lib/errors.ts";
 import { isRecord } from "../lib/input.ts";
 import type { Note } from "../lib/notes.ts";
 import { rowsFirst, rowTexts, rowToWrite, type MovedItem, type RowToWrite } from "../lib/sync.ts";
 import { formatTimestamp } from "../lib/time.ts";
-import { asItStands, FORM_PRINTS, inPageOrder, ROW, typedOn, weekLines, withEarlier, wordsOf, type FromEarlier, type Layout } from "../lib/week-lines.ts";
+import { asItStands, FORM_PRINTS, inPageOrder, ROW, typedOn, weekLines, withEarlier, type FromEarlier, type Layout } from "../lib/week-lines.ts";
 import { writtenIn } from "../lib/weekly-record.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { inLanguage } from "../text/language.ts";
@@ -41,7 +41,7 @@ function toWriteByLine(workspace: Workspace, note: Note): RowToWrite {
 
 async function whoseLines(brain: Brain, workspace: Workspace, note: Note, lines: string | undefined): Promise<{ known: ReturnType<typeof knownFrom>; record: Run["record"] }> {
   const record = await recordNow(brain, { page: String(note.attributes.notion) }, linesBySection(publishedOf(note)[LINES]));
-  const once = lines !== undefined ? [] : rowTexts(workspace, note, [note.body, ...await bodiesInGit(brain.root, note)]).flatMap((text) => wordsOf(weekLines(text)).split(" "));
+  const once = lines !== undefined ? [] : rowTexts(workspace, note, [note.body, ...await bodiesInGit(brain.root, note)]).flatMap((text) => flatLines(weekLines(text)).flatMap(onceSays));
   return { record, known: knownFrom(lines ?? "", { record: record.sections[ROW] ?? null, names: record.names, turn: record.turn, once: new Set(once), asks: false, form: FORM_PRINTS }) };
 }
 

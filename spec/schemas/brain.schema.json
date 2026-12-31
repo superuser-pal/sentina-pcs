@@ -395,6 +395,13 @@
             "propertyNames": { "enum": ["title", "status", "due", "project", "area", "owner", "tag"] },
             "required": ["title"]
           },
+          "fields": {
+            "description": "A Notion database read when asked: the fields it may read besides the mapped ones, each named in the yes (0163 §12; spec/capture-and-review.md §14.11). Only in state reference, and none named twice: lint's (database-registry).",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": { "$ref": "#/$defs/notionRole" }
+          },
           "never": { "type": "array", "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
           "check": { "$ref": "#/$defs/tagCheck" }
         },

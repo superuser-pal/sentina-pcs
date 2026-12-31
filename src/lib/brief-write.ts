@@ -1,6 +1,6 @@
 import type { CommandResult } from "./command.ts";
-import { blockOf, printOf, type Edit } from "./brief-lines.ts";
-import { childrenByToken, compact, type Children, type Raw } from "./brief-page.ts";
+import { blockOf, saysOf, type Edit } from "./brief-lines.ts";
+import { childrenByToken, compact, type Children, type Raw, type Unsure } from "./brief-page.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { ok, statusOf, type Reader } from "./notion-read.ts";
@@ -9,10 +9,11 @@ import { spaceTexts } from "../text/space.ts";
 
 export type StoppedBecause = "NO_ANSWER" | "RECENT" | "BUSY" | "CHANGING" | "REFUSED";
 interface Refused { status: number; code: string | null }
-interface Made { made: number; ended: "all" | "changed" | "busy" | Refused | { unsure: Edit } }
+interface Made { made: number; ended: "all" | "changed" | "waited" | "busy" | Refused | { unsure: Edit } }
 
 const ROUNDS = 20;
 const TORN_READS = 5;
+const CHECKS = 5;
 const changedWhileRead = (): BrainError => new BrainError("NOTION_READ_INCOMPLETE", spaceTexts().brief_moving, { changed: true });
 const movedWhileRead = (error: unknown): boolean => error instanceof BrainError && error.code === "NOTION_READ_INCOMPLETE" && isRecord(error.details) && (error.details.changed === true || error.details.status === 400 || error.details.status === 404);
 
@@ -79,11 +80,22 @@ async function stillAsRead(reader: Reader, page: AsRead, edit: Edit): Promise<bo
   const block = edit.do === "append" ? edit.after : edit.block;
   if (block === null) return true;
   const was = page.blocks.get(block);
+  if (was === undefined || (edit.do === "delete" && !await insideAsRead(page, childrenByToken(reader), block, was))) return false;
   const answer = await reader.request("GET", `/blocks/${block}`);
-  if (was === undefined || !ok(answer)) return false;
+  if (!ok(answer)) return false;
   const now = answer.body as Raw;
   if (edit.do === "append") return now.in_trash !== true && parentOf(now) === parentOf(was);
-  return wordsAndForm(now) === wordsAndForm(was) && (edit.do === "update" || await insideAsRead(page, childrenByToken(reader), block, now));
+  return wordsAndForm(now) === wordsAndForm(was);
+}
+
+async function checkedWithNoWait(reader: Reader, page: AsRead, edit: Edit): Promise<"same" | "changed" | "busy"> {
+  for (let checks = 0; checks < CHECKS; checks++) {
+    const { retries } = reader;
+    const same = await stillAsRead(reader, page, edit).catch((error: unknown) => { if (movedWhileRead(error)) return false; throw error; });
+    if (!same) return "changed";
+    if (reader.retries === retries) return "same";
+  }
+  return "busy";
 }
 
 async function insideAsRead(page: AsRead, read: Children, block: string, now: Raw): Promise<boolean> {
@@ -105,16 +117,18 @@ function callOf(edit: Edit): { path: string; body: Raw } {
 
 function linesMade(edit: Edit, body: unknown): Array<[string, string]> {
   if (edit.do !== "append" || !isRecord(body) || !Array.isArray(body.results)) return [];
-  const made = body.results.filter(isRecord).slice(0, edit.children.length).map((raw): [string, string] => [String(raw.id), printOf(blockOf(raw, []).key)]);
-  return made.length === edit.children.length && made.every(([, print], at) => print === printOf(blockOf(edit.children[at] as Raw, []).key)) ? made : [];
+  const made = body.results.filter(isRecord).slice(0, edit.children.length).map((raw): [string, string] => [String(raw.id), saysOf(blockOf(raw, []))]);
+  return made.length === edit.children.length && made.every(([, print], at) => print === saysOf(blockOf(edit.children[at] as Raw, []))) ? made : [];
 }
 
 async function makeEdits(reader: Reader, edits: readonly Edit[], page: AsRead, noteMade: (edit: Edit, made: Array<[string, string]>) => Promise<void>): Promise<Made> {
   let made = 0;
   for (const edit of edits) {
-    if (!await stillAsRead(reader, page, edit).catch((error: unknown) => { if (movedWhileRead(error)) return false; throw error; })) return { made, ended: "changed" };
+    const checked = await checkedWithNoWait(reader, page, edit);
+    if (checked !== "same") return { made, ended: checked };
     const { path, body } = callOf(edit);
-    const answer = await reader.write("PATCH", path, body);
+    const answer = await reader.writeOrWait("PATCH", path, body);
+    if (answer === "waited") return { made, ended: "waited" };
     if (answer === null || answer.status >= 500 || answer.status === 409) return { made, ended: { unsure: edit } };
     if (answer.status === 429) return { made, ended: "busy" };
     if (answer.status < 200 || answer.status >= 300) return { made, ended: { status: answer.status, code: isRecord(answer.body) && typeof answer.body.code === "string" ? answer.body.code : null } };
@@ -125,10 +139,20 @@ async function makeEdits(reader: Reader, edits: readonly Edit[], page: AsRead, n
   return { made, ended: "all" };
 }
 
+function unsureOf(edit: Edit, page: AsRead): Unsure {
+  const lines = edit.do === "append" ? edit.children.map((raw) => blockOf(raw as Raw, [])).filter(({ key }) => key !== "").map(saysOf) : [];
+  return { block: edit.block, lines, there: [...page.blocks.keys()] };
+}
+
+function arrived({ lines, there }: Unsure, page: AsRead): boolean {
+  const before = new Set(there);
+  return [...page.blocks].some(([id, raw]) => !before.has(id) && lines.includes(saysOf(blockOf(raw, []))));
+}
+
 export interface WriteSteps {
   plan: (children: Children) => Promise<CommandResult>;
-  unsure: (page: string) => Promise<string | null>;
-  noteUnsure: (page: string, block: string) => Promise<void>;
+  unsure: (page: string) => Promise<Unsure | null>;
+  noteUnsure: (page: string, unsure: Unsure) => Promise<void>;
   noteMade: (page: string, edit: Edit, made: Array<[string, string]>) => Promise<void>;
   refused: (code: string | null) => Promise<CommandResult | null>;
   stopped: (result: CommandResult, reason: StoppedBecause, code: string | null) => CommandResult;
@@ -142,7 +166,7 @@ export async function writeByProgram(reader: Reader, { plan, unsure, noteUnsure,
   let torn = 0;
   const elsewhere = new Set<string>();
   const said = (result: CommandResult): CommandResult => ({ ...result, data: { ...(result.data as Raw), made, ...(made === 0 || saved === null ? {} : { saved }) } });
-  for (let round = 1; ; round++) {
+  for (let round = 1; ;) {
     const page = pageAsRead(reader, elsewhere);
     const result = await plan(page.children).catch((error: unknown) => { if (!movedWhileRead(error)) throw error; if (++torn < TORN_READS) return null; throw changedWhileRead(); });
     if (result === null) continue;
@@ -156,13 +180,14 @@ export async function writeByProgram(reader: Reader, { plan, unsure, noteUnsure,
     const giveUp = async (code: string | null): Promise<CommandResult> => { const failed = await refused(code); return failed === null ? stop("REFUSED", code) : said(failed); };
     if (same === last) return giveUp(null);
     const maybeSent = await unsure(data.page_id);
-    if (edits.some((edit) => edit.do === "append" && edit.block === maybeSent)) return stop("RECENT");
+    if (maybeSent !== null && !arrived(maybeSent, page) && edits.some((edit) => edit.do === "append" && edit.block === maybeSent.block)) return stop("RECENT");
     if (round > ROUNDS) return stop("CHANGING");
     const done = await makeEdits(reader, edits, page, (edit, lines) => noteMade(data.page_id, edit, lines));
     made += done.made;
+    if (done.ended !== "waited") round += 1;
     last = done.ended === "all" ? same : "";
     if (done.ended === "busy") return stop("BUSY");
-    if (typeof done.ended === "object" && "unsure" in done.ended) { await noteUnsure(data.page_id, done.ended.unsure.block); return stop("NO_ANSWER"); }
+    if (typeof done.ended === "object" && "unsure" in done.ended) { await noteUnsure(data.page_id, unsureOf(done.ended.unsure, page)); return stop("NO_ANSWER"); }
     if (typeof done.ended === "object") {
       if (done.ended.status === 401 || done.ended.status === 403) return stop("REFUSED", done.ended.code);
       if (refusedBefore && done.made === 0) return giveUp(done.ended.code);

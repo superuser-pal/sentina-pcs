@@ -1,17 +1,22 @@
 import { isDeepStrictEqual } from "node:util";
 
-import type { Brain } from "../lib/brain.ts";
+import { openBrain, type Brain } from "../lib/brain.ts";
 import type { Command, CommandContext, CommandResult } from "../lib/command.ts";
-import { DATABASE_NAME, databaseRead, databasesOf, orderedDatabase, orderedRoles, repeatedProperties, ROLES, samePlace, type DatabaseApp, type DatabaseEntry, type MappedProperty, type RoleMap } from "../lib/databases.ts";
+import { DATABASE_NAME, databaseRead, databasesOf, MOST_FIELDS, orderedDatabase, orderedRoles, readProperties, repeatedFields, repeatedProperties, ROLES, samePlace, type DatabaseApp, type DatabaseEntry, type MappedProperty, type RoleMap } from "../lib/databases.ts";
 import { BrainError } from "../lib/errors.ts";
 import { atomicWriteFile } from "../lib/fs-safe.ts";
 import { assertNoProblems, escapePointer, isRecord, readJsonInput, unknownKeys, type InputProblem } from "../lib/input.ts";
 import { scanNotes, type Note } from "../lib/notes.ts";
+import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
+import { databaseIds, notionAccess, notionCall } from "../lib/notion-token.ts";
+import { idIn } from "../lib/space-read.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
-import { withoutSwitch } from "../lib/switches.ts";
-import { formatDate } from "../lib/time.ts";
+import { requireSwitch, withoutSwitch } from "../lib/switches.ts";
+import { brainsOwn, entryToRead, fieldsNamed, inSavedCopy, readTable } from "../lib/table-read.ts";
+import { formatDate, formatTimestamp } from "../lib/time.ts";
 import { databaseTexts } from "../text/access.ts";
 import { staysEnglish } from "../text/language.ts";
+import { tableTexts } from "../text/table.ts";
 
 type Action = "added" | "id-recorded" | "connected" | "known" | "ignored" | "changed";
 type Options = Record<string, string | boolean | undefined>;
@@ -45,9 +50,10 @@ function registered(databases: readonly DatabaseEntry[], name: string): Database
 async function save(brain: Brain, databases: readonly DatabaseEntry[], entry: DatabaseEntry, action: Action, parent?: Record<string, unknown>): Promise<CommandResult> {
   const next = orderedDatabase(entry);
   const before = databases.find((candidate) => candidate.name === entry.name);
-  if (before !== undefined && isDeepStrictEqual(before, next)) return result(entry, "unchanged");
+  const settings = action === "known" || action === "ignored" ? withoutSwitch(brain.config, `database:${entry.name}`) : brain.config;
+  if (before !== undefined && isDeepStrictEqual(before, next) && settings === brain.config) return result(entry, "unchanged");
   const list = before === undefined ? [...databases, next] : databases.map((candidate) => (candidate === before ? next : candidate));
-  const config = { ...brain.config, databases: list };
+  const config = { ...settings, databases: list };
   assertConfig(config, staysEnglish("brain.json would be invalid"));
   await atomicWriteFile(brain.root, "brain.json", `${JSON.stringify(config, null, 2)}\n`);
   return result(entry, action, parent);
@@ -55,7 +61,7 @@ async function save(brain: Brain, databases: readonly DatabaseEntry[], entry: Da
 
 function result(entry: DatabaseEntry, action: Action | "unchanged", parent?: Record<string, unknown>): CommandResult {
   return {
-    data: { name: entry.name, action, state: entry.state, ...(parent === undefined ? {} : { parent }) },
+    data: { name: entry.name, action, state: entry.state, ...(parent === undefined ? {} : { parent }), ...(entry.fields === undefined ? {} : { fields: readProperties(entry).map(({ name }) => name) }) },
     human: databaseTexts().done(entry.title, entry.name, databaseTexts().actions[action], parent === undefined ? undefined : String(parent.notion)),
   };
 }
@@ -224,9 +230,22 @@ const databaseRemoveCommand: Command = {
   },
 };
 
-function checkedMap(entry: DatabaseEntry, mode: string, input: unknown): { map: RoleMap; never: string[] | undefined } {
+type Mapping = Pick<DatabaseEntry, "never" | "fields"> & { map: RoleMap };
+
+function checkedFields(entry: DatabaseEntry, mode: string, fields: unknown): InputProblem[] {
+  if (fields === undefined) return [];
+  if (mode !== "reference" || entry.app !== "notion") return [{ pointer: "/fields", message: "goes only with --mode reference and a Notion database" }];
+  if (!Array.isArray(fields) || fields.length === 0 || fields.length > MOST_FIELDS) return [{ pointer: "/fields", message: `must be a list of 1 to ${MOST_FIELDS} properties` }];
+  return fields.flatMap((field: unknown, at) => {
+    const pointer = `/fields/${at}`;
+    if (!isRecord(field)) return [{ pointer, message: "must be an object with name and id" }];
+    return [...unknownKeys(field, ["name", "id"], pointer), ...["name", "id"].filter((key) => typeof field[key] !== "string" || field[key] === "").map((key) => ({ pointer: `${pointer}/${key}`, message: "must be a non-empty string" }))];
+  });
+}
+
+function checkedMap(entry: DatabaseEntry, mode: string, input: unknown): Mapping {
   if (!isRecord(input)) throw new BrainError("INPUT_INVALID", "the mapping must be an object", [{ pointer: "", message: "must be an object" }]);
-  const problems: InputProblem[] = unknownKeys(input, ["map", "never"], "");
+  const problems: InputProblem[] = unknownKeys(input, ["map", "never", "fields"], "");
   const properties = entry.app === "notion" ? ["name", "id"] : ["name"];
   const map: RoleMap = {};
   if (!isRecord(input.map)) problems.push({ pointer: "/map", message: "must map roles to properties" });
@@ -249,9 +268,11 @@ function checkedMap(entry: DatabaseEntry, mode: string, input: unknown): { map: 
   else if (Array.isArray(never)) {
     never.forEach((line, index) => { if (typeof line !== "string" || line === "" || [...line].length > 200) problems.push({ pointer: `/never/${index}`, message: "must be 1 to 200 characters" }); });
   }
-  if (problems.length === 0) problems.push(...repeatedProperties(entry.app, map));
+  problems.push(...checkedFields(entry, mode, input.fields));
+  const fields = input.fields as MappedProperty[] | undefined;
+  if (problems.length === 0) problems.push(...repeatedProperties(entry.app, map), ...repeatedFields(map, fields ?? []));
   assertNoProblems(problems);
-  return { map: Object.fromEntries(orderedRoles(map)) as RoleMap, never: never as string[] | undefined };
+  return { map: Object.fromEntries(orderedRoles(map)) as RoleMap, never: never as string[] | undefined, fields };
 }
 
 function sameTag(entry: DatabaseEntry, map: RoleMap): boolean {
@@ -259,37 +280,73 @@ function sameTag(entry: DatabaseEntry, map: RoleMap): boolean {
   return entry.map?.tag !== undefined && entry.map.tag[key] === map.tag?.[key];
 }
 
+function openAgain({ brain, environment }: CommandContext): Promise<Brain> {
+  return openBrain({ brainFlag: brain!.root, env: environment.env, homeDirectory: environment.homeDirectory });
+}
+
+async function readerOf({ brain, environment }: CommandContext, before: () => Promise<void> = async () => {}): Promise<Reader> {
+  const access = await notionAccess(brain!.root, brain!.config, environment.secureStore, environment.env ?? process.env);
+  if (access.path !== "program") throw new BrainError("NOTION_TOKEN_NOT_IN_USE", access.reason === "not-set" ? tableTexts().no_token : tableTexts().token_not_used(access.says), { reason: access.reason });
+  return new Reader(async (method, path, body) => {
+    await before();
+    return notionCall(brain!.root, access, method, path, body);
+  }, environment.notionPace ?? NOTION_PACE);
+}
+
+function assertNames({ brain }: CommandContext, entry: DatabaseEntry, names: readonly string[]): void {
+  if (names.length === 0 || names.length > MOST_FIELDS + 1 || names.some((name) => name.trim() === "")) throw new BrainError("USAGE", `--field names one field each time, 1 to ${MOST_FIELDS + 1}`);
+  if (brainsOwn(brain!.config, entry)) throw new BrainError("USAGE", tableTexts().brains_own(entry.title));
+}
+
+function assertNoJob({ environment }: CommandContext, command: string): void {
+  const job = (environment.env ?? process.env).UB_RUN_JOB ?? "";
+  if (job !== "") throw new BrainError("NOT_IN_A_JOB", tableTexts().in_a_job(job), { command, job });
+}
+
+async function mappingNamed(context: CommandContext, entry: DatabaseEntry, mode: string, names: readonly string[]): Promise<Mapping> {
+  if (mode !== "reference" || entry.app !== "notion") throw new BrainError("USAGE", "--field goes only with --mode reference and a Notion database");
+  if (context.args.options.input !== undefined) throw new BrainError("USAGE", "give --field or --input, not both");
+  assertNames(context, entry, names);
+  const { title, fields } = await fieldsNamed(await readerOf(context), entry, names);
+  return { map: { title }, never: undefined, fields: fields.length === 0 ? undefined : fields };
+}
+
 const databaseConnectCommand: Command = {
   name: "database connect",
-  usage: "brain database connect <name> --mode source|reference --input <file|-> [--json]",
-  summary: "Map a registered database onto the roles the brain knows, and set whether its marked rows come in or it is read when asked.",
-  options: { mode: "string", input: "string" },
+  usage: "brain database connect <name> --mode source|reference --input <file|-> [--json] | brain database connect <name> --mode reference --field \"<name>\" [--field \"<name>\" …] [--json]",
+  summary: "Map a registered database onto the roles the brain knows, and set whether its marked rows come in or it is read when asked. With --field, name the fields of a Notion table that may be read when asked: it looks them up with the brain's token and reads no row.",
+  options: { mode: "string", input: "string", field: "list" },
   maxPositionals: 1,
   needsBrain: true,
   async run(context) {
     const name = nameOf(context, "connect");
     const brain = context.brain!;
     const { mode, input } = context.args.options;
+    const names = context.args.options.field as string[] | undefined;
     if (mode !== "source" && mode !== "reference") throw new BrainError("USAGE", "--mode is source or reference");
     const databases = registry(brain);
     const entry = registered(databases, name);
-    const given = await readJsonInput(input as string | undefined, "database connect");
+    const given = names === undefined ? await readJsonInput(input as string | undefined, "database connect") : undefined;
     if (entry.id === undefined) throw new BrainError("INPUT_INVALID", `${name} has no id yet: record it with brain database add ${name} --id <id>`);
-    const { map, never } = checkedMap(entry, mode, given);
-    const { never: _never, check, ...rest } = entry;
+    const { map, never, fields } = names === undefined ? checkedMap(entry, mode, given) : await mappingNamed(context, entry, mode, names);
+    const today = names === undefined ? brain : await openAgain(context);
+    const kept = registry(today);
+    if (!isDeepStrictEqual(kept.find((candidate) => candidate.name === name), entry)) throw new BrainError("DATABASE_NOT_FOUND", tableTexts().changed_before(entry.title), { name, state: kept.find((candidate) => candidate.name === name)?.state ?? null });
+    if (fields !== undefined && brainsOwn(brain.config, entry)) throw new BrainError("USAGE", tableTexts().brains_own(entry.title));
+    const { check, ...rest } = unconnected(entry, true);
     const source = mode !== "source" ? {} : { never, check: check !== undefined && sameTag(entry, map) ? check : { state: "new" as const } };
-    return save(brain, databases, { ...rest, state: mode, offered: entry.offered ?? formatDate(context.now), map, ...source }, "connected");
+    return save(today, kept, { ...rest, state: mode, offered: entry.offered ?? formatDate(context.now), map, fields, ...source }, "connected");
   },
 };
 
-function unconnected({ map: _map, never: _never, check: _check, ...rest }: DatabaseEntry): DatabaseEntry {
-  return rest;
+function unconnected({ map: _map, fields: _fields, never: _never, check, ...rest }: DatabaseEntry, keepCheck = false): DatabaseEntry {
+  return keepCheck ? { ...rest, check } : rest;
 }
 
 const databaseKnownCommand: Command = {
   name: "database known",
   usage: "brain database known <name> [--json]",
-  summary: "Keep a registered database listed and never read.",
+  summary: "Keep a registered database listed and never read: what stops the reading of a table, at once. Its fields and its switch go.",
   options: {},
   maxPositionals: 1,
   needsBrain: true,
@@ -358,4 +415,62 @@ const databaseShowCommand: Command = {
   },
 };
 
-export const DATABASE_COMMANDS: readonly Command[] = [databaseAddCommand, databaseConnectCommand, databaseKnownCommand, databaseIgnoreCommand, databaseChangeCommand, databaseRemoveCommand, databaseListCommand, databaseShowCommand];
+const databaseLookCommand: Command = {
+  name: "database look",
+  usage: "brain database look <link or id> --field \"<name>\" [--field \"<name>\" …] [--json]",
+  summary: "Before the yes: check with the brain's token that a Notion table has the fields named, and of which type. Reads no row, writes nothing, and never runs in a scheduled job.",
+  options: { field: "list" },
+  maxPositionals: 1,
+  needsBrain: true,
+  async run(context) {
+    assertNoJob(context, "database look");
+    const [link] = context.args.positionals;
+    const id = idIn((link ?? "").split("?")[0]!);
+    if (id === null) throw new BrainError("USAGE", "brain database look needs the table's Notion link or id");
+    const say = tableTexts();
+    const entry: DatabaseEntry = { name: id, title: say.the_table, app: "notion", id, state: "known" };
+    const names = (context.args.options.field ?? []) as string[];
+    assertNames(context, entry, names);
+    const reader = await readerOf(context);
+    const { types, table } = await fieldsNamed(reader, entry, names);
+    const data = { id, title: table, fields: types, in_saved_copy: await inSavedCopy(reader, entry, databaseIds(context.brain!.config).map((database) => database.id)) };
+    return { data, human: `${say.looked(table || say.the_table, types.map(({ name, type }) => `${name} (${type})`).join(", "), data.in_saved_copy)}\n` };
+  },
+};
+
+const databaseReadCommand: Command = {
+  name: "database read",
+  usage: "brain database read <name> [--contains \"<words>\"] [--json]",
+  summary: "Read a Notion table of yours live, only the fields you said yes to, with the brain's token. Keeps nothing of it, and never runs in a scheduled job.",
+  options: { contains: "string" },
+  maxPositionals: 1,
+  needsBrain: true,
+  async run(context) {
+    const name = nameOf(context, "read");
+    const { brain, now } = context;
+    assertNoJob(context, "database read");
+    const contains = context.args.options.contains as string | undefined;
+    if (contains !== undefined && contains.trim() === "") throw new BrainError("USAGE", "--contains needs at least one word");
+    registry(brain!);
+    const allowed = (config: Record<string, unknown>): DatabaseEntry => {
+      const entry = entryToRead(config, name);
+      requireSwitch(config, `database:${name}`);
+      return entry;
+    };
+    const entry = allowed(brain!.config);
+    if (entry.app !== "notion") throw new BrainError("USAGE", tableTexts().sheet(entry.title));
+    const stillAllowed = async (): Promise<void> => {
+      const { config } = await openAgain(context);
+      const then = allowed(config);
+      if (!isDeepStrictEqual([then.id, then.map, then.fields], [entry.id, entry.map, entry.fields])) throw new BrainError("DATABASE_NOT_FOUND", tableTexts().changed(entry.title), { name, state: then.state });
+    };
+    const read = await readTable(await readerOf(context, stillAllowed), entry, contains);
+    await stillAllowed();
+    const say = tableTexts();
+    const data = { name, title: entry.title, read_at: formatTimestamp(now), says: say.says(entry.title), fields: readProperties(entry).map((field) => field.name), ...read };
+    const human = [data.says, ...read.rows.map((row) => say.row(row)), say.counted(String(read.rows.length), String(read.matching), String(read.total)), ...(read.not_whole.length === 0 ? [] : [say.not_whole(read.not_whole.join(", "))]), ...(read.up_to_25.length === 0 ? [] : [say.up_to_25(read.up_to_25.join(", "))])];
+    return { data, human: `${human.join("\n")}\n` };
+  },
+};
+
+export const DATABASE_COMMANDS: readonly Command[] = [databaseAddCommand, databaseConnectCommand, databaseKnownCommand, databaseIgnoreCommand, databaseChangeCommand, databaseRemoveCommand, databaseListCommand, databaseShowCommand, databaseLookCommand, databaseReadCommand];

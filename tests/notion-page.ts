@@ -245,8 +245,21 @@ export class Person {
   #pick<T>(list: readonly T[]): T { return list[this.#random(list.length)]!; }
 }
 
-export interface Asking { method: string; block: string; edit: Edit | null }
-export type Fault = "busy" | "arrives, unanswered" | "never arrives" | { status: number; code: string } | undefined;
+export interface Asking { method: string; block: string; edit: Edit | null; children: boolean }
+
+export class CheckedLine {
+  #read = new Set<string>();
+  #line: string | null = null;
+  asked({ block, edit, children }: Asking, page: boolean): string | null {
+    const before = this.#line;
+    if (edit !== null || page) { this.#line = null; this.#read = page && children ? new Set() : this.#read; return before; }
+    if (this.#line === null && (!children || this.#read.has(block))) this.#line = block;
+    if (children) this.#read.add(block);
+    return before;
+  }
+}
+
+export type Fault = "busy" | "asks to wait" | "arrives, unanswered" | "never arrives" | { status: number; code: string } | undefined;
 
 export class NotionOnTheWeb {
   readonly notion: Notion;
@@ -283,8 +296,9 @@ export class NotionOnTheWeb {
     if (block === undefined) return error(400, "invalid_request_url");
     const edit = method === "PATCH" ? this.#editOf(block, inside !== undefined, body!) : null;
     if (this.writesLeft === 0 && (edit !== null || !this.readsAfterACut)) return error(429, "rate_limited", { "retry-after": "3600" });
-    const fault = this.before({ method, block, edit });
+    const fault = this.before({ method, block, edit, children: inside !== undefined });
     if (fault === "busy") return error(429, "rate_limited", { "retry-after": "3600" });
+    if (fault === "asks to wait") return error(429, "rate_limited", { "retry-after": "1" });
     if (fault === "never arrives") return null;
     if (typeof fault === "object") return error(fault.status, fault.code);
     const trashed = this.notion.trash.get(block);
