@@ -377,7 +377,7 @@ export async function publishItems(send: NotionSend, request: PublishRequest, re
         const added = (Array.isArray(property.value) ? property.value : []).map(String).filter((id) => !have.some((page) => compact(page) === compact(id)));
         return { value: [...have, ...added], before: now };
       }
-      if (property.expect !== undefined) return [property.expect, property.value].some((held) => sameField(item.database, name, now, held, true)) ? { value: property.value, before: now } : "CHANGED_IN_NOTION";
+      if (property.expect !== undefined) return [property.expect, property.value].some((held) => sameField(item.database, name, now, held)) ? { value: property.value, before: now } : "CHANGED_IN_NOTION";
       if (Object.hasOwn(baseline, name)) return sameField(item.database, name, now, baseline[name]) ? { value: property.value, before: now } : "CHANGED_IN_NOTION";
       return editedBefore(page, request.readFrom) ? { value: property.value, before: now } : "NO_BASELINE";
     });
