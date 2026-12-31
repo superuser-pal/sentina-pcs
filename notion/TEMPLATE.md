@@ -54,7 +54,7 @@ A duplicate can't carry these. Setup does both, in its step 3 (spec/setup.md §1
 1. **Connect your agent to Notion** (the Notion MCP).
 2. **Connect the brain to Notion** (brain-connect-notion): the modules, the database ids, the Tasks database and this template version; then setup searches for Example rows, finds none in a duplicate of this template, and goes on (spec/setup.md §6.5).
 
-A Custom Agent is not part of a duplicate: each user creates their own (decision 0103 §1). What else survives duplication (whether a button's Send message to keeps any agent, relations, the Home buttons, and whether the First things first link in Start here opens the duplicate's own page) is checked on a fresh duplicate (0078 §5, CC-193; U-37 for 0.16.1), which records the result here. A button never needs to keep the template's agent: First things first has you select your own.
+A Notion agent is not part of a duplicate (decision 0103 §1), and none is part of Sentina PCS since 0.26.0 ([0194](../decisions/0194-what-leaves-in-0-26-0.md) §1). What survives duplication (relations, the Home buttons, and whether the First things first link in Start here opens the duplicate's own page) is checked on a fresh duplicate (0078 §5, CC-193; U-37 for 0.16.1), which records the result here.
 
 ## What was checked (0.20.0, CC-443, 2026-12-07)
 
@@ -109,11 +109,11 @@ The copy is the template only: never use it as your own brain's space, and never
 
 **The skill pages, all of them:** after a release with a migration, or one that changes [brain-assistant.md](brain-assistant.md) or [minutes-format.md](minutes-format.md), compare every page of the template's Skills database with brain-assistant.md's "Skills", not only the pages the migration names, in the layout of step 4 above (the text in Description), and move a page whose skill brain-assistant.md no longer has to the trash. [docs/releasing.md](../docs/releasing.md) step 6 has the command and the offline check.
 
-**In your own space**, your agent makes the same comparison from the installed package, with no copy of this repository: with your yes, it reads every page of your Skills database into a JSON file outside your brain, then runs `node "<product.path>/scripts/skills-pages-check.mjs" <pages.json>`, where `<product.path>` is `data.product.path` of `brain status --json` (run without a file, the script prints the file's form). It compares with the installed version's texts, offline. A skill you wrote yourself is listed as `extra`, and stays.
+**In your own space**, your agent makes the same comparison from the installed package, with no copy of this repository: with your yes, it reads every page of your Skills database into a JSON file outside your brain, then runs `node "<product.path>/scripts/skills-pages-check.mjs" <pages.json>`, where `<product.path>` is `data.product.path` of `brain status --json` (run without a file, the script prints the file's form). It compares with the installed version's texts, offline. A page you changed or wrote yourself is listed as `yours`, and stays.
 
 ### What 0.26.0 changes in both templates
 
-The version in the table above is the design's. The published templates get [migration 0036](migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) when 0.26.0 is published (CC-792), the English one first. Part D there goes by the templates' own view names, and no tab of theirs is yours to ask about. **The page Sort goes to the trash in each template,** with the author's yes, after D8: nobody links to a template's page, and a new duplicate needs none. Spaces then holds eight rows. **Until its Tasks table is migrated, a new duplicate has Agent with Brain and no To review:** connecting it maps the names it has, and it works.
+The version in the table above is the design's. The published templates get [migration 0036](migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) when 0.26.0 is published (CC-792), the English one first. Part D there goes by the templates' own view names, and no tab of theirs is yours to ask about. **The page Sort goes to the trash in each template,** with the author's yes, after D8: nobody links to a template's page, and a new duplicate needs none. Spaces then holds eight rows. **Part E there goes further than in your space,** with the author's yes: a template has no brain, so F1 is skipped; the eight skill pages with no skill any more go to the trash, and so do the buttons Tidy, Write, Update and Accept, by hand. Accepted and Accepted at stay, hidden. Skills then holds three pages. **Until its Tasks table is migrated, a new duplicate has Agent with Brain and no To review:** connecting it maps the names it has, and it works.
 
 ### What 0.25.0 changes in both templates
 
@@ -129,14 +129,13 @@ Both published templates still have the menu of links, the earlier name and vers
    - In the menu's view, settings → **Layout** → **Card preview**: none, if Notion offers it. It is set page by page, so do it on Home first and tell the agent whether it's worth the other eight places (the seven Spaces and the template).
    - If you want the button in new pages too: in the template New Space, put a **Home** button in place of the link.
    - Look at Home, two Spaces and one page made with **+ New page**. Then delete that page.
-4. **The menu of before, when you say the new one is right:** part C's C6, by the agent. Then the last step, `Template version: 0035`.
-5. **The agent** reads the template again:
+3. **The menu of before, when you say the new one is right:** part C's C6, by the agent. Then the last step, `Template version: 0035`.
+4. **The agent** reads the template again:
    - seven rows in Spaces, no page of yours, no synced block but Quick access's, the default template set;
    - every page of Skills compared, 3 same ([docs/releasing.md](../docs/releasing.md), step 6), and both guide pages by their headings;
    - the old name and, in the Spanish one, «habilidad», nowhere in any page's text.
-6. **A fresh duplicate in another workspace** (the live-only line of CC-732): its top page is called Sentina PCS, each card opens the duplicate's own page, Home stays in it, and **+ New page** gives a page with the menu. Then the duplicate goes to the trash.
-7. **The read-only scan** of step 10 above, and the version of the Spanish template in the table at the top. The English one's is there already, and is true once its step 4 is done.
-
+5. **A fresh duplicate in another workspace** (the live-only line of CC-732): its top page is called Sentina PCS, each card opens the duplicate's own page, Home stays in it, and **+ New page** gives a page with the menu. Then the duplicate goes to the trash.
+6. **The read-only scan** of step 10 above, and the version of the Spanish template in the table at the top. The English one's is there already, and is true once its step 3 is done.
 
 If Notion refuses to move the view into the box in a template, that template keeps its menu of links, and this file says so: the rest of 0035 doesn't depend on it.
 

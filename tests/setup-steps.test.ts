@@ -293,16 +293,16 @@ test("a thing brought in says whether the private copy has it, and never that it
   assert.deepEqual(await brought(), [], "outside setup nothing is listed");
 });
 
-test("no line of brain status gives missing credits as the reason, in either language (CC-612)", async (context) => {
+test("no line of brain status speaks of credits, the minutes prompt or a paid Notion plan, whatever an earlier setup recorded, in either language (CC-612, CC-776)", async (context) => {
   const world = await newBrain(context);
   await logged(world.target, [["2027-01-10", "prerequisites", V17], ["2027-01-10", "settings", "result=done"]]);
-  for (const [language, plan] of [["en", /needs Notion's Business or Enterprise plan/], ["es", /necesita el plan Business o Enterprise de Notion/]] as const) {
+  for (const language of ["en", "es"]) {
     await editConfig(world.target, (config) => { config.settings = { ...config.settings, language }; });
     const { data } = await said(world);
-    assert.match(data.attention.off_by_choice.find(({ key }: any) => key === "notion-credits").message, plan);
+    assert.deepEqual(data.attention.off_by_choice.filter(({ key }: any) => ["notion-credits", "minutes-prompt"].includes(key)), []);
     const messages = JSON.stringify(data, (key, value) => key === "key" || key === "recorded" ? undefined : value);
     const human = (await brain(["status", "--brain", world.target], world.home)).stdout;
-    for (const text of [messages, human]) assert.doesNotMatch(text, /credits|créditos/i, language);
+    for (const text of [messages, human]) assert.doesNotMatch(text, /credits|créditos|Notion Brain Assistant|Notion AI|Enterprise/i, language);
   }
 });
 

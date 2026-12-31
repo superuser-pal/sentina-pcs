@@ -336,7 +336,7 @@ Tu agente nunca ve tu contraseña. Solo mira tu inicio de sesión en github.com.
 
 ### Un reporte antiguo de la configuración nombra un paso que ya no existe (`notion-ai-missing`, `shape-wrong`, `assistant-reads-outside`, `assistant-missing`, `mentions-outside`, `button-unbound`, `samples-left`)
 
-Son del prompt de las notas, de Notion Brain Assistant y de sus botones, que dejaron Sentina PCS en la 0.26.0. No hay nada que arreglar. Actualiza ([Actualizar más adelante](#actualizar-más-adelante)) y di otra vez «configura mi cerebro»: la configuración sigue con lo que falta. Si en tu Notion queda una página con el título `Setup check: … (delete me)`, bórrala: nada de lo que hay en tu cerebro sale de ella.
+Son del prompt de las notas, de Notion Brain Assistant y de sus botones, que ya no son parte de Sentina PCS. No hay nada que arreglar. Actualiza ([Actualizar más adelante](#actualizar-más-adelante)) y di otra vez «configura mi cerebro»: la configuración sigue con lo que falta. Si en tu Notion queda una página con el título `Setup check: … (delete me)`, bórrala: nada de lo que hay en tu cerebro sale de ella.
 
 ### No se pudo hacer la copia privada (`remote-failed`)
 
@@ -553,7 +553,7 @@ Cuando traes un documento que no escribiste tú, tu agente te enseña lo que tom
 
 ### Reportes que se desactualizan y reportes sobre una persona
 
-Un reporte recuerda lo que decían las notas que cita cuando se escribió. Cuando una de ellas cambia sus datos o su cronología, o se reemplaza una decisión que cita, el reporte lo dice al principio, en Notion y cuando tu agente lo abre: «Desactualizado: la decisión dec-7k2m9q4x ya tiene reemplazo. Actualiza este reporte.» Una errata corregida en una nota no cuenta. El reporte sigue ahí para leerlo; haz clic en **Actualizar reporte** o marca **Actualización pedida** para que se escriba otra vez. Un reporte escrito antes de que existiera esta comprobación dice «No se sabe si está al día; actualiza el reporte para saberlo.» hasta su primera actualización.
+Un reporte recuerda lo que decían las notas que cita cuando se escribió. Cuando una de ellas cambia sus datos o su cronología, o se reemplaza una decisión que cita, el reporte lo dice al principio, en Notion y cuando tu agente lo abre: «Desactualizado: la decisión dec-7k2m9q4x ya tiene reemplazo. Actualiza este reporte.» Una errata corregida en una nota no cuenta. El reporte sigue ahí para leerlo; di «actualiza este reporte» o marca **Actualización pedida** para que se escriba otra vez. Un reporte escrito antes de que existiera esta comprobación dice «No se sabe si está al día; actualiza el reporte para saberlo.» hasta su primera actualización.
 
 Pide a tu agente «haz un reporte sobre María López» o «todo sobre Acme» para tener un reporte sobre una persona o una organización: quién es, qué acordaron, qué está abierto, qué dijo y cuándo, su último contacto contigo y qué no sabe el cerebro. Se hace en la sesión, solo con tus notas, y va a Documentos como cualquier reporte.
 

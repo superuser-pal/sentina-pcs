@@ -336,7 +336,7 @@ Your agent never sees your password. It looks only at your sign-in to github.com
 
 ### An older setup report names a step that is gone (`notion-ai-missing`, `shape-wrong`, `assistant-reads-outside`, `assistant-missing`, `mentions-outside`, `button-unbound`, `samples-left`)
 
-These belong to the minutes prompt, the Notion Brain Assistant and its buttons, which left Sentina PCS in 0.26.0. There is nothing to repair. Update ([Updating later](#updating-later)) and say "set up my brain" again: setup goes on with what is left. If a page titled `Setup check: … (delete me)` is still in your Notion, delete it: nothing in your brain is made from it.
+These belong to the minutes prompt, the Notion Brain Assistant and its buttons, which are no longer part of Sentina PCS. There is nothing to repair. Update ([Updating later](#updating-later)) and say "set up my brain" again: setup goes on with what is left. If a page titled `Setup check: … (delete me)` is still in your Notion, delete it: nothing in your brain is made from it.
 
 ### The private copy couldn't be made (`remote-failed`)
 
@@ -553,7 +553,7 @@ When you bring in a document you didn't write, your agent shows what it takes fr
 
 ### Reports that go out of date, and reports about a person
 
-A report remembers what the notes it cites said when it was written. When one of them changes its facts or its timeline, or a decision it cites is replaced, the report says so at the top, in Notion and when your agent opens it: "Stale: decision dec-7k2m9q4x was superseded. Refresh this report." A typo fixed in a note doesn't count. The report is still there to read; click **Refresh report** or tick **Refresh asked** to have it rewritten. A report written before this check existed says "Can't tell; refresh to track." until its first refresh.
+A report remembers what the notes it cites said when it was written. When one of them changes its facts or its timeline, or a decision it cites is replaced, the report says so at the top, in Notion and when your agent opens it: "Stale: decision dec-7k2m9q4x was superseded. Refresh this report." A typo fixed in a note doesn't count. The report is still there to read; say "refresh this report" or tick **Refresh asked** to have it rewritten. A report written before this check existed says "Can't tell; refresh to track." until its first refresh.
 
 Ask your agent "report on Maria López" or "everything about Acme" for a report about a person or an organisation: who they are, what you agreed, what is open, what they said and when, your last contact, and what the brain doesn't know. It is made in the session, from your notes only, and goes to Documents like any report.
 

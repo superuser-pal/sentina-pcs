@@ -3,7 +3,7 @@
 Everything the Spanish template says that [the manifest](../manifest.json) doesn't hold, in Spanish, with who changes it (decision [0181](../../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §3). It is written for template `0036`. The steps around it (the copy, the scan, publishing) are in [TEMPLATE.md](../TEMPLATE.md), "The Spanish template".
 
 - **[Part A](#part-a--what-the-agent-writes):** the agent writes it, in this order, and reads each step back.
-- **[Part B](#part-b--what-you-do-in-notion):** you do it in Notion: the 35 options are renamed in place, then 24 small changes in nine places by hand. Nobody has timed it.
+- **[Part B](#part-b--what-you-do-in-notion):** you do it in Notion: the 35 options are renamed in place, then 27 small changes in nine places by hand. Nobody has timed it.
 - **[Part C](#part-c--after-your-part-the-agent-checks):** the agent repairs the filters that kept an old option name, and checks both parts.
 - **[Part D](#part-d--not-in-the-template):** texts no template holds, so nobody changes them there.
 - **[Not known yet](#not-known-yet):** what the first translation, on 2026-12-27, didn't settle.
@@ -263,7 +263,7 @@ Every description starts with its owner: `Dueño: tú`, `Dueño: cerebro`, `Due�
 | Dueño: cerebro. En un Documento guardado desde una tarea: esa tarea. Solo la escribe el cerebro. | **Documentos:** Tarea |
 | Dueño: Notion. Sale del Dominio del Área; tú nunca lo editas. | **Objetivos:** Dominio · **Proyectos:** Dominio · **Documentos:** Dominio · **Bandeja de entrada:** Dominio · **Tareas:** Dominio · **Reuniones:** Dominio · **Fábricas:** Dominio |
 | Dueño: sistema. No lo edites. | **Dominios:** ID del cerebro, Última sincronización · **Áreas:** ID del cerebro, Última sincronización · **Objetivos:** ID del cerebro, Última sincronización · **Proyectos:** ID del cerebro, Última sincronización, Última edición · **Personas:** ID del cerebro, Última sincronización · **Organizaciones:** ID del cerebro, Última sincronización · **Documentos:** ID del cerebro, Última sincronización, Fecha de creación, Última edición · **Bandeja de entrada:** ID del cerebro, Última sincronización, Fecha de creación · **Tareas:** ID del cerebro, Última edición · **Reuniones:** Procesado el, ID del cerebro · **Fábricas:** ID del cerebro, Última sincronización |
-| Ya no se usa: es del paso Aceptar, que dejó de existir en la 0.26.0. | **Documentos:** Aceptado, Aceptado el |
+| Dueño: tú. Ya no se usa desde la 0.26.0: el cerebro solo lo vacía. | **Documentos:** Aceptado, Aceptado el |
 | Dueño: tú. El cerebro lo cambia solo cuando conectas un trabajo con Notion, o terminas esa conexión, después de tu sí. | **Áreas:** Flujo de trabajo, Tipo de trabajo, Nivel de registro, Qué registrar · **Proyectos:** Flujo de trabajo, Tipo de trabajo, Nivel de registro, Qué registrar · **Fábricas:** Flujo de trabajo |
 | Dueño: cerebro. Lo que cambies aquí no se lee: para cambiarlo, cambia el enlace de la carpeta en una sesión allí. | **Áreas:** Fábricas · **Proyectos:** Fábricas · **Fábricas:** Nombre, Área, Proyectos |
 | Dueño: cerebro. Cuándo se escribió por última vez la Vista general de la página. | **Fábricas:** Fecha de la vista general |
@@ -431,13 +431,13 @@ The opening paragraph and the three to-dos of [docs/notion-space-design.md](../.
 
 > Haz esto una vez, en orden. «Tu página principal» es la página en la que está esta («Sentina PCS», si no le cambiaste el nombre).
 >
-> - [ ] **Configura tu cerebro.** Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro» para conectarlo y llenarlo. ¿Aún no tienes la carpeta? Instala primero Sentina PCS: la guía de instalación muestra todos los pasos.
+> - [ ] **Configura tu cerebro.** Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro» para conectarlo y llenarlo. ¿Aún no tienes la carpeta? Instala antes Sentina PCS: la guía de instalación muestra todos los pasos.
 > - [ ] **Di «Hoy».** En la misma sesión, di «Hoy»: te muestra lo que te espera y no cambia nada. «Prepara mi reunión» y «escribe las notas» funcionan igual.
 > - [ ] **Usa también la aplicación de Claude o de ChatGPT, si quieres.** Conéctala a tu Notion y di: «Hoy: sigue la página Hoy de Skills, en mi Notion». Una aplicación conectada tiene todos tus permisos en Notion.
 
 **Link:** item 1, la guía de instalación → `docs/es/setup.md` in the product repository on GitHub, the setup page in Spanish.
 
-**Read back:** one paragraph and eight to-dos, in this order, unticked, with their bold words, and the three links.
+**Read back:** one paragraph and three to-dos, in this order, unticked, with their bold words, and the three links.
 
 ### A13 · The menu
 

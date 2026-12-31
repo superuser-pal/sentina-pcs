@@ -350,23 +350,9 @@ test("an accepted refreshed report is imported exactly and keeps its six section
   assert.deepEqual(broken.accepted_wording, []);
 });
 
-async function refreshReportStep(): Promise<string> {
-  const assistant = await readFile(join(import.meta.dirname, "..", "notion/brain-assistant.md"), "utf8");
-  const skill = assistant.slice(assistant.indexOf("\n### Refresh report\n"));
-  const step = /^3\. .+$/m.exec(skill.slice(0, skill.indexOf("\n```\n")))?.[0];
-  assert.ok(step, "the Refresh report prompt has its step 3");
-  return step;
-}
-
-function refreshAsAsked(step: string, openReport: string): string {
-  const listed = /H2 headings, in this order: ([^.]+)\./.exec(step)?.[1]?.split(", ");
-  if (listed === undefined) assert.match(step, /under the H2 headings this report already has/, "the prompt lists its headings or keeps the open report's");
-  const headings = listed ?? sectionHeadings(openReport);
-  const start = /[Ss]tart the (?:"([^"]+)" text|text under the first heading) with "(As of )<today's date>([^"]*)"/.exec(step);
-  assert.ok(start, "the prompt says where the date goes");
-  const dated = start[1] ?? headings[0];
-  assert.ok(headings.includes(dated!), `the report has the dated section ${dated}`);
-  return headings.map((heading) => `## ${heading}\n\n${heading === dated ? `${start[2]}2026-12-10${start[3]}\n\n` : ""}- None\n`).join("\n");
+function refreshedToday(openReport: string): string {
+  const [dated, ...others] = sectionHeadings(openReport);
+  return [`## ${dated}\n\nAs of 2026-12-10. Based on Notion.\n\n- None\n`, ...others.map((heading) => `## ${heading}\n\n- None\n`)].join("\n");
 }
 
 const REPORT_KINDS: Array<{ kind: string; subject?: string; sections: readonly string[] }> = [
@@ -375,12 +361,12 @@ const REPORT_KINDS: Array<{ kind: string; subject?: string; sections: readonly s
   { kind: "an organisation's", subject: "org-6d1f9z3k", sections: ORG_REPORT_SECTIONS },
 ];
 
-for (const { kind, subject, sections } of REPORT_KINDS) test(`${kind} report refreshed as the Refresh report prompt says is accepted and imported`, async (context) => {
+for (const { kind, subject, sections } of REPORT_KINDS) test(`${kind} report refreshed in Notion under its own headings, with a date, is accepted and imported`, async (context) => {
   const dir = await fixtureCopy(context);
   const page = "5c4d3e2f-1a0b-4c9d-8e7f-6a5b4c3d2e1f";
   const body = sections.map((section) => `## ${section}\n\n- None\n`).join("\n");
   const report = await publishedReport(dir, { body, ...(subject === undefined ? {} : { subject }) });
-  const refreshed = refreshAsAsked(await refreshReportStep(), await bodyOf(dir, report.path));
+  const refreshed = refreshedToday(await bodyOf(dir, report.path));
   const planned = await plan(dir, [reportRow(page, wording({ body_markdown: refreshed }), { "Brain ID": report.id })]);
   assert.deepEqual(planned.wording_waiting, []);
   assert.equal(planned.accepted_wording.length, 1);
@@ -415,14 +401,6 @@ for (const { kind, subject, sections } of REPORT_KINDS) test(`${kind} report wri
     const stored = await run(dir, ["report", "new"], { title: "Mixed", question: "Mixed?", body: mixed, ...(subject === undefined ? {} : { subject }) });
     assert.equal(stored.json.error.code, "INPUT_INVALID");
     assert.ok(stored.json.error.details[0].message.includes((to === "es" ? spanish : sections).join(", ")), "the refusal names the headings to write");
-  }
-});
-
-test("the Refresh report prompt names a section only some reports have under a condition", async () => {
-  const everywhere = REPORT_SECTIONS.filter((section) => REPORT_KINDS.every(({ sections }) => sections.includes(section)));
-  const some = [...new Set(REPORT_KINDS.flatMap(({ sections }) => sections))].filter((section) => !everywhere.includes(section) && section.length > 5);
-  for (const sentence of (await refreshReportStep()).split(/(?<=\.) /)) {
-    for (const section of some) if (sentence.includes(section)) assert.match(sentence, /^If the report has /, sentence);
   }
 });
 
