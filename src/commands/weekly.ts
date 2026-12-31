@@ -52,6 +52,7 @@ import { readForTheBrain } from "../lib/answers.ts";
 import type { ReadNote } from "../lib/query.ts";
 import { evidenceProblems, handOver, type HandedOver } from "../lib/weekly-evidence.ts";
 import { language, staysEnglish } from "../text/language.ts";
+import { withoutExcluded } from "../lib/sync.ts";
 import { weeklyTexts } from "../text/weekly.ts";
 import { readSnapshot } from "./assistant.ts";
 import { repoRollup } from "./repo.ts";
@@ -323,7 +324,7 @@ export const weeklyRecordCommand: Command = {
     let path: string;
     if (existing !== undefined) {
       const document = workspace.edit(existing);
-      Object.assign(document.attributes, fields, writtenIn(existing.body) === language() ? {} : { title: weeklyTitle(monday) }, { window: { from: (document.attributes.window as { from: string } | undefined)?.from ?? plan.window.from, to: plan.window.to }, updated: date });
+      Object.assign(document.attributes, fields, withoutExcluded(existing, workspace), writtenIn(existing.body) === language() ? {} : { title: weeklyTitle(monday) }, { window: { from: (document.attributes.window as { from: string } | undefined)?.from ?? plan.window.from, to: plan.window.to }, updated: date });
       document.body = `\n${rendered.body}`;
       workspace.save(existing.path, document);
       id = existing.id;

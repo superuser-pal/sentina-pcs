@@ -36,6 +36,7 @@ import { areaReadPath, readMarkdown } from "./area-read.ts";
 import { FROM_THE_BRAIN_MARKER } from "./from-the-brain.ts";
 import { planTaskDocument, type TaskDocumentRequest } from "./task-documents.ts";
 import { byPage, newTaskArea, planTaskArea, type PlannedCreate, type TaskArea, type TaskAreaUnset } from "./task-areas.ts";
+import { ROW, weekLines, wordsOf } from "./week-lines.ts";
 import { ACTION_LINE, changeText, CLEAN_UP_HEADING, notionNames, notionValueWords, writtenIn } from "./weekly-record.ts";
 import { readState, type ExpectationSlot, type RowSlot } from "./weekly-state.ts";
 import { localNotes, namingLocal, restsOnLocal, type LocalNotes } from "./reach.ts";
@@ -799,7 +800,7 @@ function withPageRead(merged: Record<string, unknown>, incoming: Record<string, 
   return { ...rest, [PAGE_READ]: normalizeTimestamp(read)! };
 }
 
-export interface RenderItem { template?: { type: "default" }; id: string; type: string; database: string; database_id: string; page_id: string | null; action: "create" | "update" | "trash"; properties: Record<string, unknown>; body: string | null; opening?: OpeningChange; sections: Record<string, string> | null; pending_relations: Array<Record<string, unknown>>; published: Record<string, unknown> }
+export interface RenderItem { template?: { type: "default" }; id: string; type: string; database: string; database_id: string; page_id: string | null; action: "create" | "update" | "trash"; properties: Record<string, unknown>; body: string | null; by_line?: true; sections: Record<string, string> | null; pending_relations: Array<Record<string, unknown>>; published: Record<string, unknown> }
 export interface OpeningChange { old: string; new: string }
 
 const REVIEWED_PAGE_TYPES = new Set(["concept", "reference"]);
@@ -891,12 +892,14 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     const content = renderedContent(form, shared); if (content.hash !== undefined) rendered["@content"] = content.hash;
     if (note.type === "reference" && BODY_YOURS.has(String(note.attributes.origin)) && !isCreate) { content.body = null; delete rendered["@content"]; if (Object.hasOwn(published, "@content")) rendered["@content"] = published["@content"]; content.hash = undefined; }
     if (ids === undefined && content.sections !== null && sectionsHeld(published, content.hash)) { content.sections = null; content.hash = undefined; delete rendered["@content"]; }
-    const ticksRead = isWeekly(note) && typeof note.attributes.notion === "string" && rowStates?.has(note.attributes.notion) === true;
     const row = isWeekly(note) ? rowText(form, shared) : null;
-    const sameReport = ticksRead && row !== null && row.text !== null && (Object.hasOwn(published, ROW_TEXT) ? [row.text, row.before].includes(String(published[ROW_TEXT])) : content.before === published["@content"]);
-    const opening = sameReport && published[ROW_TEXT] !== row!.text ? row!.opening : null;
-    if (sameReport) { content.body = null; if (opening === null && Object.hasOwn(published, "@content")) { content.hash = String(published["@content"]); rendered["@content"] = content.hash; } }
-    if (!isCreate && !ticksRead && content.before !== undefined && content.hash !== published["@content"] && content.before === published["@content"]) { content.body = null; content.hash = content.before; rendered["@content"] = content.before; }
+    const byLine = row !== null && !isCreate && !writtenWhole(row, published);
+    const due = byLine && (!sameRow(row, content, published) || openingDue(row, published) !== null || movedHere(note, shared).length > 0);
+    if (byLine) {
+      content.body = null; content.hash = undefined; delete rendered["@content"];
+      if (!due) rendered[ROW_TEXT] = row.text;
+    }
+    if (!isCreate && row === null && content.before !== undefined && content.hash !== published["@content"] && content.before === published["@content"]) { content.body = null; content.hash = content.before; rendered["@content"] = content.before; }
     const contentChanged = content.hash !== undefined && !isDeepStrictEqual(content.hash, published["@content"]);
     const noticeOnly = publishState(shared).withheld.has(note.id);
     if ((note.type === "reference" && note.attributes.origin === "promoted" && isCreate) || ((isReport(note) || isKeyContextPage(note) || (note.type === "reference" && note.attributes.origin === "workflow")) && (isCreate || contentChanged || rewrite !== undefined) && (!noticeOnly || isKeyContextPage(note)))) rendered["@git_body"] = textHash(gitBodyOf(note));
@@ -919,13 +922,16 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
       if (!isCreate && state === undefined) { skipped.push({ id: note.id, reason: "ROW_STATE_REQUIRED", ...(publishState(workspace).withoutProse.has(note.id) ? { withheld: true as const } : {}) }); continue; }
       content.body = weeklyMarkdown(form, workspace, state);
     }
-    if (row !== null && (content.body !== null || sameReport) && (row.text !== null || Object.hasOwn(published, ROW_TEXT))) rendered[ROW_TEXT] = row.text;
-    if (!isCreate && Object.keys(properties).length === 0 && !contentChanged && !reportDue && !rewritten) {
+    if (row !== null && content.body !== null) {
+      if (row.text !== null || Object.hasOwn(published, ROW_TEXT)) rendered[ROW_TEXT] = row.text;
+      rendered[ROW_LINES] = { [ROW]: wordsOf(weekLines(weeklyMarkdown(form, workspace))) };
+    }
+    if (!isCreate && !due && Object.keys(properties).length === 0 && !contentChanged && !reportDue && !rewritten) {
       if (pending.length > 0) waiting.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? null, action: "update", properties: {}, body: null, sections: null, pending_relations: pending, published: rendered });
       continue;
     }
     if (!isCreate && note.type !== "meeting") properties["Last Synced"] = { type: "date", value: { start: formatTimestamp(now), end: null } };
-    items.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? null, action: isCreate ? "create" : "update", ...(isCreate && note.type === "project" ? { template: { type: "default" as const } } : {}), properties, body: content.body, ...(opening === null ? {} : { opening }), sections: content.sections, pending_relations: pending, published: rendered });
+    items.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? null, action: isCreate ? "create" : "update", ...(isCreate && note.type === "project" ? { template: { type: "default" as const } } : {}), properties, body: content.body, ...(due ? { by_line: true as const } : {}), sections: content.sections, pending_relations: pending, published: rendered });
   }
   const creates = new Set(items.filter((item) => item.action === "create").map((item) => item.id));
   const page = items.findIndex((item) => { const note = workspace.get(item.id); return note !== undefined && isKeyContextPage(note) && namesAny(note, creates); });
@@ -1317,6 +1323,74 @@ function openingChange(note: Note, workspace: Workspace): OpeningChange | null {
   const at = Math.max(...[action.row("", label!, "\0", "\0").split("\0")[0]!, action.answer("", label!)].map((ways) => line.lastIndexOf(ways)));
   return at < 0 ? null : { old: line.slice(at), new: action[ending]("") };
 }
+
+const EXCLUDED = "excluded";
+const ROW_LINES = "@lines";
+const CARRIED = "@carried";
+type RowText = ReturnType<typeof rowText>;
+const publishedOf = (note: Note): Record<string, unknown> => isRecord(note.attributes.notion_published) ? note.attributes.notion_published : {};
+const writtenWhole = (row: RowText, published: Record<string, unknown>): boolean => row.text === null || published[ROW_TEXT] === EXCLUDED;
+const sameRow = (row: RowText, content: Rendered, published: Record<string, unknown>): boolean => Object.hasOwn(published, ROW_TEXT) ? [row.text, row.before].includes(String(published[ROW_TEXT])) : content.before === published["@content"];
+const openingDue = (row: RowText, published: Record<string, unknown>): OpeningChange | null => published[ROW_TEXT] === row.text ? null : row.opening;
+
+export function withoutExcluded(note: Note, workspace: Workspace): Record<string, unknown> {
+  const { workspace: shared } = outbound(workspace);
+  if (typeof note.attributes.notion !== "string" || weeklyHistory(note) || !writtenWhole(rowText(publishable(shared, note), shared), publishedOf(note))) return {};
+  return { notion_published: { ...publishedOf(note), [ROW_TEXT]: EXCLUDED } };
+}
+
+export interface MovedItem { proposal: string; label: string; from: { report: string; page: string; label: string; name: string } }
+
+function movedHere(note: Note, workspace: Workspace): MovedItem[] {
+  const published = publishedOf(note);
+  const row = weeklyRow(note, workspace);
+  if (row === null || (typeof note.attributes.notion === "string" && !Object.hasOwn(published, ROW_LINES))) return [];
+  const done = new Set(String(published[CARRIED] ?? "").split(" "));
+  const earlier = Object.entries(readState(workspace.root)?.weeks ?? {}).filter(([week]) => week < row.week).sort(([a], [b]) => (a < b ? 1 : -1));
+  return Object.entries(row.slots).filter(([label, slot]) => !label.startsWith("U") && !done.has(slot.proposal)).flatMap(([label, { proposal }]) => {
+    for (const [, entry] of earlier) {
+      const was = Object.entries(entry.row ?? {}).find(([own, slot]) => !own.startsWith("U") && slot.proposal === proposal)?.[0];
+      const report = was === undefined ? undefined : workspace.get(entry.report);
+      if (was === undefined || report === undefined || typeof report.attributes.notion !== "string" || weeklyHistory(report)) continue;
+      return writtenWhole(rowText(publishable(workspace, report), workspace), publishedOf(report)) ? [] : [{ proposal, label, from: { report: report.id, page: report.attributes.notion, label: was, name: weeklyRowName(report) } }];
+    }
+    return [];
+  });
+}
+
+export interface RowToWrite { page: string; body: string; hash: string; text: string; same: boolean; opening: OpeningChange | null; moved: MovedItem[]; carried: string }
+
+export function rowToWrite(workspace: Workspace, note: Note): RowToWrite | "none" | "whole" {
+  const { workspace: shared, local, resting } = outbound(workspace);
+  const page = note.attributes.notion;
+  if (!isWeekly(note) || typeof page !== "string" || weeklyHistory(note) || local.has(note.id) || resting.has(note.id)) return "none";
+  const form = publishable(shared, note);
+  const row = rowText(form, shared);
+  const published = publishedOf(note);
+  if (writtenWhole(row, published)) return "whole";
+  const content = renderedContent(form, shared);
+  const same = sameRow(row, content, published);
+  const moved = movedHere(note, shared);
+  const carried = [...new Set([...String(published[CARRIED] ?? "").split(" ").filter(Boolean), ...moved.map(({ proposal }) => proposal)])].join(" ");
+  return { page, body: weeklyMarkdown(form, workspace), hash: content.hash!, text: row.text!, same, opening: same ? openingDue(row, published) : null, moved, carried };
+}
+
+export function rowsFirst(workspace: Workspace, note: Note): Note[] {
+  const { workspace: shared } = outbound(workspace);
+  const weeks = Object.entries(readState(workspace.root)?.weeks ?? {}).sort(([a], [b]) => (a < b ? -1 : 1));
+  const own = String(note.attributes.week);
+  return weeks.flatMap(([week, { report }], at) => {
+    const other = shared.get(report);
+    if (other === undefined || other.id === note.id || !isWeekly(other)) return [];
+    const moved = movedHere(other, shared);
+    if (moved.length === 0 || !(week < own || moved.some(({ from }) => from.report === note.id))) return [];
+    const has = typeof other.attributes.notion === "string";
+    if (!has && at < weeks.length - 1) return [];
+    return has && typeof rowToWrite(workspace, other) === "string" ? [] : [other];
+  });
+}
+
+export const rowTexts = (workspace: Workspace, note: Note, bodies: readonly string[]): string[] => bodies.flatMap((body) => [false, true].map((settles) => weeklyMarkdown({ ...note, body }, workspace, undefined, settles)));
 
 function rowText(note: Note, workspace: Workspace): { text: string | null; before: string; opening: OpeningChange | null } {
   const proposals = [...weeklyLinks(note.body, workspace).map(({ id }) => id), ...Object.values(weeklyRow(note, workspace)?.slots ?? {}).map(({ proposal }) => proposal)];

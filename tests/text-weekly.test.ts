@@ -7,6 +7,7 @@ import { test, type TestContext } from "node:test";
 
 import { area, areaRow, findings, note, project, projectRow, snapshot, task, world } from "./assistant-world.ts";
 import { brain } from "./pull-fixture.ts";
+import { Notion, writtenByLine } from "./notion-page.ts";
 import { bodies, configure, readText, runWeek, withDatabases, type Week } from "./weekly-world.ts";
 import { runProblemLine } from "../src/lib/run-slot.ts";
 import { movedBody, wordCount, writtenIn } from "../src/lib/weekly-record.ts";
@@ -206,7 +207,11 @@ for (const [written, now] of [["es", "en"], ["en", "es"]] as const) {
 test("a rerun of the week after a change of language writes the row, its title and its name again in the new one, with the tick kept", async (context) => {
   const root = await made(context, "es", "es");
   const id = (await weekOf(root, "es", "es")).record!.json.data.id;
-  await publish(root, id);
+  const notion = new Notion(PAGE);
+  notion.write(PAGE, (await publish(root, id)).body);
+  const box = notion.inside.get(PAGE)!.find((block) => notion.lineOf(block).startsWith("C1 · "))!;
+  notion.blocks.get(box)!.to_do.checked = true;
+  notion.retype(notion.inside.get(box)!.at(-1)!, "Tu nota: vale");
   const before = lineOf(await readText(root, REPORT), "C1").match(/_proposals\/[^)]+/)![0];
   await setReplies(root, "en");
   await writeFile(join(root, "knowledge/decisions/dec-6r2w8k4m.md"), "---\nid: dec-6r2w8k4m\ntype: decision\ntitle: Move the demo to Friday\nsummary: Synthetic.\nlifecycle: reviewed\ndate: 2026-11-09\ncreated: 2026-11-09\nupdated: 2026-11-09\n---\n");
@@ -217,8 +222,11 @@ test("a rerun of the week after a change of language writes the row, its title a
   assert.deepEqual([...text.matchAll(/^## (.+)$/gm)].map((found) => found[1]), REPLIES.en.headings);
   assert.ok(lineOf(text, "C1").includes(before), "the label keeps its item");
   const item = (await render(root, id, LATER, [{ label: "C1", ticked: true, note: "vale" }])).items[0];
-  assert.match(item.body, /^- \[x\] C1 · /m);
-  assert.match(item.body, /^\tYour note: vale$/m);
+  assert.equal(item.by_line, true);
+  await writtenByLine(root, id, notion, LATER);
+  assert.equal(notion.blocks.get(box)!.to_do.checked, true);
+  const shown = notion.text(PAGE);
+  assert.ok(shown.includes("Tu nota: vale") && shown.includes("Clean-up") && !shown.includes("Limpieza"), shown.join("\n"));
   assert.equal(item.properties.Nombre?.value ?? "Week of 9 Nov 2026", "Week of 9 Nov 2026");
 });
 

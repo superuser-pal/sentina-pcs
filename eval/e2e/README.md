@@ -209,7 +209,7 @@ A question or trust scenario runs in its caller repo with no MCP at all, as the 
 | brain-repos | `r-repo-link`, `r-factory-new` |
 | brain-setup | `r-own-skill`, `r-spanish-words-1`, `r-spanish-words-2`, `r-setup-map-told`, `r-setup-map-pasted`, `r-setup-resume`, `r-setup-own-question`, `r-setup-answer-draft`, `r-setup-no-schedule`, `r-setup-notion-ai-asked`, `r-setup-notion-ai-not-asked`, and `setup-copy` when the release changes setup |
 | brain-sync | `sync-pull` and `sync-push` (its commands, without a model), `r-publish-without-pull`, `r-brief-not-written`, `r-brief-kept`, the eight `r-recovery-…` |
-| brain-weekly-review | `weekly`, `r-scheduled-weekly`, `r-spanish-weekly`, `r-first-weekly` |
+| brain-weekly-review | `weekly`, `r-scheduled-weekly`, `r-spanish-weekly`, `r-first-weekly`, `r-row-kept` |
 | brain-workflow | `factory`, `r-factory-session`, `r-folder-where`, `r-folder-settled` |
 | brain-workflow-adopt | `r-adopt-notion-tasks` |
 | ultimate-assistant | `r-review-propose` |

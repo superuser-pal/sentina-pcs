@@ -74,7 +74,7 @@ export function pagesShowing(workspace: Workspace, id: string, now: Date): Shows
   const archivedPages = new Set(waiting.skipped.filter((entry) => entry.reason === "NO_DATABASE").map((entry) => entry.id));
   const unsure = new Set([
     ...[...waiting.skipped, ...waiting.errors, ...waiting.warnings].map((entry) => String(entry.id)),
-    ...waiting.items.filter((item) => { const text = textOf(item); return Object.keys(text.properties).length > 0 || text.content !== null || item.opening !== undefined; }).map((item) => item.id),
+    ...waiting.items.filter((item) => { const text = textOf(item); return Object.keys(text.properties).length > 0 || text.content !== null || item.by_line === true; }).map((item) => item.id),
   ]);
   const pageOf = (note: Note): string | null => {
     if (archivedPages.has(note.id) || note.type === "proposal") return null;
