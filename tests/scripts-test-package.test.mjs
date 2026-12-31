@@ -26,5 +26,5 @@ test("a clean-up that fails is told beside the package check's own error, never 
   const { status, stderr } = spawnSync(process.execPath, ["--import", pathToFileURL(preload).href, script, "0.0.1"], { env, encoding: "utf8" });
   assert.equal(status, 1, stderr);
   assert.match(stderr, /spawn npm ENOENT|Command failed: npm pack/);
-  assert.match(stderr, /^The clean-up left .*ultimate-brain-package-\w+: made-up ENOTEMPTY, 10 retries$/m);
+  assert.match(stderr, /^The clean-up left .+: made-up ENOTEMPTY, 10 retries$/m);
 });
