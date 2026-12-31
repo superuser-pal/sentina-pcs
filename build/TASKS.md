@@ -936,7 +936,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] With the token, a weekly review run in a session puts its new row in Notion whole, and the agent types none of it. A lost answer or a second publish makes no second row, and a row with part of its text isn't recorded as published.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-808 · Nothing you typed in Notion is overwritten while a question waits · `in progress`
+### CC-808 · Nothing you typed in Notion is overwritten while a question waits · `done` (#977)
 **Release:** 0.26.0
 **Changelog:** What you type in Notion stays there until you answer, also when your brain changes the same thing meanwhile.
 **Split from CC-768 on 2026-12-31,** first of three (then CC-768; CC-809 beside either): these losses exist with no switch, so their fix doesn't wait for it.
