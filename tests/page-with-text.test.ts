@@ -378,7 +378,9 @@ test("a text Notion refuses, or one over its limit for a call, is in no page, an
   const over = await w.publish(long.id);
   assert.deepEqual([over.code, over.item.result, over.item.reason, w.made().length], [1, "failed", "TEXT_TOO_LONG", before]);
   assert.equal((await w.note(long.path)).notion, undefined);
-  assert.ok(!(await w.lines()).some((line) => line.note === long.id), "nothing was sent, so nothing is noted");
+  const noted = (await w.lines()).filter((line) => line.note === long.id);
+  assert.deepEqual(noted.map((line) => [line.event, line.reason]), [["not-made", "TEXT_TOO_LONG"]]);
+  assert.ok(!JSON.stringify(noted).includes("long annex"), "no text in the record");
 });
 
 test("a line of yours on a page settled later is never taken for the brain's text", async (context) => {
@@ -470,14 +472,88 @@ test("brain status lists a new text while a publish can make its page, so a sche
   assert.equal((await w.publish(contract.id, "catch-up")).item.reason, "BODY_NOT_WHOLE");
   assert.equal((await of(contract.id))!.waits, false);
   const long = await w.keep("A made-up line of the long annex.\n\n".repeat(16_000), "Quorvane annex");
+  assert.equal((await of(long.id))!.waits, true, "only the real call says how long it is");
+  assert.equal((await w.publish(long.id, "catch-up")).item.reason, "TEXT_TOO_LONG");
   assert.equal((await of(long.id))!.waits, false, "too long for one call");
   const plan = await w.keep("A made-up plan.", "Quorvane plan");
   await w.publish(plan.id, "catch-up");
   assert.equal(await of(plan.id), undefined, "it is in Notion");
 });
 
+test("a new text that fails the same way starts one scheduled run, never a second: a page the lookup finds, two of them, a call just over the limit, or a refusal", async (context) => {
+  const waits = async (w: Awaited<ReturnType<typeof world>>, id: string) => (await w.run(["status"])).new_texts.find((entry: Json) => entry.id === id)?.waits;
+  const forget = (w: Awaited<ReturnType<typeof world>>) => rm(join(w.root, WRITES_PATH), { force: true });
+  for (const [reason, prepare] of [
+    ["BODY_NOT_WHOLE", async (w, id) => { w.notion.fault = "cut"; await w.publish(id); }],
+    ["FOUND", async (w, id) => { w.notion.fault = "lost"; await w.publish(id); w.notion.pages[0]!.properties.Name.title[0].plain_text = "Another name"; }],
+    ["DUPLICATE_PAGES", async (w, id) => { w.notion.fault = "lost"; await w.publish(id); w.notion.pages.push({ ...w.notion.pages[0]!, id: "c0000000-0000-4000-8000-0000000000ff" }); }],
+  ] as Array<[string, (w: Awaited<ReturnType<typeof world>>, id: string) => Promise<void>]>) {
+    const w = await world(context, "auto");
+    const { id } = await w.report();
+    await prepare(w, id);
+    w.notion.fault = null;
+    await forget(w);
+    assert.equal(await waits(w, id), true, `${reason}: this computer knows nothing yet`);
+    assert.equal((await w.publish(id, "catch-up")).item.reason, reason);
+    assert.equal(await waits(w, id), false, reason);
+    const lines = (await w.lines()).length;
+    assert.equal((await w.publish(id, "catch-up")).item.reason, reason);
+    assert.equal((await w.lines()).length, lines, "the same result is noted once");
+  }
+  const w = await world(context, "auto");
+  const small = await w.keep("A", "Quorvane annex");
+  await w.publish(small.id);
+  const rest = Buffer.byteLength(JSON.stringify(w.made()[0]!.body), "utf8") - 2;
+  const line = "A made-up line of the annex.\n\n";
+  const room = 500_000 - rest;
+  const each = JSON.stringify(line).length - 2;
+  const near = await w.keep(`${line.repeat(Math.floor(room / each))}${"word ".repeat(Math.floor((room % each) / 5))}ends.`, "Quorvane annex 2");
+  const publish = await w.publish(near.id, "catch-up");
+  assert.equal(publish.item.reason, "TEXT_TOO_LONG", "a few bytes over");
+  const size = Buffer.byteLength(JSON.stringify({ ...w.made()[0]!.body, markdown: (await w.rendered(near.id)).items[0]!.body }), "utf8");
+  assert.ok(size > 500_000 - 10 && size < 500_100, String(size));
+  assert.equal(await waits(w, near.id), false);
+  const file = join(w.root, near.path);
+  await writeFile(file, (await readFile(file, "utf8")).replace(line.repeat(2), ""));
+  assert.equal(await waits(w, near.id), true, "another text is another call");
+});
+
+test("a line missing from the page is noticed each time, whatever the text holds, and the whole text isn't taken for part of it", () => {
+  let seed = 766;
+  const next = (below: number): number => { seed = (seed * 48_271) % 2_147_483_647; return seed % below; };
+  const word = (): string => ["depot", "fee", "Quorvane", "\u00e1rea", "5", "18,400 EUR", "a", "50", "annex", "x"][next(10)]!;
+  const some = (): string => Array.from({ length: 1 + next(4) }, word).join(" ");
+  const kinds: Array<() => string[]> = [
+    () => [some()], () => [word()], () => [`## ${some()}`], () => [`- ${some()}`, `  - ${some()}`], () => [`${1 + next(30)}. ${some()}`], () => [`- [${" x"[next(2)]}] ${some()}`], () => [`> ${some()}`],
+    () => ["---"], () => ["???"], () => ["\u2014"], () => ["\ud83d\ude9a"], () => ["```js", `${word()} = ${word()};`, "```"], () => ["| a | b |", "|---|---|", `| ${word()} | ${word()} |`],
+    () => { const label = `p${next(1_000_000)}`; return [`See [${some()}][${label}]`, `[${label}]: https://example.com/${label}`]; },
+    () => [`[${word()}]: EUR:${next(900)}`], () => [`[${word()}]: .${next(90)}`], () => [`[${word()}]: https://example.com/${word().replace(/\W/g, "")}`],
+    () => [`<!-- ${some()} -->`], () => ["<br>"], () => ["<details>", some(), "</details>"], () => [`&lt;${word()}&gt; &mdash; caf&eacute;`], () => ["&euro;"], () => ["1."], () => [`![](https://example.com/${next(99)}.png)`],
+    () => [`https://www.notion.so/${String(next(1_000_000)).padStart(32, "a")}`], () => [`Your note: ${some()}`],
+  ];
+  const drawn = (lines: readonly string[]): string => {
+    const text = asNotionGivesIt(lines.join("\n"));
+    const addresses = new Map([...text.matchAll(/^\[(p\d+)\]: (\S+)$/gm)].map((match) => [match[1]!, match[2]!]));
+    return text
+      .replace(/^\\\| a \\\| b \\\|\n\\\|---\\\|---\\\|\n\\\| (.*) \\\| (.*) \\\|$/gm, "<table>\n<tr>\n<td>a</td>\n<td>b</td>\n</tr>\n<tr>\n<td>$1</td>\n<td>$2</td>\n</tr>\n</table>")
+      .replace(/^\[(p\d+)\]: \S+\n?/gm, "").replace(/\[([^\]\n]+)\]\[(p\d+)\]/g, (all, shown: string, label: string) => addresses.has(label) ? `[${shown}](${addresses.get(label)})` : all)
+      .replace(/^https:\/\/www\.notion\.so\/(\w+)$/gm, "<mention-page url=\"https://www.notion.so/$1\"/>").replaceAll("&mdash;", "\u2014").replaceAll("&eacute;", "\u00e9").replaceAll("&euro;", "\u20ac");
+  };
+  for (let round = 0; round < 1500; round += 1) {
+    const lines = Array.from({ length: 1 + next(7) }, () => kinds[next(kinds.length)]!()).flat();
+    const sent = lines.join("\n");
+    for (const [form, give] of [["as Notion draws it", drawn], ["as it was sent", (kept: readonly string[]) => kept.join("\n")]] as const) {
+      assert.equal(holdsBody(give(lines), sent), true, `${form}, whole:\n${sent}\n=>\n${give(lines)}`);
+      for (const at of lines.keys()) {
+        const kept = lines.filter((_line, one) => one !== at);
+        assert.equal(holdsBody(give(kept), sent), false, `${form}, without line ${at + 1} (${lines[at]}):\n${sent}\n=>\n${give(kept)}`);
+      }
+    }
+  }
+});
+
 test("every line of a Document counts, in whatever form Notion gives it back", () => {
-  const sent = "# Terms & fees\n\n1) Fee: 18,400 EUR <see annex B>\n3. Term\n\n> - [ ] Sign it\n\n```js\nconst a = 1;\n```\n\nWrite to <https://example.com/a> or <ana@example.com>.\n\n<!-- a comment -->\n| Depot | Days |\n|---|---|\n| North | 5 |\n\nA &amp; B, [the plan](https://example.com/p \"Plan\") <br> end\n\nYour note: pay by May";
+  const sent = "# Terms & fees\n\n1) Fee: 18,400 EUR <see annex B>\n3. Term\n\n> - [ ] Sign it\n\n```js\nconst a = 1;\n```\n\nWrite to <https://example.com/a> or <ana@example.com>.\n\n| Depot | Days |\n|---|---|\n| North | 5 |\n\nA &amp; B, [the plan](https://example.com/p \"Plan\") <br> end\n\nYour note: pay by May";
   const back = "# Terms & fees\n1. Fee: 18,400 EUR \\<see annex B\\>\n2. Term\n> - [x] Sign it\n```javascript\nconst a = 1;\n```\nWrite to [https://example.com/a](https://example.com/a) or [ana@example.com](mailto:ana@example.com).\n<table header-row=\"true\">\n\t<tr>\n\t\t<td>Depot</td>\n\t\t<td>Days</td>\n\t</tr>\n\t<tr>\n\t\t<td>North</td>\n\t\t<td>5</td>\n\t</tr>\n</table>\nA & B, [the plan](https://example.com/p) <br> end\nYour note: pay by May";
   assert.equal(holdsBody(back, sent), true);
   for (const lost of [" \\<see annex B\\>", "2. Term\n", "Your note: pay by May", " pay by May", "\t\t<td>5</td>\n", "const a = 1;\n", "18,"]) assert.equal(holdsBody(back.replace(lost, ""), sent), false, lost);
@@ -589,4 +665,15 @@ test("a new text and a thing with no place each count by themselves: placing a D
   assert.deepEqual(await texts(), both);
   const after = await w.plan();
   assert.deepEqual([after.sure.notes, after.ask].map((items) => items.map((item: Json) => item.title)), [[], ["Quorvane brief"]]);
+});
+
+test("what the agent did after it wrote a page still happens when the program writes it: the Ask row, the box, the link, the file, the missing Origin", async () => {
+  const skill = (path: string) => readFile(new URL(`../brain/${path}`, import.meta.url), "utf8");
+  const program = (await skill("brain-catch-up/references/publish.md")).split("\n").find((line) => line.trimStart().startsWith("**With `notion_token.path` `program`:** `brain sync publish --render"))!;
+  assert.match(program, /each report `written`[^.]*Ask row[^.]*Brain Status to Done[^.]*`names` in `brain sync properties`/);
+  const after = (await skill("brain-sync/references/writes.md")).split("## After the program made a page")[1]!.split("\n## ")[0]!;
+  for (const step of [/Ask row/, /`names` in `brain sync properties`/, /page_id/, /Document asked/, /Origin/, /@notion_body/]) assert.match(after, step);
+  for (const path of ["brain-sync/references/publishing.md", "brain-sync/SKILL.md", "brain-query/references/report.md", "brain-ingest/references/notion.md"]) assert.match(await skill(path), /After the program made a page/, path);
+  assert.match(await skill("brain-workflow/references/notion.md"), /`written`[^\n]*attach/);
+  assert.match(await skill("brain-catch-up/references/run-steps.md"), /\*\*Report\*\* relation/);
 });

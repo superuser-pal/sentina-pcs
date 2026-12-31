@@ -7,7 +7,7 @@ import { ensureIgnored } from "../commands/schedule.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { NOTION_PACE, ok, Reader, type NotionAnswer, type NotionSend, type ReadSummary, type ReadTiming } from "./notion-read.ts";
-import { CALL_LIMIT_BYTES, editedSinceMade, readsWhole, type PageText, type TextsToSend } from "./row-body.ts";
+import { editedSinceMade, readsWhole, type PageText, type TextsToSend } from "./row-body.ts";
 import { RUNS_DIR } from "./run-log.ts";
 import { missingOption } from "./space-names.ts";
 import { normalize } from "./sync-snapshot.ts";
@@ -16,6 +16,7 @@ import { formatTimestamp } from "./time.ts";
 
 export const WRITES_PATH = `${RUNS_DIR}/notion-writes.jsonl`;
 const TEXT_LIMIT = 2000;
+const CALL_LIMIT_BYTES = 500_000;
 const BRAIN_OWNED = "Last Synced";
 const UUID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
@@ -184,6 +185,7 @@ export interface WriteRecord {
   get(write: string): OpenWrite | undefined;
   all(): OpenWrite[];
   add(line: Record<string, unknown>): Promise<void>;
+  notMade(line: Record<string, unknown> & { note: string }): Promise<void>;
 }
 
 function pageLinked(entry: OpenWrite): boolean {
@@ -225,7 +227,12 @@ export async function openWriteRecord(root: string, now: () => Date): Promise<Wr
   }
   const isOpen = (entry: OpenWrite): boolean => entry.event === "sending" || entry.event === "unknown";
   let ready = false;
-  return {
+  const writeRecord: WriteRecord = {
+    async notMade(line) {
+      const before = [...last.values()].filter((entry) => entry.note === line.note).at(-1)?.last;
+      if (before?.event === "not-made" && Object.entries(line).every(([name, value]) => before[name] === value)) return;
+      await writeRecord.add({ write: newWrite(), event: "not-made", ...line });
+    },
     unsettled(note) {
       for (const [write, entry] of last) if (entry.note === note && isOpen(entry) && !isTaskWrite(entry)) return write;
       return null;
@@ -256,6 +263,7 @@ export async function openWriteRecord(root: string, now: () => Date): Promise<Wr
       remember(entry);
     },
   };
+  return writeRecord;
 }
 
 function waitingOf(item: PublishItem): Waiting | null {
@@ -388,29 +396,34 @@ export async function publishItems(send: NotionSend, request: PublishRequest, re
     if (!ok(look) || !Array.isArray((look.body as { results?: unknown }).results) || (look.body as { has_more?: unknown }).has_more === true) return { ...base, result: "failed", reason: "NOT_READ", status: lookStatus };
     const pages = ((look.body as { results: unknown[] }).results).filter((page): page is Record<string, unknown> => isRecord(page) && page.in_trash !== true && page.archived !== true);
     const { staged, kept } = stage(item.database, properties, source.schema, (_name, property) => ({ value: property.value }));
-    if (pages.length > 1) return { ...base, result: "failed", reason: "DUPLICATE_PAGES" };
+    const notMade = async (reason: string, pageId: string | null, more: { fields?: string[] } = {}): Promise<PublishResult> => {
+      if (text !== null) await record.notMade({ note: item.id, database: item.database, database_id: item.database_id, page_id: pageId, action: "create", reason, content: item.published["@content"] ?? null });
+      return { ...base, page_id: pageId, result: "failed", reason, ...more };
+    };
+    if (pages.length > 1) return notMade("DUPLICATE_PAGES", null);
     if (pages.length === 1) {
       const page = pages[0]!;
       const pageId = String(page.id);
       const held = isRecord(page.properties) ? page.properties : {};
       const differs = staged.filter((field) => field.name !== BRAIN_OWNED && !sameField(item.database, field.name, readValue(held[field.name]), field.value, true));
-      if (differs.length > 0) return { ...base, page_id: pageId, result: "failed", reason: "FOUND", fields: differs.map((field) => field.name) };
+      if (differs.length > 0) return notMade("FOUND", pageId, { fields: differs.map((field) => field.name) });
       const read = text === null ? null : await readsWhole(reader, pageId, text);
-      if (text !== null && read?.whole !== true) return { ...base, page_id: pageId, result: "failed", reason: read === null ? "NOT_READ" : "BODY_NOT_WHOLE" };
+      if (text !== null && read === null) return { ...base, page_id: pageId, result: "failed", reason: "NOT_READ" };
+      if (read !== null && !read.whole) return notMade("BODY_NOT_WHOLE", pageId);
       notionBodies.set(item.id, editedSinceMade(page) ? null : read?.notionBody ?? null);
       const write = newWrite();
       await record.add({ write, event: "found", note: item.id, database: item.database, database_id: item.database_id, page_id: pageId, action: "create", rendered_at: request.render.rendered_at, snapshot: request.render.snapshot });
       return { ...base, page_id: pageId, result: "written", how: "found", write, fields: [], kept };
     }
     const body = { parent: { type: "data_source_id", data_source_id: source.source }, properties: payload(staged), ...(text === null ? {} : { markdown: text.body, markdown_version: "v1" }) };
-    if (text !== null && Buffer.byteLength(JSON.stringify(body), "utf8") > CALL_LIMIT_BYTES) return { ...base, result: "failed", reason: "TEXT_TOO_LONG" };
+    if (text !== null && Buffer.byteLength(JSON.stringify(body), "utf8") > CALL_LIMIT_BYTES) return notMade("TEXT_TOO_LONG", null);
     return send_(item, "POST", "/pages", body, staged, kept, "created", recordable(published, kept), text);
   }
 
   async function pageMadeBefore(id: string, databaseId: string): Promise<Record<string, unknown> | string | null | undefined> {
     const made = record.all().filter((entry) => {
       const database = entry.sending?.database_id ?? entry.last.database_id;
-      return entry.note === id && entry.page_id !== null && (typeof database !== "string" || compact(database) === compact(databaseId));
+      return entry.note === id && entry.event !== "not-made" && entry.page_id !== null && (typeof database !== "string" || compact(database) === compact(databaseId));
     }).at(-1);
     if (made === undefined) return null;
     const pageId = made.page_id!;

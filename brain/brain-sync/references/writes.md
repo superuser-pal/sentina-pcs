@@ -15,6 +15,16 @@ The cases of step 10 beyond a plain `create` or `update`: what to do with each i
 - **`"mode"` on a property:** `"add"` adds pages and keeps the existing ones. `"if_empty"` writes only to an empty property: read the property first, and leave it as it is when it holds anything. It is on Meeting and Inbox relations, and on an Inbox row's **Kind**, so a Kind the user chose stands (decision 0048). Never write a meeting's Name, Date or body (0007).
 - **`"expect"` on a property** (an Area that replaces another): read the property first, just before you write it, and write only when it holds exactly those pages, in any order (`[]`: only when it is empty). Otherwise the user changed it: leave it, take it out of the `published` you record, and name it in the report as their edit.
 
+## After the program made a page
+
+`sync publish` writes the page and its record, and nothing else. For each Document or report it answers `written`, do what follows a page you write yourself:
+
+- **A report that answers an Ask row** (the pages of **Asked in** in its item of the render file, by the space's name for it): set each of those rows' Brain Status to Done through the MCP, by the space's own names (`names` in `brain sync properties`). An Ask row left open is taken for a new question, and gets a second report.
+- **A request to keep something as a document:** untick Document asked on its row or task, as the step that sent you here says.
+- **A file that belongs on the page** (a workflow's binary artifact): attach it to `page_id`. The page then no longer is as the program read it, so read it back once and record it with the new `@notion_body` (accepted-wording.md step 6), else the next pull takes the file for an edit of the user's.
+- **`kept` names Origin as `ABSENT`:** say "Documents has no Origin yet", with its fix ("Documents · Origin missing", above).
+- **The link** you give the user is `https://www.notion.so/<page_id without dashes>`. Then the log line, the commit and the report of the step that sent you here, as for a page you write.
+
 ## A new page the program didn't make
 
 With a token, `sync publish` makes the page of a new Document or report with its whole text, and reads it back. When it doesn't, the text is whole in the brain. Never make or complete that page by hand: that would be the second page, or half a text. Do what its `reason` says, and tell the user in one line, with the title:

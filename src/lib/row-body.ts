@@ -11,8 +11,6 @@ import { staysEnglish } from "../text/language.ts";
 import type { Workspace } from "./workspace.ts";
 import { isDeepStrictEqual } from "node:util";
 
-export const CALL_LIMIT_BYTES = 500_000;
-
 export type HeldBecause = "RENDER_AGAIN" | "WITHHELD" | "PUBLISH_ASK";
 export interface PageText { body: string; weekly: boolean; report: boolean }
 export interface TextsToSend { texts: ReadonlyMap<string, PageText>; held: ReadonlyMap<string, HeldBecause> }
@@ -33,7 +31,8 @@ const ENTITIES: ReadonlyMap<string, string> = new Map([
   ...Object.entries({ amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", ndash: "\u2013", mdash: "\u2014", lsquo: "\u2018", rsquo: "\u2019", sbquo: "\u201a", ldquo: "\u201c", rdquo: "\u201d", bdquo: "\u201e", bull: "\u2022", hellip: "\u2026", euro: "\u20ac", trade: "\u2122", larr: "\u2190", rarr: "\u2192", OElig: "\u0152", oelig: "\u0153", Scaron: "\u0160", scaron: "\u0161", Yuml: "\u0178" }),
 ]);
 const ENTITY = /&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([a-zA-Z][a-zA-Z0-9]{1,7}));/g;
-const LINK_DEFINITION = /^[ \t>]*\[([^\]\n]+)\]:[ \t]+<?(?:[a-z][a-z0-9+.-]*:|[/#.])[^\s>]*>?(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gim;
+const LINK_DEFINITION = /^[ \t>]*\[([^\]\n]+)\]:[ \t]+<?((?:[a-z][a-z0-9+.-]*:|[/#.])[^\s>]*)>?(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gim;
+const COMMENT = /<!--[\s\S]*?-->/g;
 const LINK_BY_LABEL = /\[([^\]\n]+)\]\[([^\]\n]+)\]/g;
 const PAGE_MENTION = /<mention-page\s+url="([^"]*)"\s*(?:\/>|>\s*<\/mention-page>)/gi;
 const NOTION_PAGE = /https?:\/\/(?:www\.|app\.)?notion\.(?:so|com)\/[^\s<>()[\]"]*?([0-9a-f]{32})(?![0-9a-f])(?:[?#][^\s<>()[\]"]*)?/gi;
@@ -42,43 +41,81 @@ function character(code: number): string {
   return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : "\ufffd";
 }
 
-function withLinksResolved(text: string): string {
-  const labels = new Set([...text.matchAll(LINK_DEFINITION)].map((match) => match[1]!.toLowerCase()));
-  if (labels.size === 0) return text;
-  return text.replace(LINK_DEFINITION, "").replace(LINK_BY_LABEL, (all, shown: string, label: string) => labels.has(label.toLowerCase()) ? `[${shown}]` : all);
+function definitionsUsed(text: string): Map<string, string> {
+  const used = new Set([...text.matchAll(LINK_BY_LABEL)].map((match) => match[2]!.toLowerCase()));
+  return new Map([...text.matchAll(LINK_DEFINITION)].map((match): [string, string] => [match[1]!.toLowerCase(), match[2]!]).filter(([label]) => used.has(label)));
 }
 
-function asRead(text: string): string {
-  return withLinksResolved(text)
+function linksResolved(text: string, labels: ReadonlySet<string>): string {
+  return text
+    .replace(LINK_DEFINITION, (line, label: string) => labels.has(label.toLowerCase()) ? "" : line)
+    .replace(LINK_BY_LABEL, (all, shown: string, label: string) => labels.has(label.toLowerCase()) ? `[${shown}]` : all);
+}
+
+function decoded(text: string): string {
+  return text
     .replace(PAGE_MENTION, "$1")
     .replace(NOTION_PAGE, "notionpage$1")
     .replace(ENTITY, (all, number: string | undefined, hex: string | undefined, name: string | undefined) => name === undefined ? character(number === undefined ? Number.parseInt(hex!, 16) : Number(number)) : ENTITIES.get(name) ?? all)
-    .replace(/\\([^\p{L}\p{N}\s])/gu, "$1")
-    .replace(/<!--[\s\S]*?-->/g, "");
+    .replace(/\\([^\p{L}\p{N}\s])/gu, "$1");
 }
 
 function lettersOf(line: string): string {
   if (FENCE_OPENS.test(line)) return "";
-  return line.replace(TAG, "").replace(LIST_AND_QUOTE_SIGNS, "").replace(LINK_ADDRESS, "]").normalize("NFC").replace(/[^\p{L}\p{N}]/gu, "");
+  return line.replace(LIST_AND_QUOTE_SIGNS, "").replace(LINK_ADDRESS, "]").normalize("NFC").replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-const linesOf = (text: string): string[] => asRead(text).split("\n");
-const lettersIn = (text: string): string => linesOf(text).map(lettersOf).join("");
-const ticksIn = (text: string): string => linesOf(text).map((line) => TICK.exec(line)?.[1]?.toLowerCase() ?? "").join("");
+function signsOf(line: string): string {
+  const signs = line.replace(/\s/g, "");
+  if (/^>*$/.test(signs) || lettersOf(line) !== "") return "";
+  if (FENCE_OPENS.test(line)) return "```";
+  if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(signs)) return "---";
+  if (/^\|?:?-+:?(?:\|:?-+:?)*\|?$/.test(signs) && signs.includes("|")) return "|---|";
+  return signs.replace(/\d+/g, "1");
+}
+
+interface Compared { page: string[]; sent: string[]; linksKept: boolean }
+
+function compared(page: string, sent: string): Compared {
+  const addresses = definitionsUsed(sent);
+  const labels = new Set(addresses.keys());
+  const onPage = definitionsUsed(page);
+  const linksKept = [...addresses].every(([label, address]) => onPage.get(label) === address
+    || (page.includes(`](${address}`) && ![...page.matchAll(LINK_BY_LABEL)].some((match) => match[2]!.toLowerCase() === label)));
+  const text = decoded(linksResolved(sent, labels));
+  const own = new Set([...text.matchAll(TAG), ...text.matchAll(COMMENT)].map(([tag]) => tag));
+  const extra = (tag: string): string => own.has(tag) ? tag : "";
+  return { page: decoded(linksResolved(page, labels)).replace(COMMENT, extra).replace(TAG, extra).split("\n"), sent: text.split("\n"), linksKept };
+}
+
+const lettersIn = (lines: readonly string[]): string => lines.map(lettersOf).join("");
+const ticksIn = (lines: readonly string[]): string => lines.map((line) => TICK.exec(line)?.[1]?.toLowerCase() ?? "").join("");
+
+function countOf(lines: readonly string[]): Map<string, number> {
+  const count = new Map<string, number>();
+  for (const signs of lines.map(signsOf)) if (signs !== "") count.set(signs, (count.get(signs) ?? 0) + 1);
+  return count;
+}
 
 export function holdsBody(page: string, sent: string, weekly = false): boolean {
-  const held = lettersIn(page);
+  const both = compared(page, sent);
+  if (!both.linksKept) return false;
+  const lines = both.sent.filter((line) => !(weekly && NOTE_LINE.test(line)));
+  const held = lettersIn(both.page);
   let from = 0;
-  for (const line of linesOf(sent).filter((text) => !(weekly && NOTE_LINE.test(text))).map(lettersOf)) {
+  for (const line of lines.map(lettersOf)) {
     const at = held.indexOf(line, from);
     if (at < 0) return false;
     from = at + line.length;
   }
-  return true;
+  const signs = countOf(both.page);
+  const tables = page.match(/<table[\s>]/gi)?.length ?? 0;
+  return [...countOf(lines)].every(([sign, times]) => (signs.get(sign) ?? 0) + (sign === "|---|" ? tables : 0) >= times);
 }
 
 function baselineOf(page: string, text: PageText): string | null {
-  if (lettersIn(page) !== lettersIn(text.body) || ticksIn(page) !== ticksIn(text.body)) return null;
+  const both = compared(page, text.body);
+  if (lettersIn(both.page) !== lettersIn(both.sent) || ticksIn(both.page) !== ticksIn(both.sent)) return null;
   const converted = textOfReply(page);
   return converted === null ? null : textHash(text.report ? withoutFreshnessLine(converted) : converted);
 }
@@ -144,10 +181,11 @@ const UNKNOWN_END: ReadonlySet<string> = new Set(["sending", "unknown"]);
 const LINKED: ReadonlySet<string> = new Set(["written", "found", "not-written"]);
 
 function onlyTheUserCan(write: OpenWrite, content: unknown, publishAgain: (note: string, page: string) => boolean): boolean {
+  if (write.event === "not-made" && write.last.reason === "TEXT_TOO_LONG") return write.last.content === content;
   if (UNKNOWN_END.has(write.event) || LINKED.has(write.event) || (write.event === "settled" && LINKED.has(String(write.last.outcome)))) return false;
   if (write.event === "refused") {
     const sent = isRecord(write.sending?.published) ? write.sending.published["@content"] : undefined;
-    return (write.last.status === 400 || write.last.status === 413) && sent === content;
+    return write.last.status !== 401 && write.last.status !== 429 && sent === content;
   }
   return write.page_id === null || !publishAgain(write.note, write.page_id);
 }
@@ -161,10 +199,9 @@ export function newTexts(workspace: Workspace, writes: readonly OpenWrite[], pub
     const note = workspace.get(item.id)!;
     const asked = note.attributes.asked_in;
     const last = writes.filter((write) => write.note === item.id && (write.sending?.action ?? write.last.action) === "create").at(-1);
-    const tooLong = Buffer.byteLength(JSON.stringify({ properties: item.properties, markdown: item.body }), "utf8") > CALL_LIMIT_BYTES;
     return {
       id: item.id, kind: isReport(note) ? "report" : "document", asked_in: (Array.isArray(asked) ? asked : asked === undefined ? [] : [asked]).map(String),
-      waits: !tooLong && !(last !== undefined && onlyTheUserCan(last, item.published["@content"], publishAgain)),
+      waits: !(last !== undefined && onlyTheUserCan(last, item.published["@content"], publishAgain)),
     };
   }).sort((a, b) => compareCodePoints(a.id, b.id));
 }
