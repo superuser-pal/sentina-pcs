@@ -803,7 +803,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] 0.25.0 opens the brain after the step, with no error.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-804 · Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds · `in progress`
+### CC-804 · Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds · `done` (#969)
 **Release:** 0.26.0
 **Changelog:** Internal: the tests of a brief and of the week's row imitate a person's edits in one way, and a fix round tests only what it changed.
 **Output:** three improvements the author accepted on 2026-12-31, in one PR; nothing changes in the product. (1) `Person` in `tests/notion-page.ts`: from a seed, it types, retypes, moves, copies, ticks and deletes blocks, and says which. `tests/sync-brief.test.ts` and `tests/sync-row.test.ts` use it instead of their three generators; CC-768 can too. (2) `.claude/agents/builder.md`: a fix round runs the guards, the test files nearest to what it changed since the head last pushed, and those that failed. CI stays the full run (0179). (3) `tests/skills-commands.test.ts` is one of the guards.
