@@ -841,7 +841,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] No text names a real person, a private file or anything from a real brain.
 - [ ] The leak and PR format checks pass.
 
-### CC-803 · Setup asks for the Notion token, in a password window · `in progress`
+### CC-803 · Setup asks for the Notion token, in a password window · `done` (#966)
 **Release:** 0.26.0
 **Changelog:** Setup gives the brain its own Notion token: you paste it outside the chat, in a password window or a terminal. You can leave it for later.
 **The window's trial** is done on a Mac (2026-12-31, with a made-up word). In the Claude app and from a terminal app, the window opened, the word was stored, read back and deleted. In the ChatGPT app the sandbox refused the window and Notion; outside it, after the user's yes, everything worked. **Nobody has seen it open on Windows yet:** the program tries it there too, and each text gives the terminal's command beside it and promises no window.
