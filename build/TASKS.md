@@ -374,7 +374,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] With no token, the reply says that the page isn't in Notion, and the text is in the brain.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-767 · A Notion filled by a chat comes in as one list · `in progress`
+### CC-767 · A Notion filled by a chat comes in as one list · `done` (#970)
 **Release:** 0.26.0
 **Changelog:** What ChatGPT or Claude put in your Notion before you installed comes in as one list: what is new, what may be repeated and what lacks something.
 **Live-only:** on the test space, in Claude Code and in Codex: `r-first-list` and `r-first-list-undo`. In a new brain whose Notion a chat filled by the guide's first fill: the list right after the token is saved, and in Spanish too; on the hosted connection with no token, that setup says what stays only in Notion, and the list at the first catch-up after the token; and with the local connection's tools, the same list from a read by hand.
