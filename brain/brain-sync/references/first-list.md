@@ -38,7 +38,7 @@ What waits is asked again at the next catch-up. What stays in Notion isn't. A li
 
 ## Undo
 
-"Undo 1" («deshaz 1»), or "take out what came from Notion": `brain sync undo <n>`; with no number, the last entry of `taken` in `_assistant/taken-in.json` without `undone`. Say its `text`. It never touches Notion.
+"Undo 1" («deshaz 1»), or "take out what came from Notion": `brain sync undo <n>`; with no number, the last entry of `taken` in `_assistant/taken-in.json` without `undone`. Say its `text`. It never touches Notion. An entry with `edits` or `lifecycle` is the user's edits, not a list: [your-edits.md](your-edits.md), "Undo".
 - **`asks`:** nothing was done yet. The text names the notes they changed since, and asks. Only after their yes, run it again with `--changed-too <those ids>`.
 - **`DIRTY_TREE`:** a note it takes out has a change that isn't committed yet. Commit it, so it stays in the history, and run it again.
 - Then `brain index`, `brain views`, `brain lint` and the commit: `sync: undo <n>`.

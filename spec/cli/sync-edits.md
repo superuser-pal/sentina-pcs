@@ -97,7 +97,7 @@ Up to 0.25.0 a yes closed such a question, and the next publication could write 
 | the one that came in | the old one is back |
 | the old one | nothing to do |
 | another | nothing at all is written yet: `asks`, naming it. The same command with `--changed-too <ids>` goes on |
-| its note is gone, or the old value names a note that is | left as it is, and named |
+| its note is gone, the old value names a note that is, or the note would break a rule of the brain with it | left as it is, and named |
 
 - **The history keeps both.** A fact's timeline gets the entry that came in as `superseded` and the old value as accepted again, `source: user-correction:<proposal>`. A fact that was new leaves `facts` and its entry stays. The proposal holds both values of any other.
 - **S stays at what Notion showed,** so the next publication sends the old value, and it is written only while Notion still holds the one that came in. If the user typed something else there meanwhile, that stays and is asked about.
@@ -129,7 +129,8 @@ The program writes every text here, in `settings.language`, in `src/text/`.
 | Others can edit | `2 values changed in your Notion. Others can edit it too, so I ask first:` | «Cambiaron 2 valores en tu Notion. Otras personas también pueden editarlo, así que primero te pregunto:» |
 | Nobody said whether they can | `2 values changed in your Notion. I don't know if others can edit it too, so I ask first:` | «Cambiaron 2 valores en tu Notion. No sé si otras personas también pueden editarlo, así que primero te pregunto:» |
 | No backup | `2 values changed in your Notion. Your brain has no working backup, so I ask first:` | «Cambiaron 2 valores en tu Notion. Tu cerebro no tiene una copia de seguridad que funcione, así que primero te pregunto:» |
-| The last line of these four | `Take them all in, all except some, or none? With "none", your Notion goes back to what your brain has.` | «¿Los tomo todos, todos menos alguno o ninguno? Con «ninguno», tu Notion vuelve a lo que tiene tu cerebro.» |
+| The last line of these four, for one value | `Take it in? With "no", your Notion goes back to what your brain has.` | «¿Lo tomo? Con «no», tu Notion vuelve a lo que tiene tu cerebro.» |
+| The same, for several | `Take them all in, all except some, or none? With "none", your Notion goes back to what your brain has.` | «¿Los tomo todos, todos menos alguno o ninguno? Con «ninguno», tu Notion vuelve a lo que tiene tu cerebro.» |
 | After `on` | `Done: what you change in Notion comes in, and I show you each change. To go back to being asked, say "ask me before you take in my changes".` | «Listo: lo que cambies en Notion entra, y te muestro cada cambio. Para que vuelva a preguntarte, di «pregúntame antes de tomar mis cambios».» |
 | After `off` | `All right, I'll ask first. If you change your mind, say "take in my changes without asking".` | «De acuerdo, primero te pregunto. Si cambias de idea, di «toma mis cambios sin preguntar».» |
 | `on` before any read (`PULL_FIRST`) | `First I have to read your Notion once, so that nothing you changed until now comes in without asking. Say "sync with Notion".` | «Primero tengo que leer tu Notion una vez, para que nada de lo que cambiaste hasta ahora entre sin preguntar. Di «sincroniza con Notion».» |
@@ -140,6 +141,9 @@ The program writes every text here, in `settings.language`, in `src/text/`.
 | Undone, several: above and below their lines | `These are back to what they were, in your brain and in your Notion:` … `The history keeps both values. Anything already sent or done with the others stays as it is.` | «Estos vuelven a ser lo que eran, en tu cerebro y en tu Notion:» … «El historial guarda los dos valores. Lo que ya se envió o se hizo con los otros se queda como está.» |
 | Changed since | `Atlas · Budget has changed since: it is 90,000 now. Put 80,000 back anyway? (yes / no)` | «Atlas · Presupuesto cambió después: ahora es 90,000. ¿Vuelvo a poner 80,000 de todos modos? (sí / no)» |
 | Can't go back | `I couldn't put back Atlas · Client: Globex isn't in your brain any more.` With the note itself gone: `I couldn't put back Budget: its note isn't in your brain any more.` | «No pude volver a poner Atlas · Cliente: Globex ya no está en tu cerebro.» / «No pude volver a poner Presupuesto: su nota ya no está en tu cerebro.» |
+| The old value breaks a rule of the brain by now | `I couldn't put back Atlas · Budget: with the old value the note would break a rule of your brain.` | «No pude volver a poner Atlas · Presupuesto: con el valor de antes la nota rompería una regla de tu cerebro.» |
+| `--only` with a letter the list doesn't have (`USAGE`) | `Undo 3 has no line f.` | «Deshacer 3 no tiene la línea f.» |
+| `on`, `off` or `--take-edits` in a scheduled run (`NOT_IN_A_JOB`) | `Nothing was changed: this needs you, and a scheduled run has nobody to ask.` | «No se cambió nada: esto te necesita a ti, y en una tarea programada no hay a quién preguntar.» |
 | A scheduled run's report, Needs you | `2 changes in your Notion wait for our next session.` | «2 cambios en tu Notion esperan nuestra próxima sesión.» |
 | The question otherwise, above and below its lettered lines: the words of 0.25.0 | `3 corrections from Notion (the brain can't tell who made them):` … `Accept all, all except some, or reject?` | «3 correcciones desde Notion (el cerebro no puede saber quién las hizo):» … «¿Las aceptas todas, todas menos alguna, o las rechazas?» |
 | A line | `a) Atlas · Budget: 80,000 → 95,000` | «a) Atlas · Presupuesto: 80,000 → 95,000» |
@@ -218,7 +222,7 @@ And by who is there and how the brain reaches Notion:
 **`tests/edits-world.ts`** plays a person, the brain and Notion against each other from a seed. It is written before the code it checks, and found items 10 and 11 of #951.
 - **The world:** rows and properties in memory behind Notion's API, and a real brain in a temporary folder, run by the program's own commands.
 - **Steps, picked at random:** the person types, sets back, deletes, adds a fact, types a line that can't be read; the brain writes, drops, or arrives at the same value; a run reads all or what changed, attended or not, and applies or only plans; the program or an agent publishes, and the person may type meanwhile; the switch goes on and off; one entry is undone, whole or by a letter, at once or after a later change; the person reads the question, and answers all, some, none or with another value, at once or late.
-- **Every typed value is unique,** but for links, which are followed by when they were typed.
+- **Every typed value is unique,** but for links, which are followed by when they were typed. A link typed back to what was published is an edit set back, whichever way the person got there.
 - **After each step:** no typed value leaves Notion, and none enters the brain, but by a list or an answer that showed it; never more than five came in at once, none that takes something away, none with nobody there or the switch off, and none twice; an undo puts back what was there before the entry, and nothing over a later value; the question shows every value that waits; and a question answered as it stands is answered.
 - **At the end:** everything answered and published, Notion and the brain agree, the plan is empty and `lint` finds nothing.
 - **A render never sends** another value over one that a run had read and nobody answered for.
