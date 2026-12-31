@@ -15,7 +15,7 @@ const REASONS = ["repeated", "no", "undone"] as const;
 export type LeftReason = (typeof REASONS)[number];
 export interface LeftRow { page: string; why: LeftReason }
 export interface TakenNote { id: string; page: string; was: string }
-export interface TakenEntry { n: number; notes: TakenNote[]; linked: Array<{ id: string; page: string }>; planning?: true; undone?: true }
+export interface TakenEntry { n: number; notes: TakenNote[]; linked: Array<{ id: string; page: string; lifecycle?: string }>; planning?: true; undone?: true }
 export interface TakenIn { waiting: string[]; left: LeftRow[]; taken: TakenEntry[] }
 
 function unreadable(problem: string): never {
@@ -63,11 +63,13 @@ export function listIsDue(workspace: Workspace, takenIn: TakenIn | null): boolea
 export const rowsWait = (root: string): boolean => (readTakenIn(root)?.waiting.length ?? 0) > 0;
 
 const JOINED_TYPES: ReadonlySet<string> = new Set(["area", "goal", "project", "person", "org", "domain"]);
-export const neverCompared = ({ attributes }: Note): boolean => !isRecord(attributes.notion_published) && attributes.notion_fields === undefined;
+export const neverCompared = ({ attributes }: Note): boolean => attributes.notion_fields === undefined && !(isRecord(attributes.notion_published) && Object.hasOwn(attributes.notion_published, "Name"));
 export const onlyJoined = (note: Note): boolean => JOINED_TYPES.has(note.type) && typeof note.attributes.notion === "string" && neverCompared(note);
 
 export function readsWhole(workspace: Workspace): boolean {
-  return rowsWait(workspace.root) || workspace.notes.some((note) => onlyJoined(note));
+  if (rowsWait(workspace.root)) return true;
+  const gone = new Set(workspace.notes.filter(({ type, attributes }) => type === "proposal" && attributes.kind === "orphan" && attributes.orphan === "no_page" && attributes.status !== "closed").map(({ attributes }) => attributes.page));
+  return workspace.notes.some((note) => onlyJoined(note) && !gone.has(note.attributes.notion));
 }
 
 export function configToRead(workspace: Workspace): Record<string, unknown> {

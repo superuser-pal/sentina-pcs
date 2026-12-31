@@ -6,7 +6,7 @@ import { baselineOf, bindPlan, cutOffs, expectedDatabases, nextCutOff, outcomesO
 import { requireNewOutput, savedOrShown } from "../lib/plan-file.ts";
 import { requireCurrentSnapshot } from "../lib/current-snapshot.ts";
 import { holdListed } from "../lib/first-list.ts";
-import { configToRead, onlyJoined, readsWhole, TAKEN_IN_PATH } from "../lib/taken-in.ts";
+import { configToRead, neverCompared, onlyJoined, readsWhole, TAKEN_IN_PATH } from "../lib/taken-in.ts";
 import type { Command, CommandResult } from "../lib/command.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { isKeyContextPage } from "../lib/key-context-page.ts";
@@ -485,7 +485,7 @@ const NOT_WITH_UNPUBLISH = ["changed", "ids", "first", "preview", "pending", "sk
 const NO_PLAN = staysEnglish("A publication needs the run's pull: read Notion (with your Notion token saved: brain sync pull, then brain sync plan; without it: brain sync snapshot, then brain sync plan) and give its plan with --plan. To only look, use --preview");
 
 function requireFirst(workspace: Workspace, items: readonly RenderItem[]): RenderItem[] {
-  const linkedOnly = new Set(workspace.notes.filter((note) => note.attributes.notion !== undefined && note.attributes.notion_published === undefined && note.attributes.notion_fields === undefined).map((note) => note.id));
+  const linkedOnly = new Set(workspace.notes.filter((note) => note.attributes.notion !== undefined && neverCompared(note)).map((note) => note.id));
   const published = workspace.notes.some((note) => note.attributes.notion !== undefined && !linkedOnly.has(note.id)) || factoriesOf(workspace.config).some((factory) => factory.notion !== undefined);
   if (published || items.some((item) => item.action !== "create" && !linkedOnly.has(item.id))) throw pullRequired("NOT_FIRST", staysEnglish("The brain already has something in Notion, so this is no first publication: read Notion (with your Notion token saved: brain sync pull, then brain sync plan; without it: brain sync snapshot, then brain sync plan) and render with --plan"));
   return items.filter((item) => item.action !== "create");

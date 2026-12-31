@@ -3,6 +3,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import { test, type TestContext } from "node:test";
 
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
+import { holdRows, type PlacesPlan } from "../src/lib/places.ts";
+import { openBrain } from "../src/lib/brain.ts";
+import { Workspace } from "../src/lib/workspace.ts";
 import { area, at, firstListWorld, NOW, page, person, project, type FirstListWorld, type Row } from "./first-list-world.ts";
 
 const CLIENTS = page("areas", 1);
@@ -23,6 +26,12 @@ async function brainWithTwo(context: TestContext) {
   const attic = (await w.note({ type: "project", title: "Attic", frontmatter: { summary: "Attic in the brain", area: clients, facts: { size: "Small" }, timeline: [{ field: "size", value: "Small", from: "2027-01-02", learned: "2027-01-02", source: "url:https://example.invalid/attic", assessment: "accepted" }] } })).id;
   w.commit("two notes");
   return { w, clients, attic };
+}
+
+async function joinedInSetup(context: TestContext) {
+  const made = await brainWithTwo(context);
+  await made.w.ok(["sync", "record", "--input", await made.w.file({ records: [{ id: made.clients, notion: CLIENTS, synced_at: NOW }, { id: made.attic, notion: ATTIC, synced_at: NOW }] })]);
+  return { ...made, rows: rowsOf() };
 }
 
 const WAYS: Record<string, (context: TestContext) => Promise<Joined>> = {
@@ -57,6 +66,42 @@ const WAYS: Record<string, (context: TestContext) => Promise<Joined>> = {
     const earlierPlan = await made.w.file(await made.w.plan(await made.w.snapshot(rows)));
     await made.w.ok(["sync", "record", "--input", await made.w.file({ records: [{ id: made.clients, notion: CLIENTS, synced_at: NOW }, { id: made.attic, notion: ATTIC, synced_at: NOW }] })]);
     return { ...made, rows, earlierPlan };
+  },
+  "sync record in setup, then its page read back with @read": async (context) => {
+    const made = await joinedInSetup(context);
+    await made.w.ok(["sync", "record", "--input", await made.w.file({ records: [{ id: made.clients, notion: CLIENTS, synced_at: NOW, published: { "@read": NOW } }, { id: made.attic, notion: ATTIC, synced_at: NOW, published: { "@read": NOW, "@notion_body": null } }] })]);
+    assert.deepEqual((await attributes(made.w, made.clients)).notion_published, { "@read": NOW });
+    return made;
+  },
+  "sync record in setup, then sync brief": async (context) => {
+    const made = await joinedInSetup(context);
+    await made.w.ok(["views"]);
+    for (const id of [made.clients, made.attic]) await made.w.run(["sync", "brief", id, "--failed", "WRITE_REFUSED"]);
+    assert.ok((await attributes(made.w, made.attic)).notion_published["@content_failed"]);
+    return made;
+  },
+  "sync record in setup, then an accepted archive of a page that came back": async (context) => {
+    const made = await joinedInSetup(context);
+    await made.w.apply(await made.w.snapshot([], at(1)), at(1));
+    assert.equal((await made.w.ok(["sync", "properties"], at(2))).since.projects, null);
+    const { orphans } = await made.w.apply(await made.w.snapshot([], at(2)), at(2));
+    assert.equal(orphans.length, 2);
+    assert.notEqual((await made.w.ok(["sync", "properties"], at(3))).since.projects, null, "a page that is gone doesn't keep every pull whole");
+    const { proposal } = orphans.find((item: any) => item.page_id === ATTIC);
+    const { decisions } = await made.w.ok(["apply", "--input", await made.w.file({ decisions: [{ proposal, decided_at: at(3), decided_by: "chat", action: "fix", note: "archive it", fixes: [{ archive: true }] }] })], at(3));
+    assert.equal(decisions[0].result, "applied");
+    assert.deepEqual((await attributes(made.w, made.attic)).notion_published, { Archived: true });
+    return made;
+  },
+  "sync record in setup, then the Area that sync places holds": async (context) => {
+    const made = await joinedInSetup(context);
+    const workspace = await Workspace.open(await openBrain({ brainFlag: made.w.dir, env: {} }));
+    const answered = { type: "proposal", attributes: { kind: "set_field", field: "area", status: "applied", finding: "asked" } };
+    const seen = Object.create(workspace, { notes: { value: [...workspace.notes, answered] } }) as Workspace;
+    assert.deepEqual(holdRows(seen, { as_of: at(1), ask: [{ key: "asked", row_had: [{ id: made.attic, area: [CLIENTS] }] }] } as unknown as PlacesPlan), [made.attic]);
+    await workspace.commit([], new Date(at(1)));
+    assert.deepEqual((await attributes(made.w, made.attic)).notion_published, { Area: [CLIENTS] });
+    return made;
   },
   "a second computer that gets the work": async (context) => {
     const made = await brainWithTwo(context);
@@ -132,4 +177,22 @@ test("what the row leaves empty is filled in, what is equal is nothing, and an a
   const { items } = await w.ok(["sync", "render", "--changed", "--plan", plan], at(1));
   const byId = Object.fromEntries(items.map((item: any) => [item.id, Object.keys(item.properties).filter((name) => name !== "Last Synced").sort()]));
   assert.deepEqual(byId, { [clients.id]: ["Brain ID", "Summary"], [old.id]: ["Brain ID"] });
+});
+
+for (const [language, says] of [["en", /^Lifecycle keeps the value it had in your Notion: "Robin Vale"\.$/m], ["es", /^Lifecycle se queda con el valor que tenía en tu Notion: «Robin Vale»\.$/m]] as const) test(`the undo says that a joined person keeps the Lifecycle of Notion, only when that happened: ${language}`, async (context) => {
+  for (const [lifecycle, happened, twice] of [["Reviewed", true, false], ["Reviewed", true, true], ["Draft", false, false]] as const) {
+    const w = await firstListWorld(context, { language });
+    const robin = await w.note({ type: "person", title: "Robin Vale", frontmatter: { summary: "s" } });
+    assert.equal((await attributes(w, robin.id)).lifecycle, "draft");
+    w.commit("a person");
+    const taken = await w.snapshot([person(1, "Robin Vale", { Lifecycle: lifecycle })]);
+    await w.take(taken, { yes: true });
+    await w.apply(taken);
+    if (twice) await w.apply(await w.snapshot([person(1, "Robin Vale", { Lifecycle: lifecycle })], at(1)), at(1));
+    assert.equal((await attributes(w, robin.id)).lifecycle, lifecycle.toLowerCase());
+    w.commit("synced");
+    const { text, lifecycle: told } = await w.undo(1, at(2));
+    assert.equal(says.test(text), happened, text);
+    assert.equal(told.length, happened ? 1 : 0);
+  }
 });

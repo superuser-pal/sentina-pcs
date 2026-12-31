@@ -429,7 +429,7 @@ function joinedBaseline(row: SnapshotRow, rendered: Record<string, unknown>): Re
 
 export function baselineBefore026(workspace: Workspace, note: Note): Record<string, unknown> | null {
   const { "Brain ID": _id, ...own } = valuesToSend(workspace, note);
-  if (onlyJoined(note)) return own;
+  if (onlyJoined(note)) return { ...own, ...Object.fromEntries(Object.entries(isRecord(note.attributes.notion_published) ? note.attributes.notion_published : {}).filter(([name, value]) => name.startsWith("@") || value !== null)) };
   const held = heldLinks(note);
   return held.length === 0 ? null : { ...(note.attributes.notion_published as Record<string, unknown>), ...Object.fromEntries(held.map((name) => [name, own[name] ?? []])) };
 }
@@ -441,8 +441,9 @@ function planExisting(workspace: Workspace, asOf: string, row: SnapshotRow, note
   if (row.database === "goals" && note.type === "goal" && keyResults !== undefined) fields = withKeyResults(note, Object.keys(fields).length > 1 ? fields : { ...storedFields(note), as_of: asOf }, keyResults);
   if (Object.keys(fields).length > 1 && !isDeepStrictEqual(withoutAsOf(note.attributes.notion_fields), withoutAsOf(fields))) updates.notion_fields = fields;
   const rendered = valuesToSend(workspace, note);
-  const joining = neverCompared(note) ? joinedBaseline(row, rendered) : {};
-  const published = isRecord(note.attributes.notion_published) ? note.attributes.notion_published : Object.keys(joining).length > 0 ? joining : undefined;
+  const stored = isRecord(note.attributes.notion_published) ? note.attributes.notion_published : undefined;
+  const joining = neverCompared(note) ? Object.fromEntries(Object.entries(joinedBaseline(row, rendered)).filter(([name]) => stored === undefined || !Object.hasOwn(stored, name))) : {};
+  const published = Object.keys(joining).length > 0 ? { ...stored, ...joining } : stored;
   if (Object.keys(joining).length > 0) updates.published = joining;
   const publish = (name: string, value: unknown) => { updates.published = { ...(isRecord(updates.published) ? updates.published : {}), [name]: value }; };
   const off = offRelations(workspace.config, row.database);
@@ -470,7 +471,7 @@ function planExisting(workspace: Workspace, asOf: string, row: SnapshotRow, note
     if (name === "Lifecycle" && !LIFECYCLES.includes(String(value))) { out.ignored.push({ database: row.database, page_id: row.page_id, brain_id: note.id, property: name, reason: "UNKNOWN_OPTION" }); continue; }
     const deletedFact = brainField.startsWith("facts.") && blank(n) && !blank(b);
     if (brainChanged && !deletedFact) { planCorrection(out, pending, { state: "BRAIN_CHANGED" }); if (sameValue(n, b) && !linksUnpublished(workspace, note, brainField)) publish(name, row.properties[name]); else out.conflicts.push(conflict(row, "BOTH_CHANGED", staysEnglish(`${name} changed in both Notion and brain`), name, value ?? null, readBrainField(note, brainField))); continue; }
-    if (name === "Lifecycle") { updates.lifecycle = value; continue; }
+    if (name === "Lifecycle") { updates.lifecycle = value; if (Object.hasOwn(joining, name)) publish(name, row.properties[name]); continue; }
     if (!correctable(brainField)) { out.ignored.push({ database: row.database, page_id: row.page_id, brain_id: note.id, property: name, reason: "NOT_CORRECTABLE" }); continue; }
     if (blank(n) && !deletedFact && !optionalReference(brainField)) {
       if (name === "Name" || name === "Summary") out.conflicts.push(conflict(row, "REQUIRED_EMPTY", staysEnglish(`${name} cannot be empty`), name, null, readBrainField(note, brainField)));
