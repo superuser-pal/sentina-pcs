@@ -277,7 +277,7 @@ export const weeklyRecordCommand: Command = {
     const get = (id: string) => workspace.get(id);
     const previous = current?.weeks[input.plan.week]?.row ?? {};
     const context = contextFor(workspace.notes, requireSuppressions(brain!.root));
-    const row = buildRow(input, previous, (item) => item.proposal ?? proposals.get(item.key)!, get, namedNotes(workspace.notes, context), local, (id) => shownProposal(get(id)!, workspace, context), current?.weeks[input.plan.week]?.expectations ?? {}, notionNames(brain!.config));
+    const row = buildRow(input, previous, (item) => item.proposal ?? proposals.get(item.key)!, get, namedNotes(workspace.notes, context), local, (id) => shownProposal(get(id)!, workspace, context), current?.weeks[input.plan.week]?.expectations ?? {}, notionNames(brain!.config), current?.weeks[input.plan.week]?.highest);
     const setWeekly = (id: string, value: string | null) => {
       const note = workspace.get(id);
       if (note === undefined || note.attributes.status !== "pending") return;

@@ -1,12 +1,12 @@
 import type { CommandResult } from "../lib/command.ts";
 import type { Brain } from "../lib/brain.ts";
-import { knownFrom, nothingHanded, planSection, type Block, type Line } from "../lib/brief-lines.ts";
+import { knownFrom, nothingHanded, planSection, type Block } from "../lib/brief-lines.ts";
 import { bodiesInGit, readWhole, saveText, type Children, type PageRead, type ToRead } from "../lib/brief-page.ts";
 import { BrainError } from "../lib/errors.ts";
 import type { Note } from "../lib/notes.ts";
 import { rowsFirst, rowTexts, rowToWrite, type MovedItem, type RowToWrite } from "../lib/sync.ts";
 import { formatTimestamp } from "../lib/time.ts";
-import { asItStands, FORM_PRINTS, inPageOrder, ROW, typedOn, weekLines, withEarlier, wordsOf, type FromEarlier } from "../lib/week-lines.ts";
+import { asItStands, FORM_PRINTS, inPageOrder, ROW, typedOn, weekLines, withEarlier, wordsOf, type FromEarlier, type Layout } from "../lib/week-lines.ts";
 import { writtenIn } from "../lib/weekly-record.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { inLanguage } from "../text/language.ts";
@@ -67,9 +67,9 @@ async function writeOne(brain: Brain, workspace: Workspace, note: Note, read: Re
   const head = { id: note.id, page_id: row.page };
   const { target, plan } = inLanguage(writtenIn(note.body), () => {
     const own = planSection(row.page, blocks, [], known);
-    const base: Line[] = row.same ? asItStands(blocks, own, row.opening) : inPageOrder(run.target[ROW]!, blocks, own);
-    const lines = withEarlier(base, earlier.typed, blocks, own);
-    return { target: lines, plan: planSection(row.page, blocks, lines, known) };
+    const base: Layout = row.same ? asItStands(blocks, own, row.opening) : inPageOrder(run.target[ROW]!, blocks, own);
+    const { lines, inside } = withEarlier(base, earlier.typed, blocks, own);
+    return { target: lines, plan: planSection(row.page, blocks, lines, { ...known, inside }) };
   });
   const sections = { [ROW]: plan };
   const edits = target.length === 0 ? [] : inSafeOrder([plan]);
@@ -115,6 +115,8 @@ async function rowBack(brain: Brain, workspace: Workspace, note: Note, read: Rea
   if (Array.isArray(opened)) return toRead(note.id, String(note.attributes.notion), opened);
   const { run, row, known } = opened;
   const result = await inLanguage(writtenIn(note.body), () => putBack({ ...run, settled: { "@row_text": row.text } }, { [ROW]: known }, { [ROW]: ROW }));
-  const { state, left_out: left } = result.data as { state: string; left_out?: number };
-  return state === "put_back" ? { ...result, human: spaceTexts().row_put_back(left!) } : result;
+  const { state, left_out: left, not_back: notBack, kept } = result.data as { state: string; left_out?: number; not_back?: string[]; kept?: string };
+  if (state !== "put_back") return result;
+  const lost = kept === undefined ? "" : spaceTexts().brief_not_back(notBack!.length, [...new Set(notBack)].join(", "), kept);
+  return { ...result, human: `${spaceTexts().row_put_back(left!)}${lost}` };
 }

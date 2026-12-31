@@ -862,6 +862,13 @@
                   }
                 }
               },
+              "highest": {
+                "description": "0.26.0 (weekly-review.md §3.3, §9.5): the highest label of each part this week's row has used, so a rerun never gives a label to another item, also once the first one left the row.",
+                "type": "object",
+                "required": ["A", "C", "U"],
+                "additionalProperties": false,
+                "properties": { "A": { "type": "integer", "minimum": 0 }, "C": { "type": "integer", "minimum": 0 }, "U": { "type": "integer", "minimum": 0 } }
+              },
               "carried_to": { "description": "The week its pending items moved to (§15.6), else null.", "anyOf": [{ "$ref": "#/$defs/week" }, { "type": "null" }] },
               "expectations": {
                 "description": "0.23.0 (weekly-review.md §17.3): each A label of a due expectation → its open question, task page, due date and the question's version read by record. In place of a proposal: a tick never answers it. handled is written by cleanup ticks once the row has nothing left to ask about it: not_yet (the user's answer, --not-yet) or unticked (declined for this week). note is the hash of the Your note the not_yet answered: a later, different note is asked. The question stays open.",

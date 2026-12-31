@@ -22,7 +22,7 @@ export interface RowSlot { proposal: string; base: Array<{ path: string; hash: s
 export interface ExpectationSlot { question: string; task: string; due: string; version: string; handled?: "not_yet" | "unticked"; note?: string }
 export interface WeekEntry {
   report: string; path: string; window_from: string; window_skip: string[]; input_hash: string; counts: Counts | OldCounts; items: string[];
-  row?: Record<string, RowSlot>; carried_to?: string | null;
+  row?: Record<string, RowSlot>; highest?: Record<string, number>; carried_to?: string | null;
   expectations?: Record<string, ExpectationSlot>; goal?: string | null;
   corrections_from?: WeeklyState["corrections"];
 }

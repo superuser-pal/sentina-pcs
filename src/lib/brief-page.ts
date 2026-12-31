@@ -83,17 +83,19 @@ export function readSince(now: Date, record: PageRecord | null): Date {
   return new Date(Math.max(now.getTime() - FRESH_MS, Number.isNaN(handedOut) ? 0 : handedOut));
 }
 
-async function tree(children: Children, block: string, missing: ToRead[]): Promise<Block[]> {
+const HOLDS_TEXT: ReadonlySet<string> = new Set(["column_list", "column"]);
+
+async function tree(children: Children, block: string, missing: ToRead[], columns = false): Promise<Block[]> {
   const raws = await children(block);
   if (!Array.isArray(raws)) { missing.push(raws); return []; }
   const out: Block[] = [];
-  for (const raw of raws.filter((entry) => entry.in_trash !== true && entry.archived !== true)) out.push(blockOf(raw, raw.has_children === true && richOf(raw) !== null ? await tree(children, String(raw.id), missing) : []));
+  for (const raw of raws.filter((entry) => entry.in_trash !== true && entry.archived !== true)) out.push(blockOf(raw, raw.has_children === true && (richOf(raw) !== null || (columns && HOLDS_TEXT.has(String(raw.type)))) ? await tree(children, String(raw.id), missing, columns) : []));
   return out;
 }
 
 export async function readWhole(children: Children, page: string): Promise<{ blocks: Block[]; missing: ToRead[] }> {
   const missing: ToRead[] = [];
-  return { blocks: await tree(children, page, missing), missing };
+  return { blocks: await tree(children, page, missing, true), missing };
 }
 
 function isToggleHeading(raw: Raw): boolean {

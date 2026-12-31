@@ -41,6 +41,7 @@ export class Notion {
   add(parent: string, given: Json, after: string | null = null): string {
     const id = `b0000000-0000-4000-8000-${String(++this.made).padStart(12, "0")}`;
     const { children = [], ...own } = structuredClone(given[given.type]);
+    for (const child of children) for (const inner of child[child.type].children ?? []) assert.ok((inner[inner.type].children ?? []).length === 0, "Notion takes two levels inside a block at a time");
     for (const part of own.rich_text ?? []) {
       part.plain_text = part.plain_text ?? part.text?.content ?? "";
       part.annotations = { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations };
@@ -75,6 +76,15 @@ export class Notion {
     for (const list of this.inside.values()) if (list.includes(id)) list.splice(list.indexOf(id), 1);
     this.blocks.delete(id);
   }
+
+  move(id: string, parent: string, after: string | null = null): void {
+    for (const list of this.inside.values()) if (list.includes(id)) list.splice(list.indexOf(id), 1);
+    const list = this.inside.get(parent)!;
+    list.splice(after === null ? list.length : list.indexOf(after) + 1, 0, id);
+    this.blocks.get(id)!.parent = this.pages.has(parent) ? { type: "page_id", page_id: parent } : { type: "block_id", block_id: parent };
+  }
+
+  parentOf(id: string): string { return [...this.inside].find(([, list]) => list.includes(id))![0]; }
 
   children(id: string): Json[] {
     return (this.inside.get(id) ?? []).map((child) => ({ ...this.blocks.get(child)!, has_children: (this.inside.get(child) ?? []).length > 0 }));

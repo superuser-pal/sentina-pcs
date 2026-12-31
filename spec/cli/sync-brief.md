@@ -79,9 +79,9 @@ So finish a cut write on the computer that began it: run the command again there
 ##### The week's row
 
 **With a weekly review's id** (0.26.0, CC-769; [weekly-review.md](../weekly-review.md) §15.7) the same steps write its Inbox row, by the same rule of whose line it is. What differs:
-- **The whole page is one section,** `row` in `@lines` and in the record, and its blocks are read down to the inside of each item. An item is one to-do that holds its **Show the change** toggle and its **Your note:** line.
+- **The whole page is one section,** `row` in `@lines` and in the record, and its blocks are read down to the inside of each item, and of a column (`column_list`, `column`). An item is one to-do that holds its **Show the change** toggle and its **Your note:** line.
 - **It asks nothing,** so it has no `asks`, and `--answer` → `USAGE`. Your text stays, as after `--answer yours`. A line of the brain's that you took out or changed stays out while its words are the same; `-<word>` in `@lines` keeps it.
-- **An item is known by its label,** not by its words: a changed `A1` is one `update` of its to-do, so its tick, its note and what you typed in it stay. No second to-do with a label is added while one is on the page. The brain's lines follow the page's order when you dragged them.
+- **An item is known by its label,** not by its words: a changed `A1` is one `update` of its to-do, so its tick, its note and what you typed in it stay. No second to-do with a label is added while one is on the page, at any depth: an item inside another block is updated there. The brain's lines follow the page's order when you dragged them.
 - **When only the one action's line is due** (weekly-review.md §3.6), or only text from an earlier row, no other line of the brain's changes.
 - **Rows that go first.** When an item moved here from an earlier row, that row's page is read too, and `read` can name its blocks. Asked for a row that others wait for, the command writes those first, oldest week first, so `edits` can be for another week's page: make them as they are and run it again. An earlier row isn't written while the latest review, which took its items, has no page yet → `USAGE`: publish that one first. An earlier page that is gone gives nothing.
 - **A copy is saved** at the start of each write, and `--back` works as for a brief.

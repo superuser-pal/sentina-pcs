@@ -2,6 +2,7 @@ import "./git-env.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdir, readFile, rm, utimes, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -204,6 +205,100 @@ for (const path of ["program", "agent"] as const) for (const language of ["en", 
     assert.ok(notion.text(PAGES[1]).includes("Call her on Monday"));
   });
 
+  test(`${path}, ${language}: what you typed on an item that moves goes with it at any depth, in several writes, and a write cut short loses none of it (#922)`, async (context) => {
+    const { notion, step, settle, review, publish, changed } = await rows(context, path, language);
+    const id = await review(NOW);
+    await publish(id, PAGES[0], NOW);
+    const first = item(notion, PAGES[0], "C1");
+    const at: string[] = [first];
+    for (let level = 1; level <= 7; level++) at.push(notion.type(at.at(-1)!, `LEVEL${level}`));
+    notion.type(notion.type(at[3]!, ""), "inside an empty line");
+    const columns = notion.add(at[2]!, { type: "column_list", column_list: {} });
+    notion.type(notion.add(columns, { type: "column", column: {} }), "beside it");
+    const empty = notion.type(PAGES[0], "", first);
+    notion.type(empty, "inside an empty line below");
+    notion.type(PAGES[0], "and after it", empty);
+    for (let more = 1; more <= 130; more++) notion.type(at[1]!, `more ${more}`);
+
+    const next = await review(NEXT, "New");
+    await publish(next, PAGES[1], NEXT);
+    const cut = await step(next, [], AFTER);
+    assert.equal(cut.state, "write");
+    notion.apply(cut.edits);
+    assert.equal((await changed(next, "2026-11-16T09:01:00Z"))?.by_line, true, "it is due until all of it is there");
+    assert.equal((await settle(next, [], "2026-11-16T09:02:00Z")).state, "written");
+    const typed = notion.text(PAGES[0]).filter((text) => /^(LEVEL|more|inside an empty|beside|and after)/.test(text));
+    assert.equal(typed.length, 141);
+    const there = notion.text(PAGES[1]);
+    for (const text of typed) assert.equal(there.filter((line) => line === text).length, 1, text);
+    for (let level = 2; level <= 7; level++) {
+      const block = [...notion.blocks.keys()].filter((each) => notion.lineOf(each) === `LEVEL${level}`).at(-1)!;
+      assert.equal(notion.lineOf(notion.parentOf(block)), `LEVEL${level - 1}`);
+    }
+    assert.equal(there.filter((line) => line === say.from("C1")).length, 1);
+    assert.equal(await changed(next, "2026-11-16T09:30:00Z"), undefined);
+  });
+
+  for (const where of ["indented under another item", "inside a line of yours", "inside a line of the review", "in a column", "in another part"] as const) {
+    test(`${path}, ${language}: an item you moved, ${where}, keeps its place, its tick and its note, and no second one is added (#922)`, async (context) => {
+      const { root, notion, settle, review, publish } = await rows(context, path, language);
+      const [page] = PAGES;
+      const id = await review(NOW);
+      await publish(id, page, NOW);
+      const [first, second] = [item(notion, page, "C1"), item(notion, page, "C2")];
+      notion.retype(child(notion, second, say.note), `${say.note} keep Ivo`);
+      notion.blocks.get(second)!.to_do.checked = true;
+      const parent = where === "indented under another item" ? first
+        : where === "inside a line of yours" ? notion.type(page, "Mine", first)
+        : where === "inside a line of the review" ? notion.inside.get(page)![0]!
+        : where === "in a column" ? notion.add(notion.add(page, { type: "column_list", column_list: {} }, first), { type: "column", column: {} }) : page;
+      notion.move(second, parent, where === "in another part" ? notion.inside.get(page)![0]! : null);
+
+      const held = async (now: string, words: RegExp): Promise<void> => {
+        await settle(id, [], now);
+        const boxes = [...notion.blocks.keys()].filter((each) => words.test(notion.lineOf(each)) && notion.blocks.get(each)!.type === "to_do");
+        assert.deepEqual(boxes, [second], notion.text(page).join("\n"));
+        assert.deepEqual([notion.parentOf(second), notion.blocks.get(second)!.to_do.checked, notion.text(second).at(-1)], [parent, true, `${say.note} keep Ivo`]);
+        assert.deepEqual([...notion.blocks.values()].filter((block) => block.to_do?.checked === true).map((block) => block.id), [second], "the brain ticks nothing");
+      };
+      await addPerson(root);
+      await review(LATER);
+      await held("2026-11-09T10:10:00Z", /^C2 · /);
+      const file = join(root, REPORTS[0]);
+      await writeFile(file, (await readFile(file, "utf8")).replace(/^(- \[ \] C2 · ).*$/m, "$1other words"));
+      await held("2026-11-09T10:20:00Z", /^C2 · other words/);
+      assert.equal(notion.text(page).some((text) => text.startsWith("C2 · ") && !text.includes("other words")), false);
+      const taken = (await readFile(file, "utf8")).replace(/^- \[ \] C2 · .*\n/m, "");
+      await writeFile(file, taken);
+      const state = JSON.parse(await readText(root, "_weekly/state.json"));
+      delete state.weeks["2026-W46"].row.C2;
+      await writeFile(join(root, "_weekly/state.json"), JSON.stringify(state));
+      await settle(id, [], "2026-11-09T10:30:00Z");
+      assert.deepEqual([notion.lineOf(second), notion.parentOf(second)], [say.out, parent], "an item the review dropped leaves what you wrote in it");
+    });
+  }
+
+  test(`${path}, ${language}: a label isn't given to another item in the same week, so a tick and a note stay with what they were for (#962)`, async (context) => {
+    const { root, notion, settle, review, publish } = await rows(context, path, language);
+    const [page] = PAGES;
+    const id = await review(NOW);
+    await publish(id, page, NOW);
+    const second = item(notion, page, "C2");
+    notion.retype(child(notion, second, say.note), `${say.note} yes, merge this one`);
+    notion.blocks.get(second)!.to_do.checked = true;
+    const ivo = join(root, "knowledge/people/per-8d4f2j6k.md");
+    await writeFile(ivo, (await readFile(ivo, "utf8")).replace(/^aliases:.*(?:\n[ -].*)*$/m, "aliases: [Ivo]"));
+    await review("2026-11-09T09:00:00Z");
+    await addPerson(root);
+    await review(LATER);
+    const { row } = JSON.parse(await readText(root, "_weekly/state.json")).weeks["2026-W46"];
+    assert.deepEqual(Object.keys(row), ["C1", "C3"]);
+    await settle(id);
+    assert.equal(notion.blocks.get(item(notion, page, "C3"))!.to_do.checked, false);
+    assert.equal(notion.text(item(notion, page, "C3")).at(-1), say.note);
+    assert.equal(notion.text(page).some((text) => text.startsWith("C2 · ")), false);
+  });
+
   test(`${path}, ${language}: a settled action changes the end of its line alone, and it comes with --changed (#901, 77 and 82)`, async (context) => {
     const { root, notion, cli, settle, review, publish, changed } = await rows(context, path, language);
     const id = await review(NOW);
@@ -292,12 +387,16 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
   const everywhere = (): string[] => pages().flatMap(inside);
   const mine = new Map<string, string>();
   const ticks = new Map<string, boolean>();
+  const placed = new Map<string, string>();
+  const recorded = new Set<string>();
+  const removed = new Set<string>();
   const story: string[] = [];
   const out = new Set<string>();
   let lost = false; let count = 0; let cuts = 4; let read = new Set<string>();
   const shown = (each: string): string => `${mine.has(each) ? "you  " : "brain"} ${each.slice(-3)} ${notion.lineOf(each)}`;
   const fault = (what: string): never => { faults.push(`${path} ${language} seed ${seed}: ${what}\n  ${story.join("\n  ")}\n  on the pages:\n  ${everywhere().map(shown).join("\n  ")}`); throw new Error("fault"); };
   const labelOf = (each: string): string | undefined => notion.blocks.get(each)!.type === "to_do" ? /^([ACU]\d+) · /.exec(notion.lineOf(each))?.[1] : undefined;
+  const pageOf = (each: string): string => { const parent = notion.parentOf(each); return notion.pages.has(parent) ? parent : pageOf(parent); };
   const isBlank = (text: string): boolean => text === say.note || text === say.show;
 
   const user = (safe: ReadonlySet<string> = new Set()): void => {
@@ -307,16 +406,34 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
     const each = pick(ids);
     const text = notion.lineOf(each);
     const line = `yours ${++count}`;
-    const kind = random(9);
+    const kind = random(13);
     const own = (block: string): void => { mine.set(block, notion.lineOf(block)); };
-    if (notion.blocks.get(each)!.type === "image" && kind !== 4) return;
+    if (notion.blocks.get(each)![notion.blocks.get(each)!.type].rich_text === undefined && kind !== 4) return;
+    if (kind >= 9) {
+      const boxes = ids.filter((block) => labelOf(block) !== undefined);
+      const moved = random(2) === 0 && boxes.length > 0 ? pick(boxes) : each;
+      const within = new Set([moved, ...inside(moved)]);
+      const into = ids.filter((block) => !within.has(block) && inside(page).includes(moved) && notion.blocks.get(block)![notion.blocks.get(block)!.type].rich_text !== undefined && !notion.blocks.get(block)!.type.startsWith("heading"));
+      if (kind === 12) {
+        const columns = notion.add(page, { type: "column_list", column_list: {} }); const column = notion.add(columns, { type: "column", column: {} });
+        mine.set(columns, ""); mine.set(column, ""); notion.move(moved, column);
+      } else { if (into.length === 0) return; notion.move(moved, pick(into), null); }
+      placed.set(moved, notion.parentOf(moved));
+      story.push(`you put ${moved.slice(-3)} ${notion.lineOf(moved)} in ${notion.parentOf(moved).slice(-3)}`);
+      return;
+    }
     if (kind === 0) { notion.retype(each, labelOf(each) === undefined ? line : `${labelOf(each)} · ${line}`); if (!mine.has(each)) out.add(text); own(each); story.push(`you retype ${each.slice(-3)} ${text}`); }
     else if (kind === 1) { const note = ids.find((block) => notion.lineOf(block) === say.note); if (note === undefined) return; notion.retype(note, `${say.note} ${line}`); own(note); story.push(`you fill the note ${note.slice(-3)} with ${line}`); }
     else if (kind === 2) { const box = ids.find((block) => labelOf(block) !== undefined && !mine.has(block)); if (box === undefined) return; notion.blocks.get(box)!.to_do.checked = true; ticks.set(box, true); story.push(`you tick ${box.slice(-3)}`); }
-    else if (kind === 3) { const copy = notion.add(page, { type: notion.blocks.get(each)!.type, [notion.blocks.get(each)!.type]: structuredClone(notion.blocks.get(each)![notion.blocks.get(each)!.type]) }, notion.inside.get(page)!.includes(each) ? each : null); if (!isBlank(text)) own(copy); story.push(`you copy ${each.slice(-3)} ${text} as ${copy.slice(-3)}`); if (isBlank(text)) { notion.remove(copy); } }
-    else if (kind === 4) { if (inside(each).some((block) => safe.has(block))) return; for (const block of [each, ...inside(each)]) { if (!mine.has(block)) out.add(notion.lineOf(block)); mine.delete(block); } notion.remove(each); story.push(`you delete ${each.slice(-3)} ${text}`); }
-    else if (kind === 5) { const list = notion.inside.get(page)!; if (!list.includes(each)) return; list.splice(list.indexOf(each), 1); list.splice(random(list.length + 1), 0, each); story.push(`you drag ${each.slice(-3)} ${text}`); }
+    else if (kind === 3) { if (!recorded.has(page) && !mine.has(each)) return; const copy = notion.add(page, { type: notion.blocks.get(each)!.type, [notion.blocks.get(each)!.type]: structuredClone(notion.blocks.get(each)![notion.blocks.get(each)!.type]) }, notion.inside.get(page)!.includes(each) ? each : null); if (!isBlank(text)) own(copy); if (notion.blocks.get(copy)!.to_do?.checked === true) ticks.set(copy, true); story.push(`you copy ${each.slice(-3)} ${text} as ${copy.slice(-3)}`); if (isBlank(text)) { notion.remove(copy); } }
+    else if (kind === 4) { if (inside(each).some((block) => safe.has(block))) return; for (const block of [each, ...inside(each)]) { removed.add(block); if (!mine.has(block)) out.add(notion.lineOf(block)); mine.delete(block); } notion.remove(each); story.push(`you delete ${each.slice(-3)} ${text}`); }
+    else if (kind === 5) { const list = notion.inside.get(page)!; if (!list.includes(each)) return; list.splice(list.indexOf(each), 1); list.splice(random(list.length + 1), 0, each); placed.delete(each); story.push(`you drag ${each.slice(-3)} ${text}`); }
     else if (kind === 6) { const image = notion.add(page, { type: "image", image: { type: "external", external: { url: `https://example.com/${count}.png` } } }, notion.inside.get(page)!.includes(each) ? each : null); mine.set(image, ""); story.push(`you add the image ${image.slice(-3)}`); }
+    else if (kind === 7 && random(2) === 0) {
+      let under = each;
+      for (let depth = 1; depth <= 4; depth++) { under = notion.type(under, `${line} depth ${depth}`); own(under); }
+      story.push(`you type ${line}, 4 deep, inside ${each.slice(-3)} ${text}`);
+    }
     else { const block = kind === 7 ? notion.type(each, line) : notion.type(page, line, notion.inside.get(page)!.includes(each) ? each : null); own(block); story.push(`you type ${line} ${kind === 7 ? "inside" : "near"} ${each.slice(-3)} ${text}`); }
   };
 
@@ -352,12 +469,20 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
 
   const drive = async (asked: string): Promise<void> => {
     let last = "";
+    const stood = lost ? [] : everywhere().filter((each) => labelOf(each) !== undefined && !mine.has(each)).map((each): [string, string, string] => [each, labelOf(each)!, pageOf(each)]);
+    const settled = async (): Promise<void> => {
+      if (lost) return;
+      for (const [each, label, page] of stood) {
+        if (removed.has(each) || mine.has(each) || !(await readText(root, REPORTS[PAGES.indexOf(page as typeof PAGES[0])]!)).includes(`- [ ] ${label} · `)) continue;
+        if (!notion.blocks.has(each) || labelOf(each) !== label) fault(`the item ${label} isn't in its block any more, ${each.slice(-3)}`);
+      }
+    };
     for (let round = 0; round < 40; round++) {
       read = new Set(everywhere());
       const at = now();
       const data = await step(asked, [], at);
       clock += 60_000;
-      if (data.state === "written") { story.push("a run ends"); return; }
+      if (data.state === "written") { story.push("a run ends"); await settled(); for (const page of pages()) if (existsSync(join(root, "_runs/notion-text", `${page.replaceAll("-", "")}.record.json`))) recorded.add(page); return; }
       const edits = data.edits as Edit[];
       story.push(`a run gives ${edits.map((entry) => `${entry.do} ${entry.block.slice(-3)}${entry.do === "delete" ? "" : ` "${(entry.do === "update" ? [entry.rich_text] : entry.children.map((line: Json) => line[line.type].rich_text)).map((rich: Json[]) => rich.map((part) => part.text?.content ?? "").join("")).join(" | ")}"`}`).join("; ")}`);
       if (JSON.stringify(edits) === last && cuts === 0) fault("the same edits come again");
@@ -366,7 +491,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
       for (const entry of edits) if (entry.do === "delete" && inside(entry.block).some((each) => mine.has(each))) fault(`a line of yours goes with ${shown(entry.block)}`);
       const touched = new Set(edits.flatMap((entry) => notion.pages.has(entry.block) ? [] : [entry.block, ...inside(entry.block)]));
       if (random(3) === 0) user(touched);
-      const there = edits.filter((entry) => notion.inside.has(entry.block)).map((entry) => entry.do === "append" && entry.after !== null && !notion.blocks.has(entry.after) ? { ...entry, after: null } : entry);
+      const there = edits.filter((entry) => notion.inside.has(entry.block) && !(entry.do === "append" && entry.after !== null && notion.blocks.has(entry.after) && notion.parentOf(entry.after) !== entry.block)).map((entry) => entry.do === "append" && entry.after !== null && !notion.blocks.has(entry.after) ? { ...entry, after: null } : entry);
       const cut = cuts > 0 && random(3) === 0 ? random(there.length + 1) : there.length;
       notion.apply(there.slice(0, cut));
       if (cut === there.length) continue;
@@ -382,10 +507,12 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
   const check = async (page: string, report: string): Promise<void> => {
     for (const [each, line] of mine) if (!notion.blocks.has(each) || line !== "" && notion.lineOf(each) !== line) fault(`a line of yours is gone or changed, ${line}`);
     for (const [box] of ticks) if (notion.blocks.has(box) && labelOf(box) !== undefined && notion.blocks.get(box)!.to_do.checked !== true) fault(`a tick is gone, ${shown(box)}`);
+    for (const each of everywhere()) if (notion.blocks.get(each)!.to_do?.checked === true && !ticks.has(each)) fault(`the brain ticked ${shown(each)}`);
+    for (const [each, parent] of placed) if (!lost && notion.blocks.has(each) && labelOf(each) !== undefined && notion.parentOf(each) !== parent) fault(`the item left its place, ${shown(each)}`);
     const text = await readText(root, report);
-    const own = notion.inside.get(page)!.filter((each) => !mine.has(each)).map((each) => notion.lineOf(each));
+    const own = inside(page).filter((each) => !mine.has(each)).map((each) => notion.lineOf(each));
     const said = [...text.matchAll(/^- \[ \] ([ACU]\d+) · /gm)].map((match) => match[1]!);
-    const labels = notion.inside.get(page)!.filter((each) => !mine.has(each)).flatMap((each) => labelOf(each) ?? []);
+    const labels = inside(page).filter((each) => !mine.has(each)).flatMap((each) => labelOf(each) ?? []);
     if (!lost) for (const label of labels) if (!said.includes(label)) fault(`the item ${label} is left`);
     if (!lost && new Set(labels).size !== labels.length) fault("an item is there twice");
     const all = new Set(inside(page).flatMap((each) => labelOf(each) ?? []));
@@ -410,7 +537,8 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
       const before = JSON.parse(await readText(root, "_weekly/state.json")).weeks["2026-W46"].row as Record<string, Json>;
       const moving = Object.keys(before).filter((label) => label.startsWith("C") && inside(PAGES[0]).some((each) => labelOf(each) === label));
       if (moving.length === 0) continue;
-      const typed = moving.flatMap((label) => inside(PAGES[0]).filter((each) => labelOf(each) === label && !mine.has(each)).slice(0, 1).flatMap((each) => inside(each).filter((block) => mine.has(block)).map((block) => mine.get(block)!))).filter((line) => line !== "");
+      const around = (block: string): string => { const parent = notion.parentOf(block); return notion.pages.has(parent) ? "" : labelOf(parent) ?? around(parent); };
+      const typed = moving.flatMap((label) => inside(PAGES[0]).filter((each) => labelOf(each) === label && !mine.has(each)).slice(0, 1).flatMap((each) => inside(each).filter((block) => mine.has(block) && moving.includes(around(block))).map((block): [string, string] => [mine.get(block)!, before[label]!.proposal]))).filter(([line]) => line !== "");
       const relabelled = Object.fromEntries(moving.reverse().map((label, at) => [`C${at + 1}`, { proposal: before[label]!.proposal, base: [] }]));
       const report = await readText(root, REPORTS[0]);
       const next = "vw-0b0b0b0b";
@@ -425,11 +553,12 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
       clock += 60_000;
       await drive(id);
       const there = notion.text(PAGES[1]);
-      for (const line of typed) if (!there.some((text) => text === line || text.endsWith(line.slice(line.indexOf(":") + 1)))) fault(`what you wrote didn't move, ${line}`);
+      const offered = Object.values(JSON.parse(await readText(root, "_weekly/state.json")).weeks["2026-W47"].row as Record<string, Json>).map(({ proposal }) => proposal);
+      for (const [line, proposal] of typed) if (offered.includes(proposal) && !there.some((text) => text === line || text.endsWith(line.slice(line.indexOf(":") + 1)))) fault(`what you wrote didn't move, ${line}`);
       const top = notion.inside.get(PAGES[1])!;
       const lead = top.findIndex((each) => new RegExp(`^${say.from("C\\d+")}$`).test(notion.lineOf(each)));
       const came = [...(lead < 0 ? [] : top.slice(lead).flatMap((each) => [each, ...inside(each)])), ...inside(PAGES[1]).filter((each) => notion.lineOf(each).startsWith(`${say.note} `))];
-      for (const each of came) if (!mine.has(each)) mine.set(each, notion.lineOf(each));
+      for (const each of came) if (!mine.has(each) && labelOf(each) === undefined && (around(each) === "" || notion.lineOf(each).startsWith(`${say.note} `))) mine.set(each, notion.lineOf(each));
       await drive(next);
       await check(PAGES[1], REPORTS[1]);
     }
@@ -437,6 +566,38 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
     if ((error as Error).message !== "fault") throw new Error(`${path} ${language} seed ${seed}\n${story.join("\n")}`, { cause: error });
   }
 }
+
+test("when every line that moved is on the page and the record is lost, on another computer, they aren't written twice", async (context) => {
+  const { root, notion, step, settle, review, publish } = await rows(context, "program", "en");
+  const id = await review(NOW);
+  await publish(id, PAGES[0], NOW);
+  const first = item(notion, PAGES[0], "C1");
+  notion.retype(child(notion, first, "Your note:"), "Your note: only if Lena agrees");
+  notion.type(notion.type(first, "Ask about the venue"), "and the price");
+  notion.type(first, "Call her on Monday");
+  const next = await review(NEXT, "New");
+  await publish(next, PAGES[1], NEXT);
+  const write = await step(next, [], AFTER);
+  assert.equal(write.state, "write");
+  notion.apply(write.edits);
+  const there = notion.text(PAGES[1]);
+  assert.equal(there.filter((text) => text === "and the price").length, 1);
+  await rm(join(root, "_runs/notion-text"), { recursive: true });
+  assert.equal((await settle(next, [], "2026-11-16T09:30:00Z")).state, "written");
+  assert.deepEqual(notion.text(PAGES[1]), there);
+});
+
+test("an empty line of yours with text inside is left empty when the review is written again", async (context) => {
+  const { root, notion, settle, review, publish } = await rows(context, "program", "en");
+  const id = await review(NOW);
+  await publish(id, PAGES[0], NOW);
+  const empty = notion.type(PAGES[0], "", item(notion, PAGES[0], "C1"));
+  const typed = notion.type(empty, "Ask about the venue");
+  await addPerson(root);
+  await review(LATER);
+  await settle(id);
+  assert.deepEqual([notion.lineOf(empty), notion.lineOf(typed), notion.parentOf(typed)], ["", "Ask about the venue", empty]);
+});
 
 for (const path of ["program", "agent"] as const) for (const language of ["en", "es"] as const) {
   test(`${path}, ${language}: random edits of yours, reruns, moved items, cut writes and a lost record: nothing of yours goes, by its block, and every run ends`, async (context) => {
