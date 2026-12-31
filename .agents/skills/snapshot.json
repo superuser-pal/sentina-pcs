@@ -187,8 +187,8 @@
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "011c2f65194e7a29b02e0f488be89a8fe092811add5a911d610793a8e45a45c7",
-          "bytes": 169225
+          "sha256": "e9756010f1c503618c858b5dd8692608376ee556054875eeada8036b2e4a50df",
+          "bytes": 170165
         },
         {
           "path": "references/everyday-guide.md",
@@ -197,8 +197,8 @@
         },
         {
           "path": "references/guide.md",
-          "sha256": "9989554368c8e709a2fefc6ee478734d2064a83be8e9214164cdc201de201574",
-          "bytes": 146222
+          "sha256": "7c3625c42ac68cca47aa99ceef1586140cda95dd86051901a1129ed5422c32fc",
+          "bytes": 147079
         },
         {
           "path": "references/problem-report.md",
@@ -328,8 +328,8 @@
         },
         {
           "path": "references/migration-record.md",
-          "sha256": "b0c8ef4903ae2493fe03935e67b6e96882dee6db6e5c044be62e69cefbf35acc",
-          "bytes": 4677
+          "sha256": "f06b75456e360f258d22a1364dd2a9f6dc83cab7ec5861a2a472e8836ab60c1f",
+          "bytes": 5035
         },
         {
           "path": "references/new-space.md",

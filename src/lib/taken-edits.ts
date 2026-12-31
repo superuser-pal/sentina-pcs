@@ -228,6 +228,6 @@ export async function undoEdits(workspace: Workspace, entry: TakenEntry, { only,
   const next: TakenEntry = { ...entry, back: [...back], ...(all.every(({ id }) => back.has(id)) ? { undone: true as const } : {}) };
   workspace.writeText(TAKEN_IN_PATH, serializeTakenIn({ ...takenIn, taken: takenIn.taken.map((one) => (one.n === entry.n ? next : one)) }));
   const log: LogEntry[] = [{ op: "edits-undo", id: "-", title: "", pairs: [["n", String(entry.n)], ["count", String(undone.length)]] }];
-  await commitOrFinish(workspace, { command: "undo", n: entry.n, joins: new Map(), planning: undefined, log, data }, now);
+  await commitOrFinish(workspace, { command: "undo", n: entry.n, ...(only === null ? {} : { list: only.join(",") }), joins: new Map(), planning: undefined, log, data }, now);
   return data;
 }

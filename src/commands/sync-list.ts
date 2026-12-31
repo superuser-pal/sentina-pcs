@@ -93,9 +93,9 @@ export const syncUndoCommand: Command = {
   async run({ args, brain, now, finished }) {
     const [given] = args.positionals;
     if (given === undefined || !/^[1-9]\d*$/.test(given)) throw new BrainError("USAGE", "brain sync undo needs the number of the undo, as in: brain sync undo 1");
-    if (finished?.command === "undo" && finished.n === Number(given)) return { data: finished.data, human: finished.data.text, saysFinished: true };
-    const agreed = new Set(String(args.options["changed-too"] ?? "").split(",").map((id) => id.trim()));
     const only = args.options.only === undefined ? null : String(args.options.only).split(",").map((letter) => letter.trim().toLowerCase());
+    if (finished?.command === "undo" && finished.n === Number(given) && finished.list === only?.join(",")) return { data: finished.data, human: finished.data.text, saysFinished: true };
+    const agreed = new Set(String(args.options["changed-too"] ?? "").split(",").map((id) => id.trim()));
     const data: Record<string, unknown> = await withRecordsLock(brain!.root, TAKEN_IN_PATH, async () => {
       const workspace = await Workspace.open(brain!);
       const entry = readTakenIn(brain!.root)?.taken.find(({ n }) => n === Number(given));

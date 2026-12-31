@@ -327,6 +327,8 @@ function applyDecision(workspace: Workspace, input: DecisionInput, today: string
   if (p.kind === "orphan" && isRecord(V) && (V.archive === true || V.publish_again === true) && !latestReadApplied) throw new ItemFailure("READ_NOT_APPLIED", "Notion was read again and that read isn't applied yet: it may show the page back. Apply its plan (brain sync apply), then answer again");
   if (p.kind === "notion_correction" || p.kind === "tracked_task" || p.kind === "orphan") {
     if (p.kind === "notion_correction") {
+      const holds = brainFieldValue(existing(workspace, String(p.target)), String(p.field));
+      if (holds === undefined) delete p.before; else p.before = holds;
       applyNotionCorrection(workspace, p, V, today, decision.action === "fix" ? proposal.id : undefined);
       p.status = "applied";
       workspace.save(proposal.path, document);

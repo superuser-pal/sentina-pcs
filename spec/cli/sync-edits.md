@@ -69,7 +69,7 @@ The items with `takes` run before the rest of step 3 (§5.14.3), as one operatio
 
 **With nobody there** every edit is written as a waiting question, as before, and each fresh one's proposal id goes in the file's `queued`. **At the next session** what is in `queued` is fresh: with the edits of that plan, five or fewer come in and are listed; six or more are asked. `sync plan` makes those items from the proposals themselves, since the row may not be read again. Without this, a brain with a daily catch-up would ask about almost every edit. **An apply with `--take-edits` empties `queued`:** what it didn't take is asked in that session, and by rule 3 stays a question.
 
-**A yes gives an undo too:** with the switch on, what `brain apply` accepts from the question is one entry of `taken`, and its reply has the same `edits`. A corrected value (`fix`) is listed with the value that came in.
+**A yes gives an undo too:** with the switch on, what `brain apply` accepts from the question is one entry of `taken`, and its reply has the same `edits`. A corrected value (`fix`) is listed with the value that came in. The value it replaced is the one the brain had when it was applied, and that is what the undo puts back.
 
 ##### The question
 

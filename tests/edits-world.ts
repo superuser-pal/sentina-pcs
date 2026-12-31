@@ -8,6 +8,7 @@ import { promisify } from "node:util";
 import { parseFrontmatter, serializeFrontmatter, serializeNewFile } from "../src/lib/frontmatter.ts";
 import type { NotionAnswer } from "../src/lib/notion-read.ts";
 import { notionValue, parsePublishRender, publishItems, readValue, sameField, type PublishResult } from "../src/lib/notion-write.ts";
+import { killed } from "./first-list-world.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
 import { emptyReplies, ignoreRuns } from "./pull-fixture.ts";
 
@@ -155,7 +156,8 @@ export class World {
   private before = new Map<string, unknown>();
   private published = new Map<string, unknown>();
   private entries: Entry[] = [];
-  private on = false;
+  on = false;
+  reply: Json | null = null;
   readonly dir: string;
   readonly folder: string;
   readonly hands: Hands;
@@ -183,6 +185,10 @@ export class World {
     if (result.code !== 0) throw new Broken(`brain ${args.join(" ")} ended with ${result.code}: ${result.stdout}`);
     return result.json.data;
   }
+
+  planFile(): string { return this.plan!.file; }
+
+  kill(args: readonly string[], writes: number): boolean { return killed([...args, "--brain", this.dir, "--now", this.now(), "--json"], writes); }
 
   async file(value: unknown): Promise<string> {
     const path = join(this.folder, `file-${this.files += 1}.json`);
@@ -218,7 +224,7 @@ export class World {
     found.edited = this.now();
   }
 
-  private types(page: string, name: string, value: unknown): void {
+  types(page: string, name: string, value: unknown): void {
     if (same(this.valueOf(page, name), value)) return;
     this.put(page, name, value);
     const key = cellKey(page, name);
@@ -254,6 +260,7 @@ export class World {
     if (cell.kind === "page") return value === undefined || value === null ? [] : [this.pageOf(value)];
     if (cell.kind === "pages") return (value ?? []).map((id: string) => this.pageOf(id)).filter((page: string | undefined) => page !== undefined).sort();
     if (value === undefined || value === null) return null;
+    if (cell.field === "lifecycle") return `${String(value)[0]!.toUpperCase()}${String(value).slice(1)}`;
     return cell.kind === "date" ? { start: /^\d{4}-\d{2}$/.test(String(value)) ? `${String(value)}-01` : String(value), end: null } : String(value);
   }
 
@@ -343,7 +350,7 @@ export class World {
   }
 
   private cellOf(page: string, name: string): Cell {
-    return this.cells().find((one) => one.page === page && one.name === name) ?? { page, name, field: name.replace(`${KEY_FACTS}/`, "facts."), kind: "text" };
+    return this.cells().find((one) => one.page === page && one.name === name) ?? { page, name, field: name === "Lifecycle" ? "lifecycle" : name.replace(`${KEY_FACTS}/`, "facts."), kind: "text" };
   }
 
   private async listed(given: Json | null, byItself: boolean): Promise<Came[]> {
@@ -431,6 +438,7 @@ export class World {
     if (!applied) { this.said.push("a run reads Notion and plans, and applies nothing"); return []; }
     const { edits } = await this.ok(["sync", "apply", "--input", file, attended ? "--take-edits" : "--skip-conflicted"]);
     this.lastApply = this.at;
+    this.reply = edits ?? null;
     this.said.push(`${attended ? "a session" : "a scheduled run"} reads ${whole ? "all of Notion" : "what changed in Notion"} and applies the plan`);
     if (attended || !this.on) await this.nowAsked();
     const { queued = [] } = JSON.parse(await readFile(join(this.dir, "_assistant", "taken-in.json"), "utf8").catch(() => "{}")) as { queued?: string[] };
