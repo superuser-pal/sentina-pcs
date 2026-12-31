@@ -5,7 +5,7 @@
 **Release:** 0.26.0
 **Amends:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §2 and §5 (a chat can fill Notion before anything is installed), §3 (no prompt with commands to paste) and §6 (the private copy is offered, not required); [0086](0086-the-brain-works-on-main-and-early-access-requires-gh.md) §3 (a GitHub account and `gh` signed in are no longer needed); [0078](0078-onboarding-and-early-access-in-0-14-0.md) §1 and §2 (when the template is copied, and setup's first step); [0188](0188-the-scope-review-of-0-25-0.md) §13 (what waits when the private copy can't be checked); [0084](0084-the-notion-template-is-the-authors-emptied-space-with-example-rows.md) (each version has its own template link)
 **Keeps:** [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §3's rule that no text promises what a run hasn't shown, §4 (any first message goes on with setup), §7 and §8; [0086](0086-the-brain-works-on-main-and-early-access-requires-gh.md) §1, §2 and §4 (one working branch, no pull requests, "backup" and not Git words); [0104](0104-product-design-principles.md)
-**Amended by:** —
+**Amended by:** [0199](0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) (2026-12-31; 0.26.0): §3: one named exception. Where the password window for the Notion token can't open, the user can type one command in a terminal, or leave the token for later, and setup finishes
 
 ## Context
 Today a person installs first and sees something of theirs later. Setup stops without a GitHub account, a thing many people don't have and don't know.
