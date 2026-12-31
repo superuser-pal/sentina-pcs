@@ -43,7 +43,7 @@ A waiting row is in no list of `sync plan` but **`first_list`** (§5.14.2), so n
   "version": 1,
   "waiting": ["<page>"],
   "left": [{ "page": "<page>", "why": "repeated" }],
-  "taken": [{ "n": 1, "notes": [{ "id": "area-1b2c3d4e", "page": "<page>", "was": "sha256:…" }], "linked": [{ "id": "area-9z8y7x6w", "page": "<page>" }], "planning": true }]
+  "taken": [{ "n": 1, "notes": [{ "id": "area-1b2c3d4e", "page": "<page>", "was": "sha256:…" }], "linked": [{ "id": "per-9z8y7x6w", "page": "<page>", "lifecycle": "draft" }], "planning": true }]
 }
 ```
 
@@ -104,8 +104,8 @@ Each note is what `sync apply` would have made of the row (§5.14.3), with `sour
 ##### A note joined with a row
 
 A row and a note that each had their own text can become one: by the same name in this list, by a pair answered `same`, by `sync record` with a page and no `published` (setup, a name of the map that Notion already has), or by the Brain ID of a row whose creation was never recorded. **Joining never publishes:**
-- **Until a plan compares it,** a joined note has `notion` and neither `notion_published` nor `notion_fields`. `sync render` sends nothing for it, with any plan, with `--first` and with `--pending`: it is `skipped`, `ALREADY_IN_NOTION`. That holds for an area, goal, project, person, org or domain. While there is one, every pull reads its databases whole.
-- **The first plan that has its row gives it its baseline,** in that plan's `updates`, one property at a time:
+- **Until a plan compares it,** a joined note has `notion`, no `notion_fields` and no `Name` in `notion_published`. Every full publication and every plan that read the row leaves one of the two; anything else written there first (`@read`, `@lines`, an answer's `Area`, an accepted archive) says nothing about the row. `sync render` sends nothing for it, with any plan, with `--first` and with `--pending`: it is `skipped`, `ALREADY_IN_NOTION`. That holds for an area, goal, project, person, org or domain. While there is one, every pull reads its databases whole, unless a pull already found that its page is gone and asked about it (an `orphan` of `no_page`, §5.14.2).
+- **The first plan that has its row gives it its baseline,** in that plan's `updates`, one property at a time, beside what `notion_published` already holds, which stays:
 
   | Notion's row | The baseline | So |
   |---|---|---|
@@ -115,7 +115,7 @@ A row and a note that each had their own text can become one: by the same name i
   | a link to a row that isn't in the brain | `null` | held, below |
 
   Key Facts needs no baseline for this: it is compared fact by fact (§5.14.2). `Archived` is never asked about, so when the two differ Notion keeps its own.
-- What "an edit in Notion" does is the existing rule of each property: most are a question; Lifecycle, which only a person and a Document show, goes into the brain without one, and an undo doesn't put it back.
+- What "an edit in Notion" does is the existing rule of each property: most are a question; Lifecycle, which only a person and a Document show, goes into the brain without one, and an undo doesn't put it back. **The undo's text says so,** naming the notes, only when it happened: the entry's `linked` keeps what a joined person's Lifecycle was (`lifecycle`).
 - The same holds on a second computer and after a take that was cut, since it rests only on what the note holds. An undo takes the baseline away with the link, and the questions about that row that still wait.
 
 ##### Links to a row that isn't in the brain
@@ -136,7 +136,7 @@ Takes out what entry `n` took in.
 - **The rows stay in Notion,** in `left` as `undone`, so they don't come back by themselves. Whatever the brain wrote in them since stays there too.
 - Run again it finds nothing to do, or takes out what no longer has something resting on it.
 
-`n` names no entry: `UNKNOWN_ID`. `data`: `{ n, removed: [{ id, title }], unlinked, changed, kept, joined, planning, text }`.
+`n` names no entry: `UNKNOWN_ID`. `data`: `{ n, removed: [{ id, title }], unlinked, lifecycle, changed, kept, joined, planning, text }`; `lifecycle` names the unlinked people whose Lifecycle came from Notion.
 
 ##### A take or an undo that was cut
 

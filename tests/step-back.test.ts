@@ -689,7 +689,7 @@ async function brainWithHeldLinks(context: TestContext) {
   await forward(w);
   const files: Record<string, string> = {
     "areas/clients.md": `id: area-1b2c3d4e\ntitle: Clients\ntype: area\nsummary: Work\nlifecycle: reviewed\ncreated: 2027-01-08\nupdated: 2027-01-08\nnotion: ${CLIENTS_PAGE}\nnotion_published:\n  Name: Clients\n  Summary: Work\n  Domain: []\n  Brain ID: area-1b2c3d4e`,
-    "areas/old.md": `id: area-5f6g7h8j\ntitle: Old\ntype: area\nsummary: In the brain\nlifecycle: reviewed\ncreated: 2027-01-08\nupdated: 2027-01-08\nnotion: ${JOINED.page_id}`,
+    "areas/old.md": `id: area-5f6g7h8j\ntitle: Old\ntype: area\nsummary: In the brain\nlifecycle: reviewed\ncreated: 2027-01-08\nupdated: 2027-01-08\nnotion: ${JOINED.page_id}\nnotion_published:\n  "@read": 2027-01-08T09:00:00Z`,
     "projects/attic/index.md": `id: prj-4k7m2q9x\ntitle: Attic\ntype: project\nsummary: Upstairs\nlifecycle: reviewed\ncreated: 2027-01-08\nupdated: 2027-01-08\narea: area-1b2c3d4e\nnotion: ${HELD.page_id}\nnotion_published:\n  Name: Attic\n  Summary: Upstairs\n  Key Facts: ""\n  Area: [${CLIENTS_PAGE}]\n  Goal: []\n  Client: []\n  People: null\n  Brain ID: prj-4k7m2q9x`,
   };
   for (const [path, text] of Object.entries(files)) {
@@ -707,7 +707,7 @@ test("going back leaves no held link and no joined note without what 0.25.0 need
   const { notes } = await Workspace.open((await w.input()).brain);
   const published = (title: string) => notes.find((one) => one.attributes.title === title)!.attributes.notion_published as Record<string, unknown>;
   assert.deepEqual(published("Attic").People, []);
-  assert.deepEqual(published("Old"), { Name: "Old", Summary: "In the brain", Domain: [] });
+  assert.deepEqual(published("Old"), { Name: "Old", Summary: "In the brain", Domain: [], "@read": "2027-01-08T09:00:00Z" });
   for (const one of notes) assert.ok(!Object.values((one.attributes.notion_published ?? {}) as object).includes(null), one.id);
   assert.deepEqual((await stepBack(await w.input())).files, [], "and nothing more the second time");
 });
