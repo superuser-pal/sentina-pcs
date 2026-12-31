@@ -461,7 +461,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 
 **Live-only:** part D of migration 0036 on the test space, in English and with the menu of links, and on a Spanish space with the database Spaces: each step read back, a tab, a view and a page of the menu added beforehand still there, D1's row counts equal to L1's, and a view moved into a tab by rewriting the page's text, or the step by hand written down as needed. By the releasing agent, before the end-to-end run.
 
-### CC-775 · The new Home · `in progress`
+### CC-775 · The new Home · `done` (#968)
 **Release:** 0.26.0
 **Changelog:** Home is shorter: what is due today, what came in and your projects.
 **Output:** the layout the author accepted on 2026-12-31 (U-69), "yes to this layout, but keep areas as quick access": [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §4, with what they said apart from the plan's details. In the design, the views guide, the prompts, the manifest, both templates' steps, migration 0036's part H and the step back to 0.25.0. **What was open:**
