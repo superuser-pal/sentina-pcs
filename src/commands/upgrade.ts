@@ -513,6 +513,7 @@ async function goBack({ args, brain, now, environment }: CommandContext): Promis
   const lines = back.already
     ? [say.already(back.to)]
     : [say.files(dryRun, back.files.length, back.from, back.to), ...(back.settings.length === 0 ? [] : [say.settings(back.settings.map(({ path }) => path).join(", "))]), ...(back.your_lines.length === 0 ? [] : [say.your_lines(back.your_lines.map(({ title }) => title).join(", "))])];
+  if (back.weekly_rows.length > 0) lines.push(say.weekly_rows(back.weekly_rows.map(({ title }) => title).join(", ")));
   return { data: { dry_run: dryRun, ...back, backup, next }, human: `${[...lines, ...next].join("\n")}\n` };
 }
 

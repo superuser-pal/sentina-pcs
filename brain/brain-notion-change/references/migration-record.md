@@ -31,7 +31,7 @@ A step the user does is recorded when you give it, and `done` when its check pas
 ## Back to 0.25.0
 
 "Take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0») isn't the undo of migration 0036, which takes out more. With 0.26.0 still installed:
-1. `brain upgrade --back --dry-run --brain .` names what waits. Nothing of Notion: go to 4.
+1. `brain upgrade --back --dry-run --brain .` names what waits. Its `weekly_rows` are pages 0.25.0 can write whole: read each, and show the user the lines they typed there besides ticks and notes, to copy first. Nothing of Notion waits: go to 4.
 2. **Notion:** first record and commit `{ "step": { "what": "Go back to 0.25.0", "who": "agent", "target": "the space", "before": null, "undo": null } }`, then its state `done`. Each step of 0036 has a line **Back to 0.25.0**. Run them from the last step to the first, with the user's yes, each read first and recorded. `stays`: leave the step `done`. `instead`: record what it says as a new step.
 3. `{ "outcome": "undone", "stays": [<each step still done>] }`, and the template version back to the record's `from`, or `0035` when there was no record.
 4. `brain upgrade --back --brain .`, then give the user its `next`, line by line. Say that a field someone deleted comes back only by hand in Notion.

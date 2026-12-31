@@ -21,6 +21,8 @@ import { isNoise, listFiles, pruneEmpty, readFileIfRegular } from "./tree-files.
 import { gitUnreadable } from "./unreadable.ts";
 import { git, gitContext } from "./upgrade-git.ts";
 import { needsLines, upgradeNeeds, type NeedItem } from "./upgrade-needs.ts";
+import { oldTextInNotion, rowToWrite, weeklyRowName } from "./sync.ts";
+import { isoWeek, localDate, readState } from "./weekly-state.ts";
 import { Workspace } from "./workspace.ts";
 import { staysEnglish } from "../text/language.ts";
 import { backTexts, needsTexts } from "../text/upgrade.ts";
@@ -38,6 +40,7 @@ export interface StepBack {
   files: Array<{ path: string; action: "created" | "updated" | "removed" }>;
   settings: SettingTakenOut[];
   your_lines: Array<{ id: string; title: string; notion: string | null }>;
+  weekly_rows: Array<{ id: string; week: string; title: string; notion: string; at: "next_publish" | "next_change" }>;
 }
 export interface BackInput { brain: Brain; product: InstalledProduct; home: string | undefined; now: Date; dryRun: boolean; added?: readonly AddedSetting[] }
 
@@ -196,6 +199,22 @@ function forgetLines(workspace: Workspace): StepBack["your_lines"] {
   return yours;
 }
 
+function rowsWrittenWhole(workspace: Workspace, now: Date): StepBack["weekly_rows"] {
+  const current = isoWeek(localDate(now));
+  const excluded = new Set(oldTextInNotion(workspace).map(({ id }) => id));
+  return Object.entries(readState(workspace.root)?.weeks ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(([week, entry]) => {
+    const report = workspace.get(entry.report);
+    const page = report?.attributes.notion;
+    if (report === undefined || typeof page !== "string") return [];
+    const row = rowToWrite(workspace, report);
+    if (row === "none") return [];
+    const due = row === "whole" ? excluded.has(report.id) : !row.same;
+    const waits = Object.entries(entry.row ?? {}).some(([label, { proposal }]) => !label.startsWith("U") && workspace.get(proposal)?.attributes.status === "pending");
+    if (!due && week !== current && ((entry.carried_to ?? null) !== null || !waits)) return [];
+    return [{ id: report.id, week, title: weeklyRowName(report), notion: page, at: due ? "next_publish" as const : "next_change" as const }];
+  });
+}
+
 export async function stepBack({ brain, product, home, now, dryRun, added = ADDED_SINCE_0_25_0 }: BackInput): Promise<StepBack> {
   const { root, config } = brain;
   const say = backTexts();
@@ -220,6 +239,7 @@ export async function stepBack({ brain, product, home, now, dryRun, added = ADDE
   if (!wasBack) waits.push(...await underOldNames(root, earlier, current));
   refuseWaiting(waits, needs?.items ?? [], needs === null ? [] : needsLines(needs));
 
+  const weeklyRows = rowsWrittenWhole(workspace, now);
   const yourLines = forgetLines(workspace);
   const taken = takeOutSettings(config, added);
   if (taken.settings.length > 0) {
@@ -240,5 +260,5 @@ export async function stepBack({ brain, product, home, now, dryRun, added = ADDE
     const left = new Set(snapshot.skills.map((skill) => skill.name));
     for (const { name } of current.snapshot.skills) if (!left.has(name)) for (const tree of TREES) await pruneEmpty(join(root, tree, name), true);
   }
-  return { from: product.version, to, already, files, settings: taken.settings, your_lines: yourLines };
+  return { from: product.version, to, already, files, settings: taken.settings, your_lines: yourLines, weekly_rows: weeklyRows };
 }

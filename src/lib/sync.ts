@@ -1251,7 +1251,7 @@ function withoutProse(body: string): string {
   });
 }
 function weeklyHistory(note: Note): boolean { return isWeekly(note) && isRecord(note.attributes.notion_published) && Object.hasOwn(note.attributes.notion_published, "Origin"); }
-function weeklyRowName(note: Note): string {
+export function weeklyRowName(note: Note): string {
   const monday = /^reports\/(\d{4}-\d{2}-\d{2})-weekly-review\.md$/.exec(note.path)?.[1];
   return monday === undefined ? String(note.attributes.title) : inLanguage(writtenIn(note.body), () => weeklyTexts().row_name(dayMonthYear(monday)));
 }
