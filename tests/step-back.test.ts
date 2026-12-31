@@ -46,7 +46,11 @@ const refusable = (older: Schema, today: Schema): Difference[] => differencesOf(
 const hashOf = (schema: string): string => createHash("sha256").update(JSON.stringify(rulesOf(JSON.parse(schema)))).digest("hex");
 
 interface Declared extends Difference { path: string; example: (config: any) => void }
-const DIFFERENCES: readonly Declared[] = [];
+const DIFFERENCES: readonly Declared[] = [
+  { at: "/properties/databases/items/properties/fields", now: { type: "array", minItems: 1, maxItems: 20, items: { $ref: "#/$defs/notionRole" } }, path: "databases[].fields", example: (config) => {
+    config.databases = [{ name: "clients", title: "Clients", app: "notion", id: "0".repeat(32), area: "area-2m7c4h8n", purpose: "Who to call", write: "no", state: "reference", map: { title: { name: "Client", id: "title" } }, fields: [{ name: "Stage", id: "stg1" }] }];
+  } },
+];
 
 const accepts = (schema: Schema) => { const validate = new Ajv2020({ allErrors: true, strict: false }).compile(schema); return (config: unknown): boolean => validate(config); };
 

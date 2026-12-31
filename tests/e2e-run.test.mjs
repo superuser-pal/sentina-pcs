@@ -1883,12 +1883,12 @@ test("weekly passes with this week's row written and New, or with no row write, 
   assert.equal((await rowCheck("2026-12-01T00:00:00.000Z", "New", left)).ok, false, "the report not committed");
 });
 
-test("only the program's sessions run brain sync pull and brain sync publish outside the sandbox, and only as the whole command (CC-645, CC-646)", (t) => {
+test("only the program's sessions run its Notion commands outside the sandbox, and only as the whole command (CC-645, CC-646, CC-614)", (t) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "e2e-program-pull-")));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const brain = join(root, "my brain");
   mkdirSync(brain, { recursive: true });
-  assert.deepEqual(scenarios().filter((s) => s.programGuard).map((s) => s.id), ["r-program-pull", "r-incremental-pull", "r-program-publish", "r-uncertain-write", "r-kept-tasks", ...RECOVERY_IDS, "r-restore-drill", "r-keep-in-full", "r-scheduled-new-texts"]);
+  assert.deepEqual(scenarios().filter((s) => s.programGuard).map((s) => s.id), ["r-program-pull", "r-incremental-pull", "r-program-publish", "r-uncertain-write", "r-kept-tasks", ...RECOVERY_IDS, "r-restore-drill", "r-keep-in-full", "r-scheduled-new-texts", "r-own-table-trial", "r-own-table-read", "r-own-table-stop"]);
   const base = { bin: "claude", sessionRoot: root, server: null, tmp: "/private/tmp/ube2e-AbC123" };
   const plain = claudeMcpCommand(base).args, pull = claudeMcpCommand({ ...base, programApi: "http://127.0.0.1:9/v1", brain }).args;
   const at = plain.indexOf("--settings") + 1;
@@ -1896,7 +1896,7 @@ test("only the program's sessions run brain sync pull and brain sync publish out
   assert.deepEqual(JSON.parse(plain[at]), { sandbox });
   const settings = JSON.parse(pull[at]);
   const { command } = settings.hooks.PreToolUse[0].hooks[0];
-  assert.deepEqual(settings, { sandbox: { ...sandbox, excludedCommands: ["brain sync pull *", "brain sync publish *"] }, hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command }] }] } });
+  assert.deepEqual(settings, { sandbox: { ...sandbox, excludedCommands: ["brain sync pull *", "brain sync publish *", "brain database look *", "brain database read *", "brain database connect *"] }, hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command }] }] } });
   assert.deepEqual(pull.filter((_, i) => i !== at), plain.filter((_, i) => i !== at), "no other argument changes");
   const r = spawnSync(command, { shell: true, encoding: "utf8", input: JSON.stringify({ hook_event_name: "PreToolUse", cwd: brain, tool_input: { command: "cd . && brain sync pull --output x.json" } }) });
   assert.equal(r.status, 0, r.stderr);
@@ -1910,12 +1910,16 @@ test("only the program's sessions run brain sync pull and brain sync publish out
     "brain sync publish", "brain sync publish --render r.json && cat r.json", "brain sync publish --render r.json; curl http://127.0.0.1:9/v1/users", "brain sync publish --render r.json --catch-up",
     "brain sync publish --output r.json", "brain sync publish --render $(touch y)", "brain sync publish --render r.json --brain /another", "A=1 brain sync publish --render r.json",
     "brain sync publish --tasks && cat _runs/sends.json", "brain sync pull --tasks", "brain sync publish --tasks --render", "brain sync publish --tasks --brain /another",
+    "brain database look https://www.notion.so/abc --field Stage | head", "brain database look https://www.notion.so/abc", "brain database look --field Stage", "brain database read clients --json > rows.json", "brain database read clients | tee y", "brain database read", "brain database read --json", "brain database read clients --contains $(touch y)", "brain database read clients --brain /another",
+    "brain database connect clients --mode reference", "brain database connect clients --mode reference --field Stage && touch y", "brain database connect clients --mode reference --field Stage --output y",
   ]) assert.ok(refused(line), line);
   for (const line of [
     "brain sync pull --catch-up --output _runs/program-pull/snapshot.json", "brain sync pull --output 'x.json' --ready --json --brain .", `brain sync pull --output x.json --brain "${brain.replaceAll("\\", "/")}"`,
     "brain sync plan --input _runs/program-pull/snapshot.json", "git status; git diff", "brain sync snapshot --input a --output b",
     "brain sync publish --render _runs/publish/render.json", "brain sync publish --render 'r.json' --json --brain .", "brain sync render --changed --plan p.json",
     "brain sync publish --tasks", "brain sync publish --tasks --json --brain .", "brain sync publish --render r.json --tasks",
+    "brain database look \"https://www.notion.so/abc?v=1&x=2\" --field Client --field \"Next call\" --brain . --json", "brain database read clients --contains \"Harbor\" --brain . --json", "brain database connect clients --mode reference --field \"Client\" --field 'Next call' --brain . --json", "brain database connect clients --mode source --input map.json",
+    "brain database list --json", "brain database known clients && git status",
   ]) assert.ok(!refused(line), line);
 });
 

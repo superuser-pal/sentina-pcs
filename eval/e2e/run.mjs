@@ -520,6 +520,7 @@ export async function agentRun({ s, agent, n, w, dir, prepared: { cli, connected
     if (s.then) {
       if (session.error) throw new Error(`the first session: ${session.error}`);
       first = { session, reply: session.reply ?? "", notes: notesOf(w.brain), left: uncommitted(w.brain, "."), dir: setApart(dir) };
+      await s.between?.({ ctx, guard });
       ({ session } = await launch(s.then(ctx), Math.max(1_000, given - session.ms)));
     }
     await program?.close();
