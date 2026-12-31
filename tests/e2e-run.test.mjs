@@ -1615,6 +1615,9 @@ test("the reference brain is indexed, its views checked and the template's .giti
   assert.equal(readFileSync(join(brain, ".gitignore"), "utf8"), "_weekly/attempt.json\n");
   writeFileSync(join(brain, ".gitignore"), "own\n");
   prepareReferenceBrain({ brain, gitignore: tpl, cli: () => ({ status: 0 }) });
+  const written = [];
+  prepareReferenceBrain({ brain, gitignore: tpl, writeViews: true, cli: (args) => { written.push(args.join(" ")); return { status: 0 }; } });
+  assert.deepEqual(written, ["index", "views"], "a run without Notion lets the package write its own views");
   assert.equal(readFileSync(join(brain, ".gitignore"), "utf8"), "own\n", "a brain's own .gitignore is kept");
   assert.throws(() => prepareReferenceBrain({ brain, gitignore: tpl, cli: () => ({ status: 1, stderr: "DIRTY" }) }), /brain index failed/);
   const stale = { status: 1, json: { ok: true, data: { written: ["projects/kitchen/brief.md"], created: ["areas/briefs/home.md"], unchanged: [], errors: [], check: true } } };

@@ -632,10 +632,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Adding the private copy later backs up all the history.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-785 · Measured before anything changes · `todo`
+### CC-785 · Measured before anything changes · `done` (#945)
 **Release:** 0.26.0
 **Changelog:** development only: which skill each phrase starts, and how today's rules do, are measured before either changes.
-**Output:** on 0.25.0: a list of phrases in both languages, with the skill each should start, run in Claude Code and Codex; and the rules' scenarios of `eval/rules-baseline-0.25/`, once their missing setup line is fixed (#901, item 137). What items 132 and 133 saw in `r-write-path` and `r-where-mixed` is counted in it; CC-787 decides on both. The numbers are kept as they are.
+**Output:** on 0.25.0: a list of phrases in both languages, with the skill each should start, run in Claude Code and Codex; and the rules' scenarios of `eval/rules-baseline-0.25/`, which start with setup finished since CC-760 (#901, item 137, was already fixed there). What items 132 and 133 saw in `r-write-path` and `r-where-mixed` is counted in it; CC-787 decides on both. The numbers are kept as they are. **A group of its own, agreed by the owner on 2026-12-30:** phrases that name a domain, an area or a project, for the skill that starts and whether its brief is read before the answer. They stay out of the skills' counts.
+**Order:** the rules' scenarios run on 0.25.0 before the test space takes migration 0036 (CC-773): after it the runner refuses 0.25.0.
 **Acceptance:**
 - [ ] Every skill has at least three phrases in each language, and the 19 skills are covered.
 - [ ] Each result names its agent, model and package.
@@ -649,7 +650,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **From CC-772:** no skill's description says "take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0»), since CC-785 is measuring them. It is in `brain-notion-change`'s body; the description of the skill that keeps it gains the phrase here.
 **From CC-778:** "what has no place?" («¿qué no tiene lugar?») is in the bodies of `brain-catch-up` and `ultimate-assistant`. `ultimate-assistant`'s description has "place them"; the description of the skill that keeps the question gains "what has no place?" here.
 **Acceptance:**
-- [ ] CC-785's phrases start the right skill as often as before, in both agents. A merge that doesn't is taken out, and the row says which.
+- [ ] CC-785's phrases start the right skill as often as before, in both agents, on `claude-opus-5-6` and `gpt-6.3-astra` by name, [as its run had](../eval/skills-0.26/README.md#compare-two-packages): 114 of 114 in Claude Code and 100 of 114 in Codex. A merge that doesn't is taken out, and the row says which.
 - [ ] A weekly review scheduled on 0.25.0 runs after the upgrade, on macOS and Windows.
 - [ ] A linked folder holds the new skills and none of the old, also after CC-772's step back.
 - [ ] A skill the user made their own is kept and named.
@@ -662,7 +663,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Changelog:** Your agent reads shorter rules at the start of each session.
 **Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 and §4: the block written from the eleven rules, with the lines the other rows hand it, the table of 12 skills and the line that replaces `brain-wait-what`. [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s §2 says what is stored as reviewed. **[0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §2 is built here too,** `spec/capture-and-review.md` §4 first and then `brain/brain-ingest/`, and it stays even if the shorter text doesn't. **Items 132 and 133 of #901** are weighed with it: how the agent sees a note's shape without opening whole notes, and one line for both places on a "maybe". Each is fixed, or closed with its reason. If the short text does worse, today's text stays with those lines and corrections, and the Changelog line says so. **From CC-798:** the block's rule on tasks says "in this session too" ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5); if today's text stays, those words need room under its cap. Rule 6 gets its facts, the changes that wait and the day Notion was last read, from CC-797.
 **Acceptance:**
-- [ ] CC-785's scenarios run on both texts, in Claude Code and Codex: none that passed before fails after.
+- [ ] CC-785's scenarios run on both texts, in Claude Code and Codex: none that passed before fails after. Both runs use [CC-785's commands](../eval/rules-baseline-0.25/README.md#on-0250-as-published-cc-785), on `claude-opus-5-6`: its own run had `claude-sonnet-5-6`, so today's text runs again too.
 - [ ] Each sentence that leaves the block is named with where it went, or why it isn't needed.
 - [ ] A tool's copy with something new goes in; one that differs from a stored value is asked about, and three at once are one question. Nobody there: they are queued.
 - [ ] What the user says is stored as reviewed; a tool's copy keeps "not reviewed yet" until confirmed.

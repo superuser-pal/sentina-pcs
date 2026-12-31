@@ -146,8 +146,8 @@ function judgeChecks(scenario, recorded, judged, dir) {
   return { checks, changes };
 }
 
-export function judgeRun({ run, scenario, kind, agent, recorded }) {
-  const dir = join(run, agent, scenario.id, `run-${recorded.n}`);
+export function judgeRun({ run, scenario, kind, agent, recorded, folder = scenario.id }) {
+  const dir = join(run, agent, folder, `run-${recorded.n}`);
   if ((recorded.skipped || recorded.environment) && !existsSync(join(dir, "session.json"))) return { ...recorded, as_recorded: "no session was run", changes: [] };
   let judged, first = null;
   const firstDir = join(dir, FIRST_SESSION);
@@ -190,13 +190,16 @@ export function judgeAgain(run, { all = scenarios(), judgedBy }) {
     if (kind === "none") return { ...s, as_recorded: "it ran without a session", agents: Object.fromEntries(Object.entries(s.agents ?? {}).map(([agent, v]) => [agent, { ...v, recorded: v.verdict, as_recorded: true }])) };
     const scenario = all.find((one) => one.id === s.id) ?? { id: s.id };
     return { ...s, trust: Boolean(s.trust), agents: Object.fromEntries(Object.entries(s.agents ?? {}).map(([agent, v]) => {
-      const runs = v.runs.map((recorded) => { listed.add(`${agent}/${s.id}/run-${recorded.n}`); return judgeRun({ run, scenario, kind, agent, recorded }); });
+      const folder = results.folders?.[s.id] ?? s.id;
+      const runs = v.runs.map((recorded) => { listed.add(`${agent}/${folder}/run-${recorded.n}`); return judgeRun({ run, scenario, kind, agent, recorded, folder }); });
       const now = runs.some((r) => r.not_judged) ? { verdict: NOT_JUDGED } : verdictOf(s, runs);
       const forReader = now.verdict === "pass" ? countForReader(runs, s) : 0;
       return [agent, { recorded: v.verdict, ...now, runs, ...(forReader ? { for_reader: forReader } : {}), ...(v.blocking === undefined ? {} : { blocking: v.blocking }) }];
     })) };
   });
-  for (const { id, agent, n } of foldersLeftOut(run, ["claude", "codex"], listed)) {
+  const scenarioIn = Object.fromEntries(Object.entries(results.folders ?? {}).map(([id, folder]) => [folder, id]));
+  for (const { id: folder, agent, n } of foldersLeftOut(run, ["claude", "codex"], listed)) {
+    const id = scenarioIn[folder] ?? folder;
     const at = judged.find((s) => s.id === id) ?? judged[judged.push({ id, agents: {} }) - 1];
     const one = at.agents[agent] ??= { recorded: "none", runs: [] };
     one.verdict = NOT_JUDGED;

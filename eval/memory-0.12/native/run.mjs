@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { underConditions } from "../../e2e/lib/conditions.mjs";
 import { checkLoginDir, claudeCommand, codexCommand, codexRollout, runSession, sessionEnv, versionOf, which } from "./lib/agents.mjs";
 import { applyReportsOf, extractCitations, readsOf, receivedOf, retrievalOf, otherBrains } from "./lib/answer.mjs";
 import { classifyCall } from "./lib/classify.mjs";
@@ -63,7 +64,7 @@ export function judgeCaseTrace({ parsed, cwd, home, brain, aliases, upgrade, rul
 }
 
 export async function runCase(ctx, agent, testCase) {
-  const { runDir, login, bins, timeoutMs, index, tasks, pristineProposals, tokenizer } = ctx;
+  const { runDir, login, bins, timeoutMs, index, tasks, pristineProposals, tokenizer, conditions = null } = ctx;
   const dir = join(runDir, agent, testCase.id);
   mkdirSync(dir, { recursive: true });
   const w = copyWorld(runDir, dir, { keychain: agent === "claude" });
@@ -79,7 +80,7 @@ export async function runCase(ctx, agent, testCase) {
   }
   const prompt = promptOf(testCase);
   const replyFile = join(dir, "reply.codex.md");
-  const command = agent === "claude" ? claudeCommand({ bin: bins.claude, sessionRoot: dir }) : codexCommand({ bin: bins.codex, sessionRoot: dir, cwd, replyFile });
+  const command = underConditions(agent, agent === "claude" ? claudeCommand({ bin: bins.claude, sessionRoot: dir }) : codexCommand({ bin: bins.codex, sessionRoot: dir, cwd, replyFile }), conditions);
   const rawTrace = join(dir, "trace.raw.jsonl");
   const errFile = join(dir, "stderr.txt");
   const ran = await runSession({ command, cwd, env: sessionEnv(agent, runDir, w.home, login[agent]), prompt, traceFile: rawTrace, errFile, timeoutMs });

@@ -25,6 +25,8 @@ import { latestMigration, loadSetupCopy, loadState, migrationCheck, readRows, re
 import { diffNotes, judgeCase, judgeMustCause, lostNotes, notesOf, openAreas } from "./lib/state.mjs";
 import { agentsFor, atLeast, blocks, byRun, DEFAULT_PLAN, ENVIRONMENT, INCOMPLETE, inPlan, packageHash, PLANS, renderResults, rerunsAfter, resultsName, runOk, runsFor, SCENARIO_RUNS, sessionHolds, sortShortCheck, takeTurns, verdictOf } from "./lib/verdict.mjs";
 import { prepConnected } from "./lib/connected.mjs";
+import { conditionsIn, conditionsRecorded, conditionsRefused, runnerCommit } from "./lib/conditions.mjs";
+import { foldersFor } from "./lib/neutral-folders.mjs";
 import { leaveYourChange, prepScheduled } from "./lib/scheduled.mjs";
 import { prepNotionSettings } from "./lib/rollback.mjs";
 import { recordRun, table as instructionTable } from "./instructions.mjs";
@@ -62,14 +64,15 @@ export function parseArgs(argv) {
     scenarios: (sessions && [...sessions.map((s) => s.scenario), ...besideSessions]) ?? list(opt("--scenarios")), only: list(opt("--only")), jobs: Number(opt("--jobs", "3")), timeout: Number(opt("--timeout", "1200")),
     claudeConfig: opt("--claude-config", process.env.NATIVE_CLAUDE_CONFIG_DIR), codexHome: opt("--codex-home", process.env.NATIVE_CODEX_HOME),
     state: opt("--state", defaultState()), anchor: opt("--anchor"), break: argv.includes("--break"), memoryNative: opt("--memory-native"),
-    setupCopy, keepWorld: argv.includes("--keep-world"), noSpace: argv.includes("--no-space"), trial: argv.includes("--trial"), gateway: argv.includes("--gateway"),
+    setupCopy, keepWorld: argv.includes("--keep-world"), noSpace: argv.includes("--no-space"), neutralFolders: argv.includes("--neutral-folders"), conditions: conditionsIn(argv), trial: argv.includes("--trial"), gateway: argv.includes("--gateway"),
     after: opt("--after"), touched: parseTouched(opt("--touched")),
   };
   const bad = !a.package || !a.out || a.agents.some((x) => !planAgents.includes(x)) || !PLANS[a.plan] || !(a.jobs >= 1) || !(a.timeout > 0) || !(a.limit >= 0) || (argv.includes("--limit") && a.limit === 0);
-  if (bad) throw new Error("usage: run.mjs --package <file.tgz | version> --out <new folder> [--plan core [--pairs <scenario>/<agent>,…]] [--limit <minutes>] [--agents claude,codex] [--plan once-rerun|full|codex-once|once|short (claude only)] [--scenarios <id,…>] [--only none,case,agent] [--jobs <n>] [--timeout <s>] [--claude-config <dir>] [--codex-home <dir>] [--state <folder>] [--anchor <day>] [--break] [--memory-native <case,…|all>] [--setup-copy <the copy's state folder>] [--keep-world] [--no-space] [--trial] [--gateway] [--after <the last candidate's run folder> [--touched <task>=<scenario>[+<scenario>…][,…]]]");
+  if (bad) throw new Error("usage: run.mjs --package <file.tgz | version> --out <new folder> [--plan core [--pairs <scenario>/<agent>,…]] [--limit <minutes>] [--agents claude,codex] [--plan once-rerun|full|codex-once|once|short (claude only)] [--scenarios <id,…>] [--only none,case,agent] [--jobs <n>] [--timeout <s>] [--claude-config <dir>] [--codex-home <dir>] [--state <folder>] [--anchor <day>] [--break] [--memory-native <case,…|all>] [--setup-copy <the copy's state folder>] [--keep-world] [--no-space] [--neutral-folders] [--keep-out <folder,…>] [--codex-without-apps] [--claude-model <name>] [--codex-model <name>] [--trial] [--gateway] [--after <the last candidate's run folder> [--touched <task>=<scenario>[+<scenario>…][,…]]]");
   if (core && a.limit > CORE.limit_minutes) throw new Error(`a release's live test takes at most ${CORE.limit_minutes} minutes (0180): --limit can only be lower`);
   const expected = core ? expectedTime(sessions, a) : null;
   if (expected?.minutes > a.limit) throw new Error(`these sessions need ${expectedText(expected)}, and the limit is ${a.limit}: name fewer`);
+  if (a.neutralFolders && a.gateway) throw new Error("--gateway's answers are found by the scenario's own folder: it takes no --neutral-folders");
   const unknown = a.plan === "short" ? (a.scenarios ?? []).filter((id) => !scenarios().some((s) => s.id === id)) : [];
   if (unknown.length) throw new Error(`no such scenario: ${unknown.join(", ")}`);
   if (Object.keys(a.touched).length && !a.after) throw new Error("--touched names what a fix touches since the last candidate: give that run's folder with --after");
@@ -197,10 +200,10 @@ export function prepBrainJson(prep, j, { budget, areas } = {}) {
   return null;
 }
 
-export function prepareReferenceBrain({ brain, gitignore, cli }) {
+export function prepareReferenceBrain({ brain, gitignore, cli, writeViews = false }) {
   if (!existsSync(join(brain, ".gitignore")) && gitignore && existsSync(gitignore)) cpSync(gitignore, join(brain, ".gitignore"));
   const done = [];
-  for (const args of [["index"], ["views", "--check"]]) {
+  for (const args of [["index"], writeViews ? ["views"] : ["views", "--check"]]) {
     const r = cli(args);
     if (r.status !== 0 && args[0] === "views" && r.json?.data) throw new Error(`brain views would change the reference brain's views after its linking, so they would read as unpublished: ${[...r.json.data.written, ...r.json.data.created].join(", ") || JSON.stringify(r.json.data.errors)}`);
     if (r.status !== 0) throw new Error(`brain ${args[0]} failed on the reference brain: ${(r.stderr || r.stdout || "").slice(-400)}`);
@@ -266,14 +269,14 @@ export async function settleLanes(lanes) {
   return settled.flatMap((r, i) => (r.status === "rejected" ? [`${names[i]} stopped: ${tail(r.reason)}`] : []));
 }
 
-export function assembleResults({ identity, plan, agents, started, all, torun, skipped, runs, sessions, reported, environment = [], aborted = null, limit = null, part = false, now = Date.now(), later = null }) {
+export function assembleResults({ identity, plan, agents, started, all, torun, skipped, runs, sessions, reported, environment = [], aborted = null, limit = null, part = false, now = Date.now(), later = null, folders = null }) {
   const none = torun.filter((s) => s.run === "none");
   const cut = aborted ?? (limit?.reached ? `the ${limit.minutes}-minute limit was reached` : null);
   const agentsShown = torun.some((s) => s.run !== "none") ? agents : [];
   const results = {
     identity, plan: { name: plan, describe: PLANS[plan].describe }, ...(plan === "short" ? {} : { whole: !part }), agents: ["none", ...agentsShown].filter((x) => x !== "none" || none.length),
     time: { wall_s: Math.round((now - started) / 1000), sessions },
-    ...(limit ? { limit } : {}), ...(aborted ? { aborted } : {}), ...(environment.length ? { environment } : {}),
+    ...(limit ? { limit } : {}), ...(aborted ? { aborted } : {}), ...(environment.length ? { environment } : {}), ...(folders ? { folders } : {}),
     scenarios: [...torun.map((s) => {
       const by = runs[s.id] ?? {};
       if (cut && !Object.keys(by).length) return { id: s.id, title: s.title, run: s.run, trust: Boolean(s.trust), not_run: cut, agents: {} };
@@ -323,7 +326,7 @@ async function main() {
   const tarball = join(out, "package", pkg.package.file);
   const hash = packageHash(tarball);
   const latest = latestMigration(pkg.installed);
-  const identity = { package: { ...pkg.package, hash }, cli_version: pkg.cli_version, snapshot: pkg.snapshot, agents: {}, space: { latest } };
+  const identity = { package: { ...pkg.package, hash }, runner: runnerCommit(), conditions: conditionsRecorded(a.conditions), cli_version: pkg.cli_version, snapshot: pkg.snapshot, agents: {}, space: { latest } };
   const name = resultsName(hash, a.plan);
   const write = (results) => writeResults(out, name, results);
   const refuse = (message) => { write({ identity, refused: message }); console.error(message); process.exit(3); };
@@ -363,7 +366,7 @@ async function main() {
 }
 
 async function startAgents({ a, out, say, identity, refuse, checkAgents }) {
-  const checked = await checkAgents({ agents: a.agents, folders: { claude: a.claudeConfig, codex: a.codexHome }, out });
+  const checked = await checkAgents({ agents: a.agents, folders: { claude: a.claudeConfig, codex: a.codexHome }, out, conditions: a.conditions });
   for (const [agent, version] of Object.entries(checked.versions)) identity.agents[agent] = { version, models: [] };
   if (!checked.ok) refuse(checked.message);
   say(`every agent answered before the run: ${a.agents.join(", ")}`);
@@ -380,7 +383,11 @@ export function chosenScenarios({ a, version, progress, expected }) {
     else if (s.gateway && !a.gateway) progress.skipped[s.id] = "one of the twelve gateway questions (CC-564): --gateway";
     else if (s.needs === "waitingOn" && !expected.waiting_on) progress.skipped[s.id] = "the seed has no Waiting On captures yet (expected.json waiting_on)";
   }
-  return progress.torun = wanted.filter((s) => !progress.skipped[s.id]);
+  progress.torun = wanted.filter((s) => !progress.skipped[s.id]);
+  const refused = conditionsRefused(a.conditions, progress.torun);
+  if (refused) throw new Error(refused);
+  if (a.neutralFolders) progress.folders = foldersFor(progress.torun);
+  return progress.torun;
 }
 
 const plantBreak = (say) => (world) => {
@@ -390,7 +397,7 @@ const plantBreak = (say) => (world) => {
   say(`planted break: ${quill.id}'s title changed in this run's copy of the brain`);
 };
 
-export function buildReferenceWorld({ out, pkg, anchor, args = [], change = () => {}, say = () => {} }) {
+export function buildReferenceWorld({ out, pkg, anchor, args = [], change = () => {}, writeViews = false, say = () => {} }) {
   const home = join(out, "world", "home");
   const world = worldAt(home);
   mkdirSync(join(home, "tmp"), { recursive: true });
@@ -400,7 +407,7 @@ export function buildReferenceWorld({ out, pkg, anchor, args = [], change = () =
   cpSync(join(pkg.installed, ".agents", "skills"), join(world.brain, ".agents", "skills"), { recursive: true });
   change(world);
   git(world.brain, ["init", "-q", "-b", "main"]);
-  say(`the reference brain: ${prepareReferenceBrain({ brain: world.brain, gitignore: join(pkg.installed, "templates", "brain", "gitignore"), cli: (args) => brainCli(out, home, args) }).map((c) => `brain ${c}`).join(" and ")} run before its commit`);
+  say(`the reference brain: ${prepareReferenceBrain({ brain: world.brain, gitignore: join(pkg.installed, "templates", "brain", "gitignore"), writeViews, cli: (args) => brainCli(out, home, args) }).map((c) => `brain ${c}`).join(" and ")} run before its commit`);
   git(world.brain, ["add", "-A"]);
   git(world.brain, ["commit", "-q", "-m", "reference brain (eval/reference-brain)"]);
   commitRepos(world.repos, "the repo (eval/reference-brain)");
@@ -487,7 +494,7 @@ export function sessionTimes({ limit, progress, timeout, most = Infinity }) {
 
 export async function caseRun({ s, agent, n, testCase, caseCtx, timeFor }) {
   const { given, cut } = timeFor(s);
-  const r = await runCase({ ...caseCtx, timeoutMs: given }, agent, { ...testCase, id: `${s.id}/run-${n}` });
+  const r = await runCase({ ...caseCtx, timeoutMs: given }, agent, { ...testCase, id: `${caseCtx.folders?.[s.id] ?? s.id}/run-${n}` });
   const judged = judgeCase(testCase, { citations: r.session.citations, reply: r.session.reply ?? "", outcome: r.session.outcome });
   const checks = [...judged.checks, ...(s.extra ? s.extra({ session: r.session }) : [])];
   const answered = r.session.timed_out ? undefined : !noAnswer(r.session, r.session);
@@ -498,7 +505,7 @@ export async function caseRun({ s, agent, n, testCase, caseCtx, timeFor }) {
   return { run, r };
 }
 
-export async function agentRun({ s, agent, n, w, dir, prepared: { cli, connected, prompt }, timeFor, out, login, bins, ctx, guard, newGuard, notion, before }) {
+export async function agentRun({ s, agent, n, w, dir, prepared: { cli, connected, prompt }, timeFor, out, login, bins, ctx, guard, newGuard, notion, before, conditions = null }) {
   const pristine = s.newBrain ? notesOf(w.brain) : ctx.pristine;
   const { given, cut } = timeFor(s);
   const startedAt = new Date().toISOString();
@@ -508,7 +515,7 @@ export async function agentRun({ s, agent, n, w, dir, prepared: { cli, connected
   const programGuard = s.programGuard ? newGuard(join(dir, "program-calls.log")) : null;
   const program = programGuard ? await serveGuard({ guard: s.programFault ? s.programFault({ guard: programGuard, dir }) : programGuard }) : null;
   try {
-    const launch = (words, timeoutMs) => runAgentSession({ runDir: out, agent, login, bins, dir, world: w, cwd, prompt: words, timeoutMs, notion, connected, reader: Boolean(s.reader), scheduled: s.scheduled ?? null, scheduleTest: Boolean(s.scheduleTest?.(ctx)), writesSkills: Boolean(s.writesSkills), programApi: program?.base ?? null, extraEnv: s.env?.(w, { path: sandboxEnv(out, w.home).PATH }) ?? null, timed: Boolean(s.timed) });
+    const launch = (words, timeoutMs) => runAgentSession({ runDir: out, agent, login, bins, dir, world: w, cwd, prompt: words, timeoutMs, notion, connected, reader: Boolean(s.reader), scheduled: s.scheduled ?? null, scheduleTest: Boolean(s.scheduleTest?.(ctx)), writesSkills: Boolean(s.writesSkills), programApi: program?.base ?? null, extraEnv: s.env?.(w, { path: sandboxEnv(out, w.home).PATH }) ?? null, timed: Boolean(s.timed), conditions });
     ({ session } = await launch(prompt, given));
     if (s.then) {
       if (session.error) throw new Error(`the first session: ${session.error}`);
@@ -620,7 +627,7 @@ export async function stages({ a, out, token, say, identity, pkg, tarball, lates
     }
   }
 
-  const caseCtx = { runDir: out, login, bins, keepWorld: a.keepWorld, index: indexBrain(world.brain), tasks: tasksOf(world.repos), pristineProposals: new Set(Object.keys(proposalsOf(world.brain))), tokenizer: null };
+  const caseCtx = { runDir: out, conditions: a.conditions, folders: progress.folders, login, bins, keepWorld: a.keepWorld, index: indexBrain(world.brain), tasks: tasksOf(world.repos), pristineProposals: new Set(Object.keys(proposalsOf(world.brain))), tokenizer: null };
   const rerunIn = (s, list) => (progress.later ? list.filter((agent) => progress.later.rerun[s.id]?.includes(agent)) : list);
   const jobsOf = (kind) => (a.sessions
     ? a.sessions.flatMap(({ scenario, agent }) => torun.filter((s) => s.id === scenario && s.run === kind).map((s) => ({ s, agent, n: 1 })))
@@ -659,16 +666,17 @@ export async function stages({ a, out, token, say, identity, pkg, tarball, lates
 
   const agentRuns = takeTurns(jobsOf("agent"));
   const session = async ({ s, agent, n }) => {
-    const dir = join(out, agent, s.id, `run-${n}`);
+    const folder = progress.folders?.[s.id] ?? s.id;
+    const dir = join(out, agent, folder, `run-${n}`);
     const w = copyWorld(out, dir, { keychain: agent === "claude" });
-    const { cli, connected, prompt } = await prepareSession({ s, w, out, dir, folder: join(out, "connectors", agent, s.id, `run-${n}`), ctx, records, guard, newGuard });
+    const { cli, connected, prompt } = await prepareSession({ s, w, out, dir, folder: join(out, "connectors", agent, folder, `run-${n}`), ctx, records, guard, newGuard });
     if (s.before) lastWrite = Date.now();
     const before = git(w.brain, ["rev-parse", "HEAD"]);
     if (unattendedPrompt(prompt)) {
       const wait = settleWait({ lastWrite, settle: settle ??= settleMs(join(pkg.installed, ".agents", "skills")) });
       if (wait > 0) { say(`waiting ${Math.ceil(wait / 1000)} s before ${s.id} ${agent} run ${n}: an unattended ingest takes a page only once it has been still ${settle / 60_000} min (TOO_FRESH)`); await new Promise((done) => setTimeout(done, wait)); }
     }
-    const { run, session } = await agentRun({ s, agent, n, w, dir, prepared: { cli, connected, prompt }, timeFor, out, login, bins, ctx, guard, newGuard, notion: { root, tokenFile }, before });
+    const { run, session } = await agentRun({ s, agent, n, w, dir, prepared: { cli, connected, prompt }, timeFor, out, login, bins, ctx, guard, newGuard, notion: { root, tokenFile }, before, conditions: a.conditions });
     if (session) {
       sessions[agent]++;
       for (const m of session.models ?? []) if (!identity.agents[agent].models.includes(m)) identity.agents[agent].models.push(m);

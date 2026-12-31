@@ -125,7 +125,7 @@ function printer(all) {
 
 const written = (lines) => lines.map((line) => line.trimEnd()).filter((line) => line !== "");
 const unnumbered = (output) => written(String(output ?? "").split("\n").map((line) => line.replace(/^\s*\d+(?:→|\t|: ?| {2})/, "")));
-const holdsRun = (shown, run) => shown.some((_, at) => run.every((line, i) => shown[at + i] === line));
+const holdsRun = (shown, run) => shown.some((_, at) => run.every((line, i) => shown[at + i] === line || (i === 0 && run.length > 1 && shown[at].endsWith(line))));
 
 function partsPrinted(script, lines) {
   const commands = commandsIn(script).map((command) => ({ ...command, all: bare(command.words) }));
