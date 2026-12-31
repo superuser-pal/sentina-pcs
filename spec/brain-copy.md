@@ -7,7 +7,9 @@ node --experimental-strip-types scripts/brain-copy.mjs run --copy <folder> -- <c
 
 **Decision:** [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4: a release is rehearsed on a copy of the author's brain pointed at a copy of their space, and stops when it touches anything outside the copy.
 
-A tool of this repository, not a `brain` command: it isn't in the package. `make` reads the original and makes the copy. `run` starts a command inside the copy, after looking again, in a system sandbox that can't open the original: it works on macOS only.
+A tool of this repository, not a `brain` command: it isn't in the package. `make` reads the original and makes the copy. `run` starts a command inside the copy, after looking again, in a system sandbox that can't open the original.
+
+**It works on macOS only.** Elsewhere this tool has no sandbox as strong, so `make` and `run` both refuse with that reason before they read, make or start anything: a copy that nothing can hold isn't made.
 
 **Never open the copy, start an agent in it or run Git in it outside `run`,** not even to look. A command can leave a file there that starts a program when something else opens the folder: a Git setting on a plain `git status`, an agent's hook, an editor's task. Nothing would hold that program. **When something isn't sure, both refuse and say why** (exit 3; 2 for a wrong command). They write nothing in the original, and `make` leaves nothing behind when it refuses.
 
@@ -81,7 +83,7 @@ The history isn't copied: the old commits hold the original's ids and could brin
 
 **A run doesn't trust what the one before it left.** First, each of those folders must be the one `make` made: a real folder with no link in its path, the same owner, and the identity in `record.json`. A program reached through a link from the copy to another place isn't started. The tool's own Git calls on the copy run in the sandbox too, where they can write nothing. What a command names is shown without control codes.
 
-Before each command it tries the sandbox: a write in the copy must work, and a write beside it and a read of the original and of each backup must fail. It refuses when one doesn't, when there is no `sandbox-exec`, when the original has moved, and on another system, where this tool has nothing as strong.
+Before each command it tries the sandbox: a write in the copy must work, and a write beside it and a read of the original and of each backup must fail. It refuses when one doesn't, when there is no `sandbox-exec`, and when the original has moved.
 
 **Its home is the copy's own,** with no settings of the brain, Git, SSH or `gh`, and no credential helper. Of the owner's variables only the path, the language, the terminal, the time zone and the user's name pass.
 

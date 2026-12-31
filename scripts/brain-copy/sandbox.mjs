@@ -94,8 +94,11 @@ ${denied.map((path) => `(deny file-read* file-write* (subpath ${quoted(path)}))`
 
 export const inSandbox = (profile, command) => [SANDBOX, ["-p", profile, ...command]];
 
-export function requireSandbox({ profile, work, denied, env, platform = process.platform, sandbox = SANDBOX }) {
-  if (platform !== "darwin") throw new Refused("run works on macOS only: this tool has no system sandbox here to keep a command away from the original");
+export function requireMacOS(platform) {
+  if (platform !== "darwin") throw new Refused("a safe copy of a brain works on macOS only: this system has no sandbox this tool can use to keep a command away from the original. Nothing was read, made or started");
+}
+
+export function requireSandbox({ profile, work, denied, env, sandbox = SANDBOX }) {
   if (!existsSync(sandbox)) throw new Refused("macOS's sandbox (sandbox-exec) isn't here, so nothing keeps a command away from the original");
   const tryIn = (script, ...args) => spawnSync(sandbox, ["-p", profile, "/bin/sh", "-c", `/bin/sh -c '${script}' sh "$@"`, "sh", ...args], { cwd: join(work, "brain"), env, encoding: "utf8" });
   const inside = join(work, "tmp", ".probe");

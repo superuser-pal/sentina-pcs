@@ -131,7 +131,7 @@ async function world(context, { change = () => {} } = {}) {
   service.calls.length = 0;
   it.env = { ...process.env, HOME: home, UB_SCHEDULE_PLATFORM: "darwin", UB_LAUNCH_AGENTS_DIR: join(home, "LaunchAgents") };
   const settings = () => ({ token: FOR_COPY, notion: { base: service.base, pace: PACE }, home, env: it.env, store: it.store });
-  it.make = (more = {}) => makeCopy({ brain: root, space: it.space, copyPage: `https://www.notion.so/Home-1-${bare(copy.home.id)}`, to: it.to, ...settings(), ...more });
+  it.make = (more = {}) => makeCopy({ brain: root, space: it.space, copyPage: `https://www.notion.so/Home-1-${bare(copy.home.id)}`, to: it.to, platform: "darwin", ...settings(), ...more });
   it.run = (command, more = {}) => runInCopy({ copy: it.to, command, stdio: ["ignore", "pipe", "pipe"], ...settings(), ...more });
   it.brain = (args, more) => it.run([process.execPath, "--no-warnings", "--experimental-strip-types", CLI, ...args, "--json"], more);
   return it;
@@ -378,11 +378,37 @@ test("a command gets only the variables on a short list, a home of its own, and 
   assert.equal(environmentOf({ env: given, work: it.to, base: "", door: "http://127.0.0.1:1" }).CLAUDE_CODE_OAUTH_TOKEN, "x", "only Claude Code gets its own sign-in");
 });
 
-test("run refuses where there is no system sandbox, or it doesn't hold", async (context) => {
+test("off macOS, make and run refuse with the reason, before they read, make or start anything", async (context) => {
+  const it = await world(context);
+  const why = /^REFUSED: a safe copy of a brain works on macOS only: [^\n]*Nothing was read, made or started$/;
+  const refused = (error) => { assert.match(error.message, why); return true; };
+  for (const platform of ["win32", "linux"]) {
+    it.service.calls.length = 0;
+    await assert.rejects(it.make({ platform }), refused, platform);
+    await assert.rejects(it.make({ platform, brain: join(it.home, "none"), space: join(it.home, "none") }), refused, platform);
+    assert.equal(existsSync(it.to), false);
+    assert.deepEqual(it.service.calls, []);
+    await assert.rejects(it.run([process.execPath, "-e", ""], { platform }), refused, `${platform}: the reason comes before what is wrong with the copy`);
+  }
+  await it.make();
+  const flag = join(it.home, "started");
+  await assert.rejects(it.run([process.execPath, "-e", `require("node:fs").writeFileSync(${JSON.stringify(flag)}, "")`], { platform: "win32" }), refused);
+  assert.equal(existsSync(flag), false);
+  if (process.platform === "darwin") return;
+  await assert.rejects(it.run([process.execPath, "-e", ""]), refused);
+  const { UB_TEST_NOTION_API: _api, ...env } = process.env;
+  const made = join(it.home, "made");
+  for (const args of [["make", "--brain", it.root, "--space", it.space, "--copy-page", it.copy.home.id, "--to", made], ["run", "--copy", it.to, "--", "git", "status"]]) {
+    const said = spawnSync(process.execPath, ["--no-warnings", "--experimental-strip-types", SCRIPT, ...args], { encoding: "utf8", env });
+    assert.equal(said.status, 3, said.stderr);
+    assert.match(said.stderr.trim(), why);
+  }
+  assert.equal(existsSync(made), false);
+});
+
+test("run refuses where the system's sandbox is missing, or doesn't hold", ONLY_MACOS, async (context) => {
   const it = await world(context);
   await it.make();
-  await assert.rejects(it.run([process.execPath, "-e", ""], { sandbox: { platform: "linux" } }), /run works on macOS only/);
-  if (process.platform !== "darwin") return void await assert.rejects(it.run([process.execPath, "-e", ""]), /run works on macOS only/);
   await assert.rejects(it.run(["true"], { sandbox: { sandbox: join(it.home, "none") } }), /sandbox-exec\) isn't here/);
   const standIn = (name, body) => { const file = join(it.home, name); writeFileSync(file, `#!/bin/sh\n${body}\n`, { mode: 0o755 }); return { sandbox: { sandbox: file } }; };
   await assert.rejects(it.run(["true"], standIn("broken", "exit 65")), /didn't start/);
@@ -655,7 +681,7 @@ test("the text search finds the original's folder and backup in every spelling t
   it.put("areas/hub.md", "https://github.com/made-up/brain/ and ssh://git@github.com/Made-Up/brain.git, not github.com/made-up/brain-tools\n");
   await it.make();
   const gone = join(it.to, "folders", "backup");
-  assert.equal(read(it, "tools/way.sh"), `git push --force ${gone} main:main and ${gone}\n`);
+  assert.equal(read(it, "tools/way.sh"), `git push --force ${gone} main:main and ${gone.replaceAll("\\", "/")}\n`, "each path keeps the slashes it was written with");
   assert.equal(read(it, "areas/hub.md"), `${gone} and ${gone}, not github.com/made-up/brain-tools\n`);
 });
 

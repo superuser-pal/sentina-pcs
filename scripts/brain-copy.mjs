@@ -17,13 +17,13 @@ import { connect, pageIn, readCopy, requireOnlyTheCopy, requireTheCopy } from ".
 import { copiedFiles, mendHashes, readBrain, requireApart, requireNewPlace, requireNoPrograms, rootsOf, startHistory } from "./brain-copy/folder.mjs";
 import { fieldPairs, idsIn, pairSpaces, usersIn, waysBack } from "./brain-copy/pairs.mjs";
 import { CLAUDE_HOSTS, serveDoor } from "./brain-copy/door.mjs";
-import { backupsOf, identitiesOf, inSandbox, placesOf, profileOf, programOf, requireOwnPlaces, leavesBy, requireSandbox, terminalOf } from "./brain-copy/sandbox.mjs";
+import { backupsOf, identitiesOf, inSandbox, placesOf, profileOf, programOf, requireMacOS, requireOwnPlaces, leavesBy, requireSandbox, terminalOf } from "./brain-copy/sandbox.mjs";
 import { isWithin, plain, Refused, shown } from "./brain-copy/text.mjs";
 
 const USAGE = `Usage:
   node --experimental-strip-types scripts/brain-copy.mjs make --brain <folder> --space <file of brain notion save> --copy-page <link> --to <new folder> [--retired <file>]
   node --experimental-strip-types scripts/brain-copy.mjs run --copy <folder> -- <command> [<argument>...]
-Both take NOTION_TOKEN, the token of a connection that has only the copy. spec/brain-copy.md says how to give it.`;
+Both work on macOS only, and take NOTION_TOKEN, the token of a connection that has only the copy. spec/brain-copy.md says how to give it.`;
 const MCP_SERVER = fileURLToPath(new URL("../eval/e2e/lib/notion-mcp.mjs", import.meta.url));
 const PASSED_ON = /^(?:PATH|LANG|LC_[A-Z]+|TERM|COLORTERM|TZ|USER|LOGNAME|SHELL|NO_COLOR)$/;
 const NOT_WITH_CLAUDE = /^--(?:mcp-config|chrome|settings|setting-sources|plugin-dir|plugin-url|cloud|desktop|remote|remote-control|teleport|ide)(?:=|$)/;
@@ -68,7 +68,8 @@ function unpairedLines(unpaired, original) {
   });
 }
 
-export async function makeCopy({ brain, space, copyPage, to, retired, token, notion, home = homedir(), env = process.env, store = systemStore(platformOf(env), env) }) {
+export async function makeCopy({ brain, space, copyPage, to, retired, token, notion, home = homedir(), env = process.env, store = systemStore(platformOf(env), env), platform = process.platform }) {
+  requireMacOS(platform);
   const roots = rootsOf(brain);
   const root = roots.at(-1);
   if (!existsSync(join(root, "brain.json"))) throw new Refused(`${root} is not a brain: it has no brain.json`);
@@ -132,7 +133,8 @@ function agentOf(command, program) {
   return ["codex", "claude"].find((agent) => names.some((name) => name.replace(/\.(?:exe|cmd|js)$/, "") === agent)) ?? null;
 }
 
-export async function runInCopy({ copy: folder, command, token, notion, home = homedir(), env = process.env, store = systemStore(platformOf(env), env), stdio = "inherit", look = requireApart, terminal = terminalOf(), sandbox }) {
+export async function runInCopy({ copy: folder, command, token, notion, home = homedir(), env = process.env, store = systemStore(platformOf(env), env), stdio = "inherit", look = requireApart, terminal, platform = process.platform, sandbox }) {
+  requireMacOS(platform);
   const work = rootsOf(folder).at(-1);
   if (!existsSync(join(work, "record.json"))) throw new Refused(`${work} isn't a copy this tool made`);
   const record = JSON.parse(readFileSync(join(work, "record.json"), "utf8"));
@@ -146,7 +148,7 @@ export async function runInCopy({ copy: folder, command, token, notion, home = h
   if (mixed !== undefined) throw new Refused(`leave ${mixed} out: it can bring another connection to Notion than the copy's`);
   if (!existsSync(record.roots.at(-1))) throw new Refused(`the original isn't at ${record.roots.at(-1)} any more, so it can't be kept away from the command. Make the copy again`);
   const denied = [...new Set([...record.roots, ...record.backups.folders].flatMap((each) => existsSync(each) ? [each, realpathSync.native(each)] : [each]))];
-  const boundary = { work, denied, program, home, terminal };
+  const boundary = { work, denied, program, home, terminal: terminal === undefined ? terminalOf() : terminal };
   requireSandbox({ profile: profileOf({ ...boundary, ports: [] }), work, denied, env: environmentOf({ env, work, base: "" }), ...sandbox });
 
   const gitProgram = programOf("git", env.PATH ?? "");
