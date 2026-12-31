@@ -12,11 +12,31 @@ const quoted = (path) => JSON.stringify(path);
 const real = (path) => existsSync(path) ? realpathSync.native(path) : resolve(path);
 const above = (path) => { const all = []; for (let at = dirname(path); at !== dirname(at); at = dirname(at)) all.push(at); return [...all, "/"]; };
 
-export const placesOf = (work) => Object.fromEntries(["brain", "home", "folders", "tmp", "schedule"].map((name) => [name, join(work, name)]));
+export const placesOf = (work) => Object.fromEntries(["brain", "home", "folders", "tmp", "schedule", "claude"].map((name) => [name, join(work, name)]));
 
 export function programOf(command, path) {
-  if (command.includes("/")) return existsSync(command) ? resolve(command) : null;
+  if (command.includes("/")) return existsSync(command) && statSync(command).isFile() ? resolve(command) : null;
   return path.split(delimiter).filter(Boolean).map((folder) => join(folder, command)).find((each) => existsSync(each) && statSync(each).isFile()) ?? null;
+}
+
+const identityOf = (path) => { const { ino, uid, birthtimeNs } = lstatSync(path, { bigint: true }); return [ino, uid, birthtimeNs].join(" "); };
+export const identitiesOf = (work) => Object.fromEntries(Object.entries(placesOf(work)).map(([name, path]) => [name, identityOf(path)]));
+
+export function requireOwnPlaces(work, identities) {
+  const { dev } = lstatSync(work);
+  const wrong = Object.entries(placesOf(work)).filter(([name, path]) => {
+    const info = lstatSync(path, { throwIfNoEntry: false });
+    return !info?.isDirectory() || info.dev !== dev || info.uid !== process.getuid?.() || realpathSync.native(path) !== path || identityOf(path) !== identities?.[name];
+  });
+  if (wrong.length > 0) throw new Refused("a folder of the copy isn't the one this tool made, so a command could write somewhere else. Make the copy again", wrong.map(([, path]) => path));
+}
+
+export function terminalOf() {
+  for (const fd of [0, 1, 2]) {
+    const { status, stdout } = spawnSync("/usr/bin/tty", { stdio: [fd, "pipe", "ignore"], encoding: "utf8" });
+    if (status === 0 && /^\/dev\/ttys[0-9]+$/.test(stdout.trim())) return stdout.trim();
+  }
+  return null;
 }
 
 function linksOf(program) {
@@ -30,26 +50,29 @@ function readable(program, home) {
   return [TOOL, real(join(TOOL, "node_modules")), prefix(realpathSync.native(process.execPath)), ...linksOf(program), realpathSync.native(program)];
 }
 
-export function profileOf({ work, denied, program, claudeConfig, ports, home }) {
-  const places = Object.values(placesOf(work));
-  const own = [...places, ...(claudeConfig === undefined ? [] : [claudeConfig])];
+export function profileOf({ work, denied, program, ports, home, terminal = null, writes = true }) {
+  const own = Object.values(placesOf(work));
   const reads = [...own, join(work, "notion-mcp.json"), join(work, "gitconfig"), ...readable(program, home)];
   const rules = (kind, paths) => paths.map((path) => `(${kind} ${quoted(path)})`).join(" ");
+  const terminals = terminal === null ? "" : `(literal ${quoted(terminal)})`;
   return `(version 1)
 (deny default)
 (allow process-exec* process-fork)
 (allow process-info* signal (target same-sandbox))
-(allow sysctl-read pseudo-tty ipc-posix-sem ipc-posix-shm*)
-(allow file-ioctl (subpath "/dev"))
+(allow sysctl-read ipc-posix-sem ipc-posix-shm*)
+(allow file-ioctl (literal "/dev/null") (literal "/dev/tty") ${terminals})
 (allow mach-lookup ${rules("global-name", SERVICES)})
 ${ports.map((port) => `(allow network-outbound (remote ip "localhost:${port}"))`).join("\n")}
 (allow system-socket)
 (allow file-read*)
-(deny file-read* (subpath "/Users") (subpath "/Volumes") (subpath "/private/tmp") (subpath "/private/var/folders") (subpath "/private/var/tmp") (subpath ${quoted(real(home))}) (subpath ${quoted(work)}))
+${["/Users", "/Volumes", "/private/tmp", "/private/var/folders", "/private/var/tmp", real(home), work].map((path) => `(deny file-read* (subpath ${quoted(path)}))`).join("\n")}
+(deny file-read* (regex #"^/dev/(tty|cu\\.|pty)."))
 (allow file-read-metadata ${rules("literal", [...new Set([...reads.flatMap(above), work])])})
 (allow file-read* ${rules("subpath", [...new Set(reads)])})
-(allow file-write* ${rules("subpath", own)} (literal "/dev/null") (literal "/dev/tty") (regex #"^/dev/ttys[0-9]+$"))
-(deny file-read* file-write* ${rules("subpath", denied)})
+(allow file-read* file-write* (literal "/dev/null") (literal "/dev/tty") ${terminals})
+${writes ? `(allow file-write* ${rules("subpath", own)})` : ""}
+${own.map((path) => `(deny file-write* (literal ${quoted(path)}))`).join("\n")}
+${denied.map((path) => `(deny file-read* file-write* (subpath ${quoted(path)}))`).join("\n")}
 `;
 }
 
@@ -61,7 +84,7 @@ export function requireSandbox({ profile, work, denied, env, platform = process.
   const tryIn = (script, ...args) => spawnSync(sandbox, ["-p", profile, "/bin/sh", "-c", `/bin/sh -c '${script}' sh "$@"`, "sh", ...args], { cwd: join(work, "brain"), env, encoding: "utf8" });
   const inside = join(work, "tmp", ".probe");
   const outside = join(work, ".probe");
-  mkdirSync(outside);
+  mkdirSync(outside, { recursive: true });
   try {
     if (tryIn('echo in > "$1" && /bin/cat "$1"', inside).stdout !== "in\n") throw new Refused("macOS's sandbox didn't start, so nothing keeps a command away from the original");
     if (tryIn('echo out > "$1/x" && echo wrote', outside).stdout !== "" || existsSync(join(outside, "x"))) throw new Refused("macOS's sandbox let a command write outside the copy");

@@ -2,12 +2,14 @@
 
 ```text
 node --experimental-strip-types scripts/brain-copy.mjs make --brain <folder> --space <saved file> --copy-page <link> --to <new folder> [--retired <file>]
-node --experimental-strip-types scripts/brain-copy.mjs run --copy <folder> [--claude-config <folder>] -- <command> [<argument>...]
+node --experimental-strip-types scripts/brain-copy.mjs run --copy <folder> -- <command> [<argument>...]
 ```
 
 **Decision:** [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4: a release is rehearsed on a copy of the author's brain pointed at a copy of their space, and stops when it touches anything outside the copy.
 
-A tool of this repository, not a `brain` command: it isn't in the package. `make` reads the original and makes the copy. `run` starts a command inside the copy, after looking again, in a system sandbox that can't open the original: it works on macOS only. **When something isn't sure, both refuse and say why** (exit 3; 2 for a wrong command). They write nothing in the original, and `make` leaves nothing behind when it refuses.
+A tool of this repository, not a `brain` command: it isn't in the package. `make` reads the original and makes the copy. `run` starts a command inside the copy, after looking again, in a system sandbox that can't open the original: it works on macOS only.
+
+**Never open the copy, start an agent in it or run Git in it outside `run`,** not even to look. A command can leave a file there that starts a program when something else opens the folder: a Git setting on a plain `git status`, an agent's hook, an editor's task. Nothing would hold that program. **When something isn't sure, both refuse and say why** (exit 3; 2 for a wrong command). They write nothing in the original, and `make` leaves nothing behind when it refuses.
 
 ## 1. Before it: what the owner does by hand
 
@@ -23,7 +25,8 @@ A tool of this repository, not a `brain` command: it isn't in the package. `make
 
    It waits for the token: paste it, nothing shows, and press Enter.
 6. **Answer for each id with no pair** (§3).
-7. **Make a settings folder for Claude Code,** new and empty, for `--claude-config`: never the everyday `~/.claude`. Its sign-in is a token of its own, made with `claude setup-token` and given in `CLAUDE_CODE_OAUTH_TOKEN` the same way as in step 5. The Mac's Keychain is out of reach in the sandbox, and this token can't open claude.ai's connectors.
+7. **Sign in to Claude Code for the copy.** In a terminal outside the copy, run `claude setup-token`, follow it in the browser, and give `run` the token it prints in `CLAUDE_CODE_OAUTH_TOKEN`, the same way as in step 5. The everyday sign-in can't be used: the Mac's Keychain is out of reach in the sandbox. This token can't open claude.ai's connectors. The tool makes Claude Code's settings folder itself (§4).
+8. **Look at the copy's automations, buttons and connected apps in Notion,** and turn off each one that writes outside the copy. The program can't see them, and Notion runs them itself: a change in the copy could start one.
 
 ## 2. The connection
 
@@ -63,7 +66,7 @@ Each id in the brain is changed to its pair in every text file and file name, wi
 | its own path in any text | the copy's path |
 | its backups' paths and addresses in any text (each remote of its Git, to fetch and to push) | a folder that isn't there |
 
-`--to` is a new folder, outside the original, any brain and any Git repository. It holds `brain/`, and beside it `record.json` (the original's ids, paths, backups and database titles), `calls.log`, `notion-mcp.json`, `gitconfig`, and the folders `home`, `tmp`, `folders` and `schedule` of §5. It can't be in the original's backup either. Delete the folder when the rehearsals end. A brain that changes while it is read is refused.
+`--to` is a new folder, outside the original, any brain and any Git repository. It holds `brain/`, and beside it `record.json` (the original's ids, paths, backups and database titles), `calls.log`, `notion-mcp.json`, `gitconfig`, and the folders `home`, `tmp`, `folders`, `schedule` and `claude` (Claude Code's settings) of §5. `record.json` keeps the identity of each folder a command writes in. It can't be in the original's backup either. Delete the folder when the rehearsals end. A brain that changes while it is read is refused.
 
 The history isn't copied: the old commits hold the original's ids and could bring them back. So what the brain reads from its history starts at the copy.
 
@@ -71,9 +74,12 @@ The history isn't copied: the old commits hold the original's ids and could brin
 
 **The wall is macOS's sandbox** (`sandbox-exec`), for the command and everything it starts. It denies all but what is named:
 
-- **Files:** nothing under `/Users`, `/Volumes`, the home folder or the shared temporary folders is read, except the copy's `brain`, `home`, `folders`, `tmp` and `schedule`, Claude Code's own folder, the program and this repository. Only those folders of the copy and Claude Code's are written. A last rule denies the original's folder and each local backup, by name and by real path, wherever they are.
+- **Files:** nothing under `/Users`, `/Volumes`, the home folder or the shared temporary folders is read, except the copy's `brain`, `home`, `folders`, `tmp`, `schedule` and `claude`, the program and this repository. Only those folders of the copy are written, and **the folders themselves can't be moved, removed, replaced or given other permissions.** A last rule denies the original's folder and each local backup, by name and by real path, wherever they are.
 - **Network:** the guard's port on this computer. For `claude`, also a door that connects to `api.anthropic.com` and nothing else. So a token or a sign-in that a script finds opens neither Notion nor a Git host.
+- **Terminals:** the one it runs in, and no other.
 - **The Keychain, other apps, `launchctl` and `cron`:** out of reach.
+
+**A run doesn't trust what the one before it left.** First, each of those folders must be the one `make` made: a real folder with no link in its path, the same owner, and the identity in `record.json`. A program in the copy that is a link to another place isn't started. The tool's own Git calls on the copy run in the sandbox too, where they can write nothing. What a command names is shown without control codes.
 
 Before each command it tries the sandbox: a write in the copy must work, and a write beside it and a read of the original and of each backup must fail. It refuses when one doesn't, when there is no `sandbox-exec`, when the original has moved, and on another system, where this tool has nothing as strong.
 
@@ -81,16 +87,20 @@ Before each command it tries the sandbox: a write in the copy must work, and a w
 
 **Then it looks at the copy again.** It refuses when there is a link, a file shared with another name, a Git remote or a setting that can add one, alternates, a hook or a file that names the original or a backup, a path in `brain.json` outside the copy, a token's name, a schedule on this computer that runs on the copy, or a token in the password store under the copy's name. It then asks Notion again (§2: the top page, the original's roots, databases and data sources, and the search).
 
+**Before the command and after it,** it looks in the copy's Git for what starts a program or reaches another place: any setting but the few plain ones Git and the program write, any hook but the program's own, a link or a file in place of `.git`, its settings or its hooks, and another repository inside. One found is told, with exit 3.
+
 The command runs in the copy's folder:
 
 - **Notion** is [the guard](../eval/guard/README.md), with the copy's top page as its root. The program reaches it through `UB_TEST_NOTION_API` and never holds the token. A call outside the copy is refused and never sent.
 - **The schedule and the password store** are off (`UB_SCHEDULE_PLATFORM=other`): nothing is installed, and no token is read or saved.
-- **`claude`**, by any name or link, needs `--claude-config`: a folder that isn't the everyday one, nor in or around it, the copy, the original or a backup. It gets one connection, Notion through the guard (`--strict-mcp-config`), with claude.ai's connectors (`disableClaudeAiConnectors`, `ENABLE_CLAUDEAI_MCP_SERVERS=false`) and Chrome (`--no-chrome`) off. An option that can bring another connection or other settings is refused.
+- **`claude`**, by any name or link, has the copy's `claude` folder for its settings, never the everyday one. It gets one connection, Notion through the guard (`--strict-mcp-config`), with claude.ai's connectors (`disableClaudeAiConnectors`, `ENABLE_CLAUDEAI_MCP_SERVERS=false`) and Chrome (`--no-chrome`) off. An option that can bring another connection or other settings is refused.
 - **`codex`** is refused: its settings bring connections this tool can't replace.
 
 ## 6. What it can't prove
 
 - **What `run` didn't start.** A person, or an agent started outside `run`, can still open the original and its Notion. Compare CC-770's file and the original's Git before and after (CC-793).
+- **Notion's own side.** An automation or a button of the duplicate runs in Notion, with its maker's access. The API doesn't show them, so the owner looks (§1).
+- **What a command leaves running.** A program can outlive `run`. It stays in the sandbox, but it can change the copy after the last look, which is one more reason never to open the copy.
 - **`sandbox-exec` itself.** Apple calls it deprecated, and its rules aren't documented. The trial before each command and the tests are the evidence.
 - **Reading other programs' variables.** The sandbox can't stop a script from reading the variables of the user's other programs, a token among them. The closed network makes it useless inside `run`, but the script can write it in the copy: delete the copy's folder at the end.
 - **Claude Code's own side.** Its documentation doesn't say whether `--strict-mcp-config` leaves out claude.ai's connectors, an organization's servers or Chrome, so each is turned off by its own setting where there is one; an organization's settings always apply. Version 2.1.358, not signed in, started in the sandbox with the guarded Notion as its only connection. No signed-in session was tried.
@@ -101,4 +111,4 @@ The command runs in the copy's folder:
 
 ## 7. Tests
 
-`tests/brain-copy.test.mjs`, on made-up brains and the made-up Notion: from the copy, a write to the original space is refused and never sent, a push doesn't reach the backup, and a schedule isn't installed; the original's files, its Git included, are the same after; each way back of §2 to §5 is planted and refused, in `make` and again in `run`. Scripts that write the original's path in ten ways fail **with the text search switched off**, so the sandbox alone holds. The tests of `run` need macOS.
+`tests/brain-copy.test.mjs`, on made-up brains and the made-up Notion: from the copy, a write to the original space is refused and never sent, a push doesn't reach the backup, and a schedule isn't installed; the original's files, its Git included, are the same after; each way back of §2 to §5 is planted and refused, in `make` and again in `run`. Scripts that write the original's path in ten ways fail **with the text search switched off**, so the sandbox alone holds. A test takes out each deny rule by itself and shows that its own probe then gets through, and a new deny rule without a probe fails it. Others swap each folder between two runs, and leave a program in the copy's Git in sixteen ways. The tests of `run` need macOS.

@@ -16,7 +16,7 @@ const exec = promisify(execFile);
 const HASH = /^sha256:[0-9a-f]{64}$/;
 const HOOK_MARKER = "ultimate_brain_hook=secret-scan";
 
-function secretScanHook(chosen: Language): string {
+export function secretScanHook(chosen: Language): string {
   const said = secretScanTexts.all[chosen].hook;
   return staysEnglish([
     "#!/bin/sh",

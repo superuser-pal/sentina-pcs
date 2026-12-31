@@ -6,6 +6,7 @@ const UPWARD = /(?:\.\.[\\/])+[^\s"'`)<>\]]*/g;
 const NOT_THE_END = "(?![\\p{L}\\p{N}_-]|\\.[\\p{L}\\p{N}])";
 export const SECRET = /\b(?:ntn_[A-Za-z0-9]{40,}|secret_[A-Za-z0-9]{43})\b/;
 
+export const shown = (text) => String(text).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, (each) => `\\u${each.codePointAt(0).toString(16).padStart(4, "0")}`);
 export const plain = (id) => id.replaceAll("-", "").toLowerCase();
 
 export class Refused extends Error {

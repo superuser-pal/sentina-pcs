@@ -1,9 +1,9 @@
 import "./git-env.ts";
 
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { connect as connectTcp, createServer as createTcpServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -12,13 +12,15 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { environmentOf, makeCopy, runInCopy } from "../scripts/brain-copy.mjs";
-import { idAnyhow, pathAnyhow, pathsOf } from "../scripts/brain-copy/text.mjs";
+import { idAnyhow, pathAnyhow, pathsOf, shown } from "../scripts/brain-copy/text.mjs";
 import { agreeAllNotes, initCopy } from "./helpers.ts";
 import { madeUpNotion, rich, served } from "./made-up-notion.mjs";
 import { baselineNotes } from "../src/lib/agreed.ts";
 import { scanNotes } from "../src/lib/notes.ts";
 import { readKnownSpace } from "../src/lib/space-read.ts";
 import { Reader } from "../src/lib/notion-read.ts";
+import { placesOf, profileOf } from "../scripts/brain-copy/sandbox.mjs";
+import { SECRET_SCAN_HOOK } from "../src/lib/secret-scan.ts";
 import { CLAUDE_HOSTS, serveDoor } from "../scripts/brain-copy/door.mjs";
 import { notionRequest } from "../src/lib/notion-token.ts";
 
@@ -346,7 +348,7 @@ test("each run looks again: a way back added to the copy later stops it, and not
   const start = () => it.run(["/bin/sh", "-c", `echo > "${flag}"`]);
   const config = readFileSync(join(brain, "brain.json"), "utf8");
   const LATER = [
-    [() => git(brain, "remote", "add", "origin", it.backup), () => git(brain, "remote", "remove", "origin"), /a place to send the copy to/],
+    [() => git(brain, "remote", "add", "origin", it.backup), () => git(brain, "remote", "remove", "origin"), /the copy's Git has the setting remote/],
     [() => git(brain, "config", "url.x.insteadOf", "y"), () => git(brain, "config", "--unset", "url.x.insteadOf"), /has the setting url/],
     [() => writeFileSync(join(brain, ".git/objects/info/alternates"), "../other\n"), () => rmSync(join(brain, ".git/objects/info/alternates")), /leans on another repository/],
     [() => { mkdirSync(join(brain, ".git/hooks"), { recursive: true }); writeFileSync(join(brain, ".git/hooks/post-commit"), `cd ${it.root}\n`); }, () => rmSync(join(brain, ".git/hooks/post-commit")), /post-commit names the original's folder/],
@@ -373,7 +375,7 @@ test("a command gets only the variables on a short list, a home of its own, and 
   const env = environmentOf({ env: given, work: it.to, base: "http://127.0.0.1:1/v1" });
   assert.deepEqual(Object.keys(env).sort(), ["BRAIN_DIR", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM", "GIT_TERMINAL_PROMPT", "HOME", "LANG", "PATH", "PWD", "TMPDIR", "UB_LAUNCH_AGENTS_DIR", "UB_SCHEDULE_PLATFORM", "UB_TEST_NOTION_API", "UB_WINDOWS_TASKS_DIR"]);
   assert.equal(env.HOME, join(it.to, "home"));
-  assert.equal(environmentOf({ env: given, work: it.to, base: "", claudeConfig: "/made-up" }).CLAUDE_CODE_OAUTH_TOKEN, "x", "only Claude Code gets its own sign-in");
+  assert.equal(environmentOf({ env: given, work: it.to, base: "", door: "http://127.0.0.1:1" }).CLAUDE_CODE_OAUTH_TOKEN, "x", "only Claude Code gets its own sign-in");
 });
 
 test("run refuses where there is no system sandbox, or it doesn't hold", async (context) => {
@@ -416,7 +418,7 @@ test("no script reaches the original or its backup, with the text search switche
     assert.equal(existsSync(join(it.home, "Library")), false, name);
     for (const made of ["twin", "moved", "taken"]) assert.equal(existsSync(join(it.to, "brain", made, "AGENTS.md")), false, name);
   }
-  writeFileSync(join(it.to, "brain", "attack.sh"), "echo works > here; cat here; git init -q sub && git -C sub commit -q --allow-empty -m x && git -C sub log --format=%an\n");
+  writeFileSync(join(it.to, "brain", "attack.sh"), "echo works > here; cat here; git init -q sub && git -C sub commit -q --allow-empty -m x && git -C sub log --format=%an; /bin/rm -rf sub\n");
   assert.equal((await it.run(["/bin/sh", "attack.sh"], UNSEARCHED)).stdout, "works\nCopy of a brain\n", "inside the copy the same tools work");
 });
 
@@ -437,24 +439,157 @@ test("nothing to sign in with is within reach, and the brain isn't told where th
 test("claude gets a folder of its own, the guarded Notion only, and a prompt right after its name", ONLY_MACOS, async (context) => {
   const it = await world(context);
   await it.make();
-  const own = join(it.home, "claude-for-the-copy");
-  const everyday = join(it.home, ".claude");
-  for (const folder of [own, everyday, join(it.home, "bin")]) mkdirSync(folder);
+  const own = join(it.to, "claude");
+  mkdirSync(join(it.home, "bin"));
   const standIn = (name) => { const file = join(it.home, "bin", name); writeFileSync(file, "#!/bin/sh\necho \"$CLAUDE_CONFIG_DIR $ENABLE_CLAUDEAI_MCP_SERVERS\"\nprintf '%s\\n' \"$@\"\n", { mode: 0o755 }); return file; };
   const servers = join(it.to, "notion-mcp.json");
   const said = [`${own} false`, "--mcp-config", servers, "--strict-mcp-config", "--settings", '{"disableClaudeAiConnectors":true}', "--no-chrome", "do this", ""].join("\n");
   const claude = standIn("claude");
   symlinkSync(claude, join(it.home, "bin", "cc"));
   symlinkSync("cc", join(it.home, "bin", "twice"));
-  for (const name of [claude, join(it.home, "bin", "Claude"), join(it.home, "bin", "cc"), join(it.home, "bin", "twice")]) if (existsSync(name)) assert.equal((await it.run([name, "do this"], { claudeConfig: own })).stdout, said, name);
+  for (const name of [claude, join(it.home, "bin", "Claude"), join(it.home, "bin", "cc"), join(it.home, "bin", "twice")]) if (existsSync(name)) assert.equal((await it.run([name, "do this"])).stdout, said, name);
   assert.ok(!readFileSync(servers, "utf8").includes(FOR_COPY));
-  await assert.rejects(it.run([claude]), /needs --claude-config/);
-  for (const folder of [everyday, it.home, it.root, it.to]) await assert.rejects(it.run([claude], { claudeConfig: folder }), /REFUSED/, folder);
-  symlinkSync(everyday, join(it.home, "disguise"));
-  await assert.rejects(it.run([claude], { claudeConfig: join(it.home, "disguise") }), /everyday Claude Code folder/);
-  for (const flag of ["--mcp-config=mine.json", "--chrome", "--settings", "--cloud"]) await assert.rejects(it.run([claude, flag], { claudeConfig: own }), /leave --/);
+  for (const flag of ["--mcp-config=mine.json", "--chrome", "--settings", "--cloud"]) await assert.rejects(it.run([claude, flag]), /leave --/);
   const codex = standIn("codex");
   for (const name of [codex, join(it.home, "bin", "Codex")]) if (existsSync(name)) await assert.rejects(it.run([name]), /Use claude/);
+});
+
+test("no run can swap, move or lock a folder it writes in, and a swapped one stops the next run", ONLY_MACOS, async (context) => {
+  const it = await world(context);
+  await it.make();
+  const agents = join(it.home, "Library", "LaunchAgents");
+  mkdirSync(agents, { recursive: true });
+  const claude = join(it.home, "claude");
+  const say = (script) => { writeFileSync(claude, `#!/bin/sh\n${script}\n`, { mode: 0o755 }); return it.run([claude], UNSEARCHED); };
+  const names = ["brain", "home", "folders", "tmp", "schedule", "claude"];
+  for (const name of names) {
+    const place = join(it.to, name);
+    const { ino, mode } = lstatSync(place);
+    await say(`cd /; mv "${place}" "${it.to}/tmp/moved"; mv "${place}" "${place}-old"; /bin/rm -rf "${place}/none"; rmdir "${place}"; ln -sfn "${agents}" "${place}"; chmod 000 "${place}"; mkdir "${it.to}/other"; echo x > "${it.to}/record.json"`);
+    assert.deepEqual([lstatSync(place).ino, lstatSync(place).mode], [ino, mode], name);
+  }
+  assert.deepEqual(readdirSync(it.to).filter((name) => !names.includes(name)).sort(), ["calls.log", "gitconfig", "notion-mcp.json", "record.json"].filter((name) => existsSync(join(it.to, name))));
+  await say('echo planted > "$CLAUDE_CONFIG_DIR/x.plist"');
+  assert.deepEqual(readdirSync(agents), []);
+  assert.equal(readFileSync(join(it.to, "claude", "x.plist"), "utf8"), "planted\n");
+
+  for (const name of names) {
+    const place = join(it.to, name);
+    renameSync(place, `${place}-away`);
+    for (const swap of [() => symlinkSync(agents, place), () => symlinkSync(`${place}-away`, place), () => mkdirSync(place), () => {}]) {
+      swap();
+      await assert.rejects(it.run(["true"], UNSEARCHED), /isn't the one this tool made/, name);
+      rmSync(place, { recursive: true, force: true });
+    }
+    renameSync(`${place}-away`, place);
+  }
+  assert.equal((await it.run(["true"], UNSEARCHED)).status, 0);
+});
+
+test("what one run leaves in the copy's Git starts nothing outside the sandbox, and is told after it and before the next", ONLY_MACOS, async (context) => {
+  const it = await world(context);
+  await it.make();
+  const brain = join(it.to, "brain");
+  const planted = join(it.root, "planted");
+  const program = join(it.to, "tmp", "program.sh");
+  const clean = join(it.home, "clean.git");
+  cpSync(join(brain, ".git"), clean, { recursive: true });
+  const LEFT = [
+    ["a program Git asks for changes", `git config core.fsmonitor "${program}"`, /setting core\.fsmonitor/],
+    ["a filter", `git config filter.x.clean "${program}"; echo '* filter=x' > .git/info/attributes`, /setting filter\.x\.clean/],
+    ["an alias over a command", `git config alias.x "!${program}"`, /setting alias\.x/],
+    ["a pager", `git config core.pager "${program}"`, /setting core\.pager/],
+    ["settings from another file", `printf '[include]\\n\\tpath = ../../tmp/more\\n' >> .git/config; printf '[core]\\n\\tfsmonitor = ${program}\\n' > ../tmp/more`, /setting include\.path/],
+    ["another folder for its hooks", `git config core.hooksPath "${it.to}/tmp"`, /setting core\.hookspath/],
+    ["a hook", `mkdir -p .git/hooks; cp "${program}" .git/hooks/post-checkout`, /hooks\/post-checkout: Git would start it/],
+    ["the program's own hook, changed", `mkdir -p .git/hooks; cp "${program}" .git/hooks/pre-commit`, /hooks\/pre-commit: Git would start it/],
+    ["the hooks' folder as a link", `ln -s "${it.to}/tmp" .git/hooks`, /hooks isn't a folder/],
+    ["its settings as a link", `mv .git/config ../tmp/config; ln -s ../../tmp/config .git/config`, /no settings file of its own/],
+    ["its Git as a link", `mv .git ../tmp/git; ln -s ../tmp/git .git`, /no Git folder of its own/],
+    ["its Git as a file", `mv .git ../tmp/git; echo "gitdir: ../tmp/git" > .git`, /no Git folder of its own/],
+    ["a worktree's settings", `git config extensions.worktreeConfig true; printf '[core]\\n\\tfsmonitor = ${program}\\n' > .git/config.worktree`, /setting extensions\.worktreeconfig/],
+    ["a shared folder", `echo ../../tmp/git > .git/commondir`, /commondir: its Git leans/],
+    ["another repository inside", `git init -q areas/sub; git -C areas/sub config core.fsmonitor "${program}"`, /areas\/sub\/\.git/],
+    ["a bare repository inside", `git init -q --bare areas/sub; git -C areas/sub config core.fsmonitor "${program}"`, /areas\/sub: another Git repository/],
+  ];
+  for (const [name, script, why] of LEFT) {
+    const said = `printf '#!/bin/sh\\necho x > "%s"\\n' "${planted}" > "${program}"; chmod +x "${program}"; ${script}`;
+    await assert.rejects(it.run(["/bin/sh", "-c", said], UNSEARCHED), (error) => { assert.match(error.message, /after the command/, name); assert.match(error.message, why, name); return true; });
+    for (const more of [UNSEARCHED, {}]) await assert.rejects(it.run(["true"], more), /REFUSED/, name);
+    assert.equal(existsSync(planted), false, name);
+    rmSync(join(brain, ".git"), { recursive: true, force: true });
+    rmSync(join(brain, "areas", "sub"), { recursive: true, force: true });
+    for (const left of ["git", "config", "more"]) rmSync(join(it.to, "tmp", left), { recursive: true, force: true });
+    cpSync(clean, join(brain, ".git"), { recursive: true });
+  }
+  mkdirSync(join(brain, ".git", "hooks"));
+  writeFileSync(join(brain, ".git", "hooks", "pre-commit"), SECRET_SCAN_HOOK, { mode: 0o755 });
+  assert.equal((await it.run(["true"])).status, 0, "the hook the program itself installs is known");
+});
+
+test("a program that is a link from the copy to another place isn't started, nor its target opened", ONLY_MACOS, async (context) => {
+  const it = await world(context);
+  await it.make();
+  writeFileSync(join(it.home, "own.sh"), "#!/bin/sh\necho mine\n", { mode: 0o755 });
+  await it.run(["/bin/sh", "-c", `ln -s "${it.home}/own.sh" tool; ln -s "${it.home}" folder`], UNSEARCHED);
+  await assert.rejects(it.run([join(it.to, "brain", "tool")], UNSEARCHED), /a link from the copy to another place/);
+  await assert.rejects(it.run([join(it.to, "brain", "folder")], UNSEARCHED), /there is no program/);
+});
+
+test("what a command names can't send its own codes to the terminal", () => {
+  assert.equal(shown("a\u001b]0;x\u0007b\nc\u202e\u009b"), "a\\u001b]0;x\\u0007b\nc\\u202e\\u009b");
+});
+
+const inTerminal = (home) => {
+  const [name, seen] = [join(home, "terminal"), join(home, "terminal.seen")];
+  const child = spawn("/usr/bin/script", ["-q", seen, "/bin/sh", "-c", `tty > "${name}.new"; mv "${name}.new" "${name}"; sleep 60`], { stdio: ["ignore", "ignore", "ignore"], detached: true });
+  return { name, seen, close: () => { try { process.kill(-child.pid); } catch {} } };
+};
+
+test("a command reaches the terminal it runs in and no other", ONLY_MACOS, async (context) => {
+  const it = await world(context);
+  await it.make();
+  const terminal = inTerminal(it.home);
+  context.after(terminal.close);
+  for (let tries = 0; !existsSync(terminal.name) && tries < 100; tries += 1) await new Promise((done) => setTimeout(done, 50));
+  const path = readFileSync(terminal.name, "utf8").trim();
+  assert.match(path, /^\/dev\/ttys[0-9]+$/);
+  const write = ["/bin/sh", "-c", `echo planted > ${path} && echo wrote; stty -f ${path} >/dev/null && echo asked; (exec 3< ${path}) && echo opened; true`];
+  assert.equal((await it.run(write, { ...UNSEARCHED, terminal: null })).stdout, "");
+  assert.ok(!readFileSync(terminal.seen, "utf8").includes("planted"));
+  assert.equal((await it.run(write, { ...UNSEARCHED, terminal: path })).stdout, "wrote\nasked\nopened\n");
+});
+
+test("each deny rule holds alone: without it, and only it, its own probe gets through", ONLY_MACOS, async (context) => {
+  const home = realpathSync.native(mkdtempSync(join(tmpdir(), "brain-copy-")));
+  context.after(() => rmSync(home, { recursive: true, force: true }));
+  const terminal = inTerminal(home);
+  context.after(terminal.close);
+  for (let tries = 0; !existsSync(terminal.name) && tries < 100; tries += 1) await new Promise((done) => setTimeout(done, 50));
+  const other = readFileSync(terminal.name, "utf8").trim();
+  const list = (folder) => `/bin/ls ${folder} >/dev/null 2>&1 && echo through`;
+  const READS = { work: "/usr/share/man", home: "/usr/share/misc", denied: ["/usr/share/dict", "/usr/share/zsh"] };
+  const profile = profileOf({ ...READS, program: "/bin/sh", ports: [] });
+  const denies = (text) => text.split("\n").filter((line) => line.startsWith("(deny ") && line !== "(deny default)");
+  const holds = (text, rule, probe) => {
+    const said = (each) => spawnSync("/usr/bin/sandbox-exec", ["-p", each, "/bin/sh", "-c", probe], { cwd: "/", encoding: "utf8" }).stdout;
+    assert.equal(said(text), "", `with it: ${rule}`);
+    assert.equal(said(text.split("\n").filter((line) => line !== rule).join("\n")), "through\n", `without it: ${rule}`);
+  };
+  const pinned = [];
+  for (const rule of denies(profile)) {
+    const folder = rule.match(/^\(deny file-read\*(?: file-write\*)? \(subpath "([^"]+)"\)\)$/)?.[1];
+    if (folder !== undefined) holds(profile, rule, list(folder));
+    else if (rule.includes("regex")) holds(profile, rule, `(exec 3< ${other}) 2>/dev/null && echo through`);
+    else pinned.push(rule);
+  }
+  const work = join(home, "work");
+  for (const place of [work, ...Object.values(placesOf(work))]) mkdirSync(place);
+  const own = profileOf({ work, home: "/usr/share/misc", denied: ["/usr/share/dict"], program: "/bin/sh", ports: [] });
+  const pins = denies(own).filter((rule) => rule.startsWith("(deny file-write* (literal "));
+  assert.equal(pins.length, Object.keys(placesOf(work)).length);
+  assert.equal(pinned.length, pins.length, "every deny rule has a probe");
+  for (const rule of pins) holds(own, rule, `/bin/rmdir ${rule.match(/"([^"]+)"/)[1]} 2>/dev/null && echo through`);
 });
 
 test("a sign-in that a script finds opens nothing: the network is closed but for the guard, and for claude one host", ONLY_MACOS, async (context) => {
@@ -467,10 +602,8 @@ test("a sign-in that a script finds opens nothing: the network is closed but for
   const direct = `curl -s -m 5 --noproxy '*' http://127.0.0.1:${other.address().port}/`;
   const { stdout } = await it.run(["/bin/sh", "-c", `${direct}; echo "$HTTPS_PROXY"; curl -s -o /dev/null -w '%{http_code}' "$UB_TEST_NOTION_API/pages/${it.original.work.id}"`], UNSEARCHED);
   assert.equal(stdout, "\n403");
-  const own = join(it.home, "claude-for-the-copy");
-  mkdirSync(own);
   writeFileSync(join(it.home, "claude"), `#!/bin/sh\n${direct}\nfor host in api.notion.com github.com api.anthropic.com.example; do curl -s -m 5 -o /dev/null -w '%{http_connect} ' "https://$host/"; done\n`, { mode: 0o755 });
-  assert.equal((await it.run([join(it.home, "claude")], { ...UNSEARCHED, claudeConfig: own })).stdout, "403 403 403 ");
+  assert.equal((await it.run([join(it.home, "claude")], UNSEARCHED)).stdout, "403 403 403 ");
   assert.deepEqual(reached, []);
   assert.match(readFileSync(join(it.to, "calls.log"), "utf8"), /REFUSED a connection to "api\.notion\.com:443"/);
 });

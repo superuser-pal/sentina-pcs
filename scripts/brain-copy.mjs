@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
@@ -14,15 +14,15 @@ import { platformOf } from "../src/lib/schedule.ts";
 import { systemStore } from "../src/lib/secure-store.ts";
 import { savedSpace } from "../src/lib/space-compare.ts";
 import { connect, pageIn, readCopy, requireOnlyTheCopy, requireTheCopy } from "./brain-copy/connection.mjs";
-import { copiedFiles, homesOf, mendHashes, readBrain, requireApart, requireNewPlace, rootsOf, startHistory } from "./brain-copy/folder.mjs";
+import { copiedFiles, mendHashes, readBrain, requireApart, requireNewPlace, requireNoPrograms, rootsOf, startHistory } from "./brain-copy/folder.mjs";
 import { fieldPairs, idsIn, pairSpaces, usersIn, waysBack } from "./brain-copy/pairs.mjs";
 import { CLAUDE_HOSTS, serveDoor } from "./brain-copy/door.mjs";
-import { backupsOf, inSandbox, placesOf, profileOf, programOf, requireSandbox } from "./brain-copy/sandbox.mjs";
-import { isWithin, plain, Refused } from "./brain-copy/text.mjs";
+import { backupsOf, identitiesOf, inSandbox, placesOf, profileOf, programOf, requireOwnPlaces, requireSandbox, terminalOf } from "./brain-copy/sandbox.mjs";
+import { isWithin, plain, Refused, shown } from "./brain-copy/text.mjs";
 
 const USAGE = `Usage:
   node --experimental-strip-types scripts/brain-copy.mjs make --brain <folder> --space <file of brain notion save> --copy-page <link> --to <new folder> [--retired <file>]
-  node --experimental-strip-types scripts/brain-copy.mjs run --copy <folder> [--claude-config <folder>] -- <command> [<argument>...]
+  node --experimental-strip-types scripts/brain-copy.mjs run --copy <folder> -- <command> [<argument>...]
 Both take NOTION_TOKEN, the token of a connection that has only the copy. spec/brain-copy.md says how to give it.`;
 const MCP_SERVER = fileURLToPath(new URL("../eval/e2e/lib/notion-mcp.mjs", import.meta.url));
 const PASSED_ON = /^(?:PATH|LANG|LC_[A-Z]+|TERM|COLORTERM|TZ|USER|LOGNAME|SHELL|NO_COLOR)$/;
@@ -31,6 +31,7 @@ const NO_CONNECTORS = JSON.stringify({ disableClaudeAiConnectors: true });
 const GIT_SETTINGS = "[user]\n\tname = Copy of a brain\n\temail = copy@brain.example\n[credential]\n\thelper =\n[gc]\n\tauto = 0\n[maintenance]\n\tauto = false\n";
 
 export const CANT_PROVE = [
+  "that the copy's own page has no automation, button or connected app that writes in the original: Notion doesn't show them to the program. Look at each one by hand",
   "that a person, or an agent started without \"run\", stays out of the original: only what \"run\" starts is in the sandbox and behind the guard",
   "that Claude Code leaves out what runs on its maker's side: its connectors are turned off by its documented settings, and no signed-in session has tried it",
   "that the connection isn't given the original later: \"run\" asks Notion again each time",
@@ -93,7 +94,7 @@ export async function makeCopy({ brain, space, copyPage, to, retired, token, not
   const made = copiedFiles({ files, work, roots, backups, home, copyOf, retired: retiredIn(retired), keep: new Set([...copyIds, ...usersIn(original)]), fieldOf: fieldPairs(original, copy, copyOf), originalIds });
   if (made.unpaired.size > 0) throw new Refused("the brain has ids with no pair in the copy. Repair the copy in Notion, or put those it can do without in a file for --retired, one on each line: each becomes an id that opens nothing", [...unpairedLines(made.unpaired, original), ...made.lost]);
 
-  const record = { version: 1, copy: copyRoot, roots, backups, originals: { ids: [...originalIds], parts: partsOf(original).filter(({ kind, id }) => kind === "database" || kind === "data_source" || original.roots.some((each) => each.id === id)) } };
+  const record = { version: 2, copy: copyRoot, roots, backups, originals: { ids: [...originalIds], parts: partsOf(original).filter(({ kind, id }) => kind === "database" || kind === "data_source" || original.roots.some((each) => each.id === id)) } };
   mkdirSync(work, { mode: 0o700 });
   try {
     for (const folder of Object.values(placesOf(work))) mkdirSync(folder);
@@ -106,7 +107,7 @@ export async function makeCopy({ brain, space, copyPage, to, retired, token, not
     await mendHashes(root, join(work, "brain"));
     writeFileSync(join(work, "gitconfig"), GIT_SETTINGS);
     startHistory(join(work, "brain"), join(work, "gitconfig"));
-    writeFileSync(join(work, "record.json"), `${JSON.stringify(record)}\n`, { mode: 0o600 });
+    writeFileSync(join(work, "record.json"), `${JSON.stringify({ ...record, places: identitiesOf(work) })}\n`, { mode: 0o600 });
     await requireApart({ work, record, home, env, store });
   } catch (error) {
     rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
@@ -115,10 +116,10 @@ export async function makeCopy({ brain, space, copyPage, to, retired, token, not
   return { work, brain: join(work, "brain"), files: made.written.length, left, links, ...made.counts };
 }
 
-export function environmentOf({ env, work, base, claudeConfig, door }) {
-  const { brain, home, tmp, schedule } = placesOf(work);
+export function environmentOf({ env, work, base, door }) {
+  const { brain, home, tmp, schedule, claude: settings } = placesOf(work);
   const kept = Object.entries(env).filter(([name]) => PASSED_ON.test(name));
-  const claude = claudeConfig === undefined ? {} : { CLAUDE_CONFIG_DIR: claudeConfig, CLAUDE_CODE_TMPDIR: tmp, ENABLE_CLAUDEAI_MCP_SERVERS: "false", HTTPS_PROXY: door, NO_PROXY: "127.0.0.1,localhost", ...(env.CLAUDE_CODE_OAUTH_TOKEN ? { CLAUDE_CODE_OAUTH_TOKEN: env.CLAUDE_CODE_OAUTH_TOKEN } : {}) };
+  const claude = door === undefined ? {} : { CLAUDE_CONFIG_DIR: settings, CLAUDE_CODE_TMPDIR: tmp, ENABLE_CLAUDEAI_MCP_SERVERS: "false", HTTPS_PROXY: door, NO_PROXY: "127.0.0.1,localhost", ...(env.CLAUDE_CODE_OAUTH_TOKEN ? { CLAUDE_CODE_OAUTH_TOKEN: env.CLAUDE_CODE_OAUTH_TOKEN } : {}) };
   return {
     ...Object.fromEntries(kept), ...claude, HOME: home, TMPDIR: tmp, PWD: brain, BRAIN_DIR: brain,
     GIT_CONFIG_GLOBAL: join(work, "gitconfig"), GIT_CONFIG_NOSYSTEM: "1", GIT_TERMINAL_PROMPT: "0",
@@ -131,38 +132,36 @@ function agentOf(command, program) {
   return ["codex", "claude"].find((agent) => names.some((name) => name.replace(/\.(?:exe|cmd|js)$/, "") === agent)) ?? null;
 }
 
-function claudeFolder(given, { work, record, home, env }) {
-  if (given === undefined) throw new Refused("claude needs --claude-config: a settings folder of its own, never the everyday one");
-  if (!existsSync(given) || !statSync(given).isDirectory()) throw new Refused(`the folder ${given} isn't there`);
-  const folder = realpathSync.native(given);
-  const everyday = [join(home, ".claude"), env.CLAUDE_CONFIG_DIR].filter((each) => each && existsSync(each)).map((each) => realpathSync.native(each));
-  if ([realpathSync.native(home), ...everyday].some((each) => isWithin(folder, each)) || everyday.some((each) => isWithin(each, folder))) throw new Refused(`${folder} is your everyday Claude Code folder, or around it. Give one made for the rehearsal`);
-  if ([work, ...record.roots, ...record.backups.folders].some((each) => isWithin(folder, each) || isWithin(each, folder))) throw new Refused(`${folder} is inside the copy, the original or its backup, or around one of them`);
-  return folder;
-}
-
-export async function runInCopy({ copy: folder, command, claudeConfig: given, token, notion, home = homedir(), env = process.env, store = systemStore(platformOf(env), env), stdio = "inherit", look = requireApart, sandbox }) {
+export async function runInCopy({ copy: folder, command, token, notion, home = homedir(), env = process.env, store = systemStore(platformOf(env), env), stdio = "inherit", look = requireApart, terminal = terminalOf(), sandbox }) {
   const work = rootsOf(folder).at(-1);
   if (!existsSync(join(work, "record.json"))) throw new Refused(`${work} isn't a copy this tool made`);
   const record = JSON.parse(readFileSync(join(work, "record.json"), "utf8"));
+  requireOwnPlaces(work, record.places);
   const program = programOf(command[0], env.PATH ?? "");
   if (program === null) throw new Refused(`there is no program ${command[0]}`);
+  if (isWithin(work, realpathSync.native(dirname(program))) && !isWithin(work, realpathSync.native(program))) throw new Refused(`${program} is a link from the copy to another place`);
   const agent = agentOf(command[0], program);
   if (agent === "codex") throw new Refused("Codex brings the Notion connections of its own settings, and this tool can't replace them. Use claude");
   const mixed = agent === "claude" ? command.slice(1).find((each) => NOT_WITH_CLAUDE.test(each)) : undefined;
   if (mixed !== undefined) throw new Refused(`leave ${mixed} out: it can bring another connection to Notion than the copy's`);
-  const claudeConfig = agent === "claude" ? claudeFolder(given, { work, record, home, env }) : undefined;
   if (!existsSync(record.roots.at(-1))) throw new Refused(`the original isn't at ${record.roots.at(-1)} any more, so it can't be kept away from the command. Make the copy again`);
   const denied = [...new Set([...record.roots, ...record.backups.folders].flatMap((each) => existsSync(each) ? [each, realpathSync.native(each)] : [each]))];
-  const boundary = { work, denied, program, claudeConfig, home };
+  const boundary = { work, denied, program, home, terminal };
   requireSandbox({ profile: profileOf({ ...boundary, ports: [] }), work, denied, env: environmentOf({ env, work, base: "" }), ...sandbox });
 
-  await look({ work, record, home, env, store });
+  const gitProgram = programOf("git", env.PATH ?? "");
+  if (gitProgram === null) throw new Refused("there is no program git, so the copy's Git can't be checked");
+  const git = (args) => {
+    const [file, wrapped] = inSandbox(profileOf({ ...boundary, program: gitProgram, ports: [], terminal: null, writes: false }), [gitProgram, ...args]);
+    return execFileSync(file, wrapped, { cwd: placesOf(work).brain, env: environmentOf({ env, work, base: "" }), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 60_000 }).trim();
+  };
+  await look({ work, record, home, env, store, git });
+  requireNoPrograms(placesOf(work).brain, git, "before the command");
   const connection = connect({ token, copyRoot: record.copy, notion });
   const top = await requireTheCopy(connection, record.copy);
   await requireOnlyTheCopy(connection, { top, originals: record.originals.parts });
 
-  const log = (line) => appendFileSync(join(work, "calls.log"), `${new Date().toISOString()} ${line}\n`);
+  const log = (line) => appendFileSync(join(work, "calls.log"), `${new Date().toISOString()} ${shown(line)}\n`);
   const server = await serveGuard({ guard: connect({ token, copyRoot: record.copy, notion, log }).guard, log });
   const door = agent === "claude" ? await serveDoor({ hosts: CLAUDE_HOSTS, log }) : null;
   try {
@@ -170,18 +169,22 @@ export async function runInCopy({ copy: folder, command, claudeConfig: given, to
     writeFileSync(servers, `${JSON.stringify({ mcpServers: { notion: { command: process.execPath, args: [MCP_SERVER], env: { UB_E2E_ROOT: record.copy, UB_TEST_NOTION_API: server.base } } } }, null, 2)}\n`);
     const args = agent === "claude" ? ["--mcp-config", servers, "--strict-mcp-config", "--settings", NO_CONNECTORS, "--no-chrome", ...command.slice(1)] : command.slice(1);
     const [file, wrapped] = inSandbox(profileOf({ ...boundary, ports: [new URL(server.base).port, ...(door ? [door.port] : [])] }), [program, ...args]);
-    return await new Promise((done, failed) => {
-      const child = spawn(file, wrapped, { cwd: join(work, "brain"), env: environmentOf({ env, work, base: server.base, claudeConfig, door: door?.url }), stdio });
+    const ended = await new Promise((done, failed) => {
+      const child = spawn(file, wrapped, { cwd: join(work, "brain"), env: environmentOf({ env, work, base: server.base, door: door?.url }), stdio });
       const said = { stdout: "", stderr: "" };
       for (const name of ["stdout", "stderr"]) child[name]?.setEncoding("utf8").on("data", (text) => { said[name] += text; });
       child.on("error", failed);
       child.on("close", (status) => done({ status: status ?? 1, ...said }));
     });
+    requireNoPrograms(placesOf(work).brain, git, "after the command");
+    return ended;
   } finally {
     await server.close();
     await door?.close();
   }
 }
+
+const NEVER_OPEN = "Never open the copy, start an agent in it or run Git in it outside \"run\", not even to look: a file left there could start a program that nothing holds. Delete it when the rehearsals end.";
 
 const madeText = ({ work, brain, files, left, links, ids, retired }) => `Made: ${brain}
 ${files} files, ${ids} ids changed to the copy's, ${retired} retired. A new Git history with one commit, no remote.
@@ -190,6 +193,7 @@ Taken out of its settings: the token's name, the schedule, the switches, the sta
 ${links === 0 ? "" : `On the copy's own pages in Notion, ${links} links and mentions still open the original. The program can't follow them; a person who clicks one is in the original.\n`}What this can't prove:
 ${CANT_PROVE.map((line) => `  - ${line}`).join("\n")}
 Work in it only through: node --experimental-strip-types scripts/brain-copy.mjs run --copy ${work} -- <command>
+${NEVER_OPEN}
 `;
 
 async function main(argv) {
@@ -204,16 +208,16 @@ async function main(argv) {
     return 0;
   }
   const at = rest.indexOf("--");
-  const { values } = parseArgs({ args: at === -1 ? rest : rest.slice(0, at), options: { copy: { type: "string" }, "claude-config": { type: "string" } } });
+  const { values } = parseArgs({ args: at === -1 ? rest : rest.slice(0, at), options: { copy: { type: "string" } } });
   if (verb !== "run" || values.copy === undefined || at === -1 || rest.length === at + 1) throw new Error(USAGE);
-  return (await runInCopy({ copy: resolve(values.copy), claudeConfig: values["claude-config"], command: rest.slice(at + 1), token })).status;
+  return (await runInCopy({ copy: resolve(values.copy), command: rest.slice(at + 1), token })).status;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {
     process.exitCode = await main(process.argv.slice(2));
   } catch (error) {
-    process.stderr.write(`${error.message}\n`);
+    process.stderr.write(`${shown(error.message)}\n`);
     process.exitCode = error instanceof Refused || error instanceof RefusedByGuard ? 3 : 2;
   }
 }

@@ -9,6 +9,8 @@ import { NOTION_SECRET } from "../../src/lib/notion-access.ts";
 import { scheduledBrains } from "../../src/lib/schedule.ts";
 import { secretItem, tokenItem } from "../../src/lib/secure-store.ts";
 import { dropFolder } from "../../src/lib/setup.ts";
+import { secretScanHook } from "../../src/lib/secret-scan.ts";
+import { LANGUAGES } from "../../src/text/language.ts";
 import { ADDRESSES } from "../../src/text/words.ts";
 import { addressAnyhow, addressPattern, climbsInto, idAnyhow, isWithin, leadsOutside, linkAnyhow, pathAnyhow, pathsOf, Refused, SECRET, withIds, withPaths } from "./text.mjs";
 
@@ -17,7 +19,8 @@ const NAMED_FILES = ["brain.json", "skills.lock.json", ".claude/settings.json", 
 const SKILL_FOLDERS = [".agents/skills", ".claude/skills"];
 const KEPT_GIT = /^GIT_(?:CONFIG|AUTHOR|COMMITTER)_/;
 const SHARED_GIT = ["objects/info/alternates", "objects/info/http-alternates", "commondir", "gitdir", "worktrees", "modules"];
-const LOCAL_GIT = /^(?:remote|branch|url|include|includeif|submodule|credential|http|filter)\.|^core\.(?:worktree|hookspath|sshcommand|fsmonitor|attributesfile|excludesfile)$|^extensions\.worktreeconfig$/i;
+const PLAIN_GIT = /^(?:core\.(?:repositoryformatversion|filemode|bare|logallrefupdates|ignorecase|precomposeunicode|symlinks|autocrlf|quotepath)|user\.(?:name|email)|gc\.auto|maintenance\.auto)$/i;
+const OWN_HOOKS = LANGUAGES.map((each) => secretScanHook(each));
 const bodyHash = (note) => `sha256:${createHash("sha256").update(note.body, "utf8").digest("hex")}`;
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -210,37 +213,49 @@ export async function mendHashes(original, brain) {
   if (agreed.kind === "ready") writeFileSync(join(brain, AGREED_PATH), serializeAgreed(entries));
 }
 
-const git = (brain, args, env) => execFileSync("git", ["--no-pager", "-c", "core.fsmonitor=false", ...args], { cwd: brain, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], windowsHide: true }).trim();
-const settingNames = (brain, args, env) => { try { return git(brain, ["config", ...args, "--name-only", "--list"], env).split("\n").filter(Boolean); } catch { return ["(unreadable)."]; } };
+const gitIn = (brain, env) => (args) => execFileSync("git", ["--no-pager", "-c", "core.fsmonitor=false", ...args], { cwd: brain, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], windowsHide: true }).trim();
 
 export function startHistory(brain, emptySettings) {
   const env = { ...withoutGitPlaces(process.env), GIT_CONFIG_GLOBAL: emptySettings, GIT_CONFIG_NOSYSTEM: "1" };
-  git(brain, ["init", "-q", "-b", "main", "--template="], env);
-  git(brain, ["add", "-A"], env);
-  git(brain, ["-c", "user.name=Copy of a brain", "-c", "user.email=copy@brain.example", "-c", "gc.auto=0", "-c", "maintenance.auto=false", "commit", "-q", "--no-verify", "-m", "A copy of a brain, to rehearse on"], env);
+  const git = gitIn(brain, env);
+  git(["init", "-q", "-b", "main", "--template="]);
+  git(["add", "-A"]);
+  git(["-c", "user.name=Copy of a brain", "-c", "user.email=copy@brain.example", "-c", "gc.auto=0", "-c", "maintenance.auto=false", "commit", "-q", "--no-verify", "-m", "A copy of a brain, to rehearse on"]);
 }
 
-function gitProblems(brain, env) {
+function programsIn(brain, git) {
   const own = join(brain, ".git");
   if (!lstatSync(own, { throwIfNoEntry: false })?.isDirectory()) return ["the copy has no Git folder of its own"];
-  const found = SHARED_GIT.filter((name) => existsSync(join(own, name)) && !(lstatSync(join(own, name)).isDirectory() && readdirSync(join(own, name)).length === 0)).map((name) => `.git/${name}: its Git leans on another repository`);
-  const real = realpathSync.native(own);
-  const used = git(brain, ["rev-parse", "--path-format=absolute", "--git-common-dir"], env);
-  if (realpathSync.native(used) !== real) found.push(`Git uses ${used}, not the copy's own folder`);
-  const remotes = git(brain, ["remote"], env);
-  if (remotes !== "") found.push(`Git has a place to send the copy to: ${remotes.split("\n").join(", ")}`);
-  found.push(...settingNames(brain, ["--local", "--no-includes"], env).filter((name) => LOCAL_GIT.test(name) || name.startsWith("(")).map((name) => `the copy's Git has the setting ${name}`));
+  const found = SHARED_GIT.filter((name) => { const info = lstatSync(join(own, name), { throwIfNoEntry: false }); return info !== undefined && !(info.isDirectory() && readdirSync(join(own, name)).length === 0); }).map((name) => `.git/${name}: its Git leans on another repository`);
+  const config = lstatSync(join(own, "config"), { throwIfNoEntry: false });
+  if (!config?.isFile()) return [...found, "the copy's Git has no settings file of its own"];
+  let names;
+  try { names = git(["config", "--file", join(own, "config"), "--no-includes", "--name-only", "--list"]).split("\n").filter(Boolean); } catch { return [...found, "the settings of the copy's Git can't be read"]; }
+  found.push(...names.filter((name) => !PLAIN_GIT.test(name)).map((name) => `the copy's Git has the setting ${name}`));
+  const hooks = lstatSync(join(own, "hooks"), { throwIfNoEntry: false });
+  if (hooks !== undefined && !hooks.isDirectory()) return [...found, ".git/hooks isn't a folder"];
+  for (const name of hooks === undefined ? [] : readdirSync(join(own, "hooks"))) {
+    const hook = join(own, "hooks", name);
+    if (name !== "pre-commit" || !lstatSync(hook).isFile() || !OWN_HOOKS.includes(readFileSync(hook, "utf8"))) found.push(`.git/hooks/${name}: Git would start it`);
+  }
   return found;
 }
 
-export async function requireApart({ work, record, home, env, store }) {
+export function requireNoPrograms(brain, git, when) {
+  const { files, refused } = listed(brain, [/^\.git$/]);
+  const bare = files.filter(({ path }) => /\/HEAD$/i.test(path) && files.some((other) => other.path.toLowerCase() === `${dirname(path)}/config`.toLowerCase())).map(({ path }) => `${dirname(path)}: another Git repository`);
+  const found = [...programsIn(brain, git), ...refused.filter((each) => /\.git\b/i.test(each)), ...bare];
+  if (found.length > 0) throw new Refused(`${when}, the copy's Git holds what can start a program or reach another place. Never run Git in it outside this tool`, found);
+}
+
+export async function requireApart({ work, record, home, env, store, git = gitIn(join(work, "brain"), withoutGitPlaces(env)) }) {
   const brain = join(work, "brain");
   if (lstatSync(work).isSymbolicLink() || !lstatSync(brain, { throwIfNoEntry: false })?.isDirectory()) throw new Refused(`${work} isn't a copy this tool made`);
   const { files, refused } = listed(brain, [/^\.git$/]);
   const inGit = existsSync(join(brain, ".git")) && lstatSync(join(brain, ".git")).isDirectory() ? listed(join(brain, ".git"), []) : { files: [], refused: [] };
   const found = [...refused, ...inGit.refused.map((each) => `.git/${each}`), ...files.filter(({ links }) => links !== 1).map(({ path }) => `${path} is one file with another name elsewhere`), ...inGit.files.filter(({ links }) => links !== 1).map(({ path }) => `.git/${path} is one file with another name elsewhere`)];
   if (found.length > 0) throw new Refused("the copy isn't apart from the rest of this computer", found);
-  found.push(...gitProblems(brain, withoutGitPlaces(env)));
+  found.push(...programsIn(brain, git));
   const against = { brain, roots: record.roots, backups: record.backups, home, met: new Map(), originalIds: new Set(record.originals.ids) };
   const read = [...files.map(({ path }) => path), ...inGit.files.filter(({ path }) => !path.startsWith("objects/")).map(({ path }) => `.git/${path}`)].map((path) => ({ path, bytes: readFileSync(join(brain, path)) }));
   const shipped = shippedFiles(read);
