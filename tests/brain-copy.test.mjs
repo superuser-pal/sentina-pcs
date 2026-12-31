@@ -85,6 +85,7 @@ async function writeBrain(root, space, home) {
   put(".mcp.json", JSON.stringify({ mcpServers: { notion: { env: { TOKEN: OWN } } } }));
   put(".env", `NOTION_TOKEN=${OWN}\n`);
   put("_runs/push.json", "{}");
+  put("_back/settings.json", JSON.stringify({ format: 1, from: "0.26.0", to: "0.25.0", settings: [{ path: "settings.switches.gmail", value: "on" }] }));
   put(`knowledge/meetings/sync-${bare(space.syncs[1].id)}.md`, `[Weekly sync](https://www.notion.so/Weekly-sync-${bare(space.syncs[1].id)}) and ${space.syncs[0].id.toUpperCase()}\n`);
   const body = `The brief is at https://app.notion.com/p/${bare(space.work.id)}\n`;
   put("sources/notion/work.md", front({ id: "src-7w3c9k5m", type: "source", title: "Work", source_key: `notion:${space.work.id}`, content_hash: hashOf(body), captured: "2026-12-03T10:20:00Z", created: "2026-12-03", updated: "2026-12-03" }, body));
@@ -174,7 +175,7 @@ test("its token, remote, schedule, switches, hooks and folders are gone, and not
   assert.match(read(it, "AGENTS.md"), new RegExp(`Drop folder: ${join(it.to, "folders", "drop-folder").replaceAll("\\", "\\\\")}\n`));
   assert.match(read(it, "AGENTS.md"), /This brain is in [^~\n]*rehearsal/);
   assert.deepEqual(JSON.parse(read(it, ".claude/settings.json")), { autoMemoryEnabled: false, permissions: { deny: ["Read(~/.ssh/**)"] } });
-  assert.deepEqual(left, [".claude/settings.local.json", ".env", ".git", ".mcp.json", "_runs"]);
+  assert.deepEqual(left, [".claude/settings.local.json", ".env", ".git", ".mcp.json", "_back", "_runs"]);
   for (const path of left.filter((each) => each !== ".git")) assert.equal(existsSync(join(it.to, "brain", path)), false, path);
   assert.equal(git(join(it.to, "brain"), "remote"), "");
   assert.equal(git(join(it.to, "brain"), "rev-list", "--count", "--all"), "1");

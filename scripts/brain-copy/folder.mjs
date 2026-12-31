@@ -14,7 +14,7 @@ import { LANGUAGES } from "../../src/text/language.ts";
 import { ADDRESSES } from "../../src/text/words.ts";
 import { addressAnyhow, addressPattern, climbsInto, idAnyhow, isWithin, leadsOutside, linkAnyhow, pathAnyhow, pathsOf, Refused, SECRET, withIds, withPaths } from "./text.mjs";
 
-const LEFT_OUT = [/^\.git$/i, /^_runs$/i, /^_weekly\/attempt\.json$/i, /^\.mcp\.json$/i, /^\.codex$/i, /^\.claude\/settings\.local\.json$/i, /^\.claude\/worktrees$/i, /^\.(?:vscode|idea)$/i, /(?:^|\/)(?:\.env(?:\..*)?|\.envrc|\.npmrc|\.netrc|\.DS_Store|node_modules|\..*\.tmp)$/i];
+const LEFT_OUT = [/^\.git$/i, /^_runs$/i, /^_back$/i, /^_weekly\/attempt\.json$/i, /^\.mcp\.json$/i, /^\.codex$/i, /^\.claude\/settings\.local\.json$/i, /^\.claude\/worktrees$/i, /^\.(?:vscode|idea)$/i, /(?:^|\/)(?:\.env(?:\..*)?|\.envrc|\.npmrc|\.netrc|\.DS_Store|node_modules|\..*\.tmp)$/i];
 const NAMED_FILES = ["brain.json", "skills.lock.json", ".claude/settings.json", "AGENTS.md", "CLAUDE.md"];
 const SKILL_FOLDERS = [".agents/skills", ".claude/skills"];
 const KEPT_GIT = /^GIT_(?:CONFIG|AUTHOR|COMMITTER)_/;

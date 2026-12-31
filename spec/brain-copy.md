@@ -60,7 +60,7 @@ Each id in the brain is changed to its pair in every text file and file name, wi
 | `.git`: remotes, hooks, worktrees, alternates, history | none of it is read. A new repository with one commit and no remote |
 | a symbolic link, another repository or a submodule inside, anything that isn't a plain file | refused, named |
 | a hard link | a file of its own |
-| `.env*`, `.envrc`, `.npmrc`, `.netrc`, `.mcp.json`, `.codex/`, `.claude/settings.local.json`, `.claude/worktrees/`, `_runs/`, `_weekly/attempt.json`, `node_modules/`, an editor's folder, in any capitals | left out, and told |
+| `.env*`, `.envrc`, `.npmrc`, `.netrc`, `.mcp.json`, `.codex/`, `.claude/settings.local.json`, `.claude/worktrees/`, `_runs/`, `_back/` (settings kept by a step back, which the next upgrade would turn on again), `_weekly/attempt.json`, `node_modules/`, an editor's folder, in any capitals | left out, and told |
 | `AGENTS.md`, `brain.json` and the like in other capitals | refused, named |
 | `.claude/settings.json` | only `autoMemoryEnabled` and the deny rules |
 | `brain.json`: `notion.token`, `settings.schedule`, `settings.weekly.schedule`, `settings.switches`, `settings.status_line` | taken out; `settings.push` is `remind`; a Google Sheet has `write` `no` |
@@ -70,7 +70,7 @@ Each id in the brain is changed to its pair in every text file and file name, wi
 
 `--to` is a new folder, outside the original, any brain and any Git repository. It holds `brain/`, and beside it `record.json` (the original's ids, paths, backups and database titles), `calls.log`, `notion-mcp.json`, `gitconfig`, and the folders `home`, `tmp`, `folders`, `schedule` and `claude` (Claude Code's settings) of §5. `record.json` keeps the identity of each folder a command writes in. It can't be in the original's backup either. Delete the folder when the rehearsals end. A brain that changes while it is read is refused.
 
-The history isn't copied: the old commits hold the original's ids and could bring them back. So what the brain reads from its history starts at the copy.
+The history isn't copied: the old commits hold the original's ids and could bring them back. So what the brain reads from its history starts at the copy. To rehearse the step back to 0.25.0 ([skills-delivery.md](skills-delivery.md) §8.4), make the copy while the brain is still on 0.25.0: its one commit then holds the files that `brain upgrade --back` reads. A copy made after the upgrade refuses that step.
 
 ## 5. `run`
 
