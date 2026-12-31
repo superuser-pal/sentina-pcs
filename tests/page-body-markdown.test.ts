@@ -5,6 +5,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 
 import { parseFrontmatter, serializeFrontmatter } from "../src/lib/frontmatter.ts";
+import { textOfReply } from "../src/lib/page-text.ts";
 import { textHash } from "../src/lib/wording.ts";
 import { approveNote, fixtureCopy } from "./helpers.ts";
 import { dateText, form, NotEstablished, v1TextOfV2 } from "./notion-markdown-forms.ts";
@@ -354,6 +355,7 @@ for (const one of CASES) {
     const [v1, v2] = [converted(fromMarkdown(reply(one.v1))), converted(fromMarkdown(reply(one.v2)))];
     assert.equal(page(fromTheBlocks), one.text);
     assert.equal(page(v1), one.text);
+    assert.equal(textOfReply(one.v1), one.flags === undefined ? one.text : null, "the program converts as the skills do, and leaves a page with a proposal alone");
     assert.equal(page(v2), one.text);
     assert.equal(textHash(page(v1)), textHash(page(fromTheBlocks)));
     assert.equal(textHash(page(v2)), textHash(page(fromTheBlocks)));
@@ -418,7 +420,10 @@ test("a changed page, a page with no baseline, and a reply the table can't take 
     ["an image", "![Plan](https://example.com/plan.png)"],
     ["both forms in one reply", "<details>\n<summary>More</summary>\n\tx\n</details>\n\n<b>Bold</b>"],
     ["a dollar sign a v2 reply doesn't escape", "Costs $5"],
-  ] as const) assert.ok("read" in fromMarkdown(reply(markdown)), why);
+  ] as const) {
+    assert.ok("read" in fromMarkdown(reply(markdown)), why);
+    assert.equal(textOfReply(markdown), null, why);
+  }
   assert.ok("read" in fromMarkdown(reply(WHOLE_V1, { truncated: true })), "a truncated reply");
   assert.ok("read" in fromMarkdown(reply(WHOLE_V1, { unknown_block_ids: [HARBOR] })), "a reply with blocks Notion couldn't give");
   assert.throws(() => fromBlocks(callout), Unconvertible);

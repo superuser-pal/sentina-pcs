@@ -357,7 +357,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] After a no, the page shows the brain's value again and nothing is asked twice.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-766 · The program writes new Documents and reports in Notion · `todo`
+### CC-766 · The program writes new Documents and reports in Notion · `in progress`
 **Release:** 0.26.0
 **Changelog:** With your Notion token, a document you keep in full and each new report reach Notion whole: the brain writes them itself.
 **Planned again on 2026-12-31.** It was "The program saves Notion's replies itself". What the hosted connection answers lacks what the brain needs, so saving it doesn't help ([0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md), Context and Not taken). The briefs are a row of their own, CC-806, so that this one can merge first.

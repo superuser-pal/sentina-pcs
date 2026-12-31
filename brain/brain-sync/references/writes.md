@@ -14,6 +14,23 @@ The cases of step 10 beyond a plain `create` or `update`: what to do with each i
 - **A section that can't be written** (spec/cli.md §5.14.4): the command records it, and the next renders don't send it until the brief changes; `brain status` names the page with its fix. **"Write the brief again"**, once the user fixed the page: `brain sync brief <note id>`.
 - **`"mode"` on a property:** `"add"` adds pages and keeps the existing ones. `"if_empty"` writes only to an empty property: read the property first, and leave it as it is when it holds anything. It is on Meeting and Inbox relations, and on an Inbox row's **Kind**, so a Kind the user chose stands (decision 0048). Never write a meeting's Name, Date or body (0007).
 
+## A new page the program didn't make
+
+With a token, `sync publish` makes the page of a new Document or report with its whole text, and reads it back. When it doesn't, the text is whole in the brain. Never make or complete that page by hand: that would be the second page, or half a text. Do what its `reason` says, and tell the user in one line, with the title:
+
+| `reason` | Do | Say |
+|---|---|---|
+| `RENDER_AGAIN` | render again (`sync render --changed --plan plan.json`) and publish that render, once | nothing, when it is then made |
+| `WITHHELD` | nothing | "<title> isn't in Notion: it rests on something you left out, or keep on this computer." |
+| `PUBLISH_ASK` (a scheduled run) | nothing: the next session publishes it | the pages that wait, counted |
+| `TEXT_TOO_LONG` | nothing | "<title> isn't in Notion: it is too long to send. It is whole in your brain." |
+| `TEXT_REFUSED` | nothing | "<title> isn't in Notion: Notion didn't take it. It is whole in your brain." |
+| `BODY_NOT_WHOLE` | nothing on the page | "The page <title> in Notion doesn't hold the whole text. All of it is in your brain. To have it made again, delete that page in Notion and say "publish <title> again"." |
+| `GONE` | nothing | "The page <title> is in Notion's trash, so I didn't make another. Restore it there, or say "publish <title> again" for a new one." |
+| `UNSETTLED`, `NO_ANSWER`, `SERVER_ERROR`, `CONFLICT`, `NOT_READ_BACK`, `NOT_READ` | nothing: the next publish looks for the page before it sends anything | "I don't know yet whether <title> reached Notion. The next catch-up looks." |
+
+**"Publish <title> again"**, «publica otra vez <título>», once the page is in the trash: publish a new render with `brain sync publish --render <file> --again <note id>`. Only at the user's words, never by yourself. A page still in Notion isn't made again: say so.
+
 ## How to write a section
 
 (0191 §4) What the user wrote in a brief stays: the page is read first, and only the brain's own changed lines are written, by `brain sync brief <id>`, one note at a time. A Weekly row whose item has `by_line` is written the same way, with its report's id. Never list, delete or append a section's blocks by your own reckoning, never use the Markdown page update, and never record a brief's `@content` yourself: the command does.
@@ -28,7 +45,7 @@ The cases of step 10 beyond a plain `create` or `update`: what to do with each i
 
 ## Writing a block
 
-Every write of a page body, a section, a template's block or a heading that is left to you. The program writes no block (0169).
+Every write of a page body, a section, a template's block or a heading that is left to you. The program changes no block of a page that exists (0169); a new Document's or report's page it makes whole (0199).
 - **The update tool's body shape.** The local MCP's `API-update-a-block` nests the body under a `type` field, and Notion answers 400. Rename a heading or rewrite a block's text with a direct `PATCH /v1/blocks/{id}` whose body names the block's type (`{ "heading_2": { "rich_text": [ … ] } }`), with the `annotations` you read sent back.
 - **Its `archived` defaults to true.** A call through that tool without `archived: false` moves the block to the trash. Send `archived: false`, or use the direct `PATCH`, and read the block back: a trashed block reads `in_trash: true`.
 - **Two databases of one name** (a test space, a template copy): take the one under the top page that holds Brain Data; with two there, stop and ask.

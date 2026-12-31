@@ -1,6 +1,6 @@
 # Notion steps (Notion mode only)
 
-With a saved token the program reads Notion and writes its properties, and nothing else (decision 0169); everything else you read and write through the Notion MCP (decision 0015), and the CLI builds and records the payloads. Database ids are in `brain.json` under `notion.databases` (see `brain config get notion`).
+With a saved token the program reads Notion, writes its properties, and makes the page of each new Document and report with its whole text (decisions 0169, 0199); everything else you read and write through the Notion MCP (decision 0015), and the CLI builds and records the payloads. Database ids are in `brain.json` under `notion.databases` (see `brain config get notion`).
 
 **In a Spanish space** (`notion.language` is `es`), the names here are the English ones: every query and write takes the space's own, from `names` in `brain sync properties` (for Tasks, the mapped ones).
 
@@ -57,7 +57,7 @@ Do these in order, after the ingest commit: pages first, so every task's project
 
 1. **Pages: notes, meeting and sources** (no proposal is ever published: decisions are made in the session):
    1. **Publish** behind a current pull (brain-sync references/publishing.md): run `brain sync render --changed --plan <plan.json>`.
-   2. **With a token** (`brain status`'s `notion_token.path` `program`): write the items as the brain-sync skill's Push step 10 says, and only what it leaves to you (bodies, sections, the items it names `waiting`) by the lines below. Without one, for each item:
+   2. **With a token** (`brain status`'s `notion_token.path` `program`): write the items as the brain-sync skill's Push step 10 says, and only what it leaves to you (sections, and the items it names `waiting` with no `reason`) by the lines below. It makes a new Document's or report's page itself: never retype that text. Without one, for each item:
       - **`action: create`:** create a page in `database_id` with `properties`.
       - **An Inbox `create` (a source's row):** first query the Inbox data source for a page whose **Brain ID** equals the item's `id` (one filtered query). If one exists, a previous run wrote it and stopped before recording it: write nothing, and record that page in step 4 with the item's `published`, so the source gets its `notion`. Only when none exists, create the page.
       - **`template` on a project `create`** (decision 0068): the page comes from the space's default Projects template: its tabs, then its Project brief and Decision log toggles, and no My notes (a template from before 0.19.0 has views, a Brief toggle and My notes). List the Projects data source's templates once (`GET /v1/data_sources/{id}/templates`). With a default template, create the page with `"template": { "type": "default" }` and `properties`, and no children. The template lands after the create returns: re-read the page's blocks a few times, over about 30 seconds, until the "Project brief" (or "Brief") and "Decision log" toggle headings are there, then write `sections`. Never append toggles to a page you just created from the template; if they don't appear, record the page without `@content`, then `brain sync brief <id> --failed TEMPLATE_NOT_APPLIED`. With **no default template**, create nothing for that project and record nothing for it: ask the user to create it with **New project** in Notion and put the note's id in its **Brain ID**, so the next sync links the two. Notes that relate to it stay in `pending_relations` and are written without that relation this run. The report names each new project: its Status is the user's to set.
@@ -94,9 +94,19 @@ The brain writes the body of the Inbox rows it creates, once:
 
 A report is a **Documents** page with Origin Report (its Report row; on the Inbox before 0.9.1). Its render item has `database: "documents"`.
 - **`body`** on a `create`: the report's sections (a person's or an organisation's report has its own), written as blocks after the page is created. A refreshed report comes back as an `update` with a `body`: **read the page again first,** and write nothing when it changed (the brain-sync skill's "Accepted wording" step 9). Otherwise replace the page content with it, then send its properties (Refresh asked cleared). Otherwise an `update` has no body.
+- **With a token,** the program makes a new report's page and reads it back: the next line is for a page you write.
 - **Read the body back** after writing it (a create or a refresh), once, with the Markdown read, and record its hash as `@notion_body` in the report's record, as the brain-sync skill's "Accepted wording" step 6 and "Reading a body" say (`null` if the read-back failed). Without it, the next catch-up holds the report and asks for an Accept nobody needs (`sync record` warns `NOTION_BODY_MISSING`). The same applies to any item whose `published` has `@git_body`: a promoted Document's create, a workflow Document.
 - A report published before 0.9.1 and moved to Documents by migration 0019 keeps its page id: its first `update` sends every property once (Notion drops some in a move), with no body unless a refresh is due.
 - Its **Asked in** relation links the Ask rows it answers on the Inbox; Notion fills their Report relation. After writing the Report row, set each new Ask row's **Brain Status** to Done through the MCP; change nothing else on it.
+
+### "Keep this in full" with no token
+
+When `notion_token.path` is `agent` and your Notion tools are the hosted connection's (not named `API-…`), a Document kept in full can't be sent: a publish starts with a full read of Notion, which that connection can't give (decision 0199 §4). So for this request don't pull, don't ask whether to publish and don't make the page by hand. Keep the text in the brain, commit, and say once, in place of "in Notion", whatever the number of texts:
+
+- "The contract is in your brain, whole: <title>. It isn't in Notion: that needs a Notion token, which this brain doesn't have. To add it, say "set up my Notion token"."
+- «El contrato está completo en tu cerebro: <título>. No está en Notion: para eso hace falta un token de Notion, y este cerebro no tiene ninguno. Para añadirlo, di «configura mi token de Notion».»
+
+When `setup.recorded["notion-token"]` in `brain status` is `declined`, leave out the last sentence. When `notion_token.state` is `missing` or `notion_token.refused` is set, the token exists: say that this computer doesn't have it, or that Notion stopped accepting it, instead of "which this brain doesn't have". With the local connection's tools (`API-…`), publish as below and leave the line out.
 
 ## If Notion fails partway
 
