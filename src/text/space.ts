@@ -27,6 +27,9 @@ export const spaceTexts = texts({
   properties_line: (key: string, names: string, since: string | null | undefined) => `${key}: ${names}${since === null ? "" : ` (since ${since})`}\n`,
   no_candidates: "no candidates\n",
   no_since: (count: number) => `no since: ${count} candidates without a baseline\n`,
+  wording_left: (waiting: ReadonlyArray<{ note: string; state: "accepted" | "draft" | "proposal" }>, unread: readonly string[]) => waiting.length + unread.length === 0
+    ? "No document waits: nothing written in Notion is missing from the brain.\n"
+    : [...waiting.map(({ note, state }) => `${note}: ${{ accepted: "accepted in Notion, not in the brain yet", draft: "changed in Notion, not in the brain", proposal: "holds a proposed text" }[state]}\n`), ...unread.map((note) => `${note}: its page wasn't read\n`)].join(""),
   rows_written: (rows: number, target: string, examples: number) => `${rows} rows written to ${target}; ${examples} example rows left out\n`,
   calls_to_make: (calls: number) => `${calls} Notion call${calls === 1 ? "" : "s"} to make first; then run this again\n`,
   rows_read: (rows: number, seconds: number, target: string, examples: number, rest: string) => `${rows} rows read from Notion in ${seconds} s and written to ${target}; ${examples} example rows left out\n${rest}`,
@@ -86,6 +89,9 @@ export const spaceTexts = texts({
   properties_line: (key, names, since) => `${key}: ${names}${since === null ? "" : ` (desde ${since})`}\n`,
   no_candidates: "no hay candidatos\n",
   no_since: (count) => `sin fecha de inicio: ${some(count, "candidato", "candidatos")} sin versión de referencia\n`,
+  wording_left: (waiting, unread) => waiting.length + unread.length === 0
+    ? "Ningún documento espera: no hay nada escrito en Notion que le falte al cerebro.\n"
+    : [...waiting.map(({ note, state }) => `${note}: ${{ accepted: "aceptado en Notion, aún no está en el cerebro", draft: "cambiado en Notion, no está en el cerebro", proposal: "tiene un texto propuesto" }[state]}\n`), ...unread.map((note) => `${note}: no se leyó su página\n`)].join(""),
   rows_written: (rows, target, examples) => `${some(rows, "fila escrita", "filas escritas")} en ${target}; ${some(examples, "fila de ejemplo omitida", "filas de ejemplo omitidas")}\n`,
   calls_to_make: (calls) => `${some(calls, "llamada", "llamadas")} a Notion por hacer; después, repite este comando\n`,
   rows_read: (rows, seconds, target, examples, rest) => `${some(rows, "fila leída", "filas leídas")} de Notion en ${seconds} s, en ${target}; ${some(examples, "fila de ejemplo omitida", "filas de ejemplo omitidas")}\n${rest}`,

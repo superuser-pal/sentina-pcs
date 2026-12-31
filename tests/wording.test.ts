@@ -43,6 +43,12 @@ function wording(overrides: Record<string, unknown> = {}) {
   return { accepted: true, accepted_at: "2026-12-10T10:00:00Z", page_edited_at: "2026-12-10T10:00:00Z", body_markdown: ACCEPTED, unconvertible: false, pending_revision: false, pending_refresh: false, ...overrides };
 }
 
+function adoptOf(note: string, overrides: Record<string, unknown> = {}) {
+  return { page_id: PAGE, kind: "document", note, accepted_at: "2026-12-10T10:00:00Z", page_edited_at: "2026-12-10T10:00:00Z", fingerprint: textHash(ACCEPTED), markdown: ACCEPTED, base: textHash(SEED), unattended_ok: false, diff: { added: 12, removed: 2 }, ...overrides };
+}
+
+const withoutText = (rows: any[]) => rows.map(({ adopt: _adopt, ...row }) => row);
+
 async function plan(dir: string, rows: unknown[]) {
   const result = await run(dir, ["sync", "plan"], { as_of: NOW, rows });
   assert.equal(result.code, 0, result.stdout);
@@ -94,7 +100,7 @@ test("a body edited after acceptance gives no import, even when the edit made No
   const document = await promotedDocument(dir);
   const edited = await plan(dir, [documentRow(wording({ page_edited_at: "2026-12-10T10:01:00Z" }))]);
   assert.deepEqual(edited.accepted_wording, []);
-  assert.deepEqual(edited.wording_waiting, [{ page_id: PAGE, note: document.id, reason: "EDITED_AFTER_ACCEPTANCE", accepted: true }]);
+  assert.deepEqual(edited.wording_waiting, [{ page_id: PAGE, note: document.id, reason: "EDITED_AFTER_ACCEPTANCE", accepted: true, adopt: adoptOf(document.id, { page_edited_at: "2026-12-10T10:01:00Z" }) }]);
   const level = await plan(dir, [documentRow(wording({ body_markdown: SEED, page_edited_at: "2026-12-10T10:01:00Z" }))]);
   assert.equal(level.wording_waiting[0].reason, "EDITED_AFTER_ACCEPTANCE");
   assert.deepEqual(level.clear_accepted, []);
@@ -113,7 +119,7 @@ test("fail closed: no acceptance time, no baseline, an unconvertible block, an u
   const unconvertibleAccepted = await plan(dir, [documentRow(wording({ body_markdown: null, unconvertible: true }))]);
   assert.equal(unconvertibleAccepted.wording_waiting[0].reason, "UNCONVERTIBLE_BLOCK");
   const draft = await plan(dir, [documentRow(wording({ accepted: false, accepted_at: null }))]);
-  assert.deepEqual(draft.wording_held, [{ page_id: PAGE, note: document.id, reason: "UNACCEPTED_DRAFT", accepted: false }]);
+  assert.deepEqual(draft.wording_held, [{ page_id: PAGE, note: document.id, reason: "UNACCEPTED_DRAFT", accepted: false, adopt: adoptOf(document.id, { accepted_at: null }) }]);
   assert.deepEqual(draft.accepted_wording, []);
   const file = join(dir, document.path);
   const stored = parseFrontmatter(await readFile(file, "utf8"));
@@ -123,7 +129,7 @@ test("fail closed: no acceptance time, no baseline, an unconvertible block, an u
   assert.equal(lost.wording_waiting[0].reason, "NO_BASELINE");
   assert.deepEqual(lost.accepted_wording, []);
   const lostDraft = await plan(dir, [documentRow(wording({ accepted: false, accepted_at: null }))]);
-  assert.deepEqual(lostDraft.wording_held, [{ page_id: PAGE, note: document.id, reason: "NO_BASELINE", accepted: false }]);
+  assert.deepEqual(lostDraft.wording_held, [{ page_id: PAGE, note: document.id, reason: "NO_BASELINE", accepted: false, adopt: adoptOf(document.id, { accepted_at: null }) }]);
 });
 
 test("Git changing alone is no conflict; both changing is GIT_CHANGED; a Git body that moved after the plan fails the apply", async (context) => {
@@ -219,7 +225,7 @@ test("a publish keeps a pending proposed refresh and an unaccepted report draft;
   assert.deepEqual(held.json.data.skipped, [{ id: report.id, reason: "WORDING_PENDING" }]);
 
   const draft = await plan(dir, [reportRow(page, wording({ accepted: false, accepted_at: null, body_markdown: REPORT.replace("On track.", "A draft of mine.") }), { "Brain ID": report.id })]);
-  assert.deepEqual(draft.wording_held, [{ page_id: page, note: report.id, reason: "UNACCEPTED_DRAFT", accepted: false }]);
+  assert.deepEqual(withoutText(draft.wording_held), [{ page_id: page, note: report.id, reason: "UNACCEPTED_DRAFT", accepted: false }]);
   await writeFile(planFile, JSON.stringify(draft));
   const kept = await run(dir, ["sync", "render", "--ids", report.id, "--plan", planFile]);
   assert.deepEqual(kept.json.data.skipped, [{ id: report.id, reason: "WORDING_PENDING" }]);
@@ -248,7 +254,7 @@ test("a report held with no baseline still gets its properties; only its text wa
   Object.assign(stored.attributes, { projects: ["prj-9x4t1b7e"], area: "area-2m7c4h8n", asked_in: ASK, notion_published: { "@content": "sha256:old", "@fixes": 0, Name: stored.attributes.title } });
   await writeFile(file, serializeFrontmatter(stored));
   const planned = await plan(dir, [reportRow(page, wording({ accepted: false, accepted_at: null, body_markdown: REPORT.replace("On track.", "Notion's own words.") }), { "Brain ID": report.id })]);
-  assert.deepEqual(planned.wording_held, [{ page_id: page, note: report.id, reason: "NO_BASELINE", accepted: false }]);
+  assert.deepEqual(withoutText(planned.wording_held), [{ page_id: page, note: report.id, reason: "NO_BASELINE", accepted: false }]);
 
   const data = await renderWith(dir, report.id, planned);
   assert.deepEqual(data.skipped, [{ id: report.id, reason: "WORDING_PENDING" }], "listed as held for its body");
@@ -516,7 +522,7 @@ test("a malformed Notion mention is unresolved; a report item must match its not
   assert.match(await bodyOf(dir, report.path), /On track/);
 });
 
-test("Adopt Notion: from an accepted no-baseline row, the skill's item is imported like any accepted wording and records both baselines; an unaccepted one is not adoptable", async (context) => {
+test("Adopt Notion: from an accepted no-baseline row, the skill's item is imported like any accepted wording and records both baselines", async (context) => {
   const dir = await fixtureCopy(context);
   const document = await promotedDocument(dir);
   const file = join(dir, document.path);
@@ -524,10 +530,10 @@ test("Adopt Notion: from an accepted no-baseline row, the skill's item is import
   delete stored.attributes.notion_published;
   await writeFile(file, serializeFrontmatter(stored));
   const unaccepted = await plan(dir, [documentRow(wording({ accepted: false, accepted_at: null }))]);
-  assert.deepEqual(unaccepted.wording_held, [{ page_id: PAGE, note: document.id, reason: "NO_BASELINE", accepted: false }]);
+  assert.deepEqual(unaccepted.wording_held, [{ page_id: PAGE, note: document.id, reason: "NO_BASELINE", accepted: false, adopt: adoptOf(document.id, { accepted_at: null }) }]);
   assert.deepEqual(unaccepted.accepted_wording, []);
   const accepted = await plan(dir, [documentRow(wording())]);
-  const adopt = { page_id: PAGE, kind: "document", note: document.id, accepted_at: "2026-12-10T10:00:00Z", page_edited_at: "2026-12-10T10:00:00Z", fingerprint: textHash(ACCEPTED), markdown: ACCEPTED, base: textHash(SEED), unattended_ok: false, diff: { added: 12, removed: 2 } };
+  const adopt = adoptOf(document.id);
   assert.deepEqual(accepted.wording_waiting, [{ page_id: PAGE, note: document.id, reason: "NO_BASELINE", accepted: true, adopt }]);
   const verified = join(dir, "..", "adopt.json");
   await writeFile(verified, JSON.stringify({ verified: [{ note: document.id, fingerprint: adopt.fingerprint, page_edited_at: adopt.page_edited_at, adopt: true }] }));
@@ -611,7 +617,7 @@ test("sync record: a null in published removes the old baseline, so a refreshed 
   assert.equal(Object.hasOwn(published, "@notion_body"), false, "the old baseline is gone");
   assert.equal(published["@git_body"], textHash("refreshed\n"));
   const draft = await plan(dir, [reportRow(page, wording({ accepted: false, accepted_at: null, body_markdown: REPORT.replace("On track.", "Another text.") }), { "Brain ID": report.id })]);
-  assert.deepEqual(draft.wording_held, [{ page_id: page, note: report.id, reason: "NO_BASELINE", accepted: false }]);
+  assert.deepEqual(withoutText(draft.wording_held), [{ page_id: page, note: report.id, reason: "NO_BASELINE", accepted: false }]);
 });
 
 test("sync record: a null on an ordinary property is kept as a real empty baseline; only an @-key with null is removed", async (context) => {

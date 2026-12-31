@@ -463,7 +463,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - What happens to the shortcuts and views the user added to their Home.
 **Acceptance:** written with the layout. At least: the old Home is untouched, every Home button and the version line work, in both languages.
 
-### CC-776 · Notion AI leaves; Today, Prep and Write minutes stay · `todo`
+### CC-776 · Notion AI leaves; Today, Prep and Write minutes stay · `in progress`
 **Release:** 0.26.0
 **Changelog:** "Today", "prep my meeting" and "write the minutes" work with the AI you already use, with no paid Notion plan.
 **Output:** [0194](../decisions/0194-what-leaves-in-0-26-0.md) §1, spec first. The three pages in Skills, in both languages. The buttons, the Accept step, the setup choice and the texts on plans go. The migration lists documents that wait on Accept and settles them first, and says how the user deletes their assistant. Only a skill page identical to the product's text is changed: any other is listed and left. U-36's path becomes everyone's.
