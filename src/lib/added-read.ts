@@ -1,6 +1,6 @@
 import { databaseId } from "./modules.ts";
 import type { Note } from "./notes.ts";
-import { ok, openSource, ReadStopped, readRows, type Reader } from "./notion-read.ts";
+import { ok, openSource, ReadStopped, readRows, type NotionAnswer, type Reader } from "./notion-read.ts";
 import { holdsProposal, textOfReply } from "./page-text.ts";
 import type { Snapshot, SnapshotRow } from "./sync.ts";
 import { normalizeTimestamp } from "./time.ts";
@@ -8,7 +8,12 @@ import { toRead, watchedDocuments, type Watched } from "./wording-candidates.ts"
 import { isRecord } from "./input.ts";
 import { staysEnglish } from "../text/language.ts";
 
-const compact = (id: string): string => id.replaceAll("-", "").toLowerCase();
+export const compact = (id: string): string => id.replaceAll("-", "").toLowerCase();
+
+function isGone(answer: NotionAnswer | null): boolean {
+  if (answer === null || !isRecord(answer.body)) return false;
+  return answer.status === 404 || (answer.status === 400 && answer.body.code === "object_not_found") || (ok(answer) && (answer.body.in_trash === true || answer.body.archived === true));
+}
 
 export function pagesToRead(notes: readonly Note[], snapshot: Snapshot): Watched[] {
   const rows = new Map(snapshot.rows.filter((row) => row.database === "documents").map((row) => [compact(row.page_id), row]));
@@ -18,7 +23,8 @@ export function pagesToRead(notes: readonly Note[], snapshot: Snapshot): Watched
   });
 }
 
-export async function withTextsRead(reader: Reader, config: Record<string, unknown>, notes: readonly Note[], snapshot: Snapshot, readSince: string | null): Promise<Snapshot> {
+export async function withTextsRead(reader: Reader, config: Record<string, unknown>, notes: readonly Note[], snapshot: Snapshot, readSince: string | null): Promise<{ snapshot: Snapshot; gone: string[] }> {
+  const gone: string[] = [];
   const watched = watchedDocuments(notes);
   const rows = [...snapshot.rows];
   const known = new Set(rows.filter((row) => row.database === "documents").map((row) => compact(row.page_id)));
@@ -41,7 +47,8 @@ export async function withTextsRead(reader: Reader, config: Record<string, unkno
   for (const item of pagesToRead(notes, { ...snapshot, rows })) {
     if (known.has(compact(item.page_id))) continue;
     const page = await reader.request("GET", `/pages/${item.page_id}`);
-    if (ok(page)) add(page.body as Record<string, unknown>);
+    if (isGone(page)) gone.push(item.page_id);
+    else if (ok(page)) add(page.body as Record<string, unknown>);
   }
   const due = new Set(pagesToRead(notes, { ...snapshot, rows }).map((item) => compact(item.page_id)));
   const read: SnapshotRow[] = [];
@@ -54,5 +61,5 @@ export async function withTextsRead(reader: Reader, config: Record<string, unkno
     const body = whole && !pending ? textOfReply(reply.markdown) : null;
     read.push({ ...row, wording: { accepted: false, accepted_at: null, page_edited_at: row.last_edited, body_markdown: body, unconvertible: body === null && !pending, pending_revision: pending, pending_refresh: false } });
   }
-  return { ...snapshot, rows: read };
+  return { snapshot: { ...snapshot, rows: read }, gone };
 }

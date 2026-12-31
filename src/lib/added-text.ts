@@ -16,7 +16,7 @@ import { publishedContentHash, renderedContent, wordingDocument, type Snapshot }
 import { contextFor, nothingRestricted, publishableNote, requireSuppressions } from "./suppressions.ts";
 import { formatDate, formatTimestamp, normalizeTimestamp } from "./time.ts";
 import { marksBeforeWriting, toRead, watchedDocuments, type Watched } from "./wording-candidates.ts";
-import { pagesToRead } from "./added-read.ts";
+import { compact, pagesToRead } from "./added-read.ts";
 import { gitBodyOf, textHash } from "./wording.ts";
 import type { Workspace } from "./workspace.ts";
 import { addedTexts } from "../text/added-text.ts";
@@ -165,10 +165,15 @@ export function askableNotes(workspace: Workspace): Note[] {
   return workspace.notes.filter((note) => nothingRestricted(note, context));
 }
 
-export async function addedList(workspace: Workspace, snapshot: Snapshot, job: boolean, now: Date): Promise<AddedList> {
-  const toReadNow = pagesToRead(askableNotes(workspace), snapshot).map(({ id, page_id }) => ({ note: id, page_id }));
+export async function addedList(workspace: Workspace, snapshot: Snapshot, job: boolean, now: Date, gone: readonly string[] = []): Promise<AddedList> {
+  const listed = new Set(snapshot.rows.filter((row) => row.database === "documents").map((row) => compact(row.page_id)));
+  const left = new Set(gone.map(compact).filter((id) => !listed.has(id)));
+  const due = pagesToRead(askableNotes(workspace), snapshot);
+  const toReadNow = due.filter(({ page_id }) => !left.has(compact(page_id))).map(({ id, page_id }) => ({ note: id, page_id }));
+  for (const { id, page_id } of due) if (left.has(compact(page_id))) mark(workspace, id, { "@text_seen": seenAt(formatTimestamp(now), formatTimestamp(new Date(now.getTime() + MINUTE))), "@text_waits": null });
   const looked = await look(workspace, snapshot, job);
-  for (const [id, marks] of looked.marks) mark(workspace, id, marks);
+  const sayAgain = new Set(job || toReadNow.length === 0 ? [] : looked.unread.map(({ note }) => note));
+  for (const [id, marks] of looked.marks) if (!sayAgain.has(id)) mark(workspace, id, marks);
   await workspace.commit([], now);
   return { ...listOf(looked), to_read: job ? [] : toReadNow };
 }

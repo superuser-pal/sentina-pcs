@@ -260,8 +260,8 @@
         },
         {
           "path": "references/notion.md",
-          "sha256": "eefe633d85d7974ad33dfacc0b459257ee95d3c35b8ea586268f568de00ff741",
-          "bytes": 23236
+          "sha256": "7c487d8c0d91971b791301160ef506935ee1f455f22bae3578daf143842c7f7d",
+          "bytes": 23372
         },
         {
           "path": "references/parts.md",
@@ -567,8 +567,8 @@
         },
         {
           "path": "references/added-text.md",
-          "sha256": "5a90eb78009e9f5dc14cd2581f9f5d15017200b76847f4199d646afc2a185195",
-          "bytes": 4092
+          "sha256": "046792fed1909ef9b9ea75e19c5c2522622443c4a352ac5b0ee66f3f91040156",
+          "bytes": 4253
         },
         {
           "path": "references/by-hand.md",

@@ -44,7 +44,7 @@ async function library(context: TestContext) {
   }
   world.commit("published");
   const pages = new Map(Array.from({ length: DOCUMENTS }, (_, index) => [pageId(index + 1), { text: SHOWN, edited: at(0), summary: "Before" }]));
-  const state = { calls: [] as string[], clock: 0 };
+  const state = { calls: [] as string[], clock: 0, gone: new Map<string, "trash" | number>() };
   const server = createServer((request, response) => {
     let raw = "";
     request.on("data", (chunk) => { raw += chunk; });
@@ -59,6 +59,11 @@ async function library(context: TestContext) {
       if (rest === "query") return send({ object: "list", has_more: false, next_cursor: null, results: [...pages].filter(([, page]) => page.edited >= body.filter.last_edited_time.on_or_after).map(([key]) => shown(key)) });
       if (kind === "data_sources") return send({ object: "data_source", id, properties: { Summary: { id: "s", type: "rich_text" } } });
       const page = pages.get(id)!;
+      if (state.gone.has(id) && rest === undefined) {
+        if (state.gone.get(id) === "trash") return send({ ...shown(id), in_trash: true });
+        response.writeHead(state.gone.get(id) as number, { "content-type": "application/json" });
+        return response.end(JSON.stringify({ object: "error", code: "made_up" }));
+      }
       if (rest === "markdown") return send({ object: "page_markdown", id, markdown: page.text, truncated: false, unknown_block_ids: [] });
       if (request.method === "PATCH") { page.summary = body.properties.Summary.rich_text[0].text.content; page.edited = at(state.clock); }
       return send(shown(id));
@@ -135,7 +140,7 @@ test("a page that waits and isn't in the snapshot is read by its id, and one edi
     return { status: reply.status, headers: {}, body: await reply.json() };
   }, { ...NOTION_PACE, interval: 0, backoff: [] });
   const read = await withTextsRead(reader, { notion: { databases: { documents: lib.database } } }, notes, { as_of: at(30), rows: [], tasks: [] }, at(28));
-  assert.deepEqual(read.rows.filter((row) => row.wording !== undefined).map((row) => row.page_id).sort(), [pageId(5), pageId(6)]);
+  assert.deepEqual(read.snapshot.rows.filter((row) => row.wording !== undefined).map((row) => row.page_id).sort(), [pageId(5), pageId(6)]);
 });
 
 test("a page nobody can compare is named once for its version, and not read again", async (context) => {
@@ -149,4 +154,40 @@ test("a page nobody can compare is named once for its version, and not read agai
   assert.deepEqual([first.read, first.reply.unread.length], [1, 1]);
   const second = await lib.catchUp(20);
   assert.deepEqual([second.read, second.reply.unread.length, second.reply.text], [0, 0, ""]);
+});
+
+test("a page in the trash or deleted is asked for once, by the program and by the agent; an unclear answer keeps it", async (context) => {
+  const lib = await library(context);
+  for (const n of [11, 12, 13, 14]) {
+    const file = join(lib.world.dir, path(n));
+    const text = await readFile(file, "utf8");
+    await writeFile(file, n === 14 ? text.replace(/^last_synced: .*\n/m, "") : text.replace("notion_published:\n", `notion_published:\n  "@text_waits": ${at(5)}\n`));
+  }
+  lib.world.commit("waiting");
+  const nothing = await lib.snapshot(10, () => false);
+  assert.equal((await lib.run(["sync", "added", "--input", nothing], 10, false)).to_read.length, 4);
+  assert.equal((await lib.run(["sync", "added", "--input", nothing, "--gone", pageId(11), "--gone", pageId(50)], 11, false)).to_read.length, 3);
+  assert.equal((await lib.run(["sync", "added", "--input", nothing], 12, false)).to_read.length, 3);
+  lib.state.gone.set(pageId(12), "trash").set(pageId(13), 400).set(pageId(14), 404);
+  const asked = (): number => lib.state.calls.filter((call) => /^GET \/pages\/[^/]+$/.test(call)).length;
+  assert.deepEqual((await lib.catchUp(20, await lib.snapshot(20, () => false))).reply.to_read.map((item: Json) => item.page_id), [pageId(13)]);
+  assert.equal(asked(), 3);
+  await lib.catchUp(30, await lib.snapshot(30, () => false));
+  assert.equal(asked(), 4, "only the unclear one is asked for again");
+});
+
+test("without a token, what the first run couldn't compare is still said by the run after the reading, and then no more", async (context) => {
+  const lib = await library(context);
+  lib.type(1, "Mine 1.", 10);
+  lib.type(2, "Mine 2.", 10);
+  const wording = { accepted: false, accepted_at: null, page_edited_at: at(10), pending_revision: false, pending_refresh: false };
+  const table = { ...wording, body_markdown: null, unconvertible: true };
+  const read = { ...wording, body_markdown: "The kiln is shared.\n\nThe end.\n\nMine 2.\n", unconvertible: false };
+  const rows = (...given: Array<[number, Json | undefined]>) => given.map(([n, own]) => ({ database: "documents", page_id: pageId(n), last_edited: at(10), properties: { "Brain ID": code(n) }, ...(own === undefined ? {} : { wording: own }) }));
+  const first = await lib.run(["sync", "added", "--input", await lib.world.snapshot(rows([1, table], [2, undefined]), at(15))], 15, false);
+  assert.deepEqual([first.to_read.length, first.unread.length], [1, 1]);
+  const both = await lib.world.snapshot(rows([1, table], [2, read]), at(16));
+  const second = await lib.run(["sync", "added", "--input", both], 16, false);
+  assert.match(second.text, /Mine 2[\s\S]*I can't compare Doc 1/);
+  assert.equal((await lib.run(["sync", "added", "--input", both], 17, false)).text.includes("compare"), false);
 });
