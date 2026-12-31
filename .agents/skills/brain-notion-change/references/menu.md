@@ -30,7 +30,7 @@ Query the data source, hidden rows too, and list them by section, then by Order.
 
 ## The product's own pages
 
-From 0.26.0, by Section and Order: Work: Tasks 10, Projects 20, Meetings 30, Plan 40; Brain: Knowledge 10, Skills 20, Guide 30, Archive 40, hidden, since Guide links it. A page Sort from before is hidden, 50: it keeps its lists, and says where things went. Migration 0036's part D gets a space there. A page the user added keeps its place, and so does an order they chose.
+From 0.26.0, by Section and Order: Work: Tasks 10, Projects 20, Meetings 30, Plan 40; Brain: Knowledge 10, Skills 20, Guide 30, Archive 40, hidden, since Guide links it. A page Sort from before is hidden, 50: it keeps its lists, and says where things went. Migration 0036's part D gets a space there, and its part H may add **New Home** (Inicio nuevo), Work 5, a row like any other. The top page itself is never a row. A page the user added keeps its place, and so does an order they chose.
 
 ## Order a Space
 

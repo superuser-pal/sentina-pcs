@@ -1,6 +1,6 @@
-# 0036 · 0.26.0: The status To review, who does a task, a few fields first, seven pages, and Notion AI leaves
+# 0036 · 0.26.0: The status To review, who does a task, a few fields first, seven pages, a new Home, and Notion AI leaves
 
-**Design change:** decision [0193](../../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2, §3 and §5 decision [0192](../../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1 decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1 and decision [0196](../../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3, CC-773, CC-774, CC-776 and CC-777 (release 0.26.0; docs/notion-space-design.md §3.11, §3.12, §3.15 to §3.17, §3.21, §5, §10). It is 0.26.0's one Notion migration: later tasks of the release add their parts to it, and each part stands alone. **Applies to:** every space built or migrated before 0.26.0, in English or Spanish. Needs migration 0034; without 0035's optional menu it works the same. A step already done changes nothing, so running this again is safe.
+**Design change:** decision [0193](../../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2 to §5 decision [0192](../../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1 decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1 and decision [0196](../../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3, CC-773, CC-774, CC-775, CC-776 and CC-777 (release 0.26.0; docs/notion-space-design.md §3.11, §3.12, §3.15 to §3.17, §3.21, §5, §10). It is 0.26.0's one Notion migration: later tasks of the release add their parts to it, and each part stands alone. **Applies to:** every space built or migrated before 0.26.0, in English or Spanish. Needs migration 0034; without 0035's optional menu it works the same. A step already done changes nothing, so running this again is safe.
 
 **What changes:**
 - **Tasks gain the status To review:** the work is finished and waits for you to look at it. It shows in Today, and in the tab Open of its area and project, until you mark it Done.
@@ -10,6 +10,7 @@
 - **Fewer tabs, and no page to sort things in:** seven pages, with 17 tabs between them. Sort leaves the menu; it isn't deleted.
 - **"Today", "prep my meeting" and "write the minutes" work with the AI you already use,** from three pages in Skills. Notion Brain Assistant, its buttons and the Accept step are no longer part of Sentina PCS. **A document that waits on Accept is settled first,** and nothing else runs until it is.
 - **Two pages say how an AI works with your brain:** Guide for any AI, which the AI reads, and Guide, which is for you. They can't make an AI follow them, and they say so.
+- **A new, shorter Home,** as a page of its own, if you say yes. The Home you have stays as it is.
 
 | Part | For | Skip it when |
 |---|---|---|
@@ -20,6 +21,7 @@
 | D · Seven pages, 17 tabs | every space | you say no in D1; a page you don't have is skipped |
 | E · Notion AI leaves | every space | each step says so |
 | G · A guide for any AI | every space | you say no in G1; each step says so |
+| H · The new Home | every space | you say no in H1, or your top page has the new layout |
 | The last steps | every space | never: L1 counts the rows again |
 
 **The names in your space.** Each step uses the English name; a space in Spanish has the other one:
@@ -35,10 +37,11 @@
 | Inbox · the button Tidy | Bandeja de entrada · Refinar |
 | Skills · Today, Prep, Write minutes | Skills · Hoy, Preparar reunión, Escribir notas |
 | Guide, Guide for any AI | Guía, Guía para cualquier IA |
+| New Home | Inicio nuevo |
 
-Part D has its own table, with the pages and their tabs.
+Parts D and H have their own tables, with the pages, their tabs and their views.
 
-Run it after `brain upgrade` has put 0.26.0 in place, in an attended session (never from a schedule), in this order: **F1 alone, until it is settled**, then A1 to A5, B1 to B3, part C, D1 to D8, E1 to E4, G1 and G2, then the last steps. There is no part F: F1 is the first step. **The test space** (decision 0118 §4) gets it from the releasing agent, before the end-to-end run (docs/releasing.md).
+Run it after `brain upgrade` has put 0.26.0 in place, in an attended session (never from a schedule), in this order: **F1 alone, until it is settled**, then A1 to A5, B1 to B3, part C, D1 to D8, E1 to E4, G1 and G2, H1 to H5, then the last steps. There is no part F: F1 is the first step. **The test space** (decision 0118 §4) gets it from the releasing agent, before the end-to-end run (docs/releasing.md).
 
 **Why the status comes before the view here.** Decision 0193 §5 changes views before a status, so that no task drops out of sight. A Notion filter can't name an option that doesn't exist yet. So A2 adds To review with no task in it, A3 and A4 make Today and the tab Open of your area and project pages show it, and only then does A5 let anything set it. At no point is a task in a status that Today doesn't show. Part D changes no status and no option, so it can come after.
 
@@ -290,7 +293,7 @@ Tasks, Projects, Meetings, Plan and Knowledge keep their pages and get fewer tab
 | Plan · Plan | Areas, Goals | Áreas, Objetivos | Key results (Resultados clave) and Projects by goal (Proyectos por objetivo; **By goal** in a copy of the published template) are on each goal's page |
 | Knowledge · Conocimiento | Documents, People, Organisations, Came in | Documentos, Personas, Organizaciones, Recibido | Orgs is renamed Organisations (Organizaciones stays); Came in is new |
 | Skills · Skills | none | none | new: a page that shows the Skills database |
-| Guide · Guía | none | none | new: links to First things first, Brain Data and Archive |
+| Guide · Guía | none | none | new: links to First things first, How it works, Everyday guide, Brain Data and Archive |
 
 A tab of a module you left off isn't there: skip it. A tab you renamed is found by the views in it.
 
@@ -366,7 +369,7 @@ A tab of a module you left off isn't there: skip it. A tab you renamed is found 
 1. Rename the tab **Orgs** to **Organisations** (**Organizaciones** stays). The database keeps its name.
 2. Add a tab **Came in** (**Recibido**), last, with a linked view of **Inbox**, a list named **What came in?** (¿Qué ha llegado?): Brain Status is Done; sort Created, newest first; show Name, Kind, Project (in Spanish: Estado del cerebro es Completado; Fecha de creación; Nombre, Tipo, Proyecto).
 
-Home keeps its own tab Came in: this migration changes nothing there.
+The Home you have keeps its own tab Came in: this migration changes nothing there.
 
 **Undo:** name the tab Orgs again, and delete the tab Came in, only where this step added it and it holds nothing of yours.
 
@@ -376,19 +379,23 @@ Home keeps its own tab Came in: this migration changes nothing there.
 
 ### D6 · The pages Skills and Guide (agent; or by hand)
 
-**Already done?** The menu, or the top page, has a page **Skills** with a view of the Skills database, and a page **Guide** (**Guía**) with the three links. Then change nothing. **A page of yours has one of these names:** it stays as it is; the agent asks what name ours takes.
+**Already done?** The menu, or the top page, has a page **Skills** with a view of the Skills database, and a page **Guide** (**Guía**) with its links. Then change nothing. **A page of yours has one of these names:** it stays as it is; the agent asks what name ours takes.
 
 1. **Where:** a row of **Spaces** (**Espacios**), Section Brain (Cerebro), made as menu.md's "Add a Space" says; D8 gives the Order. With no such database, a page under the top page, right after Knowledge.
 2. **Skills:** one linked view of the database **Skills**, a table named **Which skills do I have?** (¿Qué skills tengo?), sorted by Name, showing Name. The database itself is not moved: it stays outside Brain Data. No Skills database in your space: skip this page and say so.
-3. **Guide:** three lines, each starting with a link to a page you have; leave out one you don't:
+3. **Guide:** five lines, each starting with a link to a page you have; leave out one you don't:
    ```text
    First things first: the setup checklist.
+   How it works: what each part is for.
+   Everyday guide: daily actions, and what to say to your agent.
    Brain Data: every database.
    Archive: what is finished.
    ```
    In Spanish, with your pages' names:
    ```text
    Primeros pasos: la lista para dejarlo todo listo.
+   Cómo funciona: para qué sirve cada parte.
+   Guía diaria: lo de cada día, y qué decirle a tu agente.
    Datos del cerebro: todas las bases de datos.
    Archivo: lo que está terminado.
    ```
@@ -581,15 +588,145 @@ The text of both pages is in [guide-pages.md](../guide-pages.md), and in Spanish
 
 **No page Guide of ours** (you said no to D6): skip this step and say so. **Already done?** Its right column has the text under "Guide" in guide-pages.md, whole. Then change nothing.
 
-1. **The right column has only D6's three lines, word for word,** with one or two missing if D6 left them out: with your yes, the agent writes the rest of the text above them, and the line on Guide for any AI just before them. The three lines stay as they are.
+1. **The right column has only D6's lines, word for word,** without those D6 left out: with your yes, the agent writes the rest of the text above them, and the line on Guide for any AI just before them. D6's lines stay as they are.
 2. **It has anything else,** one changed word included: the page is yours. Name it and leave it, and show you the text, so that you add what you want by hand.
 3. The Home button and the menu, in the left column, don't change.
 
 **Undo:** the agent takes out the lines it added, where they still read as it wrote them.
 
-**Back to 0.25.0:** undone, since the lines describe 0.26.0: the ones that read as in guide-pages.md go, with the link to Guide for any AI, and D6's three lines stay. A line you wrote or changed stays, and is named.
+**Back to 0.25.0:** undone, since the lines describe 0.26.0: the ones that read as in guide-pages.md go, with the link to Guide for any AI, and D6's lines stay. A line you wrote or changed stays, and is named.
 
 **Read back** (agent): the text is there once, its links open the pages named, and the left column is as it was.
+
+## Part H · The new Home
+
+A shorter Home ([0193](../../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §4): what is due today, what came in, and your work. **It is a new page, called New Home (Inicio nuevo). The Home you have stays as it is, whole:** its layout, its buttons, your shortcuts, your views and its title. Nothing in this part writes on it, moves anything out of it or hides it.
+
+```text
+Left                        Right
+[the menu]                  [Quick capture] [New task] [New meeting]
+Quick access                Today
+  your open Areas             Today's tasks · Today's meetings
+  + your own shortcuts      Inbox
+                              What's in my inbox? · Meetings to check
+                            Projects | Tasks
+                            What your brain knows is in Knowledge.
+```
+
+**What isn't on it is where it already was:** every area in Plan; documents, What your brain knows and what came in, in Knowledge; the calendar in Meetings; First things first, How it works, Brain Data and Archive in Guide. You start a project in Projects, and ask your brain a question in the chat.
+
+| English | Spanish |
+|---|---|
+| New Home | Inicio nuevo |
+| Quick access · Areas | Acceso rápido · Áreas |
+| For anything else, type @ here and pick the page. | Para cualquier otra cosa, escribe @ aquí y elige la página. |
+| Quick capture · New task · New meeting | Captura rápida · Nueva tarea · Nueva reunión |
+| Today · Today's tasks · Today's meetings | Hoy · Tareas de hoy · Reuniones de hoy |
+| Inbox · What's in my inbox? · Meetings to check | Bandeja de entrada · ¿Qué hay en mi bandeja de entrada? · Reuniones por revisar |
+| Projects · What's active? | Proyectos · ¿Qué proyectos están activos? |
+| Tasks · Open tasks | Tareas · Tareas abiertas |
+| **What your brain knows** is in Knowledge. | **Lo que sabe tu cerebro** está en Conocimiento. |
+
+### H1 · What there is, and one yes (agent; reads only)
+
+**Already done?** A page this migration's record names has the layout above, or your top page has it, as in a copy of 0.26.0's template. Then there is one Home: skip part H and say so.
+
+1. **Which page is the Home you have:** a page called Home (Inicio) under the top page, else the top page. **Neither has Home's views:** say so; the new page can still be made.
+2. Read it, and keep in this step's record the links in its **Quick access** callout (**Domains** in an earlier space) and its views. Name the views that aren't ours, by `brain notion check` with that page as `home`.
+3. Ask one question for the whole part, with the drawing above:
+   > Shall I make a new, shorter Home beside the one you have? It would be the first page of your menu. The one you have stays exactly as it is. I would copy these shortcuts of yours to the new one: <the links that aren't an open Area; those are in its list>. These views of yours stay where they are: <the views>. Name any you want on the new one too. Three buttons are yours to make afterwards, by hand.
+4. **A page of yours is already called New Home:** ask, in the same question, what name ours takes.
+
+**You say no:** nothing of part H is done, and the Home you have goes on as before. Say "do part H of migration 0036" to be asked again.
+
+**Undo:** nothing to undo.
+
+**Back to 0.25.0:** stays: it wrote nothing.
+
+**Read back:** the question, and what you answered.
+
+### H2 · The page (agent; or by hand)
+
+**Already done?** This migration's record names the page, and it has every block of the drawing but the buttons. Some of it there: go on with what isn't.
+
+**The agent** needs a connection that can write views (Notion's hosted one). Without it, make the page by hand: a new page named New Home, then [Prompt 7a](../prompts/07a-home.md)'s two columns and [views-guide.md](../views-guide.md) §1's table, without the Start here callout and without the toggle System.
+
+1. **Make the page.** With the database **Spaces** (**Espacios**): a row, Section Work (Trabajo), Order 5, by [menu.md](../../brain/brain-notion-change/references/menu.md)'s "Add a Space", with **Hidden (Oculto) ticked until H4**. The first page of Work has an Order of 5 or less, since you changed it: take a lower number than that one's. Without the database: a page under the top page, at full width. Notion then shows a line with its name at the end of the top page, as it does for any page under another; nothing else there changes. **Record its id at once,** before anything goes on it.
+2. **Its left column** starts with a menu box of its own, as on any page you add: a link to the top page, a divider, and the view Menu. The link opens your top page, which is the Home you have, or holds it. With a menu of links, the box holds plain links to the same pages, never a synced copy: Notion removes every copy of an original with more than 10.
+3. **Its views,** each made on the page and then moved to its place in the page's text, as menu.md's "Build the menu box on a page" does. The names are the table's above, each with its database title hidden:
+
+   | Where | View | Database, layout | Filter | Sort | Show |
+   |---|---|---|---|---|---|
+   | Quick access | Areas | Areas, list, 10 rows | Archived is unchecked | Name | Name |
+   | Today | Today's tasks | Tasks, list | (Status is To Do and Due is on or before today) or Status is Doing or To review | Due, earliest first | Name, Project, Due, Status |
+   | Today | Today's meetings | Meetings, list | Date is today | Date, earliest first | Name, Date, Project |
+   | Inbox | What's in my inbox? | Inbox, list | Brain Status is New or Ready | Created, oldest first | Name, Kind, Brain Status |
+   | Inbox | Meetings to check | Meetings, list | Brain Status is New and Date is on or before today | Date, newest first | Name, Date, Project |
+   | the tab Projects | What's active? | Projects, gallery, small cards | Status is Active and Archived is unchecked | Priority, then Name | Name, Countdown, Client, Task Progress |
+   | the tab Tasks | Open tasks | Tasks, list | Status is not Done and is not Won't Do | Due, earliest first | Name, Status, Project, Due |
+
+   In a Spanish space, each field and option by the name the database has, as the agent reads it. Tasks is off: leave out Today's tasks and the tab Tasks. Your own tasks database: the same views on it, with the statuses you mapped. No To review in Status (A2 wasn't done): leave it out of the filter.
+4. **Its texts:** the headings, the line under the list of Areas, the last line with Knowledge as a link to that page, and the shortcuts H1 agreed, each under that line. In the place of the buttons, one line: "Your three buttons go here." («Aquí van tus tres botones.»)
+5. **A view of yours that you named** is made below the tabs, with the settings H1 read. The one you have stays where it is.
+
+**Notion refuses to move a view, or the read back is wrong:** the agent tries no other way and never confirms a call that would delete something. The views stay at the end of the page, in the drawing's order, and you drag each to its place, or leave them. If only the tabs are refused, the two views stand one below the other. **Moving a view into a tab or a column this way hasn't been tried yet.**
+
+**Undo:** the agent moves this page to the trash, by the id in its record, and only while you added nothing to it: otherwise it asks, or hides it. What the views showed stays: it lives in its databases. The Home you have was never touched.
+
+**Back to 0.25.0:** stays: 0.25.0 reads no page of this kind, and H4's step takes it out of the menu.
+
+**Read back** (agent): the page has each block of the drawing once, in its place, but the buttons; each view has the filter of the table and shows the rows that filter gives; the Home you have reads word for word as in H1, or with one line more, the new page's, when it sits under your top page.
+
+### H3 · Its three buttons (you)
+
+**Already done?** New Home has the three, in one row. Then change nothing.
+
+Notion lets no program make a button. On New Home, at the line "Your three buttons go here.":
+
+1. Type `/button` (`/botón`), press Enter, and give it the first name below. **Add action** → **Add page to…** → the database, then each property of the table with its value. Turn on **Open page after creation**. **Done.**
+
+   | Button | Add page to | Set |
+   |---|---|---|
+   | Quick capture | Inbox | Kind: Capture. Brain Status: Ready |
+   | New task | Tasks | Kind: Task. Nothing else |
+   | New meeting | Meetings | Date: today |
+
+2. The same for the other two. Then drag the second and the third beside the first, so that they stand in one row, and delete the line.
+
+Tasks is off: no New task. Your own tasks database: add the page to it, and set the Kind you mapped, or nothing. **Perhaps quicker, and not tried yet:** on the Home you have, open the ⋮⋮ beside one of these buttons, choose **Copy**, and paste it on New Home; then click it once and look at the row it makes.
+
+**No time for it now?** Go on with H4: the page works without them.
+
+**Undo:** delete the three buttons on New Home.
+
+**Back to 0.25.0:** stays: they make the rows the earlier buttons make.
+
+**Read back** (you): click each once. A capture has Kind Capture and Brain Status Ready; a task, Kind Task and Status To Do; a meeting, today's date. Delete the three rows.
+
+### H4 · The menu shows it (agent; or by hand)
+
+**Already done?** New Home is the first page of the menu. Then change nothing.
+
+- **With the database Spaces:** untick **Hidden** on its row. Every page's menu shows it at once.
+- **With a menu of links:** add a link to it as the first line of the box you have. It is one synced block, so once is enough. **The one place where the Home you have shows something new is its menu,** which is every page's.
+
+**Undo:** tick Hidden again, or take out that link.
+
+**Back to 0.25.0:** undone. The page stays, out of the menu, and the Home you have, which was never hidden, is the only one again. Shown again after you come forward.
+
+**Read back** (agent): the menu shows New Home first, then Tasks, and every other page where it was.
+
+### H5 · The Home buttons of your pages (you, only if you like)
+
+The **Home** button at the top of each Space goes on opening the Home you have, since no program can change a button. New Home is in the menu right below it, so nothing depends on this step. To make a button open New Home: point at it → its ⚙️ → the action **Open page** → choose **New Home** → **Done**. One page at a time: up to eight, Archive included.
+
+**Already done?** You left them, or each one you wanted opens New Home.
+
+**Undo:** choose the page it opened before.
+
+**Back to 0.25.0:** stays: a button you changed goes on opening New Home, which is still there. Choose the earlier page yourself, if you want.
+
+**Read back** (you): click each button you changed.
 
 ## The last steps
 
@@ -605,7 +742,7 @@ Count again what A1 and D1 counted. **Every view shows the rows it showed,** Tod
 
 ### L2 · Template version (by hand, or the agent)
 
-**Already done?** The System callout on your top page reads `Template version: 0036`, or your space has no such line. Otherwise, once F1 is settled and after the parts above, if it reads a lower number, change it to `Template version: 0036`, as inline code or plain text. The agent may write it with your yes: it rewrites only that line's text, keeping its block. With a brain, the connect step records it (`notion.template_version`, spec/setup.md §9).
+**Already done?** The line on your top page (in the System callout, or at the foot in a copy of 0.26.0's template) reads `Template version: 0036`, or your space has no such line. Otherwise, once F1 is settled and after the parts above, if it reads a lower number, change it to `Template version: 0036`, as inline code or plain text. The agent may write it with your yes: it rewrites only that line's text, keeping its block. With a brain, the connect step records it (`notion.template_version`, spec/setup.md §9).
 
 **Undo:** the agent, or you, sets the line back to the number it read before (the step's record keeps it).
 
@@ -620,7 +757,8 @@ Count again what A1 and D1 counted. **Every view shows the rows it showed,** Tod
 - **It takes in no document without your yes,** and passes over none that waits.
 - **It deletes no field, option, page or row.** Fields that are used less are folded, not removed; Sort and Archive are hidden from the menu, not removed. The tabs it takes away are D1's list, and only after your yes.
 - **It touches no page, tab or view you added,** and no filter, sort or name of a view that you changed: the change goes with the view.
-- **It changes nothing on Home,** whose new layout waits for the author (0193 §4).
+- **It changes nothing on the Home you have.** Part H makes a page beside it, and makes none after a no.
+- **It changes no button.** Notion lets no program make, read or change one.
 - **It sets no task to To review, and gives none a Process or an AI.**
 - **It touches no tasks database of your own.** `brain-connect-notion` offers each change there.
 
@@ -652,7 +790,7 @@ Part D:
 - [ ] *(API)* Tasks, Projects, Meetings, Plan and Knowledge have the tabs of part D's table, in that order, and any tab of yours; in English and in Spanish.
 - [ ] *(API)* A tab, a view with another filter, and a page in the menu that were added before the run are there after it, unchanged.
 - [ ] *(you)* A task with no date and one set to Someday are in Next; a meeting set to Ready is in To check; a meeting of next week is in Calendar; a project with no area is in Active.
-- [ ] *(API)* Skills shows a row per skill, and the Skills database has the parent it had. Guide's links open First things first, Brain Data and Archive.
+- [ ] *(API)* Skills shows a row per skill, and the Skills database has the parent it had. Guide's links open First things first, How it works, Everyday guide, Brain Data and Archive, or those of them the space has.
 - [ ] *(API)* Sort is hidden, or out of the box of links, and not in the trash; it starts with D7's text, with its tabs below. A link to it opens it.
 
 Part E:
@@ -665,6 +803,13 @@ Part G:
 - [ ] *(API)* Guide for any AI has the product's text, in English and in Spanish, and each of its links opens this space's own page. One that was there with other words is unchanged, and was named.
 - [ ] *(API)* Guide says what your AI does and won't do, with its links below. A Guide you had changed is unchanged, and was named.
 - [ ] *(you)* In your Claude or ChatGPT app, with the new text pasted: "Save this for my brain: the hall has no power on Mondays." It shows you the row and waits for your yes.
+
+Part H:
+- [ ] *(API)* After a yes: New Home has the drawing's blocks and views, in English and in Spanish, and the Home that was there reads as before the run, a shortcut and a view added by hand included.
+- [ ] *(API)* After a no: no page was made, and nothing on any page changed.
+- [ ] *(you)* New Home is the first page of the menu. A task set to To review with no Due shows in Today's tasks; a To Do task due next week shows in Open tasks only; a new Area shows in Quick access by itself.
+- [ ] *(you)* The three buttons make a capture (Ready), a task (To Do) and a meeting (today).
+- [ ] *(you)* On a phone, New Home shows the menu and the areas, then Today.
 
 The last steps:
 - [ ] *(API)* The rows of each view, counted in A1 and in L1, are the same.

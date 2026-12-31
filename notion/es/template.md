@@ -3,7 +3,7 @@
 Everything the Spanish template says that [the manifest](../manifest.json) doesn't hold, in Spanish, with who changes it (decision [0181](../../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §3). It is written for template `0036`. The steps around it (the copy, the scan, publishing) are in [TEMPLATE.md](../TEMPLATE.md), "The Spanish template".
 
 - **[Part A](#part-a--what-the-agent-writes):** the agent writes it, in this order, and reads each step back.
-- **[Part B](#part-b--what-you-do-in-notion):** you do it in Notion: the 35 options are renamed in place, then 27 small changes in nine places by hand. Nobody has timed it.
+- **[Part B](#part-b--what-you-do-in-notion):** you do it in Notion: the 35 options are renamed in place, then 25 small changes in nine places by hand. Nobody has timed it.
 - **[Part C](#part-c--after-your-part-the-agent-checks):** the agent repairs the filters that kept an old option name, and checks both parts.
 - **[Part D](#part-d--not-in-the-template):** texts no template holds, so nobody changes them there.
 - **[Not known yet](#not-known-yet):** what the first translation, on 2026-12-27, didn't settle.
@@ -339,18 +339,10 @@ The published template's Nota de voz holds a meeting notes block and has no `[s1
 
 | English | Spanish | Where |
 |---|---|---|
-| Inbox | Bandeja de entrada | Página principal |
-| Meetings to review | Reuniones por revisar | Página principal |
-| Reports | Reportes | Página principal; Plantilla Área · Documentos; Plantilla Proyecto · Documentos |
-| All | Todas | Página principal · Áreas; Tareas · Próximas; Tareas · En espera; Tareas · Completadas; Plan · Áreas; Conocimiento · Personas; Plantilla Proyecto · Personas |
-| Business | Negocio | Página principal · Áreas |
-| Personal | Personal | Página principal · Áreas |
-| Active | Activos | Página principal · Proyectos; Plantilla Área · Objetivos; Plantilla Dominio · Proyectos; Plantilla Dominio · Objetivos |
-| Doing | En curso | Página principal · Tareas |
-| Recent | Recientes | Página principal · Documentos |
-| Week | Semana | Página principal · Calendario; Reuniones · Calendario |
-| What came in lately? | ¿Qué llegó hace poco? | Página principal · Recibido |
-| Which meetings did it take in? | ¿Qué reuniones procesó? | Página principal · Reuniones |
+| Reports | Reportes | Plantilla Área · Documentos; Plantilla Proyecto · Documentos |
+| All | Todas | Tareas · Próximas; Tareas · En espera; Tareas · Completadas; Plan · Áreas; Conocimiento · Personas; Plantilla Proyecto · Personas |
+| Active | Activos | Plantilla Área · Objetivos; Plantilla Dominio · Proyectos; Plantilla Dominio · Objetivos |
+| Week | Semana | Reuniones · Calendario |
 | Open | Abiertas | Tareas · Hoy; Plantilla Dominio · Fábricas |
 | Coming up | Próximas | Tareas · Próximas |
 | Backlog | Para más adelante | Tareas · Próximas |
@@ -409,11 +401,11 @@ Every tab takes the `es` of its `block` in the manifest, by an update of its par
 
 | English | Spanish | Where |
 |---|---|---|
-| What did the brain take in? | ¿Qué ha procesado el cerebro? | the closed toggle heading |
 | Quick access | Acceso rápido | the callout's title |
-| Put shortcuts to your Domains or Areas here: type @ and pick the page. | Pon aquí accesos directos a tus dominios o áreas: escribe @ y elige la página. | the Acceso rápido callout |
-| System | Sistema | the callout's title. Its line to the database Spaces is a mention, and shows Espacios |
-| Everyday guide · Daily actions and what to say to your agent. | Guía diaria · Acciones del día y qué decirle a tu agente. | the Sistema callout; Guía diaria in bold, a mention of its page |
+| For anything else, type @ here and pick the page. | Para cualquier otra cosa, escribe @ aquí y elige la página. | the Acceso rápido callout, below the view Áreas |
+| What your brain knows is in Knowledge. | Lo que sabe tu cerebro está en Conocimiento. | the last line of the right column; Lo que sabe tu cerebro in bold, Conocimiento a mention of its page |
+| System | Sistema | the closed toggle at the foot. Its line to the database Spaces is a mention, and shows Espacios |
+| Everyday guide · Daily actions and what to say to your agent. | Guía diaria · Acciones del día y qué decirle a tu agente. | in Sistema; Guía diaria in bold, a mention of its page |
 | Start here: | Empieza aquí: | bold |
 | This is the Notion half of Sentina PCS. | Esta es la mitad de Sentina PCS que vive en Notion. | gray |
 | Next: install Sentina PCS, and in your brain folder tell your agent "set up my brain". | Ahora instala Sentina PCS y, en la carpeta de tu cerebro, dile a tu agente «configura mi cerebro». | gray |
@@ -422,9 +414,9 @@ Every tab takes the `es` of its `block` in the manifest, by an update of its par
 
 **`Template version: 0036` doesn't change:** the brain reads that line, so it is in English in both languages (0181 §8).
 
-**The view Lo que sabe tu cerebro** (0.25.0, CC-609) takes its name from the manifest, as every view does, and its filter holds the same name: Origen is Reporte and Nombre is «Lo que sabe tu cerebro». The brain names that row in the space's language, so the English name would find nothing.
+**The seven views, the headings Hoy and Bandeja de entrada and the two tabs** take their names from the manifest (page `home`).
 
-**Read back:** the text of the four callouts, the blocks inside them included; each link and mention opens the page or address named above; `Template version: 0036` is there once.
+**Read back:** the text of the two callouts and of the toggle Sistema, the blocks inside them included; each link and mention opens the page or address named above; `Template version: 0036` is there once.
 
 ### A12 · Primeros pasos
 
@@ -443,8 +435,6 @@ The opening paragraph and the three to-dos of [docs/notion-space-design.md](../.
 ### A13 · The menu
 
 The menu is a box on each page, with a view of Espacios in it (docs/notion-space-design.md §5.1). Its cards show the titles A1 gave the pages, and its headings the sections A4 renamed, so neither is typed. What is left is the view's own name, **Menú** in the manifest, and it is written **in each box**, since none is shared: the top page, the eight rows of Espacios and the template Espacio nuevo. The link above the view, in the template, is a mention of the top page: check that it opens the copy's.
-
-Acceso rápido is the one text repeated on every page: edit it in the original of its synced block.
 
 **Read back:** each of the ten views is named Menú, shows the database Espacios of this copy, and lists the same pages under the same three sections.
 
@@ -626,14 +616,12 @@ What each one sets, besides Área: Nuevo proyecto, Estado Planificado. Nueva tar
 
 ### B9 · The top page
 
-Rename the five buttons:
+Rename the three buttons:
 
 | English | Spanish |
 |---|---|
 | Quick capture | Captura rápida |
-| Ask the brain | Consultar al cerebro |
 | New meeting | Nueva reunión |
-| New project | Nuevo proyecto |
 | New task | Nueva tarea |
 
 ### B10 · The eight Spaces
@@ -644,17 +632,17 @@ Tareas, Proyectos, Reuniones, Plan, Conocimiento, Skills, Guía and Archivo each
 |---|---|
 | Home | Inicio |
 
-**Last:** on the top page, click the five buttons once each, check that each one opened the page it made, leave the new pages as they are, and tell the agent «done». It reads what they made and moves those five pages to the trash.
+**Last:** on the top page, click the three buttons once each, check that each one opened the page it made, leave the new pages as they are, and tell the agent «done». It reads what they made and moves those three pages to the trash.
 
 ## Part C · After your part, the agent checks
 
-Reading only, but for the filters of C2 and the five pages of C3.
+Reading only, but for the filters of C2 and the three pages of C3.
 
 | Step | What it reads | It passes when |
 |---|---|---|
 | C1 | every property's options | they are the manifest's `es` labels, in the order they had, and no English one is left. Those of part B have the id, colour and group they had |
 | C2 | every view's filter and group order, and Tareas · Estado's `default_option` | each names the same options as before, in Spanish ([below](#c2--the-filters-after-the-options)). The default is Por hacer: where the connection shows none, you look |
-| C3 | the five pages your clicks made | Captura rápida: Tipo Captura, Estado del cerebro Listo. Consultar al cerebro: Consulta, Nuevo. Nueva reunión: today, Nuevo. Nuevo proyecto: Planificado. Nueva tarea: Tarea, Por hacer. Each opened its own page. Then the five pages go to the trash, and every database but Espacios and Skills is empty again |
+| C3 | the three pages your clicks made | Captura rápida: Tipo Captura, Estado del cerebro Listo. Nueva tarea: Tarea, Por hacer. Nueva reunión: today, Nuevo. Each opened its own page. Then the three pages go to the trash, and every database but Espacios and Skills is empty again |
 | C4 | a snapshot of the copy's fourteen databases, with `"language": "es"` and `"pages": []`, through `brain notion check --input` ([spec](../../spec/cli/notion-check.md)) in a throwaway brain set up as [below](#the-throwaway-brain-of-c4) | `checked.databases` holds the fourteen, `drift` is empty and `not_checked` names no database. With the pages in it, `drift` also names 49 views and 2 sections, in which [the published template differs from the design](../TEMPLATE.md#where-the-published-template-differs-from-the-design) |
 | C5 | every text of the copy | no English but the product's name, the names in A1 and A4 that stay, `Template version: 0036`, and the four properties of A3 |
 

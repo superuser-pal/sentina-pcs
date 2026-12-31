@@ -90,7 +90,7 @@ A property in `pull` that has neither `compare` nor `keep` is read for another p
 | `module` | the module the page needs, when it needs one |
 | `retired` | the release that stopped shipping the page: Sort, since 0.26.0 (0193 §2). A space from an older release still has it, hidden |
 | `views` | each `{ key, labels, former?, block?, former_block?, module?, optional?, retired? }`: `labels` is the view's name; `block` the label of the tab or heading it sits in, per language; `optional` `true` for one a space may do without: the menu's view, on Home, each Space and Archive; `former` and `former_block` the names the view and its tab had before (§2), or the published template's own name for a tab (Plan · By goal); `retired` the release that stopped shipping the view there |
-| `sections` | each `{ key, labels, kind, owner, former?, added_by?, pattern? }`: `kind` is `toggle`, `heading` or `callout`; `owner` `brain` (the brain writes its content) or `you`; `added_by` `skill` for one no template holds, which a skill appends where it is needed; `pattern` `true` when the label holds a `<placeholder>` (`Repo tasks · <repo>`) |
+| `sections` | each `{ key, labels, kind, owner, former?, added_by?, pattern? }`: `kind` is `toggle`, `heading` or `callout`; `owner` `brain` (the brain writes its content) or `you`; `added_by` `skill` for one no template holds, which a skill appends where it is needed; `pattern` `true` when the label holds a `<placeholder>` (`Repo tasks · <repo>`); `retired` the release that stopped shipping it: Home's What did the brain take in?, since 0.26.0 |
 
 A view's filters, sorts and shown properties stay in the views guide: the manifest says which views the product ships, so a view that isn't one of them is known to be yours.
 

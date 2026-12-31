@@ -1,9 +1,9 @@
 # 0193 — A shorter Notion, and a place for everything
 
-**Status:** Accepted (by the author on 2026-12-30: "yes to all eight decisions", 0190 to 0197; Home's layout, §4, isn't settled and waits for U-69)
+**Status:** Accepted (by the author on 2026-12-30: "yes to all eight decisions", 0190 to 0197; Home's layout, §4, on 2026-12-31: "yes to this layout, but keep areas as quick access")
 **Date:** 2026-12-30
 **Release:** 0.26.0
-**Amends:** [0136](0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §1 (the Sort page leaves), §2 (what Home links to; its layout is not settled here) and §5 (the pages' tabs); [0120](0120-every-open-row-has-an-area-and-domain-homes-in-the-author-s-layout.md) §1 (a Project is a place too, since it gives the Area), §2 and §7 (no list of rows with no place), §3 (what the Alert asks) and §4 (when the question is asked); [0110](0110-the-weekly-row-scheduling-on-mac-and-windows-and-0-16-x-folded-into-0-17-0.md) (the weekly row's line on rows with no place leaves); [0188](0188-the-scope-review-of-0-25-0.md) §2 (the menu's rows)
+**Amends:** [0136](0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §1 (the Sort page leaves), §2 (Home's layout, §4) and §5 (the pages' tabs); [0085](0085-the-template-keeps-a-system-callout-and-a-skills-database.md) §1 (in the template, System is a closed toggle, §4); [0119](0119-notion-changes-and-the-test-setup-in-0-19-0-the-planned-features-one-version-up.md) §6 (one label on Home has three words, §4); [0120](0120-every-open-row-has-an-area-and-domain-homes-in-the-author-s-layout.md) §1 (a Project is a place too, since it gives the Area), §2 and §7 (no list of rows with no place), §3 (what the Alert asks) and §4 (when the question is asked); [0110](0110-the-weekly-row-scheduling-on-mac-and-windows-and-0-16-x-folded-into-0-17-0.md) (the weekly row's line on rows with no place leaves); [0188](0188-the-scope-review-of-0-25-0.md) §2 (the menu's rows); [0163](0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §5 (What your brain knows is reached from Home through Knowledge)
 **Keeps:** [0105](0105-domains-on-projects-meetings-and-documents-and-domains-without-type.md) (a Domain holds Areas; everything else reaches it through the Area); [0188](0188-the-scope-review-of-0-25-0.md) §2 (the menu is the database Spaces, and the user's own pages stay in it); [0120](0120-every-open-row-has-an-area-and-domain-homes-in-the-author-s-layout.md) §6 (no row is refused or hidden for having no Area); [0018](0018-notion-tasks-mapping.md); [0181](0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md)
 **Amended by:** —
 
@@ -55,19 +55,46 @@ Sort leaves the menu. Archive stays as a page, linked from Guide. A page the use
 - **New:** the status To review and a process on Tasks ([0192](0192-one-way-to-do-a-task-processes-and-factories.md)), and Date on the Inbox.
 - **Nothing is deleted.** Accept and its two companions stop being used ([0194](0194-what-leaves-in-0-26-0.md)).
 
-### 4. Home is not settled here
-Its new layout waits for the author's yes, and U-69 holds it. Until then **today's Home stays**, corrected only where another section takes something from it: Sort, Notion AI, and the tabs and names above. Nothing else in 0.26.0 waits for it.
+### 4. A shorter Home
+**What the author said** (2026-12-31, U-69): "yes to this layout, but keep areas as quick access". The layout they were shown:
 
-**If the yes doesn't come before the last candidate,** 0.26.0 is published with today's Home, corrected only as above, and the new one comes in a later release (the author, 2026-12-30).
+| Where | What |
+|---|---|
+| Left column | the one menu: Tasks, Projects, Meetings, Plan, Knowledge, Skills, Guide |
+| Buttons, on top | Quick capture, New task, New meeting |
+| Today | the tasks that are due, Doing or To review; today's meetings |
+| Inbox | new captures; meetings to check |
+| Two tabs | Projects, and all open tasks |
+| What your brain knows | one line that opens Knowledge |
+
+**What leaves Home,** and where it is found, as shown to them:
+
+| Leaves | Found in |
+|---|---|
+| The Areas tab | Plan, and Quick access (their change) |
+| Documents, and "What did the brain take in?" | Knowledge |
+| Calendar | Meetings |
+| The button Ask the brain | asked in the chat |
+| The button New project | Projects |
+| First things first, How it works, Brain Data | Guide |
+| Quick access | Notion's Favorites, until their change: it stays |
+
+In a Notion that exists, the new Home is a separate page and the old one isn't touched.
+
+**The plan's details,** which the author didn't say, and which their merge settles:
+1. **Quick access fills itself:** a list of the open Areas, by name, below the menu. Under it, one line says how to add a shortcut to anything else.
+2. **In the template, Home is still the top page** ([0136](0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §2), so every Home button leads to it. Start here stays at the top of its right column: a new user begins there.
+3. **Notion shows a page's own subpages on it,** and taking such a line away deletes the page. So the callout System becomes a closed line, System, at the foot of the template's Home. The version line is alone below it, outside, where setup reads it.
+4. **In a space that exists the page is called New Home,** so that no word names two pages. It is the first page of the menu, which every page shows. The Home buttons go on opening the Home that was there, since no program can change a button; pointing them at the new one is offered, by hand, and nothing depends on it.
+5. **The user's shortcuts are copied to the new page, never moved.** A view they added stays on their Home, and is made on the new one too only if they name it.
+6. **One question for all of it.** A no leaves everything as it is.
+7. **Labels stay short.** "Meetings to check" has three words, where 0119 §6 had one or two.
 
 ### 5. A space that exists
 Views are changed before a status or an option is, so that no task drops out of sight. A page, a view or a field the user added isn't touched. A tasks database of the user's own is offered the changes, one yes at a time.
 
-## Open
-**Home's layout,** which needs the author's yes (U-69).
-
 ## Where each part is built
-CC-773 (§3), CC-774 (§2 and the end of Sort), CC-775 (§4, blocked), CC-778 (§1).
+CC-773 (§3), CC-774 (§2 and the end of Sort), CC-775 (§4), CC-778 (§1).
 
 ## Consequences
 - `spec/weekly-review.md` §3.3, `spec/assistant.md` §3 and `spec/capture-and-review.md` change before the code.

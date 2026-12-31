@@ -24,7 +24,7 @@ There is no "Home" page: from 0.20.0 the top page "Sentina PCS" is Home, and [Pr
 
 **By hand:** link the words "Get started" in the callout to **Start here** in the Sentina PCS README on GitHub (its address ends in `#get-started`), and the words "First things first" to the page "First things first". Then fill **First things first** (decision 0103 §1): paste the checklist of [docs/notion-space-design.md](../../docs/notion-space-design.md) §10.1 into it as to-do blocks, with its three links, and add a link to it as the first line of the page "System".
 
-The published template also has a line `Template version: NNNN`, in the System callout on its top page (docs/notion-space-design.md §10, decision 0085). Don't add it here: a space built from the prompts has no version line, so the brain records its version as unknown and never guesses one (spec/setup.md §9).
+The published template also has a line `Template version: NNNN`, the last one of its top page (docs/notion-space-design.md §10, decision 0085). Don't add it here: a space built from the prompts has no version line, so the brain records its version as unknown and never guesses one (spec/setup.md §9).
 
 ## Verify
 - [ ] "Sentina PCS" starts with the "Start here:" callout, its "Get started" and "First things first" linked, then contains the pages above, in that order, with no "Home" page (ten with every module; eight with neither Tasks nor Planning), and "System" contains "Archive" and "How it works".

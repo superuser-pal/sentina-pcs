@@ -241,7 +241,7 @@ function checkPage(page: ManifestPage, snapshot: SnapshotPage, context: Context)
     }
     for (const entry of snapshot.views) if (!claimed.has(entry)) result.yours.push({ kind: "view", page: page.key, ...(entry.tab === undefined ? {} : { tab: entry.tab }), name: entry.name });
   }
-  const expected = page.sections.filter((section) => section.added_by === undefined);
+  const expected = page.sections.filter((section) => section.added_by === undefined && section.retired === undefined);
   if (snapshot.sections === null || snapshot.sections === undefined) {
     if (expected.length > 0) result.not_checked.push({ kind: "sections", page: page.key });
     return claimed;
@@ -251,7 +251,7 @@ function checkPage(page: ManifestPage, snapshot: SnapshotPage, context: Context)
     const names = labelsRead(section, language);
     const matches = snapshot.sections.filter((entry) => names.some((name) => (section.pattern === true ? sectionPattern(name).test(normal(entry)) : normal(entry) === normal(name))));
     matches.forEach((entry) => claimedSections.add(entry));
-    if (matches.length > 0 || section.added_by !== undefined) continue;
+    if (matches.length > 0 || section.added_by !== undefined || section.retired !== undefined) continue;
     result.drift.push({ kind: "missing_section", page: page.key, key: `${page.key}.${section.key}`, label: label(section, language), owner: section.owner, held: section.owner === "brain" ? ["write"] : [] });
   }
   for (const entry of snapshot.sections) if (!claimedSections.has(entry)) result.yours.push({ kind: "section", page: page.key, name: entry });

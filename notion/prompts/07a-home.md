@@ -2,62 +2,56 @@
 
 Paste into your agent **while you are on the top page** ("Sentina PCS", or the name it has), after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md) §1.
 
-From 0.20.0 the top page is Home: there is no separate Home page (decision 0136 §2). Home leads with your own work; your Inbox sits with the buttons, and what the brain took in sits closed below. It has one layout, with the Domains module on or off, and every heading, tab and view on it is one or two words, never a question, but three: "What's in my inbox?", "What's active?" and "What did the brain take in?", and one view has the name of the page it lists, "What your brain knows" (docs/notion-space-design.md §4, §5). The open rows with no Area are on the Sort page ([Prompt 7i](07i-sort.md)), not here.
+The top page is Home: there is no separate Home page (decision 0136 §2). It is short since 0.26.0 (decision 0193 §4): what is due today, what came in, and your work. It has one layout, with the Domains module on or off, and every heading, tab and view on it is a short label, never a question, but two: "What's in my inbox?" and "What's active?" (docs/notion-space-design.md §4, §5).
+
+**In a space you already use, don't paste this:** migration 0036 part H makes the new Home as a page of its own and leaves the one you have as it is.
 
 First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md)).
 
 ```text
-[Tasks] When mapping your own Tasks database, substitute its mapped status property and Done and Won't Do option names in every Tasks filter below, and add the New task button's page to that database, setting its mapped Kind property to Task, or nothing if it has none.
+[Tasks] When mapping your own Tasks database, substitute its mapped status property and its To Do, Doing, To review, Done and Won't Do option names in every Tasks filter below, and add the New task button's page to that database, setting its mapped Kind property to Task, or nothing if it has none.
 Ignore the module names in square brackets at the start of lines.
-On this page (the top page: "Sentina PCS", or the name it has), below what it already holds, in two columns:
+On this page (the top page: "Sentina PCS", or the name it has), below what it already holds, in two columns, the left one a quarter of the width:
 
 In the left column, top to bottom:
-1. A callout "Quick access" holding only the text "Put shortcuts to your Domains or Areas here: type @ and pick the page."
-Then the navigation, as it is, if the page has one.
-[Documents] 1b. A linked view of "Documents", List, named "What your brain knows": filter Origin is Report and Name is "What your brain knows"; show Name.
-2. A callout "System" holding one line per page, each a link to that page: "First things first", "How it works", "Brain Data", "Archive".
+First the navigation, as it is, if the page has one.
+1. A callout "Quick access" holding a linked view of "Areas", List, at most 10 rows, named "Areas": filter Archived is unchecked; sort Name; show Name. Below the view, in the same callout, the text "For anything else, type @ here and pick the page."
 
 In the right column, top to bottom:
 First the "Start here" callout, moved here from the top of the page, unchanged.
-Then a callout holding five columns, one button in each:
-3. A button "Quick capture": Add page to "Inbox", set Kind = Capture and Brain Status = Ready, open the page after creation.
-[Reports] 3b. A button "Ask the brain": Add page to "Inbox", set Kind = Ask and Brain Status = New, open the page after creation.
+Then three columns, one button in each:
+2. A button "Quick capture": Add page to "Inbox", set Kind = Capture and Brain Status = Ready, open the page after creation.
+[Tasks] 3. A button "New task": Add page to "Tasks", set Kind = Task, open the page after creation. Set nothing else: Status keeps the database's default, and the task has no Project and no Due.
 4. A button "New meeting": Add page to "Meetings", set Date = today, open the page after creation.
-5. A button "New project": Add page to "Projects", set Status = Planned, open the page after creation.
-[Tasks] 5a. A button "New task", right after New project: Add page to "Tasks", set Kind = Task, open the page after creation. Set nothing else: Status keeps the database's default, and the task has no Project and no Due.
-In the same callout, below the buttons, a divider, then:
-5b. A linked view of "Inbox", List, named "What's in my inbox?": filter Brain Status is New or Ready; sort Created ascending; show Name, Kind, Brain Status.
+Then a heading 3 "Today", and below it:
+[Tasks] 5. A linked view of "Tasks", List, named "Today's tasks": filter (Status is To Do and Due is on or before today) or Status is Doing or Status is To review; sort Due ascending; show Name, Project, Due, Status.
+6. A linked view of "Meetings", List, named "Today's meetings": filter Date is today; sort Date ascending; show Name, Date, Project.
+Then a heading 3 "Inbox", and below it:
+7. A linked view of "Inbox", List, named "What's in my inbox?": filter Brain Status is New or Ready; sort Created ascending; show Name, Kind, Brain Status.
+8. A linked view of "Meetings", List, named "Meetings to check": filter Brain Status is New and Date is on or before today; sort Date descending; show Name, Date, Project.
+Then a tabs block, one linked view per tab:
+9. Tab "Projects": linked view of "Projects", Gallery with small cards, named "What's active?": filter Status is Active and Archived is unchecked; sort Priority then Name; show Name, Countdown.
+[Tasks] 10. Tab "Tasks": linked view of "Tasks", List, named "Open tasks": filter Status is not Done and Status is not Won't Do; sort Due ascending; show Name, Status, Project, Due.
+If you can't create tabs, add the two views one below the other instead.
+Last, the text "What your brain knows is in Knowledge.": "What your brain knows" in bold, and "Knowledge" a link to that page.
 
-Below that callout, in the right column, a tabs block:
-6. Tab "Areas", first: a linked view of "Areas", List, named "Areas": filter Archived is unchecked; sort Name; show Name, At a glance.
-[Tasks] In the same tab, below it, a linked view of "Tasks", List, at most 5 rows, named "Due": filter Status is not Done and Status is not Won't Do and Due is on or before today; sort Due ascending; show Name, Area, Due.
-7. Tab "Projects": linked view of "Projects", Gallery with small cards, named "What's active?": filter Status is Active and Archived is unchecked; sort Priority then Name; show Name, Countdown.
-[Tasks] 8. Tab "Tasks": linked view of "Tasks", List, named "Due today": filter Status is To Do or Doing and Due is on or before today; sort Due ascending; show Name, Project, Due.
-[Documents] 8a. Tab "Documents": one linked view of "Documents", List, with two views: "Recents": filter Lifecycle is not Archived; sort Last edited time descending; show Name, Origin, Area. "Favorites": filter Favorite is checked; sort Name; show Name, Origin, Area.
-8b. Tab "Calendar", last: linked view of "Meetings", Calendar by Date, named "Calendar"; show Name.
+Below the two columns, last on the page, a closed toggle "System". Move into it, without deleting any, the lines of the pages "First things first", "Brain Data" and "System", in this order. Leave the lines of the other pages where they are.
 
-Put the views in a tabs block (one linked view per tab, except the first tab, which holds both its views; tab labels as given). If you can't create tabs, add them as separate views of one linked view instead.
-
-Below that, in the right column, a toggle heading 3 "What did the brain take in?", left closed, holding a tabs block of two tabs:
-9. Tab "Came in": linked view of "Inbox", List, at most 10 rows, named "Came in": filter Brain Status is Done; sort Created descending; show Name, Kind, Project.
-10. Tab "Meetings": linked view of "Meetings", List, at most 10 rows, named "Meetings": filter Brain Status is Done; sort Ingested At descending; show Name, Date, Project.
-
-Rules: only add linked views of the existing databases on "Brain Data"; never create a new database on this page. Name each view exactly as written, and hide its database title. In every view hide the properties "Brain ID", "Last Synced", "Created time" and "Last edited time" unless the view lists them under show. Show only the properties listed. Leave the "Start here" callout's text, the pages and the navigation as they are. Do not add other content.
+Rules: only add linked views of the existing databases on "Brain Data"; never create a new database on this page. Name each view exactly as written, and hide its database title. In every view hide the properties "Brain ID", "Last Synced", "Created time" and "Last edited time" unless the view lists them under show. Show only the properties listed. Leave the "Start here" callout's text, the pages and the navigation as they are. Never delete a page's line: that deletes the page. Do not add other content.
 ```
 
-**By hand, after it:** in the System callout, add a link to **Skills** once [Prompt 9](09-assistant-and-guide.md) has made it (after How it works), and, if you published the Everyday guide as a page ([docs/guide.md](../../docs/guide.md)), the line "**Everyday guide** · Daily actions and what to say to your agent." with "Everyday guide" linking it, last. The published template's System callout also ends with its `Template version: NNNN` line (docs/notion-space-design.md §10); a space built here has none.
+**By hand, after it:** the buttons, if your agent couldn't make them, since Notion's API can't ([../views-guide.md](../views-guide.md) §1 has each one's action). In the toggle System, if you published the Everyday guide as a page ([docs/guide.md](../../docs/guide.md)), the line "**Everyday guide** · Daily actions and what to say to your agent." with "Everyday guide" linking it, last. The published template also has its `Template version: NNNN` line below the toggle, outside it (docs/notion-space-design.md §10); a space built here has none.
 
 ## Verify
-- [ ] The top page holds the two columns, and there is no separate Home page. There is no "Needs you" and no "Needs a place": an open row with no Area is one your agent asks about (decision 0193 §2), and the minutes to review in the Meetings Space's "Which minutes need review?". You decide what the brain proposes in your agent session, and the week's review is an Inbox row, Kind Weekly, in "What's in my inbox?", whose actions and clean-up you tick there (decisions 0096, 0110).
-- [ ] The right column starts with the "Start here" callout, above the buttons' callout.
-- [ ] The left column starts with the "Quick access" callout, holding its one line; you add a shortcut to each Domain or Area you want there (type @ and pick its page). Then the navigation, then the view "What your brain knows" (Documents), then the "System" callout.
-- [ ] (Documents) "What your brain knows" is empty: your agent publishes that page in its first session, and then the view shows that one row.
-- [ ] Quick capture creates an Inbox row with Kind Capture and Brain Status **Ready**; New meeting and New project open a page with the default template.
-- [ ] (Tasks) New task sits right after New project and opens a new Tasks row with Kind Task, the default Status (To Do) and no project or due date (decision 0106 §12).
-- [ ] The buttons' callout holds the buttons in five columns (those of your modules), a divider and the view "What's in my inbox?": the New and Ready rows, oldest first, with Name, Kind and Brain Status only (#146).
-- [ ] The tabs below the buttons' callout are Areas, Projects, Tasks (Tasks module), Documents (Documents module) and Calendar, with Domains on or off.
-- [ ] The Areas tab's "Areas" shows one line per area that reads on its own: "Agency · 1 meeting · 2 due", or "all clear" (decisions 0050, #145), every area with or without a Domain.
-- [ ] (Documents) The Documents tab has two views, Recents and Favorites; ticking Favorite on a Document puts it in Favorites.
-- [ ] (Reports) Ask the brain creates an Inbox row with Kind Ask and Brain Status New.
-- [ ] "What did the brain take in?" is closed when the page opens, and holds two tabs, Came in and Meetings, each with the 10 latest rows.
-- [ ] No heading, tab or view on Home is a question, but "What's in my inbox?", "What's active?" and "What did the brain take in?".
+- [ ] The top page holds the two columns, and there is no separate Home page. You decide what the brain proposes in your agent session, and the week's review is an Inbox row, Kind Weekly, in "What's in my inbox?", whose actions and clean-up you tick there (decisions 0096, 0110).
+- [ ] The left column holds the navigation, if you have one, then the "Quick access" callout: your open Areas by name, and one line. A new Area shows up by itself; an archived one leaves.
+- [ ] The right column starts with the "Start here" callout, then the buttons in three columns (those of your modules).
+- [ ] Quick capture creates an Inbox row with Kind Capture and Brain Status **Ready**; New meeting opens a page dated today with the default template.
+- [ ] (Tasks) New task sits between them and opens a new Tasks row with Kind Task, the default Status (To Do) and no project or due date (decision 0106 §12).
+- [ ] (Tasks) "Today's tasks" shows a To Do task due today or before, and every task that is Doing or To review, with any Due or none. It shows no To Do task that is due later or has no date.
+- [ ] "Today's meetings" shows today's only. "Meetings to check" shows those with Brain Status New, dated today or before.
+- [ ] "What's in my inbox?" shows the New and Ready rows, oldest first, with Name, Kind and Brain Status only (#146).
+- [ ] The tabs are Projects and Tasks (Tasks module), with Domains on or off, and "Open tasks" holds no Done and no Won't Do.
+- [ ] The last line of the right column opens Knowledge.
+- [ ] System is closed when the page opens, and holds First things first, Brain Data and System. All three still open.
+- [ ] No heading, tab or view on Home is a question, but "What's in my inbox?" and "What's active?".

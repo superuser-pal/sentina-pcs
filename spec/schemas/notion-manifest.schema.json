@@ -102,6 +102,7 @@
         "kind": { "enum": ["toggle", "heading", "callout"] },
         "owner": { "enum": ["brain", "you"] },
         "added_by": { "const": "skill" },
+        "retired": { "$ref": "#/$defs/release" },
         "pattern": { "const": true }
       }
     }

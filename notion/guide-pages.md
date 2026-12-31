@@ -81,6 +81,8 @@ You are an AI connected to this person's Notion. This page says how to work here
 
 [@Guide for any AI]: what an app reads before it works here. To connect one, tell your agent "give me the text for ChatGPT".
 [@First things first]: the setup checklist.
+[@How it works]: what each part is for.
+[@Everyday guide]: daily actions, and what to say to your agent.
 [@Brain Data]: every database.
 [@Archive]: what is finished.
 ```
