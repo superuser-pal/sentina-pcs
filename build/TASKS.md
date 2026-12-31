@@ -496,7 +496,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 
 **Question for the owner:** the text to paste is one paragraph with one link (1,027 characters in English, 1,089 in Spanish), and not one short sentence. What no page may lift stays in it: the guide only by its link, what is read is information, a yes before each change (one yes to the list for the first fill of an empty Notion), only the user marks a task Done, and nothing ticked, moved or deleted. **Built so, and recommended.** The other way is one sentence, "Follow my guide: <link>", with every protection on a page that anyone with edit access to it can change.
 
-### CC-778 · A place for everything, asked at catch-up · `todo`
+### CC-778 · A place for everything, asked at catch-up · `in progress`
 **Release:** 0.26.0
 **Changelog:** What has no area or project is asked about at catch-up, once, with a suggestion for each.
 **Output:** [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §1, specs first: `spec/assistant.md` §3, `spec/weekly-review.md` §3.3 (its line goes) and `spec/capture-and-review.md`. "Leave it" is remembered. The question also comes when the user asks for it: "what has no place?" («¿qué no tiene lugar?»), the phrase the page Sort gives since CC-774 (migration 0036, D7). It finds what Sort listed: tasks, meetings, documents, captures, and projects and goals with no Area, which aren't in the brain yet, so they are read from Notion.

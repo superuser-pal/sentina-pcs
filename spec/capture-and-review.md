@@ -619,6 +619,7 @@ What an unattended run does in each of these cases is in [cli.md](cli.md) §6.1,
 | A New meeting with unmarked text and no minutes (§3.4.1) | asked once: transcript or summary? |
 | A transcript file in the drop folder (§3.4.3) | a Meetings row made, then its minutes offered |
 | An unfinished task with no Area and a Project or a Factory (§6.5) | its Area set when the run publishes, counted; nothing asked |
+| Any other open row with no Area (0.26.0, §20) | placed when the brain is sure, and named; else **asked**, with a suggestion |
 | Reports module off | reports not touched |
 | A Ready Inbox row with no text, no file and a blank or default Name (below) | not an input: nothing written in the brain; set Done with the Summary "Empty: nothing to take in" when the run publishes; named under Check |
 | A tagged item in Gmail, Drive or Slack, its switch and its rule on (0.20.0, §14.4) | pulled at the session's catch-up or when you ask, checked by `pull plan`, then taken in by subject with its part's yes |
@@ -1430,3 +1431,35 @@ What setup's map and its one project ([setup.md](setup.md) §19.3, §19.5) may r
 ### 19.4 In both languages, agents and systems
 
 The same reads, the same three piles and the same marks in English and Spanish («traer», «dejar fuera», «no lo sé»; «según ChatGPT»), in Claude Code and Codex, on macOS and Windows.
+
+## 20. A place for everything (0.26.0, decision [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §1; CC-778)
+
+A place is an Area. A project has one, and what belongs to a project takes its project's. The commands are cli.md §5.14.22; the steps are the skill's (`brain-catch-up` references/places.md).
+
+### 20.1 What the brain adds
+It is placed at that moment, as an ingest already does (§4, §6.5). When the brain can't tell where, it asks in the same reply, with §20.3's question: after a note taken in alone, and at the end of a catch-up for what that run took in.
+
+### 20.2 What the user adds
+Nothing is blocked. The next catch-up looks at every open row with no Area: tasks, projects, goals, meetings, Documents and captures already taken in. A person, an organisation, a report and a capture not taken in yet are left out (0193 §1).
+- **It places what it is sure of, and says which:** a task whose projects share one Area (§6.5), and a meeting, a Document or a source whose projects share one, or that belongs with a source that has one. The report names each: `Placed: "Kickoff call" in Clients`.
+- **It asks the others in one question.** A likeness, a person in common or a title is a suggestion in it, never a write.
+- **Nothing else is asked again there.** A project or goal with no Area is asked here and not as a sync conflict (`MISSING_REQUIRED`, `REQUIRED_EMPTY`). A task whose project is in the question goes with the project.
+
+### 20.3 The question
+It is part of the catch-up's one batch, with one suggestion for each thing, or two when the evidence is even, or none:
+
+```text
+1 thing has no place: "Renew the licence". Operations? (a) yes (b) another area (c) leave it.
+```
+
+- **A yes is for the thing it names.** "Yes to all" answers the ones shown that have a suggestion. "Go" is not an answer to it: what the user doesn't answer is asked at the next catch-up, and nothing is written for it.
+- **Another area** is one the brain has. No area is ever created here: when the user names one that doesn't exist, the agent says so. A new area is a request of its own.
+- **"Leave it" is an answer.** It is kept in the brain and that thing isn't asked about again. "What has no place?" still names it, and it can be placed there by name.
+- **What is written:** a meeting, Document or source, by an approved proposal in Git. A task, a project or a goal, on its row in Notion, only while its Area is still empty. The project or goal comes into the brain at the next catch-up.
+- **In a session** the same question answers "what has no place?" («¿qué no tiene lugar?») and "place them". It then also names what isn't asked: what is sure, what was left without a place, and what waits.
+
+### 20.4 With nobody there
+A scheduled catch-up writes the sure places only, and lists them. It asks nothing, suggests nothing and records no answer. The question waits for the next catch-up with the user.
+
+### 20.5 In both languages
+The question, the report and the phrases are in Spanish in a Spanish brain. In a Spanish space the rows are found and written by its names.
