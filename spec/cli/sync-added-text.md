@@ -6,6 +6,8 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 
 *(Corrected 2026-12-31, before the code. The first text said that what you type is never written over. That was true only for a Document whose text is yours. The page of a `whole`, `part` or `learned` one was replaced when the brain's text changed. "Before a page is replaced" below is the repair. The marks, the lines Notion writes in its own way and the pages that can't be compared are settled in the same correction.)*
 
+*(Corrected 2026-12-31 a second time, after the first review. A page was replaced when the program saw no line of the user's on it, and it didn't see all: a line of emoji, an image alone, a link or a colour on a line of the brain's, a line equal to one of the brain's. The rule is turned round: a page is replaced only when it is proven to hold nothing but what the brain sent. Comments are asked for before every replace, not only when a line was typed. And a line typed before the brain publishes the page again no longer waits for the next edit.)*
+
 ```text
 brain sync added --input <snapshot>
 brain sync added --input <snapshot> --answers <file|->
@@ -16,17 +18,17 @@ At an attended catch-up the brain notices text the user added to a page of Docum
 
 **Which pages.** A Document with `origin` `promoted`, `workflow`, `whole`, `part` or `learned`, or with none, whose page the brain published. Not a report (What to fix is there for it), not What your brain knows, not a `session` Document, which the brain never reads for an answer, and not a meeting or an Inbox row (0062). A note with anything withheld is left out: the user can't be shown what the text would join. With Documents off it is `MODULE_OFF`.
 
-`sync wording` (§5.14.11) lists them in `watched`, each with its own `since`. The agent reads a page edited at or after it, and one with `waits: true` whatever its time, and puts its row with the `wording` object of §5.14.7 in the snapshot.
+`sync wording` (§5.14.11) lists them in `watched`, each with its own `since`. The agent reads a page edited at or after it, one with `since: null`, which was never compared, and one with `waits: true` whatever its time, and puts its row with the `wording` object of §5.14.7 in the snapshot.
 
 **What counts as added.** The page's text is compared with what the brain sent, line by line, by the letters and digits of each line (`lettersOf` and `linesOf` of `src/lib/row-body.ts`): a list's sign, a bold word or an escaped character is no difference. A line without any is compared by its signs. A code block is one line.
 - Lines only in Notion, where no line of the brain's is missing, are **added**.
 - Where a line of the brain's is missing at that place, the text was **changed**. It isn't asked about: taking it in would drop the brain's line, and deleting isn't a request (0062). A line that only moved is no addition.
 - **Notion's own changes are never the user's:** a line Notion splits at a `<br>`, a tag that has a line of its own, a first `#` heading that Notion doesn't show because it repeats the page's name. A link by its label is compared as it is written, since Notion shows it so.
 - **`promoted`, `workflow`:** a page whose text has the hash of `@notion_body` is unchanged. With no `@notion_body`, §5.14.7's `NO_BASELINE` stays the only question.
-- **The others** have no such hash. They are compared only while the brain's text is the one it sent (`@content`). When it isn't, the page waits, and "Before a page is replaced" keeps the lines.
+- **The others** have no such hash. They are compared with the text that `@content` names. When no version of the note has that hash, a page that holds an earlier text whole and nothing else is settled. Any other waits, and "Before a page is replaced" keeps the lines.
 - A page with a "Proposed revision" or "Proposed refresh" toggle follows §5.14.7 alone.
 
-**A page that can't be compared** is in `unread`. It holds a table, an image or another block that isn't text (`reason: "block"`), or parts of its text differ and nobody can say which lines are new (`reason: "text"`: more lines than the brain's stand where some of the brain's are missing, and no other line is clearly new). It is said once, and again only when the page is edited later.
+**A page that can't be compared** is in `unread`. It holds a table, an image, a file, a bookmark or another block that isn't text (`reason: "block"`), or parts of its text differ and nobody can say which lines are new (`reason: "text"`: more lines than the brain's stand where some of the brain's are missing, and no other line is clearly new). It is said once, and again only when the page is edited later.
 
 **Asked once.** Three keys of `notion_published`, none with any text:
 
@@ -36,7 +38,9 @@ At an attended catch-up the brain notices text the user added to a page of Docum
 | `@text_seen` | from when an edit of the page is new: set when the page was compared and nothing waits |
 | `@text_waits` | from when the page is read again whatever its time: set while its question waits, or when nobody was there |
 
-An added line whose word is in `@asked_text` isn't asked about again. One added later is, alone. `--input` writes `@text_seen` and `@text_waits`, so an unanswered question survives a later publish of the page. **Run it right after the snapshot and before `sync plan`.** In a scheduled run it compares nothing and shows nothing: each edited page gets `@text_waits`, and the next session asks. 0.25.0 keeps the three keys and never reads them. **Limits:** a line typed again with the same words as one refused before isn't asked about. Text typed in the same minute as a publish of a `whole`, `part` or `learned` page is noticed at the next edit, or when the page is replaced.
+An added line whose word is in `@asked_text` isn't asked about again. One added later is, alone. `--input` writes `@text_seen` and `@text_waits`, so an unanswered question survives a later publish of the page. **Run it right after the snapshot and before `sync plan`.** In a scheduled run it compares nothing and shows nothing: each edited page gets `@text_waits`, and the next session asks. 0.25.0 keeps the three keys and never reads them. **Limits:** a line typed again with the same words as one refused before isn't asked about.
+
+**A publish hides no line.** `last_synced` isn't used: it moves at every publish, and a line typed just before one would wait for the next edit. So the brain reads a page again after its own publish, once, and finds nothing. At the first catch-up with 0.26.0 it reads each published Document once.
 
 **The reply:** `{ "list", "text", "items": [ { "letter", "note", "title", "as", "lines", "changed" } ], "unread": [ { "note", "title", "reason" } ], "waits" }`. `as` is `body` or `input`, `lines` are the added lines, `changed` says that the brain's lines differ there too, and `waits` counts the pages for the next session. `text` is empty when there is nothing to say.
 
@@ -57,21 +61,26 @@ An added line whose word is in `@asked_text` isn't asked about again. One added 
 { "note": "ref-8x9b5jgx", "page_edited_at": "2026-12-31T10:05:00Z", "markdown": "<the page's Markdown, as Notion gave it>", "whole": true, "comments": "none" }
 ```
 
-`whole` is `false` when the reply was cut or left blocks out. `comments` is `none`, `some` or `unread`, and is left out in the first call. The command finds what the brain sent last among the note's text now and its versions in Git, and answers with one `do`:
+`whole` is `false` when the reply was cut or left blocks out. `comments` is `none`, `some` or `unread`, and is left out in the first call. The command finds what the brain sent last among the note's text now and its versions in Git, puts it in the form Notion gives it back, and compares it with the page as Notion gave it, not converted. It answers with one `do`:
 
 | `do` | When | What the agent does |
 |---|---|---|
-| `replace` | nobody typed anything there | writes the item's `body` |
-| `comments` | the user's lines are there | asks Notion for the comments, and runs it again |
-| `write` | the user's lines are there and all can be kept | writes the `body` of this reply: the brain's new text with the user's lines in it |
+| `comments` | the page can be replaced or written, and nobody has looked for comments | asks Notion for the comments, and runs it again |
+| `replace` | every line of the page is one the brain sent, and there is no comment | writes the item's `body` |
+| `write` | the other lines are all the user's and can all be kept, and there is no comment | writes the `body` of this reply: the brain's new text with the user's lines in it |
 | `stays` | something there wouldn't survive | leaves the page's text, writes only the properties, and records without `@content` |
 
+- **What makes a line the brain's:** the same words and signs, in the same order and at the same depth, with the same links, marks, heading, list and tick. Lines are counted: a second `Done.` is the user's when the brain sent one. A line with no letter counts like any other. An empty line, a space more and a line that is missing are nothing the user put there. **Whatever the program doesn't know counts as the user's.**
+- **Notion's own changes are a closed list** (`src/lib/page-form.ts`, each with its test in `tests/page-form.test.ts`): blank lines and empty blocks; the first `#` heading; the signs of dividers, lists and marks; list numbers; headings below the fourth level; the letter of a tick; backslashes; bold cut in pieces; an address that became a link to itself; a link's title; the address of a page of Notion, and the name in its mention; footnotes; the sign of maths; spaces of no width; two backticks; a code block's language that Notion renames or doesn't know, shown as `javascript`; a table of pipes, given back in Notion's form, with an empty column at times.
+- **`write` only when all the rest is the brain's:** each other line is a whole line of the user's whose text, written back, reads the same. A line of the brain's with something put on it isn't one.
+- **The page holds the brain's new text already** (a run cut before its record): `replace`, since nothing would be lost.
+- **When nobody can tell which text was sent last,** any version the page holds whole will do.
 - **A line keeps its place by its neighbours:** after the line of the brain's it followed, else before the one it preceded, when that line is in the new text. When both are gone, it goes to the end, under a plain heading that says these lines are the user's. It is never dropped, and never put in another section by a guess.
-- **`stays`** when a text written back would lose something: a table, an image, a file or another block that isn't text; a colour; a mention; a box whose tick changed; the user's line in a toggle; a comment, or comments that couldn't be read; or a page whose earlier text nobody can tell. It is said once for that version of the page, by `@text_kept` (the page's `page_edited_at`): the reply has `said: true` when it was said before, and an empty `text`.
+- **`stays`** when a text written back would lose something: a table, an image, a file, a bookmark or another block that isn't text, unless the brain sent it; a link, a colour, bold, an emoji, a sign or anything else put on a line of the brain's; one of its lines moved; a mention; a box whose tick changed; the user's line in a toggle; a comment, or comments that couldn't be read; or a page whose earlier text nobody can tell. It is said once for that version of the page, by `@text_kept` (the page's `page_edited_at`): the reply has `said: true` when it was said before, and an empty `text`.
 - **A reworded line stays beside the brain's**, and `text` names it.
-- **Comments aren't in the page's Markdown.** The hosted connection gives every comment of a page in one request. The local one gives those of one block at a time: the agent asks for the page and for each of its blocks. When it can't ask, `comments` is `unread` and the page stays.
+- **Comments aren't in the page's Markdown,** so the agent asks Notion for them before every replace, also when nobody typed a line. The hosted connection gives every comment of a page in one request. The local one gives those of one block at a time: the agent asks for the page and for each of its blocks. When it can't ask, `comments` is `unread` and the page stays.
 - **The page is read just before the write.** When its `last_edited_time` or its text is another one than in the file, the command runs again on the new read.
-- **Limit:** a link or a format put on a line of the brain's, with nothing typed on the page, isn't seen, so it goes when the page is replaced, as before 0.26.0.
+- **Limits:** a code block's language changed to `javascript` isn't seen. A table whose cell holds an escaped `|` comes back from Notion with other cells, so its page stays though nobody touched it.
 - It asks nothing, so it runs in a scheduled run too. It writes only `@text_waits`, so that lines nobody was asked about are asked about at the next attended catch-up, and `@text_kept`.
 
 **What a person sees:**
@@ -85,7 +94,7 @@ An added line whose word is in `@asked_text` isn't asked about again. One added 
 | After a yes | `Taken in: the text you added to Atlas brief.` | «Entró el texto que agregaste a Resumen de Atlas.» |
 | After a no | `It stays only in your Notion: Hiring plan.` | «Se queda solo en tu Notion: Plan de contratación.» |
 | The list is another | `Those documents have changed since you saw the list, so I took nothing in. This is the list now:` | «Esos documentos cambiaron desde que viste la lista, así que no tomé nada. Esta es la lista ahora:» |
-| A page that isn't text | `I can't compare Atlas brief: it holds a table or an image.` | «No puedo comparar Resumen de Atlas: tiene una tabla o una imagen.» |
+| A page that isn't text | `I can't compare Atlas brief: it holds a table, an image, a file, a bookmark or another block that isn't text.` | «No puedo comparar Resumen de Atlas: tiene una tabla, una imagen, un archivo, un marcador u otro bloque que no es texto.» |
 | A page with parts that differ | `I can't tell what is new in Atlas brief: parts of its text are different there.` | «No puedo saber qué hay de nuevo en Resumen de Atlas: partes de su texto son distintas ahí.» |
 | A page written with the user's lines | `I updated Atlas brief in Notion, and the lines you wrote there stayed.` | «Actualicé Resumen de Atlas en Notion, y las líneas que escribiste ahí se quedaron.» |
 | One of them reworded a line of the brain's | `You had reworded this one, so it now stands beside the brain's: "The launch is in May"` | «Esta la habías cambiado, así que ahora está junto a la del cerebro: «El lanzamiento es en mayo»» |
@@ -96,4 +105,4 @@ A heading `Lines you wrote here` on a page is the program's, never an added line
 
 The sentence about the whole page is given only for a `promoted` or `workflow` Document: "take in this document" does nothing for the others.
 
-**Its tests.** Random pages and random edits, with Notion's own changes on top: every line typed in a place where the brain's lines are whole is offered once, and nothing else is. After any order of edits, answers and new texts of the brain, every line a person typed is still on the page, or the person replaced it. No line of the brain's leaves its body. Named cases: three documents in one question, a no and then a later addition, each `origin`, a page with a table, nobody there, a list that changed before the yes, a cut at every write, and each reason to stay.
+**Its tests.** Random pages and random edits, with Notion's own changes on top: every line typed in a place where the brain's lines are whole is offered once, and nothing else is. After any order of edits, answers and new texts of the brain, every line a person typed is still on the page, or the person replaced it. No line of the brain's leaves its body. On a page with random lines, blocks and marks, `replace` comes only when nothing was put there, and a text written back holds each typed line as often as it was typed. Named cases: three documents in one question, a no and then a later addition, each `origin`, a page with a table, nobody there, a list that changed before the yes, a cut at every write, and each reason to stay.
