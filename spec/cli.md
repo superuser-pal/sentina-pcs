@@ -32,7 +32,7 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | `brain connect-notion` | skill (CC-08) | `config set`, `modules` (the onboarding checklist, 0048) |
 | `brain ingest` | skill (CC-06) | `status`, `index`, `id new`, `note new`, `proposal new`, `views`, `lint`, `log`, `sync tasks`, `sync render`, `sync record`; the to-do tidy: `question drop` (0071); tracking a question or risk: `sync tasks --question`, `sync record` (0099, capture-and-review §6.4); a changed document checked before it goes in: `source check` (0098 §4, capture-and-review §12); from 0.17.0 (0101 §8), the minutes for a meeting with a transcript and none: `minutes check`, `log` (`minutes-written`), and a transcript file in the drop folder: `minutes row`, `log` (`meeting-file`) (capture-and-review §3.4.2, §3.4.3) |
 | `brain apply`, "what needs my decision" (0096) | skill (CC-09) | `proposal list --waiting`, `apply` (decisions given in chat, capture-and-review §7), `index`, `views`, `lint`, `sync render`, `sync record`; from 0.25.0 `sync shows` (the Notion pages that show a note, §5.14.19) |
-| `brain sync` | skill (CC-08) | `sync tracked` (the tracked tasks to read, 0101 §6), `sync wording` (the accepted-wording candidates and their `since`, §5.14.11), `sync properties` (the properties each query asks for, §5.14.12), `sync snapshot` (the snapshot from the saved query replies, §5.14.10), from 0.22.0 with the brain's Notion token `sync pull` (the program reads Notion and writes that snapshot itself, §5.14.15; 0169), `sync plan`, `sync apply`, `index`, `views`, `sync render`, `sync record`; from 0.22.0 with the token `sync publish` (the program writes the render's properties and records them, §5.14.16; 0169), with `--tasks` the kept tasks too, and `sync sends` (the tasks kept until each is in Notion, given out to the agent with no token, your answer about a task it can't place, your word to drop a kept task whose note was never saved, and a task's Scope body once the agent wrote it, §5.14.17; 0146); from 0.23.0 `sync closed`, `sync closed-question` and `sync closed-record` (the closed tasks a catch-up reads, its one question about them, and the bookmark and offers, §5.14.18; 0165); from 0.26.0 `sync brief` (an Area's or a project's brief, read in Notion and changed line by line around what you wrote, §5.14.20; 0191) and `sync waiting` (the Documents whose text in Notion the brain doesn't have yet, §5.14.21; 0194), `sync places`, `sync places-fill`, `sync places-question` and `sync places-record` (the open rows with no Area: the sure ones placed, one question about the others, and what each answer writes, §5.14.22; 0193) |
+| `brain sync` | skill (CC-08) | `sync tracked` (the tracked tasks to read, 0101 §6), `sync wording` (the accepted-wording candidates and their `since`, §5.14.11), `sync properties` (the properties each query asks for, §5.14.12), `sync snapshot` (the snapshot from the saved query replies, §5.14.10), from 0.22.0 with the brain's Notion token `sync pull` (the program reads Notion and writes that snapshot itself, §5.14.15; 0169), `sync plan`, `sync apply`, `index`, `views`, `sync render`, `sync record`; from 0.22.0 with the token `sync publish` (the program writes the render's properties and records them, §5.14.16; 0169), with `--tasks` the kept tasks too, and `sync sends` (the tasks kept until each is in Notion, given out to the agent with no token, your answer about a task it can't place, your word to drop a kept task whose note was never saved, and a task's Scope body once the agent wrote it, §5.14.17; 0146); from 0.23.0 `sync closed`, `sync closed-question` and `sync closed-record` (the closed tasks a catch-up reads, its one question about them, and the bookmark and offers, §5.14.18; 0165); from 0.26.0 `sync brief` (an Area's or a project's brief, read in Notion and changed line by line around what you wrote, §5.14.20; 0191) and `sync waiting` (the Documents whose text in Notion the brain doesn't have yet, §5.14.21; 0194), `sync places`, `sync places-fill`, `sync places-question` and `sync places-record` (the open rows with no Area: the sure ones placed, one question about the others, and what each answer writes, §5.14.22; 0193), `sync list`, `sync list-again`, `sync take` and `sync undo` (a Notion filled before the brain, shown as one list, taken in with one yes and out with one undo, §5.14.23; 0197) |
 | `brain query` | skill (CC-10) | `query --candidates`, `query --read`, `index`; report mode (0043, 0045): `report new` (with `refresh`), `report fix`, `sync render`, `sync record` |
 | refresh an area's brief (0.19.0, 0121 §3) | skill `brain-weekly-review` (weekly-review.md §16.3) | `status`, `area read`, `area brief --by session`, `sync render --ids`, `sync record`; from 0.26.0 `sync brief` |
 | catch up | skill (0037) | from 0.18.0 with Factories on, `factory list`, `factory read` and `factory overview` (§6); the calls of ingest, apply and sync, plus `proposal backlog` (once, 0041), `repo changes` and `repo record` (0042), `source diff` (re-reads, 0045). (`source full-text`, 0043, is retired in 0.6.0, 0049) |
@@ -236,6 +236,7 @@ Failure:
 | `RECOVERY_NEEDED` | 5 | an interrupted multi-file write left `_journal/<op>.json`, or `_journal/` can't be read: every command except `recover` refuses until `brain recover` ran; from `recover` itself, what stopped it, with `details` `{ op, outcome, paths }`; from a write that failed and couldn't put every file back, the same with `cause`, the first error (§5.24.1; 0.21.0) (§5.24, capture-and-review §7.11) |
 | `CLOSED_TASKS_UNREADABLE` | 5 | `_assistant/closed-tasks.json` cannot be read or isn't of its shape and version: `sync closed`, `sync closed-question` and `sync closed-record` refuse rather than offer a task again or replace the file (§5.14.18; 0.23.0) |
 | `PLACES_UNREADABLE` | 5 | `_assistant/places.json` cannot be read or isn't of its shape and version: the `sync places` commands and `assistant findings` refuse rather than ask again about what the user left without a place, or replace the file (§5.14.22; 0.26.0) |
+| `TAKEN_IN_UNREADABLE` | 5 | `_assistant/taken-in.json` cannot be read or isn't of its shape and version: every command that reads Notion's new rows refuses, rather than take a row in twice or ask again about one the user left in Notion (§5.14.23; 0.26.0) |
 | `DISMISSALS_UNREADABLE` | 5 | `_assistant/dismissals.json` cannot be read or fails its schema: `assistant findings`, `assistant dismiss` and `area read`/`area brief` (§5.40) refuse rather than show skipped findings again or replace the file (`lint` flags it; [assistant.md](assistant.md) §8) |
 | `LOG_UNREADABLE` | 5 | `log find`: `log/` or a month's file exists and can't be read; `details` `{ path }`; no line is shown, so a log that can't be read is never taken for one with no such line (§5.51; 0.20.0) |
 | `WEEKLY_STATE_UNREADABLE` | 5 | `_weekly/state.json` cannot be read or fails its schema: `weekly plan` and `weekly record` refuse rather than show every finding again or replace the file, and from 0.21.0 `area read` and `area brief` rather than leave out the Clean-up line (§5.40) (`lint` flags it; [weekly-review.md](weekly-review.md) §9.5; 0.15.0) |
@@ -492,6 +493,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `sync apply`
   - `sync brief`
   - `sync closed-record`
+  - `sync list-again`
   - `sync places-fill`
   - `sync places-record`
   - `sync publish`
@@ -499,7 +501,9 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `sync record`
   - `sync sends`
   - `sync snapshot`
+  - `sync take`
   - `sync tasks`
+  - `sync undo`
   - `upgrade`
   - `views`
   - `weekly corrections done`
@@ -572,6 +576,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `switch check`
   - `sync closed`
   - `sync closed-question`
+  - `sync list`
   - `sync places`
   - `sync places-question`
   - `sync plan`
@@ -604,7 +609,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
 
 ### 4.2 What an unattended run may not change (0.20.0, decision [0142](../decisions/0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §3.5)
 
-A **governing command** is a writing command (§4.1) that can change what governs the brain: `brain.json` (its settings, switches, modules, allowed secrets, acknowledged warnings, linked repos, Factories and the databases you keep), the sources' rules, the schedule with its entry and its token, your Notion token (0.22.0), the installed version, or which brain is the default; or one that makes a copy of the brain meant to leave it, or of your whole Notion (`notion save`, 0.26.0), or that records what only the user can say: that a change is theirs (`mine`), or their answers about the tasks they closed (`sync closed-record`, 0.23.0) and about what has no place (`sync places-record`, 0.26.0). Those are a person's to change, to ask for or to say. Every writing command is in exactly one of these lists, by its name, whatever its options; a new one gets its line here, and in `GOVERNING_COMMANDS` in `src/lib/command-lists.ts` when it governs, and a test fails while it has no line.
+A **governing command** is a writing command (§4.1) that can change what governs the brain: `brain.json` (its settings, switches, modules, allowed secrets, acknowledged warnings, linked repos, Factories and the databases you keep), the sources' rules, the schedule with its entry and its token, your Notion token (0.22.0), the installed version, or which brain is the default; or one that makes a copy of the brain meant to leave it, or of your whole Notion (`notion save`, 0.26.0), or that records what only the user can say: that a change is theirs (`mine`), or their answers about the tasks they closed (`sync closed-record`, 0.23.0), about what has no place (`sync places-record`, 0.26.0) and about what a Notion filled before the brain holds (`sync take`, `sync undo`, `sync list-again`, 0.26.0). Those are a person's to change, to ask for or to say. Every writing command is in exactly one of these lists, by its name, whatever its options; a new one gets its line here, and in `GOVERNING_COMMANDS` in `src/lib/command-lists.ts` when it governs, and a test fails while it has no line.
 
 - **Refused while a job runs:**
   - `ack`
@@ -655,7 +660,10 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `switch off`
   - `switch on`
   - `sync closed-record`
+  - `sync list-again`
   - `sync places-record`
+  - `sync take`
+  - `sync undo`
   - `upgrade`
   - `workflow set`
 - **Allowed while a job runs:**
@@ -792,6 +800,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.14.20 | `brain sync brief`: a brief is read before it is written | [sync-brief.md](cli/sync-brief.md) |
 | 5.14.21 | `brain sync waiting` | [sync-waiting.md](cli/sync-waiting.md) |
 | 5.14.22 | `brain sync places`, `places-fill`, `places-question` and `places-record`: what has no place | [sync-places.md](cli/sync-places.md) |
+| 5.14.23 | `brain sync list`, `list-again`, `take` and `undo`: a Notion filled before the brain | [sync-list.md](cli/sync-list.md) |
 | 5.15 | `brain upgrade` | [upgrade.md](cli/upgrade.md) |
 | 5.15.1 | What needs your answer first | [upgrade.md](cli/upgrade.md) |
 | 5.15.2 | `brain upgrade --back`: one step back to 0.25.0 | [upgrade.md](cli/upgrade.md) |

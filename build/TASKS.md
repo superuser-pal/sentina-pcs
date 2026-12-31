@@ -374,9 +374,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] With no token, the reply says that the page isn't in Notion, and the text is in the brain.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-767 · A Notion filled by a chat comes in as one list · `todo`
+### CC-767 · A Notion filled by a chat comes in as one list · `in progress`
 **Release:** 0.26.0
 **Changelog:** What ChatGPT or Claude put in your Notion before you installed comes in as one list: what is new, what may be repeated and what lacks something.
+**Live-only:** on the test space, in Claude Code and in Codex: `r-first-list` and `r-first-list-undo`. In a new brain whose Notion a chat filled by the guide's first fill: the list right after the token is saved, and in Spanish too; on the hosted connection with no token, that setup says what stays only in Notion, and the list at the first catch-up after the token; and with the local connection's tools, the same list from a read by hand.
 **Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §2, contract first. One yes takes the list in, one undo takes it out. Each note says that it came from Notion.
 **With no token** ([0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §4): the list needs a full read of Notion. On the hosted connection nothing is taken in. Setup says that what the chat wrote is still in Notion and not yet in the brain, and the list comes at the first catch-up after the token is saved. With the local connection's tools the agent reads by hand, as today.
 **Acceptance:**
