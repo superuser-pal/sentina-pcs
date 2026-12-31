@@ -564,6 +564,7 @@ The text of both pages is in [guide-pages.md](../guide-pages.md), and in Spanish
 1. **Look first.** Read the pages inside **Guide** (**Guía**) and under your top page, by their parents and never by a search alone. A page there is called **Guide for any AI** (**Guía para cualquier IA**), in either language:
    - **It has the product's text for your space, whole:** without the lines that guide-pages.md says to leave out for you, and each link opens this space's own page. **Already done?** Yes. Then change nothing.
    - **It is the product's text, but still has lines your space goes without** (on tasks, when Tasks is off or your tasks are in a database of your own; on Skills and minutes, with no Skills of this space): not done yet. Those lines are the product's, so nobody asks whether you wrote them. The agent shows them and, with your yes, takes out those and nothing else. A no: they stay, and you get no text for ChatGPT or Claude until they are out.
+   - **It has only the text of "Back on 0.25.0"** in guide-pages.md: the way back left it there. With your yes, the agent writes the guide's text again in that same page, so its link stays, and you ask for the text for ChatGPT or Claude again.
    - **It has any other text:** it is yours. Name it, show the lines that differ, and leave it. Ask what name ours takes, or make none.
 2. **With your yes, make the page** inside **Guide**, or under the top page when you have no Guide. Never on Brain Data. Its text is the block under "Guide for any AI", in your space's language, without the lines that guide-pages.md says to leave out for you.
 3. **Each `[@…]` is a mention** of this space's own page or database, by the id the agent read: Brain Data and Inbox as your brain has them (without a brain, the ones under your top page), and Skills only where its parents lead to your top page.
@@ -571,6 +572,8 @@ The text of both pages is in [guide-pages.md](../guide-pages.md), and in Spanish
 **You say no:** nothing is made, and G2 leaves out its line on this page. "Give me the text for ChatGPT" offers it again.
 
 **Undo:** the agent moves the page to the trash, by the id in its record, and only while it still has the text the agent wrote. Otherwise it asks. Lines it took out of a page that was there go back where they were.
+
+**Back to 0.25.0:** instead: the page and its link stay, and its text becomes the one under "Back on 0.25.0" in guide-pages.md, in your space's language. The guide sends finished tasks to To review and reads Who does it, which 0.25.0 doesn't know, and an app you gave the text to would go on following it. So this comes before the tasks of A2 move. Record one new step: what changes is "Replace the guide's text", `before` is "the text of Guide for any AI in 0.26.0's guide-pages.md", and its undo writes it again. **A guide you changed, or you say no:** it stays as it is, and the agent names it and says that an app may still follow it. **In each app where you pasted the text:** take it out now. No program can. Once 0.25.0 is installed, "give me the text for ChatGPT" gives its own, which needs no guide. No guide there: nothing to do.
 
 **Read back** (agent): the page's text is the block, with none of the lines your space goes without, its parent is Guide or the top page, and each mention has the id of this space's own page.
 
@@ -583,6 +586,8 @@ The text of both pages is in [guide-pages.md](../guide-pages.md), and in Spanish
 3. The Home button and the menu, in the left column, don't change.
 
 **Undo:** the agent takes out the lines it added, where they still read as it wrote them.
+
+**Back to 0.25.0:** undone, since the lines describe 0.26.0: the ones that read as in guide-pages.md go, with the link to Guide for any AI, and D6's three lines stay. A line you wrote or changed stays, and is named.
 
 **Read back** (agent): the text is there once, its links open the pages named, and the left column is as it was.
 
