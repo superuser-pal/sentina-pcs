@@ -77,7 +77,7 @@ When `notion_token.path` is `agent` and your Notion tools are the hosted connect
 - **A week's row that isn't there yet:** "Your review is in your brain, at <path>. It isn't in Notion: that needs a Notion token, which this brain doesn't have. To add one, say "set up my Notion token"."
   «Tu revisión está en tu cerebro, en <ruta>. No está en Notion: para eso hace falta un token de Notion, y este cerebro no tiene ninguno. Para añadirlo, di «configura mi token de Notion».»
 
-Leave out the last sentence, or say another reason, when brain-ingest references/notion.md, "\"Keep this in full\" with no token", says so (`declined`, `missing`, `refused`).
+Leave out the last sentence after a no, and give another reason for a token that can't be used, as [no-token.md](no-token.md) says. When the request left out more than this, say its one line in place of these.
 
 ## Writing a block
 

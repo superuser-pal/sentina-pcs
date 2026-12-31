@@ -107,7 +107,7 @@ When `notion_token.path` is `agent` and your Notion tools are the hosted connect
 - "<title> is in your brain, whole. It isn't in Notion: that needs a Notion token, which this brain doesn't have. To add it, say "set up my Notion token"."
 - «<título>: el texto completo está en tu cerebro. No está en Notion: para eso hace falta un token de Notion, y este cerebro no tiene ninguno. Para añadirlo, di «configura mi token de Notion».»
 
-When `setup.recorded["notion-token"]` in `brain status` is `declined`, leave out the last sentence. When `notion_token.state` is `missing` or `notion_token.refused` is set, the token exists: say that this computer doesn't have it, or that Notion stopped accepting it, instead of "which this brain doesn't have". With the local connection's tools (`API-…`), publish as below and leave the line out.
+When `setup.recorded["notion-token"]` in `brain status` is `declined`, leave out the last sentence. When `notion_token.state` is `missing` or `unreadable`, or `notion_token.refused` is set, a token was set up: give its reason as brain-sync's references/no-token.md does, instead of "which this brain doesn't have". With the local connection's tools (`API-…`), publish as below and leave the line out.
 
 ## If Notion fails partway
 
