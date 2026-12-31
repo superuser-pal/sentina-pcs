@@ -20,7 +20,7 @@ export function formatLogLine(now: Date, entry: LogEntry): string {
 }
 
 export const logPath = (now: Date): string => `log/${formatTimestamp(now).slice(0, 7)}.md`;
-const linesOf = (now: Date, entries: readonly LogEntry[]): string => entries.map((entry) => `${formatLogLine(now, entry)}\n`).join("");
+export const linesOf = (now: Date, entries: readonly LogEntry[]): string => entries.map((entry) => `${formatLogLine(now, entry)}\n`).join("");
 
 export async function logAfter(root: string, now: Date, entries: readonly LogEntry[]): Promise<{ path: string; content: Buffer; isNew: boolean }> {
   const path = logPath(now);

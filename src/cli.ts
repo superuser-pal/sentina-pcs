@@ -36,6 +36,7 @@ import { recallCommand } from "./commands/recall.ts";
 import { questionDropCommand } from "./commands/question.ts";
 import { syncSendsCommand } from "./commands/sync-sends.ts";
 import { syncClosedCommand, syncClosedQuestionCommand, syncClosedRecordCommand } from "./commands/sync-closed.ts";
+import { syncListAgainCommand, syncListCommand, syncTakeCommand, syncUndoCommand } from "./commands/sync-list.ts";
 import { syncPlacesCommand, syncPlacesFillCommand, syncPlacesQuestionCommand, syncPlacesRecordCommand } from "./commands/sync-places.ts";
 import { syncBriefCommand } from "./commands/sync-brief.ts";
 import { syncApplyCommand, syncPlanCommand, syncSnapshotCommand, syncPullCommand, syncPublishCommand, syncRecordCommand, syncRenderCommand, syncShowsCommand, syncTasksCommand, syncTrackedCommand, syncWaitingCommand, syncPropertiesCommand, syncWordingCommand } from "./commands/sync.ts";
@@ -130,6 +131,10 @@ export const COMMANDS: readonly Command[] = [
   syncClosedCommand,
   syncClosedQuestionCommand,
   syncClosedRecordCommand,
+  syncListCommand,
+  syncListAgainCommand,
+  syncTakeCommand,
+  syncUndoCommand,
   syncPlacesCommand,
   syncPlacesFillCommand,
   syncPlacesQuestionCommand,

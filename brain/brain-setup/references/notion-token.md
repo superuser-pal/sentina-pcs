@@ -47,6 +47,18 @@ Once it is saved, suggest the hosted connection for your own work, since Notion 
 
 A no is never asked about again, and nothing offers the token after it.
 
+## What was in Notion before
+
+After the token's answer, before step 4, whether or not part 4 of [notion.md](notion.md) found other things there. ChatGPT, Claude or the user may have filled Notion before setup.
+
+- **The token is saved:** `brain sync pull --output <a new folder>/snapshot.json`, then the list, by brain-sync references/first-list.md. Nothing to show: go on in silence. Apply nothing else of that pull: the first catch-up does. "Later" or no answer: go on, and the first catch-up shows the list.
+- **No token, and your Notion tools are the local connection's:** the same list, from a read by hand (brain-sync references/by-hand.md, "Pull").
+- **No token, on the hosted connection:** take in nothing, and never read the rows one by one yourself. When notion.md part 4 found other things there, say once:
+  - after "later": "The <n> other things in your Notion are still only there, not in your brain. Once your token is saved, I'll show you one list of them the next time we catch up."
+  - after a no: "The <n> other things in your Notion stay only there, not in your brain: bringing them in needs the token." Nothing more, and no offer.
+
+**A token saved on another day** changes nothing here: the list comes at the next catch-up.
+
 ## 2. Make it in Notion
 
 The names are those of Notion's pages on 2026-12-31. They can change: say what to look for.

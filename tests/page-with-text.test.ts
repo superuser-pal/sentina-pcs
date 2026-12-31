@@ -622,7 +622,7 @@ test("a Document's page with part of its text is linked by the next pull, never 
     page.last_edited_time = "2026-01-01T00:00:00.000Z";
     const { file } = await w.pulled();
     const linked = await w.note(contract.path);
-    assert.deepEqual([linked.notion, linked.notion_published], [page.id, undefined]);
+    assert.deepEqual([linked.notion, linked.notion_published], [page.id, { Name: "Quorvane contract" }]);
     return { w, contract, page, file };
   };
   const left = await linkedPart();
