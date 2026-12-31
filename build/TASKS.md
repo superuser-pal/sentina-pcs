@@ -477,7 +477,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] No text of the product offers Notion AI (a test over `docs/`, `notion/`, `brain/`, `src/text/`).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-777 · A guide for any AI, and a short page for you · `in progress`
+### CC-777 · A guide for any AI, and a short page for you · `done` (#960)
 **Release:** 0.26.0
 **Changelog:** A page in your Notion tells any AI how to work with your brain, and a short one tells you what it will and won't do.
 **Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §1 and §3, in both languages, in the template and in migration 0036. The text to paste in Claude or ChatGPT becomes one line that sends the app to the guide. The page Guide holds the links of [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2. **How much of the two long guides stays inside the template** depends on the rest of trial 3, and this row may merge before it: CC-794 corrects what the trial changes ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, the note of 2026-12-30). They are 430 of the at least 763 blocks counted, and a free plan has a limit. Whether a duplicated template counts is open. A link to them on the web would save it. **One line on what Notion lacks** ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5): not here isn't "not in the brain"; say when this was last published, and to ask in Claude Code or Codex.
