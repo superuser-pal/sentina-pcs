@@ -1,12 +1,12 @@
 import { assertNoProblems, isRecord, readJsonInput, type InputProblem } from "../lib/input.ts";
-import { ALREADY_IN_NOTION, buildPlan, HOLDING_IGNORED, LINKS_WAITING, pullProperties, parseEarlierRender, parsePlan, planHolds, record, render, renderPending, renderQuestionTask, renderTasks, unpublishDrafts } from "../lib/sync.ts";
+import { buildPlan, HOLDING_IGNORED, LINKS_WAITING, pullProperties, parseEarlierRender, parsePlan, planHolds, record, render, renderPending, renderQuestionTask, renderTasks, unpublishDrafts } from "../lib/sync.ts";
 import type { RenderItem, RowStates, Snapshot, SyncPlan } from "../lib/sync.ts";
 import { applyBoundPlan, parseVerified } from "../lib/sync-apply.ts";
 import { baselineOf, bindPlan, cutOffs, expectedDatabases, nextCutOff, outcomesOf, planRunSaver, pullRequired, readPull, recordPublication, recordSnapshot, requireApplicable, requireOwnPlan, requirePublishable, requireSamePull, type Binding } from "../lib/sync-pull.ts";
 import { requireNewOutput, savedOrShown } from "../lib/plan-file.ts";
 import { requireCurrentSnapshot } from "../lib/current-snapshot.ts";
 import { holdListed } from "../lib/first-list.ts";
-import { configToRead, readsWhole, TAKEN_IN_PATH } from "../lib/taken-in.ts";
+import { configToRead, onlyJoined, readsWhole, TAKEN_IN_PATH } from "../lib/taken-in.ts";
 import type { Command, CommandResult } from "../lib/command.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { isKeyContextPage } from "../lib/key-context-page.ts";
@@ -557,10 +557,11 @@ export const syncRenderCommand: Command = {
     const rowStates = rowStatePath === undefined ? undefined : parseRowStates(await readJsonInput(rowStatePath, "sync render"));
     const rewritten = options.rewrite === true ? pageToRewrite(workspace, ids) : null;
     const data = earlier === undefined ? render(workspace, now, ids, holds, rowStates, rewritten === null ? undefined : given!.plan) : { ...renderPending(workspace, now, earlier, holds), warnings: [] };
-    const linked = new Set(mode === "first" ? requireFirst(workspace, data.items).map((item) => item.id) : []);
+    const joined = (item: RenderItem): boolean => { const note = workspace.get(item.id); return note !== undefined && onlyJoined(note); };
+    const linked = new Set((mode === "first" ? requireFirst(workspace, data.items) : data.items.filter(joined)).map((item) => item.id));
     const held = given === undefined ? data : holdRows(rewritten === null ? given.plan : withoutHoldsOn(given.plan, rewritten), options["skip-conflicted"] === true, data.items, data.skipped);
     const toSend = held.items.filter((item) => !linked.has(item.id));
-    const skipped = [...held.skipped, ...[...linked].map((id) => ({ id, reason: ALREADY_IN_NOTION }))];
+    const skipped = [...held.skipped, ...[...linked].map((id) => ({ id, reason: staysEnglish("ALREADY_IN_NOTION") }))];
     const named = toSend.map((item) => renderForSpace(spaceLanguage(brain!.config), item));
     const items = mode === "preview" ? named.map(({ published: _published, ...item }) => item) : named;
     return { data: await savedOrShown(output, { ...head, items, errors: data.errors, skipped }, ["errors", "skipped"]), warnings: data.warnings, exitCode: data.errors.length > 0 ? 1 : 0, human: spaceTexts().payloads(items.length) };

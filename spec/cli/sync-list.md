@@ -104,7 +104,7 @@ Each note is what `sync apply` would have made of the row (§5.14.3), with `sour
 ##### A note joined with a row
 
 A row and a note that each had their own text can become one: by the same name in this list, by a pair answered `same`, by `sync record` with a page and no `published` (setup, a name of the map that Notion already has), or by the Brain ID of a row whose creation was never recorded. **Joining never publishes:**
-- **Until a plan compares it,** a joined note has `notion` and no `notion_published`. `sync render` sends nothing for it, with any plan, with `--first` and with `--pending`: it is `skipped`, `ALREADY_IN_NOTION`. That holds for an area, goal, project, person, org or domain. While there is one, every pull reads its databases whole.
+- **Until a plan compares it,** a joined note has `notion` and neither `notion_published` nor `notion_fields`. `sync render` sends nothing for it, with any plan, with `--first` and with `--pending`: it is `skipped`, `ALREADY_IN_NOTION`. That holds for an area, goal, project, person, org or domain. While there is one, every pull reads its databases whole.
 - **The first plan that has its row gives it its baseline,** in that plan's `updates`, one property at a time:
 
   | Notion's row | The baseline | So |

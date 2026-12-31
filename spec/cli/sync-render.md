@@ -45,7 +45,7 @@ Three renders need no pull:
 - a `corrections` item, or Lifecycle in an `updates` item, until this plan's apply settled it (any outcome but `failed` and `skipped` with `ROW_CONFLICTED` or `BASELINE_CHANGED`). From then on a correction's own proposal holds the property (below), and a Lifecycle is in the brain;
 - an `ignored` item with reason `NOT_CORRECTABLE`, `UNKNOWN_OPTION`, `FACT_NOT_READ`, `FACT_TWICE` or `LINK_NOT_IN_BRAIN` (0.26.0).
 
-**A note joined with a row that no plan has compared yet** (0.26.0, §5.14.23) is `skipped`, `ALREADY_IN_NOTION`, with any plan and with `--pending`: it has `notion` and no `notion_published`, and what the row holds hasn't been asked about.
+**A note joined with a row that no plan has compared yet** (0.26.0, §5.14.23) is `skipped`, `ALREADY_IN_NOTION`, with any plan and with `--pending`: it has `notion` and neither `notion_published` nor `notion_fields`, and what the row holds hasn't been asked about.
 
 **A relation whose baseline is `null`** (0.26.0, §5.14.23) is left out in the same way, with any plan, with `--first` and with `--pending`: in Notion it points at a row that isn't in the brain.
 

@@ -4,8 +4,7 @@ import { join } from "node:path";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { databaseId, modulesOf, storedBlock, withModules } from "./modules.ts";
-import { compareCodePoints } from "./notes.ts";
-import { onlyJoined } from "./sync.ts";
+import { compareCodePoints, type Note } from "./notes.ts";
 import type { Workspace } from "./workspace.ts";
 import { firstListTexts } from "../text/first-list.ts";
 import { staysEnglish } from "../text/language.ts";
@@ -62,6 +61,10 @@ export function listIsDue(workspace: Workspace, takenIn: TakenIn | null): boolea
 }
 
 export const rowsWait = (root: string): boolean => (readTakenIn(root)?.waiting.length ?? 0) > 0;
+
+const JOINED_TYPES: ReadonlySet<string> = new Set(["area", "goal", "project", "person", "org", "domain"]);
+export const neverCompared = ({ attributes }: Note): boolean => !isRecord(attributes.notion_published) && attributes.notion_fields === undefined;
+export const onlyJoined = (note: Note): boolean => JOINED_TYPES.has(note.type) && typeof note.attributes.notion === "string" && neverCompared(note);
 
 export function readsWhole(workspace: Workspace): boolean {
   return rowsWait(workspace.root) || workspace.notes.some((note) => onlyJoined(note));
