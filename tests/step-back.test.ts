@@ -461,6 +461,22 @@ test("the week's row is declared with what goes, what stays and what 0.25.0 writ
   for (const word of ["`@lines`", "`@carried`", "`weekly_rows`"]) assert.ok(declared.includes(word), word);
 });
 
+test("what you left without a place is declared, and stays as it is through a step back and the next upgrade", async (context) => {
+  assert.match((await part84()).split("\n").find((line) => line.startsWith("| CC-778 |"))!, /`_assistant\/places\.json`.*all stay/);
+  const w = await world(context);
+  await forward(w);
+  const file = join(w.brain, "_assistant", "places.json");
+  const kept = `${JSON.stringify({ version: 1, left: [{ key: "no_area:src-aaaaaaa1", at: "2027-01-10T09:00:00Z" }] }, null, 2)}\n`;
+  await mkdir(join(w.brain, "_assistant"), { recursive: true });
+  await writeFile(file, kept);
+  await saveAll(w.brain);
+  await stepBack(await w.input());
+  assert.equal(await readFile(file, "utf8"), kept);
+  assert.equal((await w.old("lint")).code, 0);
+  await forward(w);
+  assert.equal(await readFile(file, "utf8"), kept);
+});
+
 test("a declared setting is taken out, 0.25.0's schema accepts the file, and the next upgrade puts it back", async (context) => {
   const w = await world(context);
   await forward(w);

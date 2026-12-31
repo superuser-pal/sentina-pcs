@@ -198,7 +198,7 @@ There is no Decisions or Questions tab since 0.16.0 (decision 0099): a project's
 
 ## 7a. Sort (off the menu since 0.26.0)
 
-A new space has no Sort page. An open row with no Area is one question in your agent session: "what has no place?" ([0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2, CC-778). Until that question is there, the weekly review names those rows (spec/assistant.md §3.3, `no_area`), and each row's Alert says what it is missing.
+A new space has no Sort page. An open row with no Area is one question in your agent session: "what has no place?" ([0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2, CC-778), which a catch-up also asks by itself (spec/capture-and-review.md §20). Each row's Alert says what it is missing.
 
 **In a space that has the page,** [migration 0036](migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) part D hides it from the menu and deletes nothing. A link to it still opens it: a few lines at its top say where things went, and its tabs stay below with their views, "… with no place" (views 8a to 8f), as they were.
 

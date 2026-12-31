@@ -424,13 +424,9 @@ export function renderBody(input: RecordInput, row: Row, waiting: number, byPath
     ...refusalLine(plan.skill_refusals ?? []),
   ];
   yourWeek.push(...fittedBlocks(plan.additions === undefined ? [] : additionBlocks(plan.additions, statusName), wordCount(yourWeek.filter((line) => !line.startsWith("- [ ] ")).join("\n"))));
-  const itemKeys = new Set(selection.items.map((item) => item.key));
-  const unplaced = plan.findings.filter((finding) => finding.signal === "no_area" && !itemKeys.has(finding.key) && finding.repetition.pending === null).length;
-  const needsPlace = unplaced === 0 ? [] : [bold("needs_a_place"), say.unplaced(unplaced)];
   const parts = [
     row.U.length > 0 ? [bold("already_cleaned"), ...row.U.map((line) => `- [ ] ${line.text}`)] : [],
     row.C.length > 0 ? [bold("for_you_to_tick"), ...row.C.map((line) => `- [ ] ${line.text}`)] : [],
-    needsPlace,
   ].filter((part) => part.length > 0);
   const cleanUp = parts.length === 0 ? [say.nothing_to_clean] : parts.flatMap((part, index) => (index === 0 ? part : ["", ...part]));
   const labels = [...row.A, ...row.C, ...row.U].map((line) => line.label);

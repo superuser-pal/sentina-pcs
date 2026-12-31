@@ -160,7 +160,7 @@ A Document is a `reference` note with an `origin` (references/extraction.md, "Do
 - the projects have different `area`s: no `area`, and one line in the report (with the input's lines in an unattended run, under Check in an attended one): `<meeting or Document title>: its projects are in different Areas (<Area>, <Area>), so no Area was set.`;
 - a project written in this batch counts by its own `area`.
 
-An `area` the user set (on the row, or already in the note) stays, whatever its projects' Areas. Nothing older is backfilled. The Area is what Notion's read-only Domain rollup reads, so a meeting or Document with no Area shows no Domain.
+An `area` the user set (on the row, or already in the note) stays, whatever its projects' Areas. A meeting, Document or source still with no `area` after this is asked in the same reply, before the publish: the brain-catch-up skill's [references/places.md](../../brain-catch-up/references/places.md), "After the inputs, before the publish" (0.26.0, decision 0193 §1; not in an unattended run). The catch-up places an older one by the same rule. The Area is what Notion's read-only Domain rollup reads, so a meeting or Document with no Area shows no Domain.
 
 ## 3. The proposals batch
 

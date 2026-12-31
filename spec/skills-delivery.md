@@ -446,6 +446,7 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 | CC-773, CC-774 | `notion.tasks.properties.agent` with the new name, and migration 0036 | waited for: the name is set back with the field's, and the record is `undone` |
 | CC-776 | the steps F1 and E1 to E4 of 0036. The brain still reads Accepted, as 0.25.0 does | their lines: the buttons, Accept, the skill pages and the texts as they were; what was settled stays |
 | CC-777 | nothing in the brain's files that 0.25.0 refuses: no setting, no field of a note, and the `apps` line of the log is 0.25.0's own. In Notion, the steps G1 and G2 of 0036: the page Guide for any AI, and the lines on Guide. Outside both, the text the user pasted in the Claude or ChatGPT app, which sends it to that page | their lines: Guide for any AI stays, with one text that tells an app to do nothing there; Guide loses the product's lines on 0.26.0. **No program reaches the pasted text:** the user is told to take it out, and 0.25.0 gives its own |
+| CC-778 | `_assistant/places.json`, what the user said to leave without a place, and the lines `place` and `places` of the log | all stay. 0.25.0 never reads the file: its weekly review and "place them" name those rows again, and a later 0.26.0 still knows the answers. The Areas written are ordinary Areas |
 | CC-800 | `autoMemoryEnabled` in the brain's `.claude/settings.json`, and the answer on a log line | both stay: 0.25.0 leaves the key as it finds it |
 
 **What each open row must declare,** from its row of `build/TASKS.md`; CC-801 checks that each did, and takes this table out:
@@ -455,7 +456,7 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 | CC-614 | the setting that names the fields, as in the example |
 | CC-768 | the switch, as a setting: taken out, and put back with the user's answer. **Edits taken in stay.** The agent lists those since the upgrade, from their log lines, each with its undo command, and asks which to undo before part 2, while 0.26.0 is there to run it. So the row's log line must let them be listed |
 | CC-775 | the old Home is shown again and the new one stays: the **Back to 0.25.0** lines of its steps |
-| CC-778, CC-780 | where "leave it" and the approved copy are kept: a file only 0.26.0 reads, or a setting |
+| CC-780 | where the approved copy is kept: a file only 0.26.0 reads, or a setting |
 | CC-779 | the task record's form, when 0.25.0 also reads that file |
 | CC-781 | a folder connected as a Factory, and the module it turned on: 0.25.0 knows both, so the row proves it and says **stays**; the eight hidden fields are shown again |
 | CC-784 | "no copy, by choice", when it is a setting; the hook, when its text changes |

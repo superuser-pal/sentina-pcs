@@ -3,6 +3,7 @@ import { unlink } from "node:fs/promises";
 import { join } from "node:path";
 
 import { DAY_MS, DISMISS_DAYS, DISMISSALS_PATH, readDismissals, schemaProblems, serializeDismissals, type Dismissal } from "../lib/assistant-dismissals.ts";
+import { readLeft } from "../lib/places.ts";
 import { computeFindings, SIGNALS, type Signal, type Snapshot } from "../lib/assistant-findings.ts";
 import { reportText } from "../lib/assistant-report.ts";
 import type { Command } from "../lib/command.ts";
@@ -111,7 +112,7 @@ export const assistantFindingsCommand: Command = {
     if (scopeId !== undefined && scope === null) throw new BrainError("UNKNOWN_ID", `--scope: no note with id ${scopeId}`);
     if (scope !== null && !["area", "domain", "project"].includes(scope.type)) assertNoProblems([{ pointer: "", message: `--scope ${scope.id} is a ${scope.type}, not an Area, Domain or Project` }]);
 
-    const result = computeFindings({ snapshot, notes, config, dismissals: store.entries, scope, signal, exclude, limit, numberFrom });
+    const result = computeFindings({ snapshot, notes, config, dismissals: store.entries, left: new Set(readLeft(brain!.root).map((entry) => entry.key)), scope, signal, exclude, limit, numberFrom });
     const report = reportText(result, snapshot.as_of, scope);
     const findings = result.findings.map((finding) => ({
       rank: finding.rank, key: finding.key, signal: finding.signal, category: finding.category, subject: finding.subject,
