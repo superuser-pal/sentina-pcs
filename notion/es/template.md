@@ -62,6 +62,7 @@ A step whose read-back fails stops, and moves to your part.
 | Knowledge | Conocimiento |
 | Skills | Skills |
 | Guide | Guía |
+| Guide for any AI | Guía para cualquier IA |
 | Archive | Archivo |
 
 The top page isn't in the table: its title is the product's name, **Sentina PCS**, in both languages. Until 0.25.0 it was «Segundo Cerebro» (decision 0188 §13). A copy keeps the working name [TEMPLATE.md](../TEMPLATE.md) gives it until the author publishes it.
@@ -459,11 +460,11 @@ Each page of Skills takes its Spanish title and text from [brain-assistant.md](b
 
 **Read back:** the three pages, saved outside the repository, through `node scripts/skills-pages-check.mjs <pages.json>`: 3 same, 0 earlier, 0 retired, 0 yours, 0 missing.
 
-### A15 · The two guides
+### A15 · The guides
 
-Cómo funciona and Guía diaria take the whole text of the two Spanish guides of the `brain-howto` skill, from the release the template is for. A guide links pages of this repository: a link that isn't an address on the web becomes plain text, as in the English template.
+Cómo funciona and Guía diaria take what [guide-pages.md](../guide-pages.md#the-two-long-guides) says, the one place for it, from the Spanish guides of the release the template is for. Guía and Guía para cualquier IA take the two texts of [es/guide-pages.md](guide-pages.md), whole, each link a mention of the copy's own page.
 
-**Read back:** each page's headings, in order, are the guide's, and no English heading is left.
+**Read back:** each page holds that text, its headings in order, and no English heading is left. Each link opens the copy's own page.
 
 ### A16 · The section names of the page layouts
 

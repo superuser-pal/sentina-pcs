@@ -39,11 +39,11 @@ En la página «Sistema», crea una base de datos de página completa llamada «
 
 ## 3 · How it works (your agent, or by hand)
 
-Ask your agent: "publish the user guide to the How it works page". With your yes, it writes the guide (the brain-howto skill's [references/guide.md](../../.agents/skills/brain-howto/references/guide.md)) into the page through the Notion MCP. Or paste the guide's Markdown yourself. When a release changes the guide, do it again.
+Ask your agent: "publish the user guide to the How it works page". With your yes, it writes the page through the Notion MCP. What the page takes is in [guide-pages.md](../guide-pages.md#the-two-long-guides), the one place that says it. Or paste it yourself. When a release changes the guide, do it again.
 
 ## Verify
 - [ ] "Skills" is on "System", not on "Brain Data", and has only Name and Description.
 - [ ] It holds three pages, one per skill: Today, Prep, Write minutes. Today and Prep have the whole text block in Description and an empty body; Write minutes has its short line in Description and the minutes prompt of minutes-format.md in its body.
 - [ ] In a space with Spanish names, "Skills" on "Sistema" holds the three of es/brain-assistant.md: Hoy, Preparar reunión, Escribir notas.
 - [ ] `node scripts/skills-pages-check.mjs <pages.json>` says "3 same" for either language: it compares the pages with the set most of their names belong to.
-- [ ] "How it works" shows the guide, starting with "Your second brain has three parts".
+- [ ] "How it works" holds what guide-pages.md says.
