@@ -9,9 +9,9 @@ A review session over the user's work: read Notion live, compute the findings, s
 
 Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1: items need attention; read them. Exit 2 or 4: stop where the message or this skill says so, else fix it. Exit 3 or 5: stop and report. Exit 10: report a bug. If `brain` isn't found, do as the brain's `AGENTS.md` says, then retry. Before writing, read `.agents/write-path.md`. Keep working files (`snapshot.json`, `exclude.json`, inputs) in `brain status`'s `run_folder`, else one from `mktemp -d`, outside the brain.
 
-## Notion Brain Assistant's skills, by name (0.17.0)
+## The daily skills, by name
 
-When the user asks for one of Notion Brain Assistant's skills ("prep my 3pm", "what's due today", "tidy that capture", "run Today", or its Spanish name, «Hoy») rather than a review, this isn't a review session: follow [references/brain-assistant-skills.md](references/brain-assistant-skills.md) instead of the steps below. It runs the skill from `<product.path>/notion/brain-assistant.md` (`notion/es/` for a Spanish space), the one copy of its text, writes nothing to Git and logs nothing.
+When the user asks for one of the daily skills ("Today", "prep my 3pm", "check my minutes", "tidy that capture", "plan check", or its Spanish name, «Hoy») rather than a review, this isn't a review session: follow [references/brain-assistant-skills.md](references/brain-assistant-skills.md) instead of the steps below. It runs the skill from `<product.path>/notion/brain-assistant.md` (`notion/es/` for a Spanish space), the one copy of its text, writes nothing to Git and logs nothing.
 
 ## Where things go
 

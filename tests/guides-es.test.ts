@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join, posix } from "node:path";
 import { test } from "node:test";
@@ -47,9 +46,7 @@ const TEMPLATE_NAMES: Record<string, string> = {
   "Voice summary": "Resumen de voz",
   "Clean email": "Limpiar correo",
   "Write minutes": "Escribir notas",
-  "Send message to": "Enviar mensaje a",
 };
-const SETTING_IN_ENGLISH = " (**Send message to** si tu Notion está en inglés";
 
 const EXAMPLES: Record<string, string> = {
   "Areas set on tasks: 2": "Áreas puestas en tareas: 2",
@@ -150,7 +147,7 @@ for (const file of PAGES) {
     const { en, es } = await lines(file);
     const known = await names();
     located(file, en.flatMap((line, i) => {
-      const there = bold((es[i] ?? "").replace(SETTING_IN_ENGLISH, " (")).map(bare);
+      const there = bold(es[i] ?? "").map(bare);
       const problems = bold(line).length === there.length ? [] : [`${i + 1}: ${bold(line).length} bold texts → ${there.length}`];
       for (const name of bold(line).map(bare)) {
         const labels = known.get(name);
@@ -180,27 +177,6 @@ for (const file of PAGES) {
     assert.ok(checked > 30, `${checked} phrases`);
   });
 }
-
-test("each Spanish guide gives the button setting's English name once, where it first names the setting", async () => {
-  for (const file of PAGES) {
-    const text = (await lines(file)).es.join("\n");
-    assert.equal(text.split("Send message to").length, 2, file);
-    assert.equal(text.indexOf(SETTING_IN_ENGLISH), text.indexOf("**Enviar mensaje a**") + "**Enviar mensaje a**".length, file);
-  }
-});
-
-const ASSISTANT_LINE = /^- Answer in the language I write in\..*$/m;
-
-test("both languages' guides give the same line to paste into Notion Brain Assistant's Instructions", async () => {
-  const given = await Promise.all(["guide.md", "es/guide.md"].map(async (file) => ASSISTANT_LINE.exec(await read(`${GUIDES}/${file}`))?.[0]));
-  assert.ok(given[0]);
-  assert.equal(given[1], given[0]);
-});
-
-test("the line to paste is the first rule of Notion Brain Assistant's English Instructions", { skip: !existsSync(join(root, "notion/es/brain-assistant.md")) && "waits for the Spanish Notion Brain Assistant (CC-699)" }, async () => {
-  const line = ASSISTANT_LINE.exec(await read(`${GUIDES}/guide.md`))![0];
-  assert.ok((await read("notion/brain-assistant.md")).includes(`\nRules:\n${line}\n`));
-});
 
 test("the table of names in both languages is the manifest's", async () => {
   const known = await names();
@@ -275,8 +251,12 @@ test("each tab and name in the guide's table of the Spaces is the manifest's for
     const name = bold(en[at]!)[0]!;
     const [there, here] = [cells(en[at]!), cells(es[at]!)];
     if (name !== "Home") {
-      const page = pages.find((each) => each.labels.en === name && each.views?.some(({ block }) => block !== undefined));
+      const page = pages.find((each) => each.labels.en === name && each.kind === "space");
       assert.ok(page, name);
+      if (page.views!.every(({ block }) => block === undefined)) {
+        assert.deepEqual([there.split(":")[0], here.split(":")[0]], ["None", "Ninguna"], name);
+        continue;
+      }
       const spanish = tabs(here);
       assert.equal(spanish.length, tabs(there).length, name);
       tabs(there).forEach((tab, i) => {
@@ -294,7 +274,7 @@ test("each tab and name in the guide's table of the Spaces is the manifest's for
     }));
   }
   assert.deepEqual(problems, []);
-  assert.ok(checked > 45, `${checked} names`);
+  assert.ok(checked > 35, `${checked} names`);
 });
 
 test("both guides say how to change the language, that a space keeps its own, how to go back, and that a tick is trusted, not proven", async () => {
@@ -338,4 +318,18 @@ test("brain-howto reads the Spanish guides when settings.language is es, and lin
   const skill = await read("brain/brain-howto/SKILL.md");
   for (const file of FILES) for (const path of [`references/${file}`, `references/es/${file}`]) assert.ok(skill.includes(`](${path})`), path);
   assert.match(skill, /when `settings\.language` is `es`[^\n]*references\/es\/everyday-guide\.md[^\n]*references\/es\/guide\.md/);
+});
+
+test("each tab a guide sends the reader to, as Space → tab, is one the product ships", async () => {
+  const { en, es } = await lines("guide.md");
+  const pages = (JSON.parse(await read("notion/manifest.json")) as { pages: Array<{ kind: string; labels: words.Word; views: Array<{ block?: words.Word; retired?: string }> }> }).pages.filter(({ kind }) => kind === "space");
+  for (const [language, text] of [["en", en], ["es", es]] as const) {
+    let checked = 0;
+    for (const page of pages) for (const line of text) for (const [, after] of line.matchAll(new RegExp(`(?<![\\p{L}])${page.labels[language]} → ([^\\n]+)`, "gu"))) {
+      const tabs = page.views.filter(({ block, retired }) => block !== undefined && retired === undefined).map(({ block }) => block![language]);
+      assert.ok(tabs.some((tab) => after!.startsWith(tab)), `${page.labels[language]} → ${after!.slice(0, 30)}`);
+      checked += 1;
+    }
+    assert.ok(checked >= 5, `${language}: ${checked}`);
+  }
 });

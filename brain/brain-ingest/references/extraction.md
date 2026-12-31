@@ -1,6 +1,6 @@
 # Extraction rules (step 6)
 
-How to read one meeting's minutes and decide what becomes a note, what becomes a proposal and what is left out. The minutes may follow notion/minutes-format.md (Attendees, Projects, Action Items, Decisions, Open Questions, Risks, Meeting Purpose, Background, Current Status, Requirements and Deadlines, Other relevant topics; decision 0043), the format before it (with Facts & numbers and Summary), or any other headings, such as Notion AI's. The format is a hint: classify each line by what it says, not by the heading it sits under.
+How to read one meeting's minutes and decide what becomes a note, what becomes a proposal and what is left out. The minutes may follow notion/minutes-format.md (Attendees, Projects, Action Items, Decisions, Open Questions, Risks, Meeting Purpose, Background, Current Status, Requirements and Deadlines, Other relevant topics; decision 0043), the format before it (with Facts & numbers and Summary), or any other headings, such as Notion's own. The format is a hint: classify each line by what it says, not by the heading it sits under.
 
 ## Who is who
 

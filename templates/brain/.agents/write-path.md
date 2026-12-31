@@ -1,7 +1,7 @@
 <!-- Product-owned (Sentina PCS). Upgrades replace this file. Your own rules go under "My rules" in AGENTS.md. -->
 # Writing in the brain
 
-The rules for every write in this brain. "This block" below is the rules block of `AGENTS.md`.
+The rules for every write in this brain. "This block" below is the rules block of `AGENTS.md`. When the app asks for permission: `.agents/skills/brain-setup/references/permission.md`.
 
 ## Write path
 

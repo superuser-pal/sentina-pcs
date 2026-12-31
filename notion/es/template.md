@@ -3,7 +3,7 @@
 Everything the Spanish template says that [the manifest](../manifest.json) doesn't hold, in Spanish, with who changes it (decision [0181](../../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §3). It is written for template `0036`. The steps around it (the copy, the scan, publishing) are in [TEMPLATE.md](../TEMPLATE.md), "The Spanish template".
 
 - **[Part A](#part-a--what-the-agent-writes):** the agent writes it, in this order, and reads each step back.
-- **[Part B](#part-b--what-you-do-in-notion):** you do it in Notion: Notion AI renames the 35 options, then 30 small changes in nine places by hand. Nobody has timed it.
+- **[Part B](#part-b--what-you-do-in-notion):** you do it in Notion: the 35 options are renamed in place, then 27 small changes in nine places by hand. Nobody has timed it.
 - **[Part C](#part-c--after-your-part-the-agent-checks):** the agent repairs the filters that kept an old option name, and checks both parts.
 - **[Part D](#part-d--not-in-the-template):** texts no template holds, so nobody changes them there.
 - **[Not known yet](#not-known-yet):** what the first translation, on 2026-12-27, didn't settle.
@@ -25,12 +25,12 @@ The agent has three ways to write, and each does what the others can't:
 | A database's name | agent | [Update a database](https://developers.notion.com/reference/update-database) for its title, [Update a data source](https://developers.notion.com/reference/update-a-data-source) for the name a linked view shows |
 | A property's name and description | agent | "Set `name` on the existing entry. Its ID stays the same" ([Update data source properties](https://developers.notion.com/reference/update-data-source-properties)) |
 | A formula | agent | An `expression` in Notion's syntax ([Property schemas](https://developers.notion.com/reference/property-object)) |
-| An option's name | **you**, by asking Notion AI, or the agent where nothing uses the option | Notion AI renamed 34 of 34 in place: each kept its id, colour and group. "The API does not rename existing options; rename them in Notion" ([Update data source properties](https://developers.notion.com/reference/update-data-source-properties)). It can remove one and add another, which gets a new id. In an empty database that loses nothing, unless a view, a button, a template or a default uses the option |
+| An option's name | **you**, or the agent where nothing uses the option | Notion's own agent renamed 34 of 34 in place: each kept its id, colour and group. "The API does not rename existing options; rename them in Notion" ([Update data source properties](https://developers.notion.com/reference/update-data-source-properties)). It can remove one and add another, which gets a new id. In an empty database that loses nothing, unless a view, a button, a template or a default uses the option |
 | A view's name, filter, sort and grouping | agent, with Notion's connector | The API documents it too ([Update a view](https://developers.notion.com/reference/update-a-view)). The connector can't write a quick filter with two values, nor a "past 90 days" range ([C2](#c2--the-filters-after-the-options)) |
 | A linked database's title | agent, with the token | [Update a database](https://developers.notion.com/reference/update-database), with the linked database's own id. The connector answers that it can't find that id |
 | A tab's label | agent | A tab is a paragraph inside a `tab` block, and its text is the label ([Block](https://developers.notion.com/reference/block)) |
 | A heading, toggle, callout, to-do or paragraph | agent | [Update a block](https://developers.notion.com/reference/update-a-block). It refuses a link to a page of the space: write a mention of the page instead |
-| A button in a database | **you** | Notion AI can't rename it either. "Create Button properties and configure their actions in Notion. The API ignores `button` settings in schema writes" ([Property schemas](https://developers.notion.com/reference/property-object)) |
+| A button in a database | **you** | Notion's own agent can't rename it either. "Create Button properties and configure their actions in Notion. The API ignores `button` settings in schema writes" ([Property schemas](https://developers.notion.com/reference/property-object)) |
 | A button on a page | **you** | It reads as `unsupported`, which "does not expose block content" ([Block](https://developers.notion.com/reference/block)) |
 | The three group names of Tareas · Estado (To-do, In progress, Complete) | **you**, only to look | They are Notion's defaults, and the API reads them in English: look at what the page shows |
 | The title of a meeting notes block | **you** | "Cannot be created or updated with the general block endpoints" ([Block](https://developers.notion.com/reference/block)) |
@@ -42,7 +42,7 @@ A step whose read-back fails stops, and moves to your part.
 
 **Before A1:**
 - The author's yes to write in this copy, and only in it. Every page, database and block the agent writes is under the copy's top page; it checks that by id before each write.
-- Every database of the copy is empty but two: Espacios, whose seven rows are the Spaces themselves (docs/notion-space-design.md §3.21), and Skills, with its eleven pages, which A14 changes. With a row in another one, or a page of yours in either, stop: A4 would clear its values.
+- Every database of the copy is empty but two: Espacios, whose eight rows are the Spaces themselves (docs/notion-space-design.md §3.21), and Skills, with its three pages, which A14 changes. With a row in another one, or a page of yours in either, stop: A4 would clear its values.
 - Save what the copy holds today: each data source, template, view, tab, block and description. The English in the tables below is what the design says: a text that isn't there word for word is shown to the author, never guessed.
 - Renaming a heading, and the tool that trashes a block by default: [the agent notes](../migrations/README.md#notes-for-the-agent-every-migration). Send back the style and the links a text had. Notion may turn a plain file name or address into a link: take it out.
 - Delete nothing, and never send `erase_content` or `allow_deleting_content`.
@@ -56,11 +56,12 @@ A step whose read-back fails stops, and moves to your part.
 | How it works | Cómo funciona |
 | Everyday guide | Guía diaria |
 | Tasks | Tareas |
-| Meetings | Reuniones |
 | Projects | Proyectos |
+| Meetings | Reuniones |
 | Plan | Plan |
 | Knowledge | Conocimiento |
-| Sort | Por organizar |
+| Skills | Skills |
+| Guide | Guía |
 | Archive | Archivo |
 
 The top page isn't in the table: its title is the product's name, **Sentina PCS**, in both languages. Until 0.25.0 it was «Segundo Cerebro» (decision 0188 §13). A copy keeps the working name [TEMPLATE.md](../TEMPLATE.md) gives it until the author publishes it.
@@ -119,7 +120,7 @@ One request per property, with the complete list: every option by its id, in tod
 | Fábricas | Flujo de trabajo | Standard · Connected | Estándar · Conectado |
 | Espacios | Sección | Work · Brain · My pages | Trabajo · Cerebro · Mis páginas |
 
-**Espacios is the exception:** it has rows, and the menu's view groups by Sección. Before the write, note the Sección of each row. After it, write each row's Sección again, with the Spanish name, and set the order of the groups (Trabajo, Cerebro, Mis páginas) in the view of each box (still called Menu: A13 names it Menú): the top page, the seven rows and the template. This has not been tried on a copy.
+**Espacios is the exception:** it has rows, and the menu's view groups by Sección. Before the write, note the Sección of each row. After it, write each row's Sección again, with the Spanish name, and set the order of the groups (Trabajo, Cerebro, Mis páginas) in the view of each box (still called Menu: A13 names it Menú): the top page, the eight rows and the template. This has not been tried on a copy.
 
 **Read back:** each property's options, in order: the Spanish ones, and those of part B still in English with the ids they had. Each view that groups or sorts by one of these properties still does. Each row of Espacios has the section it had, in Spanish.
 
@@ -262,7 +263,7 @@ Every description starts with its owner: `Dueño: tú`, `Dueño: cerebro`, `Due�
 | Dueño: cerebro. En un Documento guardado desde una tarea: esa tarea. Solo la escribe el cerebro. | **Documentos:** Tarea |
 | Dueño: Notion. Sale del Dominio del Área; tú nunca lo editas. | **Objetivos:** Dominio · **Proyectos:** Dominio · **Documentos:** Dominio · **Bandeja de entrada:** Dominio · **Tareas:** Dominio · **Reuniones:** Dominio · **Fábricas:** Dominio |
 | Dueño: sistema. No lo edites. | **Dominios:** ID del cerebro, Última sincronización · **Áreas:** ID del cerebro, Última sincronización · **Objetivos:** ID del cerebro, Última sincronización · **Proyectos:** ID del cerebro, Última sincronización, Última edición · **Personas:** ID del cerebro, Última sincronización · **Organizaciones:** ID del cerebro, Última sincronización · **Documentos:** ID del cerebro, Última sincronización, Fecha de creación, Última edición · **Bandeja de entrada:** ID del cerebro, Última sincronización, Fecha de creación · **Tareas:** ID del cerebro, Última edición · **Reuniones:** Procesado el, ID del cerebro · **Fábricas:** ID del cerebro, Última sincronización |
-| Dueño: tú, con el botón Aceptar. El cerebro lo vacía cuando ya ha procesado el texto aceptado. | **Documentos:** Aceptado, Aceptado el |
+| Dueño: tú. Ya no se usa desde la 0.26.0: el cerebro solo lo vacía. | **Documentos:** Aceptado, Aceptado el |
 | Dueño: tú. El cerebro lo cambia solo cuando conectas un trabajo con Notion, o terminas esa conexión, después de tu sí. | **Áreas:** Flujo de trabajo, Tipo de trabajo, Nivel de registro, Qué registrar · **Proyectos:** Flujo de trabajo, Tipo de trabajo, Nivel de registro, Qué registrar · **Fábricas:** Flujo de trabajo |
 | Dueño: cerebro. Lo que cambies aquí no se lee: para cambiarlo, cambia el enlace de la carpeta en una sesión allí. | **Áreas:** Fábricas · **Proyectos:** Fábricas · **Fábricas:** Nombre, Área, Proyectos |
 | Dueño: cerebro. Cuándo se escribió por última vez la Vista general de la página. | **Fábricas:** Fecha de la vista general |
@@ -270,7 +271,7 @@ Every description starts with its owner: `Dueño: tú`, `Dueño: cerebro`, `Due�
 | Dueño: tú. La carpeta donde quieres que se haga: una sesión allí la muestra en su lista y acuerda contigo cómo. | **Tareas:** Fábrica |
 | Dueño: tú. IA marca una tarea para tu IA: la próxima sesión en el cerebro la muestra en su lista y la hace contigo. El cerebro lo pone solo en una tarea que crea para sí mismo después de tu sí. | **Tareas:** Quién la hace |
 | Dueño: tú. La página de Skills que dice cómo se hace este tipo de tarea. Puede quedar vacío. | **Tareas:** Proceso |
-| Dueño: tú. El día de esto, cuando no es el día en que llegó. Puede quedar vacío. | **Bandeja de entrada:** Fecha |
+| Dueño: tú. El día de esto, cuando no es el día en que llegó. El cerebro lo pone en una fila que crea, y después no lo cambia. Puede quedar vacío. | **Bandeja de entrada:** Fecha |
 | Dueño: tú. El título de la propia página. | **Espacios:** Nombre |
 | Dueño: tú. El encabezado del menú bajo el que está esta página. | **Espacios:** Sección |
 | Dueño: tú. Su lugar dentro de su sección, del menor al mayor. Vacío: al final. | **Espacios:** Orden |
@@ -317,7 +318,7 @@ The headings that sit above a view (Objetivos, Personas, Organizaciones, Fábric
 | All subjects included unless marked Meeting only. Set Ready to confirm. | Se incluyen todos los temas salvo los marcados como Solo la reunión. Para confirmar, cambia su estado a Listo. | Reunión |
 | Tick the quick follow-ups you've done: the ones left unticked become Tasks when you set Ready. To leave a subject out, open For the brain and change its line to Selection: Meeting only. To leave one item out, write Meeting only: at the start of its quote line there. Nothing is added to the brain until you set Ready. | Marca las acciones rápidas que ya hiciste: las que dejes sin marcar se convierten en Tareas cuando la pongas en Listo. Para dejar fuera un tema, abre Para el cerebro y cambia su línea a Selección: Solo la reunión. Para dejar fuera un solo elemento, escribe Solo la reunión: al principio de su línea de citas. Nada entra en el cerebro hasta que la pongas en Listo. | Reunión |
 | All subjects included unless marked Meeting only. Mark Ready to confirm. Creating the summary never creates a task. | Se incluyen todos los temas salvo los marcados como Solo la reunión. Para confirmar, cambia su estado a Listo. Crear el resumen nunca crea una tarea. | Nota de voz |
-| Record with your phone or Notion, paste the transcript into the Transcript toggle, then ask Notion Brain Assistant: Voice summary. | Graba con tu teléfono o con Notion, pega la transcripción en el desplegable Transcripción y pídele a Notion Brain Assistant: Resumen de voz. | Nota de voz |
+| Record with your phone or Notion, paste the transcript into the Transcript toggle, then ask your agent: Voice summary. | Graba con tu teléfono o con Notion, pega la transcripción en el desplegable Transcripción y pídele a tu agente: Resumen de voz. | Nota de voz |
 | [s1] Voice note | [s1] Nota de voz | Nota de voz |
 | Selection: Use in brain | Selección: Usar en el cerebro | Nota de voz |
 | Highlights | Lo más importante | Nota de voz |
@@ -340,7 +341,7 @@ The published template's Nota de voz holds a meeting notes block and has no `[s1
 | Inbox | Bandeja de entrada | Página principal |
 | Meetings to review | Reuniones por revisar | Página principal |
 | Reports | Reportes | Página principal; Plantilla Área · Documentos; Plantilla Proyecto · Documentos |
-| All | Todas | Página principal · Áreas; Tareas · Sin fecha; Tareas · En espera; Tareas · Completadas; Plan · Áreas; Conocimiento · Personas; Plantilla Proyecto · Personas |
+| All | Todas | Página principal · Áreas; Tareas · Próximas; Tareas · En espera; Tareas · Completadas; Plan · Áreas; Conocimiento · Personas; Plantilla Proyecto · Personas |
 | Business | Negocio | Página principal · Áreas |
 | Personal | Personal | Página principal · Áreas |
 | Active | Activos | Página principal · Proyectos; Plantilla Área · Objetivos; Plantilla Dominio · Proyectos; Plantilla Dominio · Objetivos |
@@ -350,18 +351,16 @@ The published template's Nota de voz holds a meeting notes block and has no `[s1
 | What came in lately? | ¿Qué llegó hace poco? | Página principal · Recibido |
 | Which meetings did it take in? | ¿Qué reuniones procesó? | Página principal · Reuniones |
 | Open | Abiertas | Tareas · Hoy; Plantilla Dominio · Fábricas |
-| Coming up | Próximas | Tareas · Próximas; Reuniones · Próximas |
-| Backlog | Para más adelante | Tareas · Algún día |
+| Coming up | Próximas | Tareas · Próximas |
+| Backlog | Para más adelante | Tareas · Próximas |
 | Set to ready | Por marcar como Listo | Reuniones · Por revisar |
-| Waiting catch-up | Por procesar | Reuniones · Listo |
-| Recently ingested | Procesadas hace poco | Reuniones · Procesadas |
+| Waiting catch-up | Por procesar | Reuniones · Por revisar |
+| Recently ingested | Procesadas hace poco | Reuniones · Completadas |
 | Kanban | Kanban | Proyectos · Activos |
 | Due soon | Vencen pronto | Proyectos · Fechas límite |
-| All | Todos | Proyectos · Por área; Plan · Proyectos por objetivo; Plantilla Proyecto · Documentos; Plantilla Dominio · Documentos |
-| Needs attention | Requieren atención | Proyectos · Sin movimiento |
+| All | Todos | Plantilla Proyecto · Documentos; Plantilla Dominio · Documentos |
 | Completed | Completados | Proyectos · Completados |
 | Open | Abiertos | Plan · Objetivos |
-| List | Lista | Plan · Resultados clave |
 | New reports | Reportes nuevos | Conocimiento · Documentos |
 | Recently saved | Guardados hace poco | Conocimiento · Documentos |
 | Recently ingested | Procesados hace poco | Conocimiento · Documentos |
@@ -401,11 +400,7 @@ An empty title stays empty. Write the title of the linked database, never of its
 
 ### A10 · Tab labels
 
-Every tab takes the `es` of its `block` in the manifest, by an update of its paragraph's text. On Conocimiento and in the templates a label may be the same word as a database: it is still the tab that changes. One tab of the published template has another name than the manifest's Projects by goal:
-
-| English | Spanish | Where |
-|---|---|---|
-| By goal | Proyectos por objetivo | Plan |
+Every tab takes the `es` of its `block` in the manifest, by an update of its paragraph's text. On Conocimiento and in the templates a label may be the same word as a database: it is still the tab that changes.
 
 **Read back:** each `tab` block's paragraphs, in the same order, each still holding the view it held.
 
@@ -417,13 +412,12 @@ Every tab takes the `es` of its `block` in the manifest, by an update of its par
 | Quick access | Acceso rápido | the callout's title |
 | Put shortcuts to your Domains or Areas here: type @ and pick the page. | Pon aquí accesos directos a tus dominios o áreas: escribe @ y elige la página. | the Acceso rápido callout |
 | System | Sistema | the callout's title. Its line to the database Spaces is a mention, and shows Espacios |
-| Everyday guide · Daily actions, buttons and Notion AI prompts. | Guía diaria · Acciones del día, botones y prompts de Notion AI. | the Sistema callout; Guía diaria in bold, a mention of its page |
+| Everyday guide · Daily actions and what to say to your agent. | Guía diaria · Acciones del día y qué decirle a tu agente. | the Sistema callout; Guía diaria in bold, a mention of its page |
 | Start here: | Empieza aquí: | bold |
 | This is the Notion half of Sentina PCS. | Esta es la mitad de Sentina PCS que vive en Notion. | gray |
 | Next: install Sentina PCS, and in your brain folder tell your agent "set up my brain". | Ahora instala Sentina PCS y, en la carpeta de tu cerebro, dile a tu agente «configura mi cerebro». | gray |
 | Get started shows every step. | La guía de instalación muestra todos los pasos. | gray; La guía de instalación links https://github.com/superuser-pal/sentina-pcs/blob/main/docs/es/setup.md |
-| Then open First things first: create your own Notion Brain Assistant and select it in its buttons. | Después abre Primeros pasos: crea tu propio Notion Brain Assistant y elígelo en sus botones. | gray; Primeros pasos is a mention of the copy's page |
-| Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan. They run on the credits included in your seat each month: you don't buy any. | Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. | its own paragraph; los créditos incluidos en tu cuenta links https://www.notion.com/help/how-ai-credits-work-for-custom-agents |
+| Then open First things first: it says what to do next. | Después abre Primeros pasos: dice qué hacer a continuación. | gray; Primeros pasos is a mention of the copy's page |
 
 **`Template version: 0036` doesn't change:** the brain reads that line, so it is in English in both languages (0181 §8).
 
@@ -433,30 +427,25 @@ Every tab takes the `es` of its `block` in the manifest, by an update of its par
 
 ### A12 · Primeros pasos
 
-The opening paragraph and the eight to-dos of [docs/notion-space-design.md](../../docs/notion-space-design.md) §10.1, unticked, in this order:
+The opening paragraph and the three to-dos of [docs/notion-space-design.md](../../docs/notion-space-design.md) §10.1, unticked, in this order:
 
-> Haz esto una vez, en orden. Al duplicar esta plantilla se copiaron sus páginas y sus bases de datos, no un Notion Brain Assistant que ya funcione: aquí creas el tuyo y lo conectas. «Tu página principal» es la página en la que está esta («Sentina PCS», si no le cambiaste el nombre).
+> Haz esto una vez, en orden. «Tu página principal» es la página en la que está esta («Sentina PCS», si no le cambiaste el nombre).
 >
-> - [ ] **Comprueba tu plan.** Notion Brain Assistant y sus botones necesitan el plan Business o Enterprise de Notion. Funcionan con los créditos incluidos en tu cuenta cada mes: no compras ninguno. Con el plan Free o Plus, sáltate los puntos 2 a 6 y el 8 (los botones no funcionan en tu plan): haz el punto 7 y después pídele a Claude Code o Codex una skill por su nombre, por ejemplo «prepara mi reunión de las 3» o «refina esa captura».
-> - [ ] **Crea tu propio Notion Brain Assistant.** Al duplicar esta plantilla no recibes un agente configurado. En la barra lateral de Notion: Agentes → agente personalizado nuevo, con el nombre **Notion Brain Assistant** y sin disparadores. ¿Ya creaste uno que responde en su chat, quizá todavía con el nombre Brain Assistant? Quédate con él y no crees otro: ponle el nombre **Notion Brain Assistant**, comprueba los puntos 3 a 6 y haz el punto 8.
-> - [ ] **Dale acceso.** En la configuración del agente, en Herramientas y acceso, añade solo la página **Datos del cerebro** (está en tu página principal), la página **Cómo funciona** y la base de datos **Skills** (las dos enlazadas desde Sistema, en tu página principal). En el selector, cada resultado muestra la página en la que está: elige solo los que están dentro de tu página principal y, si alguno no lo muestra, pega el enlace de la página (ábrela desde tu página principal, ••• → Copiar enlace). Deja desactivado el acceso a las páginas compartidas con todos. El permiso de edición hace falta solo en Reuniones, Bandeja de entrada y Documentos, y en Tareas, Proyectos, Objetivos y Resultados clave para las propiedades que cambia después de tu sí (todas en Datos del cerebro; las que tenga tu espacio); en lo demás basta con ver. Una mención en las instrucciones no da acceso: solo lo da Herramientas y acceso. El agente usa las skills de la base de datos Skills que tenga en Herramientas y acceso, así que deja ahí una sola base de datos Skills: la que está dentro de tu página principal.
-> - [ ] **Pega sus instrucciones y cambia las menciones.** Copia las Instrucciones de la página de configuración de Notion Brain Assistant y pégalas en las instrucciones del agente. Cambia cada [@Datos del cerebro] y cada [@Cómo funciona] por una mención con @ de esa página, la que está dentro de tu página principal.
-> - [ ] **Comprueba las menciones de sus skills.** Abre cada página de **Skills** (enlazada desde Sistema, en tu página principal). Cada mención de Datos del cerebro o de Cómo funciona tiene que abrir la página que está dentro de tu página principal. Cambia la que abra la página de otro espacio, o una que no puedas abrir.
-> - [ ] **Elige tu agente en los tres botones.** **Refinar captura** está en Bandeja de entrada; **Redactar** y **Actualizar reporte** están en Documentos (las dos bases de datos están en Datos del cerebro, en tu página principal). Para cada uno, abre la base de datos como página completa → ••• → Propiedades → el botón, y en **Enviar mensaje a** elige tu propio Notion Brain Assistant. Deja el mensaje como está: el nombre de la skill, su «Lo confirmo» y su @Esta página. El agente que eliges es quien recibe el mensaje; @Esta página dice de qué página trata. Uno nunca reemplaza al otro.
-> - [ ] **Configura tu cerebro.** Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro» para conectarlo y llenarlo. ¿Todavía no tienes esa carpeta? Instala antes Sentina PCS: la guía de instalación muestra todos los pasos.
-> - [ ] **Ejecuta Hoy y comprueba los botones.** En el chat de Notion Brain Assistant, escribe **Ejecuta Hoy** (por su nombre, no /Hoy). Después, cuando la configuración te lo pida, haz clic en cada botón en la página de prueba que crea para él. Notion Brain Assistant está preparado cuando la configuración registra estas comprobaciones: marcar esta casilla no es la comprobación.
+> - [ ] **Configura tu cerebro.** Abre Claude Code o Codex en la carpeta de tu cerebro y di «configura mi cerebro» para conectarlo y llenarlo. ¿Aún no tienes la carpeta? Instala antes Sentina PCS: la guía de instalación muestra todos los pasos.
+> - [ ] **Di «Hoy».** En la misma sesión, di «Hoy»: te muestra lo que te espera y no cambia nada. «Prepara mi reunión» y «escribe las notas» funcionan igual.
+> - [ ] **Usa también la aplicación de Claude o de ChatGPT, si quieres.** Conéctala a tu Notion y di: «Hoy: sigue la página Hoy de Skills, en mi Notion». Una aplicación conectada tiene todos tus permisos en Notion.
 
-**Links:** item 1, los créditos incluidos en tu cuenta → A11's address; item 4, la página de configuración de Notion Brain Assistant → `notion/es/brain-assistant.md` in the product repository on GitHub, at `#instrucciones`; item 7, la guía de instalación → `docs/es/setup.md` in the same repository, the setup page in Spanish.
+**Link:** item 1, la guía de instalación → `docs/es/setup.md` in the product repository on GitHub, the setup page in Spanish.
 
-**Read back:** one paragraph and eight to-dos, in this order, unticked, with their bold words, and the three links.
+**Read back:** one paragraph and three to-dos, in this order, unticked, with their bold words, and the three links.
 
 ### A13 · The menu
 
-The menu is a box on each page, with a view of Espacios in it (docs/notion-space-design.md §5.1). Its cards show the titles A1 gave the pages, and its headings the sections A4 renamed, so neither is typed. What is left is the view's own name, **Menú** in the manifest, and it is written **in each box**, since none is shared: the top page, the seven rows of Espacios and the template Espacio nuevo. The link above the view, in the template, is a mention of the top page: check that it opens the copy's.
+The menu is a box on each page, with a view of Espacios in it (docs/notion-space-design.md §5.1). Its cards show the titles A1 gave the pages, and its headings the sections A4 renamed, so neither is typed. What is left is the view's own name, **Menú** in the manifest, and it is written **in each box**, since none is shared: the top page, the eight rows of Espacios and the template Espacio nuevo. The link above the view, in the template, is a mention of the top page: check that it opens the copy's.
 
 Acceso rápido is the one text repeated on every page: edit it in the original of its synced block.
 
-**Read back:** each of the nine views is named Menú, shows the database Espacios of this copy, and lists the same pages under the same three sections.
+**Read back:** each of the ten views is named Menú, shows the database Espacios of this copy, and lists the same pages under the same three sections.
 
 ### A14 · The skills
 
@@ -465,18 +454,10 @@ Each page of Skills takes its Spanish title and text from [brain-assistant.md](b
 | English | Spanish |
 |---|---|
 | Today | Hoy |
-| Check minutes | Revisar notas |
 | Prep | Preparar reunión |
-| Weekly review | Revisión semanal |
-| Plan check | Revisar plan |
-| Tidy capture | Refinar captura |
-| Voice summary | Resumen de voz |
-| Clean email | Limpiar correo |
-| Write up | Redactar |
-| Refresh report | Actualizar reporte |
 | Write minutes | Escribir notas |
 
-**Read back:** the eleven pages, saved outside the repository, through `node scripts/skills-pages-check.mjs <pages.json>`: 11 same, 0 differs, 0 missing, 0 extra.
+**Read back:** the three pages, saved outside the repository, through `node scripts/skills-pages-check.mjs <pages.json>`: 3 same, 0 earlier, 0 retired, 0 yours, 0 missing.
 
 ### A15 · The two guides
 
@@ -498,16 +479,16 @@ From 0.26.0 every database's layout has one named section, the folded one, after
 
 Do it in the Spanish copy, after the agent finishes part A.
 
-**First the 35 options, with Notion AI.** The tables of B2 to B7 hold them. The agent saves every option's id, colour and group, and every view's filters. Then it writes the prompt with the rows filled in, and you paste it into Notion AI on the copy's Datos del cerebro page:
+**First the 35 options, renamed in place.** The tables of B2 to B7 hold them. You do it by hand, as below, or give the prompt to an agent of your own inside Notion: another app can't, since the API doesn't rename an option. The agent saves every option's id, colour and group, and every view's filters. Then it writes the prompt with the rows filled in, for the copy's Datos del cerebro page:
 
 ```text
 In the databases on this page only, rename these select and status options. Rename each one in place, so that it keeps its id, its colour and its group. Never delete an option, never create one, and never add a second one with the new name. If you can't rename one in place, leave it as it is and tell me which. Change nothing else: no property, view, filter, button, template or row.
 <database> · <property>: <English> -> <Spanish>, one line per option
 ```
 
-Tell the agent when Notion AI finishes: it checks each id, colour and group, then does [C2](#c2--the-filters-after-the-options) before you go on. An option Notion AI leaves is renamed by hand: open the database as a full page → **•••** at the top → **Edit properties** → the property → the option → type the Spanish name → Enter.
+Tell the agent when they are renamed: it checks each id, colour and group, then does [C2](#c2--the-filters-after-the-options) before you go on. By hand: open the database as a full page → **•••** at the top → **Edit properties** → the property → the option → type the Spanish name → Enter.
 
-**Then the buttons and the rest, by hand.** Notion AI can't rename a button, and the API can't read inside one. Change its names and texts, and look at two things you don't expect to change:
+**Then the buttons and the rest, by hand.** The API can't read inside a button. Change its names and texts, and look at two things you don't expect to change:
 - **Each option it sets** is there, with its Spanish name.
 - **The page it opens after creation** is the page it has just made, never the database.
 
@@ -549,18 +530,7 @@ You need these texts in B2 to B8.
 | Estado del cerebro | Ready | Listo |
 | Estado del cerebro | Done | Completado |
 
-Then the **Keep** button (B1), and this one:
-
-| English | Spanish | What it is |
-|---|---|---|
-| Tidy | Refinar | the property's name |
-| Tidy capture | Refinar captura | the button's label |
-
-Its message, whole. Then delete `@Esta página` and type `@` in its place, and pick the current page:
-
-```text
-Ejecuta tu skill Refinar captura en esta página de la Bandeja de entrada: @Esta página. Lo confirmo: reemplaza el texto que hay debajo del título por el nuevo, como dice la skill. No cambies el título, el Estado del cerebro ni ninguna propiedad.
-```
+Then the **Keep** button (B1).
 
 ### B3 · Documentos
 
@@ -570,27 +540,7 @@ Ejecuta tu skill Refinar captura en esta página de la Bandeja de entrada: @Esta
 | Origen | Learned | Aprendido |
 | Origen | Report | Reporte |
 
-Three buttons:
-
-| English | Spanish | What it is |
-|---|---|---|
-| Accept | Aceptar | the property's name and the button's label |
-| Write | Redactar | the property's name |
-| Write up | Redactar | the button's label |
-| Update | Actualizar | the property's name |
-| Refresh report | Actualizar reporte | the button's label |
-
-The messages of the last two, each with `@Esta página` replaced as in B2. Redactar:
-
-```text
-Ejecuta tu skill Redactar en esta página de Documentos: @Esta página. Lo confirmo: hazlo como dice la skill. No cambies ninguna propiedad ni ninguna otra página.
-```
-
-Actualizar reporte:
-
-```text
-Ejecuta tu skill Actualizar reporte en este reporte: @Esta página. Lo confirmo: añade o reemplaza el desplegable Actualización propuesta como dice la skill. No cambies el texto del reporte que está fuera de él, ni ninguna propiedad.
-```
+No button: a template made before 0.26.0 has three, Accept, Write and Update, and they leave with [migration 0036](../migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) part E.
 
 ### B4 · Tareas
 
@@ -685,9 +635,9 @@ Rename the five buttons:
 | New project | Nuevo proyecto |
 | New task | Nueva tarea |
 
-### B10 · The seven Spaces
+### B10 · The eight Spaces
 
-Tareas, Reuniones, Proyectos, Plan, Conocimiento, Por organizar and Archivo each have this button at the top left:
+Tareas, Proyectos, Reuniones, Plan, Conocimiento, Skills, Guía and Archivo each have this button at the top left:
 
 | English | Spanish |
 |---|---|
@@ -715,7 +665,7 @@ A renamed option keeps its id, but a view can keep its old name. On 2026-12-27, 
 
 Read all the views again after the options are renamed. Repair each one that names an option no longer there, through Notion's connector: the same condition, with the Spanish name. Read it back: nothing else changed. Two conditions can't be written as they were:
 - **A quick filter with two values** (Estado is En curso or Por hacer): clear it, and write the same condition as a normal filter. It finds the same rows.
-- **A range such as "past 90 days"** (Capturas sin área, in Por organizar): you change the option in Notion. "Past month" can be written, as on or after one month ago.
+- **A range such as "past 90 days"** (a view of yours, or the page Por organizar of a space from before 0.26.0): you change the option in Notion. "Past month" can be written, as on or after one month ago.
 
 ### The throwaway brain of C4
 
@@ -731,7 +681,7 @@ The check calls no Notion and writes nothing there. In Tareas it reads only the 
 
 ## Part D · Not in the template
 
-The brain, Notion Brain Assistant or you write these on a page once the space is in use, so no template holds them. Their Spanish is in `src/text/words.ts`, but for the last two of D4, and the English is always read too.
+The brain, your agent or you write these on a page once the space is in use, so no template holds them. Their Spanish is in `src/text/words.ts`, but for the last two of D4, and the English is always read too.
 
 ### D1 · The weekly row
 
@@ -788,4 +738,4 @@ The last two stay in English in both languages: the program writes and accepts o
 | What | Where it matters |
 |---|---|
 | Whether a button keeps the option it sets when that option is renamed. No connection can read it, so you look at each one | B, C3 |
-| Whether Notion AI renames every option in place each time. It did once, for all 34 | B, C1 |
+| Whether Notion's own agent renames every option in place each time. It did once, for all 34 | B, C1 |

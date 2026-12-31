@@ -89,6 +89,7 @@ export const weeklyTexts = texts({
     advised: (text: string) => `${text} · recommended: yes`,
     toggle: `\t<summary>${WEEKLY.show_the_change.en}</summary>`,
     your_note: (note: string) => `\t${WEEKLY.your_note.en}: ${note}`,
+    carried: (label: string, row: string) => `What you wrote on ${label}, from ${row}:`,
     decide_in_session: "decide in Claude Code or Codex: *what needs my decision*",
     not_shown: "not shown: this item's text may repeat something you excluded",
     cleaned: {
@@ -261,6 +262,7 @@ export const weeklyTexts = texts({
     advised: (text) => `${text} · recomendado: sí`,
     toggle: `\t<summary>${WEEKLY.show_the_change.es}</summary>`,
     your_note: (note) => `\t${WEEKLY.your_note.es}: ${note}`,
+    carried: (label, row) => `Lo que escribiste en ${label}, de ${row}:`,
     decide_in_session: `decídelo ${SESSION}: di «${PHRASES.what_needs_my_decision.es}»`,
     not_shown: "sin mostrar: el texto de esta propuesta puede repetir algo que excluiste",
     cleaned: {

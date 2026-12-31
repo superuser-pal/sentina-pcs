@@ -162,6 +162,7 @@ test("0099: the Brief lists open questions and risks, the risk labelled and the 
   assert.deepEqual(section.split("\n").filter((line) => line.startsWith("- ")), [
     `- [Who writes the Acme blog copy after launch?](../../${QUESTION_PATH}) · [task](https://www.notion.so/${TASK_PAGE.replaceAll("-", "")})`,
     "- [Migrating old blog posts to Contentful could delay the launch](../../knowledge/questions/migrating-old-blog-posts-to-contentful-could-delay-the.md) (risk)",
+    "- 1 not reviewed yet",
   ]);
   assert.doesNotMatch(brief, /^## Open questions$/m);
   const areaBrief = await readFile(join(dir, "areas", "briefs", "clients.md"), "utf8");

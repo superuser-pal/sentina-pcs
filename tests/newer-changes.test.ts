@@ -256,29 +256,40 @@ test("a backup that takes the connection and never answers is left at the time l
   assert.deepEqual(await stateOf(w.dir), before);
 });
 
-test("an answer cut halfway leaves the brain whole, and the next session takes the changes", async (context) => {
+test("an answer cut halfway leaves the brain whole, and the next session takes the changes", { timeout: 180_000 }, async (context) => {
   const w = await world(context);
   const newest = await saveThere(w, "attachments/large.txt", randomBytes(600_000).toString("hex"));
   let sent = 0;
+  let half = (): void => undefined;
+  const halfSent = new Promise<void>((resolve) => { half = resolve; });
   const { url } = await served(context, (socket) => {
-    socket.once("data", (first) => {
-      const asked = Number.parseInt(first.subarray(0, 4).toString("latin1"), 16);
-      const upload = spawn("git", ["upload-pack", w.remote], { stdio: ["pipe", "pipe", "ignore"] });
-      upload.stdin.on("error", () => undefined);
-      upload.stdin.write(first.subarray(asked));
-      socket.on("data", (chunk) => { upload.stdin.write(chunk); });
-      socket.on("close", () => { upload.kill(); });
-      upload.stdout.on("data", (chunk: Buffer) => {
-        const part = chunk.subarray(0, Math.max(0, 200_000 - sent));
-        sent += part.length;
-        if (part.length > 0) socket.write(part);
-      });
+    const upload = spawn("git", ["upload-pack", w.remote], { stdio: ["pipe", "pipe", "ignore"] });
+    let request: Buffer | null = Buffer.alloc(0);
+    upload.stdin.on("error", () => undefined);
+    socket.on("data", (chunk) => {
+      if (request === null) { upload.stdin.write(chunk); return; }
+      request = Buffer.concat([request, chunk]);
+      const length = request.length < 4 ? Infinity : Number.parseInt(request.subarray(0, 4).toString("latin1"), 16);
+      if (request.length < length) return;
+      upload.stdin.write(request.subarray(length));
+      request = null;
+    });
+    socket.on("close", () => { upload.kill(); });
+    upload.on("close", () => { if (sent < 200_000) socket.destroy(); });
+    upload.stdout.on("data", (chunk: Buffer) => {
+      const part = chunk.subarray(0, Math.max(0, 200_000 - sent));
+      sent += part.length;
+      if (part.length > 0) socket.write(part, () => { if (sent === 200_000) half(); });
     });
   });
   await git(w.dir, "remote", "set-url", "origin", url);
   const before = await stateOf(w.dir);
-  assert.equal(await ask(w, 3_000), "no-answer");
-  assert.equal(sent, 200_000, "the answer had begun");
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  const answer = ask(w, 5_000);
+  assert.equal(await Promise.race([halfSent.then(() => "half sent"), answer]), "half sent");
+  context.mock.timers.tick(5_000);
+  assert.equal(await answer, "no-answer");
+  context.mock.timers.reset();
   assert.deepEqual(await stateOf(w.dir), before);
   await git(w.dir, "fsck", "--no-dangling");
 

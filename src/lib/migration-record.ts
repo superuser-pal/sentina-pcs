@@ -66,10 +66,11 @@ export async function recordMigration(root: string, migration: string, input: un
   }
   const validate = loadSchemas().migrationInput;
   if (!validate(input)) throw refuse(`The input isn't a step or an outcome: ${describeErrors(validate.errors).join("; ").replaceAll("frontmatter: ", "")}.`);
-  const { step, outcome } = input as { step?: StepInput; outcome?: "applied" | "undone" };
+  const { step, outcome, stays = [] } = input as { step?: StepInput; outcome?: "applied" | "undone"; stays?: number[] };
   const at = formatTimestamp(options.now);
   const current = readMigration(root, migration);
-  const next = step === undefined ? ended(current, migration, outcome!, at) : stepped(current ?? await started(root, migration, step, at, options), step, at);
+  const again = current?.outcome === "undone" && step !== undefined && step.n === undefined;
+  const next = step === undefined ? ended(current, migration, outcome!, stays, at) : stepped(current !== null && !again ? current : await started(root, migration, step, at, options), step, at);
   await assertPlainPath(root, recordPath(migration));
   await ensureDirectory(root, FOLDER);
   await atomicWriteFile(root, recordPath(migration), `${JSON.stringify(next, null, 2)}\n`);
@@ -97,12 +98,14 @@ function stepped(record: MigrationRecord, step: StepInput, at: string): Migratio
   return { ...open, steps: record.steps.map((existing) => (existing.n === step.n ? { ...existing, ...step, at } as MigrationStep : existing)) };
 }
 
-function ended(record: MigrationRecord | null, migration: string, outcome: "applied" | "undone", at: string): MigrationRecord {
+function ended(record: MigrationRecord | null, migration: string, outcome: "applied" | "undone", stays: readonly number[], at: string): MigrationRecord {
   if (record === null) throw refuse(`Migration ${migration} has no record yet, so it has no outcome.`);
-  const inTheWay = record.steps.filter(({ state, undo }) => (outcome === "applied" ? state !== "done" : state === "planned" || (undo !== null && state === "done")));
+  const notDone = stays.filter((n) => record.steps[n - 1]?.state !== "done");
+  if (notDone.length > 0) throw refuse(`Only a step that is done can stay; migration ${migration} has no such step: ${notDone.join(", ")}.`);
+  const inTheWay = record.steps.filter(({ n, state, undo }) => (outcome === "applied" ? state !== "done" : state === "planned" || (undo !== null && state === "done" && !stays.includes(n))));
   if (inTheWay.length > 0) {
     const steps = inTheWay.map(({ n, state }) => `${n} (${state})`).join(", ");
-    throw refuse(outcome === "applied" ? `Migration ${migration} is applied only when every step is done; left: ${steps}.` : `Migration ${migration} is undone only when every step that can be undone is undone, or failed; left: ${steps}.`);
+    throw refuse(outcome === "applied" ? `Migration ${migration} is applied only when every step is done; left: ${steps}.` : `Migration ${migration} is undone only when every step that can be undone is undone, failed, or named in stays; left: ${steps}.`);
   }
   return { ...record, ended: at, outcome };
 }

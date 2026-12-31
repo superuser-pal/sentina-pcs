@@ -32,7 +32,7 @@ export const viewTexts = texts({
   nothingReviewed: (waiting: number) => `- Nothing reviewed yet: ${waiting} note${waiting === 1 ? "" : "s"} waiting for your decision`,
   current: (date: string, decision: string, state: string, older: string | undefined) => `- ${date} — ${decision} — ${state}${older === undefined ? "" : ` — supersedes ${older}`}`,
   superseded: (from: string, until: string, decision: string, state: string | undefined, replacement: string | undefined) => `- ${from} → ${until} — ${decision}${state === undefined ? "" : ` — ${state}`} — superseded by ${replacement === undefined ? "(unknown)" : replacement}`,
-  more: (n: number) => `- ${n} more`,
+  leftOut: (more: number, notReviewed: number) => `- ${[more > 0 ? `${more} more` : "", notReviewed > 0 ? `${notReviewed} not reviewed yet` : ""].filter((part) => part !== "").join(" · ")}`,
 }, {
   heading: {
     status: "## Estado",
@@ -61,7 +61,7 @@ export const viewTexts = texts({
   nothingReviewed: (waiting) => `- Nada revisado todavía: ${numbered(waiting, "nota espera", "notas esperan")} tu decisión`,
   current: (date, decision, state, older) => `- ${date} — ${decision} — ${state}${older === undefined ? "" : ` — reemplaza a ${older}`}`,
   superseded: (from, until, decision, state, replacement) => `- ${from} → ${until} — ${decision}${state === undefined ? "" : ` — ${state}`} — reemplazada por ${replacement ?? "(desconocida)"}`,
-  more: (n) => `- ${n} más`,
+  leftOut: (more, notReviewed) => `- ${[more > 0 ? `${more} más` : "", notReviewed > 0 ? `${notReviewed} sin revisar todavía` : ""].filter((part) => part !== "").join(" · ")}`,
 });
 
 export const areaPrintedTexts = texts({

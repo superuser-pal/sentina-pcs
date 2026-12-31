@@ -16,6 +16,7 @@ export const RELEASED_PRODUCT_FILES: Readonly<Record<ProductFile, readonly strin
   ".agents/write-path.md": [
     "35512988c9c649dd54335996a21f80589f4840aacbea35d3b12d8213a924fc68",
     "7201961ff057cb7e926954a5a6929133cc54688bbc41e4861e3133f6833d824b",
+    "b2a94006d8186bcb7c76d1b34f4cc26f0d979d7e084e4d748707440e17696cb6",
   ],
 };
 
@@ -23,4 +24,14 @@ export const isProductFile = (path: string): path is ProductFile => (PRODUCT_FIL
 
 export function isReleasedProductFile(path: ProductFile, bytes: Buffer): boolean {
   return RELEASED_PRODUCT_FILES[path].includes(sha256(unixLines(bytes)));
+}
+
+const RULES_START = /^<!-- ultimate-brain:rules:start\b[^\n]*-->$/gm;
+const RULES_END = /^<!-- ultimate-brain:rules:end -->$/gm;
+
+export function rulesBlock(text: string): string | undefined {
+  const starts = [...text.matchAll(RULES_START)];
+  const ends = [...text.matchAll(RULES_END)];
+  if (starts.length !== 1 || ends.length !== 1 || ends[0]!.index < starts[0]!.index) return undefined;
+  return text.slice(starts[0]!.index, ends[0]!.index + ends[0]![0].length);
 }

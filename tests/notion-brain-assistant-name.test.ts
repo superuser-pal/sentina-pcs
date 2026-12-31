@@ -46,37 +46,14 @@ test("the shipped texts call the Notion agent Notion Brain Assistant, the old na
   }
 });
 
-test("the agent's page says the old name is the same agent, and its Instructions and setup use the new one", async () => {
-  const assistant = await read("notion/brain-assistant.md");
-  assert.match(assistant, /^# Notion Brain Assistant: the Notion AI agent for daily use$/m);
-  assert.match(assistant, /It was called Brain Assistant before 0\.17\.0: the same agent, renamed so it isn't confused with Ultimate Assistant/);
-  assert.match(assistant, /A page or an older migration that still says Brain Assistant means this agent\./);
-  assert.match(assistant, /\nYou are Notion Brain Assistant, my helper for the Sentina PCS workspace\.\n/);
-  assert.match(assistant, /Agents → New Custom Agent, named \*\*Notion Brain Assistant\*\*, no triggers\. Already have one you created that answers in its chat, perhaps still named Brain Assistant\? Keep it, don't create a second one: rename it \*\*Notion Brain Assistant\*\*/);
-  assert.match(assistant, /\*\*Description:\*\* The minutes prompt, kept here so you can copy it\. Notion Brain Assistant doesn't run it:[^\n]*Asked to write minutes, Notion Brain Assistant gives you these steps/);
-  assert.match(assistant, /as \*\*Brain Assistant Skills\*\*, keeps it/, "the old database name stays readable");
-});
-
-test("First things first, Start here and the Voice note template name Notion Brain Assistant", async () => {
-  const design = await read("docs/notion-space-design.md");
-  assert.match(design, /> - \[ \] \*\*Create your own Notion Brain Assistant\.\*\*[^\n]*named \*\*Notion Brain Assistant\*\*, with no triggers\. Already have one you created that answers in its chat, perhaps still named Brain Assistant\? Keep it, don't create a second one: rename it \*\*Notion Brain Assistant\*\*, check items 3 to 6, then do item 8\./);
-  assert.match(design, /\| \*\*Start here\*\* callout[^\n]*"Then open First things first: create your own Notion Brain Assistant and select it in its buttons\."/);
-  assert.match(design, /\| \*\*Start here\*\* callout[^\n]*"Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan\. They run on the credits included in your seat each month: you don't buy any\."/);
-  assert.match(design, /\*\*The agent's name changed in 0\.17\.0\*\*/);
-  const pages = await read("notion/prompts/01-pages.md");
-  assert.match(pages, /create your own Notion Brain Assistant and select it in its buttons/);
-  const templates = await read("notion/prompts/06-templates.md");
-  assert.match(templates, /then ask Notion Brain Assistant: Voice summary\."/);
-});
-
-test("the button messages name no agent: Send message to selects it", async () => {
-  const views = await read("notion/views-guide.md");
-  for (const button of ["Tidy capture", "Write up", "Refresh report"]) {
-    const row = views.split("\n").find((l) => l.startsWith(`| ${button} | \`Run your`));
-    assert.ok(row, button);
-    assert.doesNotMatch(row, /Brain Assistant/, `${button}'s message`);
+test("the page of the skills names the agent only to say that it left, and how to delete your own (0194 §1)", async () => {
+  for (const [path, said] of [["notion/brain-assistant.md", /was a Notion agent you could make until 0\.25\.0\. It is no longer part of the product\. One you made is yours:[^\n]*part E/]] as const) {
+    const named = (await read(path)).split("\n").filter((line) => line.includes("Notion Brain Assistant"));
+    assert.equal(named.length, 1, path);
+    assert.match(named[0]!, said, path);
+    assert.doesNotMatch(await read(path), /^## (?:Instructions|Instrucciones|Setup)/m, path);
   }
-  assert.match(views, /\*\*Send message to\*\* → Notion Brain Assistant/);
+  assert.doesNotMatch(await read("notion/es/brain-assistant.md"), /Brain Assistant|^## Instrucciones/m);
 });
 
 test("the status line of 0.17.0 to 0.24.x said set up Notion Brain Assistant, and from 0.25.0 setup never asks for it", async () => {
@@ -107,25 +84,10 @@ test("migration 0030's part B renames the agent by hand and replaces its name, e
   assert.match(migration, /Part B, Notion Brain Assistant \(decision 0072 §1, 0106 §4\):\n- \[ \] \*\(you\)\* Agents lists \*\*Notion Brain Assistant\*\*/);
   assert.match(migration, /- \*\*Part B changes no database, property, option, view, button or template structure\.\*\*/);
 
-  const assistant = await read("notion/brain-assistant.md");
-  assert.ok(assistant.includes("You are Notion Brain Assistant, my helper for the Sentina PCS workspace."));
-  const design = await read("docs/notion-space-design.md");
-  const item2 = "Already have one you created that answers in its chat, perhaps still named Brain Assistant? Keep it, don't create a second one: rename it **Notion Brain Assistant**, check items 3 to 6, then do item 8.";
-  assert.ok(design.includes(item2) && partB.includes(item2), "B4 pastes First things first's new sentence");
-
   const rule = '"Brain Assistant" appears only after "Notion", in the database name "Brain Assistant Skills", or in item 2\'s sentence "perhaps still named Brain Assistant?"';
   assert.equal(partB.split(rule).length - 1, 2, "B4 step 1 and B5 item 3");
   assert.equal(migration.split("\n## Verify")[1].split(rule).length - 1, 2, "both Verify items");
   assert.doesNotMatch(migration, /Notion Brain Assistant"? without "Notion" before it/);
-  const startHere = design.split("\n").find((l) => l.startsWith("| **Start here** callout"))!;
-  const sentences = [...startHere.matchAll(/: "([^"]*Brain Assistant[^"]*)"/g)].map((m) => m[1]);
-  assert.equal(sentences.length, 2);
-  const firstThings = design.split("\n").filter((l) => l.startsWith("> "));
-  assert.ok(firstThings.length >= 9);
-  for (const text of [...sentences, ...firstThings]) {
-    assert.doesNotMatch(text, /(?<!Notion )(?<!perhaps still named (?=Brain Assistant\?))Brain Assistant(?! Skills)/);
-  }
-
   const a3 = migration.split("### A3 · ")[1].split("### A4")[0];
   const b3 = partB.split("### B3 · ")[1].split("### B4")[0];
   for (const layout of [

@@ -18,7 +18,7 @@ The Knowledge module (Decisions, Questions) is retired since 0.16.0: [knowledge.
 
 Each file has the same parts, and each step says **who** does it, as in a migration ([../migrations/README.md](../migrations/README.md)):
 - **agent:** the skill does it through the Notion API, with your yes;
-- **Notion AI:** you paste the prompt into Notion AI on the page named, then say "done". The local Notion MCP has no tool that creates databases or views;
+- **Your agent:** you paste the prompt, and it works on the page named. It needs a Notion connection that can create databases and views: Notion's hosted one can, the local Notion MCP can't;
 - **by hand:** you do it in Notion, following the steps. The API can't create buttons or set page layouts.
 
 **Turning a module on:** run its steps in order, then **Verify**. The last agent step stores each new database's id (`brain config set notion.databases.<key> '"<id>"'`); until then the brain skips its notes with `DATABASE_NOT_CONFIGURED`. Stopped halfway? Say "turn on <module>" again: the skill starts from the first step whose Verify item doesn't hold.

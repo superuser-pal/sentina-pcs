@@ -38,7 +38,7 @@ test("Prompt 2 builds the Kind options the CLI writes on Tasks and the Inbox (00
   assert.match(databases, /"Inbox": Name \(title\), Kind \(select: Capture, File, Email, Chat, Note, Ask, Catch-up, Weekly, Changed; default Capture\)/);
 });
 
-test("no shipped Notion text tells Notion AI to create Tasks from minutes; the prompt, Check minutes and the Instructions say never to (0101 §5)", async () => {
+test("no shipped Notion text tells Notion AI to create Tasks from minutes; the prompt and Check minutes say never to (0101 §5)", async () => {
   const minutes = await read("notion/minutes-format.md");
   const prompt = minutes.slice(minutes.indexOf("```text"), minutes.indexOf("```", minutes.indexOf("```text") + 7));
   assert.match(prompt, /Never create Tasks, or any other page or database row, from this meeting/);
@@ -47,7 +47,6 @@ test("no shipped Notion text tells Notion AI to create Tasks from minutes; the p
     const start = assistant.indexOf("```text", assistant.indexOf(heading));
     return assistant.slice(start, assistant.indexOf("```\n", start + 7));
   };
-  assert.match(block("## Instructions"), /never create Tasks from a meeting or its minutes/);
   assert.match(block("### Check minutes"), /Never create Tasks from this meeting/);
   for (const file of await shippedNotionText()) {
     for (const line of (await read(file)).split("\n")) {

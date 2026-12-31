@@ -16,9 +16,9 @@ const SKILL = "brain-query/SKILL.md";
 const CONVERTED = [
   "commands/extract", "commands/init", "commands/link", "commands/migration", "commands/repo", "commands/skills", "commands/upgrade",
   "lib/agent-settings", "lib/brain", "lib/brain-path", "lib/fs-safe", "lib/journal", "lib/notion-migrations", "lib/own-skills-write", "lib/restoration",
-  "lib/skill-edits", "lib/skills-pin", "lib/tree-files", "lib/upgrade-git", "lib/upgrade-needs", "lib/upgrade-projects", "lib/wrong-brain",
+  "lib/skill-edits", "lib/skills-pin", "lib/step-back", "lib/tree-files", "lib/upgrade-git", "lib/upgrade-needs", "lib/upgrade-projects", "lib/wrong-brain",
 ];
-const ONLY_FOR_THE_AGENT = ["lib/migration-record", "lib/own-skills"];
+const ONLY_FOR_THE_AGENT = ["lib/added-settings", "lib/migration-record", "lib/own-skills"];
 const SAYS_A_STATE_IN_SPANISH = ["recoveryTexts.recovered"];
 const SAME_IN_BOTH = new Set(["repoTexts.severity.error"]);
 

@@ -18,6 +18,8 @@ All of it there: log `step=prerequisites result=done`, commit `setup: ready`, an
 
 ## One piece is missing
 
+The app may ask for its own permission too: [permission.md](permission.md).
+
 First look for its launcher in the folder SKILL.md names: found there, it isn't missing. Otherwise say what it is for, in one message for all that is missing, and wait for the yes:
 
 > One piece is missing on this computer: <tool>. It is what <what it does>. May I install it? It takes a few minutes.

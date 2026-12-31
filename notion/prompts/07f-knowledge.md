@@ -1,6 +1,6 @@
 # Prompt 7f — Knowledge Space views
 
-Paste into Notion AI **while you are on the "Knowledge" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
+Paste into your agent **while you are on the "Knowledge" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
 
 First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md)). Easlo's Notes Dashboard pattern: one tab per database, and inside each tab one linked view with several views.
 
@@ -16,9 +16,11 @@ On this page ("Knowledge") add one tab per numbered item you have. In each tab p
    - Gallery with small cards "Who's who?": Lifecycle is not Archived; sort Name; show Name, Role.
 [Orgs]    - In "Who's who?", also group by Org and show Org.
    - List "Who's disputed?": Lifecycle is Disputed; sort Name; show Name, Summary.
-[Orgs] 3. Tab "Orgs" (database "Orgs"):
+[Orgs] 3. Tab "Organisations" (database "Orgs"):
 [Orgs]    - Table "Which clients do I have?": Relationship is Client and Archived is unchecked; sort Name; show Name, People, Projects.
 [Orgs]    - Table "Who else do we work with?": Relationship is not Client and Archived is unchecked; sort Name; group by Relationship; show Name, Relationship, People.
+4. Tab "Came in" (database "Inbox"):
+   - List "What came in?": Brain Status is Done; sort Created descending; show Name, Kind, Project.
 
 If you can't create tabs, add one heading 3 per database instead, each followed by its linked view.
 
@@ -26,5 +28,5 @@ Rules: only add linked views of the existing databases on "Brain Data"; never cr
 ```
 
 ## Verify
-- [ ] One tab per database you have (three with every module: Documents, People, Orgs), each with its views as view tabs. No Inbox tab since 0.20.0 (decision 0136 §5): Home's "Came in" lists what the brain took in, and each project's Inbox tab what came in for it.
+- [ ] One tab per database you have (four with every module, in this order: Documents, People, Organisations, Came in), each with its views as view tabs. Came in is new here in 0.26.0 (decision 0193 §2): what the brain took in, newest first. A capture you just made isn't there yet.
 - [ ] No tab shows Decisions or Questions: since 0.16.0 a project's decisions and open questions are in its Brief and Decision log (decision 0099).

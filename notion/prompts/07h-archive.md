@@ -1,8 +1,8 @@
 # Prompt 7h — Archive page views
 
-Paste into Notion AI **while you are on the "Archive" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
+Paste into your agent **while you are on the "Archive" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
 
-The Archive page sits on "System" and is linked from the navigation (with the menu of [Prompt 8](08-navigation.md), it is a row of Spaces). It keeps finished records out of the Spaces. The tabs follow the author's order, Documents second (decision 0136 §5). A space migrated to 0.16.0 also holds the archived Review, Decisions and Questions databases there, as full pages ([migration 0027](../migrations/0027-one-place-to-decide.md)); no tab shows them.
+The Archive page sits on "System" and is linked from Guide since 0.26.0 (decision 0193 §2; with the menu of [Prompt 8](08-navigation.md), it is a row of Spaces, hidden). It keeps finished records out of the Spaces. The tabs follow the author's order, Documents second (decision 0136 §5). A space migrated to 0.16.0 also holds the archived Review, Decisions and Questions databases there, as full pages ([migration 0027](../migrations/0027-one-place-to-decide.md)); no tab shows them.
 
 First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md)).
 

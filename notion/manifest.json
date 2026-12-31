@@ -686,7 +686,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "status"
         },
@@ -903,7 +903,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         },
         {
@@ -940,7 +940,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         },
         {
@@ -965,7 +965,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         }
       ]
@@ -1092,7 +1092,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "status"
         },
@@ -1129,7 +1129,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "priority"
         },
@@ -1143,7 +1143,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "dates"
         },
@@ -2240,7 +2240,8 @@
           "module": "reports",
           "writers": [
             "you"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "refresh_asked",
@@ -2372,7 +2373,8 @@
           "owner": "you",
           "writers": [
             "you"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "write",
@@ -2384,7 +2386,8 @@
           "owner": "you",
           "writers": [
             "you"
-          ]
+          ],
+          "retired": "0.26.0"
         }
       ]
     },
@@ -2737,7 +2740,8 @@
           "type": "date",
           "owner": "you",
           "writers": [
-            "you"
+            "you",
+            "brain"
           ]
         },
         {
@@ -2786,7 +2790,8 @@
           "owner": "you",
           "writers": [
             "you"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "refresh_asked",
@@ -2905,7 +2910,7 @@
           "writers": [
             "you",
             "brain",
-            "notion_ai"
+            "agent"
           ]
         },
         {
@@ -2918,7 +2923,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         },
         {
@@ -3813,19 +3818,35 @@
             "es": "¿Qué viene después?"
           },
           "block": {
-            "en": "Upcoming",
+            "en": "Next",
             "es": "Próximas"
+          },
+          "former_block": {
+            "en": [
+              "Upcoming"
+            ]
           }
         },
         {
-          "key": "no_date.what_has_no_date",
+          "key": "upcoming.what_has_no_date",
           "labels": {
             "en": "What has no date?",
             "es": "¿Qué no tiene fecha?"
           },
           "block": {
-            "en": "No date",
-            "es": "Sin fecha"
+            "en": "Next",
+            "es": "Próximas"
+          }
+        },
+        {
+          "key": "upcoming.what_could_i_do_someday",
+          "labels": {
+            "en": "What could I do someday?",
+            "es": "¿Qué podría hacer algún día?"
+          },
+          "block": {
+            "en": "Next",
+            "es": "Próximas"
           }
         },
         {
@@ -3835,19 +3856,40 @@
             "es": "¿Qué estoy esperando?"
           },
           "block": {
-            "en": "Waiting On",
+            "en": "Waiting",
             "es": "En espera"
+          },
+          "former_block": {
+            "en": [
+              "Waiting On"
+            ]
           }
         },
         {
-          "key": "someday.what_could_i_do_someday",
+          "key": "for_the_brain.what_have_i_given_the_brain",
           "labels": {
-            "en": "What could I do someday?",
-            "es": "¿Qué podría hacer algún día?"
+            "en": "What have I given my AI?",
+            "es": "¿Qué le encargué a mi IA?"
+          },
+          "former": {
+            "en": [
+              "What have I given the brain?"
+            ],
+            "es": [
+              "¿Qué le encargué al cerebro?"
+            ]
           },
           "block": {
-            "en": "Someday",
-            "es": "Algún día"
+            "en": "For AI",
+            "es": "Para la IA"
+          },
+          "former_block": {
+            "en": [
+              "For the brain"
+            ],
+            "es": [
+              "Para el cerebro"
+            ]
           }
         },
         {
@@ -3862,89 +3904,28 @@
           }
         },
         {
-          "key": "for_the_brain.what_have_i_given_the_brain",
+          "key": "no_date.what_has_no_date",
           "labels": {
-            "en": "What have I given the brain?",
-            "es": "¿Qué le encargué al cerebro?"
+            "en": "What has no date?",
+            "es": "¿Qué no tiene fecha?"
           },
           "block": {
-            "en": "For the brain",
-            "es": "Para el cerebro"
-          }
+            "en": "No date",
+            "es": "Sin fecha"
+          },
+          "retired": "0.26.0"
         },
         {
-          "key": "menu",
+          "key": "someday.what_could_i_do_someday",
           "labels": {
-            "en": "Menu",
-            "es": "Menú"
-          },
-          "optional": true
-        }
-      ],
-      "sections": []
-    },
-    {
-      "key": "meetings_space",
-      "labels": {
-        "en": "Meetings",
-        "es": "Reuniones"
-      },
-      "kind": "space",
-      "views": [
-        {
-          "key": "calendar.when_did_we_meet",
-          "labels": {
-            "en": "When did we meet?",
-            "es": "¿Cuándo nos reunimos?"
+            "en": "What could I do someday?",
+            "es": "¿Qué podría hacer algún día?"
           },
           "block": {
-            "en": "Calendar",
-            "es": "Calendario"
-          }
-        },
-        {
-          "key": "review.which_minutes_need_review",
-          "labels": {
-            "en": "Which minutes need review?",
-            "es": "¿Qué reuniones faltan por revisar?"
+            "en": "Someday",
+            "es": "Algún día"
           },
-          "block": {
-            "en": "Review",
-            "es": "Por revisar"
-          }
-        },
-        {
-          "key": "upcoming.whats_coming_up",
-          "labels": {
-            "en": "What's coming up?",
-            "es": "¿Qué viene después?"
-          },
-          "block": {
-            "en": "Upcoming",
-            "es": "Próximas"
-          }
-        },
-        {
-          "key": "ready.whats_waiting_for_the_brain",
-          "labels": {
-            "en": "What's waiting for the brain?",
-            "es": "¿Qué le falta procesar al cerebro?"
-          },
-          "block": {
-            "en": "Ready",
-            "es": "Listo"
-          }
-        },
-        {
-          "key": "ingested.what_did_the_brain_take_in_this_week",
-          "labels": {
-            "en": "What did the brain take in this week?",
-            "es": "¿Qué ha procesado el cerebro esta semana?"
-          },
-          "block": {
-            "en": "Ingested",
-            "es": "Procesadas"
-          }
+          "retired": "0.26.0"
         },
         {
           "key": "menu",
@@ -3988,6 +3969,17 @@
           }
         },
         {
+          "key": "done.whats_finished",
+          "labels": {
+            "en": "What's finished?",
+            "es": "¿Qué proyectos terminaron?"
+          },
+          "block": {
+            "en": "Done",
+            "es": "Completados"
+          }
+        },
+        {
           "key": "by_area.whats_in_each_area",
           "labels": {
             "en": "What's in each area?",
@@ -3996,7 +3988,8 @@
           "block": {
             "en": "By area",
             "es": "Por área"
-          }
+          },
+          "retired": "0.26.0"
         },
         {
           "key": "gone_quiet.which_projects_have_gone_quiet",
@@ -4007,18 +4000,108 @@
           "block": {
             "en": "Gone quiet",
             "es": "Sin movimiento"
+          },
+          "retired": "0.26.0"
+        },
+        {
+          "key": "menu",
+          "labels": {
+            "en": "Menu",
+            "es": "Menú"
+          },
+          "optional": true
+        }
+      ],
+      "sections": []
+    },
+    {
+      "key": "meetings_space",
+      "labels": {
+        "en": "Meetings",
+        "es": "Reuniones"
+      },
+      "kind": "space",
+      "views": [
+        {
+          "key": "calendar.when_did_we_meet",
+          "labels": {
+            "en": "When did we meet?",
+            "es": "¿Cuándo nos reunimos?"
+          },
+          "block": {
+            "en": "Calendar",
+            "es": "Calendario"
           }
         },
         {
-          "key": "done.whats_finished",
+          "key": "review.which_minutes_need_review",
           "labels": {
-            "en": "What's finished?",
-            "es": "¿Qué proyectos terminaron?"
+            "en": "Which minutes need review?",
+            "es": "¿Qué reuniones faltan por revisar?"
+          },
+          "block": {
+            "en": "To check",
+            "es": "Por revisar"
+          },
+          "former_block": {
+            "en": [
+              "Review"
+            ]
+          }
+        },
+        {
+          "key": "review.whats_waiting_for_the_catch_up",
+          "labels": {
+            "en": "What's waiting for the catch-up?",
+            "es": "¿Qué entra en el próximo Ponte al día?"
+          },
+          "block": {
+            "en": "To check",
+            "es": "Por revisar"
+          }
+        },
+        {
+          "key": "ingested.what_did_the_brain_take_in_this_week",
+          "labels": {
+            "en": "What did the brain take in this week?",
+            "es": "¿Qué ha procesado el cerebro esta semana?"
           },
           "block": {
             "en": "Done",
-            "es": "Completados"
+            "es": "Completadas"
+          },
+          "former_block": {
+            "en": [
+              "Ingested"
+            ],
+            "es": [
+              "Procesadas"
+            ]
           }
+        },
+        {
+          "key": "upcoming.whats_coming_up",
+          "labels": {
+            "en": "What's coming up?",
+            "es": "¿Qué viene después?"
+          },
+          "block": {
+            "en": "Upcoming",
+            "es": "Próximas"
+          },
+          "retired": "0.26.0"
+        },
+        {
+          "key": "ready.whats_waiting_for_the_brain",
+          "labels": {
+            "en": "What's waiting for the brain?",
+            "es": "¿Qué le falta procesar al cerebro?"
+          },
+          "block": {
+            "en": "Ready",
+            "es": "Listo"
+          },
+          "retired": "0.26.0"
         },
         {
           "key": "menu",
@@ -4040,28 +4123,6 @@
       "kind": "space",
       "module": "planning",
       "views": [
-        {
-          "key": "goals.what_am_i_working_toward",
-          "labels": {
-            "en": "What am I working toward?",
-            "es": "¿Hacia dónde voy?"
-          },
-          "block": {
-            "en": "Goals",
-            "es": "Objetivos"
-          }
-        },
-        {
-          "key": "key_results.how_are_my_key_results_moving",
-          "labels": {
-            "en": "How are my key results moving?",
-            "es": "¿Cómo avanzan mis resultados clave?"
-          },
-          "block": {
-            "en": "Key results",
-            "es": "Resultados clave"
-          }
-        },
         {
           "key": "areas.which_areas_do_i_own",
           "labels": {
@@ -4086,6 +4147,29 @@
           "module": "domains"
         },
         {
+          "key": "goals.what_am_i_working_toward",
+          "labels": {
+            "en": "What am I working toward?",
+            "es": "¿Hacia dónde voy?"
+          },
+          "block": {
+            "en": "Goals",
+            "es": "Objetivos"
+          }
+        },
+        {
+          "key": "key_results.how_are_my_key_results_moving",
+          "labels": {
+            "en": "How are my key results moving?",
+            "es": "¿Cómo avanzan mis resultados clave?"
+          },
+          "block": {
+            "en": "Key results",
+            "es": "Resultados clave"
+          },
+          "retired": "0.26.0"
+        },
+        {
           "key": "projects_by_goal.which_projects_serve_each_goal",
           "labels": {
             "en": "Which projects serve each goal?",
@@ -4094,7 +4178,13 @@
           "block": {
             "en": "Projects by goal",
             "es": "Proyectos por objetivo"
-          }
+          },
+          "former_block": {
+            "en": [
+              "By goal"
+            ]
+          },
+          "retired": "0.26.0"
         },
         {
           "key": "menu",
@@ -4180,8 +4270,13 @@
             "es": "¿Qué clientes tengo?"
           },
           "block": {
-            "en": "Orgs",
+            "en": "Organisations",
             "es": "Organizaciones"
+          },
+          "former_block": {
+            "en": [
+              "Orgs"
+            ]
           },
           "module": "orgs"
         },
@@ -4192,10 +4287,26 @@
             "es": "¿Con quién más trabajamos?"
           },
           "block": {
-            "en": "Orgs",
+            "en": "Organisations",
             "es": "Organizaciones"
           },
+          "former_block": {
+            "en": [
+              "Orgs"
+            ]
+          },
           "module": "orgs"
+        },
+        {
+          "key": "came_in.what_came_in",
+          "labels": {
+            "en": "What came in?",
+            "es": "¿Qué ha llegado?"
+          },
+          "block": {
+            "en": "Came in",
+            "es": "Recibido"
+          }
         },
         {
           "key": "menu",
@@ -4209,82 +4320,39 @@
       "sections": []
     },
     {
-      "key": "sort_space",
+      "key": "skills_space",
       "labels": {
-        "en": "Sort",
-        "es": "Por organizar"
+        "en": "Skills",
+        "es": "Skills"
       },
       "kind": "space",
       "views": [
         {
-          "key": "meetings.meetings_with_no_place",
+          "key": "which_skills_do_i_have",
           "labels": {
-            "en": "Meetings with no place",
-            "es": "Reuniones sin área"
-          },
-          "block": {
-            "en": "Meetings",
-            "es": "Reuniones"
+            "en": "Which skills do I have?",
+            "es": "¿Qué skills tengo?"
           }
         },
         {
-          "key": "inbox.captures_with_no_place",
+          "key": "menu",
           "labels": {
-            "en": "Captures with no place",
-            "es": "Capturas sin área"
+            "en": "Menu",
+            "es": "Menú"
           },
-          "block": {
-            "en": "Inbox",
-            "es": "Bandeja de entrada"
-          }
-        },
-        {
-          "key": "documents.documents_with_no_place",
-          "labels": {
-            "en": "Documents with no place",
-            "es": "Documentos sin área"
-          },
-          "block": {
-            "en": "Documents",
-            "es": "Documentos"
-          },
-          "module": "documents"
-        },
-        {
-          "key": "projects.projects_with_no_place",
-          "labels": {
-            "en": "Projects with no place",
-            "es": "Proyectos sin área"
-          },
-          "block": {
-            "en": "Projects",
-            "es": "Proyectos"
-          }
-        },
-        {
-          "key": "goals.goals_with_no_place",
-          "labels": {
-            "en": "Goals with no place",
-            "es": "Objetivos sin área"
-          },
-          "block": {
-            "en": "Goals",
-            "es": "Objetivos"
-          },
-          "module": "planning"
-        },
-        {
-          "key": "tasks.tasks_with_no_place",
-          "labels": {
-            "en": "Tasks with no place",
-            "es": "Tareas sin área"
-          },
-          "block": {
-            "en": "Tasks",
-            "es": "Tareas"
-          },
-          "module": "tasks"
-        },
+          "optional": true
+        }
+      ],
+      "sections": []
+    },
+    {
+      "key": "guide_space",
+      "labels": {
+        "en": "Guide",
+        "es": "Guía"
+      },
+      "kind": "space",
+      "views": [
         {
           "key": "menu",
           "labels": {
@@ -4372,6 +4440,95 @@
             "es": "Organizaciones"
           },
           "module": "orgs"
+        },
+        {
+          "key": "menu",
+          "labels": {
+            "en": "Menu",
+            "es": "Menú"
+          },
+          "optional": true
+        }
+      ],
+      "sections": []
+    },
+    {
+      "key": "sort_space",
+      "labels": {
+        "en": "Sort",
+        "es": "Por organizar"
+      },
+      "kind": "space",
+      "retired": "0.26.0",
+      "views": [
+        {
+          "key": "meetings.meetings_with_no_place",
+          "labels": {
+            "en": "Meetings with no place",
+            "es": "Reuniones sin área"
+          },
+          "block": {
+            "en": "Meetings",
+            "es": "Reuniones"
+          }
+        },
+        {
+          "key": "inbox.captures_with_no_place",
+          "labels": {
+            "en": "Captures with no place",
+            "es": "Capturas sin área"
+          },
+          "block": {
+            "en": "Inbox",
+            "es": "Bandeja de entrada"
+          }
+        },
+        {
+          "key": "documents.documents_with_no_place",
+          "labels": {
+            "en": "Documents with no place",
+            "es": "Documentos sin área"
+          },
+          "block": {
+            "en": "Documents",
+            "es": "Documentos"
+          },
+          "module": "documents"
+        },
+        {
+          "key": "projects.projects_with_no_place",
+          "labels": {
+            "en": "Projects with no place",
+            "es": "Proyectos sin área"
+          },
+          "block": {
+            "en": "Projects",
+            "es": "Proyectos"
+          }
+        },
+        {
+          "key": "goals.goals_with_no_place",
+          "labels": {
+            "en": "Goals with no place",
+            "es": "Objetivos sin área"
+          },
+          "block": {
+            "en": "Goals",
+            "es": "Objetivos"
+          },
+          "module": "planning"
+        },
+        {
+          "key": "tasks.tasks_with_no_place",
+          "labels": {
+            "en": "Tasks with no place",
+            "es": "Tareas sin área"
+          },
+          "block": {
+            "en": "Tasks",
+            "es": "Tareas"
+          },
+          "module": "tasks"
         },
         {
           "key": "menu",

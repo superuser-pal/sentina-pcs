@@ -17,6 +17,7 @@ import { lintWarnings } from "../lib/warnings.ts";
 import { trackedQuestions } from "../lib/tracked-tasks.ts";
 import { buildSnapshot, type SnapshotInput } from "../lib/sync-snapshot.ts";
 import { wordingCandidates } from "../lib/wording-candidates.ts";
+import { wordingLeft } from "../lib/wording-left.ts";
 import { pagesShowing } from "../lib/shows.ts";
 import { formatTimestamp, normalizeTimestamp } from "../lib/time.ts";
 import { RUNS_IGNORE } from "../lib/run-log.ts";
@@ -61,6 +62,24 @@ export const syncWordingCommand: Command = {
     const data = wordingCandidates((await Workspace.open(brain!)).notes, modules.reports);
     const head = data.since !== null ? spaceTexts().since(data.since) : data.candidates.length === 0 ? spaceTexts().no_candidates : spaceTexts().no_since(data.no_since.length);
     return { data, human: head + data.candidates.map((item) => `${item.id} ${item.kind} ${item.page_id ?? "-"}\n`).join("") };
+  },
+};
+
+export const syncWaitingCommand: Command = {
+  name: "sync waiting",
+  usage: "brain sync waiting --input <snapshot> [--left <note id>]… [--json]", summary: "Say which Documents hold text of yours in Notion that the brain doesn't have yet.", options: { input: "string", left: "list" }, maxPositionals: 0, needsBrain: true,
+  async run({ args, brain }) {
+    const input = args.options.input as string | undefined;
+    if (input === undefined) throw new BrainError("USAGE", "sync waiting needs --input");
+    const modules = modulesOf(brain!.config);
+    if (!modules.documents) throw new BrainError("MODULE_OFF", spaceTexts().documents_off);
+    const workspace = await Workspace.open(brain!);
+    const left = [...new Set((args.options.left as string[] | undefined) ?? [])];
+    const unknown = left.find((id) => !workspace.notes.some((note) => note.id === id));
+    if (unknown !== undefined) throw new BrainError("USAGE", `--left: ${unknown} is no note of this brain`);
+    const { snapshot } = await requireCurrentSnapshot(workspace, await readJsonInput(input, "sync waiting"));
+    const data = wordingLeft(workspace, modules.reports, snapshot, left);
+    return { data, exitCode: data.settled ? 0 : 1, human: spaceTexts().wording_left(data.waiting.map(({ note, state }) => ({ note, state })), data.unread.map(({ note }) => note)) };
   },
 };
 

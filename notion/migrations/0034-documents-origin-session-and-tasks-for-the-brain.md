@@ -79,6 +79,8 @@ On the Tasks page, add the tab as [Prompt 7g](../prompts/07g-tasks.md) item 7 sa
 
 ### C1 · The Refresh report skill's text (agent; or by hand)
 
+**Migration 0036 leaves this step with nothing to do.** Notion Brain Assistant and its buttons left the product in 0.26.0, so skip it, whether or not [part E of 0036](0036-to-review-who-does-it-and-a-few-fields-first.md) has run, and say so. The page Refresh report stays as it is.
+
 Open **Skills** (on System; "Brain Assistant Skills" in a space built before 0.14.0) and the page **Refresh report**, found by its name ignoring case; don't rename it. [../brain-assistant.md](../brain-assistant.md) has its new text block, the code block under its heading.
 1. **Already done?** The page's text (in Description, or in the body) holds `the H2 headings this report already has`, and doesn't hold `exactly the six sections of a report`. Then change nothing.
 2. **Reports is off, or you have no Notion Brain Assistant:** skip this step and say so. Claude Code and Codex read the new text from the installed copy.
