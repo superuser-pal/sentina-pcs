@@ -470,7 +470,7 @@ test("part H goes on where it stopped, also after a way back, and asks a second 
   const does = (start: string) => found.find(([what]) => what!.startsWith(start))![1]!;
   assert.match(does("Your top page has the layout"), /^There is one Home\. Skip part H/);
   assert.match(does("The record has the new page's id, and the page is there"), /asks nothing again\.[^|]*goes on at the first of H2, H3 and H4 that isn't done, whether the run stopped or the space came back from 0\.25\.0/);
-  assert.match(does("The record has the id and H2 isn't undone"), /makes no other/);
+  assert.match(does("The record has the id and H2 isn't undone"), /makes no other, unless you ask for part H: then the question below/);
   assert.match(does("The record has your no"), /^Nothing, unless you ask/);
   assert.match(does("None of these"), /The question below/);
   const h4 = between(part, "### H4 · ", "### H5 · ");

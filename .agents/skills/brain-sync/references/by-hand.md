@@ -1,6 +1,6 @@
 # Reading and writing Notion through your connection (no saved token)
 
-Read when `brain status`'s `notion_token.path` is `agent`, or when `sync pull` or `sync publish` answered `NOTION_TOKEN_NOT_IN_USE`: the brain has no Notion token of its own here (spec/cli.md §5.57.4), so you read Notion and write its properties through the Notion MCP. With a token, "Push" also writes the items `sync publish` left `waiting` with `body`, `page` or `trash` (the skill's step 10). Database ids come from `brain config get notion.databases`. Query each through its data source (retrieve the database, then use its `data_sources[0].id`).
+Read when `brain status`'s `notion_token.path` is `agent`, or when `sync pull` or `sync publish` answered `NOTION_TOKEN_NOT_IN_USE`: the brain has no Notion token of its own here (spec/cli.md §5.57.4), so you read Notion and write its properties through the Notion MCP. With a token, "Push" also writes the items `sync publish` left `waiting` with `body`, `page` or `trash` and no `reason` (the skill's step 10). Database ids come from `brain config get notion.databases`. Query each through its data source (retrieve the database, then use its `data_sources[0].id`).
 
 **In a Spanish space** (`notion.language` is `es`), the names here are the English ones: every query and write takes the space's own, from `names` in `brain sync properties` (for Tasks, the mapped ones).
 
@@ -26,7 +26,7 @@ SKILL.md's Pull steps 2 and 3, by your connection. `<tmp>` is `brain status`'s `
 
 ## Push
 
-SKILL.md's Push steps 10 and 11, by your connection. The program's `sync publish` leaves these to you too, in a session: the items it returns as `waiting` (a body, a page made with its body or template, the trash), from a new render.
+SKILL.md's Push steps 10 and 11, by your connection. The program's `sync publish` leaves these to you too, in a session: the items it returns as `waiting` with no `reason` (a body, a page made with a template, a source's row with its digest, the trash), from a new render. It makes each new Document's and report's page itself, with its whole text.
 
 1. **Write** each item through the MCP. Send the writes that don't depend on each other as parallel tool calls in one turn, up to 10 at a time, and don't read a page back after writing it, with two exceptions: a page whose write needs its current content (such as a brief, decision 0037), and **a Document, report or What your brain knows body you just wrote or imported, which you read back once** to record its baseline ("Accepted wording" step 6; decision 0054):
    - **`action: create`:** create a page in the item's database with its `properties`.

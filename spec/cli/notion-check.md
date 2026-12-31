@@ -80,7 +80,7 @@ A product page the snapshot doesn't hold is not checked, unless the page is reti
 
 Two uses put the earlier Home there on purpose: a migration that names one of its tabs or views to `--remove`, and part H's first step, which reads only `yours`. The views and headings it then names as missing are the new layout's, and hold no write.
 
-An **optional** section (0.26.0: Home's Start here and System, which only the top page has) is the product's where it is found, and never missing.
+An **optional** section (0.26.0: Home's Start here and System, which only the top page has) is the product's where it is found, and never missing. **Its limit:** a snapshot gives a section only its label, so a callout or toggle of yours on Home with one of these names, or called Domains (the earlier name of Quick access), is taken for the product's and isn't listed as yours. Nothing is changed or removed because of it: no step deletes a section by this list, and part H writes nothing on the Home you have.
 
 #### 5.56.5 The binding: a renamed field keeps its key
 

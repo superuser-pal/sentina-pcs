@@ -62,7 +62,7 @@ export function savedSpace(value: unknown): SavedSpace {
   return value as unknown as SavedSpace;
 }
 
-function nodesOf(space: SpaceContents): Map<string, Node> {
+export function nodesOf(space: SpaceContents): Map<string, Node> {
   return new Map<string, Node>([
     ...space.databases.map(({ id, inside, title }) => [id, { id, inside, title, kind: "database" }] as const),
     ...space.sources.map(({ id, inside, title }) => [id, { id, inside, title, kind: "data_source" }] as const),

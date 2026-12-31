@@ -655,7 +655,7 @@ Quick access                Today
 |---|---|
 | Your top page has the layout above, as in a copy of 0.26.0's template | There is one Home. Skip part H and say so |
 | The record has the new page's id, and the page is there | Your yes stands: it asks nothing again. In a new record it first notes the page, with its id and H2's undo. Then it goes on at the first of H2, H3 and H4 that isn't done, whether the run stopped or the space came back from 0.25.0 |
-| The record has the id and H2 isn't undone, but the page is in the trash or gone | You took it away. It makes no other, and says so |
+| The record has the id and H2 isn't undone, but the page is in the trash or gone | You took it away. It says so and makes no other, unless you ask for part H: then the question below, and after a yes a new page, whose id is the one that counts from then on |
 | The record has your no | Nothing, unless you ask for part H |
 | No id anywhere, and there is a page called New Home | It holds nothing but blocks of the drawing, and H2 was planned: a run stopped before it noted the id. It notes it now and goes on as above. Otherwise it asks whether the page is yours or the one of this part |
 | None of these, or H2 is undone | The question below |
@@ -666,7 +666,7 @@ Quick access                Today
    > Shall I make a new, shorter Home beside the one you have? It would be the first page of your menu. The one you have stays exactly as it is. I would copy these shortcuts of yours to the new one: <the links that aren't an open Area; those are in its list>. These views of yours stay where they are: <the views>. Name any you want on the new one too. Three buttons are yours to make afterwards, by hand.
 4. **A page of yours is already called New Home:** ask, in the same question, what name ours takes. **Your space has no menu:** say, in place of the menu, where the page will be (H4).
 
-**You say no:** nothing of part H is done, and the Home you have goes on as before. The record keeps the answer, as this step, so no later run asks again; without a brain there is no record, and it would. Say "do part H of migration 0036" to be asked again.
+**You say no:** nothing of part H is done, and the Home you have goes on as before. The record keeps the answer, as this step, so no later run asks again; without a brain there is no record, and it would. Say "do part H of migration 0036" to be asked again, also after you deleted the page.
 
 **Undo:** nothing to undo.
 
