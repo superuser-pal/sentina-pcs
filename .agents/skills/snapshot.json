@@ -108,8 +108,8 @@
         },
         {
           "path": "references/unattended.md",
-          "sha256": "f1073bf220dd949b8086ed6133318677440206321f34dfab20f2d51c00a4247e",
-          "bytes": 31544
+          "sha256": "3a84afdfeb9b9e272fbf144df0feab69472946f119cae5c8dbc936ed905995ee",
+          "bytes": 31467
         },
         {
           "path": "references/weekly-ticks.md",
@@ -577,8 +577,8 @@
         },
         {
           "path": "references/no-token.md",
-          "sha256": "3d586e7a1559b09f478e59d2576b5c523ab590a43533e96682b68696b6badc7a",
-          "bytes": 7502
+          "sha256": "7ea5958f8afad45680ef229479447aa94618ade12c809d6000532051aa3c6da4",
+          "bytes": 9255
         },
         {
           "path": "references/notion-markdown.md",
@@ -631,8 +631,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "2999e410dcbe8b952fc4d79aa7b5c997141ad7b318ebbec64450ccb17e0c5106",
-          "bytes": 26051
+          "sha256": "1ff01b37dfe2f8d74ae0bc075a5361f7c7d56a8909a7133403be1b62111b6547",
+          "bytes": 25959
         },
         {
           "path": "references/additions.md",

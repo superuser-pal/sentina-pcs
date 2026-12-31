@@ -191,6 +191,73 @@ test("the run's own word isn't enough: with a token set up, a snapshot that says
   }
 });
 
+const skillText = (path: string) => readFile(new URL(`../brain/${path}`, import.meta.url), "utf8");
+
+async function linesOfTheSkill(): Promise<{ lines: Array<{ run: string; language: "en" | "es"; line: string }>; reasons: Record<string, { en: string; es: string }> }> {
+  const text = await skillText("brain-sync/references/no-token.md");
+  const reasons: Record<string, { en: string; es: string }> = { "no-token": { en: "this brain has no Notion token", es: "este cerebro no tiene un token de Notion" } };
+  for (const [, name, en, es] of text.matchAll(/^ *\| .*`(refused|missing|unreadable)`.* \| "(.+)" · «(.+)» \|$/gm)) reasons[name!] = { en: en!, es: es! };
+  const table = text.split("## The outcome line of a scheduled run")[1]!.split("\n## ")[0]!;
+  const lines = [...table.matchAll(/^\| ((?:catch-up|weekly).+?) \| `(.+?)` \| `(.+?)` \|$/gm)].flatMap(([, run, en, es]) => [{ run: run!, language: "en" as const, line: en! }, { run: run!, language: "es" as const, line: es! }]);
+  const step10 = /`(Run outcome: complete\. )<the report's first sentence>`/.exec(await skillText("brain-catch-up/references/unattended.md"))![1]!;
+  lines.push({ run: "catch-up, with a report", language: "en", line: `${step10}2 files taken in.` }, { run: "catch-up, with a report", language: "es", line: `${step10}Se procesaron 2 archivos.` });
+  return { lines, reasons };
+}
+
+test("run-due takes every outcome line the skill can write with no token or one that can't be used, in both languages, whole", async (context) => {
+  const { lines, reasons } = await linesOfTheSkill();
+  assert.deepEqual([lines.length, Object.keys(reasons)], [12, ["no-token", "refused", "missing", "unreadable"]]);
+  for (const line of lines.filter(({ run }) => run.startsWith("catch-up"))) assert.doesNotMatch(line.line, /outcome: incomplete/);
+  for (const { run: when, language, line } of lines) {
+    const job = when.startsWith("catch-up") ? "catch-up" : "weekly-review";
+    for (const [cause, words] of Object.entries(reasons)) {
+      const word = cause === "no-token" ? "no-token" : "login";
+      if (when.endsWith("no token set up") && word === "login" || when.endsWith("can't be used") && word === "no-token") continue;
+      const said = line.replace("<reason>", words[language]).replace("<n>", "12").replace("<closing>", "Weekly review 2026-W48: 1 action");
+      const w = await world(context, job, (config) => {
+        config.settings.language = language;
+        if (word === "login") config.notion.token = "notion-token";
+      });
+      const agent = agentThat(`${said}\n`, async ({ env }) => {
+        if (job === "weekly-review") {
+          await cli(w, ["weekly", "snapshot", "--notion-failed", word], { env });
+          if (when.includes("written")) await report(w)();
+          return;
+        }
+        const listed = (await cli(w, ["inputs", "list", "--unattended", "--notion-failed", word], { env })).json.data;
+        await cli(w, ["inputs", "finish", "--run", listed.run], { env });
+      });
+      const { run } = (await cli(w, ["run-due"], { agent })).json.data;
+      const expected = word === "no-token" ? ["complete", undefined, "no-token"]
+        : job === "catch-up" ? ["failed", "incomplete", undefined]
+          : when.includes("written") ? ["failed", "not-published", undefined] : ["complete", undefined, undefined];
+      assert.deepEqual([run.outcome, run.reason, run.notion], expected, `${when}, ${cause}, ${language}`);
+      assert.equal(run.says, said.replace(/^Run outcome: \w+\. /, ""), `${when}, ${cause}, ${language}: not cut`);
+      if (expected[1] === "incomplete") assert.deepEqual(run.places, ["notion:login"]);
+    }
+  }
+});
+
+test("a meeting file alone in the drop folder is in no list, so the skill looks for it and its outcome line counts it", async (context) => {
+  for (const word of ["no-token", "login"]) {
+    const w = await world(context, "catch-up", (config) => { if (word === "login") config.notion.token = "notion-token"; });
+    const drop = join(w.home, "Drop");
+    await mkdir(join(drop, "meetings"), { recursive: true });
+    await writeFile(join(drop, "meetings", "call.txt"), "Ana: hello\n");
+    await writeFile(join(drop, "sync.vtt"), "WEBVTT\n");
+    await writeFile(join(w.dir, "AGENTS.md"), "\nDrop folder: ~/Drop\n", { flag: "a" });
+    const listed = (await cli(w, ["inputs", "list", "--unattended", "--notion-failed", word])).json.data;
+    assert.deepEqual([listed.places["drop-folder"].state, listed.open], ["listed", []], word);
+  }
+  const step = (await skillText("brain-catch-up/references/unattended.md")).split("\n").find((line) => line.startsWith("0. **No Notion token**"))!;
+  assert.match(step, /Look for meeting files .*`meetings\/`, and `\.vtt` and `\.srt`.*with the meeting files counted when there is one/);
+  assert.doesNotMatch(step, /No file waited/);
+  const { lines } = await linesOfTheSkill();
+  const counted = lines.filter(({ line }) => line.includes("<n>"));
+  assert.deepEqual(counted.map(({ language }) => language), ["en", "es"]);
+  for (const { line } of counted) assert.doesNotMatch(line, /No file waited|No había archivos/);
+});
+
 test("a snapshot of an earlier run doesn't speak for this one", async (context) => {
   const w = await world(context, "weekly-review");
   await cli(w, ["weekly", "snapshot", "--notion-failed", "no-token"], { now: iso(22, 8) });

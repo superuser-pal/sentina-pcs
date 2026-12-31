@@ -177,7 +177,7 @@ async function runDue(context: CommandContext): Promise<RunDueData> {
     const checked = ended.baseline === undefined ? null : await checkRun(root, job, id, ended.baseline, slot, formatTimestamp(clock()));
     if (job === "catch-up" && outcome.outcome === "complete" && checked?.check === "passed") {
       const leftOut = await leftOutBy(root, running);
-      if (leftOut !== null) outcome = { outcome: "failed", reason: "incomplete", ...leftOut };
+      if (leftOut !== null) outcome = { outcome: "failed", reason: "incomplete", ...leftOut, says: outcome.says ?? "" };
     }
     const finished: Run = { ...running, ended: formatTimestamp(clock()), ...recordOf(outcome), ...(noToken ? { notion: "no-token" as const } : {}), ...(checked ?? {}), ...(ended.saved === null ? {} : { saved: ended.saved }), ...(ended.spent ? { spent: ended.spent } : {}) };
     await updateRunLog(root, job, (log) => ({ ...log, runs: log.runs.map((run) => (run.id === id ? finished : run)) }));
@@ -211,7 +211,7 @@ function recordOf(outcome: Ended): Partial<Run> {
     out.says = outcome.says ?? "";
   }
   if (outcome.outcome === "waiting") out.says = outcome.says ?? "";
-  if (outcome.reason === "notion-token" || outcome.reason === "not-published") out.says = outcome.says ?? "";
+  if (outcome.reason === "notion-token" || outcome.reason === "not-published" || outcome.reason === "incomplete") out.says = outcome.says ?? "";
   if (outcome.reason !== undefined) out.reason = outcome.reason;
   if (outcome.exit !== undefined) out.exit = outcome.exit;
   if (outcome.paths !== undefined) out.paths = outcome.paths;

@@ -76,8 +76,6 @@ test("a scheduled run whose token is there and can't be used gives that reason, 
     assert.doesNotMatch(row, /has no Notion token|no tiene/);
   }
   assert.match(skill, /A scheduled run's line has none, so it stays whole\./);
-  const unattended = readFileSync(new URL("../brain/brain-catch-up/references/unattended.md", import.meta.url), "utf8").split("\n").find((line) => line.startsWith("0. **No Notion token**"));
-  assert.match(unattended, /After `login` that would be untrue: end with `Run outcome: incomplete\. Notion wasn't read: <reason>\. No file waited\.`.*"A scheduled run's reason"/);
 });
 
 test("a store that doesn't answer is tried again before a new token or a new sign-in is asked for", () => {

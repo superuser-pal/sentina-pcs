@@ -28,10 +28,24 @@ Say it once, at the end, whatever the request left out: the first row that fits,
   |---|---|
   | `refused` is set | "Notion stopped accepting this brain's token" · «Notion dejó de aceptar el token de este cerebro» |
   | `state` `missing` | "this brain's Notion token isn't saved on this computer" · «el token de Notion de este cerebro no está guardado en este equipo» |
-  | `state` `unreadable` | "this computer's password store didn't answer, so I couldn't get this brain's Notion token" · «el almacén de contraseñas de este equipo no respondió, así que no pude obtener el token de Notion de este cerebro» |
+  | `state` `unreadable` | "this computer's password store didn't give this brain's Notion token" · «el almacén de contraseñas de este equipo no dio el token de Notion de este cerebro» |
 - **Never say** that nothing waits, that Notion is up to date, or that the next publication or catch-up sends it.
 
 **Text the user excluded, still in Notion** (`old_text_in_notion`): add one line, after a no too, since only they can clear it: "These pages in Notion still show text you excluded, and I can't change them: <titles, as `brain query --read` gives them, or the page's link>. Clear that text there yourself." · «Estas páginas de Notion aún muestran texto que excluiste, y yo no puedo cambiarlas: <…>. Borra tú ese texto allí.»
+
+## The outcome line of a scheduled run
+
+The last line of a run that couldn't read Notion here, word for word: the program reads its first three words in English, in either language, and takes no other word for these runs. `<reason>` is "this brain has no Notion token" («este cerebro no tiene un token de Notion»), or the one of "A scheduled run's reason" above.
+
+| The run | In English | In Spanish |
+|---|---|---|
+| catch-up, nothing else waited | `Run outcome: nothing. Notion wasn't read: <reason>. No file waited.` | `Run outcome: nothing. No se leyó Notion: <reason>. No había archivos en espera.` |
+| catch-up, only meeting files waited | `Run outcome: nothing. Notion wasn't read: <reason>. Meeting files waiting: <n>. Say "catch up" to take them in.` | `Run outcome: nothing. No se leyó Notion: <reason>. Archivos de reuniones en espera: <n>. Di «ponte al día» para procesarlos.` |
+| weekly review, nothing new | `Run outcome: nothing. Notion wasn't read: <reason>. Nothing new in the brain.` | `Run outcome: nothing. No se leyó Notion: <reason>. No hay nada nuevo en el cerebro.` |
+| weekly review written, no token set up | `Run outcome: complete. <closing>; Notion wasn't read and the row isn't there: <reason>.` | `Run outcome: complete. <closing>; no se leyó Notion y la fila no está ahí: <reason>.` |
+| weekly review written, a token that can't be used | `Run outcome: incomplete. <closing>; not published, and Notion wasn't read: <reason>.` | `Run outcome: incomplete. <closing>; no se publicó ni se leyó Notion: <reason>.` |
+
+A catch-up that did anything else ends as brain-catch-up references/unattended.md, step 10, says. Never write `incomplete` in a catch-up: the program takes the word from a weekly review alone, and finds by itself that a catch-up didn't read Notion.
 
 ## What the program is told
 
