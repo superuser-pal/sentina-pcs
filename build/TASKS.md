@@ -385,7 +385,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Two runs at once apply an edit once.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-769 · What you typed on the week's row is kept · `in progress`
+### CC-769 · What you typed on the week's row is kept · `done` (#962)
 **Release:** 0.26.0
 **Changelog:** What you typed on the weekly review's page stays when the review is written again.
 **Live-only:** `r-row-kept` passes in Claude Code and in Codex on the test space: the edits `brain sync brief` gives for the week's row are made through the agent's own connection (a to-do's text updated, a line added inside its toggle), and the typed lines keep their blocks.
