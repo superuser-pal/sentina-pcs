@@ -66,7 +66,7 @@ const psText = (text: string) => `'${text.replace(/['‘’‚‛]/g, "$&$&")}'`
 
 export function macWindow(show?: string): string {
   const said = tokenWindowTexts();
-  const lines = said.mac.map(appleText).join(" & return & return & ");
+  const lines = said.mac.map(appleText).join(staysEnglish(" & return & return & "));
   const [later, save] = [appleText(said.later), appleText(said.save)];
   const dialog = staysEnglish(`display dialog ${lines} with title ${appleText(said.title)} default answer "" buttons {${later}, ${save}} default button ${save} cancel button ${later} giving up after ${WINDOW_SECONDS} with hidden answer`);
   return staysEnglish([
@@ -105,7 +105,7 @@ public static class UbWindow {
 
 export function windowsWindow(command: number, show?: string): string {
   const said = tokenWindowTexts();
-  const asksInAConsole = "$asked = Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\PowerShell\\1\\ShellIds' -Name ConsolePrompting -ErrorAction SilentlyContinue";
+  const asksInAConsole = staysEnglish("$asked = Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\PowerShell\\1\\ShellIds' -Name ConsolePrompting -ErrorAction SilentlyContinue");
   return staysEnglish([
     "$ErrorActionPreference = 'Stop'",
     "$ProgressPreference = 'SilentlyContinue'",
