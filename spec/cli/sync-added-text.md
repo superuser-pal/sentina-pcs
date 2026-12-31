@@ -8,6 +8,8 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 
 *(Corrected 2026-12-31 a second time, after the first review. A page was replaced when the program saw no line of the user's on it, and it didn't see all: a line of emoji, an image alone, a link or a colour on a line of the brain's, a line equal to one of the brain's. The rule is turned round: a page is replaced only when it is proven to hold nothing but what the brain sent. Comments are asked for before every replace, not only when a line was typed. And a line typed before the brain publishes the page again no longer waits for the next edit.)*
 
+*(Corrected 2026-12-31 a third time, after the second review. The agent read every published Document once, and each again after a publication: some 600,000 tokens for 200 Documents. Only a page edited after the brain's last write is read, by the program when there is a token. "Which pages are read" below replaces that rule.)*
+
 ```text
 brain sync added --input <snapshot>
 brain sync added --input <snapshot> --answers <file|->
@@ -18,14 +20,14 @@ At an attended catch-up the brain notices text the user added to a page of Docum
 
 **Which pages.** A Document with `origin` `promoted`, `workflow`, `whole`, `part` or `learned`, or with none, whose page the brain published. Not a report (What to fix is there for it), not What your brain knows, not a `session` Document, which the brain never reads for an answer, and not a meeting or an Inbox row (0062). A note with anything withheld is left out: the user can't be shown what the text would join. With Documents off it is `MODULE_OFF`.
 
-`sync wording` (§5.14.11) lists them in `watched`, each with its own `since`. The agent reads a page edited at or after it, one with `since: null`, which was never compared, and one with `waits: true` whatever its time, and puts its row with the `wording` object of §5.14.7 in the snapshot.
+`sync wording` (§5.14.11) lists them in `watched`, each with its own `since`. "Which pages are read" says what is done with it.
 
 **What counts as added.** The page's text is compared with what the brain sent, line by line, by the letters and digits of each line (`lettersOf` and `linesOf` of `src/lib/row-body.ts`): a list's sign, a bold word or an escaped character is no difference. A line without any is compared by its signs. A code block is one line.
 - Lines only in Notion, where no line of the brain's is missing, are **added**.
 - Where a line of the brain's is missing at that place, the text was **changed**. It isn't asked about: taking it in would drop the brain's line, and deleting isn't a request (0062). A line that only moved is no addition.
 - **Notion's own changes are never the user's:** a line Notion splits at a `<br>`, a tag that has a line of its own, a first `#` heading that Notion doesn't show because it repeats the page's name. A link by its label is compared as it is written, since Notion shows it so.
-- **`promoted`, `workflow`:** a page whose text has the hash of `@notion_body` is unchanged. With no `@notion_body`, §5.14.7's `NO_BASELINE` stays the only question.
-- **The others** have no such hash. They are compared with the text that `@content` names. When no version of the note has that hash, a page that holds an earlier text whole and nothing else is settled. Any other waits, and "Before a page is replaced" keeps the lines.
+- **`promoted`, `workflow`:** a page whose text has the hash of `@notion_body` is unchanged. With no `@notion_body` nothing is offered: §5.14.7's `NO_BASELINE` stays the only question.
+- **The others** have no such hash. They are compared with the text that `@content` names. When no version of the note has that hash, a page that holds an earlier text whole and nothing else is settled. Any other is named once, and "Before a page is replaced" keeps the lines.
 - A page with a "Proposed revision" or "Proposed refresh" toggle follows §5.14.7 alone.
 
 **A page that can't be compared** is in `unread`. It holds a table, an image, a file, a bookmark or another block that isn't text (`reason: "block"`), or parts of its text differ and nobody can say which lines are new (`reason: "text"`: more lines than the brain's stand where some of the brain's are missing, and no other line is clearly new). It is said once, and again only when the page is edited later. A page with such a block says nothing while its last edit is the brain's own publish.
@@ -40,9 +42,14 @@ At an attended catch-up the brain notices text the user added to a page of Docum
 
 An added line whose word is in `@asked_text` isn't asked about again. One added later is, alone. `--input` writes `@text_seen` and `@text_waits`, so an unanswered question survives a later publish of the page. **Run it right after the snapshot and before `sync plan`.** In a scheduled run it compares nothing and shows nothing: each edited page gets `@text_waits`, and the next session asks. 0.25.0 keeps the three keys and never reads them. **Limits:** a line typed again with the same words as one refused before isn't asked about.
 
-**A publish hides no line.** `last_synced` isn't used: it moves at every publish, and a line typed just before one would wait for the next edit. So the brain reads a page again after its own publish, once, and finds nothing. At the first catch-up with 0.26.0 it reads each published Document once.
+**Which pages are read.** Only one whose last edit is at or after its `since`: the minute after its `last_synced`, or `@text_seen` when that is later. So a page the brain wrote last isn't read, not at the first catch-up with 0.26.0 either. Two more are read whatever their time: one with `waits: true`, and one with no `last_synced`.
+- **With the brain's Notion token** (§5.57), in a session, `--input` reads these pages itself, those that aren't in the snapshot too, and none goes through the agent. When the pull read Documents only since a cut-off that is later than a page's `since`, it asks Notion once which pages were edited since. `--answers` reads them again, so a page that changed gives another list.
+- **Without a token,** and for a page the program couldn't read, the reply's `to_read` names each: `{ "note", "page_id" }`. The agent reads those and no other, puts each row with the `wording` object of §5.14.7 in the snapshot, and runs the command again.
+- **No page is read at every catch-up.** A page nobody can compare (no version of the note is the text that was sent, or a `promoted` or `workflow` page with no `@notion_body` whose text isn't the one sent) is named once in `unread`, and marked for that version of the page.
 
-**The reply:** `{ "list", "text", "items": [ { "letter", "note", "title", "as", "lines", "changed" } ], "unread": [ { "note", "title", "reason" } ], "waits" }`. `as` is `body` or `input`, `lines` are the added lines, `changed` says that the brain's lines differ there too, and `waits` counts the pages for the next session. `text` is empty when there is nothing to say.
+**A publish hides no line.** Whoever writes to a page looks at it first. When its last edit is at or after its `since`, the record of the write gets `@text_waits`, and the next catch-up reads that page: `sync publish` does it, `--page` does it when the page stays or holds lines nobody was asked about, and the agent does it for properties it writes by hand. When a publication lasts longer than the minute of its `last_synced`, `sync publish` records `@text_seen` too, so that its own writes aren't read. **Limit:** a line typed in the same minute as the brain's write is noticed at the next edit, or when the page is replaced.
+
+**The reply:** `{ "list", "text", "items": [ { "letter", "note", "title", "as", "lines", "changed" } ], "unread": [ { "note", "title", "reason" } ], "to_read", "waits" }`. `as` is `body` or `input`, `lines` are the added lines, `changed` says that the brain's lines differ there too, and `waits` counts the pages for the next session. `text` is empty when there is nothing to say.
 
 **`--answers`** is `{ "list": "<id>", "take": ["a"], "leave": ["b"] }`. `list` is the id of what was shown: for another one nothing is written, and the new text is given (`other_list`, exit 1). What is in neither list waits. In a scheduled run it is `NOT_IN_A_JOB`. **It runs after `sync apply`,** since it changes notes the plan compared. The reply is `{ "taken": [ { "note", "title", "as", "source" } ], "left", "text" }`.
 
