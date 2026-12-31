@@ -87,6 +87,11 @@ async function look(workspace: Workspace, snapshot: Snapshot, job: boolean): Pro
   return out;
 }
 
+function editedSincePublish(note: Note, edited: string): boolean {
+  const synced = normalizeTimestamp(note.attributes.last_synced);
+  return synced === undefined || Math.floor(Date.parse(edited) / MINUTE) > Math.floor(Date.parse(synced) / MINUTE);
+}
+
 async function compare(workspace: Workspace, note: Note, watched: Watched, row: Snapshot["rows"][number], readAt: string, job: boolean, context: Context, out: Looked): Promise<void> {
   const published = publishedOf(note);
   const title = namedTitle(note, context);
@@ -97,7 +102,11 @@ async function compare(workspace: Workspace, note: Note, watched: Watched, row: 
   const seen = { "@text_seen": seenAt(edited, readAt), "@text_waits": null };
   const unread = (reason: "block" | "text"): void => { out.unread.push({ note: note.id, title, reason }); out.marks.set(note.id, seen); };
   if (wording.pending_revision || wording.pending_refresh) { out.marks.set(note.id, seen); return; }
-  if (wording.unconvertible || wording.body_markdown === null) return unread("block");
+  if (wording.unconvertible || wording.body_markdown === null) {
+    if (editedSincePublish(note, edited)) return unread("block");
+    out.marks.set(note.id, seen);
+    return;
+  }
   if (wordingDocument(note)) {
     if (typeof published["@notion_body"] !== "string") return;
     if (textHash(wording.body_markdown) === published["@notion_body"]) { out.marks.set(note.id, seen); return; }
@@ -295,7 +304,7 @@ export async function beforeReplacing(workspace: Workspace, input: unknown, now:
   const typed = compared.gaps.flatMap((gap) => gap.units.filter((unit) => unit.says));
   const paired = new Set(compared.pairs.values());
   const ofTheBrain = new Set([...baseUnits.filter((_, index) => !paired.has(index)), ...(sent === null ? versions.flatMap(unitsOf) : [])].map((unit) => unit.key));
-  if (!allIn(others, saidBy(typed)) || typed.some((unit) => unit.inToggle || ofTheBrain.has(unit.key))) return stays(typed);
+  if (!sameRows(others, saidBy(typed)) || typed.some((unit) => unit.inToggle || ofTheBrain.has(unit.key))) return stays(typed);
   const mine = newIn(unitsOf(target), baseUnits, compared.gaps);
   if (mine.length === 0) return onceNobodyCommented(reply({ do: "replace" }));
   return onceNobodyCommented(async () => {
@@ -315,10 +324,7 @@ export async function beforeReplacing(workspace: Workspace, input: unknown, now:
 
 const linesIn = (units: readonly Unit[]): string[] => units.map((unit) => unit.rows.join("\n").trim());
 
-function allIn(rows: readonly string[], among: readonly string[]): boolean {
-  const left = [...among];
-  return rows.every((row) => { const found = left.indexOf(row); if (found >= 0) left.splice(found, 1); return found >= 0; });
-}
+const sameRows = (left: readonly string[], right: readonly string[]): boolean => JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
 
 function wholeOnPage(page: readonly Unit[], versions: readonly string[]): string | null {
   const held = versions.filter((text) => { const units = unitsOf(text); return units.length > 0 && compareLines(page, units)?.differs === false; });

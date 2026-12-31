@@ -353,6 +353,24 @@ test("a page is replaced only when it holds nothing but what the brain sent: eac
   assert.deepEqual([copy.do, copy.body.match(/Done\./g).length, copy.body.includes("Mine.")], ["write", 3, true]);
 });
 
+test("a page with a mention the brain sent is replaced untouched, and stays with a line typed on it", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Kiln notes", "whole", `See <mention-page url="https://www.notion.so/${IDLE}"/>.\n\nThe end.\n`);
+  const shown = `See <mention-page url="https://app.notion.com/p/${IDLE}">Name</mention-page>.\nThe end.`;
+  lib.pages.get(1)!.text = shown;
+  assert.equal((await lib.before(1, minute(5), { comments: "none" })).do, "replace");
+  lib.pages.get(1)!.text = `${shown}\nMine.`;
+  assert.equal((await lib.before(1, minute(5), { comments: "none" })).do, "stays");
+});
+
+test("a page with a table nobody edited since the publish says nothing", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Prices", "whole");
+  lib.pages.get(1)!.block = true;
+  assert.equal((await lib.list(minute(5))).text, "");
+  assert.equal((await lib.watched(1)).since, minute(1));
+});
+
 test("the comments are asked for before every replace, and a page with one stays", async (context) => {
   const lib = await library(context);
   await lib.make(1, "Kiln notes", "learned");

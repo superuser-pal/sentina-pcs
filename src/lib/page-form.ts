@@ -1,3 +1,4 @@
+import { staysEnglish } from "../text/language.ts";
 import { matched } from "./brief-lines.ts";
 
 export type WrittenBy = "notion" | "brain";
@@ -16,7 +17,7 @@ const DIVIDER = /^([-*_])(?:\s*\1){2,}$/;
 const FENCE = /^\s*(`{3,})([^`]*)$/;
 const PIPE_ROW = /^\s*\|/;
 const UNDER_THE_HEADER = /^\s*\|(?:\s*:?-+:?\s*\|)*\s*:?-+:?\s*\|?\s*$/;
-const TABLE_OF_PIPES = "<table header-row=\"true\">";
+const TABLE_OF_PIPES = staysEnglish("<table header-row=\"true\">");
 const HEADINGS_OF_NOTION = 4;
 const PAGE_ID = /([0-9a-f]{32})(?:[?#].*)?$/i;
 const NO_LANGUAGE_NOTION_KNOWS = "javascript";
@@ -95,7 +96,7 @@ function inlineOf(source: string, by: WrittenBy): string {
         if (footnote !== null) { read(`\\[${footnote[1]!}\\]`, { ...marks, link: footnote[1]! }); index += footnote[0].length; continue; }
         const link = at(LINK, text, index);
         if (link !== null) {
-          if (link[1] === "") put(link[2]!, marks, "empty link");
+          if (link[1] === "") put(link[2]!, marks, "hollow");
           else read(link[1]!, { ...marks, link: linkSaid(link[1]!.replace(/\\(.)/g, "$1"), link[2]!) ?? marks.link });
           index += link[0].length;
           continue;

@@ -28,7 +28,7 @@ At an attended catch-up the brain notices text the user added to a page of Docum
 - **The others** have no such hash. They are compared with the text that `@content` names. When no version of the note has that hash, a page that holds an earlier text whole and nothing else is settled. Any other waits, and "Before a page is replaced" keeps the lines.
 - A page with a "Proposed revision" or "Proposed refresh" toggle follows §5.14.7 alone.
 
-**A page that can't be compared** is in `unread`. It holds a table, an image, a file, a bookmark or another block that isn't text (`reason: "block"`), or parts of its text differ and nobody can say which lines are new (`reason: "text"`: more lines than the brain's stand where some of the brain's are missing, and no other line is clearly new). It is said once, and again only when the page is edited later.
+**A page that can't be compared** is in `unread`. It holds a table, an image, a file, a bookmark or another block that isn't text (`reason: "block"`), or parts of its text differ and nobody can say which lines are new (`reason: "text"`: more lines than the brain's stand where some of the brain's are missing, and no other line is clearly new). It is said once, and again only when the page is edited later. A page with such a block says nothing while its last edit is the brain's own publish.
 
 **Asked once.** Three keys of `notion_published`, none with any text:
 
