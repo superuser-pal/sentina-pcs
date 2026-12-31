@@ -234,7 +234,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-799 | A brief counts what it leaves out | `spec/schema.md` §16, `src/lib/views.ts`, `src/text/written.ts`, tests | now; it merges after CC-764 and before U-74 |
 | CC-800 | A session starts from the latest copy, and from the brain alone | `spec/cli/{status-line,upgrade,status}.md`, `spec/setup.md` §15, `src/commands/{status-line,run-due}.ts`, `src/lib/{backup,upgrade*}.ts`, `templates/brain/.claude/settings.json`, tests | now; before CC-772, CC-784, CC-786 and CC-788 |
 | CC-804 | Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds | `tests/{notion-page,sync-brief,sync-row}*.ts`, `scripts/guards.mjs`, `.claude/agents/builder.md` | now; before CC-768 |
-| CC-807 | Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first | `.claude/agents/{builder,pr-reviewer}.md`, `scripts/guards.mjs`, `tests/scripts-guards.test.mjs` | after CC-804 |
+| CC-807 | Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first | `.claude/agents/{builder,pr-reviewer}.md`, `scripts/guards.mjs`, `scripts/test-package.mjs`, `tests/scripts-{guards,test-package}.test.mjs` | after CC-804 |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | now; only CC-775 waits |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -817,12 +817,13 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 ### CC-807 · Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first · `in progress`
 **Release:** 0.26.0
 **Changelog:** Internal: an agent that hands a step to the program lists every path through it first, a fix that needs a new rule asks for it, and the quick checks before a push hold the tests that failed late.
-**Output:** three improvements the author accepted on 2026-12-31, in one PR; nothing changes in the product. (1) When a program takes over a step an agent did, the builder first lists every path through it, with what is done before and after and by whom, as a table in the PR; the reviewer checks it against the code. (2) A fix that needs a rule no spec or decision defines stops and asks, proposing the simplest rule. (3) The guards also run the tests of the installer, the product's name, the lists of commands, the settings that older versions refuse and the setup texts. `tests/step-back.test.ts` stays out: it takes about 55 seconds alone.
+**Output:** three improvements the author accepted on 2026-12-31, in one PR; nothing changes in the product. (1) When a program takes over a step an agent did, the builder first lists every path through it, with what is done before and after and by whom, as a table in the PR; the reviewer checks it against the code. (2) A fix that needs a rule no spec or decision defines stops and asks, proposing the simplest rule. (3) The guards also run the tests of the installer, the product's name, the lists of commands, the settings that older versions refuse and the setup texts. `tests/step-back.test.ts` stays out: it takes about 55 seconds alone. (4) `scripts/test-package.mjs` retries its clean-up, as `scripts/test-extension.mjs` does, and a clean-up that fails is told beside the first error, never instead of it: on Windows it had hidden why the package's check failed.
 **Acceptance:**
 - [ ] `.claude/agents/builder.md` asks for the table of paths, and `.claude/agents/pr-reviewer.md` has it checked against the code.
 - [ ] `.claude/agents/builder.md` says in one place that a missing rule stops the work, in a fix too, and who is asked.
 - [ ] `npm run guards` runs the added test files, and ends in under a minute.
 - [ ] `npm run guards` fails when a command is on no list, or a setting is missing where going back is explained.
+- [ ] When the package's check and its clean-up both fail, both errors are shown, the first one whole, and the check fails.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ## 0.26.x — The clean-up
