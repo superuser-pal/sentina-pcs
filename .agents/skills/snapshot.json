@@ -20,8 +20,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "e6f4d0f4c35624e1d51f0083fb2be4012c0c031b82d2044e48618881d3b4210a",
-          "bytes": 21993
+          "sha256": "788e68bc4efefdaba0f2a26526c78c1987114d58c6e434a650105e3816469beb",
+          "bytes": 22302
         },
         {
           "path": "references/checked-drafts.md",
@@ -63,8 +63,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "4e49f3a8a43ccbbf19f108a4e595f61fa81ec32bb2064c0ddf2de5f6d69b4814",
-          "bytes": 28109
+          "sha256": "092b05c52f5f9cb0acbd1ed2da906d9489bc00720ad8ae14cd1dacbdfb138d6f",
+          "bytes": 28093
         },
         {
           "path": "references/closed-tasks.md",
@@ -108,8 +108,8 @@
         },
         {
           "path": "references/unattended.md",
-          "sha256": "070c4cd79f4b2521b6ee9a56cebf0c726b18cb8d428ec136fd8c871cb636f70d",
-          "bytes": 30303
+          "sha256": "5b47056e97f9415fc3e0a94086c14fb88b082fef0c7cbdc5f4a8f5fb3b92cc91",
+          "bytes": 30339
         },
         {
           "path": "references/weekly-ticks.md",
@@ -552,8 +552,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d383e5a5b2d5fd27678cc81010466f384c90a3e30f4255c3d8b18eafd4c69d75",
-          "bytes": 17354
+          "sha256": "bfafd193b73bd91997e928f0bd7894a4cff57ada28f814b9ecae510634e5a032",
+          "bytes": 17360
         },
         {
           "path": "references/accepted-wording.md",
@@ -562,8 +562,8 @@
         },
         {
           "path": "references/by-hand.md",
-          "sha256": "6bdd76171eb70d8f4ac4f4b7296038f15486b7137501afe378e28b4bd3a506cf",
-          "bytes": 7895
+          "sha256": "2d0a67487d63d782d0bd2d913b661f408c8d7c2b28255b09dea4db0cd0a3892d",
+          "bytes": 8015
         },
         {
           "path": "references/first-list.md",
@@ -592,8 +592,8 @@
         },
         {
           "path": "references/writes.md",
-          "sha256": "51d7233b3610c3adc6ffcd06ca946366b6c59bc307223c2595f3bf55f71c6d37",
-          "bytes": 13378
+          "sha256": "1c42b1d279dab30214cea85fb7ffed1828aaff3d3f621c797485e0d9938fe8da",
+          "bytes": 13905
         }
       ]
     },

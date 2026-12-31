@@ -81,7 +81,7 @@ Then do the read-only pass (step 1), but never interpret a What to fix: in step 
 
    | In the plan | Unattended |
    |---|---|
-   | A property the user changed in Notion, or a key fact added or deleted there (Key Facts, Role, Name, Summary, Why, Deadline, Area, Goal, Client, Org, People) | **Waits**: written as a pending correction (`notion_correction`), applied by nobody; the next attended session asks it with the others as one question (the deleted facts as another), and the publish leaves that property as it is in Notion meanwhile (decision 0101 §4) |
+   | A property the user changed in Notion, or a key fact added or deleted there (Key Facts, Role, Name, Summary, Why, Deadline, Area, Goal, Client, Org, People), also when the brain changed it too | **Waits**: written as a pending correction (`notion_correction`), applied by nobody; the next attended session asks it with the others as one question (the deleted facts as another), and the publish leaves that property as it is in Notion meanwhile (decision 0101 §4) |
    | *(Tasks)* The task that tracks an open question is Done, Won't Do, in the trash or unreadable | **Waits**: written as a pending `tracked_task`; the next attended session asks whether the question is answered (0101 §6) |
    | An orphan: a page gone from Notion whose note is in the brain, or a page whose note is gone (`orphans`) | **Waits**: written as a pending `orphan`, decided by nobody: nothing archived, made again or moved to the trash; the next attended session asks it (brain-apply) |
    | Lifecycle, Status, Priority, Dates and the other fields the user owns | **Applied** |
