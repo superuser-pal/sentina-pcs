@@ -418,6 +418,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Changelog:** development only: the step back to 0.25.0 has its contract, and takes back what 0.26.0 holds so far.
 **Output:** `spec/skills-delivery.md` §8 first: the step, `brain upgrade --back`, and how each later row declares what the step has to undo, so that none rewrites it. The step is built for what `main` holds: the product's files, the settings mechanism, the brief's `@lines`, the task field's name and migration 0036, whose steps each say what going back does. It only shows, renames and moves, since 0.26.0 deletes no field: a field that someone deleted comes back only by hand in Notion, and the step says so.
 **Split on 2026-12-31:** this row held the whole step. Its closing part, which waits for four rows, is CC-801.
+**Waiting for the author,** built as recommended: the step leaves the old Notion tabs merged, and it refuses a brain first made on 0.26.0.
 **Acceptance:**
 - [ ] The contract says, for each kind of change, how a later row declares it, and what each open row is expected to declare. A test fails for a setting 0.25.0 refuses, a changed stored file or a step of migration 0036 that isn't declared.
 - [ ] A synthetic brain goes forward, is used, goes back, is used and goes forward again, with its notes, log, rules and own skills kept.
@@ -609,6 +610,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Release:** 0.26.0
 **Changelog:** 12 skills instead of 19. The phrases you use stay the same.
 **Output:** [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3, `spec/skills-delivery.md` first. The schedule and the linked folders move with the upgrade. The three pages in Skills, in both languages. **Item 74 of #901:** the skill gives a command form for a Word file the user names, and for one in a linked repo. **Item 140 of #901,** one of 0.25.0's two known gaps, is here because it is in the same skills: after "forget", the reply says that a note drawn from the email can still repeat its text, and that the note's own file stays, archived. It stays in the release even if a merge leaves. If trial 4 failed, 14 skills.
+**From CC-772:** no skill's description says "take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0»), since CC-785 is measuring them. It is in `brain-notion-change`'s body; the description of the skill that keeps it gains the phrase here.
 **Acceptance:**
 - [ ] CC-785's phrases start the right skill as often as before, in both agents. A merge that doesn't is taken out, and the row says which.
 - [ ] A weekly review scheduled on 0.25.0 runs after the upgrade, on macOS and Windows.

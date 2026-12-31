@@ -20,7 +20,7 @@ A step the user or Notion AI does is recorded when you give its prompt, and `don
 
 ## One that stopped halfway
 
-`brain status` names it. Before anything else in Notion's structure, `brain migration show <NNNN>`, then:
+`brain status` names it. Before anything else in Notion's structure, `brain migration show <NNNN>`. **A step "Go back to 0.25.0" in it:** it was going back, so go on with "Back to 0.25.0" below, never with the migration's order. Otherwise:
 1. **Read the target of each `planned` or `failed` step in Notion.** The change is there: `done`. What was there `before` is there: still to do. Anything else: show both values and ask.
 2. **Ask one question:** `Migration 0034 stopped after 2 of 5 steps. Continue, or undo it?`
    - **Continue:** the steps left, in the migration's order, as above.
@@ -31,9 +31,9 @@ A step the user or Notion AI does is recorded when you give its prompt, and `don
 ## Back to 0.25.0
 
 "Take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0») isn't the undo of migration 0036, which takes out more. With 0.26.0 still installed:
-1. `brain upgrade --back --dry-run --brain .` names what waits.
-2. **Notion:** each step of 0036 has a line **Back to 0.25.0**. Run them from the last step to the first, with the user's yes, each read first and recorded. `stays`: leave the step `done`. `instead`: record what it says as a new step.
-3. `{ "outcome": "undone", "stays": [<each step still done>] }`, and the template version back to the record's `from`.
+1. `brain upgrade --back --dry-run --brain .` names what waits. Nothing of Notion: go to 4.
+2. **Notion:** first record and commit `{ "step": { "what": "Go back to 0.25.0", "who": "agent", "target": "the space", "before": null, "undo": null } }`, then its state `done`. Each step of 0036 has a line **Back to 0.25.0**. Run them from the last step to the first, with the user's yes, each read first and recorded. `stays`: leave the step `done`. `instead`: record what it says as a new step.
+3. `{ "outcome": "undone", "stays": [<each step still done>] }`, and the template version back to the record's `from`, or `0035` when there was no record.
 4. `brain upgrade --back --brain .`, then give the user its `next`, line by line. Say that a field someone deleted comes back only by hand in Notion.
 
 **Forward again:** a new step without `n` starts a new record. Read the old one first: it has the tasks to put back in To review.

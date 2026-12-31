@@ -419,20 +419,21 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 
 | The change | What declares it | What the step does |
 |---|---|---|
-| A key of `brain.json`, or a new value of one, that 0.25.0's schema refuses | an entry of `ADDED_SINCE_0_25_0` (`src/lib/added-settings.ts`), and a row in the table below | takes it out, keeps its value in `_back/settings.json`; the next `brain upgrade` puts it back |
-| Another stored file that 0.25.0 also reads (a note, a proposal, a workflow, a weekly state, the lock) | 0.26.0 adds to it nothing that 0.25.0 refuses. When its schema changes all the same, a row below says what 0.25.0 does with the new form | what the row says |
+| Any rule of `brain.schema.json` that isn't 0.25.0's: a key, a value, a name's pattern, a limit, a type | an entry of `ADDED_SINCE_0_25_0` (`src/lib/added-settings.ts`), a row in the table below, and in the test the rule as it reads today with an example, which must go and come back | takes it out, keeps its value in `_back/settings.json`; the next `brain upgrade` puts it back |
+| Another stored file that 0.25.0 also reads (a note, a proposal, a workflow, a weekly state, the lock) | 0.26.0 adds to it nothing that 0.25.0 refuses. When its schema's rules change all the same, a row below says what 0.25.0 does with the new form, and the test holds the schema's hash, so the next change is asked about too | what the row says |
 | Something 0.25.0 accepts and reads wrongly | a row below, its code in `src/lib/step-back.ts` and its test | what the row says |
 | A step of migration 0036 | its line `**Back to 0.25.0:**`, starting with **undone**, **stays** with why 0.25.0 works with it, or **instead** with what is done | names the migration as waiting until its record is `undone` |
 | A file only 0.26.0 reads | a row below that says it stays | nothing |
-| A skill, its name, the rules block, the two sub-agents, the write path's file | nothing: the lock and Git's history hold them | puts 0.25.0's back |
+| A skill, its name, the rules block, the two sub-agents, the write path's file | nothing: the lock and Git's history hold them | puts 0.25.0's back. What a person wrote under the name of a skill that 0.26.0 retired stops it first |
 | A linked folder, the schedule | nothing, while 0.25.0's own `brain upgrade` or `brain link` writes it whole. Otherwise, a row below | nothing; `next` names the commands |
 | The commit hook's text | a row below: 0.25.0 would take a text it doesn't know for one the user changed | what the row says |
 
 **How a setting is written in `ADDED_SINCE_0_25_0`:** `{ "path", "also" }`.
-- `path` is `settings.notion_edits` for a key; `databases[].fields` for a key of each entry of a list, whose entries are told apart by `name`; `settings.mode=new` for a value 0.25.0 doesn't know, of a key it does. Naming a key covers what is under it.
-- `also` sets a neighbour, only where the key was there, when 0.25.0 would otherwise do more than the user allowed.
+- `path` is `settings.notion_edits` for a key; `settings.switches.notion-edits` for a name 0.25.0's pattern refuses; `databases[].fields` for a key of each entry of a list, whose entries are told apart by `name`; `settings.mode=new` for a value 0.25.0 doesn't know, of a key it does. For a limit or a type that got wider it is the key: 0.25.0 then uses its default.
+- `also` changes neighbours, only where the key was there: a value sets one, `null` takes it out. It is for a neighbour the schema ties to the key, or when 0.25.0 would otherwise do more than the user allowed.
+- **A setting and its neighbours go back together** or not at all.
 
-**A worked example.** Suppose CC-614 saves the fields it may read as `databases[].fields`. Without that key 0.25.0 would read every field of the table. So the entry is `{ path: "databases[].fields", also: { state: "known" } }`: the table goes back as known and not read, and the next upgrade restores both.
+**A worked example.** Suppose CC-614 saves the fields it may read as `databases[].fields`. Without that key 0.25.0 would read every field of the table. So the entry is `{ path: "databases[].fields", also: { state: "known", map: null, never: null, check: null } }`: the table goes back as known and not read, with no mapping, since 0.25.0 refuses one on a table that isn't connected. The next upgrade restores all of it in one go.
 
 **Declared so far:**
 
@@ -458,15 +459,17 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 | CC-786 | nothing for the names. It proves, on a linked folder, that 0.25.0's skills are back and the new ones gone |
 | CC-787, CC-788, CC-799 | nothing: rules and skills go back with the lock, and 0.25.0 makes its packs and briefs again |
 
-**Coming forward again** is `brain upgrade` with 0.26.0: it installs the files, puts the kept settings back and deletes `_back/settings.json`. A setting changed meanwhile keeps its newer value, and one the schema no longer takes is left out. Then migration 0036 again: what stayed counts as done, and the tasks that moved to Doing go back to To review, only those still in Doing.
+**Coming forward again** is `brain upgrade` with 0.26.0: it installs the files, puts the kept settings back and deletes `_back/settings.json`. **Nothing is dropped in silence** (warning `SETTINGS_NOT_PUT_BACK`): a setting that can't go back, since its table is gone or the schema refuses it, stays in the file and is named at each upgrade; one you changed meanwhile keeps your newer value, and is named once. Then migration 0036 again: what stayed counts as done, and the tasks that moved to Doing go back to To review, only those still in Doing.
 
-**A step cut short.** Part 1 is a migration's record: it goes on from the step it reached. Part 2 is one journaled commit (cli.md §3.6): nothing of it is kept, or `brain recover` takes back what was written, and it is run again. Run once more after it ended, it changes nothing and gives the last steps again.
+**A step cut short.** Part 1 is a migration's record: its first new step is **Go back to 0.25.0**, so a later session knows which way it was going and goes on from the step it reached (cli.md §5.53). Part 2 is one journaled commit (cli.md §3.6): nothing of it is kept, or `brain recover` takes back what was written, and it is run again. Run once more after it ended, it changes nothing and gives the last steps again, unless 0.26.0 left something since, here or on another computer: that waits or is taken out as the first time.
 
-**Not possible:** a brain made on 0.26.0 was never on 0.25.0, so there is nothing to go back to. A brain without Git, or whose lock can't be read, neither. A version before 0.25.0 is two trips: this step, then §8 with 0.25.0.
+**A space with no record of 0036,** made or connected with 0.26.0, goes back too: the agent runs the same lines on what the space holds, records what it does, and sets the template version to `0035`.
+
+**Not possible:** a brain made on 0.26.0 was never on 0.25.0, so there is nothing to go back to (it waits for the author's yes, as leaving the old tabs merged does). A brain without Git, or whose lock can't be read, neither. A version before 0.25.0 is two trips: this step, then §8 with 0.25.0.
 
 **The step leaves the program** with CC-795, which deletes what 0.26.0 hid: after it there is no way back.
 
-**Its tests** (`tests/step-back.test.ts`) keep the published 0.25.0 `brain.schema.json` byte for byte, and the hashes of its other schemas of stored files. On synthetic brains they go forward, use the brain, go back, use it and go forward again. The run on the test space, and the whole step with what the open rows add, are CC-801's.
+**Its tests** (`tests/step-back.test.ts`) keep the published 0.25.0 `brain.schema.json` byte for byte, and hashes of the rules of its other schemas of stored files. They compare every rule, whatever its keyword, and leave out only descriptions. On synthetic brains they go forward, use the brain, go back, use it and go forward again. The run on the test space, and the whole step with what the open rows add, are CC-801's.
 
 ## 9. Transition: today's delivery keeps working
 

@@ -10,6 +10,7 @@ The Notion space's structure is designed in the product repo, in docs/notion-spa
 Pick the mode from the request:
 - **Change:** the user wants the structure to be different. Run it in the product repo (`sentina-pcs`), where these files are edited.
 - **Migrate:** a release shipped a migration (notion/migrations/) and the user's space predates it ("run migration 0006", or after `brain upgrade` says one is due). Run it in the brain, with the migration file the installed CLI ships.
+- **Back:** "take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0»). Follow [references/migration-record.md](references/migration-record.md), "Back to 0.25.0"; it isn't an undo.
 - **Check:** the user wants to know whether the live space matches. Run it anywhere the Notion connection and `brain status` are available.
 - **Menu:** the user wants a Space hidden, shown, moved or added in the space's menu. That is not structure: change the rows of the database Spaces, as [references/menu.md](references/menu.md) says. Never delete one: the row is the page.
 - **New Space:** the user wants a new page of views of what they already have. Propose it, wait for the yes, make it and read it back, as [references/new-space.md](references/new-space.md) says. Finishing or undoing one is there too.

@@ -40,6 +40,8 @@ It stamps `at`, `started` and `ended`. A file that exists and can't be read is `
 
 **The order of a write:** the step is recorded `planned`, with `before`, and committed, **then** the agent writes in Notion, reads it back, and records `done` or `failed`. The order is 0146's for a publication: intent first, so a session that dies between the two leaves a step to check and never an unrecorded write. A step you or Notion AI does is `planned` when you get its prompt and `done` when its check passes.
 
+**Going back to 0.25.0** (0.26.0; skills-delivery §8.4) records first, before it changes anything, a step whose `what` is "Go back to 0.25.0", with no undo, already `done`. An open record with that step was going back: the next session goes on with the **Back to 0.25.0** lines, never with the migration's own order. To go forward instead, the way back is ended first, and the migration starts a new record.
+
 **A migration that stopped halfway** has a record with `outcome` `null`. `status` names it (§5.2), and the next session, before anything else on Notion's structure:
 1. reads in Notion the target of each `planned` or `failed` step, and settles it: the change is there → `done`; `before` is there → still to do, so it stays `planned` to continue, and takes `failed` to undo; anything else → asks you, with both values;
 2. asks one question: **continue**, or **undo**.

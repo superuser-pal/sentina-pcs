@@ -39,7 +39,7 @@ Who does each step:
 
 **Nothing of yours is deleted.** No row, field, option, page or text goes, and no value you set changes. Part D takes away eight tabs of ours, each a view of rows you also see elsewhere, after your yes to its list. Fields, options, views, tabs and pages you added stay as they are.
 
-**Going back to 0.25.0** (spec/skills-delivery.md §8.4) isn't an undo of all this. Each step has a line **Back to 0.25.0**, and only these three can start it: **undone** (the step's undo, run), **stays** (0.25.0 works with it) or **instead** (something else is done). "take my brain back to 0.25.0" runs them from the last step to the first, but L2, which ends it, with your yes, each recorded; then `brain migration record 0036` with `{ "outcome": "undone", "stays": [the numbers of the steps that stay] }`, and `brain upgrade --back`. No field, option, page or value goes. A field someone deleted isn't in it: it comes back only by hand in Notion, from the database's list of deleted properties, and the agent names it.
+**Going back to 0.25.0** (spec/skills-delivery.md §8.4) isn't an undo of all this. Each step has a line **Back to 0.25.0**, and only these three can start it: **undone** (the step's undo, run), **stays** (0.25.0 works with it) or **instead** (something else is done). "take my brain back to 0.25.0" first records a done step "Go back to 0.25.0" with no undo, so that a run cut short is known for what it is. Then it runs them from the last step to the first, but L2, which ends it, with your yes, each recorded; then `brain migration record 0036` with `{ "outcome": "undone", "stays": [the numbers of the steps that stay] }`, and `brain upgrade --back`. **With no record of this migration** (a space made or connected with 0.26.0), the same lines are run on what the space holds: what a line calls undone is done as its step's Undo says, from what is there. No field, option, page or value goes. A field someone deleted isn't in it: it comes back only by hand in Notion, from the database's list of deleted properties, and the agent names it.
 
 **Coming forward again,** after `brain upgrade`: the first step without a number starts a new record. The tasks the way back moved to Doing go back to To review, only those still in Doing; their ids are in Git's earlier version of the record. Then this migration, from A1: what stayed is already done.
 
@@ -293,7 +293,7 @@ A tab of a module you left off isn't there: skip it. A tab you renamed is found 
 
 **Undo:** from D1's record: name the tabs as they were, and make No date and Someday again with their settings; or, in Notion, **•••** → **Version history** of the page.
 
-**Back to 0.25.0:** stays: every task is in a tab, and 0.25.0 reads no tab. You want the old tabs: undo it as above.
+**Back to 0.25.0:** stays: every task is in a tab, and 0.25.0's syncs read no tab. Its `brain notion check` lists the old tabs as missing, which changes nothing. You want the old tabs: undo it as above.
 
 **Read back** (agent where it reads views; otherwise you): the five tabs in order; each view shows the rows D1 counted; a task with no date and one set to Someday are in Next.
 
@@ -446,7 +446,7 @@ Count again what A1 and D1 counted. **Every view shows the rows it showed,** Tod
 
 **Undo:** the agent, or you, sets the line back to the number it read before (the step's record keeps it).
 
-**Back to 0.25.0:** undone, last of all: the line on the page, and `notion.template_version`, read what the record's `from` says.
+**Back to 0.25.0:** undone, last of all: the line on the page, and `notion.template_version`, read what the record's `from` says, or `0035` when `from` is this migration or unknown.
 
 **Read back** (agent): the top page's text holds the line `Template version: 0036` once.
 
