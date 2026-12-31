@@ -614,6 +614,131 @@ async function rewrite(dir: string): Promise<void> {
   await change(dir, "## Documents\n- None", "## Papers\n1. One\n1. Two");
 }
 
+async function decided(dir: string, n: number, lifecycle: "reviewed" | "draft"): Promise<void> {
+  const id = `dec-${n}h6j8k2`;
+  await writeFile(join(dir, `knowledge/decisions/${id}.md`), `---\nid: ${id}\ntype: decision\ntitle: Choice ${n}\nsummary: Choice ${n}.\nlifecycle: ${lifecycle}\ndate: 2026-12-${n}\nassessment: accepted\nprojects: [${PROJECT}]\nsources: [mtg-8c4n2p7w]\ncreated: 2026-12-29\nupdated: 2026-12-29\n---\n\n## Decision\nYes.\n`);
+}
+const COUNT = /^\d+ (?:more|not reviewed yet)/;
+async function counting(context: TestContext, path: Path, byHand: readonly string[] = []): Promise<World & { section: string; count: string; rebuild(): Promise<void>; counts(): string[] }> {
+  const own = await world(context, path);
+  const rebuild = async (): Promise<void> => { const { code, json } = await own.cli(["views"]); assert.equal(code, 0, JSON.stringify(json)); };
+  for (let n = 10; n < 17; n++) await decided(own.dir, n, "reviewed");
+  await rebuild();
+  const section = own.notion.toggle(PAGE, "Project brief", byHand);
+  own.notion.toggle(PAGE, "Decision log");
+  assert.equal((await own.brief()).state, byHand.length === 0 ? "written" : "asks");
+  const count = own.notion.ids(section).get("2 more · 1 not reviewed yet");
+  assert.ok(count !== undefined, own.notion.text(section).join("\n"));
+  return { ...own, section, count, rebuild, counts: () => own.notion.text(section).filter((line) => COUNT.test(line)) };
+}
+
+for (const path of ["program", "agent"] as const) {
+  test(`${path}: the line that counts what a brief leaves out is one line of the brain's: it changes in its block, is recorded there, and is never doubled or asked about`, async (context) => {
+    const { dir, notion, brief, section, count, rebuild, counts } = await counting(context, path);
+    const ids = notion.inside.get(section)!.slice();
+    const mine = async (): Promise<string | undefined> => {
+      const record = JSON.parse(await readFile(join(dir, TEXTS_DIR, `${PAGE.replaceAll("-", "")}.record.json`), "utf8")) as Json;
+      return (record.sections["Project brief"].mine as Array<[string, string]>).find(([id]) => id === count)?.[1];
+    };
+    assert.equal(await mine(), printOf("2 more · 1 not reviewed yet"));
+
+    await decided(dir, 20, "draft");
+    await rebuild();
+    notion.writes = [];
+    assert.equal((await brief()).state, "written");
+    assert.deepEqual(notion.writes.filter((edit) => edit.block === section || ids.includes(edit.block)).map((edit) => [edit.do, edit.block]), [["update", count]]);
+    assert.equal(notion.lineOf(count), "2 more · 2 not reviewed yet");
+    assert.deepEqual(notion.inside.get(section), ids);
+    assert.equal(await mine(), printOf("2 more · 2 not reviewed yet"));
+
+    await decided(dir, 20, "reviewed");
+    await rebuild();
+    assert.equal((await brief()).state, "written", "a new decision that pushes one off the list asks nothing");
+    assert.deepEqual(notion.text(section), await plainBrief(dir));
+    assert.deepEqual(counts(), ["3 more · 1 not reviewed yet"]);
+
+    for (let n = 10; n < 15; n++) await rm(join(dir, `knowledge/decisions/dec-${n}h6j8k2.md`));
+    await rm(join(dir, "knowledge/decisions/2026-12-03-use-supabase-for-auth.md"));
+    await rebuild();
+    assert.equal((await brief()).state, "written");
+    assert.deepEqual(counts(), [], "with nothing left out the line goes");
+    assert.deepEqual(notion.text(section), await plainBrief(dir));
+    notion.writes = [];
+    assert.equal((await brief()).state, "written");
+    assert.deepEqual(notion.writes, []);
+  });
+
+  test(`${path}: a write of a new count cut at any step, with the count changed again, ends with one line and no question`, async (context) => {
+    for (let cut = 0, total = 1; cut <= total; cut++) {
+      const { dir, notion, brief, step, section, rebuild, counts } = await counting(context, path);
+      await decided(dir, 20, "reviewed");
+      await rebuild();
+      const { edits } = await step();
+      total = edits.length;
+      notion.apply(edits.slice(0, cut));
+      await decided(dir, 21, "draft");
+      await rebuild();
+      const ended = await brief();
+      assert.equal(ended.state, "written", `cut after ${cut}: ${JSON.stringify(ended)}`);
+      assert.deepEqual(counts(), ["3 more · 2 not reviewed yet"], `cut after ${cut}`);
+      assert.deepEqual(notion.text(section), await plainBrief(dir), `cut after ${cut}`);
+    }
+  });
+
+  test(`${path}: a copy you typed of the count stays yours while the brain's own moves, with either answer`, async (context) => {
+    for (const kind of ["yours", "brain"] as const) {
+      const own = await counting(context, path);
+      const { dir, notion, brief, section, count, rebuild, counts } = own;
+      const copy = notion.type(section, "2 more · 1 not reviewed yet", count);
+      await decided(dir, 20, "draft");
+      await rebuild();
+      assert.deepEqual((await brief()).question, [{ section: "Project brief", yours: ["2 more · 1 not reviewed yet"], removed: [], instead: [] }]);
+      assert.deepEqual([notion.lineOf(count), notion.lineOf(copy)], ["2 more · 2 not reviewed yet", "2 more · 1 not reviewed yet"]);
+      assert.equal((await answer(own, kind)).state, "written");
+      assert.deepEqual(counts(), kind === "yours" ? ["2 more · 2 not reviewed yet", "2 more · 1 not reviewed yet"] : ["2 more · 2 not reviewed yet"]);
+    }
+  });
+
+  test(`${path}: a count you changed is asked about; yours stays beside the next count, the brain's comes back, and the way back returns yours`, async (context) => {
+    const kept = await counting(context, path);
+    kept.notion.retype(kept.count, "2 more, see the log");
+    const question = [{ section: "Project brief", yours: ["2 more, see the log"], removed: ["2 more · 1 not reviewed yet"], instead: [] }];
+    assert.deepEqual((await kept.brief()).question, question);
+    assert.equal((await answer(kept, "yours")).state, "written");
+    assert.deepEqual(kept.counts(), ["2 more, see the log"]);
+    await decided(kept.dir, 20, "draft");
+    await kept.rebuild();
+    assert.equal((await kept.brief()).state, "written", "an answered line isn't asked about again");
+    assert.deepEqual(kept.counts().sort(), ["2 more · 2 not reviewed yet", "2 more, see the log"].sort());
+
+    const replaced = await counting(context, path);
+    replaced.notion.retype(replaced.count, "2 more, see the log");
+    assert.equal((await answer(replaced, "brain")).state, "written");
+    assert.deepEqual(replaced.notion.text(replaced.section), await plainBrief(replaced.dir));
+    assert.equal((await replaced.brief(["--back"])).state, "put_back");
+    assert.deepEqual(replaced.counts(), ["2 more, see the log"]);
+  });
+
+  test(`${path}: the way back takes the count out with the brain's lines, and never returns an earlier count`, async (context) => {
+    const { dir, notion, brief, section, rebuild } = await counting(context, path, BY_HAND);
+    await decided(dir, 20, "draft");
+    await rebuild();
+    await brief();
+    assert.equal((await brief(["--back"])).state, "put_back");
+    assert.deepEqual(notion.text(section), BY_HAND);
+
+    const later = await counting(context, path);
+    later.notion.retype(later.count, "2 more, see the log");
+    await answer(later, "brain");
+    await decided(later.dir, 20, "draft");
+    await later.rebuild();
+    await later.brief();
+    assert.equal((await later.brief(["--back"])).state, "put_back");
+    assert.ok(later.counts().includes("2 more, see the log"), "your line returns");
+    assert.ok(!later.counts().includes("2 more · 1 not reviewed yet"), "the count the brain has since changed doesn't");
+  });
+}
+
 test("a page from 0.25.0, with no lines recorded: what the brain wrote is known from Git and replaced, what you typed stays", async (context) => {
   const { dir, notion, brief } = await world(context, "program");
   const git = gitIn(dir);

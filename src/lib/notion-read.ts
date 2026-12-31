@@ -312,7 +312,7 @@ export function statusGroups(property: Schema[string] | undefined): Map<string, 
   return out;
 }
 
-export interface OpenSource { source: string; schema: Schema; columns: Schema; controls?: readonly unknown[] }
+export interface OpenSource { source: string; schema: Schema; columns: Schema; controls?: readonly unknown[]; also?: Readonly<Record<string, unknown>> }
 export interface PageCount { pages: number; results: number; windows: number }
 
 export class ReadStopped extends Error {
@@ -341,7 +341,7 @@ export async function openSource(reader: Reader, id: string): Promise<OpenSource
   return { source, schema: (isRecord(properties) ? properties : {}) as Schema, columns: (isRecord(whole) ? whole : {}) as Schema };
 }
 
-export async function readRows(reader: Reader, { source, schema, controls = [] }: OpenSource, asked: string[] | null, shaped: Filter | undefined, onPage: (reply: { results: unknown[] }, answer: NotionAnswer, page: number) => Promise<void> | void): Promise<PageCount> {
+export async function readRows(reader: Reader, { source, schema, controls = [], also = {} }: OpenSource, asked: string[] | null, shaped: Filter | undefined, onPage: (reply: { results: unknown[]; has_more?: unknown }, answer: NotionAnswer, page: number) => Promise<void> | void): Promise<PageCount> {
   const path = staysEnglish(`/data_sources/${source}/query${filterQuery(schema, asked, controls)}`);
   const count: PageCount = { pages: 0, results: 0, windows: 0 };
   for (let from: string | null = null; ;) {
@@ -351,7 +351,7 @@ export async function readRows(reader: Reader, { source, schema, controls = [] }
     let last: string | null = null;
     let status = 0;
     for (let cursor: string | null = null; ;) {
-      const answer = await reader.request("POST", path, { page_size: 100, sorts: BY_CREATION, ...(filter === undefined ? {} : { filter }), ...(cursor === null ? {} : { start_cursor: cursor }) });
+      const answer = await reader.request("POST", path, { page_size: 100, sorts: BY_CREATION, ...also, ...(filter === undefined ? {} : { filter }), ...(cursor === null ? {} : { start_cursor: cursor }) });
       if (!ok(answer) || answer.body === null || !Array.isArray((answer.body as { results?: unknown }).results)) throw new ReadStopped("answer", statusOf(answer), count.pages);
       const reply = answer.body as { results: unknown[]; has_more?: unknown; next_cursor?: unknown };
       count.pages += 1;

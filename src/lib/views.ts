@@ -16,6 +16,7 @@ export interface DerivedView {
 
 const CURRENT_ASSESSMENTS = new Set(["accepted", "provisional", "contested"]);
 export const RECENT_DECISIONS = 5;
+const RECENT_MEETINGS = 5;
 const SOMEONE_ELSES = new Map([["decision", ["fact", "conclusion"]], ["question", ["recommendation"]]]);
 const DOCUMENT_TITLE_MAX = 50;
 
@@ -115,10 +116,9 @@ function briefSections(
 
   const meetings = notes
     .filter((note) => note.type === "meeting" && belongsToProject(note, project))
-    .sort(sortDescendingBy("date"))
-    .slice(0, 5);
-  const meetingsSection = [say.heading.meetings, ...(meetings.length === 0 ? [say.none] : meetings.map((meeting) =>
-    `- ${text(meeting.attributes.date)} — ${add(meeting)}`))];
+    .sort(sortDescendingBy("date"));
+  const meetingsSection = [say.heading.meetings, ...(meetings.length === 0 ? [say.none] : meetings.slice(0, RECENT_MEETINGS).map((meeting) =>
+    `- ${text(meeting.attributes.date)} — ${add(meeting)}`)), ...leftOut(meetings.length - RECENT_MEETINGS, 0)];
 
   return [status, goalSection, peopleSection, decisionsSection, questionsSection, meetingsSection];
 }
@@ -175,10 +175,14 @@ export function pageUrl(pageId: string): string {
 }
 
 function reviewedSection(heading: string, candidates: readonly Note[], limit: number, line: (note: Note) => string): string[] {
-  const reviewed = candidates.filter((note) => note.attributes.lifecycle === "reviewed").slice(0, limit);
-  if (reviewed.length > 0) return [heading, ...reviewed.map(line)];
+  const reviewed = candidates.filter((note) => note.attributes.lifecycle === "reviewed");
   const waiting = candidates.filter((note) => note.attributes.lifecycle === "draft").length;
+  if (reviewed.length > 0) return [heading, ...reviewed.slice(0, limit).map(line), ...leftOut(reviewed.length - limit, waiting)];
   return [heading, waiting === 0 ? viewTexts().none : viewTexts().nothingReviewed(waiting)];
+}
+
+function leftOut(more: number, notReviewed: number): string[] {
+  return more > 0 || notReviewed > 0 ? [viewTexts().leftOut(more, notReviewed)] : [];
 }
 
 function decisionLogSections(
@@ -261,14 +265,10 @@ function documentsSection(notes: readonly Note[], belongs: (note: Note) => boole
   const candidates = notes
     .filter((note) => note.type === "reference" && belongs(note) && note.attributes.lifecycle !== "archived")
     .sort((left, right) => compareCodePoints(updated(right), updated(left)) || compareCodePoints(left.id, right.id));
-  const reviewed = candidates.filter((note) => note.attributes.lifecycle === "reviewed");
-  if (reviewed.length === 0) return reviewedSection(say.heading.documents, candidates, 10, () => "");
-  const lines = reviewed.slice(0, 10).map((document) => {
+  return reviewedSection(say.heading.documents, candidates, 10, (document) => {
     const origin = scalar(document.attributes.origin);
     return `- ${add(document)}${origin === undefined ? "" : ` — ${wordFor(say.origin, origin)}`}`;
   });
-  if (reviewed.length > 10) lines.push(say.more(reviewed.length - 10));
-  return [say.heading.documents, ...lines];
 }
 
 export function belongsToProject(note: Note, project: { id: string }): boolean {

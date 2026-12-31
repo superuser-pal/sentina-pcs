@@ -396,9 +396,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] #922's "Done when" holds, with its test, in English and Spanish.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-770 · A saved file of your Notion · `todo`
+### CC-770 · A saved file of your Notion · `done` (#948)
 **Release:** 0.26.0
-**Changelog:** Your agent can save a file with everything in your Notion: every row, every field and the text of every page.
+**Changelog:** Your agent can save a file with every row, every field and the text of every page in your Notion. Attached files aren't in it, only their names.
+**Live-only:** `node eval/notion-save/prove.mjs` on the test space, with its token: a page, a database and a deleted field come back and match the file (the author, one step by hand): passed on 2026-12-30, 8 of 8 (#948); then `r-notion-save`: the whole test space in one file, with nothing unread.
 **Output:** a read-only command, its spec first. The file stays on the computer, outside the brain and its backup. It names what it couldn't read. A second command compares a space with the file. It only reads Notion: a restore is done by hand or by the agent, from the file.
 **Acceptance:**
 - [ ] On the test space, one database, one page and one deleted field are restored and match the file. The field is restored by hand, in Notion's settings: the program can only make a new, empty one.
@@ -765,7 +766,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] The rules block has no more words than before, and a linked folder's block is the same byte for byte.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-799 · A brief counts what it leaves out · `todo`
+### CC-799 · A brief counts what it leaves out · `done` (#952)
 **Release:** 0.26.0
 **Changelog:** A brief says how many decisions, meetings and questions it leaves out, and how many you haven't reviewed.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5, `spec/schema.md` §16.1 and §16.3 first. A section that is cut, or that hides notes not reviewed yet, ends with one line, as Documents already does: `- 9 more · 1 not reviewed yet`. In both languages.
@@ -817,6 +818,7 @@ At least 30 days after 0.26.0 is published ([0190](../decisions/0190-work-in-not
 **Its check** (`docs/releasing.md`, "0.26.x, the clean-up"): a step with no way back needs its proof before it. `release.mjs` treats this version as a patch and wants a scenario that names it.
 **Acceptance:**
 - [ ] Before anything is deleted, a restore is proven on a copy: the brain from its backup, and the Notion from CC-770's file.
+- [ ] Before anything is deleted, the user is asked for an export of their Notion made by hand, with its files: CC-770's file has only their names. Without their word that it is made, nothing is deleted.
 - [ ] The scenario `r-clean-up`, with this version in its `since`, passes on the candidate: the list, a no that deletes nothing, a yes that deletes only what was listed, and a brain that still opens.
 - [ ] A field that still holds a value the user typed is named on its own line, and stays without its own yes.
 - [ ] Nothing the user made is deleted.

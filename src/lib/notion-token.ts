@@ -17,6 +17,7 @@ export { NOTION_TOKEN_NAME, NOTION_API, REFUSAL_PATH, NOTION_SECRET, saysFor, no
 export const NOTION_VERSION = "2026-03-11";
 const TIMEOUT_MS = 10_000;
 const PAGE_TEXT_TIMEOUT_MS = 50_000;
+const PAGE_TEXT = /^\/pages\/[^/?]+\/markdown(?:\?|$)/;
 
 export async function recordRefusal(root: string, now: Date, status: number): Promise<void> {
   await ensureIgnored(root, `${RUNS_DIR}/`);
@@ -39,7 +40,7 @@ export class NoAnswer extends Error {}
 export async function notionRequest(base: string, token: string, method: string, path: string, body?: unknown): Promise<NotionAnswer> {
   const headers: Record<string, string> = { "Notion-Version": NOTION_VERSION, "Content-Type": "application/json" };
   if (token !== "") headers.Authorization = staysEnglish(`Bearer ${token}`);
-  const wait = isRecord(body) && typeof body.markdown === "string" ? PAGE_TEXT_TIMEOUT_MS : TIMEOUT_MS;
+  const wait = (isRecord(body) && typeof body.markdown === "string") || PAGE_TEXT.test(path) ? PAGE_TEXT_TIMEOUT_MS : TIMEOUT_MS;
   let response: Response;
   try {
     response = await fetch(`${base}${path}`, { method, headers, signal: AbortSignal.timeout(wait), redirect: "error", ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
