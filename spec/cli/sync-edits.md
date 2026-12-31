@@ -2,7 +2,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 
 #### 5.14.24 `brain sync edits`: your edits in Notion count, listed with an undo
 
-*(0.26.0, CC-768, decision [0191](../../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §1, §2 and §5 to §7. Contract written before the code. A rule marked **(O1)** to **(O4)** waits for the author's answer, and one marked **(S1)** to **(S5)** for the coordinator's; the text gives the rule proposed.)*
+*(0.26.0, CC-768, decision [0191](../../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §1, §2 and §5 to §7. Contract written before the code. The author answered its four open questions on 2026-12-31; 0191 has them, dated.)*
 
 ```text
 brain sync edits [--all]
@@ -30,7 +30,7 @@ In a session, what the user changed in Notion comes in and is shown in the same 
 | `false` | always ask me | `sync edits off`, a no to the question below |
 | absent | a brain from 0.25.0 that hasn't answered: ask | |
 
-**The switch is on** only while the value is `true` **and** both conditions hold. They are read again at every plan and every apply (S1), so nothing has to be turned on or off when one changes:
+**The switch is on** only while the value is `true` **and** both conditions hold. They are read again at every plan and every apply, so nothing has to be turned on or off when one changes:
 - **Only the user edits the space:** `notion.shared` is `false`. `true`, or never answered, is no (0181 §9).
 - **A working backup,** from `brain status`'s `backup` (status.md): `backup` isn't `null`, `upstream` isn't `null`, `push_failed` is `null` and `unreadable` is empty. Commits not pushed yet don't count against it. A warning answered with "I know" does: it hides the line and makes no backup. CC-784 changes this definition in one place.
 
@@ -40,7 +40,7 @@ In a session, what the user changed in Notion comes in and is shown in the same 
 
 **`sync edits on`** needs a pull of this computer whose plan was applied to its end (`PULL_FIRST` otherwise). By then every edit made before is already a question, so by rule 3 none of them comes in by itself (0191 §5). `--only-me` also writes `notion.shared: false`. When a condition is missing, the answer is kept and `text` says what it waits for. In a scheduled run `on` and `off` are `NOT_IN_A_JOB`.
 
-**A brain from 0.25.0 is asked once (O3):** at the end of the first attended catch-up that has just asked about edits in Notion, while the key is absent, there is a working backup and `notion.shared` isn't `true`. `sync edits` gives the words in `offer`, or `null`. A no writes `false` and is final. An answer that is neither writes nothing, and the next such catch-up asks. Turning it on by asking for it works at any time.
+**A brain from 0.25.0 is asked once:** at the end of the first attended catch-up that has just asked about edits in Notion, while the key is absent, there is a working backup and `notion.shared` isn't `true`. `sync edits` gives the words in `offer`, or `null`. A no writes `false` and is final. An answer that is neither writes nothing, and the next such catch-up asks. Turning it on by asking for it works at any time.
 
 ##### Which edits come in
 
@@ -51,24 +51,24 @@ An **edit** is a `corrections` item of `sync plan` (§5.14.2). It has `"takes": 
 | the switch is on | asked |
 | no question about that value waits, or the one that waits is in `queued` (below) | the question stays |
 | the brain didn't change the same value (B = S) | asked: both values are shown |
-| the edit takes nothing away: it doesn't delete a fact, empty a link, or leave a person out of a list **(O2)** | asked, with the deleted facts |
+| the edit takes nothing away: it doesn't delete a fact, empty a link, or leave a person out of a list | asked, with the deleted facts |
 | the note and its row weren't just joined (§5.14.23, "A note joined with a row") | asked |
-| **the plan has at most five edits,** counting every new one and every one in `queued`, those that take something away and those both sides changed included (S2) | all asked, none taken in |
+| **the plan has at most five edits,** counting every new one and every one in `queued`, those that take something away and those both sides changed included | all asked, none taken in |
 
 - **An edit is one value:** a property, or one key fact. A question that already waits isn't counted.
 - **It covers** §5.14.2's correctable table, and nothing else. A field Notion owns (Status, Priority, Dates, Archived, Email) isn't an edit to the brain: it is refreshed as before, with no line and no undo, since the user changes it back where they changed it.
-- **Lifecycle** of a person or a Document comes in with no question whatever the switch says, as before (§5.14.2). With the switch on it is listed and has its undo like the rest. It isn't counted among the five (S3).
+- **Lifecycle** of a person or a Document comes in with no question whatever the switch says, as before (§5.14.2). With the switch on it is listed and has its undo like the rest. It isn't counted among the five.
 - **Never inside a page's text:** a brief is `sync brief`'s question (§5.14.20), a Document's text is §5.14.7's and [sync-added-text.md](sync-added-text.md)'s.
 - **Who made the edit can't be known.** The token gives the last editor's id only, and a write by the brain hides who edited before. So an edit by a connected AI counts as the user's. No rule or text here says otherwise.
 
-**Why what is taken away is asked (O2).** A row moved to Notion's trash also leaves the links that pointed at it. Without this rule, deleting one person by mistake could take them out of up to five projects as five edits nobody made. The builder checks on the test space what Notion's API returns then; the rule holds either way.
+**Why what is taken away is asked.** A row moved to Notion's trash also leaves the links that pointed at it. Without this rule, deleting one person by mistake could take them out of up to five projects as five edits nobody made. The builder checks on the test space what Notion's API returns then; the rule holds either way.
 
 ##### Taking them in
 
 `sync apply --take-edits` is how a session says that somebody is there. **Without it every edit is queued,** so a run that forgets it asks and never takes. In a scheduled run (`UB_RUN_JOB` set), with `--record-only` or with `--skip-conflicted` it is refused (`NOT_IN_A_JOB`, else `USAGE`). The switch and its conditions are read again: when it is no longer on, everything is asked.
 
 The items with `takes` run before the rest of step 3 (§5.14.3), as one operation:
-- **Each is a decided proposal.** It is written as a `notion_correction` (schema §11) with `status: applied` and the decision `approve`, `decided_by: notion` (S4), and applied by §5.7's table, S included. So the old value, the new one and the row are in the history as for a yes, and 0.25.0 reads the file. A queued one is that proposal, decided.
+- **Each is a decided proposal.** It is written as a `notion_correction` (schema §11) with `status: applied` and the decision `approve`, `decided_by: notion`, and applied by §5.7's table, S included. So the old value, the new one and the row are in the history as for a yes, and 0.25.0 reads the file. A queued one is that proposal, decided.
 - **The same edit gives the same files on every computer:** the proposal's id comes from the page, the property, the value and the row's last edit, and every date from that last edit, not from the day of the run.
 - **One entry in `_assistant/taken-in.json`,** with the next number after the highest one. `edits` holds the proposals' ids in the order shown, so `a` is the first. The file still holds no value and no text: those are in the proposals.
 - **All or none, and finished if cut:** written through `taken-in-unfinished.json` (§5.14.23). A cut one is finished by the next brain command, and the plan run again gives each item `already`.
@@ -77,14 +77,14 @@ The items with `takes` run before the rest of step 3 (§5.14.3), as one operatio
 
 `sync apply`'s reply has `edits`: `{ "n", "items": [ { "letter", "proposal", "target", "property" } ], "text" }`, or `null`. **The skill says `text` as it is, in the reply of the same run,** also in a flow that pulled only to publish.
 
-**With nobody there** every edit is written as a waiting question, as before, and with the switch on its proposal's id goes in the file's `queued`. **At the next session (O1)** what is in `queued` counts as new: with the edits of that plan, five or fewer come in and are listed; six or more are asked. `sync plan` makes those items from the proposals themselves, since the row may not be read again. Without this, a brain with a daily catch-up would ask about almost every edit. An id leaves `queued` when its question is decided, shown or withdrawn.
+**With nobody there** every edit is written as a waiting question, as before, and with the switch on its proposal's id goes in the file's `queued`. **At the next session** what is in `queued` counts as new: with the edits of that plan, five or fewer come in and are listed; six or more are asked. `sync plan` makes those items from the proposals themselves, since the row may not be read again. Without this, a brain with a daily catch-up would ask about almost every edit. An id leaves `queued` when its question is decided, shown or withdrawn.
 
 ##### The question
 
 `sync edits` gives the questions that wait on `notion_correction`s, as the skill shows them: `{ "on", "why", "list", "text", "items": [ { "letter", "proposal", "target", "property", "gone" } ], "deleted": { "list", "text", "items" }, "offer" }`. At most 10 lines are shown and "and N more"; `--all` shows all. With `why` `OFF` or `NOT_ANSWERED`, `text` has the words of 0.25.0.
 
 - **`list` is the id of what was shown:** a hash of each proposal's id, `before` and `after`. `brain apply` takes it beside `decisions`. When the waiting ones no longer give that id, nothing is applied: `{ "other_list": true, "list", "text" }`, exit 1 (§5.7). So a yes never reaches a value that changed after it was shown.
-- **A yes gives an undo too (O4):** what is accepted from a question with the switch on is one entry of `taken`, and the reply has the same `text` as above.
+- **A yes gives an undo too:** what is accepted from a question with the switch on is one entry of `taken`, and the reply has the same `text` as above.
 - **"None" puts the brain's values back in Notion,** as a reject does today (§5.7), and the question says so first.
 
 ##### A question waits while the brain changes the same value
@@ -92,7 +92,7 @@ The items with `takes` run before the rest of step 3 (§5.14.3), as one operatio
 This holds with the switch on or off, and corrects 0.25.0, where a yes closed the question and the next publication could write over what the user typed (#951, items 10 and 11).
 - **A waiting question follows the brain.** At every plan, a waiting correction whose `before` isn't the brain's value any more gets the new one and stays one question: a changed value and a deleted one alike, also when its row wasn't read again or holds text that can't be read. It is withdrawn only when both sides now agree, or when the user set it back.
 - **A yes that comes too late asks again.** When `brain apply` finds another value than `before`, the proposal isn't closed: it gets the new `before`, stays pending, and the item is `failed`, `VALUE_CHANGED`, with the words to show. A deleted fact is the same (`FACT_CHANGED` goes). While it waits, no publication sends that property.
-- **Both changed, and nothing waited yet (S5):** for a value the user can correct this is a waiting question too, no longer a conflict that only that plan knows. So the hold doesn't depend on a plan file, a scheduled run skips the one value and not the whole row, and the answer has a command. Up to now no command recorded it, and the same conflict came back at each pull.
+- **Both changed, and nothing waited yet:** for a value the user can correct this is a waiting question too, no longer a conflict that only that plan knows. So the hold doesn't depend on a plan file, a scheduled run skips the one value and not the whole row, and the answer has a command. Up to now no command recorded it, and the same conflict came back at each pull.
 
 ##### The undo
 

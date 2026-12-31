@@ -397,7 +397,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **With no token** ([0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §4): both need a full read of Notion. On the hosted connection no edit and no added text is noticed, and the switch doesn't turn on. A catch-up says that Notion wasn't read, and never that nothing changed. With the local connection's tools the agent reads by hand, as today.
 **Live-only:** an edit made by hand in Notion, an undo asked for in the session, on the test space.
 **Acceptance:**
-- [ ] Off: nothing differs from 0.25.0 but CC-765's list and the question about text added to a document.
+- [ ] Off: nothing differs from 0.25.0 but CC-765's list, both-changed as a waiting question, and the question on added text.
 - [ ] Text added to a document already taken in is asked about once, at the next catch-up. A no isn't asked again; a later addition is asked about anew; three documents make one question. Nothing enters before the yes, and a run with nobody there keeps the question.
 - [ ] With no token on the hosted connection, a catch-up says that Notion wasn't read, and doesn't say that nothing changed.
 - [ ] A new brain turns it on only when both conditions hold; a brain from 0.25.0 is asked once, and a no isn't asked again.

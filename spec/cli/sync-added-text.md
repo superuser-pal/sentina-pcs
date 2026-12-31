@@ -2,7 +2,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 
 #### 5.14.25 `brain sync added`: text you add to a document the brain already took in
 
-*(0.26.0; the author's answer of 2026-12-31, "yes, ask me once at the next catch-up", which amends [0062](../../decisions/0062-changes-reach-the-brain-only-when-you-say-so.md). Contract written before the code. **(O5)** waits for the author's answer.)*
+*(0.26.0, CC-809; the author's answers of 2026-12-31, "yes, ask me once at the next catch-up" and which text it covers, which amend [0062](../../decisions/0062-changes-reach-the-brain-only-when-you-say-so.md). Contract written before the code.)*
 
 ```text
 brain sync added --input <snapshot>
@@ -11,7 +11,7 @@ brain sync added --input <snapshot> --answers <file|->
 
 At an attended catch-up the brain notices text the user added to a page of Documents and asks once, for all of them. **Whatever the switch of §5.14.24 says:** nothing comes in before the yes. It has nothing to do with `sync plan`: every hold of §5.14.7 stays as it is, so the text is never written over, asked about or not.
 
-**Which pages (O5).** A Document with `origin` `promoted`, `workflow`, `whole`, `part` or `learned` whose page the brain published. Not a report (What to fix is there for it), not What your brain knows, not a `session` Document, which the brain never reads for an answer, and not a meeting or an Inbox row (0062).
+**Which pages.** A Document with `origin` `promoted`, `workflow`, `whole`, `part` or `learned` whose page the brain published. Not a report (What to fix is there for it), not What your brain knows, not a `session` Document, which the brain never reads for an answer, and not a meeting or an Inbox row (0062).
 - `sync wording` (§5.14.11) lists them in `watched`, each with its own `since` (its `last_synced`, minus 2 minutes). The agent reads the text only of a page edited after that, once a run, with its `wording` object as in §5.14.7.
 - A page with a block that can't be read as text (a table, an image) isn't compared: `unread` names it, and the report does under Check.
 - **A page whose text still has the hash of `@notion_body` is unchanged** and gives nothing. With no `@notion_body` there is nothing to compare from: §5.14.7's `NO_BASELINE` stays the only question.
