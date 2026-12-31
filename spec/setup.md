@@ -615,6 +615,7 @@ The last line of a report, by what happened after the run's last commit:
 | The failure | `<reason>` |
 |---|---|
 | no `origin` (`git remote get-url origin` fails) | `no backup is set up` |
+| the user or the app refused the permission to send it (0.26.0, [install.md](install.md) §11.4) | `the permission was refused; what I saved stays on this computer` |
 | `HEAD` not on the working branch (`brain status`'s warning `BRAIN_OFF_WORKING_BRANCH`, cli.md §5.2) | `the brain is not on its working branch` |
 | Git refuses the push because the backup has commits this copy lacks (`rejected`, `non-fast-forward` or `fetch first`) | `your backup has changes this copy doesn't have` |
 | an authentication failure (`Authentication failed`, `Permission denied`, HTTP 401 or 403) | `GitHub sign-in needed` |
@@ -772,7 +773,7 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 
 **What it rests on.** CC-605 prepared the routes and ran them on 2026-12-27 on one Mac in daily use, with that Mac's own tools hidden (`eval/install-0.25/RESULTS.md`). Nothing has run on Windows or in either app (0188 §11). "Not proven yet", below, lists what that leaves, and what setup says if it turns out the other way.
 
-**The prompt** (0163 §3) is one text, in English and in Spanish. The user makes the empty folder, opens it in the app and pastes it. It gives the exact commands, says that the install takes a few minutes and must not be cut at two, and asks the agent to change nothing else. The script is first saved to a file and then run, never piped from the web into a shell, which Claude's Auto mode refuses by its documents. **That file goes in the computer's temporary folder** (`$TMPDIR`, or `/tmp`, on macOS; `%TEMP%` on Windows), by the commands themselves, never in the open folder: the script refuses a folder that isn't empty (below).
+**The prompt** (0163 §3, as [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §3 amends it) is one text, in English and in Spanish, and **from 0.26.0 it holds no command** ([install.md](install.md) §11). The user makes the empty folder, opens it in the app and pastes it. It says in words what to download, from which address, and how to run it, that the install takes a few minutes and must not be cut at two, and asks the agent to change nothing else. The script is first saved to a file and then run, never piped from the web into a shell, which Claude's Auto mode refuses by its documents. **That file goes in the computer's temporary folder** (`$TMPDIR`, or `/tmp`, on macOS; `%TEMP%` on Windows), never in the open folder: the script refuses a folder that isn't empty (below).
 
 **What the script installs** (0163 §3; the routes, 0188 §13), all in **one folder of ours**, the same place on every computer: `~/Library/Application Support/<name>` on macOS and `%LOCALAPPDATA%\<name>` on Windows, `<name>` from the one constant of 0188 §6.
 
@@ -806,9 +807,9 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 
 | To see | What is expected, and built as the normal way | What setup says or does if it is the other way, built too |
 |---|---|---|
-| How many questions the app asks before the script runs, and in which words | a few, each answered with a yes. The prompt says so beforehand: "Your app will ask you to allow this." | If the user says no: "Nothing was installed. To go on, paste the prompt again and choose to allow it." |
-| Whether Claude's Auto mode refuses the script | it lets through a prompt that names its exact commands | "Claude stopped the install by itself. Change the mode of this chat from Auto to Manual, then say 'try again'." The agent never looks for a way round the refusal, and never asks for a permanent permission |
-| Whether ChatGPT can run it, since its sandbox has no network and holds the open folder's `.git` and `.agents` as read-only | the user approves the script, and `brain init`, to run outside the sandbox | "ChatGPT couldn't install it from here", with the steps by hand. If the candidate's run finds no way at all, 0.25.0 says "Works with Claude" (0188 §5), and no text changes before the owner knows |
+| How many questions the app asks before the script runs, and in which words | in Claude's Manual mode, one or two, each answered with a yes. In ChatGPT's default mode, by its documents, none: a second AI answers ([install.md](install.md) §11.2). The prompt says beforehand "Your app may ask you to allow this." | If the user says no: "Nothing was installed, and you can go on using everything you already have. When you want it, say 'install it' in this chat, or paste the text again in a new one, and choose to allow it." |
+| Whether Claude's Auto mode, or ChatGPT's Approve for me, refuses the script | it lets through a prompt in which the user allows the download of that file and its run | "Your app stopped the install by itself. Nothing was installed, and you can go on using everything you already have. To try again, change the mode under the message box: in Claude, from Auto to Manual; in ChatGPT, from Approve for me to Ask for approval. Then say 'try again'." The agent never looks for a way round the refusal, and never asks for a permanent permission |
+| Whether ChatGPT can run it, since its sandbox has no network and holds the open folder's `.git` and `.agents` as read-only | the user approves the script, and `brain init`, to run outside the sandbox | "I couldn't install it from here", with the steps by hand, and that run counts as failed. If the runs find no way at all, 0.26.0 says "Works with Claude" (0188 §5; [install.md](install.md) §11.6), and no text changes before the owner knows |
 | Whether a command is stopped after two minutes | the script runs in the background, and the agent says how far it is | "The install stopped halfway. Nothing is lost: I'm going on from there", and the script is run again |
 | Whether the tools are found with no restart: by full path in the same chat, and by name in a new one | by full path at once; by name in a new chat | Not by name: the launcher's full path is used and nothing is said. Not by full path in a new chat either: the ready message's third line, "Close the app and open it again first" |
 | Whether a new chat loads the brain's rules in both apps | yes, as both document | the ready message then says "say 'set up my brain'" in place of "say hello" |
@@ -821,6 +822,8 @@ How the scripts do it (their options, folders, pins, exit codes and tests) is in
 **Uninstalling** (CC-607; docs/setup.md "Uninstalling") removes our folder and the PATH line, and names what is outside them: the file `gh` leaves in `~/.local/state/gh`, and the lines a GitHub sign-in writes in Git's settings, which would point to a `gh` that is gone. The brain's folder is never touched.
 
 **A newer version** comes by the same script, run again with that version's pins. The messages that give `npm install -g sentina-pcs@<version>` as the fix say this script's own line instead, on a copy the script installed ([install.md](install.md) §8).
+
+**The later saves, the backup and the updates** need the app's permission too, in ChatGPT at every save. How the agent asks, and what it says after a no, is [install.md](install.md) §11.3 and §11.4 (CC-783).
 
 **The ready message and what follows it:**
 
