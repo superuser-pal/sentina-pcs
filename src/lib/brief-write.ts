@@ -9,7 +9,7 @@ import { spaceTexts } from "../text/space.ts";
 
 export type StoppedBecause = "NO_ANSWER" | "RECENT" | "BUSY" | "CHANGING" | "REFUSED";
 interface Refused { status: number; code: string | null }
-interface Made { made: number; ended: "all" | "page changed" | "no answer" | "busy" | Refused }
+interface Made { made: number; ended: "all" | "page changed" | "busy" | Refused | { unsure: Edit } }
 
 const ROUNDS = 20;
 const TORN_READS = 3;
@@ -85,7 +85,7 @@ async function makeEdits(reader: Reader, edits: readonly Edit[], page: AsRead, n
     if (!await stillAsRead(reader, page, edit).catch((error: unknown) => { if (movedWhileRead(error)) return false; throw error; })) return { made, ended: "page changed" };
     const { path, body } = callOf(edit);
     const answer = await reader.write("PATCH", path, body);
-    if (answer === null || answer.status >= 500 || answer.status === 409) return { made, ended: "no answer" };
+    if (answer === null || answer.status >= 500 || answer.status === 409) return { made, ended: { unsure: edit } };
     if (answer.status === 429) return { made, ended: "busy" };
     if (answer.status < 200 || answer.status >= 300) return { made, ended: { status: answer.status, code: isRecord(answer.body) && typeof answer.body.code === "string" ? answer.body.code : null } };
     made += 1;
@@ -97,8 +97,8 @@ async function makeEdits(reader: Reader, edits: readonly Edit[], page: AsRead, n
 
 export interface WriteSteps {
   plan: (children: Children) => Promise<CommandResult>;
-  unsure: (page: string) => Promise<boolean>;
-  noteUnsure: (page: string) => Promise<void>;
+  unsure: (page: string) => Promise<string | null>;
+  noteUnsure: (page: string, block: string) => Promise<void>;
   noteMade: (page: string, edit: Edit, made: Array<[string, string]>) => Promise<void>;
   refused: (code: string | null) => Promise<CommandResult | null>;
   stopped: (result: CommandResult, reason: StoppedBecause, code: string | null) => CommandResult;
@@ -124,14 +124,16 @@ export async function writeByProgram(reader: Reader, { plan, unsure, noteUnsure,
     const stop = (reason: StoppedBecause, code: string | null = null): CommandResult => said(stopped(result, reason, code));
     const giveUp = async (code: string | null): Promise<CommandResult> => { const failed = await refused(code); return failed === null ? stop("REFUSED", code) : said(failed); };
     if (same === last) return giveUp(null);
-    if (edits.some((edit) => edit.do === "append") && await unsure(data.page_id)) return stop("RECENT");
+    const maybeSent = await unsure(data.page_id);
+    if (edits.some((edit) => edit.do === "append" && edit.block === maybeSent)) return stop("RECENT");
     if (round > ROUNDS) return stop("CHANGING");
     const done = await makeEdits(reader, edits, page, (edit, lines) => noteMade(data.page_id, edit, lines));
     made += done.made;
     last = done.ended === "all" ? same : "";
-    if (done.ended === "no answer") { await noteUnsure(data.page_id); return stop("NO_ANSWER"); }
     if (done.ended === "busy") return stop("BUSY");
+    if (typeof done.ended === "object" && "unsure" in done.ended) { await noteUnsure(data.page_id, done.ended.unsure.block); return stop("NO_ANSWER"); }
     if (typeof done.ended === "object") {
+      if (done.ended.status === 401 || done.ended.status === 403) return stop("REFUSED", done.ended.code);
       if (refusedBefore && done.made === 0) return giveUp(done.ended.code);
       refusedBefore = done.made === 0;
     } else refusedBefore = false;

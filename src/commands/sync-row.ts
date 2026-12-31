@@ -41,7 +41,7 @@ function toWriteByLine(workspace: Workspace, note: Note): RowToWrite {
 
 async function whoseLines(brain: Brain, workspace: Workspace, note: Note, lines: string | undefined): Promise<{ known: ReturnType<typeof knownFrom>; record: Run["record"] }> {
   const record = await recordNow(brain, { page: String(note.attributes.notion) }, linesBySection(publishedOf(note)[LINES]));
-  const once = lines !== undefined ? [] : rowTexts(workspace, note, await bodiesInGit(brain.root, note)).flatMap((text) => wordsOf(weekLines(text)).split(" "));
+  const once = lines !== undefined ? [] : rowTexts(workspace, note, [note.body, ...await bodiesInGit(brain.root, note)]).flatMap((text) => wordsOf(weekLines(text)).split(" "));
   return { record, known: knownFrom(lines ?? "", { record: record.sections[ROW] ?? null, names: record.names, turn: record.turn, once: new Set(once), asks: false, form: FORM_PRINTS }) };
 }
 

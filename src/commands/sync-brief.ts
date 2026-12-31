@@ -62,10 +62,12 @@ export const syncBriefCommand: Command = {
       if (folder !== undefined) return plan(async (of) => childrenFromReplies(folder, readSince(now, await readPageRecord(brain!.root, of))));
       const access = await notionAccess(brain!.root, brain!.config, environment.secureStore, env);
       if (access.path === "agent") return plan(async () => async (block) => ({ block }));
+      const began = performance.now();
+      const at = (): Date => new Date(now.getTime() + performance.now() - began);
       return writeByProgram(new Reader(async (method, path, body) => notionCall(brain!.root, access, method, path, body), environment.notionPace ?? NOTION_PACE), {
         plan: (children) => plan(async () => children),
-        unsure: async (of) => { const since = (await readPageRecord(brain!.root, of))?.unsure; return since !== undefined && now.getTime() - Date.parse(since) < SURE_AFTER_MS; },
-        noteUnsure: async (of) => { const kept = await readPageRecord(brain!.root, of); if (kept !== null) await writePageRecord(brain!.root, of, now, { ...kept, unsure: now.toISOString() }); },
+        unsure: async (of) => { const since = (await readPageRecord(brain!.root, of))?.unsure; return since !== undefined && at().getTime() - Date.parse(since.at) < SURE_AFTER_MS ? since.block : null; },
+        noteUnsure: async (of, block) => { const kept = await readPageRecord(brain!.root, of); if (kept !== null) await writePageRecord(brain!.root, of, now, { ...kept, unsure: { at: at().toISOString(), block } }); },
         noteMade: async (of, edit, made) => {
           const kept = await readPageRecord(brain!.root, of);
           const after = edit.do === "append" ? edit.after : null;

@@ -190,7 +190,7 @@ export const forgetSaved = (root: string, path: string): Promise<void> => rm(joi
 
 export type Prints = Record<string, string[]>;
 export interface AnswerInHand { question: string; words: Prints }
-export interface PageRecord { at: string; turn: number; lines: string; names: Names; sections: Record<string, SectionRecord>; answer: AnswerInHand | null; unsure?: string }
+export interface PageRecord { at: string; turn: number; lines: string; names: Names; sections: Record<string, SectionRecord>; answer: AnswerInHand | null; unsure?: { at: string; block: string } }
 const recordName = (page: string): string => `${compact(page)}.record.json`;
 
 export async function readPageRecord(root: string, page: string): Promise<PageRecord | null> {

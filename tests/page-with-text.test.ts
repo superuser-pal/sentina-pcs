@@ -572,7 +572,7 @@ test("a changed number at the start of a line shows the line; a list written 1. 
 });
 
 test("one of Notion's tag names inside code is text of yours", () => {
-  for (const text of ["Run `brain read <file>` now.", "```sh\nopen <page>\n```", "Before\n\n```\n<date>\n\n<span>\n```\n\nAfter"]) {
+  for (const text of ["Run ``brain read <file>`` again", "Use ``a ` b <page>`` now", "Run `brain read <file>` now.", "```sh\nopen <page>\n```", "Before\n\n```\n<date>\n\n<span>\n```\n\nAfter"]) {
     assert.equal(holdsBody(text, text), true, text);
     assert.equal(holdsBody(text.replace(/<(?:file|page|date)>/, ""), text), false, text);
   }

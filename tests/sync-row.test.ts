@@ -299,6 +299,25 @@ for (const path of ["program", "agent"] as const) for (const language of ["en", 
     });
   }
 
+  test(`${path}, ${language}: an item you put inside another keeps its block and its tick when the review drops the outer one`, async (context) => {
+    const { root, notion, settle, review, publish } = await rows(context, path, language);
+    const [page] = PAGES;
+    const id = await review(NOW);
+    await publish(id, page, NOW);
+    const [first, second] = [item(notion, page, "C1"), item(notion, page, "C2")];
+    notion.move(first, second);
+    notion.blocks.get(first)!.to_do.checked = true;
+    const file = join(root, REPORTS[0]);
+    await writeFile(file, (await readFile(file, "utf8")).replace(/^- \[ \] C2 · .*\n(?:\t.*\n)*/m, ""));
+    const state = JSON.parse(await readText(root, "_weekly/state.json"));
+    delete state.weeks["2026-W46"].row.C2;
+    await writeFile(join(root, "_weekly/state.json"), JSON.stringify(state));
+    await settle(id, [], "2026-11-09T10:30:00Z");
+    assert.ok(notion.blocks.has(first), notion.text(page).join("\n"));
+    assert.equal(notion.blocks.get(first)!.to_do.checked, true);
+    assert.deepEqual([notion.lineOf(second), notion.parentOf(first)], [say.out, second]);
+  });
+
   test(`${path}, ${language}: a label isn't given to another item in the same week, so a tick and a note stay with what they were for (#962)`, async (context) => {
     const { root, notion, settle, review, publish } = await rows(context, path, language);
     const [page] = PAGES;

@@ -404,7 +404,7 @@ export function planSection(section: string, page: readonly Block[], target: rea
     const taken = new Set(place.values());
     for (const block of stale) {
       if (taken.has(block)) continue;
-      if (block.children.some(holdsYours)) {
+      if (known.inside.has(block.id) || block.children.some(holdsYours)) {
         level(block.id, block.children, []);
         if (block.key === withdrawn().key) continue;
         update(block, withdrawn(), true);

@@ -742,6 +742,114 @@ for (const path of ["program", "agent"] as const) {
   });
 }
 
+async function briefWithToken(context: TestContext): Promise<World & { web: NotionOnTheWeb; section: string; setPublish(value: string): Promise<void> }> {
+  const own = await world(context, "program");
+  const section = own.notion.toggle(PAGE, "Project brief");
+  own.notion.toggle(PAGE, "Decision log");
+  const setPublish = async (value: string): Promise<void> => {
+    const config = JSON.parse(await readFile(join(own.dir, "brain.json"), "utf8"));
+    config.settings = { ...config.settings, publish: value };
+    await writeFile(join(own.dir, "brain.json"), JSON.stringify(config, null, 2));
+  };
+  return { ...own, web: own.web!, section, setPublish };
+}
+
+test("with the token one command writes the whole brief, one changed line changes one block, and it says how many edits it made", async (context) => {
+  const { dir, notion, brief, section } = await briefWithToken(context);
+  assert.deepEqual((await brief()).state, "written");
+  assert.deepEqual(notion.text(section), await plainBrief(dir));
+  const typed = notion.type(section, "Mine, word for word", notion.inside.get(section)![3]!);
+  await brief();
+  await brief(["--answer", "yours", "--question", (await brief()).asked]);
+  const ids = notion.inside.get(section)!.slice();
+  await change(dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
+  const { state, made, edits, saved } = await brief();
+  assert.deepEqual([state, made, edits.map((edit: Edit) => edit.do), typeof saved], ["written", 1, ["update"], "string"]);
+  assert.deepEqual(notion.inside.get(section), ids);
+  assert.equal(notion.lineOf(typed), "Mine, word for word");
+});
+
+test("a line you edit between the plan and its edit isn't written over: it is yours, and it is asked about once", async (context) => {
+  const { dir, notion, web, brief, section } = await briefWithToken(context);
+  await brief();
+  const budget = notion.ids(section).get("Budget: 80000 EUR (project)")!;
+  await change(dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
+  web.before = ({ method, block, edit }) => {
+    if (method === "GET" && edit === null && block === budget) notion.retype(budget, "Budget: ask Ana first");
+    return undefined;
+  };
+  const asked = await brief();
+  web.before = () => undefined;
+  assert.deepEqual([asked.state, asked.made], ["asks", 0]);
+  assert.deepEqual(asked.question, [{ section: "Project brief", yours: ["Budget: ask Ana first"], removed: [], instead: ["Budget: 95000 EUR (project)"] }]);
+  assert.equal(notion.lineOf(budget), "Budget: ask Ana first");
+  assert.equal((await brief(["--answer", "brain", "--question", asked.asked])).state, "written");
+  assert.deepEqual(notion.text(section), await plainBrief(dir));
+});
+
+test("an edit with no answer is read before anything is sent again, and lines that aren't there wait 10 minutes", async (context) => {
+  for (const fault of ["arrives, unanswered", "never arrives", "a 502", "a 409"] as const) {
+    const { dir, notion, web, brief, section, cli, wait } = await briefWithToken(context);
+    let sent = 0;
+    web.before = ({ edit }) => edit === null ? undefined : (sent += 1) > 1 ? undefined : fault === "a 502" ? { status: 502, code: "bad_gateway" } : fault === "a 409" ? { status: 409, code: "conflict_error" } : fault;
+    const { code, json } = await cli(["sync", "brief", PROJECT]);
+    assert.deepEqual([code, json.data.state, json.data.reason, sent], [1, "stopped", "NO_ANSWER", 1], fault);
+    assert.equal((await published(dir))["@content"], undefined);
+    if (fault !== "arrives, unanswered") {
+      wait(9);
+      assert.deepEqual([(await brief()).reason, notion.writes.length], ["RECENT", 0], fault);
+      wait(2);
+    }
+    assert.equal((await brief()).state, "written", fault);
+    assert.deepEqual(notion.text(section), await plainBrief(dir), "nothing is there twice");
+  }
+});
+
+test("a refused edit is planned once more, then the brief is recorded as not written with Notion's code; a long wait leaves it due", async (context) => {
+  const { dir, notion, web, cli, brief } = await briefWithToken(context);
+  let sent = 0;
+  web.before = ({ edit }) => edit === null ? undefined : (sent += 1, { status: 400, code: "validation_error" });
+  const { code, json } = await cli(["sync", "brief", PROJECT]);
+  assert.deepEqual([code, json.data.state, json.data.reason, json.data.code, sent], [1, "failed", "WRITE_REFUSED", "validation_error", 2]);
+  assert.deepEqual([(await published(dir))["@content_failed"].reason, (await published(dir))["@content_failed"].notion_code], ["WRITE_REFUSED", "validation_error"]);
+  web.before = ({ edit }) => edit === null ? undefined : { status: 403, code: "restricted_resource" };
+  const { state, reason, code: why } = await brief();
+  assert.deepEqual([state, reason, why, (await published(dir))["@content_failed"].notion_code], ["stopped", "REFUSED", "restricted_resource", "validation_error"], "a token that may not write isn't the brief's fault");
+  web.before = ({ edit }) => edit === null ? undefined : "busy";
+  assert.deepEqual([(await brief()).reason, notion.writes.length], ["BUSY", 0]);
+  web.before = () => undefined;
+  assert.equal((await brief()).state, "written");
+  assert.equal((await published(dir))["@content_failed"], undefined);
+});
+
+test("a page that never stops changing stops the program, which says so", async (context) => {
+  const { dir, notion, web, brief, section } = await briefWithToken(context);
+  await brief();
+  await change(dir, "Budget: 80000 EUR", "Budget: 95000 EUR");
+  const goal = notion.ids(section).get("Budget: 80000 EUR (project)")!;
+  let turn = 0;
+  web.before = ({ method, block, edit }) => { if (method === "GET" && edit === null && block === goal) notion.blocks.get(goal)!.paragraph === undefined && (notion.blocks.get(goal)!.bulleted_list_item.rich_text[0].annotations.bold = (turn += 1) % 2 === 1); return undefined; };
+  assert.deepEqual([(await brief()).reason, notion.lineOf(goal)], ["CHANGING", "Budget: 80000 EUR (project)"]);
+});
+
+test("in a scheduled run only publish: auto writes, a question waits for the next session, and an answer or a way back isn't taken", async (context) => {
+  const { dir, notion, cli, brief, section, setPublish } = await briefWithToken(context);
+  const job = { UB_RUN_JOB: "catch-up" };
+  await setPublish("ask");
+  const asks = await cli(["sync", "brief", PROJECT], job);
+  assert.deepEqual([asks.code, asks.json.data.state, asks.json.data.reason, notion.writes.length], [0, "waits", "PUBLISH_ASK", 0]);
+  await setPublish("auto");
+  assert.equal((await cli(["sync", "brief", PROJECT], job)).json.data.state, "written");
+  assert.deepEqual(notion.text(section), await plainBrief(dir));
+  notion.retype(notion.ids(section).get("Budget: 80000 EUR (project)")!, "Budget: ask Ana first");
+  await change(dir, "Launch date: 2027-02", "Launch date: 2027-03");
+  const waits = await cli(["sync", "brief", PROJECT], job);
+  assert.deepEqual([waits.code, waits.json.data.state], [0, "asks"]);
+  assert.ok(notion.text(section).includes("Budget: ask Ana first") && notion.text(section).some((line) => line.startsWith("Launch date: 2027-03")));
+  for (const args of [["--back"], ["--answer", "brain", "--question", waits.json.data.asked]]) assert.equal((await cli(["sync", "brief", PROJECT, ...args], job)).json.error.code, "NOT_IN_A_JOB");
+  assert.equal((await brief()).asked, waits.json.data.asked, "the session asks the same question");
+});
+
 test("a page from 0.25.0, with no lines recorded: what the brain wrote is known from Git and replaced, what you typed stays", async (context) => {
   const { dir, notion, brief } = await world(context, "program");
   const git = gitIn(dir);

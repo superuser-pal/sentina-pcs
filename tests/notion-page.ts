@@ -260,7 +260,7 @@ export class NotionOnTheWeb {
       const parts: Buffer[] = [];
       request.on("data", (part: Buffer) => parts.push(part));
       request.on("end", () => {
-        const answer = web.#answer(request.method!, new URL(request.url!, "http://stand.in"), parts.length === 0 ? null : JSON.parse(Buffer.concat(parts).toString("utf8")), perReply);
+        const answer = web.answer(request.method!, new URL(request.url!, "http://stand.in"), parts.length === 0 ? null : JSON.parse(Buffer.concat(parts).toString("utf8")), perReply);
         if (answer === null) { request.socket.destroy(); return; }
         response.writeHead(answer.status, { "content-type": "application/json", ...answer.headers });
         response.end(JSON.stringify(answer.body));
@@ -272,7 +272,7 @@ export class NotionOnTheWeb {
     return web;
   }
 
-  #answer(method: string, url: URL, body: Json | null, perReply: number): { status: number; body: Json; headers?: Record<string, string> } | null {
+  answer(method: string, url: URL, body: Json | null, perReply = 5): { status: number; body: Json; headers?: Record<string, string> } | null {
     const error = (status: number, code: string, headers = {}) => ({ status, headers, body: { object: "error", status, code, message: code } });
     const [, block, inside] = /^\/v1\/blocks\/([^/]+)(\/children)?$/.exec(url.pathname) ?? [];
     if (block === undefined) return error(400, "invalid_request_url");

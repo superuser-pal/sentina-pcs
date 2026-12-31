@@ -26,7 +26,7 @@ const tagsNamed = (names: string): RegExp => new RegExp(`</?(?:${names})(?:\\s+[
 const HTML_TAG = tagsNamed(HTML);
 const NOTION_TAG = tagsNamed(NOTION_TAGS);
 const MARK = "\u0000";
-const CODE = /(^[\t >]*(?:`{3,}|~{3,})[^\n]*\n[\s\S]*?^[\t >]*(?:`{3,}|~{3,})[ \t]*$|(?<![\\`])`[^`\n]+`(?!`))/m;
+const CODE = /^[\t >]*(?:`{3,}|~{3,})[^`\n]*\n[\s\S]*?^[\t >]*(?:`{3,}|~{3,})[ \t]*$|(?<![\\`])(`+)(?!`)[^\n]*?(?<!`)\1(?!`)/gm;
 const LINE_NUMBER = /^\s*(\d+)[.)](?=\s|$)/;
 const LATIN_1 = staysEnglish("nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml");
 const ENTITIES: ReadonlyMap<string, string> = new Map([
@@ -61,7 +61,12 @@ function linesOf(text: string): string[] {
 }
 
 const withoutNotionTags = (text: string): string => text.replace(PAGE_MENTION, "$1").replace(NOTION_TAG, MARK);
-const linesOfPage = (page: string): string[] => linesOf(page.split(CODE).map((part, at) => at % 2 === 1 ? part : withoutNotionTags(part)).join(""));
+const linesOfPage = (page: string): string[] => {
+  let out = "";
+  let at = 0;
+  for (const code of page.matchAll(CODE)) { out += withoutNotionTags(page.slice(at, code.index)) + code[0]; at = code.index + code[0].length; }
+  return linesOf(out + withoutNotionTags(page.slice(at)));
+};
 
 function lettersOf(line: string): string {
   if (FENCE_OPENS.test(line)) return "";
