@@ -36,6 +36,7 @@ export const MACOS_FILES = [
   "scripts/brain-copy.mjs",
   "scripts/brain-copy/folder.mjs",
   "scripts/brain-copy/sandbox.mjs",
+  "scripts/brain-copy/text.mjs",
   "scripts/build-extension.mjs",
   "scripts/build-installer.mjs",
   "scripts/install/macos.sh",
