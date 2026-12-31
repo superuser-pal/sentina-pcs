@@ -492,7 +492,8 @@ test("sync keeps unpublished links and reports invalid Notion values before comp
 
   const people = codes(await plan("people.json", [project({ People: [] })]));
   assert.deepEqual([people[0], people[1], (people[2] as Array<{ property: string; value: string[]; both: boolean }>).map((item) => [item.property, item.value, item.both])], [[], [], [["People", ["per-9t2c6m4a"], true]]], "a person with no page in Notion was never taken out there");
-  assert.deepEqual(codes(await plan("empty.json", [project({ Summary: "" })])), [[["REQUIRED_EMPTY", "Summary"]], [], []]);
+  const empty = codes(await plan("empty.json", [project({ Summary: "" })]));
+  assert.deepEqual([empty[0], empty[1], (empty[2] as Array<{ property: string; value: unknown }>).map((item) => [item.property, item.value])], [[], [], [["Summary", null]]], "an emptied Summary is asked about");
   assert.deepEqual(codes(await plan("unknown.json", [project({ Lifecycle: "Foo" })])).flat(), []);
   assert.deepEqual(codes(await plan("stale.json", [project({ Lifecycle: null })])).flat(), []);
 });

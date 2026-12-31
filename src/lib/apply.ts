@@ -12,8 +12,8 @@ import { areaGroup, createTaskWrite, fixValueProblem, notionWrite, projectsProbl
 import { NO_LIFECYCLE_PROPERTY } from "./note-new.ts";
 import { localNotes } from "./reach.ts";
 import { bodyHash, bodyOf, decisionFingerprint, reviewTitle, sourceTitle, stageNewItem, subjectLabel, writeProposal } from "./proposals.ts";
-import { brainFieldValue, settlePublished } from "./notion-corrections.ts";
-import { changedMeanwhile } from "./notion-edits.ts";
+import { brainFieldValue, emptiedText, settlePublished } from "./notion-corrections.ts";
+import { cantStayEmpty, changedMeanwhile } from "./notion-edits.ts";
 import { itemInputs } from "./cleanup.ts";
 import { acceptCleanupItem, CLEANUP_KINDS, CleanupSkip, reconcile } from "./cleanup-row.ts";
 import { loadSchemas } from "./schemas.ts";
@@ -303,6 +303,7 @@ function applyDecision(workspace: Workspace, input: DecisionInput, today: string
     workspace.save(proposal.path, document);
     return { result: "failed", reason: "VALUE_CHANGED", message: changedMeanwhile(workspace, workspace.get(proposal.id)!), action };
   }
+  if (p.kind === "notion_correction" && decision.action === "approve" && emptiedText(p.field, p.after)) throw new ItemFailure("CANT_STAY_EMPTY", cantStayEmpty(workspace, proposal));
 
   p.decision = decision;
   p.status = decision.action === "approve" ? "approved" : decision.action === "reject" ? "rejected" : "edited";
