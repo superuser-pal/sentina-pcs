@@ -5,7 +5,7 @@ description: Connect the brain to the user's Notion space, duplicated from the t
 
 # Connect the brain to Notion
 
-Find the user's Notion databases and record their ids in `brain.json` (decision 0015). This skill **only reads Notion**, but for what it asks first: a property on the user's own tasks database, the Factories module's agent steps, and the user's own databases. It writes `brain.json` through `brain config set`, and, only in step 6 and only with the user's answer as their approval, the owner's identities: an owner-ruling source note, plus either alias proposals on the owner's person note (applied in chat) or a new person note.
+Find the user's Notion databases and record their ids in `brain.json` (decision 0015). This skill **only reads Notion**, but for what it asks first: a property on the user's own tasks database, the Factories module's agent steps, the user's own databases, and an app's guide. It writes `brain.json` through `brain config set`, and, only in step 6 and only with the user's answer as their approval, the owner's identities: an owner-ruling source note, plus either alias proposals on the owner's person note (applied in chat) or a new person note.
 
 Run CLI commands as `brain <command> --brain <brain> --json`. If `brain` isn't found by its name, run its launcher by its full path: `~/Library/Application Support/sentina-pcs/bin/brain` on macOS, `%LOCALAPPDATA%\sentina-pcs\bin\brain.cmd` on Windows. Before writing, read `.agents/write-path.md`.
 
@@ -104,7 +104,7 @@ When the user asks for a database, a tracker or a "space", wants to connect a da
 
 ## Claude or ChatGPT with the brain in Notion
 
-Asked for the text for Claude or ChatGPT, or to use the brain from a phone or an app's ordinary chat: [references/apps.md](references/apps.md), in Spanish with [references/apps-es.md](references/apps-es.md).
+For the text for Claude or ChatGPT, the brain from a phone or an ordinary chat, or Tasks changed once a guide exists: [references/apps.md](references/apps.md), in Spanish with [references/apps-es.md](references/apps-es.md).
 
 ## Connect your agent to Notion
 
@@ -146,4 +146,4 @@ The secret is a password: the user types it in their own terminal, never in the 
 
 ## Re-running
 
-Re-running is safe: correct ids are left alone, and changed ones are updated. If an id changes for a database the brain has already published to, warn the user: the notes keep their old page ids, and the next sync reports `NOTION_ID_MISMATCH` for them.
+Re-running is safe: only changed ids are updated. If an id changes for a database the brain has already published to, warn the user: the notes keep their old page ids, and the next sync reports `NOTION_ID_MISMATCH` for them.

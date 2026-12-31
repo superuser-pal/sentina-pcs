@@ -212,7 +212,7 @@ A new space has no Sort page. An open row with no Area is one question in your a
 
 ## 7c. Guide (where to look things up)
 
-**Job:** the pages you open now and then, in one place ([0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2). A page with the Space's left column, the Home button and the menu, and no tabs and no view: on the right, one line each with a link to **First things first** (the setup checklist), **Brain Data** (every database) and **Archive** (what is finished, §8). What else it says comes with its own task (CC-777).
+**Job:** the pages you open now and then, in one place ([0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2). A page with the Space's left column, the Home button and the menu, and no tabs and no view: on the right, one line each with a link to **First things first** (the setup checklist), **Brain Data** (every database) and **Archive** (what is finished, §8). Above them, what your AI does and won't do, and a link to **Guide for any AI**, a page inside this one that an AI reads before it works in your Notion ([0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3). The text of both is in [guide-pages.md](guide-pages.md).
 
 ---
 

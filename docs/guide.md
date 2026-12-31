@@ -9,7 +9,8 @@ The product has two guides, each in English and in Spanish. All four are written
 
 - **To change one,** edit it in `brain/brain-howto/references/`, change the other language in the same line, run `npm run skills` and commit both (decision 0168). `.agents/skills/` holds a generated copy: never edit it. `tests/guides-es.test.ts` compares the two languages line by line: headings, tables, figures, links, the names of Notion in bold, and the tabs and names in the table of the Spaces. A name of Notion in plain text anywhere else is yours to check. It also runs each `brain config` command of the guides.
 - **Which one your agent reads** follows `settings.language` ([spec/language.md](../spec/language.md) §1).
-- **After a release that changes one,** update its page in Notion from it: the English guide in an English space, the Spanish one in a Spanish space.
+- **After a release that changes one,** update its page in Notion: the English one in an English space, the Spanish one in a Spanish space. How much of each guide the page holds is in [notion/guide-pages.md](../notion/guide-pages.md#the-two-long-guides), the one place that says it.
+- **Two short pages in Notion are not these guides:** Guide, for you, and Guide for any AI, which an AI reads. Their text is in the same file.
 
 ## The files Claude Code doesn't open in your brain
 

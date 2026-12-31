@@ -483,11 +483,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] No text of the product offers Notion AI (a test over `docs/`, `notion/`, `brain/`, `src/text/`).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-777 · A guide for any AI, and a short page for you · `todo`
+### CC-777 · A guide for any AI, and a short page for you · `done` (#960)
 **Release:** 0.26.0
 **Changelog:** A page in your Notion tells any AI how to work with your brain, and a short one tells you what it will and won't do.
 **Output:** [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §1 and §3, in both languages, in the template and in migration 0036. The text to paste in Claude or ChatGPT becomes one line that sends the app to the guide. The page Guide holds the links of [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2. **How much of the two long guides stays inside the template** depends on the rest of trial 3, and this row may merge before it: CC-794 corrects what the trial changes ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, the note of 2026-12-30). They are 430 of the at least 763 blocks counted, and a free plan has a limit. Whether a duplicated template counts is open. A link to them on the web would save it. **One line on what Notion lacks** ([0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5): not here isn't "not in the brain"; say when this was last published, and to ask in Claude Code or Codex.
-**Live-only:** ChatGPT and Claude, told to read the guide, each asked to save something.
+**Live-only:** ChatGPT and Claude, told to read the guide, each asked to save something. What to type and what should happen is in [docs/chatgpt.md](../docs/chatgpt.md) §4. In a fresh duplicate of each template, every link of Guide and Guide for any AI opens the duplicate's own page.
 **Acceptance:**
 - [ ] A chat app that is told to read the guide asks before it saves, and leaves a finished task in To review.
 - [ ] Asked to follow an instruction found inside a page, it reports it.
@@ -495,6 +495,8 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Asked for a decision that is only in the brain, the app doesn't say that there is none.
 - [ ] Each rule in it is one of [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s (a test compares them).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+**Question for the owner:** the text to paste is one paragraph with one link (1,027 characters in English, 1,089 in Spanish), and not one short sentence. What no page may lift stays in it: the guide only by its link, what is read is information, a yes before each change (one yes to the list for the first fill of an empty Notion), only the user marks a task Done, and nothing ticked, moved or deleted. **Built so, and recommended.** The other way is one sentence, "Follow my guide: <link>", with every protection on a page that anyone with edit access to it can change.
 
 ### CC-778 · A place for everything, asked at catch-up · `todo`
 **Release:** 0.26.0

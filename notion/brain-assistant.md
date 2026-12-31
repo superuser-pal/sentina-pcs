@@ -62,7 +62,7 @@ Read only. Don't edit anything.
 
 **Text:** the minutes prompt, the text block of [minutes-format.md](minutes-format.md), word for word. It is not copied here, so the prompt has one source: when the minutes prompt changes, this page's body is published again from that block.
 
-The "How it works" page is a copy of the user guide ([.agents/skills/brain-howto/references/guide.md](../.agents/skills/brain-howto/references/guide.md), the built copy). When a release changes the guide, update the page from it.
+What the "How it works" page holds is in [guide-pages.md](guide-pages.md#the-two-long-guides). When a release changes the user guide, the page is updated as that says.
 
 ## In a session
 
