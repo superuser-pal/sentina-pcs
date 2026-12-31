@@ -122,7 +122,7 @@ Up to 0.25.0 a yes closed such a question, and the next publication could write 
 
 ##### What a person sees
 
-The program writes every text here, in `settings.language`, in `src/text/`.
+The program writes these texts, in `settings.language`, in `src/text/`. Only the line of a scheduled run's report is the skill's (brain-catch-up references/unattended.md).
 
 | When | English | Spanish |
 |---|---|---|
