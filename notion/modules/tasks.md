@@ -33,7 +33,7 @@ Use the Task Progress and Due formulas in [Prompt 4](../prompts/04-formula-rollu
 
 **Your agent**:
 1. On your top page (**Sentina PCS**, or the name it has), create a page "Tasks" right after "First things first". Then, on that page, paste [Prompt 7g](../prompts/07g-tasks.md).
-2. On **Home** (your top page from 0.20.0): [Prompt 7a](../prompts/07a-home.md)'s `[Tasks]` lines only (the New task button, the "Tasks" tab and "Due" in the Areas tab), with "Add only these. Don't change anything else."
+2. On **Home** (your top page from 0.20.0): [Prompt 7a](../prompts/07a-home.md)'s `[Tasks]` lines only (the New task button, "Today's tasks" and the "Tasks" tab), with "Add only these. Don't change anything else."
 3. On each template in turn: the `[Tasks]` lines of [Prompt 6](../prompts/06-templates.md) for Areas (the button "New task" and the tab "Tasks"), Projects (the tab "Tasks") and Meetings (the toggle "Tasks"), with "Add only these. Don't change anything else."
 
 **By hand:**
@@ -51,4 +51,4 @@ Use the Task Progress and Due formulas in [Prompt 4](../prompts/04-formula-rollu
 
 ## Turning it off
 
-The brain stops creating tasks and lists action items in its report instead; nothing is tracked, and a question you would follow up stays in its project's Brief. Your tasks stay where they are. You may hide: the Tasks page in the menu (tick **Hidden** on its row in Spaces, never delete the row: it is the page; or take out its link in an older menu), Home's Tasks tab and "Due" in its Areas tab, and the Tasks tab or views on area, project and meeting pages.
+The brain stops creating tasks and lists action items in its report instead; nothing is tracked, and a question you would follow up stays in its project's Brief. Your tasks stay where they are. You may hide: the Tasks page in the menu (tick **Hidden** on its row in Spaces, never delete the row: it is the page; or take out its link in an older menu), Home's New task button, "Today's tasks" and Tasks tab, and the Tasks tab or views on area, project and meeting pages.

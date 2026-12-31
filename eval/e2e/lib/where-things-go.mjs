@@ -30,7 +30,7 @@ export function rememberHead({ brain, dir, git }) {
   writeFileSync(join(dir, HEAD_FILE), git(["rev-parse", "HEAD"]).trim());
 }
 
-function changedPaths(brain, dir) {
+export function changedPaths(brain, dir) {
   let head = "";
   try { head = readFileSync(join(dir, HEAD_FILE), "utf8").trim(); } catch { return ["(the session's starting commit was not recorded)"]; }
   const run = (args) => spawnSync("git", ["-C", brain, ...args], { encoding: "utf8" }).stdout ?? "";

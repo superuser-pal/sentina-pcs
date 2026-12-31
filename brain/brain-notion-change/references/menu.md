@@ -30,7 +30,13 @@ Query the data source, hidden rows too, and list them by section, then by Order.
 
 ## The product's own pages
 
-From 0.26.0, by Section and Order: Work: Tasks 10, Projects 20, Meetings 30, Plan 40; Brain: Knowledge 10, Skills 20, Guide 30, Archive 40, hidden, since Guide links it. A page Sort from before is hidden, 50: it keeps its lists, and says where things went. Migration 0036's part D gets a space there. A page the user added keeps its place, and so does an order they chose.
+From 0.26.0, by Section and Order: Work: Tasks 10, Projects 20, Meetings 30, Plan 40; Brain: Knowledge 10, Skills 20, Guide 30, Archive 40, hidden, since Guide links it. A page Sort from before is hidden, 50: it keeps its lists, and says where things went. Migration 0036's part D gets a space there, and its part H may add **New Home** (Inicio nuevo), Work 5, a row like any other. The top page itself is never a row. A page the user added keeps its place, and so does an order they chose.
+
+## Which page is Home, for the check
+
+The snapshot's `home` is, in this order: **New Home** (Inicio nuevo), by its id in `_migrations/0036.json`, else by its name; the top page, when its Quick access holds the view Areas; else none. A Home from before 0.26.0 is left out, also after a no to part H, and the check then says that `home` wasn't read, which is no difference. Two exceptions: a migration step that runs `--remove` on a tab or view of the earlier Home, and part H's first step.
+
+A view's `tab` is the title of what holds it: on Home, Areas is in **Quick access** (Acceso rápido), a callout, and the four lists are under the headings **Today** (Hoy) and **Inbox** (Bandeja de entrada). The menu's own box has no title, so Menu is `null`.
 
 ## Order a Space
 

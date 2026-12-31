@@ -12,7 +12,7 @@ export const SKILL_SCENARIOS = {
   "brain-grilling": ["r-grilling", "r-which-skill"],
   "brain-howto": ["r-howto-why", "r-withdrawal-drill", "r-restore-drill"],
   "brain-ingest": ["ingest-meetings", "ingest-documents", "ingest-captures", "ingest-changed", "ingest-clean", "trust-publish-ask", "minutes", "r-waiting-on-people", "r-pull-session", "r-pull-refused", "r-pull-places", "r-pull-folder", "r-pull-channel", "r-row-scheduled", "r-markdown-form", "r-track-expectation", "r-choose-lists", "r-choose-folder", "r-choose-pasted", "r-keep-in-full", ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`)],
-  "brain-notion-change": ["r-notion-check", "r-waiting-first"],
+  "brain-notion-change": ["r-notion-check", "r-waiting-first", "r-home-asked", "r-home-no", "r-home-made", "r-home-made-spanish"],
   "brain-query": ["question-ans-01", "trust-01", "memory-before-nothing", "report", "r-person-report", "r-memory-review", "r-context-pack", "r-context-pack-refused", "r-setup-answer-draft", "r-outcome-date"],
   "brain-reflect": ["r-tidy-later", "r-audit-knowledge"],
   "brain-repos": ["r-repo-link", "r-factory-new"],
