@@ -348,7 +348,7 @@ Every `brain.json` schema has `additionalProperties: false`, so a CLI refuses a 
 
 In a CLI older than the key's version, `brain lint` reports `brain-config`, and a command that validates the file (`status`, `sync …`; cli.md §4) stops with `BRAIN_CONFIG_INVALID`. Its `config unset` validates its result (`INPUT_INVALID`), so it can't remove one key while another stands, and a CLI before 0.22.0 has no command that deletes the token from the secure store.
 
-**An older CLI stays strict.** No release loosens an earlier version's validation, and no earlier version is patched to accept keys a later one added. Going back is made safe by removing those keys with the newer CLI first. A release that adds a key to `brain.json` adds it to this table, to the recovery below and to the two guides that repeat it (docs/setup.md, docs/releasing.md).
+**An older CLI stays strict.** No release loosens an earlier version's validation, and no earlier version is patched to accept keys a later one added. Going back is made safe by removing those keys with the newer CLI first. A release that adds a key to `brain.json` adds it to this table, to the recovery below and to the two guides that repeat it (docs/setup.md, docs/releasing.md). **A key added since 0.25.0** is declared for the step of §8.4 instead, which takes it out by itself: from 0.26.0, going back to any earlier version starts with that step.
 
 **The recovery,** with the CLI that wrote the keys or a later one whose version the brain's pin admits (the commands are guarded, §4), before step 1 of §8:
 
