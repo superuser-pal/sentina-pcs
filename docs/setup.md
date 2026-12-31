@@ -23,30 +23,33 @@ Everything after that is for looking things up: [what the install did](#what-the
    Don't put it in Documents, the Desktop, Downloads or iCloud Drive ([why](#why-not-in-documents-or-on-the-desktop)).
 2. **Open that folder in your app:** in Claude, in **Code**; in ChatGPT, in **Codex**.
 3. **Copy the text below, all of it, paste it in the chat and send it.** It is the same for a Mac and for Windows. Everything in it is for your agent.
-4. **Say yes when the app asks you.** Your agent runs two commands: one saves the install, the other runs it. The second downloads about 250 MB and takes a few minutes. Your agent tells you how far it is.
+4. **Say yes if the app asks you.** Your agent saves the install and runs it. It downloads about 250 MB and takes a few minutes. Your agent tells you how far it is.
 
 ```text
 Set up my brain in the folder I have open. Do only what this message says, and change nothing else.
 
-First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message."
+First tell me: "Your app may ask you to allow this. Say yes, so that I can download the install and run it."
 
-If this computer is a Mac, run these two commands, exactly as they are and in this order:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
-/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD"
+Then do these two steps yourself. I allow both:
 
-If it runs Windows, run these two in PowerShell instead:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD"
+1. Download the install script for this computer, with curl (curl.exe on Windows), with --fail and --location, so that a missing file is an error and is never saved. Save it as it is, under its own name, in the computer's temporary folder and not in the folder I have open.
+   For a Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
+   For Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
+2. Run the file you saved, to the end, only if the download ended with no error and the file's first line holds #!/bin/bash (Mac) or param( (Windows). Marks you can't read before or after it are normal.
+   On a Mac: run it with /bin/bash and give it --brain followed by this folder's full path.
+   On Windows: run it with Windows PowerShell (powershell, not pwsh), with -NoProfile and with -ExecutionPolicy Bypass for this run only, and give it -Brain followed by this folder's full path.
 
-The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and makes my brain in this folder.
+If the download ended with an error, or the first line doesn't hold that, as in a web page, tell me that the download failed, and run nothing.
 
-The second downloads about 250 MB and takes a few minutes. Run it in the background, or give it ten minutes, and tell me how far it is. When it ends, show me its message exactly as it is, and follow its lines that start with "For the agent".
+The script needs the internet and writes outside this folder, so if you work in a sandbox, ask at once to run both steps outside it, for this time only. It puts its tools in one folder of their own, adds one line so that my next chats find them, and makes my brain in this folder.
+
+It downloads about 250 MB and takes a few minutes. Run it in the background, or give it ten minutes, and tell me how far it is. When it ends, show me its message exactly as it is, and follow its lines that start with "For the agent".
 
 If something stops it, don't look for another way and don't ask for a permanent permission. Tell me the line that fits:
-- It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then run the second command again.
-- I said no: "Nothing was installed. To go on, paste the prompt again and choose to allow it."
-- Claude refused it by itself: "Claude stopped the install by itself. Change the mode of this chat from Auto to Manual, then say 'try again'."
-- This app can't run it at all: "I couldn't install it from here." Then give me the two commands to paste in a terminal, with this folder's full path in place of $PWD.
+- It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then do step 2 again.
+- I said no: "Nothing was installed, and you can go on using everything you already have. When you want it, say 'install it' in this chat, or paste the text again in a new one, and choose to allow it." Then wait for me.
+- The app refused it by itself: "Your app stopped the install by itself. Nothing was installed, and you can go on using everything you already have. To try again, change the mode under the message box: in Claude, from Auto to Manual; in ChatGPT, from Approve for me to Ask for approval. Then say 'try again'."
+- This app can't run it at all: "I couldn't install it from here." Then write the two steps for me as two lines for a terminal, with the full paths filled in.
 - A window offers to install developer tools: "Close it: you don't need them."
 ```
 
@@ -88,9 +91,9 @@ Nothing is lost: when you try again, it goes on from where it was. Your agent sh
 
 | You see | What to do |
 |---|---|
-| "Your app will ask you to allow this." | Say yes to the two commands |
-| "Nothing was installed. To go on, paste the prompt again and choose to allow it." | You said no. Paste the text again when you want to go on |
-| "Claude stopped the install by itself." | Change the mode of that chat from **Auto** to **Manual**, then say "try again" |
+| "Your app may ask you to allow this." | Say yes if it asks |
+| "Nothing was installed, and you can go on using everything you already have." | The permission was refused. When you want to go on, say "install it" in that chat, or paste the text again in a new one, and allow it |
+| "Your app stopped the install by itself." | Change the mode, under the message box: in Claude, from **Auto** to **Manual**; in ChatGPT, from **Approve for me** to **Ask for approval**. Then say "try again" |
 | "The install stopped halfway. Nothing is lost: I'm going on from there." | Wait. Your agent runs it again |
 | "This folder isn't empty, so I didn't put anything in it." | Make a new, empty folder, open it in the app and paste the text again |
 | "This folder is in Documents, a place macOS protects." | Say yes. It makes your brain in your home folder and tells you which folder to open. The one you had opened stays as it is |
@@ -99,7 +102,7 @@ Nothing is lost: when you try again, it goes on from where it was. Your agent sh
 | "This computer's administrator doesn't allow this install." | Your computer is managed by a company. Ask its administrator to allow PowerShell scripts for your account |
 | A tool "couldn't be installed" | Read the line after it. Your agent may offer another way to get that tool, and does nothing before your yes. Or say "try again" |
 | "The tools are installed, but the last check failed" | Say "try again" |
-| "I couldn't install it from here." | Your agent gives you the two commands with your folder's name in them. On a Mac, open the Terminal app; on Windows, open PowerShell. Paste them there, one after the other |
+| "I couldn't install it from here." | Your agent gives you two lines with your folder's name in them. On a Mac, open the Terminal app; on Windows, open PowerShell. Paste them there, one after the other |
 | A window that offers to install developer tools | Close it: you don't need them |
 
 ## The six steps
@@ -121,7 +124,7 @@ In the new chat your agent takes you from your work to an answer you use. The in
 - **"I couldn't check Notion"** means only that. It doesn't mean that something failed.
 - **Your agent uses the usual settings** and doesn't stop to ask. "Show my settings" shows them ([The settings](#the-settings)).
 - **The rest of your Areas and Projects wait** as "not started". Nothing is missing.
-- **Setup asks nothing about Notion AI.** Your brain works without paying for it. When you want to know, ask "should I pay for Notion AI?" ([Without Notion AI](#without-notion-ai)).
+- **Setup asks nothing about your Notion plan.** Any plan works, the free one too ([Your Notion plan](#your-notion-plan)).
 - **Did you begin on an earlier version?** What you finished stays finished, and your agent goes on with what is left.
 
 While setup lasts, your agent says where each thing is, always with the same words:
@@ -149,7 +152,7 @@ Setup is finished. Your agent then offers four things, one at a time and each on
 ### What you have at the end
 
 - **Your brain folder,** where your knowledge is kept. Your notes are Markdown files, plain text that any program can open.
-- **Your Notion space,** a copy of the template: every database, view, button and page. It is where you read your brain, review what it proposes and bring in new things. The brain publishes its notes there and reads back what you capture and review. The template's link and version are in [notion/TEMPLATE.md](../notion/TEMPLATE.md).
+- **Your Notion space,** a copy of the template: every database, view and page. It is where you read your brain, review what it proposes and bring in new things. The brain publishes its notes there and reads back what you capture and review. The template's link and version are in [notion/TEMPLATE.md](../notion/TEMPLATE.md).
 - **Your private copy** on GitHub, which your brain keeps up to date by itself.
 
 ### If you installed it with npm
@@ -334,9 +337,9 @@ Check it with `markitdown --version`.
 
 Your agent never sees your password. It looks only at your sign-in to github.com.
 
-### Your Notion plan has no Notion AI (`notion-ai-missing`)
+### An older setup report names a step that is gone (`notion-ai-missing`, `shape-wrong`, `assistant-reads-outside`, `assistant-missing`, `mentions-outside`, `button-unbound`, `samples-left`)
 
-Since 0.17.0 you don't need Notion AI, and setup doesn't stop for it. An older setup report may still name this reason: update Sentina PCS ([Updating later](#updating-later)) and say "set up my brain" again. [Without Notion AI](#without-notion-ai) says what works on your plan.
+These belong to the minutes prompt, the Notion Brain Assistant and its buttons, which are no longer part of Sentina PCS. There is nothing to repair. Update ([Updating later](#updating-later)) and say "set up my brain" again: setup goes on with what is left. If a page titled `Setup check: … (delete me)` is still in your Notion, delete it: nothing in your brain is made from it.
 
 ### The private copy couldn't be made (`remote-failed`)
 
@@ -399,39 +402,21 @@ Your agent names the databases it can't find. In a duplicate of the template, ei
 
 A template from before 0.20.0 has example rows, and they must go before anything reads your space. Their titles start with `Example · `. Say "set up my brain" and answer yes, or delete them in Notion yourself. A row you renamed so its title no longer starts with `Example · ` counts as yours, and is left alone.
 
-### The minutes check fails (`shape-wrong`)
+### The minutes don't have the right shape
 
-The prompt was pasted only in part, or run outside the page's Notion AI chat. Setup names what is missing ("no `Selection:` line under subject 2"). Run the whole prompt again in the chat on the page, with the line "Write the minutes on this page, below the transcript, and nothing else.", then say "check the minutes prompt again". Delete the test page afterwards.
+Say "check my minutes", with the meeting's name. Your agent says what is missing ("no `Selection:` line under subject 2") and offers to write them again from the transcript. It shows you the change first.
 
 ### The transcript is gone from the page (`transcript-missing`)
 
-Notion AI wrote the minutes but replaced the transcript. The brain needs both, because the minutes quote the transcript. Put the transcript back on the page above the minutes: restore an earlier version from Notion's version history (••• at the top right), or paste it again. Keep the minutes. Then say "check the minutes prompt again". Next time, run the prompt in the Notion AI chat on the page, with the line "Write the minutes on this page, below the transcript, and nothing else."
+The page has minutes but no transcript. The brain needs both, because the minutes quote the transcript. Put the transcript back on the page above the minutes: restore an earlier version from Notion's version history (••• at the top right), or paste it again. Keep the minutes.
 
-The same thing can happen to a real meeting. Catch-up then leaves it Ready and says so under Needs you, with this fix. Once the transcript is back, run catch-up again.
+Catch-up leaves such a meeting Ready and says so under Needs you, with this fix. Once the transcript is back, run catch-up again.
 
-### Today shows things from outside your brain (`assistant-reads-outside`)
+### Today shows things from outside your brain
 
-Setup's check says which Tasks database Today should read: the one under your space's top page › Brain Data. If Today lists a task or meeting from another space, one of two things happened:
-- **The run used another space's Today.** Picking "Today" from the `@` picker can pick another space's skill page, which reads that space. Ask Notion Brain Assistant **Run Today** by name, or mention your Today page by its link (open it from your space's Skills database, ••• → Copy link).
-- **Notion Brain Assistant can see more than your brain.** A Custom Agent: in Tools and access, keep only the Brain Data, How it works and Skills (in an older space, Brain Assistant Skills) under your top page, and remove any other. Personal Instructions: the instruction to stay inside Sentina PCS is missing or was pasted in part. Paste the whole text again.
+In Claude Code and Codex, Today reads only your brain's own databases. A Claude or ChatGPT app can open another space's page called Today, and that one reads that space.
 
-Then say "check Notion Brain Assistant again".
-
-### You have no Notion Brain Assistant yet (`assistant-missing`)
-
-Duplicating the template copied its pages, not an agent. Create your own, as **First things first** says (the page linked from Start here): Agents → New Custom Agent, named Notion Brain Assistant, with no triggers, then its access and Instructions. Then say "check Notion Brain Assistant again". Already have one that answers in its chat? Keep it: setup checks it rather than asking for a second one.
-
-### A skill mentions a page outside your space (`mentions-outside`)
-
-Setup read your Skills pages and found a mention of Brain Data or How it works that opens a page elsewhere, such as the template author's, or one it can't open. It names the skill page and the mention. Replace the mention with one of the page of that name under your top page, then say "check Notion Brain Assistant again".
-
-### A button didn't reach your agent (`button-unbound`)
-
-Setup clicked nothing itself: you clicked the button on a sample page, and setup read the page back and found it unchanged. Open the database as a full page → ••• → Properties → the button, and in **Send message to** select your own Notion Brain Assistant. Keep the message as it is: its skill name, its "I confirm" and its **@This page**. Selecting the agent says who receives the message, and @This page says which page it is about. Then say "check Notion Brain Assistant again". Setup can't read a button's settings: what you see there is your check, and setup says so.
-
-### A sample page is still there (`samples-left`)
-
-Each button check uses a page titled `Setup check: … (delete me)`, and setup moves it to Notion's trash after reading it. When it couldn't, the step stays unfinished until the page is gone. Delete it yourself, then say "check Notion Brain Assistant again". Nothing in your brain is made from a sample.
+Give the app your own page by its link: open Today from your space's Skills database, ••• → Copy link, and say "Today: follow this page" with the link. If it still shows something from elsewhere, say "check the mentions in my Skills pages" to your agent: it names any mention that opens a page outside your space, and the page it should open.
 
 ### The answer couldn't be given (`no-cited-answer`)
 
@@ -571,7 +556,7 @@ When you bring in a document you didn't write, your agent shows what it takes fr
 
 ### Reports that go out of date, and reports about a person
 
-A report remembers what the notes it cites said when it was written. When one of them changes its facts or its timeline, or a decision it cites is replaced, the report says so at the top, in Notion and when your agent opens it: "Stale: decision dec-7k2m9q4x was superseded. Refresh this report." A typo fixed in a note doesn't count. The report is still there to read; click **Refresh report** or tick **Refresh asked** to have it rewritten. A report written before this check existed says "Can't tell; refresh to track." until its first refresh.
+A report remembers what the notes it cites said when it was written. When one of them changes its facts or its timeline, or a decision it cites is replaced, the report says so at the top, in Notion and when your agent opens it: "Stale: decision dec-7k2m9q4x was superseded. Refresh this report." A typo fixed in a note doesn't count. The report is still there to read; say "refresh this report" or tick **Refresh asked** to have it rewritten. A report written before this check existed says "Can't tell; refresh to track." until its first refresh.
 
 Ask your agent "report on Maria López" or "everything about Acme" for a report about a person or an organisation: who they are, what you agreed, what is open, what they said and when, your last contact, and what the brain doesn't know. It is made in the session, from your notes only, and goes to Documents like any report.
 
@@ -716,13 +701,13 @@ If you changed a pack by hand, your agent asks before it replaces it. To have so
 
 From 0.25.0. You can also use your brain in Notion from the Claude or ChatGPT app, in an ordinary chat or on your phone. You connect the app to Notion and paste one text in its instructions, once. You don't need this: your brain works the same without it.
 
-1. Say "give me the text for ChatGPT", or "give me the text for Claude". Your agent gives you the text, with the links to your own Notion in it, and the steps for that app.
+1. Say "give me the text for ChatGPT", or "give me the text for Claude". Your agent gives you the text, with the link to your own guide in it, and the steps for that app. The guide is the page **Guide for any AI** in your Notion: if you have none, your agent offers to make it.
 2. In the app, connect Notion and paste the text in its instructions. If something is already there, keep it and paste below.
 3. Try it in a new chat: "what is due today in my brain?"
 
 - **It sees your Notion, not your brain's folder.** What your brain hasn't published yet isn't there.
 - **The text asks the app to show you each change and wait for your yes.** It can't force the app to do so, and the app can reach everything you can in Notion. So read each change before you say yes.
-- **What it may do, after your yes:** change a task's status or due date, or a project's status, priority or dates; add a task you ask for; and add a row to your Inbox. It never makes tasks from a meeting: your brain does that.
+- **What it may do, after your yes,** is on your guide: change a task's status or due date, or a project's status, priority or dates; add a task you ask for; and add a row to your Inbox, among others. A task it finishes goes to **To review**: only you mark it Done. It never makes tasks from a meeting: your brain does that.
 - **To save something from there,** say "save this for my brain: …". It goes to your Inbox, and your next "catch up" takes it in.
 - **Not tried yet:** nobody has gone through these steps in the two apps, so a menu may have another name.
 
@@ -932,25 +917,28 @@ Your backup holds your notes, your settings, your rules and the times of your sc
 ```text
 Bring my brain from GitHub to this computer, into the folder I have open. Do only what this message says, and change nothing else.
 
-First tell me: "Your app will ask you to allow this. Say yes to the two commands of your message, and to the sign-in to GitHub that may follow."
+First tell me: "Your app may ask you to allow this. Say yes, so that I can download the install and run it, and to the sign-in to GitHub that may follow."
 
-If this computer is a Mac, run these two commands, exactly as they are and in this order:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
-/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --from github
+Then do these two steps yourself. I allow both:
 
-If it runs Windows, run these two in PowerShell instead:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -From github
+1. Download the install script for this computer, with curl (curl.exe on Windows), with --fail and --location, so that a missing file is an error and is never saved. Save it as it is, under its own name, in the computer's temporary folder and not in the folder I have open.
+   For a Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
+   For Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
+2. Run the file you saved, to the end, only if the download ended with no error and the file's first line holds #!/bin/bash (Mac) or param( (Windows). Marks you can't read before or after it are normal.
+   On a Mac: run it with /bin/bash and give it --brain followed by this folder's full path and --from github.
+   On Windows: run it with Windows PowerShell (powershell, not pwsh), with -NoProfile and with -ExecutionPolicy Bypass for this run only, and give it -Brain followed by this folder's full path and -From github.
 
-The first saves an install script and the second runs it. The script needs the internet and writes outside this folder, so if you work in a sandbox, ask to run both outside it. It puts its tools in one folder of their own, adds one line so that my next chats find them, and brings my brain's private copy into this folder.
+If the download ended with an error, or the first line doesn't hold that, as in a web page, tell me that the download failed, and run nothing.
 
-The second downloads about 250 MB and takes a few minutes. Run it in the background, or give it ten minutes, and tell me how far it is. When it ends, show me its message exactly as it is, and follow its lines that start with "For the agent".
+The script needs the internet and writes outside this folder, so if you work in a sandbox, ask at once to run both steps outside it, for this time only. It puts its tools in one folder of their own, adds one line so that my next chats find them, and brings my brain's private copy into this folder.
+
+It downloads about 250 MB and takes a few minutes. Run it in the background, or give it ten minutes, and tell me how far it is. When it ends, show me its message exactly as it is, and follow its lines that start with "For the agent".
 
 If something stops it, don't look for another way and don't ask for a permanent permission. Tell me the line that fits:
-- It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then run the second command again.
-- I said no: "Nothing was installed. To go on, paste the prompt again and choose to allow it."
-- Claude refused it by itself: "Claude stopped the install by itself. Change the mode of this chat from Auto to Manual, then say 'try again'."
-- This app can't run it at all: "I couldn't install it from here." Then give me the two commands to paste in a terminal, with this folder's full path in place of $PWD.
+- It was cut halfway: "The install stopped halfway. Nothing is lost: I'm going on from there." Then do step 2 again.
+- I said no: "Nothing was installed, and you can go on using everything you already have. When you want it, say 'install it' in this chat, or paste the text again in a new one, and choose to allow it." Then wait for me.
+- The app refused it by itself: "Your app stopped the install by itself. Nothing was installed, and you can go on using everything you already have. To try again, change the mode under the message box: in Claude, from Auto to Manual; in ChatGPT, from Approve for me to Ask for approval. Then say 'try again'."
+- This app can't run it at all: "I couldn't install it from here." Then write the two steps for me as two lines for a terminal, with the full paths filled in.
 - A window offers to install developer tools: "Close it: you don't need them."
 ```
 
@@ -972,23 +960,9 @@ If something stops it, don't look for another way and don't ask for a permanent 
 
 **Going back to an earlier version** on the new computer works as on the old one: [Going back to an earlier version](#going-back-to-an-earlier-version), and [Settings to remove before going back](#settings-to-remove-before-going-back) first, its token step on each computer that saved your Notion token.
 
-## Without Notion AI
+## Your Notion plan
 
-Since 0.17.0 Notion AI is optional (decision [0101](../decisions/0101-where-notion-ai-and-the-brain-each-write.md) §8). What works depends on your Notion plan:
-
-| Your Notion | Meetings | Notion Brain Assistant and its buttons |
-|---|---|---|
-| Business or Enterprise | [Notion Notetaker](https://www.notion.com/help/ai-meeting-notes) (Notion's new name for AI Meeting Notes) and the minutes prompt, or any other tool | Yes: an agent you own runs on the [Select credits](https://www.notion.com/help/how-ai-credits-work-for-custom-agents) included in your seat each month. When they run out, it pauses until they reset |
-| Notion Business bought in the phone app | The same, if your subscription [includes Notion AI](https://www.notion.com/help/ai-meeting-notes); or any other tool | Not known: it [includes monthly credits](https://www.notion.com/help/upgrade-or-downgrade-your-plan), but Notion's pages don't say whether you can make the agent |
-| Free (one person, in a workspace made since 23 November 2026: [5,000 blocks in its lifetime](https://developers.notion.com/reference/workspace-block-limits)) or Plus | Any other tool, pasting, or transcript files: your agent writes the minutes | No, the agent [needs Business or Enterprise](https://www.notion.com/help/custom-agents): ask Claude Code or Codex for the same skills |
-
-Each cell comes from the Notion page it links, read on 2026-12-27.
-
-**Credits.** Each Business member gets [1,500 Standard and 500 Select credits a month](https://www.notion.com/help/standard-select-and-notion-credits-eligible-features); an Enterprise contract sets its own amounts. They reset each month and don't roll over. Notion Brain Assistant uses its owner's Select credits, so your workspace doesn't have to buy any. An owner can buy [Notion credits](https://www.notion.com/help/buy-and-track-notion-credits-for-custom-agents) and set a limit, so that work goes on after the included ones run out. An agent made before 2 November 2026 still uses [the workspace's shared credits](https://www.notion.com/help/how-ai-credits-work-for-custom-agents): open the agent, then **Credits**, to see its **Credit source**. Plans and prices: [Notion's pricing](https://www.notion.com/pricing).
-
-**On a phone,** Notion Brain Assistant answers: on 2026-12-28 it answered a question asked from a phone, in one workspace. Whether its buttons work there isn't known yet, and Notion's pages disagree: one says to [use Custom Agents on desktop or web](https://www.notion.com/help/custom-agents), and another says you can [chat with them in the phone app](https://www.notion.com/help/mobile-custom-agents). Making the agent and changing its settings needs a computer.
-
-**Not known yet: Notion Notetaker on Free and Plus.** Don't choose a plan for it: its [help page](https://www.notion.com/help/ai-meeting-notes) asks for Business or Enterprise, and the [pricing page](https://www.notion.com/pricing) ticks it on every plan.
+Any Notion plan works, the free one too. Sentina PCS doesn't use Notion AI, so nothing here needs a paid plan ([0194](../decisions/0194-what-leaves-in-0-26-0.md) §1). "Today", "prep my meeting" and "write the minutes" run in the AI you already use.
 
 ### The Free plan's limit
 
@@ -1005,26 +979,22 @@ Any Notion plan works, but a Free workspace can create only [a set number of blo
 - **To see how many you have used:** Settings → Upgrade plan in Notion.
 - **Not known:** whether the template you duplicate counts, which Notion's pages don't say, and how long 5,000 blocks last with a brain, which hasn't been measured.
 
-### What works without it
+### Meetings, minutes and the daily phrases
 
-**Meetings.** A Meetings row holds a transcript, minutes in the format, or both, from any tool: your notetaker's Notion integration, an automation, a transcript you paste under a **Transcript** heading, or a transcript file in your drop folder's `meetings/`. [Bringing meetings from another tool](meetings-from-other-tools.md) shows each way, and what to turn off in the other tool.
+**Meetings.** A Meetings row holds a transcript, minutes in the format, or both, from any tool: Notion's own notes, your notetaker's Notion integration, an automation, a transcript you paste under a **Transcript** heading, or a transcript file in your drop folder's `meetings/`. [Bringing meetings from another tool](meetings-from-other-tools.md) shows each way, and what to turn off in the other tool.
 
-**Minutes.** For a meeting with a transcript and no minutes, your agent writes them on the page, in the format, from the same prompt: it offers in a session and writes in a scheduled catch-up, checks every quote against the transcript first, and changes nothing else on the page. You can also run the prompt in another tool and paste the result ([In another tool](../notion/pasting-the-minutes-prompt.md#in-another-tool)). Either way you read the minutes, mark **Meeting only** what stays out, and set the meeting Ready: the choice of what enters your brain works as with Notion AI. A summary that isn't in the format is taken in whole, with no choice.
+**Minutes.** For a meeting with a transcript and no minutes, your agent writes them on the page, in the format: say "write the minutes". It offers in a session and writes in a scheduled catch-up, checks every quote against the transcript first, and changes nothing else on the page. You can also run the same prompt in another tool and paste the result ([In another tool](../notion/pasting-the-minutes-prompt.md#in-another-tool)). Either way you read the minutes, mark **Meeting only** what stays out, and set the meeting Ready. A summary that isn't in the format is taken in whole, with no choice.
 
-**Notion Brain Assistant's skills.** On Free or Plus there is no Notion Brain Assistant, and Tidy capture, Write up and Refresh report do nothing. Ask your agent instead, by name or by what the skill does: "prep my 3pm", "what's due today", "tidy that capture", "write up this document", "refresh this report". It runs the same text, and shows a change before it writes it. Claude and ChatGPT can run them too, in your Notion: [Claude or ChatGPT with your brain in Notion](chatgpt.md).
+**The daily phrases.** Say "Today", "prep my 3pm" or "write the minutes" in Claude Code or Codex. "Tidy that capture", "write up this document" and "refresh this report" work too. Your agent shows a change before it writes it. In a Claude or ChatGPT app connected to your Notion, the first three are pages of your Skills database: [Claude or ChatGPT with your brain in Notion](chatgpt.md) says what to type.
 
-**Only the brain creates a meeting's Tasks.** It creates them once, when it takes in a meeting you set Ready. If a notetaker (Granola, Fireflies or another) or an automation exports tasks into Notion, turn off its export to your brain's Tasks database, or each of those tasks would arrive twice ([Bringing meetings from another tool](meetings-from-other-tools.md#turn-off-the-tools-own-tasks)). Don't ask Notion AI to create Tasks from a meeting either. A task you create yourself stays yours.
+**Only the brain creates a meeting's Tasks.** It creates them once, when it takes in a meeting you set Ready. If a notetaker (Granola, Fireflies or another) or an automation exports tasks into Notion, turn off its export to your brain's Tasks database, or each of those tasks would arrive twice ([Bringing meetings from another tool](meetings-from-other-tools.md#turn-off-the-tools-own-tasks)). Don't ask another AI to create Tasks from a meeting either. A task you create yourself stays yours.
 
-**Setup** has no step for Notion AI, and asks nothing about your plan. Ask "should I pay for Notion AI?" when you want to know: your agent says what it would do for you, what it costs that day by Notion's own page, and the free way, and you decide. It never brings it up by itself.
 
-**How-to questions** go to your agent, with or without Notion Brain Assistant.
+**How-to questions** go to your agent.
 
-### If you have Notion AI
+### If you made a Notion Brain Assistant
 
-Two things you can add on Notion's Business or Enterprise plan, on any day after your map is in Notion:
-
-- **The minutes prompt,** so that the minutes of a meeting you record with Notion Notetaker come out in the shape your brain reads. Say "check the minutes prompt again": your agent gives you the prompt and a short invented meeting to try it on. You open the Notion AI chat on that page, paste the prompt followed by the line "Write the minutes on this page, below the transcript, and nothing else.", and send. Delete the test page afterwards.
-- **Notion Brain Assistant.** Create your own: duplicating the template doesn't give you one. Follow **First things first**, the page linked from Start here: give it the Brain Data, How it works and Skills under your space's top page, paste its Instructions and replace the mentions, check the mentions in its skills, and select it in **Send message to** of the Tidy capture, Write up and Refresh report buttons. Then say "check Notion Brain Assistant again". You ask it **Run Today** by name (a Custom Agent doesn't run `/` commands) and click each button on the sample page your agent makes for it. Your agent reads the sample pages. What only Notion shows, you check and tell it: the agent's access, and a button's Send message to.
+Until 0.25.0 you could make an agent of your own in Notion, with buttons that called it. It is yours, and nothing deletes it for you. [Migration 0036](../notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) part E says how to delete it and what to look at first. If you keep it, it goes on with the text you gave it, which Sentina PCS no longer updates.
 
 ## Factories and Domain homes
 
@@ -1085,7 +1055,7 @@ The menu on the left of each page is a small database, **Spaces**, from 0.25.0. 
 
 ## Building the Notion space yourself
 
-The template is the quick way, and needs no Notion AI. If you prefer to build the space yourself from Notion AI prompts (which needs Notion AI), tell your agent when it gives you the template's link, in step 3. It gives you the text of [notion/CHECKLIST.md](../notion/CHECKLIST.md), one step at a time, adapted to the modules you chose.
+The template is the quick way. If you prefer to build the space yourself, tell your agent when it gives you the template's link, in step 3. It gives you the text of [notion/CHECKLIST.md](../notion/CHECKLIST.md), one step at a time, adapted to the modules you chose.
 
 ## Updating later
 
@@ -1317,7 +1287,7 @@ Your notes are plain text files. Keep your brain's folder and you keep everythin
 | What the runs kept, and their logs | `~/.ultimate-brain/`; on a Mac, `~/Library/Logs/ultimate-brain/`; on Windows, `%LOCALAPPDATA%\ultimate-brain\logs` and `%LOCALAPPDATA%\ultimate-brain\tasks` | Delete the folders. |
 | The folder for your files | By default `~/brain-dropbox/` | Move out any file you still want, then delete it. |
 | Your private copy | A private repository on GitHub | Delete it on github.com (the repository's Settings, Danger Zone), or keep it as an archive. |
-| The Notion space | Your workspace | Delete the duplicated space. In Notion's Settings, under Connections, remove your agent's connection. Delete Notion Brain Assistant, or its text in your personal Instructions. |
+| The Notion space | Your workspace | Delete the duplicated space. In Notion's Settings, under Connections, remove your agent's connection. If you made a Notion Brain Assistant, delete it too. |
 | Linked repositories | Each repository you linked with `brain link` | Unlinking only removes the brain's record of the repository. In the repository itself, delete `.brain`, `brain-kit.json`, `.brain-workflow.json`, the Sentina PCS block in `AGENTS.md` and `CLAUDE.md`, and the brain's skills under `.agents/skills/` and `.claude/skills/`. |
 
 **Your name and email in Git.** The install doesn't set them for your whole computer, only for your brain. Setup before 0.25.0 may have, when they were missing. Leave them unless you want them gone: `git config --global --unset user.name` and `git config --global --unset user.email`.

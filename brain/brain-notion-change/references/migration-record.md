@@ -16,16 +16,27 @@ Git's history doesn't hold what changes in Notion. So each step of a migration i
 2. **Write in Notion,** and read it back.
 3. **Record how it went:** `{ "step": { "n": 2, "state": "done" } }`, or `failed` when it changed nothing. Commit.
 
-A step the user or Notion AI does is recorded when you give its prompt, and `done` when its check passes. **After the last step:** `{ "outcome": "applied" }`, then the template version (SKILL.md, Migrate step 5). Every step must be `done`.
+A step the user does is recorded when you give it, and `done` when its check passes. **After the last step:** `{ "outcome": "applied" }`, then the template version (SKILL.md, Migrate step 5). Every step must be `done`.
 
 ## One that stopped halfway
 
-`brain status` names it. Before anything else in Notion's structure, `brain migration show <NNNN>`, then:
+`brain status` names it. Before anything else in Notion's structure, `brain migration show <NNNN>`. **A step "Go back to 0.25.0" in it:** it was going back, so go on with "Back to 0.25.0" below, never with the migration's order. Otherwise:
 1. **Read the target of each `planned` or `failed` step in Notion.** The change is there: `done`. What was there `before` is there: still to do. Anything else: show both values and ask.
 2. **Ask one question:** `Migration 0034 stopped after 2 of 5 steps. Continue, or undo it?`
    - **Continue:** the steps left, in the migration's order, as above.
    - **Undo:** the `done` steps, from the last to the first, each with the user's yes. Read each first: one that no longer holds what the migration wrote was changed since, so show it and ask; never write over it. Record each as `undone`, and a planned step that never wrote as `failed`. At the end `{ "outcome": "undone" }`, and the template version back to the record's `from` when the migration had set it. Name what has no undo and stays.
 
 **"Undo Notion migration 0034"** on an applied one is the same, the newest first.
+
+## Back to 0.25.0
+
+"Take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0») isn't the undo of migration 0036, which takes out more. With 0.26.0 still installed:
+1. `brain upgrade --back --dry-run --brain .` names what waits. Nothing of Notion: go to 4.
+2. **Notion:** first record and commit `{ "step": { "what": "Go back to 0.25.0", "who": "agent", "target": "the space", "before": null, "undo": null } }`, then its state `done`. Each step of 0036 has a line **Back to 0.25.0**. Run them from the last step to the first, with the user's yes, each read first and recorded. `stays`: leave the step `done`. `instead`: record what it says as a new step.
+3. `{ "outcome": "undone", "stays": [<each step still done>] }`, then the template version back to the record's `from` (`0035` when there was no record): `brain config set notion.template_version '"0035"'`. Commit.
+4. `brain upgrade --back --brain .`. **Before its `next`,** read the page of each of its `weekly_rows` in Notion, with what is inside its items and toggles, and show everything of the user's there, item by item: ticks not yet sent, notes, and each line the brain didn't write (its own are the report's, in `reports/`, and what is under Show the change). 0.25.0 can write it all over. Wait until they say they have copied it.
+5. Give its `next`, line by line. Say that a field someone deleted comes back only by hand in Notion, and that a text pasted in the Claude or ChatGPT app is taken out by hand: 0.25.0 gives its own ("give me the text for ChatGPT").
+
+**Forward again:** a new step without `n` starts a new record. Read the old one first: it has the tasks to put back in To review.
 
 `MIGRATION_RECORD_INVALID`: the file can't be read. Write nothing over it: offer to bring it back from Git.

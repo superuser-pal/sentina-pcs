@@ -64,6 +64,8 @@ Who owns each is in notion-space-design.md §2 and §3. The names of Tasks are t
 | Tasks | Name, Status, Due, Project, Area, Meeting, People, Kind, Factory |
 | Factories | Name, Area, Projects, Tasks, Workflow, Archived |
 
+**The guide for any AI** ([notion/guide-pages.md](../notion/guide-pages.md), 0.26.0) names databases, properties and options too, for an AI that reads the user's Notion and has no command. A PR that renames one of them changes that text in both languages (`tests/notion-guide-pages.test.ts` compares them with the manifest). It is no line of §2: that table is for what your own skills and Factories call.
+
 ## 2. The changes
 
 **This table only grows:** a line is added in the PR that makes the change, and is never edited or removed. 0.21.0 is where it starts, so it is empty.

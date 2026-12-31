@@ -7,7 +7,6 @@ import type { DropFolderFacts } from "./drop-folder.ts";
 import { isRecord } from "./input.ts";
 import type { Orphan } from "./kept-orphans.ts";
 import { leftOutWords, saidFailures } from "./inputs-counts.ts";
-import type { ParsedLogLine } from "./log.ts";
 import { packOldMessage, type PackStatus } from "./pack.ts";
 import { logLinesOf } from "./runs.ts";
 import { JOB_NAMES, scheduleSetting, type Job } from "./schedule.ts";
@@ -59,7 +58,6 @@ export interface AttentionInput {
   orphanedTasks?: readonly Orphan[] | null;
   briefs?: readonly BriefNotWritten[];
   modules: Record<string, boolean>;
-  prerequisites: Record<string, string> | null;
   notionToken?: NotionTokenStatus | null;
 }
 
@@ -270,14 +268,6 @@ function offByChoice(input: AttentionInput): Array<{ key: string; message: strin
   const settings = isRecord(input.config.settings) ? input.config.settings : {};
   if (settings.gh === "off") out.push({ key: "gh", message: said.github_cli });
   if (settings.markitdown === "off") out.push({ key: "markitdown", message: said.markitdown });
-  const prerequisites = input.prerequisites;
-  if (prerequisites?.credits === "no") out.push({ key: "notion-credits", message: said.no_credits });
-  if (prerequisites !== null && prerequisites.meetings !== undefined && !prerequisites.meetings.split(",").map((entry) => entry.trim()).includes("notion-ai")) {
-    out.push({ key: "minutes-prompt", message: said.no_minutes_prompt });
-  }
   return out;
 }
 
-export function prerequisitesOf(setupLines: readonly ParsedLogLine[]): Record<string, string> | null {
-  return setupLines.filter((line) => line.pairs.step === "prerequisites").at(-1)?.pairs ?? null;
-}

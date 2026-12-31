@@ -1,0 +1,139 @@
+import assert from "node:assert/strict";
+import { mkdtemp, utimes, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+
+import { linesOf, type Edit } from "../src/lib/brief-lines.ts";
+import { brain } from "./helpers.ts";
+
+type Json = Record<string, any>;
+
+export class Notion {
+  made = 0;
+  writes: Edit[] = [];
+  readonly blocks = new Map<string, Json>();
+  readonly inside = new Map<string, string[]>();
+
+  readonly pages = new Set<string>();
+
+  constructor(...pages: string[]) { for (const page of pages) this.open(page); }
+
+  open(page: string): void { this.pages.add(page); this.inside.set(page, []); }
+
+  write(page: string, markdown: string): void {
+    const open: Array<{ depth: number; id: string }> = [{ depth: -1, id: page }];
+    let toggled = 0;
+    for (const row of markdown.split("\n")) {
+      const text = row.trim();
+      if (text === "" || text === "<details>") continue;
+      if (text === "</details>") { toggled--; continue; }
+      const depth = /^\t*/.exec(row)![0].length;
+      while (open.at(-1)!.depth >= depth) open.pop();
+      const summary = /^<summary>(.*)<\/summary>$/.exec(text)?.[1];
+      const [line] = linesOf(summary ?? text);
+      const type = summary === undefined ? line!.type : "toggle";
+      const id = this.add(open.at(-1)!.id, { type, [type]: { rich_text: line!.rich, ...line!.more } });
+      if (summary !== undefined) toggled++;
+      if (type === "to_do" || type === "toggle") open.push({ depth, id });
+    }
+    if (toggled !== 0) throw new Error("a toggle isn't closed");
+  }
+
+  add(parent: string, given: Json, after: string | null = null): string {
+    const id = `b0000000-0000-4000-8000-${String(++this.made).padStart(12, "0")}`;
+    const { children = [], ...own } = structuredClone(given[given.type]);
+    for (const child of children) for (const inner of child[child.type].children ?? []) assert.ok((inner[inner.type].children ?? []).length === 0, "Notion takes two levels inside a block at a time");
+    for (const part of own.rich_text ?? []) {
+      part.plain_text = part.plain_text ?? part.text?.content ?? "";
+      part.annotations = { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations };
+      part.href = part.text?.link?.url ?? null;
+    }
+    this.blocks.set(id, { object: "block", id, type: given.type, parent: this.pages.has(parent) ? { type: "page_id", page_id: parent } : { type: "block_id", block_id: parent }, in_trash: false, [given.type]: own });
+    const list = this.inside.get(parent) ?? [];
+    list.splice(after === null ? list.length : list.indexOf(after) + 1, 0, id);
+    this.inside.set(parent, list);
+    this.inside.set(id, []);
+    for (const child of children) this.add(id, child);
+    return id;
+  }
+
+  toggle(page: string, name: string, lines: readonly string[] = []): string {
+    const id = this.add(page, { type: "heading_2", heading_2: { rich_text: [{ type: "text", text: { content: name } }], is_toggleable: true } });
+    for (const line of lines) this.type(id, line);
+    return id;
+  }
+
+  type(parent: string, text: string, after: string | null = null): string {
+    return this.add(parent, { type: "paragraph", paragraph: { rich_text: [{ type: "text", text: { content: text } }] } }, after);
+  }
+
+  retype(id: string, text: string): void {
+    const block = this.blocks.get(id)!;
+    block[block.type].rich_text = [{ type: "text", text: { content: text }, plain_text: text }];
+  }
+
+  remove(id: string): void {
+    for (const child of this.inside.get(id)!.slice()) this.remove(child);
+    for (const list of this.inside.values()) if (list.includes(id)) list.splice(list.indexOf(id), 1);
+    this.blocks.delete(id);
+  }
+
+  move(id: string, parent: string, after: string | null = null): void {
+    for (const list of this.inside.values()) if (list.includes(id)) list.splice(list.indexOf(id), 1);
+    const list = this.inside.get(parent)!;
+    list.splice(after === null ? list.length : list.indexOf(after) + 1, 0, id);
+    this.blocks.get(id)!.parent = this.pages.has(parent) ? { type: "page_id", page_id: parent } : { type: "block_id", block_id: parent };
+  }
+
+  parentOf(id: string): string { return [...this.inside].find(([, list]) => list.includes(id))![0]; }
+
+  children(id: string): Json[] {
+    return (this.inside.get(id) ?? []).map((child) => ({ ...this.blocks.get(child)!, has_children: (this.inside.get(child) ?? []).length > 0 }));
+  }
+
+  apply(edits: readonly Edit[]): void {
+    for (const edit of edits) {
+      this.writes.push(edit);
+      if (edit.do === "delete") { assert.ok(this.blocks.has(edit.block)); this.remove(edit.block); }
+      else if (edit.do === "update") {
+        const block = this.blocks.get(edit.block)!;
+        assert.equal(block.type, edit.type, "Notion doesn't change a block's type");
+        block[edit.type].rich_text = edit.rich_text.map((part: Json) => ({ ...part, annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations }, plain_text: part.text?.content ?? "", href: part.text?.link?.url ?? null }));
+      } else {
+        assert.ok(edit.children.length > 0 && edit.children.length <= 100, "Notion takes at most 100 children");
+        let after = edit.after;
+        for (const child of edit.children) after = this.add(edit.block, child as Json, after);
+      }
+    }
+  }
+
+  text(id: string): string[] {
+    return this.children(id).flatMap((block) => [(block[block.type].rich_text ?? []).map((part: Json) => part.plain_text).join(""), ...this.text(block.id)]);
+  }
+
+  ids(id: string): Map<string, string> {
+    return new Map(this.children(id).map((block) => [this.lineOf(block.id), block.id]));
+  }
+
+  lineOf(id: string): string {
+    const block = this.blocks.get(id)!;
+    return (block[block.type].rich_text ?? []).map((part: Json) => part.plain_text).join("");
+  }
+}
+
+export async function writtenByLine(root: string, id: string, notion: Notion, now: string): Promise<Edit[]> {
+  const made: Edit[] = [];
+  let folder = await mkdtemp(join(dirname(root), "replies-"));
+  for (let round = 0, files = 0; round < 40; round++) {
+    const run = await brain(["sync", "brief", id, "--page", folder, "--brain", root, "--now", now, "--json"], dirname(root));
+    assert.equal(run.code, 0, run.stdout);
+    const { data } = run.json;
+    if (data.state === "written") return made;
+    if (data.state === "write") { notion.apply(data.edits); made.push(...data.edits); folder = await mkdtemp(join(dirname(root), "replies-")); now = new Date(Date.parse(now) + 1000).toISOString().replace(".000Z", "Z"); continue; }
+    for (const { block } of data.read) {
+      const file = join(folder, `blocks.${block}.${++files}.json`);
+      await writeFile(file, JSON.stringify({ object: "list", results: notion.children(block), has_more: false, next_cursor: null }));
+      await utimes(file, new Date(now), new Date(now));
+    }
+  }
+  return assert.fail("the row never settles");
+}

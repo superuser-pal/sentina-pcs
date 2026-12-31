@@ -430,17 +430,17 @@ const INPUT_ROOT = new URL("../src/", import.meta.url);
 const TURNED = /readSnapshot\(|(?:row|rows|plan|render|records)InEnglish\(|requireCurrentSnapshot\(|planOfPull\(|buildSnapshot\(|closedConfig\(/;
 const TAKES_ROWS: Record<string, string> = {
   "assistant findings": "src/commands/assistant.ts", "area read": "src/commands/area.ts", "weekly plan": "src/commands/weekly.ts", "sync closed": "src/commands/sync-closed.ts",
-  "inputs list": "src/commands/inputs.ts", "sync snapshot": "src/commands/sync.ts", "sync publish": "src/commands/sync.ts", "sync plan": "src/commands/sync.ts", "sync render": "src/commands/sync.ts",
+  "inputs list": "src/commands/inputs.ts", "sync snapshot": "src/commands/sync.ts", "sync publish": "src/commands/sync.ts", "sync plan": "src/commands/sync.ts", "sync waiting": "src/commands/sync.ts", "sync render": "src/commands/sync.ts",
   "sync record": "src/commands/sync.ts", "workflow reconcile": "src/commands/workflow.ts",
 };
 const OTHER_NAMES: Record<string, string> = {
-  status: "the names of the Tasks options, compared as they are", ack: "the names of the Tasks options, compared as they are", "notion check": "a snapshot of the space's design, read by the manifest",
+  status: "the names of the Tasks options, compared as they are", ack: "the names of the Tasks options, compared as they are", "notion compare": "a saved file, compared with the space as Notion names it", "notion check": "a snapshot of the space's design, read by the manifest",
   "sync sends": "titles, ids and creation times", "sync apply": "a page id and the text read back, or a plan of the brain", "sync tasks": "tasks to make",
   "sync closed-question": "a plan of the brain and judgements", "sync closed-record": "a plan of the brain and answers", "inputs close": "a plan of the brain", "cleanup ticks": "labels, ticks and notes",
   "proposal settle": "proposal ids", "pull plan": "ids and times of another app", "database connect": "properties of a database you keep", "migration record": "page ids",
 };
 const NO_ROWS = new Set(["apply", "area brief", "assistant dismiss", "audit questions write", "factory", "factory overview", "note new", "proposal new", "pull record", "pull rule", "question drop", "repo health", "repo tasks",
-  "report new", "source check", "weekly select", "weekly record", "weekly snapshot", "weekly corrections done", "weekly mark-checked", "workflow adopt preview", "workflow adopt apply", "workflow new", "workflow set", "workflow resolve", "workflow item put", "workflow artifact put"]);
+  "report new", "source check", "sync brief", "weekly select", "weekly record", "weekly snapshot", "weekly corrections done", "weekly mark-checked", "workflow adopt preview", "workflow adopt apply", "workflow new", "workflow set", "workflow resolve", "workflow item put", "workflow artifact put"]);
 
 const CALL = /\b(?:readJsonInput|inputObject)\((?!path: |args: )/g;
 const NAMED_BY_THE_CALLER = ["commands/sync-closed.ts", "commands/sync.ts", "commands/workflow.ts"];

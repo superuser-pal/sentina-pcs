@@ -23,30 +23,33 @@ Lo que viene después es para consultarlo: [qué hizo la instalación](#qué-hac
    No la pongas en Documentos, en el Escritorio, en Descargas ni en iCloud Drive ([por qué](#por-qué-no-en-documentos-ni-en-el-escritorio)).
 2. **Abre esa carpeta en tu aplicación:** en Claude, en **Code**; en ChatGPT, en **Codex**.
 3. **Copia el texto de abajo, entero, pégalo en el chat y envíalo.** Es el mismo para Mac y para Windows. Todo lo que dice es para tu agente.
-4. **Di que sí cuando la aplicación te pregunte.** Tu agente ejecuta dos comandos: uno guarda la instalación y el otro la ejecuta. El segundo descarga unos 250 MB y tarda unos minutos. Tu agente te dice por dónde va.
+4. **Di que sí si la aplicación te pregunta.** Tu agente guarda la instalación y la ejecuta. Descarga unos 250 MB y tarda unos minutos. Tu agente te dice por dónde va.
 
 ```text
 Prepara mi cerebro en la carpeta que tengo abierta. Haz solo lo que dice este mensaje y no cambies nada más.
 
-Primero dime: «Tu app te pedirá permiso para esto. Di que sí a los dos comandos de tu mensaje.»
+Primero dime: «Puede que tu app te pida permiso para esto. Di que sí, para que yo pueda descargar la instalación y ejecutarla.»
 
-Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
-/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --language es
+Después haz tú estos dos pasos. Te permito los dos:
 
-Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -Language es
+1. Descarga el script de instalación para este equipo, con curl (curl.exe en Windows), con --fail y --location, para que un archivo que no existe sea un error y nunca se guarde. Guárdalo tal como está, con su propio nombre, en la carpeta temporal del equipo y no en la carpeta que tengo abierta.
+   Para un Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
+   Para Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
+2. Ejecuta hasta el final el archivo que guardaste, solo si la descarga terminó sin errores y la primera línea del archivo contiene #!/bin/bash (Mac) o param( (Windows). Es normal que antes o después haya marcas que no se leen.
+   En un Mac: ejecútalo con /bin/bash y dale --brain seguido de la ruta completa de esta carpeta y --language es.
+   En Windows: ejecútalo con Windows PowerShell (powershell, no pwsh), con -NoProfile y con -ExecutionPolicy Bypass solo para esta vez, y dale -Brain seguido de la ruta completa de esta carpeta y -Language es.
 
-El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y crea mi cerebro en esta carpeta.
+Si la descarga terminó con un error, o la primera línea no contiene eso, como en una página web, dime que la descarga falló y no ejecutes nada.
 
-El segundo descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
+El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide desde el principio permiso para hacer los dos pasos fuera de él, solo por esta vez. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y crea mi cerebro en esta carpeta.
+
+Descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
 
 Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime la línea que corresponda:
-- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después ejecuta otra vez el segundo comando.
-- Dije que no: «No se instaló nada. Para seguir, pega el texto otra vez y elige permitirlo.»
-- Claude lo rechazó por su cuenta: «Claude detuvo la instalación por su cuenta. Cambia el modo de este chat de Auto a Manual y di “intenta otra vez”.»
-- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después dame los dos comandos para pegarlos en una terminal, con la ruta completa de esta carpeta en lugar de $PWD.
+- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después haz otra vez el paso 2.
+- Dije que no: «No se instaló nada, y puedes seguir usando todo lo que ya tienes. Cuando quieras, di “instálalo” en este chat, o pega el texto otra vez en uno nuevo, y elige permitirlo.» Después espérame.
+- La app lo rechazó por su cuenta: «Tu app detuvo la instalación por su cuenta. No se instaló nada, y puedes seguir usando todo lo que ya tienes. Para intentarlo otra vez, cambia el modo debajo del cuadro de mensaje: en Claude, de Auto a Manual; en ChatGPT, de Approve for me a Ask for approval. Después di “intenta otra vez”.»
+- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después escríbeme los dos pasos como dos líneas para una terminal, con las rutas completas ya puestas.
 - Una ventana ofrece instalar herramientas para desarrolladores: «Ciérrala: no las necesitas.»
 ```
 
@@ -88,9 +91,9 @@ No se pierde nada: cuando lo intentas otra vez, sigue desde donde estaba. Tu age
 
 | Ves | Qué hacer |
 |---|---|
-| «Tu app te pedirá permiso para esto.» | Di que sí a los dos comandos |
-| «No se instaló nada. Para seguir, pega el texto otra vez y elige permitirlo.» | Dijiste que no. Pega el texto otra vez cuando quieras seguir |
-| «Claude detuvo la instalación por su cuenta.» | Cambia el modo de ese chat de **Auto** a **Manual** y di «intenta otra vez» |
+| «Puede que tu app te pida permiso para esto.» | Di que sí si te lo pide |
+| «No se instaló nada, y puedes seguir usando todo lo que ya tienes.» | El permiso fue rechazado. Cuando quieras seguir, di «instálalo» en ese chat, o pega el texto otra vez en uno nuevo, y permítelo |
+| «Tu app detuvo la instalación por su cuenta.» | Cambia el modo, debajo del cuadro de mensaje: en Claude, de **Auto** a **Manual**; en ChatGPT, de **Approve for me** a **Ask for approval**. Después di «intenta otra vez» |
 | «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» | Espera. Tu agente la ejecuta otra vez |
 | «Esta carpeta no está vacía, así que no puse nada en ella.» | Crea una carpeta nueva y vacía, ábrela en la aplicación y pega el texto otra vez |
 | «Esta carpeta está en Documentos, un lugar que macOS protege.» | Di que sí. Crea tu cerebro en tu carpeta personal y te dice qué carpeta abrir. La que habías abierto se queda como está |
@@ -99,7 +102,7 @@ No se pierde nada: cuando lo intentas otra vez, sigue desde donde estaba. Tu age
 | «El administrador de este equipo no permite esta instalación.» | Tu equipo lo administra una empresa. Pide a su administrador que permita los scripts de PowerShell en tu cuenta |
 | «No se pudo instalar» una herramienta | Lee la línea que viene después. Puede que tu agente te ofrezca otra forma de conseguir esa herramienta, y no hace nada antes de que digas que sí. O di «intenta otra vez» |
 | «Las herramientas están instaladas, pero falló la última comprobación» | Di «intenta otra vez» |
-| «No pude instalarlo desde aquí.» | Tu agente te da los dos comandos con el nombre de tu carpeta puesto. En un Mac, abre la aplicación Terminal; en Windows, abre PowerShell. Pégalos ahí, uno después del otro |
+| «No pude instalarlo desde aquí.» | Tu agente te da dos líneas con el nombre de tu carpeta puesto. En un Mac, abre la aplicación Terminal; en Windows, abre PowerShell. Pégalos ahí, uno después del otro |
 | Una ventana que ofrece instalar herramientas para desarrolladores | Ciérrala: no las necesitas |
 
 ## Los seis pasos
@@ -121,7 +124,7 @@ En el chat nuevo, tu agente te lleva desde tu trabajo hasta una respuesta que us
 - **«No pude comprobar Notion»** significa solo eso. No quiere decir que algo haya fallado.
 - **Tu agente usa los ajustes habituales** y no se detiene a preguntarte. «Muestra mis ajustes» te los enseña ([Los ajustes](#los-ajustes)).
 - **Tus otras áreas y proyectos esperan** como «sin empezar». No falta nada.
-- **La configuración no pregunta nada sobre Notion AI.** Tu cerebro funciona sin pagarlo. Cuando quieras saberlo, pregunta «¿me conviene pagar Notion AI?» ([Sin Notion AI](#sin-notion-ai)).
+- **La configuración no pregunta nada sobre tu plan de Notion.** Sirve cualquiera, también el gratuito ([Tu plan de Notion](#tu-plan-de-notion)).
 - **¿Empezaste con una versión anterior?** Lo que terminaste sigue terminado, y tu agente continúa con lo que queda.
 
 Mientras dura la configuración, tu agente dice dónde está cada cosa, siempre con las mismas palabras:
@@ -149,7 +152,7 @@ La configuración está terminada. Entonces tu agente te ofrece cuatro cosas, de
 ### Qué tienes al final
 
 - **La carpeta de tu cerebro,** donde se guarda lo que sabes. Tus notas son archivos Markdown, texto sin formato que cualquier programa puede abrir.
-- **Tu espacio de Notion,** una copia de la plantilla: todas las bases de datos, vistas, botones y páginas. Es donde lees tu cerebro, revisas lo que propone y traes cosas nuevas. El cerebro publica ahí sus notas y lee de vuelta lo que capturas y revisas. El enlace y la versión de la plantilla están en [notion/TEMPLATE.md](../../notion/TEMPLATE.md) (en inglés).
+- **Tu espacio de Notion,** una copia de la plantilla: todas las bases de datos, vistas y páginas. Es donde lees tu cerebro, revisas lo que propone y traes cosas nuevas. El cerebro publica ahí sus notas y lee de vuelta lo que capturas y revisas. El enlace y la versión de la plantilla están en [notion/TEMPLATE.md](../../notion/TEMPLATE.md) (en inglés).
 - **Tu copia privada** en GitHub, que tu cerebro mantiene al día por sí mismo.
 
 ### Si lo instalaste con npm
@@ -334,9 +337,9 @@ Compruébalo con `markitdown --version`.
 
 Tu agente nunca ve tu contraseña. Solo mira tu inicio de sesión en github.com.
 
-### Tu plan de Notion no tiene Notion AI (`notion-ai-missing`)
+### Un reporte antiguo de la configuración nombra un paso que ya no existe (`notion-ai-missing`, `shape-wrong`, `assistant-reads-outside`, `assistant-missing`, `mentions-outside`, `button-unbound`, `samples-left`)
 
-Desde la 0.17.0 no necesitas Notion AI, y la configuración no se detiene por eso. Un reporte de la configuración más antiguo puede nombrar todavía este motivo: actualiza Sentina PCS ([Actualizar más adelante](#actualizar-más-adelante)) y di otra vez «configura mi cerebro». [Sin Notion AI](#sin-notion-ai) dice qué funciona en tu plan.
+Son del prompt de las notas, de Notion Brain Assistant y de sus botones, que ya no son parte de Sentina PCS. No hay nada que arreglar. Actualiza ([Actualizar más adelante](#actualizar-más-adelante)) y di otra vez «configura mi cerebro»: la configuración sigue con lo que falta. Si en tu Notion queda una página con el título `Setup check: … (delete me)`, bórrala: nada de lo que hay en tu cerebro sale de ella.
 
 ### No se pudo hacer la copia privada (`remote-failed`)
 
@@ -399,39 +402,21 @@ Tu agente nombra las bases de datos que no encuentra. En un duplicado de la plan
 
 Una plantilla anterior a la 0.20.0 tiene filas de ejemplo, y tienen que desaparecer antes de que algo lea tu espacio. Sus títulos empiezan por `Example · `. Di «configura mi cerebro» y responde que sí, o bórralas tú en Notion. Una fila a la que le cambiaste el nombre, y cuyo título ya no empieza por `Example · `, cuenta como tuya y se deja como está.
 
-### Falla la comprobación de las notas (`shape-wrong`)
+### Las notas no tienen la forma correcta
 
-El prompt se pegó solo en parte, o se ejecutó fuera del chat de Notion AI de la página. La configuración dice qué falta («falta la línea `Selección:` en el tema 2»). Ejecuta otra vez el prompt entero en el chat de la página, con la línea «Escribe las notas en esta página, debajo de la transcripción, y nada más.», y después di «comprueba otra vez el prompt de las notas». Al terminar, borra la página de prueba.
+Di «revisa mis notas», con el nombre de la reunión. Tu agente dice qué falta («falta la línea `Selección:` en el tema 2») y se ofrece a escribirlas otra vez a partir de la transcripción. Antes te enseña el cambio.
 
 ### La transcripción ya no está en la página (`transcript-missing`)
 
-Notion AI escribió las notas, pero reemplazó la transcripción. El cerebro necesita las dos, porque las notas citan la transcripción. Vuelve a poner la transcripción en la página, encima de las notas: restaura una versión anterior desde el historial de versiones de Notion (••• arriba a la derecha) o pégala otra vez. Conserva las notas. Después di «comprueba otra vez el prompt de las notas». La próxima vez, ejecuta el prompt en el chat de Notion AI de la página, con la línea «Escribe las notas en esta página, debajo de la transcripción, y nada más.»
+La página tiene notas, pero no transcripción. El cerebro necesita las dos, porque las notas citan la transcripción. Vuelve a poner la transcripción en la página, encima de las notas: restaura una versión anterior desde el historial de versiones de Notion (••• arriba a la derecha) o pégala otra vez. Conserva las notas.
 
-Lo mismo le puede pasar a una reunión de verdad. En ese caso, Ponte al día la deja en Listo y lo dice en Te necesita, con este arreglo. Cuando la transcripción esté de vuelta, di otra vez «ponte al día».
+Ponte al día deja una reunión así en Listo y lo dice en Te necesita, con este arreglo. Cuando la transcripción esté de vuelta, di otra vez «ponte al día».
 
-### Hoy muestra cosas de fuera de tu cerebro (`assistant-reads-outside`)
+### Hoy muestra cosas de fuera de tu cerebro
 
-La comprobación de la configuración dice qué base de datos Tareas debe leer Hoy: la que está dentro de la página principal de tu espacio › Datos del cerebro. Si Hoy muestra una tarea o una reunión de otro espacio, pasó una de estas dos cosas:
-- **Se usó la skill Hoy de otro espacio.** Al elegir «Hoy» en el selector de `@` puedes elegir la página de la skill de otro espacio, y esa lee ese espacio. Pide a Notion Brain Assistant **Ejecuta Hoy** por su nombre, o menciona tu página Hoy con su enlace (ábrela desde la base de datos Skills de tu espacio, ••• → Copiar enlace).
-- **Notion Brain Assistant puede ver más que tu cerebro.** Si es un agente personalizado: en Herramientas y acceso, deja solo Datos del cerebro, Cómo funciona y Skills (en un espacio más antiguo, Brain Assistant Skills), las que están dentro de tu página principal, y quita cualquier otra. Si usas Instrucciones personales: la instrucción de quedarse dentro de Sentina PCS falta o se pegó en parte. Pega otra vez el texto entero.
+En Claude Code y Codex, Hoy lee solo las bases de datos de tu cerebro. Una aplicación de Claude o de ChatGPT puede abrir la página Hoy de otro espacio, y esa lee ese espacio.
 
-Después di «comprueba otra vez Notion Brain Assistant».
-
-### Todavía no tienes un Notion Brain Assistant (`assistant-missing`)
-
-Al duplicar la plantilla se copiaron sus páginas, no un agente. Crea el tuyo, como dice **Primeros pasos** (la página enlazada desde Empieza aquí): Agentes → agente personalizado nuevo, con el nombre Notion Brain Assistant y sin disparadores, y después su acceso y sus Instrucciones. Luego di «comprueba otra vez Notion Brain Assistant». ¿Ya tienes uno que responde en su chat? Quédate con él: la configuración lo comprueba en lugar de pedirte otro.
-
-### Una skill menciona una página de fuera de tu espacio (`mentions-outside`)
-
-La configuración leyó tus páginas de Skills y encontró una mención de Datos del cerebro o de Cómo funciona que abre una página de otro lugar, como la del autor de la plantilla, o una que no puede abrir. Nombra la página de la skill y la mención. Cambia la mención por una de la página con ese nombre que está dentro de tu página principal, y después di «comprueba otra vez Notion Brain Assistant».
-
-### Un botón no llegó a tu agente (`button-unbound`)
-
-La configuración no hizo clic en nada: hiciste clic tú en el botón, en una página de prueba, y la configuración leyó después la página y la encontró sin cambios. Abre la base de datos como página completa → ••• → Propiedades → el botón, y en **Enviar mensaje a** (**Send message to** si tu Notion está en inglés) elige tu propio Notion Brain Assistant. Deja el mensaje como está: el nombre de la skill, su «Lo confirmo» y su **@Esta página**. El agente que eliges es quien recibe el mensaje, y @Esta página dice de qué página trata. Después di «comprueba otra vez Notion Brain Assistant». La configuración no puede leer los ajustes de un botón: lo que ves ahí es tu comprobación, y la configuración lo dice.
-
-### Sigue ahí una página de prueba (`samples-left`)
-
-Cada comprobación de un botón usa una página con el título `Setup check: … (delete me)`, y la configuración la mueve a la papelera de Notion después de leerla. Cuando no puede, el paso queda sin terminar hasta que la página desaparece. Bórrala tú y después di «comprueba otra vez Notion Brain Assistant». Nada de lo que hay en tu cerebro sale de una página de prueba.
+Dale a la aplicación tu propia página con su enlace: abre Hoy desde la base de datos Skills de tu espacio, ••• → Copiar enlace, y di «Hoy: sigue esta página» con el enlace. Si todavía muestra algo de otro lugar, dile a tu agente «comprueba las menciones de mis páginas de Skills»: nombra cualquier mención que abre una página de fuera de tu espacio, y la página que debería abrir.
 
 ### No se pudo dar la respuesta (`no-cited-answer`)
 
@@ -571,7 +556,7 @@ Cuando traes un documento que no escribiste tú, tu agente te enseña lo que tom
 
 ### Reportes que se desactualizan y reportes sobre una persona
 
-Un reporte recuerda lo que decían las notas que cita cuando se escribió. Cuando una de ellas cambia sus datos o su cronología, o se reemplaza una decisión que cita, el reporte lo dice al principio, en Notion y cuando tu agente lo abre: «Desactualizado: la decisión dec-7k2m9q4x ya tiene reemplazo. Actualiza este reporte.» Una errata corregida en una nota no cuenta. El reporte sigue ahí para leerlo; haz clic en **Actualizar reporte** o marca **Actualización pedida** para que se escriba otra vez. Un reporte escrito antes de que existiera esta comprobación dice «No se sabe si está al día; actualiza el reporte para saberlo.» hasta su primera actualización.
+Un reporte recuerda lo que decían las notas que cita cuando se escribió. Cuando una de ellas cambia sus datos o su cronología, o se reemplaza una decisión que cita, el reporte lo dice al principio, en Notion y cuando tu agente lo abre: «Desactualizado: la decisión dec-7k2m9q4x ya tiene reemplazo. Actualiza este reporte.» Una errata corregida en una nota no cuenta. El reporte sigue ahí para leerlo; di «actualiza este reporte» o marca **Actualización pedida** para que se escriba otra vez. Un reporte escrito antes de que existiera esta comprobación dice «No se sabe si está al día; actualiza el reporte para saberlo.» hasta su primera actualización.
 
 Pide a tu agente «haz un reporte sobre María López» o «todo sobre Acme» para tener un reporte sobre una persona o una organización: quién es, qué acordaron, qué está abierto, qué dijo y cuándo, su último contacto contigo y qué no sabe el cerebro. Se hace en la sesión, solo con tus notas, y va a Documentos como cualquier reporte.
 
@@ -716,13 +701,13 @@ Si cambiaste un paquete a mano, tu agente pregunta antes de reemplazarlo. Para q
 
 Desde la versión 0.25.0. También puedes usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, en un chat normal o en el teléfono. Conectas la aplicación con Notion y pegas un texto en sus instrucciones, una sola vez. No es necesario: tu cerebro funciona igual sin esto.
 
-1. Di «dame el texto para ChatGPT» o «dame el texto para Claude». Tu agente te da el texto, con los enlaces a tu propio Notion, y los pasos para esa aplicación.
+1. Di «dame el texto para ChatGPT» o «dame el texto para Claude». Tu agente te da el texto, con el enlace a tu propia guía, y los pasos para esa aplicación. La guía es la página **Guía para cualquier IA** de tu Notion: si no la tienes, tu agente te ofrece crearla.
 2. En la aplicación, conecta Notion y pega el texto en sus instrucciones. Si ya hay algo escrito, déjalo y pega debajo.
 3. Pruébalo en un chat nuevo: «¿qué tengo para hoy en mi cerebro?»
 
 - **Ve tu Notion, no la carpeta de tu cerebro.** Lo que tu cerebro todavía no publicó no está ahí.
 - **El texto le pide a la aplicación que te muestre cada cambio y espere a que digas que sí.** No puede obligarla, y la aplicación llega a todo lo que tú puedes ver y cambiar en Notion. Así que lee cada cambio antes de decir que sí.
-- **Qué puede hacer, después de tu sí:** cambiar el estado o la fecha límite de una tarea, o el estado, la prioridad o las fechas de un proyecto; añadir una tarea que le pidas; y añadir una fila a tu bandeja de entrada. Nunca crea tareas a partir de una reunión: eso lo hace tu cerebro.
+- **Qué puede hacer, después de tu sí,** está en tu guía: cambiar el estado o la fecha límite de una tarea, o el estado, la prioridad o las fechas de un proyecto; añadir una tarea que le pidas; y añadir una fila a tu bandeja de entrada, entre otras cosas. Una tarea que termina queda en **Por revisar**: solo tú la marcas como completada. Nunca crea tareas a partir de una reunión: eso lo hace tu cerebro.
 - **Para guardar algo desde ahí,** di «guarda esto para mi cerebro: …». Va a tu bandeja de entrada, y tu próximo «ponte al día» lo procesa.
 - **Sin probar todavía:** nadie ha hecho estos pasos en las dos aplicaciones, así que algún menú puede tener otro nombre.
 
@@ -932,25 +917,28 @@ Tu copia de seguridad lleva tus notas, tus ajustes, tus reglas y las horas de tu
 ```text
 Trae mi cerebro desde GitHub a este equipo, a la carpeta que tengo abierta. Haz solo lo que dice este mensaje y no cambies nada más.
 
-Primero dime: «Tu app te pedirá permiso para esto. Di que sí a los dos comandos de tu mensaje, y al inicio de sesión en GitHub que quizá siga.»
+Primero dime: «Puede que tu app te pida permiso para esto. Di que sí, para que yo pueda descargar la instalación y ejecutarla, y también al inicio de sesión en GitHub que quizá siga.»
 
-Si este equipo es un Mac, ejecuta estos dos comandos, exactamente como están y en este orden:
-curl -fsSL -o "${TMPDIR:-/tmp}/install-macos.sh" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
-/bin/bash "${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD" --from github --language es
+Después haz tú estos dos pasos. Te permito los dos:
 
-Si tiene Windows, ejecuta en su lugar estos dos en PowerShell:
-curl.exe -fsSL -o "$env:TEMP\install-windows.ps1" https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\install-windows.ps1" -Brain "$PWD" -From github -Language es
+1. Descarga el script de instalación para este equipo, con curl (curl.exe en Windows), con --fail y --location, para que un archivo que no existe sea un error y nunca se guarde. Guárdalo tal como está, con su propio nombre, en la carpeta temporal del equipo y no en la carpeta que tengo abierta.
+   Para un Mac: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-macos.sh
+   Para Windows: https://github.com/superuser-pal/sentina-pcs/releases/latest/download/install-windows.ps1
+2. Ejecuta hasta el final el archivo que guardaste, solo si la descarga terminó sin errores y la primera línea del archivo contiene #!/bin/bash (Mac) o param( (Windows). Es normal que antes o después haya marcas que no se leen.
+   En un Mac: ejecútalo con /bin/bash y dale --brain seguido de la ruta completa de esta carpeta, --from github y --language es.
+   En Windows: ejecútalo con Windows PowerShell (powershell, no pwsh), con -NoProfile y con -ExecutionPolicy Bypass solo para esta vez, y dale -Brain seguido de la ruta completa de esta carpeta, -From github y -Language es.
 
-El primero guarda un script de instalación y el segundo lo ejecuta. El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide permiso para ejecutar los dos fuera de él. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y trae la copia privada de mi cerebro a esta carpeta.
+Si la descarga terminó con un error, o la primera línea no contiene eso, como en una página web, dime que la descarga falló y no ejecutes nada.
 
-El segundo descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
+El script necesita internet y escribe fuera de esta carpeta, así que, si trabajas en un entorno aislado (sandbox), pide desde el principio permiso para hacer los dos pasos fuera de él, solo por esta vez. Pone sus herramientas en una carpeta propia, añade una línea para que mis próximos chats las encuentren y trae la copia privada de mi cerebro a esta carpeta.
+
+Descarga unos 250 MB y tarda unos minutos. Ejecútalo en segundo plano, o dale diez minutos, y dime por dónde va. Cuando termine, muéstrame su mensaje tal como está y sigue sus líneas que empiezan con «For the agent».
 
 Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime la línea que corresponda:
-- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después ejecuta otra vez el segundo comando.
-- Dije que no: «No se instaló nada. Para seguir, pega el texto otra vez y elige permitirlo.»
-- Claude lo rechazó por su cuenta: «Claude detuvo la instalación por su cuenta. Cambia el modo de este chat de Auto a Manual y di “intenta otra vez”.»
-- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después dame los dos comandos para pegarlos en una terminal, con la ruta completa de esta carpeta en lugar de $PWD.
+- Se cortó a la mitad: «La instalación se detuvo a la mitad. No se perdió nada: sigo desde ahí.» Después haz otra vez el paso 2.
+- Dije que no: «No se instaló nada, y puedes seguir usando todo lo que ya tienes. Cuando quieras, di “instálalo” en este chat, o pega el texto otra vez en uno nuevo, y elige permitirlo.» Después espérame.
+- La app lo rechazó por su cuenta: «Tu app detuvo la instalación por su cuenta. No se instaló nada, y puedes seguir usando todo lo que ya tienes. Para intentarlo otra vez, cambia el modo debajo del cuadro de mensaje: en Claude, de Auto a Manual; en ChatGPT, de Approve for me a Ask for approval. Después di “intenta otra vez”.»
+- Esta app no puede ejecutarlo de ninguna forma: «No pude instalarlo desde aquí.» Después escríbeme los dos pasos como dos líneas para una terminal, con las rutas completas ya puestas.
 - Una ventana ofrece instalar herramientas para desarrolladores: «Ciérrala: no las necesitas.»
 ```
 
@@ -972,23 +960,9 @@ Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime l
 
 **Volver a una versión anterior** en el equipo nuevo funciona igual que en el anterior: [Volver a una versión anterior](#volver-a-una-versión-anterior), y antes [Ajustes que quitar antes de volver](#ajustes-que-quitar-antes-de-volver), con su paso del token en cada equipo que guardó tu token de Notion.
 
-## Sin Notion AI
+## Tu plan de Notion
 
-Desde la 0.17.0, Notion AI es opcional (decisión [0101](../../decisions/0101-where-notion-ai-and-the-brain-each-write.md) §8, en inglés). Lo que funciona depende de tu plan de Notion:
-
-| Tu Notion | Reuniones | Notion Brain Assistant y sus botones |
-|---|---|---|
-| Business o Enterprise | [Notion Notetaker](https://www.notion.com/help/ai-meeting-notes) (el nombre nuevo de AI Meeting Notes) y el prompt de las notas, o cualquier otra herramienta | Sí: un agente tuyo funciona con los [créditos Select](https://www.notion.com/help/how-ai-credits-work-for-custom-agents) incluidos en tu cuenta cada mes. Cuando se acaban, se pausa hasta que se renuevan |
-| Notion Business comprado en la aplicación del teléfono | Lo mismo, si tu suscripción [incluye Notion AI](https://www.notion.com/help/ai-meeting-notes); o cualquier otra herramienta | No se sabe: [incluye créditos mensuales](https://www.notion.com/help/upgrade-or-downgrade-your-plan), pero las páginas de Notion no dicen si puedes crear el agente |
-| Free (una persona, en un espacio de trabajo creado desde el 23 de noviembre de 2026: [5,000 bloques en toda su vida](https://developers.notion.com/reference/workspace-block-limits)) o Plus | Cualquier otra herramienta, pegar el texto o archivos de transcripción: tu agente escribe las notas | No, el agente [necesita Business o Enterprise](https://www.notion.com/help/custom-agents): pide las mismas skills a Claude Code o Codex |
-
-Cada celda sale de la página de Notion que enlaza, leída el 2026-12-27.
-
-**Los créditos.** Cada miembro de un plan Business recibe [1,500 créditos Standard y 500 Select al mes](https://www.notion.com/help/standard-select-and-notion-credits-eligible-features); un contrato Enterprise fija sus propias cantidades. Se renuevan cada mes y no se acumulan. Notion Brain Assistant usa los créditos Select de la persona a la que pertenece, así que tu espacio de trabajo no tiene que comprar ninguno. El propietario de un espacio puede comprar [créditos de Notion](https://www.notion.com/help/buy-and-track-notion-credits-for-custom-agents) y poner un límite, para que el trabajo siga cuando se acaben los incluidos. Un agente creado antes del 2 de noviembre de 2026 todavía usa [los créditos compartidos del espacio de trabajo](https://www.notion.com/help/how-ai-credits-work-for-custom-agents): abre el agente y después **Credits** (créditos) para ver su **Credit source** (de dónde salen). Planes y precios: [los precios de Notion](https://www.notion.com/pricing).
-
-**En el teléfono,** Notion Brain Assistant responde: el 2026-12-28 respondió a una pregunta hecha desde un teléfono, en un espacio de trabajo. Todavía no se sabe si sus botones funcionan ahí, y las páginas de Notion no se ponen de acuerdo: una dice que [uses los agentes personalizados en el equipo o en la web](https://www.notion.com/help/custom-agents), y otra dice que puedes [hablar con ellos en la aplicación del teléfono](https://www.notion.com/help/mobile-custom-agents). Para crear el agente y cambiar su configuración hace falta un equipo.
-
-**Todavía no se sabe: Notion Notetaker en Free y Plus.** No elijas un plan por él: su [página de ayuda](https://www.notion.com/help/ai-meeting-notes) pide Business o Enterprise, y la [página de precios](https://www.notion.com/pricing) lo marca en todos los planes.
+Sirve cualquier plan de Notion, también el gratuito. Sentina PCS no usa Notion AI, así que nada de aquí necesita un plan de pago ([0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1, en inglés). «Hoy», «prepara mi reunión» y «escribe las notas» funcionan en la IA que ya usas.
 
 ### El límite del plan gratuito
 
@@ -1005,26 +979,22 @@ Sirve cualquier plan de Notion, pero un espacio de trabajo Free solo puede crear
 - **Para ver cuántos usaste:** Settings → Upgrade plan, en Notion (los ajustes, y mejorar el plan).
 - **No se sabe:** si cuenta la plantilla que duplicas, cosa que las páginas de Notion no dicen, ni cuánto duran 5,000 bloques con un cerebro, que no se ha medido.
 
-### Lo que funciona sin Notion AI
+### Las reuniones, las notas y las frases de cada día
 
-**Las reuniones.** Una fila de Reuniones guarda una transcripción, las notas en el formato, o las dos, de cualquier herramienta: la integración con Notion de tu herramienta de notas, una automatización, una transcripción que pegas debajo de un título **Transcripción**, o un archivo con la transcripción en `meetings/`, dentro de la carpeta para tus archivos. [Traer reuniones de otra herramienta](../meetings-from-other-tools.md) (en inglés) muestra cada forma, y qué desactivar en la otra herramienta.
+**Las reuniones.** Una fila de Reuniones guarda una transcripción, las notas en el formato, o las dos, de cualquier herramienta: las notas del propio Notion, la integración con Notion de tu herramienta de notas, una automatización, una transcripción que pegas debajo de un título **Transcripción**, o un archivo con la transcripción en `meetings/`, dentro de la carpeta para tus archivos. [Traer reuniones de otra herramienta](../meetings-from-other-tools.md) (en inglés) muestra cada forma, y qué desactivar en la otra herramienta.
 
-**Las notas.** De una reunión con transcripción y sin notas, tu agente las escribe en la página, en el formato, con el mismo prompt: se ofrece en una sesión y las escribe en un Ponte al día programado, comprueba antes cada cita con la transcripción y no cambia nada más de la página. También puedes ejecutar el prompt en otra herramienta y pegar el resultado ([En otra herramienta](../../notion/pasting-the-minutes-prompt.md#in-another-tool), en inglés). En los dos casos lees las notas, marcas como **Solo la reunión** lo que se queda fuera y pones la reunión en Listo: eliges qué entra en tu cerebro igual que con Notion AI. Un resumen que no está en el formato entra entero, sin poder elegir.
+**Las notas.** De una reunión con transcripción y sin notas, tu agente las escribe en la página, en el formato: di «escribe las notas». Se ofrece en una sesión y las escribe en un Ponte al día programado, comprueba antes cada cita con la transcripción y no cambia nada más de la página. También puedes ejecutar el mismo prompt en otra herramienta y pegar el resultado ([En otra herramienta](../../notion/pasting-the-minutes-prompt.md#in-another-tool), en inglés). En los dos casos lees las notas, marcas como **Solo la reunión** lo que se queda fuera y pones la reunión en Listo. Un resumen que no está en el formato entra entero, sin poder elegir.
 
-**Las skills de Notion Brain Assistant.** En Free o Plus no hay Notion Brain Assistant, y Refinar captura, Redactar y Actualizar reporte no hacen nada. Pídelas a tu agente, por su nombre o por lo que hace la skill: «prepara mi reunión de las 3», «qué vence hoy», «refina esa captura», «redacta este documento», «actualiza este reporte». Ejecuta el mismo texto, y enseña un cambio antes de escribirlo. Claude y ChatGPT también las pueden ejecutar, en tu Notion: [Claude o ChatGPT con tu cerebro en Notion](../chatgpt.md) (en inglés).
+**Las frases de cada día.** Di «Hoy», «prepara mi reunión de las 3» o «escribe las notas» en Claude Code o Codex. «Refina esa captura», «redacta este documento» y «actualiza este reporte» también funcionan. Tu agente enseña un cambio antes de escribirlo. En una aplicación de Claude o de ChatGPT conectada a tu Notion, las tres primeras son páginas de tu base de datos Skills: [Claude o ChatGPT con tu cerebro en Notion](../chatgpt.md) (en inglés) dice qué escribir.
 
-**Solo el cerebro crea las tareas de una reunión.** Las crea una vez, cuando procesa una reunión que pusiste en Listo. Si una herramienta de notas (Granola, Fireflies u otra) o una automatización exporta tareas a Notion, desactiva su exportación a la base de datos Tareas de tu cerebro, o cada una de esas tareas llegaría dos veces ([Traer reuniones de otra herramienta](../meetings-from-other-tools.md#turn-off-the-tools-own-tasks), en inglés). Tampoco pidas a Notion AI que cree tareas a partir de una reunión. Una tarea que creas tú sigue siendo tuya.
+**Solo el cerebro crea las tareas de una reunión.** Las crea una vez, cuando procesa una reunión que pusiste en Listo. Si una herramienta de notas (Granola, Fireflies u otra) o una automatización exporta tareas a Notion, desactiva su exportación a la base de datos Tareas de tu cerebro, o cada una de esas tareas llegaría dos veces ([Traer reuniones de otra herramienta](../meetings-from-other-tools.md#turn-off-the-tools-own-tasks), en inglés). Tampoco pidas a otra IA que cree tareas a partir de una reunión. Una tarea que creas tú sigue siendo tuya.
 
-**La configuración** no tiene ningún paso para Notion AI, y no pregunta nada sobre tu plan. Pregunta «¿me conviene pagar Notion AI?» cuando lo quieras saber: tu agente dice qué haría por ti, qué cuesta ese día según la propia página de Notion y cuál es la forma gratuita, y decides tú. Nunca saca el tema por su cuenta.
 
-**Las preguntas sobre cómo hacer algo** son para tu agente, tengas o no Notion Brain Assistant.
+**Las preguntas sobre cómo hacer algo** son para tu agente.
 
-### Si tienes Notion AI
+### Si creaste un Notion Brain Assistant
 
-Dos cosas que puedes añadir en el plan Business o Enterprise de Notion, cualquier día después de que tu mapa esté en Notion:
-
-- **El prompt de las notas,** para que las notas de una reunión que grabas con Notion Notetaker salgan con la forma que lee tu cerebro. Di «comprueba otra vez el prompt de las notas»: tu agente te da el prompt y una reunión corta e inventada para probarlo. Abres el chat de Notion AI de esa página, pegas el prompt seguido de la línea «Escribe las notas en esta página, debajo de la transcripción, y nada más.», y lo envías. Al terminar, borra la página de prueba.
-- **Notion Brain Assistant.** Crea el tuyo: duplicar la plantilla no te da uno. Sigue **Primeros pasos**, la página enlazada desde Empieza aquí: dale Datos del cerebro, Cómo funciona y Skills, los que están dentro de la página principal de tu espacio, pega sus Instrucciones y cambia las menciones, comprueba las menciones de sus skills, y elígelo en **Enviar mensaje a** en los botones Refinar captura, Redactar y Actualizar reporte. Después di «comprueba otra vez Notion Brain Assistant». Le pides **Ejecuta Hoy** por su nombre (un agente personalizado no ejecuta comandos con `/`) y haces clic en cada botón en la página de prueba que tu agente crea para él. Tu agente lee las páginas de prueba. Lo que solo muestra Notion lo compruebas tú y se lo dices: el acceso del agente, y el Enviar mensaje a de un botón.
+Hasta la 0.25.0 podías crear un agente propio en Notion, con botones que lo llamaban. Es tuyo, y nada lo borra por ti. La [migración 0036](../../notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) (en inglés), parte E, dice cómo borrarlo y qué mirar antes. Si te lo quedas, sigue con el texto que le diste, que Sentina PCS ya no actualiza.
 
 ## Las fábricas y la página de cada dominio
 
@@ -1085,7 +1055,7 @@ El menú que hay a la izquierda de cada página es una pequeña base de datos, *
 
 ## Crear tú el espacio de Notion
 
-La plantilla es el camino rápido, y no necesita Notion AI. Si prefieres crear el espacio tú con prompts de Notion AI (para lo que sí hace falta Notion AI), díselo a tu agente cuando te dé el enlace de la plantilla, en el paso 3. Te da el texto de [notion/CHECKLIST.md](../../notion/CHECKLIST.md) (en inglés), un paso cada vez, adaptado a los módulos que elegiste.
+La plantilla es el camino rápido. Si prefieres crear el espacio tú, díselo a tu agente cuando te dé el enlace de la plantilla, en el paso 3. Te da el texto de [notion/CHECKLIST.md](../../notion/CHECKLIST.md) (en inglés), un paso cada vez, adaptado a los módulos que elegiste.
 
 ## Actualizar más adelante
 
@@ -1317,7 +1287,7 @@ Tus notas son archivos de texto sin formato. Conserva la carpeta de tu cerebro y
 | Lo que guardaron las ejecuciones, y sus registros | `~/.ultimate-brain/`; en un Mac, `~/Library/Logs/ultimate-brain/`; en Windows, `%LOCALAPPDATA%\ultimate-brain\logs` y `%LOCALAPPDATA%\ultimate-brain\tasks` | Borra las carpetas. |
 | La carpeta para tus archivos | Si no elegiste otra, `~/brain-dropbox/` | Saca los archivos que todavía quieras y después bórrala. |
 | Tu copia privada | Un repositorio privado en GitHub | Bórralo en github.com (en el repositorio, Settings, Danger Zone), o consérvalo como archivo. |
-| El espacio de Notion | Tu espacio de trabajo | Borra el espacio duplicado. En los ajustes de Notion, en Conexiones, quita la conexión de tu agente. Borra Notion Brain Assistant, o su texto en tus Instrucciones personales. |
+| El espacio de Notion | Tu espacio de trabajo | Borra el espacio duplicado. En los ajustes de Notion, en Conexiones, quita la conexión de tu agente. Si creaste un Notion Brain Assistant, bórralo también. |
 | Los repositorios enlazados | Cada repositorio que enlazaste con `brain link` | Desenlazar solo quita lo que el cerebro tiene anotado del repositorio. En el propio repositorio, borra `.brain`, `brain-kit.json`, `.brain-workflow.json`, el bloque de Sentina PCS en `AGENTS.md` y `CLAUDE.md`, y las skills del cerebro en `.agents/skills/` y `.claude/skills/`. |
 
 **Tu nombre y tu correo en Git.** La instalación no los pone para todo tu equipo, solo para tu cerebro. Puede que la configuración anterior a la 0.25.0 sí lo hiciera, cuando faltaban. Déjalos, salvo que los quieras quitar: `git config --global --unset user.name` y `git config --global --unset user.email`.

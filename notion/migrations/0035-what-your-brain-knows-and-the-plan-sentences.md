@@ -54,6 +54,8 @@ For both steps, "the product's sentence" is the text under **Before**, compared 
 
 ### B1 · Start here's last sentence (agent; or by hand)
 
+**Migration 0036 leaves this step with nothing to do.** Notion Brain Assistant and its buttons left the product in 0.26.0, so skip it, whether or not [part E of 0036](0036-to-review-who-does-it-and-a-few-fields-first.md) has run, and say so. The sentence leaves with 0036's E3.
+
 Read the Start here callout's whole text, the blocks inside it included.
 1. **Already done?** It holds the text under **After**. Then change nothing.
 2. **There is no Start here callout,** or no sentence on Notion's plan in it: skip this step and say so.
@@ -74,6 +76,8 @@ Read the Start here callout's whole text, the blocks inside it included.
 **Read back** (agent): the callout holds the text under After once, the text under Before nowhere, and its other links open what they opened.
 
 ### B2 · First things first, item "Check your plan" (agent; or by hand)
+
+**Migration 0036 leaves this step with nothing to do.** Notion Brain Assistant and its buttons left the product in 0.26.0, so skip it, whether or not [part E of 0036](0036-to-review-who-does-it-and-a-few-fields-first.md) has run, and say so. The item leaves with 0036's E3.
 
 Open **First things first** (**Primeros pasos** in Spanish) under your top page, and find the to-do that starts with **Check your plan.** (**Comprueba tu plan.**).
 1. **Already done?** Its text is the one under **After**. Then change nothing.
@@ -143,6 +147,8 @@ The agent asks one question: "Your menu can become a small database: you order, 
 ### C3 · Your Spaces go in, one first (agent; then you look)
 
 **Already done?** Every Space you have, and Archive, is a row with a Section and an Order. Then change nothing.
+
+**Part D of [migration 0036](0036-to-review-who-does-it-and-a-few-fields-first.md) ran before this one?** It did when your space has a page Guide (Guía) of ours, or the page Sort (Por organizar) starts by saying that it left the menu. Then the table below is out of date: take the pages, the Order and the Hidden of that migration's D8. Skills and Guide go in, and Sort and Archive get **Hidden** ticked in the same write as their Section and Order, so neither shows in the new menu.
 
 | Section | Pages, with their Order (those of your modules) |
 |---|---|
@@ -290,6 +296,8 @@ In Spanish (Primeros pasos), the opening line, the items "Dale acceso", "Comprue
 
 ### D4 · The skill pages (agent)
 
+**With 0.26.0 installed, skip this step** and say so: [part E of migration 0036](0036-to-review-who-does-it-and-a-few-fields-first.md) gives Today, Prep and Write minutes their whole text, with the new name. It knows a page as the product's by its whole text, so a page with one sentence changed here would count as yours.
+
 The pages of **Skills**, linked from System on your top page.
 
 **Already done?** No page below still says its Before. Then change nothing.
@@ -353,6 +361,8 @@ In Spanish, where a topic's main line is also called «la línea principal» now
 
 ### D6 · Paste Notion Brain Assistant's Instructions (by hand)
 
+**Migration 0036 leaves this step with nothing to do.** Notion Brain Assistant and its buttons left the product in 0.26.0, so skip it, whether or not [part E of 0036](0036-to-review-who-does-it-and-a-few-fields-first.md) has run, and say so. An agent you keep goes on with its text.
+
 Notion's API can't read or write an agent's Instructions, so only you can do this. **No Notion Brain Assistant?** Skip this step.
 
 **Already done?** Your agent's Instructions start with the first line under **After**, and hold the other texts under **After** too. Then change nothing.
@@ -382,6 +392,8 @@ In Spanish:
 **Read back** (you): the first line says Sentina PCS, and each mention opens the page under your top page. Then ask it **Run Today** (**Ejecuta Hoy**): it answers as before.
 
 ### D7 · The messages of three buttons, in a space in Spanish (by hand)
+
+**Migration 0036 leaves this step with nothing to do.** Notion Brain Assistant and its buttons left the product in 0.26.0, so skip it, whether or not [part E of 0036](0036-to-review-who-does-it-and-a-few-fields-first.md) has run, and say so. The three buttons are hidden by 0036's E2.
 
 A space in English skips this step: its three messages don't change. So does one with no Notion Brain Assistant.
 

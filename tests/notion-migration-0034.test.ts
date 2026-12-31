@@ -71,27 +71,26 @@ test("Part B adds Agent with its one option Brain, the For the brain template an
   assert.match(verify, /- \[ \] \*\(API\)\* Tasks has the template For the brain/);
 });
 
-test("the design, the manifest, the views guide and the build prompts carry Agent, the template and the tab", async () => {
+test("the design, the manifest, the views guide and the build prompts carry who does the task, the template and the tab, with the names migration 0036 gives", async () => {
   const manifest = JSON.parse(await read("notion/manifest.json"));
   const agent = manifest.databases.find((d: { key: string }) => d.key === "tasks").properties.find((p: { key: string }) => p.key === "agent");
-  assert.deepEqual(agent.options.map((o: { labels: { en: string } }) => o.labels.en), ["Brain"]);
+  assert.deepEqual(agent.options.map((o: { labels: { en: string } }) => o.labels.en), ["AI"]);
   assert.equal(agent.owner, "you");
-  const tab = manifest.pages.find((p: { key: string }) => p.key === "tasks_space").views.filter((view: { optional?: true }) => view.optional !== true).at(-1);
-  assert.deepEqual([tab.block.en, tab.labels.en], ["For the brain", "What have I given the brain?"]);
-  assert.match(await read("docs/notion-space-design.md"), /^\| Agent \| Select: Brain \| You /m);
-  for (const path of ["notion/prompts/02-databases.md", "notion/modules/tasks.md"]) assert.match(await read(path), /Agent \(select: Brain\)/, path);
-  assert.match(await read("notion/prompts/06-templates.md"), /a template named "For the brain" \(not the default; Agent Brain, Status To Do/);
-  assert.match(await read("notion/prompts/07g-tasks.md"), /7\. Tab "For the brain", named "What have I given the brain\?": filter Agent is Brain and Status is To Do or Doing/);
-  assert.equal(JSON.parse(await read("templates/brain/brain.json")).notion.tasks.properties.agent, "Agent");
+  const tab = manifest.pages.find((p: { key: string }) => p.key === "tasks_space").views.find((view: { key: string }) => view.key === "for_the_brain.what_have_i_given_the_brain");
+  assert.deepEqual([tab.block.en, tab.labels.en, tab.former_block.en, tab.former.en], ["For AI", "What have I given my AI?", ["For the brain"], ["What have I given the brain?"]]);
+  assert.match(await read("docs/notion-space-design.md"), /^\| Who does it \| Select: AI \| You /m);
+  for (const path of ["notion/prompts/02-databases.md", "notion/modules/tasks.md"]) assert.match(await read(path), /Who does it \(select: AI\)/, path);
+  assert.match(await read("notion/prompts/06-templates.md"), /a template named "For the brain" \(not the default; Who does it AI, Status To Do/);
+  assert.match(await read("notion/prompts/07g-tasks.md"), /4\. Tab "For AI", named "What have I given my AI\?": filter Who does it is AI and Status is To Do or Doing/);
+  assert.equal(JSON.parse(await read("templates/brain/brain.json")).notion.tasks.properties.agent, "Who does it");
 });
 
 test("Part C replaces the Refresh report skill's text: its marks tell the new text from the old, and it says its undo", async () => {
   const migration = await read(MIGRATION);
   const step = migration.slice(migration.indexOf("### C1 · "), migration.indexOf("## The last steps"));
   const [, now, before] = /\*\*Already done\?\*\*.*? holds `([^`]+)`, and doesn't hold `([^`]+)`/.exec(step) ?? [];
-  const assistant = await read("notion/brain-assistant.md");
-  assert.ok(now && assistant.includes(now), "the new text holds the mark");
-  assert.ok(before && !assistant.includes(before), "the old mark is gone");
+  assert.ok(now && before);
+  assert.match(step, /\*\*Migration 0036 leaves this step with nothing to do\.\*\*[^\n]*skip it, whether or not [^\n]* has run/);
   assert.match(step, /\*\*Undo:\*\*/);
   const verify = migration.slice(migration.indexOf("## Verify"));
   for (const mark of [now, before]) assert.ok(verify.includes(`\`${mark}\``), `Verify reads ${mark}`);

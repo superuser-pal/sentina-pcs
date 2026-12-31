@@ -1,5 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { existsSync } from "node:fs";
+import { readFile, realpath } from "node:fs/promises";
+import { dirname, join } from "node:path";
 
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
@@ -55,4 +56,26 @@ export async function readMarker(root: string, code: "INPUT_INVALID" | "USAGE", 
     return null;
   }
   return { raw, value: parseMarker(raw, code, where) };
+}
+
+export async function markerInReach(folder: string): Promise<{ folder: string; value: RepoMarker } | null> {
+  const own = await readMarker(folder, "USAGE", `.brain in ${folder}`);
+  if (own !== null) return { folder, value: own.value };
+  for (const above of repositoryFoldersAbove(await realpath(folder))) {
+    const found = await readMarker(above, "USAGE", `.brain in ${above}`);
+    if (found !== null) return { folder: above, value: found.value };
+  }
+  return null;
+}
+
+function repositoryFoldersAbove(folder: string): string[] {
+  const above: string[] = [];
+  let at = folder;
+  while (!existsSync(join(at, ".git"))) {
+    const parent = dirname(at);
+    if (parent === at) return [];
+    above.push(parent);
+    at = parent;
+  }
+  return above;
 }

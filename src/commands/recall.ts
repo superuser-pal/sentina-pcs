@@ -11,9 +11,9 @@ const SEARCH_ONLY = ["limit", "include-superseded"] as const;
 
 export const recallCommand: Command = {
   name: "recall",
-  usage: "brain recall --pack [--repo <path>] [--task <text>] [--budget <n>] | --search <query> [--repo <path>] [--limit <n>] [--include-superseded] | --list [--repo <path>] | --key-layer [--json]",
+  usage: "brain recall --pack [--repo <path>] [--place <id>] [--task <text>] [--budget <n>] | --search <query> [--repo <path>] [--place <id>] [--limit <n>] [--include-superseded] | --list [--repo <path>] [--place <id>] | --key-layer [--json]",
   summary: "Return the opening context of approved memories and active work for a folder, search its memories, list what the brain uses about you there, or show the key context and what its checks found.",
-  options: { pack: "boolean", list: "boolean", "key-layer": "boolean", search: "string", repo: "string", task: "string", budget: "string", limit: "string", "include-superseded": "boolean" },
+  options: { pack: "boolean", list: "boolean", "key-layer": "boolean", search: "string", repo: "string", place: "string", task: "string", budget: "string", limit: "string", "include-superseded": "boolean" },
   needsBrain: true,
   async run({ args, brain, now }) {
     const pack = args.options.pack === true;
@@ -23,7 +23,7 @@ export const recallCommand: Command = {
     if ([pack, listing, keyLayer, query !== undefined].filter(Boolean).length !== 1) throw new BrainError("USAGE", "brain recall takes exactly one of --pack, --search, --list and --key-layer");
     if (args.positionals.length > 0) throw new BrainError("USAGE", `Unexpected argument: ${args.positionals[0]}`);
     if (keyLayer) {
-      const other = ["repo", ...PACK_ONLY, ...SEARCH_ONLY].find((name) => args.options[name] !== undefined);
+      const other = ["repo", "place", ...PACK_ONLY, ...SEARCH_ONLY].find((name) => args.options[name] !== undefined);
       if (other !== undefined) throw new BrainError("USAGE", `--${other} doesn't go with --key-layer`);
       const { data, ...answer } = await checkedKeyLayer(brain!, localDate(now));
       const { layer: { areas, projects, people, withheld }, memories, checks } = data;
@@ -31,7 +31,8 @@ export const recallCommand: Command = {
       const counts = countsLine({ areas: areas.length, projects: projects.length, people: people.length, rules: rules.length, memories: memories.length });
       return { ...answer, data: { rules, memories, areas, projects, people, withheld, checks }, human: `${[`${counts}.`, ...checks.map(({ text }) => text)].join("\n")}\n` };
     }
-    const caller = { folder: (args.options.repo as string | undefined) ?? process.cwd() };
+    const place = args.options.place as string | undefined;
+    const caller = { folder: (args.options.repo as string | undefined) ?? process.cwd(), ...(place === undefined ? {} : { place }) };
     if (listing) {
       const other = [...PACK_ONLY, ...SEARCH_ONLY].find((name) => args.options[name] !== undefined);
       if (other !== undefined) throw new BrainError("USAGE", `--${other} doesn't go with --list`);

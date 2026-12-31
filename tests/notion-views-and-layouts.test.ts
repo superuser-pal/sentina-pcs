@@ -69,16 +69,16 @@ test("Home keeps what the brain and the skills rely on: the Inbox view and the b
   const guide = await read("notion/views-guide.md");
   const view = (id: string) => rows(between(between(guide, "## 1. Home", "## 2. Tasks"), "| # | Tab | View name |", "\n\n")).find(([n]) => n === id)!;
   assert.equal(view("2"), undefined);
-  const meetingsSpace = rows(between(guide, "## 3. Meetings", "## 4. Projects")).find(([, tab]) => tab === "Review")!;
+  const meetingsSpace = rows(between(guide, "## 3. Meetings", "## 4. Projects")).find(([, tab]) => tab === "To check")!;
   assert.equal(meetingsSpace[4], "Brain Status is New · Date is on or before today");
   assert.equal(view("5b")[5], "Brain Status is New or Ready");
   assert.match(view("5b")[8]!, /The week's review \(Kind Weekly\) and a catch-up's summary \(Kind Catch-up\) show here until they are Done/);
   assert.equal(view("6")[5], "Brain Status is Done");
   assert.equal(view("7")[6], "Ingested At, descending");
   const plan = rows(between(guide, "## 5. Plan", "## 6. Review"));
-  const noDomain = plan.find(([n]) => n === "3b")!;
+  const noDomain = plan.find(([n]) => n === "1b")!;
   assert.deepEqual([noDomain[2], noDomain[4]], ["Which areas have no domain?", "Domain is empty · Archived is unchecked"]);
-  assert.match(await read("notion/prompts/07b-plan.md"), /\[Domains\] 3b\. In the same tab, below it, a linked view of "Areas", List, named "Which areas have no domain\?": filter Domain is empty and Archived is unchecked/);
+  assert.match(await read("notion/prompts/07b-plan.md"), /\[Domains\] 1b\. In the same tab, below it, a linked view of "Areas", List, named "Which areas have no domain\?": filter Domain is empty and Archived is unchecked/);
   assert.match(await read("docs/notion-space-design.md"), /Areas \(the way into each Area page; with the Domains module, also "Which areas have no domain\?", moved from Home in 0\.19\.0\)/);
   assert.match(await read("spec/capture-and-review.md"), /the areas with no Domain are in the Plan Space's Areas tab/);
 });
@@ -131,7 +131,6 @@ test("the Areas and Projects page templates: the design, the views guide and Pro
   assert.match(cases[0]!.row, /Last, the "Area brain brief" toggle heading/);
   assert.match(cases[0]!.row, /\*\*Gone from the template in 0\.19\.0:\*\* "What needs me here\?" \(what needs you is on Home\), "What came in\?" [^|]*"Reports" and "My notes"/);
   assert.match(cases[1]!.row, /No "Reports" and no "My notes" in the template/);
-  assert.match(design, /\| Areas \| At a glance, Domain \(with the Domains module;[^|]*\), Archive \(0\.19\.0\) \| Brain ID, Last Synced; from 0\.19\.0 every other property too, in collapsed property groups/);
   for (const heading of ['"How are the key results moving?"', '"Which meetings were they in?"', '"Who works there?"', 'A toggle "My notes".']) assert.ok(prompt.includes(heading), heading);
 });
 

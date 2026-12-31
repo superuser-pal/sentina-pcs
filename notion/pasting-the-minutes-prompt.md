@@ -1,23 +1,16 @@
-# Pasting the minutes prompt
+# The minutes prompt, on a meeting page
 
-Decision 0079 makes the minutes Notion AI writes shorter and easier to skim: **In one line**, your **Quick follow-ups** (each with a small tag `[q1]`), the **Tasks for the brain**, then a few prefixed lines per subject (`Decided:`, `Open:`, `Concern:`, `Waiting on <name>:`, `Idea:`). The quotes behind each line and each subject's `Selection:` line move into a collapsed toggle **For the brain** at the end. No database changes: [migration 0023](migrations/0023-lean-minutes.md) replaces three texts, the Meetings template's gray line (its step 1) and the two below.
+**Say "write the minutes".** Claude Code or Codex in your brain, or a Claude or ChatGPT app connected to your Notion, writes them from the transcript on the page with one prompt, [minutes-format.md](minutes-format.md). The page is for that, and for running the prompt yourself in another tool.
 
-**Since 0.16.2 (decision 0106 §13)** the prompt lays the same minutes out to be scanned: each section is a heading followed by a divider (`## In one line` with its sentence below it, `## Quick follow-ups`, `## Tasks for the brain`, `## <Subject> [s1]`), and each line of a subject is a bullet, its prefix in bold (`- **Decided:** … [s1.i2]`). The items, tags, quotes and the For the brain toggle don't change. Migration 0029 has the step that replaces the prompt you keep; Check minutes changes with it. You paste the new prompt once.
-
-1. **The minutes prompt.** Keep the text block of [minutes-format.md](minutes-format.md) where you can copy it, replacing any older one you kept. It runs in the Notion AI chat on each meeting page, not from Notion AI's settings: there, Notion AI replaced the transcript with the minutes (CC-193's release gate).
-2. **Notion Brain Assistant's "Check minutes".** In the agent's Skills database, replace the text of **Check minutes** (in its Description; in the page body where your Skills pages keep it there) with the block in [brain-assistant.md](brain-assistant.md) (it now knows the lean shape and the For the brain toggle, and still checks earlier minutes). **Voice summary** does not change: voice notes keep their format.
+The minutes hold **In one line**, your **Quick follow-ups** (each with a small tag `[q1]`), the **Tasks for the brain**, then a few prefixed lines per subject (`Decided:`, `Open:`, `Concern:`, `Waiting on <name>:`, `Idea:`), each section a heading followed by a divider. The quotes behind each line are in a collapsed toggle **For the brain** at the end (decisions 0079, 0106 §13).
 
 ## Running it on a meeting
 
 1. **The transcript stays on the meeting page.** When Notion recorded the meeting, the transcript is in the meeting-notes block's **Transcript**. When you have a transcript from somewhere else, paste it into the page body under a heading, or inside a toggle, titled **Transcript** (see [Pasting a transcript](#pasting-a-transcript)). Never delete it or replace it: the minutes quote it, and the brain keeps only the transcript paragraphs your selection includes.
-2. **Open the Notion AI chat on that page.** Paste the prompt, then this line on its own, and send:
-
-   ```text
-   Write the minutes on this page, below the transcript, and nothing else.
-   ```
+2. **Say "write the minutes for <meeting>".** In a connected app, the first time: "Write the minutes of <meeting>: follow the page Write minutes in Skills, in my Notion."
 3. The minutes appear in the page body, below the transcript. If the transcript is gone, put it back above the minutes: restore an earlier version from Notion's version history (••• at the top right), or paste it again. Keep the minutes. Without the transcript, catch-up leaves the meeting Ready and tells you so.
 
-**Verify:** summarise one meeting with the new prompt, as above. The summary starts with the heading **In one line** and a divider, with one sentence below them; each section's heading has a divider under it; each line of a subject is a bullet, its prefix (**Decided:**, **Open:** …) in bold; its quick follow-ups are checkboxes ending with `[q1]`, `[q2]`, …, every task and every line of a subject ends with a tag like `[s1.i2]`, and the page ends with a collapsed toggle **For the brain** holding the Attendees and Projects lines, a `Selection:` line per subject and one quote line per item. Ask Notion Brain Assistant to "check minutes" on it: it reports no line that blocks the meeting.
+**Verify:** write one meeting's minutes, as above. The summary starts with the heading **In one line** and a divider, with one sentence below them; each section's heading has a divider under it; each line of a subject is a bullet, its prefix (**Decided:**, **Open:** …) in bold; its quick follow-ups are checkboxes ending with `[q1]`, `[q2]`, …, every task and every line of a subject ends with a tag like `[s1.i2]`, and the page ends with a collapsed toggle **For the brain** holding the Attendees and Projects lines, a `Selection:` line per subject and one quote line per item. Say "check minutes" to your agent: it reports no line that blocks the meeting.
 
 **One new habit:** before you set a meeting Ready, tick the quick follow-ups you've already done. Each one still unticked when the brain reads the meeting becomes a Task, with no due date. To keep one out of Tasks, tick it or delete it.
 
@@ -25,7 +18,7 @@ Nothing else changes: meetings summarised with an earlier prompt are still read 
 
 ## Pasting a transcript
 
-Since 0.17.0 (decision 0101 §8) a meeting needs no Notion AI. A Meetings row holds a transcript, minutes in the format, or both, from any tool ([docs/meetings-from-other-tools.md](../docs/meetings-from-other-tools.md)). To paste a transcript:
+A Meetings row holds a transcript, minutes in the format, or both, from any tool ([docs/meetings-from-other-tools.md](../docs/meetings-from-other-tools.md)). To paste a transcript:
 
 1. Open the meeting's page (New meeting on Home, or a new row in Meetings) and leave its Brain Status **New**.
 2. Type a heading **Transcript** (or make a toggle titled **Transcript**) and paste the transcript under it, or inside the toggle. The title is what tells the brain the text is a transcript (spec/capture-and-review.md §3.4.1).
@@ -35,10 +28,10 @@ Since 0.17.0 (decision 0101 §8) a meeting needs no Notion AI. A Meetings row ho
 
 ## In another tool
 
-You can run the minutes prompt in another AI tool (ChatGPT, Claude, your notetaker's own AI) and paste the result on the meeting page:
+You can also run the minutes prompt in another AI tool (ChatGPT, Claude, your notetaker's own AI) and paste the result on the meeting page:
 
 1. Copy the text block of [minutes-format.md](minutes-format.md) whole.
-2. In the other tool, paste the prompt, then the transcript, and ask for the minutes. Ask for Markdown, so the headings, checkboxes and the **For the brain** toggle survive the paste.
+2. In the other tool, paste the prompt, then the transcript, and the line "Write the minutes on this page, below the transcript, and nothing else." Ask for Markdown, so the headings, checkboxes and the **For the brain** toggle survive the paste.
 3. On the meeting page, keep the transcript under its **Transcript** heading or toggle, and paste the minutes below it. Never paste the minutes over the transcript: the minutes quote it.
 4. **Make the toggles.** A paste turns Markdown headings, dividers and checkboxes into Notion blocks, but may not turn text into a toggle. If the **For the brain** lines, or a task's **Scope** lines, landed as plain lines: on a new line above them type `>` and a space, which makes a toggle, title it exactly as the prompt says, and drag the lines into it. Letting your agent write the minutes skips this step.
 5. Check what landed, as **Verify** above says. The brain reads minutes in the format the same way whatever wrote them; minutes that aren't in the format are taken in whole, with no choice of what enters the brain.

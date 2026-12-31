@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 
 import { isRecord } from "./input.ts";
+import { factLabel, factTexts, KEY_FACTS, readKeyFacts } from "./key-facts.ts";
 import { loggedTitle } from "./proposal-read.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { writeProposal } from "./proposals.ts";
@@ -29,18 +30,9 @@ export interface Withdrawn {
   reason: "SET_BACK" | "BRAIN_CHANGED" | "TASK_REOPENED" | "NOT_TRACKED" | "PAGE_BACK" | "NOTE_CHANGED" | "NOTE_BACK" | "ARCHIVED" | "PAGE_GONE";
 }
 
-export const KEY_FACTS = "Key Facts";
-
-export function parseKeyFacts(value: unknown): Record<string, unknown> {
-  if (typeof value !== "string" || value === "") return {};
-  const result: Record<string, unknown> = {};
-  for (const segment of value.split(" · ")) { const separator = segment.indexOf(": "); if (separator > 0) result[segment.slice(0, separator).toLowerCase().replaceAll(" ", "_")] = segment.slice(separator + 2); }
-  return result;
-}
-
 export function keyFactsTextOf(facts: Record<string, unknown>): string | null {
   const keys = Object.keys(facts).sort(compareCodePoints);
-  return keys.length === 0 ? null : keys.map((key) => `${key[0]!.toUpperCase()}${key.slice(1).replaceAll("_", " ")}: ${String(facts[key])}`).join(" · ");
+  return keys.length === 0 ? null : keys.map((key) => `${factLabel(key)}: ${String(facts[key])}`).join(" · ");
 }
 
 export function pendingCorrections(workspace: Workspace): Map<string, Note> {
@@ -54,7 +46,7 @@ export function pendingCorrections(workspace: Workspace): Map<string, Note> {
 export function planCorrection(out: { corrections: PlannedCorrection[]; withdrawn: Withdrawn[] }, waiting: Note | undefined, outcome: { edit: PlannedCorrection } | { state: "SET_BACK" | "BRAIN_CHANGED" | "none" }): void {
   if ("edit" in outcome) {
     if (waiting === undefined) { out.corrections.push(outcome.edit); return; }
-    if (isDeepStrictEqual(waiting.attributes.after ?? null, outcome.edit.value ?? null)) return;
+    if (isDeepStrictEqual(waiting.attributes.after ?? null, outcome.edit.value ?? null) && isDeepStrictEqual(waiting.attributes.before, outcome.edit.before)) return;
     out.corrections.push({ ...outcome.edit, proposal: waiting.id });
     return;
   }
@@ -95,7 +87,7 @@ export function writeCorrections(workspace: Workspace, corrections: readonly Pla
     const target = workspace.get(item.target);
     if (target === undefined) { out.corrections.push({ ...head, result: "failed", reason: "UNKNOWN_ID", changed: [] }); continue; }
     const title = cut(`${namedTitle(target, context)}: ${item.property} → ${renderedValue(workspace, item.value, context)}`);
-    const fields = { after: item.value ?? null, notion_value: item.notion_value ?? null, observed_at: item.observed_at, title };
+    const fields = { before: item.before, after: item.value ?? null, notion_value: item.notion_value ?? null, observed_at: item.observed_at, title };
     const written = atomically(workspace, () => {
       if (item.proposal !== undefined) return updatePending(workspace, item.proposal, fields, today);
       const { id } = writeProposal(workspace, {
@@ -135,6 +127,7 @@ export function updatePending(workspace: Workspace, id: string, fields: Record<s
   if (proposal.attributes.status !== "pending") return { result: "skipped", reason: "NOT_PENDING" };
   const document = workspace.edit(proposal);
   Object.assign(document.attributes, fields, { updated: today });
+  for (const [name, value] of Object.entries(fields)) if (value === undefined) delete document.attributes[name];
   workspace.save(proposal.path, document);
   return { result: "updated", proposal: id };
 }
@@ -167,7 +160,7 @@ export function settlePublished(attributes: Record<string, unknown>, property: s
   const published = isRecord(attributes.notion_published) ? { ...attributes.notion_published } : {};
   if (property.startsWith(`${KEY_FACTS}/`)) {
     const key = property.slice(KEY_FACTS.length + 1);
-    const facts = parseKeyFacts(published[KEY_FACTS]);
+    const facts: Record<string, unknown> = readKeyFacts(published[KEY_FACTS], [factTexts(isRecord(attributes.facts) ? attributes.facts : {})], true).facts;
     if (notionValue === null || notionValue === undefined) delete facts[key]; else facts[key] = notionValue;
     published[KEY_FACTS] = keyFactsTextOf(facts);
   } else {

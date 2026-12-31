@@ -75,7 +75,7 @@ test("the prep makes the eleven tasks after a bookmark set past the one closed b
   assert.deepEqual(Object.keys(prep.made), Object.keys(CLOSED));
   assert.equal(prep.bookmark, "2026-12-22T10:02:00Z", "the minute after the task closed before the start");
   const bodies = Object.fromEntries(guard.posts.map((p) => [p.body.properties.Name.title[0].text.content.replace(/ \(.*\)$/, ""), p.body]));
-  assert.equal(bodies[CLOSED.agent.title].properties.Agent.select.name, "Brain");
+  assert.equal(bodies[CLOSED.agent.title].properties["Who does it"].select.name, "AI");
   assert.equal(bodies[CLOSED.factory.title].properties.Factory.relation[0].id, HARBOR_API);
   assert.equal(bodies[CLOSED.document.title].properties["Document asked"].checkbox, true);
   assert.equal(bodies[CLOSED.reason.title].properties.Status.status.name, "Won't Do");

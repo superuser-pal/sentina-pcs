@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { notionMigrations, notionMigrationsLine } from "../src/lib/notion-migrations.ts";
+import { notionMigrations } from "../src/lib/notion-migrations.ts";
 import { NOTION_TEXT } from "../src/text/words.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -19,9 +19,7 @@ function between(text: string, from: string, to: string): string {
   return text.slice(start, end);
 }
 
-test("migration 0035 is 0.25.0's one migration, the newest, its version in TEMPLATE.md, the Spanish copy and the manifest", async () => {
-  const files = (await readdir(join(root, "notion/migrations"))).filter((name) => /^\d{4}-/.test(name)).sort();
-  assert.equal(files.at(-1), FILE);
+test("migration 0035 is 0.25.0's one migration, its parts in order and its row in the index", async () => {
   const migration = await read(MIGRATION);
   const order = ["## Part A · ", "### A1 · ", "## Part B · ", "### B1 · ", "### B2 · ", "## Part C · ", "### C1 · ", "### C2 · ", "### C3 · ", "### C4 · ", "### C5 · ", "### C6 · ", "## Part D · ", "### D1 · ", "### D2 · ", "### D3 · ", "### D4 · ", "### D5 · ", "### D6 · ", "### D7 · ", "## The last steps", "### L1 · ", "## What this migration doesn't do", "## Verify"].map((heading) => migration.indexOf(heading));
   assert.ok(order.every((at) => at >= 0));
@@ -29,9 +27,6 @@ test("migration 0035 is 0.25.0's one migration, the newest, its version in TEMPL
   assert.match(migration, /Needs migration 0034\./);
   assert.match(migration, /change it to `Template version: 0035`/);
   assert.match(await read("notion/migrations/README.md"), new RegExp(`^\\| \\[0035\\]\\(${FILE.replace(/\./g, "\\.")}\\) \\| 0\\.25\\.0's one migration`, "m"));
-  assert.equal((await read("notion/TEMPLATE.md")).match(/\| \*\*Template version\*\* \| `(\d{4})` \|/)?.[1], "0035");
-  assert.equal(JSON.parse(await read("notion/manifest.json")).template_version, "0035");
-  assert.doesNotMatch(await read("notion/es/template.md"), /Template version: 0034/);
 });
 
 test("each step of 0035 says when it is already done, its undo and its read-back", async () => {
@@ -58,31 +53,21 @@ test("Home's view finds the page by the name the brain gives its row, in both la
   assert.ok((await read("notion/es/template.md")).includes(`Nombre is «${es}»`));
 });
 
-test("the page is in no view of Sort: Sort's Documents leave out Origin Report, in the guide and the prompt", async () => {
-  assert.match(await read("notion/views-guide.md"), /\| Documents with no place \| Documents \| List \| Area is empty · Origin is not Report · /);
-  assert.match(await read("notion/prompts/07i-sort.md"), /"Documents with no place"[^\n]*Origin is not Report/);
-});
+const LEFT_WITH_0036 = /\*\*Migration 0036 leaves this step with nothing to do\.\*\*[^\n]*so skip it, whether or not [^\n]* has run, and say so/;
 
-test("B1 and B2 give the sentence of before and the design's, in both languages, and touch no sentence the user rewrote", async () => {
+test("B1 and B2 say that 0036 left them with nothing to do, and touch no sentence the user rewrote", async () => {
   const migration = await read(MIGRATION);
-  const design = await read("docs/notion-space-design.md");
-  const spanish = await read("notion/es/template.md");
-  const after = (step: string) => [...step.matchAll(/^- \*\*After:\*\* (.+)$/gm)].map(([, text]) => text!);
-  const [startHere, comienza] = after(between(migration, "### B1 · ", "### B2 · "));
-  const [checkPlan, comprueba] = after(between(migration, "### B2 · ", "## Part C · "));
-  assert.ok(design.includes(`"${startHere}"`) && design.includes(`> - [ ] ${checkPlan}`));
-  assert.ok(spanish.includes(`| ${startHere} | ${comienza} |`) && spanish.includes(`> - [ ] ${comprueba}`));
+  for (const step of [between(migration, "### B1 · ", "### B2 · "), between(migration, "### B2 · ", "## Part C · ")]) assert.match(step, LEFT_WITH_0036);
   const old = await read("notion/migrations/0030-your-fields-after-your-yes-the-path-without-notion-ai-and-the-weekly-row.md");
   const before = [...between(migration, "### B2 · ", "## Part C · ").matchAll(/^- \*\*Before:\*\* \*\*Check your plan\.\*\* (.+)$/gm)][0]![1]!;
   assert.ok(old.includes(`\`${before}\``), "the text a space has since 0030");
   assert.match(between(migration, "## Part B · ", "### B1 · "), /The agent shows you both texts, changes nothing/);
 });
 
-test("brain upgrade names 0035 to a space at 0034, and nothing to a space at 0035", async () => {
-  assert.deepEqual((await notionMigrations(root, { notion: { template_version: "0034" } })).newer, [FILE]);
+test("brain upgrade names 0035 to a space at 0034, and not to a space at 0035", async () => {
+  assert.deepEqual((await notionMigrations(root, { notion: { template_version: "0034" } })).newer?.[0], FILE);
   const current = await notionMigrations(root, { notion: { template_version: "0035" } });
-  assert.deepEqual(current.newer, []);
-  assert.match(notionMigrationsLine(root, current), /your space has every migration \(template 0035\)/);
+  assert.equal(current.newer?.includes(FILE), false);
 });
 
 test("the menu is optional: one question, a no writes nothing and still ends at 0035, and no step deletes a Space or makes a synced box", async () => {
@@ -117,8 +102,6 @@ test("the menu has the manifest's names in both languages, and the same sections
   const orders = "Tasks 10 · Meetings 20 · Projects 30 · Plan 40 Knowledge 10 · Sort 20 · Archive 30";
   const placed = [...migration!.matchAll(/^\| (?:Work · Trabajo|Brain · Cerebro) \| (.+) \|$/gm)].map(([, row]) => row).join(" ");
   assert.equal(placed, orders);
-  assert.equal([...prompt!.matchAll(/(\w+) \((?:Work|Brain), (\d+)\)/g)].map(([, page, order]) => `${page} ${order}`).join(" · "), orders.replace("40 Knowledge", "40 · Knowledge"));
-  assert.ok(guide!.includes("Work: Tasks 10, Meetings 20, Projects 30, Plan 40. Brain: Knowledge 10, Sort 20, Archive 30."));
 
   const described = [...migration!.matchAll(/^ +\| (\w+) · (\p{L}+) \| (Owner: .+?) \| (Dueño: .+?) \|$/gmu)];
   assert.deepEqual(described.map(([, en, es]) => [en, es]), spaces.properties.map(({ labels }) => [labels.en, labels.es]));
@@ -131,7 +114,6 @@ test("the menu has the manifest's names in both languages, and the same sections
 const partD = async () => between(await read(MIGRATION), "## Part D · ", "## The last steps");
 const pairsIn = (step: string) => [...step.matchAll(/^ *- \*\*Before:\*\* (.+)\n *- \*\*After:\*\* (.+)$/gm)].map(([, before, after]) => ({ before: before!, after: after! }));
 const unstyled = (text: string) => text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replaceAll("**", "");
-const blockAfter = (text: string, heading: string) => between(text.slice(text.indexOf(heading)), "```text\n", "\n```").slice("```text\n".length);
 
 test("part D lists every change before it writes, one yes covers its writes, a no writes nothing, and a second run has nothing to write", async () => {
   const part = await partD();
@@ -153,17 +135,23 @@ test("part D changes no id, database, property, option or view, and leaves what 
   assert.match(between(part, "### D2 · ", "### D3 · "), /\*\*Any other title is yours\*\*/);
 });
 
-test("each text of part D is the one the product writes now, and only the name or a settled word of the Spanish differs", async () => {
+test("each text of D3 is the one the product writes now or one that 0036 takes out, and only the name or a settled word of the Spanish differs", async () => {
   const part = await partD();
-  const [design, spanishSpace, english, spanish, minutes] = (await Promise.all(["docs/notion-space-design.md", "notion/es/template.md", "notion/brain-assistant.md", "notion/es/brain-assistant.md", "notion/es/minutes-format.md"].map(read))).map(unstyled);
+  const [design, spanishSpace] = (await Promise.all(["docs/notion-space-design.md", "notion/es/template.md"].map(read))).map(unstyled);
+  const itemsThatLeft = ["El agente usa las skills de la base de datos Skills", "Comprueba las menciones de sus skills.", "Deja el mensaje como está: el nombre de la skill"];
   assert.deepEqual(pairsIn(between(part, "### D2 · ", "### D3 · ")), [{ before: "Ultimate Brain", after: "Sentina PCS" }, { before: "Segundo Cerebro", after: "Sentina PCS" }]);
   const texts = pairsIn(between(part, "### D3 · ", "### D4 · "));
   const skills = pairsIn(between(part, "### D4 · ", "### D5 · "));
   assert.deepEqual([texts.length, skills.length], [12, 10]);
-  for (const [found, places] of [[texts, `${design}\n${spanishSpace}`], [skills, `${english}\n${spanish}\n${minutes}`]] as const) {
+  const places = `${design}\n${spanishSpace}`;
+  const written = texts.filter(({ after }) => !itemsThatLeft.some((start) => after.startsWith(start)));
+  assert.equal(written.length, texts.length - itemsThatLeft.length);
+  for (const { before, after } of written) {
+    assert.ok(places.includes(after), after);
+    assert.ok(!places.includes(before), before);
+  }
+  for (const found of [texts, skills]) {
     for (const { before, after } of found) {
-      assert.ok(places.includes(after), after);
-      assert.ok(!places.includes(before), before);
       assert.doesNotMatch(after, /Ultimate Brain|Segundo Cerebro|habilidad/);
       if (before.includes("Ultimate Brain")) assert.equal(before.replace("Ultimate Brain", "Sentina PCS").replace(" (en inglés)", ""), after);
     }
@@ -210,24 +198,8 @@ test("D5 replaces a guide page that holds only the guide's own tables, dividers 
   assert.ok(guides.some((guide) => kinds.divider.test(guide)));
 });
 
-test("the Instructions to paste are the product's: the lines of D6 are theirs, the one on the language of the answer included", async () => {
-  const step = between(await partD(), "### D6 · ", "### D7 · ");
-  const [english, spanish] = await Promise.all(["notion/brain-assistant.md", "notion/es/brain-assistant.md"].map(read));
-  const instructions = { en: blockAfter(english!, "\n## Instructions"), es: blockAfter(spanish!, "\n## Instrucciones") };
-  const pairs = pairsIn(step);
-  assert.equal(pairs.length, 3);
-  assert.deepEqual([instructions.en.split("\n")[0], instructions.es.split("\n")[0]], [pairs[0]!.after, pairs[2]!.after]);
-  assert.ok(instructions.en.includes(pairs[1]!.after) && !instructions.en.includes(pairs[1]!.before));
-  const language = step.match(/^ +- \*\*After:\*\* (- Answer in the language I write in\. .+)$/m)?.[1];
-  assert.ok(language !== undefined && instructions.en.includes(`\nRules:\n${language}\n`), language);
-  for (const text of Object.values(instructions)) assert.doesNotMatch(text, /Ultimate Brain|habilidad/);
-  assert.equal([...instructions.es.matchAll(/\bskills?\b/g)].length, 6, "the six places D6 counts");
-});
-
-test("D7's three messages are the ones the Spanish buttons send", async () => {
+test("the steps on the agent, its buttons and its skill pages are skipped with 0.26.0, before their own text", async () => {
   const part = await partD();
-  const spanish = await read("notion/es/brain-assistant.md");
-  const messages = [...part.slice(part.indexOf("### D7 · ")).matchAll(/```text\n +(.+)\n +```/g)].map(([, message]) => message!);
-  assert.deepEqual(messages.map((message) => message.match(/^Ejecuta tu skill (.+?) en est/)?.[1]), ["Refinar captura", "Redactar", "Actualizar reporte"]);
-  for (const message of messages) assert.ok(spanish.includes(message), message);
+  for (const step of ["D6", "D7"]) assert.match(part.slice(part.indexOf(`### ${step} · `)).slice(0, 900), LEFT_WITH_0036, step);
+  assert.match(between(part, "### D4 · ", "### D5 · "), /\*\*With 0\.26\.0 installed, skip this step\*\* and say so: [^\n]*a page with one sentence changed here would count as yours\./);
 });

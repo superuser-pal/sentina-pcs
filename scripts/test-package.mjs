@@ -36,9 +36,9 @@ async function checkSkillsPages(productPath) {
     return run(process.execPath, [script, pagesFile], { cwd: temp });
   };
   const same = await check(pages);
-  assert.ok(same.stdout.endsWith(`\n${pages.length} same · 0 differs · 0 missing · 0 extra\n`), same.stdout);
+  assert.ok(same.stdout.endsWith(`\n${pages.length} same · 0 earlier · 0 retired · 0 yours · 0 missing\n`), same.stdout);
   const changed = [{ name: pages[0].name, description: "Goal: a synthetic text.", body: "" }, { name: "Synthetic skill", description: "Goal: synthetic.", body: "" }];
-  await assert.rejects(check(changed), (error) => error.code === 1 && error.stdout.endsWith(`\n0 same · 1 differs · ${pages.length - 1} missing · 1 extra\n`));
+  await assert.rejects(check(changed), (error) => error.code === 1 && error.stdout.endsWith(`\n0 same · 0 earlier · 0 retired · 2 yours · ${pages.length - 1} missing\n`));
 }
 
 try {

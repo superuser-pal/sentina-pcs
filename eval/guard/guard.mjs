@@ -22,8 +22,8 @@ export function loadSpace(state = defaultState(), root = null) {
   return { root: bare(held?.root ?? root) };
 }
 
-const KINDS = { pages: "pages", blocks: "blocks", databases: "databases", data_sources: "data_sources" };
-const TAILS = { pages: ["markdown", "move", "properties"], blocks: ["children"], databases: [], data_sources: ["query", "templates"] };
+const KINDS = { pages: "pages", blocks: "blocks", databases: "databases", data_sources: "data_sources", views: "views" };
+const TAILS = { pages: ["markdown", "move", "properties"], blocks: ["children"], databases: [], data_sources: ["query", "templates"], views: [] };
 const routed = (kind, rest) => rest.length <= 1 || (rest.length === 2 && TAILS[kind].includes(rest[1])) || (kind === "pages" && rest.length === 3 && rest[1] === "properties");
 const PARENT = { page_id: "pages", block_id: "blocks", database_id: "databases", data_source_id: "data_sources" };
 const parentOf = (parent) => {
@@ -124,14 +124,19 @@ export function createGuard({ root, token, log = () => {}, fetchImpl = globalThi
     if (!routed(kind, seg.slice(1))) throw new Refused(`${method} ${raw} is not a path the guard lets through`);
     const fetched = new URL(`${base}${path}`).pathname;
     if (fetched !== `${new URL(base).pathname}${raw}`) throw new Refused(`${method} ${path} would be fetched as ${fetched}, not the path the guard proved`);
+    if (kind === "views" && method !== "GET") throw new Refused("a view is only read");
     const out = [];
-    if (seg[1]) out.push({ kind, id: bare(seg[1]) });
+    if (kind === "views" && !seg[1]) {
+      const query = new URL(`${base}${path}`).searchParams;
+      for (const [name, held] of [["database_id", "databases"], ["data_source_id", "data_sources"]]) for (const id of query.getAll(name)) out.push({ kind: held, id: bare(id) });
+      if (out.length === 0) throw new Refused("a list of views names its database or its data source");
+    } else if (seg[1]) out.push({ kind, id: bare(seg[1]) });
     else if (method !== "POST") throw new Refused(`${method} ${path} names no page`);
     if (body?.parent) {
       const parent = parentOf(body.parent);
       if (!parent) throw new Refused("the parent is not a page, block, database or data source");
       out.push(parent);
-    } else if (!seg[1]) throw new Refused("a create with no parent");
+    } else if (!seg[1] && kind !== "views") throw new Refused("a create with no parent");
     for (const t of out) if (!/^[0-9a-f]{32}$/.test(t.id)) throw new Refused(`${t.id || "(empty)"} is not an id`);
     return out;
   }
@@ -173,6 +178,7 @@ export function createGuard({ root, token, log = () => {}, fetchImpl = globalThi
     if (dry && write) return { id: `dry-${calls++}` };
     const reply = await send(method, path, body, recover);
     learn(reply);
+    if (path.startsWith("/views?") && touched.every(({ kind }) => kind === "databases")) for (const view of reply.results ?? []) proven.add(bare(view.id));
     if (write && touched[0].id !== ROOT && (path.split("?")[0].endsWith("/move") || body?.in_trash)) proven.delete(touched[0].id);
     return reply;
   }

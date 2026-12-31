@@ -29,9 +29,9 @@ test("the database prompt, the formula and the views read New, Ready and Done", 
   assert.match(home, /named "Meetings": filter Brain Status is Done; sort Ingested At/);
 
   const meetings = await read("notion/prompts/07d-meetings.md");
-  assert.match(meetings, /Tab "Review": Table, named "Which minutes need review\?": filter Brain Status is New and/);
-  assert.match(meetings, /Tab "Ready": [^\n]*filter Brain Status is Ready;/);
-  assert.match(meetings, /Tab "Ingested": [^\n]*filter Brain Status is Done and Ingested At/, "the tab keeps its label; its filter reads Done");
+  assert.match(meetings, /Tab "To check"[^\n]*\n +a\. Table, named "Which minutes need review\?": filter Brain Status is New and/);
+  assert.match(meetings, /b\. List, named "What's waiting for the catch-up\?": filter Brain Status is Ready;/);
+  assert.match(meetings, /Tab "Done": [^\n]*filter Brain Status is Done and Ingested At/);
 
   const templates = await read("notion/prompts/06-templates.md");
   assert.doesNotMatch(templates, /What needs me here\?/);
@@ -55,15 +55,11 @@ test("the minutes prompt says Set Ready to confirm, and the old sentence is stil
   assert.match(format, /Minutes written before 0\.16\.2 end their sentence with "Mark Reviewed to confirm\.": the brain and Check minutes accept it/);
 });
 
-test("Brain Assistant: Today counts New, Check minutes stops on Ready or Done and accepts both sentences, Write minutes is for New", async () => {
+test("Today counts New, and Write minutes is for New", async () => {
   const assistant = await read("notion/brain-assistant.md");
   assert.match(assistant, /4\. Meetings: Brain Status New and Date on or before today\. Show the count\./);
-  assert.match(assistant, /the brain's ingest creates a meeting's Tasks, once, when I set the meeting Ready\./);
-  const check = section(assistant, "### Check minutes\n", "\n### ");
-  assert.match(check, /If Brain Status is Ready or Done: change nothing and tell me\./);
-  assert.ok(check.includes('"All subjects included unless marked Meeting only. Set Ready to confirm." (minutes written before 0.16.2 say "Mark Reviewed to confirm." instead: accept it'));
   const write = section(assistant, "### Write minutes\n", "\n### ");
-  assert.match(write, /while its Brain Status is New/);
+  assert.match(write, /a Brain Status that isn't New: say so and write nothing\./);
 });
 
 test("Skipped is explained once in the views guide", async () => {
@@ -104,7 +100,7 @@ test("no shipped text outside earlier migrations, history and read-before-0.16.2
     /arrives Reviewed|and is Reviewed/,
     /0\.16\.2|0109|migration 0029/,
     /\*\*History \(retired/,
-    /\| Ingested \||Tab "Ingested"|Ready, Ingested, Calendar|Upcoming, Ready, Ingested|Upcoming · Ready · Ingested|\*\*Ready\*\*, \*\*Ingested\*\*/,
+    /Upcoming, Ready, Ingested|\*\*Ready\*\*, \*\*Ingested\*\*|Done(?:\*\*)? was Ingested|Rename \*\*Ingested\*\* to \*\*Done\*\*|Ingested \(Procesadas\) is renamed Done/,
   ];
   for (const path of ["README.md", "docs/notion-space-design.md", "docs/setup.md", ...notionFiles]) {
     if (path.endsWith(MIGRATION_FILE) || path === "notion/migrations/README.md") continue;

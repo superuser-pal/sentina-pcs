@@ -2,6 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-10-11
+**Amended by:** [0198](0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) (2026-12-30; 0.26.0): in the brain's folder, naming a place brings in the lessons kept for it, for that place only; a linked folder's reach doesn't change
 
 ## Decision
 Every agent memory declares its reach when written:

@@ -36,7 +36,8 @@ import { recallCommand } from "./commands/recall.ts";
 import { questionDropCommand } from "./commands/question.ts";
 import { syncSendsCommand } from "./commands/sync-sends.ts";
 import { syncClosedCommand, syncClosedQuestionCommand, syncClosedRecordCommand } from "./commands/sync-closed.ts";
-import { syncApplyCommand, syncPlanCommand, syncSnapshotCommand, syncPullCommand, syncPublishCommand, syncRecordCommand, syncRenderCommand, syncShowsCommand, syncTasksCommand, syncTrackedCommand, syncPropertiesCommand, syncWordingCommand } from "./commands/sync.ts";
+import { syncBriefCommand } from "./commands/sync-brief.ts";
+import { syncApplyCommand, syncPlanCommand, syncSnapshotCommand, syncPullCommand, syncPublishCommand, syncRecordCommand, syncRenderCommand, syncShowsCommand, syncTasksCommand, syncTrackedCommand, syncWaitingCommand, syncPropertiesCommand, syncWordingCommand } from "./commands/sync.ts";
 import { viewsCommand } from "./commands/views.ts";
 import { WEEKLY_COMMANDS } from "./commands/weekly.ts";
 import { CLEANUP_COMMANDS } from "./commands/cleanup.ts";
@@ -48,6 +49,7 @@ import { SECRETS_COMMANDS } from "./commands/secrets.ts";
 import { SKILLS_COMMANDS } from "./commands/skills.ts";
 import { MIGRATION_COMMANDS } from "./commands/migration.ts";
 import { NOTION_COMMANDS } from "./commands/notion.ts";
+import { SPACE_FILE_COMMANDS } from "./commands/space-file.ts";
 import { SWITCH_COMMANDS } from "./commands/switch.ts";
 import { DATABASE_COMMANDS } from "./commands/database.ts";
 import { PULL_COMMANDS } from "./commands/pull.ts";
@@ -110,11 +112,13 @@ export const COMMANDS: readonly Command[] = [
   assistantFindingsCommand,
   assistantDismissCommand,
   syncTrackedCommand,
+  syncWaitingCommand,
   syncWordingCommand,
   syncPropertiesCommand,
   syncSnapshotCommand,
   syncPullCommand,
   syncPublishCommand,
+  syncBriefCommand,
   syncPlanCommand,
   syncApplyCommand,
   syncRenderCommand,
@@ -154,6 +158,7 @@ export const COMMANDS: readonly Command[] = [
   ...SKILLS_COMMANDS,
   ...MIGRATION_COMMANDS,
   ...NOTION_COMMANDS,
+  ...SPACE_FILE_COMMANDS,
   ...MEMORY_COMMANDS,
   ...AUDIT_COMMANDS,
 ];

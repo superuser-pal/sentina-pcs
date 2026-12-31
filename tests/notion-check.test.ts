@@ -50,7 +50,7 @@ const inboxProperties = (kinds = ["Capture", "File", "Email", "Chat", "Note", "A
   p("Name", "title"), p("Keep", "button"), p("Kind", "select", { options: kinds }), p("Summary", "rich_text"), p("Documents", "relation"),
   p("People", "relation"), p("Project", "relation"), p("Area", "relation"), p("Brain Status", "select", { options: ["New", "Ready", "Done"] }),
   p("Document asked", "checkbox"), p("Only keep", "rich_text"), p("Changed from", "relation"), p("What changed", "rich_text"),
-  p("Report", "relation"), p("Tasks", "relation"), p("Alert", "formula"), p("Brain ID", "rich_text"), p("Last Synced", "date"),
+  p("Report", "relation"), p("Tasks", "relation"), p("Alert", "formula"), p("Date", "date"), p("Brain ID", "rich_text"), p("Last Synced", "date"),
   p("Created", "created_time"), p("Tidy", "button"),
 ];
 
@@ -319,4 +319,34 @@ test("a menu in Spanish is known by its Spanish names", () => {
   const spanish = [p("Nombre", "title"), p("Sección", "select", { options: ["Trabajo", "Cerebro", "Mis páginas"] }), p("Orden", "number"), p("Oculto", "checkbox")];
   const result = checkNotionSpace({ format: 1, language: "es", databases: [spaces(spanish, "Espacios")], pages: [{ page: "sort_space", views: [{ name: "Menú", tab: null }] }] }, config());
   assert.deepEqual([result.checked.databases, result.drift.filter((entry) => entry.database === "spaces"), result.yours], [["spaces"], [], []]);
+});
+
+const tasksPage = (tabs: ReadonlyArray<readonly [string, string]>) => checkNotionSpace({ format: 1, databases: [], pages: [{ page: "tasks_space", views: tabs.map(([tab, name]) => ({ tab, name })) }] }, config(), ["tasks_space.no_date", "tasks_space.upcoming"]);
+const TASKS_OF_0_25_0 = [["Today", "What's due today?"], ["Upcoming", "What's coming up?"], ["No date", "What has no date?"], ["Waiting On", "What am I waiting on?"], ["Someday", "What could I do someday?"], ["Done", "What did I finish?"], ["For the brain", "What have I given the brain?"]] as const;
+
+test("the tabs of before 0.26.0 are the product's: a renamed one is found, one that left is neither missing nor yours, and yours stays yours", () => {
+  const before = tasksPage(TASKS_OF_0_25_0);
+  assert.deepEqual(before.drift.map(({ kind, key }) => [kind, key]), [["missing_view", "tasks_space.upcoming.what_has_no_date"], ["missing_view", "tasks_space.upcoming.what_could_i_do_someday"]]);
+  assert.deepEqual([before.yours, before.removal.map(({ ask }) => ask)], [[], [false, false]]);
+  const after = tasksPage([["Today", "What's due today?"], ["Next", "What's coming up?"], ["Next", "What has no date?"], ["Next", "What could I do someday?"], ["Waiting", "What am I waiting on?"], ["For AI", "What have I given my AI?"], ["Done", "What did I finish?"]]);
+  assert.deepEqual([after.drift, after.yours], [[], []]);
+  const halfway = tasksPage([...TASKS_OF_0_25_0.filter(([tab]) => tab !== "Upcoming"), ["Next", "What's coming up?"], ["Next", "What has no date?"], ["Next", "What could I do someday?"]]);
+  assert.deepEqual([halfway.drift, halfway.yours], [[], []]);
+  const mine = tasksPage([...TASKS_OF_0_25_0, ["No date", "My list"], ["Upcoming", "My week"]]);
+  assert.deepEqual(mine.removal.map(({ yours, ask }) => [yours, ask]), [[["My list"], true], [["My week"], true]]);
+});
+
+test("the page Sort is never asked for, and in a space that has it its views are the product's", () => {
+  const without = checkNotionSpace({ format: 1, databases: [], pages: [] }, config());
+  assert.ok(!without.not_checked.some(({ page }) => page === "sort_space"));
+  assert.ok(without.not_checked.some(({ page }) => page === "guide_space"));
+  const sort = (views: ReadonlyArray<{ name: string; tab: string }> | null) => checkNotionSpace({ format: 1, databases: [], pages: [{ page: "sort_space", views }] }, config());
+  const found = sort([{ name: "Tasks with no place", tab: "Tasks" }, { name: "Mine", tab: "Tasks" }]);
+  assert.deepEqual([found.drift, found.yours.map(({ name }) => name)], [[], ["Mine"]]);
+  assert.ok(!sort(null).not_checked.some(({ page }) => page === "sort_space"));
+});
+
+test("a view of yours in the tab the published template calls By goal is asked about too", () => {
+  const plan = checkNotionSpace({ format: 1, databases: [], pages: [{ page: "plan_space", views: [{ tab: "By goal", name: "My board" }] }] }, config(), ["plan_space.projects_by_goal"]);
+  assert.deepEqual(plan.removal.map(({ yours, ask }) => [yours, ask]), [[["My board"], true]]);
 });

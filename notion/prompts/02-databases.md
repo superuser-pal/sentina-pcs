@@ -1,6 +1,6 @@
 # Prompt 2 — Databases without relations
 
-Paste into Notion AI. Before: [Prompt 1](01-pages.md). Next: [Prompt 3](03-relations.md).
+Paste into your agent. Before: [Prompt 1](01-pages.md). Next: [Prompt 3](03-relations.md).
 
 First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md), "Choose your modules"). Using your own tasks database? Leave Tasks off, and map yours later (decision 0018).
 
@@ -15,9 +15,9 @@ On the page "Brain Data", create these full-page databases with exactly these pr
 5. "Meetings": Name (title), Date (date), Brain Status (select: New, Ready, Done, Skipped; default New), Ingested At (date), Brain ID (text).
 6. "People": Name (title), Summary (text), Role (text), Email (email), Lifecycle (select: Draft, Reviewed, Disputed, Archived), Brain ID (text), Last Synced (date).
 [Orgs] 7. "Orgs": Name (title), Summary (text), Relationship (select: Client, Prospect, Partner, Supplier, Employer, Other), Website (url), Archived (checkbox), Brain ID (text), Last Synced (date).
-8. "Inbox": Name (title), Kind (select: Capture, File, Email, Chat, Note, Ask, Catch-up, Weekly, Changed; default Capture), Summary (text), What changed (text), Brain Status (select: New, Ready, Done; default New), Brain ID (text), Last Synced (date), Created (created time).
+8. "Inbox": Name (title), Kind (select: Capture, File, Email, Chat, Note, Ask, Catch-up, Weekly, Changed; default Capture), Summary (text), What changed (text), Brain Status (select: New, Ready, Done; default New), Date (date), Brain ID (text), Last Synced (date), Created (created time).
 [Documents] Also in "Inbox": Document asked (checkbox), Only keep (text).
-[Tasks] 9. "Tasks": Name (title), Status (status: To Do, Doing, Waiting On, Someday, Done; put Waiting On and Someday in any group except Complete), Due (date), Kind (select: Task, Question, Risk), Document asked (checkbox), Agent (select: Brain), Brain ID (text), Last edited time (last edited time).
+[Tasks] 9. "Tasks": Name (title), Status (status: To Do, Doing, To review, Waiting On, Someday, Done; put To review in the group In progress, and Waiting On and Someday in any group except Complete), Due (date), Kind (select: Task, Question, Risk), Document asked (checkbox), Who does it (select: AI), Brain ID (text), Last edited time (last edited time).
 [Documents] 10. "Documents": Name (title), Summary (text), Lifecycle (select: Draft, Reviewed, Disputed, Archived), Origin (select: Kept, Learned, Report, Promoted, Workflow, Session), Brain ID (text), Last Synced (date), Created time (created time), Last edited time (last edited time).
 [Documents] Also in "Documents": Accepted (checkbox), Accepted at (date, with time), Favorite (checkbox).
 [Reports] Also in "Documents": Refresh asked (checkbox), What to fix (text).
@@ -33,4 +33,4 @@ On the page "Brain Data", create these full-page databases with exactly these pr
 - [ ] Every property name is spelled exactly as above, including capitals and spaces ("Brain ID", "Last Synced", "Document asked", "Only keep", "What changed"). The brain finds properties by name.
 - [ ] Select options match exactly, in that order. Brain Status in Meetings defaults to New; Kind in Inbox defaults to Capture; Brain Status in Inbox defaults to New.
 - [ ] Areas and Projects both have Workflow, Work type, Logging level (selects) and Log artifacts (multi-select) with the options above, and no option selected anywhere (decision 0059: every page starts as Standard). (Factories) Factories has only Workflow of the four (decision 0113).
-- [ ] No extra properties were added (Notion AI sometimes adds "Tags" or "Created by"; delete them).
+- [ ] No extra properties were added (an agent sometimes adds "Tags" or "Created by"; delete them).

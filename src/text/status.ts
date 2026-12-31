@@ -101,8 +101,6 @@ export const attentionTexts = texts({
   paused: (until: string) => `Scheduled runs: paused by you ${until}.`,
   github_cli: "The GitHub CLI: off by your choice.",
   markitdown: "MarkItDown: off by your choice.",
-  no_credits: "Notion Brain Assistant: not set up (it needs Notion's Business or Enterprise plan).",
-  no_minutes_prompt: "The minutes prompt: not set up (your meetings don't use Notion AI).",
 }, {
   jobs: { "catch-up": "Ponte al día", "weekly-review": "La revisión semanal" },
   daily_jobs: { "catch-up": "Ponte al día", "weekly-review": "Revisión semanal" },
@@ -197,8 +195,6 @@ export const attentionTexts = texts({
   paused: (until) => `Ejecuciones programadas: en pausa, como elegiste, ${until}.`,
   github_cli: "La CLI de GitHub: sin activar, como elegiste.",
   markitdown: "MarkItDown: sin activar, como elegiste.",
-  no_credits: "Notion Brain Assistant: sin configurar (necesita el plan Business o Enterprise de Notion).",
-  no_minutes_prompt: "El prompt de las notas de reunión: sin configurar (tus reuniones no usan Notion AI).",
 });
 
 export function signInStep(agent: string | null): string {
@@ -539,6 +535,14 @@ export const statusLineTexts = texts({
   on_codex: "Las sesiones de Codex de este cerebro empiezan con la línea de estado.\n",
   changed: (settings) => `${settings} tiene ahora otra línea de estado, así que se deja como está.`,
   off: "La línea de estado está desactivada.\n",
+});
+
+export const newerChangesTexts = texts({
+  not_taken: "Your backup has newer changes from another computer. I haven't taken them.",
+  not_allowed: "I couldn't ask your backup for newer changes: the app I'm running in doesn't allow it here.",
+}, {
+  not_taken: "Tu copia de seguridad tiene cambios más nuevos de otro equipo. No los he traído.",
+  not_allowed: "No pude preguntar a tu copia de seguridad si tiene cambios más nuevos: la aplicación en la que me ejecuto no lo permite aquí.",
 });
 
 export const ackTexts = texts({

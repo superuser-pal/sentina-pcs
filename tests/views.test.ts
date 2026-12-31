@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -132,7 +132,7 @@ Use row-level security.
   assert.deepEqual(run.json.data.written, [AREA_BRIEF, BRIEF, DECISION_LOG]);
   for (const path of [BRIEF, AREA_BRIEF]) {
     const view = await readFile(join(dir, path), "utf8");
-    assert.match(view, /## Recent decisions\n- 2026-12-03 — \[Use Supabase for auth\]\([^)]+\) \(accepted\)\n\n## Open questions and risks\n- None\n/, path);
+    assert.match(view, /## Recent decisions\n- 2026-12-03 — \[Use Supabase for auth\]\([^)]+\) \(accepted\)\n- 1 not reviewed yet\n\n## Open questions and risks\n- None\n/, path);
     assert.doesNotMatch(view, /Use Postgres row-level security|Nothing reviewed yet/, path);
   }
   const area = await readFile(join(dir, AREA_BRIEF), "utf8");
@@ -289,6 +289,7 @@ test("a decision or a recommendation from someone else's document names the docu
       "- 2026-12-05 — [Use Stripe] (from Vendor report)",
       "- 2026-12-04 — [Acme renewed] (from Vendor report, contested)",
       "- 2026-12-02 — [Use Paddle] (accepted)",
+      "- 2 not reviewed yet",
     ], path);
     assert.deepEqual(lines.slice(lines.indexOf("## Open questions and risks") + 1).slice(0, 3), [
       "- [Move the launch to April?] (from Vendor report)",
@@ -412,4 +413,116 @@ test("in Spanish a document someone else wrote is named, and the kinds of a Docu
   const block = inLanguage("es", () => deriveView(project, "brief", notes, { documents: true })).generatedBlock;
   for (const end of [") (de Vendor report, en duda)", ") (de un documento de otra persona)", ") (aceptada)", ") (riesgo) · [tarea](https://www.notion.so/c0000000000040008000000000000001)", ") — decisión", "\n- 1 más"]) assert.ok(block.includes(`${end}\n`), `${end}\n${block}`);
   assert.match(block, /^## Documentos$/m);
+});
+
+const listed = async (dir: string, path: string, heading: string): Promise<string[]> => {
+  const lines = (await readFile(join(dir, path), "utf8")).split("\n").map((line) => line.replace(/\]\([^)]+\)/, "]"));
+  const at = lines.indexOf(heading);
+  assert.ok(at >= 0, `${path} has ${heading}`);
+  const length = lines.slice(at + 1).findIndex((line) => line === "" || line.startsWith("<!--"));
+  return lines.slice(at + 1, at + 1 + length);
+};
+const day = (n: number) => String(n).padStart(2, "0");
+
+test("a section that is cut, or that hides notes not reviewed yet, ends with one line that counts them, and a second run changes nothing (schema §16.1, 0198 §5)", async (context) => {
+  const dir = await fixtureCopy(context);
+  const views = async () => { const run = await brain(["views", "--brain", dir, "--now", NOW, "--json"]); assert.equal(run.code, 0, run.stdout); return run.json.data.written as string[]; };
+  const reviewed = "knowledge/decisions/2026-12-03-use-supabase-for-auth.md";
+  await approveNote(dir, reviewed);
+  await views();
+  for (const path of [BRIEF, AREA_BRIEF]) assert.deepEqual(await listed(dir, path, "## Recent decisions"), ["- 2026-12-03 — [Use Supabase for auth] (accepted)"], `${path}: nothing is left out, so there is no line`);
+
+  for (let n = 1; n <= 13; n++) await decisionBy(dir, `dec-${day(n)}h6j8k2`, `Choice ${n}`, `2026-11-${day(n)}`, { sources: ["mtg-8c4n2p7w"] });
+  await decisionBy(dir, "dec-99h6j8k2", "Newest, a draft", "2026-12-05", { sources: ["mtg-8c4n2p7w"], lifecycle: "draft" });
+  const draftQuestions = await listed(dir, BRIEF, "## Open questions and risks");
+  assert.deepEqual(draftQuestions, ["- Nothing reviewed yet: 1 note waiting for your decision"]);
+  assert.deepEqual(await views(), [AREA_BRIEF, BRIEF, DECISION_LOG]);
+  for (const path of [BRIEF, AREA_BRIEF]) {
+    assert.deepEqual(await listed(dir, path, "## Recent decisions"), [
+      "- 2026-12-03 — [Use Supabase for auth] (accepted)",
+      ...[13, 12, 11, 10].map((n) => `- 2026-11-${n} — [Choice ${n}] (accepted)`),
+      "- 9 more · 1 not reviewed yet",
+    ], path);
+    assert.deepEqual(await listed(dir, path, "## Open questions and risks"), draftQuestions, `${path}: nothing reviewed keeps its line`);
+    assert.doesNotMatch(await readFile(join(dir, path), "utf8"), /dec-99h6j8k2|dec-01h6j8k2/, `${path}: a counted note isn't named`);
+  }
+  assert.doesNotMatch(await readFile(join(dir, DECISION_LOG), "utf8"), /not reviewed yet|\d+ more/, "the log lists every decision");
+
+  const before = await Promise.all([BRIEF, AREA_BRIEF, DECISION_LOG].map((path) => readFile(join(dir, path), "utf8")));
+  assert.deepEqual(await views(), [], "a second run changes no brief");
+  assert.deepEqual(await Promise.all([BRIEF, AREA_BRIEF, DECISION_LOG].map((path) => readFile(join(dir, path), "utf8"))), before);
+  const lint = await brain(["lint", "--brain", dir, "--json"]);
+  assert.deepEqual(lint.json.data.issues.filter((issue: { rule: string }) => issue.rule === "view-stale"), []);
+
+  const render = await brain(["sync", "render", "--brain", dir, "--ids", ACME, "--now", NOW, "--json"]);
+  assert.match(render.json.data.items[0].sections["Project brief"], /^- 9 more · 1 not reviewed yet$/m, "Notion gets the same line");
+});
+
+const EXCLUDED = "11111111-2222-4333-8444-555555555555";
+async function excludableExtract(dir: string): Promise<void> {
+  const extract = (id: string, version: number, extra: Record<string, unknown>) => put(dir, `sources/notion/vendor-v${version}.md`, { id, type: "source", title: `Vendor v${version}`, source_key: `notion:${EXCLUDED}`, kind: "minutes", extract: true, extract_of: EXCLUDED, extract_version: version, transcript_hash: "a".repeat(64), selection: [{ id: "s1", effective: "use" }], passages: [], captured: NOW, content_hash: "b".repeat(64), ...extra }, "Kept.\n");
+  await extract("src-ex1a3b4c", 1, {});
+  await extract("src-ex2a3b4c", 2, { replaces: "src-ex1a3b4c" });
+}
+async function excludeExtract(dir: string): Promise<void> {
+  await mkdir(join(dir, "_suppressions"), { recursive: true });
+  await writeFile(join(dir, "_suppressions", `${EXCLUDED}.json`), JSON.stringify({ input: EXCLUDED, records: [{ version: 2, passages: [{ extract_of: EXCLUDED, transcript_hash: "a".repeat(64), n: 2 }], full_copies: [], status: "active" }] }));
+}
+
+test("a fact of the project's own that you excluded is out of its brief, and lint leaves out the same (schema §16)", async (context) => {
+  const dir = await fixtureCopy(context);
+  await excludableExtract(dir);
+  const project = join(dir, "projects/acme-website/project.md");
+  await writeFile(project, (await readFile(project, "utf8")).replace(/^facts:\n/m, "facts:\n  discount: 40 percent\n").replace(/^timeline:\n/m, "timeline:\n  - field: discount\n    value: 40 percent\n    from: 2026-12-01\n    learned: 2026-12-01\n    source: src-ex1a3b4c\n    assessment: accepted\n"));
+  const brief = async () => { assert.equal((await brain(["views", "--brain", dir, "--now", NOW, "--json"])).code, 0); return readFile(join(dir, BRIEF), "utf8"); };
+  assert.match(await brief(), /^- Discount: 40 percent /m);
+  await excludeExtract(dir);
+  assert.doesNotMatch(await brief(), /Discount|40 percent/);
+  const lint = await brain(["lint", "--brain", dir, "--json"]);
+  assert.deepEqual(lint.json.data.issues.filter((issue: { rule: string }) => issue.rule === "view-stale"), []);
+});
+
+test("a note you excluded is in neither number (schema §16.1, 0198 §5)", async (context) => {
+  const dir = await fixtureCopy(context);
+  for (let n = 1; n <= 7; n++) await decisionBy(dir, `dec-${day(n)}h6j8k2`, `Choice ${n}`, `2026-11-${day(n)}`, { sources: ["mtg-8c4n2p7w"] });
+  await excludableExtract(dir);
+  await decisionBy(dir, "dec-21h6j8k2", "Withheld", "2026-10-01", { sources: ["src-ex1a3b4c"] });
+  await decisionBy(dir, "dec-22h6j8k2", "Withheld draft", "2026-10-02", { sources: ["src-ex1a3b4c"], lifecycle: "draft" });
+  const last = async () => { assert.equal((await brain(["views", "--brain", dir, "--now", NOW, "--json"])).code, 0); return Promise.all([BRIEF, AREA_BRIEF].map(async (path) => (await listed(dir, path, "## Recent decisions")).at(-1))); };
+  assert.deepEqual(await last(), Array(2).fill("- 3 more · 2 not reviewed yet"));
+
+  await excludeExtract(dir);
+  assert.deepEqual(await last(), Array(2).fill("- 2 more · 1 not reviewed yet"));
+});
+
+test("a note that stays on your computer is in neither number, and lint calls no view stale after brain views (schema §16)", async (context) => {
+  const dir = await fixtureCopy(context);
+  for (let n = 1; n <= 7; n++) await decisionBy(dir, `dec-${day(n)}h6j8k2`, `Choice ${n}`, `2026-11-${day(n)}`, { sources: ["mtg-8c4n2p7w"] });
+  await decisionBy(dir, "dec-21h6j8k2", "Private", "2026-10-01", { sources: ["mtg-8c4n2p7w"], reach: "local" });
+  await decisionBy(dir, "dec-22h6j8k2", "Private draft", "2026-10-02", { sources: ["mtg-8c4n2p7w"], lifecycle: "draft", reach: "local" });
+  const stale = async () => (await brain(["lint", "--brain", dir, "--json"])).json.data.issues.filter((issue: { rule: string }) => issue.rule === "view-stale").map((issue: { path: string }) => issue.path);
+  assert.deepEqual((await stale()).sort(), [AREA_BRIEF, BRIEF, DECISION_LOG], "the new decisions aren't in the views yet");
+  assert.equal((await brain(["views", "--brain", dir, "--now", NOW, "--json"])).code, 0);
+  for (const path of [BRIEF, AREA_BRIEF]) assert.equal((await listed(dir, path, "## Recent decisions")).at(-1), "- 2 more · 1 not reviewed yet", `${path}: the 1 is the fixture's own draft`);
+  assert.doesNotMatch(await readFile(join(dir, DECISION_LOG), "utf8"), /Private|dec-2[12]h6j8k2/);
+  assert.deepEqual(await stale(), []);
+});
+
+test("each section says only what it leaves out: meetings over the limit, questions not reviewed yet, and nothing at the limit", () => {
+  const make = (id: string, type: string, attributes: Record<string, unknown>): Note => ({ id, type, path: `knowledge/${id}.md`, attributes: { id, type, title: id, lifecycle: "reviewed", projects: ["prj-aaaaaaa1"], ...attributes }, body: "", raw: "" }) as unknown as Note;
+  const project = { ...make("prj-aaaaaaa1", "project", { area: "area-aaaaaaa1" }), path: "projects/a/project.md" };
+  const area = { ...make("area-aaaaaaa1", "area", {}), path: "areas/a.md" };
+  const meetings = (count: number) => Array.from({ length: count }, (_, n) => make(`mtg-aaaaaa${n + 10}`, "meeting", { date: `2026-11-${n + 10}`, lifecycle: n % 2 === 0 ? "draft" : "reviewed" }));
+  const questions = (count: number, lifecycle: string) => Array.from({ length: count }, (_, n) => make(`que-${lifecycle.slice(0, 1)}aaaaa${n + 10}`, "question", { created: `2026-11-${n + 10}`, lifecycle }));
+  const last = (owner: Note, kind: "brief" | "area_brief", heading: string, notes: Note[]) => {
+    const block = deriveView(owner, kind, [project, area, ...notes]).generatedBlock;
+    return block.slice(block.indexOf(heading)).split(/\n\n|\n<!--/)[0]!.split("\n").at(-1);
+  };
+  for (const lifecycle of ["archived", "disputed"]) assert.match(last(project, "brief", "## Open questions and risks", [...questions(2, "reviewed"), ...questions(2, lifecycle)])!, /^- \[/, `a question that is ${lifecycle} isn't counted`);
+  assert.equal(last(project, "brief", "## Recent meetings", meetings(8)), "- 3 more", "a meeting is listed reviewed or not, so none is called hidden");
+  assert.match(last(project, "brief", "## Recent meetings", meetings(5))!, /^- 2026-11-10 — /);
+  assert.equal(last(project, "brief", "## Open questions and risks", [...questions(12, "reviewed"), ...questions(2, "draft")]), "- 2 not reviewed yet");
+  assert.equal(last(area, "area_brief", "## Open questions and risks", [...questions(12, "reviewed"), ...questions(2, "draft")]), "- 2 more · 2 not reviewed yet");
+  assert.match(last(area, "area_brief", "## Open questions and risks", questions(10, "reviewed"))!, /^- \[/);
+  assert.equal(inLanguage("es", () => last(area, "area_brief", "## Preguntas y riesgos abiertos", [...questions(12, "reviewed"), ...questions(2, "draft")])), "- 2 más · 2 sin revisar todavía");
 });

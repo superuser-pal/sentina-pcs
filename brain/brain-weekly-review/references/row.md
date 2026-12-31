@@ -1,6 +1,6 @@
 # Reading a Weekly row's to-dos, and the first review's one action
 
-How a run reads what the user ticked and wrote in a Weekly row (decision 0110 §2, §4). Read by this skill before it publishes a row that exists (SKILL.md, "Publishing"), and by brain-catch-up for each Ready Weekly row. Reading changes nothing: never tick, untick or edit the row here.
+How a run reads what the user ticked and wrote in a Weekly row (decision 0110 §2, §4). Read by brain-catch-up for each Ready Weekly row, and before a row is written whole because of something the user excluded (publish-calls.md, step 1). Reading changes nothing: never tick, untick or edit the row here.
 
 ## What to read
 
@@ -38,7 +38,7 @@ A brain's first review opens with **One change you know** (or **A quiet first we
 2. **Check it still waits:** `brain proposal list` gives it as `pending`. `applied`: say it is done already. `closed` or `rejected`: say so, and stop.
 3. **Apply it.** The user's words are the yes to the change that line shows; a yes with a condition or another value is a fix, shown first. `brain apply` with `decided_by: chat` and `note` = their words, then its Notion write, settled (brain-apply, "Notion writes"). A stale answer: nothing was applied; say what changed.
 4. `brain index`, `brain views`, `brain lint`, and commit the paths written: `weekly: do <label> <week>`.
-5. **Publish the row** as SKILL.md, "Publishing", says, its to-dos read just before: it keeps the ticks and notes, says in its opening that the item is done, and turns Done when nothing else in it waits. With `publish: ask`, ask first. It is published when the line in Notion ends in "Done.", not when `sync publish` returns: `waiting` `body` means the line is still to write ("Publishing", step 2).
+5. **Publish the row** as SKILL.md, "Publishing", says: it keeps what the user wrote, says in its opening that the item is done, and turns Done when nothing else in it waits. With `publish: ask`, ask first. It is published when `sync brief` answers `written`, not when `sync publish` returns: `waiting` `body` means the line is still to write ("Publishing", step 2).
 6. **Read it back,** in one line: what changed, from the note or the Notion page as it is now, and whether the row is Done or what still waits in it.
 
 ## Rules

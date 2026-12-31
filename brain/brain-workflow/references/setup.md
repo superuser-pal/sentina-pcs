@@ -27,10 +27,10 @@ spec/connected-workflows.md §2–§4. Ask only for what you can't find, and ask
    - Custom: the tasks, and the approved categories chosen.
 
    Drafts and logs are never published unless the user asks for one.
-6. **The status mapping:** each of the six meanings to an **existing** option of the Tasks database's Status property. Read the options through the MCP. For the default Tasks database (To Do, Doing, Waiting On, Done, Won't Do) it is:
+6. **The status mapping:** each of the six meanings to an **existing** option of the Tasks database's Status property. Read the options through the MCP. For the default Tasks database (To Do, Doing, To review, Waiting On, Done, Won't Do) it is this one, with `review` on Doing when the database has no To review yet (migration 0036 adds it):
 
    ```json
-   { "todo": "To Do", "in_progress": "Doing", "waiting": "Waiting On", "review": "Doing", "done": "Done", "dropped": "Won't Do" }
+   { "todo": "To Do", "in_progress": "Doing", "waiting": "Waiting On", "review": "To review", "done": "Done", "dropped": "Won't Do" }
    ```
 
    For any other database, propose a mapping from its options and ask once. Map every other existing option to a meaning in `status_read` (for example `{ "Someday": "todo" }`). Never add an option.
@@ -50,7 +50,7 @@ Connect this work to Notion?
 - Folder: acme-site (general work, not a repo)
 - Destination: Project "Acme website" (area Clients)
 - Logging: Tasks + final outputs: the tasks, and final deliverables once you approve them
-- Statuses: To Do · Doing (in progress and ready for approval) · Waiting On · Done · Won't Do
+- Statuses: To Do · Doing · To review (ready for your approval) · Waiting On · Done · Won't Do
 - From now on Notion owns these tasks' status; the brain keeps the scope, criteria and progress.
 ```
 
@@ -68,7 +68,7 @@ On yes, in this order:
      "destination": { "project": "prj-9x4t1b7e" },
      "relations": { "goal": "gol-4h8n2m6c", "people": ["per-3h8w2n6c"] },
      "settings": { "work_type": "general", "logging": "tasks_and_finals", "custom": [] },
-     "status_map": { "todo": "To Do", "in_progress": "Doing", "waiting": "Waiting On", "review": "Doing", "done": "Done", "dropped": "Won't Do" },
+     "status_map": { "todo": "To Do", "in_progress": "Doing", "waiting": "Waiting On", "review": "To review", "done": "Done", "dropped": "Won't Do" },
      "status_read": {},
      "modules_offered": ["documents"]
    }

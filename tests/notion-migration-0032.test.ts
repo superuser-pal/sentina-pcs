@@ -157,21 +157,16 @@ test("A5 to A8 are the design's buttons, views and layouts", async () => {
   for (const filter of ["Archived is unchecked · Status is not Done · Status is not Cancelled", "Status is Done **or** Status is Cancelled **or** Archived is checked"]) {
     assert.ok(guide.includes(filter) && migration.includes(filter), filter);
   }
-  assert.match(guide, /\| 4 \| Waiting On \| What am I waiting on\? \| List \| Status is Waiting On \| Due, ascending \| — \| Name, People, Project, Due \|/);
+  assert.match(guide, /\| 5 \| Waiting \| What am I waiting on\? \| List \| Status is Waiting On \| Due, ascending \| — \| Name, People, Project, Due \|/);
   const a7 = between(migration, "### A7 · ", "\n###");
   const tabs = [...a7.matchAll(/\*\*(Tasks|Meetings|Inbox|Documents|Projects|Goals)\*\* \((8[a-f])/g)].map((m) => `${m[1]} ${m[2]}`);
   assert.deepEqual(tabs, ["Tasks 8a", "Meetings 8b", "Inbox 8c", "Documents 8d", "Projects 8e", "Goals 8f"]);
-  assert.match(design, /its tabs in this order: \*\*Meetings\*\* · \*\*Inbox\*\* · \*\*Documents\*\* · \*\*Projects\*\* · \*\*Goals\*\* · \*\*Tasks\*\*/);
-  for (const view of ["| 8a | Tasks", "| 8b | Meetings", "| 8c | Inbox", "| 8d | Documents", "| 8e | Projects", "| 8f | Goals"]) assert.ok(guide.includes(view), view);
   const layouts = between(guide, "| Database | Heading (in order) |", "\n\n");
-  for (const db of ["Goals", "Projects", "Meetings", "People", "Inbox", "Documents", "Tasks"]) assert.match(layouts, new RegExp(`\\n\\| ${db} \\| Alert, `), `${db}: Alert first`);
-  for (const db of ["Goals", "Projects", "Orgs"]) assert.match(layouts, new RegExp(`\\n\\| ${db} \\| [^|]*, Archive \\|`), `${db}: Archive last`);
-  assert.match(layouts, /\n\| Areas \| At a glance, \*\(Domains\)\* Domain, Archive \|/);
-  assert.match(layouts, /\n\| Domains \| Archive, Archived \|/);
-  assert.match(design, /\| Areas \| At a glance, Domain \(with the Domains module; [^|]*\), Archive \(0\.19\.0\) \|/);
+  for (const db of ["Goals", "Projects", "Meetings", "People", "Inbox", "Documents", "Tasks"]) assert.match(layouts, new RegExp(`\\n\\| ${db} \\| Alert(, [^|]+)? \\|`), `${db}: Alert first`);
+  for (const db of ["Domains", "Areas", "Goals", "Projects", "Orgs"]) assert.match(layouts, new RegExp(`\\n\\| ${db} \\| ([^|]*, )?Archive \\|`), `${db}: Archive last`);
 });
 
-test("the brief toggles: A9 to A12 rename what cli.md finds, and brain-assistant.md says the new names only", async () => {
+test("the brief toggles: A9 to A12 rename what cli.md finds, and Prep says the new names only", async () => {
   const migration = await read(MIGRATION);
   const cli = await read("spec/cli/sync-render.md");
   assert.match(cli, /else of a toggle heading named "Brief" \(its name before 0\.19\.0; migration 0032 renames it, and the skill never does\)/);
@@ -189,21 +184,16 @@ test("the brief toggles: A9 to A12 rename what cli.md finds, and brain-assistant
   assert.doesNotMatch(await read("notion/prompts/06-templates.md"), /toggle heading 2 "Brief"/);
   const assistant = await read("notion/brain-assistant.md");
   assert.doesNotMatch(assistant, /"Brief" and "Decision log" toggles|project's or area's "Brief"|page's Brief or Decision log|project's or area's Brief or Decision log|the Brief's "Open questions/);
-  const never = assistant.split("\n").find((l) => l.startsWith("- Never touch a project's \"Project brief\""));
-  assert.ok(never, "the Instructions' rule");
-  assert.match(never, /an area's "Area brain brief" \(each "Brief" on an older page\)/);
   const a11 = between(migration, "### A11 · ", "\n###");
   assert.ok(a11.includes("`- Never touch a project's \"Project brief\"`") && a11.includes("`- Never touch a project's or area's \"Brief\"`"));
-  const refuse = assistant.split("\n").find((l) => l.startsWith("- Asked to change anything else"))!;
-  assert.ok(refuse.includes("or a project's Project brief or Decision log, or an area's Area brain brief"));
   assert.ok(a11.includes("`or a project's Project brief or Decision log, or an area's Area brain brief`"), "A11 copies the refusal's new words");
   const skill = (name: string) => between(assistant, `### ${name}\n`, "\n### ");
-  for (const name of ["Prep", "Write up", "Refresh report"]) {
+  for (const name of ["Prep", "Write up"]) {
     const text = skill(name);
     assert.ok(text.includes('"Project brief"'), `${name}: names the Project brief`);
     for (const old of ['its "Brief" and "Decision log" toggles', 'their "Brief" and "Decision log" toggles']) assert.ok(!text.includes(old) && migration.includes(old), `${name}: ${old}`);
   }
-  for (const name of ["Write up", "Refresh report"]) assert.ok(skill(name).includes('"Area brain brief"'), `${name}: names the Area brain brief`);
+  for (const name of ["Write up"]) assert.ok(skill(name).includes('"Area brain brief"'), `${name}: names the Area brain brief`);
   const a12 = between(migration, "### A12 · ", "\n###");
   assert.match(a12, /the pages \*\*Prep\*\*, \*\*Write Up\*\* and \*\*Refresh Report\*\*, as the template names them/);
   assert.match(a12, /find each page by its name ignoring case, and rename none/);
@@ -244,8 +234,7 @@ test("the build prompts and the module files hold what 0032 adds", async () => {
   assert.match(await read("notion/prompts/02-databases.md"), /Status \(select: Planned, Active, On Hold, Done, Cancelled\)/);
   assert.ok((await read("notion/prompts/03-relations.md")).includes('[Tasks] - Tasks "People" ↔ People "Tasks"'));
   assert.doesNotMatch(blocks(await read("notion/prompts/07a-home.md")).join("\n"), /Needs a place|Needs you/);
-  assert.match(await read("notion/prompts/07i-sort.md"), /named "Projects with no place": "Projects" where Area is empty and Status is not Done and Status is not Cancelled/);
-  for (const prompt of ["07b-plan", "07c-projects"]) assert.match(await read(`notion/prompts/${prompt}.md`), /Status is not Done and Status is not Cancelled/);
+  assert.match(await read("notion/prompts/07c-projects.md"), /Status is not Done and Status is not Cancelled/);
   assert.match(await read("notion/prompts/07h-archive.md"), /Status is Done or Status is Cancelled or Archived is checked/);
   for (const module of ["tasks", "planning", "documents", "orgs"]) assert.ok((await read(`notion/modules/${module}.md`)).includes(`../migrations/${FILE}`), `${module}.md points at 0032`);
 });

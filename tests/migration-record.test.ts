@@ -76,6 +76,24 @@ test("an undo takes every step that can be undone, a planned step that never wro
   assert.deepEqual([reopened.outcome, reopened.ended], [null, null], "a step after an outcome opens the migration again");
 });
 
+test("an undo can leave named steps done, and the first step after it starts a new record", async (context) => {
+  const w = await world(context);
+  for (const n of [1, 2, 3]) {
+    await w.ok({ step: step({ what: `Step ${n}` }) });
+    await w.ok({ step: { n, state: "done" } });
+  }
+  await w.ok({ outcome: "applied" });
+  await w.ok({ step: { n: 3, state: "undone" } });
+  await w.refused({ outcome: "undone", stays: [1] }, /named in stays; left: 2 \(done\)/);
+  await w.refused({ outcome: "undone", stays: [1, 2, 3] }, /no such step: 3/);
+  await w.refused({ outcome: "undone", stays: [1, 2, 9] }, /no such step: 9/);
+  for (const input of [{ outcome: "applied", stays: [1] }, { stays: [1] }, { step: { n: 1, state: "done" }, stays: [1] }]) await w.refused(input, /isn't a step or an outcome/);
+  const undone = await w.ok({ outcome: "undone", stays: [1, 2] });
+  assert.deepEqual([undone.outcome, undone.steps.map(({ state }: { state: string }) => state), "stays" in undone], ["undone", ["done", "done", "undone"], false]);
+  const again = await w.ok({ step: step({ what: "Step 1, again" }) }, undefined, LATER);
+  assert.deepEqual([again.outcome, again.started, again.steps.map(({ n, what, state }: { n: number; what: string; state: string }) => [n, what, state])], [null, LATER, [[1, "Step 1, again", "planned"]]]);
+});
+
 test("record refuses what isn't a step or an outcome, a second open migration, an unknown one and a long before, and writes nothing", async (context) => {
   const w = await world(context);
   await w.refused({}, /isn't a step or an outcome/);

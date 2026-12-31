@@ -203,15 +203,19 @@ function pageOn(page: ManifestPage, context: Context): boolean {
   return database !== undefined && database.retired === undefined && context.on(database.module);
 }
 
-function tabOf(view: ManifestView, language: string): string | null {
-  return view.block === undefined ? null : label({ labels: view.block }, language);
+function tabsRead(view: ManifestView, language: string): string[] | null {
+  return view.block === undefined ? null : labelsRead({ labels: view.block, former: view.former_block }, language);
 }
+
+function sitsIn(tabs: readonly string[] | null, tab: string | null): boolean {
+  return tabs === null ? tab === null : tab !== null && tabs.some((name) => normal(name) === normal(tab));
+}
+
+const currentThenRetired = (views: readonly ManifestView[]): ManifestView[] => [...views.filter((view) => view.retired === undefined), ...views.filter((view) => view.retired !== undefined)];
 
 function viewMatches(view: ManifestView, entry: SnapshotView, language: string): boolean {
   if (byName([entry.name], (name) => name, labelsRead(view, language)).length === 0) return false;
-  if (entry.tab === undefined) return true;
-  const tab = tabOf(view, language);
-  return tab === null ? entry.tab === null : entry.tab !== null && normal(entry.tab) === normal(tab);
+  return entry.tab === undefined || sitsIn(tabsRead(view, language), entry.tab);
 }
 
 function sectionPattern(text: string): RegExp {
@@ -223,16 +227,17 @@ function checkPage(page: ManifestPage, snapshot: SnapshotPage, context: Context)
   const { language, result, on } = context;
   const claimed = new Set<SnapshotView>();
   if (snapshot.views === null || snapshot.views === undefined) {
-    if (page.views.length > 0) result.not_checked.push({ kind: "views", page: page.key });
+    if (page.retired === undefined && page.views.length > 0) result.not_checked.push({ kind: "views", page: page.key });
   } else {
-    for (const view of page.views) {
+    for (const view of currentThenRetired(page.views)) {
+      const wanted = page.retired === undefined && view.retired === undefined && on(view.module);
       const found = snapshot.views.find((entry) => !claimed.has(entry) && viewMatches(view, entry, language));
       if (found !== undefined) {
         claimed.add(found);
-        if (found.tab === undefined && on(view.module)) result.not_checked.push({ kind: "view_tab", page: page.key, key: `${page.key}.${view.key}` });
+        if (found.tab === undefined && wanted) result.not_checked.push({ kind: "view_tab", page: page.key, key: `${page.key}.${view.key}` });
         continue;
       }
-      if (on(view.module) && view.optional !== true) result.drift.push({ kind: "missing_view", page: page.key, key: `${page.key}.${view.key}`, label: label(view, language), held: [] });
+      if (wanted && view.optional !== true) result.drift.push({ kind: "missing_view", page: page.key, key: `${page.key}.${view.key}`, label: label(view, language), held: [] });
     }
     for (const entry of snapshot.views) if (!claimed.has(entry)) result.yours.push({ kind: "view", page: page.key, ...(entry.tab === undefined ? {} : { tab: entry.tab }), name: entry.name });
   }
@@ -253,17 +258,17 @@ function checkPage(page: ManifestPage, snapshot: SnapshotPage, context: Context)
   return claimed;
 }
 
-interface Target { page: ManifestPage; remove: string; views: ManifestView[]; tab: string | null; whole: boolean }
+interface Target { page: ManifestPage; remove: string; views: ManifestView[]; tabs: string[] | null; whole: boolean }
 
 export function removalTarget(remove: string, manifest: NotionManifest = notionManifest(), language = "en"): Target {
   const dot = remove.indexOf(".");
   const page = dot === -1 ? undefined : manifest.pages.find((entry) => entry.key === remove.slice(0, dot));
   const rest = dot === -1 ? "" : remove.slice(dot + 1);
   const view = page?.views.find((entry) => entry.key === rest);
-  if (page !== undefined && view !== undefined) return { page, remove, views: [view], tab: tabOf(view, language), whole: false };
+  if (page !== undefined && view !== undefined) return { page, remove, views: [view], tabs: tabsRead(view, language), whole: false };
   const views = page?.views.filter((entry) => entry.block !== undefined && entry.key.startsWith(`${rest}.`)) ?? [];
   if (page === undefined || views.length === 0) throw new BrainError("USAGE", `--remove ${remove} names no tab or view of the manifest: give <page>.<tab> or <page>.<view>, such as home.areas or home.areas.due`);
-  return { page, remove, views, tab: tabOf(views[0]!, language), whole: true };
+  return { page, remove, views, tabs: tabsRead(views[0]!, language), whole: true };
 }
 
 function checkRemoval(target: Target, snapshot: Snapshot, claimedByPage: Map<string, Set<SnapshotView>>, context: Context): Removal {
@@ -271,7 +276,7 @@ function checkRemoval(target: Target, snapshot: Snapshot, claimedByPage: Map<str
   if (page?.views === null || page?.views === undefined) return { remove: target.remove, yours: [], not_checked: true, ask: true };
   const claimed = claimedByPage.get(target.page.key) ?? new Set();
   const mine = page.views.filter((entry) => !claimed.has(entry));
-  const inTab = (entry: SnapshotView) => entry.tab !== undefined && (target.tab === null ? entry.tab === null : entry.tab !== null && normal(entry.tab) === normal(target.tab));
+  const inTab = (entry: SnapshotView) => entry.tab !== undefined && sitsIn(target.tabs, entry.tab);
   const yours = target.whole
     ? mine.filter(inTab)
     : mine.filter((entry) => (entry.tab === undefined || inTab(entry)) && viewMatches(target.views[0]!, { name: entry.name }, context.language));
@@ -345,7 +350,7 @@ export function checkNotionSpace(input: unknown, config: Record<string, unknown>
     if (!pageOn(page, context)) continue;
     const found = (snapshot.pages ?? []).find((entry) => entry.page === page.key);
     if (found === undefined) {
-      result.not_checked.push({ kind: "page", page: page.key });
+      if (page.retired === undefined) result.not_checked.push({ kind: "page", page: page.key });
       continue;
     }
     result.checked.pages.push(page.key);
