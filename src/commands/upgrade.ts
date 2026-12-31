@@ -12,7 +12,7 @@ import { BrainError, type ErrorCode } from "../lib/errors.ts";
 import { installLine } from "../lib/install-line.ts";
 import { ownNames } from "../lib/own-skills.ts";
 import { rulesBlock } from "../lib/product-files.ts";
-import { KEPT_SETTINGS, keptSettings, putSettingsBack } from "../lib/added-settings.ts";
+import { KEPT_SETTINGS, keptSettings, keptSettingsText, putSettingsBack } from "../lib/added-settings.ts";
 import { stepBack } from "../lib/step-back.ts";
 import { comparableLock } from "../lib/own-skills-write.ts";
 import { failedWrite, keepEvidence, writeLog } from "../lib/journal.ts";
@@ -184,11 +184,15 @@ export const upgradeCommand: Command = {
         }
         const setAside = keptSettings(root);
         if (setAside !== null) {
-          config = putSettingsBack(config, setAside);
-          changed = true;
+          const back = putSettingsBack(config, setAside);
+          config = back.config;
           await assertPlainPath(root, KEPT_SETTINGS);
-          changes.push({ path: KEPT_SETTINGS, action: "removed" });
-        }
+          if (back.waiting.length === 0) changes.push({ path: KEPT_SETTINGS, action: "removed" });
+          else if (back.waiting.length < setAside.length) changes.push({ path: KEPT_SETTINGS, action: "updated", content: keptSettingsText(product.version, "0.25.0", back.waiting) });
+          if (back.waiting.length < setAside.length) changed = true;
+          const said = [...(back.waiting.length === 0 ? [] : [backTexts().waiting(back.waiting.map(({ path }) => path).join(", "), KEPT_SETTINGS)]), ...(back.newer.length === 0 ? [] : [backTexts().newer(back.newer.join(", "))])];
+          if (said.length > 0) warnings.push({ code: "SETTINGS_NOT_PUT_BACK", message: said.join(" ") });
+        } else if (existsSync(join(root, KEPT_SETTINGS))) warnings.push({ code: "SETTINGS_NOT_PUT_BACK", message: backTexts().kept_settings(KEPT_SETTINGS) });
         given = givenSignInRules(config);
         const fresh = planAgentSettings(settingsBefore, signInRules, given).given;
         if (fresh.length > 0) {

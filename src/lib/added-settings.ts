@@ -5,8 +5,10 @@ import { loadSchemas } from "./schemas.ts";
 import { readFileIfRegular } from "./tree-files.ts";
 
 export interface AddedSetting { path: string; also?: Readonly<Record<string, unknown>> }
-export interface SettingTakenOut { path: string; value: unknown; now?: unknown }
+export interface ChangedNeighbour { path: string; value?: unknown; now?: unknown }
+export interface SettingTakenOut { path: string; value: unknown; also?: ChangedNeighbour[] }
 export interface TakenOut { config: Record<string, unknown>; settings: SettingTakenOut[] }
+export interface PutBack { config: Record<string, unknown>; waiting: SettingTakenOut[]; newer: string[] }
 
 export const ADDED_SINCE_0_25_0: readonly AddedSetting[] = [];
 
@@ -34,6 +36,11 @@ function placesOf(config: Record<string, unknown>, pattern: string): Place[] {
   return holders.map(({ holder, path }) => ({ holder, key, path: dotted(path, key) }));
 }
 
+function write(holder: Record<string, unknown>, key: string, value: unknown): void {
+  if (value === undefined) delete holder[key];
+  else holder[key] = value;
+}
+
 export function takeOutSettings(before: Readonly<Record<string, unknown>>, added: readonly AddedSetting[]): TakenOut {
   const config = structuredClone(before) as Record<string, unknown>;
   const settings: SettingTakenOut[] = [];
@@ -41,29 +48,50 @@ export function takeOutSettings(before: Readonly<Record<string, unknown>>, added
     const [pattern, only] = declared.split("=") as [string, string?];
     for (const { holder, key, path } of placesOf(config, pattern)) {
       if (!Object.hasOwn(holder, key) || (only !== undefined && holder[key] !== only)) continue;
-      settings.push({ path, value: holder[key] });
+      const taken: SettingTakenOut = { path, value: holder[key] };
+      const neighbours: ChangedNeighbour[] = [];
       delete holder[key];
-      for (const [other, now] of Object.entries(also ?? {})) {
-        if (same(holder[other], now)) continue;
-        settings.push({ path: dotted(path.slice(0, -key.length - 1), other), value: holder[other] ?? null, now });
-        holder[other] = now;
+      for (const [other, wanted] of Object.entries(also ?? {})) {
+        const now = wanted === null ? undefined : wanted;
+        const value = holder[other];
+        if (same(value, now)) continue;
+        neighbours.push({ path: `${path.slice(0, -key.length)}${other}`, ...(value === undefined ? {} : { value }), ...(now === undefined ? {} : { now }) });
+        write(holder, other, now);
       }
+      settings.push(neighbours.length === 0 ? taken : { ...taken, also: neighbours });
     }
   }
   return { config, settings };
 }
 
-export function putSettingsBack(before: Readonly<Record<string, unknown>>, settings: readonly SettingTakenOut[]): Record<string, unknown> {
-  let config = structuredClone(before) as Record<string, unknown>;
-  for (const { path, value, now } of settings) {
-    const next = structuredClone(config);
-    const place = placesOf(next, path)[0];
-    if (place === undefined || !same(place.holder[place.key], now)) continue;
-    if (value === null) delete place.holder[place.key];
-    else place.holder[place.key] = value;
-    if (loadSchemas().brain(next)) config = next;
+function withSettings(before: Readonly<Record<string, unknown>>, settings: readonly SettingTakenOut[]): Record<string, unknown> {
+  const config = structuredClone(before) as Record<string, unknown>;
+  for (const { path, value, also = [] } of settings) {
+    for (const change of [{ path, value }, ...also] as ChangedNeighbour[]) {
+      const place = placesOf(config, change.path)[0]!;
+      if (same(place.holder[place.key], change.now)) write(place.holder, place.key, change.value);
+    }
   }
   return config;
+}
+
+function changedSince(config: Record<string, unknown>, { path, value, now }: ChangedNeighbour): boolean {
+  const place = placesOf(config, path)[0]!;
+  return !same(place.holder[place.key], now) && !same(place.holder[place.key], value);
+}
+
+export function putSettingsBack(before: Readonly<Record<string, unknown>>, settings: readonly SettingTakenOut[], accepts: (config: unknown) => boolean = (config) => loadSchemas().brain(config)): PutBack {
+  const config = before as Record<string, unknown>;
+  const newer = settings.filter(({ path }) => { const place = placesOf(config, path)[0]; return place !== undefined && place.holder[place.key] !== undefined; });
+  const open = settings.filter((setting) => !newer.includes(setting));
+  const placed = open.filter(({ path, also = [] }) => [path, ...also.map((neighbour) => neighbour.path)].every((one) => placesOf(config, one).length > 0));
+  const fits = (chosen: readonly SettingTakenOut[]): boolean => accepts(withSettings(config, chosen));
+  let chosen = placed;
+  if (!fits(chosen)) {
+    const without = placed.map((left) => placed.filter((setting) => setting !== left)).find(fits);
+    chosen = without ?? placed.reduce<SettingTakenOut[]>((kept, setting) => (fits([...kept, setting]) ? [...kept, setting] : kept), []);
+  }
+  return { config: withSettings(config, chosen), waiting: open.filter((setting) => !chosen.includes(setting)), newer: [...newer.map(({ path }) => path), ...chosen.flatMap(({ also = [] }) => also.filter((one) => changedSince(config, one)).map(({ path }) => path))] };
 }
 
 export function keptSettings(root: string): SettingTakenOut[] | null {
@@ -72,8 +100,12 @@ export function keptSettings(root: string): SettingTakenOut[] | null {
   try {
     const kept = JSON.parse(bytes.toString("utf8")) as unknown;
     if (!isRecord(kept) || kept.format !== 1 || !Array.isArray(kept.settings)) return null;
-    return kept.settings.every((entry) => isRecord(entry) && typeof entry.path === "string" && "value" in entry) ? kept.settings as SettingTakenOut[] : null;
+    const readable = (entry: unknown): boolean => isRecord(entry) && typeof entry.path === "string" && "value" in entry
+      && (entry.also === undefined || (Array.isArray(entry.also) && entry.also.every((neighbour) => isRecord(neighbour) && typeof neighbour.path === "string")));
+    return kept.settings.every(readable) ? kept.settings as SettingTakenOut[] : null;
   } catch {
     return null;
   }
 }
+
+export const keptSettingsText = (from: string, to: string, settings: readonly SettingTakenOut[]): string => `${JSON.stringify({ format: 1, from, to, settings }, null, 2)}\n`;

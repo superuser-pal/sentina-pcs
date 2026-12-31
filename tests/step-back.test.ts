@@ -20,42 +20,59 @@ const TREES = [".agents/skills", ".claude/skills"];
 
 type Schema = Record<string, any>;
 
-function shapesOf(schema: Schema, root: Schema = schema, at = "", open: readonly string[] = []): Set<string> {
-  const shapes = new Set<string>();
-  const add = (part: Schema | undefined, path: string, trail = open) => { if (typeof part === "object") for (const shape of shapesOf(part, root, path, trail)) shapes.add(shape); };
-  if (schema.$ref !== undefined && !open.includes(schema.$ref)) add(root.$defs[schema.$ref.replace("#/$defs/", "")], at, [...open, schema.$ref]);
-  for (const value of [...(schema.enum ?? []), ...("const" in schema ? [schema.const] : [])]) if (typeof value === "string") shapes.add(`${at}=${value}`);
-  for (const [name, part] of Object.entries<Schema>(schema.properties ?? {})) {
-    const path = at === "" ? name : `${at}.${name}`;
-    shapes.add(path);
-    add(part, path);
-  }
-  for (const part of [...(schema.anyOf ?? []), ...(schema.oneOf ?? []), ...(schema.allOf ?? []), schema.then, schema.else]) add(part, at);
-  add(schema.items, `${at}[]`);
-  add(schema.additionalProperties, `${at}.*`);
-  add(schema.propertyNames, `${at}.*`);
-  return shapes;
+const NOTES = new Set(["description", "title", "$comment", "examples", "default", "deprecated"]);
+const NAMED = new Set(["properties", "$defs", "patternProperties", "dependentSchemas"]);
+
+function rulesOf(schema: unknown, names = false): unknown {
+  if (Array.isArray(schema)) return schema.map((part) => rulesOf(part));
+  if (typeof schema !== "object" || schema === null) return schema;
+  return Object.fromEntries(Object.entries(schema).filter(([key]) => names || !NOTES.has(key)).sort(([one], [other]) => (one < other ? -1 : 1))
+    .map(([key, part]) => [key, !names && (key === "enum" || key === "const") ? part : rulesOf(part, !names && NAMED.has(key))]));
 }
 
-const refusedBy = (older: Schema, today: Schema): string[] => { const known = shapesOf(older); return [...shapesOf(today)].filter((shape) => !known.has(shape)); };
-const covers = (declared: string, shape: string) => shape === declared || [".", "[", "="].some((next) => shape.startsWith(`${declared}${next}`));
+interface Difference { at: string; now: unknown }
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+function differencesOf(older: unknown, today: unknown, at = ""): Difference[] {
+  if (isObject(older) && isObject(today)) return [...new Set([...Object.keys(older), ...Object.keys(today)])].sort().flatMap((key) => differencesOf(older[key], today[key], `${at}/${key}`));
+  return JSON.stringify(older) === JSON.stringify(today) ? [] : [{ at, now: today ?? null }];
+}
+const refusable = (older: Schema, today: Schema): Difference[] => differencesOf(rulesOf(older), rulesOf(today));
+const hashOf = (schema: string): string => createHash("sha256").update(JSON.stringify(rulesOf(JSON.parse(schema)))).digest("hex");
+
+interface Declared extends Difference { path: string; example: (config: any) => void }
+const DIFFERENCES: readonly Declared[] = [];
+
+const accepts = (schema: Schema) => { const validate = new Ajv2020({ allErrors: true, strict: false }).compile(schema); return (config: unknown): boolean => validate(config); };
+
+function goesAndComesBack(older: Schema, today: Schema, added: readonly AddedSetting[], config: Record<string, unknown>) {
+  assert.ok(accepts(today)(config), "0.26.0 takes it");
+  assert.equal(accepts(older)(config), false, "0.25.0 refuses it");
+  const taken = takeOutSettings(config, added);
+  assert.ok(accepts(older)(taken.config), JSON.stringify(taken));
+  const back = putSettingsBack(taken.config, taken.settings, accepts(today));
+  assert.deepEqual([back.config, back.waiting, back.newer], [config, [], []]);
+}
+
 const olderSchema = async (): Promise<Schema> => JSON.parse(await read("tests/fixtures/brain-0.25.0.schema.json"));
-const validator = async () => new Ajv2020({ allErrors: true, strict: false }).compile(await olderSchema());
 
 const STORED_AT_0_25_0: Readonly<Record<string, string>> = {
-  "agreed": "f5ac01f20aa54555be55aee42bd26333f128d83880342a570b6dc86b706869ae",
-  "assistant": "7e1319751410f460fc5ca35d9d17334a87afca10ab08ad982ccc3f7496999078",
-  "connected": "780d0d100838a8b606ff3878002c15dc96b7c49b57d1a4700627e255788f6fdd",
-  "link-kit": "07634ff8fa4f80ac393b3d37b2548655b9ca428962d779699c4c9bd191617d8a",
-  "migration-record": "c8aa9465923647efd9f2168f906673bc9af9c0808f0a63003db6103f889842c3",
-  "note": "f36073f05db96cf0256aef53308cf66e91bc6b92e81bc32b8e82ce269d5a3c22",
-  "notion-snapshot": "c536f04ac1da01a74ab720214a673a42dd88ac3fa933993937f9942f40a72c28",
-  "proposal": "8580295cb2c58439b4efc26eecb752abc8a693128b30efc90c84125bcf1898fc",
-  "skill-baseline": "3267b35c177ba7679eeade79eb75b21316045bd34d92e8fe2c670c6be4083dbd",
-  "skills-lock": "988a420eadd2f2a3ec684c398d6c176ee9d3d887d242c7bf4d7b21b0ddd48a65",
-  "skills-snapshot": "17fbd9d8ca18a60cd29c54b884c19ea2b5371f8c29d33874286b37096b0c6f80",
-  "weekly": "502f437077d8add06800d107ad473703d755606a1b4224e8f8c72297857ced57",
-  "workflow": "a5654162d8ecc25b7433008835096fd27ffef24497ee2376a80edf71b28da387",
+  "agreed": "bb86b349dda3b725df7b42b7e544f0e712eee8d507c8b82620c6fc79e2453887",
+  "assistant": "6297acc12c29b9a293cf9b89e1ee5c9a4e19277f94959c944d3ce561f80449c2",
+  "connected": "a57ebdd1150a1fd45ad8d19eba36367945fd9d5524a5382052be9fc70900ef29",
+  "link-kit": "0fc469295d2764d3aa68d4a4803899c034918f7fb1f149a55c15ecb5f9de2a36",
+  "migration-record": "f67def01fa750ec8afab6d76b8952d121ecbbeb4f46d6d2b4a2712b05f1dfa06",
+  "note": "4929e46d81177a7b65d168d070d87260ee29263fa61e22d836ad968404b4231e",
+  "notion-snapshot": "dd30432946148e8569f8a5a42df0b7e5e1bb6733165a0a96a7a73157de42a251",
+  "proposal": "7a632a883436a4010fb6bc0f49da6a6985ad73c0eeeecc086c6b5af33843b583",
+  "skill-baseline": "f322a02240340ba1dd02b5941eda7416fdc06545fbe8aea516c169165811f399",
+  "skills-lock": "fc8c9df017789e38eba18f76a1412e71fb21906d20bd4af9812af305f3cd1eef",
+  "skills-snapshot": "e0723d857ecbdf7dd9c66d156d435cda2ba7b38dbe726a5d83dba1d944d74665",
+  "weekly": "477df08e4db693c98ed33e3bfc8ff333eecf20e8da9f03612c3cc0b6e6fdce2b",
+  "workflow": "4aa32d979e0a61d0986db59a2b634d1adc184cfc6eff91f6e09fee10c26849e0",
+};
+const CHANGED_SINCE: Readonly<Record<string, string>> = {
+  "migration-record": "5345b0cd327fa65b604f81e24aca61c337367ae031bfe7b6936934de7749d72e",
 };
 
 test("the vendored 0.25.0 schema is the published one", async (context) => {
@@ -64,31 +81,106 @@ test("the vendored 0.25.0 schema is the published one", async (context) => {
   else assert.equal(await read("tests/fixtures/brain-0.25.0.schema.json"), tagged);
 });
 
-test("every setting 0.25.0 refuses is declared, and each one declared is in skills-delivery §8.4", async () => {
-  const today = JSON.parse(await read("spec/schemas/brain.schema.json"));
-  const missing = refusedBy(await olderSchema(), today).filter((shape) => !ADDED_SINCE_0_25_0.some(({ path }) => covers(path, shape)));
-  assert.deepEqual(missing, [], "add each to ADDED_SINCE_0_25_0 in src/lib/added-settings.ts and to the table of spec/skills-delivery.md §8.4");
-  const spec = await read("spec/skills-delivery.md");
-  const part = spec.slice(spec.indexOf("### 8.4 "), spec.indexOf("\n## 9. "));
-  for (const { path } of ADDED_SINCE_0_25_0) assert.ok(part.includes(`\`${path}\``), path);
-});
+const part84 = async (): Promise<string> => { const spec = await read("spec/skills-delivery.md"); return spec.slice(spec.indexOf("### 8.4 "), spec.indexOf("\n## 9. ")); };
 
-test("the comparison finds a new key, a key of a list's entries and a new value of a key 0.25.0 has", async () => {
+test("each rule of brain.json that isn't 0.25.0's is declared as it reads today, with a setting that goes and comes back", async () => {
   const older = await olderSchema();
-  const today = structuredClone(older);
-  today.properties.settings.properties.notion_edits = { type: "object", properties: { on: { type: "boolean" } } };
-  today.properties.databases.items.properties.fields = { type: "array" };
-  today.properties.databases.items.properties.app.enum.push("synthetic");
-  assert.deepEqual(refusedBy(older, today).sort(), ["databases[].app=synthetic", "databases[].fields", "settings.notion_edits", "settings.notion_edits.on"]);
+  const today = JSON.parse(await read("spec/schemas/brain.schema.json"));
+  assert.deepEqual(refusable(older, today), DIFFERENCES.map(({ at, now }) => ({ at, now })), "0.25.0's schema and today's differ here: add each to DIFFERENCES, its setting to ADDED_SINCE_0_25_0 in src/lib/added-settings.ts, and a row to skills-delivery §8.4");
+  const part = await part84();
+  for (const { path } of ADDED_SINCE_0_25_0) assert.ok(part.includes(`\`${path}\``), path);
+  for (const { path, example } of DIFFERENCES) {
+    assert.ok(ADDED_SINCE_0_25_0.some((added) => added.path === path), path);
+    const config = JSON.parse(await read("templates/brain/brain.json"));
+    example(config);
+    goesAndComesBack(older, today, ADDED_SINCE_0_25_0, config);
+  }
 });
 
-test("a stored file 0.25.0 also reads keeps its schema, or §8.4 names what the step does with it", async () => {
-  const spec = await read("spec/skills-delivery.md");
-  const part = spec.slice(spec.indexOf("### 8.4 "), spec.indexOf("\n## 9. "));
-  for (const [name, hash] of Object.entries(STORED_AT_0_25_0)) {
-    const now = createHash("sha256").update((await read(`spec/schemas/${name}.schema.json`)).replaceAll("\r\n", "\n")).digest("hex");
-    if (now !== hash) assert.ok(part.includes(`${name}.schema.json`), `${name}.schema.json changed since 0.25.0: say in skills-delivery §8.4 what 0.25.0 does with it, and what the step takes back`);
+test("any change of a rule is seen: a name's pattern, a limit, a type, open keys, a new key, a value, a rule no one thought of; a description isn't one", async () => {
+  const older = await olderSchema();
+  const settings = "/properties/settings/properties";
+  const changes: Array<[string, (schema: any) => void]> = [
+    [`${settings}/switches/propertyNames/pattern`, ({ properties: { settings: { properties } } }) => { properties.switches.propertyNames.pattern = properties.switches.propertyNames.pattern.replace("(gmail", "(notion-edits|gmail"); }],
+    ["/properties/budgets/properties/ingest_max_notes/maximum", (schema) => { schema.properties.budgets.properties.ingest_max_notes.maximum = 40; }],
+    [`${settings}/weekly/properties/minutes/type`, (schema) => { schema.properties.settings.properties.weekly.properties.minutes.type = ["integer", "string"]; }],
+    ["/properties/settings/additionalProperties", (schema) => { schema.properties.settings.additionalProperties = true; }],
+    [`${settings}/notion_edits`, (schema) => { schema.properties.settings.properties.notion_edits = { type: "boolean" }; }],
+    ["/properties/databases/items/properties/app/enum", (schema) => { schema.properties.databases.items.properties.app.enum.push("synthetic"); }],
+    ["/properties/databases/items/required", (schema) => { schema.properties.databases.items.required.pop(); }],
+    ["/properties/settings/unevaluatedProperties", (schema) => { schema.properties.settings.unevaluatedProperties = false; }],
+    [`${settings}/title`, (schema) => { schema.properties.settings.properties.title = { type: "string" }; }],
+  ];
+  for (const [at, change] of changes) {
+    const today = structuredClone(older);
+    change(today);
+    assert.deepEqual(refusable(older, today).map((difference) => difference.at), [at]);
   }
+  const described = structuredClone(older);
+  described.properties.settings.description = "Other words.";
+  assert.deepEqual(refusable(older, described), []);
+});
+
+test("a switch, a limit and a table's named fields go so that 0.25.0 takes the file, and come back whole", async () => {
+  const older = await olderSchema();
+  const template = async () => JSON.parse(await read("templates/brain/brain.json"));
+  const switches = structuredClone(older);
+  switches.properties.settings.properties.switches.propertyNames.pattern = "^(gmail|notion-edits)$";
+  const switched = await template();
+  switched.settings.switches = { gmail: "on", "notion-edits": "on" };
+  goesAndComesBack(older, switches, [{ path: "settings.switches.notion-edits" }], switched);
+
+  const limits = structuredClone(older);
+  limits.properties.budgets.properties.ingest_max_notes.maximum = 40;
+  const limited = await template();
+  limited.budgets = { ...limited.budgets, ingest_max_notes: 30 };
+  goesAndComesBack(older, limits, [{ path: "budgets.ingest_max_notes" }], limited);
+
+  const { today, config } = await namedFields();
+  goesAndComesBack(older, today, NAMED_FIELDS, config);
+  assert.deepEqual((takeOutSettings(config, NAMED_FIELDS).config.databases as unknown[])[0], { name: "orders", title: "Orders", app: "notion", id: "0".repeat(32), area: "area-2m7c4h8n", purpose: "What is due.", write: "no", state: "known" });
+});
+
+const NAMED_FIELDS: readonly AddedSetting[] = [{ path: "databases[].fields", also: { state: "known", map: null, never: null, check: null } }];
+async function namedFields() {
+  const today = await olderSchema();
+  today.properties.databases.items.properties.fields = { type: "array", minItems: 1, items: { type: "string" } };
+  today.properties.databases.items.allOf.push({ if: { properties: { state: { enum: ["source", "reference"] } } }, else: { not: { required: ["fields"] } } });
+  const config = JSON.parse(await read("templates/brain/brain.json"));
+  config.databases = [{ name: "orders", title: "Orders", app: "notion", id: "0".repeat(32), area: "area-2m7c4h8n", purpose: "What is due.", write: "no", state: "reference", map: { title: { name: "Name", id: "title" } }, fields: ["Name", "Due"] }];
+  return { today, config };
+}
+
+test("what can't go back waits and is named, and a value changed meanwhile stays", async () => {
+  const { today, config } = await namedFields();
+  const taken = takeOutSettings(config, NAMED_FIELDS);
+  const gone = structuredClone(taken.config) as any;
+  gone.databases = [];
+  assert.deepEqual(putSettingsBack(gone, taken.settings, accepts(today)), { config: gone, waiting: taken.settings, newer: [] });
+  const ignored = structuredClone(taken.config) as any;
+  ignored.databases[0].state = "ignored";
+  assert.deepEqual(putSettingsBack(ignored, taken.settings, accepts(today)), { config: ignored, waiting: taken.settings, newer: [] }, "the fields don't fit the state chosen since, so they wait");
+  const loose = { config: { settings: {}, databases: [{ name: "orders", state: "ignored" }] }, kept: [{ path: "databases[orders].fields", value: ["Name"], also: [{ path: "databases[orders].state", value: "reference", now: "known" }] }] };
+  const partly = putSettingsBack(loose.config, loose.kept, () => true);
+  assert.deepEqual([partly.config.databases, partly.newer], [[{ name: "orders", state: "ignored", fields: ["Name"] }], ["databases[orders].state"]], "a neighbour changed since keeps its value, and is named");
+  const stored = JSON.parse(await read("templates/brain/brain.json"));
+  stored.settings.language = "en";
+  assert.deepEqual(putSettingsBack(stored, [{ path: "settings.language", value: "es" }]), { config: stored, waiting: [], newer: ["settings.language"] });
+  const refused = { path: "settings.no_such_key", value: 1 };
+  const kept = putSettingsBack(JSON.parse(await read("templates/brain/brain.json")), [refused, { path: "settings.language", value: "es" }]);
+  assert.deepEqual([kept.waiting, (kept.config.settings as any).language], [[refused], "es"], "one that can't go back holds no other");
+});
+
+test("a stored file 0.25.0 also reads keeps its schema's rules, or the change is declared as it reads today", async () => {
+  const part = await part84();
+  for (const [name, hash] of Object.entries(STORED_AT_0_25_0)) {
+    const now = hashOf(await read(`spec/schemas/${name}.schema.json`));
+    assert.equal(now, CHANGED_SINCE[name] ?? hash, `${name}.schema.json changed: say in skills-delivery §8.4 what 0.25.0 does with it and what the step takes back, then put its hash in CHANGED_SINCE`);
+    if (CHANGED_SINCE[name] !== undefined) assert.ok(part.includes(`\`${name}.schema.json\``), name);
+  }
+  const record = JSON.parse(await read("spec/schemas/migration-record.schema.json"));
+  record.$defs.input.properties.more = { type: "string" };
+  assert.notEqual(hashOf(JSON.stringify(record)), CHANGED_SINCE["migration-record"]);
 });
 
 test("every step of 0.26.0's Notion migration says what going back to 0.25.0 does with it", async () => {
@@ -293,8 +385,7 @@ test("a declared setting is taken out, 0.25.0's schema accepts the file, and the
   assert.deepEqual(back.settings, [{ path: "settings.language", value: "es" }]);
   const after = await readJson(w.brain, "brain.json");
   assert.equal(after.settings.language, undefined);
-  const accepts = await validator();
-  assert.ok(accepts(after), JSON.stringify(accepts.errors));
+  assert.ok(accepts(await olderSchema())(after));
   assert.deepEqual(await readJson(w.brain, KEPT_SETTINGS), { format: 1, from: "0.26.0", to: "0.25.0", settings: back.settings });
   await forward(w);
   assert.equal((await readJson(w.brain, "brain.json")).settings.language, kept.settings.language);
@@ -302,22 +393,105 @@ test("a declared setting is taken out, 0.25.0's schema accepts the file, and the
   assert.equal((await git(w.brain, ["status", "--porcelain"])).trim(), "");
 });
 
-test("taking out and putting back: an entry of a list, a new value, a neighbour, and a value changed meanwhile", async () => {
-  const config = { databases: [{ name: "Clients", app: "synthetic", state: "read", fields: ["Name"] }, { name: "Orders", state: "known" }], settings: { mode: "new" } };
-  const added: AddedSetting[] = [{ path: "databases[].fields", also: { state: "known" } }, { path: "settings.mode=new" }, { path: "settings.absent.key" }];
-  const taken = takeOutSettings(config, added);
-  assert.deepEqual(taken.config, { databases: [{ name: "Clients", app: "synthetic", state: "known" }, { name: "Orders", state: "known" }], settings: {} });
-  assert.deepEqual(taken.settings, [
-    { path: "databases[Clients].fields", value: ["Name"] },
-    { path: "databases[Clients].state", value: "read", now: "known" },
-    { path: "settings.mode", value: "new" },
-  ]);
-  assert.deepEqual(config.databases[0]!.fields, ["Name"]);
-  const stored = JSON.parse(await read("templates/brain/brain.json"));
-  const back = (settings: Record<string, unknown>) => (putSettingsBack({ ...stored, settings: { ...stored.settings, ...settings } }, [{ path: "settings.language", value: "es" }]).settings as Record<string, unknown>).language;
-  assert.equal(back({}), "es");
-  assert.equal(back({ language: "en" }), "en", "a value set since then stays");
-  assert.deepEqual(putSettingsBack(stored, [{ path: "settings.no_such_key", value: 1 }]), stored, "a value the schema refuses isn't put back");
+test("what can't go back is named by the upgrade and stays in its file, also through a second step back", async (context) => {
+  const w = await world(context);
+  await forward(w);
+  await setConfig(w.brain, (config) => { config.settings.language = "en"; });
+  await saveAll(w.brain);
+  await stepBack({ ...await w.input(), added: [{ path: "settings.language" }] });
+  const kept = await readJson(w.brain, KEPT_SETTINGS);
+  kept.settings.push({ path: "settings.no_such_key", value: 1 });
+  await writeFile(join(w.brain, KEPT_SETTINGS), `${JSON.stringify(kept, null, 2)}\n`);
+  await saveAll(w.brain);
+  const upgraded = await w.now("upgrade", "--now", NOW);
+  assert.equal(upgraded.code, 0, upgraded.stdout);
+  assert.match(upgraded.json.warnings.find((warning: { code: string }) => warning.code === "SETTINGS_NOT_PUT_BACK").message, /settings\.no_such_key[^]*_back\/settings\.json/);
+  assert.equal((await readJson(w.brain, "brain.json")).settings.language, "en");
+  assert.deepEqual((await readJson(w.brain, KEPT_SETTINGS)).settings, [{ path: "settings.no_such_key", value: 1 }]);
+  await stepBack({ ...await w.input(), added: [{ path: "settings.language" }] });
+  assert.deepEqual((await readJson(w.brain, KEPT_SETTINGS)).settings, [{ path: "settings.no_such_key", value: 1 }, { path: "settings.language", value: "en" }]);
+});
+
+test("a settings file of the step that can't be read is never written over", async (context) => {
+  const w = await world(context);
+  await forward(w);
+  await mkdir(join(w.brain, "_back"));
+  await writeFile(join(w.brain, KEPT_SETTINGS), "mine\n");
+  await saveAll(w.brain);
+  const stopped = await w.now("upgrade", "--back");
+  assert.deepEqual(stopped.json.error?.details.items.map((item: { kind: string }) => item.kind), ["kept_settings"], stopped.stdout);
+  assert.equal(await readFile(join(w.brain, KEPT_SETTINGS), "utf8"), "mine\n");
+  const upgraded = await w.now("upgrade", "--now", LATER);
+  assert.ok(upgraded.json.data.files !== undefined && upgraded.json.warnings.some((warning: { code: string }) => warning.code === "SETTINGS_NOT_PUT_BACK"), upgraded.stdout);
+});
+
+test("nothing a person wrote under the name of a skill 0.26.0 retired is written over or removed", async (context) => {
+  const mine = "---\nname: brain-old\ndescription: Mine.\n---\n\nMY WORDS\n";
+  const cases: Array<[string, Record<string, string>]> = [
+    ["name_taken", { "brain-old/SKILL.md": mine }],
+    ["name_taken", { "my-folder/SKILL.md": mine }],
+    ["added_file", { "brain-old/my-notes.md": "MY WORDS\n" }],
+    ["added_file", { "brain-query/my-notes.md": "MY WORDS\n" }],
+    ["added_file", { "brain-new/my-notes.md": "MY WORDS\n" }],
+  ];
+  const w = await world(context);
+  await forward(w);
+  const start = (await git(w.brain, ["rev-parse", "HEAD"])).trim();
+  for (const trees of [TREES, TREES.slice(1)]) for (const [kind, files] of cases) {
+    await git(w.brain, ["reset", "-q", "--hard", start]);
+    await git(w.brain, ["clean", "-qfd"]);
+    for (const tree of trees) for (const [path, text] of Object.entries(files)) {
+      await mkdir(join(w.brain, tree, path, ".."), { recursive: true });
+      await writeFile(join(w.brain, tree, path), text);
+    }
+    await saveAll(w.brain);
+    const head = (await git(w.brain, ["rev-parse", "HEAD"])).trim();
+    for (const extra of [["--dry-run"], []]) {
+      const stopped = await w.now("upgrade", "--back", ...extra);
+      assert.equal(stopped.json.error?.code, "UPGRADE_NEEDS_YOU", `${Object.keys(files)[0]}: ${stopped.stdout}`);
+      assert.deepEqual(stopped.json.error.details.items.map((item: { kind: string }) => item.kind), [kind]);
+      assert.deepEqual(stopped.json.error.details.items[0].paths, trees.map((tree) => `${tree}/${Object.keys(files)[0]}`));
+    }
+    assert.equal((await git(w.brain, ["rev-parse", "HEAD"])).trim(), head);
+    assert.equal((await git(w.brain, ["status", "--porcelain"])).trim(), "");
+  }
+});
+
+test("a brain already back is looked at again: what 0.26.0 left since waits or is taken out", async (context) => {
+  const w = await world(context);
+  await forward(w);
+  assert.equal((await w.now("upgrade", "--back")).code, 0);
+  await setConfig(w.brain, (config) => { config.settings.language = "es"; });
+  await saveAll(w.brain);
+  const again = await stepBack({ ...await w.input(), added: [{ path: "settings.language" }] });
+  assert.deepEqual([again.already, again.settings, again.files.map(({ path }) => path)], [false, [{ path: "settings.language", value: "es" }], [KEPT_SETTINGS, "brain.json"]]);
+  assert.equal((await stepBack({ ...await w.input(), added: [{ path: "settings.language" }] })).already, true);
+  await setConfig(w.brain, (config) => { config.notion.template_version = "0036"; config.notion.tasks.properties.agent = "Who does it"; });
+  await saveAll(w.brain);
+  const stopped = await w.now("upgrade", "--back");
+  assert.deepEqual(stopped.json.error?.details.items.map((item: { kind: string }) => item.kind), ["notion_migration", "agent_field"], stopped.stdout);
+});
+
+test("a space with no record of the migration is told how to go back all the same", async (context) => {
+  const w = await world(context);
+  await forward(w);
+  await setConfig(w.brain, (config) => { config.notion.template_version = "0036"; });
+  await saveAll(w.brain);
+  const stopped = await w.now("upgrade", "--back");
+  assert.match(stopped.json.error.details.items[0].do, /no record[^]*0035/);
+});
+
+test("a way back that stopped halfway can be told from the migration, and the skill's body leads to it", async () => {
+  const mark = "Go back to 0.25.0";
+  const reference = await read("brain/brain-notion-change/references/migration-record.md");
+  const halfway = reference.slice(reference.indexOf("## One that stopped halfway"), reference.indexOf("## Back to 0.25.0"));
+  assert.ok(halfway.includes(`"${mark}"`));
+  assert.ok(reference.slice(reference.indexOf("## Back to 0.25.0")).includes(`"what": "${mark}"`));
+  const files = await readdir(join(ROOT, "notion", "migrations"));
+  assert.ok((await read(`notion/migrations/${files.find((name) => name.startsWith("0036-"))!}`)).includes(`"${mark}"`));
+  assert.ok((await read("spec/cli/migration.md")).includes(`"${mark}"`));
+  const body = (await read("brain/brain-notion-change/SKILL.md")).split(/^---$/m).slice(2).join("---");
+  assert.match(body, /take my brain back to 0\.25\.0[^\n]*references\/migration-record\.md/);
 });
 
 test("a step cut short can be recovered and run again", { skip: process.platform === "win32" ? "a commit hook that ends the process needs a POSIX shell" : false }, async (context) => {
