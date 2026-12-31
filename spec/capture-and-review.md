@@ -355,12 +355,12 @@ Example (the template's story): the kickoff minutes hold `Track: Waiting On — 
 **Dated expectations (0.23.0, 0112 §13).** In the part's questions, offer to track an eligible statement about what someone else is expected to do by a stated date, including how to verify it. Attribute the expectation to its source and preserve any fact/conclusion/recommendation mark (§15); a forecast is not an observed outcome. The preview never offers the user's own forecast automatically. In an attended session, “track that …” also works for the user's own forecast or other expectation. Ask for the due date or check only when the request and its evidence leave them unclear. The user's agreement selects the existing tracked-question path above: one linked question and Task, Kind Question, the expected date in Due and the check in the task text. If Kind is unmapped its existing prefix and the question link suffice. With Tasks off, use the existing question-only path. An unattended ingest leaves the offer for the session and creates no expectation Task without agreement. Repeat reads reuse the existing link. A decided answer follows [the due-date Action](weekly-review.md#173-due-expectations-0112-13-cc-376-q14-and-q16) and the normal proposal flow.
 
 **6.5 A task's Area follows its Project (normative, decisions [0113](../decisions/0113-factories-and-domain-homes-in-0-18-0-the-fourteen-features-in-0-19-0-espanol-in-0-20-0.md) §9 and [0114](../decisions/0114-a-task-with-only-a-factory-gets-the-factorys-area.md) §1, §2; 0.18.0).** Tasks get their Domain through their Area (§1.3), so a task with a Project or a Factory gets an Area.
-- **The Area it gets.** A task with a **Project**: its Projects' Area, when they all share one. With Projects in different Areas it gets none, and the run's report says so, as 0105 §2 does for a meeting; its Factory is then not used to choose. A task with **no Project and a Factory** (Factories module on): the Area of its Factory (linked-repos.md §1.1: the link's, or a plain folder's own, schema §12 `factories`); with several Factories, the Area they share, else none. A task with neither gets none: it is on no Domain home and shows on Home and in the Tasks Space.
+- **The Area it gets.** A task with a **Project**: its Projects' Area, when they all share one. With Projects in different Areas it gets none, and the run's report says so, as 0105 §2 does for a meeting; its Factory is then not used to choose. A task with **no Project and a Factory** (Factories module on): the Area of its Factory (linked-repos.md §1.1: the link's, or a plain folder's own, schema §12 `factories`); with several Factories, the Area they share, else none. **An archived Area is not given to a task that exists** (0.26.0): the catch-up asks where it goes (§20). A task with neither gets none: it is on no Domain home and shows on Home and in the Tasks Space.
 - **Only an empty Area.** An Area the user set is never changed, also when it differs from the Project's or the Factory's. Nobody is asked: the fill is mechanical, the user can change it, and the report counts it. To keep a task elsewhere, set another Area; an Area cleared on an open task that still has its Project or Factory is filled again.
 - **When.** (1) When the brain **creates** the task, by any path: from a meeting or another input (a meeting's own Area is used only for a task with no Project), a chat, a question (cli.md §5.14.5), a weekly Action's `new_task` (cli.md §5.7) or a connected workflow (connected-workflows.md §6.1, which sends its destination's area). (2) At each **catch-up**, for a task that exists with no Area, whoever made it (cli.md §5.14.1, §5.14.2): only **unfinished** tasks, whose status is neither Done nor Won't Do through the mapping (assistant.md §3.1's task states), with no limit per run (0114 §2). Until the catch-up, a task made by hand with only a Project is on no Domain home.
 - **Whose reading.** The agent reads the tasks through the MCP and passes them to the CLI; the Project's and the Factory's Area come from Git (a Notion edit to a Project's Area counts once it is accepted, §7.5). The brain's program reads no Notion (0015).
 - **Where it lives.** Only in Notion: the Area is the task's own field and stays the user's. Nothing of the task, its Area or the fill is stored in a note, and no `sync record` follows. A write that fails, or a run that doesn't publish, leaves the Area empty, and the next catch-up that publishes does it.
-- **The report:** `Areas set on tasks: <n>` (only Areas written), and under Check the tasks with Projects, or Factories, in different Areas, by title. A run with neither says nothing.
+- **The report:** from 0.26.0 each task placed is named, with its Area, in §20.2's `Placed:` line (up to 0.25.0, a count: `Areas set on tasks: <n>`; only Areas written), and under Check the tasks with Projects, or Factories, in different Areas, by title. A run with neither says nothing.
 - **Modules and platforms.** It needs the Tasks module and the mapped Area property, and Factories for a Factory; it does not depend on Domains (the task then shows on its area home). The same on macOS and Windows, and in Claude Code and Codex: the CLI decides and the agent makes one relation write per task.
 
 | Case | Result |
@@ -619,6 +619,7 @@ What an unattended run does in each of these cases is in [cli.md](cli.md) §6.1,
 | A New meeting with unmarked text and no minutes (§3.4.1) | asked once: transcript or summary? |
 | A transcript file in the drop folder (§3.4.3) | a Meetings row made, then its minutes offered |
 | An unfinished task with no Area and a Project or a Factory (§6.5) | its Area set when the run publishes, counted; nothing asked |
+| Any other open row with no Area (0.26.0, §20) | placed when the brain is sure, and named; else **asked**, with a suggestion |
 | Reports module off | reports not touched |
 | A Ready Inbox row with no text, no file and a blank or default Name (below) | not an input: nothing written in the brain; set Done with the Summary "Empty: nothing to take in" when the run publishes; named under Check |
 | A tagged item in Gmail, Drive or Slack, its switch and its rule on (0.20.0, §14.4) | pulled at the session's catch-up or when you ask, checked by `pull plan`, then taken in by subject with its part's yes |
@@ -1430,3 +1431,36 @@ What setup's map and its one project ([setup.md](setup.md) §19.3, §19.5) may r
 ### 19.4 In both languages, agents and systems
 
 The same reads, the same three piles and the same marks in English and Spanish («traer», «dejar fuera», «no lo sé»; «según ChatGPT»), in Claude Code and Codex, on macOS and Windows.
+
+## 20. A place for everything (0.26.0, decision [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §1; CC-778)
+
+A place is an Area. A project has one, and what belongs to a project takes its project's. The commands are cli.md §5.14.22; the steps are the skill's (`brain-catch-up` references/places.md).
+
+### 20.1 What the brain adds
+It is placed at that moment, as an ingest already does (§4, §6.5). When the brain can't tell where, it asks in the same reply, with §20.3's question: after a note taken in alone, and at the end of a catch-up for what that run took in.
+
+### 20.2 What the user adds
+Nothing is blocked. The next catch-up looks at every open row with no Area: tasks, projects, goals, meetings, Documents and captures already taken in. A person, an organisation, a report and a capture not taken in yet are left out (0193 §1).
+- **It places what it is sure of, and says which:** a task whose projects share one Area (§6.5), a meeting or a capture whose row in Notion has the Area the user set there after it was taken in, and a meeting, a Document or a source whose projects share one, or that belongs with a source that has one. The report names each: `Placed: "Kickoff call" in Clients`.
+- **Two Areas on the same thing, or an archived one, is not a sure place.** When a capture's row has one Area and its Document's another, or a meeting's row has two, the question names them and nothing is written before the answer. **On a capture's or a Document's row, the Area they choose replaces what was there,** at the next publish, and the question says so before they answer: `only the one you choose stays`. Only what the question was asked about is replaced: an Area they set on the row since then stays, and the report says so. A meeting's page is the user's (0007): its row keeps the Areas they set, the answer is written in the brain, and the report says so. "Leave it" changes no row.
+- **It asks the others in one question.** A likeness, a person in common or a title is a suggestion in it, never a write.
+- **Nothing else is asked again there.** A project or goal with no Area is asked here and not as a sync conflict (`MISSING_REQUIRED`, `REQUIRED_EMPTY`). A task whose project is in the question goes with the project, and is counted wherever that project is named.
+
+### 20.3 The question
+It is part of the catch-up's one batch, with one suggestion for each thing, or two when the evidence is even, or none:
+
+```text
+1 thing has no place: "Renew the licence". Operations? (a) yes (b) another area (c) leave it.
+```
+
+- **A yes is for the thing it names.** "Yes to all" answers the ones shown that have a suggestion. "Go" is not an answer to it: what the user doesn't answer is asked at the next catch-up, and nothing is written for it. An answer about something that changed since the question isn't written: it is named, and the other answers are kept.
+- **Another area** is one the brain has. No area is ever created here: when the user names one that doesn't exist, the agent says so. A new area is a request of its own.
+- **"Leave it" is an answer.** It is kept in the brain and that thing isn't asked about again. "What has no place?" still names it, and it can be placed there by name.
+- **What is written:** a meeting, Document or source, by an approved proposal in Git. A task, a project or a goal, on its row in Notion, only while its Area is still empty. The project or goal comes into the brain at the next catch-up.
+- **In a session** the same question answers "what has no place?" («¿qué no tiene lugar?») and "place them". It then also names what isn't asked: what is sure, what was left without a place, and what waits.
+
+### 20.4 With nobody there
+A scheduled catch-up writes the sure places only, and lists them. It asks nothing, suggests nothing and records no answer. The question waits for the next catch-up with the user. A sure place is work of its own: the run writes it also when nothing else waits, and one with no sure place and nothing else waiting ends without a word.
+
+### 20.5 In both languages
+The question, the report and the phrases are in Spanish in a Spanish brain. In a Spanish space the rows are found and written by its names.

@@ -99,6 +99,7 @@ const NAMED_WITH_NO_RULE: Record<string, [why: string, ...names: string[]]> = {
   "brain-apply/SKILL.md": ["the task's status goes out as a notion_change, which the CLI names", "Done"],
   "brain-catch-up/SKILL.md": ["each write is made from publish.md, accepted-wording.md or brain-ingest's notion.md, which have the rule", "Accepted", "Accepted at", "Brain Status", "Document asked", "Done", "Ready"],
   "brain-catch-up/references/closed-tasks.md": ["the CLI gives the query", "Tasks"],
+  "brain-catch-up/references/places.md": ["the CLI gives the queries, and the property and value of each write; Area is the word for a place", "Area"],
   "brain-catch-up/references/read-only-pass.md": ["it reads by brain-sync's by-hand.md and writes by publish.md, which have the rule", "Brain ID", "Done", "Ready"],
   "brain-connect-notion/SKILL.md": ["a Spanish space follows spanish-space.md, and a Tasks database its mapping", "Brain", "Question", "Status", "Tasks"],
   "brain-connect-notion/references/modules.md": ["a Spanish space follows spanish-space.md, which covers a module's steps", "Document asked", "Domains"],

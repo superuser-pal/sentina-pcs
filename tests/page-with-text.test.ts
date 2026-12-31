@@ -18,6 +18,7 @@ import { textHash } from "../src/lib/wording.ts";
 import { Workspace } from "../src/lib/workspace.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
 import { pull } from "./pull-fixture.ts";
+import { places, reference } from "./places-world.ts";
 import { cli } from "./saved-replies-world.ts";
 
 const DOCUMENTS = "d1000000-0000-4000-8000-000000000001";
@@ -568,9 +569,24 @@ test("every skill that leads to a new Document or report page reaches the progra
 test("a new text is waiting work for a scheduled and an attended catch-up, and an Ask row stays open until its report has a page", async () => {
   const skill = (path: string) => readFile(new URL(`../brain/${path}`, import.meta.url), "utf8");
   const stop = (await skill("brain-catch-up/references/unattended.md")).split("\n").find((line) => line.startsWith("1. **Nothing waiting and nothing failed: stop.**"))!;
-  assert.match(stop, /With `publish: auto` and `notion_token\.path` `program`, so is each entry of `brain status`'s `new_texts` whose `waits` is `true`/);
+  assert.match(stop, /Each entry of `brain status`'s `new_texts` whose `waits` is `true` is waiting work too, with `publish: auto` and `notion_token\.path` `program`/);
   assert.match(await skill("brain-catch-up/references/read-only-pass.md"), /`new_texts` too/);
   assert.match(await skill("brain-catch-up/SKILL.md"), /When nothing waits \([^)]*`new_texts`\)/);
   assert.match(await skill("brain-catch-up/references/run-steps.md"), /`asked_in` of an entry of `brain status`'s `new_texts` has its report already/);
   assert.match(await skill("brain-ingest/references/notion.md"), /leave the Ask row open[^\n]*`brain inputs finish --failed publish`/);
+});
+
+test("a new text and a thing with no place each count by themselves: placing a Document neither ends nor starts its wait for a page", async (context) => {
+  const [placed, asked] = ["ref-aaaaaaa1", "ref-aaaaaaa2"];
+  const fields = { origin: "session", lifecycle: "reviewed" };
+  const w = await places(context, [reference(placed, "Quorvane plan", { ...fields, projects: ["prj-aaaaaaa1"] }), reference(asked, "Quorvane brief", fields)]);
+  const texts = async () => (await w.ok(["status"])).new_texts.map((entry: Json) => [entry.id, entry.waits]);
+  const both = [[placed, true], [asked, true]];
+  assert.deepEqual(await texts(), both);
+  const plan = await w.plan();
+  assert.deepEqual([plan.sure.notes, plan.ask].map((items) => items.map((item: Json) => item.title)), [["Quorvane plan"], ["Quorvane brief"]]);
+  await w.ok(["sync", "places-fill"]);
+  assert.deepEqual(await texts(), both);
+  const after = await w.plan();
+  assert.deepEqual([after.sure.notes, after.ask].map((items) => items.map((item: Json) => item.title)), [[], ["Quorvane brief"]]);
 });

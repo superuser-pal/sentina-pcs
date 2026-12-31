@@ -13,6 +13,7 @@ The cases of step 10 beyond a plain `create` or `update`: what to do with each i
 - **`sections` (projects and Areas):** record the page's properties without the item's `@content`, then "How to write a section" below. The command finds the toggles by the space's names, or "Brief" (their name before 0.19.0), adds them where a page may have them, and never renames one. On a page you just created from the template, wait for its toggles first (above); if they don't come, `brain sync brief <id> --failed TEMPLATE_NOT_APPLIED`.
 - **A section that can't be written** (spec/cli.md §5.14.4): the command records it, and the next renders don't send it until the brief changes; `brain status` names the page with its fix. **"Write the brief again"**, once the user fixed the page: `brain sync brief <note id>`.
 - **`"mode"` on a property:** `"add"` adds pages and keeps the existing ones. `"if_empty"` writes only to an empty property: read the property first, and leave it as it is when it holds anything. It is on Meeting and Inbox relations, and on an Inbox row's **Kind**, so a Kind the user chose stands (decision 0048). Never write a meeting's Name, Date or body (0007).
+- **`"expect"` on a property** (an Area that replaces another): read the property first, just before you write it, and write only when it holds exactly those pages, in any order (`[]`: only when it is empty). Otherwise the user changed it: leave it, take it out of the `published` you record, and name it in the report as their edit.
 
 ## A new page the program didn't make
 

@@ -404,6 +404,18 @@ test("if_empty and add keep what you set, and an absent, an unreadable and a wro
   assert.doesNotMatch(note, /Ghost|Renamed/);
 });
 
+test("a value with expect is written only over exactly those pages, also on a page nobody edited and with no baseline", async (context) => {
+  for (const [expect, result] of [[[OTHER], "written"], [[OTHER.replaceAll("-", "")], "written"], [[], "kept"], [[OTHER, ACME], "kept"], ["x", "INPUT_INVALID"]] as const) {
+    const notion = await standIn(context);
+    const { dir, home, run } = await brainCopy(context);
+    const item = { id: "mtg-8c4n2p7w", type: "meeting", database: "meetings", database_id: MEETINGS, page_id: MEETING, action: "update", body: null, sections: null, pending_relations: [], properties: { Project: { type: "relation", value: [ACME], expect } }, published: { Project: [ACME] } };
+    const { json } = await cli(dir, home, ["sync", "publish", "--render", await renderFile(run, [item])], { UB_TEST_NOTION_API: notion.base });
+    assert.equal(json.error?.code ?? json.data.items[0].result, result);
+    assert.equal(writes(notion).length, result === "written" ? 1 : 0);
+    if (result === "kept") assert.deepEqual(json.data.items[0].kept, [{ property: "Project", reason: "CHANGED_IN_NOTION" }]);
+  }
+});
+
 test("with no token, or the render's pull no longer in force, nothing is called and nothing written", async (context) => {
   const notion = await standIn(context);
   const { dir, home, run } = await brainCopy(context);

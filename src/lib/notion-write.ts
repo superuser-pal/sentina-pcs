@@ -19,7 +19,7 @@ const TEXT_LIMIT = 2000;
 const BRAIN_OWNED = "Last Synced";
 const UUID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
-export interface RenderedProperty { type: string; value: unknown; mode?: string }
+export interface RenderedProperty { type: string; value: unknown; mode?: string; expect?: string[] }
 
 export interface PublishItem {
   id: string;
@@ -89,7 +89,7 @@ export function parsePublishRender(value: unknown): PublishRender {
     if (!isRecord(item) || typeof item.id !== "string" || typeof item.database !== "string" || typeof item.database_id !== "string" || !(item.page_id === null || typeof item.page_id === "string")
       || !["create", "update", "trash"].includes(String(item.action)) || !isRecord(item.properties) || !isRecord(item.published)) throw inputInvalid(`${at} is not a render item`);
     if (item.action === "update" && item.page_id === null) throw inputInvalid(`${at} is an update with no page_id`);
-    for (const [name, property] of Object.entries(item.properties)) if (!isRecord(property) || typeof property.type !== "string") throw inputInvalid(`${at}/properties/${name} has no type`);
+    for (const [name, property] of Object.entries(item.properties)) if (!isRecord(property) || typeof property.type !== "string" || (property.expect !== undefined && !(Array.isArray(property.expect) && property.expect.every((page) => typeof page === "string")))) throw inputInvalid(`${at}/properties/${name} has no type, or an expect that is no list of pages`);
     return { ...item, pending_relations: Array.isArray(item.pending_relations) ? item.pending_relations : [] } as unknown as PublishItem;
   });
   return { rendered_at: value.rendered_at, snapshot: value.snapshot as string | null, items };
@@ -366,6 +366,7 @@ export async function publishItems(send: NotionSend, request: PublishRequest, re
         const added = (Array.isArray(property.value) ? property.value : []).map(String).filter((id) => !have.some((page) => compact(page) === compact(id)));
         return { value: [...have, ...added], before: now };
       }
+      if (property.expect !== undefined) return sameField(item.database, name, now, property.expect) ? { value: property.value, before: now } : "CHANGED_IN_NOTION";
       if (Object.hasOwn(baseline, name)) return sameField(item.database, name, now, baseline[name]) ? { value: property.value, before: now } : "CHANGED_IN_NOTION";
       return editedBefore(page, request.readFrom) ? { value: property.value, before: now } : "NO_BASELINE";
     });
