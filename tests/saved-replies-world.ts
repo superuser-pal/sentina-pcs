@@ -15,6 +15,7 @@ export interface Fake {
   blocks: Record<string, Json[]>;
   calls: Call[];
   sources: Json[];
+  places?: Json;
   answer: ((call: Call, whole: Json) => string | null | undefined) | null;
 }
 
@@ -59,10 +60,15 @@ function listed(all: Json[], input: Json): Json {
   return { object: "list", results: all.slice(from, from + size), next_cursor: next, has_more: next !== null };
 }
 
+export const TOP = "e0000000-0000-4000-8000-000000000007";
+export const BRAIN_DATA = "e0000000-0000-4000-8000-000000000008";
+const ON_THE_TOP_PAGE = "e0000000-0000-4000-8000-000000000009";
+const PLACES: Json = { [TOP]: { type: "workspace", workspace: true }, [BRAIN_DATA]: { type: "page_id", page_id: TOP }, [ON_THE_TOP_PAGE]: { type: "page_id", page_id: TOP } };
+
 export function answerOf(fake: Fake, { tool, input }: Call): Json {
   const none = { object: "error", status: 404, code: "object_not_found", message: "Could not find it" };
   const tableOf = (id: string) => Object.entries(fake.tables).find(([database]) => database === id || sourceOf(database) === id);
-  if (tool === "API-retrieve-a-database") return tableOf(input.database_id) === undefined ? none : { object: "database", id: input.database_id, data_sources: [{ id: sourceOf(input.database_id), name: "x" }] };
+  if (tool === "API-retrieve-a-database") return tableOf(input.database_id) === undefined ? none : { object: "database", id: input.database_id, parent: { type: "page_id", page_id: BRAIN_DATA }, data_sources: [{ id: sourceOf(input.database_id), name: "x" }] };
   if (tool === "API-retrieve-a-data-source") return { object: "data_source", id: input.data_source_id, properties: tableOf(input.data_source_id)![1].schema };
   if (tool === "API-query-data-source") {
     const { pages } = tableOf(input.data_source_id)![1];
@@ -72,8 +78,10 @@ export function answerOf(fake: Fake, { tool, input }: Call): Json {
   }
   if (tool === "API-post-search") return listed(fake.sources, input);
   if (tool === "API-get-block-children") return listed(fake.blocks[input.block_id] ?? [], {});
+  const over = { ...PLACES, ...fake.places }[input.page_id];
+  if (tool === "API-retrieve-a-page" && over !== undefined) return { object: "page", id: input.page_id, parent: over };
   if (tool === "API-retrieve-a-page") return Object.values(fake.tables).flatMap(({ pages }) => pages).find((row) => row.id === input.page_id) ?? none;
-  if (tool === "API-retrieve-a-block") return { object: "block", id: input.block_id, parent: { type: "page_id", page_id: "e0000000-0000-4000-8000-000000000009" } };
+  if (tool === "API-retrieve-a-block") return { object: "block", id: input.block_id, parent: { type: "page_id", page_id: ON_THE_TOP_PAGE } };
   throw new Error(`the made-up Notion has no ${tool}`);
 }
 

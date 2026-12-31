@@ -212,6 +212,7 @@ export const PHRASES = {
   catch_up: word("catch up", CATCH_UP),
   wrap_up: word("wrap up", "cerremos la sesión"),
   save_my_changes: word("save my changes", "guarda mis cambios"),
+  set_up_token: word("set up my Notion token", "configura mi token de Notion"),
   fix_my_backup: word("fix my backup", "arregla mi copia de seguridad"),
   upgrade_my_brain: word("upgrade my brain", "actualiza mi cerebro"),
   recover: word("recover", "recupera mi cerebro"),

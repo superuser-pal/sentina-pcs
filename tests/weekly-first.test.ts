@@ -314,6 +314,8 @@ test("a part Notion didn't give is named in the header, and the rest of the revi
   assert.match(text, /\nCovered: 1 change from 0 meetings and 0 sources\. Not read: your goals and the databases in your space\. The rest of this review stands\.\n/);
   assert.match(text, /\*\*One change you know:\*\* Launch in March/);
   assert.equal((await plan(root, live(LATER, { not_read: ["goals", "databases"] }), LATER)).json.data.quiet, true);
+  await recorded(root, live(LATER, { not_read: ["some_databases"] }));
+  assert.match(await readText(root, REPORT), / Not read: where some databases in your Notion are\. The rest of this review stands\.\n/);
   const whole = await plan(root, live(LATER), LATER);
   assert.equal(whole.json.data.quiet, false);
   assert.equal("not_read" in whole.json.data, false);

@@ -39,7 +39,7 @@ export const weeklyTexts = texts({
     },
     unread: {
       checks: "what to check on your due questions", meetings: "your meetings", goals: "your goals",
-      databases: "the databases in your space", links: "some links between rows",
+      databases: "the databases in your space", some_databases: "where some databases in your Notion are", links: "some links between rows",
     },
     not_read: (parts: readonly string[]) => `Not read: ${parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`}. The rest of this review stands.`,
     runs: (parts: string, more: number) => `Scheduled runs: ${parts}${more > 0 ? `; and ${more} more` : ""}.`,
@@ -214,7 +214,7 @@ export const weeklyTexts = texts({
     },
     unread: {
       checks: "qué comprobar en tus preguntas que vencen", meetings: "tus reuniones", goals: "tus objetivos",
-      databases: "las bases de datos de tu espacio", links: "algunos enlaces entre filas",
+      databases: "las bases de datos de tu espacio", some_databases: "dónde están algunas bases de datos de tu Notion", links: "algunos enlaces entre filas",
     },
     not_read: (parts) => `Sin leer: ${parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}`}. El resto de esta revisión vale.`,
     runs: (parts, more) => `Ejecuciones programadas: ${parts}${more > 0 ? `; y ${more} más` : ""}.`,

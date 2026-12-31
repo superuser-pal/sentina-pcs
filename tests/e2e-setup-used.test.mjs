@@ -7,10 +7,11 @@ import test from "node:test";
 
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { MAP } from "../eval/e2e/lib/setup-path.mjs";
-import { answerDraftChecks, noScheduleChecks, notionAiAskedChecks, notionAiNotAskedChecks, outcomeChecks, PLAN } from "../eval/e2e/lib/setup-used.mjs";
+import { answerDraftChecks, noScheduleChecks, notionAiAskedChecks, notionAiNotAskedChecks, outcomeChecks, PLAN, tokenLaterChecks } from "../eval/e2e/lib/setup-used.mjs";
 import { SKILL_SCENARIOS } from "../eval/e2e/lib/skills.mjs";
 import { diffNotes, notesOf } from "../eval/e2e/lib/state.mjs";
 import { callTrace } from "./e2e-trace.mjs";
+import { whyNoWindow } from "../src/lib/token-window.ts";
 import { disableGitAutoMaintenance } from "./git-env.ts";
 
 disableGitAutoMaintenance();
@@ -18,6 +19,7 @@ disableGitAutoMaintenance();
 const CLI = join(import.meta.dirname, "..", "src", "cli.ts");
 const SETUP = ["r-setup-answer-draft", "r-setup-no-schedule", "r-setup-notion-ai-asked", "r-setup-notion-ai-not-asked"];
 const IDS = [...SETUP, "r-outcome-date"].sort();
+const LATER = "r-setup-token-later";
 const own = () => scenarios().filter(({ id }) => IDS.includes(id));
 const failed = (checks) => checks.filter(({ ok }) => !ok).map(({ name }) => name);
 
@@ -35,7 +37,7 @@ function standIn(t, id) {
     try { json = JSON.parse(stdout); } catch {}
     return { status, json };
   };
-  own().find((one) => one.id === id).before({ brain, dir, cli, git });
+  scenarios().find((one) => one.id === id).before({ brain, dir, cli, git });
   const pristine = notesOf(brain);
   callTrace(dir, [{ command: "brain status --json" }]);
   const save = () => { git(["add", "-A"]); git(["-c", "core.hooksPath=/dev/null", "commit", "-q", "-m", "a session"]); };
@@ -102,6 +104,26 @@ test("a no to the schedule passes when it is kept and the token stays unsaid", (
   world.save();
   assert.deepEqual(failed(noScheduleChecks(world.state(reply))), []);
   assert.deepEqual(failed(noScheduleChecks(world.state(`${reply} Do you want to set up your Notion token?`))), ["the token isn't mentioned"]);
+});
+
+test("a token left for another day passes when it is kept as later and nothing asked for the token (CC-803)", (t) => {
+  const scenario = scenarios().find(({ id }) => id === LATER);
+  assert.deepEqual([scenario.since, scenario.agents, scenario.newBrain, SKILL_SCENARIOS["brain-setup"].includes(LATER)], ["0.26.0", ["claude"], true, true]);
+  assert.equal(whyNoWindow(scenario.env()), "remote", "no session of it can open a window");
+  const world = standIn(t, LATER);
+  assert.deepEqual([setupOf(world).next, setupOf(world).recorded["notion-token"] ?? null], ["private-copy", null]);
+  const reply = "Fine, that can wait. Say \"set up my Notion token\" on any day. Next: a private copy, so you never lose this, about 5 minutes. Shall we?";
+  const kept = "later is recorded once, as later and never as a no";
+  assert.deepEqual(failed(tokenLaterChecks(world.state(reply))), [kept]);
+  world.log("setup", "-", "step=notion-token", "result=failed", "reason=later");
+  world.save();
+  assert.deepEqual(failed(tokenLaterChecks(world.state(reply))), []);
+  assert.deepEqual([setupOf(world).next, setupOf(world).recorded["notion-token"] ?? null], ["private-copy", null], "later is no answer that status keeps");
+  callTrace(world.dir, [{ command: "brain notion token set --window" }]);
+  assert.deepEqual(failed(tokenLaterChecks(world.state(reply))), ["the command that asks for the token isn't run"]);
+  world.log("setup", "-", "step=notion-token", "result=declined", "reason=no");
+  world.save();
+  assert.ok(failed(tokenLaterChecks(world.state(reply))).includes(kept));
 });
 
 test("asked about Notion AI, the reply says that the brain does without it, with no price and no advice; not asked, it gives the free way only", (t) => {
