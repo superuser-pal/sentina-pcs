@@ -576,9 +576,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The eight fields are read by nothing, and still hold their values.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-614 · One routine from your own Notion: try it first, then connect only what it needs · `todo`
+### CC-614 · One routine from your own Notion: try it first, then connect only what it needs · `done` (#971)
 **Release:** 0.26.0
 **Changelog:** Tell your brain about a table you already check in Notion, try it on a few rows, and let it answer from there.
+**Live-only:** on the test space, in Claude Code and Codex: `r-own-table-trial`, `r-own-table-read` and `r-own-table-stop` pass. In Claude Code, `brain database connect --field` and `brain database read` reach Notion from its sandbox.
 **In 0.26.0 by the author's answer of 2026-12-30.** It had left 0.25.0 for a 0.25.x ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §12), and that isn't made.
 **Output:** [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §12, on what [0134](../decisions/0134-the-databases-you-keep-known-placed-under-an-area-and-read-when-the-brain-can-reach-them.md) and [0138](../decisions/0138-the-smallest-structure-first-and-a-quote-checked-against-its-passage.md) built, `spec/capture-and-review.md` §14 first. **New:** the trial on pasted rows, the fields named one by one, and "stop". `brain database connect --mode reference` already reads live. The first step proves that a live read keeps no row in the brain.
 - **The registry:** the trial registers nothing. After the yes the table is registered once, with its Area, what it is for and `write: no` (0134 §1 and §7), and "stop" leaves it known and not read. It is a table that exists, so no database, view or skill is made (0138 §1).

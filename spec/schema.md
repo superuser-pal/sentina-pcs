@@ -906,6 +906,7 @@ From 0.18.0 a kit's Projects are copied to **`projects`**, a list of `prj-` ids 
 | `state` | ✔ | `known` (listed, never read), `source` (marked rows come in as captures), `reference` (read live when asked, nothing kept) or `ignored` (never listed, offered or flagged) |
 | `offered` | — | The date the agent made the one offer to connect it (0134 §3); with it, the agent never offers again |
 | `map` | ✔ with `source` or `reference`, refused otherwise | Roles to properties: each of `title` (required), `status`, `due`, `project`, `area`, `owner` (0018's) and `tag` (required with `source`) is `{ "name", "id" }` for `notion` (the property's name and its id in the data source's schema, which a read passes as `filter_properties`) or `{ "name" }` for `sheets` (the column's header). Two roles never name one property |
+| `fields` | — | 0.26.0 (CC-614, decision [0163](../decisions/0163-from-github-to-your-first-answer-in-0-25-0-and-the-beta-opens-on-it.md) §12; capture-and-review §14.11). With `reference` on a `notion` database, refused otherwise: 1 to 20 more properties the brain may read when asked, each `{ "name", "id" }`, named in the user's yes. `title` and `fields` are all it reads. None is named twice, there or in `map`. A version before 0.26.0 refuses it: going back, the table becomes `known`, and its fields return with 0.26.0 (skills-delivery.md §8.4) |
 | `never` | — | With `source`: what never to take, as a source rule's `never` (above) |
 | `check` | — | With `source`: the tag check, as a source rule's `check` (above) |
 
