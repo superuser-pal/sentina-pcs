@@ -10,7 +10,9 @@ export interface SettingTakenOut { path: string; value: unknown; also?: ChangedN
 export interface TakenOut { config: Record<string, unknown>; settings: SettingTakenOut[] }
 export interface PutBack { config: Record<string, unknown>; waiting: SettingTakenOut[]; newer: string[] }
 
-export const ADDED_SINCE_0_25_0: readonly AddedSetting[] = [];
+export const ADDED_SINCE_0_25_0: readonly AddedSetting[] = [
+  { path: "databases[].fields", also: { state: "known", map: null, never: null, check: null } },
+];
 
 export const KEPT_SETTINGS = "_back/settings.json";
 

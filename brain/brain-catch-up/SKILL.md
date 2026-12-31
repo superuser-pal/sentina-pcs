@@ -79,7 +79,7 @@ The pass is done when every input that is waiting has been found and each of its
 ## 2. One batch of questions
 
 **The batch's first line,** when `unattended.catch_up` in `brain status` isn't null, says what the scheduled runs did since the last attended one: `Since last time: <runs> scheduled runs, <inputs> inputs in, <skipped> skipped, <open> inputs left out, <waiting> decisions waiting, <failed> failed: <failures>.` (`1 scheduled run`, `1 input in`, `1 input left out`; a part at 0 left out). Then the other lines of [references/read-only-pass.md](references/read-only-pass.md), "The batch's opening line". Then ask once, in one message, numbered and grouped by input, each with the answer you will use if the user says "go" (the **default**):
-- sync conflicts (`BOTH_CHANGED`, `MISSING_REQUIRED`, `UNRESOLVED_RELATION`, …), as brain-sync step 5 shows them (your corrections and finished tasks are not here: they are decisions, asked in Run step 1);
+- sync conflicts (`MISSING_REQUIRED`, `UNRESOLVED_RELATION`, …), as brain-sync step 5 shows them (your corrections and finished tasks are not here: they are decisions, asked in Run step 1);
 - **a Notion filled before the brain:** when the plan's `first_list` isn't empty, the text of `brain sync list`, first of all and as it is (brain-sync references/first-list.md; default: it waits, and "go" isn't a yes to it);
 - each meeting's and input's pre-check blockers;
 - each accepted text to import and each row with no baseline (*Documents*, *Reports*), and *(Reports)* each Ask row, Report row to refresh and report What to fix, worded as [references/read-only-pass.md](references/read-only-pass.md), "The batch's questions on accepted text and reports", says;
