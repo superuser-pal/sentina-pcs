@@ -467,7 +467,8 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Release:** 0.26.0
 **Changelog:** "Today", "prep my meeting" and "write the minutes" work with the AI you already use, with no paid Notion plan.
 **Output:** [0194](../decisions/0194-what-leaves-in-0-26-0.md) §1, spec first. The three pages in Skills, in both languages. The buttons, the Accept step, the setup choice and the texts on plans go. The migration lists documents that wait on Accept and settles them first, and says how the user deletes their assistant. Only a skill page identical to the product's text is changed: any other is listed and left. U-36's path becomes everyone's.
-**Live-only:** the three phrases, in one chat app.
+**Live-only:** the three phrases, in one chat app: what to type is in [docs/chatgpt.md](../docs/chatgpt.md); Today and Prep change nothing in Notion, and the minutes go below the transcript with Brain Status still New.
+**Questions for the owner:** (1) The six skills with no page (Check minutes, Plan check, Tidy capture, Voice summary, Clean email, Write up) stay for Claude Code and Codex, by name (recommended and built), or go too? (2) A text typed later in a promoted Document comes in only on "take in this document" (recommended and built), or each catch-up names it?
 **Acceptance:**
 - [ ] The three phrases work in Claude Code, Codex and one chat app.
 - [ ] A document that waits on Accept isn't lost, and the migration stops until it is settled.
