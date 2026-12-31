@@ -364,7 +364,7 @@ function section(view: string): string {
   return view.slice(view.indexOf("## Documents"), view.indexOf("\n<!-- @generated:end -->"));
 }
 
-test("each brief lists its reviewed Documents, last updated first, at most 10 then a count; drafts make the waiting line; off with the module", () => {
+test("each brief lists its reviewed Documents, last updated first, at most 10 then a count; drafts are counted, and make the waiting line when none is reviewed; off with the module", () => {
   const area = { path: "areas/clients.md", id: AREA_CLIENTS, type: "area", attributes: { id: AREA_CLIENTS, type: "area", title: "Clients", lifecycle: "reviewed" }, body: "", raw: "" } as Note;
   const project = { path: "projects/website/project.md", id: PRJ_WEBSITE, type: "project", attributes: { id: PRJ_WEBSITE, type: "project", title: "Website", lifecycle: "reviewed", area: AREA_CLIENTS }, body: "", raw: "" } as Note;
   const documents = [
@@ -384,6 +384,7 @@ test("each brief lists its reviewed Documents, last updated first, at most 10 th
 
   const areaBrief = deriveView(area, "area_brief", [area, project, ...documents], { documents: true }).generatedBlock;
   assert.ok(section(areaBrief).startsWith("## Documents\n- [Doc 12](../../knowledge/documents/doc-12.md) — learned"), areaBrief);
+  assert.ok(section(areaBrief).endsWith("\n- 2 more · 1 not reviewed yet"), areaBrief);
   const onlyDraft = deriveView(area, "area_brief", [area, documents[13]!], { documents: true }).generatedBlock;
   assert.equal(section(onlyDraft), "## Documents\n- Nothing reviewed yet: 1 note waiting for your decision");
   assert.equal(section(deriveView(area, "area_brief", [area], { documents: true }).generatedBlock), "## Documents\n- None");

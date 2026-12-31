@@ -755,7 +755,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] The rules block has no more words than before, and a linked folder's block is the same byte for byte.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-799 · A brief counts what it leaves out · `todo`
+### CC-799 · A brief counts what it leaves out · `done` (#952)
 **Release:** 0.26.0
 **Changelog:** A brief says how many decisions, meetings and questions it leaves out, and how many you haven't reviewed.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §5, `spec/schema.md` §16.1 and §16.3 first. A section that is cut, or that hides notes not reviewed yet, ends with one line, as Documents already does: `- 9 more · 1 not reviewed yet`. In both languages.
