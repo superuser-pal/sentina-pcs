@@ -1,0 +1,97 @@
+import { posix, resolve, win32 } from "node:path";
+
+const ID = /(?<![0-9a-z])(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})(?![0-9a-z])/gi;
+const UPWARD = /(?:\.\.[\\/])+[^\s"'`)<>\]]*/g;
+const NOT_THE_END = "(?![\\p{L}\\p{N}_-]|\\.[\\p{L}\\p{N}])";
+export const SECRET = /\b(?:ntn_[A-Za-z0-9]{40,}|secret_[A-Za-z0-9]{43})\b/;
+
+export const plain = (id) => id.replaceAll("-", "").toLowerCase();
+
+export class Refused extends Error {
+  constructor(why, lines = []) {
+    super([`REFUSED: ${why}`, ...lines.map((line) => `  - ${line}`)].join("\n"));
+    this.name = "Refused";
+    this.why = why;
+    this.lines = lines;
+  }
+}
+
+function inTheFormOf(given, id) {
+  const shaped = given.includes("-") ? id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5") : id;
+  return /[A-F]/.test(given) && !/[a-f]/.test(given) ? shaped.toUpperCase() : shaped;
+}
+
+export function withIds(text, replacementOf) {
+  return text.replace(ID, (given) => {
+    const id = replacementOf(plain(given)) ?? plain(given);
+    return id === plain(given) ? given : inTheFormOf(given, id);
+  });
+}
+
+function unescaped(text) {
+  const character = (code) => code > 0 && code < 0x110000 ? String.fromCodePoint(code) : "";
+  let before = text.replaceAll("\0", "");
+  for (let round = 0; round < 3; round += 1) {
+    const after = before
+      .replace(/(?:%[0-9a-f]{2})+/gi, (bytes) => Buffer.from(bytes.replaceAll("%", ""), "hex").toString("utf8"))
+      .replace(/\\u([0-9a-f]{4})/gi, (_, code) => character(Number.parseInt(code, 16)))
+      .replace(/&#x([0-9a-f]{1,6});/gi, (_, code) => character(Number.parseInt(code, 16)))
+      .replace(/&#(\d{1,7});/g, (_, code) => character(Number(code)));
+    if (after === before) break;
+    before = after;
+  }
+  return before;
+}
+
+export function idAnyhow(text, ids) {
+  const joined = unescaped(text).toLowerCase().replace(/[^0-9a-z]/g, "");
+  for (const [run] of joined.matchAll(/[0-9a-f]{32,}/g)) {
+    for (let at = 0; at + 32 <= run.length; at += 1) if (ids.has(run.slice(at, at + 32))) return run.slice(at, at + 32);
+  }
+  return null;
+}
+
+const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const slashed = (path) => path.replaceAll("\\", "/").replace(/\/{2,}/g, "/");
+
+export function pathsOf(roots, homes) {
+  const all = new Set();
+  for (const root of roots) {
+    all.add(root);
+    for (const home of homes) {
+      if (!slashed(root).toLowerCase().startsWith(`${slashed(home).toLowerCase()}/`)) continue;
+      const rest = root.slice(home.length);
+      for (const short of ["~", "$HOME", "${HOME}", "%USERPROFILE%", "$env:USERPROFILE"]) all.add(`${short}${rest}`);
+    }
+  }
+  return [...all].sort((a, b) => b.length - a.length);
+}
+
+export function withPaths(text, paths, copy) {
+  let out = text;
+  for (const path of paths) {
+    for (const [form, instead] of [[JSON.stringify(path).slice(1, -1), JSON.stringify(copy).slice(1, -1)], [path, copy], [slashed(path), slashed(copy)], [encodeURI(slashed(path)), encodeURI(slashed(copy))]]) {
+      out = out.replace(new RegExp(`${escaped(form)}${NOT_THE_END}`, "giu"), () => instead);
+    }
+  }
+  return out;
+}
+
+export function pathAnyhow(text, paths) {
+  const flat = slashed(unescaped(text)).normalize("NFC");
+  return paths.find((path) => new RegExp(`${escaped(slashed(unescaped(path)).normalize("NFC"))}${NOT_THE_END}`, "iu").test(flat)) ?? null;
+}
+
+export const isWithin = (folder, path) => {
+  const [outer, inner] = [folder, path].map((each) => slashed(resolve(each)).toLowerCase().replace(/\/$/, ""));
+  return inner === outer || inner.startsWith(`${outer}/`);
+};
+
+export function climbsInto(text, folders, roots) {
+  for (const [path] of text.matchAll(UPWARD)) {
+    if (folders.some((folder) => roots.some((root) => isWithin(root, resolve(folder, path.replaceAll("\\", "/")))))) return path;
+  }
+  return null;
+}
+
+export const leadsOutside = (value) => value.startsWith("~") || value.startsWith("$") || value.startsWith("file:") || posix.isAbsolute(value) || win32.isAbsolute(value);

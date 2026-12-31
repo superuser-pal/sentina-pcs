@@ -404,9 +404,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The file is refused inside a brain's folder.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-771 · A copy of a brain that can only reach a copy of its Notion · `todo`
+### CC-771 · A copy of a brain that can only reach a copy of its Notion · `in progress`
 **Release:** 0.26.0
 **Changelog:** development only: a release can be tried on a copy of a real brain and its Notion, with no way to touch the originals.
+**Live-only:** the first copy of the author's own brain and duplicated space, with their yes (U-71): `make` pairs what Notion really duplicates, or names what it doesn't ([spec/brain-copy.md](../spec/brain-copy.md) §6).
 **Output:** a tool that copies a brain, points every page id at the copied space, and removes its token, its Git remote and its schedule. It refuses a connection that can see the original.
 **Acceptance:**
 - [ ] The copy can't write to the original space, the backup or the schedule: a test tries each one.

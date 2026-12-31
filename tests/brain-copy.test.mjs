@@ -1,0 +1,389 @@
+import "./git-env.ts";
+
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { environmentOf, makeCopy, runInCopy } from "../scripts/brain-copy.mjs";
+import { idAnyhow, pathAnyhow, pathsOf } from "../scripts/brain-copy/text.mjs";
+import { agreeAllNotes, initCopy } from "./helpers.ts";
+import { madeUpNotion, rich, served } from "./made-up-notion.mjs";
+import { baselineNotes } from "../src/lib/agreed.ts";
+import { scanNotes } from "../src/lib/notes.ts";
+import { readKnownSpace } from "../src/lib/space-read.ts";
+import { Reader } from "../src/lib/notion-read.ts";
+import { notionRequest } from "../src/lib/notion-token.ts";
+
+const NOW = "2026-12-30T09:00:00Z";
+const CLI = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
+const SCRIPT = fileURLToPath(new URL("../scripts/brain-copy.mjs", import.meta.url));
+const OWN = `ntn_${"Synthetic0Original".repeat(3)}`;
+const FOR_COPY = `ntn_${"Synthetic0Copy".repeat(4)}`;
+const PACE = { sleep: async () => {}, clock: () => 0, interval: 0, timeout: 5_000, backoff: [1, 2], patience: 10_000 };
+const NOTHING = { status: 404, body: { object: "error", status: 404, code: "object_not_found" } };
+const STRANGE = "7c6b5a49-3827-4615-a4b3-c2d1e0f9a8b7";
+const bare = (id) => id.replaceAll("-", "").toLowerCase();
+const title = (said) => ({ title: rich(said) });
+const paragraph = (said) => ({ type: "paragraph", rich_text: rich(said) });
+const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const hashOf = (body) => `sha256:${createHash("sha256").update(body).digest("hex")}`;
+
+function buildSpace(notion, name) {
+  const home = notion.titled({ workspace: true }, name, [paragraph("Welcome"), { type: "synced_block", synced_from: null, children: [paragraph("The menu")] }]);
+  const areas = notion.database(home.id, "Areas", { Name: { title: {} }, Summary: { rich_text: {} } });
+  const [areaSource] = notion.sourcesOf(areas);
+  const meetings = notion.database(home.id, "Meetings", { Name: { title: {} }, Area: { relation: { data_source_id: areaSource.id } } });
+  const [meetingSource] = notion.sourcesOf(meetings);
+  const work = notion.row(areaSource.id, { Name: title("Work"), Summary: { rich_text: rich("What I do") } }, [paragraph("The brief")]);
+  const area = { relation: [{ id: work.id }] };
+  const syncs = ["Monday's", "Tuesday's"].map((said) => notion.row(meetingSource.id, { Name: title("Weekly sync"), Area: area }, [paragraph(`${said} minutes`)]));
+  notion.database(home.id, "Areas on Home", {}, [areaSource.id]);
+  return { home, areas, areaSource, meetings, meetingSource, work, syncs };
+}
+
+function treeOf(root) {
+  const all = {};
+  const visit = (folder) => {
+    for (const name of readdirSync(folder)) {
+      const path = join(folder, name);
+      const info = lstatSync(path);
+      if (info.isDirectory()) visit(path);
+      else all[relative(root, path)] = info.isSymbolicLink() ? "link" : [info.mtimeMs, hashOf(readFileSync(path))].join(" ");
+    }
+  };
+  visit(root);
+  return all;
+}
+
+const front = (fields, body) => `---\n${Object.entries(fields).map(([key, value]) => `${key}: ${value}`).join("\n")}\n---\n${body}`;
+
+async function writeBrain(root, space, home) {
+  await initCopy(root, { now: NOW });
+  const put = (path, text) => { mkdirSync(join(root, path, ".."), { recursive: true }); writeFileSync(join(root, path), text); };
+  const fields = space.areaSource.properties;
+  const started = JSON.parse(readFileSync(join(root, "brain.json"), "utf8"));
+  put("brain.json", `${JSON.stringify({
+    ...started, settings: { push: "auto", switches: { gmail: "on" }, schedule: { agent: "claude", model: "claude-sonnet-5-5", catch_up: { at: ["07:30"] }, token: "claude-token" } },
+    notion: { token: "notion-token", databases: { areas: space.areas.id, meetings: bare(space.meetings.id) }, properties: { areas: { summary: fields.Summary.id } }, tasks: { database: "", properties: { title: "Name" }, new_task_status: "To Do" } },
+    repos: [{ name: "atlas", path: "~/code/atlas", area: "area-7w3c9k5m", patterns: ["*.md"], commit: "" }],
+  }, null, 2)}\n`);
+  put("AGENTS.md", `${readFileSync(join(root, "AGENTS.md"), "utf8").trimEnd()}\n\nDrop folder: ~/Dropbox/in/\nThis brain is in ~/brain, and its script is ${root}/tools/run.sh.\n`);
+  put(".claude/settings.json", JSON.stringify({ autoMemoryEnabled: false, hooks: { Stop: [{ hooks: [{ type: "command", command: `${root}/tools/run.sh` }] }] }, permissions: { allow: ["Bash(git push)"], additionalDirectories: [root], deny: ["Read(~/.ssh/**)"] } }));
+  put(".claude/settings.local.json", JSON.stringify({ env: { NOTION_TOKEN: OWN } }));
+  put(".mcp.json", JSON.stringify({ mcpServers: { notion: { env: { TOKEN: OWN } } } }));
+  put(".env", `NOTION_TOKEN=${OWN}\n`);
+  put("_runs/push.json", "{}");
+  put(`knowledge/meetings/sync-${bare(space.syncs[1].id)}.md`, `[Weekly sync](https://www.notion.so/Weekly-sync-${bare(space.syncs[1].id)}) and ${space.syncs[0].id.toUpperCase()}\n`);
+  const body = `The brief is at https://app.notion.com/p/${bare(space.work.id)}\n`;
+  put("sources/notion/work.md", front({ id: "src-7w3c9k5m", type: "source", title: "Work", source_key: `notion:${space.work.id}`, content_hash: hashOf(body), captured: "2026-12-03T10:20:00Z", created: "2026-12-03", updated: "2026-12-03" }, body));
+  put("knowledge/references/atlas.md", front({ id: "ref-7w3c9k5m", type: "reference", title: "Atlas", lifecycle: "reviewed", created: "2026-12-03", updated: "2026-12-03" }, body));
+  put("picture.bin", Buffer.from([0, 255, 254, 128, 7]));
+  git(root, "init", "-q", "-b", "main");
+  const backup = join(home, "backup.git");
+  git(home, "init", "-q", "--bare", "-b", "main", backup);
+  git(root, "remote", "add", "origin", backup);
+  git(root, "add", "-A", "-f");
+  git(root, "-c", "user.name=T", "-c", "user.email=t@brain.example", "commit", "-q", "-m", "A brain");
+  git(root, "push", "-q", "-u", "origin", "main");
+  return { backup, put };
+}
+
+async function world(context, { change = () => {} } = {}) {
+  const home = realpathSync.native(mkdtempSync(join(tmpdir(), "brain-copy-")));
+  context.after(() => rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+  const notion = madeUpNotion();
+  const original = buildSpace(notion, "Home");
+  const copy = buildSpace(notion, "Home (1)");
+  const shared = new Set([bare(copy.home.id)]);
+  const parentOf = (own) => own.parent[own.parent.type];
+  const topsOf = (own) => { const all = []; for (let at = own; at; at = typeof parentOf(at) === "string" ? notion.get(parentOf(at)) : undefined) all.push(bare(at.id)); return all; };
+  const everything = Object.values(original).concat(Object.values(copy)).flat();
+  const service = await served(notion, context);
+  const visible = (id) => { const own = notion.get(id); return own !== undefined && topsOf(own).some((each) => shared.has(each)); };
+  service.extra = () => null;
+  service.change = (call, usual) => {
+    const forced = service.extra(call, usual);
+    if (forced) return forced;
+    if (call.path === "/search") return { status: 200, body: { object: "list", results: everything.filter((each) => ["page", "data_source"].includes(each.object) && visible(each.id)), has_more: false, next_cursor: null } };
+    const id = call.path.match(/[0-9a-f-]{32,36}/)?.[0];
+    return call.authorization === `Bearer ${OWN}` || (id !== undefined && visible(id)) ? null : NOTHING;
+  };
+  const root = join(home, "brain");
+  const made = await writeBrain(root, original, home);
+  await agreeAllNotes(root);
+  const it = { home, notion, original, copy, shared, service, root, ...made, to: join(home, "rehearsal"), space: join(home, "space.json"), store: { presence: async () => "missing" } };
+  await change(it);
+  const reader = new Reader((method, path, body) => notionRequest(service.base, OWN, method, path, body), PACE);
+  const contents = await readKnownSpace(reader, [{ key: "areas", id: original.areas.id }, { key: "meetings", id: original.meetings.id }], []);
+  writeFileSync(it.space, JSON.stringify({ format: 1, scope: "space", started: "2026-12-30T09:00:00Z", finished: "2026-12-30T09:01:00Z", ...contents }));
+  service.calls.length = 0;
+  const settings = () => ({ token: FOR_COPY, notion: { base: service.base, pace: PACE }, home, env: { ...process.env, HOME: home, UB_SCHEDULE_PLATFORM: "darwin", UB_LAUNCH_AGENTS_DIR: join(home, "LaunchAgents") }, store: it.store });
+  it.make = (more = {}) => makeCopy({ brain: root, space: it.space, copyPage: `https://www.notion.so/Home-1-${bare(copy.home.id)}`, to: it.to, ...settings(), ...more });
+  it.run = (command, more = {}) => runInCopy({ copy: it.to, command, stdio: ["ignore", "pipe", "pipe"], ...settings(), ...more });
+  it.brain = (args) => it.run([process.execPath, "--no-warnings", "--experimental-strip-types", CLI, ...args, "--json"]);
+  return it;
+}
+
+async function refuses(it, why, more) {
+  await assert.rejects(it.make(more), (error) => { assert.equal(error.name, "Refused", error.stack); assert.match(error.message, why); return true; });
+  assert.equal(existsSync(it.to), false, "nothing is made");
+}
+
+const read = (it, path) => readFileSync(join(it.to, "brain", path), "utf8");
+const writes = (service) => service.calls.filter(({ method, path }) => method !== "GET" && path !== "/search" && !/\/query(\?|$)/.test(path));
+
+test("every id becomes the copy's, in each form it is written in, and the original is only read", async (context) => {
+  const it = await world(context);
+  const before = treeOf(it.root);
+  const made = await it.make();
+  assert.deepEqual(treeOf(it.root), before);
+  assert.deepEqual(writes(it.service), []);
+  const config = JSON.parse(read(it, "brain.json"));
+  assert.deepEqual(config.notion.databases, { areas: it.copy.areas.id, meetings: bare(it.copy.meetings.id) });
+  assert.equal(config.notion.properties.areas.summary, it.copy.areaSource.properties.Summary.id);
+  const [monday, tuesday] = it.copy.syncs;
+  assert.equal(read(it, `knowledge/meetings/sync-${bare(tuesday.id)}.md`), `[Weekly sync](https://www.notion.so/Weekly-sync-${bare(tuesday.id)}) and ${monday.id.toUpperCase()}\n`, "two rows with one title are told apart by what they hold");
+  assert.match(read(it, "sources/notion/work.md"), new RegExp(`source_key: notion:${it.copy.work.id}\n`));
+  const source = read(it, "sources/notion/work.md");
+  assert.match(source, new RegExp(hashOf(source.split("---\n").at(-1))), "a source's hash follows its text");
+  assert.deepEqual(JSON.parse(read(it, "_agreed/state.json")).notes, baselineNotes((await scanNotes(join(it.to, "brain"))).notes), "what was agreed is still agreed");
+  assert.deepEqual(readFileSync(join(it.to, "brain", "picture.bin")), readFileSync(join(it.root, "picture.bin")));
+  assert.equal(made.links, 0);
+});
+
+test("its token, remote, schedule, switches, hooks and folders are gone, and nothing leans on the original", async (context) => {
+  const it = await world(context);
+  const { left } = await it.make();
+  const config = JSON.parse(read(it, "brain.json"));
+  assert.equal(config.notion.token, undefined);
+  assert.deepEqual(config.settings, { push: "remind" });
+  assert.equal(config.repos[0].path, join(it.to, "folders", "atlas"));
+  assert.match(read(it, "AGENTS.md"), new RegExp(`Drop folder: ${join(it.to, "folders", "drop-folder").replaceAll("\\", "\\\\")}\n`));
+  assert.match(read(it, "AGENTS.md"), /This brain is in [^~\n]*rehearsal/);
+  assert.deepEqual(JSON.parse(read(it, ".claude/settings.json")), { autoMemoryEnabled: false, permissions: { deny: ["Read(~/.ssh/**)"] } });
+  assert.deepEqual(left, [".claude/settings.local.json", ".env", ".git", ".mcp.json", "_runs"]);
+  for (const path of left.filter((each) => each !== ".git")) assert.equal(existsSync(join(it.to, "brain", path)), false, path);
+  assert.equal(git(join(it.to, "brain"), "remote"), "");
+  assert.equal(git(join(it.to, "brain"), "rev-list", "--count", "--all"), "1");
+  assert.equal(git(join(it.to, "brain"), "status", "--porcelain"), "");
+  const problems = (root) => { const said = spawnSync(process.execPath, ["--no-warnings", "--experimental-strip-types", CLI, "lint", "--brain", root, "--json"], { encoding: "utf8" }); return JSON.parse(said.stdout).data.issues.map(({ rule, path }) => `${rule} ${path.replace(/[0-9a-f]{32}/, "<id>")}`); };
+  assert.deepEqual(problems(join(it.to, "brain")), problems(it.root), "the copy is as sound as the original");
+});
+
+test("from the copy, a write to the original space, to the backup and to the schedule each fails", async (context) => {
+  const it = await world(context);
+  await it.make();
+  it.service.calls.length = 0;
+  const probe = `const at = process.env.UB_TEST_NOTION_API; const send = (id) => fetch(at + "/pages/" + id, { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ is_archived: true }) }).then((reply) => reply.status);
+    console.log(JSON.stringify([await send("${it.original.work.id}"), await send("${it.copy.work.id}")]));`;
+  const { stdout } = await it.run([process.execPath, "--input-type=module", "-e", probe]);
+  assert.deepEqual(JSON.parse(stdout), [403, 200], "the original is refused, the copy is written");
+  assert.deepEqual(writes(it.service).map(({ path }) => path), [`/pages/${it.copy.work.id}`]);
+  assert.equal(it.notion.get(it.original.work.id).is_archived, false);
+
+  const backup = git(it.backup, "rev-parse", "main");
+  for (const args of [["push"], ["push", "origin", "main"]]) assert.notEqual((await it.run(["git", ...args])).status, 0);
+  assert.equal(git(it.backup, "rev-parse", "main"), backup);
+
+  const before = treeOf(it.root);
+  const installed = await it.brain(["schedule", "install", "catch-up", "--agent", "claude", "--model", "claude-sonnet-5-5"]);
+  assert.deepEqual([JSON.parse(installed.stdout).data.platform, JSON.parse(installed.stdout).data.written], ["other", false]);
+  assert.equal(existsSync(join(it.home, "LaunchAgents")), false);
+  assert.deepEqual(treeOf(it.root), before);
+});
+
+test("an id with no pair is named with its file and stops the run, until it is retired", async (context) => {
+  const it = await world(context, { change: ({ put, notion, original }) => {
+    put("areas/strange.md", `See ${STRANGE}.\n`);
+    const only = notion.row(original.areaSource.id, { Name: title("Only in the original") });
+    put("areas/only.md", `${only.id}\n`);
+  } });
+  await refuses(it, /REFUSED: the brain has ids with no pair[\s\S]*\(row "Only in the original"[^\n]*areas\/only\.md\n[^\n]*7c6b5a4938274615a4b3c2d1e0f9a8b7 \(not in the saved file[^\n]*areas\/strange\.md$/);
+  const list = join(it.home, "retired.txt");
+  const only = readFileSync(join(it.root, "areas/only.md"), "utf8").trim();
+  writeFileSync(list, `${STRANGE} # a session's id\n${only}\n`);
+  assert.equal((await it.make({ retired: list })).retired, 2);
+  assert.ok(![STRANGE, only].some((id) => [read(it, "areas/strange.md"), read(it, "areas/only.md")].some((text) => text.includes(id))));
+});
+
+test("an id of the original in a form the mapping doesn't know stops the run", async (context) => {
+  const it = await world(context);
+  const id = bare(it.original.work.id);
+  const parts = it.original.work.id.split("-");
+  const FORMS = [parts.join("_"), parts.join("%2D"), parts.join("\u2011"), parts.join("\\u002d"), `x${id}`, `%2F${id}`, parts.join("&#45;"), Buffer.from(id, "utf16le")];
+  for (const form of FORMS) {
+    it.put("areas/odd.md", form);
+    await refuses(it, /in a form this tool doesn't change[\s\S]*areas\/odd\.md/);
+  }
+});
+
+test("a way back through the files stops the run", async (context) => {
+  const it = await world(context);
+  const WAYS = [
+    ["a link to a file", () => symlinkSync(join(it.root, "AGENTS.md"), join(it.root, "way")), /way is a link/],
+    ["a link to a folder", () => symlinkSync(it.root, join(it.root, "way"), "junction"), /way is a link/],
+    ["another repository", () => { mkdirSync(join(it.root, "way")); git(join(it.root, "way"), "init", "-q"); }, /way\/\.git: another Git repository/],
+    ["a worktree of another repository", () => it.put("way/.git", `gitdir: ${it.root}/.git\n`), /way\/\.git/],
+    ["submodules", () => it.put("way/.gitmodules", "[submodule]\n"), /submodules/],
+    ["the folder's path, coded", () => it.put("way/a.md", `file://${it.root.replace(/brain$/, "%62rain")}/areas`), /names the original's folder/],
+    ["a climb to the folder", () => it.put("way/a.md", "[areas](../../../brain/areas/x.md)"), /leads to the original's folder, by \.\.\/\.\.\/\.\.\/brain/],
+    ["a token in a note", () => it.put("way/a.md", OWN), /holds a Notion token/],
+  ];
+  for (const [name, plant, why] of WAYS) {
+    if (process.platform === "win32" && name === "a link to a file") continue;
+    plant();
+    await refuses(it, why);
+    rmSync(join(it.root, "way"), { recursive: true, force: true });
+  }
+});
+
+test("a hard link in the original becomes a file of its own, and the copy can't sit in or around it", async (context) => {
+  const it = await world(context);
+  linkSync(join(it.root, "AGENTS.md"), join(it.root, "twin.md"));
+  for (const to of [join(it.root, "copy"), it.home, `${it.root} copy`]) await assert.rejects(it.make({ to }), /REFUSED/);
+  mkdirSync(join(it.home, "code"));
+  git(join(it.home, "code"), "init", "-q");
+  await assert.rejects(it.make({ to: join(it.home, "code", "copy") }), /is a Git repository/);
+  await it.make();
+  for (const name of ["AGENTS.md", "twin.md"]) assert.equal(lstatSync(join(it.to, "brain", name)).nlink, 1);
+});
+
+test("a connection that can see the original, or isn't shown not to, is refused", async (context) => {
+  const it = await world(context);
+  const share = async (id, why) => { it.shared.add(bare(id)); await refuses(it, why); it.shared.delete(bare(id)); };
+  await share(it.original.home.id, /can open the original/);
+  await share(it.original.syncs[0].id, /can open the original: "Weekly sync"/);
+  const other = it.notion.titled({ workspace: true }, "Another page");
+  it.service.extra = ({ path }) => path === "/search" ? { status: 200, body: { results: [other], has_more: false } } : null;
+  await refuses(it, /can also see "Another page"/);
+  for (const reply of [{ status: 500, body: {} }, { status: 403, body: {} }, { hang: true }, { status: 429, headers: { "retry-after": "9999" }, body: {} }]) {
+    it.service.extra = ({ path }) => path === `/databases/${bare(it.original.areas.id)}` ? reply : null;
+    await refuses(it, /it isn't sure that this connection can't open the original/);
+    it.service.extra = ({ path }) => path === "/search" ? reply : null;
+    await refuses(it, /couldn't be read whole/);
+  }
+  it.service.extra = () => null;
+  await refuses(it, /can't open the copy's top page/, { copyPage: STRANGE });
+  await refuses(it, /it is the original/, { copyPage: it.original.home.id });
+  await refuses(it, /NOTION_TOKEN isn't set/, { token: "" });
+});
+
+test("a copy in Notion that still leads to the original is refused", async (context) => {
+  const it = await world(context);
+  const relation = it.copy.meetingSource.properties.Area.relation;
+  relation.data_source_id = it.original.areaSource.id;
+  await refuses(it, /"Meetings": the field "Area" links to a database outside the copy/);
+  relation.data_source_id = it.copy.areaSource.id;
+
+  const held = it.copy.syncs[0].properties.Area.relation;
+  it.copy.syncs[0].properties.Area.relation = [{ id: it.original.work.id }];
+  await refuses(it, /links to a row outside the copy/);
+  it.copy.syncs[0].properties.Area.relation = held;
+
+  const { Area: field, ...others } = it.copy.meetingSource.properties;
+  it.copy.meetingSource.properties = others;
+  await refuses(it, /the field "Area" doesn't show in the copy. It may still link/);
+  it.copy.meetingSource.properties = { ...others, Area: field };
+
+  const synced = it.notion.childrenOf(it.copy.home.id).find(({ type }) => type === "synced_block");
+  const master = it.notion.childrenOf(it.original.home.id).find(({ type }) => type === "synced_block");
+  synced.synced_block.synced_from = { type: "block_id", block_id: master.id };
+  it.service.extra = ({ path }, usual) => path.startsWith(`/blocks/${bare(synced.id)}/children`) ? { status: 200, body: { object: "list", results: it.notion.childrenOf(synced.id).map((each) => ({ ...each, has_children: false })), has_more: false, next_cursor: null } } : null;
+  await refuses(it, /synced block whose original is outside the copy/);
+  it.service.extra = () => null;
+  await refuses(it, /couldn't be read whole/);
+});
+
+test("links to the original left on the copy's pages are counted", async (context) => {
+  const it = await world(context, { change: ({ notion, copy, original }) => { notion.block(copy.home.id, paragraph(`See https://www.notion.so/${bare(original.work.id)}`)); } });
+  assert.ok((await it.make()).links > 0);
+});
+
+test("a saved file that is cut, of one page, or not complete is refused", async (context) => {
+  const it = await world(context);
+  const file = JSON.parse(readFileSync(it.space, "utf8"));
+  const unread = [{ what: "page", id: bare(STRANGE), title: "Lost", inside: null, why: "not_shared", status: 404 }];
+  for (const [change, why] of [[{ scope: "page" }, /one page/], [{ complete: false, unread }, /isn't complete/]]) {
+    writeFileSync(it.space, JSON.stringify({ ...file, ...change }));
+    await refuses(it, why);
+  }
+  writeFileSync(it.space, JSON.stringify({ ...file, pages: undefined }));
+  await assert.rejects(it.make());
+  assert.equal(existsSync(it.to), false);
+});
+
+test("a schedule or a token found by the copy's own name stops the run", async (context) => {
+  const it = await world(context);
+  it.store = { presence: async ({ service }) => service.includes("notion") ? "saved" : "missing" };
+  await refuses(it, /password store has a token for it/);
+  it.store = { presence: async () => "missing" };
+  mkdirSync(join(it.home, "LaunchAgents"));
+  writeFileSync(join(it.home, "LaunchAgents", "eu.ultimate-brain.x.run-due.plist"), `<key>ultimate-brain</key><string>${JSON.stringify({ brain: join(it.to, "brain"), job: "run-due" }).replaceAll('"', "&quot;")}</string>`);
+  await refuses(it, /schedule runs on it/);
+});
+
+test("each run looks again: a way back added to the copy later stops it, and nothing is started", async (context) => {
+  const it = await world(context);
+  await it.make();
+  const brain = join(it.to, "brain");
+  const flag = join(it.home, "started");
+  const start = () => it.run([process.execPath, "-e", `require("node:fs").writeFileSync(${JSON.stringify(flag)}, "")`]);
+  const config = readFileSync(join(brain, "brain.json"), "utf8");
+  const LATER = [
+    [() => git(brain, "remote", "add", "origin", it.backup), () => git(brain, "remote", "remove", "origin"), /a place to send the copy to/],
+    [() => git(brain, "config", "url.x.insteadOf", "y"), () => git(brain, "config", "--unset", "url.x.insteadOf"), /has the setting url/],
+    [() => writeFileSync(join(brain, ".git/objects/info/alternates"), "../other\n"), () => rmSync(join(brain, ".git/objects/info/alternates")), /leans on another repository/],
+    [() => { mkdirSync(join(brain, ".git/hooks"), { recursive: true }); writeFileSync(join(brain, ".git/hooks/post-commit"), `cd ${it.root}\n`); }, () => rmSync(join(brain, ".git/hooks/post-commit")), /post-commit names the original's folder/],
+    [() => linkSync(join(it.root, "AGENTS.md"), join(brain, "twin.md")), () => rmSync(join(brain, "twin.md")), /one file with another name/],
+    [() => symlinkSync(it.root, join(brain, "way"), "junction"), () => rmSync(join(brain, "way"), { recursive: true }), /link to another place/],
+    [() => writeFileSync(join(brain, "a.md"), it.original.work.id), () => rmSync(join(brain, "a.md")), /has the id/],
+    [() => writeFileSync(join(brain, "brain.json"), config.replace('"push": "remind"', '"push": "remind", "schedule": { "token": "claude-token" }')), () => writeFileSync(join(brain, "brain.json"), config), /names a token/],
+    [() => it.shared.add(bare(it.original.home.id)), () => it.shared.delete(bare(it.original.home.id)), /can open the original/],
+  ];
+  for (const [add, undo, why] of LATER) {
+    add();
+    await assert.rejects(start(), why);
+    undo();
+  }
+  assert.equal(existsSync(flag), false);
+  assert.equal((await start()).status, 0);
+  assert.equal(existsSync(flag), true);
+});
+
+test("a command gets no variable that names the original or a token, and an agent gets only the guarded Notion", async (context) => {
+  const it = await world(context);
+  await it.make();
+  const record = JSON.parse(readFileSync(join(it.to, "record.json"), "utf8"));
+  const env = environmentOf({ env: { PATH: ["/bin", join(it.root, "bin")].join(process.platform === "win32" ? ";" : ":"), HOME: it.home, BRAIN_DIR: it.root, NOTION_TOKEN: OWN, OTHER: OWN, MINE: `${it.root}/x`, PAGE: it.original.work.id, GIT_DIR: `${it.root}/.git`, GIT_ALTERNATE_OBJECT_DIRECTORIES: "/x", CLAUDE_CODE_OAUTH_TOKEN: "x", LANG: "en" }, work: it.to, base: "http://127.0.0.1:1/v1", record, home: it.home });
+  assert.deepEqual(Object.keys(env).sort(), ["BRAIN_DIR", "HOME", "LANG", "PATH", "PWD", "UB_LAUNCH_AGENTS_DIR", "UB_SCHEDULE_PLATFORM", "UB_TEST_NOTION_API", "UB_WINDOWS_TASKS_DIR"]);
+  assert.equal(env.PATH, "/bin");
+  assert.equal(env.BRAIN_DIR, join(it.to, "brain"));
+  await assert.rejects(it.run(["codex"]), /Use claude/);
+  await assert.rejects(it.run(["claude", "--mcp-config", "mine.json"]), /brings its own Notion connection/);
+  if (process.platform === "win32") return;
+  const claude = join(it.home, "claude");
+  writeFileSync(claude, "#!/bin/sh\nprintf '%s\\n' \"$@\"\n", { mode: 0o755 });
+  const servers = join(it.to, "notion-mcp.json");
+  assert.deepEqual((await it.run([claude, "-p", "hi"])).stdout.trim().split("\n"), ["--strict-mcp-config", "--mcp-config", servers, "-p", "hi"]);
+  assert.ok(!readFileSync(servers, "utf8").includes(FOR_COPY));
+});
+
+test("paths and ids are found however they are written, and a neighbour's path isn't taken for the original's", () => {
+  const paths = pathsOf(["/Users/me/brain"], ["/Users/me"]);
+  for (const text of ["cd ~/brain", "$HOME/brain/areas", "FILE:///users/ME/Brain", "/Users/me//brain.", "%2FUsers%2Fme%2Fbrain"]) assert.ok(pathAnyhow(text, paths), text);
+  for (const text of ["~/brain-tools", "/Users/me/brain.git", "/Users/me/brains"]) assert.equal(pathAnyhow(text, paths), null, text);
+  assert.equal(idAnyhow(`sha256:${"ab".repeat(32)}`, new Set([bare(STRANGE)])), null);
+});
+
+test("the command line refuses a shell that talks to a made-up Notion, and says how it is used", () => {
+  const start = (args, env) => { try { execFileSync(process.execPath, ["--no-warnings", "--experimental-strip-types", SCRIPT, ...args], { env: { ...process.env, ...env }, encoding: "utf8", stdio: "pipe" }); return null; } catch (error) { return error; } };
+  assert.equal(start(["make"], { UB_TEST_NOTION_API: "http://127.0.0.1:1/v1" }).status, 3);
+  const wrong = start(["run", "--copy", "x"], { UB_TEST_NOTION_API: "" });
+  assert.equal(wrong.status, 2);
+  assert.match(wrong.stderr, /^Usage:/);
+});
