@@ -17,7 +17,7 @@ import { render } from "../src/lib/sync.ts";
 import { formatTimestamp } from "../src/lib/time.ts";
 import { textHash } from "../src/lib/wording.ts";
 import { Workspace } from "../src/lib/workspace.ts";
-import { brain, fixtureCopy } from "./helpers.ts";
+import { approveNote, brain, fixtureCopy } from "./helpers.ts";
 import { pull } from "./pull-fixture.ts";
 import { places, reference } from "./places-world.ts";
 import { cli } from "./saved-replies-world.ts";
@@ -35,6 +35,11 @@ type Fault = "lost" | "never-arrived" | "cut" | "lost-cut" | "refused" | "saved-
 
 const words = (value: unknown): string => typeof value === "string" ? value : "";
 const plain = (parts: Json[] | undefined): Json[] => (parts ?? []).map((part) => ({ ...part, plain_text: part.text?.content ?? "" }));
+
+function withoutTheLineNotionTakesForTheTitle(markdown: string): string {
+  const [first, ...rest] = markdown.split("\n");
+  return /^# /.test(first!) && !rest.some((line) => /^# /.test(line)) ? rest.join("\n") : markdown;
+}
 
 function asNotionGivesIt(markdown: string): string {
   let number = 0;
@@ -56,7 +61,7 @@ async function madeUpNotion(context: TestContext) {
     }));
     const page = { object: "page", id: `c0000000-0000-4000-8000-${String(state.pages.length + 1).padStart(12, "0")}`, created_time: now, last_edited_time: now, in_trash: false, archived: false, parent: { type: "data_source_id", data_source_id: SOURCE }, properties: held };
     state.pages.push(page);
-    state.texts.set(page.id, asNotionGivesIt(text));
+    state.texts.set(page.id, asNotionGivesIt(withoutTheLineNotionTakesForTheTitle(text)));
     return page;
   };
   const server = createServer((request, response) => {
@@ -123,13 +128,16 @@ async function world(context: TestContext, setting: "ask" | "auto" = "ask") {
     const answer = await cli(["sync", "publish", ...args], { PATH: process.env.PATH, UB_TEST_NOTION_API: notion.base, UB_RUN_JOB: job }, root, undefined, { ...NOTION_PACE, interval: 0, backoff: [] });
     return { code: answer.code, stdout: answer.stdout, ...answer.json.data as Json } as { code: number; stdout: string; items: Json[]; settled: Json[]; error?: Json };
   };
-  const pulled = async () => {
+  const planned = async (texts: ReadonlyMap<string, string> = new Map()): Promise<Json> => {
     const now = formatTimestamp(new Date());
     const output = join(files, `snapshot-${serial += 1}.json`);
-    const rows = notion.pages.filter((page) => !page.in_trash).map((page) => ({ database: "documents", page_id: page.id, last_edited: now, properties: { "Brain ID": page.properties["Brain ID"].rich_text[0].plain_text, Name: page.properties.Name.title[0].plain_text } }));
+    const rows = notion.pages.filter((page) => !page.in_trash).map((page) => ({ database: "documents", page_id: page.id, last_edited: now, properties: { "Brain ID": page.properties["Brain ID"].rich_text[0].plain_text, Name: page.properties.Name.title[0].plain_text }, ...(texts.has(page.id) ? { wording: { accepted: true, accepted_at: now, page_edited_at: now, body_markdown: texts.get(page.id), unconvertible: false, pending_revision: false, pending_refresh: false } } : {}) }));
     const read = await pull(root, now, rows, output);
     assert.equal(read.code, 0, read.stdout);
-    const plan = await run(["sync", "plan", "--input", output]);
+    return run(["sync", "plan", "--input", output]);
+  };
+  const pulled = async () => {
+    const plan = await planned();
     const file = await saved(plan);
     const applied = await run(["sync", "apply", "--input", file]);
     return { plan, applied, file };
@@ -168,6 +176,29 @@ test("in a session a long Document and a report are each made in one call with t
   assert.ok(!JSON.stringify(await w.lines()).includes("Kessel"), "the write record holds no page text");
   const left = await w.publishFile((await w.rendered(contract.id, report.id)).file);
   assert.deepEqual([left.items.filter((item) => item.action === "create" || item.waiting === "body"), w.made().length], [[], 2], "nothing of either text is left to publish");
+});
+
+test("Documents that start with a # heading keep it in Notion, are recorded whole, and the next pull sees no edit of yours", async (context) => {
+  const w = await world(context);
+  await approveNote(w.root, "knowledge/decisions/2026-12-03-use-supabase-for-auth.md");
+  const contract = await w.keep("# Service agreement\n\nKessel Freight pays 1000 EUR.\n", "Service agreement");
+  const plan = (await w.run(["note", "new"], { notes: [{ type: "reference", title: "Kickoff plan", frontmatter: { origin: "promoted", promoted_from: "dec-7k2m9q4x", summary: "The kickoff plan." }, body: "# Kickoff\n\nPay Kessel by May.\n" }] })).created[0] as { id: string; path: string };
+  const { code, items } = await w.publishFile((await w.rendered(contract.id, plan.id)).file);
+  assert.deepEqual([code, items.map((item) => [item.result, item.marks_differ])], [0, [["written", undefined], ["written", undefined]]]);
+  for (const [one, heading] of [[contract, "# Service agreement"], [plan, "# Kickoff"]] as const) {
+    const { notion, notion_published: published } = await w.note(one.path);
+    assert.ok(w.notion.texts.get(notion)!.split("\n").includes(heading), heading);
+    assert.ok(Object.hasOwn(published, "@content"), heading);
+    if (Object.hasOwn(published, "@git_body")) assert.equal(published["@notion_body"], textHash(textOfReply(w.notion.texts.get(notion)!)!), "the pull compares the page with the text read back");
+  }
+  assert.deepEqual((await w.publishFile((await w.rendered(contract.id, plan.id)).file)).items.filter((item) => item.action === "create" || item.waiting === "body"), []);
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  const page = (await w.note(plan.path)).notion;
+  const onPage = textOfReply(w.notion.texts.get(page)!)!;
+  const kept = await w.planned(new Map([[page, onPage]]));
+  assert.deepEqual([kept.accepted_wording, kept.wording_waiting, kept.wording_held], [[], [], []]);
+  const dropped = await w.planned(new Map([[page, onPage.replace("# Kickoff\n\n", "")]]));
+  assert.deepEqual([...dropped.accepted_wording, ...dropped.wording_waiting, ...dropped.wording_held].map((item: Json) => item.note), [plan.id], "a page without its heading is read as an edit of yours");
 });
 
 test("the first page of What your brain knows, and a Document whose text is yours, are made the same way", async (context) => {
