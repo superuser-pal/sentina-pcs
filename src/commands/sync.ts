@@ -5,13 +5,16 @@ import { applyBoundPlan, parseVerified } from "../lib/sync-apply.ts";
 import { baselineOf, bindPlan, cutOffs, expectedDatabases, nextCutOff, outcomesOf, planRunSaver, pullRequired, readPull, recordPublication, recordSnapshot, requireApplicable, requireOwnPlan, requirePublishable, requireSamePull, type Binding } from "../lib/sync-pull.ts";
 import { requireNewOutput, savedOrShown } from "../lib/plan-file.ts";
 import { requireCurrentSnapshot } from "../lib/current-snapshot.ts";
+import { holdListed } from "../lib/first-list.ts";
+import { configToRead, neverCompared, onlyJoined, readsWhole, TAKEN_IN_PATH } from "../lib/taken-in.ts";
 import type { Command, CommandResult } from "../lib/command.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { isKeyContextPage } from "../lib/key-context-page.ts";
 import { factoriesOf, factoriesOn, factoryById, readFactories } from "../lib/factories.ts";
 import { modulesOf } from "../lib/modules.ts";
 import { BrainError } from "../lib/errors.ts";
-import { withPublishLock } from "../lib/records-lock.ts";
+import { withPublishLock, withRecordsLock } from "../lib/records-lock.ts";
+import { atomicWriteFile, ensureDirectory } from "../lib/fs-safe.ts";
 import { otherControlNames } from "../lib/intake-controls.ts";
 import { lintWarnings } from "../lib/warnings.ts";
 import { trackedQuestions } from "../lib/tracked-tasks.ts";
@@ -88,10 +91,11 @@ export const syncPropertiesCommand: Command = {
   name: "sync properties",
   usage: "brain sync properties [--json]", summary: "List the properties each Notion query of a pull asks for.", options: {}, maxPositionals: 0, needsBrain: true,
   async run({ brain, now }) {
-    const config = brain!.config as Record<string, unknown>;
+    const workspace = await Workspace.open(brain!);
+    const config = configToRead(workspace);
     const language = spaceLanguage(config);
     const databases = Object.fromEntries(Object.entries(pullProperties(config)).map(([key, names]) => [key, key === "tasks" ? names : pullLabels(key, language) ?? names]));
-    const since = cutOffs(config, await readPull(brain!.root), Object.keys(databases), formatTimestamp(now));
+    const since = cutOffs(config, await readPull(brain!.root), Object.keys(databases), formatTimestamp(now), readsWhole(workspace));
     const inbox = databases.inbox === undefined ? {} : { also: { inbox: otherControlNames("inbox", databases.inbox) } };
     return { data: { databases, ...inbox, since, ...(language === ENGLISH ? {} : { language, names: namesOf(config, language) }) }, human: Object.entries(databases).map(([key, names]) => spaceTexts().properties_line(key, names.join(", "), since[key])).join("") };
   },
@@ -135,7 +139,7 @@ async function writeSnapshot(brain: Brain, paths: readonly string[], output: str
   const notion = (brain.config.notion ?? {}) as { databases?: Record<string, string>; tasks?: { database?: string; properties?: Record<string, string> } };
   const databases: Record<string, string> = { ...(notion.databases ?? {}) };
   if (typeof notion.tasks?.database === "string" && notion.tasks.database !== "") databases.tasks = notion.tasks.database;
-  const built = buildSnapshot(inputs, { databases, taskProperties: notion.tasks?.properties ?? {}, factories: factoriesOn(brain.config), brain: brainLabel(brain.root), language: spaceLanguage(brain.config), expected: expectedDatabases(brain.config), ...(since === undefined ? {} : { since }) }, formatTimestamp(now));
+  const built = buildSnapshot(inputs, { databases, taskProperties: notion.tasks?.properties ?? {}, factories: factoriesOn(brain.config), brain: brainLabel(brain.root), language: spaceLanguage(brain.config), expected: expectedDatabases(configToRead(await Workspace.open(brain))), ...(since === undefined ? {} : { since }) }, formatTimestamp(now));
   const target = resolve(output);
   await ensureIgnored(brain.root, RUNS_IGNORE);
   await writeFile(target, `${JSON.stringify(built.snapshot, null, 2)}\n`);
@@ -162,7 +166,8 @@ export const syncPullCommand: Command = {
     const output = args.options.output as string | undefined;
     if (output === undefined) throw new BrainError("USAGE", "sync pull needs --output");
     if (args.options.ready === true && args.options["catch-up"] === true) throw new BrainError("USAGE", "Pass --ready or --catch-up, not both: a catch-up reads what is Ready too");
-    const config = brain!.config as Record<string, unknown>;
+    const workspace = await Workspace.open(brain!);
+    const config = configToRead(workspace);
     const env = environment.env ?? process.env;
     const found = await notionAccess(brain!.root, config, environment.secureStore, env);
     const folder = join(dirname(resolve(output)), "notion");
@@ -182,7 +187,7 @@ export const syncPullCommand: Command = {
     const left = readFrom.getTime() - now.getTime() - (pace.clock() - started);
     if (left > 0) await pace.sleep(left);
     const properties = pullProperties(config);
-    const since = cutOffs(config, await readPull(brain!.root), Object.keys(properties), formatTimestamp(readFrom));
+    const since = cutOffs(config, await readPull(brain!.root), Object.keys(properties), formatTimestamp(readFrom), readsWhole(workspace));
     const notion = await readNotion(send, { config, properties, since, tracked, ...asked, folder }, pace, reader);
     const { target, built, data } = await writeSnapshot(brain!, [folder], output, readFrom, since);
     const settled = settledForSpace(spaceLanguage(config), settlement.settled);
@@ -200,12 +205,13 @@ async function requireNewFolder(folder: string): Promise<void> {
 const answerNeeded = (details: unknown): boolean => isRecord(details) && details.status === null && details.missing === undefined;
 
 async function pullFromReplies(brain: Brain, run: RunReplies, output: string, folder: string, asked: { ready: boolean; catchUp: boolean }, now: Date): Promise<CommandResult> {
-  const config = brain.config as Record<string, unknown>;
+  const workspace = await Workspace.open(brain);
+  const config = configToRead(workspace);
   const saved = await SavedReplies.open(run.replies, run.run);
   const send = sendInEnglish(saved.send, config);
   const tracked = modulesOf(config).tasks ? trackedQuestions(await Workspace.open(brain)) : [];
   const properties = pullProperties(config);
-  const since = cutOffs(config, await readPull(brain.root), Object.keys(properties), formatTimestamp(now));
+  const since = cutOffs(config, await readPull(brain.root), Object.keys(properties), formatTimestamp(now), readsWhole(workspace));
   const read = (part: Record<string, string[]>, into: string) => readNotion(send, { config, properties: part, since, tracked, ...asked, folder: into }, saved.timing);
   const trial = await mkdtemp(join(run.files, "read-"));
   try {
@@ -422,10 +428,21 @@ export const syncApplyCommand: Command = {
     const hold = [...new Set((args.options.hold as string[] | undefined) ?? [])];
     const pulled = await readPull(brain!.root);
     const resumed = requireApplicable(binding, pulled, { record_only: recordOnly, skip_conflicted: skipConflicted }, workspace);
+    if (!dryRun) await holdRowsOfTheList(brain!.root, workspace, plan);
     const { data, changed } = await applyBoundPlan(workspace, { plan, id: binding.id, now, recordOnly, skipConflicted, dryRun, verified, hold, resumed, save: planRunSaver(brain!.root, binding.snapshot!, pulled, binding.id, binding.cut_off) });
     return applied(planForSpace(spaceLanguage(brain!.config), { dry_run: dryRun, ...data }), lintWarnings(workspace.warnings(changed)));
   },
 };
+
+async function holdRowsOfTheList(root: string, workspace: Workspace, plan: SyncPlan): Promise<void> {
+  if (plan.first_list.length === 0) return;
+  await withRecordsLock(root, TAKEN_IN_PATH, async () => {
+    const content = holdListed(workspace, plan.first_list.map((row) => row.page_id));
+    if (content === null) return;
+    await ensureDirectory(root, "_assistant");
+    await atomicWriteFile(root, TAKEN_IN_PATH, content);
+  });
+}
 
 function applied(data: Record<string, unknown>, warnings: CommandResult["warnings"]): CommandResult {
   const failed = Number((data.summary as Record<string, unknown>).failed ?? 0);
@@ -467,9 +484,11 @@ function renderMode(options: Record<string, unknown>): RenderMode {
 const NOT_WITH_UNPUBLISH = ["changed", "ids", "first", "preview", "pending", "skip-conflicted", "row-state", "rewrite"];
 const NO_PLAN = staysEnglish("A publication needs the run's pull: read Notion (with your Notion token saved: brain sync pull, then brain sync plan; without it: brain sync snapshot, then brain sync plan) and give its plan with --plan. To only look, use --preview");
 
-function requireFirst(workspace: Workspace, items: readonly RenderItem[]): void {
-  const published = workspace.notes.some((note) => note.attributes.notion !== undefined) || factoriesOf(workspace.config).some((factory) => factory.notion !== undefined);
-  if (published || items.some((item) => item.action !== "create")) throw pullRequired("NOT_FIRST", staysEnglish("The brain already has something in Notion, so this is no first publication: read Notion (with your Notion token saved: brain sync pull, then brain sync plan; without it: brain sync snapshot, then brain sync plan) and render with --plan"));
+function requireFirst(workspace: Workspace, items: readonly RenderItem[]): RenderItem[] {
+  const linkedOnly = new Set(workspace.notes.filter((note) => note.attributes.notion !== undefined && neverCompared(note)).map((note) => note.id));
+  const published = workspace.notes.some((note) => note.attributes.notion !== undefined && !linkedOnly.has(note.id)) || factoriesOf(workspace.config).some((factory) => factory.notion !== undefined);
+  if (published || items.some((item) => item.action !== "create" && !linkedOnly.has(item.id))) throw pullRequired("NOT_FIRST", staysEnglish("The brain already has something in Notion, so this is no first publication: read Notion (with your Notion token saved: brain sync pull, then brain sync plan; without it: brain sync snapshot, then brain sync plan) and render with --plan"));
+  return items.filter((item) => item.action !== "create");
 }
 
 function withoutHoldsOn(plan: SyncPlan, page: string): SyncPlan {
@@ -538,11 +557,14 @@ export const syncRenderCommand: Command = {
     const rowStates = rowStatePath === undefined ? undefined : parseRowStates(await readJsonInput(rowStatePath, "sync render"));
     const rewritten = options.rewrite === true ? pageToRewrite(workspace, ids) : null;
     const data = earlier === undefined ? render(workspace, now, ids, holds, rowStates, rewritten === null ? undefined : given!.plan) : { ...renderPending(workspace, now, earlier, holds), warnings: [] };
-    if (mode === "first") requireFirst(workspace, data.items);
+    const joined = (item: RenderItem): boolean => { const note = workspace.get(item.id); return note !== undefined && onlyJoined(note); };
+    const linked = new Set((mode === "first" ? requireFirst(workspace, data.items) : data.items.filter(joined)).map((item) => item.id));
     const held = given === undefined ? data : holdRows(rewritten === null ? given.plan : withoutHoldsOn(given.plan, rewritten), options["skip-conflicted"] === true, data.items, data.skipped);
-    const named = held.items.map((item) => renderForSpace(spaceLanguage(brain!.config), item));
+    const toSend = held.items.filter((item) => !linked.has(item.id));
+    const skipped = [...held.skipped, ...[...linked].map((id) => ({ id, reason: staysEnglish("ALREADY_IN_NOTION") }))];
+    const named = toSend.map((item) => renderForSpace(spaceLanguage(brain!.config), item));
     const items = mode === "preview" ? named.map(({ published: _published, ...item }) => item) : named;
-    return { data: await savedOrShown(output, { ...head, items, errors: data.errors, skipped: held.skipped }, ["errors", "skipped"]), warnings: data.warnings, exitCode: data.errors.length > 0 ? 1 : 0, human: spaceTexts().payloads(items.length) };
+    return { data: await savedOrShown(output, { ...head, items, errors: data.errors, skipped }, ["errors", "skipped"]), warnings: data.warnings, exitCode: data.errors.length > 0 ? 1 : 0, human: spaceTexts().payloads(items.length) };
   },
 };
 

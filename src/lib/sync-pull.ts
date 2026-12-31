@@ -190,8 +190,8 @@ export function cutOffOf(config: Record<string, unknown>, pulled: PullState, dat
   return Date.parse(readAt) - Date.parse(entry.whole) > WHOLE_READ_EVERY_MS ? null : at;
 }
 
-export function cutOffs(config: Record<string, unknown>, pulled: PullState, databases: readonly string[], readAt: string): Record<string, string | null> {
-  return Object.fromEntries(databases.map((database) => [database, cutOffOf(config, pulled, database, readAt)]));
+export function cutOffs(config: Record<string, unknown>, pulled: PullState, databases: readonly string[], readAt: string, whole = false): Record<string, string | null> {
+  return Object.fromEntries(databases.map((database) => [database, whole ? null : cutOffOf(config, pulled, database, readAt)]));
 }
 
 function wholeMinute(ms: number): string {

@@ -79,3 +79,12 @@ test("no message says that the agent does what the program couldn't, and one tha
   for (const said of [notionTokenTexts.all.en, notionTokenTexts.all.es]) assert.doesNotMatch(said.through("x"), /your agent|tu agente/);
   assert.match(part("## A new token in place of the old one", "## A token pasted in the chat"), /it lasts one year at most, so it may have run out/);
 });
+
+test("with no token on the hosted connection nothing is taken in, setup says once what stays only in Notion, and a no gets no offer (0199 §4)", () => {
+  const before = part("## What was in Notion before", "## 2. Make it in Notion");
+  assert.match(before, /\*\*No token, on the hosted connection:\*\* take in nothing, and never read the rows one by one yourself\./);
+  assert.match(before, /after "later": "The <n> other things in your Notion are still only there, not in your brain\. Once your token is saved, I'll show you one list/);
+  assert.match(before, /after a no: "[^"]*stay only there, not in your brain: bringing them in needs the token\." Nothing more, and no offer\./);
+  assert.match(before, /\*\*The token is saved:\*\* `brain sync pull [^`]*`, then the list, by brain-sync references\/first-list\.md\./);
+  assert.match(SPANISH, /Las otras <n> cosas de tu Notion se quedan solo ahí, no en tu cerebro/);
+});

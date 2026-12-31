@@ -48,7 +48,8 @@ Run CLI commands as `brain <command> --brain <brain> --json`. If `brain` isn't f
 
    *(Documents, Reports)* **Accepted wording,** on every pull: read the promoted Documents and the Report rows as "Accepted wording" below says (steps 1 to 3), so that a page with unresolved Notion text is in the plan and can be protected. After the program's pull, put their rows in a rows file and run `brain sync snapshot --input <tmp>/notion --input <rows file> --output <tmp>/snapshot.json`.
 3. **Snapshot.** Only the CLI writes `snapshot.json`: never write or edit it, and never retype a row (spec/cli.md §5.14.10). A `RELATION_TRUNCATED` warning names a relation Notion returned only in part: left out, so not compared. A `CONTROL_HELD` warning names a row to take nothing in from: say its sentence under Needs you.
-4. **Plan.** Run `brain sync plan --input snapshot.json --output <tmp>/plan.json` once (absolute, a new file): it saves the plan. Read it. Each run makes new ids: show the user this `plan.json`, and apply this file, never a new plan.
+4. **Plan.** Run `brain sync plan --input snapshot.json --output <tmp>/plan.json` once (absolute, a new file): it saves the plan. Read it. Each run makes new ids: show the user this `plan.json`, and apply this file, never a new plan (but for `first_list`, below).
+   **`first_list` isn't empty** (a Notion filled before the brain): before step 5, show that one list and take in what the user says, by [references/first-list.md](references/first-list.md), which then plans again. The same file has "undo <n>".
 5. **Show the user what will happen,** grouped:
    - **New from Notion** (`create`): "Project *Website for Globex* will be added to the brain."
    - **Refreshed Notion fields** (`updates`): count only.

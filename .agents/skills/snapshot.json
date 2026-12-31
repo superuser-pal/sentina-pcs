@@ -63,8 +63,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "801e4c6afdbb0583bf301905f697f5e2f9a676ea95402f2edffa4eaee6cdd88d",
-          "bytes": 27695
+          "sha256": "4e49f3a8a43ccbbf19f108a4e595f61fa81ec32bb2064c0ddf2de5f6d69b4814",
+          "bytes": 28109
         },
         {
           "path": "references/closed-tasks.md",
@@ -88,8 +88,8 @@
         },
         {
           "path": "references/run-steps.md",
-          "sha256": "807bf8183f339cd5b3c35ff880e01899a8a90583b4291ee3cb041bbb58368a94",
-          "bytes": 10944
+          "sha256": "9edca251de850fecbf41ed59427edbd5a94dbd9b9b1ea28e86a33f95dc2e3614",
+          "bytes": 11148
         },
         {
           "path": "references/schedule-es.md",
@@ -108,8 +108,8 @@
         },
         {
           "path": "references/unattended.md",
-          "sha256": "7b281dfebec4b8d8e3c813893baa7c34b6de2c3bd9cce2750fc645ff731d274a",
-          "bytes": 30249
+          "sha256": "6b62d5742f738e31e33cd56c915a6ddb0a776a7005c25f046c926cf6ea77577c",
+          "bytes": 30508
         },
         {
           "path": "references/weekly-ticks.md",
@@ -484,8 +484,8 @@
         },
         {
           "path": "references/es.md",
-          "sha256": "138d7788fd49a88d44b6614eb4aa181bc0e377446a7b46fd743e5bfe552f1580",
-          "bytes": 37864
+          "sha256": "0c6c1522de88417b8daa8bc18e9c63c7830c4c75324a53ac3e699e96f106e3c8",
+          "bytes": 38404
         },
         {
           "path": "references/map.md",
@@ -499,13 +499,13 @@
         },
         {
           "path": "references/notion-token.md",
-          "sha256": "abe2be82ea59c22a32c0bf81afb23cacf76dbd700d77e573bdd5ff7c09e6de55",
-          "bytes": 9636
+          "sha256": "789ef6341ac517ac26f43be39ad0e5925ede25997d71befc4a62fd4b8c25a080",
+          "bytes": 10881
         },
         {
           "path": "references/notion.md",
-          "sha256": "018d80fb1f620f3c67be904416e1c43c5d9486d6e585deca528bce8a20a9b01e",
-          "bytes": 16281
+          "sha256": "6a687cfb22b2030df0e4f528fba569fef5bffb053af7f1b65f6a9f8edf0bf6da",
+          "bytes": 16708
         },
         {
           "path": "references/own-skills.md",
@@ -557,8 +557,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "02b18c23e2be9d7aaf74619b275b0bd1373512d18f0ed7ce77f24669f87b63b2",
-          "bytes": 17169
+          "sha256": "875b55a289cb4e6e5ccbb1c56da9767210800dba76a0247a2d2985f07119e819",
+          "bytes": 17444
         },
         {
           "path": "references/accepted-wording.md",
@@ -569,6 +569,11 @@
           "path": "references/by-hand.md",
           "sha256": "c8278e0ea4c7b7b73809644c21b0a302356a3550809568521cbfd9d78fcc6538",
           "bytes": 8185
+        },
+        {
+          "path": "references/first-list.md",
+          "sha256": "f3c5e3f7cece8582ea2ca19c09c1d2afa1c004ee9e5101940ea7f5023f865698",
+          "bytes": 5204
         },
         {
           "path": "references/formats.md",

@@ -318,6 +318,8 @@ Encontré más de una copia de la plantilla en tu Notion:
 - "Before I put anything there" → Antes de poner nada ahí: ¿alguien más que tú puede hacer cambios en este Notion? (sí / no) Si alguien más puede, un sí dado ahí espera hasta que me lo confirmes aquí.
 - "<name> is already in your Notion" → <name> ya está en tu Notion, así que uso esa página
 
+- "Your Notion has <n> other things too." → En tu Notion hay <n> cosas más. Las dejo como están.
+
 ### 5. The map, once, and look at it
 
 - "Your map is saved in your brain, but" → Tu mapa está guardado en tu cerebro, pero todavía no está en Notion: <what happened>. Podemos intentarlo otra vez ahora o cualquier otro día.
@@ -361,6 +363,11 @@ Sin él no se detiene nada: sigo leyendo y actualizando tu Notion con mi propia 
 - "Open https://app.notion.com/developers/connections, choose the connection you made for me" → Abre https://app.notion.com/developers/connections, elige la conexión que creaste para mí y copia su token de API de su pestaña Configuración (Configuration). No lo pegues aquí. Avísame cuando lo hayas copiado.
 - "Fine, that can wait." → Está bien, puede esperar. Di «configura mi token de Notion» cualquier día.
 - "Fine, I won't ask again." → Está bien, no te lo volveré a preguntar.
+
+### What was in Notion before
+
+- "The <n> other things in your Notion are still only there" → Las otras <n> cosas de tu Notion siguen solo ahí, no en tu cerebro. Cuando tu token esté guardado, te enseño una lista con todas la próxima vez que nos pongamos al día.
+- "The <n> other things in your Notion stay only there" → Las otras <n> cosas de tu Notion se quedan solo ahí, no en tu cerebro: para traerlas hace falta el token.
 
 ### 2. Make it in Notion
 
