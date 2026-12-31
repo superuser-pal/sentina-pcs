@@ -37,7 +37,7 @@ The agent applies a Notion migration through its own connection (§1: the CLI ca
 
 It stamps `at`, `started` and `ended`. A file that exists and can't be read is `MIGRATION_RECORD_INVALID` (5): nothing is written over it. `data` is the file, and `show` prints it (`INPUT_INVALID` when that migration has no record), or with no number `{ "migrations": [ { "migration", "outcome", "done", "steps" } ] }`.
 
-**The order of a write:** the step is recorded `planned`, with `before`, and committed, **then** the agent writes in Notion, reads it back, and records `done` or `failed`. The order is 0146's for a publication: intent first, so a session that dies between the two leaves a step to check and never an unrecorded write. A step you or Notion AI does is `planned` when you get its prompt and `done` when its check passes.
+**The order of a write:** the step is recorded `planned`, with `before`, and committed, **then** the agent writes in Notion, reads it back, and records `done` or `failed`. The order is 0146's for a publication: intent first, so a session that dies between the two leaves a step to check and never an unrecorded write. A step you do by hand is `planned` when you get its prompt and `done` when its check passes.
 
 **A migration that stopped halfway** has a record with `outcome` `null`. `status` names it (§5.2), and the next session, before anything else on Notion's structure:
 1. reads in Notion the target of each `planned` or `failed` step, and settles it: the change is there → `done`; `before` is there → still to do, so it stays `planned` to continue, and takes `failed` to undo; anything else → asks you, with both values;

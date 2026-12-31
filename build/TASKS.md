@@ -339,9 +339,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A write cut short leaves no half section, or the next run repairs it. Tests cover both paths.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-765 · Key facts added or deleted in Notion are noticed · `todo`
+### CC-765 · Key facts added or deleted in Notion are noticed · `done` (#957)
 **Release:** 0.26.0
-**Changelog:** A key fact you add or delete in Notion is no longer skipped: the brain tells you what it saw.
+**Changelog:** A key fact you add or delete in Notion is no longer skipped: the brain tells you what it saw and asks, and a new Inbox row gets the day its source is from.
+**Live-only:** in the candidate's run, an agent's sync asks about both edits and leaves the page as it was (`r-key-facts-edited`).
 **Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §3, contract first (`spec/cli/sync-plan.md`). Until CC-768's switch is on, an added one is asked about too. A deleted one is asked about whatever the switch says: remove it from the brain too, or put it back. Beside it, from CC-773: the brain fills **Inbox · Date** (empty and yours since migration 0036) on the rows it creates, from the source's own date, and never overwrites one you set; the design, the manifest's writers and its description say so, in both languages.
 **Acceptance:**
 - [ ] A fact added on a page appears in the list with its page, name and value.
@@ -373,7 +374,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-768 · Your edits in Notion count, listed with an undo · `todo`
 **Release:** 0.26.0
 **Changelog:** What you change in Notion counts: the brain takes it in, shows it to you in the same reply, and can put it back.
-**Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §1, §2 and §5 to §7, contract first, behind a switch ([0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §7): in a new brain it turns on by itself once there is a backup and the user said that nobody else can edit the space; a brain from 0.25.0 is asked once. **Tried in trial 5:** the brain's own token gives only the last editor's id, and the brain's own write hides who edited before, so a run by the program can't tell the user's edit from an AI's. **Open:** whether the apps' connection can. Nothing is built on it, and the spec says what each path can know. What waits from before the upgrade is asked about once and never applied by it. "A working backup" is what `brain status` says today, until CC-784 changes it.
+**Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §1, §2 and §5 to §7, contract first, behind a switch ([0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §7): in a new brain it turns on by itself once there is a backup and the user said that nobody else can edit the space; a brain from 0.25.0 is asked once. **Tried in trial 5:** the brain's own token gives only the last editor's id, and the brain's own write hides who edited before, so a run by the program can't tell the user's edit from an AI's. **Open:** whether the apps' connection can. Nothing is built on it, and the spec says what each path can know. What waits from before the upgrade is asked about once and never applied by it. **Text typed later in a promoted Document (from CC-776; waits for the owner's yes):** a catch-up names the Document and asks once whether to take the text in, remembers a no, and keeps the question when nobody is there. Until then only "take in this document" brings it in. "A working backup" is what `brain status` says today, until CC-784 changes it.
 **Live-only:** an edit made by hand in Notion, an undo asked for in the session, on the test space.
 **Acceptance:**
 - [ ] Off: nothing differs from 0.25.0 but CC-765's list.
@@ -464,11 +465,12 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - What happens to the shortcuts and views the user added to their Home.
 **Acceptance:** written with the layout. At least: the old Home is untouched, every Home button and the version line work, in both languages.
 
-### CC-776 · Notion AI leaves; Today, Prep and Write minutes stay · `todo`
+### CC-776 · Notion AI leaves; Today, Prep and Write minutes stay · `done` (#958)
 **Release:** 0.26.0
 **Changelog:** "Today", "prep my meeting" and "write the minutes" work with the AI you already use, with no paid Notion plan.
 **Output:** [0194](../decisions/0194-what-leaves-in-0-26-0.md) §1, spec first. The three pages in Skills, in both languages. The buttons, the Accept step, the setup choice and the texts on plans go. The migration lists documents that wait on Accept and settles them first, and says how the user deletes their assistant. Only a skill page identical to the product's text is changed: any other is listed and left. U-36's path becomes everyone's.
-**Live-only:** the three phrases, in one chat app.
+**Live-only:** the three phrases, in one chat app: what to type is in [docs/chatgpt.md](../docs/chatgpt.md); Today and Prep change nothing in Notion, and the minutes go below the transcript with Brain Status still New.
+**Questions for the owner:** (1) The six skills with no page (Check minutes, Plan check, Tidy capture, Voice summary, Clean email, Write up) stay for Claude Code and Codex, by name, as built. (2) A text typed later in a promoted Document comes in only on "take in this document", as built; whether a catch-up also names it is in CC-768's row.
 **Acceptance:**
 - [ ] The three phrases work in Claude Code, Codex and one chat app.
 - [ ] A document that waits on Accept isn't lost, and the migration stops until it is settled.

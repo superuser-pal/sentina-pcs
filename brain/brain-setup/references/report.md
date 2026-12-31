@@ -51,18 +51,11 @@ The `reason=` of a `result=failed` line:
 | `schedule-not-loaded` | the schedule: the scheduler refused the entry (`SCHEDULE_NOT_LOADED`; 0.17.0) |
 | `gh-missing` | `gh` is not installed: `gh --version` fails (step 1) |
 | `gh-signed-out` | `gh` is not signed in to github.com: `gh auth status --hostname github.com` fails (step 4) |
-| `notion-ai-missing` | before 0.17.0 only: the plan had no Notion AI and the user didn't choose the path without it (step 1). From 0.17.0 no answer stops setup, so no new line has it |
+| `notion-ai-missing`, `shape-wrong`, `transcript-missing`, `assistant-reads-outside`, `assistant-missing`, `mentions-outside`, `button-unbound`, `samples-left` | before 0.26.0 only: a check of the Notion plan (until 0.16.x), of the minutes prompt or of Notion Brain Assistant didn't pass. Setup has none of them now, so no new line has one |
 | `notion-unreachable` | no Notion tools in the session, or the MCP call failed |
 | `brain-data-not-found` | the search found no Brain Data page |
 | `database-missing` | a database of Core or of a module on is still missing after connect |
 | `examples-left` | the template's `Example · ` rows were not removed: the user declined, or a write failed |
-| `shape-wrong` | the minutes check found the shape wrong |
-| `transcript-missing` | the minutes check found the minutes but not the sample's transcript on the page |
-| `assistant-reads-outside` | Today returned something from outside the brain's databases (another space, or elsewhere in the workspace) |
-| `assistant-missing` | the user has no Notion Brain Assistant of their own to ask yet |
-| `mentions-outside` | a mention in a Skills page opens a page outside the user's space, or one the MCP can't open |
-| `button-unbound` | a button's sample page didn't change as its check expects |
-| `samples-left` | a button check's sample page couldn't be moved to the trash |
 | `remote-failed` | the private copy couldn't be made, or `gh` can't read it (another host, no access) |
 | `remote-public` | anyone can open the copy on GitHub (step 4) |
 | `push-failed` | a push failed |

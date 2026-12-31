@@ -95,7 +95,6 @@ function everyWarning(): AttentionInput {
     orphanedTasks: [{ key: "k1", note: "per-3h8w2n6c", title: null, kept: null }],
     briefs: [{ id: "prj-5v8k2m7c", type: "project", title: "Acme website", reason: "WRITE_REFUSED", notion_code: null }],
     modules: {},
-    prerequisites: null,
     notionToken: { name: "brain", state: "missing", refused: null } as unknown as AttentionInput["notionToken"],
   };
 }

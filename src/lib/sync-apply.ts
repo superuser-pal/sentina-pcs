@@ -69,7 +69,7 @@ export interface ApplyRequest {
   save: SavePlanRun;
 }
 
-const adoptable = (plan: SyncPlan): AcceptedWording[] => plan.wording_waiting.flatMap((row) => row.adopt === undefined ? [] : [row.adopt]);
+const adoptable = (plan: SyncPlan): AcceptedWording[] => [...plan.wording_waiting, ...plan.wording_held].flatMap((row) => row.adopt === undefined ? [] : [row.adopt]);
 const imported = (outcome: Outcome | undefined): boolean => outcome?.result === "applied" || outcome?.result === "already";
 
 export function checkWordingArguments(plan: SyncPlan, verified: readonly Verified[], hold: readonly string[], items: Readonly<Record<string, Outcome>>): void {
@@ -298,7 +298,7 @@ function waitingProposal(workspace: Workspace, holds: (attributes: Item) => bool
 
 function correctionHeld(a: Item, item: PlannedCorrection): boolean {
   return a.kind === "notion_correction" && a.target === item.target && a.field === item.field && a.observed_at === item.observed_at
-    && isDeepStrictEqual(a.after ?? null, item.value ?? null) && isDeepStrictEqual(a.notion_value ?? null, item.notion_value ?? null);
+    && isDeepStrictEqual(a.before, item.before) && isDeepStrictEqual(a.after ?? null, item.value ?? null) && isDeepStrictEqual(a.notion_value ?? null, item.notion_value ?? null);
 }
 
 function trackedTaskHeld(a: Item, item: PlannedTrackedTask): boolean {

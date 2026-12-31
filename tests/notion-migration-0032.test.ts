@@ -166,7 +166,7 @@ test("A5 to A8 are the design's buttons, views and layouts", async () => {
   for (const db of ["Domains", "Areas", "Goals", "Projects", "Orgs"]) assert.match(layouts, new RegExp(`\\n\\| ${db} \\| ([^|]*, )?Archive \\|`), `${db}: Archive last`);
 });
 
-test("the brief toggles: A9 to A12 rename what cli.md finds, and brain-assistant.md says the new names only", async () => {
+test("the brief toggles: A9 to A12 rename what cli.md finds, and Prep says the new names only", async () => {
   const migration = await read(MIGRATION);
   const cli = await read("spec/cli/sync-render.md");
   assert.match(cli, /else of a toggle heading named "Brief" \(its name before 0\.19\.0; migration 0032 renames it, and the skill never does\)/);
@@ -184,21 +184,16 @@ test("the brief toggles: A9 to A12 rename what cli.md finds, and brain-assistant
   assert.doesNotMatch(await read("notion/prompts/06-templates.md"), /toggle heading 2 "Brief"/);
   const assistant = await read("notion/brain-assistant.md");
   assert.doesNotMatch(assistant, /"Brief" and "Decision log" toggles|project's or area's "Brief"|page's Brief or Decision log|project's or area's Brief or Decision log|the Brief's "Open questions/);
-  const never = assistant.split("\n").find((l) => l.startsWith("- Never touch a project's \"Project brief\""));
-  assert.ok(never, "the Instructions' rule");
-  assert.match(never, /an area's "Area brain brief" \(each "Brief" on an older page\)/);
   const a11 = between(migration, "### A11 · ", "\n###");
   assert.ok(a11.includes("`- Never touch a project's \"Project brief\"`") && a11.includes("`- Never touch a project's or area's \"Brief\"`"));
-  const refuse = assistant.split("\n").find((l) => l.startsWith("- Asked to change anything else"))!;
-  assert.ok(refuse.includes("or a project's Project brief or Decision log, or an area's Area brain brief"));
   assert.ok(a11.includes("`or a project's Project brief or Decision log, or an area's Area brain brief`"), "A11 copies the refusal's new words");
   const skill = (name: string) => between(assistant, `### ${name}\n`, "\n### ");
-  for (const name of ["Prep", "Write up", "Refresh report"]) {
+  for (const name of ["Prep", "Write up"]) {
     const text = skill(name);
     assert.ok(text.includes('"Project brief"'), `${name}: names the Project brief`);
     for (const old of ['its "Brief" and "Decision log" toggles', 'their "Brief" and "Decision log" toggles']) assert.ok(!text.includes(old) && migration.includes(old), `${name}: ${old}`);
   }
-  for (const name of ["Write up", "Refresh report"]) assert.ok(skill(name).includes('"Area brain brief"'), `${name}: names the Area brain brief`);
+  for (const name of ["Write up"]) assert.ok(skill(name).includes('"Area brain brief"'), `${name}: names the Area brain brief`);
   const a12 = between(migration, "### A12 · ", "\n###");
   assert.match(a12, /the pages \*\*Prep\*\*, \*\*Write Up\*\* and \*\*Refresh Report\*\*, as the template names them/);
   assert.match(a12, /find each page by its name ignoring case, and rename none/);

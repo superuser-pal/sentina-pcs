@@ -74,7 +74,7 @@ test("a report published with its read-back and not edited is refreshed by the n
   assert.deepEqual(planned.refresh_requests, [{ page_id: PAGE, report: report.id }], "the refresh runs: not wording_blocked");
 });
 
-test("a report edited in Notion after its publish still waits for Accept, and the Accept shows the difference", async (context) => {
+test("a report edited in Notion after its publish waits for a yes with its text ready to take in, and an accepted one shows the difference", async (context) => {
   const dir = await fixtureCopy(context);
   const report = await newReport(dir);
   const item = await firstPublish(dir, report.id);
@@ -82,7 +82,8 @@ test("a report edited in Notion after its publish still waits for Accept, and th
 
   const edited = READ_BACK.replace("Alex.", "Alex.\n\nSam joins in January.");
   const held = await plan(dir, [row(report.id, wording(edited, { page_edited_at: "2026-12-10T11:00:00Z" }))]);
-  assert.deepEqual(held.wording_held, [{ page_id: PAGE, note: report.id, reason: "UNACCEPTED_DRAFT", accepted: false }]);
+  const [{ adopt, ...waits }] = held.wording_held;
+  assert.deepEqual([held.wording_held.length, waits, adopt.markdown], [1, { page_id: PAGE, note: report.id, reason: "UNACCEPTED_DRAFT", accepted: false }, edited]);
   assert.deepEqual(held.refresh_requests, [{ page_id: PAGE, report: report.id, wording_blocked: true }], "a refresh never overwrites the edit");
 
   const accepted = await plan(dir, [row(report.id, wording(edited, { accepted: true, accepted_at: "2026-12-10T11:10:00Z", page_edited_at: "2026-12-10T11:10:00Z" }))]);
@@ -105,7 +106,8 @@ test("sync record warns NOTION_BODY_MISSING when a body is recorded without its 
   assert.equal(after.last_synced, NOW);
   assert.equal(Object.hasOwn(after.notion_published as object, "@notion_body"), false);
   const planned = await plan(dir, [row(report.id, wording(READ_BACK))]);
-  assert.deepEqual(planned.wording_held, [{ page_id: PAGE, note: report.id, reason: "NO_BASELINE", accepted: false }]);
+  const [{ adopt, ...waits }] = planned.wording_held;
+  assert.deepEqual([planned.wording_held.length, waits, adopt.markdown], [1, { page_id: PAGE, note: report.id, reason: "NO_BASELINE", accepted: false }, READ_BACK]);
 });
 
 test("sync record does not warn for a failed read-back (null) or a write with no body", async (context) => {

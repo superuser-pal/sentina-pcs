@@ -1,6 +1,6 @@
 # Prompt 7d — Meetings Space views
 
-Paste into Notion AI **while you are on the "Meetings" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
+Paste into your agent **while you are on the "Meetings" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
 
 Three tabs since 0.26.0 (decision 0193 §2). Meetings you create ahead of time are in Calendar; they stay out of To check until their day.
 

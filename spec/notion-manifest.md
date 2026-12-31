@@ -72,9 +72,9 @@ Every database, property, option, page, view and section has a **key**: lower ca
 | `target` | for a relation, the key of the database it points to |
 | `options` | for `select`, `multi_select` and `status`: the options, in order, each `{ key, labels }` |
 | `owner` | whose value it is (docs/notion-space-design.md §2): `brain` (knowledge the brain maintains), `you` (operational, yours), `system` (bridge plumbing) or `notion` (derived by Notion: a rollup it computes) |
-| `writers` | who may write its value, in this order: `you`, `brain`, `notion_ai` (Notion Brain Assistant, after your yes, 0101 §3), `notion` (Notion computes or fills it: formulas, rollups, timestamps). When and on what condition each may write stays in the design and the contracts |
+| `writers` | who may write its value, in this order: `you`, `brain`, `agent` (your agent, after your yes, 0101 §3; `notion_ai` until 0.25.0), `notion` (Notion computes or fills it: formulas, rollups, timestamps). When and on what condition each may write stays in the design and the contracts |
 | `module` | the module it needs, when it is not its database's |
-| `retired` | the release it left the design in, for a property a pull still reads on an older space (Inbox · Refresh asked, 0.9.1) |
+| `retired` | the release it left the design in, for a property a pull still reads on an older space (Inbox · Refresh asked, 0.9.1), or a button an older space still has, hidden (Inbox · Tidy; Documents · Write, Update and Accept, 0.26.0) |
 | `compare` | the note field `sync plan` compares it with (spec/cli/sync-plan.md, §5.14.1's table): `title`, `summary`, `lifecycle`, `facts`, `facts.<name>`, or a reference field |
 | `keep` | the key under which `sync plan` keeps its value in the note's `notion_fields` (a Notion-owned field, read as a pointer) |
 

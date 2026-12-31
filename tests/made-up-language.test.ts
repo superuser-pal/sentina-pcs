@@ -46,7 +46,7 @@ const NOT_RUN_HERE: Readonly<Record<string, readonly string[]>> = {
   "it takes an input the agent writes, and its area's test reads what it says": [
     "note new", "proposal new", "proposal revise", "proposal settle", "source extract-plan", "source cleanup-propose", "source check", "source extract", "source forget", "minutes check", "minutes row",
     "report new", "report fix", "repo kit check", "repo kit write", "repo new", "question drop", "apply", "assistant findings", "assistant dismiss",
-    "sync snapshot", "sync plan", "sync apply", "sync render", "sync tasks", "sync sends", "sync record", "sync closed-question", "sync closed-record", "weekly corrections done", "weekly mark-checked", "cleanup ticks",
+    "sync snapshot", "sync waiting", "sync plan", "sync apply", "sync render", "sync tasks", "sync sends", "sync record", "sync closed-question", "sync closed-record", "weekly corrections done", "weekly mark-checked", "cleanup ticks",
     "workflow new", "workflow set", "workflow resolve", "workflow item put", "workflow item claim", "workflow artifact put", "workflow op state", "workflow reconcile", "workflow adopt preview", "workflow adopt apply", "workflow publish-history",
     "factory add", "factory set", "factory archive", "factory overview", "area brief", "database add", "database connect", "database ignore", "database change", "database remove", "pull rule", "pull plan", "pull record",
     "inputs close", "inputs finish", "inputs move", "migration record", "notion check", "audit questions write", "log",

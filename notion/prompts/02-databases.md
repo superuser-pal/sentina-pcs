@@ -1,6 +1,6 @@
 # Prompt 2 — Databases without relations
 
-Paste into Notion AI. Before: [Prompt 1](01-pages.md). Next: [Prompt 3](03-relations.md).
+Paste into your agent. Before: [Prompt 1](01-pages.md). Next: [Prompt 3](03-relations.md).
 
 First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md), "Choose your modules"). Using your own tasks database? Leave Tasks off, and map yours later (decision 0018).
 
@@ -33,4 +33,4 @@ On the page "Brain Data", create these full-page databases with exactly these pr
 - [ ] Every property name is spelled exactly as above, including capitals and spaces ("Brain ID", "Last Synced", "Document asked", "Only keep", "What changed"). The brain finds properties by name.
 - [ ] Select options match exactly, in that order. Brain Status in Meetings defaults to New; Kind in Inbox defaults to Capture; Brain Status in Inbox defaults to New.
 - [ ] Areas and Projects both have Workflow, Work type, Logging level (selects) and Log artifacts (multi-select) with the options above, and no option selected anywhere (decision 0059: every page starts as Standard). (Factories) Factories has only Workflow of the four (decision 0113).
-- [ ] No extra properties were added (Notion AI sometimes adds "Tags" or "Created by"; delete them).
+- [ ] No extra properties were added (an agent sometimes adds "Tags" or "Created by"; delete them).

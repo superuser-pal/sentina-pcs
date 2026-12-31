@@ -430,7 +430,7 @@ const INPUT_ROOT = new URL("../src/", import.meta.url);
 const TURNED = /readSnapshot\(|(?:row|rows|plan|render|records)InEnglish\(|requireCurrentSnapshot\(|planOfPull\(|buildSnapshot\(|closedConfig\(/;
 const TAKES_ROWS: Record<string, string> = {
   "assistant findings": "src/commands/assistant.ts", "area read": "src/commands/area.ts", "weekly plan": "src/commands/weekly.ts", "sync closed": "src/commands/sync-closed.ts",
-  "inputs list": "src/commands/inputs.ts", "sync snapshot": "src/commands/sync.ts", "sync publish": "src/commands/sync.ts", "sync plan": "src/commands/sync.ts", "sync render": "src/commands/sync.ts",
+  "inputs list": "src/commands/inputs.ts", "sync snapshot": "src/commands/sync.ts", "sync publish": "src/commands/sync.ts", "sync plan": "src/commands/sync.ts", "sync waiting": "src/commands/sync.ts", "sync render": "src/commands/sync.ts",
   "sync record": "src/commands/sync.ts", "workflow reconcile": "src/commands/workflow.ts",
 };
 const OTHER_NAMES: Record<string, string> = {

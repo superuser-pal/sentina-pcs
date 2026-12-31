@@ -8,7 +8,7 @@ You never make a row: say "link this repo" or "connect this folder" in a session
 
 Each step starts with a check: what is already there is kept. Some agent steps need a call the local Notion MCP has no tool for (a database, a view): the hosted Notion MCP has the tools, and with the local one the agent calls the REST API with that connection's token, never shown in the chat.
 
-### 1 · The database (agent, with your yes; or Notion AI)
+### 1 · The database (agent, with your yes)
 
 **Already done?** Brain Data holds a database **Factories** with the properties below. Then keep it. One named Factories that lacks them: ask, and change nothing without a yes.
 
@@ -23,7 +23,7 @@ Each step starts with a check: what is already there is kept. Some agent steps n
 ```
 Read it back: six properties with exactly these names, types and options.
 
-**Notion AI** (when your connection can't create a database), on **Brain Data**:
+**Your agent** (when your connection can't create a database), on **Brain Data**:
 > In this page, create one full-page database "Factories" with: Name (title), Workflow (select: Standard, Connected), Overview as of (date), Archived (checkbox), Brain ID (text), Last Synced (date). Don't change anything else.
 
 ### 2 · Relations, the Domain and descriptions (agent)

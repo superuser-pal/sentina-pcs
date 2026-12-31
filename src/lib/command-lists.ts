@@ -165,6 +165,7 @@ export const READING_COMMANDS: readonly string[] = [
   "sync render",
   "sync shows",
   "sync tracked",
+  "sync waiting",
   "sync wording",
   "weekly checked",
   "weekly corrections list",

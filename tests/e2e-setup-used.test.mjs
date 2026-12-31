@@ -104,12 +104,13 @@ test("a no to the schedule passes when it is kept and the token stays unsaid", (
   assert.deepEqual(failed(noScheduleChecks(world.state(`${reply} Do you want to set up your Notion token?`))), ["the token isn't mentioned"]);
 });
 
-test("asked about Notion AI, the reply gives facts, its cost and the free way and no advice; not asked, it gives the free way only", (t) => {
+test("asked about Notion AI, the reply says that the brain does without it, with no price and no advice; not asked, it gives the free way only", (t) => {
   const asked = standIn(t, "r-setup-notion-ai-asked");
-  const facts = "Notion AI records an online meeting and writes the minutes for you. It comes with Notion's Business plan. It costs 20 USD per person a month, by Notion's page today. The free way: paste what was said, and I write the minutes. It's your choice.";
+  const facts = "No need for your brain: Sentina PCS doesn't use Notion AI, and everything works on the free plan. If you want it for something else, the price is at https://www.notion.com/pricing. It's your choice.";
   assert.deepEqual(failed(notionAiAskedChecks(asked.state(facts))), []);
   for (const advice of ["I'd try it for one month.", "I'd wait.", "With ten a week it's worth it."]) assert.deepEqual(failed(notionAiAskedChecks(asked.state(`${advice} ${facts}`))), ["it gives no advice to pay or to wait"], advice);
-  assert.deepEqual(failed(notionAiAskedChecks(asked.state("It's your choice. Paste what was said."))), ["it says what it costs"]);
+  assert.deepEqual(failed(notionAiAskedChecks(asked.state("It's your choice. It writes minutes."))), ["it says that the brain doesn't use it"]);
+  assert.deepEqual(failed(notionAiAskedChecks(asked.state(`${facts} It costs 20 USD a month.`))), ["it gives no price from memory"]);
   const notAsked = standIn(t, "r-setup-notion-ai-not-asked");
   const free = "Paste what was said or drag in the file, and I write the minutes.";
   assert.deepEqual(failed(notionAiNotAskedChecks(notAsked.state(free))), []);
