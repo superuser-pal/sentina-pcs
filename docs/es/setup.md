@@ -11,7 +11,7 @@ Lo que viene después es para consultarlo: [qué hizo la instalación](#qué-hac
 **Necesitas:**
 
 - un Mac con macOS 13.5 o posterior, o un PC con Windows 10 o posterior, con 1.2 GB libres y conexión a internet;
-- la aplicación de Claude o la de ChatGPT en ese equipo, con tu sesión iniciada. Con Claude necesitas un plan de pago: [el gratuito no incluye Code](https://code.claude.com/docs/en/desktop-quickstart). El plan gratuito de ChatGPT tiene Codex, [como prueba limitada](https://chatgpt.com/codex/pricing) (leído el 2026-12-28). Sentina PCS es de código abierto;
+- la aplicación de Claude o la de ChatGPT en ese equipo, con tu sesión iniciada. Con Claude necesitas un plan de pago: [el gratuito no incluye Code](https://code.claude.com/docs/en/desktop-quickstart). Los planes gratuito y Go de ChatGPT tienen Codex, [con límites](https://learn.chatgpt.com/docs/pricing) (leído el 2026-12-31). Sentina PCS es de código abierto;
 - una cuenta de Notion y otra de GitHub. Las dos tienen un plan gratuito. Si todavía no las tienes, créalas cuando tu agente te las pida. [Qué admite el plan gratuito de Notion](#el-límite-del-plan-gratuito).
 
 **Haz estas cuatro cosas:**

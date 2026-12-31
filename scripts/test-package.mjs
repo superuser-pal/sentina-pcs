@@ -23,7 +23,15 @@ if (process.argv.length > 3 || (published !== undefined && !/^\d+\.\d+\.\d+(-[0-
 }
 const temp = await mkdtemp(join(tmpdir(), "ultimate-brain-package-"));
 const name = published === undefined ? NAMES.package : packageOf(published);
+const REMOVE = { recursive: true, force: true, maxRetries: 10, retryDelay: 100 };
 let tarball;
+
+async function removeAtTheEnd(path) {
+  try { await rm(path, REMOVE); } catch (error) {
+    process.stderr.write(`The clean-up left ${path}: ${error.message}\n`);
+    process.exitCode = 1;
+  }
+}
 
 async function checkSkillsPages(productPath) {
   const script = join(productPath, "scripts", "skills-pages-check.mjs");
@@ -43,7 +51,7 @@ async function checkSkillsPages(productPath) {
 
 try {
   if (published === undefined) {
-    await rm(join(root, "dist"), { recursive: true, force: true });
+    await rm(join(root, "dist"), REMOVE);
     const dryRun = await exec("npm", ["pack", "--dry-run"], { cwd: root, env: { ...process.env, npm_config_loglevel: "warn" } });
     assert.doesNotMatch(`${dryRun.stdout}\n${dryRun.stderr}`, /No bin file found|invalid and removed/);
   }
@@ -152,6 +160,6 @@ try {
   process.stdout.write("Packed CLI initializes, pins, lints and upgrades a brain successfully.\n");
   process.stdout.write(`Checked ${published === undefined ? "this checkout's" : "the published"} ${name}@${packedVersion} on ${process.platform} (${packed.integrity}).\n`);
 } finally {
-  if (tarball !== undefined) await rm(tarball, { force: true });
-  await rm(temp, { recursive: true, force: true });
+  if (tarball !== undefined) await removeAtTheEnd(tarball);
+  await removeAtTheEnd(temp);
 }
