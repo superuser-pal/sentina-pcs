@@ -78,7 +78,7 @@ Do these in order, after the ingest commit: pages first, so every task's project
 
 ### What step 12 publishes (SKILL.md step 12)
 
-- publish the new and changed notes (`brain sync render --changed --plan <plan.json>` → MCP → `brain sync record`): a concept or reference (a Document) gets its page once it is `reviewed` (accepted in its part), and no proposal is ever published;
+- publish the new and changed notes (`brain sync render --changed --plan <plan.json>`, written as "Publish" step 1 says: with a token `brain sync publish --render`, which makes each new page, else the MCP and `brain sync record`): a concept or reference (a Document) gets its page once it is `reviewed` (accepted in its part), and no proposal is ever published;
 - then *(Tasks)* the meeting's own action items as tasks (kept, then made as "Tasks" step 2 says), and each question its minutes track with `Track: Waiting On —` ([references/track.md](references/track.md));
 - this sets the meeting's relations, Brain Status = Done and Ingested At, and never touches its title or body (decision 0007);
 - **after a re-read**, or when an earlier publish already sent them, render has no Brain Status left to send (it goes out once): set the meeting's Brain Status back to **Done** through the MCP yourself (never Ingested, its name before 0.16.2), and nothing else on the page. Otherwise it stays Ready and the next run reads it again.
@@ -94,17 +94,17 @@ The brain writes the body of the Inbox rows it creates, once:
 
 A report is a **Documents** page with Origin Report (its Report row; on the Inbox before 0.9.1). Its render item has `database: "documents"`.
 - **`body`** on a `create`: the report's sections (a person's or an organisation's report has its own), written as blocks after the page is created. A refreshed report comes back as an `update` with a `body`: **read the page again first,** and write nothing when it changed (the brain-sync skill's "Accepted wording" step 9). Otherwise replace the page content with it, then send its properties (Refresh asked cleared). Otherwise an `update` has no body.
-- **With a token,** the program makes a new report's page and reads it back: the next line is for a page you write.
+- **With a token,** `brain sync publish --render <the saved render>` makes a new report's page with its whole body, reads it back and records it: type none of it. The other lines are for a page you write: a refresh, or a brain with no token.
 - **Read the body back** after writing it (a create or a refresh), once, with the Markdown read, and record its hash as `@notion_body` in the report's record, as the brain-sync skill's "Accepted wording" step 6 and "Reading a body" say (`null` if the read-back failed). Without it, the next catch-up holds the report and asks for an Accept nobody needs (`sync record` warns `NOTION_BODY_MISSING`). The same applies to any item whose `published` has `@git_body`: a promoted Document's create, a workflow Document.
 - A report published before 0.9.1 and moved to Documents by migration 0019 keeps its page id: its first `update` sends every property once (Notion drops some in a move), with no body unless a refresh is due.
-- Its **Asked in** relation links the Ask rows it answers on the Inbox; Notion fills their Report relation. After writing the Report row, set each new Ask row's **Brain Status** to Done through the MCP; change nothing else on it.
+- Its **Asked in** relation links the Ask rows it answers on the Inbox; Notion fills their Report relation. Once the report's page is made and recorded (`written` by `sync publish`, or recorded by you), set each new Ask row's **Brain Status** to Done through the MCP; change nothing else on it. **When the page wasn't made, leave the Ask row open** and name the report with its reason: Done would say that the answer is in Notion. In a scheduled run that is a failed publish: `brain inputs finish --failed publish`. The report stays in the brain and is never written a second time for that row (brain-catch-up references/run-steps.md, "Run step 6"); set the row Done when its page is made.
 
 ### "Keep this in full" with no token
 
 When `notion_token.path` is `agent` and your Notion tools are the hosted connection's (not named `API-…`), a Document kept in full can't be sent: a publish starts with a full read of Notion, which that connection can't give (decision 0199 §4). So for this request don't pull, don't ask whether to publish and don't make the page by hand. Keep the text in the brain, commit, and say once, in place of "in Notion", whatever the number of texts:
 
-- "The contract is in your brain, whole: <title>. It isn't in Notion: that needs a Notion token, which this brain doesn't have. To add it, say "set up my Notion token"."
-- «El contrato está completo en tu cerebro: <título>. No está en Notion: para eso hace falta un token de Notion, y este cerebro no tiene ninguno. Para añadirlo, di «configura mi token de Notion».»
+- "<title> is in your brain, whole. It isn't in Notion: that needs a Notion token, which this brain doesn't have. To add it, say "set up my Notion token"."
+- «<título>: el texto completo está en tu cerebro. No está en Notion: para eso hace falta un token de Notion, y este cerebro no tiene ninguno. Para añadirlo, di «configura mi token de Notion».»
 
 When `setup.recorded["notion-token"]` in `brain status` is `declined`, leave out the last sentence. When `notion_token.state` is `missing` or `notion_token.refused` is set, the token exists: say that this computer doesn't have it, or that Notion stopped accepting it, instead of "which this brain doesn't have". With the local connection's tools (`API-…`), publish as below and leave the line out.
 

@@ -29,7 +29,7 @@ const REPORT = `${HEADINGS.map((heading) => `## ${heading}\n\n- ${heading}: a ma
 const CONTRACT = `SERVICE AGREEMENT (synthetic test text)\n\n${Array.from({ length: 400 }, (_, at) => `${at + 1}. Clause ${at + 1}: Kessel Freight pays ${1000 + at * 7} EUR within ${(at % 60) + 5} days <see annex ${at + 1}>.\n   - Your note: the depot of stage ${at + 1} answers for it.`).join("\n")}\n\nSigned for the Quorvane pilot.\n`;
 
 type Json = Record<string, any>;
-type Fault = "lost" | "never-arrived" | "cut" | "lost-cut" | "refused" | "saved-503" | "text-unread" | null;
+type Fault = "lost" | "never-arrived" | "cut" | "lost-cut" | "refused" | "saved-503" | "text-unread" | "read-truncated" | "read-with-unknown-blocks" | null;
 
 const words = (value: unknown): string => typeof value === "string" ? value : "";
 const plain = (parts: Json[] | undefined): Json[] => (parts ?? []).map((part) => ({ ...part, plain_text: part.text?.content ?? "" }));
@@ -71,7 +71,7 @@ async function madeUpNotion(context: TestContext) {
       if (kind === "databases") return send(200, { object: "database", id, data_sources: [{ id: SOURCE }] });
       if (kind === "data_sources" && rest === "query") return send(200, { object: "list", results: state.listed ? state.pages.filter((one) => !one.in_trash && one.properties["Brain ID"].rich_text[0]?.plain_text === body.filter.rich_text.equals) : [], has_more: false, next_cursor: null });
       if (kind === "data_sources") return send(200, { object: "data_source", id, properties: schema });
-      if (kind === "pages" && rest === "markdown") return state.fault === "text-unread" ? send(400, { object: "error", code: "validation_error" }) : page === undefined ? send(404, missing) : send(200, { object: "page_markdown", id, markdown: state.texts.get(id), truncated: false, unknown_block_ids: [] });
+      if (kind === "pages" && rest === "markdown") return state.fault === "text-unread" ? send(400, { object: "error", code: "validation_error" }) : page === undefined ? send(404, missing) : send(200, { object: "page_markdown", id, markdown: state.texts.get(id), truncated: state.fault === "read-truncated", unknown_block_ids: state.fault === "read-with-unknown-blocks" ? [ELSEWHERE] : [] });
       if (kind === "pages" && request.method === "GET") return page === undefined ? send(404, missing) : send(200, page);
       if (kind === "pages" && request.method === "PATCH") return send(200, page!);
       if (kind !== "pages" || request.method !== "POST") return send(400, { object: "error", code: "invalid_request_url" });
@@ -111,7 +111,7 @@ async function world(context: TestContext, setting: "ask" | "auto" = "ask") {
     const source = (await run(["note", "new"], { notes: [{ type: "source", title, file_date: "2026-12-01", frontmatter: { kind: "note", source_key: `agent:claude-code/${title.toLowerCase().replace(/\W+/g, "-")}`, summary: "A made-up contract.", digest: "- A made-up point." }, body }] })).created[0].id;
     return (await run(["note", "new"], { notes: [{ type: "reference", title, frontmatter: { origin: "whole", summary: "A made-up contract.", sources: [source] }, body }] })).created[0] as { id: string; path: string };
   };
-  const report = async () => await run(["report", "new"], { title: "Quorvane: where we stand", question: "Where does Quorvane stand?", body: REPORT }) as { id: string; path: string };
+  const report = async (body = REPORT) => await run(["report", "new"], { title: "Quorvane: where we stand", question: "Where does Quorvane stand?", body }) as { id: string; path: string };
   const rendered = async (...ids: string[]) => {
     const at = new Date();
     const { items } = render(await Workspace.open(await openBrain({ brainFlag: root })), at, ids);
@@ -398,6 +398,83 @@ test("a line of yours on a page settled later is never taken for the brain's tex
   }
 });
 
+test("a text Notion says it cut in the read isn't whole, though every line is there", async (context) => {
+  const w = await world(context);
+  const report = await w.report();
+  w.notion.fault = "read-truncated";
+  assert.equal((await w.publish(report.id)).item.reason, "BODY_NOT_WHOLE");
+  assert.equal((await w.note(report.path)).notion, undefined);
+});
+
+test("a page with blocks Notion's read leaves out is published with no baseline, so the next plan holds it", async (context) => {
+  const w = await world(context);
+  const report = await w.report();
+  w.notion.fault = "read-with-unknown-blocks";
+  assert.equal((await w.publish(report.id)).item.result, "written");
+  const { notion_published: published } = await w.note(report.path);
+  assert.equal(typeof published["@git_body"], "string");
+  assert.ok(!Object.hasOwn(published, "@notion_body"));
+});
+
+test("a tick or an edit of yours on a page that another publish settles leaves no baseline", async (context) => {
+  const tasks = `${REPORT}\n- [ ] Call the depot\n`;
+  for (const [what, change, edited, baseline] of [["untouched", "[ ]", false, true], ["a tick", "[x]", false, false], ["an edit, by the page's time", "[ ]", true, false]] as const) {
+    const w = await world(context);
+    const [report, other] = [await w.report(tasks), await w.keep()];
+    w.notion.fault = "lost";
+    await w.publish(report.id);
+    w.notion.fault = null;
+    const page = w.notion.pages[0]!;
+    page.last_edited_time = edited ? "2099-01-01T00:00:00.000Z" : page.created_time;
+    w.notion.texts.set(page.id, w.notion.texts.get(page.id)!.replace("[ ]", change));
+    const { settled, items } = await w.publish(other.id);
+    assert.deepEqual([settled.map((entry) => [entry.id, entry.outcome]), items.map((item) => item.id)], [[[report.id, "written"]], [other.id]], what);
+    assert.equal(Object.hasOwn((await w.note(report.path)).notion_published, "@notion_body"), baseline, what);
+  }
+});
+
+test("characters written as entities, links by label and Notion's mention of a page are the text they stand for", () => {
+  const page = "0123456789abcdef0123456789abcdef";
+  for (const [sent, back] of [
+    ["The depot&#x27;s fee &mdash; 5 &euro;, caf&eacute;", "The depot's fee \u2014 5 \u20ac, caf\u00e9"],
+    ["See [the plan][p] today\n\n[p]: https://example.com/p \"Plan\"", "See [the plan](https://example.com/p) today"],
+    [`See https://www.notion.so/Plan-${page}?pvs=4 today`, `See <mention-page url="https://www.notion.so/${page}"/> today`],
+  ] as const) {
+    assert.equal(holdsBody(back, sent), true, sent);
+    assert.equal(holdsBody(sent, sent), true, sent);
+    assert.equal(holdsBody(back.replace(/ today$|, caf.$/, ""), sent), false, `${sent}, cut`);
+  }
+  const other = "f".repeat(32);
+  assert.equal(holdsBody(`See <mention-page url="https://www.notion.so/${other}"/> today`, `See https://www.notion.so/${page} today`), false, "another page");
+  assert.equal(holdsBody("See the plan", "See the plan\n\n[Note]: Urgent"), false, "a line that only looks like a definition counts");
+});
+
+test("brain status lists a new text while a publish can make its page, so a scheduled run with no other work publishes it, and stops counting it when only you can", async (context) => {
+  const w = await world(context, "auto");
+  const listed = async (): Promise<Json[]> => (await w.run(["status"])).new_texts;
+  const known = new Set((await listed()).map((entry) => entry.id));
+  const mine = async () => (await listed()).filter((entry) => !known.has(entry.id));
+  const report = (await w.run(["report", "new"], { title: "Quorvane: where we stand", question: "Where does Quorvane stand?", body: REPORT, asked_in: ELSEWHERE })) as { id: string };
+  assert.deepEqual(await mine(), [{ id: report.id, kind: "report", asked_in: [ELSEWHERE], waits: true }]);
+  w.notion.fault = "refused";
+  assert.equal((await w.publish(report.id, "catch-up")).item.reason, "TEXT_REFUSED");
+  assert.equal((await mine())[0]!.waits, false, "the same text would be refused again");
+  const contract = await w.keep();
+  const of = async (id: string) => (await mine()).find((entry) => entry.id === id);
+  assert.deepEqual(await of(contract.id), { id: contract.id, kind: "document", asked_in: [], waits: true });
+  w.notion.fault = "lost-cut";
+  await w.publish(contract.id, "catch-up");
+  assert.equal((await of(contract.id))!.waits, true, "its end isn't known: the next run settles it");
+  w.notion.fault = null;
+  assert.equal((await w.publish(contract.id, "catch-up")).item.reason, "BODY_NOT_WHOLE");
+  assert.equal((await of(contract.id))!.waits, false);
+  const long = await w.keep("A made-up line of the long annex.\n\n".repeat(16_000), "Quorvane annex");
+  assert.equal((await of(long.id))!.waits, false, "too long for one call");
+  const plan = await w.keep("A made-up plan.", "Quorvane plan");
+  await w.publish(plan.id, "catch-up");
+  assert.equal(await of(plan.id), undefined, "it is in Notion");
+});
+
 test("every line of a Document counts, in whatever form Notion gives it back", () => {
   const sent = "# Terms & fees\n\n1) Fee: 18,400 EUR <see annex B>\n3. Term\n\n> - [ ] Sign it\n\n```js\nconst a = 1;\n```\n\nWrite to <https://example.com/a> or <ana@example.com>.\n\n<!-- a comment -->\n| Depot | Days |\n|---|---|\n| North | 5 |\n\nA &amp; B, [the plan](https://example.com/p \"Plan\") <br> end\n\nYour note: pay by May";
   const back = "# Terms & fees\n1. Fee: 18,400 EUR \\<see annex B\\>\n2. Term\n> - [x] Sign it\n```javascript\nconst a = 1;\n```\nWrite to [https://example.com/a](https://example.com/a) or [ana@example.com](mailto:ana@example.com).\n<table header-row=\"true\">\n\t<tr>\n\t\t<td>Depot</td>\n\t\t<td>Days</td>\n\t</tr>\n\t<tr>\n\t\t<td>North</td>\n\t\t<td>5</td>\n\t</tr>\n</table>\nA & B, [the plan](https://example.com/p) <br> end\nYour note: pay by May";
@@ -465,8 +542,35 @@ test("a page thrown away is made again at your word (--again), once, and never i
 test("the skills say what each page not made means, and with no token where a text kept in full is, in both languages", async () => {
   const skill = (path: string) => readFile(new URL(`../brain/${path}`, import.meta.url), "utf8");
   const writes = await skill("brain-sync/references/writes.md");
-  for (const reason of ["RENDER_AGAIN", "WITHHELD", "PUBLISH_ASK", "TEXT_TOO_LONG", "TEXT_REFUSED", "BODY_NOT_WHOLE", "GONE", "UNSETTLED", "NOT_READ_BACK"]) assert.ok(writes.includes(`\`${reason}\``), reason);
+  for (const reason of ["RENDER_AGAIN", "WITHHELD", "PUBLISH_ASK", "TEXT_TOO_LONG", "TEXT_REFUSED", "BODY_NOT_WHOLE", "FOUND", "DUPLICATE_PAGES", "REFUSED", "GONE", "UNSETTLED", "NOT_READ_BACK"]) assert.ok(writes.includes(`\`${reason}\``), reason);
   assert.ok(writes.includes("sync publish --render <file> --again <note id>"));
   const kept = await skill("brain-ingest/references/notion.md");
   for (const said of ["It isn't in Notion: that needs a Notion token, which this brain doesn't have. To add it, say \"set up my Notion token\".", "No está en Notion: para eso hace falta un token de Notion, y este cerebro no tiene ninguno. Para añadirlo, di «configura mi token de Notion»."]) assert.ok(kept.includes(said));
+});
+
+test("every skill that leads to a new Document or report page reaches the program's command, and none has the agent write it with a token", async () => {
+  const folder = new URL("../brain/", import.meta.url);
+  const skill = (path: string) => readFile(new URL(path, folder), "utf8");
+  const rows = ["brain-repos/references/linking.md", "brain-workflow/references/factory.md", "brain-connect-notion/references/modules.md", "ultimate-assistant/references/ramble.md"];
+  const leads = (await readdir(folder, { recursive: true })).map((path) => path.replaceAll("\\", "/")).filter((path) => path.endsWith(".md") && !rows.includes(path));
+  for (const path of leads) {
+    for (const [at, line] of (await skill(path)).split("\n").entries()) {
+      if (/`(?:brain )?sync render --(?:changed|ids)[^`]*`[^.]{0,40}\bMCP\b/.test(line)) assert.match(line, /sync publish/, `${path}:${at + 1}`);
+    }
+  }
+  assert.match(await skill("brain-sync/references/publishing.md"), /With `notion_token\.path` `program`\*\*[^\n]*`brain sync publish --render/);
+  for (const path of ["brain-apply/SKILL.md", "brain-reflect/SKILL.md", "ultimate-assistant/references/where-things-go.md", "ultimate-assistant/references/answers.md", "brain-ingest/references/task-document.md", "brain-ingest/references/sources.md", "brain-workflow/references/notion.md", "brain-query/references/report.md"]) {
+    assert.ok((await skill(path)).split("\n").some((line) => /sync render/.test(line) && /publishing\.md/.test(line) && /step 3/.test(line)), path);
+  }
+  assert.match(await skill("brain-query/references/report.md"), /`brain sync publish --render/);
+});
+
+test("a new text is waiting work for a scheduled and an attended catch-up, and an Ask row stays open until its report has a page", async () => {
+  const skill = (path: string) => readFile(new URL(`../brain/${path}`, import.meta.url), "utf8");
+  const stop = (await skill("brain-catch-up/references/unattended.md")).split("\n").find((line) => line.startsWith("1. **Nothing waiting and nothing failed: stop.**"))!;
+  assert.match(stop, /With `publish: auto` and `notion_token\.path` `program`, so is each entry of `brain status`'s `new_texts` whose `waits` is `true`/);
+  assert.match(await skill("brain-catch-up/references/read-only-pass.md"), /`new_texts` too/);
+  assert.match(await skill("brain-catch-up/SKILL.md"), /When nothing waits \([^)]*`new_texts`\)/);
+  assert.match(await skill("brain-catch-up/references/run-steps.md"), /`asked_in` of an entry of `brain status`'s `new_texts` has its report already/);
+  assert.match(await skill("brain-ingest/references/notion.md"), /leave the Ask row open[^\n]*`brain inputs finish --failed publish`/);
 });

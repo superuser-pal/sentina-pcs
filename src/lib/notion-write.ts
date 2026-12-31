@@ -7,7 +7,7 @@ import { ensureIgnored } from "../commands/schedule.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { NOTION_PACE, ok, Reader, type NotionAnswer, type NotionSend, type ReadSummary, type ReadTiming } from "./notion-read.ts";
-import { editedSinceMade, readsWhole, type PageText, type TextsToSend } from "./row-body.ts";
+import { CALL_LIMIT_BYTES, editedSinceMade, readsWhole, type PageText, type TextsToSend } from "./row-body.ts";
 import { RUNS_DIR } from "./run-log.ts";
 import { missingOption } from "./space-names.ts";
 import { normalize } from "./sync-snapshot.ts";
@@ -16,7 +16,6 @@ import { formatTimestamp } from "./time.ts";
 
 export const WRITES_PATH = `${RUNS_DIR}/notion-writes.jsonl`;
 const TEXT_LIMIT = 2000;
-const CALL_LIMIT_BYTES = 500_000;
 const BRAIN_OWNED = "Last Synced";
 const UUID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 

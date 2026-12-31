@@ -12,9 +12,9 @@ Read when a publication has this page, `sync plan` names it, or the user asks ab
 
 1. **`skipped` with `LINKS_WAITING`:** it links pages this render creates. Write and record those first, then `brain sync render --pending <that render> --output <new file>`, even when no item has `pending_relations`. That gives the page whole.
 2. **Read the page again, just before you write** (a `create` has none): its text (accepted-wording.md, "Reading a body") must still hash to the candidate's `notion_body`, with no proposal toggle on it. If not, write nothing: it is an edit, below.
-3. Write its body, read it back once and record `@notion_body` (accepted-wording.md step 6).
+3. Write its body, read it back once and record `@notion_body` (accepted-wording.md step 6). **Its first page, with a token,** is made and recorded by `brain sync publish --render` (publishing.md step 3): type none of it.
 
-**A scheduled run leaves it:** no body, no rewrite, no question. The next session publishes it.
+**A scheduled run leaves the page that exists:** no body, no rewrite, no question. The next session publishes it.
 
 ## Something on it is wrong
 

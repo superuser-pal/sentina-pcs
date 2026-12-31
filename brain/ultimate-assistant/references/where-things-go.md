@@ -44,7 +44,7 @@ Several settled in one topic are one numbered list, as a ramble's, with one ques
 On "save it" ("keep this plan", "save the brief"), the plan, brief, write-up or draft you wrote with the user becomes a Document of Origin Session:
 1. `brain note new` with `{ "notes": [ { "type": "reference", "title": "<a title the user would recognise>", "frontmatter": { "origin": "session", "summary": "<one line>", "projects": ["<prj id>"] }, "body": "<the text as last agreed>" } ] }`, or `"area": "<area id>"` instead of `projects`; ask for the place when the session didn't name it. No `sources`: it is the session's own text. A saved grilling (brain-grilling) has three parts: Settled, Open, and Reasoning, marked as reasoning. The CLI writes it `reviewed`.
 2. `brain index`, `brain views`, `brain lint`, commit.
-3. Behind a current pull (brain-sync references/publishing.md): `brain sync render --ids <ref id> --plan <plan.json>`, the MCP for its `create` (Origin Session), `brain sync record`, commit.
+3. Behind a current pull (brain-sync references/publishing.md): `brain sync render --ids <ref id> --plan <plan.json>`, written and recorded as its step 3 says (a `create`, Origin Session), commit. With a token the program makes the page with the whole text: type none of it into Notion.
 4. Confirm in one line, as above.
 
 From then on its body is the user's: the brain never rewrites it, never cites it and never answers from it (`brain query` doesn't return it). A plan for a connected folder stays in that folder.

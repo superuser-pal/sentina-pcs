@@ -1,6 +1,8 @@
 import { isRecord } from "./input.ts";
+import { databaseId } from "./modules.ts";
+import { compareCodePoints } from "./notes.ts";
 import { ok, type Reader } from "./notion-read.ts";
-import type { PublishItem } from "./notion-write.ts";
+import type { OpenWrite, PublishItem } from "./notion-write.ts";
 import { textOfReply } from "./page-text.ts";
 import { withoutFreshnessLine } from "./report-freshness.ts";
 import { isReport, isWeekly, render, viewWithheld } from "./sync.ts";
@@ -8,6 +10,8 @@ import { textHash } from "./wording.ts";
 import { staysEnglish } from "../text/language.ts";
 import type { Workspace } from "./workspace.ts";
 import { isDeepStrictEqual } from "node:util";
+
+export const CALL_LIMIT_BYTES = 500_000;
 
 export type HeldBecause = "RENDER_AGAIN" | "WITHHELD" | "PUBLISH_ASK";
 export interface PageText { body: string; weekly: boolean; report: boolean }
@@ -23,11 +27,32 @@ const TAG_NAMES = [
   "details", "summary", "table", "thead", "tbody", "tfoot", "colgroup", "col", "tr", "td", "th", "callout", "toggle", "columns", "column", "audio", "video", "file", "pdf", "page", "database", "table_of_contents", "synced_block", "synced_block_reference", "empty-block", "custom-block", "span", "date", "mention(?:-[a-z-]+)?",
 ].join("|");
 const TAG = new RegExp(`</?(?:${TAG_NAMES})(?:\\s+[a-zA-Z:-]+="[^"]*")*\\s*/?>`, "gi");
-const ENTITIES: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " " };
+const LATIN_1 = staysEnglish("nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml");
+const ENTITIES: ReadonlyMap<string, string> = new Map([
+  ...LATIN_1.split(" ").map((name, at): [string, string] => [name, String.fromCodePoint(0xa0 + at)]),
+  ...Object.entries({ amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", ndash: "\u2013", mdash: "\u2014", lsquo: "\u2018", rsquo: "\u2019", sbquo: "\u201a", ldquo: "\u201c", rdquo: "\u201d", bdquo: "\u201e", bull: "\u2022", hellip: "\u2026", euro: "\u20ac", trade: "\u2122", larr: "\u2190", rarr: "\u2192", OElig: "\u0152", oelig: "\u0153", Scaron: "\u0160", scaron: "\u0161", Yuml: "\u0178" }),
+]);
+const ENTITY = /&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([a-zA-Z][a-zA-Z0-9]{1,7}));/g;
+const LINK_DEFINITION = /^[ \t>]*\[([^\]\n]+)\]:[ \t]+<?(?:[a-z][a-z0-9+.-]*:|[/#.])[^\s>]*>?(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gim;
+const LINK_BY_LABEL = /\[([^\]\n]+)\]\[([^\]\n]+)\]/g;
+const PAGE_MENTION = /<mention-page\s+url="([^"]*)"\s*(?:\/>|>\s*<\/mention-page>)/gi;
+const NOTION_PAGE = /https?:\/\/(?:www\.|app\.)?notion\.(?:so|com)\/[^\s<>()[\]"]*?([0-9a-f]{32})(?![0-9a-f])(?:[?#][^\s<>()[\]"]*)?/gi;
+
+function character(code: number): string {
+  return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : "\ufffd";
+}
+
+function withLinksResolved(text: string): string {
+  const labels = new Set([...text.matchAll(LINK_DEFINITION)].map((match) => match[1]!.toLowerCase()));
+  if (labels.size === 0) return text;
+  return text.replace(LINK_DEFINITION, "").replace(LINK_BY_LABEL, (all, shown: string, label: string) => labels.has(label.toLowerCase()) ? `[${shown}]` : all);
+}
 
 function asRead(text: string): string {
-  return text
-    .replace(/&(?:#(\d{1,6})|(amp|lt|gt|quot|apos|nbsp));/g, (_all, number: string | undefined, name: string | undefined) => number === undefined ? ENTITIES[name!]! : String.fromCodePoint(Number(number)))
+  return withLinksResolved(text)
+    .replace(PAGE_MENTION, "$1")
+    .replace(NOTION_PAGE, "notionpage$1")
+    .replace(ENTITY, (all, number: string | undefined, hex: string | undefined, name: string | undefined) => name === undefined ? character(number === undefined ? Number.parseInt(hex!, 16) : Number(number)) : ENTITIES.get(name) ?? all)
     .replace(/\\([^\p{L}\p{N}\s])/gu, "$1")
     .replace(/<!--[\s\S]*?-->/g, "");
 }
@@ -111,4 +136,35 @@ export function textSent(workspace: Workspace, id: string, content: unknown, now
   const own = rendered(workspace, id, now);
   if (own === null || (own.item.database !== "documents" && !own.text.weekly)) return null;
   return content !== undefined && own.item.published["@content"] === content ? own.text : null;
+}
+
+export interface NewText { id: string; kind: "document" | "report"; asked_in: string[]; waits: boolean }
+
+const UNKNOWN_END: ReadonlySet<string> = new Set(["sending", "unknown"]);
+const LINKED: ReadonlySet<string> = new Set(["written", "found", "not-written"]);
+
+function onlyTheUserCan(write: OpenWrite, content: unknown, publishAgain: (note: string, page: string) => boolean): boolean {
+  if (UNKNOWN_END.has(write.event) || LINKED.has(write.event) || (write.event === "settled" && LINKED.has(String(write.last.outcome)))) return false;
+  if (write.event === "refused") {
+    const sent = isRecord(write.sending?.published) ? write.sending.published["@content"] : undefined;
+    return (write.last.status === 400 || write.last.status === 413) && sent === content;
+  }
+  return write.page_id === null || !publishAgain(write.note, write.page_id);
+}
+
+export function newTexts(workspace: Workspace, writes: readonly OpenWrite[], publishAgain: (note: string, page: string) => boolean, now: Date): NewText[] {
+  if (databaseId(workspace.config, "documents") === "") return [];
+  const notes = workspace.notes.filter((note) => note.attributes.notion === undefined && (note.type === "reference" || isReport(note)) && !viewWithheld(workspace, note.id));
+  if (notes.length === 0) return [];
+  const items = render(workspace, now, notes.map((note) => note.id)).items.filter((item) => item.action === "create" && item.database === "documents" && typeof item.body === "string");
+  return items.map((item): NewText => {
+    const note = workspace.get(item.id)!;
+    const asked = note.attributes.asked_in;
+    const last = writes.filter((write) => write.note === item.id && (write.sending?.action ?? write.last.action) === "create").at(-1);
+    const tooLong = Buffer.byteLength(JSON.stringify({ properties: item.properties, markdown: item.body }), "utf8") > CALL_LIMIT_BYTES;
+    return {
+      id: item.id, kind: isReport(note) ? "report" : "document", asked_in: (Array.isArray(asked) ? asked : asked === undefined ? [] : [asked]).map(String),
+      waits: !tooLong && !(last !== undefined && onlyTheUserCan(last, item.published["@content"], publishAgain)),
+    };
+  }).sort((a, b) => compareCodePoints(a.id, b.id));
 }

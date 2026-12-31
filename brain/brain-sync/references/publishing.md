@@ -4,7 +4,9 @@ The one rule for every skill that writes the brain's pages to Notion with `brain
 
 1. **Did this session already pull?** Use that pull's `plan.json` while it is current, for any number of publications: after a catch-up, the catch-up's plan. Don't pull again for each one.
 2. **Otherwise pull first:** commit what you wrote, then run brain-sync's Pull, steps 1 to 8, its apply included, and keep its `plan.json`.
-3. **Publish** with `--plan <plan.json>` on every render: `brain sync render --changed --plan <plan.json>`, or `--ids <id>,… --plan <plan.json>`. Then write, record and commit as brain-sync's Push says.
+3. **Publish** with `--plan <plan.json>` on every render: `brain sync render --changed --plan <plan.json>`, or `--ids <id>,… --plan <plan.json>`. Then write it one of these two ways, whichever skill sent you here, and commit:
+   - **With `notion_token.path` `program`** (`brain status`): give the render `--output <tmp>/render.json`, then `brain sync publish --render <tmp>/render.json`. The program writes and records each item, and makes the page of a new Document or report with its whole text. Never type that text into Notion, and never make or record that page yourself. For what it leaves, see brain-sync's Push, step 10; for a page it didn't make, [writes.md](writes.md), "A new page the program didn't make".
+   - **With `agent`:** write each item through the MCP, then `brain sync record` ([by-hand.md](by-hand.md), "Push").
 4. **When the pull fails** (Notion can't be reached, a database can't be read to its end), publish nothing. The notes stay in Git and the next publication sends them: say so in one line.
 
 With `settings.publish: ask`, ask before step 2: a no needs no pull.

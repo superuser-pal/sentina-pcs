@@ -25,8 +25,11 @@ With a token, `sync publish` makes the page of a new Document or report with its
 | `PUBLISH_ASK` (a scheduled run) | nothing: the next session publishes it | the pages that wait, counted |
 | `TEXT_TOO_LONG` | nothing | "<title> isn't in Notion: it is too long to send. It is whole in your brain." |
 | `TEXT_REFUSED` | nothing | "<title> isn't in Notion: Notion didn't take it. It is whole in your brain." |
-| `BODY_NOT_WHOLE` | nothing on the page | "The page <title> in Notion doesn't hold the whole text. All of it is in your brain. To have it made again, delete that page in Notion and say "publish <title> again"." |
-| `GONE` | nothing | "The page <title> is in Notion's trash, so I didn't make another. Restore it there, or say "publish <title> again" for a new one." |
+| `BODY_NOT_WHOLE` | nothing on the page | "I couldn't find the whole text of <title> on its page in Notion. The page may be whole, or part may be missing: have a look. All of the text is in your brain. If part is missing, copy anything you typed on that page, delete it in Notion and say "publish <title> again". The new page has only the brain's text." |
+| `FOUND` (`fields`: what is different) | nothing on the page | "<title> already has a page in Notion, but its <fields> there isn't what your brain has: it may have been renamed. I changed nothing and made no second page. Put it back as <the brain's value> and the next publish takes that page, or delete it and say "publish <title> again"." |
+| `DUPLICATE_PAGES` | nothing | "There are two pages or more for <title> in Notion, so I wrote nothing. Delete the ones you don't want, and the next publish takes the one that stays." |
+| `REFUSED` (`code`) | nothing: the next publish tries again | "<title> isn't in Notion: Notion refused it (<code>). It is whole in your brain." |
+| `GONE` | nothing | "The page <title> is in Notion's trash, so I didn't make another. Restore it there, or say "publish <title> again" for a new one. The new page has only the brain's text, not what you typed on the old one." |
 | `UNSETTLED`, `NO_ANSWER`, `SERVER_ERROR`, `CONFLICT`, `NOT_READ_BACK`, `NOT_READ` | nothing: the next publish looks for the page before it sends anything | "I don't know yet whether <title> reached Notion. The next catch-up looks." |
 
 **"Publish <title> again"**, «publica otra vez <título>», once the page is in the trash: publish a new render with `brain sync publish --render <file> --again <note id>`. Only at the user's words, never by yourself. A page still in Notion isn't made again: say so.
