@@ -520,7 +520,7 @@ Tus otras áreas y proyectos están aquí cuando los quieras.
 ### 3. The schedule
 
 - "A scheduled run in Codex isn't ready yet" → Codex todavía no puede hacer las ejecuciones programadas: usa Claude Code para el horario.
-- "A scheduled run in Codex reads Notion" → Una ejecución programada en Codex lee Notion con tu token. Sin él, usa Claude Code para el horario, o di tú «ponte al día».
+- "A scheduled run in Codex starts only" → En Codex, una ejecución programada solo empieza con un token de Notion, y en tu equipo no hay ninguno que funcione. En Claude Code empieza sin él, pero puede que no lea tu Notion.
 - "Until then, say" → Hasta entonces, di «ponte al día» cuando quieras.
 - "Fine. Say" → Está bien. Di «ponte al día» cuando quieras, o «programa mi cerebro» si cambias de idea.
 - "Your brain is in a folder" → Tu cerebro está en una carpeta que tu Mac protege, así que puede que ahí nunca arranque solo. Di «ponte al día» cuando quieras.

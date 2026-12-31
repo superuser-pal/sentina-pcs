@@ -293,7 +293,7 @@ test("an Area's read written before an exclusion is left out of the Area's page 
 
 test("the status line of the old text names a phrase that brings brain-sync up, in both languages (CC-726)", async () => {
   const { en, es } = PHRASES.publish_the_brain;
-  assert.equal(attentionTexts.all.es.old_text(1), `1 página de Notion aún puede mostrar texto que excluiste: di «${es}» para poner un aviso en su lugar. Tus marcas y tus notas se quedan.`);
+  assert.equal(attentionTexts.all.es.old_text(1), `1 página de Notion aún puede mostrar texto que excluiste: di «${es}» para poner un aviso en su lugar, o borra tú ese texto en Notion si tu agente te dice que no puede. Tus marcas y tus notas se quedan.`);
   assert.match(attentionTexts.all.es.old_text(3), /^3 páginas de Notion aún pueden mostrar /);
   assert.match(attentionTexts.all.en.old_text(3), /^3 pages in Notion may still show /);
   const skill = await readFile(new URL("../brain/brain-sync/SKILL.md", import.meta.url), "utf8");

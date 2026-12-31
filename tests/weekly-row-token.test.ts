@@ -254,5 +254,6 @@ test("the skills say, in both languages, that with no token a brief or a week's 
   const skill = (path: string) => readFile(new URL(`../brain/${path}`, import.meta.url), "utf8");
   const rules = (await skill("brain-sync/references/writes.md")).split("## A brief or a week's row with no token")[1]!.split("\n## ")[0]!;
   for (const said of ["never record the item's `@content`: the text stays due", "The briefs in Notion weren't updated: that needs a Notion token", "Los resúmenes de Notion no se actualizaron", "in Notion wasn't changed: that needs a Notion token, which this brain doesn't have. The new report is in your brain, at <path>.", "en Notion no cambió: para eso hace falta un token de Notion, y este cerebro no tiene ninguno. El reporte nuevo está en tu cerebro, en <ruta>."]) assert.ok(rules.includes(said), said);
-  for (const path of ["brain-weekly-review/SKILL.md", "brain-weekly-review/references/area-read.md", "brain-catch-up/references/weekly-ticks.md"]) assert.ok((await skill(path)).includes("A brief or a week's row with no token"), path);
+  assert.match(await skill("brain-weekly-review/SKILL.md"), /With no token on the hosted connection.{0,400}weekly review's line of brain-sync references\/no-token\.md, once/);
+  for (const path of ["brain-weekly-review/references/area-read.md", "brain-catch-up/references/weekly-ticks.md"]) assert.ok((await skill(path)).includes("A brief or a week's row with no token"), path);
 });
