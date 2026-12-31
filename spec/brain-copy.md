@@ -79,7 +79,7 @@ The history isn't copied: the old commits hold the original's ids and could brin
 - **Terminals:** the one it runs in, and no other.
 - **The Keychain, other apps, `launchctl` and `cron`:** out of reach.
 
-**A run doesn't trust what the one before it left.** First, each of those folders must be the one `make` made: a real folder with no link in its path, the same owner, and the identity in `record.json`. A program in the copy that is a link to another place isn't started. The tool's own Git calls on the copy run in the sandbox too, where they can write nothing. What a command names is shown without control codes.
+**A run doesn't trust what the one before it left.** First, each of those folders must be the one `make` made: a real folder with no link in its path, the same owner, and the identity in `record.json`. A program reached through a link from the copy to another place isn't started. The tool's own Git calls on the copy run in the sandbox too, where they can write nothing. What a command names is shown without control codes.
 
 Before each command it tries the sandbox: a write in the copy must work, and a write beside it and a read of the original and of each backup must fail. It refuses when one doesn't, when there is no `sandbox-exec`, when the original has moved, and on another system, where this tool has nothing as strong.
 
@@ -87,7 +87,7 @@ Before each command it tries the sandbox: a write in the copy must work, and a w
 
 **Then it looks at the copy again.** It refuses when there is a link, a file shared with another name, a Git remote or a setting that can add one, alternates, a hook or a file that names the original or a backup, a path in `brain.json` outside the copy, a token's name, a schedule on this computer that runs on the copy, or a token in the password store under the copy's name. It then asks Notion again (§2: the top page, the original's roots, databases and data sources, and the search).
 
-**Before the command and after it,** it looks in the copy's Git for what starts a program or reaches another place: any setting but the few plain ones Git and the program write, any hook but the program's own, a link or a file in place of `.git`, its settings or its hooks, and another repository inside. One found is told, with exit 3.
+**Before the command and after it,** it looks in the copy's Git for what starts a program or reaches another place: any setting but the few plain ones Git and the program write, any hook but the program's own, a link or a file in place of `.git`, its settings or its hooks, another repository inside, any link in the brain, and what can't be read. All that is found is told together, with exit 3.
 
 The command runs in the copy's folder:
 
@@ -111,4 +111,4 @@ The command runs in the copy's folder:
 
 ## 7. Tests
 
-`tests/brain-copy.test.mjs`, on made-up brains and the made-up Notion: from the copy, a write to the original space is refused and never sent, a push doesn't reach the backup, and a schedule isn't installed; the original's files, its Git included, are the same after; each way back of §2 to §5 is planted and refused, in `make` and again in `run`. Scripts that write the original's path in ten ways fail **with the text search switched off**, so the sandbox alone holds. A test takes out each deny rule by itself and shows that its own probe then gets through, and a new deny rule without a probe fails it. Others swap each folder between two runs, and leave a program in the copy's Git in sixteen ways. The tests of `run` need macOS.
+`tests/brain-copy.test.mjs`, on made-up brains and the made-up Notion: from the copy, a write to the original space is refused and never sent, a push doesn't reach the backup, and a schedule isn't installed; the original's files, its Git included, are the same after; each way back of §2 to §5 is planted and refused, in `make` and again in `run`. Scripts that write the original's path in ten ways fail **with the text search switched off**, so the sandbox alone holds. A test takes out each deny rule by itself and shows that its own probe then gets through, and a new deny rule without a probe fails it. Others swap each folder between two runs, and leave a program in the copy's Git in twenty-two ways. The tests of `run` need macOS.

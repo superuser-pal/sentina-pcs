@@ -17,7 +17,7 @@ import { connect, pageIn, readCopy, requireOnlyTheCopy, requireTheCopy } from ".
 import { copiedFiles, mendHashes, readBrain, requireApart, requireNewPlace, requireNoPrograms, rootsOf, startHistory } from "./brain-copy/folder.mjs";
 import { fieldPairs, idsIn, pairSpaces, usersIn, waysBack } from "./brain-copy/pairs.mjs";
 import { CLAUDE_HOSTS, serveDoor } from "./brain-copy/door.mjs";
-import { backupsOf, identitiesOf, inSandbox, placesOf, profileOf, programOf, requireOwnPlaces, requireSandbox, terminalOf } from "./brain-copy/sandbox.mjs";
+import { backupsOf, identitiesOf, inSandbox, placesOf, profileOf, programOf, requireOwnPlaces, leavesBy, requireSandbox, terminalOf } from "./brain-copy/sandbox.mjs";
 import { isWithin, plain, Refused, shown } from "./brain-copy/text.mjs";
 
 const USAGE = `Usage:
@@ -139,7 +139,7 @@ export async function runInCopy({ copy: folder, command, token, notion, home = h
   requireOwnPlaces(work, record.places);
   const program = programOf(command[0], env.PATH ?? "");
   if (program === null) throw new Refused(`there is no program ${command[0]}`);
-  if (isWithin(work, realpathSync.native(dirname(program))) && !isWithin(work, realpathSync.native(program))) throw new Refused(`${program} is a link from the copy to another place`);
+  if (leavesBy(work, program)) throw new Refused(`${program} goes through a link from the copy to another place`);
   const agent = agentOf(command[0], program);
   if (agent === "codex") throw new Refused("Codex brings the Notion connections of its own settings, and this tool can't replace them. Use claude");
   const mixed = agent === "claude" ? command.slice(1).find((each) => NOT_WITH_CLAUDE.test(each)) : undefined;

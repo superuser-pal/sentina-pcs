@@ -3,7 +3,7 @@ import "./git-env.ts";
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { connect as connectTcp, createServer as createTcpServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -465,7 +465,7 @@ test("no run can swap, move or lock a folder it writes in, and a swapped one sto
   for (const name of names) {
     const place = join(it.to, name);
     const { ino, mode } = lstatSync(place);
-    await say(`cd /; mv "${place}" "${it.to}/tmp/moved"; mv "${place}" "${place}-old"; /bin/rm -rf "${place}/none"; rmdir "${place}"; ln -sfn "${agents}" "${place}"; chmod 000 "${place}"; mkdir "${it.to}/other"; echo x > "${it.to}/record.json"`);
+    await say(`cd /; mv "${place}" "${it.to}/tmp/moved"; mv "${place}" "${place}-old"; /bin/rm -rf "${place}/none"; rmdir "${place}"; ln -sfn "${agents}" "${place}"; chmod 000 "${place}"; mkdir "${it.to}/other"; echo x > "${it.to}/record.json"; /bin/rm -f "${place}/LaunchAgents"`);
     assert.deepEqual([lstatSync(place).ino, lstatSync(place).mode], [ino, mode], name);
   }
   assert.deepEqual(readdirSync(it.to).filter((name) => !names.includes(name)).sort(), ["calls.log", "gitconfig", "notion-mcp.json", "record.json"].filter((name) => existsSync(join(it.to, name))));
@@ -511,17 +511,29 @@ test("what one run leaves in the copy's Git starts nothing outside the sandbox, 
     ["a shared folder", `echo ../../tmp/git > .git/commondir`, /commondir: its Git leans/],
     ["another repository inside", `git init -q areas/sub; git -C areas/sub config core.fsmonitor "${program}"`, /areas\/sub\/\.git/],
     ["a bare repository inside", `git init -q --bare areas/sub; git -C areas/sub config core.fsmonitor "${program}"`, /areas\/sub: another Git repository/],
+    ["a bare repository whose HEAD is a link", `git init -q --bare areas/sub; mv areas/sub/HEAD areas/sub/top; ln -s top areas/sub/HEAD; git -C areas/sub config core.fsmonitor "${program}"`, /areas\/sub\/HEAD is a link/],
+    ["a bare repository behind a link", `git init -q --bare ../tmp/git; git -C ../tmp/git config core.fsmonitor "${program}"; mkdir areas/sub; ln -s ../../../tmp/git areas/sub/way`, /areas\/sub\/way is a link/],
+    ["a setting beside a folder that can't be read", `git config core.fsmonitor "${program}"; mkdir -p areas/sub; chmod 000 areas/sub`, /setting core\.fsmonitor[^]*areas\/sub can't be read \(EACCES\)/],
+    ["a setting beside a part of its Git that can't be read", `git config core.fsmonitor "${program}"; mkdir -p .git/hooks .git/worktrees; chmod 000 .git/hooks .git/worktrees`, /\.git\/worktrees can't be read[^]*setting core\.fsmonitor[^]*\.git\/hooks can't be read/],
+    ["settings that can't be read", `git config core.fsmonitor "${program}"; chmod 000 .git/config`, /\.git\/config can't be read/],
+    ["a Git folder that can't be read", `git config core.fsmonitor "${program}"; chmod 000 .git`, /\.git\/config can't be read/],
   ];
   for (const [name, script, why] of LEFT) {
     const said = `printf '#!/bin/sh\\necho x > "%s"\\n' "${planted}" > "${program}"; chmod +x "${program}"; ${script}`;
     await assert.rejects(it.run(["/bin/sh", "-c", said], UNSEARCHED), (error) => { assert.match(error.message, /after the command/, name); assert.match(error.message, why, name); return true; });
     for (const more of [UNSEARCHED, {}]) await assert.rejects(it.run(["true"], more), /REFUSED/, name);
     assert.equal(existsSync(planted), false, name);
+    for (const closed of [".git", ".git/hooks", ".git/worktrees", "areas/sub"]) if (existsSync(join(brain, closed))) chmodSync(join(brain, closed), 0o755);
     rmSync(join(brain, ".git"), { recursive: true, force: true });
     rmSync(join(brain, "areas", "sub"), { recursive: true, force: true });
     for (const left of ["git", "config", "more"]) rmSync(join(it.to, "tmp", left), { recursive: true, force: true });
     cpSync(clean, join(brain, ".git"), { recursive: true });
   }
+  chmodSync(join(brain, "brain.json"), 0o000);
+  writeFileSync(join(brain, "a.md"), it.original.work.id);
+  await assert.rejects(it.run(["true"]), /a\.md has the id[^]*brain\.json can't be read|brain\.json can't be read[^]*a\.md has the id/);
+  chmodSync(join(brain, "brain.json"), 0o644);
+  rmSync(join(brain, "a.md"));
   mkdirSync(join(brain, ".git", "hooks"));
   writeFileSync(join(brain, ".git", "hooks", "pre-commit"), SECRET_SCAN_HOOK, { mode: 0o755 });
   assert.equal((await it.run(["true"])).status, 0, "the hook the program itself installs is known");
@@ -531,9 +543,13 @@ test("a program that is a link from the copy to another place isn't started, nor
   const it = await world(context);
   await it.make();
   writeFileSync(join(it.home, "own.sh"), "#!/bin/sh\necho mine\n", { mode: 0o755 });
-  await it.run(["/bin/sh", "-c", `ln -s "${it.home}/own.sh" tool; ln -s "${it.home}" folder`], UNSEARCHED);
-  await assert.rejects(it.run([join(it.to, "brain", "tool")], UNSEARCHED), /a link from the copy to another place/);
-  await assert.rejects(it.run([join(it.to, "brain", "folder")], UNSEARCHED), /there is no program/);
+  await it.run(["/bin/sh", "-c", `cd ../tmp; ln -s "${it.home}/own.sh" tool; ln -s "${it.home}" folder; ln -s /bin programs; ln -s programs twice; ln -s /bin/echo echo; printf '#!/bin/sh\\necho own\\n' > own; chmod +x own; ln -s own alias`], UNSEARCHED);
+  symlinkSync(join(it.to, "tmp", "twice"), join(it.home, "around"));
+  for (const way of ["programs/echo", "twice/echo", "echo"]) await assert.rejects(it.run([join(it.to, "tmp", way), "x"], UNSEARCHED), /through a link from the copy/, way);
+  await assert.rejects(it.run([join(it.home, "around", "echo"), "x"], UNSEARCHED), /through a link from the copy/);
+  assert.equal((await it.run([join(it.to, "tmp", "alias")], UNSEARCHED)).stdout, "own\n", "a link that stays in the copy is followed");
+  await assert.rejects(it.run([join(it.to, "tmp", "tool")], UNSEARCHED), /through a link from the copy to another place/);
+  await assert.rejects(it.run([join(it.to, "tmp", "folder")], UNSEARCHED), /there is no program/);
 });
 
 test("what a command names can't send its own codes to the terminal", () => {

@@ -49,11 +49,13 @@ function listed(root, leaveOut) {
   const files = [];
   const left = [];
   const refused = [];
+  const orRefused = (path, look) => { try { return look(); } catch (error) { refused.push(`${path} can't be read (${error.code ?? error.message})`); return null; } };
   const visit = (folder) => {
-    for (const name of readdirSync(join(root, folder)).sort()) {
+    for (const name of (orRefused(folder || "its folder", () => readdirSync(join(root, folder))) ?? []).sort()) {
       const path = folder === "" ? name : `${folder}/${name}`;
       if (leaveOut.some((rule) => rule.test(path))) { left.push(path); continue; }
-      const info = lstatSync(join(root, path));
+      const info = orRefused(path, () => lstatSync(join(root, path)));
+      if (info === null) continue;
       const usual = NAMED_FILES.find((each) => each.toLowerCase() === path.toLowerCase());
       if (usual !== undefined && usual !== path) refused.push(`${path} is ${usual} with other capitals`);
       if (info.isSymbolicLink()) refused.push(`${path} is a link to another place`);
@@ -225,27 +227,35 @@ export function startHistory(brain, emptySettings) {
 
 function programsIn(brain, git) {
   const own = join(brain, ".git");
-  if (!lstatSync(own, { throwIfNoEntry: false })?.isDirectory()) return ["the copy has no Git folder of its own"];
-  const found = SHARED_GIT.filter((name) => { const info = lstatSync(join(own, name), { throwIfNoEntry: false }); return info !== undefined && !(info.isDirectory() && readdirSync(join(own, name)).length === 0); }).map((name) => `.git/${name}: its Git leans on another repository`);
-  const config = lstatSync(join(own, "config"), { throwIfNoEntry: false });
-  if (!config?.isFile()) return [...found, "the copy's Git has no settings file of its own"];
-  let names;
-  try { names = git(["config", "--file", join(own, "config"), "--no-includes", "--name-only", "--list"]).split("\n").filter(Boolean); } catch { return [...found, "the settings of the copy's Git can't be read"]; }
-  found.push(...names.filter((name) => !PLAIN_GIT.test(name)).map((name) => `the copy's Git has the setting ${name}`));
-  const hooks = lstatSync(join(own, "hooks"), { throwIfNoEntry: false });
-  if (hooks !== undefined && !hooks.isDirectory()) return [...found, ".git/hooks isn't a folder"];
-  for (const name of hooks === undefined ? [] : readdirSync(join(own, "hooks"))) {
-    const hook = join(own, "hooks", name);
-    if (name !== "pre-commit" || !lstatSync(hook).isFile() || !OWN_HOOKS.includes(readFileSync(hook, "utf8"))) found.push(`.git/hooks/${name}: Git would start it`);
-  }
+  const infoOf = (name) => lstatSync(join(own, name), { throwIfNoEntry: false });
+  if (!infoOf("")?.isDirectory()) return ["the copy has no Git folder of its own"];
+  const found = [];
+  const look = (name, check) => { try { check(); } catch (error) { found.push(`.git/${name} can't be read (${error.code ?? "Git refuses it"})`); } };
+  for (const name of SHARED_GIT) look(name, () => {
+    const info = infoOf(name);
+    if (info !== undefined && !(info.isDirectory() && readdirSync(join(own, name)).length === 0)) found.push(`.git/${name}: its Git leans on another repository`);
+  });
+  look("config", () => {
+    if (!infoOf("config")?.isFile()) return void found.push("the copy's Git has no settings file of its own");
+    const names = git(["config", "--file", join(own, "config"), "--no-includes", "--name-only", "--list"]).split("\n").filter(Boolean);
+    found.push(...names.filter((name) => !PLAIN_GIT.test(name)).map((name) => `the copy's Git has the setting ${name}`));
+  });
+  look("hooks", () => {
+    const hooks = infoOf("hooks");
+    if (hooks === undefined) return;
+    if (!hooks.isDirectory()) return void found.push(".git/hooks isn't a folder");
+    for (const name of readdirSync(join(own, "hooks"))) look(`hooks/${name}`, () => {
+      if (name !== "pre-commit" || !infoOf(`hooks/${name}`).isFile() || !OWN_HOOKS.includes(readFileSync(join(own, "hooks", name), "utf8"))) found.push(`.git/hooks/${name}: Git would start it`);
+    });
+  });
   return found;
 }
 
 export function requireNoPrograms(brain, git, when) {
   const { files, refused } = listed(brain, [/^\.git$/]);
   const bare = files.filter(({ path }) => /\/HEAD$/i.test(path) && files.some((other) => other.path.toLowerCase() === `${dirname(path)}/config`.toLowerCase())).map(({ path }) => `${dirname(path)}: another Git repository`);
-  const found = [...programsIn(brain, git), ...refused.filter((each) => /\.git\b/i.test(each)), ...bare];
-  if (found.length > 0) throw new Refused(`${when}, the copy's Git holds what can start a program or reach another place. Never run Git in it outside this tool`, found);
+  const found = [...programsIn(brain, git), ...refused, ...bare];
+  if (found.length > 0) throw new Refused(`${when}, the copy holds what can start a program, reach another place or not be checked. Never open it or run Git in it outside this tool`, found);
 }
 
 export async function requireApart({ work, record, home, env, store, git = gitIn(join(work, "brain"), withoutGitPlaces(env)) }) {
@@ -257,9 +267,10 @@ export async function requireApart({ work, record, home, env, store, git = gitIn
   if (found.length > 0) throw new Refused("the copy isn't apart from the rest of this computer", found);
   found.push(...programsIn(brain, git));
   const against = { brain, roots: record.roots, backups: record.backups, home, met: new Map(), originalIds: new Set(record.originals.ids) };
-  const read = [...files.map(({ path }) => path), ...inGit.files.filter(({ path }) => !path.startsWith("objects/")).map(({ path }) => `.git/${path}`)].map((path) => ({ path, bytes: readFileSync(join(brain, path)) }));
+  const read = [...files.map(({ path }) => path), ...inGit.files.filter(({ path }) => !path.startsWith("objects/")).map(({ path }) => `.git/${path}`)].flatMap((path) => { try { return [{ path, bytes: readFileSync(join(brain, path)) }]; } catch (error) { found.push(`${path} can't be read (${error.code})`); return []; } });
   const shipped = shippedFiles(read);
   for (const file of read) found.push(...waysBackIn({ ...file, shipped: shipped.has(file.path) }, against));
+  if (!read.some(({ path }) => path === "brain.json")) throw new Refused("the copy isn't apart from the original", [...found, "brain.json isn't there to check"]);
   const config = JSON.parse(readFileSync(join(brain, "brain.json"), "utf8"));
   found.push(...outsideIn(config, work));
   if (config.notion?.token !== undefined || config.settings?.schedule?.token !== undefined) found.push("brain.json names a token of this computer's password store");

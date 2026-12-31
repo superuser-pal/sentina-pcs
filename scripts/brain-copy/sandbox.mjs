@@ -39,6 +39,22 @@ export function terminalOf() {
   return null;
 }
 
+export function leavesBy(work, path) {
+  const ahead = path.split("/").filter(Boolean);
+  let at = "/";
+  let inside = false;
+  while (ahead.length > 0) {
+    const next = join(at, ahead.shift());
+    inside ||= isWithin(work, at);
+    if (lstatSync(next).isSymbolicLink()) {
+      const target = readlinkSync(next);
+      if (target.startsWith("/")) at = "/";
+      ahead.unshift(...target.split("/").filter(Boolean));
+    } else at = realpathSync.native(next);
+  }
+  return inside && !isWithin(work, at);
+}
+
 function linksOf(program) {
   const all = [program];
   while (lstatSync(all.at(-1)).isSymbolicLink()) all.push(resolve(dirname(all.at(-1)), readlinkSync(all.at(-1))));
