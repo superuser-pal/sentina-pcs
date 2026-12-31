@@ -147,15 +147,15 @@ async function writeWhole(root: string, name: string, value: unknown): Promise<s
   return `${TEXTS_DIR}/${name}`;
 }
 
-async function savedNames(root: string, page: string): Promise<string[]> {
+async function savedNames(root: string, page: string, setAsideToo = false): Promise<string[]> {
   const names = await readdir(join(root, TEXTS_DIR)).catch(() => [] as string[]);
-  return names.filter((name) => name.startsWith(`${compact(page)}.`) && /^[0-9a-f]+\.\d+\.json$/.test(name)).sort(inOrder.compare);
+  return names.filter((name) => name.startsWith(`${compact(page)}.`) && (setAsideToo ? /^[0-9a-f]+\.\d+\.(kept\.)?json$/ : /^[0-9a-f]+\.\d+\.json$/).test(name)).sort(inOrder.compare);
 }
 
 export async function saveText(root: string, text: Omit<SavedText, "v" | "sections">, sections: Readonly<Record<string, Section>>, again: boolean): Promise<string> {
   const names = await savedNames(root, text.page_id);
   if (names.length > 0 && !again) return `${TEXTS_DIR}/${names.at(-1)}`;
-  const count = Number(names.at(-1)?.split(".")[1] ?? 0) + 1;
+  const count = Math.max(0, ...(await savedNames(root, text.page_id, true)).map((name) => Number(name.split(".")[1]))) + 1;
   const whole: SavedText = { v: 1, ...text, sections: Object.fromEntries(Object.entries(sections).map(([name, section]) => [name, section.heading === null ? null : saved(section.blocks)])) };
   return writeWhole(root, `${compact(text.page_id)}.${count}.json`, whole);
 }
@@ -163,6 +163,17 @@ export async function saveText(root: string, text: Omit<SavedText, "v" | "sectio
 export async function lastSaved(root: string, page: string): Promise<{ path: string; text: SavedText } | null> {
   const name = (await savedNames(root, page)).at(-1);
   return name === undefined ? null : { path: `${TEXTS_DIR}/${name}`, text: JSON.parse(await readFile(join(root, TEXTS_DIR, name), "utf8")) as SavedText };
+}
+
+export async function setAside(root: string, path: string): Promise<string> {
+  const kept = path.replace(/\.json$/, ".kept.json");
+  await rename(join(root, path), join(root, kept));
+  return kept;
+}
+
+export function notText(was: readonly SavedBlock[], page: readonly Block[]): string[] {
+  const there = new Set(flatBlocks(page).map(({ id }) => id));
+  return was.flatMap(({ block, children }) => [...(richOf(block) === null && !there.has(String(block.id)) ? [String(block.type)] : []), ...notText(children, page)]);
 }
 
 export const forgetSaved = (root: string, path: string): Promise<void> => rm(join(root, path), { force: true });

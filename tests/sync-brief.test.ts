@@ -612,6 +612,36 @@ for (const path of ["program", "agent"] as const) {
     }
   });
 
+  test(`${path}: the way back keeps the saved copy of a table it can't write again, says so, and the copies before it are still reached`, async (context) => {
+    const own = await world(context, path);
+    const { dir, notion, brief } = own;
+    const section = notion.toggle(PAGE, "Project brief");
+    notion.toggle(PAGE, "Decision log");
+    await brief();
+    const budget = notion.ids(section).get("Budget: 80000 EUR (project)")!;
+    notion.retype(budget, "Budget: FIRST");
+    await answer(own, "brain");
+    const inside = notion.add(notion.type(section, "SECOND"), { type: "table", table: { table_width: 2 } });
+    const image = notion.add(section, { type: "image", image: { type: "external" } });
+    await answer(own, "brain");
+    const copies = async () => (await readdir(join(dir, TEXTS_DIR))).filter((name) => /\.\d+\./.test(name)).sort();
+    const before = await copies();
+    notion.remove(section);
+    const back = await brief(["--back"]);
+    assert.deepEqual([back.state, back.not_back], ["put_back", ["table", "image"]]);
+    assert.ok(notion.children(PAGE).flatMap((block) => notion.text(block.id)).includes("SECOND"));
+    assert.deepEqual(await copies(), before.map((name) => back.kept.endsWith(name.replace(".json", ".kept.json")) ? name.replace(".json", ".kept.json") : name).sort());
+    const kept = await readFile(join(dir, back.kept), "utf8");
+    assert.ok(kept.includes(inside) && kept.includes(image));
+    const further = await brief(["--back"]);
+    assert.deepEqual([further.state, further.not_back, "kept" in further], ["put_back", [], false]);
+    assert.ok(notion.children(PAGE).flatMap((block) => notion.text(block.id)).includes("Budget: FIRST"));
+    notion.type(notion.children(PAGE)[1]!.id, "THIRD");
+    await answer(own, "brain");
+    assert.ok((await copies()).includes(back.kept.split("/").at(-1)!), "no later copy takes its place");
+    assert.equal(await readFile(join(dir, back.kept), "utf8"), kept);
+  });
+
   test(`${path}: a toggle of yours with no words keeps none, and the lines inside it stay`, async (context) => {
     const own = await world(context, path);
     const { notion, brief } = own;

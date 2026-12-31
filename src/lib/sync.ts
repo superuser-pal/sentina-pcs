@@ -187,6 +187,7 @@ export function buildPlan(workspace: Workspace, snapshot: Snapshot, reads?: Orph
     planExisting(workspace, snapshot.as_of, known, note, result, waiting, keyResults);
     if (row.database === "documents" && row.wording !== undefined && wordingDocument(note)) planWording(workspace, snapshot.as_of, row.page_id, note, row.wording, result);
   }
+  renewDeletions(workspace, waiting, new Set(snapshot.rows.map((row) => row.page_id)), result);
   if (keyResults !== undefined) planGoalsWithoutRow(workspace, snapshot.as_of, keyResults, result);
   const wordingNotes = new Set([...result.accepted_wording, ...result.wording_waiting, ...result.wording_held].map((item) => item.note));
   for (const request of result.refresh_requests) if (wordingNotes.has(request.report)) request.wording_blocked = true;
@@ -196,6 +197,18 @@ export function buildPlan(workspace: Workspace, snapshot: Snapshot, reads?: Orph
   sortPlan(result);
   result.updates = oneUpdatePerNote(result.updates);
   return result;
+}
+
+function renewDeletions(workspace: Workspace, waiting: ReadonlyMap<string, Note>, read: ReadonlySet<string>, out: SyncPlan): void {
+  for (const pending of waiting.values()) {
+    const { target, field, after, before, page, database, property: name, observed_at } = pending.attributes;
+    const note = workspace.get(String(target));
+    if (after !== null || !String(field).startsWith("facts.") || note === undefined || read.has(String(page))) continue;
+    const current = brainFieldValue(note, String(field));
+    if (isDeepStrictEqual(current, before)) continue;
+    if (current === undefined) planCorrection(out, pending, { state: "BRAIN_CHANGED" });
+    else planCorrection(out, pending, { edit: { target: note.id, field: String(field), value: null, before: current, observed_at: String(observed_at), database: String(database), page_id: String(page), property: String(name), notion_value: null } });
+  }
 }
 
 function oneUpdatePerNote(updates: SyncPlan["updates"]): SyncPlan["updates"] {
@@ -451,7 +464,7 @@ function planKeyFacts(workspace: Workspace, row: SnapshotRow, note: Note, publis
   const brain = factTexts(Object.fromEntries(Object.entries(shownFacts).map(([key, value]) => [key, personTitle(value, shared)])));
   const sent = readKeyFacts(lastSent, [brain], true).facts;
   const unchanged = lastSent !== undefined && sameValue(text, lastSent);
-  const typed: KeyFacts = unchanged ? { facts: sent, unread: [], twice: {} } : readKeyFacts(text, [brain, sent]);
+  const typed: KeyFacts = unchanged ? { facts: sent, unread: [], cut: [], twice: {} } : readKeyFacts(text, [brain, sent]);
   const notRead = ignoredFacts(row, note.id, typed);
   out.ignored.push(...notRead);
   let converged = notRead.length === 0;
@@ -462,8 +475,8 @@ function planKeyFacts(workspace: Workspace, row: SnapshotRow, note: Note, publis
     const s = of(sent, key); const b = of(brain, key);
     const n = of(typed.facts, key) === "" && s !== "" ? undefined : of(typed.facts, key);
     const pending = waiting.get(`${note.id}\u0000facts.${key}`);
-    const maybeUnread = n === undefined && typed.unread.length > 0;
-    if (maybeUnread && s !== undefined) continue;
+    if (typed.cut.includes(key)) { if (pending !== undefined && pending.attributes.after !== null) planCorrection(out, pending, { state: "SET_BACK" }); continue; }
+    if (n === undefined && s !== undefined && typed.unread.length > 0) continue;
     if (n === s) { planCorrection(out, pending, { state: "SET_BACK" }); continue; }
     if (n === b) { planCorrection(out, pending, { state: "BRAIN_CHANGED" }); continue; }
     converged = false;

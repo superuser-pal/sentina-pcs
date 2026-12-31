@@ -13,9 +13,15 @@ test("every shape a line can have is read as a fact, or kept as text that isn't 
   assert.deepEqual(read("Budget: 80 · Launch date: 2027-02 · Slogan: Fast · Calm: always"), [{ slogan: "Fast · Calm: always", budget: "80", launch_date: "2027-02" }, [], []]);
   assert.deepEqual(read("Budget: 80\nLaunch date: 2027-02\n- Tasa de IVA: 21%"), [{ budget: "80", launch_date: "2027-02", tasa_de_iva: "21%" }, [], []]);
   assert.deepEqual(read("Budget:95 · Más días: 3 ·Site: https://example.com/a"), [{ budget: "95", mas_dias: "3", site: "https://example.com/a" }, [], []]);
-  assert.deepEqual(read("Budget: · Call them · Nota: · https://example.com · Цена: 5 · 2027: yes · Wide:yes"), [{ budget: "" }, ["Call them", "Nota:", "https://example.com", "Цена: 5", "2027: yes", "Wide:yes"], []]);
+  assert.deepEqual(read("Call them · Nota: · https://example.com · Цена: 5 · 2027: yes · Wide:yes · Budget:"), [{ budget: "" }, ["Call them", "Nota:", "https://example.com", "Цена: 5", "2027: yes", "Wide:yes"], []]);
   assert.deepEqual(read("Budget: 80 · BUDGET: 90 · Launch date: 2027-02 · launch date: 2027-02"), [{ launch_date: "2027-02" }, [], ["budget"]]);
   assert.deepEqual(read("Budget: · Budget: 80"), [{ budget: "80" }, [], []]);
+  assert.deepEqual(read("Budget: 80 · Note: Fast · Slow · Launch date: 2027-02"), [{ budget: "80", launch_date: "2027-02" }, ["Note: Fast · Slow"], []]);
+  assert.deepEqual(read("Slogan: Fast · Slow: always · Budget: 80"), [{ budget: "80" }, ["Slogan: Fast · Slow: always"], []]);
+  assert.deepEqual(read("Slogan: Fast · Calm: always · Slow · Budget: 80"), [{ budget: "80" }, ["Slogan: Fast · Calm: always · Slow"], []]);
+  assert.deepEqual(read("Budget: 90 · Budget: 95 · or so · Launch date: 2027-02"), [{ launch_date: "2027-02" }, ["Budget: 95 · or so", "Budget: 90"], []]);
+  assert.deepEqual(readKeyFacts("Slogan: Fast · Site: x", [{ slogan: "Quick · Calm" }]).facts, { slogan: "Fast", site: "x" });
+  assert.deepEqual(read("Slogan: Quick · Budget: 80"), [{ slogan: "Quick", budget: "80" }, [], []]);
   assert.deepEqual(read("Team: Col·lecció"), [{ team: "Col·lecció" }, [], []]);
   assert.deepEqual(readKeyFacts("Slogan: One · Two · Budget: 80", [{}], true).facts, { slogan: "One · Two", budget: "80" });
 });
@@ -111,6 +117,24 @@ test("a deleted fact whose value the brain changed meanwhile stays one question,
   assert.equal((await b.attributes(PROJECT_PATH)).facts.budget, "99000 EUR");
 });
 
+test("a yes to a deletion whose value the brain changed since closes nothing: the next plan asks with the new value, its page unread", async (context) => {
+  const b = await published(context);
+  await pulled(b, "Launch date: 2027-02");
+  const [asked] = await waiting(b);
+  await brainSets(b, "budget", "95000 EUR");
+  const yes = await b.file({ decisions: [{ proposal: asked.id, action: "approve", decided_by: "chat", decided_at: NOW, note: "yes" }] });
+  assert.match((await b.run(["apply", "--input", yes])).stdout, /FACT_CHANGED/);
+  assert.deepEqual((await waiting(b)).map((item) => item.id), [asked.id]);
+  const { path, plan } = await b.planned([], at(5));
+  assert.deepEqual(plan.corrections.map((item: any) => [item.proposal, item.before]), [[asked.id, "95000 EUR"]]);
+  await b.ok(["sync", "apply", "--input", path], at(5));
+  assert.equal(await sentText(b, path, 5), undefined, "it hasn't come back");
+  await decide(b, [{ proposal: asked.id, action: "approve" }], 5);
+  assert.deepEqual((await b.attributes(PROJECT_PATH)).facts, { launch_date: "2027-02" });
+  await pulled(b, "Launch date: 2027-02", 10);
+  assert.deepEqual(await waiting(b), []);
+});
+
 test("text that isn't a fact and a name typed twice are told, held on the page, and stop no other question but a deletion", async (context) => {
   const b = await published(context);
   const text = "Budget is 90 · VAT rate: 21% · Launch date: 2027-02 · Launch date: 2027-04";
@@ -123,6 +147,28 @@ test("text that isn't a fact and a name typed twice are told, held on the page, 
   await decide(b, (await waiting(b)).map((item) => ({ proposal: item.id, action: "approve" })));
   assert.equal(await sentText(b, path), undefined);
   assert.ok((await b.record()).cut_off !== undefined);
+});
+
+test("a fact typed twice is told and nothing else: no question to delete it, none to change it", async (context) => {
+  const b = await published(context);
+  const { path, plan } = await pulled(b, "Budget: 80000 EUR · Budget: 90 · Launch date: 2027-02");
+  assert.deepEqual(plan.ignored.map((item: any) => [item.reason, item.property, item.notion_value]), [["FACT_TWICE", "Key Facts/budget", "80000 EUR · 90"]]);
+  assert.deepEqual([plan.corrections, plan.conflicts, plan.updates], [[], [], []]);
+  assert.equal(await sentText(b, path), undefined);
+});
+
+test("a value that may have been cut is told whole and never asked about in part, and the question that waited on it is withdrawn", async (context) => {
+  const b = await published(context, "Budget: 80000 EUR · Launch date: 2027-02 · Slogan: Fast · Calm");
+  await brainSets(b, "slogan", "Fast · Calm");
+  await pulled(b, "Budget: 80000 EUR · Launch date: 2027-02 · Slogan: Quick");
+  const [asked] = await waiting(b);
+  assert.deepEqual([asked.field, asked.after], ["facts.slogan", "Quick"]);
+  const text = "Budget: 80000 EUR · Launch date: 2027-02 · Slogan: Fast · Slow";
+  const { path, plan } = await pulled(b, text, 5);
+  assert.deepEqual([plan.corrections, plan.conflicts, plan.withdrawn], [[], [], [{ proposal: asked.id, reason: "SET_BACK" }]]);
+  assert.deepEqual(plan.ignored.map((item: any) => [item.reason, item.notion_value]), [["FACT_NOT_READ", "Slogan: Fast · Slow"]]);
+  assert.deepEqual(await waiting(b), []);
+  assert.equal(await sentText(b, path, 5), undefined);
 });
 
 test("a Role emptied in Notion is a deleted fact; an emptied Why still isn't", async (context) => {
@@ -143,8 +189,8 @@ test("a row made in Notion keeps the text that isn't a fact: it is told at each 
   const first = await b.planned([row(null)]);
   assert.deepEqual(first.plan.conflicts, []);
   const id = first.plan.create[0].id;
-  const told = [{ database: "projects", page_id: page, brain_id: id, property: "Key Facts", reason: "FACT_NOT_READ", notion_value: "call Ana" }];
-  assert.deepEqual([first.plan.create[0].frontmatter.facts, first.plan.ignored], [{ budget: "5" }, told]);
+  const told = [{ database: "projects", page_id: page, brain_id: id, property: "Key Facts", reason: "FACT_NOT_READ", notion_value: "Budget: 5 · call Ana" }];
+  assert.deepEqual([first.plan.create[0].frontmatter.facts, first.plan.ignored], [undefined, told]);
   await b.ok(["sync", "apply", "--input", first.path]);
   const shown = async (path: string, minute: number) => (await b.ok(["sync", "render", "--ids", id, "--plan", path], at(minute))).items[0]?.properties[KEY_FACTS];
   assert.equal(await shown(first.path, 0), undefined);
@@ -196,7 +242,7 @@ async function anyOrder(context: TestContext, seed: number): Promise<void> {
   const { below, pick } = random(seed);
   const b = await published(context);
   let minute = 0;
-  let counter = 0;
+  let counter = 100;
   let unread = true;
   const page = { lines: SENT.split(" · "), glue: " · " };
   const yours = new Map<string, Typed>();
@@ -233,7 +279,7 @@ async function anyOrder(context: TestContext, seed: number): Promise<void> {
       type(`Renamed ${n}: ${line.slice(line.indexOf(": ") + 2)}`, { onPage: `Renamed ${n}`, said: `renamed_${n}` }, at);
     },
     empty: async () => {
-      const at = page.lines.findIndex((line) => /^(Budget|Launch date|Fact \d): ./.test(line));
+      const at = page.lines.findIndex((line) => /^(Budget|Launch date|Fact \d+): ./.test(line));
       if (at === -1) return;
       const line = page.lines[at]!;
       await drop(at);
@@ -265,7 +311,7 @@ async function anyOrder(context: TestContext, seed: number): Promise<void> {
     await b.ok(["sync", "apply", "--input", result.path], at(minute));
     unread = result.plan.conflicts.length > 0 || result.plan.ignored.length > 0;
     const asked = JSON.stringify([result.plan.conflicts, result.plan.ignored, await waiting(b)]);
-    for (const typed of yours.values()) assert.ok(asked.includes(typed.said), why(`"${typed.said}" was typed and nobody was told; asked: ${asked}`));
+    for (const typed of yours.values()) assert.ok(asked.includes(typed.said) || asked.includes(typed.onPage), why(`"${typed.said}" was typed and nobody was told; asked: ${asked}`));
     const facts = (await note()).facts ?? {};
     for (const key of gone) if (!Object.hasOwn(facts, key)) gone.delete(key);
     for (const key of gone) if (!result.plan.ignored.some((item: any) => item.reason === "FACT_NOT_READ")) assert.ok(asked.includes(`"facts.${key}"`), why(`${key} was deleted and nobody was asked; asked: ${asked}`));
@@ -296,8 +342,11 @@ async function anyOrder(context: TestContext, seed: number): Promise<void> {
       const before = (await note()).facts?.[key];
       const action = pick(["approve", "reject", "fix"]);
       trail.push(`  ${action} ${key} → ${item.after}`);
-      const result = await decide(b, [{ proposal: item.id, action, ...(action === "fix" ? { fixes: [{ value: `f${next()}` }] } : {}) }], minute);
-      if (result.decisions?.[0]?.reason === "STALE_PROPOSAL" || JSON.stringify(result).includes("STALE_PROPOSAL")) continue;
+      const result = (await b.run(["apply", "--input", await b.file({ decisions: [{ proposal: item.id, action, ...(action === "fix" ? { fixes: [{ value: `f${next()}` }] } : {}), decided_by: "chat", decided_at: at(minute), note: "yes" }] })], at(minute))).json;
+      const said = JSON.stringify(result);
+      if (said.includes("FACT_CHANGED")) { assert.ok((await waiting(b)).some(({ id }) => id === item.id), why(`${key}'s question closed`)); continue; }
+      if (said.includes("STALE_PROPOSAL")) { if (item.after === null) gone.delete(key); continue; }
+      assert.equal(result.ok, true, why(said));
       gone.delete(key);
       for (const [name, typed] of yours) if (typed.said === item.notion_value || typed.said === key || typed.said === item.after) yours.delete(name);
       const after = await note();
@@ -325,7 +374,7 @@ async function anyOrder(context: TestContext, seed: number): Promise<void> {
     const shown = (await note()).facts ?? {};
     for (const item of [...plan.conflicts, ...plan.ignored]) {
       const key = String(item.property).slice(KEY_FACTS.length + 1);
-      page.lines = page.lines.filter((line) => key === "" ? Object.keys(readKeyFacts(line, []).facts).length > 0 : keyed(`${line}${line.endsWith(":") ? " ." : ""}`) !== key);
+      page.lines = page.lines.filter((line) => key === "" ? Object.keys(readKeyFacts(line, []).facts).length > 0 && !item.notion_value.includes(line) : keyed(`${line}${line.endsWith(":") ? " ." : ""}`) !== key);
       if (key !== "" && Object.hasOwn(shown, key)) page.lines.push(`${factLabel(key)}: ${shown[key] === MARIA ? "Maria López" : shown[key]}`);
       forget(); back(); touch();
     }

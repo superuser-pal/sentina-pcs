@@ -703,7 +703,11 @@ function applyNotionCorrection(workspace: Workspace, p: Record<string, unknown>,
   const correctable = KNOWLEDGE_TYPES.has(note.type) && (factKey !== undefined ? known?.has("facts") === true : ["title", "summary", "why", "domain", "area", "goal", "client", "org", "people"].includes(field) && known?.has(field) === true);
   if (!correctable) throw new ItemFailure("FIELD_NOT_CORRECTABLE", `${field} cannot be corrected on a ${note.type}`);
   const current = brainFieldValue(note, field);
-  if (!isDeepStrictEqual(current, p.before)) return staleValue(workspace, field, current, p.before, staysEnglish("the correction"));
+  if (!isDeepStrictEqual(current, p.before)) {
+    const moved = staleValue(workspace, field, current, p.before, staysEnglish("the correction"));
+    if (factKey !== undefined && p.after === null && current !== undefined) throw new ItemFailure("FACT_CHANGED", moved);
+    return moved;
+  }
   const value = V === undefined ? p.after : V;
   const document = workspace.edit(note);
   const a = document.attributes;

@@ -2,7 +2,7 @@ import type { Command, CommandResult } from "../lib/command.ts";
 import type { Brain } from "../lib/brain.ts";
 import { BRIEF_FAILURE_REASONS } from "../lib/brief-failure.ts";
 import { flatLines, holdsNoOneElses, knownFrom, linesOf, nothingHanded, planSection, printOf, toPutBack, type Edit, type Known, type Line, type SectionPlan } from "../lib/brief-lines.ts";
-import { childrenByToken, childrenFromReplies, forgetSaved, lastSaved, onceInGit, readPage, readPageRecord, readSince, saveText, toRestore, writePageRecord, type AnswerInHand, type Children, type PageNow, type PageRead, type PageRecord, type Prints, type Restored } from "../lib/brief-page.ts";
+import { childrenByToken, childrenFromReplies, forgetSaved, lastSaved, notText, onceInGit, readPage, readPageRecord, readSince, saveText, setAside, toRestore, writePageRecord, type AnswerInHand, type Children, type PageNow, type PageRead, type PageRecord, type Prints, type Restored } from "../lib/brief-page.ts";
 import { BrainError } from "../lib/errors.ts";
 import { isRecord } from "../lib/input.ts";
 import type { Note } from "../lib/notes.ts";
@@ -209,6 +209,13 @@ async function putBack(run: Run, known: Record<string, Known>, names: Readonly<R
   }
   await save(brain, workspace, note, brief, { [LINES]: each(sections, (section) => section.lines), "@content": brief.hash, "@content_failed": null }, now);
   await settle(run, sections);
-  await forgetSaved(brain.root, last.path);
-  return { data: { ...head, state: "put_back", left_out: leftOut }, human: spaceTexts().brief_put_back(leftOut) };
+  const onPage = Object.values(page.sections).flatMap((section) => section.blocks);
+  const notBack = Object.values(last.text.sections).flatMap((was) => notText(was ?? [], onPage));
+  const said = spaceTexts().brief_put_back(leftOut);
+  if (notBack.length === 0) {
+    await forgetSaved(brain.root, last.path);
+    return { data: { ...head, state: "put_back", left_out: leftOut, not_back: [] }, human: said };
+  }
+  const kept = await setAside(brain.root, last.path);
+  return { data: { ...head, state: "put_back", left_out: leftOut, not_back: notBack, kept }, human: `${said}${spaceTexts().brief_not_back(notBack.length, [...new Set(notBack)].join(", "), kept)}` };
 }

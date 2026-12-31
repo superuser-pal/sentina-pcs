@@ -20,8 +20,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ca1437cc83a90eeef43b85ab5a694152eac892a757bb2c3ea56571c72b81cbf9",
-          "bytes": 21962
+          "sha256": "0444600326a47139cb6068f9444e2db78fe53293b54239f962cba1fb320bef8e",
+          "bytes": 22058
         },
         {
           "path": "references/checked-drafts.md",
@@ -552,8 +552,8 @@
         },
         {
           "path": "references/formats.md",
-          "sha256": "24a4a72881d16b2fbabeed163e21a4a4e4d1f7039bb397b46f2cb1a385c695cd",
-          "bytes": 14691
+          "sha256": "2ee860d7936ce332466d3c8896f2d1f14c1b601e952ae966b5e4f44d0bfa6e07",
+          "bytes": 14817
         },
         {
           "path": "references/key-context-page.md",
@@ -572,8 +572,8 @@
         },
         {
           "path": "references/writes.md",
-          "sha256": "997575899f7efd21519d4d1da3a6c9e58bd9d801cf5aefcfdf746b7f683cd337",
-          "bytes": 8471
+          "sha256": "9f4c9ebaac87be14487100f6a699a85ec3182692c6c6d6bca323f9ab4d73728b",
+          "bytes": 8500
         }
       ]
     },
