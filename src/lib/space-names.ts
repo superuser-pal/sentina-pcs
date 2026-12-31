@@ -311,13 +311,14 @@ export function planInEnglish(language: string, plan: unknown): unknown {
 const spaceProperty = (language: string, database: string, name: string, property: unknown): unknown =>
   isRecord(property) && Object.hasOwn(property, "value") ? { ...property, value: propertyValue(language, database, name, property.value) } : property;
 
-export function renderForSpace<T extends { database: string; properties: Record<string, unknown>; sections: Record<string, string> | null; pending_relations: ReadonlyArray<Record<string, unknown>> }>(language: string, item: T): T {
+export function renderForSpace<T extends { database: string; properties: Record<string, unknown>; sections: Record<string, string> | null; pending_relations: ReadonlyArray<Record<string, unknown>>; was?: Record<string, unknown> }>(language: string, item: T): T {
   if (propertiesOf(language, item.database) === undefined) return item;
   return {
     ...item,
     properties: Object.fromEntries(Object.entries(item.properties).map(([name, property]) => [propertyName(language, item.database, name), spaceProperty(language, item.database, name, property)])),
     sections: spaceSections(language, item.database, item.sections),
     pending_relations: item.pending_relations.map((entry) => ({ ...entry, property: propertyName(language, item.database, String(entry.property)) })),
+    ...(item.was === undefined ? {} : { was: Object.fromEntries(Object.entries(item.was).map(([name, value]) => [propertyName(language, item.database, name), propertyValue(language, item.database, name, value)])) }),
   };
 }
 
@@ -330,6 +331,7 @@ export function renderInEnglish(language: string, render: unknown): unknown {
     return {
       ...item,
       ...(isRecord(item.properties) ? { properties: Object.fromEntries(Object.entries(item.properties).map(([name, property]) => [english(name), isRecord(property) && Object.hasOwn(property, "value") ? { ...property, value: englishValue(language, database, english(name), property.value) } : property])) } : {}),
+      ...(isRecord(item.was) ? { was: Object.fromEntries(Object.entries(item.was).map(([name, value]) => [english(name), englishValue(language, database, english(name), value)])) } : {}),
       ...(Array.isArray(item.pending_relations) ? { pending_relations: eachItem(item.pending_relations, (entry) => typeof entry.property === "string" ? { ...entry, property: english(entry.property) } : entry) } : {}),
     };
   }) };

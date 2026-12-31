@@ -17,6 +17,7 @@ export interface PlannedCorrection {
   field: string;
   value: unknown;
   before?: unknown;
+  both?: true;
   observed_at: string;
   database: string;
   page_id: string;

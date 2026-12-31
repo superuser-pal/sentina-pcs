@@ -112,7 +112,7 @@ test("a first publication needs no pull while nothing is in Notion; its pending 
   assert.deepEqual(pending.items.map((item: any) => ({ ...item, database_id: "" })), [{
     id: MARIA, type: "person", database: "people", database_id: "", page_id: MARIA_PAGE, action: "update",
     properties: { Org: { type: "relation", value: [GLOBEX_PAGE] }, "Last Synced": { type: "date", value: { start: at(2), end: null } } },
-    body: null, sections: null, pending_relations: [], published: { Org: [GLOBEX_PAGE] },
+    body: null, sections: null, pending_relations: [], published: { Org: [GLOBEX_PAGE] }, was: { Org: [] },
   }]);
   await publish(b, pending.items[0], MARIA_PAGE, at(3));
   assert.deepEqual((await b.ok(["sync", "render", "--pending", saved], at(3))).items, [], "what is sent isn't sent again");
@@ -171,7 +171,7 @@ test("an edit the pull saw is never overwritten, whether the plan was applied or
   assert.equal("Summary" in item.properties || "Summary" in item.published, false);
   assert.deepEqual(await b.refused(["sync", "apply", "--input", path]), ["PLAN_STALE", "BASELINE_CHANGED"]);
   const again = await b.ok(["sync", "plan", "--input", snapshot]);
-  assert.deepEqual([again.corrections, again.conflicts.map((conflict: any) => [conflict.code, conflict.property])], [[], [["BOTH_CHANGED", "Summary"]]]);
+  assert.deepEqual([again.corrections.map((item: any) => [item.property, item.before, item.value, item.both]), again.conflicts], [[["Summary", "Changed by an ingest.", NEW_SUMMARY, true]], []]);
   assert.equal("Summary" in itemFor(await b.ok(["sync", "render", "--ids", PROJECT, "--plan", await b.file(again)]), PROJECT).properties, false);
 });
 

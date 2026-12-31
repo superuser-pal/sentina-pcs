@@ -165,6 +165,7 @@ export const READING_COMMANDS: readonly string[] = [
   "switch check",
   "sync closed",
   "sync closed-question",
+  "sync edits",
   "sync list",
   "sync places",
   "sync places-question",
