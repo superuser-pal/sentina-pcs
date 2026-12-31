@@ -274,7 +274,8 @@ Failure:
 | `PARENT_NOT_PUBLISHED` | 4 | `database add` without `--id` (a Notion database about to be made), or `database change` of an entry with no `id` yet, whose Area or Project has no Notion page to make it under; nothing is written; publish the Area or Project first (§5.47; 0.20.0) |
 | `TASK_BOUND` | 4 | `sync tasks --source` on a source with `pulled_by`: more than 3 items without `--asked`; `details` `{ source, items, bound: 3 }`; nothing is rendered (§5.14.5; capture-and-review §14.8; 0.20.0) |
 | `AGREED_UNREADABLE` | 5 | `_agreed/state.json` cannot be read or fails its schema: the commands §5.10.1 names refuse rather than lose what was agreed (`lint` flags it, `agreed-state`; 0.20.0) |
-| `UPGRADE_NEEDS_YOU` | 5 | `upgrade`: an edit, a file or a name of yours would be lost, or a skill or Factory of yours uses a name the release changed; `details` `{ items }` names each with its answers; nothing is written (§5.15.1; 0.21.0) |
+| `UPGRADE_NEEDS_YOU` | 5 | `upgrade`: an edit, a file or a name of yours would be lost, or a skill or Factory of yours uses a name the release changed; `details` `{ items }` names each with its answers; nothing is written (§5.15.1; 0.21.0). `upgrade --back` (0.26.0): also what still waits in Notion (§5.15.2) |
+| `BACK_NOT_POSSIBLE` | 5 | `upgrade --back`: this brain can't go back to 0.25.0; `details.reason` says why; nothing is written (§5.15.2; 0.26.0) |
 | `SKILL_NOT_FOUND` | 4 | a `skills` command's name is no product skill, or there is nothing of it in the brain to act on (§5.52; 0.21.0) |
 | `SKILL_TREES_DIFFER` | 4 | `skills own`: the two trees hold different edits, or two folders have the name; the message says how to choose (§5.52; 0.21.0) |
 | `SKILL_VERSION_MOVED` | 4 | `skills looked`: the package has another version of the skill than the one named (§5.52; 0.21.0) |
@@ -779,6 +780,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.14.20 | `brain sync brief`: a brief is read before it is written | [sync-brief.md](cli/sync-brief.md) |
 | 5.15 | `brain upgrade` | [upgrade.md](cli/upgrade.md) |
 | 5.15.1 | What needs your answer first | [upgrade.md](cli/upgrade.md) |
+| 5.15.2 | `brain upgrade --back`: one step back to 0.25.0 | [upgrade.md](cli/upgrade.md) |
 | 5.16 | `brain repo` | [repo.md](cli/repo.md) |
 | 5.17 | `brain source full-text` | [source-full-text.md](cli/source-full-text.md) |
 | 5.18 | `brain report new` and `brain report fix` | [report.md](cli/report.md) |

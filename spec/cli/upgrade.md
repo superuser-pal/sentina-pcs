@@ -4,6 +4,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 
 ```text
 brain upgrade [--dry-run] [--anyway] [--claude-memory <off|keep>]
+brain upgrade --back [--dry-run]          one step back to 0.25.0 (§5.15.2; 0.26.0)
 ```
 
 **Language** ([language.md](../language.md)): what it says to you, its refusals, its warnings, `answers`, `resolution` and a project's `message` included, is in the brain's language. The commit's subject, the log line, `kind`, `state` and `reason` stay English. It writes no language key.
@@ -80,6 +81,7 @@ Brings the product-owned files of an existing brain up to the installed version 
    - **What isn't touched:** what Claude Code already noted, the user's own `~/.claude/settings.json`, and every other folder. Codex doesn't read the key.
    - **A file it can't add to** (not valid JSON, or not an object): no question; with `off` given, it is left alone (`skipped`) with warning `SETTINGS_UNPARSEABLE`, no answer is logged, and the first upgrade after it is fixed asks.
 5. **Renamed `brain.json` keys (0037).** If `notion.databases` has `capture_inbox`: when `inbox` is absent or empty, rename the key to `inbox` in place (same position, same value, an empty `inbox` removed); when `inbox` already holds an id, just remove `capture_inbox`. Every other key and value is kept in order, and the file is written as JSON with 2-space indent and a trailing newline (`updated`). A `brain.json` that is not valid JSON is left alone (`skipped`) with warning `BRAIN_JSON_UNPARSEABLE`. No `capture_inbox` → no change. The same rule renames `references` to `documents` (0049). A `concepts` key is removed, whatever its value (0071: the Concepts database is retired; migration 0018 trashes it). Then, if `brain.json` has no `modules` block, it is added after `settings` (or after `budgets` when there is no `settings`) with every key `true` except Domains and Factories (0.18.0: `factories` is never written by an upgrade, schema §12), so a brain made before 0.6.0 keeps its earlier modules on (schema §12, 0048); since 0.16.0 that block has no `knowledge` key. **The Knowledge module (0.16.0, 0099 §1):** a `modules.knowledge` key is removed, whatever its value, since decisions and questions are never published as rows (schema §12). `notion.databases.decisions` is kept: the 0.16.0 Notion migration removes it, and a brain that still has `questions` is refused before this step (above). Upgrade never adds `notion.tasks.properties.kind`: the migration or the connect step sets it, once the database has Kind (setup.md §6.2.1). Finally, if `modules.reports` is `true` and `modules.documents` is not, `documents` is set to `true` (0071: reports are Documents rows; without it, Reports would count as off), with warning `DOCUMENTS_TURNED_ON`: `Reports now live in Documents, so the Documents module is on. Apply Notion migration 0019 before the next publish: {product.path}/notion/migrations/0019-reports-move-to-documents.md` (`{product.path}` as `brain status` reports it, §5.2). Last (0.21.0), the rules step 4a found new to the brain are added to `settings.sign_in_rules`, also when the file already had them.
+   - **Settings a step back took out** (0.26.0, §5.15.2): with a readable `_back/settings.json`, each is written back where its place still holds what the step left and the schema takes the result; then the file is removed, in the same commit. One that can't be read is left as it is.
 5a. **Concepts become learned Documents (0.9.1, 0071).** For each note with `type: concept`, sorted by path:
    - **Frontmatter:** `type` becomes `reference`, `origin: learned` is added, and `notion`, `last_synced` and `notion_published` are removed, so the next `sync render` creates its page in Documents (the Concepts page is trashed by migration 0018). Every other key and value is kept in its place (`id`, `created`, `updated` and `lifecycle` included); `origin` goes where §3.6.5's order puts it, as for any edited file.
    - **Path:** `knowledge/references/<file name>`, the file name kept; when that path is taken (by a file or by an earlier conversion), `<slug>-2.md`, `-3`, … The old file is `removed`, the new one `created`; `knowledge/concepts/` and every folder under it left empty are removed (a folder still holding a file stays).
@@ -157,7 +159,7 @@ brain upgrade --json
 
 `files` lists only the files created, updated, removed or skipped, sorted by path; `unchanged` counts the rest. `skills` (skills-delivery §6.3): `to` is the package snapshot; `retired` the retired skill names, sorted; `previous_cli` the old lock's `installed_by` when step 3a wrote over a valid lock, else `null`; `competing` per skills-delivery §5.2 for the package snapshot's skills, with warning `SKILLS_COMPETING` when non-empty (never a refusal). An immediate second upgrade with the same CLI reports `files: []`. `commit` is the short hash, or `null` when nothing was committed; `pushed` is `false` unless a push succeeded. `uncommitted` is as **Uncommitted work** below says (item 5). `--dry-run` adds `dirty` and `would_refuse` and reports `commit: null`, `pushed: false`.
 
-**Safety:** all checks run before the first write. `AGENTS.md`, `skills.lock.json`, `.agents`, `.agents/skills`, `.claude`, `.claude/skills`, `.claude/settings.json`, a snapshot or retired skill's folder, or any file in it that is a symbolic link, or a file where a folder belongs → `OUTSIDE_ROOT`, and nothing is written or removed. `brain link` checks its skill folders the same way (§5.12). If a write fails part way, the files already replaced or removed are restored and the created ones deleted (§3.6), the lock included, so the last working pin stays. Undoing an upgrade is a `git revert` of its commit plus the previous CLI (`previous_cli`; docs/releasing.md, skills-delivery §8).
+**Safety:** all checks run before the first write. `AGENTS.md`, `skills.lock.json`, `.agents`, `.agents/skills`, `.claude`, `.claude/skills`, `.claude/settings.json`, a snapshot or retired skill's folder, or any file in it that is a symbolic link, or a file where a folder belongs → `OUTSIDE_ROOT`, and nothing is written or removed. `brain link` checks its skill folders the same way (§5.12). If a write fails part way, the files already replaced or removed are restored and the created ones deleted (§3.6), the lock included, so the last working pin stays. Undoing an upgrade is a `git revert` of its commit plus the previous CLI (`previous_cli`; docs/releasing.md, skills-delivery §8), which stops on the log when anything was logged since. From 0.26.0 to 0.25.0 it is `brain upgrade --back` (§5.15.2).
 
 **Uncommitted work (0103, from 0.16.1).** An upgrade proceeds around uncommitted work that is unrelated to it, and refuses, before any write, only work it conflicts with. It never commits, stashes, resets, cleans, checks out, stages or unstages the user's work. In a brain that isn't a Git repository none of this applies: `uncommitted` is `null`, as nothing can be compared.
 
@@ -249,3 +251,36 @@ Commit your answers, then run brain upgrade again.
 **What the upgrade says about your versions.** `data.skills.yours` has one `{ "name", "baseline", "to", "changed": [ <paths> ] }` per skill of yours that stands in for a product skill: `to` the new snapshot's version, `null` when it no longer has the skill; `changed` the product's files that differ from the baseline's record, `null` when that text is unknown or `none` (skills-delivery §13.2). Human output, one line each, only when there is something to look at: `Your brain-catch-up stays. The product's changed since 1.9.0 (SKILL.md, references/run-steps.md): say "show what changed in brain-catch-up".` The baseline moves only when you looked (`brain skills looked`, §5.52).
 
 **The recorded version** of a brain is its lock's `installed_by`: the version that last upgraded it. From 0.21.0 the lock is also rewritten when the running version is **higher** than `installed_by` and the snapshot is the same, so it says so also after a release that changed no skill. A second upgrade with the same version still changes nothing: its lock already says it. `previous_cli` is named whenever the lock is rewritten. A lower version never lowers it.
+
+#### 5.15.2 `brain upgrade --back`: one step back to 0.25.0 (0.26.0, CC-772)
+
+What it is for, the part Notion plays, and how a later change declares what it must undo, are [skills-delivery.md](../skills-delivery.md) §8.4. It is run with 0.26.0 or later, before 0.25.0 is installed. It takes `--dry-run` and no other option (`USAGE`).
+
+**It refuses, in this order, with nothing written:**
+1. `UNRELEASED_BUILD`, as an upgrade.
+2. `BACK_NOT_POSSIBLE` (exit 5), `details` `{ "reason" }`: `not_after` (the running version is older than 0.26.0), `not_git`, `no_lock` (the lock is missing or can't be read), `never_there` (no commit has a lock whose `installed_by` is a 0.25.x), `no_rules_block` (`AGENTS.md`, now or then, hasn't one rules block between its markers).
+3. The skill pin (skills-delivery §4), when this computer's version isn't the one the brain needs.
+4. `UPGRADE_NEEDS_YOU` (exit 5), with **everything that waits at once** in `details.items`:
+
+| `kind` | When | What it says to do |
+|---|---|---|
+| `notion_migration` | `notion.template_version` is `0036` or higher, or the record of migration 0036 has another outcome than `undone` | the lines **Back to 0.25.0** of its steps |
+| `agent_field` | `notion.tasks.properties.agent` is Who does it or Quién la hace, and wasn't before the upgrade | rename the option and the field back in Notion, then set the mapping |
+| the kinds of §5.15.1 | an edit or a file of yours in a product skill, or an edited sub-agent or write path | their answers; `surface` never comes up |
+
+   The first two have `what` and `do`, in the brain's language. With `--dry-run` it refuses the same way.
+5. `DIRTY_TREE`: anything uncommitted. A dry run shows its plan all the same.
+
+**Then, in one journaled commit** (§3.6):
+- Each setting of `ADDED_SINCE_0_25_0` leaves `brain.json`; its value goes to `_back/settings.json`: `{ "format": 1, "from", "to", "settings": [ { "path", "value", "now" } ] }`, `now` only for a neighbour that was changed. No setting there, no file.
+- `@lines` leaves the `notion_published` of every note.
+- The product's files go back to what 0.25.0 left: the skills of its lock in both trees, the lock, the two sub-agents, the write path's file, and the rules block of `AGENTS.md`, between its markers. A product skill 0.25.0 didn't have goes. **The bytes come from Git's history,** at the last commit before a newer version wrote the lock, and a skill's are checked against its lock's hashes. A skill whose bytes aren't found is left out, and 0.25.0's `brain upgrade` writes it.
+- Your own skills, your versions of product skills, "My rules", the notes' text, `.claude/settings.json` and the log aren't touched, but for one new line: `upgrade - "0.25.0" files=<n> back_from=<version>`.
+
+The subject is `upgrade: ultimate brain <to>, skills <name> <version>`, so the brain reads as one last upgraded by 0.25.0. Then it is backed up as any commit; a push that fails is said, and undoes nothing.
+
+**Run again** when the lock already says 0.25.x: `already` is `true`, nothing is written, and `next` comes again.
+
+`data`: `{ "dry_run", "from", "to", "already", "files": [ { "path", "action" } ], "settings", "your_lines": [ { "id", "title", "notion" } ], "backup", "next" }`. `your_lines` are the pages where you kept lines of your own in the brief. `next`, empty in a dry run, says in order: install 0.25.0; with it, `brain upgrade --brain .` and `brain index --brain .`, and `brain link` again in a linked folder that isn't a project's; the same on each other computer; start new sessions.
+
+Errors: those above, `RECOVERY_NEEDED`, `GIT_UNREADABLE`, `OUTSIDE_ROOT`, `WRITE_CONFLICT`, and the brain resolution errors (§4).

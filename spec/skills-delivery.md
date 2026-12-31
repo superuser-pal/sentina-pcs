@@ -309,13 +309,15 @@ A skill that gets one of these codes stops the operation and passes the message 
 
 ## 8. Rollback (CC-100)
 
+**From 0.26.0 to 0.25.0 there is one step,** `brain upgrade --back` (§8.4), and this list isn't used. It stays for a version older than 0.25.0, and for two versions with the same settings and Notion space.
+
 **After an upgrade the user wants to undo:**
 
 **Before step 1,** only when `<previous_cli>` is older than 0.20.0 and this computer runs the schedule: `brain schedule remove --here` with the newer CLI, while its skills are still pinned (the command is guarded), since the older one has no `brain run-due` and neither lists nor removes the one entry that calls it (cli.md §5.21.1); after the last step, `brain schedule install` with the older CLI installs its own entries from `settings.schedule`.
 
 **Before step 1,** only when `<previous_cli>` is older than 0.24.0: remove the settings it can't read (§8.1) and, in a brain that uses Spanish, follow the order of §8.3.
 
-1. In the brain: `git revert <upgrade commit>`. This restores the old lock and the old skill files in one commit.
+1. In the brain: `git revert <upgrade commit>`. This restores the old lock and the old skill files in one commit. **It stops with a conflict on `log/<YYYY-MM>.md`** when anything was logged since the upgrade in the same month, since both add lines at the end of that file. The log is kept: `git checkout --ours -- log`, `git add log`, `git revert --continue`. Another file in conflict is one the user changed since: they choose.
 2. `npm install -g sentina-pcs@<previous_cli>` (the `previous_cli` the upgrade reported; also the old lock's `installed_by` when there was a lock). After a first pin the revert removes the lock, and the brain is `unpinned` again, as before the upgrade. When `previous_cli` is `null` the upgrade can't name the version: reinstall the one you ran before (`npm ls -g` shows it before you install the new one). A version before 0.25.0 is in the old package, so there the lines are `npm uninstall -g sentina-pcs` and, for example, `npm install -g ultimate-brain@0.24.0` ([product-name.md](product-name.md) §5).
 3. Only when `<previous_cli>` is older than 0.20.0: delete the brain's secret scan hook, `.git/hooks/pre-commit`, which that version can't run and which would stop every commit (cli.md §5.45.3). The next `brain upgrade` to 0.20.0 or later installs it again.
 3. `brain lint` exits 0. Info issues such as `skills-update-available` don't count.
@@ -399,6 +401,72 @@ Nothing in the notes is lost or changed by this, but the brain and the space dri
 **The one way back with a Spanish space is without Notion.** With the newer CLI, in this order: `brain config set notion.databases '{}'`, `brain config set notion.tasks.database '""'`, `brain config unset notion.language`; then steps 1, 3 and 4 and §8.1's `notion.shared`, everything in one commit of its own. The older version then works as a brain with no Notion: it reads nothing from the space and writes nothing to it, and the pages stay as they are. To connect the space again: install 0.24.0 or later, `git revert` that commit, `brain upgrade`.
 
 **Its test** (`tests/language-settings.test.ts`) keeps 0.23.0's `brain.schema.json` byte for byte. On synthetic brains it runs the steps above and the way back without Notion, and proves what each leaves. It also reads the same rows from an English and a Spanish space with no key, which is how an older version reads them.
+
+### 8.4 One step back from 0.26.0 to 0.25.0 (CC-772, CC-801, #787, #650)
+
+"Take my brain back to 0.25.0" keeps everything added since. It has two parts, in this order, both with 0.26.0 installed:
+
+1. **Notion, by the agent** (brain-notion-change): the **Back to 0.25.0** line of each step of migration 0036, from the last step to the first, each with the user's yes and recorded (cli.md §5.53), then the outcome `undone` with the steps that stay.
+2. **The brain, by the program:** `brain upgrade --back` (cli.md §5.15.2), one commit. It refuses, and names what is left, while part 1 isn't done.
+
+Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back the projects' folders, the schedule's text and the generated lists. A folder linked with `brain link` alone needs that command again.
+
+**It shows, renames and moves, and deletes nothing of the user's.** 0.26.0 deletes no field. A field that someone deleted comes back only by hand in Notion, and the agent says so. Notes, the log, tasks, values and the user's own skills stay as they are at that moment, not as they were before the upgrade.
+
+**Why it isn't a revert** of the upgrade's commit: that stops on the log (§8 step 1), and would leave what later commands wrote with 0.26.0's formats. The step reads from Git's history the product's files as 0.25.0 left them, and writes those alone.
+
+**What a later change declares.** A row that gives 0.25.0 something to undo adds its declaration in its own PR; nobody rewrites the step. Tests fail on the first, second and fourth when one is missing (`tests/step-back.test.ts`).
+
+| The change | What declares it | What the step does |
+|---|---|---|
+| A key of `brain.json`, or a new value of one, that 0.25.0's schema refuses | an entry of `ADDED_SINCE_0_25_0` (`src/lib/added-settings.ts`), and a row in the table below | takes it out, keeps its value in `_back/settings.json`; the next `brain upgrade` puts it back |
+| Another stored file that 0.25.0 also reads (a note, a proposal, a workflow, a weekly state, the lock) | 0.26.0 adds to it nothing that 0.25.0 refuses. When its schema changes all the same, a row below says what 0.25.0 does with the new form | what the row says |
+| Something 0.25.0 accepts and reads wrongly | a row below, its code in `src/lib/step-back.ts` and its test | what the row says |
+| A step of migration 0036 | its line `**Back to 0.25.0:**`, starting with **undone**, **stays** with why 0.25.0 works with it, or **instead** with what is done | names the migration as waiting until its record is `undone` |
+| A file only 0.26.0 reads | a row below that says it stays | nothing |
+| A skill, its name, the rules block, the two sub-agents, the write path's file | nothing: the lock and Git's history hold them | puts 0.25.0's back |
+| A linked folder, the schedule | nothing, while 0.25.0's own `brain upgrade` or `brain link` writes it whole. Otherwise, a row below | nothing; `next` names the commands |
+| The commit hook's text | a row below: 0.25.0 would take a text it doesn't know for one the user changed | what the row says |
+
+**How a setting is written in `ADDED_SINCE_0_25_0`:** `{ "path", "also" }`.
+- `path` is `settings.notion_edits` for a key; `databases[].fields` for a key of each entry of a list, whose entries are told apart by `name`; `settings.mode=new` for a value 0.25.0 doesn't know, of a key it does. Naming a key covers what is under it.
+- `also` sets a neighbour, only where the key was there, when 0.25.0 would otherwise do more than the user allowed.
+
+**A worked example.** Suppose CC-614 saves the fields it may read as `databases[].fields`. Without that key 0.25.0 would read every field of the table. So the entry is `{ path: "databases[].fields", also: { state: "known" } }`: the table goes back as known and not read, and the next upgrade restores both.
+
+**Declared so far:**
+
+| Row | What 0.26.0 left | Going back |
+|---|---|---|
+| CC-764 | `@lines` in an area's or a project's `notion_published`. 0.25.0 keeps it and never updates it, so a later 0.26.0 would take the brain's lines for the user's | taken out of every note. A page where the user kept lines of their own is named: 0.25.0 writes a brief whole |
+| CC-772 | `migration-record.schema.json`: the input takes `stays`. The file's own form is 0.25.0's | nothing |
+| CC-773, CC-774 | `notion.tasks.properties.agent` with the new name, and migration 0036 | waited for: the name is set back with the field's, and the record is `undone` |
+| CC-800 | `autoMemoryEnabled` in the brain's `.claude/settings.json`, and the answer on a log line | both stay: 0.25.0 leaves the key as it finds it |
+
+**What each open row must declare,** from its row of `build/TASKS.md`; CC-801 checks that each did, and takes this table out:
+
+| Row | Expected |
+|---|---|
+| CC-614 | the setting that names the fields, as in the example |
+| CC-768 | the switch, as a setting: taken out, and put back with the user's answer. **Edits taken in stay.** The agent lists those since the upgrade, from their log lines, each with its undo command, and asks which to undo before part 2, while 0.26.0 is there to run it. So the row's log line must let them be listed |
+| CC-775 | the old Home is shown again and the new one stays: the **Back to 0.25.0** lines of its steps |
+| CC-776 | the lines of its steps. A page of Skills or a button it hid is shown again |
+| CC-778, CC-780 | where "leave it" and the approved copy are kept: a file only 0.26.0 reads, or a setting |
+| CC-779 | the task record's form, when 0.25.0 also reads that file |
+| CC-781 | a folder connected as a Factory, and the module it turned on: 0.25.0 knows both, so the row proves it and says **stays**; the eight hidden fields are shown again |
+| CC-784 | "no copy, by choice", when it is a setting; the hook, when its text changes |
+| CC-786 | nothing for the names. It proves, on a linked folder, that 0.25.0's skills are back and the new ones gone |
+| CC-787, CC-788, CC-799 | nothing: rules and skills go back with the lock, and 0.25.0 makes its packs and briefs again |
+
+**Coming forward again** is `brain upgrade` with 0.26.0: it installs the files, puts the kept settings back and deletes `_back/settings.json`. A setting changed meanwhile keeps its newer value, and one the schema no longer takes is left out. Then migration 0036 again: what stayed counts as done, and the tasks that moved to Doing go back to To review, only those still in Doing.
+
+**A step cut short.** Part 1 is a migration's record: it goes on from the step it reached. Part 2 is one journaled commit (cli.md §3.6): nothing of it is kept, or `brain recover` takes back what was written, and it is run again. Run once more after it ended, it changes nothing and gives the last steps again.
+
+**Not possible:** a brain made on 0.26.0 was never on 0.25.0, so there is nothing to go back to. A brain without Git, or whose lock can't be read, neither. A version before 0.25.0 is two trips: this step, then §8 with 0.25.0.
+
+**The step leaves the program** with CC-795, which deletes what 0.26.0 hid: after it there is no way back.
+
+**Its tests** (`tests/step-back.test.ts`) keep the published 0.25.0 `brain.schema.json` byte for byte, and the hashes of its other schemas of stored files. On synthetic brains they go forward, use the brain, go back, use it and go forward again. The run on the test space, and the whole step with what the open rows add, are CC-801's.
 
 ## 9. Transition: today's delivery keeps working
 

@@ -323,8 +323,8 @@
         },
         {
           "path": "references/migration-record.md",
-          "sha256": "c071200cf29a3e130dfe07b59c9588078578b5e430eb1920b3afd3d002b9b289",
-          "bytes": 2850
+          "sha256": "7ade15e35be5b47cef8add45f3665fce4a2e85f5db122775b40ccaa570b9c119",
+          "bytes": 3730
         },
         {
           "path": "references/new-space.md",

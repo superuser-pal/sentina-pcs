@@ -28,4 +28,14 @@ A step the user or Notion AI does is recorded when you give its prompt, and `don
 
 **"Undo Notion migration 0034"** on an applied one is the same, the newest first.
 
+## Back to 0.25.0
+
+"Take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0») isn't the undo of migration 0036, which takes out more. With 0.26.0 still installed:
+1. `brain upgrade --back --dry-run --brain .` names what waits.
+2. **Notion:** each step of 0036 has a line **Back to 0.25.0**. Run them from the last step to the first, with the user's yes, each read first and recorded. `stays`: leave the step `done`. `instead`: record what it says as a new step.
+3. `{ "outcome": "undone", "stays": [<each step still done>] }`, and the template version back to the record's `from`.
+4. `brain upgrade --back --brain .`, then give the user its `next`, line by line. Say that a field someone deleted comes back only by hand in Notion.
+
+**Forward again:** a new step without `n` starts a new record. Read the old one first: it has the tasks to put back in To review.
+
 `MIGRATION_RECORD_INVALID`: the file can't be read. Write nothing over it: offer to bring it back from Git.

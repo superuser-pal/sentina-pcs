@@ -39,6 +39,10 @@ Who does each step:
 
 **Nothing of yours is deleted.** No row, field, option, page or text goes, and no value you set changes. Part D takes away eight tabs of ours, each a view of rows you also see elsewhere, after your yes to its list. Fields, options, views, tabs and pages you added stay as they are.
 
+**Going back to 0.25.0** (spec/skills-delivery.md §8.4) isn't an undo of all this. Each step has a line **Back to 0.25.0**, and only these three can start it: **undone** (the step's undo, run), **stays** (0.25.0 works with it) or **instead** (something else is done). "take my brain back to 0.25.0" runs them from the last step to the first, but L2, which ends it, with your yes, each recorded; then `brain migration record 0036` with `{ "outcome": "undone", "stays": [the numbers of the steps that stay] }`, and `brain upgrade --back`. No field, option, page or value goes. A field someone deleted isn't in it: it comes back only by hand in Notion, from the database's list of deleted properties, and the agent names it.
+
+**Coming forward again,** after `brain upgrade`: the first step without a number starts a new record. The tasks the way back moved to Doing go back to To review, only those still in Doing; their ids are in Git's earlier version of the record. Then this migration, from A1: what stayed is already done.
+
 ## Part A · To review
 
 ### A1 · What every view shows today (agent; reads only)
@@ -49,6 +53,8 @@ Who does each step:
 4. Keep Status as it is, whole: each option's id, name, colour and group, their order, and the default.
 
 **Undo:** nothing to undo.
+
+**Back to 0.25.0:** stays: it wrote nothing.
 
 **Read back:** the counts, shown to you in one short table.
 
@@ -76,6 +82,8 @@ Who does each step:
 
 **Undo:** only where this step added To review (its record says so); one you had stays. The agent reads Status again just before the write and sends every option it has then but To review, each with its id, name, colour and group. While a task is in To review it doesn't undo: it names those tasks and asks, since removing the option clears their status.
 
+**Back to 0.25.0:** instead: To review stays in Status, and no task stays in it, since 0.25.0 doesn't know that status. Record one new step: what changes is "Move the tasks in To review to Doing", `before` is their ids, and its undo puts them back. A record holds 2,000 characters there, so take about 50 tasks a step. Then set each to Doing and read it back. Never remove the option.
+
 **Read back:** To review is in the same group as Doing; every option A1 kept is there with its id, name, colour and group; the default is To Do (the one A1 kept); and the count of tasks per Status is A1's, with none in To review.
 
 ### A3 · Today shows it (by hand, or an agent that can write views)
@@ -96,6 +104,8 @@ No other view of this page changes. [views-guide.md](../views-guide.md) §2 list
 
 **Undo:** take the Or and its condition out.
 
+**Back to 0.25.0:** stays: a filter on To review shows nothing while no task has it.
+
 **Read back** (agent where it reads views; otherwise you): Today shows the rows A1 counted. Set one task of yours to To review: it is in Today, and in none of the other tabs. Set it back.
 
 ### A4 · The view Open of your area and project pages (by hand, or an agent that can write views)
@@ -110,6 +120,8 @@ The tab **Tasks** of an area and a project page has the views Open, Waiting On a
 
 **Undo:** untick To review in the same places; the record keeps the list of pages changed.
 
+**Back to 0.25.0:** stays: as A3.
+
 **Read back** (agent where it reads views; otherwise you): Open shows the rows A1 counted, on the two templates and on each page changed. The pages not changed are named.
 
 ### A5 · Folders you connected (agent; with a brain)
@@ -120,6 +132,8 @@ Only after A2 to A4. **Already done?** No connected folder's `status_map` has `r
 2. An item in review now has its task moved from Doing to To review at the next catch-up or session there. A map whose `review` you chose yourself, on another option, stays.
 
 **Undo:** the same, reading the map again first, with `review` on the option it had.
+
+**Back to 0.25.0:** undone, before the tasks of A2 move: 0.25.0 would set To review on a task of a connected folder.
 
 **Read back:** each workflow named shows `review` on To review, and the rest of its map as it was.
 
@@ -159,6 +173,8 @@ Only after A2 to A4. **Already done?** No connected folder's `status_map` has `r
 
 **Undo:** the agent reads the properties again, renames the property back to Agent by its id (its name alone, and only while no other field is named Agent) and sets the mapping back; you rename the option back to Brain. A field that 1 added is removed instead, and only while no task has a value in it: otherwise the agent names those tasks and asks. Going back to a version of the brain before 0.26.0 needs this undo first: it writes Brain, which Notion would add as a second option.
 
+**Back to 0.25.0:** undone, by its table's names read backwards: you rename the option AI to Brain, the agent renames the field to Agent and sets the mapping back. **A field that 1 added is renamed too, never removed.** 0.25.0 writes Brain, and would add it as a second option otherwise. A tab's filter that still reads AI is set to Brain.
+
 **Read back:** Who does it has the id Agent had, with the option AI, whose id is the one Brain had, no option Brain, and every other option it had; the count of tasks per option is A1's.
 
 ### B2 · Tasks · Process (agent)
@@ -174,6 +190,8 @@ Only after A2 to A4. **Already done?** No connected folder's `status_map` has `r
 
 **Undo:** the agent removes Process from Tasks, only where this step added it. While a task has one, it names those tasks and asks first.
 
+**Back to 0.25.0:** stays: 0.25.0 neither reads nor writes Process, and its values stay with the tasks.
+
 **Read back:** Process is a relation to Skills, empty on every task, and Skills has no new property.
 
 ### B3 · Inbox · Date (agent)
@@ -186,6 +204,8 @@ Only after A2 to A4. **Already done?** No connected folder's `status_map` has `r
    In Spanish: `Fecha`, `Dueño: tú. El día de esto, cuando no es el día en que llegó. Puede quedar vacío.`
 
 **Undo:** the agent removes Date from the Inbox, only where this step added it. While a row has one, it names how many and asks first.
+
+**Back to 0.25.0:** stays: 0.25.0 neither reads nor writes Date, and its values stay with the rows.
 
 **Read back:** Date is a date with its description, empty on every row.
 
@@ -222,6 +242,8 @@ An agent that writes layouts reads the layout first and sends back every group, 
 
 **Undo:** **Customize layout** again: open the group More, or move a field out of it. No value changes either way.
 
+**Back to 0.25.0:** stays: 0.25.0 reads the fields wherever the page shows them.
+
 **Read back** (you): open one page of each: the fields of its row, then More, closed; opening it shows every other field.
 
 ## Part D · Seven pages, 17 tabs
@@ -255,6 +277,8 @@ A tab of a module you left off isn't there: skip it. A tab you renamed is found 
 
 **Undo:** nothing to undo.
 
+**Back to 0.25.0:** stays: it wrote nothing.
+
 **Read back:** the list, and what you answered.
 
 ### D2 · Tasks (by hand, or an agent that can write views)
@@ -268,6 +292,8 @@ A tab of a module you left off isn't there: skip it. A tab you renamed is found 
 5. Put the tabs in order: Today, Next, Waiting, For AI, Done. A tab of yours keeps its place among them. The Tasks template For the brain keeps its name.
 
 **Undo:** from D1's record: name the tabs as they were, and make No date and Someday again with their settings; or, in Notion, **•••** → **Version history** of the page.
+
+**Back to 0.25.0:** stays: every task is in a tab, and 0.25.0 reads no tab. You want the old tabs: undo it as above.
 
 **Read back** (agent where it reads views; otherwise you): the five tabs in order; each view shows the rows D1 counted; a task with no date and one set to Someday are in Next.
 
@@ -283,6 +309,8 @@ A tab of a module you left off isn't there: skip it. A tab you renamed is found 
 
 **Undo:** as D2's.
 
+**Back to 0.25.0:** stays: as D2.
+
 **Read back** (agent where it reads views; otherwise you): the three tabs in order; a meeting set to Ready is in To check, and one of next week in Calendar.
 
 ### D4 · Projects and Plan (by hand, or an agent that can write views)
@@ -294,6 +322,8 @@ A tab of a module you left off isn't there: skip it. A tab you renamed is found 
 3. Put **Areas** first, then **Goals**. "Which areas have no domain?" stays in Areas.
 
 **Undo:** as D2's.
+
+**Back to 0.25.0:** stays: as D2.
 
 **Read back** (agent where it reads views; otherwise you): the tabs in order; every project and key result that D1 counted is in Active, or on its goal's page.
 
@@ -307,6 +337,8 @@ A tab of a module you left off isn't there: skip it. A tab you renamed is found 
 Home keeps its own tab Came in: this migration changes nothing there.
 
 **Undo:** name the tab Orgs again, and delete the tab Came in, only where this step added it and it holds nothing of yours.
+
+**Back to 0.25.0:** stays: as D2.
 
 **Read back** (agent where it reads views; otherwise you): Came in shows the Inbox rows the brain finished, newest first.
 
@@ -331,6 +363,8 @@ Home keeps its own tab Came in: this migration changes nothing there.
 4. Each page starts its left column with the **Home** button and the menu box, like the others. The button is by hand (menu.md, "By hand only").
 
 **Undo:** the agent moves to the trash the two pages this step made, by the ids in its record, and only while you added nothing to them: otherwise it asks. The Skills database and the linked pages stay.
+
+**Back to 0.25.0:** stays: the pages Skills and Guide only show what is there.
 
 **Read back** (agent): Skills shows a row per skill, and the Skills database has the parent it had; Guide's links open the pages named.
 
@@ -357,6 +391,8 @@ Las tareas sin fecha están en Tareas, en la pestaña Próximas. Lo que ha llega
 **Never delete the page:** a link to it, in a page of yours, still opens it, and says where things went.
 
 **Undo:** the agent takes out those lines, where they still read as it wrote them.
+
+**Back to 0.25.0:** undone.
 
 **Read back** (agent): the page's text starts with them, and every tab and view it had is there.
 
@@ -388,6 +424,8 @@ Only after D6 and D7. Your menu has one of two forms.
 
 **Undo:** the numbers and ticks D1 kept, or the lines it kept, are written back.
 
+**Back to 0.25.0:** undone, so Sort and Archive show in the menu again and each page has the number it had. Skills and Guide stay in it.
+
 **Read back** (agent): the menu shows, in this order, Tasks, Projects, Meetings, Plan, Knowledge, Skills, Guide, and your own pages where they were; Sort and Archive still open by their links.
 
 ## The last steps
@@ -398,6 +436,8 @@ Count again what A1 and D1 counted. **Every view shows the rows it showed,** Tod
 
 **Undo:** nothing to undo.
 
+**Back to 0.25.0:** stays: it wrote nothing.
+
 **Read back:** the two tables side by side, in one reply.
 
 ### L2 · Template version (by hand, or the agent)
@@ -405,6 +445,8 @@ Count again what A1 and D1 counted. **Every view shows the rows it showed,** Tod
 **Already done?** The System callout on your top page reads `Template version: 0036`, or your space has no such line. Otherwise, after the parts above, if it reads a lower number, change it to `Template version: 0036`, as inline code or plain text. The agent may write it with your yes: it rewrites only that line's text, keeping its block. With a brain, the connect step records it (`notion.template_version`, spec/setup.md §9).
 
 **Undo:** the agent, or you, sets the line back to the number it read before (the step's record keeps it).
+
+**Back to 0.25.0:** undone, last of all: the line on the page, and `notion.template_version`, read what the record's `from` says.
 
 **Read back** (agent): the top page's text holds the line `Template version: 0036` once.
 
