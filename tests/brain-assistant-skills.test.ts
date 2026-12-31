@@ -100,9 +100,9 @@ test("Write minutes' body equals the minutes prompt, which has one source: minut
 test("Write minutes says which meeting, where it writes, when it stops, and leaves Brain Status to the user", async () => {
   const line = skillEntries(await read("notion/brain-assistant.md")).find((entry) => entry.name === "Write minutes")!.description!;
   assert.match(line, /The meeting is the page I have open, or the one I name; when two could be it, ask me which\./);
-  assert.match(line, /show me the minutes, and wait for my yes\. Only then write them on the meeting's page, below the transcript, and nothing else\./);
+  assert.match(line, /show me the minutes, and wait for my yes\. Only then add the minutes to the meeting's page, where there are none, below the transcript, and nothing else\./);
   const spanish = /^\*\*Descripción:\*\* (Escribe las notas .+)$/m.exec(await read("notion/es/brain-assistant.md"))![1]!;
-  assert.match(spanish, /muéstrame las notas y espera mi sí\. Solo entonces escríbelas en la página de la reunión/);
+  assert.match(spanish, /muéstrame las notas y espera mi sí\. Solo entonces añade las notas a la página de la reunión, donde no haya, debajo/);
   assert.match(line, /No transcript on the page, minutes already there, or a Brain Status that isn't New: say so and write nothing\./);
   assert.match(line, /Leave Brain Status as it is: I set it to Ready\./);
   assert.doesNotMatch(line, /\.md\b/, "the Description names no repo file a Notion user can't open");

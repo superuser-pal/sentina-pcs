@@ -58,7 +58,7 @@ Read only. Don't edit anything.
 ```
 
 ### Write minutes
-**Description:** Write a meeting's minutes from its transcript, in the shape my brain reads. Use when I say "write the minutes". The meeting is the page I have open, or the one I name; when two could be it, ask me which. Read its page in the Meetings database inside Brain Data, then do what the text in this page's body says, show me the minutes, and wait for my yes. Only then write them on the meeting's page, below the transcript, and nothing else. No transcript on the page, minutes already there, or a Brain Status that isn't New: say so and write nothing. If you can't write on the page, give me the minutes to paste. Leave Brain Status as it is: I set it to Ready.
+**Description:** Write a meeting's minutes from its transcript, in the shape my brain reads. Use when I say "write the minutes". The meeting is the page I have open, or the one I name; when two could be it, ask me which. Read its page in the Meetings database inside Brain Data, then do what the text in this page's body says, show me the minutes, and wait for my yes. Only then add the minutes to the meeting's page, where there are none, below the transcript, and nothing else. No transcript on the page, minutes already there, or a Brain Status that isn't New: say so and write nothing. If you can't write on the page, give me the minutes to paste. Leave Brain Status as it is: I set it to Ready.
 
 **Text:** the minutes prompt, the text block of [minutes-format.md](minutes-format.md), word for word. It is not copied here, so the prompt has one source: when the minutes prompt changes, this page's body is published again from that block.
 
