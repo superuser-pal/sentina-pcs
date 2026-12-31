@@ -137,7 +137,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | Lane | In this order | Its files |
 |---|---|---|
 | T · trials | CC-763 | `eval/start-0.26/` |
-| A · nothing you type is lost | CC-764, CC-765, CC-767, CC-768; CC-769 beside them, and CC-766, then CC-804, then CC-805 | `src/lib/sync*.ts`, `src/lib/notion-write.ts`, the sync specs, `brain/brain-sync/` |
+| A · nothing you type is lost | CC-764, CC-765, CC-767, CC-768; CC-769 beside them, and CC-766, then CC-806, then CC-805 | `src/lib/sync*.ts`, `src/lib/notion-write.ts`, the sync specs, `brain/brain-sync/` |
 | B · the way back | CC-770, CC-771, CC-772; CC-801 closes it, last | new files in `src/lib/` and `spec/cli/`, `spec/skills-delivery.md` §8 |
 | C · Notion | CC-773, CC-774, CC-776, CC-777, CC-778; **CC-775 when U-69 gives its yes** | `docs/notion-space-design.md`, `notion/`, migration 0036 |
 | E · work | CC-779, CC-780, CC-781; CC-614 beside them, after CC-785 | `spec/connected-workflows.md`, `spec/assistant.md`, `src/lib/workflow-*.ts`, `src/lib/factories.ts`; CC-614: `src/lib/databases.ts`, `brain/brain-query/` |
@@ -150,10 +150,10 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - **The critical path:** CC-773, CC-774, CC-776, CC-777, CC-786, CC-798, CC-787, CC-790, CC-792, the candidate, the author's own brain (U-74).
 - **A trial can change a row** ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3): 1 and 2 CC-782; 3 CC-777, CC-782 and CC-790; 4 CC-786; 5 CC-768; 6 CC-773, only for a Spanish space and the real Tasks table; 7 CC-783 and the beta. A row that waits for a trial says so.
 - **Three files have one order each.** CC-798, CC-799 and CC-800 touch none of them; CC-797 only if its record needs `src/lib/sync.ts`, and then after CC-764:
-  - `src/lib/sync.ts`: CC-764, CC-765, CC-767, CC-768, CC-779. CC-766 and CC-804 are written to need none of it (`src/lib/notion-write.ts`, `row-body.ts`, `brief-*.ts`). If one does, it merges between two of these and not beside one.
+  - `src/lib/sync.ts`: CC-764, CC-765, CC-767, CC-768, CC-779. CC-766 and CC-806 are written to need none of it (`src/lib/notion-write.ts`, `row-body.ts`, `brief-*.ts`). If one does, it merges between two of these and not beside one.
   - `docs/notion-space-design.md` and `notion/`: CC-773, CC-774, CC-776, CC-777, CC-778, CC-780, CC-781, CC-792. CC-775 enters where it is when its yes comes; no row waits for it.
   - `templates/brain/AGENTS.md`: CC-787 only. Every other row lists its lines for it under "For the rules block" in its PR.
-- **Other files wanted by several rows:** `spec/setup.md`: CC-783 and CC-800 (merged), CC-803, CC-767, CC-782, CC-784, CC-788. `src/lib/notion-write.ts`: CC-766, CC-804, CC-768. `brain/brain-sync/`: CC-766, CC-804, CC-805, CC-767, CC-768, CC-786. `spec/weekly-review.md`: CC-769, CC-778. `src/lib/upgrade*.ts` and `spec/cli/upgrade.md`: CC-800 first, then CC-772, CC-784, CC-786, CC-801, CC-788. `spec/capture-and-review.md`: CC-614, CC-768, CC-776, CC-778, CC-780, CC-787. `brain/brain-query/`: CC-614, CC-786, CC-798. `brain/brain-catch-up/`: CC-778, CC-805, CC-768, CC-786, CC-798. `brain/brain-ingest/`: CC-764, CC-766, CC-776, CC-804, CC-805, CC-786, CC-787. `README.md`: CC-782, CC-784, CC-790, CC-738.
+- **Other files wanted by several rows:** `spec/setup.md`: CC-783 and CC-800 (merged), CC-803, CC-767, CC-782, CC-784, CC-788. `src/lib/notion-write.ts`: CC-766, CC-806, CC-768. `brain/brain-sync/`: CC-766, CC-806, CC-805, CC-767, CC-768, CC-786. `spec/weekly-review.md`: CC-769, CC-778. `src/lib/upgrade*.ts` and `spec/cli/upgrade.md`: CC-800 first, then CC-772, CC-784, CC-786, CC-801, CC-788. `spec/capture-and-review.md`: CC-614, CC-768, CC-776, CC-778, CC-780, CC-787. `brain/brain-query/`: CC-614, CC-786, CC-798. `brain/brain-catch-up/`: CC-778, CC-805, CC-768, CC-786, CC-798. `brain/brain-ingest/`: CC-764, CC-766, CC-776, CC-806, CC-805, CC-786, CC-787. `README.md`: CC-782, CC-784, CC-790, CC-738.
 - **Migration 0036 is the release's only one.** CC-773 opens it, and each later row of the Notion order adds its part, in both languages. Views are changed before a status or an option.
 - **`snapshot.config.json`'s range** is `>=0.26.0-0 <0.27.0` since CC-773, the first row that changed a skill. `release.mjs` refuses 0.26.0 without it.
 - **The lines for the guides and `docs/setup.md`** are listed in each PR under "For the guides", and CC-790 writes them all.
@@ -207,8 +207,8 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-772 | One step back to 0.25.0: the contract, and the step for what `main` holds | `spec/skills-delivery.md` §8, `spec/cli/{upgrade,migration}.md`, `src/lib/{step-back,added-settings}.ts`, `src/commands/upgrade.ts`, migration 0036, tests | after CC-773, CC-774 and CC-800; before CC-614, CC-768, CC-775, CC-776, CC-778, CC-779, CC-780, CC-781, CC-784 and CC-786, which declare in it what they add |
 | CC-802 | Plan the Notion token as a setup step, and the program writing what the agent retypes | this plan, [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md), `docs/roadmap.md`, `docs/releasing.md` | now |
 | CC-803 | Setup asks for the Notion token, in a password window | `spec/setup.md` §17 and §19, `spec/cli.md` §3.10, `spec/cli/{notion-token,status}.md`, `src/commands/`, `src/lib/`, `src/text/{access,status}.ts`, `brain/{brain-setup,brain-connect-notion}/`, a scenario | after CC-783 and the small trial of the window; before CC-767, CC-782, CC-784 and CC-805 |
-| CC-804 | The program writes the briefs | `spec/cli/sync-{brief,publish}.md`, `src/commands/sync-brief.ts`, `src/lib/{notion-write,brief-*}.ts`, `brain/{brain-sync,brain-ingest,brain-weekly-review}/`, a scenario | after CC-766; before CC-786 |
-| CC-805 | You are told what doesn't work without a token, when it matters | `spec/cli/{sync-pull,sync-publish}.md`, `src/text/{space,weekly}.ts`, `brain/{brain-sync,brain-catch-up,brain-ingest,brain-weekly-review}/`, a scenario | after CC-803, CC-804 and CC-778; before CC-786 |
+| CC-805 | You are told what doesn't work without a token, when it matters | `spec/cli/{sync-pull,sync-publish}.md`, `src/text/{space,weekly}.ts`, `brain/{brain-sync,brain-catch-up,brain-ingest,brain-weekly-review}/`, a scenario | after CC-803, CC-806 and CC-778; before CC-786 |
+| CC-806 | The program writes the briefs | `spec/cli/sync-{brief,publish}.md`, `src/commands/sync-brief.ts`, `src/lib/{notion-write,brief-*}.ts`, `brain/{brain-sync,brain-ingest,brain-weekly-review}/`, a scenario | after CC-766; before CC-786 |
 | CC-801 | One step back to 0.25.0, with everything 0.26.0 adds | `src/lib/{step-back,added-settings}.ts`, `spec/skills-delivery.md` §8.4, a scenario, tests | after CC-614, CC-768, CC-781 and CC-786; before CC-793 |
 | CC-773 | Fields: Who does it, To review, a process on tasks, a date on the Inbox, and a few shown first | `docs/notion-space-design.md` §3, `notion/manifest.json`, migration 0036, `spec/notion-manifest.md`, `src/lib/notion-manifest.ts`, tests | now |
 | CC-774 | Seven pages and 17 tabs, without Sort | `docs/notion-space-design.md`, `notion/`, `brain/brain-notion-change/`, migration 0036, `spec/assistant.md` | after CC-773 |
@@ -224,7 +224,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-783 | Install, save and back up with no command to paste | `spec/install.md`, `spec/setup.md`, `scripts/install/`, `brain/brain-setup/`, tests | now; may merge before trial 7, whose corrections CC-794 takes; beside CC-782 but for `spec/setup.md` |
 | CC-784 | GitHub is optional | `spec/setup.md` §6 and §7, `spec/cli/{status,upgrade}.md`, `src/lib/setup.ts`, `src/lib/upgrade*.ts`, `src/text/`, `brain/brain-setup/references/`, a scenario | after CC-783, CC-768, CC-800 and CC-803 |
 | CC-785 | Measured before anything changes: which skill each phrase starts, and the tests of the rules | `eval/skills-0.26/`, `eval/rules-baseline-0.25/`, `eval/e2e/lib/scenarios/` | now, on 0.25.0; before any row changes a skill's description |
-| CC-786 | Twelve skills | `brain/`, `spec/skills-delivery.md`, `spec/surface.md`, `src/lib/schedule.ts`, `src/lib/upgrade*.ts`, `snapshot.config.json`, `skills-provenance/`, tests | after CC-785, CC-614, CC-778, CC-781, CC-784, CC-804 and CC-805; finished after trial 4 (CC-763) |
+| CC-786 | Twelve skills | `brain/`, `spec/skills-delivery.md`, `spec/surface.md`, `src/lib/schedule.ts`, `src/lib/upgrade*.ts`, `snapshot.config.json`, `skills-provenance/`, tests | after CC-785, CC-614, CC-778, CC-781, CC-784, CC-806 and CC-805; finished after trial 4 (CC-763) |
 | CC-787 | Shorter rules, if they do as well | `templates/brain/AGENTS.md`, `templates/brain/.agents/write-path.md`, `spec/{surface,capture-and-review}.md`, `brain/brain-ingest/`, `src/lib/product-files.ts`, tests | last of lane G, after CC-798 |
 | CC-788 | Context packs, the Claude Desktop extension and versions before 0.25.0 leave | `src/lib/pack*.ts`, `src/mcp/`, `scripts/build-extension.mjs`, `src/lib/{upgrade,concept-upgrade}*.ts`, `spec/cli/{pack,mcp,upgrade}.md`, `docs/`, tests | after CC-777, CC-784 and CC-786 |
 | CC-789 | A release is made without the skills repository | `scripts/{release,skills-release}.mjs`, `spec/skills-delivery.md` §9 and §10, `docs/releasing.md`, tests | after CC-786 |
@@ -336,7 +336,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Release:** 0.26.0
 **Changelog:** What you write in a brief stays: the brain reads the page first, never replaces it with an empty one, and changes only the lines that changed.
 **Live-only:** `r-brief-kept` passes in Claude Code and in Codex on the test space: the edits `brain sync brief` gives are made through the agent's own connection (a block added after another, one updated, one deleted), and the typed lines keep their blocks.
-**Settled 2026-12-30:** the one question offers three answers: keep yours (recommended), put the brain's text back, or take it into the brain and keep yours. The program making the edits itself waits for a later decision, since it amends 0169 and 0186. **Decided on 2026-12-31:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §3, built in CC-804.
+**Settled 2026-12-30:** the one question offers three answers: keep yours (recommended), put the brain's text back, or take it into the brain and keep yours. The program making the edits itself waits for a later decision, since it amends 0169 and 0186. **Decided on 2026-12-31:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §3, built in CC-806.
 **Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §4, contract first, in the program's path and in the agent's. The page's text is saved on the computer before the brain first changes it. Where a brief holds text the brain didn't write, those lines are left alone and one question is asked. The step that deletes a section and writes it again goes.
 **Acceptance:**
 - [ ] A brief written by hand in Notion survives the first sync word for word, with a brain that has nothing to say and with one that has.
@@ -360,7 +360,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-766 · The program writes new Documents and reports in Notion · `todo`
 **Release:** 0.26.0
 **Changelog:** With your Notion token, a document you keep in full and each new report reach Notion whole: the brain writes them itself.
-**Planned again on 2026-12-31.** It was "The program saves Notion's replies itself". What the hosted connection answers lacks what the brain needs, so saving it doesn't help ([0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md), Context and Not taken). The briefs are a row of their own, CC-804, so that this one can merge first.
+**Planned again on 2026-12-31.** It was "The program saves Notion's replies itself". What the hosted connection answers lacks what the brain needs, so saving it doesn't help ([0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md), Context and Not taken). The briefs are a row of their own, CC-806, so that this one can merge first.
 **Output:** the first of 0.25.0's two known gaps, #941. [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §3, first part, `spec/cli/sync-publish.md` first. In a session with the token, `brain sync publish` makes the page of a new Document or report with its whole text in one call and reads it back, as it does for the week's new row (0186, `src/lib/row-body.ts`). In a scheduled run that text waits for a session, as today (0199, Open 2). A page from a template and a new version of a page that exists stay with the agent.
 **With no token,** on the hosted connection: the reply to "keep this in full" says that the page isn't in Notion, where the text is, and what it needs, by 0199 §4. The words are here, for this request only; CC-805 has the others.
 **Step back to 0.25.0:** nothing is expected, since the records keep 0.25.0's form. If the way a page's text is recorded changes, the row declares it (`spec/skills-delivery.md` §8.4) and names it for CC-801.
@@ -831,7 +831,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 ### CC-802 · Plan the Notion token as a setup step, and the program writes what the agent retypes · `done` (#965)
 **Release:** 0.26.0
 **Changelog:** development only: the plan of the Notion token as a setup step, and of the program writing documents, reports and briefs.
-**Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md), accepted by the author on 2026-12-31, the "Amended by" lines of the decisions it changes, 0.26.0's line in the roadmap and in the table of checks, CC-766 planned again, the rows CC-803 to CC-805, and lines in CC-738, CC-767, CC-768 and CC-790. Also the author's answer of the same day on text added to a document already taken in: CC-768's row, and dated lines in 0062 and 0191.
+**Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md), accepted by the author on 2026-12-31, the "Amended by" lines of the decisions it changes, 0.26.0's line in the roadmap and in the table of checks, CC-766 planned again, the rows CC-803, CC-805 and CC-806, and lines in CC-738, CC-767, CC-768 and CC-790. Also the author's answer of the same day on text added to a document already taken in: CC-768's row, and dated lines in 0062 and 0191.
 **Acceptance:**
 - [ ] The decision says what the author accepted, and when, and what was not put to them; no row builds on the second.
 - [ ] Each amended decision carries its line.
@@ -843,7 +843,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 ### CC-803 · Setup asks for the Notion token, in a password window · `todo`
 **Release:** 0.26.0
 **Changelog:** Setup gives the brain its own Notion token in one step: you paste it in a password window, never in the chat. You can leave it for later.
-**Waits for** the small trial of the window, made before this row and outside it. If the window failed in an app or on a system, that one keeps the terminal; if it opens nowhere, the author is asked before anything is built.
+**Waits for** the small trial of the window, made before this row and outside it. This row is built from its results. What the user gets where the window doesn't open, today's command in a terminal or only "later", is settled then, with the author's answer to 0199, Open 4.
 **Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §1, §2 and the first and third lines of §4's table, `spec/setup.md` §17 and §19 and `spec/cli/notion-token.md` first. The step comes in setup's step 3, once the map was seen in Notion. The program opens the window (macOS, Windows), checks the token as today and saves it. In a terminal it asks as today, and the Claude sign-in for schedules doesn't change. The steps in Notion are rewritten with the names its pages use on the day this is built, since "internal integration" and "Internal Integration Secret" are no longer in them. English and Spanish.
 **These lines change** (`main` at dcce9f272):
 - `spec/setup.md` 41, 95, 614 to 627, 698 and 863; `spec/cli.md` 48, 373 and 383; `spec/cli/notion-token.md` 12, 14, 87, 109, 110, 112 and §5.57.3; `spec/cli/status.md` 97;
@@ -856,25 +856,9 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] An owner is asked once, right after Notion is connected, with or without a schedule. "Later" and a no let setup finish, and a no isn't asked again.
 - [ ] The token is in no output, argument, log, file or error, on either system: a test looks for it.
 - [ ] A closed window saves nothing, and a refused token leaves the one in use as it was. A scheduled run opens no window.
-- [ ] Where the window can't open, one line gives the terminal's command, and the step can be left.
+- [ ] Where the window can't open, setup says so in one line, does what was settled after the trial, and can still finish.
 - [ ] A token pasted in the chat isn't used or repeated, and the user is told to replace it.
 - [ ] No text of setup, `status` or the command says that the agent does what it can't do on the hosted connection; with the local connection's tools the text is still true.
-- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
-
-### CC-804 · The program writes the briefs · `todo`
-**Release:** 0.26.0
-**Changelog:** With your Notion token, the brain updates the brief of an area or a project itself, and only the lines it wrote.
-**Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §3, second part, `spec/cli/sync-brief.md` first ("It never writes in Notion" goes). In a session with the token, `brain sync brief` makes the edits it gives the agent today. It reads the page again just before it writes. A line the user edited stops it there: that line stays, and it is asked about once (0191 §4, as CC-764 built it). With no token and the local connection's tools, the agent makes the edits, as today. On the hosted connection the brief isn't written, and the reply says so. brain-sync, brain-ingest and brain-weekly-review stop sending the agent to write blocks when the program can.
-**Not built until the author answers** (0199, Open 2 and 3): briefs in a scheduled run, and a new text for a week's row that exists.
-**Step back to 0.25.0:** `@lines` is CC-764's, already declared (`spec/skills-delivery.md` §8.4). Anything new is declared there and named for CC-801.
-**Live-only:** `r-brief-kept` on the test space with the token: the program makes the edits, and the typed lines keep their blocks.
-**Acceptance:**
-- [ ] One changed line of the brain's changes one block; the others keep their ids, and the typed lines stay word for word.
-- [ ] A line edited between two runs isn't written over: the program stops there and asks once.
-- [ ] A write cut short at any edit leaves no missing half, and the next run settles the rest.
-- [ ] `--back` puts the page back as it was saved.
-- [ ] On the hosted connection with the token, a brief is updated with no block tool of the agent's.
-- [ ] In a scheduled run a brief waits, as today.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-805 · You are told what doesn't work without a token, when it matters · `todo`
@@ -894,6 +878,22 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] After a no the line offers nothing, and no question comes back.
 - [ ] With the local connection's tools, the path by hand works as in 0.25.0.
 - [ ] A scheduled run says it in one line of its report.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-806 · The program writes the briefs · `todo`
+**Release:** 0.26.0
+**Changelog:** With your Notion token, the brain updates the brief of an area or a project itself, and only the lines it wrote.
+**Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §3, second part, `spec/cli/sync-brief.md` first ("It never writes in Notion" goes). In a session with the token, `brain sync brief` makes the edits it gives the agent today. It reads the page again just before it writes. A line the user edited stops it there: that line stays, and it is asked about once (0191 §4, as CC-764 built it). With no token and the local connection's tools, the agent makes the edits, as today. On the hosted connection the brief isn't written, and the reply says so. brain-sync, brain-ingest and brain-weekly-review stop sending the agent to write blocks when the program can.
+**Not built until the author answers** (0199, Open 2 and 3): briefs in a scheduled run, and a new text for a week's row that exists.
+**Step back to 0.25.0:** `@lines` is CC-764's, already declared (`spec/skills-delivery.md` §8.4). Anything new is declared there and named for CC-801.
+**Live-only:** `r-brief-kept` on the test space with the token: the program makes the edits, and the typed lines keep their blocks.
+**Acceptance:**
+- [ ] One changed line of the brain's changes one block; the others keep their ids, and the typed lines stay word for word.
+- [ ] A line edited between two runs isn't written over: the program stops there and asks once.
+- [ ] A write cut short at any edit leaves no missing half, and the next run settles the rest.
+- [ ] `--back` puts the page back as it was saved.
+- [ ] On the hosted connection with the token, a brief is updated with no block tool of the agent's.
+- [ ] In a scheduled run a brief waits, as today.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ## 0.26.x — The clean-up

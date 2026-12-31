@@ -83,7 +83,7 @@ None of these was put to the author, and no row is built on them.
 - **`ntn login`,** Notion's own command-line sign-in, which would leave nothing to paste. It is one more program to install, and nobody has tried it here.
 
 ## Where each part is built
-CC-803 (§1, §2, and §4 in setup and in the token's own messages), CC-766 (§3, Documents and reports, and §4 for a document kept in full), CC-804 (§3, briefs), CC-805 (§4 in the other skills and messages), CC-790 (the guides and the setup page).
+CC-803 (§1, §2, and §4 in setup and in the token's own messages), CC-766 (§3, Documents and reports, and §4 for a document kept in full), CC-806 (§3, briefs), CC-805 (§4 in the other skills and messages), CC-790 (the guides and the setup page).
 
 ## Consequences
 - `spec/setup.md` §17 and §19, `spec/cli/notion-token.md`, `sync-publish.md` and `sync-brief.md` change before the code.
