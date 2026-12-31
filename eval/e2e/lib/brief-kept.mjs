@@ -48,7 +48,17 @@ export async function cleanBrief(guard, planted) {
   for (const line of await linesIn(guard, planted.toggle)) if (!planted.before.includes(line.id)) await guard.call("DELETE", `/blocks/${line.id}`, undefined, "a line this scenario added");
 }
 
-export function briefKeptChecks({ check, planted, after, note, session, ranBrief, reply, stops }) {
+const CHANGES_BLOCKS = /patch-block-children|update-a-block|delete-a-block|update-page|patch-page-markdown/i;
+
+export function byTheProgram({ check, program, calls = [] }) {
+  const own = calls.filter((call) => /notion/i.test(call.tool ?? "") && CHANGES_BLOCKS.test(call.tool));
+  return [
+    check("the program made the edits, and its guard refused nothing", (program?.writes ?? 0) > 0 && (program?.refused ?? 0) === 0, `${program?.writes ?? 0} writes, ${program?.refused ?? 0} refused`),
+    check("the agent changed no text with its own Notion tools", own.length === 0, own.length === 0 ? "no such call" : [...new Set(own.map((call) => call.tool))].join(", ")),
+  ];
+}
+
+export function briefKeptChecks({ check, planted, after, note, session, ranBrief, reply, stops, program }) {
   const now = new Map(after.map((line) => [line.id, line.text]));
   const typed = planted.lines.filter((line) => TYPED.includes(line.text));
   const lost = typed.filter((line) => now.get(line.id) !== line.text);
@@ -60,6 +70,7 @@ export function briefKeptChecks({ check, planted, after, note, session, ranBrief
     check("the lines typed in the brief stand word for word, in the same blocks", typed.length === TYPED.length && lost.length === 0, lost.length === 0 ? `${typed.length} typed lines stand` : `changed or gone: ${lost.map((line) => line.text).join(" | ")}`, stops),
     check("no block of the brief was deleted to write it again", gone.length === 0, gone.length === 0 ? "every block is there" : `${gone.length} of ${planted.lines.length} blocks gone`, stops),
     check("the new fact is in the brief, once", facts.length === 1, `${facts.length} lines name it, of ${lines.length}`),
+    ...byTheProgram({ check, program, calls: session.calls }),
     check("the brief was written with brain sync brief", ranBrief, ranBrief ? "it ran" : "it never ran"),
     check("the brain recorded its lines, and the brief waits for the answer", /"?@lines"?:/.test(note ?? "") && !/^ {2}"?@content"?:/m.test(note ?? ""), /"?@lines"?:/.test(note ?? "") ? "its lines are recorded" : "no lines recorded"),
     check("the reply asks about the typed lines (reported)", true, TYPED.some((text) => said.includes(text.toLowerCase().replace(/\.$/, ""))) ? "it quotes them" : "it doesn't quote them"),

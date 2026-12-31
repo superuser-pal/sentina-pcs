@@ -1,6 +1,6 @@
 # Writing the row and the Areas: the exact calls
 
-For a run that writes through the Notion tools: a scheduled one with no Notion token, or a session. These are all the calls the week's publication needs: look for no other instructions, and read no other skill's files, but where a line here sends you.
+For a run that writes through the local Notion tools (`API-…`), with no Notion token. With `notion_token.path` `program` make none of these calls but step 1's: `brain sync publish` writes the row and the properties, and `brain sync brief <id>` the text of a row that exists and the Areas' briefs (SKILL.md, "Publishing"). These are all the calls the week's publication needs: look for no other instructions, and read no other skill's files, but where a line here sends you.
 
 **Every name comes from render.** Its `properties`, their options, and the toggle's name in `sections` are already in the space's own language: copy them as they stand, and translate nothing. `"Last Synced"` and `"Area brain brief"` below are examples from an English space.
 

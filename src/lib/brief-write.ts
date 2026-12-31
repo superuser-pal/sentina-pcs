@@ -9,7 +9,7 @@ import { spaceTexts } from "../text/space.ts";
 
 export type StoppedBecause = "NO_ANSWER" | "RECENT" | "BUSY" | "CHANGING" | "REFUSED";
 interface Refused { status: number; code: string | null }
-interface Made { made: number; ended: "all" | "page changed" | "busy" | Refused | { unsure: Edit } }
+interface Made { made: number; ended: "all" | "changed" | "busy" | Refused | { unsure: Edit } }
 
 const ROUNDS = 20;
 const TORN_READS = 3;
@@ -82,7 +82,7 @@ function linesMade(edit: Edit, body: unknown): Array<[string, string]> {
 async function makeEdits(reader: Reader, edits: readonly Edit[], page: AsRead, noteMade: (edit: Edit, made: Array<[string, string]>) => Promise<void>): Promise<Made> {
   let made = 0;
   for (const edit of edits) {
-    if (!await stillAsRead(reader, page, edit).catch((error: unknown) => { if (movedWhileRead(error)) return false; throw error; })) return { made, ended: "page changed" };
+    if (!await stillAsRead(reader, page, edit).catch((error: unknown) => { if (movedWhileRead(error)) return false; throw error; })) return { made, ended: "changed" };
     const { path, body } = callOf(edit);
     const answer = await reader.write("PATCH", path, body);
     if (answer === null || answer.status >= 500 || answer.status === 409) return { made, ended: { unsure: edit } };

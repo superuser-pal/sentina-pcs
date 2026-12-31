@@ -911,6 +911,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A week run again changes the text of its row in Notion, in a session and in a scheduled run with `publish: auto`: every tick and every note the user wrote is still there, word for word, and there is no second row.
 - [ ] On the hosted connection with no token, a week run again says that its row in Notion wasn't changed and where the new report is, and doesn't record it as published.
 - [ ] With the token, a weekly review run in a session puts its new row in Notion whole, and the agent types none of it. A lost answer or a second publish makes no second row, and a row with part of its text isn't recorded as published.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-804 · Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds · `done` (#969)
 **Release:** 0.26.0
@@ -920,7 +921,6 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] Both files use the one generator, tell blocks apart by id and print the seed of a failure. With the product's code broken on purpose, both still fail, about as often as before.
 - [ ] `npm run touched -- <commit>` picks the tests of what changed since an earlier commit of the branch.
 - [ ] `npm run guards` fails when a skill lacks a command that `tests/skills-commands.test.ts` asks for.
-
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ## 0.26.x — The clean-up

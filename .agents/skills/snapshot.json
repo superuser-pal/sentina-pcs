@@ -78,8 +78,8 @@
         },
         {
           "path": "references/publish.md",
-          "sha256": "b82f55c73149023a4a9bb3598d9efd8764f43052dba5e5df0b0e58bfa6dd7a2c",
-          "bytes": 18706
+          "sha256": "4c271d566dbe44b77208134f891be6aed1b6d8ff94d14c31b3ad0048c39f7ffc",
+          "bytes": 18837
         },
         {
           "path": "references/read-only-pass.md",
@@ -108,13 +108,13 @@
         },
         {
           "path": "references/unattended.md",
-          "sha256": "0835d47273fb2bce7b2220de8fc1103337f0f6b6a31e2ffe5ed748defa381bd7",
-          "bytes": 30044
+          "sha256": "7b281dfebec4b8d8e3c813893baa7c34b6de2c3bd9cce2750fc645ff731d274a",
+          "bytes": 30249
         },
         {
           "path": "references/weekly-ticks.md",
-          "sha256": "5a46beff795b3bcd371bdc8406be6ebd1fc784af1814478af31d3d00711aa3d2",
-          "bytes": 13202
+          "sha256": "cf4c28a7f943d3b2c9c8cad061671ae4cf14b94be255c7305f9fd3934fe366eb",
+          "bytes": 13532
         }
       ]
     },
@@ -260,8 +260,8 @@
         },
         {
           "path": "references/notion.md",
-          "sha256": "117d875a6b2da014933b8d07b7507847c4ab90798c4b90320c984ce3b8806589",
-          "bytes": 23149
+          "sha256": "84cfb2d99099bd1976f2bf49725f8a257e226e114be5c7fdc7a0667bff60f225",
+          "bytes": 23374
         },
         {
           "path": "references/parts.md",
@@ -479,8 +479,8 @@
         },
         {
           "path": "references/es.md",
-          "sha256": "e2f4911ab73668011f40da4e1f1c30f9b6999b2677951e7124f7f38394622b79",
-          "bytes": 37831
+          "sha256": "f624269fe3b6b05c3649c23fc7c2a776f87ed648943483dcef3d12e98e3c6194",
+          "bytes": 37830
         },
         {
           "path": "references/map.md",
@@ -494,8 +494,8 @@
         },
         {
           "path": "references/notion-token.md",
-          "sha256": "5174de4c4e4471ef36ba6f9fd4bcb062b53a1b6146a0ca1640e9cbc6e3c48df2",
-          "bytes": 9626
+          "sha256": "abe2be82ea59c22a32c0bf81afb23cacf76dbd700d77e573bdd5ff7c09e6de55",
+          "bytes": 9636
         },
         {
           "path": "references/notion.md",
@@ -552,8 +552,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "b7216f3ca9865aca4eb828e3d3e3105dfb932057e4750f72a762155181609516",
-          "bytes": 17079
+          "sha256": "02b18c23e2be9d7aaf74619b275b0bd1373512d18f0ed7ce77f24669f87b63b2",
+          "bytes": 17169
         },
         {
           "path": "references/accepted-wording.md",
@@ -562,8 +562,8 @@
         },
         {
           "path": "references/by-hand.md",
-          "sha256": "6bdd76171eb70d8f4ac4f4b7296038f15486b7137501afe378e28b4bd3a506cf",
-          "bytes": 7895
+          "sha256": "c8278e0ea4c7b7b73809644c21b0a302356a3550809568521cbfd9d78fcc6538",
+          "bytes": 8185
         },
         {
           "path": "references/formats.md",
@@ -582,13 +582,13 @@
         },
         {
           "path": "references/publishing.md",
-          "sha256": "86760f0761f4c743007c26513694ae18fd28067da889c2e174243cafb74335ec",
-          "bytes": 3257
+          "sha256": "13714f7820ef7c6882c2884954e96b29e49c1ffcceff4e1b40c2df484ff924b5",
+          "bytes": 3448
         },
         {
           "path": "references/writes.md",
-          "sha256": "51d7233b3610c3adc6ffcd06ca946366b6c59bc307223c2595f3bf55f71c6d37",
-          "bytes": 13378
+          "sha256": "4bb1c42b509e1f88f688080d10e3f9d8a188dbd0818ab862b3fe1f878545163e",
+          "bytes": 17089
         }
       ]
     },
@@ -626,8 +626,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "fffa3306986398bd8df6119bc4bd1a9fbb92f66fde860b066aa146e54e59226f",
-          "bytes": 24962
+          "sha256": "6c09142989ae691ea592cc7055e1073b99b2d4f7a8efc74761955a46274e7836",
+          "bytes": 25330
         },
         {
           "path": "references/additions.md",
@@ -636,8 +636,8 @@
         },
         {
           "path": "references/area-read.md",
-          "sha256": "52b69005adb118dca463e7311d7ced511854ab33dd1c772326f71760f38fdbd2",
-          "bytes": 5728
+          "sha256": "80ad2d15707d8c659ac6f4401b2c91ec5c7b31ee1717f7a6b7220113dea38eb4",
+          "bytes": 5861
         },
         {
           "path": "references/judging.md",
@@ -656,8 +656,8 @@
         },
         {
           "path": "references/publish-calls.md",
-          "sha256": "f431b770ee3064ad998925065a1e20b8dbb3a286305982212ac90a227a71ca4f",
-          "bytes": 3456
+          "sha256": "be5459a490f2b591d5e57a7167add2215767b85e523f877d17e17619ad7d6189",
+          "bytes": 3680
         },
         {
           "path": "references/pull.md",

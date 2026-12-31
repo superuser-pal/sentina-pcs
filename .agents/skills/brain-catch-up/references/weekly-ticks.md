@@ -55,12 +55,12 @@ After Run step 1's `sync apply` and its questions, for each Ready Weekly row, in
 
 ## Step 4.1.1c: publish the row
 
-After the pages (step 4.1.1), for each Weekly row read this run, each Weekly row of `sync render --changed` with `by_line`, and each `weekly` in `brain status`'s `old_text_in_notion`, Ready or not (its `id` is the report's, its `page` the row's): `brain sync render --ids <the week's report id> --plan plan.json`, and write the item with the calls of brain-weekly-review [references/publish-calls.md](../../brain-weekly-review/references/publish-calls.md), steps 2 and 5, then `brain sync record`. Render sets Brain Status `Done` when nothing in the row waits. Then:
-- **`by_line`:** the row's text is due. `brain sync brief <the report's id>` writes it line by line and keeps everything the user wrote (step 2 there). It is `written` before you say the row is published.
+After the pages (step 4.1.1), for each Weekly row read this run, each Weekly row of `sync render --changed` with `by_line`, and each `weekly` in `brain status`'s `old_text_in_notion`, Ready or not (its `id` is the report's, its `page` the row's): `brain sync render --ids <the week's report id> --plan plan.json`, and write the item: with `notion_token.path` `program`, `brain sync publish --render <that render>`, then the line `by_line` below; with `agent`, the calls of brain-weekly-review [references/publish-calls.md](../../brain-weekly-review/references/publish-calls.md), steps 2 and 5, then `brain sync record`. Render sets Brain Status `Done` when nothing in the row waits. Then:
+- **`by_line`:** the row's text is due. `brain sync brief <the report's id>` writes it line by line and keeps everything the user wrote (brain-sync references/writes.md, "How to write a section"). With a token the program does it all, in a scheduled run too. It is `written` before you say the row is published. On the hosted connection with no token it can't be: that file's "A brief or a week's row with no token".
 - **`skipped` with `ROW_STATE_REQUIRED`,** with `withheld: true` or not: the page may show text the user excluded, so the row is written whole, with only its ticks and notes kept. Read its to-dos (row.md: just before), write them as the row state (the same shape as the `cleanup ticks` file; its `week` and `read_at` may stay), and render again with `--row-state <file>`.
 - **No item:** nothing new to write (something in it still waits, and its text is as published). The row stays Ready, as the user left it.
 
-A row that isn't Ready is only published: its ticks are kept, never applied. With `notion_token.path` `program`, an unattended run writes no text in a page that exists: it leaves these for a session, as every body.
+A row that isn't Ready is only published: its ticks are kept, never applied. With `notion_token.path` `program`, an unattended run leaves the row that must be written whole (`ROW_STATE_REQUIRED`) for a session.
 
 ## The report
 
