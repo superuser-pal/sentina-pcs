@@ -138,7 +138,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 |---|---|---|
 | T · trials | CC-763 | `eval/start-0.26/` |
 | A · nothing you type is lost | CC-764, CC-765, CC-767, CC-768; CC-766 and CC-769 beside them | `src/lib/sync*.ts`, `src/lib/notion-write.ts`, the sync specs, `brain/brain-sync/` |
-| B · the way back | CC-770, CC-771, CC-772 | new files in `src/lib/` and `spec/cli/`, `spec/skills-delivery.md` §8 |
+| B · the way back | CC-770, CC-771, CC-772; CC-801 closes it, last | new files in `src/lib/` and `spec/cli/`, `spec/skills-delivery.md` §8 |
 | C · Notion | CC-773, CC-774, CC-776, CC-777, CC-778; **CC-775 when U-69 gives its yes** | `docs/notion-space-design.md`, `notion/`, migration 0036 |
 | E · work | CC-779, CC-780, CC-781; CC-614 beside them, after CC-785 | `spec/connected-workflows.md`, `spec/assistant.md`, `src/lib/workflow-*.ts`, `src/lib/factories.ts`; CC-614: `src/lib/databases.ts`, `brain/brain-query/` |
 | F · the start | CC-782, CC-783, CC-784 | `README.md`, `spec/setup.md`, `spec/install.md`, `brain/brain-setup/`, the install scripts |
@@ -153,7 +153,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
   - `src/lib/sync.ts`: CC-764, CC-765, CC-767, CC-768, CC-779.
   - `docs/notion-space-design.md` and `notion/`: CC-773, CC-774, CC-776, CC-777, CC-778, CC-780, CC-781, CC-792. CC-775 enters where it is when its yes comes; no row waits for it.
   - `templates/brain/AGENTS.md`: CC-787 only. Every other row lists its lines for it under "For the rules block" in its PR.
-- **Other files wanted by several rows:** `spec/setup.md`: CC-767, CC-782, CC-783, CC-784, CC-788, CC-800. `spec/weekly-review.md`: CC-769, CC-778. `src/lib/upgrade*.ts` and `spec/cli/upgrade.md`: CC-800 first, then CC-772, CC-784, CC-786, CC-788. `spec/capture-and-review.md`: CC-614, CC-768, CC-776, CC-778, CC-780, CC-787. `brain/brain-query/`: CC-614, CC-786, CC-798. `brain/brain-catch-up/`: CC-768, CC-778, CC-786, CC-798. `brain/brain-ingest/`: CC-764, CC-766, CC-776, CC-786, CC-787. `README.md`: CC-782, CC-784, CC-790, CC-738.
+- **Other files wanted by several rows:** `spec/setup.md`: CC-767, CC-782, CC-783, CC-784, CC-788, CC-800. `spec/weekly-review.md`: CC-769, CC-778. `src/lib/upgrade*.ts` and `spec/cli/upgrade.md`: CC-800 first, then CC-772, CC-784, CC-786, CC-801, CC-788. `spec/capture-and-review.md`: CC-614, CC-768, CC-776, CC-778, CC-780, CC-787. `brain/brain-query/`: CC-614, CC-786, CC-798. `brain/brain-catch-up/`: CC-768, CC-778, CC-786, CC-798. `brain/brain-ingest/`: CC-764, CC-766, CC-776, CC-786, CC-787. `README.md`: CC-782, CC-784, CC-790, CC-738.
 - **Migration 0036 is the release's only one.** CC-773 opens it, and each later row of the Notion order adds its part, in both languages. Views are changed before a status or an option.
 - **`snapshot.config.json`'s range** is `>=0.26.0-0 <0.27.0` since CC-773, the first row that changed a skill. `release.mjs` refuses 0.26.0 without it.
 - **The lines for the guides and `docs/setup.md`** are listed in each PR under "For the guides", and CC-790 writes them all.
@@ -177,7 +177,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | #901, items 74 and 140 (a Word file in a session; the reply after "forget") | CC-786 |
 | #901, item 137 (the setup line the rules' scenarios lack) | CC-785 |
 | #901, items 132 and 133 (whole notes opened to see their shape; a "maybe" left out of the list) | CC-787, measured in CC-785 |
-| #787, #650 (a setting an older version refuses) | CC-772 |
+| #787, #650 (a setting an older version refuses) | CC-801, on CC-772's contract |
 | #640, #646, #688 (two runs at once) | read in CC-768; closed there or given a release |
 | #624, #661 (tasks after an ingest) | read in CC-779; closed there or given a release |
 | #630, #709 (packs, the server) | CC-788, closed because the feature leaves |
@@ -203,7 +203,8 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-769 | What you typed on the week's row is kept (#922) | `spec/weekly-review.md` §15.7, `src/lib/weekly-*.ts`, `brain/brain-weekly-review/`, tests | after CC-764 |
 | CC-770 | A saved file of your Notion: every row, field and page's text | `spec/cli/`, `src/lib/`, `src/commands/`, tests | now |
 | CC-771 | A copy of a brain that can only reach a copy of its Notion | `spec/cli/`, `src/lib/`, `scripts/`, tests | after CC-770 |
-| CC-772 | One step back to 0.25.0 | `spec/skills-delivery.md` §8, `spec/cli/upgrade.md`, `src/lib/upgrade*.ts`, tests | its contract after CC-773; it closes after CC-614, CC-768, CC-774, CC-781 and CC-786 |
+| CC-772 | One step back to 0.25.0: the contract, and the step for what `main` holds | `spec/skills-delivery.md` §8, `spec/cli/{upgrade,migration}.md`, `src/lib/{step-back,added-settings}.ts`, `src/commands/upgrade.ts`, migration 0036, tests | after CC-773, CC-774 and CC-800; before CC-614, CC-768, CC-775, CC-776, CC-778, CC-779, CC-780, CC-781, CC-784 and CC-786, which declare in it what they add |
+| CC-801 | One step back to 0.25.0, with everything 0.26.0 adds | `src/lib/{step-back,added-settings}.ts`, `spec/skills-delivery.md` §8.4, a scenario, tests | after CC-614, CC-768, CC-781 and CC-786; before CC-793 |
 | CC-773 | Fields: Who does it, To review, a process on tasks, a date on the Inbox, and a few shown first | `docs/notion-space-design.md` §3, `notion/manifest.json`, migration 0036, `spec/notion-manifest.md`, `src/lib/notion-manifest.ts`, tests | now |
 | CC-774 | Seven pages and 17 tabs, without Sort | `docs/notion-space-design.md`, `notion/`, `brain/brain-notion-change/`, migration 0036, `spec/assistant.md` | after CC-773 |
 | CC-775 | The new Home | `docs/notion-space-design.md`, `notion/`, migration 0036 | **blocked: waits for U-69**; with no yes by the last candidate, a later release |
@@ -412,13 +413,14 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] An id with no pair in the copy is named, and stops the run.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-772 · One step back to 0.25.0 · `todo`
+### CC-772 · One step back to 0.25.0: the contract · `in progress`
 **Release:** 0.26.0
-**Changelog:** You can go back to 0.25.0 in one step, with what you added since.
-**Output:** `spec/skills-delivery.md` §8 first. The step takes out the settings 0.25.0 refuses, renames the fields back, moves To review to Doing and shows the old Home again. It works on linked folders too. It only shows, renames and moves, since 0.26.0 deletes no field: a field that someone deleted comes back only by hand in Notion, and the step says so. Edits already taken in stay, listed, and the user chooses which to undo. #787 and #650.
+**Changelog:** development only: the step back to 0.25.0 has its contract, and takes back what 0.26.0 holds so far.
+**Output:** `spec/skills-delivery.md` §8 first: the step, `brain upgrade --back`, and how each later row declares what the step has to undo, so that none rewrites it. The step is built for what `main` holds: the product's files, the settings mechanism, the brief's `@lines`, the task field's name and migration 0036, whose steps each say what going back does. It only shows, renames and moves, since 0.26.0 deletes no field: a field that someone deleted comes back only by hand in Notion, and the step says so.
+**Split on 2026-12-31:** this row held the whole step. Its closing part, which waits for four rows, is CC-801.
 **Acceptance:**
-- [ ] Forward, used, back, used and forward again on the test space, with no row, text or value lost.
-- [ ] 0.25.0 opens the brain after the step, with no error.
+- [ ] The contract says, for each kind of change, how a later row declares it, and what each open row is expected to declare. A test fails for a setting 0.25.0 refuses, a changed stored file or a step of migration 0036 that isn't declared.
+- [ ] A synthetic brain goes forward, is used, goes back, is used and goes forward again, with its notes, log, rules and own skills kept.
 - [ ] A step cut short can be run again.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
@@ -544,7 +546,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - **The registry:** the trial registers nothing. After the yes the table is registered once, with its Area, what it is for and `write: no` (0134 §1 and §7), and "stop" leaves it known and not read. It is a table that exists, so no database, view or skill is made (0138 §1).
 - **Connected work:** it takes no task and needs no Factory ([0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md)). It shares no code with CC-779, CC-780 or CC-781.
 - **The named fields bind Claude Code and Codex.** Another connected app has all the user's Notion permissions, as the guide says ([0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) §3).
-- **The way back:** if it saves a setting that 0.25.0 refuses, CC-772's step takes it out.
+- **The way back:** if it saves a setting that 0.25.0 refuses, it declares it as `spec/skills-delivery.md` §8.4 says, and the step takes it out (CC-772; CC-801 proves it).
 - **The live test:** its scenario isn't in the two-hour list unless CC-791 finds room under 120 minutes. It runs on the candidate beside the list, on the test space.
 **Acceptance:**
 - [ ] A scenario with `since: "0.26.0"`, on a synthetic table in the test space, passes in Claude Code and Codex.
@@ -778,6 +780,17 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] No case makes a merge commit, a rebase or a forced change.
 - [ ] Without `--session` the status line still uses no network.
 - [ ] A yes, a no and a second upgrade: the question comes once, and other settings in the file stay. 0.25.0 opens the brain after each.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-801 · One step back to 0.25.0, with everything 0.26.0 adds · `todo`
+**Release:** 0.26.0
+**Changelog:** You can go back to 0.25.0 in one step, with what you added since.
+**Live-only:** forward, used, back, used and forward again on the test space, with the counts of rows and the texts compared by CC-770's file before and after, in English and in Spanish.
+**Split from CC-772 on 2026-12-31.** It waits for CC-614, CC-768, CC-781 and CC-786; CC-774, which it also waited for, is merged.
+**Output:** on CC-772's contract (`spec/skills-delivery.md` §8.4), what the closing rows declared, proven together. The step takes out the settings 0.25.0 refuses, renames the fields back, moves To review to Doing and shows the old Home again, if CC-775 is in the release. It works on linked folders too. Edits already taken in stay, listed, and the user chooses which to undo. §8.4's table of what open rows must declare goes, once each has. #787 and #650.
+**Acceptance:**
+- [ ] Forward, used, back, used and forward again on the test space, with no row, text or value lost.
+- [ ] 0.25.0 opens the brain after the step, with no error.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ## 0.26.x — The clean-up
