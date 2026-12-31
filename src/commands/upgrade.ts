@@ -6,11 +6,14 @@ import { promisify } from "node:util";
 
 import { AGREED_PATH, agreedUnreadable, baselineNotes, entryAfterWrite, isKnowledge, readAgreed, serializeAgreed } from "../lib/agreed.ts";
 import { AGENT_SETTINGS, givenSignInRules, planAgentSettings, settingsProblem, shippedSignInRules, withGivenSignInRules } from "../lib/agent-settings.ts";
-import type { Command, Warning } from "../lib/command.ts";
+import type { Command, CommandContext, CommandResult, Warning } from "../lib/command.ts";
 import { planConceptConversion } from "../lib/concept-upgrade.ts";
 import { BrainError, type ErrorCode } from "../lib/errors.ts";
 import { installLine } from "../lib/install-line.ts";
 import { ownNames } from "../lib/own-skills.ts";
+import { rulesBlock } from "../lib/product-files.ts";
+import { KEPT_SETTINGS, keptSettings, keptSettingsText, putSettingsBack } from "../lib/added-settings.ts";
+import { stepBack } from "../lib/step-back.ts";
 import { comparableLock } from "../lib/own-skills-write.ts";
 import { failedWrite, keepEvidence, writeLog } from "../lib/journal.ts";
 import { isRecord } from "../lib/input.ts";
@@ -38,15 +41,13 @@ import { listFiles, pruneEmpty, readOptionalBuffer, writeChanges, type Change } 
 import { needsError, needsLines, uncheckedWarning, upgradeNeeds, yourVersionLines, yourVersions, type Needs } from "../lib/upgrade-needs.ts";
 import { waitForIndex } from "../lib/workflow-store.ts";
 import { RUNS_IGNORE } from "../lib/run-log.ts";
-import { clearFailedPush, recordFailedPush } from "../lib/backup.ts";
+import { backUp, clearFailedPush, recordFailedPush } from "../lib/backup.ts";
 import { hookLine, hookWarnings, installSecretScanHook, scanStoppedMessage } from "../lib/secret-scan.ts";
 import { staysEnglish } from "../text/language.ts";
 import { IDENTITY_COMMANDS } from "./init.ts";
-import { identityTexts, recoveryTexts, upgradeTexts } from "../text/upgrade.ts";
+import { backTexts, identityTexts, projectTexts, recoveryTexts, upgradeTexts } from "../text/upgrade.ts";
 
 const exec = promisify(execFile);
-const START = /^<!-- ultimate-brain:rules:start\b[^\n]*-->$/gm;
-const END = /^<!-- ultimate-brain:rules:end -->$/gm;
 
 const WEEKLY_IGNORE = "_weekly/attempt.json";
 const LF_ATTRIBUTE = staysEnglish("* text=auto eol=lf");
@@ -64,13 +65,15 @@ export function setUpgradeHooksForTests(next: typeof hooks): void {
 
 export const upgradeCommand: Command = {
   name: "upgrade",
-  usage: "brain upgrade [--dry-run] [--anyway] [--claude-memory <off|keep>] [--json]",
+  usage: "brain upgrade [--dry-run] [--anyway] [--claude-memory <off|keep>] [--json] | brain upgrade --back [--dry-run] [--json]",
   summary: "Update the brain's product-owned AGENTS.md block and skills to the installed version.",
-  options: { "dry-run": "boolean", anyway: "boolean", "claude-memory": "string" },
+  options: { "dry-run": "boolean", anyway: "boolean", "claude-memory": "string", back: "boolean" },
   maxPositionals: 0,
   needsBrain: true,
   allowInvalidBrainConfig: true,
-  async run({ args, brain, now, environment }) {
+  async run(called) {
+    if (called.args.options.back === true) return goBack(called);
+    const { args, brain, now, environment } = called;
     const root = brain!.root;
     const say = upgradeTexts();
     const memory = args.options["claude-memory"] as string | undefined;
@@ -96,7 +99,7 @@ export const upgradeCommand: Command = {
         wouldRefuse = "GIT_OPERATION_IN_PROGRESS";
       }
     }
-    const plannedFrom = context !== null && !dryRun ? await fingerprint(root, []) : null;
+    const plannedFrom = context !== null && !dryRun ? await fingerprint(root, [KEPT_SETTINGS]) : null;
 
     const template = await readFile(join(product.root, "templates/brain/AGENTS.md"), "utf8");
     await assertPlainPath(root, "AGENTS.md");
@@ -179,6 +182,17 @@ export const upgradeCommand: Command = {
           changed = true;
           warnings.push({ code: "DOCUMENTS_TURNED_ON", message: say.documents_on(join(installedProduct().root, "notion", "migrations", "0019-reports-move-to-documents.md")) });
         }
+        const setAside = keptSettings(root);
+        if (setAside !== null) {
+          const back = putSettingsBack(config, setAside);
+          config = back.config;
+          await assertPlainPath(root, KEPT_SETTINGS);
+          if (back.waiting.length === 0) changes.push({ path: KEPT_SETTINGS, action: "removed" });
+          else if (back.waiting.length < setAside.length) changes.push({ path: KEPT_SETTINGS, action: "updated", content: keptSettingsText(product.version, "0.25.0", back.waiting) });
+          if (back.waiting.length < setAside.length) changed = true;
+          const said = [...(back.waiting.length === 0 ? [] : [backTexts().waiting(back.waiting.map(({ path }) => path).join(", "), KEPT_SETTINGS)]), ...(back.newer.length === 0 ? [] : [backTexts().newer(back.newer.join(", "))])];
+          if (said.length > 0) warnings.push({ code: "SETTINGS_NOT_PUT_BACK", message: said.join(" ") });
+        } else if (existsSync(join(root, KEPT_SETTINGS))) warnings.push({ code: "SETTINGS_NOT_PUT_BACK", message: backTexts().kept_settings(KEPT_SETTINGS) });
         given = givenSignInRules(config);
         const fresh = planAgentSettings(settingsBefore, signInRules, given).given;
         if (fresh.length > 0) {
@@ -385,7 +399,7 @@ export const upgradeCommand: Command = {
       if (context !== null) {
         const moved = (await headCommit(root)) !== context.head ? "HEAD" : null;
         const again = moved === null ? await readStatus(root, context) : null;
-        const changed = moved ?? (again === null ? null : firstStatusChange(status!, again)) ?? firstChange(plannedFrom!, await fingerprint(root, [...footprint.files.keys()]));
+        const changed = moved ?? (again === null ? null : firstStatusChange(status!, again)) ?? firstChange(plannedFrom!, await fingerprint(root, [KEPT_SETTINGS, ...footprint.files.keys()]));
         if (changed !== null) throw new BrainError("BRAIN_CHANGED", say.changed_meanwhile(changed));
         entriesBefore = await indexEntries(root, context, files);
       }
@@ -487,10 +501,19 @@ export const upgradeCommand: Command = {
   },
 };
 
-function rulesBlock(text: string): string | undefined {
-  const starts = [...text.matchAll(START)]; const ends = [...text.matchAll(END)];
-  if (starts.length !== 1 || ends.length !== 1 || ends[0]!.index! < starts[0]!.index!) return undefined;
-  return text.slice(starts[0]!.index!, ends[0]!.index! + ends[0]![0].length);
+async function goBack({ args, brain, now, environment }: CommandContext): Promise<CommandResult> {
+  const say = backTexts();
+  if (args.options.anyway === true || args.options["claude-memory"] !== undefined) throw new BrainError("USAGE", "upgrade --back takes --dry-run and nothing else");
+  const product = installedProduct();
+  if (product.source) throw new BrainError("UNRELEASED_BUILD", upgradeTexts().unreleased);
+  const dryRun = args.options["dry-run"] === true;
+  const back = await stepBack({ brain: brain!, product, home: environment.homeDirectory, now, dryRun });
+  const backup = dryRun || back.already ? null : await backUp(brain!.root, "auto", now);
+  const next = dryRun ? [] : [...(backup?.state === "failed" ? [say.not_sent(backup.reason!)] : []), say.install(installLine(back.to)), say.finish, say.other_computers, projectTexts().fresh_sessions];
+  const lines = back.already
+    ? [say.already(back.to)]
+    : [say.files(dryRun, back.files.length, back.from, back.to), ...(back.settings.length === 0 ? [] : [say.settings(back.settings.map(({ path }) => path).join(", "))]), ...(back.your_lines.length === 0 ? [] : [say.your_lines(back.your_lines.map(({ title }) => title).join(", "))])];
+  return { data: { dry_run: dryRun, ...back, backup, next }, human: `${[...lines, ...next].join("\n")}\n` };
 }
 
 async function parses(path: string): Promise<boolean> {
