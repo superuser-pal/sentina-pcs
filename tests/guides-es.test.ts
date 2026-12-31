@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join, posix } from "node:path";
 import { test } from "node:test";
@@ -47,9 +46,7 @@ const TEMPLATE_NAMES: Record<string, string> = {
   "Voice summary": "Resumen de voz",
   "Clean email": "Limpiar correo",
   "Write minutes": "Escribir notas",
-  "Send message to": "Enviar mensaje a",
 };
-const SETTING_IN_ENGLISH = " (**Send message to** si tu Notion está en inglés";
 
 const EXAMPLES: Record<string, string> = {
   "Areas set on tasks: 2": "Áreas puestas en tareas: 2",
@@ -150,7 +147,7 @@ for (const file of PAGES) {
     const { en, es } = await lines(file);
     const known = await names();
     located(file, en.flatMap((line, i) => {
-      const there = bold((es[i] ?? "").replace(SETTING_IN_ENGLISH, " (")).map(bare);
+      const there = bold(es[i] ?? "").map(bare);
       const problems = bold(line).length === there.length ? [] : [`${i + 1}: ${bold(line).length} bold texts → ${there.length}`];
       for (const name of bold(line).map(bare)) {
         const labels = known.get(name);
@@ -180,27 +177,6 @@ for (const file of PAGES) {
     assert.ok(checked > 30, `${checked} phrases`);
   });
 }
-
-test("each Spanish guide gives the button setting's English name once, where it first names the setting", async () => {
-  for (const file of PAGES) {
-    const text = (await lines(file)).es.join("\n");
-    assert.equal(text.split("Send message to").length, 2, file);
-    assert.equal(text.indexOf(SETTING_IN_ENGLISH), text.indexOf("**Enviar mensaje a**") + "**Enviar mensaje a**".length, file);
-  }
-});
-
-const ASSISTANT_LINE = /^- Answer in the language I write in\..*$/m;
-
-test("both languages' guides give the same line to paste into Notion Brain Assistant's Instructions", async () => {
-  const given = await Promise.all(["guide.md", "es/guide.md"].map(async (file) => ASSISTANT_LINE.exec(await read(`${GUIDES}/${file}`))?.[0]));
-  assert.ok(given[0]);
-  assert.equal(given[1], given[0]);
-});
-
-test("the line to paste is the first rule of Notion Brain Assistant's English Instructions", { skip: !existsSync(join(root, "notion/es/brain-assistant.md")) && "waits for the Spanish Notion Brain Assistant (CC-699)" }, async () => {
-  const line = ASSISTANT_LINE.exec(await read(`${GUIDES}/guide.md`))![0];
-  assert.ok((await read("notion/brain-assistant.md")).includes(`\nRules:\n${line}\n`));
-});
 
 test("the table of names in both languages is the manifest's", async () => {
   const known = await names();

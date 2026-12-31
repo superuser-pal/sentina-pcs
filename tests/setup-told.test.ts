@@ -67,9 +67,7 @@ test("no text of the skill says that credits have to be bought, or asks for them
   for (const name of ["SKILL.md", ...readdirSync(join(root, SETUP, "references")).map((file) => `references/${file}`)]) {
     const text = read(`${SETUP}/${name}`);
     assert.doesNotMatch(text, /with Notion credits|con créditos de Notion|[Ww]ithout (?:Notion )?credits|sin créditos|you have (?:Notion )?credits|tienes créditos|(?:buy|purchase) (?:Notion )?credits|compr\w+ créditos/, name);
-    for (const line of text.split("\n").filter((each) => /\bcredits\b.*\b(?:buy|bought)\b/i.test(each))) assert.match(line, /none to buy/, `${name}: ${line}`);
   }
-  assert.match(reference("notion.md"), /runs on the credits included in their seat each month: there are none to buy/);
 });
 
 test("the steps tell the user nothing in Git's words, and name one brain (0188 §3)", () => {

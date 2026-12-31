@@ -62,7 +62,7 @@ Template id `<id>`. Reworked by hand on 2026-10-13.
    ☐ Project linked
    ☐ Minutes follow the format
    ☐ Minutes checked and corrected
-🎙 Notion AI meeting notes block, titled "Meeting @Today"
+🎙 Notion's own meeting notes block, titled "Meeting @Today"
 ▸ My notes           (empty)
 ▸ Tasks
    ▦ Tasks           Meeting is this page

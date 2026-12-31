@@ -1,6 +1,6 @@
 # Prompt 7g — Tasks Space views
 
-Paste into Notion AI **while you are on the "Tasks" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
+Paste into your agent **while you are on the "Tasks" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
 
 **Tasks module only** (decision 0048): skip this prompt if you left Tasks off. Waiting On and Someday are Notion-only statuses (Prompt 2): the brain creates tasks as To Do and reads Status back only on a task that tracks a question (decision 0101 §6). A question or risk you follow up is a task of Kind Question or Risk (decision 0099 §4), listed in these tabs like any task; the Questions and Risks tabs went in 0.20.0 (decision 0136 §5). Five tabs since 0.26.0 (decision 0193 §2). Using your own Tasks database? Map the filters to your own properties.
 

@@ -5,16 +5,16 @@ description: Take a new user from an empty brain to an answer they use, and go o
 
 # Set up my brain
 
-Six short steps, from an empty brain to an answer the user uses (spec/setup.md §19 in the Sentina PCS repository). The user can stop after any of them and come back with any message.
+Six short steps, from an empty brain to an answer the user uses (spec/setup.md §19 in the Sentina PCS repository). The user can stop after any.
 
-Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1: items need attention; read them. Exit 2 or 4: stop where the message or this skill says so, else fix it. Exit 3 or 5: stop and report. Exit 10: report a bug. If `brain` isn't found by its name, run its launcher by its full path, with no word to the user: `~/Library/Application Support/sentina-pcs/bin/brain` on macOS, `%LOCALAPPDATA%\sentina-pcs\bin\brain.cmd` on Windows (`gh`, `git` and `markitdown` are beside it). Before writing, read `.agents/write-path.md`.
+Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1: items need attention; read them. Exit 2 or 4: stop where the message or this skill says so, else fix it. Exit 3 or 5: stop and report. Exit 10: report a bug. If `brain` isn't found by its name, run its launcher by its full path, with no word to the user: `~/Library/Application Support/sentina-pcs/bin/brain` on macOS, `%LOCALAPPDATA%\sentina-pcs\bin\brain.cmd` on Windows (`gh`, `git` and `markitdown` are beside it). Before writing, read `.agents/write-path.md`; for the app's permission, [references/permission.md](references/permission.md).
 
 ## Rules for the whole setup
 
 - **Plain words.** The user has never seen any of this. Short messages, one question at a time, each ending with what they do next. No Git word ("private copy" or "backup", never its technical name), no command, no note id, no file name of the brain, unless they ask. There is one brain, on this computer; Notion shows it and the private copy keeps it.
 - **In Spanish** (`settings.language` is `es`, or it isn't set yet and the user writes in Spanish): take every screen, question and sentence of this skill from [references/es.md](references/es.md). Otherwise never open it.
 - **One yes for each thing that is written.** Nothing is saved before it, in the brain or in Notion, except the `setup` log lines. The CLI writes; you ask.
-- **Never ask twice.** What a log line, a setting, a note or an earlier message already answers is used. Notion's plan and credits, and where meetings come from, are never asked about in these steps. Never raise paying for Notion AI: [references/notion-ai.md](references/notion-ai.md).
+- **Never ask twice.** What a log line, a setting, a note or an earlier message already answers is used. Notion's plan, and where meetings come from, are never asked about in these steps. Never raise paying for Notion AI: [references/notion-ai.md](references/notion-ai.md).
 - **Say only what you checked in this chat.** Three outcomes, never two: it is done, it isn't, or you couldn't check. A check you couldn't make is never "done", and never "failed" either.
 - **Never send the user to a path under `npm root -g`.** `brain status` gives `product.path`: read its files yourself and give the user the link or the text.
 - **Commit** each step's writes with its log line, as `setup: <step>`: log first, then commit. Once the private copy is `done`, push after each commit per `settings.push`; a failed push is said in [references/backup.md](references/backup.md)'s words and doesn't stop the step.
@@ -69,7 +69,7 @@ Next: choose the project that matters this week, about 15 minutes. Shall we?
 
 - **A check that fails now** opens its step again, whatever was recorded: log that part `failed` with its reason ([references/report.md](references/report.md), "Reason codes"), run `brain status` again, and its `next` is the one step you offer.
 - **A check that can't be made** opens nothing and logs nothing: the record stays, and you say that you couldn't check.
-- A row with nothing to say is left out. By-hand checks (the minutes prompt, Notion Brain Assistant) are never made again here.
+- A row with nothing to say is left out.
 
 ## Nothing more goes in before the private copy
 
@@ -103,7 +103,7 @@ Record a read made later than the publication with `brain log notion-read <id>` 
 brain log setup - step=<step> result=<done|failed|declined> [<key>=<value>…] --brain <brain> --json
 ```
 
-- `<step>` in these steps: `started`, `prerequisites`, `map` (with `from=<told,pasted,document> areas=<n> projects=<n> domains=<n>`), `identities`, `notion-mcp`, `connect` (with `examples=<n>`), `map-shown`, `backup`, `project` (with `taken=<n> left_out=<n> unsure=<n>`), `answer` (with `cited=pass used=<draft|said>` and the quiet checks), and `finished`. Asked for by name: `minutes-prompt`, `brain-assistant`, `schedule`, `notion-token`.
+- `<step>` in these steps: `started`, `prerequisites`, `map` (with `from=<told,pasted,document> areas=<n> projects=<n> domains=<n>`), `identities`, `notion-mcp`, `connect` (with `examples=<n>`), `map-shown`, `backup`, `project` (with `taken=<n> left_out=<n> unsure=<n>`), `answer` (with `cited=pass used=<draft|said>` and the quiet checks), and `finished`. Asked for by name: `schedule`, `notion-token`. A line `minutes-prompt` or `brain-assistant`, from before 0.26.0, is a record.
 - `result=failed` adds `reason=<code>` from [references/report.md](references/report.md), "Reason codes". A part can be logged several times: its latest line is its state.
 - **Values never carry names, paths, ids or the user's words.** Only codes and counts.
 
@@ -114,8 +114,8 @@ Read the lines back with `brain log find setup --brain <brain> --json`. `LOG_UNR
 - **"Show my settings"**, or a change to one: [references/settings.md](references/settings.md). So are **"talk to me in Spanish"**, **"answer in English"**, **"talk to me more simply"**, **"shorter answers"**, **"go back to normal"**, **"change my drop folder"**, **"move my drop folder"**, **"show my brain in the status line"**, **"turn off the status line"** and, said of that line, **"remove it"** («quítala»).
 - **"Where am I in setup?":** "Coming back", without the greeting.
 - **"Fix my backup"**, **"save my changes"**, **"show my brain's warnings"**, **"I know"**, **"skip it"**: [references/backup.md](references/backup.md).
-- **"Check the minutes prompt again"**, **"check Notion Brain Assistant again"**, **"set up my Notion token":** [references/notion.md](references/notion.md), each under its own heading, whatever was recorded.
-- **"Should I pay for Notion AI?"**, or a need it could meet (many online meetings, asking from the phone, the computer off), which gets the free way only: [references/notion-ai.md](references/notion-ai.md).
+- **"Check the minutes prompt again"**, **"check Notion Brain Assistant again"**, **"how do I delete my Notion Brain Assistant?"**, **"check the mentions in my Skills pages"**, **"set up my Notion token":** [references/notion.md](references/notion.md), each under its own heading, whatever was recorded.
+- **"Should I pay for Notion AI?"**, or a need it could meet (many online meetings, asking from the phone, the computer off): [references/notion-ai.md](references/notion-ai.md).
 - **"Give me the text for ChatGPT"** (or Claude): brain-connect-notion's [references/apps.md](../brain-connect-notion/references/apps.md).
 - **"Show my setup report":** [references/report.md](references/report.md).
 - **"Upgrade my brain"**, a refused commit of a skill, or **your own version of a skill:** [references/own-skills.md](references/own-skills.md). After an upgrade, references/settings.md, "Spanish replies, offered once".

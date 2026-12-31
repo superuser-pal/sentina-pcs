@@ -271,7 +271,7 @@ export function planSection(section: string, page: readonly Block[], target: rea
 
   const isYours = (block: Block): boolean => block.key !== "" && !owned.ids.has(block.id) && !known.taken.has(`+${printOf(block.key)}@${block.id}`);
   const unsettled = (block: Block): boolean => !known.yours.has(printOf(block.key));
-  const holdsYours = (block: Block): boolean => !block.hasText || isYours(block) || block.children.some(holdsYours);
+  const holdsYours = (block: Block): boolean => !block.hasText || block.key === "" || isYours(block) || block.children.some(holdsYours);
   const blockKey = (block: Block): string => isYours(block) ? `+${nameOf(names, block.id)}` : ` ${block.key}`;
   const lineKey = (entry: Line): string => entry.yours === undefined ? ` ${entry.key}` : `+${entry.name}`;
   const given = (entry: Line, nested = true): Given => ({ print: printOf(entry.key), ...(entry.yours === undefined ? {} : { name: entry.name! }), children: nested ? entry.children.slice(0, AT_ONCE).map((child) => given(child, false)) : [] });
@@ -317,8 +317,8 @@ export function planSection(section: string, page: readonly Block[], target: rea
   }
 
   function gap(parent: string, before: Block | null, held: readonly Block[], kept: Block | null, lines: readonly Line[], keptLine: Line | undefined): boolean {
-    const own = held.filter((block) => block.hasText && isYours(block));
-    for (const block of own) { if (unsettled(block)) yours.push(block); level(block.id, block.children, []); }
+    const own = held.filter((block) => block.hasText && (block.key === "" || isYours(block)));
+    for (const block of own) { if (block.key !== "" && unsettled(block)) yours.push(block); level(block.id, block.children, []); }
     const fresh: Line[] = [];
     for (const entry of lines.flatMap(notThere)) {
       const print = printOf(entry.key);
@@ -329,7 +329,7 @@ export function planSection(section: string, page: readonly Block[], target: rea
       fresh.push(entry);
     }
 
-    const stale = held.filter((block) => block.hasText && !isYours(block));
+    const stale = held.filter((block) => block.hasText && !own.includes(block));
     const place = new Map<Line, Block>();
     const wasIn = new Set(fresh.map((entry) => entry.name));
     let at = 0;

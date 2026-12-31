@@ -27,6 +27,9 @@ export const spaceTexts = texts({
   properties_line: (key: string, names: string, since: string | null | undefined) => `${key}: ${names}${since === null ? "" : ` (since ${since})`}\n`,
   no_candidates: "no candidates\n",
   no_since: (count: number) => `no since: ${count} candidates without a baseline\n`,
+  wording_left: (waiting: ReadonlyArray<{ note: string; state: "accepted" | "draft" | "proposal" }>, unread: readonly string[]) => waiting.length + unread.length === 0
+    ? "No document waits: nothing written in Notion is missing from the brain.\n"
+    : [...waiting.map(({ note, state }) => `${note}: ${{ accepted: "accepted in Notion, not in the brain yet", draft: "changed in Notion, not in the brain", proposal: "holds a proposed text" }[state]}\n`), ...unread.map((note) => `${note}: its page wasn't read\n`)].join(""),
   rows_written: (rows: number, target: string, examples: number) => `${rows} rows written to ${target}; ${examples} example rows left out\n`,
   calls_to_make: (calls: number) => `${calls} Notion call${calls === 1 ? "" : "s"} to make first; then run this again\n`,
   rows_read: (rows: number, seconds: number, target: string, examples: number, rest: string) => `${rows} rows read from Notion in ${seconds} s and written to ${target}; ${examples} example rows left out\n${rest}`,
@@ -46,6 +49,7 @@ export const spaceTexts = texts({
   brief_to_write: (count: number) => `${count} edit${count === 1 ? "" : "s"} to make in Notion, in this order; then read the page again and run this again\n`,
   brief_written: "The brief in Notion is up to date.\n",
   brief_put_back: (left: number) => `The brief in Notion is back as it was saved.${left === 0 ? "" : ` ${left} line${left === 1 ? "" : "s"} of the brain's ${left === 1 ? "was" : "were"} left out: the brain has withdrawn or changed ${left === 1 ? "it" : "them"} since. Say "write the brief again" for the brain's text of now.`}\n`,
+  brief_not_back: (count: number, types: string, file: string) => `Not back: ${count} block${count === 1 ? "" : "s"} that ${count === 1 ? "isn't" : "aren't"} text (${types}), which the brain can't write. Look in Notion's trash or in the page's version history. The saved copy stays in ${file}.\n`,
   brief_waits: "The brief in Notion holds changes of yours. They stay as they are until you say what to do with them.\n",
   brief_failed: (reason: string) => `The brief wasn't written (${reason}).\n`,
   payloads: (count: number) => `${count} payloads\n`,
@@ -86,6 +90,9 @@ export const spaceTexts = texts({
   properties_line: (key, names, since) => `${key}: ${names}${since === null ? "" : ` (desde ${since})`}\n`,
   no_candidates: "no hay candidatos\n",
   no_since: (count) => `sin fecha de inicio: ${some(count, "candidato", "candidatos")} sin versión de referencia\n`,
+  wording_left: (waiting, unread) => waiting.length + unread.length === 0
+    ? "Ningún documento espera: no hay nada escrito en Notion que le falte al cerebro.\n"
+    : [...waiting.map(({ note, state }) => `${note}: ${{ accepted: "aceptado en Notion, aún no está en el cerebro", draft: "cambiado en Notion, no está en el cerebro", proposal: "tiene un texto propuesto" }[state]}\n`), ...unread.map((note) => `${note}: no se leyó su página\n`)].join(""),
   rows_written: (rows, target, examples) => `${some(rows, "fila escrita", "filas escritas")} en ${target}; ${some(examples, "fila de ejemplo omitida", "filas de ejemplo omitidas")}\n`,
   calls_to_make: (calls) => `${some(calls, "llamada", "llamadas")} a Notion por hacer; después, repite este comando\n`,
   rows_read: (rows, seconds, target, examples, rest) => `${some(rows, "fila leída", "filas leídas")} de Notion en ${seconds} s, en ${target}; ${some(examples, "fila de ejemplo omitida", "filas de ejemplo omitidas")}\n${rest}`,
@@ -105,6 +112,7 @@ export const spaceTexts = texts({
   brief_to_write: (count) => `${count} ${count === 1 ? "cambio" : "cambios"} por hacer en Notion, en este orden; después lee la página otra vez y ejecuta el comando otra vez\n`,
   brief_written: "El resumen en Notion está al día.\n",
   brief_put_back: (left) => `El resumen en Notion vuelve a estar como se guardó.${left === 0 ? "" : ` ${left === 1 ? "Se dejó fuera 1 línea" : `Se dejaron fuera ${left} líneas`} del cerebro, que desde entonces ${left === 1 ? "la" : "las"} ha retirado o cambiado. Di «escribe el resumen otra vez» para tener el texto actual del cerebro.`}\n`,
+  brief_not_back: (count, types, file) => `No ${count === 1 ? "ha vuelto 1 bloque que no es" : `han vuelto ${count} bloques que no son`} texto (${types}): el cerebro no puede escribir${count === 1 ? "lo" : "los"}. Mira en la papelera de Notion o en el historial de versiones de la página. La copia guardada sigue en ${file}.\n`,
   brief_waits: "El resumen en Notion tiene cambios tuyos. Se quedan como están hasta que digas qué hacer con ellos.\n",
   brief_failed: (reason) => `No se escribió el resumen (${reason}).\n`,
   payloads: (count) => `${some(count, "cambio preparado", "cambios preparados")} para Notion\n`,

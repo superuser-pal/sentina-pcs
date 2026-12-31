@@ -62,35 +62,6 @@ test("setup's guide offers the two slots on a Mac and on Windows, with Claude Co
   assert.match(uninstall, /`claude setup-token` makes\)[^\n]*Keychain[^\n]*Credential Manager[^\n]*`brain schedule remove --here`/);
 });
 
-test("Weekly review reads the two parts, decides nothing in the row, and ends with tick, then Ready", async () => {
-  const assistant = await read("notion/brain-assistant.md");
-  const weekly = section(assistant, "### Weekly review\n", "### Plan check\n");
-  assert.match(weekly, /A row whose headings are "Your week" and "Clean-up": steps 5 to 9\./);
-  assert.match(weekly, /by their labels \(A1, U1, C1\)/);
-  assert.match(weekly, /\*\*Description:\*\* Optional:[^\n]*Claude Code or Codex writes the row and does its clean-up; this skill only reads it with me\./, "an optional companion (the author's answer of 2026-11-20)");
-  assert.match(await read("notion/views-guide.md"), /an optional companion that only reads the row/);
-  assert.match(weekly, /Show the change toggle/);
-  assert.ok(weekly.includes("Then set this row's Brain Status to Ready: the next catch-up applies your ticks; a changed fact may wait for your next session in Claude Code or Codex."));
-  assert.match(weekly, /none marked as a suggestion/, "Focus first suggests no value (the author's answer of 2026-11-20)");
-  const step8 = section(weekly, "\n8. ", "\n9. ");
-  assert.match(step8, /The answer line names only these numbered task options: no row label \(A1, U1, C1\), and never the word tick\. The row's items are only ever ticked in the row\./);
-  const examples = [...weekly.matchAll(/"Answer like ([^"]*)"/g)].map((match) => match[1]);
-  assert.deepEqual(examples, ["1a 27 Nov, 2d."], "one example, with task options only");
-  assert.match(weekly, /was written before 0\.17\.0: step 10\./);
-  assert.match(weekly, /Never tick or untick a to-do, never write on a Your note line, and never set Brain Status\./);
-  assert.match(weekly, /or wait for its scheduled run if you set one/);
-
-  const s13 = section(await read("spec/weekly-review.md"), "## 13. Weekly review in Notion", "\n## ");
-  assert.match(s13, /\*\*The tasks Focus first names\*\* \(the author's answer of 2026-11-20\)[^\n]*none marked as the review's suggestion/, "the contract defines the Focus first offer");
-
-  const instructions = section(assistant, "## Instructions", "## Skills");
-  assert.match(instructions, /- A Weekly row's ticks, its Your note lines and its Brain Status are mine: never tick or untick its to-dos, never write on a Your note line, and never set a Weekly row's Brain Status, even when I ask\./);
-  assert.match(instructions, /except a Weekly row's Actions and clean-up items, which I tick in that row\./);
-
-  const today = section(assistant, "### Today\n", "### Check minutes\n");
-  assert.match(today, /For a Weekly row whose Brain Status is New, say: "tick what you agree with in it, then set it Ready;/);
-});
-
 test("the views guide, the design and the template describe the weekly row without a new property, option, view or database", async () => {
   const guide = await read("notion/views-guide.md");
   const row = section(guide, "### The weekly row\n", "\n---");
@@ -102,7 +73,6 @@ test("the views guide, the design and the template describe the weekly row witho
 
   const design = await read("docs/notion-space-design.md");
   assert.match(design, /\*\*Notion steps for the weekly row \(CC-368, CC-372\):\*\* none to the schema/);
-  assert.match(await read("notion/TEMPLATE.md"), /0\.17\.0's weekly row changes only Notion Brain Assistant's texts, in migration 0030's part D, and adds no Example row/);
 });
 
 test("the principles and the parity epic say scheduling is delivered in 0.17.0, with the Mac's powered-off gap closed in 0.20.0 and the audit left", async () => {
@@ -126,20 +96,6 @@ test("migration 0030's part D: the three texts by hand, each with its already-do
   assert.match(d, /\*\*Already done\?\*\* The skill's text has a step 4 starting "4\. A row whose headings are "Your week" and "Clean-up""/);
   assert.match(d, /Neither holds "6\. Then ask me about the task items in rounds of at most five" \(A3's text\) or "Ask me nothing to decide:"/);
   assert.match(d, /replace "not here\." with "not here, except a Weekly row's Actions and clean-up items, which I tick in that row\."/);
-  const assistant = await read("notion/brain-assistant.md");
-  const replacedLater: Record<string, { migration: string; now: string }> = {
-    "- Never touch a project's or area's \"Brief\"": { migration: "notion/migrations/0032-alert-archive-cancelled-people-countdown-and-needs-a-place.md", now: "- Never touch a project's \"Project brief\"" },
-  };
-  for (const quoted of ["- A Weekly row's ticks, its Your note lines and its Brain Status are mine:", "- Never touch a project's or area's \"Brief\"", "4. A row whose headings are \"Your week\" and \"Clean-up\"", "For a Weekly row whose Brain Status is New"]) {
-    const later = replacedLater[quoted];
-    if (later === undefined) {
-      assert.ok(assistant.includes(quoted), `brain-assistant.md holds what part D quotes: ${quoted}`);
-      continue;
-    }
-    const replacing = await read(later.migration);
-    assert.ok(replacing.includes(quoted) && replacing.includes(later.now), `${later.migration} replaces ${quoted} with ${later.now}`);
-    assert.ok(assistant.includes(later.now) && !assistant.includes(quoted), `brain-assistant.md holds the replacement: ${later.now}`);
-  }
   const d4 = section(d, "### D4 · Read it back (by hand)", "\n## ");
   assert.match(d4, /Kind \*\*Weekly\*\*, Brain Status \*\*New\*\*/);
   assert.match(d4, /none marked as the review's suggestion\. Answer `1d`/);

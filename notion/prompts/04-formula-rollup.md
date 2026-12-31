@@ -1,6 +1,6 @@
 # Prompt 4 — Formulas and rollups
 
-Paste into Notion AI. Before: [Prompt 3](03-relations.md). Next: [Prompt 5](05-ownership.md).
+Paste into your agent. Before: [Prompt 3](03-relations.md). Next: [Prompt 5](05-ownership.md).
 
 First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md)). Progress is used by the brain's planning snapshot (0020). Countdown, Task Progress, the Areas counts and the "via projects" rollups are Notion-only: the brain never reads them (docs/notion-space-design.md §3).
 
@@ -23,7 +23,7 @@ Ignore the module names in square brackets at the start of lines.
 Do not change or add any other property.
 ```
 
-A formula Notion AI gets wrong can be pasted by hand. Goals Countdown:
+A formula your agent gets wrong can be pasted by hand. Goals Countdown:
 
 ```text
 if(empty(prop("Deadline")) or prop("Status") == "Achieved" or prop("Status") == "Dropped", "",

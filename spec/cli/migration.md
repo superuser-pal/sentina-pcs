@@ -38,7 +38,7 @@ The agent applies a Notion migration through its own connection (§1: the CLI ca
 
 It stamps `at`, `started` and `ended`. A file that exists and can't be read is `MIGRATION_RECORD_INVALID` (5): nothing is written over it. `data` is the file, and `show` prints it (`INPUT_INVALID` when that migration has no record), or with no number `{ "migrations": [ { "migration", "outcome", "done", "steps" } ] }`.
 
-**The order of a write:** the step is recorded `planned`, with `before`, and committed, **then** the agent writes in Notion, reads it back, and records `done` or `failed`. The order is 0146's for a publication: intent first, so a session that dies between the two leaves a step to check and never an unrecorded write. A step you or Notion AI does is `planned` when you get its prompt and `done` when its check passes.
+**The order of a write:** the step is recorded `planned`, with `before`, and committed, **then** the agent writes in Notion, reads it back, and records `done` or `failed`. The order is 0146's for a publication: intent first, so a session that dies between the two leaves a step to check and never an unrecorded write. A step you do by hand is `planned` when you get its prompt and `done` when its check passes.
 
 **Going back to 0.25.0** (0.26.0; skills-delivery §8.4) records first, before it changes anything, a step whose `what` is "Go back to 0.25.0", with no undo, already `done`. An open record with that step was going back: the next session goes on with the **Back to 0.25.0** lines, never with the migration's own order. To go forward instead, the way back is ended first, and the migration starts a new record.
 

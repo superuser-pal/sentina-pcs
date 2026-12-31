@@ -17,7 +17,7 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 | waiting for your yes | espera tu sí |
 | left out | quedó fuera |
 
-**The names of Notion pages, databases and buttons** below are those of a Spanish space. The space may be in English (`notion.language` isn't `es`): you still speak Spanish, but each name of a page, database, property, option or button is the English one, as the space shows it, and so is every text the user pastes or types into Notion for it: the prompt, the line after it, the Instructions and a skill's name. An ordinary word (un Proyecto, tu Agente) and the invented samples stay in Spanish, and Notion's own menus are in the language of the user's Notion.
+**The names of Notion pages, databases and buttons** below are those of a Spanish space. The space may be in English (`notion.language` isn't `es`): you still speak Spanish, but each name of a page, database, property, option or button is the English one, as the space shows it, and so is every text the user pastes or types into Notion for it: a prompt and a skill's name. An ordinary word (un Proyecto, tu Agente) and the invented samples stay in Spanish, and Notion's own menus are in the language of the user's Notion.
 
 | English space | Spanish space |
 |---|---|
@@ -28,10 +28,8 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 | What your brain knows | Lo que sabe tu cerebro |
 | Home | Inicio |
 | Today | Hoy |
-| Run Today | Ejecuta Hoy |
 | Tidy capture | Refinar captura |
 | Write up | Redactar |
-| Refresh report | Actualizar reporte |
 | Areas | Áreas |
 | Projects | Proyectos |
 | Meetings | Reuniones |
@@ -328,85 +326,11 @@ Encontré más de una copia de la plantilla en tu Notion:
 
 ### The minutes prompt
 
-In an English space the prompt is the English one, and so is its line, here and at the end of the message about the transcript: `Write the minutes on this page, below the transcript, and nothing else.`
-
-- "Write the minutes on this page" →
-
-```text
-Escribe las notas en esta página, debajo de la transcripción, y nada más.
-```
-
-- "Notion AI replaced the transcript." → Notion AI ha reemplazado la transcripción. Vuelve a ponerla en la página, encima de las notas: restaura una versión anterior desde el historial de versiones de Notion (••• arriba a la derecha) o pega otra vez el ejemplo. Conserva las notas. La próxima vez, ejecuta el prompt en el chat de Notion AI de la página y añade: Escribe las notas en esta página, debajo de la transcripción, y nada más.
-- "no `Selection:` line" → falta la línea `Selección:` en el tema 2
-- "the quote in [s1.i2]" → la cita de [s1.i2] no está en el ejemplo
-
-### The sample meeting
-
-- "Weekly sync, Harbor Lane renovation" →
-
-```text
-Reunión semanal, renovación de Harbor Lane
-
-Yo: Buenos días a los dos. Hoy hay dos cosas: la distribución de la cocina y el calendario.
-Robin: Sobre la cocina, el cliente aprobó ayer por la tarde la distribución con isla.
-Yo: Genial, entonces vamos con la isla y dejamos de dibujar la opción en paralelo.
-Robin: De acuerdo, la opción en paralelo queda descartada desde hoy.
-Jamie: Sobre el calendario, los azulejos no se pueden empezar a poner hasta el catorce.
-Yo: Le mando al cliente el calendario actualizado a más tardar el viernes.
-Jamie: Bien, y yo miro si el electricista puede venir antes.
-Yo: Gracias, eso es todo por esta semana.
-```
+- "There is nothing to set up for minutes now." → Ya no hay nada que configurar para las notas. Cuando una reunión tenga su transcripción en la página, di aquí «escribe las notas» y las escribo, o dilo en tu aplicación de Claude o de ChatGPT. Di «revisa mis notas» para comprobar las que tiene una página.
 
 ### Notion Brain Assistant
 
-- "Your workspace has two pages" → En tu espacio de trabajo hay dos páginas que se llaman <top page>. Cámbiale el nombre a esta, por ejemplo a <top page> · Test, para distinguirlas en Notion, y di «hecho».
-
-### Your own agent: create it, or keep the one you have
-
-- "Does this space already have" → ¿Ya creaste en este espacio un Notion Brain Assistant (antes de la 0.17.0 se llamaba Brain Assistant) que responde en su chat?
-- "Add **Brain Data**" → Añade **Datos del cerebro**, **Cómo funciona** y **Skills**, las que están dentro de <top page>, y nada más. En el selector, cada resultado muestra la página en la que está: elige solo los que están dentro de <top page> y, si alguno no lo muestra, pega el enlace de la página.
-- "The agent runs the skills" → El agente usa las skills de la base de datos Skills que tenga en Herramientas y acceso, así que deja ahí una sola base de datos Skills: la que está dentro de tu página principal.
-
-### The checks
-
-In an English space the user writes **Run Today** (not `/Today`): Notion Brain Assistant's skills have their English names there.
-
-- "To check it, I'll create" → Para comprobarlo, voy a crear en tu espacio una tarea y hasta tres páginas de prueba, las leeré y después las moveré a la papelera. ¿Te parece bien?
-- "In Notion Brain Assistant's chat" → En el chat de Notion Brain Assistant, escribe **Ejecuta Hoy** (por su nombre, no `/Hoy`). Tiene que mostrar **Setup check: delete me**, de la base de datos Tareas que está en <top page> › Datos del cerebro, y nada de fuera de <top page>. Pega aquí lo que muestra, o cuéntamelo.
-- "Open Notion Brain Assistant's settings." → Abre la configuración de Notion Brain Assistant. ¿En Herramientas y acceso están Datos del cerebro, Cómo funciona y Skills, las de <top page>, y nada más? ¿Y cada mención de sus instrucciones abre la página que está dentro de <top page>? (Pasa el cursor por encima o ábrela.)
-- "Open the button's settings" → Abre la configuración del botón y comprueba que en **Enviar mensaje a** está tu Notion Brain Assistant. Después haz clic en **<button>** en la página **<title>** y avísame cuando Notion Brain Assistant haya respondido.
-- "You checked that Tidy capture" → Tú has comprobado que Refinar captura le escribe a tu Notion Brain Assistant; yo he leído la página de prueba y está refinada.
-
-### Recorded
-
-- "Next: in Tidy capture's settings" → Siguiente: en la configuración de Refinar captura, elige tu Notion Brain Assistant en Enviar mensaje a y di «comprueba otra vez Notion Brain Assistant».
-
-### The samples
-
-The check that reads the tidied sample back looks for Sam Rivera, 1200 (`1.200` and `1,200` count) and «3 de marzo».
-
-- "call sam rivera" →
-
-```text
-llamar a sam rivera x el presupuesto. dice q 1200 está bien si empezamos antes del 3 de marzo
-preguntar también por la segunda habitación
-```
-
-- "A short guide" →
-
-```text
-Una guía breve para tener las notas de las reuniones en un solo lugar.
-```
-
-- "## Where it stands" →
-
-```text
-## En qué punto está
-- El proyecto de ejemplo va según lo previsto.
-
-## Lo que falta saber
-- Nada
-```
+- "Notion Brain Assistant isn't part" → Notion Brain Assistant ya no es parte de Sentina PCS, así que no hay nada que comprobar. «Hoy», «prepara mi reunión» y «escribe las notas» funcionan aquí, y en tu aplicación de Claude o de ChatGPT. Si creaste ese agente, es tuyo: te puedo decir cómo borrarlo.
 
 ### Your Notion token
 
@@ -531,11 +455,7 @@ Tus otras áreas y proyectos están aquí cuando los quieras.
 
 ### They ask whether to pay for it
 
-- "It costs <price>" → Cuesta <price> por persona al mes, según la página de Notion de hoy.
-- "I couldn't read the price now" → No pude leer el precio ahora: está en https://www.notion.com/pricing.
-- "Notion AI records an online meeting" → Notion AI graba una reunión en línea y escribe las notas por ti, y yo guardo lo que tú elijas. Viene con el plan Business de Notion. <cost> Si más adelante vuelves al plan gratuito, Notion limita lo que puedes añadir desde entonces. La forma gratuita: pega lo que se dijo o arrastra el archivo, y yo escribo las notas. Tú decides, y tu cerebro funciona igual de las dos formas.
-- "Notion Brain Assistant answers questions" → Notion Brain Assistant responde preguntas en el teléfono: se vio el 28 de diciembre de 2026, en un espacio de trabajo. No se sabe si sus botones funcionan ahí. Viene con el plan Business de Notion. <cost> La forma gratuita: la aplicación de Claude o de ChatGPT en tu teléfono, que puede mirar tu cerebro en Notion. Las dos ven solo lo que está en Notion, no todo tu cerebro. Tú decides.
-- "Notion's AI can work" → La IA de Notion puede trabajar con tu equipo apagado, pero solo con lo que está en Notion, y nada entra en tu cerebro hasta que tu equipo se enciende otra vez. Viene con el plan Business de Notion. <cost> La forma gratuita: tu cerebro se pone al día solo cuando tu equipo está encendido. Tú decides.
+- "No need for your brain" → Para tu cerebro no hace falta: Sentina PCS no usa Notion AI, y todo funciona con el plan gratuito. Si lo quieres para otra cosa en Notion, el precio está en https://www.notion.com/pricing. Tú decides.
 
 ## report.md
 
@@ -554,6 +474,7 @@ The setup report stays in English: it goes to the product's repository, which ot
 - "<n> changes not backed up yet" → <n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).
 - "Not run: off-working-branch." → Not run: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.
 - "no backup is set up" → no hay ninguna copia de seguridad configurada
+- "the permission was refused; what I saved" → el permiso fue rechazado; lo que guardé sigue en este equipo
 - "the brain is not on its working branch" → el cerebro no está en su rama de trabajo
 - "your backup has changes" → tu copia de seguridad tiene cambios que no están en tu equipo
 - "GitHub sign-in needed" → hay que iniciar sesión en GitHub
@@ -589,6 +510,26 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### The brain's warnings, and "I know"
 
 - "<k> more: say" → <k> más: di «muestra los avisos de mi cerebro».
+
+## permission.md
+
+### Asking
+
+- "Your app may ask you to allow this" → Puede que tu app te pida permiso para esto: voy a anotar lo que acordaste. Di que sí.
+- "save what you agreed" → anotar lo que acordaste
+- "Save your notes in your brain" → Dejar tus notas en tu cerebro
+- "send it to your private copy" → enviarlo a tu copia privada
+- "get the newest version" → traer la versión más nueva
+- "install <tool>" → instalar <tool>
+
+### A no
+
+- "Not saved yet:" → Todavía no está guardado: el permiso fue rechazado. Puedo seguir respondiendo con lo que tu cerebro ya tiene. Di «guarda mis cambios» para intentarlo otra vez.
+- "No private copy yet:" → Todavía no hay copia privada: el permiso fue rechazado. Tu mapa sigue en este equipo, y puedes corregirlo y preguntar por él. Di «haz mi copia privada» para intentarlo otra vez.
+- "Nothing was updated:" → No se actualizó nada: el permiso fue rechazado. Tu cerebro sigue con la versión que tiene. Di «actualiza mi cerebro» para intentarlo otra vez.
+- "The program is new, but your brain isn't up to it yet:" → El programa ya es nuevo, pero tu cerebro todavía no está al día con él: el permiso fue rechazado. Puedes seguir preguntándome cosas. Di «actualiza mi cerebro» para terminar.
+- "<tool> isn't installed:" → <tool> no está instalado: el permiso fue rechazado. <what goes on without it>. Di «instálalo» para intentarlo otra vez.
+- "Your app decided that by itself: to answer it yourself" → Tu app lo decidió por su cuenta: para responder tú, cambia el modo debajo del cuadro de mensaje, en Claude de Auto a Manual, en ChatGPT de Approve for me a Ask for approval, y di «inténtalo otra vez».
 
 ## own-skills.md
 

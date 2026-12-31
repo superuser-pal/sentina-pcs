@@ -20,7 +20,7 @@ The objective is to identify useful, reusable mechanisms from selected open-sour
 |---|---|---|
 | Knowledge | Canonical facts, decisions, relationships, sources, history | Markdown + Git |
 | Intelligence | Ingestion, linking, synthesis, retrieval, maintenance | Claude Code / Codex |
-| Human interface | Navigation, review, approvals, corrections, actions | Notion + Notion AI |
+| Human interface | Navigation, review, approvals, corrections, actions | Notion |
 | Long-term memory | Historical retrieval and context support | Optional separate provider |
 
 ### Foundational Decisions
@@ -330,7 +330,6 @@ Explain whether each accepted component belongs in:
 - Ingestion or maintenance workflows.
 - Memory and retrieval.
 - Notion bridge.
-- Notion AI workflows.
 
 ### 5. Dependencies and Risks
 
@@ -380,7 +379,6 @@ Propose what should be adopted.
 - Track relationships between Markdown IDs and Notion IDs.
 - Preserve the distinction between canonical content and user feedback.
 - Reconcile corrections through an explicit workflow.
-- Do not assume Notion AI can directly execute local agent skills.
 
 ### Infrastructure
 
@@ -409,7 +407,7 @@ Propose what should be adopted.
                 Publish · Map · Reconcile
                            |
                            v
-                     Notion + Notion AI
+                           Notion
                   HUMAN-FACING WORKSPACE
                  Review · Approve · Correct
                     Navigate · Act

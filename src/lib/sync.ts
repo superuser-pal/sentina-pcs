@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 
 import type { DecisionInput } from "./apply.ts";
-import { brainFieldValue, heldByCorrections, KEY_FACTS, parseKeyFacts, pendingCorrections, planCorrection, type PlannedCorrection, type Withdrawn } from "./notion-corrections.ts";
+import { brainFieldValue, heldByCorrections, pendingCorrections, planCorrection, type PlannedCorrection, type Withdrawn } from "./notion-corrections.ts";
+import { factLabel, factText, factTexts, KEY_FACTS, readKeyFacts, type KeyFacts } from "./key-facts.ts";
 import { parseTaskRow, planTaskRows, taskRowProblems, type PlannedTrackedTask, type TaskRow } from "./tracked-tasks.ts";
 import { BrainError } from "./errors.ts";
 import { assertNoProblems, isRecord, unknownKeys, type InputProblem } from "./input.ts";
@@ -178,7 +179,7 @@ export function buildPlan(workspace: Workspace, snapshot: Snapshot, reads?: Orph
     if (note !== undefined && note.attributes.notion !== undefined && note.attributes.notion !== row.page_id) { result.conflicts.push(conflict(row, "NOTION_ID_MISMATCH", staysEnglish(`Note ${note.id} belongs to another Notion page`))); continue; }
     if (note === undefined) {
       if (!CREATABLE.has(row.database)) { result.ignored.push({ database: row.database, page_id: row.page_id, brain_id: null, reason: "NOT_CREATED_IN_NOTION" }); continue; }
-      const item = createFromRow(workspace, snapshot.as_of, row, createsByPage, result.conflicts);
+      const item = createFromRow(workspace, snapshot.as_of, row, createsByPage, result);
       if (item !== undefined) result.create.push(item);
       continue;
     }
@@ -186,6 +187,7 @@ export function buildPlan(workspace: Workspace, snapshot: Snapshot, reads?: Orph
     planExisting(workspace, snapshot.as_of, known, note, result, waiting, keyResults);
     if (row.database === "documents" && row.wording !== undefined && wordingDocument(note)) planWording(workspace, snapshot.as_of, row.page_id, note, row.wording, result);
   }
+  renewDeletions(workspace, waiting, new Set(snapshot.rows.map((row) => row.page_id)), result);
   if (keyResults !== undefined) planGoalsWithoutRow(workspace, snapshot.as_of, keyResults, result);
   const wordingNotes = new Set([...result.accepted_wording, ...result.wording_waiting, ...result.wording_held].map((item) => item.note));
   for (const request of result.refresh_requests) if (wordingNotes.has(request.report)) request.wording_blocked = true;
@@ -195,6 +197,18 @@ export function buildPlan(workspace: Workspace, snapshot: Snapshot, reads?: Orph
   sortPlan(result);
   result.updates = oneUpdatePerNote(result.updates);
   return result;
+}
+
+function renewDeletions(workspace: Workspace, waiting: ReadonlyMap<string, Note>, read: ReadonlySet<string>, out: SyncPlan): void {
+  for (const pending of waiting.values()) {
+    const { target, field, after, before, page, database, property: name, observed_at } = pending.attributes;
+    const note = workspace.get(String(target));
+    if (after !== null || !String(field).startsWith("facts.") || note === undefined || read.has(String(page))) continue;
+    const current = brainFieldValue(note, String(field));
+    if (isDeepStrictEqual(current, before)) continue;
+    if (current === undefined) planCorrection(out, pending, { state: "BRAIN_CHANGED" });
+    else planCorrection(out, pending, { edit: { target: note.id, field: String(field), value: null, before: current, observed_at: String(observed_at), database: String(database), page_id: String(page), property: String(name), notion_value: null } });
+  }
 }
 
 function oneUpdatePerNote(updates: SyncPlan["updates"]): SyncPlan["updates"] {
@@ -221,7 +235,7 @@ export function notesOfRows(workspace: Workspace, snapshot: Snapshot): Note[] {
   return [...matched].filter((note): note is Note => note !== undefined).sort((a, b) => compareCodePoints(a.id, b.id));
 }
 
-function createFromRow(workspace: Workspace, asOf: string, row: SnapshotRow, creates: ReadonlyMap<string, { id: string; type: string }>, conflicts: Array<Record<string, unknown>>): SyncPlan["create"][number] | undefined {
+function createFromRow(workspace: Workspace, asOf: string, row: SnapshotRow, creates: ReadonlyMap<string, { id: string; type: string }>, { conflicts, ignored }: Pick<SyncPlan, "conflicts" | "ignored">): SyncPlan["create"][number] | undefined {
   const type = TYPE_FOR_DATABASE[row.database]!;
   const title = property(row.properties, "Name");
   if (typeof title !== "string" || title === "") { conflicts.push(conflict(row, "REQUIRED_EMPTY", staysEnglish("Name is required"), "Name", title)); return undefined; }
@@ -236,10 +250,13 @@ function createFromRow(workspace: Workspace, asOf: string, row: SnapshotRow, cre
     }
     return many ? [...new Set(ids)].sort(compareCodePoints) : ids[0];
   };
+  const id = creates.get(row.page_id)!.id;
+  const typed = readKeyFacts(type === "project" ? property(row.properties, KEY_FACTS) : null, []);
+  const notRead = ignoredFacts(row, id, typed);
   const frontmatter: Record<string, unknown> = {
     summary: typeof property(row.properties, "Summary") === "string" && property(row.properties, "Summary") !== "" ? property(row.properties, "Summary") : title,
     notion: row.page_id, sources: [`notion:${row.page_id}`], notion_fields: notionFields(row.database, row.properties, asOf),
-    notion_published: publishedBaseline(row, renderedBrainValues({ path: "", type, id: "", body: "", raw: "", attributes: { type, title, summary: property(row.properties, "Summary") ?? title, lifecycle: rowLifecycle(type, row), notion: row.page_id } } as Note, workspace)),
+    notion_published: publishedBaseline(row, notRead.length > 0, renderedBrainValues({ path: "", type, id: "", body: "", raw: "", attributes: { type, title, summary: property(row.properties, "Summary") ?? title, lifecycle: rowLifecycle(type, row), notion: row.page_id } } as Note, workspace)),
   };
   const facts: Record<string, unknown> = {};
   const timeline: Record<string, unknown>[] = [];
@@ -247,11 +264,11 @@ function createFromRow(workspace: Workspace, asOf: string, row: SnapshotRow, cre
   if (type === "area" && modulesOf(workspace.config).domains) frontmatter.domain = valueOfPage(property(row.properties, "Domain"), "Domain");
   if (type === "domain" && modulesOf(workspace.config).orgs) frontmatter.org = valueOfPage(property(row.properties, "Org"), "Org");
   if (type === "goal") { frontmatter.why = property(row.properties, "Why"); frontmatter.area = valueOfPage(property(row.properties, "Area"), "Area"); fact("deadline", dateValue(property(row.properties, "Deadline"))); }
-  if (type === "project") { frontmatter.area = valueOfPage(property(row.properties, "Area"), "Area"); frontmatter.goal = valueOfPage(property(row.properties, "Goal"), "Goal"); frontmatter.client = valueOfPage(property(row.properties, "Client"), "Client"); frontmatter.people = valueOfPage(property(row.properties, "People"), "People", true); Object.assign(facts, parseKeyFacts(property(row.properties, "Key Facts"))); }
+  if (type === "project") { frontmatter.area = valueOfPage(property(row.properties, "Area"), "Area"); frontmatter.goal = valueOfPage(property(row.properties, "Goal"), "Goal"); frontmatter.client = valueOfPage(property(row.properties, "Client"), "Client"); frontmatter.people = valueOfPage(property(row.properties, "People"), "People", true); Object.assign(facts, typed.facts); }
   if (type === "person") { frontmatter.org = valueOfPage(property(row.properties, "Org"), "Org"); fact("role", property(row.properties, "Role")); }
   if (Object.keys(facts).length > 0) { frontmatter.facts = facts; for (const [field, value] of Object.entries(facts)) fact(field, value); frontmatter.timeline = timeline; }
   if ((type === "goal" && (typeof frontmatter.why !== "string" || typeof frontmatter.area !== "string")) || (type === "project" && typeof frontmatter.area !== "string")) { conflicts.push(conflict(row, "MISSING_REQUIRED", staysEnglish(`${type} "${title}" is missing required properties`))); return undefined; }
-  const id = creates.get(row.page_id)!.id;
+  ignored.push(...notRead);
   return { type, id, title, lifecycle: rowLifecycle(type, row), frontmatter, body: "" };
 }
 
@@ -260,8 +277,8 @@ function rowLifecycle(type: string, row: SnapshotRow): string {
   return (normalizeLifecycle(property(row.properties, "Lifecycle")) as string | undefined) ?? "draft";
 }
 
-function publishedBaseline(row: SnapshotRow, rendered: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.keys(rendered).filter((name) => Object.hasOwn(row.properties, name)).map((name) => [name, row.properties[name]]));
+function publishedBaseline(row: SnapshotRow, factsNotRead: boolean, rendered: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.keys(rendered).filter((name) => Object.hasOwn(row.properties, name) && !(name === KEY_FACTS && factsNotRead)).map((name) => [name, row.properties[name]]));
 }
 
 interface PublishState { forms: Map<string, Note>; context: Context; withheld: Set<string>; withoutProse: ReadonlySet<string> }
@@ -394,7 +411,7 @@ function planExisting(workspace: Workspace, asOf: string, row: SnapshotRow, note
   const off = offRelations(workspace.config, row.database);
   for (const [name, brainField] of comparedProperties(row.database)) {
     if (!Object.hasOwn(row.properties, name) || off.has(name)) continue;
-    if (name === "Key Facts") { planKeyFacts(row, note, published, updates, out, waiting); continue; }
+    if (name === KEY_FACTS) { planKeyFacts(workspace, row, note, published, updates, out, waiting); continue; }
     const pending = correctable(brainField) ? waiting.get(`${note.id}\u0000${brainField}`) : undefined;
     const fold = (value: unknown) => name === "Lifecycle" && typeof value === "string" ? value.toLowerCase() : value;
     const n = fold(row.properties[name]); const s = fold(published?.[name]); const b = fold(rendered[name] ?? null);
@@ -407,39 +424,72 @@ function planExisting(workspace: Workspace, asOf: string, row: SnapshotRow, note
     if (value === undefined && !blank(n)) continue;
     if (name === "Lifecycle" && blank(n)) { out.conflicts.push(conflict(row, "REQUIRED_EMPTY", staysEnglish(`${name} cannot be empty`), name, null, note.attributes.lifecycle)); continue; }
     if (name === "Lifecycle" && !LIFECYCLES.includes(String(value))) { out.ignored.push({ database: row.database, page_id: row.page_id, brain_id: note.id, property: name, reason: "UNKNOWN_OPTION" }); continue; }
-    if (brainChanged) { planCorrection(out, pending, { state: "BRAIN_CHANGED" }); if (sameValue(n, b) && !linksUnpublished(workspace, note, brainField)) publish(name, row.properties[name]); else out.conflicts.push(conflict(row, "BOTH_CHANGED", staysEnglish(`${name} changed in both Notion and brain`), name, value ?? null, readBrainField(note, brainField))); continue; }
+    const deletedFact = brainField.startsWith("facts.") && blank(n) && !blank(b);
+    if (brainChanged && !deletedFact) { planCorrection(out, pending, { state: "BRAIN_CHANGED" }); if (sameValue(n, b) && !linksUnpublished(workspace, note, brainField)) publish(name, row.properties[name]); else out.conflicts.push(conflict(row, "BOTH_CHANGED", staysEnglish(`${name} changed in both Notion and brain`), name, value ?? null, readBrainField(note, brainField))); continue; }
     if (name === "Lifecycle") { updates.lifecycle = value; continue; }
     if (!correctable(brainField)) { out.ignored.push({ database: row.database, page_id: row.page_id, brain_id: note.id, property: name, reason: "NOT_CORRECTABLE" }); continue; }
-    if (blank(n) && !optionalReference(brainField)) {
+    if (blank(n) && !deletedFact && !optionalReference(brainField)) {
       if (name === "Name" || name === "Summary") out.conflicts.push(conflict(row, "REQUIRED_EMPTY", staysEnglish(`${name} cannot be empty`), name, null, readBrainField(note, brainField)));
       else out.ignored.push({ database: row.database, page_id: row.page_id, brain_id: note.id, property: name, reason: "FACT_REMOVAL_NOT_SUPPORTED" });
       continue;
     }
     const before = brainFieldValue(note, brainField);
-    planCorrection(out, pending, { edit: { target: note.id, field: brainField, value: value ?? null, ...(before === undefined ? {} : { before }), observed_at: row.last_edited, database: row.database, page_id: row.page_id, property: name, notion_value: row.properties[name] ?? null } });
+    planCorrection(out, pending, { edit: { target: note.id, field: brainField, value: deletedFact ? null : value ?? null, ...(before === undefined ? {} : { before }), observed_at: row.last_edited, database: row.database, page_id: row.page_id, property: name, notion_value: deletedFact ? null : row.properties[name] ?? null } });
   }
   if (Object.keys(updates).length > 1) out.updates.push(updates);
 }
 
-function planKeyFacts(row: SnapshotRow, note: Note, published: Record<string, unknown> | undefined, updates: Record<string, unknown>, out: SyncPlan, waiting: ReadonlyMap<string, Note>): void {
-  const text = property(row.properties, "Key Facts");
-  const notion = parseKeyFacts(text);
-  const brainFacts = isRecord(note.attributes.facts) ? note.attributes.facts : {};
-  const stored = parseKeyFacts(published?.["Key Facts"]);
-  let converged = true;
-  for (const [key, value] of Object.entries(notion)) {
-    const n = typeof brainFacts[key] === "number" && typeof value === "string" && Number.isFinite(Number(value)) ? Number(value) : value;
-    const b = brainFacts[key]; const s = stored[key];
+function ignoredFacts(row: SnapshotRow, id: string, typed: KeyFacts): Array<Record<string, unknown>> {
+  const entry = (name: string, reason: string, value: string) => ({ database: row.database, page_id: row.page_id, brain_id: id, property: name, reason, notion_value: value });
+  return [
+    ...(typed.unread.length === 0 ? [] : [entry(KEY_FACTS, "FACT_NOT_READ", typed.unread.join(" · "))]),
+    ...Object.entries(typed.twice).map(([key, values]) => entry(`${KEY_FACTS}/${key}`, "FACT_TWICE", values.join(" · "))),
+  ];
+}
+
+function factFromText(workspace: Workspace, current: unknown, text: string): unknown {
+  if (typeof current === "number" && Number.isFinite(Number(text))) return Number(text);
+  if (typeof current !== "string" || workspace.get(current)?.type !== "person") return text;
+  const people = workspace.notes.filter((note) => note.type === "person" && factText(shownTitle(workspace, note)) === text);
+  return people.length === 0 ? text : people.length === 1 ? people[0]!.id : undefined;
+}
+
+function planKeyFacts(workspace: Workspace, row: SnapshotRow, note: Note, published: Record<string, unknown> | undefined, updates: Record<string, unknown>, out: SyncPlan, waiting: ReadonlyMap<string, Note>): void {
+  const text = property(row.properties, KEY_FACTS);
+  const lastSent = published?.[KEY_FACTS];
+  const current = isRecord(note.attributes.facts) ? note.attributes.facts : {};
+  const { workspace: shared, local } = outbound(workspace);
+  const form = local.has(note.id) ? publishable(workspace, note) : publishable(shared, note);
+  const shownFacts = isRecord(form.attributes.facts) ? form.attributes.facts : {};
+  const brain = factTexts(Object.fromEntries(Object.entries(shownFacts).map(([key, value]) => [key, personTitle(value, shared)])));
+  const sent = readKeyFacts(lastSent, [brain], true).facts;
+  const unchanged = lastSent !== undefined && sameValue(text, lastSent);
+  const typed: KeyFacts = unchanged ? { facts: sent, unread: [], cut: [], twice: {} } : readKeyFacts(text, [brain, sent]);
+  const notRead = ignoredFacts(row, note.id, typed);
+  out.ignored.push(...notRead);
+  let converged = notRead.length === 0;
+  const of = (facts: Record<string, string>, key: string): string | undefined => Object.hasOwn(facts, key) ? facts[key] : undefined;
+  const asked = [...waiting.keys()].filter((key) => key.startsWith(`${note.id}\u0000facts.`)).map((key) => key.slice(note.id.length + "\u0000facts.".length));
+  for (const key of [...new Set([...Object.keys(typed.facts), ...Object.keys(sent), ...Object.keys(brain), ...asked])].sort(compareCodePoints)) {
+    if (Object.hasOwn(typed.twice, key)) continue;
+    const s = of(sent, key); const b = of(brain, key);
+    const n = of(typed.facts, key) === "" && s !== "" ? undefined : of(typed.facts, key);
     const pending = waiting.get(`${note.id}\u0000facts.${key}`);
-    if (s === undefined) { if (!isDeepStrictEqual(n, b)) converged = false; continue; }
-    if (isDeepStrictEqual(n, s)) { planCorrection(out, pending, { state: "SET_BACK" }); continue; }
-    if (isDeepStrictEqual(b, s)) { planCorrection(out, pending, { edit: { target: note.id, field: `facts.${key}`, value: n, ...(b === undefined ? {} : { before: b }), observed_at: row.last_edited, database: row.database, page_id: row.page_id, property: `${KEY_FACTS}/${key}`, notion_value: value } }); converged = false; continue; }
-    planCorrection(out, pending, { state: "BRAIN_CHANGED" });
-    if (isDeepStrictEqual(n, b)) continue;
-    out.conflicts.push(conflict(row, "BOTH_CHANGED", staysEnglish(`Key Facts/${key} changed in both Notion and brain`), staysEnglish(`Key Facts/${key}`), n, b)); converged = false;
+    if (typed.cut.includes(key)) { if (pending !== undefined && pending.attributes.after !== null) planCorrection(out, pending, { state: "SET_BACK" }); continue; }
+    if (n === undefined && s !== undefined && typed.unread.length > 0) continue;
+    if (n === s) { planCorrection(out, pending, { state: "SET_BACK" }); continue; }
+    if (n === b) { planCorrection(out, pending, { state: "BRAIN_CHANGED" }); continue; }
+    converged = false;
+    const before = Object.hasOwn(current, key) ? { before: current[key] } : {};
+    const name = `${KEY_FACTS}/${key}`;
+    const edit = (value: unknown, notion: string | null) => planCorrection(out, pending, { edit: { target: note.id, field: `facts.${key}`, value, ...before, observed_at: row.last_edited, database: row.database, page_id: row.page_id, property: name, notion_value: notion } });
+    if (n === undefined) { edit(null, null); continue; }
+    if (b !== s) { planCorrection(out, pending, { state: "BRAIN_CHANGED" }); out.conflicts.push(conflict(row, "BOTH_CHANGED", staysEnglish(`Key Facts/${key} changed in both Notion and brain`), name, n, b === undefined ? undefined : current[key])); continue; }
+    const value = factFromText(workspace, current[key], n);
+    if (value === undefined) out.conflicts.push(conflict(row, "AMBIGUOUS_PERSON", staysEnglish(`More than one person is called ${n}`), name, n, current[key]));
+    else edit(value, n);
   }
-  for (const key of Object.keys(stored)) if (!Object.hasOwn(notion, key)) { out.ignored.push({ database: row.database, page_id: row.page_id, brain_id: note.id, property: staysEnglish(`Key Facts/${key}`), reason: "FACT_REMOVAL_NOT_SUPPORTED" }); converged = false; }
-  if (converged && !sameValue(text, published?.["Key Facts"])) updates.published = { ...(isRecord(updates.published) ? updates.published : {}), "Key Facts": text };
+  if (converged && !sameValue(text, lastSent)) updates.published = { ...(isRecord(updates.published) ? updates.published : {}), [KEY_FACTS]: text };
 }
 
 function ignoredRow(row: SnapshotRow, reason: string, propertyName?: string): Record<string, unknown> {
@@ -633,7 +683,6 @@ function convertedValue(workspace: Workspace, row: SnapshotRow, name: string, va
   if (name === "Lifecycle") return normalizeLifecycle(value);
   if (name === "Deadline") return dateValue(value);
   if (["Domain", "Area", "Goal", "Client", "Org", "People"].includes(name)) return relationIds(workspace, value, conflicts, row, name);
-  if (name === "Key Facts") return parseKeyFacts(value);
   return value;
 }
 
@@ -696,8 +745,6 @@ function blank(value: unknown): boolean { return value === undefined || value ==
 function withoutAsOf(value: unknown): unknown { if (!isRecord(value)) return value ?? {}; const { as_of: _asOf, ...rest } = value; return rest; }
 function isTimestamp(value: unknown): value is string { return normalizeTimestamp(value) !== undefined; }
 
-export { parseKeyFacts };
-
 function waitingQuestionProblems(p: Record<string, unknown>): InputProblem[] {
   const problems: InputProblem[] = [];
   const text = (value: unknown) => typeof value === "string" && value !== "";
@@ -744,11 +791,11 @@ function waitingQuestionProblems(p: Record<string, unknown>): InputProblem[] {
 
 const WITHDRAWN_REASONS = ["SET_BACK", "BRAIN_CHANGED", "TASK_REOPENED", "NOT_TRACKED", "PAGE_BACK", "NOTE_CHANGED", "NOTE_BACK", "ARCHIVED", "PAGE_GONE"];
 
-function wordingItemProblems(item: Record<string, unknown>, at: string): InputProblem[] {
+function wordingItemProblems(item: Record<string, unknown>, at: string, adopted = false): InputProblem[] {
   const problems: InputProblem[] = [];
   for (const name of ["page_id", "note", "fingerprint", "markdown", "base"]) if (typeof item[name] !== "string" || item[name] === "") problems.push({ pointer: `${at}/${name}`, message: "must be a non-empty string" });
   if (item.kind !== "document" && item.kind !== "report") problems.push({ pointer: `${at}/kind`, message: "must be document or report" });
-  for (const name of ["accepted_at", "page_edited_at"]) if (!isTimestamp(item[name])) problems.push({ pointer: `${at}/${name}`, message: "must be an ISO 8601 UTC timestamp" });
+  for (const name of ["accepted_at", "page_edited_at"]) if (!isTimestamp(item[name]) && !(adopted && name === "accepted_at" && item[name] === null)) problems.push({ pointer: `${at}/${name}`, message: "must be an ISO 8601 UTC timestamp" });
   if (typeof item.unattended_ok !== "boolean") problems.push({ pointer: `${at}/unattended_ok`, message: "must be true or false" });
   if (!isRecord(item.diff) || typeof item.diff.added !== "number" || typeof item.diff.removed !== "number") problems.push({ pointer: `${at}/diff`, message: "must be { added, removed }" });
   return problems;
@@ -777,7 +824,7 @@ export function parsePlan(input: unknown): SyncPlan {
     if (!isRecord(item)) { problems.push({ pointer: at, message: "must be an object" }); return; }
     for (const name of required) if (typeof item[name] !== "string" || item[name] === "") problems.push({ pointer: `${at}/${name}`, message: "must be a non-empty string" });
     if (key === "accepted_wording") problems.push(...wordingItemProblems(item, at));
-    if (key === "wording_waiting" && item.adopt !== undefined) problems.push(...(isRecord(item.adopt) ? wordingItemProblems(item.adopt, `${at}/adopt`) : [{ pointer: `${at}/adopt`, message: "must be an object" }]));
+    if (key.startsWith("wording_") && item.adopt !== undefined) problems.push(...(isRecord(item.adopt) ? wordingItemProblems(item.adopt, `${at}/adopt`, true) : [{ pointer: `${at}/adopt`, message: "must be an object" }]));
     if ((key === "wording_waiting" || key === "wording_held") && item.accepted !== undefined && typeof item.accepted !== "boolean") problems.push({ pointer: `${at}/accepted`, message: "must be true or false" });
     if (key === "clear_accepted") for (const name of ["accepted_at", "page_edited_at"]) if (!isTimestamp(item[name])) problems.push({ pointer: `${at}/${name}`, message: "must be an ISO 8601 UTC timestamp" });
   });
@@ -822,7 +869,7 @@ export function unpublishDrafts(workspace: Workspace, now: Date): RenderItem[] {
 }
 
 const HOLDING_CONFLICTS = new Set(["BOTH_CHANGED", "UNRESOLVED_RELATION", "REQUIRED_EMPTY", "AMBIGUOUS_PERSON", "MULTIPLE_DOMAINS"]);
-export const HOLDING_IGNORED = new Set(["NOT_CORRECTABLE", "UNKNOWN_OPTION"]);
+export const HOLDING_IGNORED = new Set(["NOT_CORRECTABLE", "UNKNOWN_OPTION", "FACT_NOT_READ", "FACT_TWICE"]);
 
 export interface PlanHolds { properties: Map<string, Set<string>>; links: Set<string> }
 
@@ -888,6 +935,8 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     const moved = isReport(note) && !isCreate && !Object.hasOwn(published, "Origin");
     for (const [name, value] of Object.entries(rendered)) { if (name === "@content" || heldProperties.has(name) || (capturePage !== undefined && name === "Name")) continue; const encoded = notionProperty(name, value, shared.get(note.id)!, shared, pending); if (encoded !== undefined && (isCreate || moved || !Object.hasOwn(published, name) || !sameValue(value, renamedValue(database, name, published[name])))) properties[name] = encoded; }
     for (const name of heldProperties) delete rendered[name];
+    const day = isCreate && note.type === "source" ? ownDay(note) : undefined;
+    if (day !== undefined) properties.Date = { type: "date", value: dateOutput(day) };
     const content = renderedContent(form, shared); if (content.hash !== undefined) rendered["@content"] = content.hash;
     if (note.type === "reference" && BODY_YOURS.has(String(note.attributes.origin)) && !isCreate) { content.body = null; delete rendered["@content"]; if (Object.hasOwn(published, "@content")) rendered["@content"] = published["@content"]; content.hash = undefined; }
     if (ids === undefined && content.sections !== null && sectionsHeld(published, content.hash)) { content.sections = null; content.hash = undefined; delete rendered["@content"]; }
@@ -1073,6 +1122,11 @@ function producedBy(note: Note, workspace: Workspace): Note[] {
   return workspace.notes.filter((candidate) => ["decision", "question", "reference", "person"].includes(candidate.type) && !(candidate.type === "reference" && candidate.attributes.origin === "promoted") && Array.isArray(candidate.attributes.sources) && candidate.attributes.sources.some((id) => sources.has(String(id))));
 }
 
+function ownDay(source: Note): string | undefined {
+  const day = /(?:^|\/)(\d{4}-\d{2}-\d{2})-[^/]*$/.exec(source.path)?.[1];
+  return day === String(source.attributes.created) ? undefined : day;
+}
+
 function sourceValues(note: Note, workspace: Workspace): Record<string, unknown> {
   const produced = producedBy(note, workspace);
   const ids = (type: string) => produced.filter((candidate) => candidate.type === type).map((candidate) => candidate.id).sort(compareCodePoints);
@@ -1166,7 +1220,7 @@ function hash(value: string): string { return `sha256:${createHash("sha256").upd
 function relationPages(value: unknown, workspace: Workspace): string[] { return publishedPages(value, workspace); }
 function select(value: unknown): unknown { return typeof value === "string" ? value.split("_").map((word) => word[0]?.toUpperCase() + word.slice(1)).join(" ") : value ?? null; }
 function dateOutput(value: unknown): unknown { return typeof value === "string" && /^\d{4}-\d{2}$/.test(value) ? { start: `${value}-01`, end: null } : typeof value === "string" ? { start: value, end: null } : null; }
-function keyFactsText(value: unknown, workspace: Workspace): string { if (!isRecord(value)) return ""; return Object.keys(value).sort(compareCodePoints).map((key) => `${key[0]!.toUpperCase()}${key.slice(1).replaceAll("_", " ")}: ${personTitle(value[key], workspace)}`).join(" · "); }
+function keyFactsText(value: unknown, workspace: Workspace): string { if (!isRecord(value)) return ""; return Object.keys(value).sort(compareCodePoints).map((key) => `${factLabel(key)}: ${personTitle(value[key], workspace)}`).join(" · "); }
 function personTitle(value: unknown, workspace: Workspace): unknown { return typeof value === "string" && workspace.get(value)?.type === "person" ? shownTitle(workspace, workspace.get(value)!) : value; }
 
 export function isReport(note: Note): boolean { return note.type === "view" && note.attributes.view_kind === "report"; }

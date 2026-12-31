@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { attentionOf, fingerprinted, prerequisitesOf, type Attention, type AttentionInput, type AttentionWarning } from "./attention.ts";
+import { attentionOf, fingerprinted, type Attention, type AttentionInput, type AttentionWarning } from "./attention.ts";
 import { backupFacts } from "./backup.ts";
 import { branchCheck } from "./branch.ts";
 import { briefsNotWritten } from "./brief-failure.ts";
@@ -113,7 +113,6 @@ export async function collectAttention(context: AttentionContext): Promise<Colle
     dropFolder,
     orphanedTasks: modulesOf(config).tasks ? await orphanedTasks(root, async (id) => noteIds.has(id), now) : [],
     modules: modulesOf(config) as unknown as Record<string, boolean>,
-    prerequisites: prerequisitesOf(log.lines.filter((line) => line.op === "setup")),
     briefs: briefsNotWritten(notes),
     notionToken: await notionTokenStatus(root, config, context.store, env),
   };

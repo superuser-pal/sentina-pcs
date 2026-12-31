@@ -13,6 +13,8 @@ A copy of the brain in the user's own GitHub account, that only they can open. I
 
 ## 2. Sign in to GitHub
 
+This part and the next need the internet and the app's permission. How to ask, and what to say after a no: [permission.md](permission.md). After a no, log nothing.
+
 `gh auth status --hostname github.com` first: signed in, skip this part without a word. Not signed in:
 
 1. Start `gh auth login --hostname github.com --git-protocol https --web` **in the background** and read what it prints: a one-time code and a page. It waits for the user, for up to 15 minutes.

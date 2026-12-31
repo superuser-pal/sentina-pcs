@@ -24,8 +24,6 @@ const STAYS_ENGLISH: ReadonlyArray<readonly [string, string]> = [
   ["Sentina PCS setup report", "the report is filed in the product's repository (language.md §7)"],
   ["Setup report: <CLI version>, <agent>", "the title of that issue"],
   ["Setup: my work (owner ruling)", "a source note's title"],
-  ["Setup check:", "a test page's title, read back by the check"],
-  ["Proposed refresh · based on Notion", "a heading the brain reads, in words.ts"],
 ];
 
 const SAID_BY_THE_USER = [
@@ -33,7 +31,7 @@ const SAID_BY_THE_USER = [
   "Show my brain in the status line", "Talk to me more simply", "talk to me in Spanish", "let my <skill> run on schedule", "continue Notion migration <NNNN>", "turn off the status line", "talk to me as before",
   "you don't need to explain terms", "give me the context first", "keep minutes under one page", "show what changed in brain-catch-up", "go back to the product's",
   "let my brain-catch-up run on schedule", "Not on schedule any more", "show what changed in <skill>", "simpler but more detail",
-  "Should I pay for Notion AI?", "Give me the text for ChatGPT",
+  "Should I pay for Notion AI?", "Give me the minutes prompt", "Check the mentions in my Skills pages", "Give me the text for ChatGPT",
 ].map((text) => text.toLowerCase());
 
 const NAMES_OF_A_PLACE = [
@@ -209,15 +207,6 @@ test("a phrase the user is told to say is words.ts's, and no English one is left
   }
 });
 
-test("the line after the minutes prompt is the one of the Spanish prompt's own file, word for word", () => {
-  const line = "Escribe las notas en esta página, debajo de la transcripción, y nada más.";
-  const said = spanish.filter(({ text }) => text.includes("Escribe las notas"));
-  assert.equal(said.length, 2);
-  for (const { text } of said) assert.ok(text.endsWith(line), text);
-  const prompt = "notion/es/minutes-format.md";
-  if (existsSync(join(root, prompt))) assert.ok(read(prompt).includes(line), `${prompt} has another line`);
-});
-
 test("a button, page or option in a Spanish text has its Spanish name", () => {
   const says = (text: string, name: string) => new RegExp(`(?<![\\p{L}:] ?)${name}(?!\\p{L})`, "u").test(text);
   assert.ok(names.size >= 8);
@@ -327,12 +316,8 @@ test("with Spanish replies and an English space, every name a setup text uses ha
 
   const page = read(SPANISH);
   assert.match(page, /The space may be in English \(`notion\.language` isn't `es`\): you still speak Spanish, but .* is the English one/);
-  const under = (heading: string) => page.split(`### ${heading}\n`)[1]!.split("\n### ")[0]!;
-  const line = /\n```text\n(Write the minutes on this page.*)\n```/.exec(read(`${SETUP}/references/notion.md`))![1]!;
-  assert.ok(under("The minutes prompt").startsWith(`\nIn an English space the prompt is the English one, and so is its line, here and at the end of the message about the transcript: \`${line}\`\n`));
-  assert.match(under("The checks"), /^\nIn an English space the user writes \*\*Run Today\*\* \(not `\/Today`\)/);
   const always = read(`${SETUP}/references/notion.md`).split("\n").find((each) => each.startsWith("**In a Spanish space**"))!;
-  assert.match(always, /with the line that follows the minutes prompt\. In an English space they are the English ones, also when you speak Spanish to the user\.$/);
+  assert.match(always, /under the same file names\. In an English space they are the English ones, also when you speak Spanish to the user\.$/);
 });
 
 test("a brain that was in a Spanish space and connects an English one follows the skill to English names (spec/setup.md §18.3)", async (context) => {
