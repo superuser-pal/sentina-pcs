@@ -894,7 +894,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] `npm run guards` fails when a skill lacks a command that `tests/skills-commands.test.ts` asks for.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-805 · You are told what doesn't work without a token, when it matters · `in progress`
+### CC-805 · You are told what doesn't work without a token, when it matters · `done` (#975)
 **Release:** 0.26.0
 **Changelog:** Without a Notion token, your agent tells you what it couldn't read or send, and where your notes are.
 **Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §4 but for what CC-803 and CC-766 hold, `spec/cli/sync-pull.md` and `sync-publish.md` first. One line for each request, in both languages. The skill chooses it by the agent's own tools: with the hosted connection's, the reading and writing by hand isn't tried; with the local connection's `API-…` tools, it stays as it is. After a recorded no the line offers nothing.
