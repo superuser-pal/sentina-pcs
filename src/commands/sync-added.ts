@@ -1,12 +1,15 @@
-import { addedList, answerAdded, beforeReplacing, requireDocuments } from "../lib/added-text.ts";
+import { addedList, answerAdded, askableNotes, beforeReplacing, requireDocuments } from "../lib/added-text.ts";
+import { withTextsRead } from "../lib/added-read.ts";
 import type { Command } from "../lib/command.ts";
 import { requireCurrentSnapshot } from "../lib/current-snapshot.ts";
 import { BrainError } from "../lib/errors.ts";
 import { readJsonInput } from "../lib/input.ts";
+import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
+import { notionAccess, notionCall } from "../lib/notion-token.ts";
+import { sendInEnglish } from "../lib/space-names.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { staysEnglish } from "../text/language.ts";
 import { spaceTexts } from "../text/space.ts";
-
 
 export const syncAddedCommand: Command = {
   name: "sync added",
@@ -26,7 +29,10 @@ export const syncAddedCommand: Command = {
       const data = await beforeReplacing(workspace, await readJsonInput(page, "sync added"), now);
       return { data, human: `${data.do}\n${data.text === "" ? "" : `${data.text}\n`}` };
     }
-    const { snapshot } = await requireCurrentSnapshot(workspace, await readJsonInput(input!, "sync added"));
+    const { snapshot: pulled, bound } = await requireCurrentSnapshot(workspace, await readJsonInput(input!, "sync added"));
+    const access = job === "" ? await notionAccess(brain!.root, brain!.config, environment.secureStore, environment.env ?? process.env) : null;
+    const reader = access?.path === "program" ? new Reader(sendInEnglish(async (method, path, body) => notionCall(brain!.root, access, method, path, body), brain!.config), environment.notionPace ?? NOTION_PACE) : null;
+    const snapshot = reader === null ? pulled : await withTextsRead(reader, brain!.config, askableNotes(workspace), pulled, bound.reads.find((read) => read.database === "documents")?.since ?? null);
     if (answers === undefined) {
       const data = await addedList(workspace, snapshot, job !== "", now);
       return { data, human: data.text === "" ? "" : `${data.text}\n` };

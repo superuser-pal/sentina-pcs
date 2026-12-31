@@ -9,6 +9,7 @@ import { serializeNewFile } from "../src/lib/frontmatter.ts";
 import { textOfReply } from "../src/lib/page-text.ts";
 import { publishedContentHash, renderedContent } from "../src/lib/sync.ts";
 import { gitBodyOf, textHash } from "../src/lib/wording.ts";
+import { marksBeforeWriting } from "../src/lib/wording-candidates.ts";
 import { Workspace } from "../src/lib/workspace.ts";
 import { firstListWorld, type FirstListWorld } from "./first-list-world.ts";
 import { seeded } from "./notion-page.ts";
@@ -183,7 +184,10 @@ test("a line typed before the brain publishes that page again is asked about at 
     if (seen) { await lib.answer(minute(35), { leave: ["a", "b"] }); assert.equal((await lib.list(minute(36))).text, ""); }
     for (const n of [1, 2]) {
       lib.type(n, `Mine ${at}.`, "The kiln is shared.", minute(at));
-      await lib.save(n, (attributes) => { attributes.last_synced = minute(at + 10); });
+      const { attributes: { notion_published: published } } = (await lib.open()).get(ID(n))!;
+      const looked = marksBeforeWriting((await lib.open()).get(ID(n)), minute(at));
+      assert.deepEqual(looked, { "@text_waits": minute(at) });
+      await lib.save(n, (attributes) => { attributes.last_synced = minute(at + 10); attributes.notion_published = { ...published as Json, ...looked }; });
       lib.pages.get(n)!.edited = minute(at + 10);
     }
     assert.deepEqual((await lib.list(minute(at + 20))).items.map((item: Json) => item.lines), [[`Mine ${at}.`], [`Mine ${at}.`]]);
@@ -192,7 +196,7 @@ test("a line typed before the brain publishes that page again is asked about at 
   assert.equal((await lib.list(minute(62))).text, "");
 });
 
-test("a page whose record is of another version is settled when it holds an earlier text whole, and waits when it holds more", async (context) => {
+test("a page whose record is of another version is settled when it holds an earlier text whole, and is named once when it holds more", async (context) => {
   const lib = await library(context);
   await lib.make(1, "Kiln notes", "whole");
   await lib.save(1, (attributes) => { attributes.notion_published["@content"] = "sha256:other"; }, BODY.replace("The end.", "A new end."));
@@ -200,7 +204,8 @@ test("a page whose record is of another version is settled when it holds an earl
   assert.equal((await lib.watched(1)).waits, false);
   assert.equal((await lib.before(1, minute(5), { comments: "none" })).do, "replace");
   lib.type(1, "Mine.", "The kiln is shared.", minute(10));
-  assert.equal((await lib.list(minute(15))).waits, 1);
+  assert.deepEqual((await lib.list(minute(15))).unread.map((item: Json) => item.reason), ["text"]);
+  assert.equal((await lib.list(minute(16))).text, "");
   const reply = await lib.before(1, minute(16), { comments: "none" });
   assert.deepEqual([reply.do, reply.lines], ["write", ["Mine."]]);
 });

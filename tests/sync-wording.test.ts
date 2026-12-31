@@ -141,7 +141,7 @@ test("with no candidate there is no since and nothing to select", async (context
   assert.equal(human.stdout, "no candidates\n");
 });
 
-test("watched: each published Document but a session's, whatever its time until it was compared once, then from that mark, and from the other one while its question waits", async (context) => {
+test("watched: each published Document but a session's, from the minute after its last publication or its last comparison, and from the mark while its question waits", async (context) => {
   const dir = await fixtureCopy(context);
   await setModules(dir, { documents: true, reports: true });
   const made = (id: string, page: string, origin: string | undefined, marks: Record<string, unknown> = {}) =>
@@ -154,8 +154,8 @@ test("watched: each published Document but a session's, whatever its time until 
   await made("ref-55555555", page(5), "session");
   const { data } = await wording(dir);
   assert.deepEqual(data.watched.filter((item: { page_id: string }) => item.page_id.startsWith("e2000000")), [
-    { id: "ref-11111111", page_id: page(1), since: null, waits: false },
-    { id: "ref-22222222", page_id: page(2), since: null, waits: false },
+    { id: "ref-11111111", page_id: page(1), since: "2026-11-30T09:01:00Z", waits: false },
+    { id: "ref-22222222", page_id: page(2), since: "2026-11-30T09:01:00Z", waits: false },
     { id: "ref-33333333", page_id: page(3), since: "2026-12-01T10:00:00Z", waits: false },
     { id: "ref-44444444", page_id: page(4), since: "2026-11-29T10:00:00Z", waits: true },
   ]);

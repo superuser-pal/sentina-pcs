@@ -19,7 +19,7 @@ import { otherControlNames } from "../lib/intake-controls.ts";
 import { lintWarnings } from "../lib/warnings.ts";
 import { trackedQuestions } from "../lib/tracked-tasks.ts";
 import { buildSnapshot, type SnapshotInput } from "../lib/sync-snapshot.ts";
-import { wordingCandidates } from "../lib/wording-candidates.ts";
+import { marksAfterWriting, marksBeforeWriting, marksOfFound, wordingCandidates } from "../lib/wording-candidates.ts";
 import { wordingLeft } from "../lib/wording-left.ts";
 import { pagesShowing } from "../lib/shows.ts";
 import { formatTimestamp, normalizeTimestamp } from "../lib/time.ts";
@@ -347,7 +347,7 @@ export const syncPublishCommand: Command = {
       try {
         await settleWrites(reader, { root: brain!.root, now: () => new Date(), databaseIdOf: (database) => databaseIdOf(brain!.config, database), textSent: async (id, content) => textSent(workspace, id, content, now) }, settlement);
         settledRecords = settleRecords(workspace, settlement, syncedAt);
-        notion = await publishItems(send, { root: brain!.root, toSend, remade: (note, page) => again.has(note) || publishAgainAnswered(workspace, note, page), render: rendered, readFrom: pulled.state === "read" ? pulled.pull.snapshot.read_from : null, language: spaceLanguage(config), baseline, now: () => new Date() }, results, environment.notionPace ?? NOTION_PACE, reader);
+        notion = await publishItems(send, { root: brain!.root, toSend, remade: (note, page) => again.has(note) || publishAgainAnswered(workspace, note, page), render: rendered, readFrom: pulled.state === "read" ? pulled.pull.snapshot.read_from : null, language: spaceLanguage(config), baseline, now: () => new Date(), textMarks: { before: (id, edited) => marksBeforeWriting(workspace.get(id), edited), found: (id, edited) => marksOfFound(workspace.get(id), edited), after: (id, edited) => marksAfterWriting(workspace.get(id), edited, syncedAt) } }, results, environment.notionPace ?? NOTION_PACE, reader);
       } catch (error) {
         if (settledRecords.records.length === 0 && settlement.records.length > 0) settledRecords = settleRecords(workspace, settlement, syncedAt);
         stopped = error;

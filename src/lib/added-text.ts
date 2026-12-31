@@ -15,7 +15,8 @@ import { textOfReply } from "./page-text.ts";
 import { publishedContentHash, renderedContent, wordingDocument, type Snapshot } from "./sync.ts";
 import { contextFor, nothingRestricted, publishableNote, requireSuppressions } from "./suppressions.ts";
 import { formatDate, formatTimestamp, normalizeTimestamp } from "./time.ts";
-import { watchedDocuments, type Watched } from "./wording-candidates.ts";
+import { marksBeforeWriting, toRead, watchedDocuments, type Watched } from "./wording-candidates.ts";
+import { pagesToRead } from "./added-read.ts";
 import { gitBodyOf, textHash } from "./wording.ts";
 import type { Workspace } from "./workspace.ts";
 import { addedTexts } from "../text/added-text.ts";
@@ -30,7 +31,7 @@ const OUR_HEADING_ROWS: ReadonlySet<string> = new Set(LANGUAGES.map((language) =
 
 export interface AddedItem { letter: string; note: string; title: string; as: "body" | "input"; lines: string[]; changed: boolean }
 interface Offered extends AddedItem { units: Unit[]; gaps: Gap[]; words: string[]; sent: string; page: Unit[]; sentUnits: Unit[]; compared: Comparison; edited: string }
-export interface AddedList { list: string; text: string; items: AddedItem[]; unread: Array<{ note: string; title: string; reason: "block" | "text" }>; waits: number }
+export interface AddedList { list: string; text: string; items: AddedItem[]; unread: Array<{ note: string; title: string; reason: "block" | "text" }>; waits: number; to_read: Array<{ note: string; page_id: string }> }
 
 const publishedOf = (note: Note): Record<string, unknown> => (isRecord(note.attributes.notion_published) ? note.attributes.notion_published : {});
 const wordsAsked = (note: Note): string[] => { const asked = publishedOf(note)["@asked_text"]; return typeof asked === "string" ? asked.split(" ").filter(Boolean) : []; };
@@ -80,7 +81,7 @@ async function look(workspace: Workspace, snapshot: Snapshot, job: boolean): Pro
     const note = workspace.get(watched.id)!;
     const row = rows.get(watched.page_id);
     if (row === undefined || !nothingRestricted(note, context)) continue;
-    if (!watched.waits && watched.since !== null && Date.parse(row.last_edited) < Date.parse(watched.since)) continue;
+    if (!toRead(watched, row.last_edited)) continue;
     await compare(workspace, note, watched, row, snapshot.as_of, job, context, out);
   }
   out.offers.forEach((item, at) => { item.letter = letterOf(at); });
@@ -103,26 +104,27 @@ async function compare(workspace: Workspace, note: Note, watched: Watched, row: 
   const unread = (reason: "block" | "text"): void => { out.unread.push({ note: note.id, title, reason }); out.marks.set(note.id, seen); };
   if (wording.pending_revision || wording.pending_refresh) { out.marks.set(note.id, seen); return; }
   if (wording.unconvertible || wording.body_markdown === null) {
-    if (editedSincePublish(note, edited)) return unread("block");
+    if (watched.waits || editedSincePublish(note, edited)) return unread("block");
     out.marks.set(note.id, seen);
     return;
   }
   if (wordingDocument(note)) {
-    if (typeof published["@notion_body"] !== "string") return;
-    if (textHash(wording.body_markdown) === published["@notion_body"]) { out.marks.set(note.id, seen); return; }
+    if (typeof published["@notion_body"] === "string" && textHash(wording.body_markdown) === published["@notion_body"]) { out.marks.set(note.id, seen); return; }
   }
   const sent = await sentLast(workspace, note, context);
   const page = onPage(wording.body_markdown);
   if (sent === null) {
     const version = wholeOnPage(page, (await bodiesInGit(workspace.root, note)).map((body) => shownOf(workspace, note, body, context).shown));
     if (version !== null && compareLines(page, unitsOf(version))?.gaps.length === 0) { out.marks.set(note.id, seen); return; }
-    return wordingDocument(note) ? unread("text") : waits();
+    return unread("text");
   }
   const sentUnits = unitsOf(sent.shown);
   const compared = compareLines(page, sentUnits);
   if (compared === null) return unread("text");
   const asked = new Set(wordsAsked(note));
   const gaps = compared.gaps.filter((gap) => !gap.reworded).map((gap) => newOnly(gap, asked)).filter((gap) => gap.units.some((unit) => unit.says));
+  const noBaseline = wordingDocument(note) && typeof published["@notion_body"] !== "string";
+  if (noBaseline && (compared.differs || compared.gaps.length > 0)) return unread("text");
   if (gaps.length === 0) {
     if (compared.unclear) return unread("text");
     out.marks.set(note.id, seen);
@@ -141,7 +143,7 @@ function newOnly(gap: Gap, asked: ReadonlySet<string>): Gap {
   return old.length === 0 ? gap : { ...gap, units: gap.units.filter((unit) => unit.says && !old.includes(unit)) };
 }
 
-function listOf({ offers, unread, waits }: Looked): AddedList {
+function listOf({ offers, unread, waits }: Looked): Omit<AddedList, "to_read"> {
   const say = addedTexts();
   const blocks: string[] = [];
   if (offers.length > 0) {
@@ -158,11 +160,17 @@ function listOf({ offers, unread, waits }: Looked): AddedList {
   };
 }
 
+export function askableNotes(workspace: Workspace): Note[] {
+  const context = contextFor(workspace.notes, requireSuppressions(workspace.root));
+  return workspace.notes.filter((note) => nothingRestricted(note, context));
+}
+
 export async function addedList(workspace: Workspace, snapshot: Snapshot, job: boolean, now: Date): Promise<AddedList> {
+  const toReadNow = pagesToRead(askableNotes(workspace), snapshot).map(({ id, page_id }) => ({ note: id, page_id }));
   const looked = await look(workspace, snapshot, job);
   for (const [id, marks] of looked.marks) mark(workspace, id, marks);
   await workspace.commit([], now);
-  return listOf(looked);
+  return { ...listOf(looked), to_read: job ? [] : toReadNow };
 }
 
 export interface AddedTaken { taken: Array<{ note: string; title: string; as: "body" | "input"; source: string | null }>; left: Array<{ note: string; title: string }>; text: string }
@@ -276,9 +284,14 @@ export async function beforeReplacing(workspace: Workspace, input: unknown, now:
   const say = addedTexts();
   const title = namedTitle(note, context);
   const reply = (outcome: Partial<Replacement> & Pick<Replacement, "do">): Replacement => ({ note: note.id, lines: [], reworded: [], body: null, said: false, text: "", ...outcome });
+  const asked = new Set(wordsAsked(note));
+  const hasUnasked = (units: readonly Unit[]): boolean => publishedOf(note)["@text_waits"] === undefined && units.some((unit) => !asked.has(wordOf(unit)));
   const stays = async (typed: readonly Unit[] = []): Promise<Replacement> => {
     const said = publishedOf(note)["@text_kept"] === given.page_edited_at;
-    if (!said) { mark(workspace, note.id, { "@text_kept": given.page_edited_at }); await workspace.commit([], now); }
+    if (!said) {
+      mark(workspace, note.id, { "@text_kept": given.page_edited_at, ...(hasUnasked(typed) ? { "@text_waits": given.page_edited_at } : marksBeforeWriting(note, given.page_edited_at)) });
+      await workspace.commit([], now);
+    }
     return reply({ do: "stays", said, lines: linesIn(typed), text: said ? "" : say.stays(title) });
   };
   const onceNobodyCommented = async (then: Replacement | (() => Promise<Replacement>), typed: readonly Unit[] = []): Promise<Replacement> => {
@@ -308,9 +321,8 @@ export async function beforeReplacing(workspace: Workspace, input: unknown, now:
   const mine = newIn(unitsOf(target), baseUnits, compared.gaps);
   if (mine.length === 0) return onceNobodyCommented(reply({ do: "replace" }));
   return onceNobodyCommented(async () => {
-    const asked = new Set(wordsAsked(note));
     const changed = new Set(compared.gaps.filter((gap) => gap.reworded).flatMap((gap) => gap.units));
-    if (mine.some((unit) => !changed.has(unit) && !asked.has(wordOf(unit))) && publishedOf(note)["@text_waits"] === undefined) {
+    if (hasUnasked(mine.filter((unit) => !changed.has(unit)))) {
       mark(workspace, note.id, { "@text_waits": given.page_edited_at });
       await workspace.commit([], now);
     }

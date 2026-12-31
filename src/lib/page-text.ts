@@ -6,6 +6,7 @@ class NotInTheTable extends Error {}
 
 const ESCAPABLE = new Set([..."\\*~`$[]<>{}|^"]);
 const PROPOSAL_TOGGLES = new Set([NOTION_TEXT.proposed_revision, NOTION_TEXT.proposed_refresh].flatMap((title) => spellings(title)));
+export const holdsProposal = (markdown: string): boolean => [...markdown.matchAll(/^<summary>(.*)<\/summary>$/gm)].some((match) => { try { return PROPOSAL_TOGGLES.has(inline(match[1]!)); } catch { return false; } });
 const OWN_LINE_TAG = /^<(?!(?:mention-[a-z]+|span|date|br)[ />])[a-z]/;
 
 const dashed = (hex: string): string => `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;

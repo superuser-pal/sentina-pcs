@@ -10,6 +10,7 @@ export interface WordingCandidates { since: string | null; no_since: NoSince[]; 
 
 export interface Watched { id: string; page_id: string; since: string | null; waits: boolean }
 
+const MINUTE_MS = 60 * 1000;
 const SLACK_MS = 2 * 60 * 1000;
 
 function kindOf(note: Note, reports: boolean): WordingCandidate["kind"] | null {
@@ -41,13 +42,39 @@ export function wordingCandidates(notes: readonly Note[], reports: boolean): Wor
 }
 
 const NOT_WATCHED: ReadonlySet<unknown> = new Set(["session"]);
+const isWatched = (note: Note): boolean => note.type === "reference" && !NOT_WATCHED.has(note.attributes.origin);
+const nextMinute = (time: string): number => (Math.floor(Date.parse(time) / MINUTE_MS) + 1) * MINUTE_MS;
+
+function watchedAs(note: Note): Watched | null {
+  const { notion, last_synced, notion_published } = note.attributes;
+  if (!isWatched(note) || typeof notion !== "string" || notion === "" || !isRecord(notion_published)) return null;
+  const waits = normalizeTimestamp(notion_published["@text_waits"]);
+  if (waits !== undefined) return { id: note.id, page_id: notion, since: waits, waits: true };
+  const [synced, seen] = [normalizeTimestamp(last_synced), normalizeTimestamp(notion_published["@text_seen"])];
+  const from = Math.max(synced === undefined ? 0 : nextMinute(synced), seen === undefined ? 0 : Date.parse(seen));
+  return { id: note.id, page_id: notion, since: from === 0 ? null : formatTimestamp(new Date(from)), waits: false };
+}
 
 export function watchedDocuments(notes: readonly Note[]): Watched[] {
-  return notes.flatMap((note): Watched[] => {
-    const { origin, notion, notion_published } = note.attributes;
-    if (note.type !== "reference" || NOT_WATCHED.has(origin) || typeof notion !== "string" || notion === "" || !isRecord(notion_published)) return [];
-    const waits = normalizeTimestamp(notion_published["@text_waits"]);
-    if (waits !== undefined) return [{ id: note.id, page_id: notion, since: waits, waits: true }];
-    return [{ id: note.id, page_id: notion, since: normalizeTimestamp(notion_published["@text_seen"]) ?? null, waits: false }];
-  }).sort((a, b) => compareCodePoints(a.id, b.id));
+  return notes.flatMap((note): Watched[] => { const watched = watchedAs(note); return watched === null ? [] : [watched]; }).sort((a, b) => compareCodePoints(a.id, b.id));
+}
+
+export const toRead = (watched: Watched, edited: string): boolean => watched.waits || watched.since === null || Date.parse(edited) >= Date.parse(watched.since);
+
+export type TextMarks = Record<string, string>;
+
+export function marksBeforeWriting(note: Note | undefined, edited: unknown): TextMarks {
+  const watched = note === undefined ? null : watchedAs(note);
+  const at = normalizeTimestamp(edited);
+  return watched === null || at === undefined || watched.waits || !toRead(watched, at) ? {} : { "@text_waits": at };
+}
+
+export function marksOfFound(note: Note | undefined, edited: unknown): TextMarks {
+  const at = normalizeTimestamp(edited);
+  return note === undefined || !isWatched(note) || at === undefined ? {} : { "@text_waits": at };
+}
+
+export function marksAfterWriting(note: Note | undefined, edited: unknown, syncedAt: string): TextMarks {
+  const at = normalizeTimestamp(edited);
+  return note === undefined || !isWatched(note) || at === undefined || Date.parse(at) < nextMinute(syncedAt) ? {} : { "@text_seen": formatTimestamp(new Date(nextMinute(at))) };
 }
