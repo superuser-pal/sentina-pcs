@@ -893,7 +893,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A scheduled run says it in one line of its report.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-806 · The program writes the briefs, and a week's row that exists · `in progress`
+### CC-806 · The program writes the briefs, and a week's row that exists · `done` (#972)
 **Release:** 0.26.0
 **Changelog:** With your Notion token, the brain updates the brief of an area or a project itself, and only the lines it wrote. A week's report run again changes in Notion too, with your ticks and notes kept.
 **Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §3, second part, `spec/cli/sync-brief.md` first ("It never writes in Notion" goes). With the token, `brain sync brief` makes the edits it gives the agent today. It reads the page again just before it writes. A line the user edited stops it there: that line stays, and it is asked about once (0191 §4, as CC-764 built it). With no token and the local connection's tools, the agent makes the edits, as today. On the hosted connection with no token the brief isn't written, and the reply says so. **A new text for a week's row that exists** is written by the same command, and the user's ticks and notes stay. On the hosted connection with no token nobody can write it: the reply says that the row still has the earlier text, and that the new report is in the brain. brain-sync, brain-ingest and brain-weekly-review stop sending the agent to write blocks when the program can.
