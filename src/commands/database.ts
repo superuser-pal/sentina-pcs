@@ -8,10 +8,11 @@ import { atomicWriteFile } from "../lib/fs-safe.ts";
 import { assertNoProblems, escapePointer, isRecord, readJsonInput, unknownKeys, type InputProblem } from "../lib/input.ts";
 import { scanNotes, type Note } from "../lib/notes.ts";
 import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
-import { notionAccess, notionCall } from "../lib/notion-token.ts";
+import { databaseIds, notionAccess, notionCall } from "../lib/notion-token.ts";
+import { idIn } from "../lib/space-read.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
 import { requireSwitch, withoutSwitch } from "../lib/switches.ts";
-import { brainsOwn, entryToRead, fieldsNamed, readTable } from "../lib/table-read.ts";
+import { brainsOwn, entryToRead, fieldsNamed, inSavedCopy, readTable } from "../lib/table-read.ts";
 import { formatDate, formatTimestamp } from "../lib/time.ts";
 import { databaseTexts } from "../text/access.ts";
 import { staysEnglish } from "../text/language.ts";
@@ -292,11 +293,20 @@ async function readerOf({ brain, environment }: CommandContext, before: () => Pr
   }, environment.notionPace ?? NOTION_PACE);
 }
 
+function assertNames({ brain }: CommandContext, entry: DatabaseEntry, names: readonly string[]): void {
+  if (names.length === 0 || names.length > MOST_FIELDS + 1 || names.some((name) => name.trim() === "")) throw new BrainError("USAGE", `--field names one field each time, 1 to ${MOST_FIELDS + 1}`);
+  if (brainsOwn(brain!.config, entry)) throw new BrainError("USAGE", tableTexts().brains_own(entry.title));
+}
+
+function assertNoJob({ environment }: CommandContext, command: string): void {
+  const job = (environment.env ?? process.env).UB_RUN_JOB ?? "";
+  if (job !== "") throw new BrainError("NOT_IN_A_JOB", tableTexts().in_a_job(job), { command, job });
+}
+
 async function mappingNamed(context: CommandContext, entry: DatabaseEntry, mode: string, names: readonly string[]): Promise<Mapping> {
   if (mode !== "reference" || entry.app !== "notion") throw new BrainError("USAGE", "--field goes only with --mode reference and a Notion database");
   if (context.args.options.input !== undefined) throw new BrainError("USAGE", "give --field or --input, not both");
-  if (names.length > MOST_FIELDS + 1 || names.some((name) => name.trim() === "")) throw new BrainError("USAGE", `--field names one field each time, at most ${MOST_FIELDS + 1}`);
-  if (brainsOwn(context.brain!.config, entry)) throw new BrainError("USAGE", tableTexts().brains_own(entry.title));
+  assertNames(context, entry, names);
   const { title, fields } = await fieldsNamed(await readerOf(context), entry, names);
   return { map: { title }, never: undefined, fields: fields.length === 0 ? undefined : fields };
 }
@@ -405,6 +415,29 @@ const databaseShowCommand: Command = {
   },
 };
 
+const databaseLookCommand: Command = {
+  name: "database look",
+  usage: "brain database look <link or id> --field \"<name>\" [--field \"<name>\" …] [--json]",
+  summary: "Before the yes: check with the brain's token that a Notion table has the fields named, and of which type. Reads no row, writes nothing, and never runs in a scheduled job.",
+  options: { field: "list" },
+  maxPositionals: 1,
+  needsBrain: true,
+  async run(context) {
+    assertNoJob(context, "database look");
+    const [link] = context.args.positionals;
+    const id = idIn((link ?? "").split("?")[0]!);
+    if (id === null) throw new BrainError("USAGE", "brain database look needs the table's Notion link or id");
+    const say = tableTexts();
+    const entry: DatabaseEntry = { name: id, title: say.the_table, app: "notion", id, state: "known" };
+    const names = (context.args.options.field ?? []) as string[];
+    assertNames(context, entry, names);
+    const reader = await readerOf(context);
+    const { types, table } = await fieldsNamed(reader, entry, names);
+    const data = { id, title: table, fields: types, in_saved_copy: await inSavedCopy(reader, entry, databaseIds(context.brain!.config).map((database) => database.id)) };
+    return { data, human: `${say.looked(table || say.the_table, types.map(({ name, type }) => `${name} (${type})`).join(", "), data.in_saved_copy)}\n` };
+  },
+};
+
 const databaseReadCommand: Command = {
   name: "database read",
   usage: "brain database read <name> [--contains \"<words>\"] [--json]",
@@ -414,9 +447,8 @@ const databaseReadCommand: Command = {
   needsBrain: true,
   async run(context) {
     const name = nameOf(context, "read");
-    const { brain, environment, now } = context;
-    const job = (environment.env ?? process.env).UB_RUN_JOB ?? "";
-    if (job !== "") throw new BrainError("NOT_IN_A_JOB", tableTexts().in_a_job(job), { command: "database read", job });
+    const { brain, now } = context;
+    assertNoJob(context, "database read");
     const contains = context.args.options.contains as string | undefined;
     if (contains !== undefined && contains.trim() === "") throw new BrainError("USAGE", "--contains needs at least one word");
     registry(brain!);
@@ -436,9 +468,9 @@ const databaseReadCommand: Command = {
     await stillAllowed();
     const say = tableTexts();
     const data = { name, title: entry.title, read_at: formatTimestamp(now), says: say.says(entry.title), fields: readProperties(entry).map((field) => field.name), ...read };
-    const human = [data.says, ...read.rows.map((row) => say.row(row)), say.counted(String(read.rows.length), String(read.matching), String(read.total)), ...(read.not_whole.length === 0 ? [] : [say.not_whole(read.not_whole.join(", "))])];
+    const human = [data.says, ...read.rows.map((row) => say.row(row)), say.counted(String(read.rows.length), String(read.matching), String(read.total)), ...(read.not_whole.length === 0 ? [] : [say.not_whole(read.not_whole.join(", "))]), ...(read.up_to_25.length === 0 ? [] : [say.up_to_25(read.up_to_25.join(", "))])];
     return { data, human: `${human.join("\n")}\n` };
   },
 };
 
-export const DATABASE_COMMANDS: readonly Command[] = [databaseAddCommand, databaseConnectCommand, databaseKnownCommand, databaseIgnoreCommand, databaseChangeCommand, databaseRemoveCommand, databaseListCommand, databaseShowCommand, databaseReadCommand];
+export const DATABASE_COMMANDS: readonly Command[] = [databaseAddCommand, databaseConnectCommand, databaseKnownCommand, databaseIgnoreCommand, databaseChangeCommand, databaseRemoveCommand, databaseListCommand, databaseShowCommand, databaseLookCommand, databaseReadCommand];

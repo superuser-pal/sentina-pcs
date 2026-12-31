@@ -323,13 +323,91 @@ test("at most 200 rows are printed, and the reply says of how many", async (cont
   assert.deepEqual([data.rows.length, data.total, data.matching, data.more], [200, 205, 205, true]);
 });
 
-test("a relation gives a number and is named as not whole; the lines are in the brain's language", async (context) => {
-  const it = await setUp(context, { language: "es" });
-  await it.ready("Client", "Projects");
-  const { data } = (await it.read()).json;
-  assert.deepEqual([data.rows[0].Projects, data.not_whole, data.says], [{ linked: 1 }, ["Projects"], tableTexts.all.es.says("Clients")]);
-  const { text } = await it.run(["database", "read", "clients"], { json: false });
-  assert.ok(text.startsWith(tableTexts.all.es.says("Clients")) && text.includes("Projects: 1 con enlace"));
+const names = (count) => Array.from({ length: count }, (_, n) => ({ type: "title", title: rich(`${ODD_HIDDEN} ${n}`) }));
+const rollup = (type, value, how) => ({ rollup: { type, [type]: value, function: how } });
+const oneRow = async (context, columns, given, language = "en") => {
+  const it = await setUp(context, { columns: { Client: { title: {} }, ...columns }, rows: [{ Client: { title: rich("Harbor") }, ...given }], language });
+  await it.ready("Client", ...Object.keys(columns));
+  return { it, ...(await it.read()) };
+};
+
+test("a relation of 24 or 25 is exact, and one Notion cuts is 25 or more, never 25; no name of another table is given", async (context) => {
+  const links = (count) => ({ relation: Array.from({ length: count }, (_, n) => ({ id: `c0000000-0000-4000-8000-0000000${String(n).padStart(5, "0")}` })) });
+  const { it, json, text } = await oneRow(context, { None: { relation: {} }, Few: { relation: {} }, Full: { relation: {} }, Many: { relation: {} } }, { None: links(0), Few: links(24), Full: links(25), Many: links(40) }, "es");
+  const [row] = json.data.rows;
+  assert.deepEqual([row.None, row.Few, row.Full, row.Many], [{ linked: 0 }, { linked: 24 }, { linked: 25 }, { linked: 25, or_more: true }]);
+  assert.deepEqual([json.data.not_whole, json.data.up_to_25], [["Many"], []]);
+  assert.ok(!text.includes("c0000000"));
+  const spanish = (await it.run(["database", "read", "clients"], { json: false })).text;
+  assert.ok(spanish.startsWith(tableTexts.all.es.says("Clients")) && spanish.includes("Few: 24 con enlace") && spanish.includes("Many: 25 o más con enlace"));
+  const { text: found } = await it.read("--contains", "true");
+  assert.equal(JSON.parse(found).data.matching, 0);
+});
+
+test("a rollup gives numbers, dates and counts, never a text of another table, and none that Notion may have cut is given as exact", async (context) => {
+  const columns = Object.fromEntries(["Titles", "Many", "Options", "People", "Worked", "Unique", "Sums", "Amounts", "Days", "Last", "Count", "Big", "Odd"].map((name) => [name, { rollup: {} }]));
+  const { json, text } = await oneRow(context, columns, {
+    Titles: rollup("array", names(3), "show_original"), Many: rollup("array", names(25), "show_original"),
+    Options: rollup("array", [{ type: "select", select: { name: ODD_HIDDEN } }], "show_original"), People: rollup("array", [{ type: "people", people: [{ name: ODD_HIDDEN }] }], "show_original"),
+    Worked: rollup("array", [{ type: "formula", formula: { type: "string", string: ODD_HIDDEN } }], "show_original"), Unique: rollup("array", names(2), "show_unique"),
+    Sums: rollup("number", 900, "sum"), Amounts: rollup("array", [{ type: "number", number: 4 }, { type: "number", number: null }], "show_original"),
+    Days: rollup("array", [{ type: "date", date: { start: "2027-01-04", end: null } }], "show_original"), Last: rollup("date", { start: "2027-02-01", end: null }, "latest_date"),
+    Count: rollup("number", 24, "count"), Big: rollup("number", 25, "count"), Odd: rollup("unsupported", {}, "median"),
+  });
+  const { Client: _client, ...row } = json.data.rows[0];
+  assert.deepEqual(row, {
+    Titles: { linked: 3 }, Many: { linked: 25, or_more: true }, Options: { linked: 1 }, People: { linked: 1 }, Worked: { linked: 1 }, Unique: { linked: 2 }, Sums: 900, Amounts: [4], Days: ["2027-01-04"], Last: "2027-02-01", Count: 24, Big: { linked: 25, or_more: true }, Odd: null,
+  });
+  assert.deepEqual([json.data.not_whole, json.data.up_to_25], [["Many", "Big", "Odd"], ["Many", "Unique", "Sums", "Last", "Odd"]]);
+  assert.ok(!text.includes(ODD_HIDDEN));
+});
+
+test("a formula gives its value, a text too, and may be short only in a table that reaches other rows", async (context) => {
+  const formulas = { Says: { formula: {} }, Done: { formula: {} }, Odd: { formula: {} } };
+  const given = { Says: { formula: { type: "string", string: "Late" } }, Done: { formula: { type: "boolean", boolean: false } }, Odd: { formula: { type: "unsupported", unsupported: {} } } };
+  const alone = (await oneRow(context, formulas, given)).json.data;
+  assert.deepEqual([alone.rows[0], alone.not_whole, alone.up_to_25], [{ Client: "Harbor", Says: "Late", Done: false, Odd: null }, ["Odd"], []]);
+  const reaching = (await oneRow(context, { ...formulas, Projects: { relation: {} } }, given)).json.data;
+  assert.deepEqual(reaching.up_to_25, ["Says", "Done", "Odd"]);
+});
+
+test("the look before the yes gives each field's type, reads no row, saves nothing, and is refused in a job", async (context) => {
+  const it = await setUp(context, { columns: { Client: { title: {} }, Score: { formula: {} }, Total: { rollup: {} } }, rows: [{ Client: { title: rich(ODD) } }] });
+  const link = `https://www.notion.so/mine/${it.table.id.replaceAll("-", "")}?v=1&p=${"1".repeat(32)}`;
+  const look = (...more) => it.run(["database", "look", link, ...more]);
+  const before = await readFile(it.file, "utf8");
+  const { code, json, text } = await look("--field", "score", "--field", "Client", "--field", "Total");
+  assert.equal(code, 0, text);
+  assert.deepEqual(json.data, { id: it.table.id.replaceAll("-", ""), title: "Clients", fields: [{ name: "Client", type: "title" }, { name: "Score", type: "formula" }, { name: "Total", type: "rollup" }], in_saved_copy: false });
+  assert.deepEqual((await look("--field", "Client", "--field", "Phase")).json.error.details, { missing: ["Phase"], fields: ["Client", "Score", "Total"] });
+  assert.ok(it.server.calls.every(({ method, path }) => method === "GET" && !path.includes("/query")));
+  const calls = it.server.calls.length;
+  for (const [args, error] of [[["database", "look", link], "USAGE"], [["database", "look", "clients", "--field", "Client"], "USAGE"]]) assert.equal((await it.run(args)).json.error.code, error);
+  assert.equal((await it.run(["database", "look", link, "--field", "Client"], { env: { UB_TEST_NOTION_API: it.server.base, UB_RUN_JOB: "catch-up" } })).json.error.code, "NOT_IN_A_JOB");
+  assert.equal(it.server.calls.length, calls);
+  assert.equal(await readFile(it.file, "utf8"), before);
+  assert.equal(git(it.dir, "status", "--short"), "");
+});
+
+test("the look says that a saved copy would hold the table exactly when brain notion save does", async (context) => {
+  for (const inside of [true, false]) {
+    const it = await setUp(context);
+    const top = inside ? it.page : it.notion.titled({ workspace: true }, "Brain Data");
+    const data = it.notion.titled({ page_id: top.id }, "Data");
+    const areas = it.notion.database(data.id, "Areas", { Name: { title: {} } });
+    const config = await it.config();
+    config.notion.databases = { areas: areas.id };
+    config.notion.tasks = { ...config.notion.tasks, database: areas.id };
+    await writeFile(it.file, `${JSON.stringify(config, null, 2)}\n`);
+    const look = await it.run(["database", "look", it.table.id, "--field", "Client"]);
+    assert.equal(look.json.data?.in_saved_copy, inside, look.text);
+    assert.equal((await it.run(["database", "look", it.table.id, "--field", "Client"], { json: false })).text.includes("brain notion save"), inside);
+    it.server.change = null;
+    const output = join(it.home, "copy.json");
+    const saved = await it.run(["notion", "save", "--output", output]);
+    assert.equal(saved.code, 0, saved.text);
+    assert.equal((await readFile(output, "utf8")).includes(ODD_HIDDEN), inside);
+  }
 });
 
 test("going back to 0.25.0 leaves the table known and unread, and lint names fields where they don't belong", async (context) => {
