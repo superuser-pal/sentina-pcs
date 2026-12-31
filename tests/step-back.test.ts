@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { chmod, cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { chmod, cp, mkdir, readdir, readFile, symlink, utimes, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 
 import { Ajv2020 } from "ajv/dist/2020.js";
 
@@ -672,4 +674,67 @@ test("it speaks Spanish, and its commit and log line stay English", async (conte
   assert.equal(back.code, 0, back.stderr);
   assert.match(back.stdout, /^\d+ archivos volvieron de la 0\.26\.0 a la 0\.25\.0\. Tus notas se quedan como están\./);
   assert.match((await git(w.brain, ["log", "-1", "--format=%s"])).trim(), /^upgrade: ultimate brain 0\.25\.0/);
+});
+
+const ROW = (database: string, letter: string, n: number, properties: Record<string, unknown>) => ({ database, page_id: `${letter}0000000-0000-4000-8000-00000000000${n}`, last_edited: "2027-01-12T10:00:00Z", properties });
+const CLIENTS_PAGE = "a0000000-0000-4000-8000-000000000001";
+const OUTSIDE = "c0000000-0000-4000-8000-000000000009";
+const JOINED = ROW("areas", "a", 2, { Name: "Old", Summary: "Typed in Notion", "Brain ID": "", Archived: false });
+const HELD = ROW("projects", "b", 1, { Name: "Attic", Summary: "Upstairs", Area: [CLIENTS_PAGE], People: [OUTSIDE], Goal: [], Client: [], "Key Facts": "", Status: "Active", Archived: false, "Brain ID": "prj-4k7m2q9x" });
+
+async function brainWithHeldLinks(context: TestContext) {
+  const w = await world(context);
+  await setConfig(w.brain, (config) => { ["areas", "goals", "key_results", "projects", "people", "orgs", "inbox", "documents"].forEach((key, index) => { config.notion.databases[key] = `e0000000-0000-4000-8000-00000000000${index}`; }); });
+  await saveAll(w.brain, "databases");
+  await forward(w);
+  const files: Record<string, string> = {
+    "areas/clients.md": `id: area-1b2c3d4e\ntitle: Clients\ntype: area\nsummary: Work\nlifecycle: reviewed\ncreated: 2027-01-08\nupdated: 2027-01-08\nnotion: ${CLIENTS_PAGE}\nnotion_published:\n  Name: Clients\n  Summary: Work\n  Domain: []\n  Brain ID: area-1b2c3d4e`,
+    "areas/old.md": `id: area-5f6g7h8j\ntitle: Old\ntype: area\nsummary: In the brain\nlifecycle: reviewed\ncreated: 2027-01-08\nupdated: 2027-01-08\nnotion: ${JOINED.page_id}`,
+    "projects/attic/index.md": `id: prj-4k7m2q9x\ntitle: Attic\ntype: project\nsummary: Upstairs\nlifecycle: reviewed\ncreated: 2027-01-08\nupdated: 2027-01-08\narea: area-1b2c3d4e\nnotion: ${HELD.page_id}\nnotion_published:\n  Name: Attic\n  Summary: Upstairs\n  Key Facts: ""\n  Area: [${CLIENTS_PAGE}]\n  Goal: []\n  Client: []\n  People: null\n  Brain ID: prj-4k7m2q9x`,
+  };
+  for (const [path, text] of Object.entries(files)) {
+    await mkdir(join(w.brain, dirname(path)), { recursive: true });
+    await writeFile(join(w.brain, path), `---\n${text}\n---\n`);
+  }
+  await saveAll(w.brain, "held");
+  return w;
+}
+
+test("going back leaves no held link and no joined note without what 0.25.0 needs to send nothing", async (context) => {
+  assert.match((await part84()).split("\n").find((line) => line.startsWith("| CC-767 |"))!, /Code, `src\/lib\/step-back\.ts`/);
+  const w = await brainWithHeldLinks(context);
+  await stepBack(await w.input());
+  const { notes } = await Workspace.open((await w.input()).brain);
+  const published = (title: string) => notes.find((one) => one.attributes.title === title)!.attributes.notion_published as Record<string, unknown>;
+  assert.deepEqual(published("Attic").People, []);
+  assert.deepEqual(published("Old"), { Name: "Old", Summary: "In the brain", Domain: [] });
+  for (const one of notes) assert.ok(!Object.values((one.attributes.notion_published ?? {}) as object).includes(null), one.id);
+  assert.deepEqual((await stepBack(await w.input())).files, [], "and nothing more the second time");
+});
+
+test("the published 0.25.0 sends no held link and nothing over a joined row, whether it read the row or not", async (context) => {
+  const code = await temp(context, "v0.25.0-");
+  const archive = join(await temp(context, "v0.25.0-tar-"), "code.tar");
+  if (await git(ROOT, ["archive", "--output", archive, "v0.25.0", "src", "spec", "notion", "templates", "package.json", ".agents", "brain"]).then(() => false, () => true)) return context.skip("the v0.25.0 tag isn't in this clone");
+  const exec = promisify(execFile);
+  await exec("tar", ["-xf", archive], { cwd: code });
+  await symlink(join(ROOT, "node_modules"), join(code, "node_modules"), "junction");
+  for (const [steps, read] of [[false, []], [true, []], [true, [HELD, JOINED]]] as const) {
+    const w = await brainWithHeldLinks(context);
+    if (steps) { await stepBack(await w.input()); await saveAll(w.brain, "back"); }
+    const old = async (...args: string[]) => JSON.parse((await exec(process.execPath, ["--experimental-strip-types", join(code, "src/cli.ts"), ...args, "--brain", w.brain, "--now", "2027-01-12T12:00:00Z", "--json"], { cwd: code, env: { ...process.env, HOME: w.home, USERPROFILE: w.home } }).catch((error) => { throw new Error(`${args.join(" ")}: ${error.stdout}${error.stderr}`); })).stdout).data;
+    const folder = await temp(context, "read-");
+    await writeFile(join(folder, "rows.json"), JSON.stringify({ rows: read }));
+    for (const database of Object.keys((await old("sync", "properties")).databases)) await writeFile(join(folder, `${database}.1.json`), JSON.stringify({ object: "list", results: [], has_more: false, next_cursor: null }));
+    for (const name of await readdir(folder)) await utimes(join(folder, name), new Date("2027-01-12T12:00:00Z"), new Date("2027-01-12T12:00:00Z"));
+    const out = await temp(context, "plans-");
+    await old("sync", "snapshot", "--input", folder, "--output", join(out, "snapshot.json"));
+    const plan = await old("sync", "plan", "--input", join(out, "snapshot.json"));
+    await writeFile(join(out, "plan.json"), JSON.stringify(plan));
+    const { items } = await old("sync", "render", "--changed", "--plan", join(out, "plan.json"));
+    const sent = items.flatMap((item: any) => Object.keys(item.properties).map((name) => `${item.page_id}/${name}`)).filter((name: string) => !/(?:Last Synced|Brain ID)$/.test(name));
+    if (!steps) assert.deepEqual(sent.sort(), [`${HELD.page_id}/People`, ...["Name", "Summary"].map((name) => `${JOINED.page_id}/${name}`)].sort(), "what 0.25.0 does with no step back's help");
+    else assert.deepEqual(sent, [], read.length > 0 ? "with the rows" : "without them");
+    if (read.length > 0) assert.ok(plan.corrections.some((item: any) => item.target === "area-5f6g7h8j" && item.property === "Summary") && plan.conflicts.some((item: any) => item.code === "UNRESOLVED_RELATION"), "and it asks");
+  }
 });

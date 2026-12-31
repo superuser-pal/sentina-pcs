@@ -66,7 +66,7 @@ brain sync record --input results.json  → stores page ids and what was publish
 | N ≠ S, B = S | you changed it | your correction (0023, 0027): a pending `notion_correction`, asked in the session before the brain takes it (0101 §4, §5.14.2) |
 | N ≠ S, B ≠ S, N = B | both arrived at the same value | `updates` sets S = N |
 | N ≠ S, B ≠ S, N ≠ B | you and the brain both changed it | conflict `BOTH_CHANGED` with `property`, N and B; the skill asks you, and `render` holds that property back until then (§5.14.4) |
-| S unknown (never published) | no baseline | if N = B, `updates` sets S = N; otherwise nothing, and the next render publishes B. Key Facts is compared key by key even then (§5.14.2) |
+| S unknown (never published) | no baseline | if N = B, `updates` sets S = N; otherwise nothing, and the next render publishes B. **A note that was only joined with its row (0.26.0) gets its baseline from the first plan,** so what differs is a question (§5.14.23). Key Facts is compared key by key even then (§5.14.2) |
 
 N, S and B are compared in the normalized Notion form of §5.14.1 (B is the brain's value as `render` would publish it: page ids, `{start, end}` dates, select labels); relations compare as sorted lists, Lifecycle compares case-insensitively, and an empty text equals `null`. A relation that links a note with no Notion page yet counts as changed in the brain, so a Notion edit to it is `BOTH_CHANGED`, never a correction that drops the unpublished link. An emptied or unknown Lifecycle is reported before the three-way comparison. Only a correction converts N to the brain's form. Dates of edits play no part, so an edit to one property never affects another.
 

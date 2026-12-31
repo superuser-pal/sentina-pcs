@@ -3,7 +3,15 @@ import { texts } from "./language.ts";
 type Kinds = "same_name" | "near_name" | "lacks" | "name_too_long";
 interface Enters { fresh: boolean; one_of_each: boolean; joined: boolean }
 type Kind = "org" | "domain" | "area" | "goal" | "person" | "project";
+const listed = (items: readonly string[], or: string): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${or} ${items.at(-1)}`);
 const count = (one: string, many: string) => (n: number): string => `${n} ${n === 1 ? one : many}`;
+
+export type PairAnswer = "same" | "different";
+const PAIR_EXAMPLES = { en: { same: "the same", different: "different" }, es: { same: "son lo mismo", different: "son distintas" } } as const;
+export const PAIR_ANSWERS: Readonly<Record<PairAnswer, readonly string[]>> = {
+  same: ["same", PAIR_EXAMPLES.en.same, PAIR_EXAMPLES.es.same, "es lo mismo", "lo mismo"],
+  different: [PAIR_EXAMPLES.en.different, "two different things", PAIR_EXAMPLES.es.different, "distintas", "son distintos", "distintos", "son dos cosas"],
+};
 
 export const firstListTexts = texts({
   heading: (n: number) => (n === 1 ? "Your Notion has 1 thing that isn't in your brain yet." : `Your Notion has ${n} things that aren't in your brain yet.`),
@@ -26,10 +34,10 @@ export const firstListTexts = texts({
   yes: ({ fresh, one_of_each, joined }: Enters, waits: boolean) => {
     const enter = [...(fresh ? ["what is new"] : []), ...(one_of_each ? ["one of each that is there twice"] : [])];
     const come = [...(enter.length === 0 ? [] : [`${enter.join(" and ")} ${enter.length === 1 ? "comes" : "come"} in`]), ...(joined ? ["what you already had is joined"] : [])];
-    return `${come.length === 0 ? "None of these comes in by itself." : `Say "yes" and ${come.join(", and ")}.`}${waits ? " The rest waits for your answers." : ""}`;
+    return `${come.length === 0 ? "None of these comes in by itself." : `Say "yes" and ${come.join(", and ")}.`}${!waits ? "" : come.length === 0 ? " What has a question waits for your answer." : " The rest waits for your answers."}`;
   },
-  how: (examples: readonly string[]) => `Answer the others by number${examples.length === 0 ? "" : `, for example ${examples.join(" or ")}`}.`,
-  example_pair: (n: number) => `"${n} different"`,
+  how: (examples: readonly string[], others: boolean) => `Answer ${others ? "the others " : ""}by number${examples.length === 0 ? "" : `, for example ${listed(examples, "or")}`}.`,
+  example_pair: (n: number, answer: PairAnswer) => `"${n} ${PAIR_EXAMPLES.en[answer]}"`,
   example_area: (n: number, area: string) => `"${n} ${area}"`,
   no: `To change one, tell me its name or number. "No" leaves everything in Notion. Your Notion doesn't change with either answer.`,
   goals_on: "If a goal comes in, your brain starts to use Goals.",
@@ -79,10 +87,10 @@ export const firstListTexts = texts({
   yes: ({ fresh, one_of_each, joined }, waits) => {
     const enter = [...(fresh ? ["lo nuevo"] : []), ...(one_of_each ? ["una de cada cosa que está dos veces"] : [])];
     const come = [...(enter.length === 0 ? [] : [`${enter.length === 1 ? "entra" : "entran"} ${enter.join(" y ")}`]), ...(joined ? ["se une lo que ya tenías"] : [])];
-    return `${come.length === 0 ? "Nada de esto entra por sí solo." : `Di «sí» y ${come.join(", y ")}.`}${waits ? " Lo demás espera tus respuestas." : ""}`;
+    return `${come.length === 0 ? "Nada de esto entra por sí solo." : `Di «sí» y ${come.join(", y ")}.`}${!waits ? "" : come.length === 0 ? " Lo que tiene una pregunta espera tu respuesta." : " Lo demás espera tus respuestas."}`;
   },
-  how: (examples) => `Responde a lo demás por número${examples.length === 0 ? "" : `, por ejemplo ${examples.join(" o ")}`}.`,
-  example_pair: (n) => `«${n} distintas»`,
+  how: (examples, others) => `Responde ${others ? "a lo demás " : ""}por número${examples.length === 0 ? "" : `, por ejemplo ${listed(examples, "o")}`}.`,
+  example_pair: (n, answer) => `«${n} ${PAIR_EXAMPLES.es[answer]}»`,
   example_area: (n, area) => `«${n} ${area}»`,
   no: "Para cambiar algo, dime su nombre o su número. Con «no» todo se queda en Notion. Tu Notion no cambia con ninguna de las dos respuestas.",
   goals_on: "Si entra un objetivo, tu cerebro empieza a usar Objetivos.",

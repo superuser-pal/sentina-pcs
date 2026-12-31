@@ -1,12 +1,12 @@
 import { assertNoProblems, isRecord, readJsonInput, type InputProblem } from "../lib/input.ts";
-import { buildPlan, HOLDING_IGNORED, LINKS_WAITING, pullProperties, parseEarlierRender, parsePlan, planHolds, record, render, renderPending, renderQuestionTask, renderTasks, unpublishDrafts } from "../lib/sync.ts";
+import { ALREADY_IN_NOTION, buildPlan, HOLDING_IGNORED, LINKS_WAITING, pullProperties, parseEarlierRender, parsePlan, planHolds, record, render, renderPending, renderQuestionTask, renderTasks, unpublishDrafts } from "../lib/sync.ts";
 import type { RenderItem, RowStates, Snapshot, SyncPlan } from "../lib/sync.ts";
 import { applyBoundPlan, parseVerified } from "../lib/sync-apply.ts";
 import { baselineOf, bindPlan, cutOffs, expectedDatabases, nextCutOff, outcomesOf, planRunSaver, pullRequired, readPull, recordPublication, recordSnapshot, requireApplicable, requireOwnPlan, requirePublishable, requireSamePull, type Binding } from "../lib/sync-pull.ts";
 import { requireNewOutput, savedOrShown } from "../lib/plan-file.ts";
 import { requireCurrentSnapshot } from "../lib/current-snapshot.ts";
 import { holdListed } from "../lib/first-list.ts";
-import { configToRead, rowsWait, TAKEN_IN_PATH } from "../lib/taken-in.ts";
+import { configToRead, readsWhole, TAKEN_IN_PATH } from "../lib/taken-in.ts";
 import type { Command, CommandResult } from "../lib/command.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { isKeyContextPage } from "../lib/key-context-page.ts";
@@ -91,10 +91,11 @@ export const syncPropertiesCommand: Command = {
   name: "sync properties",
   usage: "brain sync properties [--json]", summary: "List the properties each Notion query of a pull asks for.", options: {}, maxPositionals: 0, needsBrain: true,
   async run({ brain, now }) {
-    const config = configToRead(await Workspace.open(brain!));
+    const workspace = await Workspace.open(brain!);
+    const config = configToRead(workspace);
     const language = spaceLanguage(config);
     const databases = Object.fromEntries(Object.entries(pullProperties(config)).map(([key, names]) => [key, key === "tasks" ? names : pullLabels(key, language) ?? names]));
-    const since = cutOffs(config, await readPull(brain!.root), Object.keys(databases), formatTimestamp(now), rowsWait(brain!.root));
+    const since = cutOffs(config, await readPull(brain!.root), Object.keys(databases), formatTimestamp(now), readsWhole(workspace));
     const inbox = databases.inbox === undefined ? {} : { also: { inbox: otherControlNames("inbox", databases.inbox) } };
     return { data: { databases, ...inbox, since, ...(language === ENGLISH ? {} : { language, names: namesOf(config, language) }) }, human: Object.entries(databases).map(([key, names]) => spaceTexts().properties_line(key, names.join(", "), since[key])).join("") };
   },
@@ -165,7 +166,8 @@ export const syncPullCommand: Command = {
     const output = args.options.output as string | undefined;
     if (output === undefined) throw new BrainError("USAGE", "sync pull needs --output");
     if (args.options.ready === true && args.options["catch-up"] === true) throw new BrainError("USAGE", "Pass --ready or --catch-up, not both: a catch-up reads what is Ready too");
-    const config = configToRead(await Workspace.open(brain!));
+    const workspace = await Workspace.open(brain!);
+    const config = configToRead(workspace);
     const env = environment.env ?? process.env;
     const found = await notionAccess(brain!.root, config, environment.secureStore, env);
     const folder = join(dirname(resolve(output)), "notion");
@@ -185,7 +187,7 @@ export const syncPullCommand: Command = {
     const left = readFrom.getTime() - now.getTime() - (pace.clock() - started);
     if (left > 0) await pace.sleep(left);
     const properties = pullProperties(config);
-    const since = cutOffs(config, await readPull(brain!.root), Object.keys(properties), formatTimestamp(readFrom), rowsWait(brain!.root));
+    const since = cutOffs(config, await readPull(brain!.root), Object.keys(properties), formatTimestamp(readFrom), readsWhole(workspace));
     const notion = await readNotion(send, { config, properties, since, tracked, ...asked, folder }, pace, reader);
     const { target, built, data } = await writeSnapshot(brain!, [folder], output, readFrom, since);
     const settled = settledForSpace(spaceLanguage(config), settlement.settled);
@@ -203,12 +205,13 @@ async function requireNewFolder(folder: string): Promise<void> {
 const answerNeeded = (details: unknown): boolean => isRecord(details) && details.status === null && details.missing === undefined;
 
 async function pullFromReplies(brain: Brain, run: RunReplies, output: string, folder: string, asked: { ready: boolean; catchUp: boolean }, now: Date): Promise<CommandResult> {
-  const config = configToRead(await Workspace.open(brain));
+  const workspace = await Workspace.open(brain);
+  const config = configToRead(workspace);
   const saved = await SavedReplies.open(run.replies, run.run);
   const send = sendInEnglish(saved.send, config);
   const tracked = modulesOf(config).tasks ? trackedQuestions(await Workspace.open(brain)) : [];
   const properties = pullProperties(config);
-  const since = cutOffs(config, await readPull(brain.root), Object.keys(properties), formatTimestamp(now), rowsWait(brain.root));
+  const since = cutOffs(config, await readPull(brain.root), Object.keys(properties), formatTimestamp(now), readsWhole(workspace));
   const read = (part: Record<string, string[]>, into: string) => readNotion(send, { config, properties: part, since, tracked, ...asked, folder: into }, saved.timing);
   const trial = await mkdtemp(join(run.files, "read-"));
   try {
@@ -557,7 +560,7 @@ export const syncRenderCommand: Command = {
     const linked = new Set(mode === "first" ? requireFirst(workspace, data.items).map((item) => item.id) : []);
     const held = given === undefined ? data : holdRows(rewritten === null ? given.plan : withoutHoldsOn(given.plan, rewritten), options["skip-conflicted"] === true, data.items, data.skipped);
     const toSend = held.items.filter((item) => !linked.has(item.id));
-    const skipped = [...held.skipped, ...[...linked].map((id) => ({ id, reason: staysEnglish("ALREADY_IN_NOTION") }))];
+    const skipped = [...held.skipped, ...[...linked].map((id) => ({ id, reason: ALREADY_IN_NOTION }))];
     const named = toSend.map((item) => renderForSpace(spaceLanguage(brain!.config), item));
     const items = mode === "preview" ? named.map(({ published: _published, ...item }) => item) : named;
     return { data: await savedOrShown(output, { ...head, items, errors: data.errors, skipped }, ["errors", "skipped"]), warnings: data.warnings, exitCode: data.errors.length > 0 ? 1 : 0, human: spaceTexts().payloads(items.length) };

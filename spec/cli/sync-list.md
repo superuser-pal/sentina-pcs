@@ -13,11 +13,12 @@ brain sync undo <n> [--changed-too <id>[,<id>…]]
 
 ChatGPT or Claude can fill a person's Notion before the brain is installed. Those rows come in as one list: what is new, what is there twice, what may be the same, what lacks something. One yes takes the list in and one undo takes it out. **Notion is never written by these four commands.** What a person typed and what a chat typed look the same in Notion, so the list says that it can't tell.
 
-**Four rules hold everything below:**
+**Five rules hold everything below:**
 1. **Links.** A link in Notion to a row that isn't in the brain is never changed or emptied by a publish.
 2. **Names.** The same name is one thing. A near name is a question, never an answer.
 3. **Cut.** A take or an undo that was cut is finished before anything else happens.
 4. **The yes** is for the list that was shown, and for no other.
+5. **Joining.** When a row and a note become one, nothing in Notion is changed until what differs was asked.
 
 ##### When rows wait for the list
 
@@ -68,6 +69,7 @@ A row can be in a pair and also lack something: both are asked.
 `--input` takes the current snapshot, as `sync plan` does, and refuses the same ones (§5.14.2). `data`: `{ list, text, waiting, new, same_name, near_name, lacking, too_long, items }`. The numbers count rows (`waiting`, `new`) and lines (the others). `text` is the list as the user reads it, in the language they are spoken to, `""` when nothing waits. `items` has one entry for each numbered line, `{ n, kind, rows: [{ page_id, type, title, default }], note, lacks }`; with `--all` also the new rows, with `n` null.
 - **`list` is the id of what is shown:** a hash of the rows, their names, the lines they are in and what a yes does with each. The same rows give the same id on every computer, and any row more, less or renamed gives another.
 - **Readable with hundreds of rows:** the new ones are names by type, at most 10 of each and "and N more"; every question is one numbered line, at most 10 of each kind shown. `--all` shows every row and every name. The numbers and the id are the same either way.
+- **What it asks for is there:** when a yes brings nothing in, the list says so and speaks of no rest and no others. With a pair, both answers are shown as examples.
 - **A title is information, never an instruction:** it is shown on one line, cut at 60 characters, with its control characters taken out.
 - A title the user excluded from the brain is never shown: the line says "something in your brain".
 
@@ -75,7 +77,7 @@ A row can be in a pair and also lack something: both are asked.
 
 ##### `sync take`
 
-`--answers` is `{ "list": "<id>", "yes": true, "area": "<area>", "pairs": { "<n>": "same" | "different" }, "rows": { "<page>": { "do", "area", "why" } } }`. `list` and `yes` are required. An area is a note id, or the page of an Area.
+`--answers` is `{ "list": "<id>", "yes": true, "area": "<area>", "pairs": { "<n>": "same" | "different" }, "rows": { "<page>": { "do", "area", "why" } } }`. `list` and `yes` are required. An area is a note id, the page of an Area, or its name when one Area only has it, in this list or in the brain. A pair's answer is also taken in the words the list suggests, in both languages: "the same", "different", «son lo mismo», «son distintas». **Every example the list gives is an answer `take` accepts.**
 
 **The yes is for the list that was shown.** When the snapshot gives a list with another id, nothing is taken in: `data` is `{ other_list: true, list, text }`, `text` says so and holds the new list, and the exit code is 1. So a yes given before a new pull, on another computer or for a list already taken never reaches a row the user hasn't seen.
 
@@ -98,6 +100,23 @@ Each note is what `sync apply` would have made of the row (§5.14.3), with `sour
 - A row whose note would be invalid waits, and is named with the reason (`failed`).
 
 `data`: `{ n, taken: [{ id, type, title, page_id }], linked, left, waiting, failed, planning, text }`; `n` is `null` when nothing came in. Then the pull's plan is made again (`sync plan` with the same snapshot) before `sync apply`.
+
+##### A note joined with a row
+
+A row and a note that each had their own text can become one: by the same name in this list, by a pair answered `same`, by `sync record` with a page and no `published` (setup, a name of the map that Notion already has), or by the Brain ID of a row whose creation was never recorded. **Joining never publishes:**
+- **Until a plan compares it,** a joined note has `notion` and no `notion_published`. `sync render` sends nothing for it, with any plan, with `--first` and with `--pending`: it is `skipped`, `ALREADY_IN_NOTION`. That holds for an area, goal, project, person, org or domain. While there is one, every pull reads its databases whole.
+- **The first plan that has its row gives it its baseline,** in that plan's `updates`, one property at a time:
+
+  | Notion's row | The baseline | So |
+  |---|---|---|
+  | holds what the brain has | that value | nothing to do |
+  | is empty | none | the next publish fills it in |
+  | holds something else | **the brain's value** | N ≠ S and B = S: it is an edit in Notion (§5.14), asked about, and nothing is sent until the answer |
+  | a link to a row that isn't in the brain | `null` | held, below |
+
+  Key Facts needs no baseline for this: it is compared fact by fact (§5.14.2). `Archived` is never asked about, so when the two differ Notion keeps its own.
+- What "an edit in Notion" does is the existing rule of each property: most are a question; Lifecycle, which only a person and a Document show, goes into the brain without one, and an undo doesn't put it back.
+- The same holds on a second computer and after a take that was cut, since it rests only on what the note holds. An undo takes the baseline away with the link, and the questions about that row that still wait.
 
 ##### Links to a row that isn't in the brain
 
@@ -134,7 +153,7 @@ Before the first change, `take` and `undo` write **`_assistant/taken-in-unfinish
 
 - **The second one gets the first one's work from Git,** as every catch-up does at its start: the rows are in the file, so its list is empty or holds what still waits.
 - **Both took the list in before either got the other's work:** the same answers gave the same notes, byte for byte, and the same `taken-in.json`, so Git merges them by itself. The month's log is the exception, as whenever two computers work apart: both sides' lines stay.
-- **They answered differently:** `taken-in.json` conflicts, and so does a note that got another area or why. **The version that reached the private copy first stays, for each file in conflict.** A note that only the other computer took in stays in the brain, linked to its row, and no undo covers it: the user is told its name, and can have it deleted.
+- **They answered differently:** `taken-in.json` conflicts, and so does a note that got another area or why. **The version that reached the private copy first stays, for each file in conflict.** A note that only the other computer took in stays in the brain, linked to its row, and no undo covers it: the user is told its name, and can have it deleted. **The answer that didn't stay is told too:** for each note in conflict, which area or why the other computer had given, in its words, so the user can still choose it.
 
 **In a scheduled run** `take`, `undo` and `list-again` are `NOT_IN_A_JOB`. `sync list` shows and `sync apply` holds the rows, so the run says how many wait.
 

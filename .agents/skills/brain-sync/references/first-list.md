@@ -18,8 +18,8 @@ ChatGPT or Claude can fill a person's Notion before the brain is installed. What
    |---|---|
    | yes | `"yes": true` |
    | no | `"yes": false` |
-   | "2 the same", "2 different" | `"pairs": { "2": "same" }`, or `"different"` |
-   | an area for one ("4 Clients") | its row: `"area"`, the `page_id` of that Area in the list, or its note's id |
+   | "2 the same", «2 son lo mismo»; "2 different", «2 son distintas» | `"pairs": { "2": "same" }`, or `"different"` |
+   | an area for one ("4 Clients") | its row: `"area"`, that Area's name, its `page_id` in the list, or its note's id |
    | one area for all that lack one | `"area"` beside `yes` |
    | why they want a goal | its row: `"why"`, in their words |
    | leave this one out | its row: `"do": "out"` |
@@ -30,7 +30,7 @@ ChatGPT or Claude can fill a person's Notion before the brain is installed. What
    An Area that isn't in the list or the brain yet: make it first with `brain note new`, on their word, run `sync list` again for the new `list`, then use its id. Never guess an area, a why, or whether two names are one thing: what has no answer waits.
 2. `brain sync take --input <snapshot.json> --answers <file>`. Say its `text`, which names the undo. **`other_list`:** the list isn't the one they saw, and nothing came in. Show the new text and ask again: the earlier yes doesn't count.
 3. `brain index`, `brain views`, `brain lint`, and commit all of it, `_assistant/taken-in.json` and `brain.json` included: `sync: <n> from Notion (undo <n>)`.
-4. **Then plan again** before any apply: `brain sync plan --input <the same snapshot.json> --output <a new file>`, and use only that plan.
+4. **Then plan again** before any apply (what was joined and differs is asked as an edit in Notion): `brain sync plan --input <the same snapshot.json> --output <a new file>`, and use only that plan.
 
 What waits is asked again at the next catch-up. What stays in Notion isn't. A link to one of those stays in Notion as it is (`LINK_NOT_IN_BRAIN` in a plan): say nothing about it.
 
@@ -47,7 +47,7 @@ What waits is asked again at the next catch-up. What stays in Notion isn't. A li
 
 ## Two computers
 
-Get the other computer's work from Git before the list, as every catch-up does. When both had answered it already, Git merges the same answers by itself. **Files in conflict:** keep the version that was in the private copy first, for each, and both sides' lines in `log/`. A note that only this computer took in stays, and no undo covers it: tell the user its name, and delete it only if they ask.
+Get the other computer's work from Git before the list, as every catch-up does. When both had answered it already, Git merges the same answers by itself. **Files in conflict:** keep the version that was in the private copy first, for each, and both sides' lines in `log/`. **Before you drop a side,** compare the `area` and `why` of each note in conflict, and tell the user what doesn't stay: "On the other computer you gave <name> the area <area>; I kept <area>. Say if you want the other one." The same with a why, in the words it had. A note that only this computer took in stays, and no undo covers it: tell the user its name, and delete it only if they ask.
 
 ## With nobody there
 

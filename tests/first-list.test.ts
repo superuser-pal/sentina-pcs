@@ -47,7 +47,7 @@ Lacks something (2)
   4. "Tax return" (project). Which area?
 
 Say "yes" and what is new and one of each that is there twice come in. The rest waits for your answers.
-Answer the others by number, for example "2 different" or "4 Clients".
+Answer the others by number, for example "2 the same", "2 different" or "4 Clients".
 To change one, tell me its name or number. "No" leaves everything in Notion. Your Notion doesn't change with either answer.
 If a goal comes in, your brain starts to use Goals.
 `);
@@ -561,4 +561,26 @@ test("the title of a brain note that rests on something excluded isn't shown in 
   const list = await w.list(taken);
   assert.match(list.text, /"Velvet Oter launch" and something in your brain \(project\)/);
   assert.doesNotMatch(JSON.stringify(list), /Velvet Otter/);
+});
+
+for (const language of ["en", "es"] as const) test(`every answer the list gives as an example is one that take accepts: ${language}`, async (context) => {
+  const w = await firstListWorld(context, { language });
+  const taken = await w.snapshot(FILLED);
+  const { text, list } = await w.list(taken);
+  const [same, different, placed] = [...text.split("\n").find((line: string) => /(?:for example|por ejemplo)/.test(line))!.matchAll(/["«](\d+) ([^"»]+)["»]/g)].map((match) => [match[1]!, match[2]!] as const);
+  assert.deepEqual([same![1], different![1], placed![1]], language === "en" ? ["the same", "different", "Clients"] : ["son lo mismo", "son distintas", "Clients"]);
+  for (const [answer, people] of [[same!, 1], [different!, 2]] as const) {
+    const copy = await w.clone();
+    const given = await copy.file({ list, yes: true, pairs: { [answer[0]]: answer[1] }, rows: { [TAX]: { area: placed![1] } } });
+    const result = await copy.ok(["sync", "take", "--input", taken, "--answers", given]);
+    assert.equal(result.taken.filter((note: any) => note.type === "person").length, people);
+    assert.ok(result.taken.some((note: any) => note.page_id === TAX));
+  }
+});
+
+for (const [language, says, never] of [["en", /None of these comes in by itself\. What has a question waits for your answer\.\nAnswer by number, for example "1 the same" or "1 different"\./, /The rest|the others/], ["es", /Nada de esto entra por sí solo\. Lo que tiene una pregunta espera tu respuesta\.\nResponde por número, por ejemplo «1 son lo mismo» o «1 son distintas»\./, /[Ll]o demás/]] as const) test(`a list where a yes brings nothing in speaks of no rest: ${language}`, async (context) => {
+  const w = await firstListWorld(context, { language });
+  const { text } = await w.list(await w.snapshot([person(1, "Robin Vale"), person(2, "Robbin Vale")]));
+  assert.match(text, says);
+  assert.doesNotMatch(text, never);
 });

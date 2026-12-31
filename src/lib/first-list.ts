@@ -16,7 +16,7 @@ import { noneTakenIn, readTakenIn, serializeTakenIn, TAKEN_IN_PATH, withPlanning
 import { commitOrFinish, LINK_KEYS } from "./unfinished-take.ts";
 import { idOfPage, LIST_TYPES, waitingRows } from "./waiting-rows.ts";
 import { Workspace } from "./workspace.ts";
-import { firstListTexts } from "../text/first-list.ts";
+import { firstListTexts, PAIR_ANSWERS, type PairAnswer } from "../text/first-list.ts";
 import { staysEnglish } from "../text/language.ts";
 
 export const LIST_CAP = 10;
@@ -183,8 +183,8 @@ export function listText({ rows, lines, brainTitle, areaNamed, turnsPlanningOn }
   out.push("", say.yes(enters, waits));
   const pair = lines.find((line) => line.kind === "near_name");
   const placed = lines.find((line) => line.kind === "lacks" && line.rows[0]!.lacks.join() === "area");
-  const examples = [...(pair === undefined ? [] : [say.example_pair(pair.n)]), ...(placed === undefined || areaNamed === null ? [] : [say.example_area(placed.n, shownTitle(areaNamed))])];
-  if (pair !== undefined || lines.some((line) => line.kind === "lacks")) out.push(say.how(examples));
+  const examples = [...(pair === undefined ? [] : [say.example_pair(pair.n, "same"), say.example_pair(pair.n, "different")]), ...(placed === undefined || areaNamed === null ? [] : [say.example_area(placed.n, shownTitle(areaNamed))])];
+  if (pair !== undefined || lines.some((line) => line.kind === "lacks")) out.push(say.how(examples, Object.values(enters).some(Boolean)));
   out.push(say.no);
   if (turnsPlanningOn && rows.some((item) => item.type === "goal")) out.push(say.goals_on);
   return `${out.join("\n")}\n`;
@@ -227,7 +227,13 @@ export function listCounts({ rows, lines }: FirstList): Record<string, number> {
 }
 
 interface Answer { do?: Exclude<Do, "same">; area?: string; why?: string }
-interface Answers { list: string; yes: boolean; area?: string; pairs: Map<number, "same" | "different">; rows: Map<string, Answer> }
+interface Answers { list: string; yes: boolean; area?: string; pairs: Map<number, PairAnswer>; rows: Map<string, Answer> }
+
+function pairAnswer(answer: unknown): PairAnswer | undefined {
+  if (typeof answer !== "string") return undefined;
+  const said = nameOf(answer).same;
+  return (["same", "different"] as const).find((means) => PAIR_ANSWERS[means].some((words) => nameOf(words).same === said));
+}
 
 export function parseAnswers(input: unknown): Answers {
   if (!isRecord(input)) assertNoProblems([{ pointer: "", message: "must be { list, yes, area?, pairs?, rows? }" }]);
@@ -238,9 +244,10 @@ export function parseAnswers(input: unknown): Answers {
   const filled = (value: unknown, pointer: string): void => { if (value !== undefined && text(value) === "") problems.push({ pointer, message: "must be a non-empty string" }); };
   filled(given.area, "/area");
   if (given.pairs !== undefined && !isRecord(given.pairs)) problems.push({ pointer: "/pairs", message: "must be { \"<n>\": \"same\" | \"different\" }" });
-  const pairs = new Map<number, "same" | "different">();
+  const pairs = new Map<number, PairAnswer>();
   for (const [n, answer] of Object.entries(isRecord(given.pairs) ? given.pairs : {})) {
-    if (answer === "same" || answer === "different") pairs.set(Number(n), answer);
+    const means = pairAnswer(answer);
+    if (means !== undefined) pairs.set(Number(n), means);
     else problems.push({ pointer: `/pairs/${n}`, message: "must be same or different" });
   }
   if (given.rows !== undefined && !isRecord(given.rows)) problems.push({ pointer: "/rows", message: "must be { \"<page id>\": { do?, area?, why? } }" });
@@ -321,14 +328,21 @@ export async function takeIn(before: Workspace, snapshot: Snapshot, input: unkno
   const joined = new Map(entries.filter((entry) => entry.do === "same").map((entry) => [entry.item.page, entry.joins!.id]));
   const ids = before.ids();
   const areaOf = (reference: string): string | undefined => before.notes.find((note) => note.type === "area" && (note.id === reference || note.attributes.notion === reference))?.id ?? creates.get(reference)?.id ?? joined.get(reference);
+  const areaNamed = (reference: string): string => {
+    if (decided.has(reference) || areaOf(reference) !== undefined) return reference;
+    const names = (title: string): boolean => [title, shownTitle(title)].some((name) => nameOf(name).same === nameOf(reference).same);
+    const found = [...before.notes.filter((note) => note.type === "area" && names(String(note.attributes.title))).map((note) => note.id), ...entries.filter(({ item, do: goes }) => item.type === "area" && goes === "in" && names(item.title)).map(({ item }) => item.page)];
+    return found.length === 1 ? found[0]! : reference;
+  };
   const enter = (item: ListRow): void => { const id = idOfPage(item.page, item.type, ids); ids.add(id); creates.set(item.page, { id, type: item.type }); };
   for (const entry of entries) if (entry.item.tooLong && entry.do === "in") entry.do = "later";
   for (const entry of entries) if (entry.do === "in" && !ASKS_AREA.has(entry.item.type)) enter(entry.item);
   const problems: InputProblem[] = [];
   const chosenArea = (reference: string | undefined, pointer: string): string | undefined => {
     if (reference === undefined) return undefined;
-    const id = areaOf(reference);
-    if (id === undefined && !decided.has(reference)) problems.push({ pointer, message: `${reference} is no Area of the brain or of this list` });
+    const known = areaNamed(reference);
+    const id = areaOf(known);
+    if (id === undefined && !decided.has(known)) problems.push({ pointer, message: `${reference} is no Area of the brain or of this list` });
     return id;
   };
   const top = chosenArea(answers.area, "/area");
@@ -496,6 +510,8 @@ export function planUndo(workspace: Workspace, n: number): UndoPlan {
   const was = new Map(entry.notes.map((note) => [note.id, note.was]));
   const changed = removed.filter((note) => noteMark(note) !== was.get(note.id));
   const joined = linked.filter((note) => note.attributes.last_synced !== undefined);
+  const unlinkedIds = new Set(unlinked.map((note) => note.id));
+  const asked = notes.filter((note) => note.type === "proposal" && note.attributes.kind === "notion_correction" && note.attributes.status === "pending" && unlinkedIds.has(String(note.attributes.target)));
   const stays = new Set([...kept, ...joined.map((note) => note.id)]);
   const goalsLeft = notes.some((note) => note.type === "goal" && !removedIds.has(note.id));
   const undonePages = [...entry.notes, ...entry.linked].filter(({ id }) => !stays.has(id));
@@ -512,7 +528,7 @@ export function planUndo(workspace: Workspace, n: number): UndoPlan {
     ],
     taken: takenIn.taken.map((item) => (item.n === n ? nextEntry : item)),
   };
-  return { entry, removed, unlinked, changed, kept: [...kept].map((id) => byId.get(id)!), joined, paths: [...removed, ...withThem].map((note) => note.path).sort(compareCodePoints), turnsPlanningOff, next };
+  return { entry, removed, unlinked, changed, kept: [...kept].map((id) => byId.get(id)!), joined, paths: [...new Set([...removed, ...withThem, ...asked])].map((note) => note.path).sort(compareCodePoints), turnsPlanningOff, next };
 }
 
 export function askedFirst(workspace: Workspace, { entry, changed }: UndoPlan, agreed: ReadonlySet<string>): Record<string, unknown> | null {

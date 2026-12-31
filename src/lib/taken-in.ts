@@ -5,6 +5,7 @@ import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { databaseId, modulesOf, storedBlock, withModules } from "./modules.ts";
 import { compareCodePoints } from "./notes.ts";
+import { onlyJoined } from "./sync.ts";
 import type { Workspace } from "./workspace.ts";
 import { firstListTexts } from "../text/first-list.ts";
 import { staysEnglish } from "../text/language.ts";
@@ -61,6 +62,10 @@ export function listIsDue(workspace: Workspace, takenIn: TakenIn | null): boolea
 }
 
 export const rowsWait = (root: string): boolean => (readTakenIn(root)?.waiting.length ?? 0) > 0;
+
+export function readsWhole(workspace: Workspace): boolean {
+  return rowsWait(workspace.root) || workspace.notes.some((note) => onlyJoined(note));
+}
 
 export function configToRead(workspace: Workspace): Record<string, unknown> {
   const { config, root } = workspace;

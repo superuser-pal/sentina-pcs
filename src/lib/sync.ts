@@ -420,14 +420,31 @@ function rowState(workspace: Workspace, note: Note, page: string): { properties:
 
 function publishable(workspace: Workspace, note: Note): Note { return publishState(workspace).forms.get(note.id) ?? note; }
 function shownTitle(workspace: Workspace, note: Note): unknown { const form = publishable(workspace, note); return titleWithheld(form) ? citeLabel(form) : form.attributes.title; }
+function joinedBaseline(row: SnapshotRow, rendered: Record<string, unknown>): Record<string, unknown> {
+  const holds = (value: unknown): boolean => !blank(value) && !(Array.isArray(value) && value.length === 0);
+  return Object.fromEntries(Object.entries(rendered).filter(([name, value]) => name !== "Brain ID" && name !== KEY_FACTS && Object.hasOwn(row.properties, name) && (holds(row.properties[name]) || !holds(value))).map(([name, value]) => [name, value ?? null]));
+}
+
+const JOINED_TYPES: ReadonlySet<string> = new Set(["area", "goal", "project", "person", "org", "domain"]);
+export const onlyJoined = (note: Note): boolean => JOINED_TYPES.has(note.type) && typeof note.attributes.notion === "string" && !isRecord(note.attributes.notion_published);
+
+export function baselineBefore026(workspace: Workspace, note: Note): Record<string, unknown> | null {
+  const { "Brain ID": _id, ...own } = valuesToSend(workspace, note);
+  if (onlyJoined(note)) return own;
+  const held = heldLinks(note);
+  return held.length === 0 ? null : { ...(note.attributes.notion_published as Record<string, unknown>), ...Object.fromEntries(held.map((name) => [name, own[name] ?? []])) };
+}
+
 function planExisting(workspace: Workspace, asOf: string, row: SnapshotRow, note: Note, out: SyncPlan, waiting: ReadonlyMap<string, Note>, keyResults?: KeyResultGroups): void {
   const updates: Record<string, unknown> = { id: note.id };
   if (note.attributes.notion === undefined) updates.notion = row.page_id;
   let fields = notionFields(row.database, row.properties, asOf);
   if (row.database === "goals" && note.type === "goal" && keyResults !== undefined) fields = withKeyResults(note, Object.keys(fields).length > 1 ? fields : { ...storedFields(note), as_of: asOf }, keyResults);
   if (Object.keys(fields).length > 1 && !isDeepStrictEqual(withoutAsOf(note.attributes.notion_fields), withoutAsOf(fields))) updates.notion_fields = fields;
-  const published = isRecord(note.attributes.notion_published) ? note.attributes.notion_published : undefined;
   const rendered = valuesToSend(workspace, note);
+  const joining = isRecord(note.attributes.notion_published) ? {} : joinedBaseline(row, rendered);
+  const published = isRecord(note.attributes.notion_published) ? note.attributes.notion_published : Object.keys(joining).length > 0 ? joining : undefined;
+  if (Object.keys(joining).length > 0) updates.published = joining;
   const publish = (name: string, value: unknown) => { updates.published = { ...(isRecord(updates.published) ? updates.published : {}), [name]: value }; };
   const off = offRelations(workspace.config, row.database);
   for (const [name, brainField] of comparedProperties(row.database)) {
@@ -947,6 +964,7 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     if (note.type === "source" && (note.attributes.kind === "task" || note.attributes.kind === "row")) { if (ids !== undefined) skipped.push({ id: note.id, reason: "NO_INBOX_ROW" }); continue; }
     if (awaitsReview(note)) { if (ids !== undefined) skipped.push({ id: note.id, reason: "NOT_REVIEWED" }); continue; }
     if (note.attributes.notion === undefined && holds?.links.has(note.id) === true) { skipped.push({ id: note.id, reason: "LINK_WAITING" }); continue; }
+    if (onlyJoined(note)) { skipped.push({ id: note.id, reason: ALREADY_IN_NOTION }); continue; }
     const databaseId = databaseIdFor(workspace, database); if (databaseId === "") { warnings.push({ code: "DATABASE_NOT_CONFIGURED", message: staysEnglish(`${database} database is not configured`), id: note.id }); continue; }
     if (note.type === "meeting" && typeof note.attributes.notion !== "string") { errors.push({ id: note.id, reason: "MEETING_NOT_PUBLISHED" }); continue; }
     const ownRow = note.type === "source" && (note.attributes.kind === "capture" || note.attributes.checked_from !== undefined);
@@ -1030,6 +1048,7 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
 }
 
 export const LINKS_WAITING = "LINKS_WAITING";
+export const ALREADY_IN_NOTION = "ALREADY_IN_NOTION";
 const namesAny = (page: Note, ids: ReadonlySet<string>): boolean => Array.isArray(page.attributes.generated_from) && page.attributes.generated_from.some((id) => ids.has(String(id)));
 
 export interface EarlierRender { rendered_at: string; snapshot: string | null; items: Array<{ id: string; pending_relations: Array<{ property: string; ids: string[] }> }>; skipped?: unknown }
@@ -1053,6 +1072,7 @@ export function renderPending(workspace: Workspace, now: Date, earlier: EarlierR
     const note = workspace.get(id);
     if (factory === undefined && note === undefined) { errors.push({ id, reason: "UNKNOWN_ID" }); continue; }
     if (typeof (factory?.notion ?? note?.attributes.notion) !== "string") { skipped.push({ id, reason: "NOT_RECORDED" }); continue; }
+    if (note !== undefined && onlyJoined(note)) { skipped.push({ id, reason: ALREADY_IN_NOTION }); continue; }
     const full = factory !== undefined ? renderFactory(workspace, factory, databaseIdFor(workspace, "factories"), now) : pendingNote(workspace, note!);
     const held = heldNames([...(holds.properties.get(id) ?? []), ...(correcting.get(id) ?? []), ...heldLinks(note)]);
     const names = new Set(named.map((entry) => entry.property).filter((name) => !held.has(name)));
