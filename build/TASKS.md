@@ -595,7 +595,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A run with nobody there never reads it.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-782 · Start from a chat · `todo`
+### CC-782 · Start from a chat · `in progress`
 **Release:** 0.26.0
 **Changelog:** Paste a short text in ChatGPT or Claude and see your Notion filled with your work, before you install anything.
 **Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §1, `spec/setup.md` first: one short text for both apps, copied from the README, in both languages. **The text itself says** to check that the Notion is empty and that there is one copy of the template, to show the list and to wait for a yes. A link in it only adds background, since Claude gave the sense of a linked page and not its words (trial 1). It follows [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s rules. An app that failed trial 1 or 2 gets the way that installs first. This row may merge before the people's trials: CC-794 corrects what they change ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, the note of 2026-12-30).
@@ -721,7 +721,7 @@ They were found by their wording, so the guides are read once more for others.
 ### CC-792 · The new template, in both languages · `todo`
 **Release:** 0.26.0
 **Changelog:** A new Notion template, shorter and with fewer fields, in English and Spanish.
-**Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §5. Two new copies made and scrubbed as `notion/TEMPLATE.md` says, at version 0036, with their new links. The links of 0.25.0 stay published and unchanged. The views and sections in which the new templates differ from the design are counted again, in `notion/TEMPLATE.md` and in step C4 of `notion/es/template.md`. It is done before the last candidate, since the package carries the links.
+**Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §5. Two new copies made and scrubbed as `notion/TEMPLATE.md` says, at version 0036, with their new links. The links of 0.25.0 stay published and unchanged. The views and sections in which the new templates differ from the design are counted again, in `notion/TEMPLATE.md` and in step C4 of `notion/es/template.md`. It is done before the last candidate, since the package carries the links. **Every place that holds a link** (CC-782): the two rows of `notion/TEMPLATE.md`, the text to paste in `README.md` and in `docs/es/README.md`, and the four entries of `scripts/leak-allow.txt` (two for `notion/TEMPLATE.md`, one for each README). `tests/start-from-a-chat.test.ts` fails while a README or its entry differs from `notion/TEMPLATE.md`.
 **Acceptance:**
 - [ ] The read-only scan finds nothing that isn't the product's own text.
 - [ ] A person on 0.25.0 still gets the old template, and one on 0.26.0 the new one.

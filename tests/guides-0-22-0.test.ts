@@ -83,6 +83,9 @@ test("going back removes the settings an earlier version can't read first, and u
   assert.match(uninstall, /`eu\.ultimate-brain\/notion-token\/…`/);
 });
 
+const { noticeVersion, withoutNotice } = await import(new URL("../scripts/readme-notice.mjs", import.meta.url).href) as { noticeVersion: (text: string) => string | undefined; withoutNotice: (text: string, version: string | undefined) => string };
+const withoutItsNotice = (text: string): string => withoutNotice(text, noticeVersion(text));
+
 test("the README and the setup guide name no later release's feature as present", async () => {
-  for (const path of ["README.md", "docs/setup.md"]) assert.doesNotMatch(await read(path), /\b0\.2[6-9]\.\d|\b1\.0\.0\b/, path);
+  for (const path of ["README.md", "docs/setup.md"]) assert.doesNotMatch(withoutItsNotice(await read(path)), /\b0\.2[6-9]\.\d|\b1\.0\.0\b/, path);
 });
