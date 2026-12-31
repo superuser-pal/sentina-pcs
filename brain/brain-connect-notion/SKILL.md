@@ -134,7 +134,7 @@ In a **terminal**, run by the user in their own, then the agent is started again
   then run `codex mcp login notion` and sign in.
 
 **A connection's token (access limited to Brain Data).** For users who want the agent to see only the brain's pages. Notion no longer maintains this server, so prefer the hosted one.
-1. Open app.notion.com/developers/connections, create an internal connection for the workspace with **New connection** and **API token**, and copy its API token (`ntn_…`) from its **Configuration** tab.
+1. Open app.notion.com/developers/connections, choose **New connection** for the workspace, with **API token**, and copy its API token (`ntn_…`) from its **Configuration** tab.
 2. Open **Brain Data** → `•••` → **Connections** → **Add connection**, and pick it. Do the same for the **How it works** page if the user wants the agent to update it.
 3. Add the server, with the token in place of `ntn_…`:
    - **Claude Code:** `claude mcp add notion --env NOTION_TOKEN=ntn_… -- npx -y @notionhq/notion-mcp-server@2.6.1`

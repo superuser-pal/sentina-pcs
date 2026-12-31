@@ -57,7 +57,7 @@ Three things in Notion:
 Tell me when you have copied it.
 ```
 
-`<top page>` is the page Brain Data is in, by the name it has in their Notion: "Sentina PCS", or an older name in a copy from before 0.25.0.
+`<top page>` is the page Brain Data is in, by its name in their Notion ("Sentina PCS" in a fresh duplicate; "Ultimate Brain" or "Segundo Cerebro" in one from before 0.25.0).
 
 **Someone whose Notion belongs to another person.** The two warnings come before any step:
 
