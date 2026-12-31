@@ -57,6 +57,11 @@ const inboxProperties = (kinds = ["Capture", "File", "Email", "Chat", "Note", "A
 const tasksProperties = (): Property[] => [p("Name", "title"), p("Status", "select"), p("Due", "date"), p("Assignee", "people"), p("Brain ID", "rich_text"), p("Effort", "number")];
 
 const homeViews = () => [
+  { name: "Areas", tab: "Quick access" }, { name: "Today's tasks", tab: "Today" }, { name: "Today's meetings", tab: "Today" },
+  { name: "What's in my inbox?", tab: "Inbox" }, { name: "Meetings to check", tab: "Inbox" }, { name: "What's active?", tab: "Projects" }, { name: "Open tasks", tab: "Tasks" },
+];
+const HOME_SECTIONS = ["Quick access", "Today", "Inbox"];
+const homeOf0250 = () => [
   { name: "What's in my inbox?", tab: null }, { name: "What your brain knows", tab: null }, { name: "Areas", tab: "Areas" }, { name: "Due", tab: "Areas" }, { name: "What's active?", tab: "Projects" },
   { name: "Due today", tab: "Tasks" }, { name: "Recents", tab: "Documents" }, { name: "Favorites", tab: "Documents" }, { name: "Calendar", tab: "Calendar" },
   { name: "Came in", tab: "Came in" }, { name: "Meetings", tab: "Meetings" },
@@ -71,7 +76,7 @@ const snapshot = (over: { projects?: Property[]; areas?: Property[]; inbox?: Pro
     { id: TASKS, title: "My tasks", properties: over.tasks ?? tasksProperties() },
     ...(over.extra ?? []),
   ],
-  pages: over.pages ?? [{ page: "home", views: over.views === undefined ? homeViews() : over.views, sections: over.sections === undefined ? ["What did the brain take in?"] : over.sections }],
+  pages: over.pages ?? [{ page: "home", views: over.views === undefined ? homeViews() : over.views, sections: over.sections === undefined ? HOME_SECTIONS : over.sections }],
 });
 
 const check = (input: unknown, binding?: Record<string, Record<string, string>>, removals: string[] = []) => checkNotionSpace(input, config(binding), removals);
@@ -83,6 +88,24 @@ test("a space as the design has it, written by hand, shows no drift", () => {
   assert.deepEqual(result.renamed, []);
   assert.deepEqual(result.checked.databases, ["areas", "projects", "inbox", "tasks"]);
   assert.deepEqual(result.yours, [{ kind: "property", database: "tasks", name: "Effort" }]);
+});
+
+test("the Home of before 0.26.0 is the product's, whole, and a view or a section the user added to it is theirs", () => {
+  const result = check(snapshot({ views: [...homeOf0250(), { name: "My clients", tab: "Areas" }, { name: "Reading list", tab: null }], sections: ["What did the brain take in?", "Quick access", "My journal"] }));
+  assert.deepEqual(result.yours.filter((entry) => entry.kind !== "property"), [
+    { kind: "view", page: "home", tab: "Areas", name: "My clients" },
+    { kind: "view", page: "home", tab: null, name: "Reading list" },
+    { kind: "section", page: "home", name: "My journal" },
+  ]);
+  assert.ok(result.drift.every((entry) => entry.key.startsWith("home.")), "only the new Home's views and headings are missing");
+  assert.deepEqual(result.held, []);
+});
+
+test("a retired section is never missing, in a Home that has it and in one that doesn't", () => {
+  for (const sections of [HOME_SECTIONS, [...HOME_SECTIONS, "What did the brain take in?"]]) {
+    const result = check(snapshot({ sections }));
+    assert.deepEqual([result.drift, result.yours.filter((entry) => entry.kind === "section")], [[], []]);
+  }
 });
 
 test("a missing property is reported by name and key, with the writes it holds", () => {
@@ -160,7 +183,7 @@ test("your properties, views, sections and databases are yours, never drift", ()
   const result = check(snapshot({
     projects: [...projectsProperties(), p("Budget", "number")],
     views: [...homeViews(), { name: "My clients", tab: "Areas" }, { name: "Reading list", tab: null }],
-    sections: ["What did the brain take in?", "My journal"],
+    sections: [...HOME_SECTIONS, "My journal"],
     extra: [{ id: "c1000000-0000-4000-8000-000000000001", title: "Clients", properties: [p("Name", "title")] }],
   }));
   assert.deepEqual(result.drift, []);
@@ -183,7 +206,7 @@ test("what the connection can't read of a view is reported as not checked", () =
   const noTabs = homeViews().map(({ name }) => ({ name }));
   const result = check(snapshot({ views: noTabs, pages: [{ page: "home", views: noTabs, sections: null }, { page: "projects_space", views: null, sections: null }] }));
   assert.deepEqual(result.drift, []);
-  assert.ok(result.not_checked.some((entry) => entry.kind === "view_tab" && entry.key === "home.areas.areas"));
+  assert.ok(result.not_checked.some((entry) => entry.kind === "view_tab" && entry.key === "home.quick_access.areas"));
   assert.ok(result.not_checked.some((entry) => entry.kind === "sections" && entry.page === "home"));
   assert.ok(result.not_checked.some((entry) => entry.kind === "views" && entry.page === "projects_space"));
   assert.ok(!result.not_checked.some((entry) => entry.kind === "sections" && entry.page === "projects_space"));
@@ -193,13 +216,13 @@ test("what the connection can't read of a view is reported as not checked", () =
 
 test("a missing view, and a missing section the brain writes, are drift", () => {
   const result = check(snapshot({
-    views: homeViews().filter((view) => view.name !== "Calendar"),
-    pages: [{ page: "home", views: homeViews().filter((view) => view.name !== "Calendar"), sections: [] }, { page: "projects_template", views: null, sections: ["Brief", "My notes"] }],
+    views: homeViews().filter((view) => view.name !== "Open tasks"),
+    pages: [{ page: "home", views: homeViews().filter((view) => view.name !== "Open tasks"), sections: ["Quick access", "Today"] }, { page: "projects_template", views: null, sections: ["Brief", "My notes"] }],
   }));
-  assert.deepEqual(drifts(result), ["home.calendar.calendar", "home.what_did_the_brain_take_in", "projects_template.decision_log"]);
-  assert.ok(result.lines.includes("home: the view Calendar (key home.calendar.calendar) is missing"));
+  assert.deepEqual(drifts(result), ["home.tasks.open_tasks", "home.inbox", "projects_template.decision_log"]);
+  assert.ok(result.lines.includes("home: the view Open tasks (key home.tasks.open_tasks) is missing"));
   assert.ok(result.lines.includes("projects_template: the section Decision log (key projects_template.decision_log) is missing: writing Decision log is held"));
-  assert.ok(result.lines.includes("home: the section What did the brain take in? (key home.what_did_the_brain_take_in) is missing: nothing is held"));
+  assert.ok(result.lines.includes("home: the section Inbox (key home.inbox) is missing: nothing is held"));
 });
 
 test("a module that is off expects nothing, and its fields in the space aren't yours", () => {
@@ -217,7 +240,7 @@ test("Tasks is checked by the user's mapping, with its own types", () => {
 });
 
 test("0031's removal of Home's Areas and Projects tabs asks first for the tab that holds a view of yours", () => {
-  const views = [...homeViews(), { name: "My clients", tab: "Areas" }];
+  const views = [...homeOf0250(), { name: "My clients", tab: "Areas" }];
   const result = check(snapshot({ views }), undefined, ["home.areas", "home.projects"]);
   assert.deepEqual(result.removal, [
     { remove: "home.areas", yours: ["My clients"], not_checked: false, ask: true },
@@ -232,10 +255,10 @@ test("0031's removal of Home's Areas and Projects tabs asks first for the tab th
 test("a removal asks first when what the tab holds can't be read", () => {
   const unread = check(snapshot({ views: null }), undefined, ["home.areas"]);
   assert.deepEqual(unread.removal, [{ remove: "home.areas", yours: [], not_checked: true, ask: true }]);
-  const tabless = check(snapshot({ views: [...homeViews(), { name: "My clients" }] }), undefined, ["home.areas", "home.areas.due"]);
+  const tabless = check(snapshot({ views: [...homeOf0250(), { name: "My clients" }] }), undefined, ["home.areas", "home.areas.due"]);
   assert.deepEqual(tabless.removal[0], { remove: "home.areas", yours: [], not_checked: true, ask: true });
   assert.deepEqual(tabless.removal[1], { remove: "home.areas.due", yours: [], not_checked: false, ask: false });
-  const twin = check(snapshot({ views: [...homeViews(), { name: "Due", tab: "Areas" }] }), undefined, ["home.areas.due"]);
+  const twin = check(snapshot({ views: [...homeOf0250(), { name: "Due", tab: "Areas" }] }), undefined, ["home.areas.due"]);
   assert.deepEqual(twin.removal[0], { remove: "home.areas.due", yours: ["Due"], not_checked: false, ask: true });
 });
 

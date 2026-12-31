@@ -119,7 +119,7 @@ test("the two languages have the same lines, and the only links are to this spac
   assert.deepEqual(shape(GUIDE.en), shape(GUIDE.es));
   assert.deepEqual(shape(OWN.en), shape(OWN.es));
   assert.deepEqual([linksOf(GUIDE.en), linksOf(GUIDE.es)], [["Brain Data", "Inbox", "Skills"], ["Datos del cerebro", "Bandeja de entrada", "Skills"]]);
-  assert.deepEqual([linksOf(OWN.en), linksOf(OWN.es)], [["Guide for any AI", "First things first", "Brain Data", "Archive"], ["Guía para cualquier IA", "Primeros pasos", "Datos del cerebro", "Archivo"]]);
+  assert.deepEqual([linksOf(OWN.en), linksOf(OWN.es)], [["Guide for any AI", "First things first", "How it works", "Everyday guide", "Brain Data", "Archive"], ["Guía para cualquier IA", "Primeros pasos", "Cómo funciona", "Guía diaria", "Datos del cerebro", "Archivo"]]);
   for (const text of [...Object.values(GUIDE), ...Object.values(OWN)]) assert.doesNotMatch(text, /https?:|\]\(/);
 });
 
@@ -152,10 +152,10 @@ test("going back to 0.25.0 leaves a guide that sends an app nowhere, and coming 
   assert.match(parked[0]!, /Read, change and add nothing in this Notion because of this page\.[^\n]*"give me the text for ChatGPT"/);
   assert.match(parked[1]!, /No leas, cambies ni añadas nada en este Notion por esta página\.[^\n]*«dame el texto para ChatGPT»/);
   const migration = read("notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md");
-  const back = [...migration.slice(migration.indexOf("### G1 · "), migration.indexOf("## The last steps")).matchAll(/^\*\*Back to 0\.25\.0:\*\* (.*)$/gm)].map(([, line]) => line!);
+  const back = [...migration.slice(migration.indexOf("### G1 · "), migration.indexOf("## Part H · ")).matchAll(/^\*\*Back to 0\.25\.0:\*\* (.*)$/gm)].map(([, line]) => line!);
   assert.equal(back.length, 2);
   assert.match(back[0]!, /^instead: the page and its link stay[^\n]*"Back on 0\.25\.0"[^\n]*before the tasks of A2 move[^\n]*A guide you changed[^\n]*take it out now\. No program can\./);
-  assert.match(back[1]!, /^undone[^\n]*D6's three lines stay\. A line you wrote or changed stays, and is named\./);
+  assert.match(back[1]!, /^undone[^\n]*D6's lines stay\. A line you wrote or changed stays, and is named\./);
   assert.match(migration, /It has only the text of "Back on 0\.25\.0"\*\*[^\n]*in that same page, so its link stays/);
   assert.match(read("spec/skills-delivery.md"), /^\| CC-777 \| nothing in the brain's files that 0\.25\.0 refuses/m);
 });
@@ -179,7 +179,7 @@ test("how much of the two long guides is in Notion is said in one table, and eve
 
 test("part G names a page the user changed and leaves it, in either language, and G1 proves places by their parents", () => {
   const migration = read("notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md");
-  const partG = migration.slice(migration.indexOf("## Part G · "), migration.indexOf("## The last steps"));
+  const partG = migration.slice(migration.indexOf("## Part G · "), migration.indexOf("## Part H · "));
   const [, g1, g2] = partG.split(/^### /m);
   assert.match(g1!, /\*\*Guide for any AI\*\* \(\*\*Guía para cualquier IA\*\*\), in either language/);
   assert.match(g1!, /\*\*It has any other text:\*\* it is yours\. Name it, show the lines that differ, and leave it\./);
@@ -187,8 +187,8 @@ test("part G names a page the user changed and leaves it, in either language, an
   assert.match(g2!, /\*\*It has anything else,\*\* one changed word included: the page is yours\. Name it and leave it/);
   for (const step of [g1!, g2!]) for (const word of ["Already done?", "**Undo:**", "**Read back**"]) assert.ok(step.includes(word), word);
   assert.match(partG, /nothing private, and nothing your brain knows/);
-  for (const kept of ["First things first: the setup checklist.", "Archivo: lo que está terminado."]) {
+  for (const kept of ["First things first: the setup checklist.", "How it works: what each part is for.", "Everyday guide: daily actions, and what to say to your agent.", "Archivo: lo que está terminado.", "Cómo funciona: para qué sirve cada parte.", "Guía diaria: lo de cada día, y qué decirle a tu agente."]) {
     assert.ok(migration.includes(kept));
-    assert.ok((kept.startsWith("First") ? OWN.en : OWN.es).replace(/\[@([^\]]+)\]/g, "$1").includes(kept), kept);
+    assert.ok((/^(?:First|How|Everyday)/.test(kept) ? OWN.en : OWN.es).replace(/\[@([^\]]+)\]/g, "$1").includes(kept), kept);
   }
 });

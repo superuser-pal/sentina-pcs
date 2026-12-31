@@ -81,7 +81,7 @@ test("Factories: the prompts and the module file build the same database, relati
 test("the views guide's Domain home is the design's, view by view, and Home has one layout with Domains on or off", async () => {
   const design = rows(between(await read("docs/notion-space-design.md"), "| Block | Tab | Database | Also filtered by |", "\n\n"));
   const guide = await read("notion/views-guide.md");
-  const section = rows(between(guide, "| Block | View name | Database | Layout |", "\n\n"));
+  const section = rows(between(guide, "\n| Block | View name | Database | Layout |", "\n\n"));
   assert.deepEqual(design.map(([, tab]) => tab), ["—", "Projects", "Goals", "Tasks", "Meetings", "Factories", "Documents", "Archive"]);
   assert.equal(section.length, 10);
   design.slice(0, 7).forEach(([block, tab, database, , , shows, module], i) => {
@@ -95,10 +95,10 @@ test("the views guide's Domain home is the design's, view by view, and Home has 
   assert.deepEqual(section.slice(7).map((r) => r[2]), ["Projects", "Goals", "Factories"], "Archive's three views, in the design's order");
   assert.equal(section[7][0], "Tabs: Archive");
   const prompt = await read("notion/prompts/07a-home.md");
-  assert.ok(prompt.includes('1. A callout "Quick access" holding only the text "Put shortcuts to your Domains or Areas here: type @ and pick the page."'));
+  assert.ok(prompt.includes('1. A callout "Quick access" holding a linked view of "Areas"'));
   assert.doesNotMatch(prompt, /\[Domains off\]|Tab "Domains"|"Which domain\?"/);
   const home = between(guide, "## 1. Home", "## 2. Tasks");
-  for (const view of ["| 0 | Areas | Areas |", "| 5 | Projects | What's active? |"]) assert.ok(home.includes(view), view);
+  for (const view of ["| 0 | Quick access | Areas |", "| 5 | Projects | What's active? |"]) assert.ok(home.includes(view), view);
   assert.doesNotMatch(home, /\| 0c \||\| 0d \||\*\(Domains off\)\*/);
   assert.ok((await read(MIGRATION)).includes("Domains, Areas, Tasks, Meetings, Projects, Inbox"), "0031 keeps 0.18.0's Home");
   for (const path of ["notion/TEMPLATE.md", "docs/notion-space-design.md"]) assert.match(await read(path), /one layout for Domains on and off/, `${path}: one Home`);
