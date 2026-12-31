@@ -106,3 +106,11 @@ test("minutes with the old confirm sentence and with the new one both parse (010
     }
   }
 });
+
+test("render: `was` gives the value by the name Notion shows it under by now, so an agent's look before the write finds it unchanged (cli §5.14.4)", async (context) => {
+  const dir = await fixtureCopy(context);
+  await configure(dir, "meetings", "a1000000-0000-4000-8000-00000000000d");
+  await record(dir, MEETING_PAGE, MEETING, { "Brain Status": "Reviewed" });
+  const [item] = await renderMeeting(dir) as unknown as Array<{ properties: Record<string, { value: unknown }>; was: Record<string, unknown> }>;
+  assert.deepEqual([item!.properties["Brain Status"]!.value, item!.was["Brain Status"]], ["Done", "Ready"]);
+});

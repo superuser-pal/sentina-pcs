@@ -4,7 +4,7 @@ import type { Context } from "./eligibility.ts";
 import { shownTitle } from "./first-list.ts";
 import { factLabel, KEY_FACTS } from "./key-facts.ts";
 import type { Note } from "./notes.ts";
-import { namedTitle, renderedValue } from "./notion-corrections.ts";
+import { emptiedText, namedTitle, renderedValue } from "./notion-corrections.ts";
 import { shownProposal } from "./proposal-read.ts";
 import { waitingProposals } from "./proposals.ts";
 import { propertyName, spaceLanguage } from "./space-names.ts";
@@ -28,7 +28,9 @@ function letterOf(index: number): string {
   return index < LETTERS.length ? LETTERS[index]! : `${letterOf(Math.floor(index / LETTERS.length) - 1)}${LETTERS[index % LETTERS.length]}`;
 }
 
-interface Shown { title: string; property: string; brain: string; notion: string; fresh: boolean }
+const emptied = (item: Item): boolean => emptiedText(item.field, item.after);
+
+interface Shown { title: string; property: string; brain: string; notion: string; quoted: { brain: string; notion: string }; fresh: boolean }
 
 function shownEdit(workspace: Workspace, item: Item, context: Context): Shown {
   const target = workspace.get(String(item.target));
@@ -38,7 +40,10 @@ function shownEdit(workspace: Workspace, item: Item, context: Context): Shown {
     if (given === null || given === undefined || (Array.isArray(given) && given.length === 0)) return notionEditsTexts().empty;
     return shownTitle(renderedValue(workspace, given, context), VALUE_CAP);
   };
-  return { title: shownTitle(target === undefined ? String(item.target) : namedTitle(target, context)), property: name, brain: value(item.before), notion: value(item.after), fresh: item.before === undefined };
+  const say = notionEditsTexts();
+  const [brain, notion] = [value(item.before), value(item.after)];
+  const quoted = (shown: string): string => shown === say.empty ? shown : say.quoted(shown);
+  return { title: shownTitle(target === undefined ? String(item.target) : namedTitle(target, context)), property: name, brain, notion, quoted: { brain: quoted(brain), notion: quoted(notion) }, fresh: item.before === undefined };
 }
 
 function question(items: readonly Item[], all: boolean, line: (item: Item) => string, heading: string, asks: string): string {
@@ -58,14 +63,17 @@ export function editsQuestion(workspace: Workspace, all = false): EditsQuestion 
   const changed = waiting.filter((item) => !deletedFact(item));
   const lines = (items: readonly Item[]): EditLine[] => items.map((item, index) => ({ letter: letterOf(index), proposal: String(item.id), target: String(item.target), property: String(item.property), both: both.has(item) }));
   const line = (item: Item): string => {
-    const { title, property, brain, notion, fresh } = shownEdit(workspace, item, context);
-    return both.has(item) ? say.both(title, property, brain, notion) : say.changed(title, property, fresh ? say.fresh : brain, notion);
+    const { title, property, brain, notion, quoted, fresh } = shownEdit(workspace, item, context);
+    if (emptied(item)) return say.emptied(title, property, quoted.brain);
+    return both.has(item) ? say.both(title, property, quoted.brain, quoted.notion) : say.changed(title, property, fresh ? say.fresh : brain, notion);
   };
   const gone = (item: Item): string => { const { title, property, brain } = shownEdit(workspace, item, context); return say.gone(title, property, brain); };
+  const one = changed.length === 1 ? changed[0] : undefined;
+  const asks = one === undefined ? say.accept(changed.length) : emptied(one) ? say.put_back : both.has(one) ? say.which : say.accept(1);
   const whole = waiting.map((item) => workspace.get(String(item.id))!.attributes).map(({ id, before, after }) => [id, before ?? null, after ?? null]);
   return {
     list: createHash("sha256").update(JSON.stringify(whole)).digest("hex").slice(0, 16),
-    text: question(changed, all, line, say.corrections(changed.length), say.accept(changed.length)), items: lines(changed),
+    text: question(changed, all, line, say.corrections(changed.length), asks), items: lines(changed),
     deleted: { text: question(deleted, all, gone, say.deleted, say.remove(deleted.length)), items: lines(deleted) },
   };
 }
@@ -75,7 +83,14 @@ export const questionText = ({ text, deleted }: EditsQuestion): string => [text,
 export function changedMeanwhile(workspace: Workspace, proposal: Note): string {
   const context = contextFor(workspace.notes, requireSuppressions(workspace.root));
   const item = shownProposal(proposal, workspace, context).attributes;
-  const { title, property, brain, notion } = shownEdit(workspace, item, context);
+  const { title, property, quoted } = shownEdit(workspace, item, context);
   const say = notionEditsTexts();
-  return deletedFact(item) ? say.late_gone(title, property, brain) : say.late(title, property, brain, notion);
+  if (emptied(item)) return say.late_emptied(title, property, quoted.brain);
+  return deletedFact(item) ? say.late_gone(title, property, quoted.brain) : say.late(title, property, quoted.brain, quoted.notion);
+}
+
+export function cantStayEmpty(workspace: Workspace, proposal: Note): string {
+  const context = contextFor(workspace.notes, requireSuppressions(workspace.root));
+  const { title, property, quoted } = shownEdit(workspace, shownProposal(proposal, workspace, context).attributes, context);
+  return notionEditsTexts().cant_stay_empty(title, property, quoted.brain);
 }

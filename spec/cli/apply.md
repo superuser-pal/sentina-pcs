@@ -106,7 +106,7 @@ Each applied or closed proposal logs `apply <prp-id> "<title>" result=<applied|c
 | `field` | Effect |
 |---|---|
 | `facts.<key>` | As `update_fact` with `source: notion-edit` and `from` = `learned` = the date of `observed_at`: accepted entries for the key become `superseded` with `until`; append the accepted entry; set `facts.<key>`. On a `fix`, the entry's `source` is `user-correction:<proposal id>` instead (capture-and-review §7.7). **`null`: a deleted fact (0.26.0, 0191 §3):** its accepted entries become `superseded` with `until` that date, `facts.<key>` goes, and nothing is appended; when no entry holds the old value, one is added first, already `superseded`, so the value stays in the history. A `fix` on it gives the value the fact has instead |
-| `title`, `summary`, `why` | Replace the value. These are not facts, so there is no timeline entry; Git keeps the history |
+| `title`, `summary`, `why` | Replace the value. Emptied in Notion (`after` `null`), an `approve` is `failed`, `CANT_STAY_EMPTY` (0.26.0, [sync-edits.md](sync-edits.md)). These are not facts, so there is no timeline entry; Git keeps the history |
 | `area`, `goal`, `client`, `org`, `domain` | Set to the given ID (right prefix, must exist), or remove when the value is `null`. `domain` is an Area's Domain (0055) |
 | `people` | Replace with the given list of `per-` IDs |
 

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 
 import type { DecisionInput } from "./apply.ts";
-import { brainFieldValue, heldByCorrections, pendingCorrections, planCorrection, type PlannedCorrection, type Withdrawn } from "./notion-corrections.ts";
+import { brainFieldValue, emptiedText, heldByCorrections, pendingCorrections, planCorrection, type PlannedCorrection, type Withdrawn } from "./notion-corrections.ts";
 import { factLabel, factText, factTexts, KEY_FACTS, readKeyFacts, type KeyFacts } from "./key-facts.ts";
 import { parseTaskRow, planTaskRows, taskRowProblems, type PlannedTrackedTask, type TaskRow } from "./tracked-tasks.ts";
 import { BrainError } from "./errors.ts";
@@ -476,13 +476,12 @@ function planExisting(workspace: Workspace, asOf: string, row: SnapshotRow, note
     if (brainChanged && name === "Lifecycle") { out.conflicts.push(conflict(row, "BOTH_CHANGED", staysEnglish(`${name} changed in both Notion and brain`), name, value ?? null, readBrainField(note, brainField))); continue; }
     if (name === "Lifecycle") { updates.lifecycle = value; if (Object.hasOwn(joining, name)) publish(name, row.properties[name]); continue; }
     if (!correctable(brainField)) { out.ignored.push({ database: row.database, page_id: row.page_id, brain_id: note.id, property: name, reason: "NOT_CORRECTABLE" }); continue; }
-    if (blank(n) && !deletedFact && !optionalReference(brainField)) {
-      if (name === "Name" || name === "Summary") out.conflicts.push(conflict(row, "REQUIRED_EMPTY", staysEnglish(`${name} cannot be empty`), name, null, readBrainField(note, brainField)));
-      else out.ignored.push({ database: row.database, page_id: row.page_id, brain_id: note.id, property: name, reason: "FACT_REMOVAL_NOT_SUPPORTED" });
+    if (blank(n) && !deletedFact && !optionalReference(brainField) && !emptiedText(brainField, null)) {
+      out.ignored.push({ database: row.database, page_id: row.page_id, brain_id: note.id, property: name, reason: "FACT_REMOVAL_NOT_SUPPORTED" });
       continue;
     }
     const before = brainFieldValue(note, brainField);
-    planCorrection(out, pending, { edit: { target: note.id, field: brainField, value: deletedFact ? null : value ?? null, ...(before === undefined ? {} : { before }), ...(brainChanged ? { both: true } : {}), observed_at: row.last_edited, database: row.database, page_id: row.page_id, property: name, notion_value: deletedFact ? null : row.properties[name] ?? null } });
+    planCorrection(out, pending, { edit: { target: note.id, field: brainField, value: blank(n) ? null : value ?? null, ...(before === undefined ? {} : { before }), ...(brainChanged ? { both: true } : {}), observed_at: row.last_edited, database: row.database, page_id: row.page_id, property: name, notion_value: blank(n) ? null : row.properties[name] ?? null } });
   }
   if (Object.keys(updates).length > 1) out.updates.push(updates);
 }
@@ -916,9 +915,9 @@ function withPageRead(merged: Record<string, unknown>, incoming: Record<string, 
 export interface RenderItem { template?: { type: "default" }; id: string; type: string; database: string; database_id: string; page_id: string | null; action: "create" | "update" | "trash"; properties: Record<string, unknown>; body: string | null; by_line?: true; sections: Record<string, string> | null; pending_relations: Array<Record<string, unknown>>; published: Record<string, unknown>; was?: Record<string, unknown> }
 export interface OpeningChange { old: string; new: string }
 
-function heldBefore(properties: Record<string, unknown>, sent: Record<string, unknown>): { was: Record<string, unknown> } {
+function heldBefore(database: string, properties: Record<string, unknown>, sent: Record<string, unknown>): { was: Record<string, unknown> } {
   const compared = Object.entries(properties).filter(([name, value]) => name !== "Last Synced" && Object.hasOwn(sent, name) && isRecord(value) && value.mode === undefined && value.expect === undefined);
-  return { was: Object.fromEntries(compared.map(([name]) => [name, sent[name] ?? null])) };
+  return { was: Object.fromEntries(compared.map(([name]) => [name, renamedValue(database, name, sent[name]) ?? null])) };
 }
 
 const REVIEWED_PAGE_TYPES = new Set(["concept", "reference"]);
@@ -1052,7 +1051,7 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
       continue;
     }
     if (!isCreate && note.type !== "meeting") properties["Last Synced"] = { type: "date", value: { start: formatTimestamp(now), end: null } };
-    items.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? null, action: isCreate ? "create" : "update", ...(isCreate && note.type === "project" ? { template: { type: "default" as const } } : {}), properties, body: content.body, ...(due ? { by_line: true as const } : {}), sections: content.sections, pending_relations: pending, published: rendered, ...(isCreate ? {} : heldBefore(properties, published)) });
+    items.push({ id: note.id, type: note.type, database, database_id: databaseId, page_id: typeof note.attributes.notion === "string" ? note.attributes.notion : capturePage ?? null, action: isCreate ? "create" : "update", ...(isCreate && note.type === "project" ? { template: { type: "default" as const } } : {}), properties, body: content.body, ...(due ? { by_line: true as const } : {}), sections: content.sections, pending_relations: pending, published: rendered, ...(isCreate ? {} : heldBefore(database, properties, published)) });
   }
   const creates = new Set(items.filter((item) => item.action === "create").map((item) => item.id));
   const page = items.findIndex((item) => { const note = workspace.get(item.id); return note !== undefined && isKeyContextPage(note) && namesAny(note, creates); });
@@ -1103,7 +1102,7 @@ export function renderPending(workspace: Workspace, now: Date, earlier: EarlierR
     if (sent.length === 0 && pending.length === 0) continue;
     const properties = Object.fromEntries(sent.map((name) => [name, full.properties[name]]));
     if (sent.length > 0 && full.type !== "meeting") properties["Last Synced"] = { type: "date", value: { start: formatTimestamp(now), end: null } };
-    items.push({ id, type: full.type, database: full.database, database_id: full.database_id, page_id: full.page_id, action: "update", properties, body: null, sections: null, pending_relations: pending, published: Object.fromEntries(sent.map((name) => [name, full.published[name]])), ...heldBefore(properties, factory?.published ?? publishedOf(note!)) });
+    items.push({ id, type: full.type, database: full.database, database_id: full.database_id, page_id: full.page_id, action: "update", properties, body: null, sections: null, pending_relations: pending, published: Object.fromEntries(sent.map((name) => [name, full.published[name]])), ...heldBefore(full.database, properties, factory?.published ?? publishedOf(note!)) });
   }
   const waited = (Array.isArray(earlier.skipped) ? earlier.skipped : []).filter(isRecord).filter((entry) => entry.reason === LINKS_WAITING).map((entry) => String(entry.id));
   if (waited.length > 0) {
@@ -1148,7 +1147,7 @@ function renderFactory(workspace: Workspace, entry: Factory, databaseId: string,
     properties[name] = { type: Object.hasOwn(relations, name) ? "relation" : name === "Overview as of" ? "date" : name === "Archived" ? "checkbox" : name === "Name" ? "title" : "rich_text", value };
   }
   if (!isCreate && Object.keys(properties).length > 0) properties["Last Synced"] = { type: "date", value: { start: formatTimestamp(now), end: null } };
-  return { id: entry.id, type: "factory", database: "factories", database_id: databaseId, page_id: entry.notion ?? null, action: isCreate ? "create" : "update", ...(isCreate ? { template: { type: "default" as const } } : {}), properties, body: null, sections: null, pending_relations: pending, published, ...(isCreate ? {} : heldBefore(properties, sent)) };
+  return { id: entry.id, type: "factory", database: "factories", database_id: databaseId, page_id: entry.notion ?? null, action: isCreate ? "create" : "update", ...(isCreate ? { template: { type: "default" as const } } : {}), properties, body: null, sections: null, pending_relations: pending, published, ...(isCreate ? {} : heldBefore("factories", properties, sent)) };
 }
 
 function heldNames(names: Iterable<string>): Set<string> {

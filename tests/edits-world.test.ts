@@ -4,7 +4,7 @@ import { after, test } from "node:test";
 import { firstFailure, play, removeTemplate, report, type Hands, type Step, type StepKind } from "./edits-world.ts";
 
 const AS_TOLD: Hands = { skill: "as_told" };
-const [BUDGET, SUMMARY, LAUNCH] = [1, 0, 2];
+const [BUDGET, SUMMARY, LAUNCH, WHY, NAME] = [1, 0, 2, 8, 10];
 const [READ, READ_ALL] = [1, 4];
 const [YES, NO, ANOTHER] = [0, 2, 4];
 const [PROGRAM, PROGRAM_WAITS, BY_HAND, TYPED_BEFORE_HAND] = [1, 3, 2, 6];
@@ -25,6 +25,10 @@ const STORIES: Readonly<Record<string, Step[]>> = {
     steps(["type", SUMMARY], ["pull", SUMMARY, READ], ["read_list", SUMMARY], ["type", SUMMARY], ["pull", SUMMARY, READ], ["answer", SUMMARY, YES]),
   "both sides change a value before any question":
     steps(["type", BUDGET], ["brain_writes", BUDGET], ["pull", BUDGET, READ_ALL], ["publish", BUDGET, BY_HAND], ["read_list", BUDGET], ["answer", BUDGET, NO], ["publish", BUDGET, PROGRAM]),
+  "an emptied Why the brain changes meanwhile, and the answer puts it back":
+    steps(["clear", WHY], ["pull", WHY, READ], ["brain_writes", WHY], ["pull", WHY, READ], ["publish", WHY, PROGRAM], ["read_list", WHY], ["answer", WHY, YES], ["publish", WHY, BY_HAND]),
+  "an emptied Name and an emptied Summary, and the answer is another value":
+    steps(["clear", SUMMARY], ["clear", NAME], ["pull", SUMMARY, READ], ["publish", SUMMARY, PROGRAM], ["read_list", SUMMARY], ["answer", SUMMARY, ANOTHER], ["publish", SUMMARY, PROGRAM]),
   "a value typed after the pull, before an agent writes by hand":
     steps(["brain_writes", SUMMARY], ["pull", SUMMARY, READ], ["publish", SUMMARY, TYPED_BEFORE_HAND]),
   "a value typed while the program waits on a 429":
