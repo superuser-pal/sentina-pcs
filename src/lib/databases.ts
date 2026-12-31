@@ -31,11 +31,13 @@ export interface DatabaseEntry {
   state: DatabaseState;
   offered?: string;
   map?: RoleMap;
+  fields?: MappedProperty[];
   never?: string[];
   check?: TagCheck;
 }
 
-const KEY_ORDER = ["name", "title", "app", "id", "sheet", "area", "project", "purpose", "write", "state", "offered", "map", "never", "check"] as const;
+export const MOST_FIELDS = 20;
+const KEY_ORDER = ["name", "title", "app", "id", "sheet", "area", "project", "purpose", "write", "state", "offered", "map", "fields", "never", "check"] as const;
 
 export function databasesOf(config: Record<string, unknown>): DatabaseEntry[] {
   return Array.isArray(config.databases) ? config.databases.filter(isRecord) as unknown as DatabaseEntry[] : [];
@@ -74,6 +76,19 @@ export function repeatedProperties(app: DatabaseApp, map: RoleMap): InputProblem
   return problems;
 }
 
+export function repeatedFields(map: RoleMap, fields: readonly MappedProperty[]): InputProblem[] {
+  const seen = new Set(orderedRoles(map).map(([, property]) => property.id));
+  return fields.flatMap(({ id }, at) => {
+    if (seen.has(id)) return [{ pointer: `/fields/${at}`, message: "names a property named before" }];
+    seen.add(id);
+    return [];
+  });
+}
+
+export function readProperties(entry: DatabaseEntry): MappedProperty[] {
+  return [...orderedRoles(entry.map ?? {}).map(([, property]) => property), ...entry.fields ?? []];
+}
+
 export function databaseProblems(config: Record<string, unknown>, notes: readonly Note[]): string[] {
   const problems: string[] = [];
   const names = new Set<string>();
@@ -90,6 +105,8 @@ export function databaseProblems(config: Record<string, unknown>, notes: readonl
     if (entry.area !== undefined && typeOf(entry.area) !== "area") problems.push(`databases: ${entry.name} is in the Area ${entry.area}, which doesn't exist`);
     if (entry.project !== undefined && typeOf(entry.project) !== "project") problems.push(`databases: ${entry.name} is in the Project ${entry.project}, which doesn't exist`);
     for (const problem of repeatedProperties(entry.app, entry.map ?? {})) problems.push(`databases: ${entry.name} ${problem.pointer} ${problem.message}`);
+    if (entry.fields !== undefined && (entry.app !== "notion" || entry.state !== "reference")) problems.push(`databases: ${entry.name} names fields, which only a Notion database read when asked has`);
+    for (const problem of repeatedFields(entry.map ?? {}, entry.fields ?? [])) problems.push(`databases: ${entry.name} ${problem.pointer} ${problem.message}`);
   }
   return problems;
 }
@@ -110,7 +127,7 @@ export interface DatabaseRead {
 
 export function databaseRead(entry: DatabaseEntry): DatabaseRead | null {
   if (!isConnected(entry) || entry.map === undefined) return null;
-  const properties = orderedRoles(entry.map).map(([, property]) => property);
+  const properties = readProperties(entry);
   return entry.app === "notion"
     ? { filter_properties: properties.map((property) => String(property.id)) }
     : { columns: properties.map((property) => property.name), sheet: entry.sheet! };

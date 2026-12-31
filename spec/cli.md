@@ -68,7 +68,7 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | a checked draft, a split (0.23.0, 0123 §8; knowledge-upkeep.md §1.1, §2) | skills `brain-weekly-review` and `brain-reflect` | `weekly mark-checked`, `weekly checked` (§5.34); `proposal new` with a `split_note`, `apply` (§5.6, §5.7) |
 | "show my captures", what you saved from Claude Desktop (0.21.0, 0152 §3) | the session (§5.54.6; the skill's words are CC-527's) | `status` (`captures`), then `inputs list --file` and the ingest's calls for each one you say yes to |
 | making a database, a database met in the session, "connect it", "ignore it", "move it to another Area", "take it off the list" (0.20.0, 0134 §2, §3, §7; `change` and `remove` 0.22.0, 0167 §2) | the session (capture-and-review §14.9) | `database add`, `database connect`, `database known`, `database ignore`, `database change`, `database remove`, `database list`, `switch on`, `index` |
-| "what stage is Acme in?" on a connected database; a change to one of its rows (0.20.0, 0123 §2) | the session (capture-and-review §14.9.3, §14.9.6) | `switch check`, `database show`, and `log` (`row-write`) after a write |
+| "what stage is Acme in?" on a connected database; a change to one of its rows (0.20.0, 0123 §2) | the session (capture-and-review §14.9.3, §14.9.6, §14.11) | `switch check`, `database read` (0.26.0, §14.11; a sheet or no token: `database show`), and `log` (`row-write`) after a write |
 
 ---
 
@@ -155,7 +155,7 @@ Failure:
 | `BRAIN_NOT_CONFIGURED` | 3 | no `--brain`, no `BRAIN_DIR`, no config file |
 | `BRAIN_NOT_FOUND` | 3 | resolved path missing, or has no `brain.json` |
 | `WRONG_BRAIN` | 5 | a writing command run inside a brain other than the one §4 resolved, which neither `--brain` nor `BRAIN_DIR` chose; `details` `{ brain, inside }`, both absolute; nothing is written (§4.1; 0.20.0) |
-| `NOT_IN_A_JOB` | 5 | a governing command, or an `inputs move` that follows your answer (§5.50.8), or a `sync sends --answer`, `--drop` or `--body-written` (§5.14.17; 0.22.0), or `inputs look` (§5.50.9; 0.25.0), run while a scheduled job runs; `details` `{ command, job }`; nothing is changed (§4.2; 0.20.0) |
+| `NOT_IN_A_JOB` | 5 | a governing command, or an `inputs move` that follows your answer (§5.50.8), or a `sync sends --answer`, `--drop` or `--body-written` (§5.14.17; 0.22.0), or `inputs look` (§5.50.9; 0.25.0), or `database read` or `database look` (§5.47; 0.26.0), run while a scheduled job runs; `details` `{ command, job }`; nothing is changed (§4.2; 0.20.0) |
 | `GIT_IDENTITY_MISSING` | 3 | `init`, and `upgrade` and (0.21.0, §5.48.4) `pack` when they have something to commit: Git has no name or email to commit with; nothing is written (§5.1; 0.15.2; §5.15, 0103) |
 | `BRAIN_IS_PRODUCT_REPO` | 3 | the resolved path itself contains `spec/cli.md` and `src/cli.ts` |
 | `BRAIN_CONFIG_INVALID` | 3 | the global config, or `brain.json` where a command needs it (§4), fails its schema |
@@ -249,8 +249,8 @@ Failure:
 | `NOTION_UNREACHABLE` | 3 | `notion token set`: Notion didn't answer the check (a `429`, a `5xx`, no answer in 10 seconds, no network); nothing was saved and a token saved before stays in use (§5.57.2). A command's `notionCall` with no answer at all: `details` `{ method, path }`, whether the call reached Notion unknown (§5.57.4) (0.22.0) |
 | `NOTION_TOKEN_REFUSED` | 3 | a command calling Notion with the brain's token got `401`: the refusal is recorded, no other call is made, and runs take today's path until `notion token set` (§5.57.4, §5.57.5; 0.22.0) |
 | `NOTION_TEST_API_SET` | 2 | `notion token set` while `UB_TEST_NOTION_API` is set: a token is checked only with Notion itself; nothing is asked or called (§5.57.2; 0.22.0) |
-| `NOTION_TOKEN_NOT_IN_USE` | 3 | `notion save`, `notion compare` too, which have no path without the token (§5.61; 0.26.0); `sync pull`, `sync publish`: `notionAccess` gave today's path (no token, none on this computer, no store, unreadable, or refused); `details` `{ reason }`; nothing is called, and the skill reads or writes Notion through the agent (§5.14.15, §5.14.16; 0.22.0) |
-| `NOTION_READ_INCOMPLETE` | 3 | `notion save`, `notion compare`: Notion stopped answering (`details` `{ pages, databases, status }`), didn't give the page of `--page` (`{ page, why, status }`), or opened nothing of the space (`{ unread }`); no file is written (§5.61.2; 0.26.0). `sync pull`: a database's read stopped before its last page (a `400`, `403` or `404`, or retries that ran out); `details` `{ database, query, pages, status }`; no snapshot is written and the pull record stays as it was (§5.14.15; 0.22.0) |
+| `NOTION_TOKEN_NOT_IN_USE` | 3 | `notion save`, `notion compare`, `database read`, `database look` and `database connect --field` too, which have no path without the token (§5.61; 0.26.0); `sync pull`, `sync publish`: `notionAccess` gave today's path (no token, none on this computer, no store, unreadable, or refused); `details` `{ reason }`; nothing is called, and the skill reads or writes Notion through the agent (§5.14.15, §5.14.16; 0.22.0) |
+| `NOTION_READ_INCOMPLETE` | 3 | `database read`, `database look`, `database connect --field`: the table couldn't be read (`details` `{ database, why, status }`); no row is printed (§5.47; 0.26.0). `notion save`, `notion compare`: Notion stopped answering (`details` `{ pages, databases, status }`), didn't give the page of `--page` (`{ page, why, status }`), or opened nothing of the space (`{ unread }`); no file is written (§5.61.2; 0.26.0). `sync pull`: a database's read stopped before its last page (a `400`, `403` or `404`, or retries that ran out); `details` `{ database, query, pages, status }`; no snapshot is written and the pull record stays as it was (§5.14.15; 0.22.0) |
 | `NOT_A_TERMINAL` | 2 | `schedule sign-in` too (§5.21.11; 0.23.0); `notion token set` without `--window` too (§5.57.2; 0.22.0); `schedule token set` without a terminal on standard input and output: the token is typed only by the user, never through an agent's tool (§5.21.8; 0.20.0) |
 | `SECRET_STORE_UNAVAILABLE` | 3 | `notion token set` and `remove` as `schedule token`'s (§5.57; 0.22.0); `schedule token set` on a system with no secure store the product uses (neither macOS nor Windows), or whose store didn't save or confirm the token (§5.21.8), or `schedule token remove` whose delete the store refuses (§5.21.8; 0.20.0) |
 | `WINDOW_NOT_OPENED` | 3 | `notion token set --window`: the password window couldn't open, or nobody would see it; `details` `{ reason, error }`, `reason` `sandbox`, `remote` or `system`; nothing was asked or saved (§5.57.2.1; 0.26.0) |
@@ -271,7 +271,7 @@ Failure:
 | `RULE_NOT_FOUND` | 4 | `pull plan` or `pull record` for an app with no source rule (`_connected/<app>.json`), or `pull rule --remove` with none (§5.46; 0.20.0) |
 | `RULE_REFUSED` | 4 | `pull plan` under a rule, or a connected database, whose tag check refused it; `details` `{ rule, at, untagged }`; nothing is planned until `pull rule` (or `database connect`) gives it a new tag (§5.46.2; 0.20.0) |
 | `CONNECTED_UNREADABLE` | 5 | a file of `_connected/` cannot be read or fails its schema: `pull` refuses rather than read the rule wrongly or replace the file (`lint` flags it, `connected-record`; §5.46; 0.20.0) |
-| `DATABASE_NOT_FOUND` | 4 | a `database` or `pull` command names no entry of `brain.json` `databases`, or, for `pull plan` and `pull record`, one whose `state` isn't `source`; `details` `{ name, state }` (§5.46, §5.47; 0.20.0) |
+| `DATABASE_NOT_FOUND` | 4 | a `database` or `pull` command names no entry of `brain.json` `databases`, or, for `pull plan` and `pull record`, one whose `state` isn't `source`, and for `database read` one that isn't `reference` (0.26.0); `details` `{ name, state }` (§5.46, §5.47; 0.20.0) |
 | `DATABASE_EXISTS` | 4 | `database add`: another entry has the name, or the same `app`, `id` (and `sheet`); or `--id` alone for an entry that already has one (§5.47; 0.20.0) |
 | `PARENT_NOT_PUBLISHED` | 4 | `database add` without `--id` (a Notion database about to be made), or `database change` of an entry with no `id` yet, whose Area or Project has no Notion page to make it under; nothing is written; publish the Area or Project first (§5.47; 0.20.0) |
 | `TASK_BOUND` | 4 | `sync tasks --source` on a source with `pulled_by`: more than 3 items without `--asked`; `details` `{ source, items, bound: 3 }`; nothing is rendered (§5.14.5; capture-and-review §14.8; 0.20.0) |
@@ -527,6 +527,8 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `cleanup plan`
   - `config get`
   - `database list`
+  - `database look`
+  - `database read`
   - `database show`
   - `factory list`
   - `factory read`

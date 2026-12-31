@@ -30,7 +30,7 @@ If work is unfinished, write **one** line under its task row, in the repo's task
 
 ### 3.2 Show at most five candidates
 
-Choose them in this order: reusable constraints, then decisions with their reasons, then costly lessons. When there are more, say how many. Every "remember this" from the session is shown as well, beyond the five. A candidate about how the brain works is a rule: show it with its place and apply it as §6 says.
+Choose them in this order: reusable constraints, then decisions with their reasons, then costly lessons. Rows of a table the user pasted to try, or that you read live for them ([your-table.md](your-table.md)), are never a candidate. When there are more, say how many. Every "remember this" from the session is shown as well, beyond the five. A candidate about how the brain works is a rule: show it with its place and apply it as §6 says.
 
 For each:
 
