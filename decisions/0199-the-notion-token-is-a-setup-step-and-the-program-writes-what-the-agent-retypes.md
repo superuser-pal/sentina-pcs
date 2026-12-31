@@ -106,5 +106,5 @@ CC-803 (§1, §2, and §4 in setup and in the token's own messages), CC-766 (§3
 - The author's answer of 2026-12-31. They were asked about the token as a normal step, in a window the program opens and never in the chat; the program writing new documents, reports and briefs with it; and true words about what doesn't work without one. They were told that the window is tried on a small scale first.
 - One reply of the hosted connection to a query on a made-up database, 2026-12-30, with the author's yes: no last edit, no mark for the trash, and "there are more rows" with no way to ask for them.
 - Codex 0.180.0 with a made-up local server, 2026-12-30: a hook that wasn't approved was skipped with no warning.
-- Notion's, Apple's and Microsoft's documentation on tokens and password windows. **Not tried here:** the window, in any app.
+- Notion's documentation on tokens, and Microsoft's on its password window. **Not tried here:** the window, in any app.
 - `src/lib/{sync-snapshot,sync-pull,notion-write,row-body}.ts`, `spec/cli/{sync-publish,sync-brief,notion-token}.md`, `spec/setup.md` §17 and §19.
