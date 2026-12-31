@@ -575,7 +575,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The eight fields are read by nothing, and still hold their values.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-614 · One routine from your own Notion: try it first, then connect only what it needs · `in progress`
+### CC-614 · One routine from your own Notion: try it first, then connect only what it needs · `done` (#971)
 **Release:** 0.26.0
 **Changelog:** Tell your brain about a table you already check in Notion, try it on a few rows, and let it answer from there.
 **Live-only:** on the test space, in Claude Code and Codex: `r-own-table-trial`, `r-own-table-read` and `r-own-table-stop` pass. In Claude Code, `brain database connect --field` and `brain database read` reach Notion from its sandbox.
