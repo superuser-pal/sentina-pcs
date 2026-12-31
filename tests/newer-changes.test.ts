@@ -263,18 +263,23 @@ test("an answer cut halfway leaves the brain whole, and the next session takes t
   let half = (): void => undefined;
   const halfSent = new Promise<void>((resolve) => { half = resolve; });
   const { url } = await served(context, (socket) => {
-    socket.once("data", (first) => {
-      const asked = Number.parseInt(first.subarray(0, 4).toString("latin1"), 16);
-      const upload = spawn("git", ["upload-pack", w.remote], { stdio: ["pipe", "pipe", "ignore"] });
-      upload.stdin.on("error", () => undefined);
-      upload.stdin.write(first.subarray(asked));
-      socket.on("data", (chunk) => { upload.stdin.write(chunk); });
-      socket.on("close", () => { upload.kill(); });
-      upload.stdout.on("data", (chunk: Buffer) => {
-        const part = chunk.subarray(0, Math.max(0, 200_000 - sent));
-        sent += part.length;
-        if (part.length > 0) socket.write(part, () => { if (sent === 200_000) half(); });
-      });
+    const upload = spawn("git", ["upload-pack", w.remote], { stdio: ["pipe", "pipe", "ignore"] });
+    let request: Buffer | null = Buffer.alloc(0);
+    upload.stdin.on("error", () => undefined);
+    socket.on("data", (chunk) => {
+      if (request === null) { upload.stdin.write(chunk); return; }
+      request = Buffer.concat([request, chunk]);
+      const length = request.length < 4 ? Infinity : Number.parseInt(request.subarray(0, 4).toString("latin1"), 16);
+      if (request.length < length) return;
+      upload.stdin.write(request.subarray(length));
+      request = null;
+    });
+    socket.on("close", () => { upload.kill(); });
+    upload.on("close", () => { if (sent < 200_000) socket.destroy(); });
+    upload.stdout.on("data", (chunk: Buffer) => {
+      const part = chunk.subarray(0, Math.max(0, 200_000 - sent));
+      sent += part.length;
+      if (part.length > 0) socket.write(part, () => { if (sent === 200_000) half(); });
     });
   });
   await git(w.dir, "remote", "set-url", "origin", url);
