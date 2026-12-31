@@ -576,6 +576,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `switch check`
   - `sync closed`
   - `sync closed-question`
+  - `sync edits`
   - `sync list`
   - `sync places`
   - `sync places-question`
@@ -801,6 +802,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.14.21 | `brain sync waiting` | [sync-waiting.md](cli/sync-waiting.md) |
 | 5.14.22 | `brain sync places`, `places-fill`, `places-question` and `places-record`: what has no place | [sync-places.md](cli/sync-places.md) |
 | 5.14.23 | `brain sync list`, `list-again`, `take` and `undo`: a Notion filled before the brain | [sync-list.md](cli/sync-list.md) |
+| 5.14.24 | `brain sync edits`: what you typed in Notion waits, and is never overwritten | [sync-edits.md](cli/sync-edits.md) |
 | 5.15 | `brain upgrade` | [upgrade.md](cli/upgrade.md) |
 | 5.15.1 | What needs your answer first | [upgrade.md](cli/upgrade.md) |
 | 5.15.2 | `brain upgrade --back`: one step back to 0.25.0 | [upgrade.md](cli/upgrade.md) |
@@ -964,7 +966,7 @@ The skill brain-catch-up, started by the prompt `catch up unattended` (a schedul
 
 | Question | Unattended |
 |---|---|
-| A sync conflict (`BOTH_CHANGED`, `MISSING_REQUIRED`, `UNRESOLVED_RELATION`, `UNKNOWN_BRAIN_ID`, `NOTION_ID_MISMATCH`, `REQUIRED_EMPTY`) | **skip** the whole row, in and out: `sync apply --skip-conflicted` leaves its corrections unwritten and its updates and decisions unapplied, and `sync render --plan … --skip-conflicted` publishes nothing to it (both `ROW_CONFLICTED`), and from 0.20.0 `sync apply` leaves out any `document_requests`, `refresh_requests` or `report_fixes` item with that `page_id` (§5.14.3; the skill dropped them before); named under Needs you |
+| A sync conflict (`BOTH_CHANGED` on a Lifecycle, `MISSING_REQUIRED`, `UNRESOLVED_RELATION`, `UNKNOWN_BRAIN_ID`, `NOTION_ID_MISMATCH`, `REQUIRED_EMPTY`) | **skip** the whole row, in and out: `sync apply --skip-conflicted` leaves its corrections unwritten and its updates and decisions unapplied, and `sync render --plan … --skip-conflicted` publishes nothing to it (both `ROW_CONFLICTED`), and from 0.20.0 `sync apply` leaves out any `document_requests`, `refresh_requests` or `report_fixes` item with that `page_id` (§5.14.3; the skill dropped them before); named under Needs you |
 | A meeting's pre-check blocker | **skip** the meeting: it stays Ready |
 | An Inbox row's pre-check blocker | **skip** the row: it stays Ready, with its attachments |
 | A capture that repeats a source the brain has | **default**: skipped, set to Done with "Skipped: same as <title>" when the run publishes; without a publish it stays Ready and is skipped again |
