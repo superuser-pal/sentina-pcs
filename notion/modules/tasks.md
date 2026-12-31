@@ -32,7 +32,7 @@ Use the Task Progress and Due formulas in [Prompt 4](../prompts/04-formula-rollu
 ### 3 · Pages and views
 
 **Notion AI**:
-1. On your top page (**Sentina PCS**, or the name it has), create a page "Tasks" right after "First things first". Then, on that page, paste [Prompt 7g](../prompts/07g-tasks.md). On **Sort**: the `[Tasks]` line of [Prompt 7i](../prompts/07i-sort.md) (the tab "Tasks", last).
+1. On your top page (**Sentina PCS**, or the name it has), create a page "Tasks" right after "First things first". Then, on that page, paste [Prompt 7g](../prompts/07g-tasks.md).
 2. On **Home** (your top page from 0.20.0): [Prompt 7a](../prompts/07a-home.md)'s `[Tasks]` lines only (the New task button, the "Tasks" tab and "Due" in the Areas tab), with "Add only these. Don't change anything else."
 3. On each template in turn: the `[Tasks]` lines of [Prompt 6](../prompts/06-templates.md) for Areas (the button "New task" and the tab "Tasks"), Projects (the tab "Tasks") and Meetings (the toggle "Tasks"), with "Add only these. Don't change anything else."
 
@@ -45,8 +45,8 @@ Use the Task Progress and Due formulas in [Prompt 4](../prompts/04-formula-rollu
 ### Verify
 - [ ] `brain modules` shows `tasks` on with nothing missing; `brain status` shows `tasks_database: true`.
 - [ ] The default Tasks has the Domain rollup (Area → Domain, Show original).
-- [ ] The Tasks page has its seven tabs, For the brain last (no Questions or Risks tab since 0.20.0); a new project shows the tab "Tasks", and a new area the button "New task" and the tab "Tasks".
-- [ ] After the next ingest of a meeting with an action item for you, the task appears in Tasks → Today or Upcoming, linked to the meeting.
+- [ ] The Tasks page has its five tabs: Today, Next, Waiting, For AI, Done (no Questions or Risks tab since 0.20.0); a new project shows the tab "Tasks", and a new area the button "New task" and the tab "Tasks".
+- [ ] After the next ingest of a meeting with an action item for you, the task appears in Tasks → Today or Next, linked to the meeting.
 - [ ] Clicking **Keep as document** on a task ticks Document asked and changes nothing else (untick it if you clicked only to check). With Documents on, the next catch-up keeps the task's page as a Document, linked to the task by Task, and clears the box.
 
 ## Turning it off

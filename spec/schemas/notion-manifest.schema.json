@@ -76,6 +76,7 @@
         "kind": { "enum": ["space", "template", "database", "page"] },
         "database": { "$ref": "#/$defs/key" },
         "module": { "$ref": "#/$defs/module" },
+        "retired": { "$ref": "#/$defs/release" },
         "views": { "type": "array", "items": { "$ref": "#/$defs/view" } },
         "sections": { "type": "array", "items": { "$ref": "#/$defs/section" } }
       },
@@ -87,7 +88,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["key", "labels"],
-      "properties": { "key": { "$ref": "#/$defs/viewKey" }, "labels": { "$ref": "#/$defs/labels" }, "block": { "$ref": "#/$defs/labels" }, "module": { "$ref": "#/$defs/module" }, "optional": { "const": true } }
+      "properties": { "key": { "$ref": "#/$defs/viewKey" }, "labels": { "$ref": "#/$defs/labels" }, "former": { "$ref": "#/$defs/former" }, "block": { "$ref": "#/$defs/labels" }, "former_block": { "$ref": "#/$defs/former" }, "module": { "$ref": "#/$defs/module" }, "optional": { "const": true }, "retired": { "$ref": "#/$defs/release" } },
+      "dependentRequired": { "former_block": ["block"] }
     },
     "section": {
       "type": "object",
