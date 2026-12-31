@@ -528,7 +528,7 @@ test("a line missing from the page is noticed each time, whatever the text holds
     () => ["---"], () => ["???"], () => ["\u2014"], () => ["\ud83d\ude9a"], () => ["```js", `${word()} = ${word()};`, "```"], () => ["| a | b |", "|---|---|", `| ${word()} | ${word()} |`],
     () => { const label = `p${next(1_000_000)}`; return [`See [${some()}][${label}]`, `[${label}]: https://example.com/${label}`]; },
     () => [`[${word()}]: EUR:${next(900)}`], () => [`[${word()}]: .${next(90)}`], () => [`[${word()}]: https://example.com/${word().replace(/\W/g, "")}`],
-    () => [`<!-- ${some()} -->`], () => ["<br>"], () => ["<details>", some(), "</details>"], () => [`&lt;${word()}&gt; &mdash; caf&eacute;`], () => ["&euro;"], () => ["1."], () => [`![](https://example.com/${next(99)}.png)`],
+    () => [`<!-- ${some()} -->`], () => ["<br>"], () => ["<details>", `<summary>${some()}</summary>`, some(), "</details>"], () => [`&lt;${word()}&gt; &mdash; caf&eacute;`], () => ["&euro;"], () => ["1."], () => [`![](https://example.com/${next(99)}.png)`],
     () => [`https://www.notion.so/${String(next(1_000_000)).padStart(32, "a")}`], () => [`Your note: ${some()}`],
   ];
   const drawn = (lines: readonly string[]): string => {
@@ -537,7 +537,7 @@ test("a line missing from the page is noticed each time, whatever the text holds
     return text
       .replace(/^\\\| a \\\| b \\\|\n\\\|---\\\|---\\\|\n\\\| (.*) \\\| (.*) \\\|$/gm, "<table>\n<tr>\n<td>a</td>\n<td>b</td>\n</tr>\n<tr>\n<td>$1</td>\n<td>$2</td>\n</tr>\n</table>")
       .replace(/^\[(p\d+)\]: \S+\n?/gm, "").replace(/\[([^\]\n]+)\]\[(p\d+)\]/g, (all, shown: string, label: string) => addresses.has(label) ? `[${shown}](${addresses.get(label)})` : all)
-      .replace(/^https:\/\/www\.notion\.so\/(\w+)$/gm, "<mention-page url=\"https://www.notion.so/$1\"/>").replaceAll("&mdash;", "\u2014").replaceAll("&eacute;", "\u00e9").replaceAll("&euro;", "\u20ac");
+      .replace(/^https:\/\/www\.notion\.so\/(\w+)$/gm, "<mention-page url=\"https://www.notion.so/$1\"/>").replace(/<(\/?)details>/g, "<$1toggle>").replace(/<\/?summary>/g, "").replaceAll("&mdash;", "\u2014").replaceAll("&eacute;", "\u00e9").replaceAll("&euro;", "\u20ac");
   };
   for (let round = 0; round < 1500; round += 1) {
     const lines = Array.from({ length: 1 + next(7) }, () => kinds[next(kinds.length)]!()).flat();

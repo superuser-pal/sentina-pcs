@@ -32,6 +32,8 @@ const ENTITIES: ReadonlyMap<string, string> = new Map([
 ]);
 const ENTITY = /&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([a-zA-Z][a-zA-Z0-9]{1,7}));/g;
 const LINK_DEFINITION = /^[ \t>]*\[([^\]\n]+)\]:[ \t]+<?((?:[a-z][a-z0-9+.-]*:|[/#.])[^\s>]*)>?(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gim;
+const TOGGLE = /<(\/?)(?:details|toggle)(?:\s+[a-zA-Z:-]+="[^"]*")*\s*>/gi;
+const TITLE_ON_ITS_LINE = /<summary>([^\n]*[^\s<][^\n]*)<\/summary>/gi;
 const COMMENT = /<!--[\s\S]*?-->/g;
 const LINK_BY_LABEL = /\[([^\]\n]+)\]\[([^\]\n]+)\]/g;
 const PAGE_MENTION = /<mention-page\s+url="([^"]*)"\s*(?:\/>|>\s*<\/mention-page>)/gi;
@@ -54,6 +56,8 @@ function linksResolved(text: string, labels: ReadonlySet<string>): string {
 
 function decoded(text: string): string {
   return text
+    .replace(TOGGLE, "<$1details>")
+    .replace(TITLE_ON_ITS_LINE, "$1")
     .replace(PAGE_MENTION, "$1")
     .replace(NOTION_PAGE, "notionpage$1")
     .replace(ENTITY, (all, number: string | undefined, hex: string | undefined, name: string | undefined) => name === undefined ? character(number === undefined ? Number.parseInt(hex!, 16) : Number(number)) : ENTITIES.get(name) ?? all)
