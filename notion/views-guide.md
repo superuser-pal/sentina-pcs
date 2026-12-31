@@ -21,7 +21,7 @@ It is derived from [docs/notion-space-design.md](../docs/notion-space-design.md)
 
 **Date filters.** "Relative" date filters, such as *Last edited time is within Past week*, are set by choosing **Relative** in the date filter's dropdown.
 
-**Ownership reminder.** The brain writes only the properties marked "Owner: brain" or "Owner: system". Views can show those properties, but don't edit their values in Notion except to correct a mistake. An edit to a brain-owned value is asked in your agent session before it reaches the brain: the next sync finds it, and your next Claude Code or Codex session asks all such corrections as one question, since the brain can't tell your edit from one by Notion AI or another tool (decisions 0023, 0027, 0101 §4).
+**Ownership reminder.** The brain writes only the properties marked "Owner: brain" or "Owner: system". Views can show those properties, but don't edit their values in Notion except to correct a mistake. An edit to a brain-owned value is asked in your agent session before it reaches the brain: the next sync finds it, and your next Claude Code or Codex session asks all such corrections as one question, since the brain can't tell your edit from one by another tool (decisions 0023, 0027, 0101 §4).
 
 ---
 
@@ -40,7 +40,7 @@ It is derived from [docs/notion-space-design.md](../docs/notion-space-design.md)
 **Job:** see in ten seconds what you have to do today, then what the brain took in.
 
 **Home is the top page** (0.20.0, [0136](../decisions/0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) §2): the page "Sentina PCS", or the name it has, holds this layout, and there is no separate Home page. A space made before 0.20.0 may keep its Home page, laid out the same: [migration 0033](migrations/0033-sort-home-on-the-top-page-the-areas-buttons-and-no-example-rows.md)'s part C moves it, if you want. **One layout, with the Domains module on or off** (0.19.0, the author's layout, CC-433). Every heading, tab and view here is one or two words, never a question, but three the author keeps: **What's in my inbox?**, **What's active?** and **What did the brain take in?**, and one view that has the name of the page it lists: **What your brain knows** (docs/notion-space-design.md §4).
-**Left column,** top to bottom: a callout **Quick access** (Domains in a space made earlier) holding the text "Put shortcuts to your Domains or Areas here: type @ and pick the page." (add a shortcut to each Domain or Area you want at hand, with the module on or off: type `@` and pick its page; the brain never writes Home); then the menu box (§10); then the view **What your brain knows** *(Documents)* (view 5f); then the **System** callout: First things first, How it works, Skills, Brain Data, Archive, then the line "**Everyday guide** · Daily actions, buttons and Notion AI prompts." (a link to the Everyday guide page), then, in the published template, `Template version: NNNN` as inline code (docs/notion-space-design.md §10). A space built from the prompts keeps its System page, and the callout links it.
+**Left column,** top to bottom: a callout **Quick access** (Domains in a space made earlier) holding the text "Put shortcuts to your Domains or Areas here: type @ and pick the page." (add a shortcut to each Domain or Area you want at hand, with the module on or off: type `@` and pick its page; the brain never writes Home); then the menu box (§10); then the view **What your brain knows** *(Documents)* (view 5f); then the **System** callout: First things first, How it works, Skills, Brain Data, Archive, then the line "**Everyday guide** · Daily actions and what to say to your agent." (a link to the Everyday guide page), then, in the published template, `Template version: NNNN` as inline code (docs/notion-space-design.md §10). A space built from the prompts keeps its System page, and the callout links it.
 **Right column,** top to bottom: the **Start here** callout (docs/notion-space-design.md §10); then a callout holding the buttons in five columns, then a divider, then the view **What's in my inbox?** (view 5b); then one tabs block, **Areas**, **Projects**, **Tasks**, **Documents**, **Calendar** (views 0, 0b, 5, 3 and 5c to 5e); then a toggle heading 3 **What did the brain take in?**, collapsed, holding a tabs block **Came in** and **Meetings** (views 6–7). You decide what the brain proposes in your agent session, not here (decision 0096), except the weekly row's actions and clean-up, which you tick in that row (decision 0110); the week's review is an Inbox row, Kind Weekly, in the Inbox view ([the weekly row](#the-weekly-row)).
 
 **Gone in 0.20.0** (0136 §1, §2): the heading **Needs you** with its view **To review** (view 2; the Meetings Space's "Which minutes need review?" lists the same meetings), and **Needs a place** (views 8a to 8f), which became the Sort Space, off the menu since 0.26.0 (§7a). In 0.19.0 the tabs block and the toggle heading sat below the two columns. **Gone in 0.19.0:** the heading "What's on today?" and its Domains tab, with the cards "Which domain?" (the Quick access callout replaces them) and "Which areas have no domain?" (now in Plan, §5, view 1b, with the Domains module; every Area is also in the Areas tab); the Meetings tab "Which meetings are today?" (the Calendar tab shows today); and the two variants: the Areas and Projects tabs are there with Domains on too. The views below that had another name before say it in their row.
@@ -117,10 +117,10 @@ Three tabs since 0.26.0 ([0193](../decisions/0193-a-shorter-notion-and-a-place-f
 | 4 | Done | What did the brain take in this week? | Table | Brain Status is Done · Ingested At is within *Past week* (relative) | Ingested At, descending | — | Name, Ingested At | What each ingest took in; what it produced shows on the project's page (Brief, Decision log, Tasks) |
 
 **The meeting flow, for reference:**
-1. You create the meeting ahead of time (New meeting on Home), or Notion AI or another tool creates it when it starts taking notes.
-2. Notion AI writes the minutes, or another tool, or your agent for a transcript with none (0.17.0; [docs/meetings-from-other-tools.md](../docs/meetings-from-other-tools.md)). Use [minutes-format.md](minutes-format.md) for the sections.
+1. You create the meeting ahead of time (New meeting on Home), or another tool creates it when it starts taking notes.
+2. You say "write the minutes", or another tool writes them (0.17.0; [docs/meetings-from-other-tools.md](../docs/meetings-from-other-tools.md)). Use [minutes-format.md](minutes-format.md) for the sections.
 3. You tick the "Before setting Ready" checklist and set **Ready**.
-4. The ingest sets **Done** (and Ingested At), fills in Attendees and creates the meeting's Tasks, once. Never let Notion AI or a notetaker create Tasks from the meeting: the ingest would create them again (decision 0101 §5).
+4. The ingest sets **Done** (and Ingested At), fills in Attendees and creates the meeting's Tasks, once. Never let a notetaker or another AI create Tasks from the meeting: the ingest would create them again (decision 0101 §5).
 5. Meetings have one extra state, **Skipped**, for a meeting you keep but don't want in the brain: the brain never reads it.
 
 A space built before 0.16.2 named these Not Reviewed, Reviewed and Ingested; [migration 0029](migrations/0029-new-task-on-home-clean-email-and-the-minutes-layout.md) renames them in place, and the brain reads the old names as the new ones until then.
@@ -167,11 +167,11 @@ Claude Code or Codex writes the row, when the weekly review runs on its schedule
 - Under each Action and each item to tick: a toggle **Show the change**, with the before and after, and an empty line **Your note:**.
 
 How you use it:
-1. Read it. If you like, ask Notion Brain Assistant "Run Weekly review" to read it with you: an optional companion that only reads the row, explains each item and decides nothing.
+1. Read it.
 2. Tick what you agree with. To change an item, write what you want on its **Your note:** line: that item waits for your next session in Claude Code or Codex, where your agent reads your note with you. Tick a `U` item to undo what the run did.
 3. Set the row's Brain Status to **Ready**. The next catch-up, on its schedule or asked for, applies each plain tick after checking that nothing changed since the row was written (an item that changed isn't applied, and the catch-up's report names it). One kind waits: from 0.24.0 a ticked change to a fact waits for your session when others can edit your space, or while you haven't said whether they can. An item you left unticked is declined for now, once nothing else in the row waits; until then you can still tick it. The row turns **Done** once nothing in it waits.
 
-The ticks, your notes, Ready and every other line you write on the page are yours: neither the brain nor Notion Brain Assistant ticks, unticks or writes a note, and every publish of the row keeps them as you left them (0.26.0). Only when you exclude something from the brain is the row written whole again, with your ticks and notes kept. A row you never set Ready hands its open items to next week's row and says where they went; what you wrote on them goes along. **Waiting for you** is decided in your agent session: say "what needs my decision".
+The ticks, your notes, Ready and every other line you write on the page are yours: the brain never ticks, unticks or writes a note, and every publish of the row keeps them as you left them (0.26.0). Only when you exclude something from the brain is the row written whole again, with your ticks and notes kept. A row you never set Ready hands its open items to next week's row, which says where they went; what you wrote on them goes along. **Waiting for you** is decided in your agent session: say "what needs my decision".
 
 Example (synthetic): in *Week of 9 Nov 2026*, you tick `A3 · Draft a Document on pricing tiers` and `C1 · Merge "Acme Corp" into "Acme"`, write "only for the 2027 releases" on C4's Your note line, leave C2 unticked and set the row Ready. The 07:30 catch-up drafts the Document and merges the two, and leaves C4 for your next session; C2 stays open meanwhile, so you could still tick it. In that session you answer C4, C2 is declined, and the row turns Done.
 
@@ -204,7 +204,7 @@ A new space has no Sort page. An open row with no Area is one question in your a
 
 ## 7b. Skills (what your AI can do)
 
-**Job:** see the skills of your Notion Brain Assistant, and open one ([0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2). A page with the Space's left column, the Home button and the menu, and no tabs: on the right, one linked view.
+**Job:** see the skills any AI can follow, and open one ([0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §2). A page with the Space's left column, the Home button and the menu, and no tabs: on the right, one linked view.
 
 | View name | Database | Layout | Filter | Sort | Show | Use case |
 |---|---|---|---|---|---|---|
@@ -249,23 +249,11 @@ Notion lets you shape how each database page opens. Set it once per database: op
 |---|---|---|---|---|
 | Keep | Keep as document | Inbox | Document asked → checked; Brain Status → Ready | Documents |
 | Keep | Keep as document | Tasks | Document asked → checked (nothing else: decision 0100) | Tasks (the brain acts on it with Documents on) |
-| Update | Refresh report | Documents (on the Inbox before 0.9.1, 0071) | Send message to Notion Brain Assistant (0054; before 0.8.0: Refresh asked → checked). Refresh asked is now ticked by hand to queue a full refresh | Reports |
-| Tidy | Tidy capture | Inbox | Send message to Notion Brain Assistant | core |
-| Write | Write up | Documents | Send message to Notion Brain Assistant | Documents |
-| Accept | Accept | Documents | Accepted → checked; Accepted at → now: a write-up or a refreshed report (0071; Accept write-up on Documents and Accept refresh on the Inbox before 0.9.1) | Documents |
 | Archive | Archive this | Domains, Areas, Goals, Projects, Orgs | First **Show confirmation dialog** (`Archive this? It leaves your views. Untick Archived to bring it back.`, options Archive and Cancel), then Archived → checked (0.19.0, decision 0119 §2). Unticking Archived brings the row back | the database's |
 
-The name and the label differ, so the layout doesn't show the same text twice (#144). The brain reads the boxes the checkbox buttons tick (and Accepted and Accepted at), never a button.
+The name and the label differ, so the layout doesn't show the same text twice (#144). The brain reads the boxes the checkbox buttons tick, never a button.
 
-**The Notion Brain Assistant buttons (decision 0054)** use the action **Send message to** → Notion Brain Assistant. The page a button sits on is not identified implicitly (verified for Tidy capture on a test Inbox row; that nothing else is passed is an inference, and the Write up and Refresh report messages are not yet run, docs/notion-space-design.md §3.16), so each message names the skill, references the row with an @ mention of **This page**, carries your confirmation and says what not to touch (verified on a test row, docs/notion-space-design.md §3.16). Type `@` and pick the current page where `@This page` is shown below:
-
-| Button | Message |
-|---|---|
-| Tidy capture | `Run your Tidy capture skill on this Inbox page: @This page. I confirm: replace the text below the title with the rewrite, as the skill says. Do not change the title, Brain Status or any property.` |
-| Write up | `Run your Write up skill on this Documents page: @This page. I confirm: do it as the skill says. Do not change any property or any other page.` |
-| Refresh report | `Run your Refresh report skill on this report: @This page. I confirm: add or replace the Proposed refresh toggle as the skill says. Do not change the report's text outside it, or any property.` |
-
-**Select your own agent** (decision 0103 §1). In **Send message to**, select the Notion Brain Assistant you created in your workspace: a duplicate of the template never carries a configured agent, so in a duplicate each of the three buttons is opened (database ••• → Properties → the button) and your agent selected, as **First things first** lists. Selecting the agent says who receives the message; the **@This page** in the message says which page it is about: keep the message as it is, one never replaces the other. The buttons that message Notion Brain Assistant need Notion's Business or Enterprise plan, as Notion Brain Assistant does, and run on the credits included in your seat (decision 0101 §7). A message without the page reference makes Notion Brain Assistant stop and say so. A message carries the confirmation for its skill's page text only, never a yes to set a field: Notion Brain Assistant sets your operational fields only in its chat, after your yes to the change it names with its value (decision 0101 §3, docs/notion-space-design.md §2). The Accept button uses **Edit property** on **This page**: Accepted → checked and Accepted at → Now.
+**Four buttons left in 0.26.0** (decision [0194](../decisions/0194-what-leaves-in-0-26-0.md) §1): Tidy, Write, Update and Accept, with the fields Accepted and Accepted at, which are hidden until the clean-up. You ask your agent instead: "tidy that capture", "write up this document", "refresh this report", "take in this document". [Migration 0036](migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) part E takes them out of an earlier space.
 
 | Database | Heading (in order) | Shown first (in order) | More, collapsed (in order) | Hidden | Backlinks | Why |
 |---|---|---|---|---|---|---|
@@ -277,8 +265,8 @@ The name and the label differ, so the layout doesn't show the same text twice (#
 | Tasks | Alert, Keep | Status, Due, Countdown, Project, Who does it; hidden when empty: People | Document asked, Kind, Area, Domain, Factory, Process, Meeting, Source | Brain ID, Last edited time | Off | Only if you use the default Tasks database |
 | People | Alert | Role, Org, Projects, Lifecycle | Email, Meetings, Sources, Tasks, Summary | Brain ID, Last Synced | On hover | Who they are and where they work |
 | Orgs | Archive | Relationship, People, Projects | Website, Domains, Meetings via projects, Summary, Archived | Brain ID, Last Synced | On hover | — |
-| Documents | Alert, Write, Update, Accept | Summary, Project, Lifecycle, Favorite | Refresh asked, What to fix, Accepted, Accepted at, Area, Domain, Sources, Asked in, Task, Origin | Brain ID, Last Synced, Created time, Last edited time | Show always | The body is brain-written, or yours on a promoted Document (0049) |
-| Inbox | Alert, Keep, Tidy | Date, Brain Status, Kind, Project, Summary | Document asked, Only keep, Area, Domain, Changed from, What changed, Documents, People, Tasks, Report | Brain ID, Last Synced, Created | Off | What came in, and what the brain made from it. The body is the brain's digest, and the "Full text" toggle when you chose it (0043); on a changed version (Kind Changed), the text you check (0098 §4) |
+| Documents | Alert | Summary, Project, Lifecycle, Favorite | Refresh asked, What to fix, Area, Domain, Sources, Asked in, Task, Origin | Accepted, Accepted at, Brain ID, Last Synced, Created time, Last edited time | Show always | The body is brain-written, or yours on a promoted Document (0049) |
+| Inbox | Alert, Keep | Date, Brain Status, Kind, Project, Summary | Document asked, Only keep, Area, Domain, Changed from, What changed, Documents, People, Tasks, Report | Brain ID, Last Synced, Created | Off | What came in, and what the brain made from it. The body is the brain's digest, and the "Full text" toggle when you chose it (0043); on a changed version (Kind Changed), the text you check (0098 §4) |
 | Meetings | Alert | Date, Brain Status, Project, Attendees | Area, Domain, Tasks | Brain ID, Ingested At | Off | Brain Status is the one field you change per meeting |
 | Factories | Workflow, Area, Projects | — | Domain, Tasks, Overview as of, Archived | Brain ID, Last Synced | Off | As before 0.26.0, its group open: the Overview and your board are the page (§9b). Pause work there with Workflow |
 

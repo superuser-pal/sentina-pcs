@@ -43,9 +43,9 @@ test("migration 0036 is 0.26.0's one migration, the newest, its version in TEMPL
 test("each step of 0036 says its undo and its read-back, and To review exists before Today or a folder names it", async () => {
   const migration = await read(MIGRATION);
   const steps = migration.slice(0, migration.indexOf("## What this migration doesn't do")).split(/^### /m).slice(1);
-  assert.deepEqual(steps.map((step) => step.slice(0, 2)), ["A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "C1", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "L1", "L2"]);
+  assert.deepEqual(steps.map((step) => step.slice(0, 2)), ["F1", "A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "C1", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "E1", "E2", "E3", "E4", "L1", "L2"]);
   for (const step of steps) for (const part of [/\*\*Undo:\*\*/, /\*\*Read back(?::\*\*|\*\* \()/]) assert.match(step, part, step.slice(0, 40));
-  for (const step of steps.filter((each) => !/^[ADL]1/.test(each))) assert.match(step, /\*\*Already done\?\*\*/, step.slice(0, 40));
+  for (const step of steps.filter((each) => !/^[ADFL]1/.test(each))) assert.match(step, /\*\*Already done\?\*\*/, step.slice(0, 40));
   assert.match(migration, /At no point is a task in a status that Today doesn't show/);
 });
 
@@ -383,4 +383,59 @@ test("0035's menu, taken after part D, doesn't bring Sort back: its C3 says so b
 test("Sort's page gives the phrase that asks for what has no place, in both languages", async () => {
   const d7 = between(await partD(), "### D7 · ", "### D8 · ");
   for (const phrase of ["what has no place?", "¿qué no tiene lugar?"]) assert.ok(d7.includes(phrase), phrase);
+});
+
+test("the documents that wait on Accept are settled before any other step, and the migration stops, with its version unchanged, until they are", async () => {
+  const migration = await read(MIGRATION);
+  const f1 = between(migration, "### F1 · ", "## Part A · ");
+  assert.match(migration, /in this order: \*\*F1 alone, until it is settled\*\*, then A1 to A5/);
+  assert.match(f1, /\*\*no other step of this migration runs until this one is settled\.\*\*/);
+  assert.ok(f1.indexOf("`brain sync wording --json`") < f1.indexOf("`brain sync waiting --input <snapshot> --json`"));
+  assert.match(f1, /\*\*It ends with 0 and `settled` is true:\*\* go to A1\./);
+  assert.match(f1, /\*\*Again from 3,\*\* with the same `--left` ids, until the command ends with 0\./);
+  assert.match(f1, /\*\*No answer, a no to the migration, or a stop here:\*\*[^\n]*The template version doesn't change[^\n]*\*\*A scheduled run never answers for you\.\*\*/);
+  assert.match(f1, /Never take an unread page for an empty one/);
+  assert.match(f1, /The brain's own text is withheld\*\*[^\n]*don't offer to take the page in, since that would replace text you can't see/);
+  assert.match(await read("brain/brain-sync/references/accepted-wording.md"), /\*\*With `adopt` and a withheld note, say so and offer nothing:\*\* it would replace text the user can't see/);
+  assert.match(between(migration, "### L2 · ", "## What this"), /once F1 is settled and after the parts above/);
+  assert.match(between(migration, "## Part E · ", "### E1 · "), /if a session ended in between, the agent runs F1's check again first/);
+  const contract = await read("spec/cli/sync-waiting.md");
+  for (const word of ["settled", "can_take_in", "unread", "--left"]) assert.ok(f1.includes(word) && contract.includes(word), word);
+});
+
+test("a skill page is written only when the check calls it earlier, and one the user changed is named, left, and never filtered out", async () => {
+  const e1 = between(await read(MIGRATION), "### E1 · ", "### E2 · ");
+  const then = new Map(tableRows(e1).map((row) => [row["It says"]!.replaceAll("`", ""), row.Then!]));
+  assert.match(e1, /A page with its text in the body gets today's Description line too,\*\* Write minutes always/);
+  const script = await read("scripts/skills-pages-check.mjs");
+  const said = /const counts = \[([^\]]+)\]/.exec(script)![1]!.replaceAll('"', "").split(", ");
+  assert.deepEqual([...then.keys()].sort(), [...said].sort());
+  assert.match(then.get("earlier")!, /^With your yes, today's text goes/);
+  assert.match(then.get("retired")!, /^Nothing on it changes\./);
+  assert.equal(then.get("yours"), "**Nothing. It is named to you, and stays**");
+  assert.match(e1, /reads the page again, and runs the check on it again\. It says anything but `earlier` now: write nothing, and name it\./);
+  assert.match(e1, /A page you changed is never filtered out\./);
+  assert.match(e1, /in English and in Spanish/);
+});
+
+test("part E hides and never deletes, its texts are the ones the design and the Spanish list hold, and a person's own agent is deleted only by them", async () => {
+  const migration = await read(MIGRATION);
+  const part = between(migration, "## Part E · ", "## The last steps");
+  const e2 = between(part, "### E2 · ", "### E3 · ");
+  assert.match(e2, /\*\*Hide, never delete\.\*\*/);
+  const buttons = manifestDatabase("documents")!.properties.concat(manifestDatabase("inbox")!.properties).filter((entry) => entry.type === "button" && entry.retired === "0.26.0");
+  assert.equal(buttons.length, 4);
+  for (const button of buttons) for (const name of names(button)) assert.ok(e2.includes(`**${name}**`), name);
+  const [design, spanish] = await Promise.all(["docs/notion-space-design.md", "notion/es/template.md"].map(read));
+  const places = `${design}\n${spanish}\n${await read("notion/prompts/06-templates.md")}`.replaceAll("**", "");
+  const texts = tableRows(between(part, "### E3 · ", "**First things first**")).filter((row) => row.After !== "nothing" && !row.After!.startsWith("nothing:"));
+  assert.equal(texts.length, 6);
+  for (const row of texts) {
+    assert.ok(places.includes(row.After!), row.After!);
+    assert.ok(!places.includes(row.Before!), row.Before!);
+  }
+  const e4 = part.slice(part.indexOf("### E4 · "));
+  assert.match(e4, /^### E4 · Your own Notion Brain Assistant \(you\)/);
+  assert.match(e4, /\*\*It is yours: nothing deletes it for you,\*\*/);
+  assert.match(e4, /Copy out anything you wrote there that you want to keep/);
 });

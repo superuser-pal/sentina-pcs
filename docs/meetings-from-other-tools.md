@@ -1,6 +1,6 @@
 # Bringing meetings from another tool
 
-Since 0.17.0 your meetings don't need Notion AI (decision [0101](../decisions/0101-where-notion-ai-and-the-brain-each-write.md) §8). The brain takes a meeting in from its row in your **Meetings** database, whatever wrote it: Notion AI meeting notes, another notetaker, an automation, you pasting, or a transcript file you drop. This page shows each way in, what to turn off in the other tool, and where the minutes come from.
+The brain takes a meeting in from its row in your **Meetings** database, whatever wrote it: Notion's own notes, another notetaker, an automation, you pasting, or a transcript file you drop. This page shows each way in, what to turn off in the other tool, and where the minutes come from.
 
 A Meetings row needs:
 - a **Name** and a **Date**;
@@ -64,7 +64,7 @@ Only the brain creates a meeting's Tasks: once, when it takes in a meeting you s
 | What's on the page | What happens |
 |---|---|
 | A transcript, no minutes | **Your agent writes the minutes.** Claude Code or Codex offers it in your next catch-up ("2 meetings have a transcript and no minutes: write them?"); a scheduled catch-up writes them without asking. It uses the same minutes prompt, checks every quote against the transcript first, writes once below the transcript and changes nothing else on the page. To have them written now: "write the minutes for <meeting>". |
-| Minutes you made with the prompt in another tool | Taken as they are, with the same choice of what enters the brain as Notion AI's ([In another tool](../notion/pasting-the-minutes-prompt.md#in-another-tool)). Keep the transcript on the page: the minutes quote it. |
+| Minutes you made with the prompt in another tool | Taken as they are, with the same choice of what enters the brain ([In another tool](../notion/pasting-the-minutes-prompt.md#in-another-tool)). Keep the transcript on the page: the minutes quote it. |
 | The tool's own summary, not in the format | Taken in whole when you set the meeting Ready, with no choice of what enters the brain. If the transcript is on the page too, your agent can still write minutes in the format, and those are what the brain reads. |
 
 The agent writes minutes only on a meeting whose Brain Status is New; on a page where it already wrote them once, only when you ask again.

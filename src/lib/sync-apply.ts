@@ -69,7 +69,7 @@ export interface ApplyRequest {
   save: SavePlanRun;
 }
 
-const adoptable = (plan: SyncPlan): AcceptedWording[] => plan.wording_waiting.flatMap((row) => row.adopt === undefined ? [] : [row.adopt]);
+const adoptable = (plan: SyncPlan): AcceptedWording[] => [...plan.wording_waiting, ...plan.wording_held].flatMap((row) => row.adopt === undefined ? [] : [row.adopt]);
 const imported = (outcome: Outcome | undefined): boolean => outcome?.result === "applied" || outcome?.result === "already";
 
 export function checkWordingArguments(plan: SyncPlan, verified: readonly Verified[], hold: readonly string[], items: Readonly<Record<string, Outcome>>): void {

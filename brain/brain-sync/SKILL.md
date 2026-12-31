@@ -7,7 +7,7 @@ description: Sync the brain with the user's Notion space in both directions. Use
 
 Notion is the user's view of the brain. The brain is canonical (Markdown + Git), so a sync never treats Notion as a second knowledge base. It reads four things from Notion:
 - rows the user **created** there (decision 0021);
-- **edits** to brain-owned values, which wait as corrections until the user says yes in the session (0023, 0027, 0101 §4: the brain can't tell the user's edit from one made by Notion AI or another tool);
+- **edits** to brain-owned values, which wait as corrections until the user says yes in the session (0023, 0027, 0101 §4: the brain can't tell the user's edit from one made by another tool);
 - the **Notion-owned** fields: status, priority, dates, progress, archived, email and so on;
 - *(Tasks)* the **tasks that follow up open questions**, to ask about a finished one (0101 §6).
 
@@ -99,7 +99,7 @@ Read [references/accepted-wording.md](references/accepted-wording.md) before any
 
 ## Rules
 
-- **Never write a body to a Document or report page that a wording row names** (`wording_waiting`, `wording_held`, `accepted_wording`): the text on that page is the user's or Notion Brain Assistant's until they accept it.
+- **Never write a body to a Document or report page that a wording row names** (`wording_waiting`, `wording_held`, `accepted_wording`): the text on that page is the user's until they say yes to it.
 - **Never write a Notion-owned property** (status, priority, dates, progress, archived, email, website, relationship, type, What to fix, Only keep, Document asked, an Inbox row's Brain Status New or Ready, a task's Status). The user edits them in Notion, so a write would overwrite their change; `sync render` never emits them, so don't add them. Its exceptions are its own: a Report row's Refresh asked box and What to fix cleared once the brain has acted on them (decisions 0045, 0048). The skills' exceptions: the `notion_writes` of an approved `notion_change` (step 6b, brain-apply "Notion writes"), written by whichever skill ran the apply, and by Ultimate Assistant after the user's yes in chat; brain-catch-up clears Document asked (and sets the Inbox row to Done) once it has acted on the request, and sets a skipped Inbox row to Done with its Summary (decision 0048), and unticks Accepted and clears Accepted at once it has taken the accepted text in or found nothing to import ("Accepted wording" above, decision 0054).
 - **Never delete a Notion page or a brain note during a sync.** The one removal is a `trash` item of `--unpublish-drafts` (a draft page from before 0.9.1), which the user can restore for 30 days. An orphan's page goes to the trash only in brain-apply, after the user's yes. Never delete a page permanently.
 - **Never decide for the user.** A correction from Notion and a finished task are asked in the session (step 6a); an unattended run leaves them waiting.

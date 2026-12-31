@@ -142,7 +142,7 @@ test("the agent notes are in the README, and 0033 points at them", async () => {
   assert.ok(notes.includes('"annotations": <the annotations it read>'), "a rewritten text keeps its style");
   assert.match(notes, /direct `PATCH \/v1\/blocks\/\{id\}`/);
   assert.match(notes, /"archived" defaults to true, so a call through it that leaves out `archived: false` moves the block to the trash/);
-  assert.match(notes, /pick the one under the top page that holds Brain Data, as \[\.\.\/brain-assistant\.md\]\(\.\.\/brain-assistant\.md\)'s Setup step 2 does/);
+  assert.match(notes, /pick the one under the top page that holds Brain Data\./);
   assert.match(notes, /0032-alert-archive-cancelled-people-countdown-and-needs-a-place\.md\)'s A12/);
   const migration = await read(MIGRATION);
   assert.ok(migration.includes("[the agent notes](README.md#notes-for-the-agent-every-migration)"));
@@ -153,7 +153,7 @@ test("the agent notes are in the README, and 0033 points at them", async () => {
 test("the template has no Example rows; setup's search and the guard stay, for duplicates of older templates", async () => {
   const template = await read("notion/TEMPLATE.md");
   assert.match(template, /\*\*The databases on Brain Data are empty:\*\* from 0\.20\.0 it carries no Example rows/);
-  assert.match(template, /7\. \*\*No Example rows\*\* \(0\.20\.0,[^\n]*The twelve databases on Brain Data stay empty, as step 4 left them; Spaces keeps its eight rows and Skills its eleven\./);
+  assert.match(template, /7\. \*\*No Example rows\*\* \(0\.20\.0,[^\n]*The twelve databases on Brain Data stay empty, as step 4 left them; Spaces keeps its eight rows and Skills its three\./);
   assert.match(template, /^4\. \*\*Empty every database\.\*\* [^\n]*\*\*Never empty Spaces:\*\*/m);
   assert.doesNotMatch(template, /Leave every database empty/);
   assert.doesNotMatch(template, /These are examples\./);
@@ -179,11 +179,11 @@ test("the template has no Example rows; setup's search and the guard stay, for d
 test("Home is the top page: the System callout, the version line looked for inside callouts and columns, and the three questions", async () => {
   const design = await read("docs/notion-space-design.md");
   const homeRow = design.split("\n").find((l) => l.startsWith("| **Home** |"))!;
-  assert.match(homeRow, /then the \*\*System\*\* callout \(§10: First things first, How it works, Skills, Brain Data, Archive, the line "\*\*Everyday guide\*\* · Daily actions, buttons and Notion AI prompts\."/);
+  assert.match(homeRow, /then the \*\*System\*\* callout \(§10: First things first, How it works, Skills, Brain Data, Archive, the line "\*\*Everyday guide\*\* · Daily actions and what to say to your agent\."/);
   assert.match(homeRow, /\*\*Gone from Home in 0\.20\.0\*\*/);
   assert.match(homeRow, /\*\*Right column,\*\* top to bottom: the \*\*Start here\*\* callout \(§10; before 0\.20\.0 the top page's first block\); then a callout holding the buttons/);
   assert.match(design, /\| \*\*Start here\*\* callout \| [^|]*the callout sits at the top of its \*\*right column\*\*, above the buttons' callout/);
-  assert.match(design, /From 0\.20\.0 \(0136 §2\) the four sentences after the bold "Start here:" are gray\./);
+  assert.match(design, /From 0\.20\.0 \(0136 §2\) the sentences after the bold "Start here:" are gray\./);
   assert.match(await read("notion/prompts/01-pages.md"), /add a callout with Notion's info icon\. Its text is "Start here:" in bold, then these sentences, in gray:/);
   assert.match(await read("notion/prompts/07a-home.md"), /In the right column, top to bottom:\nFirst the "Start here" callout, moved here from the top of the page, unchanged\./);
   assert.match(await read("notion/TEMPLATE.md"), /at the top of Home's right column, above the buttons' callout/);

@@ -105,17 +105,15 @@ test("the program says which folder a Mac protects, so the skill holds no list o
   assert.doesNotMatch(schedule, /Downloads|iCloud/);
 });
 
-test("Notion AI is raised in no step and not at the end; asked, it gets facts, a cost and a free way, with no advice and no price written down (§19.12)", () => {
+test("Notion AI is raised in no step and not at the end; asked, the answer is that nothing here needs it, with no advice and no price written down (§19.12)", () => {
   const steps = [MAIN.slice(0, MAIN.indexOf("## Asked outside the steps")), reference("project.md"), reference("answer.md"), reference("the-end.md")];
   for (const text of steps) for (const line of [...blocks(text), ...quoted(text)]) assert.doesNotMatch(line, /Notion AI|Business/, line);
   const guide = reference("notion-ai.md");
   const answers = quoted(guide);
-  assert.equal(answers.length, 3);
-  const spanishAnswers = entries(spanish("notion-ai.md")).map(({ text }) => text).filter((text) => text.includes("<cost>"));
-  assert.equal(spanishAnswers.length, 3);
+  const spanishAnswers = entries(spanish("notion-ai.md")).map(({ text }) => text).filter((text) => text.includes("notion.com/pricing"));
+  assert.deepEqual([answers.length, spanishAnswers.length], [1, 1]);
   for (const text of [...answers, ...spanishAnswers]) {
-    assert.match(text, /Business/, text);
-    assert.match(text, /The free way|La forma gratuita/, text);
+    assert.match(text, /Sentina PCS doesn't use Notion AI, and everything works on the free plan|Sentina PCS no usa Notion AI, y todo funciona con el plan gratuito/, text);
     assert.match(text, /your choice|Tú decides/, text);
     assert.doesNotMatch(text, /I'd (?:wait|try)|Yo (?:esperaría|lo probaría)/, text);
   }

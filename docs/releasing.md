@@ -475,7 +475,9 @@ node scripts/skills-pages-check.mjs <pages.json>
 node "<product.path>/scripts/skills-pages-check.mjs" <pages.json>
 ```
 
-It compares them with "Skills" of [notion/brain-assistant.md](../notion/brain-assistant.md) (Write minutes' body with [notion/minutes-format.md](../notion/minutes-format.md)), in either layout ([notion-space-design.md](notion-space-design.md) §5), and prints `same`, `differs`, `missing` or `extra` per skill. It reads no Notion: `same` is about the text in the file, and a mention counts by its page's name, so whether it opens the right page is First things first's check (spec/setup.md §6.4). Fix each with the author's yes, in the place that page keeps its text: replace a page that `differs`, publish a `missing` one ([Prompt 9](../notion/prompts/09-assistant-and-guide.md) §2), and move an `extra` page to the trash when brain-assistant.md no longer has its skill. (In a user's own Skills database, a skill they wrote themselves is `extra` too, and stays.) Read again until every skill is `same` and the script exits 0.
+It compares them with "Skills" of [notion/brain-assistant.md](../notion/brain-assistant.md) (Write minutes' body with [notion/minutes-format.md](../notion/minutes-format.md)), in either layout ([notion-space-design.md](notion-space-design.md) §5), and prints one word per skill page: `same`; `earlier`, the text of an older version, in either language; `retired`, a page whose skill left, with its text unchanged; `yours`, any other text; or `missing`. It reads no Notion: `same` is about the text in the file, and a mention counts by its page's name, so whether it opens the right page is the mentions check (spec/setup.md §6.4). Fix each with the author's yes, in the place that page keeps its text: replace a page that is `earlier`, and publish a `missing` one ([Prompt 9](../notion/prompts/09-assistant-and-guide.md) §2). In the template, move a `retired` page to the trash. **A page that is `yours` is never changed**: name it, and leave it. Read again until the three skills are `same`, or named as yours.
+
+When a skill's text changes, run `node scripts/skill-texts.mjs` before the release: it adds the texts of every tag and of the worktree to `notion/skill-texts.json`, which is how the check knows an older text of the product.
 
 **The release's U rows say so.** The row that publishes the release's templates names both, the English and the Spanish one (0188 §15). It always carries the sentence "compare every skill page with notion/brain-assistant.md and trash a retired one", and the row for the author's own space says the same for their Skills database.
 
@@ -483,7 +485,7 @@ It compares them with "Skills" of [notion/brain-assistant.md](../notion/brain-as
 
 ### What stays the author's
 
-Notion AI's own replies, the buttons and the Notion agent's chat can't be driven through the API (decision 0118 §8). The author checks them by using the released version, in step 6's task, with the migration's *(you)* Verify items. There is no sitting before the release: the run is the gate.
+The buttons and what an app shows can't be driven through the API (decision 0118 §8). The author checks them by using the released version, in step 6's task, with the migration's *(you)* Verify items. There is no sitting before the release: the run is the gate.
 
 ### A patch for a trust, data-loss or recovery fault
 
@@ -563,7 +565,7 @@ The reasons behind `scripts/` and the launcher that their code alone doesn't sho
 - `bin/brain.js` is a committed launcher that imports `dist/cli.js`, or `dist/searches.js` for `query` and `recall`. npm checks the `bin` paths before `prepack` builds `dist/`, and drops a command whose file isn't there. `npm run test:package` deletes `dist/` before it packs, so it fails if that comes back.
 - `scripts/blind-brain.mjs` copies the skills, the brain's AGENTS.md, both sub-agents and `.agents/write-path.md` into its brain: they are product files, so `brain lint` expects them in every brain.
 
-**Comparing skill pages** (`scripts/skills-pages-check.mjs`): white space, empty lines and a code fence around the whole text don't count. A page is read as holding its text in Description when its body is empty, or when Description is the text whatever the body holds; the leftover body is then what differs.
+**Comparing skill pages** (`scripts/skills-pages-check.mjs`): white space, empty lines and a code fence around the whole text don't count. A page is read as holding its text in Description when its body is empty. A text counts as the product's only when it is one that a version shipped (`notion/skill-texts.json`, SHA-256 of each); a body that holds anything else, a picture included, makes the page `yours`.
 
 **Running them in tests:** `UB_ROOT` points a script at a temporary repository and `UB_GITHUB_API` at a mock server; `UB_CI_POLL_MS`, `UB_CI_POLLS` and `UB_MERGEABLE_POLL_MS` shorten the waits.
 

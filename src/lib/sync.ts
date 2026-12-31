@@ -792,11 +792,11 @@ function waitingQuestionProblems(p: Record<string, unknown>): InputProblem[] {
 
 const WITHDRAWN_REASONS = ["SET_BACK", "BRAIN_CHANGED", "TASK_REOPENED", "NOT_TRACKED", "PAGE_BACK", "NOTE_CHANGED", "NOTE_BACK", "ARCHIVED", "PAGE_GONE"];
 
-function wordingItemProblems(item: Record<string, unknown>, at: string): InputProblem[] {
+function wordingItemProblems(item: Record<string, unknown>, at: string, adopted = false): InputProblem[] {
   const problems: InputProblem[] = [];
   for (const name of ["page_id", "note", "fingerprint", "markdown", "base"]) if (typeof item[name] !== "string" || item[name] === "") problems.push({ pointer: `${at}/${name}`, message: "must be a non-empty string" });
   if (item.kind !== "document" && item.kind !== "report") problems.push({ pointer: `${at}/kind`, message: "must be document or report" });
-  for (const name of ["accepted_at", "page_edited_at"]) if (!isTimestamp(item[name])) problems.push({ pointer: `${at}/${name}`, message: "must be an ISO 8601 UTC timestamp" });
+  for (const name of ["accepted_at", "page_edited_at"]) if (!isTimestamp(item[name]) && !(adopted && name === "accepted_at" && item[name] === null)) problems.push({ pointer: `${at}/${name}`, message: "must be an ISO 8601 UTC timestamp" });
   if (typeof item.unattended_ok !== "boolean") problems.push({ pointer: `${at}/unattended_ok`, message: "must be true or false" });
   if (!isRecord(item.diff) || typeof item.diff.added !== "number" || typeof item.diff.removed !== "number") problems.push({ pointer: `${at}/diff`, message: "must be { added, removed }" });
   return problems;
@@ -825,7 +825,7 @@ export function parsePlan(input: unknown): SyncPlan {
     if (!isRecord(item)) { problems.push({ pointer: at, message: "must be an object" }); return; }
     for (const name of required) if (typeof item[name] !== "string" || item[name] === "") problems.push({ pointer: `${at}/${name}`, message: "must be a non-empty string" });
     if (key === "accepted_wording") problems.push(...wordingItemProblems(item, at));
-    if (key === "wording_waiting" && item.adopt !== undefined) problems.push(...(isRecord(item.adopt) ? wordingItemProblems(item.adopt, `${at}/adopt`) : [{ pointer: `${at}/adopt`, message: "must be an object" }]));
+    if (key.startsWith("wording_") && item.adopt !== undefined) problems.push(...(isRecord(item.adopt) ? wordingItemProblems(item.adopt, `${at}/adopt`, true) : [{ pointer: `${at}/adopt`, message: "must be an object" }]));
     if ((key === "wording_waiting" || key === "wording_held") && item.accepted !== undefined && typeof item.accepted !== "boolean") problems.push({ pointer: `${at}/accepted`, message: "must be true or false" });
     if (key === "clear_accepted") for (const name of ["accepted_at", "page_edited_at"]) if (!isTimestamp(item[name])) problems.push({ pointer: `${at}/${name}`, message: "must be an ISO 8601 UTC timestamp" });
   });

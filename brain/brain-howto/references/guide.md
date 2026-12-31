@@ -1,6 +1,6 @@
 # How your brain works
 
-For the daily routine, copyable requests, Notion buttons and Notion AI prompts, start with the [Everyday Guide](everyday-guide.md).
+For the daily routine, copyable requests and Notion buttons, start with the [Everyday Guide](everyday-guide.md).
 
 Your second brain has three parts:
 - **The brain itself:** Markdown notes in a private Git repo. It's the source of truth: every fact traces back to a meeting or document, and history is kept.
@@ -23,7 +23,7 @@ You never edit the Markdown by hand. You work in Notion and talk to your agent.
 
 Decisions and open questions are in every brain: they show in each project's and Area's **Brief** and **Decision log**, and have no database of their own (since 0.16.0). Change the modules any time by asking your agent: "turn on documents", "I don't use goals, turn planning off", "which modules do I have?". Turning one on walks you through its Notion steps; turning one off deletes nothing, and the brain simply stops reading and writing its databases. This guide describes every module; skip what you haven't turned on.
 
-**Where the Notion build files are.** The checklist that builds your space (`notion/CHECKLIST.md`), its Notion AI prompts, each module's steps and the migrations for a space an earlier release built are installed with the CLI. `brain status --json` names their folder as `product.path`. Your agent reads them for you, and names the full path if it ever sends you to one.
+**Where the Notion build files are.** The checklist that builds your space (`notion/CHECKLIST.md`), its prompts, each module's steps and the migrations for a space an earlier release built are installed with the CLI. `brain status --json` names their folder as `product.path`. Your agent reads them for you, and names the full path if it ever sends you to one.
 
 ---
 
@@ -158,8 +158,8 @@ Say "make me a Space for my courses" to get a page that shows one part of your w
 
 Every meeting moves through **Brain Status**:
 
-1. **Before the meeting (optional):** create it with **New meeting** on Home. It appears in Meetings → Calendar. Ask Notion AI to prepare you for it.
-2. **During the meeting:** Notion AI takes the notes on the meeting page (or another tool writes the transcript there).
+1. **Before the meeting (optional):** create it with **New meeting** on Home. It appears in Meetings → Calendar. Say "prep my meeting" to be ready for it.
+2. **During the meeting:** the transcript goes on the meeting page: from Notion's own notes, from another tool, or pasted by you.
 3. **After the meeting:** the meeting appears in Meetings → To check (status **New**). Work through the "Before setting Ready" checklist on the page:
    - attendees linked;
    - project linked;
@@ -170,13 +170,13 @@ Every meeting moves through **Brain Status**:
 4. **Ingest:** tell your agent "ingest my reviewed meetings" (or "catch up"). The brain reads the minutes and shows you what came in, one subject at a time ("Deciding in the chat", below). After your answers it writes, and sets the meeting to **Done**:
    - what you accepted goes in: new decisions, questions and Documents, additions and links, the changes you said yes to, an answer it found to one of your open questions;
    - what you left for later waits for "what needs my decision"; new people arrive as **Draft** straight away, so the meeting can list them;
-   - action items become **Tasks** (status To Do). Only the brain creates a meeting's Tasks, once: don't ask Notion AI or a notetaker to create them too.
+   - action items become **Tasks** (status To Do). Only the brain creates a meeting's Tasks, once: don't ask another AI or a notetaker to create them too.
 5. Meetings have one extra state, **Skipped**, for a meeting you keep but don't want in the brain: the brain never reads it.
 6. **Fixed the minutes after the brain read them?** Set Brain Status back to **Ready**. The next catch-up reads the meeting again, compares it with what it read before, and asks you only about what changed. The earlier version stays in the brain's history.
 
 The brain only ingests meetings you set **Ready**, and only when you ask or when a schedule you turned on runs. It never edits the meeting page itself. Meetings use the Inbox's names, New, Ready and Done; a space set up before 0.16.2 called them Not Reviewed, Reviewed and Ingested until its 0.16.2 migration renamed them, and the brain reads either.
 
-**Without Notion AI** (0.17.0), the meeting page holds a transcript from anywhere: a notetaker (Granola, Fireflies) through its Notion integration or an automation, a transcript you paste under a heading or in a toggle titled **Transcript**, or a transcript file you put in your drop folder's `meetings/` folder (or any `.vtt` or `.srt` file in the drop folder), which becomes a Meetings row, New. When a New meeting has a transcript and no minutes, "catch up" offers to write them: your agent writes them with the same minutes prompt, checks that every quote is in the transcript, and adds them below it, changing nothing else on the page. It writes a page's minutes once; to have them written again, say "write the minutes for <meeting>". A scheduled catch-up writes them without asking when it publishes on its own. The meeting stays **New**: check the minutes, mark what stays out, and set it **Ready** as in step 3. Pasted text with no **Transcript** heading is a summary unless you tell the agent it is a transcript; a summary, and minutes another tool wrote in its own shape, are taken in whole when you set the meeting Ready, with nothing to leave out. Minutes you wrote with the prompt in another tool and pasted on the page are read like Notion AI's.
+**The transcript can come from anywhere:** Notion's own notes, a notetaker (Granola, Fireflies) through its Notion integration or an automation, a transcript you paste under a heading or in a toggle titled **Transcript**, or a transcript file you put in your drop folder's `meetings/` folder (or any `.vtt` or `.srt` file in the drop folder), which becomes a Meetings row, New. When a New meeting has a transcript and no minutes, say "write the minutes", or let "catch up" offer it: your agent writes them, checks that every quote is in the transcript, and adds them below it, changing nothing else on the page. It writes a page's minutes once; to have them written again, say "write the minutes for <meeting>". A scheduled catch-up writes them without asking when it publishes on its own. The meeting stays **New**: check the minutes, mark what stays out, and set it **Ready** as in step 3. Pasted text with no **Transcript** heading is a summary unless you tell the agent it is a transcript; a summary, and minutes another tool wrote in its own shape, are taken in whole when you set the meeting Ready, with nothing to leave out. Minutes you wrote with the prompt in another tool and pasted on the page are read the same way.
 
 **Why isn't my meeting in Meetings → To check?** Meetings dated in the future are only in Calendar until their day.
 
@@ -184,9 +184,9 @@ The brain only ingests meetings you set **Ready**, and only when you ask or when
 
 ## Choosing what enters the brain
 
-Meeting minutes (notion/minutes-format.md; ask Notion Brain Assistant to "check minutes") are a short summary for you: **In one line**, your **Quick follow-ups** (checkboxes tagged `[q1]`, `[q2]`, …), the **Tasks for the brain**, then one block per subject. Each section is a heading with a divider under it. A subject's lines are bullets: a gist first, then lines that start with a bold **Decided:**, **Open:**, **Concern:**, **Waiting on <name>:** or **Idea:**, each ending with an id like `[s2.i3]`. Minutes from the 0.14.0 prompt (an "In one line:" paragraph, no dividers, prefixes without bold) are read the same. A collapsed toggle **For the brain** at the end holds the Attendees and Projects, each subject's line `[s2] Selection: Use in brain`, and the quotes from the transcript behind each line. Correct a summary line and the brain reads your wording; keep its tag at the end. A voice note ("Voice summary") is written as **subjects**, each with a line `Selection: Use in brain`, and **items**, one line each with an id and a short quote from the transcript. Everything is included unless you mark it:
+Meeting minutes (notion/minutes-format.md; say "check my minutes" to your agent) are a short summary for you: **In one line**, your **Quick follow-ups** (checkboxes tagged `[q1]`, `[q2]`, …), the **Tasks for the brain**, then one block per subject. Each section is a heading with a divider under it. A subject's lines are bullets: a gist first, then lines that start with a bold **Decided:**, **Open:**, **Concern:**, **Waiting on <name>:** or **Idea:**, each ending with an id like `[s2.i3]`. Minutes from the 0.14.0 prompt (an "In one line:" paragraph, no dividers, prefixes without bold) are read the same. A collapsed toggle **For the brain** at the end holds the Attendees and Projects, each subject's line `[s2] Selection: Use in brain`, and the quotes from the transcript behind each line. Correct a summary line and the brain reads your wording; keep its tag at the end. A voice note ("Voice summary") is written as **subjects**, each with a line `Selection: Use in brain`, and **items**, one line each with an id and a short quote from the transcript. Everything is included unless you mark it:
 
-- **Where the transcript and the minutes go:** the transcript stays on the meeting page, in the meeting-notes block's Transcript when Notion recorded the meeting, or in the page body when you paste it. Run the minutes prompt in the Notion AI chat on the page, with the line "Write the minutes on this page, below the transcript, and nothing else." The minutes then land below it. A meeting with minutes but no transcript isn't ingested: the agent leaves it Ready and asks you to put the transcript back above the minutes (Notion's version history, or paste it again).
+- **Where the transcript and the minutes go:** the transcript stays on the meeting page, in the meeting-notes block's Transcript when Notion recorded the meeting, or in the page body when you paste it. The minutes go below it. A meeting with minutes but no transcript isn't ingested: the agent leaves it Ready and asks you to put the transcript back above the minutes (Notion's version history, or paste it again).
 - **Leave a subject out:** change its line to `Selection: Meeting only` (in a meeting, that line is in **For the brain**). It stays on your Notion page and out of the brain.
 - **Leave one item out:** in a meeting, open **For the brain** and write `Meeting only:` at the start of its quote line (`Meeting only: [s2.i3] "…"`); in a voice note, at the start of the item. **Keep one inside an excluded subject:** write `Use in brain:` in the same place. In a meeting, never write them on a summary line: there they block the meeting, and the brain says why.
 - **Confirm:** set the meeting, the voice note or the capture to **Ready**. Until then nothing is ingested, and the brain never confirms for you. Ready confirms what you can see on the page when the next run reads it.
@@ -230,7 +230,7 @@ First a short view of what the brain already has on the subject, then what is ad
 
 "More" asks the next round; "enough" stops, and the rest keeps waiting.
 
-**Your edits in Notion** to a Summary, a Role, a Key Fact or another value the brain owns are asked before they go in, because the brain can't tell your edit from one made by Notion AI or another tool. Turning one down puts the brain's value back in Notion at the next publish; until you answer, your edit stays as it is in Notion. A key fact you **add** there is asked about the same way. One you **delete** gets a question of its own, remove it from the brain too or put it back, and its old value stays in the history. Write each as a name, a colon and its value; the brain tells you about a line it can't read, and leaves it there.
+**Your edits in Notion** to a Summary, a Role, a Key Fact or another value the brain owns are asked before they go in, because the brain can't tell your edit from one made by another tool. Turning one down puts the brain's value back in Notion at the next publish; until you answer, your edit stays as it is in Notion. A key fact you **add** there is asked about the same way. One you **delete** gets a question of its own, remove it from the brain too or put it back, and its old value stays in the history. Write each as a name, a colon and its value; the brain tells you about a line it can't read, and leaves it there.
 
 **A question you follow up as a task.** When its task is **Done**, the agent asks: a) the question is answered (say the answer), b) drop the question, c) keep it open. The same for a task set to **Won't Do**, one moved to Notion's trash (keeping it open unlinks the task, so you can track it again), or one the brain can't see any more (deleted, or no longer shared with the brain). When a meeting or document answers a question that has a task, the agent asks whether to record the answer and set the task Done.
 
@@ -246,7 +246,7 @@ A turned-down change can come back if a later meeting says the same thing again.
 - **The minutes are wrong** (a misheard name, a wrong date): fix the minutes on the meeting page, then set Brain Status back to **Ready**. The next catch-up reads the meeting again and asks you only about what changed. The same goes for a capture: fix its text and set its Brain Status to **Ready**.
 - **The minutes are right, but the brain read them wrong** (the wrong project, a suggestion taken as a decision): say so when it asks ("that's a suggestion, not a decision", "it belongs to Acme app"), and it redrafts and asks again. If it's already in, tell your agent what's wrong ("that's wrong: …"), or set the note's Lifecycle to **Disputed**.
 
-**How do I refresh a report?** Two ways. **Click Refresh report** on the report's page in Documents: Notion Brain Assistant adds one toggle at the end of the page, "Proposed refresh · based on Notion", with a new version written from the brain's Notion pages (the report's own text stays as it is, and a second click replaces only the toggle). To use it, replace the report text with what is in the toggle, delete the toggle, and click **Accept**; the next "catch up" shows you what changes and takes it in. **Or** tick **Refresh asked** by hand (or say "refresh the Acme launch report") to have the brain rewrite it from its notes in Git; it waits while a proposed refresh or an unaccepted edit is on the page. A new **Ask the brain** row always makes a new report. The earlier versions stay in the brain's history.
+**How do I refresh a report?** Say "refresh the Acme launch report", or tick **Refresh asked** on it by hand: the brain rewrites it from its notes in Git. It waits while there is text of yours on the page that the brain doesn't have. A new **Ask the brain** row always makes a new report. The earlier versions stay in the brain's history.
 
 **Did something you used turn out differently?** Tell your agent: "the client moved it to 15 May". It shows you the date it has and the new one, side by side, and changes it only after your yes. The old date stays in the history.
 
@@ -254,7 +254,7 @@ A turned-down change can come back if a later meeting says the same thing again.
 
 **A report about one person or one organisation:** "everything about María López", "report on Acme". It has who they are, what you agreed, what is open, what they said and when, your last contact, and what the brain doesn't know.
 
-**What does accepting do?** Notion Brain Assistant's text lives in Notion until you accept it. Click **Accept** when the text is final. The next catch-up compares the page with the brain, shows you exactly what will replace the brain's version, and takes it in after you say yes. Nothing is taken in while a "Proposed revision" or "Proposed refresh" toggle is still on the page, and if you edit the page after clicking Accept, click it again: an edit made in a later minute cancels the acceptance. (An edit in the same minute as your click, before the catch-up first reads the page, cannot be noticed, so leave the page alone for that minute.) A scheduled run takes in an acceptance only if it is at least two minutes old. The catch-up may also propose a "Related knowledge" list for a Document, asked with what needs your decision; for a report it only tells you what the brain knows that the refresh does not.
+**How does what I wrote in a Document get into the brain?** What you write in a promoted Document, or in a report, stays in Notion, and the brain never writes over it. When the text is final, say "take in this document", with its name: your agent shows you exactly what will replace the brain's version, and takes it in after you say yes. Nothing is taken in while a "Proposed revision" or "Proposed refresh" toggle is still on the page. The agent may also propose a "Related knowledge" list for a Document, asked with what needs your decision; for a report it only tells you what the brain knows that your text does not.
 
 **A report says something wrong?** Write it in the report's **What to fix** (on its page in Documents) ("Lucía left Acme in June"). The mistake lives in the notes the report rests on, so the next catch-up turns it into changes on those notes, asked in the chat. Once you've decided them, it refreshes the report.
 
@@ -266,8 +266,8 @@ Hover over a property name to see its owner. Each description starts with "Owner
 
 | Owner | Examples | What happens when you edit it |
 |---|---|---|
-| **You** | Status, Priority, Dates, Lifecycle, Archived, a Factory's Workflow, a task's Factory, a task's Area (the brain fills it only when it is empty), a report's What to fix, Brain Status on meetings, Project, Area, Kind and Only keep on an Inbox row, the text of a changed version (Kind Changed) before it goes in, the buttons and the boxes they tick (Document asked; Refresh asked, ticked by hand), Accepted and Accepted at (set by the Accept button) | Your value stands. The brain reads it but never overwrites it; it unticks a button's box and clears a report's What to fix once it has acted on them, and sets a row it took in to Done. It fills Kind only when you left it empty |
-| **Brain** | Summary, Role, Client, Key Facts, Why, Assessment | The next sync reads your edit as a **correction** and your agent asks you before it goes in (the brain can't tell your edit from one made by Notion AI or another tool). Once accepted, names, summaries and relations change in place and a key fact gets a dated history entry; turned down, the brain's value goes back. Judgments such as Assessment can't be edited: tell your agent |
+| **You** | Status, Priority, Dates, Lifecycle, Archived, a Factory's Workflow, a task's Factory, a task's Area (the brain fills it only when it is empty), a report's What to fix, Brain Status on meetings, Project, Area, Kind and Only keep on an Inbox row, the text of a changed version (Kind Changed) before it goes in, the buttons and the boxes they tick (Document asked; Refresh asked, ticked by hand) | Your value stands. The brain reads it but never overwrites it; it unticks a button's box and clears a report's What to fix once it has acted on them, and sets a row it took in to Done. It fills Kind only when you left it empty |
+| **Brain** | Summary, Role, Client, Key Facts, Why, Assessment | The next sync reads your edit as a **correction** and your agent asks you before it goes in (the brain can't tell your edit from one made by another tool). Once accepted, names, summaries and relations change in place and a key fact gets a dated history entry; turned down, the brain's value goes back. Judgments such as Assessment can't be edited: tell your agent |
 | **System** | Brain ID, Last Synced, Ingested At | Don't edit. The brain uses them to match records |
 
 **Page text:**
@@ -306,10 +306,6 @@ A **changed version** (Kind Changed) is the one row the brain creates as **New**
 |---|---|---|---|
 | **Keep as document** | Inbox rows | Document asked (and sets the row to Ready) | Keeps the row's file, or its text when it has no file, as a **Document**, whole. With **Only keep** filled ("just the requirements table"), it first writes that part as a changed version for you to check, and only that part goes in |
 | **Keep as document** | Tasks | Document asked | Keeps the task's page as a **Document**, word for word, linked to its project or area and to the question it tracks, then asks you what to add **From the brain** |
-| **Refresh report** | Reports (Documents) | nothing (it sends a message to Notion Brain Assistant) | Proposes a refreshed version in a toggle, based on the brain's Notion pages; you accept it with **Accept** |
-| **Tidy capture** | Inbox rows of Kind Capture, Brain Status New | nothing (it sends a message to Notion Brain Assistant) | Rewrites the capture's text as clear sentences, keeping every name, number, date and quote; the row stays New, and you set Ready afterwards |
-| **Write up** | Documents (promoted ones) | nothing (it sends a message to Notion Brain Assistant) | Develops the page into Purpose, Main content, Open questions and Sources, from the brain pages it links; a second click keeps your edits and adds a "Proposed revision" toggle |
-| **Accept** | Documents (a write-up or a report) | Accepted and Accepted at | Marks the page text as final. The next catch-up shows you the change against Git and, once you say yes, puts exactly that text in the brain and unticks the box |
 
 **Documents** (the Documents module). A Document is a page you read, linked to its source, project and area:
 - **the whole input:** the text exactly as it came in. It needs no review and is Reviewed straight away;
@@ -324,7 +320,7 @@ The brain still reads every input for decisions, questions and people, whether o
 
 ## Changing a document before it goes in
 
-Meetings have Check minutes and captures have Tidy capture. A document (a file, an email, a web page, a pasted text) gets its check this way: ask your agent to change it before it goes in.
+Meetings have "check my minutes" and captures have "tidy that capture". A document (a file, an email, a web page, a pasted text) gets its check this way: ask your agent to change it before it goes in.
 
 - **Ask in the chat:** "take in ops-plan.pdf, but keep only the pilot section, and the depot count is 11, not 9". Or click **Keep as document** with **Only keep** filled.
 - **The brain takes nothing in yet.** It keeps the original as a source and writes the changed text to a new Inbox row, **Ops plan (changed)**, Brain Status New. Its **What changed** lists what was left out or altered (`Dropped: Hiring (section 3)`, `Altered: depot count 9 → 11`), and **Changed from** links the original's row.
@@ -342,14 +338,14 @@ Meetings have Check minutes and captures have Tidy capture. A document (a file, 
 | You want to add | Do this |
 |---|---|
 | A quick thought, link or idea | **Quick capture** on Home. It lands in the Inbox (Home, **What's in my inbox?**) as **Ready**. On an Area's page, the same button also sets the Area. Set its **Project** if you know it, so the agent doesn't ask. A row you create by hand starts as **New**: set it to Ready when it's ready. Then "catch up" (or "process my inbox") |
-| A meeting | **New meeting** on Home, or let Notion AI create it when it starts taking notes |
+| A meeting | **New meeting** on Home, or let Notion create it when it starts taking notes |
 | A project, area, goal, person or org | Create the row in Notion (**New project** on Home for projects). The next sync imports it into the brain. Or ask the agent for a new project: it writes the note and the publish creates the page from the Projects template |
 | A document (PDF, Word, PowerPoint, Excel, saved HTML page, image) | Put it in your drop folder and tell your agent "process my drop folder". It lists the files and asks once which to take, and, with Documents on, whether to **keep each as a document**: "no" (the default: the brain only reads it), "all", or "only the requirements" (only that part goes in, after you check it: "Changing a document before it goes in"). A new version of a document later proposes only the lines that changed. Then, each ingested file moves to `processed/` inside the folder, so what's left at the top is what the brain hasn't read yet. Or name one file: "ingest this PDF: ~/brain-dropbox/proposal.pdf". For several files in a folder of yours, see "Choosing what to bring from a folder", below |
 | A web page | Give your agent the link: "ingest this page: https://…". For a page behind a login, save it as a PDF in your drop folder instead |
 | A file from your phone | Attach it to a **Quick capture** (or to the meeting page), with Project set if you know it. To keep the file itself as a Document, click **Keep as document** (and write in **Only keep** if you want just a part: that part comes back as a changed version for you to check first). The row is Ready; the next catch-up reads the file with the row. Files on project and area pages are not read |
 | A repo's knowledge (decisions, docs, changelog) | "link the repo at ~/code/acme-api". The agent proposes a link kit (what to read and never read, where the repo's tasks live, its Area and Projects) and writes it into the repo only after your yes ("Projects in other folders" below); the same message can show it in Notion as a Factory and connect its work. Each catch-up then reads the files changed since the last one; the first time, it asks which to take. Apart from the kit, the brain never writes to the repo |
-| A question for a full report | **Ask the brain** on Home: type the question as the Name ("Where do we stand with the Acme launch?"). The next catch-up answers with a report in **Documents**, linked from yours, and in Knowledge → Documents, "Which reports do I have?". To bring it up to date later, click **Refresh report** on it ("Correcting what came in"). Needs the Reports module (and Documents) |
-| An email, chat thread or note | Paste it into a **Quick capture** (keep who sent it and when). For a thread, set the row to **New** (Quick capture makes it Ready, and Clean email works only on a New capture, since the brain may already be taking a Ready one in), then ask Notion Brain Assistant to **Run Clean email** on the page: Notion Brain Assistant gives each message a heading with names and date ("Tomás Vidal → Lucía Fernández · 3 Dec 2026"), its own text word for word below it, and a divider before the next, newest first. It drops addresses, signatures, disclaimers, quoted copies and Teams, Zoom or Meet blocks, and rewrites the page right away (the page history keeps the original), asking first only when something is truly unclear. Then set the row to **Ready** and "catch up". Or paste it straight to your agent: "ingest this email" |
+| A question for a full report | **Ask the brain** on Home: type the question as the Name ("Where do we stand with the Acme launch?"). The next catch-up answers with a report in **Documents**, linked from yours, and in Knowledge → Documents, "Which reports do I have?". To bring it up to date later, say "refresh this report" ("Correcting what came in"). Needs the Reports module (and Documents) |
+| An email, chat thread or note | Paste it into a **Quick capture** (keep who sent it and when). For a thread, set the row to **New** (Quick capture makes it Ready, and cleaning works only on a New capture, since the brain may already be taking a Ready one in), then say "clean this email thread" to your agent, with the row's name: it gives each message a heading with names and date ("Tomás Vidal → Lucía Fernández · 3 Dec 2026"), its own text word for word below it, and a divider before the next, newest first. It drops addresses, signatures, disclaimers, quoted copies and Teams, Zoom or Meet blocks, and shows you the result before it changes the page (the page history keeps the original). Then set the row to **Ready** and "catch up". Or paste it straight to your agent: "ingest this email" |
 | Work you want done in a linked or connected folder | Add a **Task** and set its **Factory** ("Factories" below) |
 | A task | Add it in Tasks. Action items from meetings, and your own from documents, emails and captures, are created for you |
 
@@ -380,15 +376,15 @@ Each line has a number and a reason in a few words. Answer with the numbers: "br
 
 ---
 
-## Ask Notion Brain Assistant
+## The daily phrases
 
-**Notion Brain Assistant** (Brain Assistant before 0.17.0) is a Notion AI agent that reads your space and answers. After your yes to a change it names with its value, it sets your own fields: a task's status or due date, a project's status, priority or dates, a goal's status, a key result's progress. It never changes your knowledge, and never creates Tasks from a meeting: the brain does, once, when it takes the meeting in. Notion Brain Assistant and its buttons need Notion's Business or Enterprise plan. They run on the credits included in your seat each month: you don't buy any. When those run out, it pauses until they reset. **Duplicating the template doesn't give you a configured Notion Brain Assistant:** create your own, give it access, paste its Instructions and select it in the three buttons, as the page **First things first** (linked from Start here) lists. Then say "check Notion Brain Assistant again": your agent checks it with Today and a sample page for each button, and calls it ready only when those checks pass.
+**Three phrases work in any AI you already use:** "Today", "prep my meeting" and "write the minutes". In your brain's folder, Claude Code or Codex needs nothing more. A Claude or ChatGPT app connected to your Notion follows three pages of your **Skills** database: **Today**, **Prep** and **Write minutes**. The first time, name the page: "Today: follow the page Today in Skills, in my Notion."
 
-Open its chat (Agents → Notion Brain Assistant, or @mention it on a page) and ask for a skill by its name ("Run Today", not `/Today`), or ask a question; asked "how do I …?", it answers from this guide. How to run each skill and what it does are in the [Everyday Guide](everyday-guide.md), under **Notion AI prompts**.
+What each one does, and six more that only your agent does, is in the [Everyday Guide](everyday-guide.md), under **What to say each day**. Today and Prep change nothing. A connected app has all your permissions in Notion, so read what it says it will write before your yes.
 
-Notion Brain Assistant reads, and sets those fields after your yes; your agent in Claude Code or Codex writes what the brain knows. To get something *into* the brain, use the phrases below.
+Your agent also sets your own fields when you say so ("move Draft the plan to Friday"): it names the change with its value and waits for your yes. To get something *into* the brain, use the phrases below.
 
-**Is it worth paying for?** Your brain works without Notion AI, and setup doesn't ask you about it. When you want to know, ask "should I pay for Notion AI?". Your agent says what it would do for you, what it costs that day by Notion's own page, and the free way, and you decide. It never brings it up by itself.
+**You don't need a paid Notion plan.** Sentina PCS doesn't use Notion AI. **If you made a Notion Brain Assistant** with a version before 0.26.0, it is yours: say "how do I delete my Notion Brain Assistant?" and your agent says how, from migration 0036.
 
 ---
 
@@ -545,7 +541,7 @@ If nothing changed that week, it opens with **A quiet first week** instead. You 
 
 **"Did this happen by …?"** is an Action for something you asked the brain to track. Ticking it only makes your agent ask you at the next catch-up in a session: your words are the answer.
 
-**What stays in the session.** A contradiction between two notes, a correction to notes that still say an old value, and the questions of an ingest are decided with your agent ("what needs my decision"): the row counts them under Waiting for you. A task's own date, status or Won't Do is set on the task in Notion. In Notion, Notion Brain Assistant's "Run Weekly review" reads the row with you, explains each item and what Show the change holds, and decides nothing in the row: it never ticks, writes your notes or sets Ready. For each task Focus first names, it offers a) Due → a date you name, b) Done, c) Won't Do or d) leave it, with none marked as the review's suggestion, and sets what you pick only after your answer.
+**What stays in the session.** A contradiction between two notes, a correction to notes that still say an old value, and the questions of an ingest are decided with your agent ("what needs my decision"): the row counts them under Waiting for you. A task's own date, status or Won't Do is set on the task in Notion. To go through the row together, say "read my weekly review with me": your agent explains each item, and decides nothing in the row for you.
 
 **At most 5 Actions and 10 items to tick, and no nagging.** The rest waits for next week ("weekly review more" shows it now). A finding shown before comes back only when its evidence changed, it became overdue, it got much later, or it is a contradiction in a reviewed note that is still open. What you declined or skipped stays declined. After the first review, a week with nothing new writes nothing at all: no empty row.
 
@@ -701,14 +697,6 @@ The brain speaks English or Spanish: what your agent says to you, the program's 
 | **The one your notes are written in** | The `Language:` line of your brain's `AGENTS.md`, from setup | Any time: tell your agent. The notes you have stay as they are |
 
 **After you change the first one,** each brief changes the next time it is written. Saved reports, weekly rows you decided and your notes stay as they were. Say it in a session in your brain's folder, and your agent saves the setting. To return to English without your agent, run `brain config unset settings.language` in that folder. A linked folder follows the next time you run `brain link` there.
-
-**An English Notion space with Spanish replies needs one line more,** if you use Notion Brain Assistant and set it up before 0.24.0. In Notion, open Agents → Notion Brain Assistant, and in its Instructions paste this as the first line under "Rules:", unless it is already there:
-
-```text
-- Answer in the language I write in. The brain may write a row in English or in Spanish: read its headings in either, and its name too ("Semana del 9 nov 2026" is "Week of 9 Nov 2026"). On a page, use the exact words, names and fixed headings your skill gives.
-```
-
-Without it, the weekly review comes in Spanish, and Notion Brain Assistant may not find it when you ask for it.
 
 **You can write in either language.** Your agent understands a request in both, and the words that keep something out of the brain work in both, whatever you chose: **Meeting only** and **Solo la reunión**.
 
@@ -1103,7 +1091,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Know what your scheduled weekly reviews cost, or change their limit | "what did my weekly reviews cost?"; "change my weekly limit to 4 dollars" |
 | Get reviewed meetings into the brain | "ingest my reviewed meetings" |
 | Get minutes for a meeting that only has a transcript | "catch up" (it offers them), or "write the minutes for <meeting>" |
-| Run one of Notion Brain Assistant's skills without having it, as on Notion's Free or Plus plan | ask for it by name: "prep my 3pm", "what's due today", "tidy that capture", "run Plan check". Your agent runs the same skill, from the same text, and changes a page only after your yes |
+| Start the day, prepare a meeting, tidy a page | "Today", "prep my 3pm", "write the minutes", "tidy that capture", "plan check". Your agent changes a page only after your yes |
 | Ingest a file, web page, email or chat | "ingest this PDF: <path>", "ingest this page: <url>", "ingest this email" (then paste it) |
 | Bring in mail you labelled in Gmail | "bring in my emails labelled For the brain" (once), then "pull my tagged mail" or "catch up"; "stop pulling Gmail" |
 | Bring in a Drive folder, a Slack or Teams channel, or a Google Calendar | "bring in my Drive folder For the brain" (once), then "pull my Drive folder"; "pull my Slack channel", "pull my Teams channel", "pull my calendar" |
@@ -1146,7 +1134,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Check that your brain is ready for something | "audit my knowledge", "is my brain ready for the Acme relaunch?" |
 | Split a note that covers too much | "split the Harbour pilot note" |
 | Get one short review of your week, with Actions and a clean-up to tick | "weekly review"; "weekly review more" for the rest; "weekly review corrections"; "undo clean-up U1"; "do A1 of my weekly review", for the first review's one action; "review my week every Monday", "stop the weekly review"; "don't clean up on your own" |
-| Ask how the system works | "how do I …?", "why didn't … ?" (or ask Notion Brain Assistant) |
+| Ask how the system works | "how do I …?", "why didn't … ?" |
 | Change how the agent talks to you | "talk to me more simply", "shorter answers", "more detail", "get to the point", "go back to normal" |
 | Change the language the brain speaks to you in | "talk to me in Spanish", "talk to me in English" |
 | Make the brain always do something your way | "from now on, keep minutes under one page"; "forget that rule" |
@@ -1154,7 +1142,6 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Drop memories you no longer need | "review my memories"; "review this memory on 1 March" |
 | Take your context to ChatGPT or Claude | "make my context pack for ChatGPT", "make my context pack for Claude" |
 | Use your brain in Notion from the Claude or ChatGPT app, also on your phone | "give me the text for ChatGPT", "give me the text for Claude" |
-| Know whether Notion AI is worth paying for | "should I pay for Notion AI?" |
 | See what your context pack and Claude Desktop start from | "show my key context" |
 | See what waits for you under the prompt, in Claude Code | "show my brain in the status line" |
 | Stop hearing what waits, in the first reply and under the prompt | "turn off the status line"; "remove it" |
@@ -1195,7 +1182,6 @@ Run these in Claude Code or Codex, from your brain's folder.
 | ChatGPT or Claude uses old facts | The pack you uploaded is a copy | Make the pack again, delete the old file there, upload the new one |
 | A meeting you created for next week is only in Calendar | Future meetings stay out of the review queue | Nothing; it shows in Meetings → To check from its date |
 | Text you typed in a project's Project brief disappeared | Before 0.26.0 the brain rewrote the Project brief and Decision log on every sync; now it changes only its own lines | Update the brain. Your own notes are easier to find on the page outside those toggles (in a page from before 0.19.0, in **My notes**) |
-| Tidy capture, Write up or Refresh report does nothing | The button isn't sending to your own Notion Brain Assistant | In the button's settings, select your Notion Brain Assistant in **Send message to** and keep its message (First things first), then "check Notion Brain Assistant again" |
 | A task isn't on its Domain's home | It has no Area, or its Area has no Domain; or it is Waiting On or Someday and not due | Give it a Project or a Factory, then "catch up"; or set its Area |
 | A task's Area stays empty after a catch-up | Its projects are in different Areas (the report names it), it has neither a Project nor a Factory, it is Done or Won't Do, or the catch-up didn't publish | Set its Area in Notion |
 | A row added on a Domain's home disappeared from the list | It has no Area, so no Domain | Find it in its Space and set its Area |

@@ -122,7 +122,7 @@ test("the skills take each name the top page of a space may have, in both langua
   const older = `"${OLD_PRODUCT}" or "Segundo Cerebro"`;
   assert.ok((await read("brain/brain-connect-notion/SKILL.md")).includes(`"${PRODUCT}" or, before 0.25.0, ${older}`));
   const pages = (await read("brain/brain-setup/references/notion.md")).split(`"${PRODUCT}" in a fresh duplicate; ${older} in one from before 0.25.0)`);
-  assert.equal(pages.length, 3);
+  assert.equal(pages.length, 2);
   const names = await read("brain/brain-setup/references/es.md");
   assert.ok(names.includes(`\n| ${PRODUCT} (a fresh duplicate's top page) | ${PRODUCT} |\n| ${OLD_PRODUCT} (the top page of a duplicate from before 0.25.0) | Segundo Cerebro |\n`));
 });

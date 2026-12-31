@@ -1,6 +1,6 @@
 # Prompt 3 — Relations
 
-Paste into Notion AI. Before: [Prompt 2](02-databases.md). Next: [Prompt 4](04-formula-rollup.md).
+Paste into your agent. Before: [Prompt 2](02-databases.md). Next: [Prompt 4](04-formula-rollup.md).
 
 First delete the lines of modules you didn't choose ([CHECKLIST](../CHECKLIST.md), "Choose your modules"). Mapping your own tasks database? Leave Tasks off, and later relate it to Projects, Areas, Meetings and Inbox the same way ([modules/tasks.md](../modules/tasks.md)).
 
@@ -55,7 +55,7 @@ Do not create any other relations or rollups.
 ## Verify
 - [ ] Open each database: both sides of every relation exist, with the names above.
 - [ ] Each relation is two-way: linking a Project to an Area in Projects shows the Project in that Area's "Projects".
-- [ ] The one-way relations have no other side: the Inbox has one "Changed from" and no second property for it, and (Documents, Tasks) Tasks has no property for Documents' "Task". If Notion AI made one two-way, open the relation's settings and turn off "Show on" the other database.
-- [ ] Areas "Domain" is limited to one page, and (Factories) so are Factories "Area" and (Tasks) Tasks "Factory". Notion AI may skip the limit: set it by hand (the relation's settings → Limit: 1 page).
+- [ ] The one-way relations have no other side: the Inbox has one "Changed from" and no second property for it, and (Documents, Tasks) Tasks has no property for Documents' "Task". If your agent made one two-way, open the relation's settings and turn off "Show on" the other database.
+- [ ] Areas "Domain" is limited to one page, and (Factories) so are Factories "Area" and (Tasks) Tasks "Factory". Your agent may skip the limit: set it by hand (the relation's settings → Limit: 1 page).
 - [ ] Projects, Meetings, Inbox and, of your modules, Documents, Tasks, Goals and Factories each have a rollup "Domain": relation Area, property Domain, Show original. Link a Project to an Area that has a Domain: the Project's Domain shows it (decisions 0105, 0114). Prompt 5 describes it; the brain never reads it.
 - [ ] No other relations or rollups were created.

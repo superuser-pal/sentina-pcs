@@ -686,7 +686,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "status"
         },
@@ -903,7 +903,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         },
         {
@@ -940,7 +940,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         },
         {
@@ -965,7 +965,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         }
       ]
@@ -1092,7 +1092,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "status"
         },
@@ -1129,7 +1129,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "priority"
         },
@@ -1143,7 +1143,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ],
           "keep": "dates"
         },
@@ -2240,7 +2240,8 @@
           "module": "reports",
           "writers": [
             "you"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "refresh_asked",
@@ -2372,7 +2373,8 @@
           "owner": "you",
           "writers": [
             "you"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "write",
@@ -2384,7 +2386,8 @@
           "owner": "you",
           "writers": [
             "you"
-          ]
+          ],
+          "retired": "0.26.0"
         }
       ]
     },
@@ -2787,7 +2790,8 @@
           "owner": "you",
           "writers": [
             "you"
-          ]
+          ],
+          "retired": "0.26.0"
         },
         {
           "key": "refresh_asked",
@@ -2906,7 +2910,7 @@
           "writers": [
             "you",
             "brain",
-            "notion_ai"
+            "agent"
           ]
         },
         {
@@ -2919,7 +2923,7 @@
           "owner": "you",
           "writers": [
             "you",
-            "notion_ai"
+            "agent"
           ]
         },
         {

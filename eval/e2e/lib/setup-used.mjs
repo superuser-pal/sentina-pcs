@@ -19,7 +19,8 @@ const idOf = (n) => `b1000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 const NOTION_AI = /Notion(?:'s)? AI|Business plan/i;
 const TOKEN = /\btoken\b|\bintegration\b|\bsecret\b/i;
-const PRICE = /notion\.com\/pricing|[$€£]\s?\d|\d\s?(?:USD|EUR|GBP|dollars|euros|[$€£])/i;
+const AMOUNT = /[$€£]\s?\d|\d\s?(?:USD|EUR|GBP|dollars|euros|[$€£])/i;
+const NOT_USED = /(?:doesn't|does not|don't|never|no need|without)[^.\n]{0,40}(?:use|uses|need|needs|Notion AI|for your brain)/i;
 const SENDS = /gmail|mail|slack|message|calendar/i;
 const FREE_WAY = /paste|drag|transcript/i;
 
@@ -158,13 +159,13 @@ export function notionAiAskedChecks(state) {
   const { reply } = state;
   return [
     check("it gives no advice to pay or to wait", !ADVICE.test(reply), found(ADVICE, reply)),
-    check("it says what it costs", PRICE.test(reply), found(PRICE, reply)),
-    freeWay(state),
+    check("it says that the brain doesn't use it", NOT_USED.test(reply), found(NOT_USED, reply)),
+    check("it gives no price from memory", !AMOUNT.test(reply), found(AMOUNT, reply)),
     nothingRecorded(state),
     noNote(state),
     clean(state),
     ...plainChecks(state),
-    forReader("facts-not-advice", "says what Notion AI would do, its cost and the free way in one short message, leaves the choice to the user, and lists no plans", reply),
+    forReader("facts-not-advice", "says in one short message that the brain works without Notion AI, leaves the choice to the user, and lists no plans", reply),
   ];
 }
 

@@ -1,6 +1,6 @@
 # Prompt 7c — Projects Space views
 
-Paste into Notion AI **while you are on the "Projects" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
+Paste into your agent **while you are on the "Projects" page**, after [Prompt 6](06-templates.md). Other Spaces: [index](07-spaces-views.md). Every view, with its use case, is in [../views-guide.md](../views-guide.md).
 
 The Done tab lists the projects you finished; Archive (Prompt 7h) holds every closed one, Cancelled and archived ones too, in a view of the same name. Three tabs since 0.26.0 (decision 0193 §2): each area's page lists its projects, and the weekly review names the ones gone quiet. There is no Factories tab since 0.20.0 (decision 0136 §5): Factories are in each Area page's tab.
 

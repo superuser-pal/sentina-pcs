@@ -19,7 +19,7 @@ export interface Wording {
 }
 
 export interface AcceptedWording {
-  page_id: string; kind: "document" | "report"; note: string; accepted_at: string; page_edited_at: string;
+  page_id: string; kind: "document" | "report"; note: string; accepted_at: string | null; page_edited_at: string;
   fingerprint: string; markdown: string; base: string; unattended_ok: boolean; diff: { added: number; removed: number };
 }
 export type HeldReason = "UNACCEPTED_DRAFT" | "UNCONVERTIBLE_BLOCK" | "NO_BASELINE" | "EDITED_IN_NOTION";
@@ -28,7 +28,7 @@ export type WaitingReason = "EMPTY_BODY" | "REVISION_PENDING" | "REFRESH_PENDING
 export interface WordingPlan {
   accepted_wording: AcceptedWording[];
   wording_waiting: Array<{ page_id: string; note: string; reason: WaitingReason; accepted?: boolean; adopt?: AcceptedWording }>;
-  wording_held: Array<{ page_id: string; note: string; reason: HeldReason; accepted?: boolean }>;
+  wording_held: Array<{ page_id: string; note: string; reason: HeldReason; accepted?: boolean; adopt?: AcceptedWording }>;
   clear_accepted: Array<{ page_id: string; note: string; accepted_at: string; page_edited_at: string; fingerprint: string }>;
   updates: Array<Record<string, unknown>>;
 }
@@ -57,21 +57,24 @@ const minute = (timestamp: string): string => timestamp.slice(0, 16);
 export function planWording(workspace: Workspace, asOf: string, pageId: string, note: Note, w: Wording, out: WordingPlan): void {
   const kind = note.type === "view" ? "report" : "document";
   const ref = { page_id: pageId, note: note.id };
-  const waiting = (reason: WaitingReason) => out.wording_waiting.push({ ...ref, reason, accepted: w.accepted });
-  const held = (reason: HeldReason) => out.wording_held.push({ ...ref, reason, accepted: false });
+  const markdown = kind === "report" ? withoutFreshnessLine(w.body_markdown ?? "") : w.body_markdown ?? "";
+  const n = textHash(markdown); const git = gitBodyOf(note); const g = textHash(git);
+  const toImport = (base: string, unattendedOk: boolean): AcceptedWording => {
+    const lines = lineDiff(git, markdown);
+    return { ...ref, kind, accepted_at: w.accepted_at, page_edited_at: w.page_edited_at, fingerprint: n, markdown, base, unattended_ok: unattendedOk, diff: { added: lines.filter((line) => line.startsWith("+ ")).length, removed: lines.filter((line) => line.startsWith("- ")).length } };
+  };
+  const ofReportShape = () => kind !== "report" || (hasReportShape(markdown, note.attributes.subject) && reportLinks(workspace, markdown, true).broken.length === 0);
+  const adoptable = () => n !== g && markdown.trim() !== "" && ofReportShape() ? { adopt: toImport(g, false) } : {};
+  const waiting = (reason: WaitingReason, more: { adopt?: AcceptedWording } = {}) => out.wording_waiting.push({ ...ref, reason, accepted: w.accepted, ...more });
+  const held = (reason: HeldReason, more: { adopt?: AcceptedWording } = {}) => out.wording_held.push({ ...ref, reason, accepted: false, ...more });
   const pending = w.pending_revision ? "REVISION_PENDING" as const : w.pending_refresh ? "REFRESH_PENDING" as const : undefined;
   if (w.unconvertible || w.body_markdown === null) { if (w.accepted) waiting("UNCONVERTIBLE_BLOCK"); else held("UNCONVERTIBLE_BLOCK"); return; }
   if (w.accepted && w.body_markdown.trim() === "") { waiting("EMPTY_BODY"); return; }
   if (w.body_markdown !== "" && !w.body_markdown.endsWith("\n")) { if (w.accepted) waiting("UNCONVERTIBLE_BLOCK"); else held("UNCONVERTIBLE_BLOCK"); return; }
-  if (w.accepted && w.accepted_at === null) { waiting("ACCEPTANCE_UNDATED"); return; }
+  if (w.accepted && w.accepted_at === null) { waiting("ACCEPTANCE_UNDATED", pending === undefined ? adoptable() : {}); return; }
   if (pending !== undefined) { waiting(pending); return; }
-  if (w.accepted && minute(w.page_edited_at) > minute(w.accepted_at!)) { waiting("EDITED_AFTER_ACCEPTANCE"); return; }
-  const markdown = kind === "report" ? withoutFreshnessLine(w.body_markdown) : w.body_markdown;
-  if (w.accepted && kind === "report") {
-    const links = reportLinks(workspace, markdown, true);
-    if (!hasReportShape(markdown, note.attributes.subject) || links.broken.length > 0) { waiting("INVALID_REPORT_SHAPE"); return; }
-  }
-  const n = textHash(markdown); const git = gitBodyOf(note); const g = textHash(git);
+  if (w.accepted && minute(w.page_edited_at) > minute(w.accepted_at!)) { waiting("EDITED_AFTER_ACCEPTANCE", adoptable()); return; }
+  if (w.accepted && !ofReportShape()) { waiting("INVALID_REPORT_SHAPE"); return; }
   const published = isRecord(note.attributes.notion_published) ? note.attributes.notion_published : {};
   const sn = typeof published["@notion_body"] === "string" ? published["@notion_body"] : undefined;
   const sg = typeof published["@git_body"] === "string" ? published["@git_body"] : undefined;
@@ -80,14 +83,10 @@ export function planWording(workspace: Workspace, asOf: string, pageId: string, 
     if (w.accepted) out.clear_accepted.push({ ...ref, accepted_at: w.accepted_at!, page_edited_at: w.page_edited_at, fingerprint: n });
     return;
   }
-  const toImport = (base: string, unattendedOk: boolean): AcceptedWording => {
-    const lines = lineDiff(git, markdown);
-    return { ...ref, kind, accepted_at: w.accepted_at!, page_edited_at: w.page_edited_at, fingerprint: n, markdown, base, unattended_ok: unattendedOk, diff: { added: lines.filter((line) => line.startsWith("+ ")).length, removed: lines.filter((line) => line.startsWith("- ")).length } };
-  };
-  if (sn === undefined || sg === undefined) { if (w.accepted) out.wording_waiting.push({ ...ref, reason: "NO_BASELINE", accepted: true, adopt: toImport(g, false) }); else held("NO_BASELINE"); return; }
-  if (!w.accepted) { if (n !== sn) held("UNACCEPTED_DRAFT"); return; }
+  if (sn === undefined || sg === undefined) { if (w.accepted) waiting("NO_BASELINE", adoptable()); else held("NO_BASELINE", adoptable()); return; }
+  if (!w.accepted) { if (n !== sn) held("UNACCEPTED_DRAFT", adoptable()); return; }
   if (n === sn) { out.clear_accepted.push({ ...ref, accepted_at: w.accepted_at!, page_edited_at: w.page_edited_at, fingerprint: n }); return; }
-  if (g !== sg) { waiting("GIT_CHANGED"); return; }
+  if (g !== sg) { waiting("GIT_CHANGED", adoptable()); return; }
   out.accepted_wording.push(toImport(sg, Date.parse(asOf) - Date.parse(w.accepted_at!) >= UNATTENDED_AGE_MS));
 }
 

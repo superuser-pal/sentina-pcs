@@ -2,7 +2,7 @@
 
 Optional. Before: [Prompt 7](07-spaces-views.md). Next: [Prompt 9](09-assistant-and-guide.md).
 
-The menu: a small database, Spaces, whose rows are the Spaces themselves, shown in a box on every page (docs/notion-space-design.md §3.21, §5.1). **If your agent has Notion's hosted connection, ask it instead:** "run migration 0035" does this as its part C, and reads each step back. That way is tried; pasting this prompt into Notion AI is not, so check the list below with care. Leave out the pages of modules you didn't choose.
+The menu: a small database, Spaces, whose rows are the Spaces themselves, shown in a box on every page (docs/notion-space-design.md §3.21, §5.1). **If your agent has Notion's hosted connection, ask it instead:** "run migration 0035" does this as its part C, and reads each step back. That way is tried; pasting this prompt is not, so check the list below with care. Leave out the pages of modules you didn't choose.
 
 ```text
 On the page "System", create one full-page database "Spaces" with exactly these properties: Name (title), Section (select: Work blue, Brain purple, My pages green), Order (number), Hidden (checkbox). Do not add any other property. Descriptions: Section "Owner: you. The heading this page sits under in the menu."; Order "Owner: you. Its place within its section, lowest first. Empty: last."; Hidden "Owner: you. Ticked, the page is in no menu. Nothing on it changes."; Name "Owner: you. The page's own title."
@@ -17,7 +17,7 @@ Then in "Spaces" create a page template "New Space" with two columns: on the lef
 ## Verify
 - [ ] "Spaces" is on System, not on Brain Data, and holds one row per Space and Archive, each with a Section and an Order. Each opens the page it was, with its tabs and views.
 - [ ] Home and each of those pages show the menu: the same cards, under the same headings. A page hidden in "Spaces" leaves all of them, and comes back to its place.
-- [ ] Each Space and Archive start their left column with the Home button (Notion's home icon); clicking it opens the top page. If Notion AI couldn't make it, make it by hand ([../views-guide.md](../views-guide.md) §10).
+- [ ] Each Space and Archive start their left column with the Home button (Notion's home icon); clicking it opens the top page. If your agent couldn't make it, make it by hand ([../views-guide.md](../views-guide.md) §10).
 - [ ] Archive is in no menu.
 - [ ] No menu box is a synced block.
 - [ ] **+ New page** under a heading opens a page with the menu on the left and "Write here." on the right, in that section. If it opens empty, set the template as the default by hand: the arrow beside **New** → ••• beside "New Space" → **Set as default**.

@@ -9,12 +9,13 @@ The Notion space's structure is designed in the product repo, in docs/notion-spa
 
 Pick the mode from the request:
 - **Change:** the user wants the structure to be different. Run it in the product repo (`sentina-pcs`), where these files are edited.
-- **Migrate:** a release shipped a migration (notion/migrations/) and the user's space predates it ("run migration 0006", or after `brain upgrade` says one is due). Run it in the brain, with the migration file the installed CLI ships.
+- **Migrate:** a release shipped a migration (notion/migrations/) and the user's space predates it ("run migration 0006", or after `brain upgrade` says one is due). Run it in the brain.
+- **Back:** "take my brain back to 0.25.0": [references/migration-record.md](references/migration-record.md), "Back to 0.25.0".
 - **Check:** the user wants to know whether the live space matches. Run it anywhere the Notion connection and `brain status` are available.
 - **Menu:** the user wants a Space hidden, shown, moved or added in the space's menu. That is not structure: change the rows of the database Spaces, as [references/menu.md](references/menu.md) says. Never delete one: the row is the page.
 - **New Space:** the user wants a new page of views of what they already have. Propose it, wait for the yes, make it and read it back, as [references/new-space.md](references/new-space.md) says. Finishing or undoing one is there too.
 
-**Where the files are.** In Migrate and Check, every `notion/…` and `docs/notion-space-design.md` path below is under the installed package's folder, which `brain status --json` reports as `product.path` (for example `<product.path>/notion/migrations/0019-reports-move-to-documents.md`); read them there and name the full path to the user. They are the installed CLI's, so a migration a newer release ships isn't there until the user installs it. In Change, the paths are the product repo's.
+**Where the files are.** In Migrate and Check, every `notion/…` and `docs/notion-space-design.md` path below is under the installed package's folder, which `brain status --json` reports as `product.path` (for example `<product.path>/notion/migrations/0019-reports-move-to-documents.md`); read them there and name the full path to the user. They are the installed CLI's: a newer release's migration isn't there until it's installed. In Change, the paths are the product repo's.
 
 ## Change
 
@@ -27,17 +28,17 @@ Pick the mode from the request:
    A property the brain reads or writes is a CLI change too: say so, and add a CLI task for it (decision 0044). A change that clears the decision gate (it changes what the brain stores, or who owns a field) gets a decision record in decisions/.
 2. **Change the design and the build prompts** in the same branch, so a new user building from scratch gets the new structure (0022).
 3. **Write a migration**, `notion/migrations/<NNNN>-<slug>.md` (next number; format in notion/migrations/README.md), for spaces that already exist. It holds:
-   - a Notion AI prompt that changes **only** this, and keeps everything else as it is;
-   - the by-hand steps when Notion AI can't do it reliably (select options, see below);
+   - a prompt that changes **only** this, and keeps everything else as it is;
+   - the by-hand steps when no agent can do it reliably (select options, see below);
    - a **Verify** list.
 4. **Open a PR.** The user merges it, then runs the migration in their space.
 5. **Check** (below), limited to what the migration touched, and report.
 
-**Select options: add, never delete-and-recreate.** Options added by Notion AI can share an internal id with an existing option. Deleting one of them then deletes both. That happened with Add Link and Supersede in the Kind of the Review database (retired in 0.16.0). Migrations that add an option say: add it by hand (property → Edit property → Add an option), then run the check to confirm every option has its own id.
+**Select options: add, never delete-and-recreate.** Options added by Notion's own AI can share an internal id with an existing option. Deleting one of them then deletes both. That happened with Add Link and Supersede in the Kind of the Review database (retired in 0.16.0). Migrations that add an option say: add it by hand (property → Edit property → Add an option), then run the check to confirm every option has its own id.
 
 ## Migrate
 
-Migrations run once each, in number order (notion/migrations/README.md). The file lists its changes in tables, each with **who** does it: the **agent** through the API, **Notion AI** from a prompt the user pastes, or the user **by hand**.
+Migrations run once each, in number order (notion/migrations/README.md). The file lists its changes in tables, each with **who** does it: the **agent** through the API, or the user **by hand**. A migration from before 0.26.0 may say **Notion AI**: carry that step out yourself when the API can, else give it by hand.
 
 1. **Read the migration** in full, and check that the earlier ones were run (their Verify items hold). Find the databases from `brain config get notion.databases`. **Record every step before you write it,** and continue or undo one that stopped: [references/migration-record.md](references/migration-record.md). Before writing, read `.agents/write-path.md`.
 2. **Agent steps, one at a time, each with the user's yes** (the brain's AGENTS.md: never write to Notion without it). Say what the step changes in one line, wait for the yes, make the change, then read it back to confirm it took. Order:
@@ -49,8 +50,8 @@ Migrations run once each, in number order (notion/migrations/README.md). The fil
    - **Database ids:** a migration that creates a database (References in 0009, renamed Documents in 0010) ends its agent steps with `brain config set notion.databases.<key> '"<id>"'`, then `brain status` to see it configured, and a commit in the brain: `config: <key> database`.
    - **Config flags a migration names** (migration 0013: `brain config set notion.review_sections true`): run it as the migration says, after the properties it depends on read back and after the by-hand steps it lists before it, then `brain config get notion`. Never set it earlier: the brain starts writing the new layout at once.
    - **Before a step deletes a tab or a view:** write the snapshot of that page (Check step 2) and run `brain notion check --input <file> --remove <page>.<tab or view key>`. When a removal's `ask` is `true`, name the user's views it lists and ask first; with `ask` `false` go on.
-   - **Page blocks** (a line above a page's tabs, a Notion Brain Assistant skill's text): through the block API, after reading the page's blocks, as brain-sync's references/writes.md, "Writing a block", says. When the API can't insert where the migration says (above the first block of a column), add it right after and ask the user to drag it once.
-3. **Notion AI and by-hand steps:** give the user each prompt, as written in the migration, with the page to open first, one at a time, and wait until they say it's done. Never rephrase a prompt.
+   - **Page blocks** (a line above a page's tabs, a skill page's text): through the block API, after reading the page's blocks, as brain-sync's references/writes.md, "Writing a block", says. When the API can't insert where the migration says (above the first block of a column), add it right after and ask the user to drag it once.
+3. **By-hand steps:** give the user each one, as written in the migration, with the page to open first, one at a time, and wait until they say it's done. A **Notion AI** step of an older migration: do yourself what its prompt says where the API can, by the same rules as your own steps, and give the rest by hand. Never ask the user to pay for it. In a migration before 0036, skip the steps that "Notes for the agent" in the migrations' README names: Notion Brain Assistant and its buttons left in 0.26.0.
 4. **Check** (below), limited to what the migration touched, then go through its **Verify** list with the user. Items that need a catch-up ("after the first catch-up …") are checked after the next "catch up".
 5. **The template version** (decision 0078). Once the migration's steps are done and checked, and its record says `applied`, read `brain config get notion.template_version` (a `USAGE` error saying there is no value means the version is unknown). When it is set and lower than the migration's number (the four digits that start its file name, compared as numbers), run `brain config set notion.template_version '"<NNNN>"'`, commit in the brain (`config: template version <NNNN>`) and push per `settings.push`. A version already equal or higher stays. An unknown version (absent) stays unknown: it is never guessed from one migration. The migration's own last step updates the `Template version` line in Notion (in the System callout on the space's top page); when a migration has no such step, say the line still shows the old number (with the version unknown: that the line is unchanged) and that the user can correct it by hand.
 6. **Report:** what was changed, what the user still has to do by hand, the Verify items still open, and the template version now stored (or that it is unknown).

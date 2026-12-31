@@ -28,7 +28,7 @@ function skillEntries(assistant: string): Entry[] {
   for (const line of section.split("\n").slice(2)) {
     if (line.startsWith("```")) fenced = !fenced;
     if (!fenced && line.startsWith("### ")) entries.push({ name: line.slice(4).trim(), lines: [] });
-    else if (!fenced && line.startsWith("**Without a Custom Agent**")) break;
+    else if (!fenced && line.startsWith("## ")) break;
     else entries.at(-1)?.lines.push(line);
   }
   return entries.map(({ name, lines }) => {
@@ -55,11 +55,9 @@ async function publishedPages() {
   return pages;
 }
 
-const TEN = ["Today", "Check minutes", "Prep", "Weekly review", "Plan check", "Tidy capture", "Voice summary", "Clean email", "Write up", "Refresh report"];
-
-test("publishing Brain Assistant's skills creates eleven pages: the ten skills and Write minutes", async () => {
+test("publishing the skills creates three pages: Today, Prep and Write minutes", async () => {
   const pages = await publishedPages();
-  assert.deepEqual(pages.map((page) => page.title), [...TEN, "Write minutes"]);
+  assert.deepEqual(pages.map((page) => page.title), ["Today", "Prep", "Write minutes"]);
   for (const page of pages) {
     assert.ok(page.line, `${page.title} has a Description line`);
     if (page.title === "Write minutes") {
@@ -78,7 +76,7 @@ test("the prompt, the setup and the specs name one place for a skill's text: Des
   assert.match(prompt9, /\*\*Description:\*\* the skill's whole text block, word for word/);
   assert.match(prompt9, /\*\*Body:\*\* empty/);
   assert.match(prompt9, /at most 2000 characters/);
-  assert.match(await read("notion/brain-assistant.md"), /its whole text block goes in Description, and the body stays empty/);
+  assert.match(await read("notion/brain-assistant.md"), /A skill's whole text block goes in Description, and the body stays empty/);
   assert.match(await read("spec/setup.md"), /A skill page keeps its whole text block in \*\*Description\*\*, with an empty body/);
   assert.match(await read("docs/notion-space-design.md"), /in its \*\*Description\*\* property, and its body is empty/);
   for (const file of ["notion/prompts/09-assistant-and-guide.md", "notion/brain-assistant.md", "notion/pasting-the-minutes-prompt.md", "spec/setup.md", "docs/notion-space-design.md"]) {
@@ -99,20 +97,29 @@ test("Write minutes' body equals the minutes prompt, which has one source: minut
   assert.match(await read("notion/prompts/09-assistant-and-guide.md"), /Write minutes has no text block there: its body is the text block of \[\.\.\/minutes-format\.md\]/);
 });
 
-test("Brain Assistant doesn't run Write minutes: its Description points to the Notion AI chat, and the Instructions don't let it edit", async () => {
-  const assistant = await read("notion/brain-assistant.md");
-  const entry = skillEntries(assistant).find((e) => e.name === "Write minutes");
-  assert.match(entry!.description!, /Notion Brain Assistant doesn't run it/);
-  assert.match(entry!.description!, /Notion AI chat on the meeting page/);
-  assert.match(entry!.description!, /Write the minutes on this page, below the transcript, and nothing else\./);
-  assert.match(entry!.description!, /Asked to write minutes, Notion Brain Assistant gives you these steps and doesn't edit the page/);
-  assert.doesNotMatch(entry!.description!, /\.md\b/, "the Description names no repo file a Notion user can't open");
-  const instructions = textBlocks(assistant.slice(assistant.indexOf("## Instructions")))[0];
-  const editRule = instructions.split("\n").find((line) => line.includes("Only these skills may edit page text"));
-  assert.ok(editRule && !editRule.includes("Write minutes"), "the Instructions' edit rule doesn't name Write minutes");
+test("Write minutes says which meeting, where it writes, when it stops, and leaves Brain Status to the user", async () => {
+  const line = skillEntries(await read("notion/brain-assistant.md")).find((entry) => entry.name === "Write minutes")!.description!;
+  assert.match(line, /The meeting is the page I have open, or the one I name; when two could be it, ask me which\./);
+  assert.match(line, /show me the minutes, and wait for my yes\. Only then add the minutes to the meeting's page, where there are none, below the transcript, and nothing else\./);
+  const spanish = /^\*\*Descripción:\*\* (Escribe las notas .+)$/m.exec(await read("notion/es/brain-assistant.md"))![1]!;
+  assert.match(spanish, /muéstrame las notas y espera mi sí\. Solo entonces añade las notas a la página de la reunión, donde no haya, debajo/);
+  assert.match(line, /No transcript on the page, minutes already there, or a Brain Status that isn't New: say so and write nothing\./);
+  assert.match(line, /Leave Brain Status as it is: I set it to Ready\./);
+  assert.doesNotMatch(line, /\.md\b/, "the Description names no repo file a Notion user can't open");
 });
 
-test("no shipped text outside migrations, decisions and history counts ten skills", async () => {
+test("Today and Prep only read, in both languages, and neither needs an agent of Notion", async () => {
+  for (const [path, only] of [["notion/brain-assistant.md", "Read only. Don't edit anything."], ["notion/es/brain-assistant.md", "Solo lectura."]] as const) {
+    const text = await read(path);
+    const skills = text.slice(text.indexOf("\n## Skills\n")).split("\n### ").slice(1, 3);
+    for (const skill of skills) {
+      assert.ok(textBlocks(skill)[0]!.includes(only), `${path}: ${skill.slice(0, 20)}`);
+      assert.doesNotMatch(skill, /Notion AI|Brain Assistant|Custom Agent/, path);
+    }
+  }
+});
+
+test("no shipped text outside migrations, decisions and history counts ten or eleven skills", async () => {
   const found: string[] = [];
   const dirs = ["notion", "docs", "spec", "templates", ".agents"];
   const files = ["README.md", "AGENTS.md"];
@@ -123,7 +130,7 @@ test("no shipped text outside migrations, decisions and history counts ten skill
   }
   for (const file of files) {
     (await read(file)).split("\n").forEach((line, index) => {
-      if (/\bten (skills|pages)\b|\bTen skills\b/.test(line)) found.push(`${file}:${index + 1}`);
+      if (/\b(?:[Tt]en|[Ee]leven) (?:skills|pages)\b/.test(line)) found.push(`${file}:${index + 1}`);
     });
   }
   assert.deepEqual(found, []);

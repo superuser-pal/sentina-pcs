@@ -1,6 +1,6 @@
 # Prompt 7j — The Skills and Guide pages
 
-Paste into Notion AI **while you are on the top page**, after [Prompt 9](09-assistant-and-guide.md), which makes the Skills database. Other Spaces: [index](07-spaces-views.md). What each page is for: [../views-guide.md](../views-guide.md) §7b and §7c (decision 0193 §2).
+Paste into your agent **while you are on the top page**, after [Prompt 9](09-assistant-and-guide.md), which makes the Skills database. Other Spaces: [index](07-spaces-views.md). What each page is for: [../views-guide.md](../views-guide.md) §7b and §7c (decision 0193 §2).
 
 Neither page has tabs. The Skills database stays on System: a row of the menu is a page, so the page Skills shows it.
 

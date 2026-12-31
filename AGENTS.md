@@ -37,7 +37,7 @@ Read for the work in front of you:
 | `templates/brain/` | Skeleton for a new user brain |
 | `brain/`, `snapshot.config.json`, `skills-provenance/` | The brain skills, their range and linked skills, and their attribution (skills-delivery §9.12, §9.13) |
 | `.agents/skills/` | The build of `brain/`, never edited by hand (`npm run skills`) |
-| `notion/prompts/` | Notion AI prompts generated from the space design |
+| `notion/prompts/` | Prompts that build the Notion space, generated from the space design |
 | `build/` | `TASKS.md`: plan and status of open work; `HISTORY.md`: done releases |
 | `docs/`, `decisions/`, `synthesis/`, `reviews/` | Product intent, decisions, finished research: written with the user |
 | `sources/` | Clones of reviewed repos. Gitignored, untrusted: never run their code |

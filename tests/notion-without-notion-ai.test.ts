@@ -8,14 +8,6 @@ const read = (path: string) => readFile(join(root, path), "utf8");
 const MIGRATION = "notion/migrations/0030-your-fields-after-your-yes-the-path-without-notion-ai-and-the-weekly-row.md";
 const ITEM_1_OF_0030 =
   'Notion Brain Assistant and its buttons need Notion\'s Business or Enterprise plan with Notion credits. Without credits, skip items 2 to 6 and 8 (the buttons won\'t work on your plan): do item 7, then ask Claude Code or Codex for a skill by its name instead, such as "prep my 3pm" or "tidy that capture".';
-const ITEM_1 =
-  'Notion Brain Assistant and its buttons need Notion\'s Business or Enterprise plan. They run on the credits included in your seat each month: you don\'t buy any. On Free or Plus, skip items 2 to 6 and 8 (the buttons won\'t work on your plan): do item 7, then ask Claude Code or Codex for a skill by its name instead, such as "prep my 3pm" or "tidy that capture".';
-const ROWS = [
-  "| Business or Enterprise | [Notion Notetaker](https://www.notion.com/help/ai-meeting-notes) (Notion's new name for AI Meeting Notes) and the minutes prompt, or any other tool | Yes: an agent you own runs on the [Select credits](https://www.notion.com/help/how-ai-credits-work-for-custom-agents) included in your seat each month. When they run out, it pauses until they reset |",
-  "| Notion Business bought in the phone app | The same, if your subscription [includes Notion AI](https://www.notion.com/help/ai-meeting-notes); or any other tool | Not known: it [includes monthly credits](https://www.notion.com/help/upgrade-or-downgrade-your-plan), but Notion's pages don't say whether you can make the agent |",
-  "| Free (one person, in a workspace made since 23 November 2026: [5,000 blocks in its lifetime](https://developers.notion.com/reference/workspace-block-limits)) or Plus | Any other tool, pasting, or transcript files: your agent writes the minutes | No, the agent [needs Business or Enterprise](https://www.notion.com/help/custom-agents): ask Claude Code or Codex for the same skills |",
-];
-
 function section(text: string, heading: string, next: string): string {
   const start = text.indexOf(heading);
   assert.ok(start >= 0, heading);
@@ -23,101 +15,21 @@ function section(text: string, heading: string, next: string): string {
   return text.slice(start, end < 0 ? undefined : end);
 }
 
-test("migration 0030's part C set item 1 to its text of then, with its check, 0035 sets the design's, and Start here holds no plan table (CC-391)", async () => {
-  const migration = await read(MIGRATION);
-  const design = await read("docs/notion-space-design.md");
-  assert.ok(design.includes(`**Check your plan.** ${ITEM_1}`), "§10.1 item 1");
-  const partC = section(migration, "## Part C · ", "\n## Part D");
+test("migration 0030's part C set item 1 to its text of then, with its check, and Start here holds no plan table (CC-391)", async () => {
+  const partC = section(await read(MIGRATION), "## Part C · ", "\n## Part D");
   assert.ok(partC.includes(`\`${ITEM_1_OF_0030}\``), "C1 gives item 1's exact text");
-  assert.match(partC, /\*\*Already done\?\*\* The item says "ask Claude Code or Codex for a skill by its name"\. Then change nothing\./);
-  assert.match(partC, /"personal Notion Agent" nowhere on the page/);
   assert.match(partC, /\n### C2 · No plan table in Start here \(nothing to do\)\n\nStart here holds no plan table:[^\n]*nothing checks it\.\n/);
-  const verify = section(migration, "## Verify", "\nThe last steps:");
-  assert.match(verify, /Part C, the path without Notion AI/);
-  assert.match(verify, /\*\(API\)\* First things first's item \*\*Check your plan\.\*\* says "ask Claude Code or Codex/);
-  assert.doesNotMatch(verify, /plan table|The table shows inside the callout/);
-  for (const path of [MIGRATION, "docs/notion-space-design.md", "notion/TEMPLATE.md", "notion/prompts/01-pages.md"]) {
-    const text = await read(path);
-    for (const row of ROWS) assert.ok(!text.includes(row.slice(2, 45)), `${path}: ${row}`);
-  }
-});
-
-test("the plan table is in the setup guide, each cell with its page and one date", async () => {
-  const setup = await read("docs/setup.md");
-  for (const row of ROWS) assert.ok(setup.includes(row), row);
-  assert.match(setup, /read on 2026-12-27/);
 });
 
 test("the Free plan's limit is said where any Notion plan is said to work", async () => {
   const lines = (await read("docs/setup.md")).split("\n");
   const promise = lines.findIndex((line) => /any Notion plan works/i.test(line));
   assert.ok(promise >= 0);
-  assert.match(lines.slice(promise, promise + 6).join("\n"), /23 November 2026[^\n]*5,000/);
+  assert.match(lines.slice(promise, promise + 16).join("\n"), /23 November 2026[^\n]*5,000/);
   for (const [path, limit] of [["README.md", "docs/setup.md#the-free-plans-limit"], ["docs/es/README.md", "setup.md#el-límite-del-plan-gratuito"]] as const) {
     const text = await read(path);
     assert.doesNotMatch(text, /any (?:Notion )?plan works|cualquier plan/i, path);
     assert.ok(text.includes(`](${limit})`), path);
-  }
-});
-
-test("no text says that credits have to be bought, and each says that Notion Brain Assistant answers on a phone, with its buttons there not known (CC-612, U-64)", async () => {
-  const contract = section(await read("spec/assistant.md"), "## 13. ", "\n## 14. ");
-  for (const [path, text] of [["README.md", await read("README.md")], ["docs/setup.md", await read("docs/setup.md")], ["spec/assistant.md", contract]] as const) {
-    assert.doesNotMatch(text, /only Business and Enterprise can buy|sells credits only|[Ww]ithout (Notion )?credits|no Notion credits|when you have Notion credits/, path);
-    if (path !== "README.md") assert.match(text, /on a phone[^\n]*as seen on 2026-12-28 in one workspace[^\n]*[Ww]hether its buttons work there (?:isn't known yet|is not known)|\*\*On a phone,\*\* Notion Brain Assistant answers: on 2026-12-28[^\n]*in one workspace\. Whether its buttons work there isn't known yet/i, path);
-  }
-  const asked = await read("brain/brain-setup/references/notion-ai.md");
-  assert.match(asked, /answers questions on the phone: that was seen on 28 December 2026, in one workspace\. Whether its buttons work there isn't known\./);
-  assert.match(await read("brain/brain-setup/references/es.md"), /responde preguntas en el teléfono: se vio el 28 de diciembre de 2026, en un espacio de trabajo\. No se sabe si sus botones funcionan ahí\./);
-});
-
-const ON_A_PHONE: Record<string, string[]> = {
-  "README.md": [],
-  "docs/setup.md": [
-    "**[The text for Claude or ChatGPT],** to use your brain from your phone or in an ordinary chat.",
-    "You can also use your brain in Notion from the Claude or ChatGPT app, in an ordinary chat or on your phone.",
-    "Notion Business bought in the phone app",
-    "**On a phone,** Notion Brain Assistant answers:", "on 2026-12-28 it answered a question asked from a phone, in one workspace.",
-    "one says to [use Custom Agents on desktop or web], and another says you can [chat with them in the phone app].",
-    "- **On a phone** the menu comes first, and the page's content is below it, as seen on 2026-12-28 in one workspace:",
-  ],
-  "spec/assistant.md": ["On a phone it answers, as seen on 2026-12-28 in one workspace (U-64)."],
-  "brain/brain-setup/references/notion-ai.md": [
-    "- **Asking from the phone:** the Claude or ChatGPT app, which can look at their brain in Notion:", "- **The phone:**",
-    "> Notion Brain Assistant answers questions on the phone:", "the Claude or ChatGPT app on your phone, which can look at your brain in Notion.",
-  ],
-  "brain/brain-setup/references/es.md": [
-    '- "Notion Brain Assistant answers questions" → Notion Brain Assistant responde preguntas en el teléfono:',
-    "la aplicación de Claude o de ChatGPT en tu teléfono, que puede mirar tu cerebro en Notion.",
-  ],
-};
-const IN_THE_TABLE = ["an agent you own runs on the [Select credits] included in your seat each month.", "it [includes monthly credits], but Notion's pages don't say whether you can make the agent"];
-const ON_CREDITS: Record<string, string[]> = {
-  "README.md": ["## Credits"],
-  "docs/setup.md": [
-    ...IN_THE_TABLE,
-    "**Credits.** Each Business member gets [1,500 Standard and 500 Select credits a month];",
-    "Notion Brain Assistant uses its owner's Select credits, so your workspace doesn't have to buy any.",
-    "An owner can buy [Notion credits] and set a limit, so that work goes on after the included ones run out.",
-    "An agent made before 2 November 2026 still uses [the workspace's shared credits]:", "open the agent, then **Credits**, to see its **Credit source**.",
-  ],
-  "spec/assistant.md": [
-    "Notion Brain Assistant is a Custom Agent, which needs Notion's Business or Enterprise plan and by default runs on its owner's [Select credits], included in each seat every month:",
-    "no credits have to be bought (read on 2026-12-27).",
-  ],
-  "brain/brain-setup/references/notion-ai.md": [],
-  "brain/brain-setup/references/es.md": [],
-};
-const PARTS: Record<string, [string, string]> = { "spec/assistant.md": ["## 13. ", "\n## 14. "], "brain/brain-setup/references/es.md": ["\n## notion-ai.md", "\n## report.md"] };
-
-test("each sentence that names a phone or credits is one that was checked: a new one is read against Notion's pages, then added here (CC-745)", async () => {
-  for (const [named, checked] of [[/phone|teléfono/i, ON_A_PHONE], [/credit|crédito/i, ON_CREDITS]] as const) {
-    for (const [path, sentences] of Object.entries(checked)) {
-      const text = (await read(path)).replaceAll("\r\n", "\n");
-      const part = PARTS[path] === undefined ? text : section(text, ...PARTS[path]);
-      const said = part.split(/(?<=[.:;?])\s+|\||\n/).filter((sentence) => named.test(sentence)).map((sentence) => sentence.trim().replace(/\]\([^)]*\)/g, "]"));
-      assert.deepEqual(said, sentences, path);
-    }
   }
 });
 
@@ -140,9 +52,69 @@ test("no text of notion/ or of the space design says that credits have to be bou
   assert.deepEqual(lines.filter(([, line]) => ANY_PLAN.test(line) && !FREE_LIMIT.test(line)), []);
 });
 
-test("no setup text says Notion AI is required", async () => {
-  for (const path of ["README.md", "docs/setup.md", "docs/meetings-from-other-tools.md", "docs/chatgpt.md"]) {
-    const text = await read(path);
-    assert.doesNotMatch(text, /a Notion plan with Notion AI|Early access needs Notion AI|(?<!n't |not )\bneeds? Notion AI\b(?! meeting)(?!\))/, path);
+const NAMED = /Notion AI|IA de Notion|Notion's AI|Brain Assistant(?! Skills)|[Cc]ustom [Aa]gent|[Aa]gente personalizado/;
+const RECORDS = [
+  /^notion\/migrations\/00\d\d-/, /^docs\/(?:easlo-|notion-second-brain-|ultimate-[a-z]+-for-notion-|acceptance-|v2-ideas\.md$)/,
+];
+const SAID: Record<string, readonly RegExp[]> = {
+  "docs/design-principles.md": [/No part of the product needs or offers Notion AI/],
+  "docs/releasing.md": [/^\| 0\.2[56]\.0 \| /],
+  "docs/roadmap.md": [/^\| \*\*0\.2[56]\.0 /],
+  "docs/notion-space-design.md": [/which left in 0\.26\.0/, /The agent and its buttons left in 0\.26\.0/, /\*\*History \(retired in 0\.16\.0/, /the ones on Notion Brain Assistant and on its plan leave/],
+  "docs/setup.md": [/which are no longer part of Sentina PCS/, /Sentina PCS doesn't use Notion AI/, /[Ii]f you made a Notion Brain Assistant/],
+  "docs/es/setup.md": [/que ya no son parte de Sentina PCS/, /Sentina PCS no usa Notion AI/, /[Ss]i creaste un Notion Brain Assistant/],
+  "notion/brain-assistant.md": [/was a Notion agent you could make until 0\.25\.0\. It is no longer part of the product/],
+  "notion/migrations/README.md": [/^\| \[00\d\d\]/, /\*\*skip every step that makes, changes or checks\*\*/],
+  "brain/brain-notion-change/SKILL.md": [/A migration from before 0\.26\.0 may say \*\*Notion AI\*\*/, /Never ask the user to pay for it/],
+  "brain/brain-howto/SKILL.md": [/a Notion Brain Assistant they made/i, /How do I delete my Notion Brain Assistant\?/],
+  "brain/brain-howto/references/guide.md": [/Sentina PCS doesn't use Notion AI/],
+  "brain/brain-howto/references/es/guide.md": [/Sentina PCS no usa Notion AI/, /cualquiera que pueda editar tu espacio, la IA de Notion/],
+  "brain/brain-setup/SKILL.md": [/^description: /, /Never raise paying for Notion AI/, /how do I delete my Notion Brain Assistant\?/, /^- \*\*"Should I pay for Notion AI\?"\*\*/],
+  "brain/brain-setup/references/notion-ai.md": [/^# Notion AI: only when the user asks/, /doesn't use Notion AI/, /^## They show a need, and don't ask/],
+  "brain/brain-setup/references/notion.md": [/^## Notion Brain Assistant$/, /It is no longer part of the product/, /isn't part of Sentina PCS any more/],
+  "brain/brain-setup/references/es.md": [/^### Notion Brain Assistant$/, /ya no es parte de Sentina PCS/, /^### They show a need, and don't ask/, /Sentina PCS no usa Notion AI/],
+  "brain/brain-setup/references/report.md": [/before 0\.26\.0 only/],
+  "brain/ultimate-assistant/SKILL.md": [/^description: /],
+};
+
+async function productTexts(): Promise<string[]> {
+  const folders = ["docs", "notion", "brain", "src/text"];
+  const files = await Promise.all(folders.map(async (folder) => (await readdir(join(root, folder), { recursive: true })).map((name) => `${folder}/${name.split(/[\\/]/).join("/")}`)));
+  return ["README.md", "PRIVACY.md", ...files.flat()].filter((path) => /\.(?:md|ts|json|html|txt)$/.test(path) && !RECORDS.some((record) => record.test(path)));
+}
+
+test("no text of the product offers Notion AI: each line that names it says that it left, or whose it is (0194 §1)", async () => {
+  const paths = await productTexts();
+  for (const folder of ["docs/", "notion/", "brain/", "src/text/"]) assert.ok(paths.some((path) => path.startsWith(folder)), folder);
+  const offers: string[] = [];
+  const used = new Set<RegExp>();
+  for (const path of paths) {
+    for (const line of (await read(path)).split("\n")) {
+      if (!NAMED.test(line)) continue;
+      const said = SAID[path]?.find((pattern) => pattern.test(line));
+      if (said === undefined) offers.push(`${path}: ${line.slice(0, 200)}`);
+      else used.add(said);
+    }
   }
+  assert.deepEqual(offers, []);
+  assert.deepEqual(Object.entries(SAID).flatMap(([path, patterns]) => patterns.filter((pattern) => !used.has(pattern)).map((pattern) => `${path}: ${pattern}`)), [], "a pattern that no line needs");
+});
+
+test("no text of the product tells anyone to click a button that left, or to pay for a plan", async () => {
+  const left = /(?:[Cc]lick|[Hh]az clic en) (?:the |el botón )?\*{0,2}(?:Accept|Aceptar|Write up|Redactar|Tidy capture|Refinar captura|Refresh report|Actualizar reporte)\b/;
+  const plan = /Business or Enterprise|Business o Enterprise|Select credits|créditos Select|credits included|créditos incluidos/;
+  for (const path of await productTexts()) {
+    if (["notion/migrations/README.md", "docs/notion-space-architecture.md"].includes(path)) continue;
+    for (const line of (await read(path)).split("\n")) {
+      assert.doesNotMatch(line, left, path);
+      if (!/^\| \*{0,2}0\.2[56]\.0/.test(line)) assert.doesNotMatch(line, plan, path);
+    }
+  }
+});
+
+test("asked whether to pay for Notion AI, the agent says that nothing here uses it, with no price and no advice", async () => {
+  const asked = await read("brain/brain-setup/references/notion-ai.md");
+  assert.match(asked, /> No need for your brain: Sentina PCS doesn't use Notion AI, and everything works on the free plan\./);
+  assert.match(asked, /never give a price from memory/);
+  assert.match(await read("brain/brain-setup/references/es.md"), /Para tu cerebro no hace falta: Sentina PCS no usa Notion AI, y todo funciona con el plan gratuito\./);
 });

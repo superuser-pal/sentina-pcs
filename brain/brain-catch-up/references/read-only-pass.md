@@ -58,7 +58,7 @@ Detail for the catch-up's steps 1 and 2. Read only the sections of the steps tha
 
 ## Step 1.9: Accepted wording
 
-9. **Accepted wording** *(Documents, Reports)*. From `plan.json`: each `accepted_wording` item (text the user accepted, to be imported exactly: brain-sync "Accepted wording", step 4 shows its diff), each `wording_waiting` row (named under Needs you with its reason in plain words) and each `NO_BASELINE` row, accepted (`wording_waiting`) or not (`wording_held`), as a question (brain-sync "Accepted wording" step 8: an accepted one may adopt Notion's text; an unaccepted one is told to click Accept first; adopting Git is a paste by the user). A `refresh_requests` item marked `wording_blocked` does not run: name it ("Acme report: resolve the text in Notion first"); its Refresh asked box stays ticked.
+9. **Accepted wording** *(Documents, Reports)*. From `plan.json`: each `accepted_wording` item (text the user accepted, to be imported exactly: brain-sync "Accepted wording", step 4 shows its diff), each `wording_waiting` row (named under Needs you with its reason in plain words) and each `NO_BASELINE` row, accepted (`wording_waiting`) or not (`wording_held`), as a question (brain-sync "Accepted wording" step 8: the user's yes takes Notion's text in, accepted or not; adopting Git is a paste by the user). A `refresh_requests` item marked `wording_blocked` does not run: name it ("Acme report: resolve the text in Notion first"); its Refresh asked box stays ticked.
 
 ## Step 1.10: The backlog
 

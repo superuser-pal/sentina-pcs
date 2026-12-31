@@ -10,7 +10,7 @@ const END = "<!-- end generated -->";
 const HEADER = "Generated from notion/manifest.json by `npm run manifest` (spec/notion-manifest.md §5). Don't edit it: change the manifest, then run the command.";
 const MODULE_NAMES: Readonly<Record<string, string>> = { domains: "Domains", orgs: "Orgs", documents: "Documents", reports: "Reports", tasks: "Tasks", planning: "Planning", factories: "Factories" };
 const OWNERS: Readonly<Record<string, string>> = { brain: "Brain", you: "You", system: "System", notion: "Notion" };
-const WRITERS: Readonly<Record<string, string>> = { you: "you", brain: "the brain", notion_ai: "Notion Brain Assistant", notion: "Notion" };
+const WRITERS: Readonly<Record<string, string>> = { you: "you", brain: "the brain", agent: "your agent", notion: "Notion" };
 const TYPES: Readonly<Record<string, string>> = { title: "Title", rich_text: "Text", select: "Select", multi_select: "Multi-select", status: "Status", relation: "Relation", rollup: "Rollup", formula: "Formula", date: "Date", checkbox: "Checkbox", button: "Button", number: "Number", url: "URL", email: "Email", created_time: "Created time", last_edited_time: "Last edited time" };
 
 const en = (entry: { labels: Readonly<Record<string, string>> }): string => entry.labels.en!;

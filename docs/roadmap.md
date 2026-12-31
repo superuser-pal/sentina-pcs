@@ -80,7 +80,7 @@ Each capability has one main pillar and any others it clearly serves. **Merged**
 
 | # | Capability | Main pillar | Also serves | State |
 |---|---|---|---|---|
-| 3.1 | Meetings from Notion AI or any other tool; the agent writes minutes from a transcript | A5 | C2 | Released |
+| 3.1 | Meetings from any tool, Notion's own notes included; the agent writes minutes from a transcript | A5 | C2 | Released |
 | 3.2 | Documents: PDF, Word, PowerPoint, Excel, HTML and images, from a drop folder or Notion | A5 | C4 | Released |
 | 3.3 | Web pages, pasted emails and chats, voice captures and the Notion Inbox | A5 | – | Released |
 | 3.4 | Linked repos read as sources, limited by a kit you approve | A5 | B3, C3 | Released |
@@ -112,7 +112,7 @@ Each capability has one main pillar and any others it clearly serves. **Merged**
 | 5.5 | Connected workflows: a folder's work tracked in Notion | B4 | C1 | Released |
 | 5.6 | An existing project's plans and tasks adopted into a workflow | B4 | C2 | Released |
 | 5.7 | Factories: one row per repo or folder, with its tasks and overview | B4 | B3 | Released |
-| 5.8 | Notion Brain Assistant's skills, in Notion or from the agent | B4 | B2 | Released |
+| 5.8 | "Today", "prep my meeting" and "write the minutes", from the agent or a connected Claude or ChatGPT app | B4 | B2 | Released |
 
 ### 6. Find and share
 
