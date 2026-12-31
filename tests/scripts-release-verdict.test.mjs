@@ -103,7 +103,7 @@ test("a reviewed reading named on the command line releases a failed session, an
 });
 
 test("0.23.0 and 0.24.0 take the core live test's record, its folder or its judged file, and no other file (0180 §4)", () => {
-  assert.deepEqual([checkOf("0.23.0"), checkOf("0.24.0"), checkOf("0.23.0-rc.1"), checkOf("0.22.0"), checkOf("0.23.1"), checkOf("0.26.1")].map((c) => c.kind), ["core", "core", "candidate", "before", "patch", "unlisted"]);
+  assert.deepEqual([checkOf("0.23.0"), checkOf("0.24.0"), checkOf("0.23.0-rc.1"), checkOf("0.22.0"), checkOf("0.23.1"), checkOf("0.26.1"), checkOf("0.27.1")].map((c) => c.kind), ["core", "core", "candidate", "before", "patch", "patch", "unlisted"]);
   const root = temporaryRoot();
   try {
     const { file, results } = coreRecord();
@@ -129,25 +129,25 @@ test("a candidate is cut without a verdict, and a release without one, or from a
   assert.equal(candidateAt("v0.22.0\nv0.23.0-rc.1\nv0.23.0-rc.10\nv0.23.0-rc.2\n", "0.23.0"), "0.23.0-rc.10");
 });
 
-test("0.25.0 is released only on its live test, setup's copy included", (t) => {
+for (const version of ["0.25.0", "0.26.0"]) test(`${version} is released only on its live test, setup's copy included`, (t) => {
   const root = temporaryRoot();
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const problems = (record) => {
     if (record) writeFileSync(join(root, record.file), JSON.stringify(record.results));
-    return verdictGate({ version: "0.25.0", paths: record ? [root] : [], readingTexts: [], tags: "v0.25.0-rc.1", hashOf: () => ({ hash: HASH }), sessions: SESSIONS }).problems;
+    return verdictGate({ version, paths: record ? [root] : [], readingTexts: [], tags: `v${version}-rc.1`, hashOf: () => ({ hash: HASH }), sessions: SESSIONS }).problems;
   };
   const setup = { scenario: "setup-copy", agent: "none" };
-  const run = (sessions, change) => coreRecord({ version: "0.25.0-rc.1", sessions, change });
-  assert.deepEqual(problems(null), ["0.25.0's check is the core live test: give its record with --results (docs/releasing.md, step 5)"]);
+  const run = (sessions, change) => coreRecord({ version: `${version}-rc.1`, sessions, change });
+  assert.deepEqual(problems(null), [`${version}'s check is the core live test: give its record with --results (docs/releasing.md, step 5)`]);
   assert.deepEqual(problems(run([setup, ...SESSIONS])), []);
-  assert.deepEqual(problems(run([setup, ...SESSIONS], { weekly: failed() })), ["weekly, claude: failed on 0.25.0-rc.1"]);
-  assert.deepEqual(problems(run([setup, ...SESSIONS], { "setup-copy": failed() })), ["setup-copy, none: failed on 0.25.0-rc.1"]);
+  assert.deepEqual(problems(run([setup, ...SESSIONS], { weekly: failed() })), [`weekly, claude: failed on ${version}-rc.1`]);
+  assert.deepEqual(problems(run([setup, ...SESSIONS], { "setup-copy": failed() })), [`setup-copy, none: failed on ${version}-rc.1`]);
   assert.deepEqual(problems(run(SESSIONS)), ["setup-copy, none: not run"]);
 });
 
 test("a version nobody listed is refused with where to list it, and one listed to be read by hand warns", () => {
   const gate = (version, checks) => verdictGate({ version, paths: [], readingTexts: [], tags: "", hashOf: () => assert.fail("no hash is read"), checks });
-  for (const version of ["0.26.0", "0.26.1", "1.0.0"]) {
+  for (const version of ["0.27.0", "0.27.1", "1.0.0"]) {
     const { problems, warnings } = gate(version);
     assert.deepEqual([problems.length, warnings], [1, []], version);
     assert.ok(problems[0].startsWith(`no end-to-end check is listed for ${version}: add it to CHECKS in scripts/release-verdict.mjs`), problems[0]);
@@ -214,7 +214,7 @@ function realRecord(root, version, hash, edit = () => {}) {
   return out;
 }
 
-const packNpm = (tarball, log) => (published) => `printf '%s\\n' "$*" >> '${log}'; case "$1" in whoami) printf tester ;; owner) printf "tester <t@example.test>\\n" ;; view) [ -f '${published}' ] && printf 0.23.0 || exit 1 ;; publish) touch '${published}' ;; pack) cp '${tarball}' "$4/fixture-0.23.0-rc.2.tgz"; printf 'fixture-0.23.0-rc.2.tgz\\n' ;; esac`;
+const packNpm = (tarball, log, version = "0.23.0") => (published) => `printf '%s\\n' "$*" >> '${log}'; case "$1" in whoami) printf tester ;; owner) printf "tester <t@example.test>\\n" ;; view) [ -f '${published}' ] && printf ${version} || exit 1 ;; publish) touch '${published}' ;; pack) cp '${tarball}' "$4/fixture.tgz"; printf 'fixture.tgz\\n' ;; esac`;
 
 test("release.mjs 0.23.0 reads the candidate's package from npm and the run's record, and writes the verdict and the reading into the release commit", async (t) => {
   const work = temporaryRoot();
@@ -243,4 +243,24 @@ test("release.mjs 0.23.0 reads the candidate's package from npm and the run's re
   const result = await runAsync("release.mjs", ["0.23.0", "--results", out, "--reading", reading], { root, env });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(command(root, ["log", "-1", "--format=%B"]).trim(), `0.23.0\n\nEnd-to-end verdict: the core live test, results-${tarball.hash.slice(0, 16)}.json (0.23.0-rc.2)\nReviewed reading (0083): ${trust} (claude): 0.23.0-rc.2 FINDINGS, scorer fix CC-710`);
+});
+
+test("release.mjs refuses 0.26.0 without the record of its candidate, or with another release's", async (t) => {
+  const files = temporaryRoot();
+  t.after(() => rmSync(files, { recursive: true, force: true }));
+  const tarball = candidateTarball(files, "0.26.0-rc.1");
+  const { root, env } = skillsRelease(t, { npm: packNpm(tarball.file, join(files, "npm.log"), "0.26.0") });
+  writeFileSync(join(root, "build/TASKS.md"), "### CX-1 · One · `done` (#1)\n**Release:** 0.26.0\n**Changelog:** One\n");
+  command(root, ["commit", "-am", "0.26.0-rc.1"]);
+  command(root, ["tag", "-a", "v0.26.0-rc.1", "-m", "0.26.0-rc.1"]);
+  command(root, ["push", "origin", "main"]);
+  const none = await runAsync("release.mjs", ["0.26.0", "--dry-run"], { root, env });
+  assert.equal(none.status, 1);
+  assert.match(none.stderr, /Release refused: 0\.26\.0's check is the core live test: give its record with --results \(docs\/releasing\.md, step 5\)\s*$/);
+
+  const other = realRecord(files, "0.25.0-rc.1", HASH);
+  const wrong = await runAsync("release.mjs", ["0.26.0", "--dry-run", "--results", other], { root, env });
+  assert.equal(wrong.status, 1);
+  assert.match(wrong.stderr, /is the run of 0\.25\.0-rc\.1, not a candidate of 0\.26\.0/);
+  assert.match(wrong.stderr, /setup-copy, none: not run/);
 });

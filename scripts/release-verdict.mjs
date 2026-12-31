@@ -6,7 +6,7 @@ import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { answersIn, itemsOf, renderItems } from "../eval/e2e/lib/reader.mjs";
 import { agentsFor, atLeast, releaseOf } from "../eval/e2e/lib/verdict.mjs";
 
-export const CHECKS = { "0.23.0": { kind: "core" }, "0.24.0": { kind: "core" }, "0.25.0": { kind: "core", setupCopy: true } };
+export const CHECKS = { "0.23.0": { kind: "core" }, "0.24.0": { kind: "core" }, "0.25.0": { kind: "core", setupCopy: true }, "0.26.0": { kind: "core", setupCopy: true } };
 const SETUP_COPY = { scenario: "setup-copy", agent: "none" };
 export const FIRST_GATED = "0.23.0";
 const RECORD = /^results-([0-9a-f]{16})\.json$/;

@@ -288,7 +288,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 ### CC-738 · The whole journey, run by people who start from nothing, before the beta · `todo`
 **Release:** 0.26.0
 **Changelog:** development only: people who had never seen the product went through the whole start on their own Mac and Windows computers, before the beta.
-**Moved on 2026-12-30** to 0.26.0, by the author's answer of that day; on 2026-12-29 it had moved from 0.25.0 to a 0.25.1 that isn't made. Here, "the candidate" is 0.26.0's, and so is what this row says of 0.25.0. It also shows each Live-only point of 0.25.0's rows, now in [HISTORY.md](HISTORY.md), that names 0.25.1's candidate. **The release's gate:** `release.mjs` refuses 0.26.0 until `CHECKS` in `scripts/release-verdict.mjs` names its check: CC-791's work.
+**Moved on 2026-12-30** to 0.26.0, by the author's answer of that day; on 2026-12-29 it had moved from 0.25.0 to a 0.25.1 that isn't made. Here, "the candidate" is 0.26.0's, and so is what this row says of 0.25.0. It also shows each Live-only point of 0.25.0's rows, now in [HISTORY.md](HISTORY.md), that names 0.25.1's candidate. **The release's gate:** `CHECKS` in `scripts/release-verdict.mjs` names 0.26.0's check (CC-791), so `release.mjs` refuses 0.26.0 without its live test's record, `setup-copy` included.
 **Since CC-762's plan:** it also shows the Live-only points of CC-782 and CC-783. The way in is now the chat ([0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §1), and the path without Notion AI is everyone's ([0194](../decisions/0194-what-leaves-in-0-26-0.md) §1).
 **Who runs it (the author, 2026-12-30):** people who start from nothing, on their own computers and with their own accounts, at least one Mac and one Windows PC ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §4; U-63). Agents were to run it in new accounts on the author's computers. The author makes no accounts.
 **First, our own checks:** CI's `installer` job passes on macOS and on Windows for the candidate's commit. Nobody is asked before that.
@@ -658,10 +658,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Each step in the guides was followed once on the candidate's package.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-791 · The list and the gate of 0.26.0's live test · `todo`
+### CC-791 · The list and the gate of 0.26.0's live test · `in progress`
 **Release:** 0.26.0
 **Changelog:** development only: 0.26.0's live test has its list, in at most two hours.
 **Output:** `CHECKS` names 0.26.0 as `core` with `setupCopy`, since it changes setup. The list keeps the trust sessions and takes in, for this release: a brief written by hand, an edit with its undo, six edits, a task to To review, a changed process, a first fill taken in. What leaves the list is named.
+**In two parts:** the gate comes first, in a PR of its own, and this row stays open. The list comes after CC-787; until then the gate reads the list of 0.25.0, and `release.mjs` refuses 0.26.0 anyway, because this row isn't `done`.
 **Acceptance:**
 - [ ] The rehearsal shows at most 120 minutes.
 - [ ] `release.mjs` refuses 0.26.0 without the record of its candidate.
