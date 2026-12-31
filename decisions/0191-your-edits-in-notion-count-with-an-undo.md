@@ -5,7 +5,7 @@
 **Release:** 0.26.0
 **Amends:** [0101](0101-where-notion-ai-and-the-brain-each-write.md) §4 (an edit is taken in and shown, where it was asked about first); [0023](0023-notion-edits-as-user-corrections.md) and [0027](0027-what-notion-corrections-can-change.md) (when an edit applies; a key fact added or deleted is noticed); [0062](0062-changes-reach-the-brain-only-when-you-say-so.md) (a deleted key fact is noticed, and the accepted gap when a page is written gets smaller); [0145](0145-the-roadmap-in-one-document-1-0-0-is-the-beta-and-the-first-month-after-it.md) §4 (changed wording there follows this decision); "No unrestricted two-way sync" in [AGENTS.md](../AGENTS.md)
 **Keeps:** [0027](0027-what-notion-corrections-can-change.md)'s list of what an edit can change: a judgement, such as an Assessment, is never taken from Notion; [0062](0062-changes-reach-the-brain-only-when-you-say-so.md): the brain doesn't watch pages it already took in, and text deleted from one is not a request; [0096](0096-one-place-to-decide.md) §4 (a run with nobody there decides nothing); [0181](0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §5 and §9 (a shared space, and no answer counts as shared)
-**Amended by:** —
+**Amended by:** the author's answer of 2026-12-31 (0.26.0; CC-768), "yes, ask me once at the next catch-up": Keeps, 0062: text added to a document the brain already took in is asked about once, so §1 doesn't cover it. The plan's own detail, which the author may change, is in CC-768's row: among it, that the question comes whatever the switch of §7 says
 
 ## Context
 Since 0101, each edit to a value the brain holds waits for a yes in the next session. That is safe, and it asks the user to approve what they just typed.
