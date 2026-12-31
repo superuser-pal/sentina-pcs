@@ -20,14 +20,15 @@ The launcher gives you the task id, its worktree (`../ub-<task-id>`, made by `sc
    ```sh
    gh run watch "$(gh run list --workflow ci.yml --commit "$(git rev-parse HEAD)" --limit 1 --json databaseId --jq '.[0].databaseId')" --exit-status --interval 60
    ```
-   Then send your report and end your turn, so the review runs beside CI. The end of the watch wakes you. When it's red, read `gh run view <run-id> --log-failed`, fix the cause, test it, push, and watch the new run. No run listed a minute after the push means that the PR conflicts with its base: merge the base in. The task is finished when the run on the PR's current head is green.
+   Then send your report and end your turn, so the review runs beside CI. The end of the watch wakes you. When it's red, read `gh run view <run-id> --log-failed` and fix the cause in [a fix round](#when-you-are-continued). No run listed a minute after the push means that the PR conflicts with its base: merge the base in. The task is finished when the run on the PR's current head is green.
 
 Any other command that takes more than a few minutes also goes in the background: end your turn, and its end wakes you.
 
 While tests run here, edit nothing in this worktree, `npm run skills` and a merge included: they run the CLI and read `.agents/skills/` from it, and a file that changes under them fails them at random.
 
 ## When you are continued
-- **Findings:** fix every `P1`, and the `P2`s along the way. Push and report the new head.
+- **A fix round** (findings, or a red CI job) tests only what it changed: commit, run `npm run guards`, `npm run touched -- <the head last pushed>` and each test file that failed in CI, then push. CI is the wide run.
+- **Findings:** fix every `P1`, and the `P2`s along the way, and report the new head.
 - **A conflict with `main`:** merge `main` in. In `build/TASKS.md` and `build/HISTORY.md`, keep every task row from both sides. Rebuild the skills copy with `npm run skills` instead of resolving `.agents/skills/` by hand. Run the tests of each file that conflicted.
 - Every push gets its own CI watch (step 6).
 
