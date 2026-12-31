@@ -13,7 +13,7 @@ import { namedTitle } from "./notion-corrections.ts";
 import { publishableNote, contextFor, requireSuppressions, titleWithheld } from "./suppressions.ts";
 import { propertyName, spaceLanguage } from "./space-names.ts";
 import { createFromRow, type Snapshot, type SnapshotRow } from "./sync.ts";
-import { noneTakenIn, readTakenIn, serializeTakenIn, TAKEN_IN_PATH, withPlanning, type LeftRow, type TakenEntry, type TakenIn } from "./taken-in.ts";
+import { nextNumber, noneTakenIn, readTakenIn, serializeTakenIn, TAKEN_IN_PATH, withPlanning, type LeftRow, type TakenEntry, type TakenIn } from "./taken-in.ts";
 import { commitOrFinish, LINK_KEYS } from "./unfinished-take.ts";
 import { idOfPage, LIST_TYPES, waitingRows } from "./waiting-rows.ts";
 import { Workspace } from "./workspace.ts";
@@ -382,8 +382,9 @@ export async function takeIn(before: Workspace, snapshot: Snapshot, input: unkno
   const taken = entries.filter(({ item }) => creates.has(item.page)).map(({ item }) => ({ id: creates.get(item.page)!.id, type: item.type, title: item.title, page_id: item.page }));
   const left = entries.filter((entry) => entry.do === "out").map(({ item, repeated }) => ({ page_id: item.page, title: item.title, why: repeated ? "repeated" as const : "no" as const }));
   const waiting = entries.filter((entry) => entry.do === "later").map(({ item }) => ({ page_id: item.page, type: item.type, title: item.title, lacks: stillLacks.get(item.page) ?? [] }));
-  const n = taken.length + linked.length > 0 ? Math.max(0, ...list.takenIn.taken.map((entry) => entry.n)) + 1 : null;
+  const n = taken.length + linked.length > 0 ? nextNumber(list.takenIn) : null;
   const next: TakenIn = {
+    ...list.takenIn,
     waiting: [...list.takenIn.waiting.filter((page) => !decided.has(page)), ...waiting.map((row) => row.page_id), ...unread],
     left: [...list.takenIn.left, ...left.map((row): LeftRow => ({ page: row.page_id, why: row.why }))],
     taken: [...list.takenIn.taken, ...(n === null ? [] : [{ n, notes: taken.map((note) => ({ id: note.id, page: note.page_id, was: noteMark(byId.get(note.id)!) })), linked: linked.map((note) => { const { type, attributes } = byId.get(note.id)!; return { id: note.id, page: note.page_id, ...(type === "person" ? { lifecycle: String(attributes.lifecycle) } : {}) }; }), ...(turnsPlanningOn && taken.some((note) => note.type === "goal") ? { planning: true as const } : {}) }])],
@@ -522,7 +523,7 @@ export function planUndo(workspace: Workspace, n: number): UndoPlan {
   const nextEntry: TakenEntry = { ...(turnsPlanningOff ? withoutPlanning : rest), ...(stays.size === 0 ? { undone: true as const } : {}) };
   const leftPages = new Set(undonePages.map(({ page }) => page));
   const next: TakenIn = {
-    waiting: takenIn.waiting,
+    ...takenIn,
     left: [
       ...takenIn.left.filter((row) => !leftPages.has(row.page)),
       ...undonePages.map(({ page }): LeftRow => ({ page, why: "undone" })),
@@ -539,17 +540,16 @@ export function askedFirst(workspace: Workspace, { entry, changed }: UndoPlan, a
   return { n: entry.n, asks: true, changed: shown, text: `${firstListTexts().ask_changed(named(shown.map((note) => note.title ?? staysEnglish("—"))), changed.length, entry.n)}\n` };
 }
 
-function lifecycleFromNotion({ id, attributes }: Note, entry: TakenEntry): boolean {
+function lifecycleIsAnother({ id, attributes }: Note, entry: TakenEntry): boolean {
   const was = entry.linked.find((note) => note.id === id)?.lifecycle;
-  const sent = isRecord(attributes.notion_published) ? attributes.notion_published.Lifecycle : undefined;
-  return was !== undefined && attributes.lifecycle !== was && String(sent).toLowerCase() === attributes.lifecycle;
+  return was !== undefined && attributes.lifecycle !== was;
 }
 
 export async function undoTaken(workspace: Workspace, plan: UndoPlan, now: Date): Promise<Record<string, unknown>> {
   const { entry, removed, unlinked, changed, kept, joined, paths, turnsPlanningOff, next } = plan;
   const title = brainTitles(workspace);
   const shown = (note: Note): { id: string; title: string | null } => ({ id: note.id, title: title(note) });
-  const told = { n: entry.n, removed: removed.map(shown), unlinked: unlinked.map(shown), changed: changed.map(shown), kept: kept.map(shown), joined: joined.map(shown), lifecycle: unlinked.filter((note) => lifecycleFromNotion(note, entry)).map(shown), planning: turnsPlanningOff };
+  const told = { n: entry.n, removed: removed.map(shown), unlinked: unlinked.map(shown), changed: changed.map(shown), kept: kept.map(shown), joined: joined.map(shown), lifecycle: [...unlinked, ...joined].filter((note) => lifecycleIsAnother(note, entry)).map(shown), planning: turnsPlanningOff };
   const data = { ...told, text: undoText(told, entry, propertyName(spaceLanguage(workspace.config), "people", "Lifecycle")) };
   if (removed.length + unlinked.length === 0 && !turnsPlanningOff) return data;
   const goes = new Set(paths);

@@ -20,9 +20,10 @@ export const LINK_KEYS = ["notion", "notion_fields", "notion_published"] as cons
 
 type Told = Record<string, unknown> & { text: string };
 interface Step { path: string; was: string | null; after: string | null; joins?: string | null; planning?: boolean }
-interface Unfinished { version: 1; command: "take" | "undo"; n: number | null; list?: string; at: string; steps: Step[]; log: LogEntry[]; data: Told }
-export interface Finished { command: "take" | "undo"; n: number | null; list?: string; data: Told }
-export interface Work { command: "take" | "undo"; n: number | null; list?: string; joins: ReadonlyMap<string, string | null>; planning: boolean | undefined; log: readonly LogEntry[]; data: Told }
+type Cut = "take" | "undo" | "edits";
+interface Unfinished { version: 1; command: Cut; n: number | null; list?: string; at: string; steps: Step[]; log: LogEntry[]; data: Told }
+export interface Finished { command: Cut; n: number | null; list?: string; data: Told }
+export interface Work { command: Cut; n: number | null; list?: string; joins: ReadonlyMap<string, string | null>; planning: boolean | undefined; log: readonly LogEntry[]; data: Told }
 
 export const finishedWarning = ({ data }: Finished): { code: string; message: string } => ({ code: "TAKEN_IN_FINISHED", message: `${firstListTexts().finished}\n${data.text}` });
 
@@ -61,7 +62,7 @@ const isStep = (value: unknown): value is Step => isRecord(value) && typeof valu
 function parseUnfinished(text: string): Unfinished {
   let value: unknown;
   try { value = JSON.parse(text); } catch { value = null; }
-  if (!isRecord(value) || value.version !== 1 || !["take", "undo"].includes(String(value.command)) || !Array.isArray(value.steps) || !value.steps.every(isStep) || !Array.isArray(value.log) || !isRecord(value.data) || typeof value.data.text !== "string" || Number.isNaN(Date.parse(String(value.at)))) {
+  if (!isRecord(value) || value.version !== 1 || !["take", "undo", "edits"].includes(String(value.command)) || !Array.isArray(value.steps) || !value.steps.every(isStep) || !Array.isArray(value.log) || !isRecord(value.data) || typeof value.data.text !== "string" || Number.isNaN(Date.parse(String(value.at)))) {
     throw new BrainError("TAKEN_IN_UNREADABLE", firstListTexts().unreadable(UNFINISHED_PATH, staysEnglish("isn't readable")));
   }
   return value as unknown as Unfinished;

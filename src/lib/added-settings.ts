@@ -11,6 +11,7 @@ export interface TakenOut { config: Record<string, unknown>; settings: SettingTa
 export interface PutBack { config: Record<string, unknown>; waiting: SettingTakenOut[]; newer: string[] }
 
 export const ADDED_SINCE_0_25_0: readonly AddedSetting[] = [
+  { path: "settings.notion_edits" },
   { path: "databases[].fields", also: { state: "known", map: null, never: null, check: null } },
 ];
 

@@ -494,6 +494,8 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `sync apply`
   - `sync brief`
   - `sync closed-record`
+  - `sync edits off`
+  - `sync edits on`
   - `sync list-again`
   - `sync places-fill`
   - `sync places-record`
@@ -664,6 +666,8 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `switch off`
   - `switch on`
   - `sync closed-record`
+  - `sync edits off`
+  - `sync edits on`
   - `sync list-again`
   - `sync places-record`
   - `sync take`

@@ -10,6 +10,11 @@ import { assertStagedValid, stageNotes } from "./note-new.ts";
 import { writeCorrections, type PlannedCorrection } from "./notion-corrections.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { hasReportShape, reportLinks } from "./report-body.ts";
+import type { EditsSwitch } from "./edits-switch.ts";
+import { atomicWriteFile, ensureDirectory } from "./fs-safe.ts";
+import { withRecordsLock } from "./records-lock.ts";
+import { readTakenIn, TAKEN_IN_PATH } from "./taken-in.ts";
+import { takeEdits, withQueue, type EditsReply } from "./taken-edits.ts";
 import type { Outcome, PlanRun, SavePlanRun } from "./sync-pull.ts";
 import { isReport, publishedContentHash, wordingDocument, type SyncPlan } from "./sync.ts";
 import { formatDate, formatTimestamp, normalizeTimestamp } from "./time.ts";
@@ -62,6 +67,8 @@ export interface ApplyRequest {
   now: Date;
   recordOnly: boolean;
   skipConflicted: boolean;
+  takeEdits: boolean;
+  edits: EditsSwitch;
   dryRun: boolean;
   verified: readonly Verified[];
   hold: readonly string[];
@@ -111,7 +118,7 @@ export async function applyBoundPlan(workspace: Workspace, request: ApplyRequest
   const { plan, now, dryRun } = request;
   const run: PlanRun = request.resumed !== undefined
     ? structuredClone(request.resumed)
-    : { id: request.id, options: { record_only: request.recordOnly, skip_conflicted: request.skipConflicted }, started: formatTimestamp(now), finished: null, items: {}, notes: hashesOf(workspace, namedNotes(plan)) };
+    : { id: request.id, options: { record_only: request.recordOnly, skip_conflicted: request.skipConflicted, ...(request.takeEdits ? { take_edits: true as const } : {}) }, started: formatTimestamp(now), finished: null, items: {}, notes: hashesOf(workspace, namedNotes(plan)) };
   checkWordingArguments(plan, request.verified, request.hold, run.items);
   const earlier = new Set(Object.entries(run.items).filter(([, outcome]) => outcome.result !== "failed").map(([key]) => key));
   const settled = new Set(earlier);
@@ -125,8 +132,18 @@ export async function applyBoundPlan(workspace: Workspace, request: ApplyRequest
   const save = async () => { if (!dryRun) await request.save(run); };
   await save();
 
-  const results: Record<ExecutedList, Map<string, Item>> = { create: new Map(), updates: new Map(), corrections: new Map(), withdrawn: new Map(), tracked_tasks: new Map(), orphans: new Map(), accepted_wording: new Map() };
+  let edits: EditsReply | null = null;
   const changedPaths = new Set<string>();
+  if (request.takeEdits && request.edits.on && plan.edits?.on === true) {
+    const took = await withRecordsLock(workspace.root, TAKEN_IN_PATH, () => takeEdits(workspace, { plan, now, dryRun, update: (item) => applyUpdate(workspace, item).result === "applied" }));
+    edits = took.edits;
+    for (const path of took.written) changedPaths.add(path);
+    if (!dryRun) recordHashes(workspace, run, took.written, undefined);
+    for (const [key, outcome] of took.outcomes) if (!settled.has(key)) { run.items[key] = outcome; settled.add(key); }
+    await save();
+  }
+
+  const results: Record<ExecutedList, Map<string, Item>> = { create: new Map(), updates: new Map(), corrections: new Map(), withdrawn: new Map(), tracked_tasks: new Map(), orphans: new Map(), accepted_wording: new Map() };
   for (const step of stepsOf(workspace, request, run, conflicts)) {
     if (settled.has(step.key)) {
       results[step.list].set(step.key, { ...step.head, ...run.items[step.key], changed: [], ...(earlier.has(step.key) ? { earlier: true } : {}) });
@@ -142,9 +159,22 @@ export async function applyBoundPlan(workspace: Workspace, request: ApplyRequest
     results[step.list].set(step.key, { ...step.head, ...shown });
     await save();
   }
+  if (!dryRun && (request.edits.on || request.takeEdits)) await keepQueue(workspace.root, request, run);
   run.finished = formatTimestamp(now);
   await save();
-  return { ...reply(workspace, request, results, conflicts), changed: [...changedPaths] };
+  const { data, failed } = reply(workspace, request, results, conflicts);
+  return { data: { ...data, ...(request.takeEdits ? { edits } : {}) }, failed, changed: [...changedPaths] };
+}
+
+function keepQueue(root: string, { plan, takeEdits: attended }: ApplyRequest, run: PlanRun): Promise<void> {
+  return withRecordsLock(root, TAKEN_IN_PATH, async () => {
+    const before = readTakenIn(root);
+    const asked = plan.corrections.filter(({ fresh }) => fresh === true).flatMap((item) => run.items[`corrections/${item.target}/${item.field}`]?.proposal ?? []);
+    const content = withQueue(before, attended ? [] : [...(before?.queued ?? []), ...asked]);
+    if (content === null) return;
+    await ensureDirectory(root, "_assistant");
+    await atomicWriteFile(root, TAKEN_IN_PATH, content);
+  });
 }
 
 function refuseAKnowledgeWrite(workspace: Workspace, steps: readonly Step[], request: ApplyRequest, run: PlanRun): void {
@@ -360,11 +390,13 @@ function relationOrder(creates: readonly SyncPlan["create"][number][]): { order:
   return { order, stuck, cyclic: new Set(stuck.filter((index) => reaches(index, index, new Set()))) };
 }
 
+const SUMMARY_IF_ANY = new Set(["taken"]);
 const SUMMARY_RESULTS = ["applied", "already", "closed", "recorded", "awaiting_notion", "written", "updated", "withdrawn", "skipped", "failed"] as const;
 
 export function summarize(items: readonly Item[]): Record<string, number> {
   const result: Record<string, number> = Object.fromEntries(SUMMARY_RESULTS.map((name) => [name, 0]));
   for (const item of items) if (typeof item.result === "string" && Object.hasOwn(result, item.result)) result[item.result]! += 1;
+  for (const name of SUMMARY_IF_ANY) { const count = items.filter((item) => item.result === name).length; if (count > 0) result[name] = count; }
   return result;
 }
 

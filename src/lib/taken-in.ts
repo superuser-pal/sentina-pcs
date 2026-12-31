@@ -15,8 +15,9 @@ const REASONS = ["repeated", "no", "undone"] as const;
 export type LeftReason = (typeof REASONS)[number];
 export interface LeftRow { page: string; why: LeftReason }
 export interface TakenNote { id: string; page: string; was: string }
-export interface TakenEntry { n: number; notes: TakenNote[]; linked: Array<{ id: string; page: string; lifecycle?: string }>; planning?: true; undone?: true }
-export interface TakenIn { waiting: string[]; left: LeftRow[]; taken: TakenEntry[] }
+export interface TakenEntry { n: number; notes: TakenNote[]; linked: Array<{ id: string; page: string; lifecycle?: string }>; planning?: true; undone?: true; edits?: string[]; lifecycle?: TakenLifecycle[]; back?: string[] }
+export interface TakenLifecycle { id: string; was: string; now: string }
+export interface TakenIn { waiting: string[]; left: LeftRow[]; taken: TakenEntry[]; queued: string[] }
 
 function unreadable(problem: string): never {
   throw new BrainError("TAKEN_IN_UNREADABLE", firstListTexts().unreadable(TAKEN_IN_PATH, problem));
@@ -30,10 +31,12 @@ function leftRow(value: unknown): value is LeftRow {
 }
 
 function takenEntry(value: unknown): value is TakenEntry {
-  return isRecord(value) && holdsOnly(value, ["n", "notes", "linked", "planning", "undone"]) && Number.isInteger(value.n) && Number(value.n) > 0
+  return isRecord(value) && holdsOnly(value, ["n", "notes", "linked", "planning", "undone", "edits", "lifecycle", "back"]) && Number.isInteger(value.n) && Number(value.n) > 0
     && Array.isArray(value.notes) && value.notes.every((note) => isRecord(note) && filled(note.id) && filled(note.page) && filled(note.was))
     && Array.isArray(value.linked) && value.linked.every((note) => isRecord(note) && filled(note.id) && filled(note.page))
-    && (value.planning === undefined || value.planning === true) && (value.undone === undefined || value.undone === true);
+    && (value.planning === undefined || value.planning === true) && (value.undone === undefined || value.undone === true)
+    && [value.edits, value.back].every((ids) => ids === undefined || (Array.isArray(ids) && ids.every(filled)))
+    && (value.lifecycle === undefined || (Array.isArray(value.lifecycle) && value.lifecycle.every((note) => isRecord(note) && filled(note.id) && filled(note.was) && filled(note.now))));
 }
 
 export function readTakenIn(root: string): TakenIn | null {
@@ -41,20 +44,23 @@ export function readTakenIn(root: string): TakenIn | null {
   if (!existsSync(path)) return null;
   let value: unknown;
   try { value = JSON.parse(readFileSync(path, "utf8")); } catch { unreadable(staysEnglish("isn't readable JSON")); }
-  if (!isRecord(value) || value.version !== 1 || !holdsOnly(value, ["version", "waiting", "left", "taken"])) unreadable(staysEnglish("isn't { version: 1, waiting, left, taken }"));
-  const { waiting, left, taken } = value as Record<string, unknown>;
+  if (!isRecord(value) || value.version !== 1 || !holdsOnly(value, ["version", "waiting", "left", "taken", "queued"])) unreadable(staysEnglish("isn't { version: 1, waiting, left, taken }"));
+  const { waiting, left, taken, queued = [] } = value as Record<string, unknown>;
   if (!Array.isArray(waiting) || !waiting.every(filled)) unreadable(staysEnglish("waiting isn't a list of pages"));
   if (!Array.isArray(left) || !left.every(leftRow)) unreadable(staysEnglish("left isn't a list of { page, why }"));
   if (!Array.isArray(taken) || !taken.every(takenEntry) || new Set(taken.map(({ n }) => n)).size !== taken.length) unreadable(staysEnglish("taken isn't a list of { n, notes, linked }"));
-  return { waiting: waiting as string[], left: left as LeftRow[], taken: taken as TakenEntry[] };
+  if (!Array.isArray(queued) || !queued.every(filled)) unreadable(staysEnglish("queued isn't a list of proposals"));
+  return { waiting: waiting as string[], left: left as LeftRow[], taken: taken as TakenEntry[], queued: queued as string[] };
 }
 
-export function serializeTakenIn({ waiting, left, taken }: TakenIn): string {
+export function serializeTakenIn({ waiting, left, taken, queued }: TakenIn): string {
   const byPage = (a: { page: string }, b: { page: string }): number => compareCodePoints(a.page, b.page);
-  return `${JSON.stringify({ version: 1, waiting: [...new Set(waiting)].sort(compareCodePoints), left: [...left].sort(byPage), taken: [...taken].sort((a, b) => a.n - b.n) }, null, 2)}\n`;
+  return `${JSON.stringify({ version: 1, waiting: [...new Set(waiting)].sort(compareCodePoints), left: [...left].sort(byPage), taken: [...taken].sort((a, b) => a.n - b.n), ...(queued.length === 0 ? {} : { queued: [...new Set(queued)].sort(compareCodePoints) }) }, null, 2)}\n`;
 }
 
-export const noneTakenIn = (): TakenIn => ({ waiting: [], left: [], taken: [] });
+export const noneTakenIn = (): TakenIn => ({ waiting: [], left: [], taken: [], queued: [] });
+
+export const nextNumber = ({ taken }: TakenIn): number => Math.max(0, ...taken.map((entry) => entry.n)) + 1;
 
 export function listIsDue(workspace: Workspace, takenIn: TakenIn | null): boolean {
   return takenIn === null && !workspace.notes.some((note) => note.attributes.notion_fields !== undefined);

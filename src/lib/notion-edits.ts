@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 
+import type { EditsSwitch } from "./edits-switch.ts";
 import type { Context } from "./eligibility.ts";
 import { shownTitle } from "./first-list.ts";
 import { factLabel, KEY_FACTS } from "./key-facts.ts";
@@ -7,12 +8,13 @@ import type { Note } from "./notes.ts";
 import { namedTitle, renderedValue } from "./notion-corrections.ts";
 import { shownProposal } from "./proposal-read.ts";
 import { waitingProposals } from "./proposals.ts";
-import { propertyName, spaceLanguage } from "./space-names.ts";
+import { propertyName, propertyValue, spaceLanguage } from "./space-names.ts";
 import { contextFor, requireSuppressions } from "./suppressions.ts";
-import { brainChangedToo } from "./sync.ts";
+import { brainChangedToo, DATABASE_FOR_TYPE, labelOf } from "./sync.ts";
 import type { Workspace } from "./workspace.ts";
 import { notionEditsTexts } from "../text/notion-edits.ts";
 
+export const TAKEN_AT_MOST = 5;
 const LINES_SHOWN = 10;
 const VALUE_CAP = 300;
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
@@ -24,13 +26,13 @@ type Item = Record<string, unknown>;
 
 export const deletedFact = (item: Item): boolean => String(item.field).startsWith("facts.") && item.after === null;
 
-function letterOf(index: number): string {
+export function letterOf(index: number): string {
   return index < LETTERS.length ? LETTERS[index]! : `${letterOf(Math.floor(index / LETTERS.length) - 1)}${LETTERS[index % LETTERS.length]}`;
 }
 
-interface Shown { title: string; property: string; brain: string; notion: string; fresh: boolean }
+export interface Shown { title: string; property: string; brain: string; notion: string; fresh: boolean }
 
-function shownEdit(workspace: Workspace, item: Item, context: Context): Shown {
+export function shownEdit(workspace: Workspace, item: Item, context: Context): Shown {
   const target = workspace.get(String(item.target));
   const property = String(item.property);
   const name = property.startsWith(`${KEY_FACTS}/`) ? factLabel(property.slice(KEY_FACTS.length + 1)) : propertyName(spaceLanguage(workspace.config), String(item.database), property);
@@ -41,6 +43,13 @@ function shownEdit(workspace: Workspace, item: Item, context: Context): Shown {
   return { title: shownTitle(target === undefined ? String(item.target) : namedTitle(target, context)), property: name, brain: value(item.before), notion: value(item.after), fresh: item.before === undefined };
 }
 
+export function shownLifecycle(workspace: Workspace, note: Note, was: string, now: string, context: Context): Shown {
+  const language = spaceLanguage(workspace.config);
+  const database = DATABASE_FOR_TYPE[note.type]!;
+  const option = (value: string): string => String(propertyValue(language, database, "Lifecycle", labelOf(value)));
+  return { title: shownTitle(namedTitle(note, context)), property: propertyName(language, database, "Lifecycle"), brain: option(was), notion: option(now), fresh: false };
+}
+
 function question(items: readonly Item[], all: boolean, line: (item: Item) => string, heading: string, asks: string): string {
   if (items.length === 0) return "";
   const say = notionEditsTexts();
@@ -48,7 +57,14 @@ function question(items: readonly Item[], all: boolean, line: (item: Item) => st
   return [heading, ...shown.map((item, index) => say.lettered(letterOf(index), line(item))), ...(shown.length < items.length ? [say.more(items.length - shown.length)] : []), asks].join("\n");
 }
 
-export function editsQuestion(workspace: Workspace, all = false): EditsQuestion {
+function headings(edits: EditsSwitch, count: number): { first: string; last: string } {
+  const say = notionEditsTexts();
+  const why = edits.on && count > TAKEN_AT_MOST ? "MANY" : edits.why;
+  if (why === null || why === "OFF" || why === "NOT_ANSWERED") return { first: say.corrections(count), last: say.accept(count) };
+  return { first: say.asks_first[why](count), last: say.take_all(count) };
+}
+
+export function editsQuestion(workspace: Workspace, all = false, edits: EditsSwitch = { on: false, why: "OFF" }): EditsQuestion {
   const waiting = waitingProposals(workspace, undefined).waiting.filter((item) => item.kind === "notion_correction");
   if (waiting.length === 0) return { list: "", text: "", items: [], deleted: { text: "", items: [] } };
   const say = notionEditsTexts();
@@ -62,10 +78,11 @@ export function editsQuestion(workspace: Workspace, all = false): EditsQuestion 
     return both.has(item) ? say.both(title, property, brain, notion) : say.changed(title, property, fresh ? say.fresh : brain, notion);
   };
   const gone = (item: Item): string => { const { title, property, brain } = shownEdit(workspace, item, context); return say.gone(title, property, brain); };
+  const { first, last } = headings(edits, changed.length);
   const whole = waiting.map((item) => workspace.get(String(item.id))!.attributes).map(({ id, before, after }) => [id, before ?? null, after ?? null]);
   return {
     list: createHash("sha256").update(JSON.stringify(whole)).digest("hex").slice(0, 16),
-    text: question(changed, all, line, say.corrections(changed.length), say.accept(changed.length)), items: lines(changed),
+    text: question(changed, all, line, first, last), items: lines(changed),
     deleted: { text: question(deleted, all, gone, say.deleted, say.remove(deleted.length)), items: lines(deleted) },
   };
 }

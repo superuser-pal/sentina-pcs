@@ -10,6 +10,7 @@ import { appendLog } from "../lib/log.ts";
 import { withRecordsLock } from "../lib/records-lock.ts";
 import { requireMigration0027 } from "../lib/notion-migrations.ts";
 import { readTakenIn, serializeTakenIn, TAKEN_IN_PATH } from "../lib/taken-in.ts";
+import { undoEdits } from "../lib/taken-edits.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { firstListTexts } from "../text/first-list.ts";
 
@@ -84,9 +85,9 @@ export const syncTakeCommand: Command = {
 
 export const syncUndoCommand: Command = {
   name: "sync undo",
-  usage: "brain sync undo <n> [--changed-too <id>[,<id>…]] [--json]",
-  summary: "Take out of the brain what one yes took in from Notion. Notion isn't touched.",
-  options: { "changed-too": "string" },
+  usage: "brain sync undo <n> [--only <letter>[,<letter>…]] [--changed-too <id>[,<id>…]] [--json]",
+  summary: "Put the brain back as it was before one entry of what came in from Notion: the rows of a list, or your edits. Notion isn't touched.",
+  options: { only: "string", "changed-too": "string" },
   maxPositionals: 1,
   needsBrain: true,
   async run({ args, brain, now, finished }) {
@@ -94,8 +95,12 @@ export const syncUndoCommand: Command = {
     if (given === undefined || !/^[1-9]\d*$/.test(given)) throw new BrainError("USAGE", "brain sync undo needs the number of the undo, as in: brain sync undo 1");
     if (finished?.command === "undo" && finished.n === Number(given)) return { data: finished.data, human: finished.data.text, saysFinished: true };
     const agreed = new Set(String(args.options["changed-too"] ?? "").split(",").map((id) => id.trim()));
-    const data = await withRecordsLock(brain!.root, TAKEN_IN_PATH, async () => {
+    const only = args.options.only === undefined ? null : String(args.options.only).split(",").map((letter) => letter.trim().toLowerCase());
+    const data: Record<string, unknown> = await withRecordsLock(brain!.root, TAKEN_IN_PATH, async () => {
       const workspace = await Workspace.open(brain!);
+      const entry = readTakenIn(brain!.root)?.taken.find(({ n }) => n === Number(given));
+      if (entry?.edits !== undefined || entry?.lifecycle !== undefined) return undoEdits(workspace, entry, { only, agreed, now });
+      if (only !== null) throw new BrainError("USAGE", "--only takes letters of an entry of your edits: a list's entry is undone whole");
       const plan = planUndo(workspace, Number(given));
       const asks = askedFirst(workspace, plan, agreed);
       if (asks !== null) return asks;

@@ -1,5 +1,10 @@
 import { texts } from "./language.ts";
 
+interface Undone { title: string; property: string; brain: string; notion: string; fresh: boolean }
+
+const values = (n: number): string => (n === 1 ? "1 value" : `${n} values`);
+const valores = (n: number): string => (n === 1 ? "Cambió 1 valor" : `Cambiaron ${n} valores`);
+
 export const notionEditsTexts = texts({
   corrections: (n: number) => (n === 1 ? "1 correction from Notion (the brain can't tell who made it):" : `${n} corrections from Notion (the brain can't tell who made them):`),
   accept: (n: number) => (n === 1 ? "Accept or reject?" : "Accept all, all except some, or reject?"),
@@ -16,6 +21,31 @@ export const notionEditsTexts = texts({
   late_gone: (title: string, property: string, brain: string) => `Your brain changed this after I asked you, so I haven't touched it: ${title} · ${property} is ${brain} in your brain, and you deleted it in Notion. Remove it from the brain too, or put it back?`,
   other_list: (question: string) => `What changed in your Notion isn't what you saw any more, so I did nothing.${question === "" ? " Nothing waits now." : ` This is what waits now:\n\n${question}`}`,
   nothing: "Nothing you changed in Notion waits.",
+  came_in_one: (line: string, n: number) => `Taken in from your Notion: ${line}. To put it back: undo ${n}.`,
+  came_in: (lines: string, n: number) => `Taken in from your Notion:\n${lines}\nTo put them all back: undo ${n}. Just one: undo ${n}b.`,
+  asks_first: {
+    MANY: (n: number) => `${values(n)} changed in your Notion. That is more than I take in without asking, so your brain hasn't changed yet:`,
+    SHARED: (n: number) => `${values(n)} changed in your Notion. Others can edit it too, so I ask first:`,
+    SHARING_UNKNOWN: (n: number) => `${values(n)} changed in your Notion. I don't know if others can edit it too, so I ask first:`,
+    NO_BACKUP: (n: number) => `${values(n)} changed in your Notion. Your brain has no working backup, so I ask first:`,
+  },
+  take_all: (n: number) => (n === 1 ? "Take it in? With \"no\", your Notion goes back to what your brain has." : "Take them all in, all except some, or none? With \"none\", your Notion goes back to what your brain has."),
+  turned: {
+    ON: "Done: what you change in Notion comes in, and I show you each change. To go back to being asked, say \"ask me before you take in my changes\".",
+    OFF: "All right, I'll ask first. If you change your mind, say \"take in my changes without asking\".",
+    NO_BACKUP: "Noted. It starts once your brain has a working backup: say \"fix my backup\".",
+    SHARED: "Noted, but others can edit your Notion, so I'll keep asking. If that changes, say \"only I can edit it now\".",
+    SHARING_UNKNOWN: "Noted, but I don't know if others can edit your Notion, so I'll keep asking. If nobody else can, say \"only I can edit it\".",
+  },
+  pull_first: "First I have to read your Notion once, so that nothing you changed until now comes in without asking. Say \"sync with Notion\".",
+  in_a_job: "Nothing was changed: this needs you, and a scheduled run has nobody to ask.",
+  undone_one: ({ title, property, brain, notion, fresh }: Undone, published: boolean) => `${title} · ${property} is ${fresh ? "empty" : brain} again${published ? ", in your brain and in your Notion." : " in your brain. Your Notion doesn't show it yet: I'll write it there the next time I publish."} The history keeps both values. Anything already sent or done ${notion === "(empty)" ? "meanwhile" : `with ${notion}`} stays as it is.`,
+  undone: (lines: string, published: boolean) => `${published ? "These are back to what they were, in your brain and in your Notion:" : "These are back to what they were in your brain. Your Notion doesn't show it yet: I'll write it there the next time I publish."}\n${lines}\nThe history keeps both values. Anything already sent or done with the others stays as it is.`,
+  changed_since: (title: string, property: string, now: string, was: string) => `${title} · ${property} has changed since: it is ${now} now. Put ${was} back anyway? (yes / no)`,
+  stuck: (title: string, property: string, value: string) => `I couldn't put back ${title} · ${property}: ${value} isn't in your brain any more.`,
+  stuck_note: (property: string | null) => `I couldn't put back ${property ?? "a value"}: its note isn't in your brain any more.`,
+  stuck_rule: (title: string, property: string) => `I couldn't put back ${title} · ${property}: with the old value the note would break a rule of your brain.`,
+  no_letter: (n: number, letter: string) => `Undo ${n} has no line ${letter}.`,
 }, {
   corrections: (n) => (n === 1 ? "1 corrección desde Notion (el cerebro no puede saber quién la hizo):" : `${n} correcciones desde Notion (el cerebro no puede saber quién las hizo):`),
   accept: (n) => (n === 1 ? "¿La aceptas o la rechazas?" : "¿Las aceptas todas, todas menos alguna, o las rechazas?"),
@@ -32,4 +62,29 @@ export const notionEditsTexts = texts({
   late_gone: (title, property, brain) => `Tu cerebro cambió esto después de que te pregunté, así que no toqué nada: ${title} · ${property} es ${brain} en tu cerebro, y en Notion lo borraste. ¿Lo quito también del cerebro o lo devuelvo a Notion?`,
   other_list: (question) => `Lo que cambió en tu Notion ya no es lo que viste, así que no hice nada.${question === "" ? " Ahora no espera nada." : ` Esto es lo que espera ahora:\n\n${question}`}`,
   nothing: "No espera ningún cambio tuyo en Notion.",
+  came_in_one: (line, n) => `Entró desde tu Notion: ${line}. Para volver a lo de antes: deshaz ${n}.`,
+  came_in: (lines, n) => `Entró desde tu Notion:\n${lines}\nPara volver a lo de antes en todo: deshaz ${n}. Solo en uno: deshaz ${n}b.`,
+  asks_first: {
+    MANY: (n) => `${valores(n)} en tu Notion. Son más de los que tomo sin preguntar, así que tu cerebro sigue igual:`,
+    SHARED: (n) => `${valores(n)} en tu Notion. Otras personas también pueden editarlo, así que primero te pregunto:`,
+    SHARING_UNKNOWN: (n) => `${valores(n)} en tu Notion. No sé si otras personas también pueden editarlo, así que primero te pregunto:`,
+    NO_BACKUP: (n) => `${valores(n)} en tu Notion. Tu cerebro no tiene una copia de seguridad que funcione, así que primero te pregunto:`,
+  },
+  take_all: (n) => (n === 1 ? "¿Lo tomo? Con «no», tu Notion vuelve a lo que tiene tu cerebro." : "¿Los tomo todos, todos menos alguno o ninguno? Con «ninguno», tu Notion vuelve a lo que tiene tu cerebro."),
+  turned: {
+    ON: "Listo: lo que cambies en Notion entra, y te muestro cada cambio. Para que vuelva a preguntarte, di «pregúntame antes de tomar mis cambios».",
+    OFF: "De acuerdo, primero te pregunto. Si cambias de idea, di «toma mis cambios sin preguntar».",
+    NO_BACKUP: "Anotado. Empieza cuando tu cerebro tenga una copia de seguridad que funcione: di «arregla mi copia de seguridad».",
+    SHARED: "Anotado, pero otras personas pueden editar tu Notion, así que te seguiré preguntando. Si eso cambia, di «ahora solo yo puedo editarlo».",
+    SHARING_UNKNOWN: "Anotado, pero no sé si otras personas pueden editar tu Notion, así que te seguiré preguntando. Si nadie más puede, di «solo yo puedo editarlo».",
+  },
+  pull_first: "Primero tengo que leer tu Notion una vez, para que nada de lo que cambiaste hasta ahora entre sin preguntar. Di «sincroniza con Notion».",
+  in_a_job: "No se cambió nada: esto te necesita a ti, y en una tarea programada no hay a quién preguntar.",
+  undone_one: ({ title, property, brain, notion, fresh }, published) => `${title} · ${property} ${fresh ? "vuelve a estar vacío" : `vuelve a ser ${brain}`}${published ? ", en tu cerebro y en tu Notion." : " en tu cerebro. Tu Notion todavía no lo muestra: lo escribiré ahí la próxima vez que publique."} El historial guarda los dos valores. Lo que ya se envió o se hizo ${notion === "(vacío)" ? "mientras tanto" : `con ${notion}`} se queda como está.`,
+  undone: (lines, published) => `${published ? "Estos vuelven a ser lo que eran, en tu cerebro y en tu Notion:" : "Estos vuelven a ser lo que eran en tu cerebro. Tu Notion todavía no lo muestra: lo escribiré ahí la próxima vez que publique."}\n${lines}\nEl historial guarda los dos valores. Lo que ya se envió o se hizo con los otros se queda como está.`,
+  changed_since: (title, property, now, was) => `${title} · ${property} cambió después: ahora es ${now}. ¿Vuelvo a poner ${was} de todos modos? (sí / no)`,
+  stuck: (title, property, value) => `No pude volver a poner ${title} · ${property}: ${value} ya no está en tu cerebro.`,
+  stuck_note: (property) => `No pude volver a poner ${property ?? "un valor"}: su nota ya no está en tu cerebro.`,
+  stuck_rule: (title, property) => `No pude volver a poner ${title} · ${property}: con el valor de antes la nota rompería una regla de tu cerebro.`,
+  no_letter: (n, letter) => `Deshacer ${n} no tiene la línea ${letter}.`,
 });

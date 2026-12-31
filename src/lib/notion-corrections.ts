@@ -18,6 +18,8 @@ export interface PlannedCorrection {
   value: unknown;
   before?: unknown;
   both?: true;
+  fresh?: true;
+  takes?: true;
   observed_at: string;
   database: string;
   page_id: string;
@@ -73,6 +75,15 @@ export function renderedValue(workspace: Workspace, value: unknown, context: Con
 
 const cut = (title: string): string => title.length > 120 ? `${title.slice(0, 119)}…` : title;
 
+export function correctionFields(workspace: Workspace, target: Note, item: PlannedCorrection, context: Context): Record<string, unknown> & { title: string } {
+  return {
+    kind: "notion_correction", title: cut(`${namedTitle(target, context)}: ${item.property} → ${renderedValue(workspace, item.value, context)}`),
+    target: item.target, field: item.field, ...(item.before === undefined ? {} : { before: item.before }), after: item.value ?? null,
+    database: item.database, page: item.page_id, property: item.property, notion_value: item.notion_value ?? null, observed_at: item.observed_at,
+    why: spaceTexts().edited_in_notion(item.property), source: `notion:${item.page_id}`,
+  };
+}
+
 export interface WaitingResults {
   corrections: Array<Record<string, unknown>>;
   withdrawn: Array<Record<string, unknown>>;
@@ -87,15 +98,12 @@ export function writeCorrections(workspace: Workspace, corrections: readonly Pla
     const head = { target: item.target, field: item.field };
     const target = workspace.get(item.target);
     if (target === undefined) { out.corrections.push({ ...head, result: "failed", reason: "UNKNOWN_ID", changed: [] }); continue; }
-    const title = cut(`${namedTitle(target, context)}: ${item.property} → ${renderedValue(workspace, item.value, context)}`);
+    const proposed = correctionFields(workspace, target, item, context);
+    const { title } = proposed;
     const fields = { before: item.before, after: item.value ?? null, notion_value: item.notion_value ?? null, observed_at: item.observed_at, title };
     const written = atomically(workspace, () => {
       if (item.proposal !== undefined) return updatePending(workspace, item.proposal, fields, today);
-      const { id } = writeProposal(workspace, {
-        kind: "notion_correction", title, target: item.target, field: item.field, ...(item.before === undefined ? {} : { before: item.before }), after: item.value ?? null,
-        database: item.database, page: item.page_id, property: item.property, notion_value: item.notion_value ?? null, observed_at: item.observed_at,
-        why: spaceTexts().edited_in_notion(item.property), source: `notion:${item.page_id}`,
-      }, today);
+      const { id } = writeProposal(workspace, proposed, today);
       return { result: "written", proposal: id };
     });
     out.corrections.push({ ...head, ...written });

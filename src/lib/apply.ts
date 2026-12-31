@@ -729,26 +729,26 @@ function brainMovedOn(workspace: Workspace, p: Record<string, unknown>): boolean
   return !isDeepStrictEqual(current, p.before) && !isDeepStrictEqual(current ?? null, p.after ?? null);
 }
 
-function applyNotionCorrection(workspace: Workspace, p: Record<string, unknown>, V: unknown, today: string, correctedBy: string | undefined): void {
+export function applyNotionCorrection(workspace: Workspace, p: Record<string, unknown>, V: unknown, today: string, correctedBy: string | undefined): void {
   const note = existing(workspace, String(p.target));
   const field = String(p.field);
-  const factKey = factKeyOf(field);
   if (!correctableOn(note, field)) throw new ItemFailure("FIELD_NOT_CORRECTABLE", `${field} cannot be corrected on a ${note.type}`);
-  const current = brainFieldValue(note, field);
-  const value = V === undefined ? p.after : V;
   const document = workspace.edit(note);
   const a = document.attributes;
-  if (!isDeepStrictEqual(current ?? null, value ?? null)) {
-    if (factKey !== undefined) {
-      const date = String(p.observed_at).slice(0, 10);
-      if (value === null) removeFact(a, factKey, date);
-      else setFact(a, factKey, value, date, date, correctedBy === undefined ? "notion-edit" : `user-correction:${correctedBy}`);
-    } else if (value === null) delete a[field];
-    else a[field] = value;
-    a.updated = today;
-  }
+  putFieldValue(a, note, field, V === undefined ? p.after : V, { date: String(p.observed_at).slice(0, 10), today, source: correctedBy === undefined ? "notion-edit" : `user-correction:${correctedBy}` });
   settlePublished(a, String(p.property), p.notion_value);
   workspace.save(note.path, document, [field]);
+}
+
+export function putFieldValue(a: Record<string, unknown>, note: Note, field: string, value: unknown, { date, today, source }: { date: string; today: string; source: string }): void {
+  if (isDeepStrictEqual(brainFieldValue(note, field) ?? null, value ?? null)) return;
+  const factKey = factKeyOf(field);
+  if (factKey !== undefined) {
+    if (value === null || value === undefined) removeFact(a, factKey, date);
+    else setFact(a, factKey, value, date, date, source);
+  } else if (value === null || value === undefined) delete a[field];
+  else a[field] = value;
+  a.updated = today;
 }
 
 const openQuestion = (a: Record<string, unknown>): boolean => a.answer === undefined && a.dropped === undefined && a.lifecycle !== "archived";

@@ -62,6 +62,10 @@
           ],
           "default": "ask"
         },
+        "notion_edits": {
+          "description": "Whether what the user changes in Notion comes in, listed with an undo (0.26.0, decision 0191 §7, spec/cli/sync-edits.md). Absent: not answered, so every edit is asked about.",
+          "type": "boolean"
+        },
         "push": {
           "enum": [
             "auto",

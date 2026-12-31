@@ -19,7 +19,7 @@ export const PULL_PATH = `${RUNS_DIR}/sync.json`;
 export const PULL_LIMIT_MS = 3 * 3_600_000;
 
 export interface Outcome { result: string; reason?: string; proposal?: string }
-export interface ApplyOptions { record_only: boolean; skip_conflicted: boolean }
+export interface ApplyOptions { record_only: boolean; skip_conflicted: boolean; take_edits?: true }
 export interface Attempt { id: string; pid: number; host: string }
 export interface PlanRun {
   id: string;
@@ -315,7 +315,7 @@ export function requireApplicable(binding: Binding, pulled: PullState, options: 
   if (fullyApplied(run)) throw new BrainError("PLAN_APPLIED", `This plan was fully applied at ${run.finished}: its outcomes stand, and a new edit needs a new pull`, { plan: run.id, finished: run.finished });
   if (at !== plans.length - 1) throw new BrainError("PLAN_STALE", "A later plan of the same pull was started: use that one", { reason: "OTHER_PLAN" });
   if (appliedElsewhere(run)) throw otherApply();
-  if (run.options.record_only !== options.record_only || run.options.skip_conflicted !== options.skip_conflicted) throw planInvalid("OTHER_OPTIONS", "This plan was started with other options: run it with the same --record-only and --skip-conflicted", { options: run.options });
+  if (run.options.record_only !== options.record_only || run.options.skip_conflicted !== options.skip_conflicted || (run.options.take_edits === true) !== (options.take_edits === true)) throw planInvalid("OTHER_OPTIONS", "This plan was started with other options: run it with the same --record-only, --skip-conflicted and --take-edits", { options: run.options });
   return run;
 }
 

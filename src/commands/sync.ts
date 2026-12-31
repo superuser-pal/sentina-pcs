@@ -6,6 +6,10 @@ import { baselineOf, bindPlan, cutOffs, expectedDatabases, nextCutOff, outcomesO
 import { requireNewOutput, savedOrShown } from "../lib/plan-file.ts";
 import { requireCurrentSnapshot } from "../lib/current-snapshot.ts";
 import { holdListed } from "../lib/first-list.ts";
+import { editsSwitch, type EditsSwitch } from "../lib/edits-switch.ts";
+import { inAJob } from "../lib/inputs-key.ts";
+import { markEdits } from "../lib/taken-edits.ts";
+import { notionEditsTexts } from "../text/notion-edits.ts";
 import { configToRead, neverCompared, onlyJoined, readsWhole, TAKEN_IN_PATH } from "../lib/taken-in.ts";
 import type { Command, CommandResult } from "../lib/command.ts";
 import { Workspace } from "../lib/workspace.ts";
@@ -389,14 +393,15 @@ export const syncPlanCommand: Command = {
     requireMigration0027(brain!.config);
     const output = args.options.output as string | undefined;
     await requireNewOutput(output, brain!.root);
-    const plan = await planOfPull(await Workspace.open(brain!), await readJsonInput(input, "sync plan"));
+    const plan = await planOfPull(await Workspace.open(brain!), await readJsonInput(input, "sync plan"), await editsSwitch(brain!));
     return { data: await savedOrShown(output, { ...planForSpace(spaceLanguage(brain!.config), plan) }), human: spaceTexts().planned(plan.create.length, plan.updates.length, plan.corrections.length, plan.tracked_tasks.length, plan.orphans.length) };
   },
 };
 
-async function planOfPull(workspace: Workspace, raw: unknown): Promise<SyncPlan & { binding: Binding }> {
+async function planOfPull(workspace: Workspace, raw: unknown, edits: EditsSwitch): Promise<SyncPlan & { binding: Binding }> {
   const { digest, snapshot, pull, bound, matched } = await requireCurrentSnapshot(workspace, raw);
   const plan = buildPlan(workspace, snapshot, { read_from: bound.read_from, reads: bound.reads, cutOff: pull.cut_off });
+  markEdits(workspace, plan, edits);
   const compared = [...new Set([...matched.map((note) => note.id), ...plan.updates.map((item) => String(item.id))])].sort(compareCodePoints);
   const cut_off = nextCutOff(workspace.config, pull.cut_off, bound, askingRows(plan, snapshot));
   return bindPlan(plan, { brain: bound.brain, snapshot: digest, read_from: bound.read_from, compared, baseline: baselineOf(workspace, compared, pull.plans), options: {}, cut_off });
@@ -416,20 +421,22 @@ async function readPlan(path: string, command: string, { root, config }: Brain):
 
 export const syncApplyCommand: Command = {
   name: "sync apply",
-  usage: "brain sync apply --input <plan|-> [--verified <file>] [--hold <note id>]… [--record-only] [--skip-conflicted] [--dry-run] [--json]", summary: "Apply a sync plan once, item by item, or resume it.", options: { input: "string", verified: "string", hold: "list", "record-only": "boolean", "skip-conflicted": "boolean", "dry-run": "boolean" }, maxPositionals: 0, needsBrain: true,
-  async run({ args, brain, now }) {
+  usage: "brain sync apply --input <plan|-> [--verified <file>] [--hold <note id>]… [--record-only] [--skip-conflicted] [--take-edits] [--dry-run] [--json]", summary: "Apply a sync plan once, item by item, or resume it.", options: { input: "string", verified: "string", hold: "list", "record-only": "boolean", "skip-conflicted": "boolean", "take-edits": "boolean", "dry-run": "boolean" }, maxPositionals: 0, needsBrain: true,
+  async run({ args, brain, now, environment }) {
     const input = args.options.input as string | undefined;
     if (input === undefined) throw new BrainError("USAGE", "sync apply needs --input");
     const verifiedPath = args.options.verified as string | undefined;
-    const recordOnly = args.options["record-only"] === true; const skipConflicted = args.options["skip-conflicted"] === true; const dryRun = args.options["dry-run"] === true;
+    const recordOnly = args.options["record-only"] === true; const skipConflicted = args.options["skip-conflicted"] === true; const dryRun = args.options["dry-run"] === true; const takesEdits = args.options["take-edits"] === true;
+    if (takesEdits && inAJob(environment.env ?? process.env)) throw new BrainError("NOT_IN_A_JOB", notionEditsTexts().in_a_job);
+    if (takesEdits && (recordOnly || skipConflicted)) throw new BrainError("USAGE", "--take-edits says that the user is there: it doesn't go with --record-only or --skip-conflicted");
     const workspace = await Workspace.open(brain!);
     const { plan, binding } = await readPlan(input, "sync apply", brain!);
     const verified = verifiedPath === undefined ? [] : parseVerified(await readJsonInput(verifiedPath, "sync apply"));
     const hold = [...new Set((args.options.hold as string[] | undefined) ?? [])];
     const pulled = await readPull(brain!.root);
-    const resumed = requireApplicable(binding, pulled, { record_only: recordOnly, skip_conflicted: skipConflicted }, workspace);
+    const resumed = requireApplicable(binding, pulled, { record_only: recordOnly, skip_conflicted: skipConflicted, ...(takesEdits ? { take_edits: true } : {}) }, workspace);
     if (!dryRun) await holdRowsOfTheList(brain!.root, workspace, plan);
-    const { data, changed } = await applyBoundPlan(workspace, { plan, id: binding.id, now, recordOnly, skipConflicted, dryRun, verified, hold, resumed, save: planRunSaver(brain!.root, binding.snapshot!, pulled, binding.id, binding.cut_off) });
+    const { data, changed } = await applyBoundPlan(workspace, { plan, id: binding.id, now, recordOnly, skipConflicted, takeEdits: takesEdits, edits: await editsSwitch(brain!), dryRun, verified, hold, resumed, save: planRunSaver(brain!.root, binding.snapshot!, pulled, binding.id, binding.cut_off) });
     return applied(planForSpace(spaceLanguage(brain!.config), { dry_run: dryRun, ...data }), lintWarnings(workspace.warnings(changed)));
   },
 };
