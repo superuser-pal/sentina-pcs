@@ -548,7 +548,7 @@ export function computeFindings(input: FindingsInput): FindingsResult {
     for (const task of tasks) {
       if (!isOpen(task) || task.row.areas.length > 0) continue;
       const factoryPages = task.row.factories ?? [];
-      const certain = (values: ReadonlyArray<string | null | undefined>) => values.length > 0 && values.every((value) => typeof value === "string") && new Set(values).size === 1;
+      const certain = (values: ReadonlyArray<string | null | undefined>) => values.length > 0 && values.every((value) => typeof value === "string") && new Set(values).size === 1 && areas.get(values[0]!)?.archived !== true;
       if (task.row.projects.length > 0 ? certain(task.row.projects.map((page) => projectByPage.get(page)?.area)) : certain(factoryPages.map(factoryAreaOf))) continue;
       const counted = task.projects.length > 0
         ? task.projects.map((project) => liveArea(project.area)).filter((area): area is Area => area !== undefined).map((area) => area.id)

@@ -5,6 +5,7 @@ type RowKind = "project" | "goal" | "meeting" | "document" | "source" | "task";
 type Reason = "proposal" | "write" | "skipped" | "project" | "area" | "notion" | "unread";
 
 const lines = (named: readonly string[]): string => named.join(", ");
+const both = (names: readonly string[], and: string): string => (names.length < 3 ? names.join(` ${and} `) : `${names.slice(0, -1).join(", ")} ${and} ${names.at(-1)!}`);
 const either = (names: readonly string[], or: string): string => names.join(` ${or} `);
 
 export const placesTexts = texts({
@@ -18,6 +19,10 @@ export const placesTexts = texts({
   leave: "leave it",
   kind: { project: "project", goal: "goal", meeting: "meeting", document: "Document", source: "capture", task: "task" } satisfies Record<RowKind, string>,
   with_tasks: (kind: string, tasks: number) => (tasks === 0 ? kind : `${kind}, its ${tasks === 1 ? "task goes" : `${tasks} tasks go`} with it`),
+  tasks_too: (tasks: number) => (tasks === 1 ? "its task goes with it" : `its ${tasks} tasks go with it`),
+  with_row: (kind: string, areas: readonly string[]) => `${kind}, in Notion it has ${both(areas, "and")}`,
+  archived: (area: string) => `${area}, archived`,
+  unknown_area: "an area the brain doesn't know",
   how: `Answer by number ("1a, 2 Clients, 3b"), or "yes to all" for each one whose (a) names an area. What you don't answer, I ask at the next catch-up.`,
   how_without_all: `Answer by number ("1a, 2 Clients"). What you don't answer, I ask at the next catch-up.`,
   more: (n: number) => `${n} more: say "more" to see ${n === 1 ? "it" : "them"}.`,
@@ -40,6 +45,9 @@ export const placesTexts = texts({
   planned: (sure: number, ask: number) => `${sure} with a sure place, ${ask} to ask about.\n`,
   placed: (named: readonly string[]) => (named.length === 0 ? "Nothing to place.\n" : `Placed: ${lines(named)}.\n`),
   recorded: (left: number, writes: number) => `${left} left without a place, ${writes} to write.\n`,
+  not_recorded: (title: string, why: string) => `Not recorded: "${title}" (${why}).\n`,
+  changed: "it changed since I asked",
+  area_gone: (area: string) => `${area} was archived or deleted since I asked`,
   why: "you said where it goes",
   no_page: (area: string) => `${area} has no page in Notion yet, so a row there can't point to it: publish the brain first`,
   unreadable: (path: string, problem: string) => `${path} ${problem}. It holds what you said to leave without a place: put it back from Git, or remove it and those are asked again`,
@@ -54,6 +62,10 @@ export const placesTexts = texts({
   leave: "dejarlo así",
   kind: { project: "proyecto", goal: "objetivo", meeting: "reunión", document: "Documento", source: "captura", task: "tarea" },
   with_tasks: (kind, tasks) => (tasks === 0 ? kind : `${kind}, y con él ${tasks === 1 ? "va su tarea" : `van sus ${tasks} tareas`}`),
+  tasks_too: (tasks) => (tasks === 1 ? "y con él va su tarea" : `y con él van sus ${tasks} tareas`),
+  with_row: (kind, areas) => `${kind}, en Notion tiene ${both(areas, "y")}`,
+  archived: (area) => `${area}, archivada`,
+  unknown_area: "un área que el cerebro no conoce",
   how: "Responde por número («1a, 2 Clientes, 3b»), o «sí a todo» para cada una cuya (a) nombra un área. Lo que no respondas te lo pregunto la próxima vez que nos pongamos al día.",
   how_without_all: "Responde por número («1a, 2 Clientes»). Lo que no respondas te lo pregunto la próxima vez que nos pongamos al día.",
   more: (n) => `${n === 1 ? "Hay 1 más" : `Hay ${n} más`}: di «${PHRASES.more.es}» para ${n === 1 ? "verla" : "verlas"}.`,
@@ -76,6 +88,9 @@ export const placesTexts = texts({
   planned: (sure, ask) => `${sure} con un lugar seguro, ${ask} por preguntar.\n`,
   placed: (named) => (named.length === 0 ? "No hay nada que poner en un lugar.\n" : `En su lugar: ${lines(named)}.\n`),
   recorded: (left, writes) => `${left} sin lugar por decisión tuya, ${writes} por escribir.\n`,
+  not_recorded: (title, why) => `Sin anotar: «${title}» (${why}).\n`,
+  changed: "cambió desde que te pregunté",
+  area_gone: (area) => `${area} se archivó o se borró desde que te pregunté`,
   why: "dijiste dónde va",
   no_page: (area) => `${area} todavía no tiene página en Notion, así que una fila de allí no puede apuntar a ella: publica primero el cerebro`,
   unreadable: (path, problem) => `${path} ${problem}. Guarda lo que dijiste que se quedara sin lugar: recupéralo de Git, o bórralo y te preguntaré otra vez por ello`,

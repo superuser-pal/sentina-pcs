@@ -54,20 +54,20 @@ A row in the trash, one whose title starts with `Example · ` (or its Spanish fo
     "sure": {
       "notes": [ { "id": "mtg-7k2m9q4x", "kind": "meeting", "title": "Kickoff call", "area": "area-2m7c4h8n", "area_title": "Clients", "from": "project" } ],
       "tasks": [ { "page_id": "…", "title": "Send the quote", "area": "area-2m7c4h8n", "area_title": "Clients", "from": "project", "property": "Area", "payload": { "type": "relation", "value": ["…"], "mode": "if_empty" } } ] },
-    "ask": [ { "n": 1, "key": "no_area:notion:…", "keys": ["no_area:notion:…"], "kind": "task", "title": "Renew the licence", "suggested": [], "tasks": 0 } ],
+    "ask": [ { "n": 1, "key": "no_area:notion:…", "keys": ["no_area:notion:…"], "kind": "task", "title": "Renew the licence", "suggested": [], "tasks": 0, "on_row": [] } ],
     "left": [], "waiting": [], "later": []
 } }
 ```
 
-Each row is in the first of these that holds. Two are `sure` before any of them, also when they were left once: a task that capture-and-review §6.5 fills, and a meeting or source whose row in Notion has one Area that the brain knows (`from` `notion`): the user chose it.
+Each row is in the first of these that holds. Two are `sure` before any of them, also when they were left once: a task that capture-and-review §6.5 fills, and a meeting or source whose row in Notion has one Area that the brain knows (`from` `notion`): the user chose it. That one isn't sure when the Area is archived, when the rows and notes it belongs with (a source and its whole Documents) have another Area too, or when one of those rows wasn't read. An **archived** Area (its `lifecycle`, its folder, or Archived ticked in Notion) is never a sure place, for any row, and is never suggested.
 1. **`left`:** its key is in the file.
 2. **`waiting`:** it was already asked, or its answer is being written. `reason` `proposal`: a pending proposal that gives it an Area (the user's own edit in Notion, or an item of a 0.25.0 Weekly row). `reason` `write`: an approved change whose write in Notion isn't settled. `reason` `skipped`: a "skip" or a "no" of the last 30 days (assistant.md §8).
 3. **`sure`:** one place, that the brain knows and the user didn't choose against. A **task**: capture-and-review §6.5's rule. A **note**: `from` `project`, all its projects are in the brain and in one Area; or `from` `source`, the source and whole Documents it belongs with ([proposal.md](proposal.md) `set_field`) are in one Area. The Area isn't archived. A note whose Area the user emptied in Notion (an applied `notion_correction` to no value) is never sure: it is asked, with that Area suggested.
-4. **`later`:** a note whose row has an Area the brain can't take here (`reason` `notion`: a Document's, which sync asks to confirm, or an Area not in the brain yet), or whose row wasn't read (`reason` `unread`); this is looked at before `sure`. A task whose project isn't in the brain yet, when no `--plan` was given (`reason` `project`), and a task whose Area has no page in Notion yet (`reason` `area`). The next catch-up places or asks each.
-5. **With its project:** a task whose project is itself in `ask` or `left` isn't listed. Its project's `tasks` counts it. It gets the project's Area at a later catch-up.
+4. **`later`:** a note whose row wasn't read (`reason` `unread`), or whose row has one Area that the next pull takes in (`reason` `notion`): a Document's, which sync asks to confirm, or an Area not in the brain yet. Both are looked at before `sure`. With `--plan` the pull is done, so only an Area that the plan creates waits here. **Any other Area on a row is asked,** never left for a catch-up that won't read it: an archived one, one the brain still doesn't know after the pull, or two different ones on the same thing. `on_row` then names what the rows and notes have, `{ title, archived }` each (`title` `null` for an Area the brain doesn't know), and the ones that can be used are suggested. Nothing is written before the answer. A task whose project isn't in the brain yet, when no `--plan` was given (`reason` `project`), and a task whose Area has no page in Notion yet (`reason` `area`). The next catch-up places or asks each.
+5. **With its project:** a task whose project is itself in `ask`, `left` or `waiting` isn't an item of its own. Its project's `tasks`, in each of those three lists, counts it, and the text says it. It gets the project's Area at a later catch-up.
 6. **`ask`:** every other row, numbered from 1: projects, goals, meetings, Documents, sources, tasks, each by title. `suggested` holds 0 to 2 Areas: the finding's own (assistant.md §3.3), the Areas of a task's projects, the Area of a project's goal, or the Area of the note that the row belongs to. A source and its whole Documents are one item, and `keys` holds the key of each.
 
-`areas` are the Areas that can be named: not archived. A title that rests on content you excluded is given as its citing label (eligibility.md).
+`areas` are the Areas that can be named: not archived. When two have the same title, each `title` also says its Domain, `Clients (Work)`, and its id when that isn't enough, here and wherever the Area is shown. A title that rests on content you excluded is given as its citing label (eligibility.md).
 
 Exit 0. Errors: `USAGE`, `INPUT_UNREADABLE`, `INPUT_INVALID`, `UNKNOWN_ID`, `PLACES_UNREADABLE`, `DISMISSALS_UNREADABLE`.
 
@@ -103,8 +103,9 @@ Answer by number ("1a, 2 Clients, 3b"), or "yes to all" for each one whose (a) n
 
 - It shows 10 from `--from <n>` (default 1), with the numbers of the plan. With more after them: `<k> more: say "more" to see them.` "yes to all" answers only the ones shown.
 - `shown`: each one shown, `{ n, key, options: [ { letter, answer, area? } ] }`, `answer` `area` (with `area`), `another` or `leave`: what each letter means, so an answer never lands on another row.
+- An item with `on_row` says it beside its kind: `"Split call" (meeting, in Notion it has Clients and Finance)`, `(meeting, in Notion it has Old shop, archived)`.
 - With a database in `not_read`: `I couldn't read your tasks, so they aren't here.`
-- `--all`, for "what has no place?", adds what isn't asked, each named: the sure ones with their Area, the ones left without a place, the ones that wait and the ones for later. With none of any kind: `Everything open has a place.`
+- `--all`, for "what has no place?", adds what isn't asked, each named: the sure ones with their Area, the ones left without a place, the ones that wait and the ones for later, a project with how many tasks go with it. With none of any kind: `Everything open has a place.`
 
 ```json
 { "data": { "text": "…", "shown": [ { "n": 1, "key": "no_area:notion:…", "options": [ { "letter": "a", "answer": "area", "area": "area-2m7c4h8n" }, { "letter": "b", "answer": "another" }, { "letter": "c", "answer": "leave" } ] } ], "total": 1, "more": 0 } }
@@ -118,12 +119,13 @@ The input holds the answers the user gave, and only those. An item with no answe
 { "answers": [ { "key": "no_area:notion:…", "answer": "area", "area": "area-2m7c4h8n" }, { "key": "no_area:mtg-…", "answer": "leave" } ] }
 ```
 
-- A `key` is of the plan's `ask` or `left` (so what was left can be placed by name), once (`INPUT_INVALID`). An `area` is an Area of the brain that isn't archived (`UNKNOWN_ID`, `INPUT_INVALID`); for a row in Notion it has a page there. No Area is ever created.
+- A `key` is of the plan's `ask` or `left` (so what was left can be placed by name), once (`INPUT_INVALID`). An `area` is one of the plan's `areas` or another Area of the brain in use (`UNKNOWN_ID`, `INPUT_INVALID`). No Area is ever created. An input that breaks these rules is the agent's to correct: nothing is recorded and the error names each.
 - `leave` adds each of the item's keys to the file. `area` takes them out of it. A note that got an Area since the plan, or a task whose Area was approved since and isn't written in Notion yet (two sessions at once), is in `placed_already` and nothing is recorded or proposed for it.
+- **One answer that can't be recorded doesn't take the others with it.** It is in `not_recorded`, `{ key, title, reason, why }`, `why` in the user's language, and the rest are recorded. `reason`: `changed`, the note is gone, closed, has another title or belongs with other notes than when it was asked, so the answer isn't put on it; `waiting`, a change that gives it an Area waits for an answer since; `area_gone`, the Area was archived or deleted since; `area_unpublished`, the thing is a row in Notion and the Area has no page there. Each is asked again at the next catch-up, but a `waiting` one, which is asked as the change it is.
 - **What it returns to write:** `proposals`, the input of `brain proposal new` for each note (`set_field`) and each task (`notion_change`), with the finding's key, to apply with the user's yes; and `rows`, for each project and goal, the Area to write in Notion, only while it is empty. The brain has no note for these yet: the next catch-up takes them in.
 
 ```json
-{ "data": { "left": 1, "removed": 0, "placed_already": [],
+{ "data": { "left": 1, "removed": 0, "placed_already": [], "not_recorded": [],
     "proposals": [ { "kind": "notion_change", "database": "tasks", "page": "…", "page_title": "Renew the licence", "property": "area", "value_before": [], "value_after": ["…"], "why": "you said where it goes", "source": "agent:ultimate-assistant/20270104T103012Z", "finding": "no_area:notion:…" } ],
     "rows": [ { "database": "projects", "page_id": "…", "title": "Office move", "property": "Area", "payload": { "type": "relation", "value": ["…"], "mode": "if_empty" } } ] } }
 ```

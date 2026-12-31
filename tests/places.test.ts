@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { AS_OF, areaPage, daysAgo, findings, goalPage, keys, note, projectPage, snapshot, stampAgo, task, taskPage } from "./assistant-world.ts";
+import { AS_OF, area, areaPage, daysAgo, domain, findings, goalPage, keys, note, project, projectPage, snapshot, stampAgo, task, taskPage } from "./assistant-world.ts";
 import { runCli } from "../src/cli.ts";
-import { brain } from "./helpers.ts";
+import { brain, withPassages } from "./helpers.ts";
 import { call, capture, CLIENTS, FINANCE, jsonFile, LAB, OLD, pick, places, reference, taskKey, type Space } from "./places-world.ts";
 
 import { readText } from "./weekly-world.ts";
@@ -148,7 +148,7 @@ test("\"leave it\" is kept and never asked again, also a month later and by the 
   assert.deepEqual(keys(review), [taskKey(8)]);
   assert.equal(review.json.data.dismissed, 0, "it isn't a skip");
   const said = await w.question(await w.plan(SPACE), {}, ["--all"]);
-  assert.match(said.text, /You left without a place: "Edge sync", "Office move", "Renew the licence"\. To change one, say "put <title> in <area>"\./);
+  assert.match(said.text, /You left without a place: "Edge sync", "Office move" \(its task goes with it\), "Renew the licence"\. To change one, say "put <title> in <area>"\./);
 });
 
 test("what was left is placed by name later, and is then no longer kept", async (context) => {
@@ -186,7 +186,6 @@ test("no answer creates an Area or names one that can't be used, and a refused a
   const refuse = async (answers: Array<Record<string, unknown>>, code: string) => { const run = await w.record(plan, answers); assert.equal(run.json.error?.code, code, run.stdout); };
   await refuse([{ key: taskKey(8), answer: "leave" }, { key: taskKey(2), answer: "area", area: "area-zzzzzzz9" }], "UNKNOWN_ID");
   await refuse([{ key: taskKey(8), answer: "leave" }, { key: taskKey(2), answer: "area", area: OLD }], "INPUT_INVALID");
-  await refuse([{ key: taskKey(2), answer: "area", area: LAB }], "INPUT_INVALID");
   await refuse([{ key: taskKey(2), answer: "area", area: "prj-aaaaaaa1" }], "INPUT_INVALID");
   await refuse([{ key: taskKey(2), answer: "leave" }, { key: taskKey(2), answer: "leave" }], "INPUT_INVALID");
   await refuse([{ key: taskKey(1), answer: "leave" }], "INPUT_INVALID");
@@ -362,4 +361,104 @@ test("two sessions answer the same task: the second finds the first one's yes an
     assert.deepEqual([data.placed_already, data.proposals, data.left], [[taskKey(1)], [], 0]);
   }
   assert.deepEqual(pick((await w.plan(space)).waiting, "title", "reason"), [["Renew the licence", "write"]]);
+});
+
+const pageRow = (n: number) => `e0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+
+test("the tasks of a project that was left, or that waits, are counted with it, and none comes back as a question", async (context) => {
+  for (const [language, left, waits] of [
+    ["en", '"Office move" (its task goes with it)', '"Loft" (its 2 tasks go with it; you said no or skip in the last 30 days)'],
+    ["es", "«Office move» (y con él va su tarea)", "«Loft» (y con él van sus 2 tareas; dijiste que no o que la saltara en los últimos 30 días)"],
+  ] as const) {
+    const w = await places(context, [], { language });
+    const space: Space = {
+      projects: [{ id: projectPage(8), name: "Office move" }, { id: projectPage(9), name: "Loft" }],
+      tasks: [{ id: taskPage(1), name: "Pack the boxes", project: [projectPage(8)] }, { id: taskPage(2), name: "Paint", project: [projectPage(9)] }, { id: taskPage(3), name: "Clean", project: [projectPage(9)] }],
+    };
+    const first = await w.plan(space);
+    await w.record(first, [{ key: first.ask.find((item: any) => item.title === "Office move").key, answer: "leave" }]);
+    await w.ok(["assistant", "dismiss", "--input", await jsonFile(w.root, { dismissals: [{ key: `no_area:notion:${projectPage(9)}`, reason: "" }] })]);
+    const next = await w.plan(space);
+    assert.deepEqual([pick(next.ask, "title"), pick(next.left, "title", "tasks"), pick(next.waiting, "title", "tasks")], [[], [["Office move", 1]], [["Loft", 2]]]);
+    const { text } = await w.question(next, {}, ["--all"]);
+    for (const words of [left, waits]) assert.ok(text.includes(words), `${words}\n${text}`);
+    assert.equal((await w.question(next)).text, "", "nothing left is asked");
+  }
+});
+
+test("an archived Area is no sure place for a task either, archived in the brain or in Notion: it is asked, and never offered", async (context) => {
+  const away = { lifecycle: "reviewed", notion: areaPage(7), notion_fields: { as_of: "2026-11-01T09:00:00Z", archived: true } };
+  const w = await places(context, [area("area-aaaaaaa7", "Put away", away), project("prj-aaaaaaa7", "Attic", "area-aaaaaaa7", { notion: projectPage(7) }), call(7, "Attic call", { projects: ["prj-aaaaaaa7"] })]);
+  const plan = await w.plan({ tasks: [{ id: taskPage(1), name: "Sell the rest", project: [projectPage(3)] }, { id: taskPage(2), name: "Clear the attic", project: [projectPage(7)] }] });
+  assert.deepEqual(plan.sure, { notes: [], tasks: [] });
+  assert.deepEqual(pick(plan.ask, "title", "suggested"), [["Attic call", []], ["Clear the attic", []], ["Sell the rest", []]]);
+  assert.ok(!plan.areas.some((item: any) => ["Put away", "Old shop"].includes(item.title)));
+});
+
+test("two Areas on the same thing, or an archived one, are asked with what the row has, and nothing is written before the answer; what was left isn't asked again", async (context) => {
+  for (const language of ["en", "es"] as const) {
+    const w = await places(context, [
+      capture("src-aaaaaaa1", "Contract", { notion: pageRow(1) }), reference("ref-aaaaaaa1", "Contract, whole", { origin: "whole", sources: ["src-aaaaaaa1"], notion: pageRow(2) }),
+      call(1, "Old call", { notion: pageRow(3) }), call(2, "Split call", { notion: pageRow(4) }), call(3, "Let be", { notion: pageRow(5) }), call(4, "Elsewhere", { notion: pageRow(6) }),
+      capture("src-aaaaaaa2", "Lease", { notion: pageRow(7) }), reference("ref-aaaaaaa2", "Lease, whole", { origin: "whole", sources: ["src-aaaaaaa2"], area: FINANCE }),
+    ], { language });
+    const read = { rows: { [pageRow(1)]: [areaPage(1)], [pageRow(2)]: [areaPage(2)], [pageRow(3)]: [areaPage(3)], [pageRow(4)]: [areaPage(1), areaPage(2)], [pageRow(5)]: [], [pageRow(6)]: [areaPage(9)], [pageRow(7)]: [areaPage(1)] } };
+    const first = await w.plan({}, read);
+    await w.record(first, [{ key: "no_area:mtg-aaaaaaa3", answer: "leave" }]);
+    read.rows[pageRow(5)] = [areaPage(1), areaPage(2)];
+    const plan = await w.plan({}, { ...read, plan: { create: [], corrections: [] } });
+    assert.deepEqual([plan.sure.notes, plan.later, pick(plan.left, "title")], [[], [], [["Let be"]]]);
+    assert.deepEqual(pick(plan.ask, "title", "suggested"), [["Elsewhere", []], ["Old call", []], ["Split call", [CLIENTS, FINANCE]], ["Contract", [CLIENTS, FINANCE]], ["Lease", [CLIENTS, FINANCE]]]);
+    assert.deepEqual((await w.ok(["sync", "places-fill", "--input", await w.replies({}, read)])).placed, []);
+    const { text } = await w.question(plan);
+    for (const words of language === "en"
+      ? ['"Old call" (meeting, in Notion it has Old shop, archived): (a) another area', '"Split call" (meeting, in Notion it has Clients and Finance): (a) Clients (b) Finance', '"Contract" (capture, in Notion it has Clients and Finance)', '"Elsewhere" (meeting, in Notion it has an area the brain doesn\'t know)']
+      : ["«Old call» (reunión, en Notion tiene Old shop, archivada): (a) otra área", "«Split call» (reunión, en Notion tiene Clients y Finance): (a) Clients (b) Finance", "«Contract» (captura, en Notion tiene Clients y Finance)", "«Elsewhere» (reunión, en Notion tiene un área que el cerebro no conoce)"]) assert.ok(text.includes(words), `${words}\n${text}`);
+    const before = await w.plan({}, read);
+    assert.deepEqual(pick(before.later, "title", "reason"), [["Elsewhere", "notion"]], "before the pull, an Area that is new to the brain may still come");
+    assert.deepEqual(pick(before.ask, "title"), [["Old call"], ["Split call"], ["Contract"], ["Lease"]]);
+  }
+});
+
+test("two Areas with one title are told apart by their Domain, and by their id when that isn't enough", async (context) => {
+  const w = await places(context, [domain("dom-aaaaaaa2", "Home"), area("area-aaaaaaa8", "clients", { domain: "dom-aaaaaaa2", notion: areaPage(8) }), project("prj-aaaaaaa8", "Garden", "area-aaaaaaa8", { notion: projectPage(8) }), call(1, "Split sync", { projects: ["prj-aaaaaaa1", "prj-aaaaaaa8"] }), call(2, "Garden call", { projects: ["prj-aaaaaaa8"] })]);
+  const plan = await w.plan();
+  assert.equal((await w.question(plan)).text, '1 thing has no place: "Split sync". clients (Home) or Clients (Work)? (a) clients (Home) (b) Clients (Work) (c) another area (d) leave it.\n');
+  assert.deepEqual(pick(plan.sure.notes, "title", "area_title"), [["Garden call", "clients (Home)"]]);
+  const same = await places(context, [area("area-aaaaaaa8", "Clients", { domain: "dom-aaaaaaa1", notion: areaPage(8) }), area("area-aaaaaaa9", "Lab", { notion: areaPage(9) })]);
+  assert.deepEqual((await same.plan()).areas.map((item: any) => item.title), ["Clients (Work, area-aaaaaaa1)", "Clients (Work, area-aaaaaaa8)", "Finance", "Lab", "Lab (Work)"]);
+});
+
+test("an answer about something that changed since the question is named with its reason, and the others are recorded", async (context) => {
+  for (const language of ["en", "es"] as const) {
+    const w = await places(context, [area("area-aaaaaaa8", "Shop", { notion: areaPage(8) }), call(1, "Keep me"), call(2, "Gone"), call(3, "Renamed"), call(4, "Place me"), call(5, "Shop call"), reference("ref-aaaaaaa1", "Put away"), call(6, "Proposed")], { language });
+    const plan = await w.plan({ tasks: [{ id: taskPage(1), name: "Lab task" }] });
+    const file = (id: string) => join(w.root, id.startsWith("ref") ? `knowledge/references/${id}.md` : id.startsWith("area") ? `areas/${id}.md` : `knowledge/meetings/${id}.md`);
+    const change = async (id: string, from: string | RegExp, to: string) => { const path = file(id); const was = await readFile(path, "utf8"); const now = was.replace(from, to); assert.notEqual(was, now, id); await writeFile(path, now); };
+    await rm(file("mtg-aaaaaaa2"));
+    await change("mtg-aaaaaaa3", /^title: .*$/m, "title: Another meeting");
+    await change("ref-aaaaaaa1", /^lifecycle: .*$/m, "lifecycle: archived");
+    await change("area-aaaaaaa8", /^lifecycle: .*$/m, "lifecycle: archived");
+    const proposed = (await w.record(plan, [{ key: "no_area:mtg-aaaaaaa6", answer: "area", area: CLIENTS }])).json.data.proposals;
+    await w.ok(["proposal", "new", "--input", await jsonFile(w.root, withPassages({ proposals: proposed }))]);
+    const run = await w.record(plan, [
+      { key: "no_area:mtg-aaaaaaa1", answer: "leave" }, { key: "no_area:mtg-aaaaaaa2", answer: "leave" }, { key: "no_area:mtg-aaaaaaa3", answer: "area", area: FINANCE }, { key: "no_area:mtg-aaaaaaa4", answer: "area", area: CLIENTS },
+      { key: "no_area:mtg-aaaaaaa5", answer: "area", area: "area-aaaaaaa8" }, { key: "no_area:ref-aaaaaaa1", answer: "leave" }, { key: taskKey(1), answer: "area", area: LAB }, { key: "no_area:mtg-aaaaaaa6", answer: "leave" },
+    ]);
+    assert.equal(run.code, 0, run.stdout);
+    const { data } = run.json;
+    assert.deepEqual(pick(data.not_recorded, "title", "reason"), [["Gone", "changed"], ["Renamed", "changed"], ["Shop call", "area_gone"], ["Put away", "changed"], ["Lab task", "area_unpublished"], ["Proposed", "waiting"]]);
+    assert.deepEqual([data.left, pick(data.proposals, "target", "after"), await w.left()], [1, [["mtg-aaaaaaa4", CLIENTS]], ["no_area:mtg-aaaaaaa1"]]);
+    for (const { why } of data.not_recorded) assert.match(why, language === "en" ? /\b(?:changed|archived|page|waits)\b/ : /cambió|archivó|página|espera/);
+  }
+});
+
+test("a scheduled run with nothing else waiting still writes a sure place: the skill and the contract say so", async () => {
+  const skill = await readFile(join(import.meta.dirname, "..", "brain/brain-catch-up/references/unattended.md"), "utf8");
+  const stop = skill.split("\n").find((line) => line.startsWith("1. **Nothing waiting and nothing failed: stop.**"))!;
+  assert.match(stop, /So is an item in `sure\.notes` of `brain sync places/);
+  const row = skill.split("\n").find((line) => line.includes("| Any other open row with no Area"))!;
+  assert.match(row, /A sure one is waiting work for step 1 above/);
+  const contract = await readFile(join(import.meta.dirname, "..", "spec/cli.md"), "utf8");
+  assert.match(contract.split("\n").find((line) => line.startsWith("| Any other open row with no Area"))!, /A sure place is waiting work/);
 });

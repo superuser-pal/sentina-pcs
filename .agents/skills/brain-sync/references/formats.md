@@ -100,7 +100,7 @@ A read that fails for another reason (a timeout, an expired login) passes no row
 
 `sync plan` then gives:
 - `task_areas`: `{ "page_id", "title", "area", "from": "project" | "factory", "property", "payload": { "type": "relation", "value": [ … ], "mode": "if_empty" } }`: the Area its Projects share, or with no Project its Factories'. The catch-up's publish writes each while the Area is still empty (brain-catch-up references/publish.md, "Step 4.1.2b"). Nothing of it is applied by `sync apply` or recorded, and nobody is asked.
-- `task_areas_unset`: `DIFFERENT_AREAS` or `NOT_IN_BRAIN`. An attended catch-up asks about them (brain-catch-up references/places.md); an unattended one names the first under Check, by title, and not the second.
+- `task_areas_unset`: `DIFFERENT_AREAS`, `ARCHIVED_AREA` or `NOT_IN_BRAIN`. An attended catch-up asks about them (brain-catch-up references/places.md); an unattended one names the first two under Check, by title, and not the third.
 
 ## Reading the Report rows (SKILL.md step 2)
 

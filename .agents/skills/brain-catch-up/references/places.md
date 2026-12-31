@@ -24,10 +24,10 @@ A project or goal with no Area is asked here and not as a sync conflict: leave i
 After the apply and its questions, before any input:
 
 1. `brain sync places-fill --input <that folder>` places what is sure in the brain, and lists it. The sure tasks are step 4.1.2b's.
-2. When the user answered anything: `brain sync places-record --plan places-plan.json --input` with `{ "answers": [ { "key", "answer": "area", "area": "<area id>" }, { "key", "answer": "leave" } ] }`, only what they answered.
+2. Read each answered task, project or goal in Notion again: one that is closed, in the trash or has another title isn't what they answered about, so leave its answer out, and say it. Then, when the user answered anything: `brain sync places-record --plan places-plan.json --input` with `{ "answers": [ { "key", "answer": "area", "area": "<area id>" }, { "key", "answer": "leave" } ] }`, only what they answered.
 3. Its `proposals`, when there are any: `brain proposal new` with them, then one `brain apply` that approves each (`decided_by: chat`), as brain-apply step 3 says. Their `notion_writes` (tasks) are written and settled as its "Notion writes" says: the user's answer is the yes to that write, whatever `settings.publish` is.
 4. Its `rows` (projects and goals): read the page's `property` again, and only while it is empty write `payload` to it, and nothing else. The next catch-up takes that project or goal into the brain, and its tasks get its Area then.
-5. `placed_already` got a place meanwhile: say it, change nothing.
+5. `placed_already` got a place meanwhile: say it, change nothing. `not_recorded`: name each with its `why`; the other answers are kept. An answered item with `on_row` keeps those Areas on its row in Notion: say it, so the user can change them there.
 6. Commit: `places: <n> placed, <n> left as they are`.
 
 **After the inputs, before the publish:** `brain sync places --ids <the meetings, Documents and sources this run wrote>`. Fill its sure ones (`places-fill --ids`), and ask the others with the same question, in one message, before the publish. An ingest outside a catch-up does this before its publish too.
@@ -46,4 +46,4 @@ The same steps, from "Find them", without the pull, and with `--all` on `places-
 
 ## Unattended
 
-After the apply: `brain sync places`, its `pages` read and saved as "Find them" says (never its queries), then `brain sync places-fill --input <that folder>`; and step 4.1.2b's tasks. No suggestion, no question and no `places-record` (refused in a job).
+In the read-only pass: `brain sync places`, its `pages` read and saved as "Find them" says (never its queries), then `brain sync places --input <that folder> --plan plan.json`. An item in its `sure.notes` is waiting work, also when nothing else waits. After the apply: `brain sync places-fill --input <that folder>`; and step 4.1.2b's tasks. No suggestion, no question and no `places-record` (refused in a job).

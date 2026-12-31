@@ -1,3 +1,4 @@
+import { archivedInBrain } from "./assistant-findings.ts";
 import { factoriesOf, factoriesOn, factoryArea, type Factory } from "./factories.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { taskProperty } from "./notion-change.ts";
@@ -16,7 +17,7 @@ export interface TaskArea {
 export interface TaskAreaUnset {
   page_id: string;
   title: string;
-  reason: "DIFFERENT_AREAS" | "NOT_IN_BRAIN";
+  reason: "DIFFERENT_AREAS" | "ARCHIVED_AREA" | "NOT_IN_BRAIN";
 }
 
 const distinct = (areas: ReadonlyArray<unknown>): string[] => [...new Set(areas.filter((area): area is string => typeof area === "string"))];
@@ -69,6 +70,7 @@ export function planTaskArea(workspace: Workspace, row: TaskRow, creates: readon
   if (shared.length > 1) { unset("DIFFERENT_AREAS"); return; }
   const area = shared[0]!;
   const note: Note | undefined = workspace.get(area);
+  if (note !== undefined && archivedInBrain(note, undefined)) { unset("ARCHIVED_AREA"); return; }
   const page = note === undefined ? creates.find((item) => item.id === area)?.frontmatter.notion : note.attributes.notion;
   if (typeof page !== "string") { unset("NOT_IN_BRAIN"); return; }
   out.task_areas.push({ ...head, area, from: projects.length > 0 ? "project" : "factory", property, payload: { type: "relation", value: [page], mode: "if_empty" } });

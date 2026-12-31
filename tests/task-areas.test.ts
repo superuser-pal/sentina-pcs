@@ -97,6 +97,15 @@ test("Projects that share an Area give it; Projects in different Areas set none 
   assert.deepEqual(await areas(dir, row({ Project: [COURSE_PAGE, WEBSITE_PAGE].sort() })), [[], [unset("DIFFERENT_AREAS")]]);
 });
 
+test("a Project in an archived Area gives none, archived by its folder's lifecycle or in Notion: the task is named (CC-778)", async (context) => {
+  for (const archived of [{ lifecycle: "archived" }, { notion_fields: { as_of: "2026-11-01T09:00:00Z", archived: true } }]) {
+    const dir = await setUp(context);
+    const path = (await brain(["index", "--brain", dir, "--json"])).json.data.notes.find((note: any) => note.id === CLIENTS).path;
+    await edit(dir, path, (attributes) => { Object.assign(attributes, archived); });
+    assert.deepEqual(await areas(dir, row({ Project: [WEBSITE_PAGE] })), [[], [unset("ARCHIVED_AREA")]]);
+  }
+});
+
 test("a Project or an Area the brain doesn't know yet sets nothing; one this plan creates counts", async (context) => {
   const dir = await setUp(context);
   assert.deepEqual(await areas(dir, row({ Project: [page(90)] })), [[], [unset("NOT_IN_BRAIN")]]);

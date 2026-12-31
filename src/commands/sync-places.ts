@@ -125,6 +125,6 @@ export const syncPlacesRecordCommand: Command = {
       }
       return result;
     });
-    return { data, human: placesTexts().recorded(data.left, data.proposals.length + data.rows.length) };
+    return { data, human: `${placesTexts().recorded(data.left, data.proposals.length + data.rows.length)}${data.not_recorded.map((item) => placesTexts().not_recorded(item.title, item.why)).join("")}` };
   },
 };

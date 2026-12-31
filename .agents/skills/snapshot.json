@@ -73,13 +73,13 @@
         },
         {
           "path": "references/places.md",
-          "sha256": "c0f6e21381ebdbf0c8d57c6856b02d27147bca039f256a5dfe5ca1d35a6f39e9",
-          "bytes": 5601
+          "sha256": "42ba1cefe698b735d059c470231269946ab8360cf03aeea9e495e02accfd766f",
+          "bytes": 6130
         },
         {
           "path": "references/publish.md",
-          "sha256": "23eb6544e3b87ba6c46501e4b705668a063219714ba6bef8463faa5f170b0b6f",
-          "bytes": 17800
+          "sha256": "ca5f65df6aef2b1c24a899674dd3a91c7dc9ef30c9570b7168a9e66b4abea51a",
+          "bytes": 17859
         },
         {
           "path": "references/read-only-pass.md",
@@ -108,8 +108,8 @@
         },
         {
           "path": "references/unattended.md",
-          "sha256": "0218c96a7d33754f394130d36feac272288611a7af3e8d98e7cff618caba597c",
-          "bytes": 28892
+          "sha256": "72a51ede0d27796440a22ee5b9ea2f22a24af6c3d12df82ec8131617bf24bdf5",
+          "bytes": 29075
         },
         {
           "path": "references/weekly-ticks.md",
@@ -562,8 +562,8 @@
         },
         {
           "path": "references/formats.md",
-          "sha256": "c67001d3a3c537e52f65c3dd294886728bc6a77373ba3a379f44ff0b0e687565",
-          "bytes": 14895
+          "sha256": "66788de6140d21b396a1400c0e4003ad0e959f6e686d0a1e7089b78f8d83f422",
+          "bytes": 14915
         },
         {
           "path": "references/key-context-page.md",
