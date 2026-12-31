@@ -14,7 +14,7 @@ export type Row = Record<string, unknown>;
 export interface TableRows { rows: Row[]; total: number; matching: number; more: boolean; not_whole: string[] }
 export interface NamedFields { title: MappedProperty; fields: MappedProperty[] }
 
-const NOT_WHOLE = Symbol("not whole");
+const NOT_WHOLE = Symbol();
 
 const text = (value: unknown): string => typeof value === "string" ? value : "";
 const records = (value: unknown): Json[] => Array.isArray(value) ? value.filter(isRecord) : [];

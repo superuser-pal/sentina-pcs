@@ -163,6 +163,7 @@ export const MACOS_FILES = [
   "tests/sync-pull-large.test.ts",
   "tests/sync-pull-notion.test.ts",
   "tests/sync-sends.test.ts",
+  "tests/table-read.test.mjs",
   "tests/text-access.test.ts",
   "tests/text-desktop.test.ts",
   "tests/text-printed.test.ts",

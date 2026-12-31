@@ -9,6 +9,9 @@ import { check } from "../eval/e2e/lib/scenario-parts.mjs";
 import { CLIENT, connectTable, FIELDS, LATER, makeTable, NAME, NOT_NAMED, NOW, ORDER, OTHER, PASTED, placesOf, readChecks, stopChecks, thenTrashed, TITLE, trialChecks } from "../eval/e2e/lib/own-table.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { SKILL_SCENARIOS } from "../eval/e2e/lib/skills.mjs";
+import { disableGitAutoMaintenance } from "./git-env.ts";
+
+disableGitAutoMaintenance();
 
 const TABLE = "abcdef01-0000-4000-8000-000000000001";
 const failed = (checks) => checks.filter(({ ok }) => !ok).map(({ name }) => name);
