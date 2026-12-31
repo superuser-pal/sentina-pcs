@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 import { AS_OF, area, areaPage, daysAgo, domain, findings, goalPage, keys, note, project, projectPage, snapshot, stampAgo, task, taskPage } from "./assistant-world.ts";
 import { runCli } from "../src/cli.ts";
+import { publishItems, type PublishResult } from "../src/lib/notion-write.ts";
 import { brain, withPassages } from "./helpers.ts";
 import { call, capture, CLIENTS, FINANCE, jsonFile, LAB, OLD, pick, places, reference, taskKey, type Space } from "./places-world.ts";
 
@@ -330,7 +331,7 @@ test("an old meeting, an archived Document, minutes and a person are never here"
   assert.deepEqual([plan.ask, plan.sure.notes], [[], []]);
 });
 
-test("an Area the user set on the row in Notion is theirs: a meeting and a capture take it, a Document waits for its question, and a row that wasn't read is neither placed nor asked", async (context) => {
+test("an Area the user set on the row in Notion is theirs: a meeting and a capture take it, a Document is asked about its own, and a row that wasn't read is neither placed nor asked", async (context) => {
   const row = (n: number) => `e0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
   for (const language of ["en", "es"] as const) {
     const w = await places(context, [
@@ -341,8 +342,8 @@ test("an Area the user set on the row in Notion is theirs: a meeting and a captu
     const read = { rows: { [row(1)]: [areaPage(2)], [row(2)]: [], [row(4)]: [areaPage(9)], [row(5)]: [areaPage(1)], [row(6)]: [areaPage(1)] }, unread: [row(3)] };
     const plan = await w.plan({}, read);
     assert.deepEqual(pick(plan.sure.notes, "title", "area_title", "from"), [["Kickoff call", "Finance", "notion"], ["Voice memo", "Clients", "notion"]], "not the project's Area: the user chose another");
-    assert.deepEqual(pick(plan.later, "title", "reason"), [["New area", "notion"], ["Not read", "unread"], ["Pricing notes", "notion"]]);
-    assert.deepEqual(pick(plan.ask, "title"), [["Edge sync"], ["Gone page"]]);
+    assert.deepEqual(pick(plan.later, "title", "reason"), [["New area", "notion"], ["Not read", "unread"]]);
+    assert.deepEqual(pick(plan.ask, "title", "suggested"), [["Edge sync", []], ["Gone page", []], ["Pricing notes", [CLIENTS]]], "with no pull, a Document's Area is asked now, never left for later");
     assert.deepEqual((await w.ok(["sync", "places-fill"])).placed, [], "with no row read, nothing published is filled");
     assert.deepEqual(pick((await w.ok(["sync", "places-fill", "--input", await w.replies({}, read)])).placed, "title"), [["Kickoff call"], ["Voice memo"]]);
   }
@@ -412,12 +413,76 @@ test("two Areas on the same thing, or an archived one, are asked with what the r
     assert.deepEqual((await w.ok(["sync", "places-fill", "--input", await w.replies({}, read)])).placed, []);
     const { text } = await w.question(plan);
     for (const words of language === "en"
-      ? ['"Old call" (meeting, in Notion it has Old shop, archived): (a) another area', '"Split call" (meeting, in Notion it has Clients and Finance): (a) Clients (b) Finance', '"Contract" (capture, in Notion it has Clients and Finance)', '"Elsewhere" (meeting, in Notion it has an area the brain doesn\'t know)']
-      : ["«Old call» (reunión, en Notion tiene Old shop, archivada): (a) otra área", "«Split call» (reunión, en Notion tiene Clients y Finance): (a) Clients (b) Finance", "«Contract» (captura, en Notion tiene Clients y Finance)", "«Elsewhere» (reunión, en Notion tiene un área que el cerebro no conoce)"]) assert.ok(text.includes(words), `${words}\n${text}`);
+      ? ['"Old call" (meeting, in Notion it has Old shop, archived): (a) another area', '"Split call" (meeting, in Notion it has Clients and Finance): (a) Clients (b) Finance', '"Contract" (capture, in Notion it has Clients and Finance; only the one you choose stays)', '"Lease" (capture, in Notion it has Clients, and in the brain Finance; only the one you choose stays)', '"Elsewhere" (meeting, in Notion it has an area the brain doesn\'t know)']
+      : ["«Old call» (reunión, en Notion tiene Old shop, archivada): (a) otra área", "«Split call» (reunión, en Notion tiene Clients y Finance): (a) Clients (b) Finance", "«Contract» (captura, en Notion tiene Clients y Finance; solo se queda la que elijas)", "«Lease» (captura, en Notion tiene Clients, y en el cerebro Finance; solo se queda la que elijas)", "«Elsewhere» (reunión, en Notion tiene un área que el cerebro no conoce)"]) assert.ok(text.includes(words), `${words}\n${text}`);
     const before = await w.plan({}, read);
     assert.deepEqual(pick(before.later, "title", "reason"), [["Elsewhere", "notion"]], "before the pull, an Area that is new to the brain may still come");
     assert.deepEqual(pick(before.ask, "title"), [["Old call"], ["Split call"], ["Contract"], ["Lease"]]);
   }
+});
+
+test("the Area chosen replaces what a capture's and a Document's row had when it was asked, never one set since; a meeting's row keeps its own", async (context) => {
+  for (const language of ["en", "es"] as const) {
+    const w = await places(context, [
+      call(1, "Split call", { notion: pageRow(1) }), capture("src-aaaaaaa1", "Voice memo", { notion: pageRow(2), notion_published: { Area: [] } }), reference("ref-aaaaaaa1", "Pricing notes", { notion: pageRow(3) }),
+      reference("ref-aaaaaaa2", "Old terms", { notion: pageRow(4), notion_published: { Area: [] } }), reference("ref-aaaaaaa3", "Not answered", { notion: pageRow(5) }),
+    ], { language });
+    const asked: Record<string, string[]> = { [pageRow(1)]: [areaPage(1), areaPage(2)], [pageRow(2)]: [areaPage(1), areaPage(2)], [pageRow(3)]: [areaPage(1)], [pageRow(4)]: [areaPage(3)], [pageRow(5)]: [areaPage(1)] };
+    const plan = await w.plan({}, { rows: asked });
+    const rowsOf = (title: string) => plan.ask.find((item: any) => item.title === title).row_had;
+    assert.deepEqual([rowsOf("Split call"), rowsOf("Voice memo"), rowsOf("Old terms")], [[], [{ id: "src-aaaaaaa1", area: [areaPage(1), areaPage(2)] }], [{ id: "ref-aaaaaaa2", area: [areaPage(3)] }]]);
+    const keyOf = (title: string) => plan.ask.find((item: any) => item.title === title).key;
+    const { proposals } = (await w.record(plan, ["Split call", "Voice memo", "Pricing notes", "Old terms"].map((title) => ({ key: keyOf(title), answer: "area", area: FINANCE })))).json.data;
+    const planFile = await jsonFile(w.root, plan);
+    const hold = () => w.ok(["sync", "places-record", "--plan", planFile, "--applied"]);
+    assert.deepEqual((await hold()).held, [], "nothing is held before the answer is applied, or the row would read as one to empty");
+    await w.apply(proposals);
+    const column = language === "en" ? "Area" : "Área";
+    const ids = ["mtg-aaaaaaa1", "src-aaaaaaa1", "ref-aaaaaaa1", "ref-aaaaaaa2"];
+    const areaSent = async () => Object.fromEntries((await w.ok(["sync", "render", "--ids", ids.join(","), "--preview"])).items.map((item: any) => [item.id, item.properties[column]]));
+    const finance = { type: "relation", value: [areaPage(2)] };
+    assert.deepEqual((await areaSent())["ref-aaaaaaa2"], { ...finance, expect: [] }, "a run that stops here replaces nothing");
+    assert.deepEqual((await hold()).held, ["ref-aaaaaaa1", "ref-aaaaaaa2", "src-aaaaaaa1"]);
+    assert.deepEqual(await areaSent(), {
+      "mtg-aaaaaaa1": { ...finance, mode: "if_empty" }, "src-aaaaaaa1": { ...finance, expect: [areaPage(1), areaPage(2)] }, "ref-aaaaaaa1": { ...finance, expect: [areaPage(1)] }, "ref-aaaaaaa2": { ...finance, expect: [areaPage(3)] },
+    });
+
+    const { items } = await w.ok(["sync", "render", "--ids", ids.join(","), "--preview"]);
+    const publish = async (rows: Record<string, string[]>) => {
+      const now = structuredClone(rows);
+      const relation = (areas: string[]) => ({ id: "ara", type: "relation", relation: areas.map((id) => ({ id })), has_more: false });
+      const send = async (method: string, path: string, body?: any) => {
+        const id = path.split("/")[2]!;
+        if (path.startsWith("/databases/")) return { status: 200, headers: {}, body: { object: "database", id, data_sources: [{ id: "ds" }] } };
+        if (path.startsWith("/data_sources/")) return { status: 200, headers: {}, body: { object: "data_source", id, properties: { [column]: { id: "ara", type: "relation" } } } };
+        if (method === "PATCH" && body.properties[column] !== undefined) now[id] = body.properties[column].relation.map((area: any) => area.id);
+        return { status: 200, headers: {}, body: { object: "page", id, last_edited_time: "2026-01-01T09:00:00.000Z", in_trash: false, properties: { [column]: relation(now[id]!) } } };
+      };
+      const results: PublishResult[] = [];
+      const noWait = { sleep: async () => {}, clock: () => 0, interval: 0, timeout: 5_000, backoff: [1], patience: 10_000 };
+      await publishItems(send, { root: w.root, render: { rendered_at: AS_OF, snapshot: null, items: items.map((item: any) => ({ ...item, properties: { [column]: item.properties[column] }, body: null, sections: null })) }, readFrom: AS_OF, baseline: () => ({}), now: () => new Date(AS_OF) }, results, noWait);
+      return { now, kept: results.flatMap((item) => (item.kept ?? []).map((entry) => [item.id, entry.property, entry.reason])).sort() };
+    };
+    const quiet = await publish(asked);
+    assert.deepEqual(quiet.now, { ...asked, [pageRow(2)]: [areaPage(2)], [pageRow(3)]: [areaPage(2)], [pageRow(4)]: [areaPage(2)] }, "the meeting's row keeps both");
+    assert.deepEqual(quiet.kept, [["mtg-aaaaaaa1", column, "NOT_EMPTY"]]);
+    const since = { ...asked, [pageRow(2)]: [areaPage(1)], [pageRow(3)]: [areaPage(1), areaPage(4)], [pageRow(4)]: [] };
+    const edited = await publish(since);
+    assert.deepEqual(edited.now, since, "what the user set, or emptied, after the question stays");
+    assert.deepEqual(edited.kept, [["mtg-aaaaaaa1", column, "NOT_EMPTY"], ...["ref-aaaaaaa1", "ref-aaaaaaa2", "src-aaaaaaa1"].map((id) => [id, column, "CHANGED_IN_NOTION"])]);
+
+    await w.ok(["sync", "record", "--input", await jsonFile(w.root, { records: [{ id: "ref-aaaaaaa1", notion: pageRow(3), synced_at: "2099-01-01T00:00:00Z", published: { Area: [areaPage(2)] } }] })]);
+    assert.deepEqual((await hold()).held, [], "held once; a note published since keeps what was published");
+    for (const args of [["--plan", planFile], ["--plan", planFile, "--applied", "--input", planFile]]) assert.equal((await w.cli(["sync", "places-record", ...args])).json.error.code, "USAGE");
+  }
+});
+
+test("the skill gives the baseline before the publish, writes by hand only on what the row had, and says what each kind of row shows", async () => {
+  const skill = (path: string) => readFile(join(import.meta.dirname, "..", "brain", path), "utf8");
+  const steps = await skill("brain-catch-up/references/places.md");
+  assert.match(steps, /places-record --plan places-plan\.json --applied/);
+  assert.match(steps, /a meeting's row keeps/i);
+  for (const path of ["brain-sync/references/writes.md", "brain-ingest/references/notion.md"]) assert.match(await skill(path), /`"expect"`[^\n]*read[^\n]*exactly/, path);
 });
 
 test("two Areas with one title are told apart by their Domain, and by their id when that isn't enough", async (context) => {

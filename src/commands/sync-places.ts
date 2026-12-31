@@ -7,7 +7,7 @@ import { BrainError } from "../lib/errors.ts";
 import { atomicWriteFile, ensureDirectory } from "../lib/fs-safe.ts";
 import { readJsonInput } from "../lib/input.ts";
 import { appendLog } from "../lib/log.ts";
-import { fillPlaces, parsePlacesPlan, PLACES_PATH, placePages, placeQueries, placesQuestion, planPlaces, pulledPlan, readLeft, recordPlaces, serializeLeft, type PlaceContext, type PlacesInput } from "../lib/places.ts";
+import { fillPlaces, holdRows, parsePlacesPlan, PLACES_PATH, placePages, placeQueries, placesQuestion, planPlaces, pulledPlan, readLeft, recordPlaces, serializeLeft, type PlaceContext, type PlacesInput } from "../lib/places.ts";
 import { withRecordsLock } from "../lib/records-lock.ts";
 import { formatTimestamp } from "../lib/time.ts";
 import { Workspace } from "../lib/workspace.ts";
@@ -106,13 +106,20 @@ export const syncPlacesQuestionCommand: Command = {
 
 export const syncPlacesRecordCommand: Command = {
   name: "sync places-record",
-  usage: "brain sync places-record --plan <file> --input <file|-> [--json]",
-  summary: "Keep what the user said to leave without a place, and give what to write for each Area they chose. Creates no Area.",
-  options: { plan: "string", input: "string" },
+  usage: "brain sync places-record --plan <file> (--input <file|-> | --applied) [--json]",
+  summary: "Keep what the user said to leave without a place, and give what to write for each Area they chose. Creates no Area. With --applied, let the publish replace only what the rows had when it was asked.",
+  options: { plan: "string", input: "string", applied: "boolean" },
   maxPositionals: 0,
   needsBrain: true,
   async run({ args, brain, now }) {
     const plan = parsePlacesPlan(await readJsonInput(planOption(args.options.plan, "sync places-record"), "sync places-record"));
+    if ((args.options.applied === true) === (args.options.input !== undefined)) throw new BrainError("USAGE", "brain sync places-record needs --input <file> with the answers, or --applied once they are applied");
+    if (args.options.applied === true) {
+      const applied = await Workspace.open(brain!);
+      const held = holdRows(applied, plan);
+      const { changed } = held.length === 0 ? { changed: [] } : await applied.commit([], now);
+      return { data: { held, changed }, human: placesTexts().held(held.length) };
+    }
     const input = await readJsonInput(args.options.input as string | undefined, "sync places-record");
     const workspace = await Workspace.open(brain!);
     const { root } = workspace;

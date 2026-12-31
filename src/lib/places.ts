@@ -38,8 +38,9 @@ const ROW_OF: Readonly<Record<string, string>> = { meeting: "meetings", referenc
 
 export interface Left { key: string; at: string }
 export interface PlacesInput { path: string; value: unknown }
-export interface AskItem { n: number; key: string; keys: string[]; kind: PlaceKind; title: string; suggested: string[]; tasks: number; on_row: OnRow[] }
-export interface OnRow { title: string | null; archived: boolean }
+export interface AskItem { n: number; key: string; keys: string[]; kind: PlaceKind; title: string; suggested: string[]; tasks: number; on_row: OnRow[]; row_had: RowRead[] }
+export interface OnRow { title: string | null; archived: boolean; where: "notion" | "brain" }
+export interface RowRead { id: string; area: string[] }
 type Origin = "project" | "source" | "notion";
 export interface Named { key: string; keys: string[]; kind: PlaceKind; title: string }
 export interface SureNote { id: string; kind: PlaceKind; title: string; area: string; area_title: string; from: Origin }
@@ -183,7 +184,7 @@ export function pulledPlan(value: unknown): PulledPlan {
 
 export interface PlaceContext { dismissals: readonly Dismissal[]; left: readonly Left[]; now: Date; pulled: PulledPlan | null; only: ReadonlySet<string> | null }
 
-interface Draft { key: string; keys: string[]; kind: PlaceKind; title: string; suggested: string[]; tasks: number; on_row: OnRow[] }
+interface Draft { key: string; keys: string[]; kind: PlaceKind; title: string; suggested: string[]; tasks: number; on_row: OnRow[]; row_had: RowRead[] }
 
 function areaTitles(workspace: Workspace, shown: Parameters<typeof namedTitle>[1]): Map<string, string> {
   const same = (title: string): string => title.normalize("NFC").trim().toLowerCase();
@@ -230,11 +231,11 @@ export function planPlaces(workspace: Workspace, inputs: readonly PlacesInput[],
   };
 
   const space = spaceLanguage(config);
-  const onRow = (member: Note): { read: boolean; areas: string[] } => {
+  const onRow = (member: Note): { read: boolean; there: boolean; areas: string[] } => {
     const page = rowPage(workspace, member);
-    if (page === "" || context.only !== null) return { read: true, areas: [] };
+    if (page === "" || context.only !== null) return { read: true, there: false, areas: [] };
     const read = pages.get(compactId(page));
-    return { read: read !== undefined, areas: read === undefined || read === null ? [] : list(englishRow(space, ROW_OF[member.type]!, read).row.Area) };
+    return { read: read !== undefined, there: read !== undefined && read !== null, areas: read === undefined || read === null ? [] : list(englishRow(space, ROW_OF[member.type]!, read).row.Area) };
   };
   for (const draft of notesWithNoArea(workspace, now, context.only, shown)) {
     const members = draft.keys.map((key) => workspace.get(key.slice("no_area:".length))!);
@@ -250,17 +251,18 @@ export function planPlaces(workspace: Workspace, inputs: readonly PlacesInput[],
     const named: Named = { key: draft.key, keys: draft.keys, kind: draft.kind, title: draft.title };
     if (!read) { plan.later.push({ ...named, reason: "unread" }); continue; }
     const { sure, from, candidates } = placeOfNote(workspace, draft, liveArea);
+    const had = draft.kind === "meeting" ? [] : held.filter((row) => row.there).map((row): RowRead => ({ id: row.member.id, area: row.areas }));
     if (pagesSet.length > 0) {
-      const asked = beside.length === 0 && pagesSet.length === 1 && (pulled === null ? onRows[0] === undefined || own.length === 0 : pulled.create.some((item) => item.type === "area" && typeof item.frontmatter.notion === "string" && compactId(item.frontmatter.notion) === pagesSet[0]));
+      const asked = beside.length === 0 && pagesSet.length === 1 && (pulled === null ? onRows[0] === undefined : pulled.create.some((item) => item.type === "area" && typeof item.frontmatter.notion === "string" && compactId(item.frontmatter.notion) === pagesSet[0]));
       if (asked) { plan.later.push({ ...named, reason: "notion" }); continue; }
       const has = [...new Set([...onRows, ...beside.map((id) => workspace.get(id))])];
       const usable = suggest(has.flatMap((area) => (area === undefined ? [] : [area.id])), false);
-      const of = has.map((area): OnRow => (area === undefined ? { title: null, archived: false } : { title: titleOf(area.id), archived: isArchived(area) })).sort((a, b) => compareCodePoints(a.title ?? "", b.title ?? ""));
-      drafts.push({ ...draft, suggested: usable.length > 0 ? usable : suggest(candidates, false), on_row: of });
+      const of = has.map((area): OnRow => (area === undefined ? { title: null, archived: false, where: "notion" } : { title: titleOf(area.id), archived: isArchived(area), where: onRows.includes(area) ? "notion" : "brain" })).sort((a, b) => compareCodePoints(a.title ?? "", b.title ?? ""));
+      drafts.push({ ...draft, suggested: usable.length > 0 ? usable : suggest(candidates, false), on_row: of, row_had: had });
       continue;
     }
     if (sure !== null) plan.sure.notes.push({ id: draft.key.slice("no_area:".length), kind: draft.kind, title: draft.title, area: sure, area_title: titleOf(sure), from });
-    else drafts.push({ ...draft, suggested: candidates.length > 0 ? suggest(candidates, false) : draft.suggested });
+    else drafts.push({ ...draft, suggested: candidates.length > 0 ? suggest(candidates, false) : draft.suggested, row_had: had });
   }
 
   const onPage = (type: string, page: string): Note | undefined => notes.find((note) => note.type === type && typeof note.attributes.notion === "string" && compactId(note.attributes.notion) === compactId(page));
@@ -272,7 +274,7 @@ export function planPlaces(workspace: Workspace, inputs: readonly PlacesInput[],
       if (list(properties.Area).length > 0 || properties.Archived === true || CLOSED[database].includes(text(properties.Status)) || isExample(title)) continue;
       const own = onPage(kind, row.page);
       const goal = list(properties.Goal).map((page) => onPage("goal", page)).find((note) => note !== undefined);
-      const draft: Draft = { key: notionKey(row.page), keys: [notionKey(row.page)], kind, title: title.trim() === "" ? placesTexts().untitled : title, suggested: suggest([text(own?.attributes.area) || text(goal?.attributes.area)], true), tasks: 0, on_row: [] };
+      const draft: Draft = { key: notionKey(row.page), keys: [notionKey(row.page)], kind, title: title.trim() === "" ? placesTexts().untitled : title, suggested: suggest([text(own?.attributes.area) || text(goal?.attributes.area)], true), tasks: 0, on_row: [], row_had: [] };
       const elsewhere = settled(draft);
       if (kind === "project") carried.set(compactId(row.page), elsewhere ?? draft);
       if (elsewhere === null) drafts.push(draft);
@@ -290,7 +292,7 @@ export function planPlaces(workspace: Workspace, inputs: readonly PlacesInput[],
     const parent = projects.map((page) => carried.get(compactId(page))).find((found) => found !== undefined);
     if (parent !== undefined) { parent.tasks += 1; continue; }
     const areaIds = projects.map((page) => text(onPage("project", page)?.attributes.area)).filter((id) => id !== "");
-    const draft: Draft = { key: notionKey(row.page), keys: [notionKey(row.page)], kind: "task", title: title.trim() === "" ? placesTexts().untitled : title, suggested: suggest(areaIds, true), tasks: 0, on_row: [] };
+    const draft: Draft = { key: notionKey(row.page), keys: [notionKey(row.page)], kind: "task", title: title.trim() === "" ? placesTexts().untitled : title, suggested: suggest(areaIds, true), tasks: 0, on_row: [], row_had: [] };
     if (settled(draft) !== null) continue;
     const named: Named = { key: draft.key, keys: draft.keys, kind: draft.kind, title: draft.title };
     if (out.task_areas_unset[0]?.reason === "NOT_IN_BRAIN" && projects.length > 0) {
@@ -328,7 +330,7 @@ function notesWithNoArea(workspace: Workspace, now: Date, only: ReadonlySet<stri
     const lead = workspace.get(members.find((member) => workspace.get(member)!.type === "source") ?? id)!;
     drafts.push({
       key: `no_area:${lead.id}`, keys: members.map((member) => `no_area:${member}`).sort(compareCodePoints), kind: String(found.get(lead.id)!.subject.kind) as PlaceKind,
-      title: namedTitle(lead, shown), suggested: suggestedAreas(finding.evidence as unknown as NoAreaEvidence), tasks: 0, on_row: [],
+      title: namedTitle(lead, shown), suggested: suggestedAreas(finding.evidence as unknown as NoAreaEvidence), tasks: 0, on_row: [], row_had: [],
     });
   }
   return drafts;
@@ -426,7 +428,8 @@ export function placesQuestion(plan: PlacesPlan, input: unknown, options: { from
     return { item, areas, options: answers.map((answer, index) => ({ letter: String.fromCharCode(97 + index), ...answer })) };
   });
   const worded = (option: Option, alone: boolean): string => `(${option.letter}) ${option.answer === "area" ? (alone ? say.yes : title(option.area!)) : option.answer === "another" ? say.another : say.leave}`;
-  const aboutItem = (item: AskItem): string => { const kind = say.with_tasks(say.kind[item.kind], item.tasks); return item.on_row.length === 0 ? kind : say.with_row(kind, item.on_row.map(({ title: name, archived }) => (name === null ? say.unknown_area : archived ? say.archived(name) : name))); };
+  const named = (areas: readonly OnRow[]): string[] => areas.map(({ title: name, archived }) => (name === null ? say.unknown_area : archived ? say.archived(name) : name));
+  const aboutItem = (item: AskItem): string => { const kind = say.with_tasks(say.kind[item.kind], item.tasks); return item.on_row.length === 0 ? kind : say.with_row(kind, named(item.on_row.filter((area) => area.where !== "brain")), named(item.on_row.filter((area) => area.where === "brain")), item.kind !== "meeting"); };
   const lines: string[] = [];
   if (plan.ask.length === 1 && offered.length === 1) {
     const { item, areas, options: letters } = offered[0]!;
@@ -450,6 +453,25 @@ export function placesQuestion(plan: PlacesPlan, input: unknown, options: { from
   }
   if (plan.not_read.length > 0 && (options.all || lines.length > 0)) lines.push(say.not_read(plan.not_read.map((database) => say.database[database])));
   return { text: lines.length === 0 ? "" : `${lines.join("\n")}\n`, shown: offered.map(({ item, options: letters }) => ({ n: item.n, key: item.key, options: letters })), total: plan.ask.length, more };
+}
+
+export function holdRows(workspace: Workspace, plan: PlacesPlan): string[] {
+  const applied = new Set(workspace.notes.filter(({ type, attributes }) => type === "proposal" && attributes.kind === "set_field" && attributes.field === "area" && attributes.status === "applied").map((note) => note.attributes.finding));
+  const held: string[] = [];
+  for (const item of plan.ask) {
+    if (!applied.has(item.key)) continue;
+    for (const { id, area } of item.row_had ?? []) {
+      const note = workspace.get(id);
+      if (note === undefined || text(note.attributes.area) === "" || Date.parse(text(note.attributes.last_synced)) > Date.parse(plan.as_of)) continue;
+      const document = workspace.edit(note);
+      const published = isRecord(document.attributes.notion_published) ? document.attributes.notion_published : {};
+      if (Array.isArray(published.Area) && list(published.Area).map(compactId).sort().join() === area.map(compactId).sort().join()) continue;
+      document.attributes.notion_published = { ...published, Area: area };
+      workspace.save(note.path, document);
+      held.push(id);
+    }
+  }
+  return held.sort(compareCodePoints);
 }
 
 export interface PlaceRow { database: "projects" | "goals"; page_id: string; title: string; property: string; payload: { type: "relation"; value: string[]; mode: "if_empty" } }

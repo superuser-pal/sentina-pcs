@@ -234,7 +234,7 @@ test("a source moved by set_field sends its Inbox row's new Area once, without i
   assert.equal((await run(dir, ["apply"], approve(moved.json.data.created[0].id))).json.data.decisions[0].result, "applied");
   const after = await render();
   assert.equal(after.action, "update");
-  assert.deepEqual(after.properties.Area, { type: "relation", value: [GTM_PAGE] });
+  assert.deepEqual(after.properties.Area, { type: "relation", value: [GTM_PAGE], expect: [PRODUCT_PAGE, GTM_PAGE].sort() });
   assert.equal(after.properties.Project, undefined, "Project is unchanged, so not sent");
   assert.deepEqual(after.published.Area, [GTM_PAGE]);
   await record(after);
@@ -245,7 +245,7 @@ test("a source moved by set_field sends its Inbox row's new Area once, without i
 
   const back = await run(dir, ["proposal", "new"], { proposals: [move(brainDir.source.id, PRODUCT)] });
   assert.equal((await run(dir, ["apply"], approve(back.json.data.created[0].id))).json.data.decisions[0].result, "applied");
-  assert.deepEqual((await render()).properties.Area, { type: "relation", value: [PRODUCT_PAGE] });
+  assert.deepEqual((await render()).properties.Area, { type: "relation", value: [PRODUCT_PAGE], expect: [GTM_PAGE] });
 
   await setDocuments(dir);
   const document = await run(dir, ["sync", "render", "--ids", brainDir.whole.id]);
