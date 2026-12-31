@@ -42,7 +42,8 @@ export function markEdits(workspace: Workspace, plan: SyncPlan, edits: EditsSwit
   const planned = new Set<unknown>([...plan.corrections, ...plan.withdrawn].map(({ proposal }) => proposal));
   const waited = [...pendingCorrections(workspace).values()].filter((note) => queued.has(note.id) && !planned.has(note.id) && workspace.get(String(note.attributes.target)) !== undefined).map((note) => fromProposal(workspace, note));
   const justJoined = (item: PlannedCorrection): boolean => { const note = workspace.get(item.target); return note === undefined || neverCompared(note); };
-  const fresh = [...plan.corrections.filter((item) => (item.proposal === undefined ? !justJoined(item) : queued.has(item.proposal))), ...waited];
+  const askedBefore = (item: PlannedCorrection): boolean => workspace.notes.some(({ type, attributes: a }) => type === "proposal" && a.kind === "notion_correction" && a.closed_reason === "withdrawn" && a.target === item.target && a.field === item.field && isDeepStrictEqual(a.after ?? null, item.value ?? null));
+  const fresh = [...plan.corrections.filter((item) => (item.proposal === undefined ? !justJoined(item) && !askedBefore(item) : queued.has(item.proposal))), ...waited];
   for (const item of fresh) {
     item.fresh = true;
     if (fresh.length <= TAKEN_AT_MOST && item.both !== true && !takesAway(item)) item.takes = true;
@@ -195,13 +196,13 @@ export async function undoEdits(workspace: Workspace, entry: TakenEntry, { only,
   const named = ({ id, target, property }: One) => ({ id, target, property });
   if (changed.some(({ id }) => !agreed.has(id))) {
     const lines = changed.filter(({ id }) => !agreed.has(id)).map((one) => {
-      const { title, property, brain: was } = one.shown;
-      const current = one.proposal === undefined ? shownLifecycle(workspace, workspace.get(one.target)!, String(holds(one)), one.came as string, context).brain : shownEdit(workspace, { ...shownProposal(one.proposal, workspace, context).attributes, before: holds(one) ?? null }, context).brain;
+      const { title, property, quoted: { brain: was } } = one.shown;
+      const current = one.proposal === undefined ? shownLifecycle(workspace, workspace.get(one.target)!, String(holds(one)), one.came as string, context).quoted.brain : shownEdit(workspace, { ...shownProposal(one.proposal, workspace, context).attributes, before: holds(one) ?? null }, context).quoted.brain;
       return say.changed_since(title, property, current, was);
     });
     return { n: entry.n, asks: true, undone: [], changed: changed.map(named), stuck: [], publish: [], text: `${lines.join("\n")}\n` };
   }
-  const stuck = chosen.filter((one) => !stands(one) || !possible.includes(one)).map((one) => ({ one, text: stands(one) ? say.stuck(one.shown.title, one.shown.property, one.shown.brain) : say.stuck_note(one.property) }));
+  const stuck = chosen.filter((one) => !stands(one) || !possible.includes(one)).map((one) => ({ one, text: stands(one) ? say.stuck(one.shown.title, one.shown.property, one.shown.quoted.brain) : say.stuck_note(one.property) }));
   const undone: One[] = [];
   const moved = new Set<string>();
   for (const one of possible) {
@@ -217,7 +218,7 @@ export async function undoEdits(workspace: Workspace, entry: TakenEntry, { only,
     moved.add(note.id);
   }
   const text = (published: boolean): string => {
-    const lines = undone.length === 0 ? [] : undone.length === 1 ? [say.undone_one(undone[0]!.shown, published)] : [say.undone(undone.map(({ letter, shown }) => say.lettered(letter, say.changed(shown.title, shown.property, shown.notion, shown.fresh ? say.empty : shown.brain))).join("\n"), published)];
+    const lines = undone.length === 0 ? [] : undone.length === 1 ? [say.undone_one({ ...undone[0]!.shown, ...undone[0]!.shown.quoted }, published)] : [say.undone(undone.map(({ letter, shown }) => say.lettered(letter, say.changed(shown.title, shown.property, shown.notion, shown.fresh ? say.empty : shown.brain))).join("\n"), published)];
     return `${[...lines, ...stuck.map((one) => one.text)].join("\n") || firstListTexts().already_undone(entry.n)}\n`;
   };
   const data = { n: entry.n, undone: undone.map(named), changed: [], stuck: stuck.map(({ one }) => ({ id: one.id })), publish: [...moved], text: text(false), text_published: text(true) };

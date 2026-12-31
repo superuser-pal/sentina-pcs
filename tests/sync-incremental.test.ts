@@ -105,8 +105,8 @@ test("a row that gave a conflict keeps the cut-off back to its edit, and an appl
   assert.equal(conflicted.plan.binding.cut_off.at, at(-125));
   assert.equal((await b.record()).cut_off!.at, at(-125));
 
-  await b.edit("knowledge/people/maria-lopez.md", (a) => { a.notion_published = { Summary: a.summary }; });
-  const held = mariaRow({ Email: "maria.lopez@acme.example", Summary: null });
+  await b.edit("knowledge/people/maria-lopez.md", (a) => { a.notion_published = { Lifecycle: "Draft" }; });
+  const held = mariaRow({ Email: "maria.lopez@acme.example", Lifecycle: null });
   held.last_edited = at(55);
   const skipping = await b.planned([held], at(60));
   assert.deepEqual(skipping.plan.updates.map((item: any) => item.id), [MARIA]);

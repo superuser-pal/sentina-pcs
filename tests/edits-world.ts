@@ -46,7 +46,7 @@ const MARIA = "7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d";
 const GOAL = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
 const ORGS = [1, 2, 3, 4, 5].map((n) => ({ id: `org-aaaa000${n}`, page: `d1000000-0000-4000-8000-00000000000${n}`, title: `Client ${n}` }));
 const PATHS: Record<string, string> = { [PROJECT]: "projects/acme-website/project.md", [MARIA]: "knowledge/people/maria-lopez.md", [GOAL]: "goals/grow-consulting-to-10k-eur-per-month.md" };
-const EMPTY_TEXT_HELD = new Set(["Name", "Summary", "Why"]);
+const NEVER_EMPTY = new Set(["Name", "Summary", "Why"]);
 
 const CELLS: readonly Cell[] = [
   { page: PROJECT, name: "Summary", field: "summary", kind: "text" },
@@ -59,6 +59,7 @@ const CELLS: readonly Cell[] = [
   { page: MARIA, name: "Org", field: "org", kind: "page" },
   { page: GOAL, name: "Why", field: "why", kind: "text" },
   { page: GOAL, name: "Deadline", field: "facts.deadline", kind: "date" },
+  { page: PROJECT, name: "Name", field: "title", kind: "text" },
 ];
 
 const WEIGHTS: ReadonlyArray<readonly [StepKind, number]> = [
@@ -309,7 +310,7 @@ export class World {
     switch (step.kind) {
       case "type": this.types(cell.page, cell.name, this.fresh(cell, step, "typed")); return [];
       case "set_back": this.types(cell.page, cell.name, this.published.get(cellKey(cell.page, cell.name)) ?? null); return [];
-      case "clear": if (!EMPTY_TEXT_HELD.has(cell.name)) this.types(cell.page, cell.name, cell.kind.startsWith("page") ? [] : null); return [];
+      case "clear": this.types(cell.page, cell.name, cell.kind.startsWith("page") ? [] : null); return [];
       case "add_fact": this.types(PROJECT, `${KEY_FACTS}/extra_${step.id}`, `typed ${step.id}`); return [];
       case "unreadable": {
         const page = this.pages.get(PROJECT)!;
@@ -320,7 +321,7 @@ export class World {
       }
       case "brain_writes": await this.brainWrites(cell, this.fresh(cell, step, "brain")); return "brain";
       case "brain_agrees": { const value = this.valueOf(cell.page, cell.name); if (words(value) !== "nothing") await this.brainWrites(cell, value); return "brain"; }
-      case "brain_drops": if (!EMPTY_TEXT_HELD.has(cell.name)) await this.brainWrites(cell, cell.kind.startsWith("page") ? [] : null); return "brain";
+      case "brain_drops": if (!NEVER_EMPTY.has(cell.name)) await this.brainWrites(cell, cell.kind.startsWith("page") ? [] : null); return "brain";
       case "pull": return this.pull(step.pick % 4 === 0, step.pick % 5 !== 0, step.pick % 9 !== 0);
       case "publish": await this.publish(step.pick % 2 === 0 ? "hand" : "program", cell, step); return [];
       case "type_many": for (let more = 0; more < 4 + (step.pick % 4); more += 1) { const one = CELLS[(step.cell + more) % CELLS.length]!; this.types(one.page, one.name, this.fresh(one, { ...step, id: step.id * 100 + more, pick: step.pick | 1 }, "typed")); } return [];
@@ -460,7 +461,8 @@ export class World {
     const { items, list, at } = this.shown;
     this.shown = null;
     const fixable = (item: Json): boolean => typeof item.after === "string" && /^typed /.test(item.after);
-    const chosen = items.map((item, index) => ({ item, action: how === "none" ? "reject" : how === "some" ? (((step.pick >> index) & 1) === 1 ? "approve" : "reject") : how === "fix" && fixable(item) ? "fix" : "approve" }));
+    const emptied = (item: Json): boolean => NEVER_EMPTY.has(item.property) && item.after === null;
+    const chosen = items.map((item, index) => ({ item, action: emptied(item) ? (how === "fix" ? "fix" : "reject") : how === "none" ? "reject" : how === "some" ? (((step.pick >> index) & 1) === 1 ? "approve" : "reject") : how === "fix" && fixable(item) ? "fix" : "approve" }));
     const input = { decisions: chosen.map(({ item, action }) => ({ proposal: item.id, action, note: "the answer", ...(action === "fix" ? { fixes: [{ value: `fixed ${step.id}` }] } : {}), decided_at: this.now(), decided_by: "chat" })), ...(list === null ? {} : { list }) };
     const result = await this.run(["apply", "--input", await this.file(this.hands.answer?.(input) ?? input)]);
     this.said.push(`the person answers "${how}"${at === this.at - 1 ? "" : ", late"}: ${result.json.data?.other_list === true ? "the list is another" : (result.json.data?.decisions ?? []).map((item: Json) => item.reason ?? item.result).join(", ")}`);
@@ -473,6 +475,8 @@ export class World {
       const key = cellKey(cell.page, cell.name);
       const typed = this.typed.get(key);
       const done = outcome.result === "applied" || (outcome.result === "closed" && action === "reject");
+      const [saw, holds] = [this.inNotionForm(cell, item.before), this.before.get(key) ?? null];
+      if (done && !same(saw, holds) && !same(this.inNotionForm(cell, item.after), holds)) throw new Broken(`the "${action}" on ${item.property} was given for ${words(saw)}, and it was applied to ${words(holds)}, which the person hadn't seen`);
       if (done && typed !== undefined && same(typed.value, item.notion_value)) Object.assign(typed, { settled: true, answered: true });
       if (outcome.result === "applied") taken.push({ cell: key, value: action === "fix" ? `fixed ${step.id}` : this.inNotionForm(cell, item.after) });
       const untouched = this.lastApply > this.lastBrainWrite && at > this.lastApply;

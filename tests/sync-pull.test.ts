@@ -189,7 +189,7 @@ test("the plan holds each property you edited that it couldn't take, whatever th
   const free = await render(everything.path);
   assert.ok(["Summary", "Role", "Lifecycle"].every((name) => name in free.properties));
   for (const [property, value, list, code] of [
-    ["Summary", null, "conflicts", "REQUIRED_EMPTY"], ["Lifecycle", null, "conflicts", "REQUIRED_EMPTY"], ["Org", [GLOBEX_PAGE], "conflicts", "UNRESOLVED_RELATION"], ["Lifecycle", "Foo", "ignored", "UNKNOWN_OPTION"],
+    ["Lifecycle", null, "conflicts", "REQUIRED_EMPTY"], ["Org", [GLOBEX_PAGE], "conflicts", "UNRESOLVED_RELATION"], ["Lifecycle", "Foo", "ignored", "UNKNOWN_OPTION"],
   ] as const) {
     b.restore();
     const { path, plan } = await b.planned([mariaRow({ ...last, [property]: value })]);

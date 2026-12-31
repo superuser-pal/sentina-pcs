@@ -49,7 +49,7 @@ Three renders need no pull:
 
 **A relation whose baseline is `null`** (0.26.0, §5.14.23) is left out in the same way, with any plan, with `--first` and with `--pending`: in Notion it points at a row that isn't in the brain.
 
-Key Facts is held whole when any of its keys is. Example: you set a project's Summary in Notion and the weekly review plans it without applying; a note change then gives the brain another Summary. Render sends no Summary. The next pull finds N ≠ S and B ≠ S and asks you (§5.14.24). A fact you deleted holds Key Facts as a changed one does, until you answer (0.26.0); an emptied Why (`FACT_REMOVAL_NOT_SUPPORTED`) holds nothing.
+Key Facts is held whole when any of its keys is. Example: you set a project's Summary in Notion and the weekly review plans it without applying; a note change then gives the brain another Summary. Render sends no Summary. The next pull finds N ≠ S and B ≠ S and asks you (§5.14.24). A fact you deleted holds Key Facts as a changed one does, until you answer (0.26.0), and so does an emptied Name, Summary or Why, whose question waits.
 
 **A page the plan would link.** A note with no `notion` for which the plan has an `updates` item that sets it isn't rendered: `skipped`, `LINK_WAITING`. Its page exists, and a `create` would make a second one. Once the plan is applied the note has its page and is rendered as an `update`.
 

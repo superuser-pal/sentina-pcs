@@ -484,7 +484,7 @@ The user answers Q1 "a", Q2 "a", part 1 "yes", and part 2 "later". The ingest th
     a) Maria López · Role: Designer → Product lead
     b) Pilot rollout · Key Facts, Deadline: 2027-03-15 → 2027-03-31
     c) Pilot rollout · Summary: "Pilot in 3 regions" → "Pilot in 4 regions"
-  Accept all, all except some, or reject?
+  Accept all, all except some, or reject? What you accept goes into your brain; what you reject goes back, in your Notion, to what your brain has.
   ```
 
   The recommended answer is "accept all", unless a correction contradicts what a source in the brain says: then "all except" it, naming the source. Each correction gets its own decision item with the same `note`: **accept all** approves each; **"all except b"** rejects b and approves the rest; **reject** rejects each; a value given instead ("b, but 30 March") is that correction's `fix` with the value, attributed as §7.7 says; **"later"** records nothing. An accepted correction is applied as decision 0027 says, and a rejected one is put back in Notion by the next publish (cli §5.7, §5.14.4).
