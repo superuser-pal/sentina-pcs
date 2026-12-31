@@ -36,7 +36,7 @@ If you still can't reach it, tell me to open a new chat and paste this again. If
 
 2. Look, and change nothing. In my Notion, find the page "Brain Data" (in Spanish, "Datos del cerebro") and look inside every database on it.
 - No such page: stop, and ask me to check that my copy is in the Notion I connected.
-- More than one: stop, and don't choose for me. Tell me where each is and whether it is empty. If one is empty, ask me to delete only that one, which goes to Notion's Trash, and look again when I say so. If all have something in them, ask me to delete nothing: tell me to leave them and install Sentina PCS.
+- More than one: stop, and don't choose for me. Tell me where each is and whether it is empty. If one is empty, ask me to delete only that one (it goes to Notion's Trash), and look again when I say so. If none is empty, nothing gets deleted: tell me to install Sentina PCS.
 - Anything already in a database: stop, and tell me: "Your Notion already has something in it, so I added nothing. If it comes from an earlier try, go back to that chat and say 'go on'. If not, leave it as it is and install Sentina PCS."
 - You can't see inside one: don't guess. Ask me to open it and tell you if it is empty.
 
