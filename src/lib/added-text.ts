@@ -9,7 +9,8 @@ import { modulesOf } from "./modules.ts";
 import { assertStagedValid, stageNotes } from "./note-new.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { namedTitle } from "./notion-corrections.ts";
-import { compareLines, sameLetters, unitsOf, withLines, wordOf, type Comparison, type Gap, type Unit } from "./page-lines.ts";
+import { formOf, notSent, rowSays } from "./page-form.ts";
+import { compareExactly, compareLines, newIn, saidBy, unitsOf, withLines, wordOf, type Comparison, type Gap, type Unit } from "./page-lines.ts";
 import { textOfReply } from "./page-text.ts";
 import { publishedContentHash, renderedContent, wordingDocument, type Snapshot } from "./sync.ts";
 import { contextFor, nothingRestricted, publishableNote, requireSuppressions } from "./suppressions.ts";
@@ -25,8 +26,7 @@ const LONGEST_SHOWN = 60;
 const LONGEST_SUMMARY = 400;
 const OUR_HEADINGS: ReadonlySet<string> = new Set(LANGUAGES.map((language) => unitsOf(`## ${addedTexts.all[language].your_lines}`)[0]!.key));
 const onPage = (text: string): Unit[] => unitsOf(text).filter((unit) => !OUR_HEADINGS.has(unit.key));
-const KEPT_OUT_OF_TEXT = /\s\{[a-z_-]+="[^"]*"(?:\s[a-z_-]+="[^"]*")*\}\s*$|<span[\s>]|<mention-/m;
-const CODE = /^[\t ]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[\t ]*\1[ \t]*$|`[^`\n]+`/gm;
+const OUR_HEADING_ROWS: ReadonlySet<string> = new Set(LANGUAGES.map((language) => `## ${addedTexts.all[language].your_lines}`));
 
 export interface AddedItem { letter: string; note: string; title: string; as: "body" | "input"; lines: string[]; changed: boolean }
 interface Offered extends AddedItem { units: Unit[]; gaps: Gap[]; words: string[]; sent: string; page: Unit[]; sentUnits: Unit[]; compared: Comparison; edited: string }
@@ -57,8 +57,9 @@ interface Sent { body: string; shown: string }
 function shownOf(workspace: Workspace, note: Note, body: string, context: Context): Sent & { hashes: string[] } {
   const earlier = { ...note, body };
   const publishable = publishableNote(earlier, context);
-  const shown = renderedContent(publishable, workspace).body ?? body;
-  return { body, shown, hashes: [publishedContentHash(publishable, workspace) ?? "", publishedContentHash(earlier, workspace) ?? ""] };
+  const hashes = [publishedContentHash(publishable, workspace) ?? "", publishedContentHash(earlier, workspace) ?? ""];
+  const sent = hashes[0] !== hashes[1] && hashes[1] === publishedOf(note)["@content"] ? earlier : publishable;
+  return { body, shown: renderedContent(sent, workspace).body ?? body, hashes };
 }
 
 async function sentLast(workspace: Workspace, note: Note, context: Context): Promise<Sent | null> {
@@ -102,8 +103,13 @@ async function compare(workspace: Workspace, note: Note, watched: Watched, row: 
     if (textHash(wording.body_markdown) === published["@notion_body"]) { out.marks.set(note.id, seen); return; }
   }
   const sent = await sentLast(workspace, note, context);
-  if (sent === null) return wordingDocument(note) ? unread("text") : waits();
-  const [page, sentUnits] = [onPage(wording.body_markdown), unitsOf(sent.shown)];
+  const page = onPage(wording.body_markdown);
+  if (sent === null) {
+    const version = wholeOnPage(page, (await bodiesInGit(workspace.root, note)).map((body) => shownOf(workspace, note, body, context).shown));
+    if (version !== null && compareLines(page, unitsOf(version))?.gaps.length === 0) { out.marks.set(note.id, seen); return; }
+    return wordingDocument(note) ? unread("text") : waits();
+  }
+  const sentUnits = unitsOf(sent.shown);
   const compared = compareLines(page, sentUnits);
   if (compared === null) return unread("text");
   const asked = new Set(wordsAsked(note));
@@ -264,47 +270,59 @@ export async function beforeReplacing(workspace: Workspace, input: unknown, now:
   const stays = async (typed: readonly Unit[] = []): Promise<Replacement> => {
     const said = publishedOf(note)["@text_kept"] === given.page_edited_at;
     if (!said) { mark(workspace, note.id, { "@text_kept": given.page_edited_at }); await workspace.commit([], now); }
-    return reply({ do: "stays", said, lines: typed.map((unit) => unit.rows.join("\n").trim()), text: said ? "" : say.stays(title) });
+    return reply({ do: "stays", said, lines: linesIn(typed), text: said ? "" : say.stays(title) });
   };
-  const versions = [note.body, ...await bodiesInGit(workspace.root, note)].flatMap((body) => { const { shown } = shownOf(workspace, note, body, context); return [shown, renderedContent({ ...note, body }, workspace).body ?? body]; });
-  if (given.whole && versions.some((shown) => sameLetters(shown, given.markdown) && sameTicks(shown, given.markdown))) return reply({ do: "replace" });
-  const markdown = given.whole ? textOfReply(given.markdown) : null;
+  const onceNobodyCommented = async (then: Replacement | (() => Promise<Replacement>), typed: readonly Unit[] = []): Promise<Replacement> => {
+    if (given.comments === undefined) return reply({ do: "comments", lines: linesIn(typed) });
+    if (given.comments !== "none") return stays(typed);
+    return typeof then === "function" ? then() : then;
+  };
+  if (!given.whole) return stays();
+  const target = renderedContent(publishableNote(note, context), workspace).body ?? note.body;
+  const sent = await sentLast(workspace, note, context);
+  const versions = sent !== null ? [sent.shown] : [note.body, ...await bodiesInGit(workspace.root, note)].flatMap((body) => [shownOf(workspace, note, body, context).shown, renderedContent({ ...note, body }, workspace).body ?? body]);
+  const raw = formOf(given.markdown, "notion").filter((row) => !OUR_HEADING_ROWS.has(row.says));
+  const beyond = (text: string): string[] | null => notSent(raw, formOf(text, "brain"))?.map(rowSays) ?? null;
+  if ([target, ...versions].some((text) => beyond(text)?.length === 0)) return onceNobodyCommented(reply({ do: "replace" }));
+  const markdown = textOfReply(given.markdown);
   if (markdown === null) return stays();
   const page = onPage(markdown);
-  const everSent = new Set(versions.flatMap((shown) => unitsOf(shown).map((unit) => unit.key)));
-  const sent = await sentLast(workspace, note, context);
-  const sentUnits = sent === null ? wholeOnPage(page, versions) : unitsOf(sent.shown);
-  if (sentUnits === null) return page.every((unit) => !unit.says || everSent.has(unit.key)) ? reply({ do: "replace" }) : stays(page.filter((unit) => unit.says && !everSent.has(unit.key)));
-  const compared = compareLines(page, sentUnits);
-  if (compared === null) return stays();
-  const gaps = compared.gaps.map((gap) => ({ ...gap, units: gap.units.filter((unit) => !unit.says || !everSent.has(unit.key)) })).filter((gap) => gap.units.some((unit) => unit.says));
-  const typed = gaps.flatMap((gap) => gap.units.filter((unit) => unit.says));
-  if (compared.ticked) return stays(typed);
-  if (typed.length === 0) return reply({ do: "replace" });
-  if (gaps.some((gap) => gap.units.some((unit) => unit.inToggle)) || KEPT_OUT_OF_TEXT.test(given.markdown.replace(CODE, ""))) return stays(typed);
-  if (given.comments === undefined) return reply({ do: "comments", lines: typed.map((unit) => unit.rows.join("\n").trim()) });
-  if (given.comments !== "none") return stays(typed);
-  const target = shownOf(workspace, note, note.body, context).shown;
-  const reworded = gaps.filter((gap) => gap.reworded).flatMap((gap) => gap.units.filter((unit) => unit.says)).map((unit) => cut(shownLine(unit)));
-  const asked = new Set(wordsAsked(note));
-  if (gaps.some((gap) => !gap.reworded && gap.units.some((unit) => unit.says && !asked.has(wordOf(unit)))) && publishedOf(note)["@text_waits"] === undefined) {
-    mark(workspace, note.id, { "@text_waits": given.page_edited_at });
-    await workspace.commit([], now);
-  }
-  return reply({
-    do: "write", lines: typed.map((unit) => unit.rows.join("\n").trim()), reworded, body: withLines(target, unitsOf(target), sentUnits, page, compared, gaps, say.your_lines),
-    text: [say.kept(title), ...(reworded.length > 0 ? [say.reworded(reworded)] : [])].join("\n"),
-  });
+  const base = sent?.shown ?? wholeOnPage(page, versions);
+  const others = base === null ? null : beyond(base);
+  const baseUnits = unitsOf(base ?? "");
+  const compared = compareExactly(page, baseUnits);
+  if (others === null || compared === null) return stays();
+  const typed = compared.gaps.flatMap((gap) => gap.units.filter((unit) => unit.says));
+  const paired = new Set(compared.pairs.values());
+  const ofTheBrain = new Set([...baseUnits.filter((_, index) => !paired.has(index)), ...(sent === null ? versions.flatMap(unitsOf) : [])].map((unit) => unit.key));
+  if (!allIn(others, saidBy(typed)) || typed.some((unit) => unit.inToggle || ofTheBrain.has(unit.key))) return stays(typed);
+  const mine = newIn(unitsOf(target), baseUnits, compared.gaps);
+  if (mine.length === 0) return onceNobodyCommented(reply({ do: "replace" }));
+  return onceNobodyCommented(async () => {
+    const asked = new Set(wordsAsked(note));
+    const changed = new Set(compared.gaps.filter((gap) => gap.reworded).flatMap((gap) => gap.units));
+    if (mine.some((unit) => !changed.has(unit) && !asked.has(wordOf(unit))) && publishedOf(note)["@text_waits"] === undefined) {
+      mark(workspace, note.id, { "@text_waits": given.page_edited_at });
+      await workspace.commit([], now);
+    }
+    const reworded = mine.filter((unit) => changed.has(unit)).map((unit) => cut(shownLine(unit)));
+    return reply({
+      do: "write", lines: linesIn(mine), reworded, body: withLines(target, unitsOf(target), baseUnits, page, compared, compared.gaps, say.your_lines),
+      text: [say.kept(title), ...(reworded.length > 0 ? [say.reworded(reworded)] : [])].join("\n"),
+    });
+  }, mine);
 }
 
-const sameTicks = (left: string, right: string): boolean => {
-  const ticks = (text: string): string => unitsOf(text).map((unit) => unit.tick).join("");
-  return ticks(left) === ticks(right);
-};
+const linesIn = (units: readonly Unit[]): string[] => units.map((unit) => unit.rows.join("\n").trim());
 
-function wholeOnPage(page: readonly Unit[], versions: readonly string[]): Unit[] | null {
-  const held = versions.map(unitsOf).filter((units) => units.length > 0 && compareLines(page, units)?.differs === false);
-  return held.sort((a, b) => b.length - a.length)[0] ?? null;
+function allIn(rows: readonly string[], among: readonly string[]): boolean {
+  const left = [...among];
+  return rows.every((row) => { const found = left.indexOf(row); if (found >= 0) left.splice(found, 1); return found >= 0; });
+}
+
+function wholeOnPage(page: readonly Unit[], versions: readonly string[]): string | null {
+  const held = versions.filter((text) => { const units = unitsOf(text); return units.length > 0 && compareLines(page, units)?.differs === false; });
+  return held.sort((a, b) => unitsOf(b).length - unitsOf(a).length)[0] ?? null;
 }
 
 export function requireDocuments(config: Record<string, unknown>, message: string): void {

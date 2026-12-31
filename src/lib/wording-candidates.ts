@@ -10,7 +10,6 @@ export interface WordingCandidates { since: string | null; no_since: NoSince[]; 
 
 export interface Watched { id: string; page_id: string; since: string | null; waits: boolean }
 
-const MINUTE_MS = 60 * 1000;
 const SLACK_MS = 2 * 60 * 1000;
 
 function kindOf(note: Note, reports: boolean): WordingCandidate["kind"] | null {
@@ -45,15 +44,10 @@ const NOT_WATCHED: ReadonlySet<unknown> = new Set(["session"]);
 
 export function watchedDocuments(notes: readonly Note[]): Watched[] {
   return notes.flatMap((note): Watched[] => {
-    const { origin, notion, last_synced, notion_published } = note.attributes;
+    const { origin, notion, notion_published } = note.attributes;
     if (note.type !== "reference" || NOT_WATCHED.has(origin) || typeof notion !== "string" || notion === "" || !isRecord(notion_published)) return [];
     const waits = normalizeTimestamp(notion_published["@text_waits"]);
     if (waits !== undefined) return [{ id: note.id, page_id: notion, since: waits, waits: true }];
-    const synced = normalizeTimestamp(last_synced);
-    const written = synced === undefined ? null : Date.parse(synced);
-    const after = written === null ? null : wordingDocument(note) ? written - SLACK_MS : (Math.floor(written / MINUTE_MS) + 1) * MINUTE_MS;
-    const seen = normalizeTimestamp(notion_published["@text_seen"]);
-    const from = Math.max(after ?? 0, seen === undefined ? 0 : Date.parse(seen));
-    return [{ id: note.id, page_id: notion, since: from === 0 ? null : formatTimestamp(new Date(from)), waits: false }];
+    return [{ id: note.id, page_id: notion, since: normalizeTimestamp(notion_published["@text_seen"]) ?? null, waits: false }];
   }).sort((a, b) => compareCodePoints(a.id, b.id));
 }

@@ -1,4 +1,5 @@
-import { linesOf as briefLines, flatLines, keyOf, matched, printOf } from "./brief-lines.ts";
+import { linesOf as briefLines, flatLines, keyOf, printOf } from "./brief-lines.ts";
+import { formOf, keysPaired, rowSays } from "./page-form.ts";
 import { lettersOf, linesOf } from "./row-body.ts";
 
 export interface Unit {
@@ -16,7 +17,6 @@ export interface Unit {
 export interface Gap { units: Unit[]; before: number | null; after: number | null; reworded: boolean }
 export interface Comparison { gaps: Gap[]; pairs: ReadonlyMap<number, number>; differs: boolean; unclear: boolean; ticked: boolean }
 
-const LARGEST = 4_000_000;
 const FENCE = /^\s*(`{3,}|~{3,})/;
 const TAGS_ONLY = /^\s*(?:<\/?[a-z][a-z-]*(?:\s[^>]*)?\/?>\s*)+$/i;
 const TOGGLE_TAG = /^\s*<(\/?)details(?:\s[^>]*)?>\s*$/i;
@@ -80,24 +80,24 @@ export function unitsOf(text: string): Unit[] {
 }
 
 const lettersIn = (units: readonly Unit[]): string => units.map((unit) => unit.key).join("");
-export const sameLetters = (left: string, right: string): boolean => {
-  const letters = (text: string): string => linesOf(text).filter((line) => !TAGS_ONLY.test(line)).map(lettersOf).join("");
-  return letters(left) === letters(right);
-};
+const pairsOf = (page: readonly Unit[], base: readonly Unit[]): Array<[number, number]> | null => keysPaired(page.map((unit) => unit.key), base.map((unit) => unit.key));
 
-function pairsOf(page: readonly Unit[], base: readonly Unit[]): Array<[number, number]> | null {
-  let start = 0;
-  while (start < page.length && start < base.length && page[start]!.key === base[start]!.key) start += 1;
-  let tail = 0;
-  while (tail < page.length - start && tail < base.length - start && page.at(-1 - tail)!.key === base.at(-1 - tail)!.key) tail += 1;
-  const [left, right] = [page.slice(start, page.length - tail), base.slice(start, base.length - tail)];
-  if (left.length * right.length > LARGEST) return null;
-  const weigh = (key: string): number => (key.endsWith("details>") ? 1 : 10 + Math.min(key.length, 50));
-  return [
-    ...Array.from({ length: start }, (_, at): [number, number] => [at, at]),
-    ...matched(left.map((unit) => unit.key), right.map((unit) => unit.key), weigh).map(([i, j]): [number, number] => [i + start, j + start]),
-    ...Array.from({ length: tail }, (_, at): [number, number] => [page.length - tail + at, base.length - tail + at]),
-  ];
+export function saidBy(units: readonly Unit[]): string[] {
+  let before = 0;
+  return units.map((unit, index) => {
+    before = index > 0 && units[index - 1]!.at === unit.at ? before + 1 : 0;
+    const said = formOf(unit.rows.join("\n"), "brain").map(rowSays);
+    return said[before] ?? "";
+  });
+}
+
+export function compareExactly(page: readonly Unit[], sent: readonly Unit[]): Comparison | null {
+  const exact = (units: readonly Unit[]): Unit[] => { const said = saidBy(units); return units.map((unit, index) => (unit.says ? { ...unit, key: said[index]! } : unit)); };
+  const own = exact(page);
+  const compared = compareLines(own, exact(sent));
+  if (compared === null) return null;
+  const back = new Map(own.map((unit, index) => [unit, page[index]!]));
+  return { ...compared, gaps: compared.gaps.map((gap) => ({ ...gap, units: gap.units.map((unit) => back.get(unit)!) })) };
 }
 
 export function compareLines(page: readonly Unit[], sent: readonly Unit[]): Comparison | null {
@@ -144,16 +144,31 @@ function shifted(units: readonly Unit[], by: number): Unit[] {
   return by === 0 ? [...units] : units.map((unit) => ({ ...unit, indent: unit.indent + by, rows: unit.rows.map(row) }));
 }
 
+function notIn(units: readonly Unit[], there: string[]): Unit[] {
+  const said = saidBy(units);
+  return units.filter((unit, index) => {
+    const found = unit.says ? there.indexOf(said[index]!) : -1;
+    if (found >= 0) there.splice(found, 1);
+    return found < 0;
+  });
+}
+
+export function newIn(target: readonly Unit[], base: readonly Unit[], gaps: readonly Gap[]): Unit[] {
+  const known = new Set((pairsOf(base, target) ?? []).map(([, index]) => index));
+  const fresh = saidBy(target).filter((_, index) => !known.has(index));
+  return gaps.flatMap((gap) => notIn(gap.units, fresh)).filter((unit) => unit.says);
+}
+
 export function withLines(text: string, target: readonly Unit[], base: readonly Unit[], page: readonly Unit[], compared: Comparison, gaps: readonly Gap[], heading: string): string {
   const rows = text.split("\n");
   const held = new Map(pairsOf(base, target) ?? []);
   const known = new Set(held.values());
-  const fresh = new Set(target.filter((_, at) => !known.has(at)).map((unit) => unit.key));
+  const fresh = saidBy(target).filter((_, at) => !known.has(at));
   const inserts = new Map<number, string[]>();
   const left: Unit[] = [];
   const at = (index: number | null): number | undefined => (index === null ? undefined : held.get(compared.pairs.get(index) ?? -1));
   for (const gap of gaps) {
-    let units = gap.units.filter((unit) => !unit.says || !fresh.has(unit.key));
+    let units = notIn(gap.units, fresh);
     if (!units.some((unit) => unit.says)) continue;
     const lowest = Math.min(...units.map((unit) => unit.indent));
     const above = at(gap.before);

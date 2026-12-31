@@ -174,11 +174,42 @@ test("nobody there: nothing is compared, the answer is refused, and the question
   assert.equal((await lib.watched(1)).waits, false);
 });
 
+test("a line typed before the brain publishes that page again is asked about at the next catch-up, with no later edit", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Kiln notes", "whole");
+  await lib.make(2, "Atlas brief", "promoted");
+  for (const seen of [false, true]) {
+    const at = seen ? 40 : 10;
+    if (seen) { await lib.answer(minute(35), { leave: ["a", "b"] }); assert.equal((await lib.list(minute(36))).text, ""); }
+    for (const n of [1, 2]) {
+      lib.type(n, `Mine ${at}.`, "The kiln is shared.", minute(at));
+      await lib.save(n, (attributes) => { attributes.last_synced = minute(at + 10); });
+      lib.pages.get(n)!.edited = minute(at + 10);
+    }
+    assert.deepEqual((await lib.list(minute(at + 20))).items.map((item: Json) => item.lines), [[`Mine ${at}.`], [`Mine ${at}.`]]);
+  }
+  await lib.answer(minute(61), { leave: ["a", "b"] });
+  assert.equal((await lib.list(minute(62))).text, "");
+});
+
+test("a page whose record is of another version is settled when it holds an earlier text whole, and waits when it holds more", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Kiln notes", "whole");
+  await lib.save(1, (attributes) => { attributes.notion_published["@content"] = "sha256:other"; }, BODY.replace("The end.", "A new end."));
+  assert.equal((await lib.list(minute(5))).waits, 0);
+  assert.equal((await lib.watched(1)).waits, false);
+  assert.equal((await lib.before(1, minute(5), { comments: "none" })).do, "replace");
+  lib.type(1, "Mine.", "The kiln is shared.", minute(10));
+  assert.equal((await lib.list(minute(15))).waits, 1);
+  const reply = await lib.before(1, minute(16), { comments: "none" });
+  assert.deepEqual([reply.do, reply.lines], ["write", ["Mine."]]);
+});
+
 test("a page that can't be compared is said once, and again only when it is edited later", async (context) => {
   const lib = await library(context);
   await lib.make(1, "Atlas brief", "promoted");
   Object.assign(lib.pages.get(1)!, { block: true, edited: minute(10) });
-  assert.equal((await lib.list(minute(15))).text, "I can't compare Atlas brief: it holds a table or an image.");
+  assert.equal((await lib.list(minute(15))).text, "I can't compare Atlas brief: it holds a table, an image, a file, a bookmark or another block that isn't text.");
   assert.equal((await lib.list(minute(16))).text, "");
   lib.pages.get(1)!.edited = minute(20);
   assert.equal((await lib.list(minute(25))).unread[0].reason, "block");
@@ -198,6 +229,7 @@ test("a changed or deleted line, a session document, a proposal on the page and 
   lib.pages.get(1)!.text = BODY.replace("The end.", "The very end.");
   lib.pages.get(1)!.edited = minute(10);
   lib.type(2, "Mine.", "The end.", minute(10));
+  assert.equal((await lib.list(minute(5))).text, "");
   lib.pages.get(3)!.text = `${lib.pages.get(3)!.text}\nNotion's own.\n`;
   lib.type(4, "Mine.", "The end.", minute(10));
   lib.pages.get(4)!.toggle = true;
@@ -255,7 +287,7 @@ test("before a page is replaced: nobody's lines, the user's lines, a table, a co
   const task = "The kiln is shared.\n\n- [ ] Book it\n\nThe end.\n";
   await lib.make(1, "Kiln notes", "learned", task);
   await lib.save(1, () => {}, `${task.replace("The end.", "A new end.")}`);
-  assert.equal((await lib.before(1, minute(5))).do, "replace");
+  assert.equal((await lib.before(1, minute(5), { comments: "none" })).do, "replace");
   lib.type(1, "Mine.", "The kiln is shared.", minute(10));
   const page = lib.pages.get(1)!;
   const typed = page.text;
@@ -285,11 +317,95 @@ test("before a page is replaced: nobody's lines, the user's lines, a table, a co
   }
 });
 
+const IDLE = "00000000000040008000000000000181";
+const RICH = "The kiln is shared.\n\n- Book it with [Lena](https://example.com/lena)\n- Done.\n- **Fire** it\n- Done.\n\n---\n\n✅\n\nSee https://example.com/kiln for *more*.\n\nThe end.\n";
+const RICH_SHOWN = "The kiln is shared.\n- Book it with [Lena](https://example.com/lena)\n- Done.\n- **Fire** it\n- Done.\n---\n✅\nSee [https://example.com/kiln](https://example.com/kiln) for *more*.\nThe end.";
+
+test("a page is replaced only when it holds nothing but what the brain sent: each thing a person can put there keeps it", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Kiln notes", "whole", RICH);
+  await lib.save(1, () => {}, RICH.replace("The end.", "A new end."));
+  const page = lib.pages.get(1)!;
+  const on = async (text: string, more: Json = { comments: "none" }): Promise<Json> => { page.text = text; return lib.before(1, minute(11), more); };
+  assert.equal((await on(RICH_SHOWN)).do, "replace");
+  const appended = (line: string): string => `${RICH_SHOWN}\n${line}`;
+  const swapped = (from: string, to: string): string => { assert.ok(RICH_SHOWN.includes(from)); return RICH_SHOWN.replace(from, to); };
+  const stays: Array<[string, string]> = [
+    ["an image", appended("![](https://example.com/photo.png)")], ["a file", appended("<file src=\"file://abc\"></file>")], ["a bookmark", appended("<unknown url=\"https://example.com/b\" alt=\"bookmark\"/>")],
+    ["a page mention", appended(`<mention-page url="https://app.notion.com/p/${IDLE}">A</mention-page>`)], ["a date mention", appended("<mention-date start=\"2027-01-08\"/>")],
+    ["a link on a line", swapped("The kiln", "The [kiln](https://example.com/mine)")], ["another address", swapped("com/lena", "com/tom")], ["a colour", swapped("The end.", "The end. {color=\"red\"}")],
+    ["a coloured word", swapped("The end.", "The <span color=\"red\">end</span>.")], ["bold", swapped("The end.", "The **end**.")], ["bold taken away", swapped("**Fire**", "Fire")], ["italic", swapped("The end.", "The *end*.")], ["underlined", swapped("The end.", "The <span underline=\"true\">end</span>.")], ["put deeper", swapped("- **Fire** it", "\t- **Fire** it")], ["a quote", swapped("The end.", "> The end.")], ["a code mark", swapped("The end.", "The `end`.")], ["struck out", swapped("The end.", "~~The end.~~")],
+    ["an emoji", swapped("shared.", "shared. ✅")], ["other signs", swapped("shared.", "shared?!")], ["a tick box", swapped("- **Fire** it", "- [ ] **Fire** it")], ["a heading", swapped("The end.", "## The end.")], ["another place", swapped("- Done.\n- **Fire** it", "- **Fire** it\n- Done.").replace("The kiln is shared.\n", "").concat("\nThe kiln is shared.")],
+    ["a new line with a colour", appended("Mine. {color=\"red\"}")], ["a new line and a mark on another", appended("Mine.").replace("The end.", "The **end**.")],
+  ];
+  for (const [what, text] of stays) {
+    const reply = await on(text);
+    assert.deepEqual([reply.do, reply.body], ["stays", null], what);
+  }
+  const lines: Array<[string, string]> = [["only emoji", "🔥🔥"], ["only signs", "???"], ["a line like one of the brain's", "Done."], ["a divider like the brain's", "---"], ["an emoji like the brain's", "✅"], ["a link", "[Mine](https://example.com/mine)"], ["bold", "**Mine**"]];
+  for (const [what, line] of lines) {
+    const reply = await on(appended(line));
+    assert.equal(reply.do, "write", what);
+    const count = (text: string): number => text.split("\n").filter((row) => row.replace(/^- /, "") === line).length;
+    assert.equal(count(reply.body), count(RICH) + 1, what);
+  }
+  const copy = await on(swapped("- Book it", "- Done.\n- Book it").concat("\nMine."));
+  assert.deepEqual([copy.do, copy.body.match(/Done\./g).length, copy.body.includes("Mine.")], ["write", 3, true]);
+});
+
+test("the comments are asked for before every replace, and a page with one stays", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Kiln notes", "learned");
+  await lib.save(1, () => {}, BODY.replace("The end.", "A new end."));
+  assert.deepEqual([(await lib.before(1, minute(5))).do, (await lib.before(1, minute(5), { comments: "none" })).do], ["comments", "replace"]);
+  assert.equal((await lib.before(1, minute(5), { comments: "some" })).do, "stays");
+  lib.pages.get(1)!.edited = minute(6);
+  assert.equal((await lib.before(1, minute(7), { comments: "unread" })).do, "stays");
+});
+
+test("random things put on a page: it is replaced only untouched, and a text written back holds every line a person typed, counted", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Kiln notes", "whole", RICH);
+  const target = RICH.replace("The end.", "A new end.").replace("- **Fire** it\n", "- Cool it\n");
+  await lib.save(1, () => {}, target);
+  const kept = ["🔥🔥", "???", "Done.", "- Done.", "---", "✅", "The kiln is shared.", "[Mine](https://example.com/mine)", "**Mine** and *more*", "Mine too.", "- Mine", "## Mine", "> Mine", "- [ ] Mine"];
+  const lost = ["![](https://example.com/photo.png)", "<file src=\"file://abc\"></file>", "<unknown url=\"https://example.com/b\" alt=\"bookmark\"/>", `<mention-page url="https://app.notion.com/p/${IDLE}">A</mention-page>`, "<mention-date start=\"2027-01-08\"/>", "Mine. {color=\"red\"}", "Mine <span color=\"red\">red</span>"];
+  const marks: Array<(row: string) => string> = [(row) => `${row} ✅`, (row) => `${row}!`, (row) => `${row} {color="red"}`, (row) => row.replace(/(\p{L}+)(?=\P{L}*$)/u, "**$1**"), (row) => row.replace(/(\p{L}+)(?=\P{L}*$)/u, "[$1](https://example.com/mine)"), (row) => row.replace(/(\p{L}+)(?=\P{L}*$)/u, "<span color=\"red\">$1</span>")];
+  const count = (text: string, line: string): number => text.split("\n").filter((row) => row.trim() === line).length;
+  const seen = new Set<string>();
+  for (let seed = 1; seed <= 150; seed += 1) {
+    const random = seeded(seed);
+    const rows = RICH_SHOWN.split("\n");
+    const typed: string[] = [];
+    let harm = false;
+    for (let edits = random(4); edits > 0; edits -= 1) {
+      const act = random(6);
+      const markable = rows.flatMap((row, at) => (/^(?:- Done\.|The end\.|The kiln is shared\.)$/.test(row) ? [at] : []));
+      if (act === 0) { harm = true; rows.splice(random(rows.length + 1), 0, lost[random(lost.length)]!); }
+      else if (act === 1 && typed.length === 0) { harm = true; const at = markable[random(markable.length)]!; rows[at] = marks[random(marks.length)]!(rows[at]!); break; }
+      else { const line = kept[random(kept.length)]!; typed.push(line); rows.splice(random(rows.length + 1), 0, line); }
+    }
+    lib.pages.get(1)!.text = rows.join("\n");
+    const reply = await lib.before(1, minute(11), { comments: "none" });
+    const what = `seed ${seed}: ${JSON.stringify(rows)}`;
+    seen.add(reply.do);
+    assert.equal(reply.do, harm ? "stays" : typed.length > 0 ? "write" : "replace", what);
+    if (reply.do === "write") for (const line of typed) assert.ok(count(reply.body, line) >= count(target, line) + count(typed.join("\n"), line), `${what}: ${line}`);
+  }
+  assert.deepEqual([...seen].sort(), ["replace", "stays", "write"]);
+});
+
 test("a page with a table that nobody touched is replaced as before", async (context) => {
   const lib = await library(context);
   await lib.make(1, "Prices", "whole", "Prices.\n\n| Item | Cost |\n|---|---|\n| Clay | 12 |\n");
   lib.pages.get(1)!.text = "Prices.\n<table header-row=\"true\">\n<tr>\n<td>Item</td>\n<td>Cost</td>\n</tr>\n<tr>\n<td>Clay</td>\n<td>12</td>\n</tr>\n</table>";
-  assert.equal((await lib.before(1, minute(5))).do, "replace");
+  const page = lib.pages.get(1)!;
+  assert.equal((await lib.before(1, minute(5), { comments: "none" })).do, "replace");
+  const sent = page.text;
+  for (const [what, text] of [["a row", sent.replace("</table>", "<tr>\n<td>Glaze</td>\n<td>9</td>\n</tr>\n</table>")], ["a coloured cell", sent.replace("<td>12", "<td color=\"red\">12")], ["a link in a cell", sent.replace("Clay", "[Clay](https://example.com/clay)")], ["a line under it", `${sent}\nMine.`]] as const) {
+    page.text = text;
+    assert.equal((await lib.before(1, minute(5), { comments: "none" })).do, "stays", what);
+  }
 });
 
 test("any order of edits, answers and new texts of the brain: every line typed is on the page or was replaced by the person", async (context) => {
