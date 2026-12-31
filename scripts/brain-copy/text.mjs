@@ -1,4 +1,5 @@
-import { posix, resolve, win32 } from "node:path";
+import { realpathSync } from "node:fs";
+import { dirname, posix, resolve, win32 } from "node:path";
 
 const ID = /(?<![0-9a-z])(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})(?![0-9a-z])/gi;
 const UPWARD = /(?:\.\.[\\/])+[^\s"'`)<>\]]*/g;
@@ -61,7 +62,7 @@ export function pathsOf(roots, homes) {
     for (const home of homes) {
       if (!slashed(root).toLowerCase().startsWith(`${slashed(home).toLowerCase()}/`)) continue;
       const rest = root.slice(home.length);
-      for (const short of ["~", "$HOME", "${HOME}", "%USERPROFILE%", "$env:USERPROFILE"]) all.add(`${short}${rest}`);
+      for (const short of ["~", `~${home.split(/[\\/]/).at(-1)}`, "$HOME", "${HOME}", "%USERPROFILE%", "$env:USERPROFILE"]) all.add(`${short}${rest}`);
     }
   }
   return [...all].sort((a, b) => b.length - a.length);
@@ -77,10 +78,54 @@ export function withPaths(text, paths, copy) {
   return out;
 }
 
-export function pathAnyhow(text, paths) {
-  const flat = slashed(unescaped(text)).normalize("NFC");
-  return paths.find((path) => new RegExp(`${escaped(slashed(unescaped(path)).normalize("NFC"))}${NOT_THE_END}`, "iu").test(flat)) ?? null;
+function collapsed(path) {
+  let before = path.replace(/\/{2,}/g, "/");
+  for (let after; ; before = after) {
+    after = before.replace(/\/\.(?=\/)/g, "").replace(/\/(?!\.\.\/)[^/\n]+\/\.\.(?=\/)/g, "");
+    if (after === before) return before;
+  }
 }
+
+const withoutQuotes = (text) => text.replace(/\\(?:\r?\n)?/g, "").replace(/["'`]/g, "");
+const spellings = (text) => {
+  const plainly = unescaped(text).normalize("NFC");
+  return [collapsed(slashed(plainly)), collapsed(withoutQuotes(plainly))];
+};
+
+export function pathAnyhow(text, paths) {
+  const [flat, bare] = spellings(text);
+  return paths.find((path) => spellings(path).some((form) => { const wanted = new RegExp(`${escaped(form)}${NOT_THE_END}`, "iu"); return wanted.test(flat) || wanted.test(bare); })) ?? null;
+}
+
+const NAMED_PLACE = /(?:~|\$HOME|\$\{HOME\})?\/[^\s<>()[\]|;&*,"'`]+/g;
+
+export function linkAnyhow(text, { roots, home, met = new Map() }) {
+  for (const spelled of spellings(text)) for (const [given] of spelled.matchAll(NAMED_PLACE)) {
+    if (!met.has(given)) met.set(given, leadsInto(given.replace(/^(?:~|\$HOME|\$\{HOME\})/, () => home), roots));
+    if (met.get(given)) return given;
+  }
+  return null;
+}
+
+function leadsInto(path, roots) {
+  for (let at = resolve(path); at !== dirname(at); at = dirname(at)) {
+    let real;
+    try { real = realpathSync.native(at); } catch { continue; }
+    return roots.some((root) => isWithin(root, real));
+  }
+  return false;
+}
+
+const HOST_AND_PATH = [/^[a-z][a-z0-9+.-]*:\/\/(?:[^/@]*@)?([^/:]+)(?::\d+)?\/+(.+)$/i, /^(?:[^/@]*@)?([^/:]+):\/*(.+)$/];
+
+export function addressPattern(address) {
+  const found = HOST_AND_PATH.map((shape) => shape.exec(address)).find(Boolean);
+  if (!found) throw new Refused("the original's Git has a remote whose address this tool can't read");
+  const place = found[2].replace(/\/+$/, "").replace(/\.git$/i, "");
+  return new RegExp(`(?:[a-z][a-z0-9+.-]*://)?(?:[^\\s/@"'\`<>()]*@)?${escaped(found[1])}(?::\\d+)?[:/]+${escaped(place)}(?:\\.git)?(?![\\w-]|\\.\\w)/?`, "gi");
+}
+
+export const addressAnyhow = (text, addresses) => addresses.find((address) => spellings(text).some((spelled) => addressPattern(address).test(spelled))) ?? null;
 
 export const isWithin = (folder, path) => {
   const [outer, inner] = [folder, path].map((each) => slashed(resolve(each)).toLowerCase().replace(/\/$/, ""));

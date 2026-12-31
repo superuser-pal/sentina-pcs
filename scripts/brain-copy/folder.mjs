@@ -10,9 +10,10 @@ import { scheduledBrains } from "../../src/lib/schedule.ts";
 import { secretItem, tokenItem } from "../../src/lib/secure-store.ts";
 import { dropFolder } from "../../src/lib/setup.ts";
 import { ADDRESSES } from "../../src/text/words.ts";
-import { climbsInto, idAnyhow, isWithin, leadsOutside, pathAnyhow, pathsOf, Refused, SECRET, withIds, withPaths } from "./text.mjs";
+import { addressAnyhow, addressPattern, climbsInto, idAnyhow, isWithin, leadsOutside, linkAnyhow, pathAnyhow, pathsOf, Refused, SECRET, withIds, withPaths } from "./text.mjs";
 
-const LEFT_OUT = [/^\.git$/, /^_runs$/, /^_weekly\/attempt\.json$/, /^\.mcp\.json$/, /^\.codex$/, /^\.claude\/settings\.local\.json$/, /^\.claude\/worktrees$/, /^\.(?:vscode|idea)$/, /(?:^|\/)(?:\.env(?:\..*)?|\.envrc|\.npmrc|\.netrc|\.DS_Store|node_modules|\..*\.tmp)$/];
+const LEFT_OUT = [/^\.git$/i, /^_runs$/i, /^_weekly\/attempt\.json$/i, /^\.mcp\.json$/i, /^\.codex$/i, /^\.claude\/settings\.local\.json$/i, /^\.claude\/worktrees$/i, /^\.(?:vscode|idea)$/i, /(?:^|\/)(?:\.env(?:\..*)?|\.envrc|\.npmrc|\.netrc|\.DS_Store|node_modules|\..*\.tmp)$/i];
+const NAMED_FILES = ["brain.json", "skills.lock.json", ".claude/settings.json", "AGENTS.md", "CLAUDE.md"];
 const SKILL_FOLDERS = [".agents/skills", ".claude/skills"];
 const KEPT_GIT = /^GIT_(?:CONFIG|AUTHOR|COMMITTER)_/;
 const SHARED_GIT = ["objects/info/alternates", "objects/info/http-alternates", "commondir", "gitdir", "worktrees", "modules"];
@@ -50,6 +51,8 @@ function listed(root, leaveOut) {
       const path = folder === "" ? name : `${folder}/${name}`;
       if (leaveOut.some((rule) => rule.test(path))) { left.push(path); continue; }
       const info = lstatSync(join(root, path));
+      const usual = NAMED_FILES.find((each) => each.toLowerCase() === path.toLowerCase());
+      if (usual !== undefined && usual !== path) refused.push(`${path} is ${usual} with other capitals`);
       if (info.isSymbolicLink()) refused.push(`${path} is a link to another place`);
       else if (/^\.git$/i.test(name)) refused.push(`${path}: another Git repository inside the brain`);
       else if (/^\.gitmodules$/i.test(name)) refused.push(`${path}: the brain has Git submodules`);
@@ -126,9 +129,12 @@ function outsideIn(value, work, at = "") {
   return Object.entries(value).flatMap(([key, each]) => outsideIn(each, work, at === "" ? key : `${at}.${key}`));
 }
 
-export function copiedFiles({ files, work, roots, home, copyOf, retired, keep, fieldOf, originalIds }) {
+export function copiedFiles({ files, work, roots, backups, home, copyOf, retired, keep, fieldOf, originalIds }) {
   const brain = join(work, "brain");
   const paths = pathsOf(roots, homesOf(home));
+  const backupPaths = pathsOf(backups.folders, homesOf(home));
+  const noBackup = join(work, "folders", "backup");
+  const apart = (text) => backups.addresses.reduce((held, address) => held.replace(addressPattern(address), () => noBackup), withPaths(withPaths(text, backupPaths, noBackup), paths, brain));
   const shipped = shippedFiles(files);
   const unpaired = new Map();
   const counts = { ids: 0, retired: 0 };
@@ -150,21 +156,26 @@ export function copiedFiles({ files, work, roots, home, copyOf, retired, keep, f
     }
     if (path === ".claude/settings.json") text = `${JSON.stringify(agentSettings(text), null, 2)}\n`;
     if (path === "AGENTS.md" || path === "CLAUDE.md") text = text.replace(drop, (_, address) => `${address} ${join(work, "folders", "drop-folder")}`);
-    const changed = text === null ? bytes : Buffer.from(shipped.has(path) ? withIds(text, replacement(path)) : withPaths(withIds(text, replacement(path)), paths, brain));
+    const changed = text === null ? bytes : Buffer.from(shipped.has(path) ? withIds(text, replacement(path)) : apart(withIds(text, replacement(path))));
     return { path: withIds(path, replacement(path)), mode, bytes: changed, shipped: shipped.has(path) };
   });
   if (unpaired.size > 0) return { unpaired, lost };
   if (lost.length > 0) throw new Refused("the brain names a field with no pair in the copy", lost);
   const twice = written.filter(({ path }, at) => written.findIndex((other) => other.path === path) !== at);
   if (twice.length > 0) throw new Refused("two files of the copy would have one name", twice.map(({ path }) => path));
-  const still = written.flatMap((file) => waysBackIn(file, { brain, roots, paths, originalIds }));
+  const met = new Map();
+  const still = written.flatMap((file) => waysBackIn(file, { brain, roots, backups, home, originalIds, met }));
   if (still.length > 0) throw new Refused("something of the original is left, in a form this tool doesn't change", still);
   return { unpaired, written, counts };
 }
 
-function waysBackIn({ path, bytes, shipped = false }, { brain, roots, paths, originalIds }) {
+function waysBackIn({ path, bytes, shipped = false }, { brain, roots, backups, home, originalIds, met }) {
   const found = [];
+  const paths = pathsOf(roots, homesOf(home));
+  const backupPaths = pathsOf(backups.folders, homesOf(home));
   const texts = [path, bytes.toString("latin1"), bytes.toString("utf8")];
+  const link = shipped ? null : linkAnyhow(texts[2], { roots: [...roots, ...backups.folders], home, met });
+  if (link !== null) found.push(`${path} leads to the original, by ${link}`);
   for (const text of texts) {
     const id = idAnyhow(text, originalIds);
     if (id !== null) found.push(`${path} has the id ${id}`);
@@ -172,6 +183,7 @@ function waysBackIn({ path, bytes, shipped = false }, { brain, roots, paths, ori
     if (shipped) continue;
     const place = pathAnyhow(text, paths);
     if (place !== null) found.push(`${path} names the original's folder, ${place}`);
+    if (pathAnyhow(text, backupPaths) !== null || addressAnyhow(text, backups.addresses) !== null) found.push(`${path} names the original's backup`);
     const climb = climbsInto(text, [brain, dirname(join(brain, path))], roots);
     if (climb !== null) found.push(`${path} leads to the original's folder, by ${climb}`);
   }
@@ -198,7 +210,7 @@ export async function mendHashes(original, brain) {
   if (agreed.kind === "ready") writeFileSync(join(brain, AGREED_PATH), serializeAgreed(entries));
 }
 
-const git = (brain, args, env) => execFileSync("git", args, { cwd: brain, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], windowsHide: true }).trim();
+const git = (brain, args, env) => execFileSync("git", ["--no-pager", "-c", "core.fsmonitor=false", ...args], { cwd: brain, env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], windowsHide: true }).trim();
 const settingNames = (brain, args, env) => { try { return git(brain, ["config", ...args, "--name-only", "--list"], env).split("\n").filter(Boolean); } catch { return ["(unreadable)."]; } };
 
 export function startHistory(brain, emptySettings) {
@@ -229,7 +241,7 @@ export async function requireApart({ work, record, home, env, store }) {
   const found = [...refused, ...inGit.refused.map((each) => `.git/${each}`), ...files.filter(({ links }) => links !== 1).map(({ path }) => `${path} is one file with another name elsewhere`), ...inGit.files.filter(({ links }) => links !== 1).map(({ path }) => `.git/${path} is one file with another name elsewhere`)];
   if (found.length > 0) throw new Refused("the copy isn't apart from the rest of this computer", found);
   found.push(...gitProblems(brain, withoutGitPlaces(env)));
-  const against = { brain, roots: record.roots, paths: pathsOf(record.roots, homesOf(home)), originalIds: new Set(record.originals.ids) };
+  const against = { brain, roots: record.roots, backups: record.backups, home, met: new Map(), originalIds: new Set(record.originals.ids) };
   const read = [...files.map(({ path }) => path), ...inGit.files.filter(({ path }) => !path.startsWith("objects/")).map(({ path }) => `.git/${path}`)].map((path) => ({ path, bytes: readFileSync(join(brain, path)) }));
   const shipped = shippedFiles(read);
   for (const file of read) found.push(...waysBackIn({ ...file, shipped: shipped.has(file.path) }, against));

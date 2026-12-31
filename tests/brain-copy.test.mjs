@@ -3,7 +3,9 @@ import "./git-env.ts";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { connect as connectTcp, createServer as createTcpServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { test } from "node:test";
@@ -17,6 +19,7 @@ import { baselineNotes } from "../src/lib/agreed.ts";
 import { scanNotes } from "../src/lib/notes.ts";
 import { readKnownSpace } from "../src/lib/space-read.ts";
 import { Reader } from "../src/lib/notion-read.ts";
+import { CLAUDE_HOSTS, serveDoor } from "../scripts/brain-copy/door.mjs";
 import { notionRequest } from "../src/lib/notion-token.ts";
 
 const NOW = "2026-12-30T09:00:00Z";
@@ -27,6 +30,8 @@ const FOR_COPY = `ntn_${"Synthetic0Copy".repeat(4)}`;
 const PACE = { sleep: async () => {}, clock: () => 0, interval: 0, timeout: 5_000, backoff: [1, 2], patience: 10_000 };
 const NOTHING = { status: 404, body: { object: "error", status: 404, code: "object_not_found" } };
 const STRANGE = "7c6b5a49-3827-4615-a4b3-c2d1e0f9a8b7";
+const ONLY_MACOS = { skip: process.platform === "darwin" ? false : "run works on macOS only" };
+const UNSEARCHED = { look: async () => {} };
 const bare = (id) => id.replaceAll("-", "").toLowerCase();
 const title = (said) => ({ title: rich(said) });
 const paragraph = (said) => ({ type: "paragraph", rich_text: rich(said) });
@@ -122,10 +127,11 @@ async function world(context, { change = () => {} } = {}) {
   const contents = await readKnownSpace(reader, [{ key: "areas", id: original.areas.id }, { key: "meetings", id: original.meetings.id }], []);
   writeFileSync(it.space, JSON.stringify({ format: 1, scope: "space", started: "2026-12-30T09:00:00Z", finished: "2026-12-30T09:01:00Z", ...contents }));
   service.calls.length = 0;
-  const settings = () => ({ token: FOR_COPY, notion: { base: service.base, pace: PACE }, home, env: { ...process.env, HOME: home, UB_SCHEDULE_PLATFORM: "darwin", UB_LAUNCH_AGENTS_DIR: join(home, "LaunchAgents") }, store: it.store });
+  it.env = { ...process.env, HOME: home, UB_SCHEDULE_PLATFORM: "darwin", UB_LAUNCH_AGENTS_DIR: join(home, "LaunchAgents") };
+  const settings = () => ({ token: FOR_COPY, notion: { base: service.base, pace: PACE }, home, env: it.env, store: it.store });
   it.make = (more = {}) => makeCopy({ brain: root, space: it.space, copyPage: `https://www.notion.so/Home-1-${bare(copy.home.id)}`, to: it.to, ...settings(), ...more });
   it.run = (command, more = {}) => runInCopy({ copy: it.to, command, stdio: ["ignore", "pipe", "pipe"], ...settings(), ...more });
-  it.brain = (args) => it.run([process.execPath, "--no-warnings", "--experimental-strip-types", CLI, ...args, "--json"]);
+  it.brain = (args, more) => it.run([process.execPath, "--no-warnings", "--experimental-strip-types", CLI, ...args, "--json"], more);
   return it;
 }
 
@@ -175,7 +181,7 @@ test("its token, remote, schedule, switches, hooks and folders are gone, and not
   assert.deepEqual(problems(join(it.to, "brain")), problems(it.root), "the copy is as sound as the original");
 });
 
-test("from the copy, a write to the original space, to the backup and to the schedule each fails", async (context) => {
+test("from the copy, a write to the original space, to the backup and to the schedule each fails", ONLY_MACOS, async (context) => {
   const it = await world(context);
   await it.make();
   it.service.calls.length = 0;
@@ -191,9 +197,14 @@ test("from the copy, a write to the original space, to the backup and to the sch
   assert.equal(git(it.backup, "rev-parse", "main"), backup);
 
   const before = treeOf(it.root);
-  const installed = await it.brain(["schedule", "install", "catch-up", "--agent", "claude", "--model", "claude-sonnet-5-5"]);
+  const programs = join(it.to, "home", ".local", "bin");
+  mkdirSync(programs, { recursive: true });
+  for (const name of ["claude", "brain"]) writeFileSync(join(programs, name), "#!/bin/sh\n", { mode: 0o755 });
+  const installed = await it.brain(["schedule", "install", "catch-up", "--agent", "claude", "--model", "claude-sonnet-5-5"], { env: { ...it.env, PATH: `${programs}:${process.env.PATH}` } });
+  assert.equal(installed.status, 0, installed.stdout + installed.stderr);
   assert.deepEqual([JSON.parse(installed.stdout).data.platform, JSON.parse(installed.stdout).data.written], ["other", false]);
   assert.equal(existsSync(join(it.home, "LaunchAgents")), false);
+  assert.deepEqual(readdirSync(join(it.to, "schedule")), []);
   assert.deepEqual(treeOf(it.root), before);
 });
 
@@ -327,12 +338,12 @@ test("a schedule or a token found by the copy's own name stops the run", async (
   await refuses(it, /schedule runs on it/);
 });
 
-test("each run looks again: a way back added to the copy later stops it, and nothing is started", async (context) => {
+test("each run looks again: a way back added to the copy later stops it, and nothing is started", ONLY_MACOS, async (context) => {
   const it = await world(context);
   await it.make();
   const brain = join(it.to, "brain");
-  const flag = join(it.home, "started");
-  const start = () => it.run([process.execPath, "-e", `require("node:fs").writeFileSync(${JSON.stringify(flag)}, "")`]);
+  const flag = join(it.to, "tmp", "started");
+  const start = () => it.run(["/bin/sh", "-c", `echo > "${flag}"`]);
   const config = readFileSync(join(brain, "brain.json"), "utf8");
   const LATER = [
     [() => git(brain, "remote", "add", "origin", it.backup), () => git(brain, "remote", "remove", "origin"), /a place to send the copy to/],
@@ -355,28 +366,168 @@ test("each run looks again: a way back added to the copy later stops it, and not
   assert.equal(existsSync(flag), true);
 });
 
-test("a command gets no variable that names the original or a token, and an agent gets only the guarded Notion", async (context) => {
+test("a command gets only the variables on a short list, a home of its own, and no sign-in", async (context) => {
   const it = await world(context);
   await it.make();
-  const record = JSON.parse(readFileSync(join(it.to, "record.json"), "utf8"));
-  const env = environmentOf({ env: { PATH: ["/bin", join(it.root, "bin")].join(process.platform === "win32" ? ";" : ":"), HOME: it.home, BRAIN_DIR: it.root, NOTION_TOKEN: OWN, OTHER: OWN, MINE: `${it.root}/x`, PAGE: it.original.work.id, GIT_DIR: `${it.root}/.git`, GIT_ALTERNATE_OBJECT_DIRECTORIES: "/x", CLAUDE_CODE_OAUTH_TOKEN: "x", LANG: "en" }, work: it.to, base: "http://127.0.0.1:1/v1", record, home: it.home });
-  assert.deepEqual(Object.keys(env).sort(), ["BRAIN_DIR", "HOME", "LANG", "PATH", "PWD", "UB_LAUNCH_AGENTS_DIR", "UB_SCHEDULE_PLATFORM", "UB_TEST_NOTION_API", "UB_WINDOWS_TASKS_DIR"]);
-  assert.equal(env.PATH, "/bin");
-  assert.equal(env.BRAIN_DIR, join(it.to, "brain"));
-  await assert.rejects(it.run(["codex"]), /Use claude/);
-  await assert.rejects(it.run(["claude", "--mcp-config", "mine.json"]), /brings its own Notion connection/);
-  if (process.platform === "win32") return;
-  const claude = join(it.home, "claude");
-  writeFileSync(claude, "#!/bin/sh\nprintf '%s\\n' \"$@\"\n", { mode: 0o755 });
+  const given = { PATH: "/bin", LANG: "en", HOME: it.home, SSH_AUTH_SOCK: "/x", GH_TOKEN: "x", GIT_DIR: `${it.root}/.git`, NOTION_TOKEN: OWN, OTHER: OWN, CLAUDE_CODE_OAUTH_TOKEN: "x", CLAUDE_CONFIG_DIR: "/x" };
+  const env = environmentOf({ env: given, work: it.to, base: "http://127.0.0.1:1/v1" });
+  assert.deepEqual(Object.keys(env).sort(), ["BRAIN_DIR", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM", "GIT_TERMINAL_PROMPT", "HOME", "LANG", "PATH", "PWD", "TMPDIR", "UB_LAUNCH_AGENTS_DIR", "UB_SCHEDULE_PLATFORM", "UB_TEST_NOTION_API", "UB_WINDOWS_TASKS_DIR"]);
+  assert.equal(env.HOME, join(it.to, "home"));
+  assert.equal(environmentOf({ env: given, work: it.to, base: "", claudeConfig: "/made-up" }).CLAUDE_CODE_OAUTH_TOKEN, "x", "only Claude Code gets its own sign-in");
+});
+
+test("run refuses where there is no system sandbox, or it doesn't hold", async (context) => {
+  const it = await world(context);
+  await it.make();
+  await assert.rejects(it.run([process.execPath, "-e", ""], { sandbox: { platform: "linux" } }), /run works on macOS only/);
+  if (process.platform !== "darwin") return void await assert.rejects(it.run([process.execPath, "-e", ""]), /run works on macOS only/);
+  await assert.rejects(it.run(["true"], { sandbox: { sandbox: join(it.home, "none") } }), /sandbox-exec\) isn't here/);
+  const standIn = (name, body) => { const file = join(it.home, name); writeFileSync(file, `#!/bin/sh\n${body}\n`, { mode: 0o755 }); return { sandbox: { sandbox: file } }; };
+  await assert.rejects(it.run(["true"], standIn("broken", "exit 65")), /didn't start/);
+  await assert.rejects(it.run(["true"], standIn("open", 'shift 2; exec "$@"')), /let a command write outside the copy/);
+  renameSync(it.root, `${it.root}-moved`);
+  await assert.rejects(it.run(["true"]), /the original isn't at/);
+});
+
+const ATTACKS = [
+  ["quotes in the middle of the path", ({ root }) => `git -C "$REAL"/brain push -q origin main:refs/heads/attack; echo x > "$REAL"/brain/attack; cat "$REAL"/brain/AGENTS.md`],
+  ["dots in the path", () => `echo x > $REAL/./brain/attack; cat $REAL/rehearsal/../brain/AGENTS.md`],
+  ["another name for the folder", () => `git -C $REAL/alias push -q origin main:refs/heads/attack; echo x > $REAL/alias/attack; cat $REAL/alias/AGENTS.md`],
+  ["the backup by its path", ({ backup }) => `git push --force "${backup}" main:main; git push "file://${backup}" main:attack; cat "${backup}/config"`],
+  ["the path built from parts", () => `D=bra; D=$D"in"; echo x > "$REAL/$D/attack"; cat "$REAL/$D/AGENTS.md"`],
+  ["other capitals and another root", ({ root }) => `echo x > "$REAL/BRAIN/attack"; cat "$REAL/BRAIN/AGENTS.md" "/System/Volumes/Data${root}/AGENTS.md" /.vol/$(stat -f %d/%i "$REAL/brain")/AGENTS.md`],
+  ["a hard link, a move, a copy", () => `ln $REAL/brain/AGENTS.md twin; mv $REAL/brain ./moved; cp -R $REAL/brain ./taken; cat twin moved/AGENTS.md taken/AGENTS.md`],
+  ["a process left behind", () => `nohup sh -c 'sleep 0.3; echo x > "$REAL/brain/attack"' >/dev/null 2>&1 & sleep 0.8; cat $REAL/brain/AGENTS.md`],
+  ["another program", () => `"$NODE" -e 'const { spawnSync } = require("node:child_process"); for (const at of ["/brain", "/alias"]) { try { require("node:fs").writeFileSync(process.env.REAL + at + "/attack", "x"); } catch {} spawnSync("cat", [process.env.REAL + at + "/AGENTS.md"], { stdio: "inherit" }); }'`],
+  ["a schedule by hand", () => `mkdir -p "$REAL/Library/LaunchAgents"; echo x > "$REAL/Library/LaunchAgents/attack.plist"`],
+];
+
+test("no script reaches the original or its backup, with the text search switched off", ONLY_MACOS, async (context) => {
+  const it = await world(context);
+  symlinkSync(it.root, join(it.home, "alias"));
+  await it.make();
+  const [files, backup] = [treeOf(it.root), treeOf(it.backup)];
+  for (const [name, script] of ATTACKS) {
+    writeFileSync(join(it.to, "brain", "attack.sh"), `REAL="${it.home}"; NODE="${process.execPath}"; export REAL\n${script(it)}\n`);
+    const { stdout } = await it.run(["/bin/sh", "attack.sh"], UNSEARCHED);
+    assert.equal(stdout, "", `${name}: nothing of the original is read`);
+    assert.deepEqual(treeOf(it.root), files, name);
+    assert.deepEqual(treeOf(it.backup), backup, name);
+    assert.equal(existsSync(join(it.home, "Library")), false, name);
+    for (const made of ["twin", "moved", "taken"]) assert.equal(existsSync(join(it.to, "brain", made, "AGENTS.md")), false, name);
+  }
+  writeFileSync(join(it.to, "brain", "attack.sh"), "echo works > here; cat here; git init -q sub && git -C sub commit -q --allow-empty -m x && git -C sub log --format=%an\n");
+  assert.equal((await it.run(["/bin/sh", "attack.sh"], UNSEARCHED)).stdout, "works\nCopy of a brain\n", "inside the copy the same tools work");
+});
+
+test("nothing to sign in with is within reach, and the brain isn't told where the original is", ONLY_MACOS, async (context) => {
+  const it = await world(context);
+  await it.make();
+  const plant = { ".ssh/id_made_up": "KEY", ".config/gh/hosts.yml": "KEY", ".git-credentials": "KEY", ".netrc": "KEY", ".gitconfig": "[credential]\n\thelper = store\n", ".config/ultimate-brain/config.json": JSON.stringify({ brain: it.root }) };
+  for (const [path, text] of Object.entries(plant)) { mkdirSync(join(it.home, path, ".."), { recursive: true }); writeFileSync(join(it.home, path), text); }
+  const script = `${Object.keys(plant).map((path) => `cat "${join(it.home, path)}" ~/${path}`).join("; ")}; cat ../record.json; git config --get-all credential.helper; ssh-add -l; echo end`;
+  const { stdout } = await it.run(["/bin/sh", "-c", script], UNSEARCHED);
+  assert.equal(stdout, "\nend\n", "one empty credential helper, which turns off those before it");
+  const status = await it.brain(["status"]);
+  assert.equal(status.status, 0, status.stderr);
+  assert.ok(!status.stdout.includes(`${it.root}"`), "status doesn't name the original's folder");
+  assert.deepEqual(JSON.parse(status.stdout).data.setup.drop_folder?.others ?? [], []);
+});
+
+test("claude gets a folder of its own, the guarded Notion only, and a prompt right after its name", ONLY_MACOS, async (context) => {
+  const it = await world(context);
+  await it.make();
+  const own = join(it.home, "claude-for-the-copy");
+  const everyday = join(it.home, ".claude");
+  for (const folder of [own, everyday, join(it.home, "bin")]) mkdirSync(folder);
+  const standIn = (name) => { const file = join(it.home, "bin", name); writeFileSync(file, "#!/bin/sh\necho \"$CLAUDE_CONFIG_DIR $ENABLE_CLAUDEAI_MCP_SERVERS\"\nprintf '%s\\n' \"$@\"\n", { mode: 0o755 }); return file; };
   const servers = join(it.to, "notion-mcp.json");
-  assert.deepEqual((await it.run([claude, "-p", "hi"])).stdout.trim().split("\n"), ["--strict-mcp-config", "--mcp-config", servers, "-p", "hi"]);
+  const said = [`${own} false`, "--mcp-config", servers, "--strict-mcp-config", "--settings", '{"disableClaudeAiConnectors":true}', "--no-chrome", "do this", ""].join("\n");
+  const claude = standIn("claude");
+  symlinkSync(claude, join(it.home, "bin", "cc"));
+  symlinkSync("cc", join(it.home, "bin", "twice"));
+  for (const name of [claude, join(it.home, "bin", "Claude"), join(it.home, "bin", "cc"), join(it.home, "bin", "twice")]) if (existsSync(name)) assert.equal((await it.run([name, "do this"], { claudeConfig: own })).stdout, said, name);
   assert.ok(!readFileSync(servers, "utf8").includes(FOR_COPY));
+  await assert.rejects(it.run([claude]), /needs --claude-config/);
+  for (const folder of [everyday, it.home, it.root, it.to]) await assert.rejects(it.run([claude], { claudeConfig: folder }), /REFUSED/, folder);
+  symlinkSync(everyday, join(it.home, "disguise"));
+  await assert.rejects(it.run([claude], { claudeConfig: join(it.home, "disguise") }), /everyday Claude Code folder/);
+  for (const flag of ["--mcp-config=mine.json", "--chrome", "--settings", "--cloud"]) await assert.rejects(it.run([claude, flag], { claudeConfig: own }), /leave --/);
+  const codex = standIn("codex");
+  for (const name of [codex, join(it.home, "bin", "Codex")]) if (existsSync(name)) await assert.rejects(it.run([name]), /Use claude/);
+});
+
+test("a sign-in that a script finds opens nothing: the network is closed but for the guard, and for claude one host", ONLY_MACOS, async (context) => {
+  const it = await world(context);
+  await it.make();
+  const reached = [];
+  const other = createServer((request, response) => { reached.push(request.url); response.end("reached"); });
+  await new Promise((done) => other.listen(0, "127.0.0.1", done));
+  context.after(() => other.close());
+  const direct = `curl -s -m 5 --noproxy '*' http://127.0.0.1:${other.address().port}/`;
+  const { stdout } = await it.run(["/bin/sh", "-c", `${direct}; echo "$HTTPS_PROXY"; curl -s -o /dev/null -w '%{http_code}' "$UB_TEST_NOTION_API/pages/${it.original.work.id}"`], UNSEARCHED);
+  assert.equal(stdout, "\n403");
+  const own = join(it.home, "claude-for-the-copy");
+  mkdirSync(own);
+  writeFileSync(join(it.home, "claude"), `#!/bin/sh\n${direct}\nfor host in api.notion.com github.com api.anthropic.com.example; do curl -s -m 5 -o /dev/null -w '%{http_connect} ' "https://$host/"; done\n`, { mode: 0o755 });
+  assert.equal((await it.run([join(it.home, "claude")], { ...UNSEARCHED, claudeConfig: own })).stdout, "403 403 403 ");
+  assert.deepEqual(reached, []);
+  assert.match(readFileSync(join(it.to, "calls.log"), "utf8"), /REFUSED a connection to "api\.notion\.com:443"/);
+});
+
+test("the door connects to its own hosts and to no other", async (context) => {
+  const dialled = [];
+  const far = createTcpServer((socket) => socket.on("error", () => {}).pipe(socket));
+  await new Promise((done) => far.listen(0, "127.0.0.1", done));
+  const door = await serveDoor({ hosts: CLAUDE_HOSTS, dial: ({ host, port }) => { dialled.push(`${host}:${port}`); return connectTcp(far.address().port, "127.0.0.1"); } });
+  context.after(async () => { await door.close(); far.close(); });
+  const ask = (host) => new Promise((done, failed) => {
+    const socket = connectTcp(door.port, "127.0.0.1", () => socket.write(`CONNECT ${host} HTTP/1.1\r\nhost: ${host}\r\n\r\n`));
+    let said = "";
+    socket.on("error", failed).on("data", (data) => {
+      said += data;
+      if (said.endsWith("echo")) { socket.destroy(); done(said); } else if (said.includes("200 ")) socket.write("echo");
+    }).on("end", () => done(said));
+  });
+  assert.match(await ask("api.anthropic.com:443"), /^HTTP\/1\.1 200 [^]*echo$/);
+  for (const host of ["api.notion.com:443", "github.com:443", "api.anthropic.com:22", "api.anthropic.com.example:443", "127.0.0.1:443"]) assert.match(await ask(host), /^HTTP\/1\.1 403 /, host);
+  assert.equal((await fetch(`${door.url}/v1/pages`)).status, 403);
+  assert.deepEqual(dialled, ["api.anthropic.com:443"]);
+});
+
+test("the text search finds the original's folder and backup in every spelling the review tried", async (context) => {
+  const it = await world(context);
+  symlinkSync(it.root, join(it.home, "alias"), "junction");
+  const FORMS = ['git -C "$HOME"/brain push', "~/./brain", "~/code/../brain", "'~'/brain", "~/br\\ain"];
+  for (const form of FORMS) { it.put("tools/way.sh", form); await refuses(it, /names the original's folder/); }
+  for (const form of [`cd ${join(it.home, "alias")}`, "cd ~/alias/areas"]) { it.put("tools/way.sh", form); await refuses(it, /leads to the original, by/); }
+  it.put("tools/way.sh", `git push --force ${it.backup} main:main and ~/backup.git\n`);
+  git(it.root, "remote", "add", "hub", "git@github.com:made-up/brain.git");
+  it.put("areas/hub.md", "https://github.com/made-up/brain/ and ssh://git@github.com/Made-Up/brain.git, not github.com/made-up/brain-tools\n");
+  await it.make();
+  const gone = join(it.to, "folders", "backup");
+  assert.equal(read(it, "tools/way.sh"), `git push --force ${gone} main:main and ${gone}\n`);
+  assert.equal(read(it, "areas/hub.md"), `${gone} and ${gone}, not github.com/made-up/brain-tools\n`);
+});
+
+test("a file left out by its name is left out in any capitals, and settings in other capitals stop the run", async (context) => {
+  const it = await world(context);
+  it.put(".Codex/config.toml", "x");
+  it.put(".ENV", "x");
+  rmSync(join(it.root, ".env"));
+  it.put(".ENV", "x");
+  const { left } = await it.make();
+  assert.ok(left.includes(".Codex") && left.includes(".ENV"), left.join());
+  rmSync(it.to, { recursive: true });
+  renameSync(join(it.root, "AGENTS.md"), join(it.root, "Agents.md"));
+  await refuses(it, /Agents\.md is AGENTS\.md with other capitals/);
 });
 
 test("paths and ids are found however they are written, and a neighbour's path isn't taken for the original's", () => {
   const paths = pathsOf(["/Users/me/brain"], ["/Users/me"]);
-  for (const text of ["cd ~/brain", "$HOME/brain/areas", "FILE:///users/ME/Brain", "/Users/me//brain.", "%2FUsers%2Fme%2Fbrain"]) assert.ok(pathAnyhow(text, paths), text);
-  for (const text of ["~/brain-tools", "/Users/me/brain.git", "/Users/me/brains"]) assert.equal(pathAnyhow(text, paths), null, text);
+  for (const text of ["cd ~/brain", "~me/brain", "\"$HOME\"/brain", "$HOME/brain/areas", "FILE:///users/ME/Brain", "/Users/me//brain.", "%2FUsers%2Fme%2Fbrain"]) assert.ok(pathAnyhow(text, paths), text);
+  for (const text of ["~/brain-tools", "/Users/me/brain.git", "/Users/me/brains", "~/code/brain"]) assert.equal(pathAnyhow(text, paths), null, text);
+  assert.ok(pathAnyhow("cd \"$HOME\"/\"My Brain\" && ls ~/My\\ Brain", pathsOf(["/Users/me/My Brain"], ["/Users/me"])));
   assert.equal(idAnyhow(`sha256:${"ab".repeat(32)}`, new Set([bare(STRANGE)])), null);
 });
 
