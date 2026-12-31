@@ -23,12 +23,12 @@ The cases of step 10 beyond a plain `create` or `update`: what to do with each i
 - **A request to keep something as a document:** untick Document asked on its row or task, as the step that sent you here says.
 - **A file that belongs on the page** (a workflow's binary artifact): attach it to `page_id`. The page then no longer is as the program read it, so read it back once and record it with the new `@notion_body` (accepted-wording.md step 6), else the next pull takes the file for an edit of the user's.
 - **`kept` names Origin as `ABSENT`:** say "Documents has no Origin yet", with its fix ("Documents · Origin missing", above).
-- **`marks_differ`:** say "All the text of <title> is in Notion; its look may differ a little."
+- **`marks_differ`** (on an item, or on an entry of `settled`, a pull's too): say "All the text of <title> is in Notion; its look may differ a little."
 - **The link** you give the user is `https://www.notion.so/<page_id without dashes>`. Then the log line, the commit and the report of the step that sent you here, as for a page you write.
 
 ## A new page the program didn't make
 
-With a token, `sync publish` makes the page of a new Document or report with its whole text, and reads it back. When it doesn't, the text is whole in the brain. Never make or complete that page by hand: that would be the second page, or half a text. Do what its `reason` says, and tell the user in one line, with the title:
+With a token, `sync publish` makes the page of a new Document or report with its whole text, and reads it back. When it doesn't, the text is whole in the brain. Never make or complete that page by hand: that would be the second page, or half a text. Do what its `reason` says, and tell the user in one line, with the title (`new_texts` gives no `code` or `fields`: leave those words out):
 
 | `reason` | Do | Say |
 |---|---|---|

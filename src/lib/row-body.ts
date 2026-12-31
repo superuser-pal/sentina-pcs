@@ -26,6 +26,8 @@ const tagsNamed = (names: string): RegExp => new RegExp(`</?(?:${names})(?:\\s+[
 const HTML_TAG = tagsNamed(HTML);
 const NOTION_TAG = tagsNamed(NOTION_TAGS);
 const MARK = "\u0000";
+const CODE = /(^[\t >]*(?:`{3,}|~{3,})[^\n]*\n[\s\S]*?^[\t >]*(?:`{3,}|~{3,})[ \t]*$|(?<![\\`])`[^`\n]+`(?!`))/m;
+const LINE_NUMBER = /^\s*(\d+)[.)](?=\s|$)/;
 const LATIN_1 = staysEnglish("nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml");
 const ENTITIES: ReadonlyMap<string, string> = new Map([
   ...LATIN_1.split(" ").map((name, at): [string, string] => [name, String.fromCodePoint(0xa0 + at)]),
@@ -58,7 +60,8 @@ function linesOf(text: string): string[] {
     .split("\n");
 }
 
-const linesOfPage = (page: string): string[] => linesOf(page.replace(PAGE_MENTION, "$1").replace(NOTION_TAG, MARK));
+const withoutNotionTags = (text: string): string => text.replace(PAGE_MENTION, "$1").replace(NOTION_TAG, MARK);
+const linesOfPage = (page: string): string[] => linesOf(page.split(CODE).map((part, at) => at % 2 === 1 ? part : withoutNotionTags(part)).join(""));
 
 function lettersOf(line: string): string {
   if (FENCE_OPENS.test(line)) return "";
@@ -80,9 +83,13 @@ export function holdsBody(page: string, sent: string, weekly = false): boolean {
 }
 
 export function marksDiffer(page: string, sent: string): boolean {
-  const marks = (text: string): string => linesOf(text).map((line) => line.replace(/^\s*\d+[.)]/, "1.").replace(/\s/g, "")).join("");
   const converted = textOfReply(page);
-  return converted === null || marks(converted) !== marks(sent);
+  if (converted === null) return true;
+  const asSent = linesOf(sent);
+  const marks = (lines: readonly string[]): string => lines.map((line) => line.replace(LINE_NUMBER, "1.").replace(/\s/g, "")).join("");
+  const numbers = (lines: readonly string[]): string[] => lines.flatMap((line) => LINE_NUMBER.exec(line)?.[1] ?? []);
+  const numbersOnPage = numbers(linesOfPage(page));
+  return marks(linesOf(converted)) !== marks(asSent) || numbers(asSent).some((number, at) => number !== "1" && number !== numbersOnPage[at]);
 }
 
 function baselineOf(page: string, text: PageText): string | null {

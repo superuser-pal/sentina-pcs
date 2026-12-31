@@ -369,7 +369,7 @@ export const syncPublishCommand: Command = {
       return {
         data: { rendered_at: rendered.rendered_at, snapshot: rendered.snapshot, settled, items, summary, records, notion: counts, ...(tasks === null ? {} : { tasks: { bodies: tasks.bodies, settled: tasks.settled, items: tasks.items, records: tasks.records } }) },
         warnings: [...warnings, ...(tasks === null ? [] : tasks.warnings)], exitCode: failed > 0 ? 1 : 0,
-        human: spaceTexts().published(summary.written!, kept, waits, summary.unknown!, settledLines(settled), publishedLines(items), tasks === null ? null : taskLines(tasks)),
+        human: spaceTexts().published(summary.written!, kept, waits, summary.unknown!, settledLines(settled.filter((entry) => "result" in entry || entry.marks_differ !== true || !items.some((item) => item.id === entry.id && item.marks_differ === true))), publishedLines(items), tasks === null ? null : taskLines(tasks)),
       };
     });
   },

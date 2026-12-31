@@ -11,7 +11,8 @@ import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import { NOTION_PACE } from "../src/lib/notion-read.ts";
 import { WRITES_PATH } from "../src/lib/notion-write.ts";
 import { textOfReply } from "../src/lib/page-text.ts";
-import { holdsBody } from "../src/lib/row-body.ts";
+import { settledLines, type SettledWrite } from "../src/lib/notion-settle.ts";
+import { holdsBody, marksDiffer } from "../src/lib/row-body.ts";
 import { render } from "../src/lib/sync.ts";
 import { formatTimestamp } from "../src/lib/time.ts";
 import { textHash } from "../src/lib/wording.ts";
@@ -70,7 +71,7 @@ async function madeUpNotion(context: TestContext) {
       const missing = { object: "error", status: 404, code: "object_not_found" };
       const page = state.pages.find((one) => one.id === id);
       if (kind === "databases") return send(200, { object: "database", id, data_sources: [{ id: SOURCE }] });
-      if (kind === "data_sources" && rest === "query") return send(200, { object: "list", results: state.listed ? state.pages.filter((one) => !one.in_trash && one.properties["Brain ID"].rich_text[0]?.plain_text === body.filter.rich_text.equals) : [], has_more: false, next_cursor: null });
+      if (kind === "data_sources" && rest === "query") return send(200, { object: "list", results: state.listed ? state.pages.filter((one) => !one.in_trash && body.filter?.rich_text !== undefined && one.properties["Brain ID"].rich_text[0]?.plain_text === body.filter.rich_text.equals) : [], has_more: false, next_cursor: null });
       if (kind === "data_sources") return send(200, { object: "data_source", id, properties: schema });
       if (kind === "pages" && rest === "markdown") return state.fault === "text-unread" ? send(400, { object: "error", code: "validation_error" }) : page === undefined ? send(404, missing) : send(200, { object: "page_markdown", id, markdown: state.texts.get(id), truncated: state.fault === "read-truncated", unknown_block_ids: state.fault === "read-with-unknown-blocks" ? [ELSEWHERE] : [] });
       if (kind === "pages" && request.method === "GET") return page === undefined ? send(404, missing) : send(200, page);
@@ -133,6 +134,10 @@ async function world(context: TestContext, setting: "ask" | "auto" = "ask") {
     const applied = await run(["sync", "apply", "--input", file]);
     return { plan, applied, file };
   };
+  const pullByProgram = async () => {
+    const answer = await cli(["sync", "pull", "--output", join(files, "by-program", "snapshot.json")], { PATH: process.env.PATH, UB_TEST_NOTION_API: notion.base }, root, undefined, { ...NOTION_PACE, interval: 0, backoff: [] });
+    return { code: answer.code, stdout: answer.stdout, settled: answer.json.data?.settled as Json[] };
+  };
   const publish = async (id: string, job = "") => { const answer = await publishFile((await rendered(id)).file, job); return { ...answer, item: answer.items[0]! }; };
   const note = async (path: string): Promise<Json> => parseFrontmatter(await readFile(join(root, path), "utf8")).attributes;
   const unlink = async (path: string) => { const file = join(root, path); await writeFile(file, (await readFile(file, "utf8")).replace(/^notion: .*\n/m, "").replace(/^last_synced: .*\n/m, "").replace(/^notion_published:\n(?:  .*\n)+/m, "")); };
@@ -140,7 +145,7 @@ async function world(context: TestContext, setting: "ask" | "auto" = "ask") {
   const rewrite = async (change: (line: Json) => Json) => writeFile(join(root, WRITES_PATH), (await lines()).map((line) => `${JSON.stringify(change(line))}\n`).join(""));
   const made = () => notion.calls.filter(({ call }) => call === "POST /pages");
   const touched = () => notion.calls.filter(({ call }) => /^(?:PATCH|DELETE)/.test(call));
-  return { notion, root, saved, configure, run, keep, report, rendered, pulled, publish, publishFile, note, unlink, lines, rewrite, age: () => rewrite((line) => ({ ...line, at: "2026-01-01T00:00:00Z" })), made, touched };
+  return { notion, root, saved, configure, run, keep, report, rendered, pulled, pullByProgram, publish, publishFile, note, unlink, lines, rewrite, age: () => rewrite((line) => ({ ...line, at: "2026-01-01T00:00:00Z" })), made, touched };
 }
 
 test("in a session a long Document and a report are each made in one call with their whole text, read back, and recorded", async (context) => {
@@ -555,7 +560,38 @@ test("a page with all its text whose look differs is recorded, and the reply say
   assert.deepEqual([report.item.result, report.item.marks_differ], ["written", undefined], report.stdout);
   const plan = await w.publish((await w.keep("A made-up plan.\n\n| Depot | Signed |\n|---|---|\n| | |\n\n<!-- a comment -->\n\n<b>End</b>", "Quorvane plan")).id);
   assert.deepEqual([plan.item.result, plan.item.marks_differ], ["written", true]);
+  const year = await w.publish((await w.keep("2026. Was the year the depot moved.", "Quorvane year")).id);
+  assert.deepEqual([year.item.result, year.item.marks_differ], ["written", true]);
 });
+
+test("a changed number at the start of a line shows the line; a list written 1. 1. 1. that Notion counts doesn't", () => {
+  for (const [sent, back, differs] of [
+    ["2026. Was the year", "1. Was the year", true], ["1500) units", "1) units", true], ["2026. Was the year", "2026\\. Was the year", false],
+    ["1. a\n1. b\n1. c", "1. a\n2. b\n3. c", false], ["1. a\n2. b", "1. a\n2. b", false], ["1. a\n\nText\n\n2. b", "1. a\nText\n1. b", true],
+  ] as Array<[string, string, boolean]>) assert.deepEqual([holdsBody(back, sent), marksDiffer(back, sent)], [true, differs], `${sent} => ${back}`);
+});
+
+test("one of Notion's tag names inside code is text of yours", () => {
+  for (const text of ["Run `brain read <file>` now.", "```sh\nopen <page>\n```", "Before\n\n```\n<date>\n\n<span>\n```\n\nAfter"]) {
+    assert.equal(holdsBody(text, text), true, text);
+    assert.equal(holdsBody(text.replace(/<(?:file|page|date)>/, ""), text), false, text);
+  }
+  assert.equal(holdsBody("<callout>\n`a` text `b`\n</callout>\n<empty-block/>\nEnd", "`a` text `b`\nEnd"), true);
+});
+
+for (const by of ["publish", "pull"] as const) {
+  test(`a page whose look differs, settled by a ${by} after a lost answer, gets the line and keeps it in the record`, async (context) => {
+    const w = await world(context);
+    const [plan, other] = [await w.keep("A made-up plan.\n\n<!-- a comment -->\n\n<b>End</b>", "Quorvane plan"), await w.keep("A made-up note.", "Quorvane note")];
+    w.notion.fault = "lost";
+    await w.publish(plan.id);
+    w.notion.fault = null;
+    const reply = by === "publish" ? await w.publish(other.id) : await w.pullByProgram();
+    assert.deepEqual(reply.settled.map((entry: Json) => [entry.id, entry.outcome, entry.marks_differ]), [[plan.id, "written", true]]);
+    assert.match(settledLines(reply.settled as SettledWrite[]), /^ref-\w+: all its text is in Notion; its look may differ a little\.\n$/);
+    assert.equal((await w.lines()).find((line) => line.event === "settled")!.marks_differ, true);
+  });
+}
 
 test("every line of a Document counts, in whatever form Notion gives it back", () => {
   const sent = "# Terms & fees\n\n1) Fee: 18,400 EUR <see annex B>\n3. Term\n\n> - [ ] Sign it\n\n```js\nconst a = 1;\n```\n\nWrite to <https://example.com/a> or <ana@example.com>.\n\n| Depot | Days |\n|---|---|\n| North | 5 |\n\nA &amp; B, [the plan](https://example.com/p \"Plan\") <br> end\n\nYour note: pay by May";

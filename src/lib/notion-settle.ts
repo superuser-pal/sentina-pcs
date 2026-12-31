@@ -1,8 +1,9 @@
 import { isRecord } from "./input.ts";
 import { ok, type Reader } from "./notion-read.ts";
-import { editedSinceMade, readsWhole, type PageText } from "./row-body.ts";
+import { editedSinceMade, readsWhole, type PageRead, type PageText } from "./row-body.ts";
 import { isTaskWrite, notionBodyRead, openWriteRecord, readValue, sameField, type OpenWrite } from "./notion-write.ts";
 import { staysEnglish } from "../text/language.ts";
+import { spaceTexts } from "../text/space.ts";
 import { settleTexts } from "../text/status.ts";
 
 export type Placement = "sent" | "before" | "other" | "absent" | "unreadable";
@@ -15,6 +16,7 @@ export interface SettledWrite {
   page_id: string | null;
   outcome: Outcome;
   fields: Partial<Record<Placement, string[]>>;
+  marks_differ?: true;
 }
 
 export interface LeftWrite { write: string; id: string; result: "left"; reason: "RECENT" | "NOT_READ" | "NO_DATABASE" }
@@ -123,9 +125,10 @@ export async function settleWrites(reader: Reader, request: SettleRequest, settl
     const text = sending.with_body === true && done.outcome === "written" ? await textReadBack(open.note, sending, String(pageId)) : null;
     if (text === "NOT_READ") { left(text); continue; }
     const outcome = text !== null && !text.whole ? "no-body" : done.outcome;
-    await record.add({ write: open.write, event: "settled", page_id: pageId, outcome, fields: placed });
+    const look = outcome === "written" && text?.marksDiffer === true ? { marks_differ: true as const } : {};
+    await record.add({ write: open.write, event: "settled", page_id: pageId, outcome, fields: placed, ...look });
     const database = String(sending.database ?? "");
-    settled.settled.push({ write: open.write, id: open.note, database, page_id: pageId, outcome, fields: grouped(placed) });
+    settled.settled.push({ write: open.write, id: open.note, database, page_id: pageId, outcome, fields: grouped(placed), ...look });
     const create = sending.action === "create";
     const recordable = create ? outcome === "written" : ["written", "part-written", "edited", "unclear"].includes(outcome);
     const proven = recordable ? provenPublished(sending, placed, outcome) : {};
@@ -133,9 +136,9 @@ export async function settleWrites(reader: Reader, request: SettleRequest, settl
     if (recordable && Object.keys(published).length > 0) settled.records.push({ id: open.note, notion: pageId, published });
   }
 
-  async function textReadBack(note: string, sending: Record<string, unknown>, pageId: string): Promise<{ whole: boolean; notionBody: string | null } | "NOT_READ"> {
+  async function textReadBack(note: string, sending: Record<string, unknown>, pageId: string): Promise<PageRead | "NOT_READ"> {
     const text = await request.textSent(note, isRecord(sending.published) ? sending.published["@content"] : undefined);
-    return text === null ? { whole: false, notionBody: null } : await readsWhole(reader, pageId, text) ?? "NOT_READ";
+    return text === null ? { whole: false, notionBody: null, marksDiffer: false } : await readsWhole(reader, pageId, text) ?? "NOT_READ";
   }
 
   async function settleOne(open: OpenWrite, sending: Record<string, unknown>): Promise<Settled | LeftWrite["reason"]> {
@@ -176,6 +179,7 @@ export function settledLines(settled: ReadonlyArray<SettledWrite | LeftWrite>): 
   const lines: string[] = [];
   for (const entry of settled) {
     if ("result" in entry) { lines.push(entry.reason === "NO_DATABASE" ? said.no_database(entry.id) : said.left(entry.id, entry.reason === "RECENT")); continue; }
+    if (entry.marks_differ === true) lines.push(spaceTexts().marks_differ(entry.id));
     if (entry.outcome === "written" || entry.outcome === "not-written" || entry.outcome === "part-written") continue;
     const named = [...(entry.fields.other ?? []).map(said.yours), ...(entry.fields.absent ?? []).map(said.absent), ...(entry.fields.unreadable ?? []).map(said.not_whole)];
     lines.push(said.read_back(entry.id, said.outcomes[entry.outcome], named));
