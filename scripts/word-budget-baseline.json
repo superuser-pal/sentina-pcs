@@ -29,7 +29,7 @@
     {
       "operation": "decide what the brain is waiting for (proposals, questions), in the session, and apply the answers",
       "skill": "brain-apply",
-      "words": 3645
+      "words": 3656
     },
     {
       "operation": "pull Notion edits and new rows, republish notes",

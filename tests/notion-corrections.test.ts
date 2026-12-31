@@ -411,7 +411,7 @@ test("a Name, a Summary or a Why emptied in Notion is asked about, stays empty t
   await syncApply(dir, data, ["--skip-conflicted"]);
   const asked = await question(dir);
   assert.deepEqual(asked.items.map((item: any) => item.property).sort(), ["Name", "Summary", "Why"]);
-  assert.ok(asked.text.includes(`Acme website · Summary: "${SUMMARY}" in your brain, empty in your Notion (it can't stay empty: I put it back, or you give me another)`), asked.text);
+  assert.ok(asked.text.includes(`Acme website · Summary: "${SUMMARY}" in your brain, empty in your Notion (it can't stay empty, so I put it back unless you give me another)`), asked.text);
   await edit(dir, GOAL, (a) => { a.why = "The brain's why."; });
   const sent = async (id: unknown) => (await brain(["sync", "render", "--brain", dir, "--now", NOW, "--ids", String(id), "--json"])).json.data.items.flatMap((item: any) => Object.keys(item.properties));
   assert.deepEqual([(await sent(goal.id)).includes("Why"), (await sent(PROJECT)).some((name: string) => name === "Name" || name === "Summary")], [false, false]);
@@ -427,7 +427,7 @@ test("a Name, a Summary or a Why emptied in Notion is asked about, stays empty t
   assert.equal(closing((await question(dir)).text), "Put it back in your Notion, or give me another?");
   await speaks(dir, "es");
   const spanish = await question(dir);
-  assert.deepEqual([spanish.text.includes("(no puede quedarse vacío: lo devuelvo, o me das otro)"), closing(spanish.text)], [true, "¿Lo devuelvo a tu Notion, o me das otro?"]);
+  assert.deepEqual([spanish.text.includes("(no puede quedarse vacío, así que lo devuelvo, a no ser que me des otro)"), closing(spanish.text)], [true, "¿Lo devuelvo a tu Notion, o me das otro?"]);
   assert.match((await answer(await summary!(), "approve")).message, /^Acme site · Summary no puede quedarse vacío, así que no toqué nada\. ¿Devuelvo «Rebuild .*» a tu Notion, o me das otro\?$/);
   assert.deepEqual([(await attributes(dir, PROJECT_PATH)).title, (await attributes(dir, PROJECT_PATH)).summary], ["Acme site", SUMMARY]);
 });
