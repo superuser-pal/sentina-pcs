@@ -585,6 +585,20 @@ for (const path of ["program", "agent"] as const) {
     assert.deepEqual(notion.text(section), ["hand one", "hand two"]);
   });
 
+  test(`${path}: a line with a zero-width space, which Notion drops, stays the brain's and isn't written again`, async (context) => {
+    const { dir, notion, brief } = await world(context, path);
+    const section = notion.toggle(PAGE, "Project brief");
+    notion.toggle(PAGE, "Decision log");
+    await change(dir, "- Budget:", "- The \u200boffer and the site\n- Budget:");
+    assert.equal((await brief()).state, "written");
+    const offer = notion.ids(section).get("The offer and the site")!;
+    const writes = notion.writes.length;
+    await change(dir, "- Budget:", "- One more\n- Budget:");
+    assert.equal((await brief()).state, "written");
+    assert.deepEqual(notion.writes.slice(writes).map((edit) => edit.do), ["append"]);
+    assert.equal(notion.ids(section).get("The offer and the site"), offer);
+  });
+
   test(`${path}: a toggle of yours with no words keeps none, and the lines inside it stay`, async (context) => {
     const own = await world(context, path);
     const { notion, brief } = own;
@@ -991,6 +1005,21 @@ test("more than 100 new lines go in several writes, and nested lines keep their 
   const plan = new Written(notion, section).settle(text);
   assert.equal(plan.yours.length + plan.removed.length, 0);
   assert.deepEqual(notion.text(section), Array.from({ length: 230 }, (_, at) => [`line ${at}`, `inside ${at}`, `deeper ${at}`]).flat());
+});
+
+test("an address Notion gives back in its own form is the same address, and the line isn't written again", () => {
+  const notion = new Notion("page");
+  const section = notion.toggle("page", "Row");
+  const written = new Written(notion, section);
+  const text = "- [The offer](https://Example.com/a\u00f1o) and [the site](https://example.com)";
+  written.settle(text);
+  const [line] = notion.inside.get(section)!;
+  assert.deepEqual(notion.blocks.get(line!)!.bulleted_list_item.rich_text.flatMap((part: Json) => part.href ?? []), ["https://example.com/a%C3%B1o", "https://example.com/"], "as Notion keeps them");
+  const writes = notion.writes.length;
+  written.settle(text);
+  assert.equal(notion.writes.length, writes);
+  written.settle(text.replace("a\u00f1o", "other"));
+  assert.deepEqual(notion.writes.slice(writes).map((edit) => edit.do), ["update"]);
 });
 
 test("a link that arrives later changes its line, and a long line keeps every character", () => {

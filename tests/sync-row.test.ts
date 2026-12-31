@@ -608,7 +608,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
       const moving = Object.keys(before).filter((label) => label.startsWith("C") && inside(PAGES[0]).some((each) => labelOf(each) === label));
       if (moving.length === 0) continue;
       const around = (block: string): string => { const parent = notion.parentOf(block); return notion.pages.has(parent) ? "" : labelOf(parent) ?? around(parent); };
-      const typed = moving.flatMap((label) => inside(PAGES[0]).filter((each) => labelOf(each) === label && !mine.has(each)).slice(0, 1).flatMap((each) => inside(each).filter((block) => mine.has(block) && moving.includes(around(block))).map((block): [string, string] => [mine.get(block)!, before[label]!.proposal]))).filter(([line]) => line !== "");
+      const typed = moving.flatMap((label) => inside(PAGES[0]).filter((each) => labelOf(each) === label && !mine.has(each)).slice(0, 1).flatMap((each) => inside(each).filter((block) => mine.has(block) && moving.includes(around(block))).map((block): [string, string, string] => [mine.get(block)!, before[label]!.proposal, block]))).filter(([line]) => line !== "");
       const relabelled = Object.fromEntries(moving.reverse().map((label, at) => [`C${at + 1}`, { proposal: before[label]!.proposal, base: [] }]));
       const report = await readText(root, REPORTS[0]);
       const next = "vw-0b0b0b0b";
@@ -624,7 +624,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
       await drive(id);
       const there = notion.text(PAGES[1]);
       const offered = Object.values(JSON.parse(await readText(root, "_weekly/state.json")).weeks["2026-W47"].row as Record<string, Json>).map(({ proposal }) => proposal);
-      for (const [line, proposal] of typed) if (offered.includes(proposal) && ![...out].some((text) => text !== "" && line.endsWith(text.slice(text.indexOf(":") + 1).trim())) && !there.some((text) => text === line || text.endsWith(line.slice(line.indexOf(":") + 1)))) fault(`what you wrote didn't move, ${line}`);
+      for (const [line, proposal, block] of typed) if (mine.get(block) === line && offered.includes(proposal) && ![...out].some((text) => text !== "" && line.endsWith(text.slice(text.indexOf(":") + 1).trim())) && !there.some((text) => text === line || text.endsWith(line.slice(line.indexOf(":") + 1)))) fault(`what you wrote didn't move, ${line}`);
       const top = notion.inside.get(PAGES[1])!;
       const lead = top.findIndex((each) => new RegExp(`^${say.from("C\\d+")}$`).test(notion.lineOf(each)));
       const came = [...(lead < 0 ? [] : top.slice(lead).flatMap((each) => [each, ...inside(each)])), ...inside(PAGES[1]).filter((each) => notion.lineOf(each).startsWith(`${say.note} `))];

@@ -56,13 +56,14 @@ const LIST_ITEM = /^(\s*)(?:[-*+]\s+(\[[ xX]\]\s+)?|(\d+)[.)]\s+)(.*)$/;
 const ITEM = /^([ACU]\d+) · /;
 const INLINE = /\\([!-/:-@[-`{-~])|\[((?:\\.|[^\]\\])+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|`([^`]+)`|(?<![\p{L}\p{N}*])\*(?![\s*])([^*]+?)(?<!\s)\*(?![\p{L}\p{N}*])/gu;
 
-export const keyOf = (text: string): string => text.normalize("NFC").replace(/\s+/g, " ").trim();
+const wordsKept = (text: string): string => text.replaceAll("\u200b", "");
+export const keyOf = (text: string): string => wordsKept(text).normalize("NFC").replace(/\s+/g, " ").trim();
 const labelOf = (key: string): string | null => /^([^:]{1,60}):\s/.exec(key)?.[1]!.toLocaleLowerCase("en") ?? null;
 export const printOf = (key: string): string => createHash("sha256").update(key).digest("hex").slice(0, 12);
 
 function linkOf(url: string): string {
   const page = /^(?:https:\/\/(?:www\.|app\.)?notion\.(?:so|com)\/|\/)/i.test(url) ? PAGE_ID.exec(url.replaceAll("-", ""))?.[1] : undefined;
-  return page === undefined ? url.replace(/\/$/, "") : page.toLowerCase();
+  return page === undefined ? (URL.parse(url)?.href ?? url).replace(/\/$/, "") : page.toLowerCase();
 }
 
 function run(content: string, link: string | undefined, marks: Record<string, boolean>): RichText[] {
@@ -171,7 +172,7 @@ function formOf(rich: readonly RichText[]): string {
   for (const part of rich) {
     const { link, content, ...own } = part[String(part.type)] as Record<string, unknown>;
     const marks = Object.entries((part.annotations ?? {}) as Record<string, unknown>).filter(([, value]) => value !== false && value !== "default").sort(([a], [b]) => (a < b ? -1 : 1));
-    const next = { words: String(content ?? ""), form: JSON.stringify([part.type, own, isRecord(link) ? link.url : null, marks]) };
+    const next = { words: wordsKept(String(content ?? "")), form: JSON.stringify([part.type, own, isRecord(link) ? linkOf(String(link.url)) : null, marks]) };
     if (parts.at(-1)?.form === next.form) parts.at(-1)!.words += next.words; else parts.push(next);
   }
   return JSON.stringify(parts);

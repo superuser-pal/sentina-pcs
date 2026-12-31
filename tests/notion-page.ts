@@ -9,6 +9,13 @@ import { brain } from "./helpers.ts";
 
 type Json = Record<string, any>;
 
+const asNotionKeeps = (rich: readonly Json[]): Json[] => rich.map((part) => {
+  const url = part.text?.link?.url;
+  const href = url === undefined ? null : URL.parse(url)?.href ?? url;
+  const text = part.text === undefined ? {} : { text: { content: part.text.content.replaceAll("\u200b", ""), link: href === null ? null : { url: href } } };
+  return { ...part, ...text, plain_text: part.plain_text ?? text.text?.content ?? "", annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations }, href };
+}).filter((part) => part.text === undefined || part.text.content !== "");
+
 export class Notion {
   made = 0;
   writes: Edit[] = [];
@@ -44,11 +51,7 @@ export class Notion {
     const id = `b0000000-0000-4000-8000-${String(++this.made).padStart(12, "0")}`;
     const { children = [], ...own } = structuredClone(given[given.type]);
     for (const child of children) for (const inner of child[child.type].children ?? []) assert.ok((inner[inner.type].children ?? []).length === 0, "Notion takes two levels inside a block at a time");
-    for (const part of own.rich_text ?? []) {
-      part.plain_text = part.plain_text ?? part.text?.content ?? "";
-      part.annotations = { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations };
-      part.href = part.text?.link?.url ?? null;
-    }
+    if (own.rich_text !== undefined) own.rich_text = asNotionKeeps(own.rich_text);
     this.blocks.set(id, { object: "block", id, type: given.type, parent: this.pages.has(parent) ? { type: "page_id", page_id: parent } : { type: "block_id", block_id: parent }, in_trash: false, [given.type]: own });
     const list = this.inside.get(parent) ?? [];
     list.splice(after === null ? list.length : list.indexOf(after) + 1, 0, id);
@@ -105,7 +108,7 @@ export class Notion {
       else if (edit.do === "update") {
         const block = this.blocks.get(edit.block)!;
         assert.equal(block.type, edit.type, "Notion doesn't change a block's type");
-        block[edit.type].rich_text = edit.rich_text.map((part: Json) => ({ ...part, annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations }, plain_text: part.text?.content ?? "", href: part.text?.link?.url ?? null }));
+        block[edit.type].rich_text = asNotionKeeps(edit.rich_text);
       } else {
         assert.ok(edit.children.length > 0 && edit.children.length <= 100, "Notion takes at most 100 children");
         let after = edit.after;
@@ -298,7 +301,13 @@ export class NotionOnTheWeb {
     try { this.notion.apply([edit]); } catch (cause) { this.wrong.push(String(cause)); return error(400, "validation_error"); }
     this.writesLeft -= 1;
     this.written(edit);
-    return fault === "arrives, unanswered" ? null : { status: 200, body: inside === undefined ? { ...this.notion.blocks.get(block) } : { object: "list", results: this.notion.children(block).filter((child) => !already.has(child.id)), has_more: false, next_cursor: null } };
+    return fault === "arrives, unanswered" ? null : { status: 200, body: inside === undefined ? { ...this.notion.blocks.get(block) } : { object: "list", ...this.#answerToAppend(block, already) } };
+  }
+
+  #answerToAppend(block: string, already: ReadonlySet<string>): Json {
+    const all = this.notion.children(block);
+    const from = all.slice(all.findIndex((child) => !already.has(child.id)));
+    return { results: from.slice(0, 100), has_more: from.length > 100, next_cursor: from[100]?.id ?? null };
   }
 
   #editOf(block: string, inside: boolean, body: Json): Edit | null {
