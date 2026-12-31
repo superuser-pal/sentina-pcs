@@ -3529,7 +3529,11 @@
         "en": "Skills",
         "es": "Skills"
       },
-      "former": { "es": ["Habilidades"] },
+      "former": {
+        "es": [
+          "Habilidades"
+        ]
+      },
       "module": "core",
       "snapshot": false,
       "properties": [
@@ -3864,6 +3868,14 @@
             "en": "Quick access",
             "es": "Acceso rápido"
           },
+          "former": {
+            "en": [
+              "Domains"
+            ],
+            "es": [
+              "Dominios"
+            ]
+          },
           "kind": "callout",
           "owner": "you"
         },
@@ -3884,6 +3896,34 @@
           },
           "kind": "heading",
           "owner": "you"
+        },
+        {
+          "key": "start_here",
+          "labels": {
+            "en": "Start here:",
+            "es": "Empieza aquí:"
+          },
+          "former": {
+            "en": [
+              "Start here"
+            ],
+            "es": [
+              "Empieza aquí"
+            ]
+          },
+          "kind": "callout",
+          "owner": "you",
+          "optional": true
+        },
+        {
+          "key": "system",
+          "labels": {
+            "en": "System",
+            "es": "Sistema"
+          },
+          "kind": "toggle",
+          "owner": "you",
+          "optional": true
         },
         {
           "key": "what_did_the_brain_take_in",
@@ -4346,6 +4386,18 @@
             "es": "Documentos"
           },
           "module": "reports"
+        },
+        {
+          "key": "documents.what_are_my_favorites",
+          "labels": {
+            "en": "What are my favorites?",
+            "es": "¿Cuáles son mis favoritos?"
+          },
+          "block": {
+            "en": "Documents",
+            "es": "Documentos"
+          },
+          "module": "documents"
         },
         {
           "key": "people.whos_who",

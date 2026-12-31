@@ -49,7 +49,7 @@ It is derived from [docs/notion-space-design.md](../docs/notion-space-design.md)
 3. The heading 3 **Today**, with **Today's tasks** *(Tasks)* and **Today's meetings**.
 4. The heading 3 **Inbox**, with **What's in my inbox?** and **Meetings to check**.
 5. One tabs block, **Projects** and **Tasks** *(Tasks)*.
-6. The line "**What your brain knows** is in Knowledge.", where Knowledge is a link to that page.
+6. *(Reports)* The line "**What your brain knows** is in Knowledge.", where Knowledge is a link to that page. With Reports or Documents off, Knowledge has no view that shows it, so the line isn't there: ask your agent in the chat.
 
 **At the foot, below the columns, on the top page only:** a closed toggle **System** with the pages that live under it, then the line "**Everyday guide** · Daily actions and what to say to your agent." The published template also has its line `Template version: NNNN` below the toggle, outside it (docs/notion-space-design.md §10). **Never delete a page's line there:** that deletes the page.
 
@@ -75,7 +75,7 @@ Each heading's views stand one below the other, and each tab holds one linked vi
 
 A module that is off loses its button and its column.
 
-**The Home of 0.20.0 to 0.25.0,** which a space may keep, is as [migration 0033](migrations/0033-sort-home-on-the-top-page-the-areas-buttons-and-no-example-rows.md) and [Prompt 7a of 0.25.0](https://github.com/superuser-pal/sentina-pcs/blob/v0.25.0/notion/prompts/07a-home.md) made it. What it had more is elsewhere: every area in Plan; documents, What your brain knows and what came in, in Knowledge; the calendar in Meetings; a new project in Projects; the pages of its System callout in Guide. A question for the brain is asked in the chat.
+**The Home of 0.20.0 to 0.25.0,** which a space may keep, is as [migration 0033](migrations/0033-sort-home-on-the-top-page-the-areas-buttons-and-no-example-rows.md) and [Prompt 7a of 0.25.0](https://github.com/superuser-pal/sentina-pcs/blob/v0.25.0/notion/prompts/07a-home.md) made it. What it had more is elsewhere, in the pages you have: every area in Plan *(Planning)*; documents and your favorites *(Documents)*, What your brain knows *(Reports)* and what came in, in Knowledge; the calendar in Meetings; a new project in Projects; the pages of its System callout in Guide. A question for the brain is asked in the chat.
 
 ---
 
@@ -190,6 +190,7 @@ Example (synthetic): in *Week of 9 Nov 2026*, you tick `A3 · Draft a Document o
 | Documents *(Documents)* | What did we keep? | List | Lifecycle is not Archived · Origin is not Report | Last edited time, descending | — | Name, Project, Summary | Documents (0049): whole inputs, the parts you asked for (requirements, price lists), and pages promoted from decisions (asked in your agent session), kept up to date as new versions arrive |
 | Documents *(Documents)* | What did we learn? | List | Origin is Learned and Lifecycle is not Archived | Created time, descending | — | Name, Project, Summary | Ideas, methods and definitions the brain learned from your documents and meetings (0071; Concepts before 0.9.1) |
 | Documents *(Reports)* | Which reports do I have? | List | Origin is Report | Last edited time, descending | — | Name, Project, Area, Refresh asked, What to fix | Your living reports, one per subject (0045, 0071). Open one to refresh it or say what it gets wrong |
+| Documents *(Documents)* | What are my favorites? | List | Favorite is checked · Lifecycle is not Archived | Name | — | Name, Project, Summary | The documents you want at hand: tick Favorite on one (0.26.0; until then a view of Home) |
 | People | Who's who? | Gallery (small cards) | Lifecycle is not Archived | Name | *(Orgs)* Org | Name, Role, *(Orgs)* Org | Find a person by company and role |
 | People | Who's disputed? | List | Lifecycle is Disputed | Name | — | Name, Summary | People records you marked as wrong |
 | Organisations *(Orgs)* | Which clients do I have? | Table | Relationship is Client · Archived is unchecked | Name | — | Name, People, Projects | Your clients with their contacts and projects |

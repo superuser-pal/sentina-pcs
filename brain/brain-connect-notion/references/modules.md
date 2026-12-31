@@ -31,7 +31,7 @@ Three questions, each with its own yes (spec/setup.md §6.2.5). Everything works
 
 In "turn on domains", and after the publish of setup's map, once the module is on:
 1. "Domain on Tasks", above.
-2. With `notion.template_version` `"0036"` or higher, say nothing about Home: its Quick access lists the Areas by itself. In a space duplicated from an earlier template, say this line, and check nothing (the brain never writes Home): "On Home, add a shortcut to each of your Domains or Areas in the Quick access callout (Domains in a space made earlier): type @ and pick its page." With `notion.template_version` below `"0033"`, the callout still links the Example Domain: end the line with ", in place of the Example one." In any other space, the module's Home step (`notion/modules/domains.md`, step 4) adds the callout.
+2. Read Quick access on their Home: New Home (Inicio nuevo) when there is one, else the top page. The version doesn't tell, since migration 0036 leaves an earlier Home as it was. **It holds a list of Areas:** say "Quick access on Home lists your Areas. For a shortcut to a Domain, type @ below the list and pick its page." **It holds only shortcuts, or you can't read it,** in a space duplicated from the template: say this line, and change nothing (the brain never writes Home): "On Home, add a shortcut to each of your Domains or Areas in the Quick access callout (Domains in a space made earlier): type @ and pick its page." With `notion.template_version` below `"0033"`, the callout still links the Example Domain: end the line with ", in place of the Example one." In any other space, the module's Home step (`notion/modules/domains.md`, step 4) adds the callout.
 
 ## The Factories module
 

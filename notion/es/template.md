@@ -403,7 +403,7 @@ Every tab takes the `es` of its `block` in the manifest, by an update of its par
 |---|---|---|
 | Quick access | Acceso rápido | the callout's title |
 | For anything else, type @ here and pick the page. | Para cualquier otra cosa, escribe @ aquí y elige la página. | the Acceso rápido callout, below the view Áreas |
-| What your brain knows is in Knowledge. | Lo que sabe tu cerebro está en Conocimiento. | the last line of the right column; Lo que sabe tu cerebro in bold, Conocimiento a mention of its page |
+| What your brain knows is in Knowledge. | Lo que sabe tu cerebro está en Conocimiento. | the last line of the right column, for the view ¿Qué reportes tengo? of Conocimiento, where that page is; Lo que sabe tu cerebro in bold, Conocimiento a mention of its page |
 | System | Sistema | the closed toggle at the foot. Its line to the database Spaces is a mention, and shows Espacios |
 | Everyday guide · Daily actions and what to say to your agent. | Guía diaria · Acciones del día y qué decirle a tu agente. | in Sistema; Guía diaria in bold, a mention of its page |
 | Start here: | Empieza aquí: | bold |

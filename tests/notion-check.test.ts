@@ -101,6 +101,25 @@ test("the Home of before 0.26.0 is the product's, whole, and a view or a section
   assert.deepEqual(result.held, []);
 });
 
+test("the top page's own Start here and System are the product's there and never missing on New Home, and with no home the check says it wasn't read (CC-775)", () => {
+  const result = check(snapshot({ sections: [...HOME_SECTIONS, "Start here:", "System"] }));
+  assert.deepEqual([result.drift, result.yours.filter((entry) => entry.kind === "section")], [[], []]);
+  const without = check(snapshot({ pages: [] }));
+  assert.deepEqual(without.drift, []);
+  assert.ok(without.not_checked.some((entry) => entry.kind === "page" && entry.page === "home"));
+});
+
+test("the list of Areas is found only in its callout, which the spec and the skill say is the view's tab (CC-775)", async () => {
+  const placed = (tab: string | null) => check(snapshot({ views: homeViews().map((view) => view.name === "Areas" ? { ...view, tab } : view) })).drift.map((entry) => entry.key);
+  assert.deepEqual([placed("Quick access"), placed(null)], [[], ["home.quick_access.areas"]]);
+  const root = join(import.meta.dirname, "..");
+  const text = async (path: string) => (await readFile(join(root, path), "utf8")).replaceAll("\r\n", "\n");
+  assert.match(await text("spec/cli/notion-check.md"), /the label of the tab, heading or titled callout it sits in/);
+  assert.match(await text("brain/brain-notion-change/SKILL.md"), /Which page is `home`, and what a `tab` is: \[menu\.md\]/);
+  const menu = await text("brain/brain-notion-change/references/menu.md");
+  assert.match(menu, /## Which page is Home, for the check[^#]*also after a no to part H[^#]*Areas is in \*\*Quick access\*\* \(Acceso rápido\), a callout/);
+});
+
 test("a retired section is never missing, in a Home that has it and in one that doesn't", () => {
   for (const sections of [HOME_SECTIONS, [...HOME_SECTIONS, "What did the brain take in?"]]) {
     const result = check(snapshot({ sections }));

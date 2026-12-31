@@ -89,6 +89,9 @@ In a Notion that exists, the new Home is a separate page and the old one isn't t
 5. **The user's shortcuts are copied to the new page, never moved.** A view they added stays on their Home, and is made on the new one too only if they name it.
 6. **One question for all of it.** A no leaves everything as it is.
 7. **Labels stay short.** "Meetings to check" has three words, where 0119 §6 had one or two.
+8. **The line on What your brain knows is there only with the Reports module.** That page is a report, so Knowledge shows it only in Which reports do I have?. With Reports or Documents off, the agent shows its text in the chat.
+9. **Favorites moves to Knowledge with Documents,** as a view of the tab Documents, What are my favorites?, not as a new tab.
+10. **The new page is made once.** A run that stopped, or a space that went back to 0.25.0 and came forward, finds it by its id in the migration's record, asks nothing again and puts it back in the menu.
 
 ### 5. A space that exists
 Views are changed before a status or an option is, so that no task drops out of sight. A page, a view or a field the user added isn't touched. A tasks database of the user's own is offered the changes, one yes at a time.

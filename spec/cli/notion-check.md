@@ -36,7 +36,7 @@ It compares a **snapshot** of a Notion space's structure with the product's desi
 | `language` | the label language of the space (manifest §2); absent means the language of the brain's space (`notion.language`), and `en` when it has none. A language the manifest doesn't carry is `INPUT_INVALID` |
 | `databases[]` | each database read: `id` when the connection gave it, `title`, and `properties` |
 | `properties[]` | `name`, `type` (the API's name, manifest §3.2), `id` when the connection gave it, and `options` (their names, in order) for a `select`, `multi_select` or `status` whose options were read; absent means not read |
-| `pages[]` | each product page read, by its manifest key (`page`, manifest §3.3): `views`, each with `name` and `tab` (the tab or heading it sits in; `null` when it sits in none; absent when the connection couldn't say), and `sections`, the labels of its headings, toggles and callouts. `views` or `sections` `null` or absent: the connection couldn't read them. A `page` the manifest doesn't have is `INPUT_INVALID` |
+| `pages[]` | each product page read, by its manifest key (`page`, manifest §3.3): `views`, each with `name` and `tab` (the label of the tab, heading or titled callout it sits in, such as Home's **Quick access**; `null` when it sits in none, as the menu's view, whose box has no title; absent when the connection couldn't say), and `sections`, the labels of its headings, toggles and callouts. `views` or `sections` `null` or absent: the connection couldn't read them. A `page` the manifest doesn't have is `INPUT_INVALID` |
 
 The snapshot holds the ids of a real space, as `brain.json` does. It is read and never kept: the CLI writes none of it, and the manifest never holds an id (manifest §1).
 
@@ -70,7 +70,17 @@ For each page the snapshot holds, of a module that is on (the page's `module`, a
 
 A product page the snapshot doesn't hold is not checked, unless the page is retired (Sort, 0.26.0): that one is never asked for, and in a snapshot that holds it, its views are the product's.
 
-**Two Homes** (0.26.0, migration 0036 part H). The snapshot's `home` is New Home where there is one, and the Home that was there isn't put in it: its layout is the earlier one, kept on purpose. With no New Home, `home` is the Home there is. When that one has the layout of before 0.26.0 the check names the new views as missing, which holds no write; after a no to part H, leave `home` out.
+**Two Homes** (0.26.0, migration 0036 part H). A space may have New Home beside the Home it had, whose layout is the earlier one, kept on purpose. The CLI can't tell which one a snapshot holds, so whoever writes it does:
+
+| The space | The snapshot's `home` |
+|---|---|
+| has New Home: the page whose id is in the record of migration 0036, else the page called New Home (Inicio nuevo) | that page |
+| has the new layout on its top page (its Quick access holds the view Areas) | the top page |
+| has only the Home of before 0.26.0: part H wasn't reached, or the answer was no | none. The check says that the page home wasn't read, which is no difference |
+
+Two uses put the earlier Home there on purpose: a migration that names one of its tabs or views to `--remove`, and part H's first step, which reads only `yours`. The views and headings it then names as missing are the new layout's, and hold no write.
+
+An **optional** section (0.26.0: Home's Start here and System, which only the top page has) is the product's where it is found, and never missing.
 
 #### 5.56.5 The binding: a renamed field keeps its key
 

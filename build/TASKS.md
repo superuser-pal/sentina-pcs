@@ -476,7 +476,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] Each step of part H has its Undo, its Back to 0.25.0 and its Read back, and `spec/skills-delivery.md` §8.4 says what the step back does.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-**Live-only:** part H of migration 0036 on the test space, in English and in Spanish, with the database Spaces and with a menu of links: a yes and a no; a shortcut and a view added beforehand still there; whether Notion takes a view moved into a tab and into the narrow column by rewriting the page's text; how the list of Areas looks there, and on a phone. The three buttons made by hand, and once by copying one from the earlier Home. On a fresh duplicate of each template: the Home buttons open its own top page, System's pages open, and the connect step reads the version. By the releasing agent, before the end-to-end run.
+**Live-only:** part H of migration 0036 on the test space, in English and in Spanish, with the database Spaces and with a menu of links: a yes and a no; a run stopped after H2, then again; back to 0.25.0 and forward; a run with Reports off; a shortcut and a view added beforehand still there; whether Notion takes a view moved into a tab and into the narrow column by rewriting the page's text; how the list of Areas looks there, and on a phone. The three buttons made by hand, and once by copying one from the earlier Home. On a fresh duplicate of each template: the Home buttons open its own top page, System's pages open, and the connect step reads the version. By the releasing agent, before the end-to-end run.
 
 ### CC-776 · Notion AI leaves; Today, Prep and Write minutes stay · `done` (#958)
 **Release:** 0.26.0

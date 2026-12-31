@@ -463,6 +463,33 @@ test("part H asks once, makes a page of its own, and a no makes nothing", async 
   assert.doesNotMatch(part, /Order (?:10|20|30|40)\b/, "no page of the product's is moved in the menu");
 });
 
+test("part H goes on where it stopped, also after a way back, and asks a second time only after an undo", async () => {
+  const part = await partH();
+  const found = tableRows(part).filter((row) => row["What it finds"] !== undefined).map((row) => [row["What it finds"]!, row["What it does"]!]);
+  assert.equal(found.length, 6);
+  const does = (start: string) => found.find(([what]) => what!.startsWith(start))![1]!;
+  assert.match(does("Your top page has the layout"), /^There is one Home\. Skip part H/);
+  assert.match(does("The record has the new page's id, and the page is there"), /asks nothing again\.[^|]*goes on at the first of H2, H3 and H4 that isn't done, whether the run stopped or the space came back from 0\.25\.0/);
+  assert.match(does("The record has the id and H2 isn't undone"), /makes no other/);
+  assert.match(does("The record has your no"), /^Nothing, unless you ask/);
+  assert.match(does("None of these"), /The question below/);
+  const h4 = between(part, "### H4 · ", "### H5 · ");
+  assert.match(h4, /A run that stopped before this step, or a way back to 0\.25\.0, left it out of the menu:\*\* do it now/);
+  assert.match(await read("brain/brain-notion-change/references/migration-record.md"), /part H's answer and page \(New Home\)/);
+});
+
+test("the line on What your brain knows is written only with the Reports module, whose view shows that page", async () => {
+  const part = await partH();
+  assert.match(part, /\| Reports, or Documents \(which turns Reports off\) \| the last line/);
+  assert.match(part, /Write the last line only when Knowledge shows the view Which reports do I have\?\*\* \(¿Qué reportes tengo\?\)/);
+  assert.match(await read("notion/prompts/07a-home.md"), /^\[Reports\] Last, the text "What your brain knows is in Knowledge\."/m);
+  const knowledge = notionManifest().pages.find(({ key }) => key === "knowledge_space")!.views;
+  assert.equal(knowledge.find(({ key }) => key === "documents.which_reports_do_i_have")!.module, "reports");
+  const favorites = knowledge.find(({ key }) => key === "documents.what_are_my_favorites")!;
+  const d5 = between(await read(MIGRATION), "### D5 · ", "### D6 · ");
+  for (const name of Object.values(favorites.labels)) assert.ok(d5.includes(name), name);
+});
+
 test("part H's names are the manifest's in both languages, and its undo touches the new page alone", async () => {
   const part = await partH();
   const pairs = tableRows(part).filter((row) => row.English !== undefined).map((row) => [row.English!, row.Spanish!]);

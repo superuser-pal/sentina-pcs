@@ -33,7 +33,7 @@ Then a tabs block, one linked view per tab:
 9. Tab "Projects": linked view of "Projects", Gallery with small cards, named "What's active?": filter Status is Active and Archived is unchecked; sort Priority then Name; show Name, Countdown.
 [Tasks] 10. Tab "Tasks": linked view of "Tasks", List, named "Open tasks": filter Status is not Done and Status is not Won't Do; sort Due ascending; show Name, Status, Project, Due.
 If you can't create tabs, add the two views one below the other instead.
-Last, the text "What your brain knows is in Knowledge.": "What your brain knows" in bold, and "Knowledge" a link to that page.
+[Reports] Last, the text "What your brain knows is in Knowledge.": "What your brain knows" in bold, and "Knowledge" a link to that page.
 
 Below the two columns, last on the page, a closed toggle "System". Move into it, without deleting any, the lines of the pages "First things first", "Brain Data" and "System", in this order. Leave the lines of the other pages where they are.
 
@@ -52,6 +52,6 @@ Rules: only add linked views of the existing databases on "Brain Data"; never cr
 - [ ] "Today's meetings" shows today's only. "Meetings to check" shows those with Brain Status New, dated today or before.
 - [ ] "What's in my inbox?" shows the New and Ready rows, oldest first, with Name, Kind and Brain Status only (#146).
 - [ ] The tabs are Projects and Tasks (Tasks module), with Domains on or off, and "Open tasks" holds no Done and no Won't Do.
-- [ ] The last line of the right column opens Knowledge.
+- [ ] (Reports) The last line of the right column opens Knowledge, where "Which reports do I have?" shows What your brain knows once your agent has published it. Without Reports there is no such line, since Knowledge doesn't show that page.
 - [ ] System is closed when the page opens, and holds First things first, Brain Data and System. All three still open.
 - [ ] No heading, tab or view on Home is a question, but "What's in my inbox?" and "What's active?".

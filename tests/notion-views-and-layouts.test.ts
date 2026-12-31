@@ -204,7 +204,7 @@ test("the template's documents and setup describe one Home and the 0.19.0 page t
   assert.match(template, /The Areas and Projects page templates are the author's layout of 0\.19\.0/);
   assert.match(template, /Documents has the \*\*Favorite\*\* checkbox, yours and Notion-only/);
   const setup = await read("spec/setup.md");
-  assert.match(setup, /From 0\.26\.0\*\* [^\n]*with `notion\.template_version` `"0036"` or higher setup says nothing about it/);
+  assert.match(setup, /From 0\.26\.0\*\* [^\n]*so setup says nothing about it\. The agent sees it by reading the callout[^\n]*\*\*Where it holds only shortcuts, or can't be read/);
   assert.ok(setup.includes('seeding\'s report ends with one by-hand line, with Domains on or off: "On Home, add a shortcut to each of your Domains or Areas in the Quick access callout: type @ and pick its page."'));
   const templates = await read("notion/templates.md");
   assert.match(templates, /### Areas · "Default Area" \(default; 0\.19\.0 as designed, not yet pulled\)/);
