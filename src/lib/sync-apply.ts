@@ -298,7 +298,7 @@ function waitingProposal(workspace: Workspace, holds: (attributes: Item) => bool
 
 function correctionHeld(a: Item, item: PlannedCorrection): boolean {
   return a.kind === "notion_correction" && a.target === item.target && a.field === item.field && a.observed_at === item.observed_at
-    && isDeepStrictEqual(a.after ?? null, item.value ?? null) && isDeepStrictEqual(a.notion_value ?? null, item.notion_value ?? null);
+    && isDeepStrictEqual(a.before, item.before) && isDeepStrictEqual(a.after ?? null, item.value ?? null) && isDeepStrictEqual(a.notion_value ?? null, item.notion_value ?? null);
 }
 
 function trackedTaskHeld(a: Item, item: PlannedTrackedTask): boolean {

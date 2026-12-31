@@ -114,7 +114,7 @@ async function rowBack(brain: Brain, workspace: Workspace, note: Note, read: Rea
   const opened = await open(brain, workspace, note, read, now);
   if (Array.isArray(opened)) return toRead(note.id, String(note.attributes.notion), opened);
   const { run, row, known } = opened;
-  const result = await inLanguage(writtenIn(note.body), () => putBack({ ...run, settled: { "@row_text": row.text } }, { [ROW]: known }));
+  const result = await inLanguage(writtenIn(note.body), () => putBack({ ...run, settled: { "@row_text": row.text } }, { [ROW]: known }, { [ROW]: ROW }));
   const { state, left_out: left } = result.data as { state: string; left_out?: number };
   return state === "put_back" ? { ...result, human: spaceTexts().row_put_back(left!) } : result;
 }

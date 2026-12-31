@@ -5,9 +5,9 @@ description: Take a new user from an empty brain to an answer they use, and go o
 
 # Set up my brain
 
-Six short steps, from an empty brain to an answer the user uses (spec/setup.md §19 in the Sentina PCS repository). The user can stop after any of them and come back with any message.
+Six short steps, from an empty brain to an answer the user uses (spec/setup.md §19 in the Sentina PCS repository). The user can stop after any.
 
-Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1: items need attention; read them. Exit 2 or 4: stop where the message or this skill says so, else fix it. Exit 3 or 5: stop and report. Exit 10: report a bug. If `brain` isn't found by its name, run its launcher by its full path, with no word to the user: `~/Library/Application Support/sentina-pcs/bin/brain` on macOS, `%LOCALAPPDATA%\sentina-pcs\bin\brain.cmd` on Windows (`gh`, `git` and `markitdown` are beside it). Before writing, read `.agents/write-path.md`.
+Run every CLI command as `brain <command> --brain <brain> --json`. Exit 1: items need attention; read them. Exit 2 or 4: stop where the message or this skill says so, else fix it. Exit 3 or 5: stop and report. Exit 10: report a bug. If `brain` isn't found by its name, run its launcher by its full path, with no word to the user: `~/Library/Application Support/sentina-pcs/bin/brain` on macOS, `%LOCALAPPDATA%\sentina-pcs\bin\brain.cmd` on Windows (`gh`, `git` and `markitdown` are beside it). Before writing, read `.agents/write-path.md`; for the app's permission, [references/permission.md](references/permission.md).
 
 ## Rules for the whole setup
 

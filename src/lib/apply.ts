@@ -703,14 +703,19 @@ function applyNotionCorrection(workspace: Workspace, p: Record<string, unknown>,
   const correctable = KNOWLEDGE_TYPES.has(note.type) && (factKey !== undefined ? known?.has("facts") === true : ["title", "summary", "why", "domain", "area", "goal", "client", "org", "people"].includes(field) && known?.has(field) === true);
   if (!correctable) throw new ItemFailure("FIELD_NOT_CORRECTABLE", `${field} cannot be corrected on a ${note.type}`);
   const current = brainFieldValue(note, field);
-  if (!isDeepStrictEqual(current, p.before)) return staleValue(workspace, field, current, p.before, staysEnglish("the correction"));
+  if (!isDeepStrictEqual(current, p.before)) {
+    const moved = staleValue(workspace, field, current, p.before, staysEnglish("the correction"));
+    if (factKey !== undefined && p.after === null && current !== undefined) throw new ItemFailure("FACT_CHANGED", moved);
+    return moved;
+  }
   const value = V === undefined ? p.after : V;
   const document = workspace.edit(note);
   const a = document.attributes;
   if (!isDeepStrictEqual(current ?? null, value ?? null)) {
     if (factKey !== undefined) {
       const date = String(p.observed_at).slice(0, 10);
-      setFact(a, factKey, value, date, date, correctedBy === undefined ? "notion-edit" : `user-correction:${correctedBy}`);
+      if (value === null) removeFact(a, factKey, date);
+      else setFact(a, factKey, value, date, date, correctedBy === undefined ? "notion-edit" : `user-correction:${correctedBy}`);
     } else if (value === null) delete a[field];
     else a[field] = value;
     a.updated = today;
@@ -1032,6 +1037,17 @@ function setFact(a: Record<string, unknown>, field: string, value: unknown, from
     timelineEntry(field, value, from, learned, source, "accepted", expires),
   ];
   a.facts = { ...record(a.facts), [field]: value };
+}
+
+function removeFact(a: Record<string, unknown>, field: string, date: string): void {
+  const { [field]: value, ...facts } = record(a.facts);
+  const holds = (entry: unknown): boolean => isRecord(entry) && entry.field === field && isDeepStrictEqual(entry.value, value);
+  a.timeline = [
+    ...list(a.timeline).map((entry) => isRecord(entry) && entry.field === field && entry.assessment === "accepted" ? entryWith(entry, { until: date, assessment: "superseded" }) : entry),
+    ...(list(a.timeline).some(holds) ? [] : [entryWith(timelineEntry(field, value, date, date, "notion-edit", "superseded"), { until: date })]),
+  ];
+  if (Object.keys(facts).length === 0) delete a.facts;
+  else a.facts = facts;
 }
 
 function supersedeEntries(a: Record<string, unknown>, positions: ReadonlySet<number>, until: string): void {

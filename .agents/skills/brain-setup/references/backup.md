@@ -21,6 +21,7 @@ Every skill that writes to the brain ends its report with this line, by what hap
 | The failure | `<reason>` |
 |---|---|
 | no `origin` (`git remote get-url origin` fails) | `no backup is set up` |
+| the user or the app refused the permission to send it ([permission.md](permission.md)) | `the permission was refused; what I saved stays on this computer` |
 | `HEAD` not on the working branch (`brain status`'s warning `BRAIN_OFF_WORKING_BRANCH` with `branch.on_working` `false`, or `branch.working` `null`) | `the brain is not on its working branch` |
 | Git refuses the push because the backup has commits this copy lacks (`rejected`, `non-fast-forward` or `fetch first` in its message) | `your backup has changes this copy doesn't have` |
 | an authentication failure (`Authentication failed`, `Permission denied`, an `HTTP 401` or `403`) | `GitHub sign-in needed` |

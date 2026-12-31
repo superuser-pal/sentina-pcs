@@ -181,9 +181,9 @@ Only after A2 to A4. **Already done?** No connected folder's `status_map` has `r
 1. **Already done?** The Inbox has **Date** (**Fecha**), a date. Then add nothing. **A property of either name of another type,** or yours for something else: change nothing, report it and ask.
 2. **Missing:** read the properties again just before the write, and start at 1 if one of either name is there now. Then add it with a data source update on the Inbox, sending only the new property:
    ```json
-   { "Date": { "date": {}, "description": "Owner: you. The day this is from, when it isn't the day it came in. Empty is fine." } }
+   { "Date": { "date": {}, "description": "Owner: you. The day this is from, when it isn't the day it came in. The brain fills it on a row it creates, and never changes it after. Empty is fine." } }
    ```
-   In Spanish: `Fecha`, `Dueño: tú. El día de esto, cuando no es el día en que llegó. Puede quedar vacío.`
+   In Spanish: `Fecha`, `Dueño: tú. El día de esto, cuando no es el día en que llegó. El cerebro lo pone en una fila que crea, y después no lo cambia. Puede quedar vacío.`
 
 **Undo:** the agent removes Date from the Inbox, only where this step added it. While a row has one, it names how many and asks first.
 
