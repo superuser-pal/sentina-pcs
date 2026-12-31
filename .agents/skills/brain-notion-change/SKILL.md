@@ -15,7 +15,7 @@ Pick the mode from the request:
 - **Menu:** the user wants a Space hidden, shown, moved or added in the space's menu. That is not structure: change the rows of the database Spaces, as [references/menu.md](references/menu.md) says. Never delete one: the row is the page.
 - **New Space:** the user wants a new page of views of what they already have. Propose it, wait for the yes, make it and read it back, as [references/new-space.md](references/new-space.md) says. Finishing or undoing one is there too.
 
-**Where the files are.** In Migrate and Check, every `notion/…` and `docs/notion-space-design.md` path below is under the installed package's folder, which `brain status --json` reports as `product.path` (for example `<product.path>/notion/migrations/0019-reports-move-to-documents.md`); read them there and name the full path to the user. They are the installed CLI's: a newer release's migration isn't there until the user installs it. In Change, the paths are the product repo's.
+**Where the files are.** In Migrate and Check, every `notion/…` and `docs/notion-space-design.md` path below is under the installed package's folder, which `brain status --json` reports as `product.path` (for example `<product.path>/notion/migrations/0019-reports-move-to-documents.md`); read them there and name the full path to the user. They are the installed CLI's: a newer release's migration isn't there until it's installed. In Change, the paths are the product repo's.
 
 ## Change
 
