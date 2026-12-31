@@ -37,6 +37,7 @@ The reviewed Spanish of setup, opened only when setup speaks Spanish (SKILL.md, 
 | People | Personas |
 | Documents | Documentos |
 | Domains | Dominios |
+| Quick access | Acceso rápido |
 | Orgs | Organizaciones |
 | Status | Estado |
 | Active | Activo |

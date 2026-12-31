@@ -209,6 +209,8 @@ test("the command reads committed, uncommitted and new files, runs only what it 
   const limited = run("HEAD", "--concurrency", "1");
   assert.equal(limited.status, 0, limited.stdout + limited.stderr);
   assert.match(limited.stdout, /ran two/);
+  git("commit", "-qam", "two");
+  assert.deepEqual(listed("HEAD~1"), ["tests/new.test.mjs", "tests/two.test.mjs"], "since an earlier commit of this branch, not since main");
   const refused = run("--concurrency", "none");
   assert.deepEqual([refused.status, refused.stdout], [1, ""]);
   assert.match(refused.stderr, /takes a whole number from 1, not "none"/);

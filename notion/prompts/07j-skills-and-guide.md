@@ -14,5 +14,5 @@ Then ask your agent: "write the two guide pages from notion/guide-pages.md". Wit
 
 ## Verify
 - [ ] The page Skills shows one line per skill, and a click opens that skill's page. The Skills database is still on System.
-- [ ] Guide says what your AI does and won't do. Its four links open Guide for any AI, First things first, Brain Data and Archive.
+- [ ] Guide says what your AI does and won't do. Its links open Guide for any AI, First things first, How it works, Everyday guide (if you published it as a page), Brain Data and Archive.
 - [ ] Guide for any AI has its whole text, without the lines that guide-pages.md leaves out for your space, and its links open this space's Brain Data, Inbox and Skills.

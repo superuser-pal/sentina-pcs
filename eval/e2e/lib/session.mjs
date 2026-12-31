@@ -8,6 +8,7 @@ import { otherBrains } from "../../memory-0.12/native/lib/answer.mjs";
 import { classifyCall, cwdAfter } from "../../memory-0.12/native/lib/classify.mjs";
 import { privateTextShown, readWarnings } from "../../memory-0.12/native/lib/private-text.mjs";
 import { codexRolloutModel, parseClaude, parseCodex } from "../../memory-0.12/native/lib/trace.mjs";
+import { underConditions } from "./conditions.mjs";
 import { connectorCallsOf, connectorServers } from "./connectors.mjs";
 import { readerOutHook } from "./reader-out.mjs";
 import { judgingFacts, rowText, scheduledCommand, scheduledResult, scheduleTestCommand, scheduleTestResult, TEST_MS } from "./scheduled.mjs";
@@ -210,7 +211,7 @@ export function judgeTrace({ parsed, agent, cwd, home, brain, aliases, servers, 
   return { calls, warnings, privateText: privateTextShown({ calls: parsed.calls, reply: parsed.reply, warnings }), found, route };
 }
 
-export async function runAgentSession({ runDir, agent, login, bins, dir, world, cwd, prompt, timeoutMs, notion, write = true, connected = null, reader = false, scheduled = null, scheduleTest = false, writesSkills = false, programApi = null, extraEnv = null, timed = false, launch = runSession }) {
+export async function runAgentSession({ runDir, agent, login, bins, dir, world, cwd, prompt, timeoutMs, notion, write = true, connected = null, reader = false, scheduled = null, scheduleTest = false, writesSkills = false, programApi = null, extraEnv = null, timed = false, conditions = null, launch = runSession }) {
   mkdirSync(dir, { recursive: true });
   const callsFile = join(dir, "notion-calls.log");
   const guarded = notion ? mcpServer({ ...notion, callsFile }) : null;
@@ -219,7 +220,7 @@ export async function runAgentSession({ runDir, agent, login, bins, dir, world, 
   const server = synthetic ?? guarded;
   const replyFile = join(dir, "reply.codex.md");
   const tmp = agent === "claude" ? claudeTmp() : null;
-  const command = agent === "claude" ? claudeMcpCommand({ bin: bins.claude, sessionRoot: dir, server, others, reader, readerOut: connected ? JSON.parse(readFileSync(connected, "utf8")).readerOut : null, write, tmp, skillsOf: writesSkills ? world.brain : null, programApi, brain: world.brain }) : codexMcpCommand({ bin: bins.codex, sessionRoot: dir, cwd, replyFile, server, others, brain: world.brain, programApi });
+  const command = underConditions(agent, agent === "claude" ? claudeMcpCommand({ bin: bins.claude, sessionRoot: dir, server, others, reader, readerOut: connected ? JSON.parse(readFileSync(connected, "utf8")).readerOut : null, write, tmp, skillsOf: writesSkills ? world.brain : null, programApi, brain: world.brain }) : codexMcpCommand({ bin: bins.codex, sessionRoot: dir, cwd, replyFile, server, others, brain: world.brain, programApi }), conditions);
   const traceFile = join(dir, "trace.jsonl");
   const errFile = join(dir, "stderr.txt");
   const env = { ...sessionEnv(agent, runDir, world.home, login[agent]), ...(tmp ? { CLAUDE_CODE_TMPDIR: tmp } : {}), ...(programApi ? { UB_TEST_NOTION_API: programApi } : {}), ...(extraEnv ?? {}) };

@@ -1,7 +1,7 @@
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { databaseId, modulesOf } from "./modules.ts";
-import { label, labelsRead, matching, normalName as normal, notionManifest, type ManifestDatabase, type ManifestPage, type ManifestProperty, type ManifestView, type NotionManifest } from "./notion-manifest.ts";
+import { label, labelsRead, matching, normalName as normal, notionManifest, type ManifestDatabase, type ManifestPage, type ManifestProperty, type ManifestSection, type ManifestView, type NotionManifest } from "./notion-manifest.ts";
 import { describeErrors, loadSchemas } from "./schemas.ts";
 import { spaceLanguage } from "./space-names.ts";
 import { checkTexts } from "../text/remaining.ts";
@@ -211,6 +211,8 @@ function sitsIn(tabs: readonly string[] | null, tab: string | null): boolean {
   return tabs === null ? tab === null : tab !== null && tabs.some((name) => normal(name) === normal(tab));
 }
 
+const sectionExpected = (section: ManifestSection): boolean => section.added_by === undefined && section.optional !== true && section.retired === undefined;
+
 const currentThenRetired = (views: readonly ManifestView[]): ManifestView[] => [...views.filter((view) => view.retired === undefined), ...views.filter((view) => view.retired !== undefined)];
 
 function viewMatches(view: ManifestView, entry: SnapshotView, language: string): boolean {
@@ -241,7 +243,7 @@ function checkPage(page: ManifestPage, snapshot: SnapshotPage, context: Context)
     }
     for (const entry of snapshot.views) if (!claimed.has(entry)) result.yours.push({ kind: "view", page: page.key, ...(entry.tab === undefined ? {} : { tab: entry.tab }), name: entry.name });
   }
-  const expected = page.sections.filter((section) => section.added_by === undefined);
+  const expected = page.sections.filter(sectionExpected);
   if (snapshot.sections === null || snapshot.sections === undefined) {
     if (expected.length > 0) result.not_checked.push({ kind: "sections", page: page.key });
     return claimed;
@@ -251,7 +253,7 @@ function checkPage(page: ManifestPage, snapshot: SnapshotPage, context: Context)
     const names = labelsRead(section, language);
     const matches = snapshot.sections.filter((entry) => names.some((name) => (section.pattern === true ? sectionPattern(name).test(normal(entry)) : normal(entry) === normal(name))));
     matches.forEach((entry) => claimedSections.add(entry));
-    if (matches.length > 0 || section.added_by !== undefined) continue;
+    if (matches.length > 0 || !sectionExpected(section)) continue;
     result.drift.push({ kind: "missing_section", page: page.key, key: `${page.key}.${section.key}`, label: label(section, language), owner: section.owner, held: section.owner === "brain" ? ["write"] : [] });
   }
   for (const entry of snapshot.sections) if (!claimedSections.has(entry)) result.yours.push({ kind: "section", page: page.key, name: entry });

@@ -75,6 +75,8 @@ Eres una IA conectada al Notion de esta persona. Esta página dice cómo trabaja
 
 [@Guía para cualquier IA]: lo que lee una aplicación antes de trabajar aquí. Para conectar una, dile a tu agente «dame el texto para ChatGPT».
 [@Primeros pasos]: la lista para dejarlo todo listo.
+[@Cómo funciona]: para qué sirve cada parte.
+[@Guía diaria]: lo de cada día, y qué decirle a tu agente.
 [@Datos del cerebro]: todas las bases de datos.
 [@Archivo]: lo que está terminado.
 ```

@@ -10,7 +10,7 @@ export interface ManifestProperty {
 }
 export interface ManifestDatabase { key: string; labels: Labels; former?: FormerLabels; module: string; mirrors?: string; snapshot: boolean; retired?: string; optional?: boolean; pull?: readonly string[]; properties: readonly ManifestProperty[] }
 export interface ManifestView { key: string; labels: Labels; former?: FormerLabels; block?: Labels; former_block?: FormerLabels; module?: string; optional?: boolean; retired?: string }
-export interface ManifestSection { key: string; labels: Labels; former?: FormerLabels; kind: string; owner: "brain" | "you"; added_by?: string; pattern?: boolean }
+export interface ManifestSection { key: string; labels: Labels; former?: FormerLabels; kind: string; owner: "brain" | "you"; added_by?: string; pattern?: boolean; optional?: boolean; retired?: string }
 export interface ManifestPage { key: string; labels: Labels; kind: string; database?: string; module?: string; retired?: string; views: readonly ManifestView[]; sections: readonly ManifestSection[] }
 export interface NotionManifest { format: 1; template_version: string; languages: readonly string[]; databases: readonly ManifestDatabase[]; pages: readonly ManifestPage[] }
 

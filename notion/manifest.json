@@ -3653,42 +3653,60 @@
       "kind": "space",
       "views": [
         {
-          "key": "whats_in_my_inbox",
+          "key": "quick_access.areas",
+          "labels": {
+            "en": "Areas",
+            "es": "Áreas"
+          },
+          "block": {
+            "en": "Quick access",
+            "es": "Acceso rápido"
+          }
+        },
+        {
+          "key": "today.tasks",
+          "labels": {
+            "en": "Today's tasks",
+            "es": "Tareas de hoy"
+          },
+          "block": {
+            "en": "Today",
+            "es": "Hoy"
+          },
+          "module": "tasks"
+        },
+        {
+          "key": "today.meetings",
+          "labels": {
+            "en": "Today's meetings",
+            "es": "Reuniones de hoy"
+          },
+          "block": {
+            "en": "Today",
+            "es": "Hoy"
+          }
+        },
+        {
+          "key": "inbox.whats_in_my_inbox",
           "labels": {
             "en": "What's in my inbox?",
             "es": "¿Qué hay en mi bandeja de entrada?"
+          },
+          "block": {
+            "en": "Inbox",
+            "es": "Bandeja de entrada"
           }
         },
         {
-          "key": "what_your_brain_knows",
+          "key": "inbox.meetings_to_check",
           "labels": {
-            "en": "What your brain knows",
-            "es": "Lo que sabe tu cerebro"
-          },
-          "module": "documents"
-        },
-        {
-          "key": "areas.areas",
-          "labels": {
-            "en": "Areas",
-            "es": "Áreas"
+            "en": "Meetings to check",
+            "es": "Reuniones por revisar"
           },
           "block": {
-            "en": "Areas",
-            "es": "Áreas"
+            "en": "Inbox",
+            "es": "Bandeja de entrada"
           }
-        },
-        {
-          "key": "areas.due",
-          "labels": {
-            "en": "Due",
-            "es": "Tareas para hoy"
-          },
-          "block": {
-            "en": "Areas",
-            "es": "Áreas"
-          },
-          "module": "tasks"
         },
         {
           "key": "projects.whats_active",
@@ -3702,6 +3720,68 @@
           }
         },
         {
+          "key": "tasks.open_tasks",
+          "labels": {
+            "en": "Open tasks",
+            "es": "Tareas abiertas"
+          },
+          "block": {
+            "en": "Tasks",
+            "es": "Tareas"
+          },
+          "module": "tasks"
+        },
+        {
+          "key": "menu",
+          "labels": {
+            "en": "Menu",
+            "es": "Menú"
+          },
+          "optional": true
+        },
+        {
+          "key": "whats_in_my_inbox",
+          "labels": {
+            "en": "What's in my inbox?",
+            "es": "¿Qué hay en mi bandeja de entrada?"
+          },
+          "retired": "0.26.0"
+        },
+        {
+          "key": "what_your_brain_knows",
+          "labels": {
+            "en": "What your brain knows",
+            "es": "Lo que sabe tu cerebro"
+          },
+          "module": "documents",
+          "retired": "0.26.0"
+        },
+        {
+          "key": "areas.areas",
+          "labels": {
+            "en": "Areas",
+            "es": "Áreas"
+          },
+          "block": {
+            "en": "Areas",
+            "es": "Áreas"
+          },
+          "retired": "0.26.0"
+        },
+        {
+          "key": "areas.due",
+          "labels": {
+            "en": "Due",
+            "es": "Tareas para hoy"
+          },
+          "block": {
+            "en": "Areas",
+            "es": "Áreas"
+          },
+          "module": "tasks",
+          "retired": "0.26.0"
+        },
+        {
           "key": "tasks.due_today",
           "labels": {
             "en": "Due today",
@@ -3711,7 +3791,8 @@
             "en": "Tasks",
             "es": "Tareas"
           },
-          "module": "tasks"
+          "module": "tasks",
+          "retired": "0.26.0"
         },
         {
           "key": "documents.recents",
@@ -3723,7 +3804,8 @@
             "en": "Documents",
             "es": "Documentos"
           },
-          "module": "documents"
+          "module": "documents",
+          "retired": "0.26.0"
         },
         {
           "key": "documents.favorites",
@@ -3735,7 +3817,8 @@
             "en": "Documents",
             "es": "Documentos"
           },
-          "module": "documents"
+          "module": "documents",
+          "retired": "0.26.0"
         },
         {
           "key": "calendar.calendar",
@@ -3746,7 +3829,8 @@
           "block": {
             "en": "Calendar",
             "es": "Calendario"
-          }
+          },
+          "retired": "0.26.0"
         },
         {
           "key": "came_in.came_in",
@@ -3757,7 +3841,8 @@
           "block": {
             "en": "Came in",
             "es": "Recibido"
-          }
+          },
+          "retired": "0.26.0"
         },
         {
           "key": "meetings.meetings",
@@ -3768,18 +3853,74 @@
           "block": {
             "en": "Meetings",
             "es": "Reuniones"
-          }
-        },
-        {
-          "key": "menu",
-          "labels": {
-            "en": "Menu",
-            "es": "Menú"
           },
-          "optional": true
+          "retired": "0.26.0"
         }
       ],
       "sections": [
+        {
+          "key": "quick_access",
+          "labels": {
+            "en": "Quick access",
+            "es": "Acceso rápido"
+          },
+          "former": {
+            "en": [
+              "Domains"
+            ],
+            "es": [
+              "Dominios"
+            ]
+          },
+          "kind": "callout",
+          "owner": "you"
+        },
+        {
+          "key": "today",
+          "labels": {
+            "en": "Today",
+            "es": "Hoy"
+          },
+          "kind": "heading",
+          "owner": "you"
+        },
+        {
+          "key": "inbox",
+          "labels": {
+            "en": "Inbox",
+            "es": "Bandeja de entrada"
+          },
+          "kind": "heading",
+          "owner": "you"
+        },
+        {
+          "key": "start_here",
+          "labels": {
+            "en": "Start here:",
+            "es": "Empieza aquí:"
+          },
+          "former": {
+            "en": [
+              "Start here"
+            ],
+            "es": [
+              "Empieza aquí"
+            ]
+          },
+          "kind": "callout",
+          "owner": "you",
+          "optional": true
+        },
+        {
+          "key": "system",
+          "labels": {
+            "en": "System",
+            "es": "Sistema"
+          },
+          "kind": "toggle",
+          "owner": "you",
+          "optional": true
+        },
         {
           "key": "what_did_the_brain_take_in",
           "labels": {
@@ -3787,7 +3928,8 @@
             "es": "¿Qué ha procesado el cerebro?"
           },
           "kind": "heading",
-          "owner": "you"
+          "owner": "you",
+          "retired": "0.26.0"
         }
       ]
     },
@@ -4240,6 +4382,18 @@
             "es": "Documentos"
           },
           "module": "reports"
+        },
+        {
+          "key": "documents.what_are_my_favorites",
+          "labels": {
+            "en": "What are my favorites?",
+            "es": "¿Cuáles son mis favoritos?"
+          },
+          "block": {
+            "en": "Documents",
+            "es": "Documentos"
+          },
+          "module": "documents"
         },
         {
           "key": "people.whos_who",

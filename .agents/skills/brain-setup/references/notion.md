@@ -97,7 +97,7 @@ A row the user renamed, so its title no longer starts with `Example · `, is the
    - **Documents is off:** the link to **Projects**, with the first message and without its sentence on the page.
 
    Never give the link of a page you didn't find. A part with nothing in it yet is "not started", never missing or wrong.
-4. In a space made from the template, one line, once: "On Home, add a shortcut to each of your Domains or Areas in the Quick access callout: type @ and pick its page." With `notion.template_version` below `"0033"`, the callout still links the Example Domain: end the line with ", in place of the Example one."
+4. In a space made from the template, read Quick access on New Home when there is one, else on the top page. A list of Areas in it: say nothing. The version doesn't tell, since a migrated space keeps its earlier Home. Only shortcuts, or not readable: one line, once: "On Home, add a shortcut to each of your Domains or Areas in the Quick access callout: type @ and pick its page." With `notion.template_version` below `"0033"`, the callout still links the Example Domain: end the line with ", in place of the Example one."
 
 Then the Notion token, asked once ([notion-token.md](notion-token.md)), and the private copy ([private-copy.md](private-copy.md)).
 

@@ -26,7 +26,7 @@ test("the database prompt, the formula and the views read New, Ready and Done", 
 
   const home = await read("notion/prompts/07a-home.md");
   assert.doesNotMatch(home, /"To review"/);
-  assert.match(home, /named "Meetings": filter Brain Status is Done; sort Ingested At/);
+  assert.match(home, /named "Meetings to check": filter Brain Status is New and Date is on or before today;/);
 
   const meetings = await read("notion/prompts/07d-meetings.md");
   assert.match(meetings, /Tab "To check"[^\n]*\n +a\. Table, named "Which minutes need review\?": filter Brain Status is New and/);
