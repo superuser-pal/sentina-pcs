@@ -843,13 +843,13 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] No text names a real person, a private file or anything from a real brain.
 - [ ] The leak and PR format checks pass.
 
-### CC-803 · Setup asks for the Notion token, in a password window · `todo`
+### CC-803 · Setup asks for the Notion token, in a password window · `done` (#966)
 **Release:** 0.26.0
-**Changelog:** Setup gives the brain its own Notion token: you paste it outside the chat, in a password window or a terminal. You can leave it for later.
-**The window's trial** is done on a Mac (2026-12-31, with a made-up word). In the Claude app and from a terminal app, the window opened, the word was stored, read back and deleted. In the ChatGPT app the sandbox refused the window and Notion; outside it, after the user's yes, everything worked. **Windows isn't tried,** and no text promises the window there.
+**Changelog:** Setup gives the brain its own Notion token: you paste it outside the chat, in a password window or a terminal. You can leave it for later. On Windows, `brain status` no longer says that a token is saved when it isn't, the scheduled runs' one included. The weekly review names a database you haven't connected only when it is inside your brain's own space in Notion.
+**The window's trial** is done on a Mac (2026-12-31, with a made-up word). In the Claude app and from a terminal app, the window opened, the word was stored, read back and deleted. In the ChatGPT app the sandbox refused the window and Notion; outside it, after the user's yes, everything worked. **Nobody has seen it open on Windows yet:** the program tries it there too, and each text gives the terminal's command beside it and promises no window.
 **Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §1, §2 and the first and third lines of §4's table, `spec/setup.md` §17 and §19 and `spec/cli/notion-token.md` first. The step comes in setup's step 3, once the map was seen in Notion. The program opens the window (macOS, Windows), checks the token as today and saves it. In a terminal it asks as today, and the Claude sign-in for schedules doesn't change.
 - **In the ChatGPT app,** the agent asks for permission to run outside the sandbox before it runs the command, and says why: the window and Notion are out of its reach there. The later commands that use the token need the same, and the user is told so once.
-- **Where the window can't open,** on Windows too until someone has seen it: one command to type in a terminal, or later.
+- **Where the window can't open:** one command to type in a terminal, or later. **On Windows** the program tries the window, and that command is given beside it until someone has seen it open.
 - **Someone whose Notion belongs to another person** is offered a personal access token, with its two warnings first (0199 §1). The refusals and the message of a token that stopped working name that kind of token too, since it runs out within a year.
 
  The steps in Notion are rewritten with the names its pages use on the day this is built, since "internal integration" and "Internal Integration Secret" are no longer in them. English and Spanish.
@@ -859,7 +859,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - `brain/brain-setup/references/`: `notion.md` 129 to 137, `the-end.md` 33, `es.md` 337 to 340; `brain/brain-connect-notion/SKILL.md` 137, for the names only.
 
 **Step back to 0.25.0:** the token, its name in `brain.json` and the answer on the log line are 0.25.0's own, so nothing is expected. A new setting or answer is declared in `spec/skills-delivery.md` §8.4 and named for CC-801.
-**Live-only:** the window opens, takes the token and saves it, in the Claude and the ChatGPT app, on a Mac and on Windows, by the people of CC-738; how long the step took and where they stopped; one "later". A pair nobody ran stays "not proven" in the spec, and no text promises it.
+**Live-only:** the window opens, takes the token and saves it, in the Claude and the ChatGPT app, on a Mac and on Windows, by the people of CC-738; how long the step took and where they stopped; one "later". One personal access token, tried against the program's own calls, since nobody has used one with them. A pair nobody ran stays "not proven" in the spec, and no text promises it.
 **Acceptance:**
 - [ ] An owner is asked once, right after Notion is connected, with or without a schedule. "Later" and a no let setup finish, and a no isn't asked again.
 - [ ] The token is in no output, argument, log, file or error, on either system: a test looks for it.

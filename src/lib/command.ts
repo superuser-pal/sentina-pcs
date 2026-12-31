@@ -8,6 +8,7 @@ import { guardPin, PIN_EXEMPT } from "./skills-pin.ts";
 import { installedProduct } from "./skills.ts";
 import type { ReadTiming } from "./notion-read.ts";
 import type { SecureStore } from "./secure-store.ts";
+import type { PasswordWindow } from "./token-window.ts";
 import { resolveNow } from "./time.ts";
 import { inLanguage, languageOf } from "../text/language.ts";
 import { refuseWhileJobRuns } from "./unattended-guard.ts";
@@ -64,6 +65,7 @@ export interface RunEnvironment {
   scheduler?: SchedulerProcess;
   agentProcess?: AgentProcess;
   secureStore?: SecureStore;
+  passwordWindow?: PasswordWindow;
   notionApi?: string;
   notionPace?: ReadTiming;
   hostname?: string;

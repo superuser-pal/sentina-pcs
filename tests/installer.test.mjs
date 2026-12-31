@@ -150,7 +150,7 @@ test("the agent is told how to ask for each later save, and its words for a no a
   assert.ok(read("templates/brain/.agents/write-path.md").split("\n## ")[0].includes("`.agents/skills/brain-setup/references/permission.md`"), "before any write, with or without a skill");
   const permission = read("brain/brain-setup/references/permission.md");
   const refused = permission.slice(permission.indexOf("| What was refused | Say |")).split("\n").filter((line) => /^\| .*"/.test(line)).map((line) => /"([^:"]+):/.exec(line)[1]);
-  assert.equal(refused.length, 5);
+  assert.equal(refused.length, 6);
   const spanish = read("brain/brain-setup/references/es.md");
   for (const start of refused) assert.ok(spanish.includes(`"${start}`), start);
   assert.match(permission, /`git commit`, `git push`, `gh`, `brain upgrade`, the install script/);

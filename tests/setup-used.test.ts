@@ -79,8 +79,7 @@ test("a draft is never sent, and setup is finished before anything is offered, i
   const first = end.slice(end.indexOf("## 1. The end"), end.indexOf("## 2."));
   assert.ok(first.indexOf("step=finished result=done") < first.indexOf("```text"));
   const offers = [...end.slice(end.indexOf("## 2."), end.indexOf("## 3.")).matchAll(/^\d\. \*\*(.+?)[,:.]?\*\*/gm)].map(([, name]) => name);
-  assert.deepEqual(offers, ["The setup report", "The schedule", "The Notion token", "The text for Claude or ChatGPT"]);
-  assert.match(end, /\*\*The Notion token,\*\* only when a schedule was installed: .*After any other answer to the schedule, never mention it\./);
+  assert.deepEqual(offers, ["The setup report", "The schedule", "The text for Claude or ChatGPT"]);
   assert.match(reference("report.md"), /`step=finished result=done report=sent` or `report=declined`/);
 });
 

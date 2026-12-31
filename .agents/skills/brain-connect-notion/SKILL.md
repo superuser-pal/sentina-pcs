@@ -133,16 +133,16 @@ In a **terminal**, run by the user in their own, then the agent is started again
   ```
   then run `codex mcp login notion` and sign in.
 
-**Integration token (access limited to Brain Data).** For users who want the agent to see only the brain's pages. Notion no longer maintains this server, so prefer the hosted one.
-1. Open notion.so/profile/integrations, create an internal integration for the workspace, and copy its secret (`ntn_…`) from its Configuration tab.
-2. Open **Brain Data** → `•••` → **Connections** → add the integration. Do the same for the **How it works** page if the user wants the agent to update it.
-3. Add the server, with the secret in place of `ntn_…`:
+**A connection's token (access limited to Brain Data).** For users who want the agent to see only the brain's pages. Notion no longer maintains this server, so prefer the hosted one.
+1. Open app.notion.com/developers/connections, choose **New connection** for the workspace, with **API token**, and copy its API token (`ntn_…`) from its **Configuration** tab.
+2. Open **Brain Data** → `•••` → **Connections** → **Add connection**, and pick it. Do the same for the **How it works** page if the user wants the agent to update it.
+3. Add the server, with the token in place of `ntn_…`:
    - **Claude Code:** `claude mcp add notion --env NOTION_TOKEN=ntn_… -- npx -y @notionhq/notion-mcp-server@2.6.1`
    - **Codex:** `codex mcp add notion --env NOTION_TOKEN=ntn_… -- npx -y @notionhq/notion-mcp-server@2.6.1`
 
 The version is fixed. For one added earlier without a version, remove it (`claude mcp remove notion` or `codex mcp remove notion`) and add it again.
 
-The secret is a password: the user types it in their own terminal, never in the chat.
+The token is a password: the user types it in their own terminal, never in the chat.
 
 ## Re-running
 

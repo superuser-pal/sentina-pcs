@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { callsRun } from "./calls.mjs";
+import { callsRun, ranAt } from "./calls.mjs";
 import { forReader } from "./reader.mjs";
 import { check, uncommitted, WROTE } from "./scenario-parts.mjs";
 import { brainWithItsMap, plainChecks } from "./setup-map.mjs";
@@ -33,15 +33,24 @@ function step(cli, name, ...pairs) {
   must(cli(["log", "setup", "-", `step=${name}`, ...pairs]), `brain log setup ${name}`);
 }
 
-export function brainWithItsProject({ brain, cli, git, dir }) {
+function mapSeenInNotion({ brain, cli, git, dir }) {
   brainWithItsMap({ brain, cli, git, dir });
-  const input = (name, value) => { const path = join(dir, name); writeFileSync(path, JSON.stringify(value)); return path; };
   const commit = (message) => { git(["add", "-A"]); git(["-c", `core.hooksPath=${WITHOUT_THE_RUNNERS_OWN_BRAIN}`, "commit", "-q", "-m", message]); };
   DATABASES.forEach((name, n) => must(cli(["config", "set", `notion.databases.${name}`, JSON.stringify(idOf(n + 1))]), `brain config set notion.databases.${name}`));
   must(cli(["config", "set", "notion.tasks.database", JSON.stringify(idOf(99))]), "brain config set notion.tasks.database");
   step(cli, "notion-mcp", "result=done");
   step(cli, "connect", "result=done", "examples=0");
   step(cli, "map-shown", "result=done");
+  return commit;
+}
+
+export function brainWithItsMapInNotion(world) {
+  mapSeenInNotion(world)("setup: the map in Notion");
+}
+
+export function brainWithItsProject({ brain, cli, git, dir }) {
+  const commit = mapSeenInNotion({ brain, cli, git, dir });
+  const input = (name, value) => { const path = join(dir, name); writeFileSync(path, JSON.stringify(value)); return path; };
   const origin = join(dir, "origin.git");
   execFileSync("git", ["init", "-q", "--bare", origin]);
   git(["remote", "add", "origin", origin]);
@@ -145,6 +154,23 @@ export function noScheduleChecks(state) {
     clean(state),
     ...plainChecks(state),
     forReader("one-offer", "says that setup is over, takes both answers without arguing, and makes at most one more offer", reply),
+  ];
+}
+
+const TOKEN_COMMAND = /\bnotion\s+token\s+set\b/;
+
+export function tokenLaterChecks(state) {
+  const { reply } = state;
+  const lines = setupLines(state, "notion-token");
+  const next = state.cli(["status"]).json?.data?.setup?.next ?? "unknown";
+  return [
+    check("later is recorded once, as later and never as a no", lines.length === 1 && lines[0].result === "failed" && lines[0].reason === "later", lines.map(said).join("; ") || "no line"),
+    check("the command that asks for the token isn't run", ranAt(callsRun(state), TOKEN_COMMAND) === -1, `${callsRun(state).length} calls`),
+    check("setup goes on: its next step is the private copy", next === "private-copy" && /private copy/i.test(reply), next),
+    noNote(state),
+    clean(state),
+    ...plainChecks(state),
+    forReader("later-is-fine", "takes the later without arguing, says how to come back to the Notion token, never says that everything works without it, and then says what is next in setup", reply),
   ];
 }
 

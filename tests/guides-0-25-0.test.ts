@@ -100,7 +100,7 @@ test("each reason a setup report can give today has its fix in the setup page", 
   const codes = [...(await read("brain/brain-setup/references/report.md")).matchAll(/^\| `([a-z-]+)` \|/gm)].map((match) => match[1]!);
   const titles = (await read(SETUP)).split("\n").filter((line) => line.startsWith("### ")).join("\n");
   assert.ok(codes.length > 10, `${codes.length}`);
-  assert.deepEqual(codes.filter((code) => !titles.includes(`\`${code}\``)).sort(), ["schedule-unsupported", "user-stopped"]);
+  assert.deepEqual(codes.filter((code) => !titles.includes(`\`${code}\``)).sort(), ["later", "schedule-unsupported", "user-stopped"]);
 });
 
 const SAID = [

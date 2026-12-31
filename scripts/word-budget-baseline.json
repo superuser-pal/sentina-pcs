@@ -4,12 +4,12 @@
     {
       "operation": "set up the brain, or go on with it (\"set up my brain\"), and its settings",
       "skill": "brain-setup",
-      "words": 2079
+      "words": 2111
     },
     {
       "operation": "connect the brain to Notion, or turn a module on or off",
       "skill": "brain-connect-notion",
-      "words": 3723
+      "words": 3729
     },
     {
       "operation": "catch up: do everything that's waiting (decided reviews, reviewed meetings, the Inbox and its attachments, the ticks of a weekly row set Ready, the drop folder, linked repos, reports asked for), or undo a clean-up item (\"undo clean-up U2\")",
@@ -109,7 +109,7 @@
     {
       "operation": "change how the brain talks to them (\"talk to me more simply\", \"shorter answers\", \"go back to normal\")",
       "skill": "brain-setup",
-      "words": 2079
+      "words": 2111
     }
   ]
 }
