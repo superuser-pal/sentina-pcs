@@ -76,7 +76,7 @@ Lines are compared by their words and their links, each in the form Notion gives
 **A page without the toggle** follows §5.14.4: the toggles are appended (an Area page; a project page with no toggle headings), or it is `failed`, `SECTION_NOT_FOUND`, which the command records by itself. The agent reports the two failures only it can see with `--failed`: the template's toggles never came, or Notion refused an edit, with its code.
 
 **What it records**, through `sync record`'s steps (§5.14.6), so nobody records a brief by hand:
-- `@lines`: `{ "<section, by its English name>": "<words>" }`, one word per line of the brain's in the page's order, the first 12 hex digits of the SHA-256 of its text, and of its links when it has any. `+<word>` is a line of yours you said stays, `-<word>` a line of the brain's you said stays out. No text of yours is recorded, since this goes to Git;
+- `@lines`: `{ "<section, by its English name>": "<words>" }`, one word per line of the brain's in the page's order, the first 12 hex digits of the SHA-256 of its text; when it has links, a dot and the same of its links follow. **Whether a line is one you took out goes by the words alone:** the brain's link in it may change, for instance when the note it names gets a page of its own, and the line stays out, or the question stays open. The links count only for whether a block is still as the brain wrote it, and for what you changed. `+<word>` is a line of yours you said stays, `-<word>` a line of the brain's you said stays out. No text of yours is recorded, since this goes to Git;
 - `@content`, the brief's hash, once it is settled; removed while a question waits;
 - `@content_failed`, or its removal; and `@read`.
 

@@ -12,7 +12,7 @@ import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { area, areaRow, note, project, projectRow, snapshot, task, world } from "./assistant-world.ts";
-import { testPackageRoot } from "./helpers.ts";
+import { givePage, testPackageRoot } from "./helpers.ts";
 import { Notion, NotionOnTheWeb, CheckedLine, Person, seeded } from "./notion-page.ts";
 import { brain } from "./pull-fixture.ts";
 import { configure, readText, runWeek, withDatabases } from "./weekly-world.ts";
@@ -26,6 +26,7 @@ const NEXT = "2026-11-16T08:00:00Z";
 const AFTER = "2026-11-16T09:00:00Z";
 const PAGES = ["6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f", "7c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f"] as const;
 const REPORTS = ["reports/2026-11-09-weekly-review.md", "reports/2026-11-16-weekly-review.md"] as const;
+const NAMED = "knowledge/decisions/dec-2p9f6h1r.md";
 const INBOX = "a1000000-0000-4000-8000-00000000000c";
 const HEALTH = "area-2m7c4h8n";
 const HARBOR = "prj-9x4t1b7e";
@@ -430,6 +431,8 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
   const placed = new Map<string, string>();
   const recorded = new Set<string>();
   const removed = new Set<string>();
+  const tookOut = new Map<string, string>();
+  let settledIds = new Set<string>();
   const withdrawn = new Set<string>();
   const story: string[] = [];
   const out = new Set<string>();
@@ -450,6 +453,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
     const page = pick(pages());
     const done = person.edit(page, inside(page).filter((each) => (read.has(each) || mine.has(each)) && !safe.has(each)));
     if (done === null) return null;
+    for (const [each, text] of done.gone) if (settledIds.has(each) && !mine.has(each) && /^fact |^Launch|: Launch/.test(text)) tookOut.set(text, page);
     for (const [each, text] of done.gone) { removed.add(each); if (!mine.delete(each)) out.add(text); }
     for (const each of done.made) { mine.set(each, notion.lineOf(each)); if (notion.blocks.get(each)!.to_do?.checked === true) ticks.set(each, true); }
     if (done.act === "retype" || done.act === "fill in") { if (!mine.has(done.block!)) out.add(done.text); mine.set(done.block!, notion.lineOf(done.block!)); }
@@ -474,13 +478,19 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
   };
   let latest: { report: string; week: string } = { report: REPORTS[0], week: "2026-W46" };
   let proposals = 0;
+  let pagesGiven = 0;
   const brain = async (): Promise<void> => {
+    if (random(3) === 0) {
+      await givePage(root, NAMED, `d0000000-0000-4000-8000-${String(++pagesGiven).padStart(12, "0")}`);
+      story.push(`the note that lines name gets page ${pagesGiven}`);
+      return;
+    }
     const kind = random(4);
     const typed = [...mine.values()].filter((line) => line !== "" && !line.startsWith(say.note) && !/^[ACU]\d+ · /.test(line));
     const words = random(3) === 0 && typed.length > 0 ? pick(typed) : `fact ${++count}`;
     const { row } = JSON.parse(await readText(root, "_weekly/state.json")).weeks[latest.week];
     const labels = Object.keys(row);
-    if (kind === 0) await edit(latest.report, (body) => body.replace(/^(\*\*Highlights?\*\*|\*\*Lo más destacado\*\*|\*\*.+\*\*)$/m, (line) => `${line}\n- ${words}`));
+    if (kind === 0) await edit(latest.report, (body) => body.replace(/^(\*\*Highlights?\*\*|\*\*Lo más destacado\*\*|\*\*.+\*\*)$/m, (line) => `${line}\n- [${words}](../${NAMED})`));
     else if (kind === 1 && labels.length > 1) { const gone = pick(labels); withdrawn.add(gone); await edit(latest.report, (body) => body.replace(new RegExp(`^- \\[ \\] ${gone} · .*\\n`, "m"), "")); await weeks((all) => { delete all[latest.week].row[gone]; }); story.push(`the item ${gone} is gone`); return; }
     else if (kind === 2) {
       const label = `C${Math.max(0, ...labels.filter((each) => each.startsWith("C")).map((each) => Number(each.slice(1))), ...everywhere().map((each) => Number(/^C(\d+) · /.exec(notion.lineOf(each))?.[1] ?? 0))) + 1}`;
@@ -583,6 +593,8 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
     for (const [box] of ticks) if (notion.blocks.has(box) && labelOf(box) !== undefined && notion.blocks.get(box)!.to_do.checked !== true) fault(`a tick is gone, ${shown(box)}`);
     for (const each of everywhere()) if (notion.blocks.get(each)!.to_do?.checked === true && !ticks.has(each)) fault(`the brain ticked ${shown(each)}`);
     for (const [each, parent] of placed) if (!lost && notion.blocks.has(each) && labelOf(each) !== undefined && notion.parentOf(each) !== parent) fault(`the item left its place, ${shown(each)}`);
+    for (const [line, from] of tookOut) if (!lost && from === page && inside(page).some((each) => !mine.has(each) && notion.lineOf(each) === line)) fault(`a line you took out is back, ${line}`);
+    settledIds = new Set(everywhere().filter((each) => !mine.has(each)));
     const text = await readText(root, report);
     const own = inside(page).filter((each) => !mine.has(each)).map((each) => notion.lineOf(each));
     const said = [...text.matchAll(/^- \[ \] ([ACU]\d+) · /gm)].map((match) => match[1]!);
@@ -711,6 +723,22 @@ test("an item you put inside another one's empty note stays, also when a note fr
   notion.move(second, note);
   assert.equal((await settle(next, [], AFTER)).state, "written");
   assert.deepEqual([notion.lineOf(note), notion.blocks.has(second) && notion.parentOf(second)], ["Your note: only if Lena agrees", note]);
+});
+
+for (const settled of [true, false]) test(`a line of the row you took out stays out when the note it names gets its page, ${settled ? "also in later writes" : "in the next write"}`, async (context) => {
+  const { root, notion, settle, review, publish } = await rows(context, "program", "en");
+  const id = await review(NOW);
+  await publish(id, PAGES[0], NOW);
+  await settle(id);
+  const said = (): string[] => notion.text(PAGES[0]).filter((text) => text.startsWith("One change you know"));
+  notion.remove(lineAt(notion, PAGES[0], said()[0]!));
+  if (settled) await settle(id);
+  for (const page of [1, 2]) {
+    await givePage(root, NAMED, `d0000000-0000-4000-8000-00000000000${page}`);
+    await writeFile(join(root, REPORTS[0]), `${(await readText(root, REPORTS[0])).trimEnd()}\n\nfact ${page}\n`);
+    assert.equal((await settle(id)).state, "written");
+    assert.deepEqual([said(), notion.text(PAGES[0]).includes(`fact ${page}`)], [[], true]);
+  }
 });
 
 test("an empty line of yours with text inside is left empty when the review is written again", async (context) => {

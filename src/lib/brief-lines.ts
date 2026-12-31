@@ -154,7 +154,9 @@ function linkIn(part: RichText): string[] {
 const wordsIn = (part: RichText): string => typeof part.plain_text === "string" ? part.plain_text : isRecord(part.text) && typeof part.text.content === "string" ? part.text.content : "";
 const ownAddress = (words: string, link: string): boolean => ["", "https://", "http://", "mailto:"].some((start) => linkOf(`${start}${words.trim()}`) === link);
 const linksSaid = (rich: readonly RichText[]): string[] => [...new Set(rich.flatMap((part) => isRecord(part.mention) ? linkIn(part) : linkIn(part).filter((link) => !ownAddress(wordsIn(part), link))))];
-const printSaid = ({ key, links }: Says): string => printOf([key, ...links].join("\n"));
+const LINKS_AFTER = ".";
+const printSaid = ({ key, links }: Says): string => links.length === 0 ? printOf(key) : `${printOf(key)}${LINKS_AFTER}${printOf(links.join("\n"))}`;
+const wordsOnly = (print: string): string => print.split(LINKS_AFTER)[0]!;
 const saidBy = (entry: Line | Block): Says => ({ key: entry.key, links: linksSaid("raw" in entry ? richOf(entry.raw) ?? [] : entry.rich) });
 export const saysOf = (entry: Line | Block): string => printSaid(saidBy(entry));
 
@@ -324,8 +326,10 @@ export function planSection(section: string, page: readonly Block[], target: rea
   const names: Record<string, string> = { ...owned.names };
   const becameYours = new Set<string>(); const becameMine = new Set<string>();
   const absent = owned.absent.filter(([, print]) => !known.form.has(print));
-  const gone = counted(known.restoring ? [] : absent.map(([, print]) => print));
-  const wanted = new Set(flatLines([...target, ...[...known.inside.values()].flat()]).map(saysOf));
+  const gone = counted(known.restoring ? [] : absent.map(([, print]) => wordsOnly(print)));
+  const out = new Set([...known.out].map(wordsOnly));
+  const takenBack = new Set([...known.taken].filter((word) => word.startsWith("-")).map(wordsOnly));
+  const wanted = new Set(flatLines([...target, ...[...known.inside.values()].flat()]).map((entry) => printOf(entry.key)));
   const missing = [...gone].flatMap(([print, count]) => wanted.has(print) ? [] : Array<string>(count).fill(print));
 
   const isYours = (block: Block): boolean => block.key !== "" && !owned.ids.has(block.id) && !known.taken.has(`+${saysOf(block)}@${block.id}`);
@@ -402,10 +406,10 @@ export function planSection(section: string, page: readonly Block[], target: rea
     if (!known.restoring) for (const block of held) if (!block.hasText && block.children.length > 0) level(block.id, block.children, []);
     const fresh: Line[] = [];
     for (const entry of lines.flatMap(notThere)) {
-      const print = saysOf(entry);
+      const print = printOf(entry.key);
       if (!known.asks && entry.yours !== undefined) { fresh.push(entry); continue; }
-      const back = known.taken.has(`-${print}`);
-      if (known.out.has(print) && !back) { settledOut.push(print); continue; }
+      const back = takenBack.has(`-${print}`);
+      if (out.has(print) && !back) { settledOut.push(print); continue; }
       if (!back && replaced(entry)) { instead.push(entry); continue; }
       if (!known.asks && !back && gone.has(print)) continue;
       if (!back && (gone.get(print) ?? 0) > 0) { gone.set(print, gone.get(print)! - 1); removed.push(entry); continue; }
@@ -464,10 +468,10 @@ export function planSection(section: string, page: readonly Block[], target: rea
 
   const isMine = (block: Block): boolean => becameMine.has(block.id) || owned.ids.has(block.id) && !becameYours.has(block.id);
   const print = (block: Block): string[] => !isMine(block) ? (known.asks && !unsettled(block) ? [`+${saysOf(block)}`] : []) : [saysOf(block)];
-  const out = known.asks ? settledOut : [...new Set([...known.out, ...gone.keys()])];
-  const base = [...blocks.flatMap(print), ...out.map((entry) => `-${entry}`)];
+  const stayOut = known.asks ? settledOut : [...new Set([...out, ...gone.keys()])];
+  const base = [...blocks.flatMap(print), ...stayOut.map((entry) => `-${entry}`)];
   const asked = yours.length + removed.length + instead.length > 0;
-  const waiting = new Set([...removed.map(saysOf), ...(asked ? missing : [])]);
+  const waiting = new Set([...removed.map(({ key }) => printOf(key)), ...(asked ? missing : [])]);
   for (const [block, line] of Object.entries(handed.into)) for (const order of Object.values(handed.order)) if (order.includes(block)) order.splice(order.indexOf(block) + 1, 0, { ...line, instead: block });
   const alike = new Set(yours.filter((block) => [...removed, ...instead].some((entry) => entry.key === block.key && saysOf(entry) !== saysOf(block))).map(({ key }) => key));
   const shown = (entry: Line | Block): string => {
@@ -480,7 +484,7 @@ export function planSection(section: string, page: readonly Block[], target: rea
     edits: more ? appends : [...appends, ...updates, ...deletes], more, yours: yours.map(shown), yourWords: yours.map((block) => `+${saysOf(block)}@${block.id}`), outWords: [...removed, ...instead].map((entry) => `-${saysOf(entry)}`), removed: removed.map(shown), instead: instead.map(shown),
     lines: [...base, ...removed.map(saysOf), ...(asked ? missing : [])].join(" "),
     mine, others, names,
-    record: { mine: [...mine, ...absent.filter(([, entry]) => !known.asks || waiting.has(entry))], others, handed },
+    record: { mine: [...mine, ...absent.filter(([, entry]) => !known.asks || waiting.has(wordsOnly(entry)))], others, handed },
   };
 }
 

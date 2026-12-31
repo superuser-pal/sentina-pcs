@@ -13,7 +13,7 @@ import { TEXTS_DIR } from "../src/lib/brief-page.ts";
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
-import { fixtureCopy, testPackageRoot } from "./helpers.ts";
+import { fixtureCopy, givePage, testPackageRoot } from "./helpers.ts";
 import { Notion, NotionOnTheWeb, CheckedLine, Person, seeded } from "./notion-page.ts";
 
 type Json = Record<string, any>;
@@ -911,6 +911,28 @@ const relink = (notion: Notion, id: string, url: string | null): void => {
   for (const part of raw[raw.type].rich_text) if (part.href !== null) { part.text.link = url === null ? null : { url }; part.href = url; }
 };
 const linkOn = (notion: Notion, id: string): string | undefined => { const raw = notion.blocks.get(id)!; return raw[raw.type].rich_text.find((part: Json) => part.href !== null)?.href; };
+const NAMED = ["knowledge/people/carlos-ruiz.md", "knowledge/people/maria-lopez.md", "goals/grow-consulting-to-10k-eur-per-month.md", "knowledge/meetings/2026-12-03-acme-sync.md", "knowledge/meetings/2026-10-01-acme-kickoff.md"];
+const pageNumber = (number: number): string => `d0000000-0000-4000-8000-${String(number).padStart(12, "0")}`;
+const CARLOS = "Carlos Ruiz — Developer";
+
+for (const path of ["program", "agent"] as const) for (const answered of [true, false]) test(`${path}: a line you took out stays out when the note it names gets its page, ${answered ? "after your answer" : "while the question waits"}`, async (context) => {
+  const { dir, notion, brief } = await world(context, path);
+  const section = notion.toggle(PAGE, "Project brief"); notion.toggle(PAGE, "Decision log");
+  await brief();
+  notion.remove(notion.ids(section).get(CARLOS)!);
+  const asked = await brief();
+  assert.deepEqual(asked.question, [{ section: "Project brief", yours: [], removed: [CARLOS], instead: [] }]);
+  if (answered) assert.equal((await brief(["--answer", "yours", "--question", asked.asked])).state, "written");
+  for (const page of [1, 2]) {
+    await givePage(dir, NAMED[0]!, pageNumber(page));
+    const next = await brief();
+    assert.deepEqual([next.state, next.question, notion.text(section).includes(CARLOS)], answered ? ["written", undefined, false] : ["asks", asked.question, false]);
+  }
+  if (answered) return;
+  assert.equal((await brief(["--answer", "brain", "--question", (await brief()).asked])).state, "written");
+  assert.equal(notion.text(section).filter((line) => line === CARLOS).length, 1);
+});
+
 const PROJECT_PAGE = `https://www.notion.so/${PAGE.replaceAll("-", "")}`;
 const LAUNCH = "Launch date: 2027-02 (project)";
 const MINE = "https://example.com/mine";
@@ -1232,13 +1254,22 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
   const user = (reach?: readonly string[]): string | null => {
     const edit = person.edit(section, reach);
     if (edit === null) return null;
-    for (const id of edit.gone.keys()) mine.delete(id);
+    for (const [id, line] of edit.gone) if (!mine.delete(id) && settled.has(id)) tookOut.add(line);
     for (const id of edit.made) mine.set(id, id);
     if (edit.act === "retype" && !mine.has(edit.block!)) mine.set(edit.block!, `typed ${++names}`);
     story.push(edit.said);
     return edit.act;
   };
+  let settled = new Set<string>();
+  const tookOut = new Set<string>();
+  let pagesGiven = 0;
   const brain = async (): Promise<void> => {
+    if (random(3) === 0) {
+      const named = NAMED[random(NAMED.length)]!;
+      await givePage(dir, named, pageNumber(++pagesGiven));
+      story.push(`${named} gets page ${pagesGiven}`);
+      return;
+    }
     const text = await readFile(join(dir, BRIEF_FILE), "utf8");
     const items = text.match(/^- .*$/gm)!.filter((line) => line !== "- None");
     const item = items[random(items.length)]!;
@@ -1389,6 +1420,9 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
     if (!movedMidRead) for (const line of asks.flatMap((entry: Json) => entry.yours) as string[]) if (!yours.includes(line)) fault(`a line of the brain's is called yours, ${line}`);
     if (data.state === "asks") for (const line of new Set(yours)) if (times(asks.flatMap((entry: Json) => entry.yours), line) !== times(yours, line)) fault(`a line of yours isn't told from the brain's, ${line}`);
     const held = new Set([...keptOut, ...asks.flatMap(heldBack)]);
+    for (const line of tookOut) if (times(brief, line) !== 1 || typed.includes(line)) tookOut.delete(line);
+    if (data.state !== "put_back" && !movedMidRead) for (const line of tookOut) if (!held.has(line) && times(own, line) >= times(brief, line)) fault(`a line you took out is back, and nothing asks, ${line}`);
+    settled = new Set(ids.filter((id) => !mine.has(id)));
     if (data.state !== "put_back") for (const line of new Set(brief)) if (!held.has(line) && times(own, line) < times(brief, line)) fault(`a line of the brain's is missing, ${line}`);
     if (notion.text(log).length > 0 && data.state !== "put_back" && notion.text(log).length !== new Set(inside(log)).size) fault("the log");
   };
@@ -1413,6 +1447,7 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
         const recorded = await published(dir);
         const shownThen = new Map(kind === "yours" ? [] : inside(section).filter((id) => mine.has(id) && asked.has(notion.lineOf(id)) && !acceptedIn(recorded, notion.lineOf(id))).map((id) => [id, notion.lineOf(id)]));
         const end = await drive(["--answer", kind, "--question", run.asked], shownThen);
+        if (kind === "brain") tookOut.clear();
         story.push(`${kind} ends ${end.state}`);
         const waiting = (end.question ?? []).flatMap((entry: Json) => entry.yours) as string[];
         const waits = new Set(waiting);
@@ -1427,6 +1462,7 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
         if (last === undefined) continue;
         const due = saved.get(last)!;
         const end = await drive(["--back"], new Map());
+        tookOut.clear();
         story.push(`the way back ends ${end.state}`);
         if (end.state === "put_back") {
           for (const line of due) if (!onPage(line) && !duringTheRun.touched.has(line.name) && !duringTheRun.justReturned.has(line.text)) fault(`a line of yours isn't back, ${line.text}`);
