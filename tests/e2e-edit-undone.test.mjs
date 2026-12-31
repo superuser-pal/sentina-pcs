@@ -5,11 +5,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import "./git-env.ts";
+import { disableGitAutoMaintenance } from "./git-env.ts";
 import { editUndoneChecks, prepareEdit, takenIn } from "../eval/e2e/lib/edit-undone.mjs";
 import { ADDED, added, savedEdit } from "../eval/e2e/lib/key-facts-edited.mjs";
 import { check } from "../eval/e2e/lib/scenario-parts.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
+
+disableGitAutoMaintenance();
 
 const BEFORE = "Budget: 14000 EUR";
 const planted = { id: "prj-x", page: "p", name: "Key Facts", before: BEFORE, ...added(BEFORE) };
