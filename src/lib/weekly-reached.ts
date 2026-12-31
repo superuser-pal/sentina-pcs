@@ -20,7 +20,7 @@ function rowExpected(config: Record<string, unknown>): boolean {
   return isRecord(config.settings) && config.settings.publish === "auto" && typeof databases.inbox === "string" && databases.inbox !== "";
 }
 
-export async function weeklyOutcome<T extends WeeklyOutcome>(root: string, config: Record<string, unknown>, started: string, ended: T): Promise<T | WeeklyOutcome> {
+export async function weeklyOutcome<T extends WeeklyOutcome>(root: string, config: Record<string, unknown>, started: string, ended: T, noToken = false): Promise<T | WeeklyOutcome> {
   const claimed = ended.outcome === "complete";
   if (!claimed && ended.reason !== "spending-limit" && ended.reason !== "not-published") return ended;
   const reached = await weeklyReached(root, started).catch(() => undefined);
@@ -29,5 +29,6 @@ export async function weeklyOutcome<T extends WeeklyOutcome>(root: string, confi
   const says = ended.says ?? "";
   if (ended.reason === "not-published") return reached === "published" ? { outcome: "complete", nothing: false, says } : { ...ended, ...known };
   const enough = ended.nothing === true ? reached === "nothing" || reached === "published" : reached === "published";
-  return enough || !rowExpected(config) ? ended : { outcome: "failed", reason: "not-published", says, ...known };
+  const reported = noToken && ended.nothing !== true && reached === "report";
+  return enough || reported || !rowExpected(config) ? ended : { outcome: "failed", reason: "not-published", says, ...known };
 }

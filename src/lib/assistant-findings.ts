@@ -50,6 +50,7 @@ export type NotRead = (typeof NOT_READ)[number];
 export interface Snapshot {
   as_of: string;
   notion: "live" | "unreachable";
+  why?: "no-token";
   task_statuses?: Array<{ name: string; group: string | null }>;
   project_statuses?: string[];
   tasks?: TaskRow[];

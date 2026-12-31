@@ -15,6 +15,7 @@ import { appendLog } from "../lib/log.ts";
 import { compareCodePoints } from "../lib/notes.ts";
 import { fetchAttached, NOTION_ID, plainId, type NotionRead } from "../lib/notion-file.ts";
 import { NOTION_PACE } from "../lib/notion-read.ts";
+import { NO_TOKEN, requireNoToken } from "../lib/no-token.ts";
 import { notionAccess, notionCall, testApi } from "../lib/notion-token.ts";
 import { RUNS_IGNORE } from "../lib/run-log.ts";
 import { catchUpSlot } from "../lib/run-slot.ts";
@@ -35,7 +36,7 @@ function chosen<T extends string>(value: unknown, allowed: readonly T[], option:
 
 const inputsList: Command = {
   name: "inputs list",
-  usage: "brain inputs list [--snapshot <snapshot.json> | --notion-failed <login|unreachable>] [--pull <plan.json>]… [--unattended] [--only <place>]… [--file <path>]… [--json]",
+  usage: "brain inputs list [--snapshot <snapshot.json> | --notion-failed <login|unreachable|no-token>] [--pull <plan.json>]… [--unattended] [--only <place>]… [--file <path>]… [--json]",
   summary: "List what this run has to take in, and open or resume its ledger.",
   options: { snapshot: "string", "notion-failed": "string", pull: "list", unattended: "boolean", only: "list", file: "list" },
   maxPositionals: 0,
@@ -50,7 +51,8 @@ const inputsList: Command = {
     const snapshotPath = args.options.snapshot as string | undefined;
     const failed = args.options["notion-failed"];
     if (failed !== undefined && snapshotPath !== undefined) throw new BrainError("USAGE", "--notion-failed says that Notion couldn't be read: give it without --snapshot");
-    const notionFailed = failed === undefined ? null : chosen(failed, ["login", "unreachable"], "--notion-failed");
+    const notionFailed = failed === undefined ? null : chosen(failed, ["login", "unreachable", NO_TOKEN], "--notion-failed");
+    if (notionFailed === NO_TOKEN) requireNoToken(config, env);
     const pulls = [];
     for (const path of listOption(args.options.pull)) pulls.push(await readPullPlan(path));
     if (new Set(pulls.map((plan) => plan.place)).size < pulls.length) throw new BrainError("USAGE", "--pull gives two plans of one source");

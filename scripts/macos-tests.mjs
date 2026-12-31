@@ -134,6 +134,7 @@ export const MACOS_FILES = [
   "tests/key-context-page.test.ts",
   "tests/made-up-language.test.ts",
   "tests/newer-changes.test.ts",
+  "tests/no-token.test.ts",
   "tests/notion-save.test.mjs",
   "tests/notion-token.test.ts",
   "tests/notion-weekly-row.test.ts",

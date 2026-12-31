@@ -106,3 +106,5 @@ export function withModules(config: Record<string, unknown>, block: Partial<Reco
   if (anchor === null) next.modules = block;
   return next;
 }
+
+export const publishesByItself = (config: Record<string, unknown>): boolean => isRecord(config.settings) && config.settings.publish === "auto";

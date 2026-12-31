@@ -3,7 +3,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 ### 5.50 `brain inputs`: the run ledger (0.20.0, decision [0142](../../decisions/0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §3.6)
 
 ```text
-brain inputs list [--snapshot <snapshot.json> | --notion-failed <login|unreachable>] [--pull <plan.json>]… [--unattended]
+brain inputs list [--snapshot <snapshot.json> | --notion-failed <login|unreachable|no-token>] [--pull <plan.json>]… [--unattended]
 brain inputs list --only <place> [--only <place>]… [--file <path>]… [--snapshot …] [--pull …]
 brain inputs key <file>
 brain inputs close <input id> --run <ledger id> <one outcome of §5.50.4>
@@ -61,9 +61,11 @@ The program, not the agent, lists what a run has to take in, and each input is c
 | State | When | Is the run incomplete? |
 |---|---|---|
 | `listed` | it was read whole, also when it holds nothing | no |
-| `not-set` | there is nothing to read: no Meetings or Inbox database configured, no `Drop folder:` line, a repo that isn't on this computer (`found: false`) | no |
+| `not-set` | there is nothing to read: no Meetings or Inbox database configured, no `Drop folder:` line, a repo that isn't on this computer (`found: false`), from 0.26.0 `--notion-failed no-token` (below) | no |
 | `refused` | a pull whose tag check refused it, by its plan or by the rule's `check` | no: nothing may be read, and the report names it |
-| `failed` | anything else: `--notion-failed`, no snapshot given, a snapshot whose `inputs` don't cover a configured database, a drop folder that is set and can't be read, a `repo changes` that stops with an error (Git can't be read included), an expected pull with no plan | **yes**, with zero inputs too |
+| `failed` | anything else: `--notion-failed login` or `unreachable`, no snapshot given, a snapshot whose `inputs` don't cover a configured database, a drop folder that is set and can't be read, a `repo changes` that stops with an error (Git can't be read included), an expected pull with no plan | **yes**, with zero inputs too |
+
+**`--notion-failed no-token`** (0.26.0, CC-805, §5.57.7) is for an agent with none of the local connection's tools in a brain with no Notion token set up: nobody tried to read Notion, and nobody can. `notion`, and each connected Notion database expected with no plan, is then `not-set`, which 0.25.0 reads too, and the run can end complete. The program refuses it (`USAGE`) in a brain that has a token set up, whatever its state: there `login` is given, and the place is `failed`.
 
 `notion` `failed` has a `reason`: `login`, `unreachable` (both from `--notion-failed`, which is only for a run that tried Notion and got a login error or no answer) or `not-listed` (a snapshot whose `inputs` don't cover a configured database, or none for any other reason, such as a pull not made yet or a reply that couldn't be saved). **The drop folder and a linked repo** have one too (0.24.0, CC-725, [0185](../../decisions/0185-new-files-go-to-a-folder-no-system-protects-and-a-folder-that-does-not-answer-stops-nothing.md)): `no-answer`, the folder said nothing for 20 seconds in a scheduled run or 60 in a session, and, for the drop folder, `not-allowed`, the computer refused the read. `failed_places` gives it after the name (`drop-folder:no-answer`), and any other failure of theirs has no reason. A `listed` pull keeps its plan's `left`, the items beyond its own budget. The inputs an earlier attempt listed from a place that is now `failed` stay as they were.
 

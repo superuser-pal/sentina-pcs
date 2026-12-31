@@ -458,7 +458,7 @@
       ],
       "additionalProperties": false,
       "properties": {
-        "token": { "description": "The name of the token the brain's program uses for its own Notion reads and property writes, in each computer's secure store (decision 0169, cli.md §5.57); never the token itself.", "const": "notion-token" },
+        "token": { "description": "The name of the token the brain's program uses for its own Notion reads and writes, in each computer's secure store (decision 0169, cli.md §5.57); never the token itself.", "const": "notion-token" },
         "language": {
           "description": "The language the Notion space was made in (decision 0181 §8, spec/language.md §1). Never changed while databases holds an id. Absent: English.",
           "enum": ["en", "es"],

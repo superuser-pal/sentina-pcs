@@ -73,6 +73,8 @@ Example, on "catch up": `I couldn't read your Notion: that needs a Notion token,
 
 No text says any longer that everything works without one. The sentences that say so are listed in the rows that own their files.
 
+**How a scheduled run is recorded** (2026-12-31, chosen in CC-805 as a default, not yet asked of the author). A run on the hosted connection in a brain with no token set up is recorded as **complete**, not as failed: nothing went wrong, and a failure would come back every day after a no. Its record says that Notion wasn't read, so nothing reads as up to date. This holds only when the program itself finds that no token is set up. A token that Notion refused, that isn't on this computer, or that the computer's store didn't give keeps its own warning, and anything else that fails in the run still makes it fail (spec/cli/notion-token.md §5.57.7).
+
 ## Details chosen by the agent
 The agent that wrote this record chose these, inside what the author accepted: the step's place in setup, that an upgraded brain isn't asked, that the line after a no offers nothing, and what happens to a token pasted in the chat. From the window's trial, and not asked of the author: in the ChatGPT app the agent asks for permission first, before it runs the command, and says why, since that app's sandbox lets it open no window and reach no Notion. From the review of the same work: the weekly review lists the databases you registered, wherever they are, and any other only inside the brain's own space, whatever the token can see, asking about 20 places at most in one review, and a token isn't refused for a beginning the program doesn't know.
 

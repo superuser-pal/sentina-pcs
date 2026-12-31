@@ -51,7 +51,7 @@ export interface PlacesRequest {
   only: readonly string[] | null;
   files: readonly string[];
   snapshot: CurrentSnapshot | null;
-  notionFailed: "login" | "unreachable" | null;
+  notionFailed: "login" | "unreachable" | "no-token" | null;
   pulls: readonly PullPlanData[];
 }
 
@@ -145,6 +145,7 @@ function readyInput(row: ReadyRow, readFrom: string): ListedInput {
 function notionPlace({ config, snapshot, notionFailed }: PlacesRequest): ListedPlace {
   const configured = ["inbox", "meetings"].filter((key) => databaseId(config, key) !== "");
   if (configured.length === 0) return place("notion", "not-set");
+  if (notionFailed === "no-token") return place("notion", "not-set");
   if (notionFailed !== null) return place("notion", "failed", [], { reason: notionFailed });
   const inputs = (snapshot?.bound as { inputs?: SnapshotInputs } | undefined)?.inputs;
   if (snapshot === null || inputs === undefined || !configured.every((key) => inputs.databases.includes(key))) return place("notion", "failed", [], { reason: "not-listed" });
@@ -197,11 +198,11 @@ async function repoPlace(name: string, { config, home }: PlacesRequest): Promise
   }
 }
 
-function pullPlace(name: string, { config, pulls }: PlacesRequest): ListedPlace {
+function pullPlace(name: string, { config, pulls, notionFailed }: PlacesRequest): ListedPlace {
   const plan = pulls.find((entry) => entry.place === name);
   const rule = sourceDatabases(config).find((entry) => databasePlace(entry) === name);
   if (plan?.refused === true || (plan === undefined && rule?.check?.state === "refused")) return place(name, "refused");
-  if (plan === undefined) return place(name, "failed");
+  if (plan === undefined) return place(name, notionFailed === "no-token" ? "not-set" : "failed");
   return place(name, "listed", plan.items.map((item) => ({ key: item.key, kind: "pulled", place: name, at: item.changed, facts: { digests: item.digests }, files: [] })), { left: plan.left });
 }
 
