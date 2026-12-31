@@ -413,7 +413,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] An id with no pair in the copy is named, and stops the run.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-772 · One step back to 0.25.0: the contract · `in progress`
+### CC-772 · One step back to 0.25.0: the contract · `done` (#963)
 **Release:** 0.26.0
 **Changelog:** development only: the step back to 0.25.0 has its contract, and takes back what 0.26.0 holds so far.
 **Output:** `spec/skills-delivery.md` §8 first: the step, `brain upgrade --back`, and how each later row declares what the step has to undo, so that none rewrites it. The step is built for what `main` holds: the product's files, the settings mechanism, the brief's `@lines`, the task field's name and migration 0036, whose steps each say what going back does. It only shows, renames and moves, since 0.26.0 deletes no field: a field that someone deleted comes back only by hand in Notion, and the step says so.
