@@ -24,3 +24,13 @@ export const isProductFile = (path: string): path is ProductFile => (PRODUCT_FIL
 export function isReleasedProductFile(path: ProductFile, bytes: Buffer): boolean {
   return RELEASED_PRODUCT_FILES[path].includes(sha256(unixLines(bytes)));
 }
+
+const RULES_START = /^<!-- ultimate-brain:rules:start\b[^\n]*-->$/gm;
+const RULES_END = /^<!-- ultimate-brain:rules:end -->$/gm;
+
+export function rulesBlock(text: string): string | undefined {
+  const starts = [...text.matchAll(RULES_START)];
+  const ends = [...text.matchAll(RULES_END)];
+  if (starts.length !== 1 || ends.length !== 1 || ends[0]!.index < starts[0]!.index) return undefined;
+  return text.slice(starts[0]!.index, ends[0]!.index + ends[0]![0].length);
+}
