@@ -828,7 +828,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] 0.25.0 opens the brain after the step, with no error.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-802 · Plan the Notion token as a setup step, and the program writes what the agent retypes · `in progress`
+### CC-802 · Plan the Notion token as a setup step, and the program writes what the agent retypes · `done` (#965)
 **Release:** 0.26.0
 **Changelog:** development only: the plan of the Notion token as a setup step, and of the program writing documents, reports and briefs.
 **Output:** [0199](../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md), accepted by the author on 2026-12-31, the "Amended by" lines of the decisions it changes, 0.26.0's line in the roadmap and in the table of checks, CC-766 planned again, the rows CC-803 to CC-805, and lines in CC-738, CC-767, CC-768 and CC-790. Also the author's answer of the same day on text added to a document already taken in: CC-768's row, and dated lines in 0062 and 0191.
