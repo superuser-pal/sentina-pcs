@@ -264,14 +264,17 @@ function ownedByWords(page: readonly Block[], { lines, once, names, asks }: Know
   return { ids, absent: absent.filter(([, word]) => !word.startsWith("+")), names };
 }
 
+const flatGiven = (given: Given): Given[] => [given, ...given.children.flatMap(flatGiven)];
+
 function ownedByBlock(section: string, page: readonly Block[], { mine, others, handed }: SectionRecord, { names: before, turn }: Known): Owned {
   const was = new Map(mine);
   const yours = new Set(others);
-  const ids = new Set<string>(); const names: Record<string, string> = { ...before }; const settled = new Set(handed.deleted);
+  const ids = new Set<string>(); const names: Record<string, string> = { ...before }; const settled = new Set<string>(); const arrived = new Set<Given>();
   const all = new Map(flatBlocks(page).map((block) => [block.id, saysOf(block)]));
   const childrenOf = new Map(flatBlocks(page).map((block) => [block.id, block.children]));
 
   const arrives = (id: string, given: Given): void => {
+    arrived.add(given);
     if (given.name !== undefined) { names[id] = given.name; settled.add(id); }
     else { ids.add(id); if (yours.has(id)) names[id] = `${id}#${turn}`; }
     if (given.instead !== undefined) settled.add(given.instead);
@@ -298,11 +301,15 @@ function ownedByBlock(section: string, page: readonly Block[], { mine, others, h
 
   for (const [id, print] of all) {
     const given = handed.into[id];
-    if (was.get(id) === print) ids.add(id);
+    if (was.get(id) === print) { ids.add(id); if (given?.print === print) arrived.add(given); }
     else if (given?.print === print) { arrives(id, given); inOrder(given.children, childrenOf.get(id)!); }
   }
   newIn(section, page);
-  return { ids, names, absent: mine.filter(([id]) => !ids.has(id) && !settled.has(id)) };
+  const planned = [...Object.values(handed.into), ...Object.values(handed.order).flat().filter((entry) => typeof entry !== "string" && entry.instead === undefined)] as Given[];
+  const notArrived = new Set(planned.flatMap(flatGiven).filter((given) => given.name === undefined && !arrived.has(given)).map(({ print }) => wordsOnly(print)));
+  const deleted = new Set(handed.deleted);
+  const byTheBrain = ([id, print]: [string, string]): boolean => settled.has(id) || deleted.has(id) && !notArrived.has(wordsOnly(print));
+  return { ids, names, absent: mine.filter((entry) => !ids.has(entry[0]) && !byTheBrain(entry)) };
 }
 
 export function takenIn(record: SectionRecord, parent: string, after: string | null, made: ReadonlyArray<[string, string]>): SectionRecord | null {

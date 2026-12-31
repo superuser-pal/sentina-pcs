@@ -933,6 +933,27 @@ for (const path of ["program", "agent"] as const) for (const answered of [true, 
   assert.equal(notion.text(section).filter((line) => line === CARLOS).length, 1);
 });
 
+for (const path of ["program", "agent"] as const) test(`${path}: a line you take out after its move was planned, and before its copy arrived, is asked about and doesn't come back`, async (context) => {
+  const { dir, notion, web, step, brief } = await world(context, path);
+  const section = notion.toggle(PAGE, "Project brief"); notion.toggle(PAGE, "Decision log");
+  await brief();
+  const carlos = notion.ids(section).get(CARLOS)!;
+  notion.place(carlos, section, 0);
+  if (web === null) {
+    const planned = await step();
+    assert.deepEqual((planned.edits as Edit[]).map((edit) => edit.do), ["append", "delete"]);
+    notion.remove(carlos);
+  } else web.before = ({ edit }) => {
+    if (edit?.do !== "append" || !notion.blocks.has(carlos)) return undefined;
+    notion.remove(carlos);
+    return "asks to wait";
+  };
+  const asked = await brief();
+  assert.deepEqual([asked.question, notion.text(section).includes(CARLOS)], [[{ section: "Project brief", yours: [], removed: [CARLOS], instead: [] }], false]);
+  assert.equal((await brief(["--answer", "brain", "--question", asked.asked])).state, "written");
+  assert.deepEqual(notion.text(section), await plainBrief(dir));
+});
+
 const PROJECT_PAGE = `https://www.notion.so/${PAGE.replaceAll("-", "")}`;
 const LAUNCH = "Launch date: 2027-02 (project)";
 const MINE = "https://example.com/mine";
@@ -1264,8 +1285,11 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
   const tookOut = new Set<string>();
   let pagesGiven = 0;
   const brain = async (): Promise<void> => {
-    if (random(3) === 0) {
-      const named = NAMED[random(NAMED.length)]!;
+    const now = await readFile(join(dir, BRIEF_FILE), "utf8");
+    const namesOneOut = NAMED.filter((path) => [...tookOut].some((line) => now.includes(`[${line.split(" — ").at(path.includes("/meetings/") ? 1 : 0)}](../../${path})`)));
+    if (random(namesOneOut.length > 0 ? 2 : 3) === 0) {
+      const among = namesOneOut.length > 0 ? namesOneOut : NAMED;
+      const named = among[random(among.length)]!;
       await givePage(dir, named, pageNumber(++pagesGiven));
       story.push(`${named} gets page ${pagesGiven}`);
       return;

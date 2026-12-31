@@ -480,7 +480,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
   let proposals = 0;
   let pagesGiven = 0;
   const brain = async (): Promise<void> => {
-    if (random(3) === 0) {
+    if (random(tookOut.size > 0 ? 2 : 3) === 0) {
       await givePage(root, NAMED, `d0000000-0000-4000-8000-${String(++pagesGiven).padStart(12, "0")}`);
       story.push(`the note that lines name gets page ${pagesGiven}`);
       return;
