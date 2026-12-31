@@ -10,7 +10,9 @@ import { branchCheck } from "../lib/branch.ts";
 import { buildIndex } from "../lib/index-builder.ts";
 import { keyLayerSummary } from "../lib/key-layer-summary.ts";
 import { lintBrain } from "../lib/lint.ts";
-import { compareCodePoints, scanNotes } from "../lib/notes.ts";
+import { compareCodePoints, scanNotes, type Note } from "../lib/notes.ts";
+import { openWriteRecord } from "../lib/notion-write.ts";
+import { publishAgainAnswered } from "../lib/orphans.ts";
 import { shownLogLine } from "../lib/proposal-read.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
 import { isRecord, readJsonInput } from "../lib/input.ts";
@@ -29,7 +31,9 @@ import { normalizeTimestamp } from "../lib/time.ts";
 import { installedProduct } from "../lib/skills.ts";
 import { homeOf, statusSkills, type StatusSkills } from "../lib/skills-pin.ts";
 import { readAgentsMarkdown } from "../lib/structure.ts";
+import { newTexts, type NewText } from "../lib/row-body.ts";
 import { gitContext, lastUpgradeVersion } from "../lib/upgrade-git.ts";
+import { Workspace } from "../lib/workspace.ts";
 import { inLanguage } from "../text/language.ts";
 import { statusTexts } from "../text/status.ts";
 
@@ -145,6 +149,7 @@ export const statusCommand: Command = {
       kept_tasks: { orphaned: input.orphanedTasks ?? null },
       briefs_not_written: (input.briefs ?? []).map(({ id, type, title, reason, notion_code }) => ({ id, type, title, reason, notion_code })),
       old_text_in_notion: input.oldTextInNotion ?? [],
+      new_texts: loaded.problems.length > 0 ? [] : await newTextsOf(brain!.root, brain!.config, notes, now),
       notion_token: input.notionToken,
       backup: input.backup === null ? null : { ...input.backup, worst: worstBackup(attention.warnings) },
       attention,
@@ -157,6 +162,11 @@ export const statusCommand: Command = {
     return { data, warnings: [...(warning === null ? [] : [{ code: warning.code, message: warning.message }]), ...(input.captures === null ? [capturesUnreadable()] : []), ...(input.orphanedTasks === null ? [sendsUnreadable()] : []), ...log.unreadable.map(logUnreadable)], human: said.summary(first, String(data.owner), notes.length, reportFreshness.map((entry) => said.report(String(notes.find((note) => note.id === entry.id)?.attributes.title ?? entry.id), entry.id, entry.message)).join(""), taskNote) };
   },
 };
+
+async function newTextsOf(root: string, config: Record<string, unknown>, notes: readonly Note[], now: Date): Promise<NewText[]> {
+  const workspace = Workspace.of({ root, config }, notes);
+  return newTexts(workspace, (await openWriteRecord(root, () => now)).all(), (note, page) => publishAgainAnswered(workspace, note, page), now);
+}
 
 async function goBack(root: string, { state, installed_by: recorded, running }: StatusSkills): Promise<string | null> {
   const unpinned = async () => state === "unpinned" ? lastUpgradeVersion(root, await gitContext(root), running) : null;
