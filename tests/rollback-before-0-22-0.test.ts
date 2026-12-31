@@ -8,6 +8,7 @@ import { promisify } from "node:util";
 import { Ajv2020 } from "ajv/dist/2020.js";
 
 import { runCli } from "../src/cli.ts";
+import { ADDED_SINCE_0_25_0 } from "../src/lib/added-settings.ts";
 import { notionTokenItem, REFUSAL_PATH } from "../src/lib/notion-token.ts";
 import { tokenItem, type SecureStore, type StoreItem } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
@@ -22,6 +23,8 @@ const BINDING = { projects: { key_facts: "prop-synthetic-key-facts" }, tasks: { 
 
 const NEWER_THAN_0_22_0 = ["notion.tasks.properties.agent", "settings.unattended.max_usd", "settings.schedule.catch_up.model", "settings.schedule.weekly_review.model", "settings.language", "notion.language", "notion.shared"];
 const NEWER_THAN_0_21_0 = ["notion.token", "notion.properties", ...NEWER_THAN_0_22_0];
+
+const takenOutByTheStep = (key: string): boolean => ADDED_SINCE_0_25_0.some(({ path }) => key === path || key.startsWith(`${path}[`) || key.startsWith(`${path}.`));
 
 const validatorOf = async (version: string) => new Ajv2020({ allErrors: true, strict: false }).compile(JSON.parse(await readFile(schemaPath(version), "utf8")));
 const validator0210 = () => validatorOf("0.21.0");
@@ -121,11 +124,11 @@ for (const version of ["0.21.0", "0.22.0"]) {
   });
 }
 
-test("every key today's brain.json can hold that 0.22.0 or 0.21.0 refuses is named where going back is explained", async () => {
+test("every key today's brain.json can hold that 0.22.0 or 0.21.0 refuses is named where going back is explained, but for those the step back to 0.25.0 takes out", async () => {
   const root = join(import.meta.dirname, "..");
   const read = (path: string) => readFile(join(root, path), "utf8");
   const today = keysOf(JSON.parse(await read("spec/schemas/brain.schema.json")));
-  const newerThan = async (version: string) => { const known = keysOf(JSON.parse(await readFile(schemaPath(version), "utf8"))); return [...today].filter((key) => !known.has(key)).sort(); };
+  const newerThan = async (version: string) => { const known = keysOf(JSON.parse(await readFile(schemaPath(version), "utf8"))); return [...today].filter((key) => !known.has(key) && !takenOutByTheStep(key)).sort(); };
   assert.deepEqual(await newerThan("0.22.0"), [...NEWER_THAN_0_22_0].sort());
   assert.deepEqual(await newerThan("0.21.0"), [...NEWER_THAN_0_21_0].sort());
   const part = (text: string, heading: string) => { const from = text.indexOf(`\n${heading}`); assert.ok(from >= 0, heading); return text.slice(from, text.indexOf("\n##", from + heading.length)); };

@@ -165,6 +165,8 @@ test("pull plan and record refuse, in order: an unknown rule, a switch off, no r
   }
   await w.database("clients", "notion");
   await w.ok(w.run("database", "known", "clients"));
+  refused(await w.plan("database:clients", { items: [] }), "SWITCH_OFF");
+  await w.ok(w.run("switch", "on", "database:clients"));
   assert.deepEqual((await w.plan("database:clients", { items: [] })).json.error.details, { name: "clients", state: "known" });
   await w.ok(w.rule("gmail"));
   await writeFile(join(w.dir, "_connected/gmail.json"), JSON.stringify({ ...await w.json("_connected/gmail.json"), check: { state: "refused", at: NOW, untagged: 1 } }));

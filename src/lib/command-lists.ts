@@ -117,6 +117,8 @@ export const READING_COMMANDS: readonly string[] = [
   "cleanup plan",
   "config get",
   "database list",
+  "database look",
+  "database read",
   "database show",
   "factory list",
   "factory read",

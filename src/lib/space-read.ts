@@ -119,7 +119,7 @@ export function filesUnsigned<T>(value: T, found: Found = () => undefined): T {
   })) as T;
 }
 
-function cutShort(type: string, value: unknown): boolean {
+export function cutShort(type: string, value: unknown): boolean {
   const parts = records(value);
   if (type === "people") return parts.length >= MOST_MENTIONS;
   return (type === "title" || type === "rich_text") && parts.filter((part) => part.type === "mention").length >= MOST_MENTIONS;
