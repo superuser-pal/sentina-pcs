@@ -130,7 +130,9 @@ export function toRestore(was: readonly SavedBlock[], brains: ReadonlySet<string
   const there = new Map(flatBlocks(page).filter((block) => yours.has(block.id)).map((block) => [nameOf(names, block.id), block.key]));
   const given = new Set<string>();
   const yoursNow = (line: Line, id: string): Line => {
-    let name = nameOf(savedNames, id);
+    const own = nameOf(savedNames, id);
+    const writtenBack = [...there].filter(([name, key]) => name.startsWith(own) && /^'*$/.test(name.slice(own.length)) && key === line.key && !given.has(name)).map(([name]) => name);
+    let name = writtenBack.sort((a, b) => a.length - b.length)[0] ?? own;
     while (given.has(name) || (there.has(name) && there.get(name) !== line.key)) name += "'";
     given.add(name);
     return there.has(name) ? { ...line, name, links: [], yours: "there" } : { ...line, name, yours: "gone" };

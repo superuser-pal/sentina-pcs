@@ -570,6 +570,21 @@ for (const path of ["program", "agent"] as const) {
     assert.equal(await readFile(join(dir, back.kept), "utf8"), kept);
   });
 
+  test(`${path}: a line the way back wrote beside your later version of it isn't written again when you delete that version before the end`, async (context) => {
+    const { notion, brief, wait } = await world(context, path);
+    const section = notion.toggle(PAGE, "Project brief", ["hand one", "hand two"]);
+    notion.toggle(PAGE, "Decision log");
+    await brief();
+    const later = notion.ids(section).get("hand two")!;
+    notion.retype(later, "hand two, later");
+    assert.ok(CUT.includes((await brief(["--back"], 1)).state));
+    assert.deepEqual(notion.text(section).filter((line) => line.startsWith("hand two")).sort(), ["hand two", "hand two, later"]);
+    notion.remove(later);
+    wait(11);
+    assert.equal((await brief(["--back"])).state, "put_back");
+    assert.deepEqual(notion.text(section), ["hand one", "hand two"]);
+  });
+
   test(`${path}: a toggle of yours with no words keeps none, and the lines inside it stay`, async (context) => {
     const own = await world(context, path);
     const { notion, brief } = own;
@@ -1241,8 +1256,10 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
         const shownThen = new Map(kind === "yours" ? [] : inside(section).filter((id) => mine.has(id) && asked.has(notion.lineOf(id)) && !acceptedIn(recorded, notion.lineOf(id))).map((id) => [id, notion.lineOf(id)]));
         const end = await drive(["--answer", kind, "--question", run.asked], shownThen);
         story.push(`${kind} ends ${end.state}`);
-        const waits = new Set((end.question ?? []).flatMap((entry: Json) => entry.yours));
-        for (const [id, line] of shownThen) if (mine.has(id) && notion.lineOf(id) === line && !waits.has(line) && (await plainBrief(dir)).includes(line)) mine.delete(id);
+        const waiting = (end.question ?? []).flatMap((entry: Json) => entry.yours) as string[];
+        const waits = new Set(waiting);
+        const stillYours = (line: string): number => inside(section).filter((id) => mine.has(id) && notion.lineOf(id) === line).length;
+        for (const [id, line] of shownThen) if (mine.has(id) && notion.lineOf(id) === line && times(waiting, line) < stillYours(line) && (await plainBrief(dir)).includes(line)) mine.delete(id);
         for (const [id, line] of shownThen) if (mine.has(id) && notion.lineOf(id) === line && !waits.has(line)) fault(`"brain" was answered and the line stays, ${shown(id)}`);
         await check(end); await quiet();
       }
