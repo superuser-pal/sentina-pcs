@@ -21,7 +21,7 @@ From the user or from the app itself: say **one line** and go on with what can g
 | the first private copy | "No private copy yet: the permission was refused. Your map stays on this computer, and you can still correct it and ask about it. Say "make my private copy" to try again." |
 | the newest version of the program | "Nothing was updated: the permission was refused. Your brain goes on with the version it has. Say "upgrade my brain" to try again." |
 | `brain upgrade`, once the program is new | "The program is new, but your brain isn't up to it yet: the permission was refused. You can go on asking me things. Say "upgrade my brain" to finish." |
-| the window for the Notion token | "No Notion token yet: the permission was refused. Setup goes on without it. Say "set up my Notion token" to try again." |
+| the window for the Notion token (log it as "later", [notion-token.md](notion-token.md)) | "No Notion token yet: the permission was refused. Setup goes on without it. Say "set up my Notion token" to try again." |
 | a missing piece | "<tool> isn't installed: the permission was refused. <what goes on without it>. Say "install it" to try again." |
 
 - **After a refused save,** leave the files as they are, and hold what was agreed in this chat. When they ask again, do the refused step, and nothing twice.

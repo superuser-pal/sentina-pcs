@@ -27,7 +27,7 @@ When `select` hands an item over with `proposal_input`, write it exactly as give
 
 A move or a merge writes only its own proposal: the tasks that would follow it are moved when the user's tick is applied, never by this run.
 
-**A row with no Area** (`no_area`): the proposal is written as ultimate-assistant references/answers.md, "A row with no Area", says, and a row the brain placed by itself is never named. What is weekly: only a finding with exactly one suggested Area is an item, a `C` item the row words `Put "<title>" in <Area>`; one with none or two suggested Areas is no item and gets no proposal: `record` counts it on the row's Needs a place line, which sends the user to "place them" in a session.
+**A row with no Area** (`no_area`) is never in the week: the catch-up asks it (decision 0193 §1), so `plan` doesn't give it. An item of that kind that an earlier row offered is carried with its proposal, which you don't write again.
 
 **`knowledge`: a reflection finding.** Write the proposal you kept for it in the run record (judging.md), with its `fingerprint` and `evidence`, as brain-reflect references/answers.md writes a "later": step 1 of "A yes" and no decision. A stale fact (`update_fact`), a promotion (`add_to_note`, the whole text it adds) and a near duplicate (`merge`, its `source` `agent:brain-weekly-review/<run id>`) are `C` items. A contradiction is the `contradiction` kind, keeping both claims, never a value of your choosing: a `T` item, decided in the session.
 

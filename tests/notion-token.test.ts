@@ -20,6 +20,7 @@ const exec = promisify(execFile);
 const NOW = "2026-12-18T09:00:00Z";
 const GOOD = `ntn_${"Synthetic0Owner".repeat(3)}`;
 const OTHER = `ntn_${"Synthetic1Other".repeat(3)}`;
+const UNKNOWN = `pat-${"Synthetic4Person".repeat(3)}`;
 const EARLIER = `ntn_${"Synthetic2Earlier".repeat(3)}`;
 const LEGACY = `secret_${"S".repeat(43)}`;
 
@@ -172,7 +173,7 @@ function fakeCredentialManager(pasted: string) {
   const inputs: string[] = [];
   const argv: string[] = [];
   const decode = (args: readonly string[]) => Buffer.from(args.at(-1)!, "base64").toString("utf16le");
-  const targetOf = (script: string) => /\[UbCred\]::(?:Write|Read|Delete)\('([^']+)'/.exec(script)?.[1] ?? "";
+  const targetOf = (script: string) => /\[UbCred\]::(?:Write|Read|Delete|Find)\('([^']+)'/.exec(script)?.[1] ?? "";
   const process: StoreProcess = {
     say(text) { said.push(text); },
     async interactive(_file, args) {
@@ -185,8 +186,6 @@ function fakeCredentialManager(pasted: string) {
       return 0;
     },
     async run(_file, args, options) {
-      const listed = /^\/list:(.+)$/.exec(args[0] ?? "")?.[1];
-      if (listed !== undefined) return { code: 0, stdout: items.has(listed) ? `Target: ${listed}` : "* NONE *", stderr: "" };
       const script = decode(args);
       argv.push(...args, script);
       const target = targetOf(script);
@@ -199,6 +198,7 @@ function fakeCredentialManager(pasted: string) {
         const had = items.delete(target);
         return { code: 0, stdout: had ? "deleted" : "none", stderr: "" };
       }
+      if (script.includes("[UbCred]::Find(")) return { code: 0, stdout: items.has(target) ? "saved" : "missing", stderr: "" };
       if (script.includes("[UbCred]::Read(")) return items.has(target) ? { code: 0, stdout: items.get(target)!, stderr: "" } : { code: 3, stdout: "", stderr: "" };
       return { code: 1, stdout: "", stderr: "" };
     },
@@ -242,7 +242,7 @@ test("on macOS and on Windows a token is checked with Notion before it replaces 
 
 test("a token Notion refuses, or one of the wrong shape, never replaces the one in use, and the shape is checked before Notion is asked", async (context) => {
   for (const system of ["darwin", "win32"] as const) {
-    for (const [pasted, reason, asksNotion] of [[OTHER, "refused-by-notion", true], ["", "empty", false], ["my computer password", "characters", false], ["abcdef0123".repeat(5), "characters", false], [`sk-ant-oat01-${"x".repeat(60)}`, "characters", false], [`ntn_${"x".repeat(10)}`, "not-notion", false]] as const) {
+    for (const [pasted, reason, asksNotion] of [[OTHER, "refused-by-notion", true], ["", "empty", false], ["my computer password", "characters", false], ["abcdef0123".repeat(5), "characters", false], [`sk-ant-oat01-${"x".repeat(60)}`, "not-notion", false], [`ntn_${"x".repeat(10)}`, "too-short", false]] as const) {
       const w = await world(context);
       const before = await brainJson(w);
       const store = system === "darwin" ? fakeKeychain(pasted) : fakeCredentialManager(pasted);
@@ -284,8 +284,21 @@ test("a token pasted in the window is checked with Notion, then saved in place o
   }
 });
 
+test("a token whose beginning the program doesn't know is Notion's to judge, in the window and in a terminal (CC-803)", async (context) => {
+  for (const [system, fake] of SYSTEMS) {
+    for (const accepted of [true, false]) {
+      const w = await world(context);
+      if (accepted) w.notion.valid.add(UNKNOWN);
+      const store = fake(UNKNOWN);
+      const answers = [await setInWindow(w, system, store.store, windowGiving({ ended: "typed", value: UNKNOWN }).window), await cli(w, ["notion", "token", "set"], { store: store.store, terminal: true, env: onSystem(w, system) })];
+      for (const answer of answers) assert.deepEqual([answer.code, answer.json.error?.details ?? null], accepted ? [0, null] : [4, { reason: "refused-by-notion" }], answer.text);
+      assert.deepEqual([...store.items.values()], accepted ? [UNKNOWN] : []);
+    }
+  }
+});
+
 test("whatever else is typed in the window is thrown away: the one in use stays, the answer names the reason and never what was typed", async (context) => {
-  const cases = [["", "empty"], ["Horse Battery 9!", "characters"], ["HorseBattery9", "not-notion"], [`${GOOD.slice(0, 20)} ${GOOD.slice(20)}`, "characters"], [`${GOOD.slice(0, 20)}\n${GOOD.slice(20)}`, "characters"], ["contraseña", "characters"], [OTHER, "refused-by-notion"]] as const;
+  const cases = [["", "empty"], ["Horse Battery 9!", "characters"], ["HorseBattery9", "too-short"], [`sk-ant-${"x".repeat(60)}`, "not-notion"], [`${GOOD.slice(0, 20)} ${GOOD.slice(20)}`, "characters"], [`${GOOD.slice(0, 20)}\n${GOOD.slice(20)}`, "characters"], ["contraseña", "characters"], [OTHER, "refused-by-notion"]] as const;
   for (const [system, fake] of SYSTEMS) {
     for (const [value, reason] of cases) {
       const w = await world(context);
@@ -562,7 +575,7 @@ test("the Windows script refuses the same values as Node before it writes, and t
   assert.equal(rules.length, NOTION_SECRET.rules.length);
   assert.ok(rules.every((rule) => rule.index! < script.indexOf("[UbCred]::Write(")));
   assert.ok(script.includes("Read-Host -AsSecureString -Prompt 'Paste your Notion token'"));
-  for (const value of ["", "has space", "abcdef0123".repeat(5), `ntn_${"a".repeat(39)}`, GOOD, LEGACY, `secret_${"a".repeat(42)}`]) {
+  for (const value of ["", "has space", "abcdef0123".repeat(5), `ntn_${"a".repeat(35)}`, "sk-" + "a".repeat(60), GOOD, LEGACY, UNKNOWN]) {
     const node = shapeProblem(NOTION_SECRET.rules, value);
     const first = rules.find((rule) => new RegExp(rule[1]!).test(value));
     assert.equal(first === undefined ? null : NOTION_SECRET.rules[Number(first[2]) - 20]!.problem, node, value);
@@ -571,7 +584,7 @@ test("the Windows script refuses the same values as Node before it writes, and t
 
 test("PowerShell reads the Notion token's refused values as Node does", { skip: process.platform !== "win32" }, async () => {
   const checks = windowsScripts(notionTokenItem("C:\\brain")).prompt.split("\n").filter((line) => line.startsWith("if ($plain -cmatch "));
-  for (const value of ["", "has-dash", "abcdef0123".repeat(5), `ntn_${"a".repeat(39)}`, GOOD, LEGACY]) {
+  for (const value of ["", "has space", "abcdef0123".repeat(5), `ntn_${"a".repeat(35)}`, "sk-" + "a".repeat(60), GOOD, LEGACY, UNKNOWN]) {
     const script = [`$plain = '${value}'`, ...checks, "exit 0"].join("\n");
     const code = await exec("powershell.exe", ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")]).then(() => 0, (error: { code: number }) => error.code);
     assert.equal(code === 0, shapeProblem(NOTION_SECRET.rules, value) === null, `exit ${code}`);

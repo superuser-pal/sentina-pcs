@@ -615,12 +615,12 @@ The brain's program reads and updates Notion with a token of the user's own, kep
 
 **When:** in step 3, right after the user saw their map in Notion, and before step 4, also when they come back in a new chat between the two. With or without a schedule, which no longer matters. **Once:** it is skipped when `notion_token.name` is set or any `setup` line has `step=notion-token`. "Set up my Notion token" opens it at any time. A finished brain that comes to 0.26.0, or a setup past step 4's start, isn't asked.
 
-**The question** says first what the token gives, what doesn't work without it, that nothing on the computer is lost, and that it takes about five minutes. Then it asks whether the workspace is theirs. **When the agent's Notion tools are the local connection's** (named `API-…`), the agent does that work by hand, so the question says that nothing stops without a token, and the same token is pasted once more. Once saved, the hosted connection is suggested for the agent's own work, since Notion no longer maintains the local one.
+**The question** says first what the token gives, what doesn't work without it, that nothing on the computer is lost, and that it takes about five minutes. Then it asks whether the workspace is theirs. **When the agent's Notion tools are the local connection's** (named `API-…`), the agent does that work by hand, so the question says that nothing stops without a token, and the same token is pasted once more, copied again from that connection's Configuration tab. Once saved, the hosted connection is suggested for the agent's own work, since Notion no longer maintains the local one.
 
 | Answer | Then | Line |
 |---|---|---|
 | theirs, now | the connection's steps, then the paste | `result=done`, once `brain status` says `saved` |
-| later, or they close the window | one sentence with the words to come back to it | `result=failed reason=later` |
+| later, they close the window, they say no to opening it again, or the app's permission is refused | one sentence with the words to come back to it | `result=failed reason=later` |
 | no | one sentence. Never asked or offered again | `result=declined reason=no` |
 | someone else's Notion | the personal access token, below | `done`, `later`, or `declined reason=not-owner` |
 
@@ -634,10 +634,10 @@ Setup goes on after each of them.
 **Someone whose Notion belongs to another person** hears two warnings before any step: a [personal access token](https://developers.notion.com/guides/connections-and-tokens/personal-access-tokens) reaches everything they can see there, and it lasts one year at most. By that page, read on 2026-12-31: on Plus any member can make one; on Business and Enterprise an administrator decides; on Free only the owner can; a guest can't. When theirs doesn't allow it, the step ends as "later". The owner isn't offered this kind.
 
 **The paste,** once they say that they copied it, since the window waits 90 seconds: `brain notion token set --window`, which the agent runs.
-- **In the ChatGPT app** the agent first asks for permission to run it outside the sandbox and says why: a window has to open, and Notion has to be reached. The sandbox allows neither. Once saved, it says once that later commands on Notion need the same permission. After a no, setup goes on ("later").
+- **In the ChatGPT app** the agent first asks for permission to run it outside the sandbox and says why: a window has to open, and Notion has to be reached. The sandbox allows neither. Once saved, it says once that later commands on Notion need the same permission. After a no, setup goes on ("later"). When the command still says that it is in a sandbox after the yes, the line for a terminal, or later.
 - **On Windows** nobody has seen the window open yet. The program tries it, the agent says only that it will try, and the line for a terminal is given in the same message.
 - **Where it can't open,** one line for a terminal of the user's own, or later. It is the one exception to 0197 §3.
-- The agent then reads `brain status`. It never says "saved" without it, also when the app cut the command.
+- It never says "saved" unless the command said so and `brain status` agrees, or, for a first token, `brain status` alone when the app cut the command. When a cut one was to replace another, it says that it doesn't know and offers the window again.
 
 **A token that stopped working,** or that isn't on this computer: the agent asks which kind it was, says that a personal one may have run out, and gives the steps for a new one. The one in use stays until the new one passes.
 

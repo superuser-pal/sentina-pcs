@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { tokenWindowTexts } from "../text/access.ts";
 import { staysEnglish } from "../text/language.ts";
+import { withoutModulePath } from "./secure-store.ts";
 
 export const WINDOW_SECONDS = 90;
 const MAC_CLOSING_SECONDS = 5;
@@ -36,7 +37,7 @@ function run(file: string, args: readonly string[], { input, seconds, stopped }:
     let stdout = "";
     let stderr = "";
     let late = false;
-    const child = spawn(file, [...args], { stdio: ["pipe", "pipe", "pipe"], windowsHide: false });
+    const child = spawn(file, [...args], { stdio: ["pipe", "pipe", "pipe"], env: withoutModulePath(), windowsHide: false });
     const close = () => { child.kill("SIGKILL"); };
     const timer = setTimeout(() => { late = true; close(); }, seconds * 1000);
     const end = (code: number | null) => {
@@ -105,18 +106,16 @@ public static class UbWindow {
 
 export function windowsWindow(command: number, show?: string): string {
   const said = tokenWindowTexts();
-  const asksInAConsole = staysEnglish("$asked = Get-ItemProperty -Path 'HKLM:\\SOFTWARE\\Microsoft\\PowerShell\\1\\ShellIds' -Name ConsolePrompting -ErrorAction SilentlyContinue");
+  const asksInAConsole = staysEnglish("$asked = [Microsoft.Win32.Registry]::GetValue('HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PowerShell\\1\\ShellIds', 'ConsolePrompting', $null)");
   return staysEnglish([
     "$ErrorActionPreference = 'Stop'",
     "$ProgressPreference = 'SilentlyContinue'",
     "try {",
     CLOSES_WITH_ITS_COMMAND,
     `[UbWindow]::CloseWith(${command})`,
-    ...(show === undefined ? [
-      asksInAConsole,
-      `if ($asked -and "$($asked.ConsolePrompting)" -eq 'True') { exit ${NO_WINDOW_EXIT} }`,
-      `if (-not [Environment]::UserInteractive) { exit ${NO_WINDOW_EXIT} }`,
-    ] : []),
+    asksInAConsole,
+    `if ("$asked" -eq 'True') { exit ${NO_WINDOW_EXIT} }`,
+    ...(show === undefined ? [`if (-not [Environment]::UserInteractive) { exit ${NO_WINDOW_EXIT} }`] : []),
     `$answer = ${show ?? `$Host.UI.PromptForCredential(${psText(said.title)}, ${psText(said.windows.join("\r\n\r\n"))}, '${PERSON}', '')`}`,
     `} catch { exit ${NO_WINDOW_EXIT} }`,
     `if ($null -eq $answer) { exit ${CLOSED_EXIT} }`,

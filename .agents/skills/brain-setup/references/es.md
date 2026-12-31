@@ -357,6 +357,7 @@ Sin él no se detiene nada: sigo leyendo y actualizando tu Notion con mi propia 
 ¿Lo hacemos? (sí / más tarde / no)
 ```
 
+- "Open https://app.notion.com/developers/connections, choose the connection you made for me" → Abre https://app.notion.com/developers/connections, elige la conexión que creaste para mí y copia su token de API de su pestaña Configuración (Configuration). No lo pegues aquí. Avísame cuando lo hayas copiado.
 - "Fine, that can wait." → Está bien, puede esperar. Di «configura mi token de Notion» cualquier día.
 - "Fine, I won't ask again." → Está bien, no te lo volveré a preguntar.
 
@@ -399,6 +400,7 @@ Avísame cuando lo hayas copiado, o si Notion no te deja crear uno.
 - "A window opens now" → Ahora se abre una ventana, «Sentina PCS: el token de Notion de tu cerebro». Pega ahí el token y elige Guardar. Si no la ves, búscala detrás de las otras ventanas.
 - "I'll try to open a password window." → Voy a intentar abrir una ventana de contraseña. Si aparece una, deja el nombre como está, pega el token como contraseña y elige Aceptar. Si no aparece ninguna, abre tú PowerShell, no en este chat, pega esta línea y pulsa Intro. Ahí te pide el token.
 - "Saved. From now on" → Guardado. A partir de ahora el propio programa de tu cerebro lee y actualiza tu Notion.
+- "The app stopped this before" → La app detuvo esto antes de que yo pudiera ver el token guardado. ¿Abro la ventana otra vez?
 - "The window closed before you answered" → La ventana se cerró antes de que respondieras, así que no se guardó nada. ¿La abro otra vez?
 - "Notion didn't answer, so nothing was saved." → Notion no respondió, así que no se guardó nada. ¿Lo intentamos otra vez?
 - "This computer's password store" → El almacén de contraseñas de este equipo no aceptó el token.

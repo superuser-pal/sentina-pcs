@@ -182,7 +182,7 @@ test("the secure store's calls name the item by service and account, and never c
   assert.match(scripts.read, /if \(\$null -eq \$value\) \{ exit 3 \}/);
   assert.match(scripts.remove, /\[UbCred\]::Delete\(/);
   assert.match(scripts.prompt, /Persist = 2/, "CRED_PERSIST_LOCAL_MACHINE");
-  assert.deepEqual(scripts.presence, ["/list:eu.ultimate-brain/claude-token/o'brien"]);
+  assert.match(scripts.presence, /\[Console\]::Out\.Write\(\[UbCred\]::Find\('eu\.ultimate-brain\/claude-token\/o''brien'\)\)$/);
 });
 
 test("noStore is what an unsupported system and the status line get: nothing read, nothing written", async () => {

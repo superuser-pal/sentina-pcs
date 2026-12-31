@@ -21,9 +21,10 @@ export const NOTION_SECRET: SecretKind = {
   get guide() { return pasteGuide(secureStoreTexts().notionPaste, secureStoreTexts().notionPrompt); },
   rules: [
     { problem: "empty", pattern: "^$" },
-    { problem: "characters", pattern: "[^A-Za-z0-9_]" },
+    { problem: "characters", pattern: "[^A-Za-z0-9._~+/=-]" },
     { problem: "characters", pattern: "^[0-9a-fA-F]+$" },
-    { problem: "not-notion", pattern: "^(?!(ntn_[A-Za-z0-9]{40,}|secret_[A-Za-z0-9]{43})$)" },
+    { problem: "not-notion", pattern: "^(sk-|ghp_|gho_|github_pat_|xox[a-z]-)" },
+    { problem: "too-short", pattern: "^.{1,39}$" },
   ],
 };
 

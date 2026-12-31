@@ -27,8 +27,8 @@ const ROOT = join(import.meta.dirname, "..");
 const lib = (names: string) => names.split(" ").map((name) => `src/lib/${name}.ts`);
 const command = (names: string) => names.split(" ").map((name) => `src/commands/${name}.ts`);
 const FILES = [
-  ...lib("assistant-findings tidy key-layer-checks key-layer proposal-read workflow-model workflow-store closed-tasks suppressions note-new source-check inputs-ledger inputs-move"),
-  ...command("cleanup workflow sync-closed memory"),
+  ...lib("assistant-findings tidy key-layer-checks key-layer proposal-read workflow-model workflow-store closed-tasks places suppressions note-new source-check inputs-ledger inputs-move"),
+  ...command("cleanup workflow sync-closed sync-places memory"),
 ];
 const NOW = new Date("2026-12-10T09:00:00Z");
 const STAMP = "2026-11-09T08:00:00Z";

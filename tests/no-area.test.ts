@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
@@ -11,7 +11,7 @@ import {
   AS_OF, area, areaPage, areaRow, daysAgo, domain, findings, keys, meeting, note, page, project, projectPage, projectRow, snapshot, stampAgo, task, taskPage, world,
 } from "./assistant-world.ts";
 import { brain, withPassages } from "./helpers.ts";
-import { readText, runWeek } from "./weekly-world.ts";
+import { configure, readText, runWeek, withDatabases } from "./weekly-world.ts";
 
 const WORK = domain("dom-aaaaaaa1", "Work");
 const CLIENTS = "area-aaaaaaa1";
@@ -289,7 +289,7 @@ test("place_note: a meeting whose people point to one Area has it proposed, writ
   assert.equal((await brain(["proposal", "new", "--brain", root, "--input", input, "--now", AS_OF, "--json"])).json.error.code, "INPUT_INVALID");
 });
 
-test("weekly: one suggested Area is a tickable Put … in … item; none or two are one counted Needs a place line", async (context) => {
+test("weekly: what has no place is no item, line or count of the row: the catch-up asks it (CC-778)", async (context) => {
   const NOW = "2026-11-09T08:00:00Z";
   const root = await world(context, [
     WORK, ...AREAS, ...PROJECTS,
@@ -301,11 +301,10 @@ test("weekly: one suggested Area is a tickable Put … in … item; none or two 
   const week = await runWeek(root, snapshot({ as_of: NOW, projects: PROJECT_ROWS, areas: AREA_ROWS }), NOW);
   assert.equal(week.record!.code, 0, week.record!.stdout);
   const items = week.select!.json.data.items.filter((item: any) => item.key.startsWith("no_area:"));
-  assert.deepEqual(items.map((item: any) => [item.part, item.key, item.kind]), [["C", "no_area:mtg-aaaaaaa1", "No Area"]]);
+  assert.deepEqual(items, []);
   const body = await readText(root, week.record!.json.data.path);
-  assert.match(body, /\n- \[ \] C1 · Put "Kickoff call" in Clients · recommended: yes \(no Area \(synthetic\)\) · \[Show the change\]\(\.\.\/_proposals\/[^)]+\)\n/);
-  assert.match(body, /\n\*\*Needs a place\*\*\n- 2 rows have no Area and no one Area I can suggest: say \*place them\* in Claude Code or Codex\.\n/);
-  assert.ok(!body.includes("Nothing to clean up this week."));
+  assert.doesNotMatch(body, /Needs a place|no Area|place them|Kickoff call" in/);
+  assert.ok(body.includes("Nothing to clean up this week."));
 });
 
 test("weekly words a task's placement as Put … in …, by the Area's title", () => {
@@ -314,4 +313,28 @@ test("weekly words a task's placement as Put … in …, by the Area's title", (
   const placement = { kind: "notion_change", database: "tasks", page: taskPage(1), page_title: "Call someone", property: "area", value_before: [], value_after: [areaPage(1)], finding: `no_area:notion:${taskPage(1)}` };
   assert.equal(changeText(placement as unknown as ShownAttributes, get, notes), 'Put "Call someone" in Clients');
   assert.equal(changeText({ ...placement, finding: `task_no_project:notion:${taskPage(1)}` } as unknown as ShownAttributes, get, notes), "Set the area of Call someone to Clients");
+});
+
+test("weekly: a placement that an earlier row of 0.25.0 offered is carried to this week's row, in the same words (CC-778)", async (context) => {
+  const FIRST = "2026-11-09T08:00:00Z";
+  const NEXT = "2026-11-16T08:00:00Z";
+  const root = await world(context, [
+    WORK, ...AREAS, project("prj-aaaaaaa1", "Acme website", CLIENTS, { notion: projectPage(1), ...recent }), meeting("mtg-aaaaaaa1", "Kickoff call", "2026-11-02"),
+    ...[2, 3, 4].map((n) => meeting(`mtg-aaaaaaa${n}`, `Budget call ${n}`, "2026-10-20", { area: FINANCE, projects: ["prj-aaaaaaa1"] })),
+  ]);
+  await configure(root, withDatabases);
+  const snap = (as_of: string) => snapshot({ as_of, projects: [projectRow(1, "prj-aaaaaaa1", "Acme website")], areas: AREA_ROWS });
+  const first = await runWeek(root, snap(FIRST), FIRST);
+  assert.equal(first.record!.code, 0, first.record!.stdout);
+  const moved = first.select!.json.data.items.findIndex((item: any) => item.key === "project_misplaced:prj-aaaaaaa1");
+  assert.notEqual(moved, -1);
+  for (const name of await readdir(join(root, "_proposals"))) {
+    const path = join(root, "_proposals", name);
+    const text = await readFile(path, "utf8");
+    if (text.includes("project_misplaced:prj-aaaaaaa1")) await writeFile(path, text.replaceAll("project_misplaced:prj-aaaaaaa1", "no_area:mtg-aaaaaaa1").replace(/^target: .*$/m, "target: mtg-aaaaaaa1").replace(/^before: .*\n/m, ""));
+  }
+  const next = await runWeek(root, snap(NEXT), NEXT);
+  assert.equal(next.record!.code, 0, next.record!.stdout);
+  const body = await readText(root, next.record!.json.data.path);
+  assert.match(body, /\n- \[ \] C\d+ · Put "Kickoff call" in Finance · recommended: yes/);
 });

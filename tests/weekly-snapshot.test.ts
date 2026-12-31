@@ -6,7 +6,7 @@ import { test, type TestContext } from "node:test";
 
 import { taskPage, projectPage, areaPage, area, note, project, world } from "./assistant-world.ts";
 import {
-  agentCalls, box, cli, date, options, page, paragraph, relation, scheduledRun, schema, select, sourceOf, status, TASK_STATUS, text, title, untilWhole, type Call, type Fake,
+  agentCalls, box, BRAIN_DATA, cli, date, options, page, paragraph, relation, scheduledRun, schema, select, sourceOf, status, TASK_STATUS, text, title, TOP, untilWhole, type Call, type Fake,
 } from "./saved-replies-world.ts";
 import { refusedInRun } from "./run-permissions.ts";
 import { bodies, configure, homeOf, plan, runWeek } from "./weekly-world.ts";
@@ -36,7 +36,7 @@ function space(tasks: number): Fake {
     calls: [], answer: null, blocks: { [taskPage(2)]: [paragraph("Some context."), paragraph("To check: the signed contract is in the shared folder")] },
     sources: [
       { object: "data_source", id: sourceOf(LIST), title: [{ plain_text: "Reading list" }], parent: { type: "database_id", database_id: LIST }, database_parent: { type: "block_id", block_id: row(80) } },
-      { object: "data_source", id: sourceOf(DB.tasks), title: [{ plain_text: "Tasks" }], parent: { type: "database_id", database_id: DB.tasks }, database_parent: { type: "workspace", workspace: true } },
+      { object: "data_source", id: sourceOf(DB.tasks), title: [{ plain_text: "Tasks" }], parent: { type: "database_id", database_id: DB.tasks }, database_parent: { type: "page_id", page_id: BRAIN_DATA } },
     ],
     tables: {
       [DB.tasks]: {
@@ -157,10 +157,10 @@ test("with the brain's own token the same read makes the same rows, with no call
   const read = await readWeekly(new Reader(async (method, path, body) => {
     const [route, query = ""] = path.split("?");
     const [, kind, id, rest] = route!.split("/");
-    const tool = kind === "databases" ? "API-retrieve-a-database" : kind === "search" ? "API-post-search" : kind === "blocks" ? "API-get-block-children" : rest === "query" ? "API-query-data-source" : "API-retrieve-a-data-source";
+    const tool = kind === "databases" ? "API-retrieve-a-database" : kind === "search" ? "API-post-search" : kind === "pages" ? "API-retrieve-a-page" : kind === "blocks" ? rest === undefined ? "API-retrieve-a-block" : "API-get-block-children" : rest === "query" ? "API-query-data-source" : "API-retrieve-a-data-source";
     assert.ok(method === "GET" || method === "POST");
     const properties = new URLSearchParams(query).getAll("filter_properties");
-    return { status: 200, headers: {}, body: answerOf(fake, { tool, input: { ...(body as object), database_id: id, data_source_id: id, block_id: id, ...(properties.length === 0 ? {} : { filter_properties: properties }) } }) };
+    return { status: 200, headers: {}, body: answerOf(fake, { tool, input: { ...(body as object), database_id: id, data_source_id: id, block_id: id, page_id: id, ...(properties.length === 0 ? {} : { filter_properties: properties }) } }) };
   }, { ...NOTION_PACE, interval: 0 }), { config, notes, questions: notes, local: "2026-11-09" });
   assert.deepEqual(read.live, typed);
 });
@@ -242,7 +242,7 @@ test("the parts not read are named once each, in one order, with no id (CC-613)"
 test("a linked view is left out of the databases: the one the brain names stays, whichever the search gives first (#856)", async (context) => {
   const VIEW = "d1000000-0000-4000-8000-000000000002";
   const OTHER = "d1000000-0000-4000-8000-000000000003";
-  const source = (id: string, database: string, name: string) => ({ object: "data_source", id, title: [{ plain_text: name }], parent: { type: "database_id", database_id: database }, database_parent: { type: "workspace", workspace: true } });
+  const source = (id: string, database: string, name: string) => ({ object: "data_source", id, title: [{ plain_text: name }], parent: { type: "database_id", database_id: database }, database_parent: { type: "page_id", page_id: BRAIN_DATA } });
   const listOf = async (sources: any[], extra: (config: any) => void = () => undefined) => {
     const root = await brainWith(context, extra);
     const fake = space(5);
@@ -261,6 +261,35 @@ test("a linked view is left out of the databases: the one the brain names stays,
 });
 
 const refusedBy = (status: number, code: string) => JSON.stringify({ object: "error", status, code, message: "Refused" });
+
+test("only the databases inside the brain's own space are listed, whatever the token can see: what lies outside is neither named nor counted (CC-803)", async (context) => {
+  const place = (n: number) => `c0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const at = (n: number, name: string, parent: object) => ({ object: "data_source", id: sourceOf(place(n)), title: [{ plain_text: name }], parent: { type: "database_id", database_id: place(n) }, database_parent: parent });
+  const under = (page_id: string) => ({ type: "page_id", page_id });
+  const sources = [
+    at(1, "On the top page", under(TOP)), at(2, "On an Area's page", under(areaPage(1))), at(3, "Deep in a Project", under(place(30))),
+    at(4, "At the top of the workspace", { type: "workspace", workspace: true }), at(5, "Another team's", under(place(50))), at(6, "Beside the brain", under(place(60))),
+    at(7, "Under a page nobody shared", under(place(70))), at(8, "In a loop", under(place(80))), at(9, "Registered, and elsewhere", under(place(50))),
+  ];
+  const places = {
+    [TOP]: under(place(60)), [place(30)]: under(projectPage(1)), [place(50)]: under(place(51)), [place(51)]: { type: "workspace", workspace: true },
+    [place(60)]: { type: "workspace", workspace: true }, [place(70)]: under(place(71)), [place(80)]: under(place(81)), [place(81)]: under(place(80)),
+  };
+  const root = await brainWith(context, (config) => { config.databases = [{ name: "elsewhere", title: "Registered, and elsewhere", app: "notion", id: place(9), state: "known" }]; });
+  const fake: Fake = { ...space(5), sources, places };
+  const done = await untilWhole(fake, await scheduledRun(context), root, SNAPSHOT, NOW);
+  assert.equal(done.code, 0, done.stderr + done.stdout);
+  const snapshot = await made(root);
+  assert.deepEqual(snapshot.databases.map((entry: any) => entry.title), ["On the top page", "On an Area's page", "Deep in a Project"]);
+  assert.equal(snapshot.not_read, undefined);
+  const written = JSON.stringify([done.json, snapshot, (await plan(root, snapshot, NOW)).stdout]);
+  for (const { title: [{ plain_text: name }] } of sources.slice(3) as any[]) assert.ok(!written.includes(name), name);
+  assert.equal(new Set(fake.calls.map((call) => JSON.stringify(call))).size, fake.calls.length, "no page is asked about twice");
+
+  const silent: Fake = { ...space(5), sources, places, answer: (call) => call.input.page_id === place(51) ? null : undefined };
+  const left = await untilWhole(silent, await scheduledRun(context), root, SNAPSHOT, NOW);
+  assert.deepEqual([left.json.data.left_out.map((entry: any) => entry.field), (await made(root)).databases], [["databases"], undefined], "a place Notion doesn't answer about is never guessed");
+});
 
 test("a refused sign-in is a Notion login, asked for once; a rate limit or an error of Notion's is a Notion read, asked for 3 times; only silence is unreachable (CC-726)", async (context) => {
   const root = await brainWith(context);

@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 import { NOTION_SECRET } from "../src/lib/notion-access.ts";
-import { credentialManager, type StoreItem } from "../src/lib/secure-store.ts";
+import { credentialManager, windowsScripts, withoutModulePath, type StoreItem } from "../src/lib/secure-store.ts";
 import { macWindow, passwordWindow, WINDOW_SECONDS, windowsWindow, type WindowAnswer, type WindowProcess } from "../src/lib/token-window.ts";
 import { tokenWindowTexts } from "../src/text/access.ts";
 import { inLanguage, LANGUAGES } from "../src/text/language.ts";
@@ -83,6 +83,10 @@ test("in an app's sandbox or a session from another computer nothing is started"
   assert.deepEqual(await passwordWindow("other", {}).ask(never()), { ended: "no-window", why: "system", error: null });
 });
 
+test("PowerShell is started without the module path of the app that starts it, however it is written", () => {
+  assert.deepEqual(withoutModulePath({ PSModulePath: "a", psmodulepath: "b", PATH: "c" }), { PATH: "c" });
+});
+
 test("macOS compiles the window's script in both languages, without running it", ON_A_MAC, async (context) => {
   const dir = await folder(context);
   for (const language of LANGUAGES) execFileSync("/usr/bin/osacompile", ["-o", join(dir, `${language}.scpt`), "-"], { input: inLanguage(language, () => macWindow()) });
@@ -115,7 +119,7 @@ test("Windows PowerShell reads the window's script in both languages without a m
 
 test("Windows gives each ending through the real process, with a stand-in for the window", ON_WINDOWS, async () => {
   const ask = (show: string, seconds?: number) => passwordWindow("win32", process.env, { show, ...(seconds === undefined ? {} : { seconds }) }).ask(never());
-  const typed = (value: string) => `(New-Object System.Management.Automation.PSCredential('notion', (ConvertTo-SecureString '${value}' -AsPlainText -Force)))`;
+  const typed = (value: string) => `$($typed = New-Object System.Security.SecureString; foreach ($letter in '${value}'.ToCharArray()) { $typed.AppendChar($letter) }; New-Object System.Management.Automation.PSCredential('notion', $typed))`;
   assert.deepEqual(await ask(typed(TOKEN)), { ended: "typed", value: TOKEN });
   assert.deepEqual(await ask("(New-Object System.Management.Automation.PSCredential('notion', (New-Object System.Security.SecureString)))"), { ended: "typed", value: "" });
   assert.deepEqual(await ask("$null"), { ended: "closed" });
@@ -125,6 +129,14 @@ test("Windows gives each ending through the real process, with a stand-in for th
   const waiting = passwordWindow("win32", process.env, { show: "$(Start-Sleep 60)" }).ask(stop.signal);
   stop.abort();
   assert.deepEqual(await waiting, { ended: "stopped" });
+});
+
+test("on Windows, PowerShell's own commands load also when the app was started from a PowerShell whose modules it can't use", ON_WINDOWS, async (context) => {
+  const before = process.env.PSModulePath;
+  context.after(() => { if (before === undefined) delete process.env.PSModulePath; else process.env.PSModulePath = before; });
+  process.env.PSModulePath = join(await folder(context), "Modules");
+  const show = `(New-Object System.Management.Automation.PSCredential('notion', (ConvertTo-SecureString '${TOKEN}' -AsPlainText -Force)))`;
+  assert.deepEqual(await passwordWindow("win32", process.env, { show }).ask(never()), { ended: "typed", value: TOKEN });
 });
 
 const isRunning = (pid: number): boolean => {
@@ -154,15 +166,34 @@ test("on Windows, when an app ends the command by force, the window goes with it
   await until("the window closed", () => !isRunning(window));
 });
 
-test("the Credential Manager gives back what it was given, under a name only this test uses, and forgets it", ON_WINDOWS, async (context) => {
+test("the Credential Manager gives back what it was given, for each kind of token, under names only this test uses, and says what is missing", ON_WINDOWS, async (context) => {
   const account = `test-${randomBytes(6).toString("hex")}`;
-  const item: StoreItem = { service: "eu.ultimate-brain.window-test", account, target: `eu.ultimate-brain/window-test/${account}`, label: "A test of Sentina PCS, safe to delete", secret: { ...NOTION_SECRET, name: "window-test", label: "test", guide: { darwin: "", win32: "" }, windowsPrompt: "" } };
   const store = credentialManager(process.env);
-  context.after(() => store.remove(item));
-  assert.deepEqual([await store.presence(item), await store.read(item)], ["missing", null]);
-  await store.save!(item, `${TOKEN}1`);
-  await store.save!(item, TOKEN);
-  assert.deepEqual([await store.presence(item), await store.read(item)], ["saved", TOKEN]);
-  assert.equal((await store.remove(item)).removed, true);
-  assert.deepEqual([await store.presence(item), await store.read(item)], ["missing", null]);
+  const cmdkey = async (target: string) => (await exec("cmdkey.exe", [`/list:${target}`]).catch((error: { stdout?: string }) => ({ stdout: error.stdout ?? "" }))).stdout.replace(/\s+/g, " ").trim();
+  for (const [kind, secret] of [["window-test", { ...NOTION_SECRET, name: "window-test", label: "test", guide: { darwin: "", win32: "" }, windowsPrompt: "" }], ["schedule-test", undefined]] as const) {
+    const item: StoreItem = { service: `eu.ultimate-brain.${kind}`, account, target: `eu.ultimate-brain/${kind}/${account}`, label: "A test of Sentina PCS, safe to delete", ...(secret === undefined ? {} : { secret }) };
+    context.after(() => store.remove(item));
+    assert.deepEqual([await store.presence(item), await store.read(item)], ["missing", null], kind);
+    context.diagnostic(`cmdkey, nothing stored: ${await cmdkey(item.target)}`);
+    await store.save!(item, `${TOKEN}1`);
+    await store.save!(item, TOKEN);
+    assert.deepEqual([await store.presence(item), await store.read(item)], ["saved", TOKEN], kind);
+    context.diagnostic(`cmdkey, stored: ${await cmdkey(item.target)}`);
+    assert.equal((await store.remove(item)).removed, true);
+    assert.deepEqual([await store.presence(item), await store.read(item)], ["missing", null], kind);
+  }
+});
+
+test("a token's presence on Windows is the credential API's own answer, never a word of a tool that speaks the system's language, and the value is in no output", async () => {
+  const item: StoreItem = { service: "s", account: "a", target: "eu.ultimate-brain/window-test/a", label: "l" };
+  const answers = [[{ code: 0, stdout: "saved" }, "saved"], [{ code: 0, stdout: "missing" }, "missing"], [{ code: 1, stdout: "" }, "missing"], [{ code: 0, stdout: `Target: ${item.target}` }, "missing"]] as const;
+  for (const [ran, expected] of answers) {
+    const files: string[] = [];
+    const store = credentialManager({ SystemRoot: "C:\\Windows" }, { say() { return; }, async interactive() { return 1; }, async run(file) { files.push(file); return { stderr: "", ...ran }; } });
+    assert.equal(await store.presence(item), expected);
+    assert.match(files.join(), /powershell\.exe$/);
+  }
+  const script = windowsScripts(item).presence;
+  assert.equal(script.match(/\[Console\]::Out\.Write/g)!.length, 1);
+  assert.match(script, /\[Console\]::Out\.Write\(\[UbCred\]::Find\('eu\.ultimate-brain\/window-test\/a'\)\)$/);
 });

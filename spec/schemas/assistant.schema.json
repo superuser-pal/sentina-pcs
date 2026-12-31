@@ -415,7 +415,7 @@
           }
         },
         "databases": {
-          "description": "The databases visible in your Notion space (0.23.0, decision 0134 §7, spec/weekly-review.md §17.4): id, title and the parent page id (empty when it has none). Optional, live only.",
+          "description": "The databases inside the brain's own Notion space (0.23.0, decision 0134 §7, spec/weekly-review.md §17.4): id, title and the parent page id (empty when it has none). Optional, live only.",
           "type": "array",
           "items": {
             "type": "object",

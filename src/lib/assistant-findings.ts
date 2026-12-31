@@ -92,6 +92,7 @@ export interface FindingsInput {
   notes: readonly Note[];
   config: Record<string, unknown>;
   dismissals: readonly Dismissal[];
+  left?: ReadonlySet<string>;
   scope: Note | null;
   signal?: Signal | null;
   exclude: ReadonlySet<string>;
@@ -547,7 +548,7 @@ export function computeFindings(input: FindingsInput): FindingsResult {
     for (const task of tasks) {
       if (!isOpen(task) || task.row.areas.length > 0) continue;
       const factoryPages = task.row.factories ?? [];
-      const certain = (values: ReadonlyArray<string | null | undefined>) => values.length > 0 && values.every((value) => typeof value === "string") && new Set(values).size === 1;
+      const certain = (values: ReadonlyArray<string | null | undefined>) => values.length > 0 && values.every((value) => typeof value === "string") && new Set(values).size === 1 && areas.get(values[0]!)?.archived !== true;
       if (task.row.projects.length > 0 ? certain(task.row.projects.map((page) => projectByPage.get(page)?.area)) : certain(factoryPages.map(factoryAreaOf))) continue;
       const counted = task.projects.length > 0
         ? task.projects.map((project) => liveArea(project.area)).filter((area): area is Area => area !== undefined).map((area) => area.id)
@@ -609,7 +610,7 @@ export function computeFindings(input: FindingsInput): FindingsResult {
     });
   }
 
-  const inScope = raw.filter((finding) => (input.scope === null || finding.reach.has(input.scope.id)) && (input.signal === undefined || input.signal === null || finding.signal === input.signal));
+  const inScope = raw.filter((finding) => input.left?.has(finding.key) !== true && (input.scope === null || finding.reach.has(input.scope.id)) && (input.signal === undefined || input.signal === null || finding.signal === input.signal));
   const asOfMs = Date.parse(snapshot.as_of);
   const active = new Set(input.dismissals.filter((entry) => Date.parse(entry.until) > asOfMs).map((entry) => entry.key));
   for (const note of notes) {

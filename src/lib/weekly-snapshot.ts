@@ -1,5 +1,6 @@
 import type { NotRead, Snapshot, TaskRow } from "./assistant-findings.ts";
 import { NOT_READ, taskStateOf } from "./assistant-findings.ts";
+import { BrainSpace } from "./brain-space.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { databaseId, modulesOf } from "./modules.ts";
@@ -130,16 +131,23 @@ class SavedRead {
     return null;
   }
 
-  async databases(registered: ReadonlySet<string>, product: ReadonlySet<string>): Promise<NonNullable<Snapshot["databases"]>> {
+  async databases(registered: ReadonlySet<string>, product: ReadonlySet<string>, space: BrainSpace): Promise<NonNullable<Snapshot["databases"]>> {
     const listed = await this.listedSources();
     const owner = new Map(this.opened);
     for (const { source, id } of listed) if (!owner.has(source) && (registered.has(pageKey(id)) || product.has(pageKey(id)))) owner.set(source, id);
     for (const { source, id } of listed) if (!owner.has(source)) owner.set(source, id);
+    await space.findTop();
     const out = new Map<string, { id: string; title: string; parent: string }>();
+    let stopped: unknown = null;
     for (const { source, id, title, parent } of listed) {
       if (out.has(id) || pageKey(owner.get(source)) !== pageKey(id)) continue;
-      out.set(id, { id, title, parent: registered.has(pageKey(id)) ? await this.pageOver(parent) : parentId(parent) });
+      try {
+        if (await space.holds(id, parent)) out.set(id, { id, title, parent: registered.has(pageKey(id)) ? await this.pageOver(parent) : parentId(parent) });
+      } catch (error) {
+        stopped = error;
+      }
     }
+    if (stopped !== null) throw stopped;
     return [...out.values()];
   }
 
@@ -280,7 +288,7 @@ export async function readWeekly(reader: Reader, input: WeeklyReadInput): Promis
 
   const databases = async (): Promise<void> => {
     const registry = Array.isArray(config.databases) ? config.databases.filter(isRecord).map((entry) => pageKey(entry.id)) : [];
-    const found = await read.optional("databases", () => read.databases(new Set(registry), productDatabases(config)));
+    const found = await read.optional("databases", () => read.databases(new Set(registry), productDatabases(config), new BrainSpace(reader, config)));
     if (found !== undefined) live.databases = found;
   };
 

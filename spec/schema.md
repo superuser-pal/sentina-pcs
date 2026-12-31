@@ -83,6 +83,7 @@ The prefix is fixed at creation even if `type` later changes; `type` is the trut
 ├── packs/<destination>.md, packs/chatgpt-short.md   GENERATED context packs (not notes; cli.md §5.48; 0.20.0)
 ├── _assistant/dismissals.json   Ultimate Assistant's skipped findings (JSON, not a note; assistant.md §8)
 ├── _assistant/closed-tasks.json catch-up's bookmark and offers of the tasks you closed (JSON, not a note; cli.md §5.14.18, 0.23.0)
+├── _assistant/places.json       what you said to leave without a place (JSON, not a note; cli.md §5.14.22, 0.26.0)
 ├── _weekly/state.json          the weekly review's coverage, shown findings and correction cursor (JSON, not a note; weekly-review.md §9.5; 0.15.0). `_weekly/attempt.json` beside it is gitignored
 ├── _agreed/state.json          the last agreed state of each reviewed note, as hashes (JSON, not a note; cli.md §5.10.1; 0.20.0)
 ├── _skills/<name>.json         the product's text of the version your own version of a skill started from (JSON, not a note; skills-delivery §13.2; 0.21.0)
@@ -224,7 +225,7 @@ A work or life context that groups Areas; distinct from an Org.
   - the projects have different `area`s → no `area`, and the ingest's report says so in one line (`<meeting title>: its projects are in different Areas (<Area>, <Area>), so no Area was set.`);
   - a project written in the same batch counts by its own `area`, which a project always has (§4 project).
 
-  An `area` the user set (on the row, or already in the note) is kept, whatever its projects' Areas. Render's modes don't change: Meetings · Area is sent *if empty* (cli.md §5.14.4), so an Area you set in Notion stands. A meeting not taken in (New, Ready, Skipped) has only the Area you set. There is no backfill: an older meeting gets this `area` only when it is ingested again, and the next render sends it only if the row's Area is empty. The Area is what Notion's read-only Domain rollup reads (§14).
+  An `area` the user set (on the row, or already in the note) is kept, whatever its projects' Areas. Render's modes don't change: Meetings · Area is sent *if empty* (cli.md §5.14.4), so an Area you set in Notion stands. A meeting not taken in (New, Ready, Skipped) has only the Area you set. Since 0.26.0 an older meeting gets this `area` at a catch-up (`sync places-fill`, capture-and-review §20.2); until then only when it was ingested again. The next render sends it only if the row's Area is empty. The Area is what Notion's read-only Domain rollup reads (§14).
 
 ### decision · `knowledge/decisions/YYYY-MM-DD-<slug>.md` · Notion: none (a project's Brief and Decision log; Decisions until 0.16.0)
 | Field | Type | Req | Owner |
@@ -268,7 +269,7 @@ A **Document** (0049): something the user wants to keep as a readable page and r
 | `workflow` | `{ id: wf-…, artifact: art-… }`: the workflow and artifact the Document publishes (connected-workflows.md §6.3) | ✔ with `origin: workflow`; refused otherwise |
 | `question` | ID (`que-`): the question the task tracks (0099 §3), on a Document kept from a task that tracks one (0.16.0, 0100 §2; capture-and-review §13.4) | only on a `whole` Document whose source is a `task` source; refused otherwise |
 
-`sources` is required (at least one) except on a `learned`, `promoted`, `workflow` or `session` Document (a learned one keeps the concept's rule: its `sources` say where it came from, and a former concept may have none). `area` and `projects` place it. **An ingest's Document follows its projects (0.16.1, [0105](../decisions/0105-domains-on-projects-meetings-and-documents-and-domains-without-type.md) §2):** when an ingest writes a Document that has `projects` and no `area` (none from the row or the source), it sets `area` by §4 meeting's rule (one shared Area, that Area; different Areas, none and a line in the report). An `area` given stays; nothing older is backfilled; render sends a Document's `area` as it is (cli.md §5.14.4).
+`sources` is required (at least one) except on a `learned`, `promoted`, `workflow` or `session` Document (a learned one keeps the concept's rule: its `sources` say where it came from, and a former concept may have none). `area` and `projects` place it. **An ingest's Document follows its projects (0.16.1, [0105](../decisions/0105-domains-on-projects-meetings-and-documents-and-domains-without-type.md) §2):** when an ingest writes a Document that has `projects` and no `area` (none from the row or the source), it sets `area` by §4 meeting's rule (one shared Area, that Area; different Areas, none and a line in the report). An `area` given stays; an older one with none gets it at a catch-up since 0.26.0 (capture-and-review §20.2); render sends a Document's `area` as it is (cli.md §5.14.4).
 
 | `origin` | Made from | Body | Lifecycle at creation | Body owner |
 |---|---|---|---|---|

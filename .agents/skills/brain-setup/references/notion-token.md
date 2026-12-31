@@ -23,7 +23,7 @@ Do you own this Notion workspace?
 4. I don't want a token
 ```
 
-**They are the local connection's** (named `API-…`): the user already has a token for you. Ask this instead, and on a yes go to part 3 with that same token:
+**They are the local connection's** (named `API-…`): the user already has a token for you. Ask this instead:
 
 ```text
 One more thing for Notion, about two minutes: your brain's own program can read and update your Notion too, faster than I do. You paste once more the token you already made for me.
@@ -31,13 +31,17 @@ Without it nothing stops: I go on reading and updating your Notion with my own c
 Shall we? (yes / later / no)
 ```
 
+On a yes, never look for that token yourself. Say this, then go to part 3:
+
+> Open https://app.notion.com/developers/connections, choose the connection you made for me, and copy its API token from its Configuration tab. Don't paste it here. Tell me when you have copied it.
+
 Once it is saved, suggest the hosted connection for your own work, since Notion no longer maintains the local one. Taking the token out of the local connection's settings is the user's choice.
 
 **The answers.** Log each, commit `setup: Notion token`, and go on with setup:
 
 | Answer | Log | Say |
 |---|---|---|
-| later, or the window was closed | `step=notion-token result=failed reason=later` | "Fine, that can wait. Say "set up my Notion token" on any day." |
+| later, the window was closed, a no to opening it or trying again, or the permission was refused | `step=notion-token result=failed reason=later` | "Fine, that can wait. Say "set up my Notion token" on any day." |
 | no | `step=notion-token result=declined reason=no` | "Fine, I won't ask again." |
 | it belongs to someone else, and no to part 2 as well | `step=notion-token result=declined reason=not-owner` | "Fine, I won't ask again." |
 
@@ -98,14 +102,15 @@ Only once they say that they copied it: the window waits a minute and a half, th
 & "<launcher>" notion token set --brain "<brain folder>"
 ```
 
-**Read the answer, then `brain status`.** Only `notion_token.state` `saved` with `path` `program` means that it is saved, also when the app cut the command.
+**Read the answer, then `brain status`.** The token is saved when the command says `saved` and `notion_token` has `state` `saved` and `path` `program`. **No answer, because the app cut the command:** for a first token `brain status` alone tells. For one that replaces another it can't, since the old one reads as `saved` too: say you don't know, and offer the window again.
 
 | The command answers | Then |
 |---|---|
 | `state` `saved` | log `step=notion-token result=done`, commit, and say "Saved. From now on your brain's own program reads and updates your Notion." |
 | `not-saved`, `reason` `closed` | it is "later" (part 1) |
-| `not-saved`, `reason` `no-answer` or `stopped`, or the app cut it | ask once "The window closed before you answered, so nothing was saved. Shall I open it again?" On Windows ask first whether a window appeared at all: if not, the line they have is the way |
-| `WINDOW_NOT_OPENED`, `reason` `sandbox` | ask for the permission, above |
+| `not-saved`, `reason` `stopped`, or the app cut it | ask once "The app stopped this before I could see it saved. Shall I open the window again?" |
+| `not-saved`, `reason` `no-answer` | ask once "The window closed before you answered, so nothing was saved. Shall I open it again?" On Windows ask first whether a window appeared at all: if not, the line they have is the way |
+| `WINDOW_NOT_OPENED`, `reason` `sandbox` | ask for the permission, above. Again after their yes: the line for a terminal, or "later" |
 | `WINDOW_NOT_OPENED`, any other `reason` | the line for a terminal, or "later": on Windows they have it already, on a Mac it is below |
 | `INPUT_INVALID` | say its reason in your words and offer to open the window again. `top-page-not-shared`: the page isn't shared with the connection (part 2, item 2), or that person's account can't open it |
 | `NOTION_UNREACHABLE` | "Notion didn't answer, so nothing was saved. Shall we try again?" |

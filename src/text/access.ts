@@ -70,7 +70,7 @@ export const secureStoreTexts = texts({
   beingChecked: (label: string) => `${label} (being checked)`,
   claudePaste: "Paste the token that claude setup-token printed: all of it, on one line. It is not your computer's password.\n",
   claudePrompt: "Paste the token from claude setup-token",
-  notionPaste: "Paste your Notion token: the API token of the connection you added to your brain's top page, or your personal access token. It starts with ntn_. It is not your computer's password.\n",
+  notionPaste: "Paste your Notion token: the API token of the connection you added to your brain's top page, or your personal access token. Most start with ntn_. It is not your computer's password.\n",
   notionPrompt: "Paste your Notion token",
   macosGuide: (paste: string) => `${paste}macOS asks for it twice and calls it a password: first "password data for new item", then "retype password for new item".\nNothing shows while you paste. Paste it and press Enter, then paste it again and press Enter.\n`,
   windowsGuide: (paste: string, prompt: string) => `${paste}Windows asks for it once: "${prompt}".\nOnly asterisks show while you paste. Paste it and press Enter.\n`,
@@ -92,7 +92,7 @@ export const secureStoreTexts = texts({
   beingChecked: (label) => `${label} (por comprobar)`,
   claudePaste: "Pega el token que mostró claude setup-token: completo y en una sola línea. No es la contraseña de tu equipo.\n",
   claudePrompt: "Pega el token de claude setup-token",
-  notionPaste: "Pega tu token de Notion: el token de API de la conexión que agregaste a la página principal de tu cerebro, o tu token de acceso personal. Empieza por ntn_. No es la contraseña de tu equipo.\n",
+  notionPaste: "Pega tu token de Notion: el token de API de la conexión que agregaste a la página principal de tu cerebro, o tu token de acceso personal. Casi todos empiezan por ntn_. No es la contraseña de tu equipo.\n",
   notionPrompt: "Pega tu token de Notion",
   macosGuide: (paste) => `${paste}macOS lo pide dos veces y lo llama contraseña: primero "password data for new item" y luego "retype password for new item".\nNo se ve nada mientras pegas. Pégalo y pulsa Intro; después pégalo otra vez y pulsa Intro.\n`,
   windowsGuide: (paste, prompt) => `${paste}Windows lo pide una vez: "${prompt}".\nSolo se ven asteriscos mientras pegas. Pégalo y pulsa Intro.\n`,
@@ -132,7 +132,8 @@ export const notionTokenTexts = texts({
   whyRefused: {
     empty: "nothing was pasted",
     characters: "it has spaces or characters a Notion token never has",
-    "not-notion": "it isn't a Notion token, which starts with ntn_. Your computer's password isn't what is asked for, and what you typed wasn't kept",
+    "not-notion": "it is another service's key, not a Notion token",
+    "too-short": "it is too short for a Notion token. Copy all of it. Your computer's password isn't what is asked for, and what you typed wasn't kept",
     "refused-by-notion": "Notion doesn't accept it. Copy your connection's API token again, from its Configuration tab in Notion's developer portal. A personal access token that ran out or was revoked never works again: make a new one",
   },
   notShared: (count: number, still: string) => `That token can't open your brain's top page in Notion, the page Brain Data is in ("${PRODUCT}" in a fresh duplicate, or "${OLD_PRODUCT}" in one from before 0.25.0): it couldn't read ${count} of your brain's databases. With a connection's token: in Notion, open that page, choose ••• › Connections › Add connection, and add yours. With a personal access token: your own Notion account must be able to open that page. Then run brain notion token set again. ${still}.`,
@@ -160,7 +161,8 @@ export const notionTokenTexts = texts({
   whyRefused: {
     empty: "no pegaste nada",
     characters: "tiene espacios o caracteres que un token de Notion nunca tiene",
-    "not-notion": "no es un token de Notion, que empieza por ntn_. No se te pide la contraseña de tu equipo, y lo que escribiste no se guardó",
+    "not-notion": "es la clave de otro servicio, no un token de Notion",
+    "too-short": "es demasiado corto para un token de Notion. Cópialo entero. No se te pide la contraseña de tu equipo, y lo que escribiste no se guardó",
     "refused-by-notion": "Notion no lo acepta. Copia otra vez el token de API de tu conexión, en su pestaña Configuración del Portal para desarrolladores de Notion. Un token de acceso personal que caducó o se revocó ya no vuelve a servir: crea uno nuevo",
   },
   notShared: (count, still) => `Ese token no puede abrir la página principal de tu cerebro en Notion, la que contiene Brain Data («${PRODUCT}» en un duplicado recién hecho; en uno anterior a la 0.25.0, «Segundo Cerebro», o «${OLD_PRODUCT}» si la plantilla era la inglesa): no pudo leer ${count} de las bases de datos de tu cerebro. Con el token de una conexión: en Notion, abre esa página, elige ••• › Conexiones › Agregar conexiones y añade la tuya. Con un token de acceso personal: tu propia cuenta de Notion tiene que poder abrir esa página. Luego ejecuta brain notion token set otra vez. ${still}.`,
@@ -180,12 +182,12 @@ export const tokenWindowTexts = texts({
   save: "Save",
   mac: [
     "This is your brain's own window. It asks for your Notion token, not for your computer's password.",
-    "Paste the token you copied in Notion, then choose Save. It starts with ntn_, and you see only dots.",
+    "Paste the token you copied in Notion, then choose Save. You see only dots.",
     "It is kept in this computer's Keychain once Notion accepts it. It never goes to the chat. This window closes by itself in a minute and a half.",
   ],
   windows: [
     "This is your brain's own window. It asks for your Notion token, not for your computer's password.",
-    "Leave the name as it is. Paste the token you copied in Notion as the password, then choose OK. It starts with ntn_, and you see only dots.",
+    "Leave the name as it is. Paste the token you copied in Notion as the password, then choose OK. You see only dots.",
     "It is kept in this computer's Credential Manager once Notion accepts it. It never goes to the chat. This window closes by itself in a minute and a half.",
   ],
   ended: {
@@ -204,12 +206,12 @@ export const tokenWindowTexts = texts({
   save: "Guardar",
   mac: [
     "Esta ventana es de tu cerebro. Te pide tu token de Notion, no la contraseña de tu equipo.",
-    "Pega el token que copiaste en Notion y elige Guardar. Empieza por ntn_, y solo verás puntos.",
+    "Pega el token que copiaste en Notion y elige Guardar. Solo verás puntos.",
     "Se guarda en el Llavero de tu equipo cuando Notion lo acepta. Nunca llega al chat. Esta ventana se cierra sola al cabo de un minuto y medio.",
   ],
   windows: [
     "Esta ventana es de tu cerebro. Te pide tu token de Notion, no la contraseña de tu equipo.",
-    "Deja el nombre como está. Pega como contraseña el token que copiaste en Notion y elige Aceptar. Empieza por ntn_, y solo verás puntos.",
+    "Deja el nombre como está. Pega como contraseña el token que copiaste en Notion y elige Aceptar. Solo verás puntos.",
     "Se guarda en el Administrador de credenciales de tu equipo cuando Notion lo acepta. Nunca llega al chat. Esta ventana se cierra sola al cabo de un minuto y medio.",
   ],
   ended: {

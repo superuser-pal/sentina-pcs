@@ -11,7 +11,7 @@ brain notion token remove [--json]
 
 **Two kinds of token** pass the same checks and are stored in the same way. Their names are those of Notion's own pages, read on 2026-12-31:
 - **The API token of an [internal connection](https://developers.notion.com/guides/connections-and-tokens/internal-connections)** (before, an "internal integration" and its "Internal Integration Secret"). The workspace's owner makes it and adds the connection to the brain's **top page**, so it reaches that page and what is under it, and nothing else.
-- **A [personal access token](https://developers.notion.com/guides/connections-and-tokens/personal-access-tokens)** (0.26.0), for someone who doesn't own the workspace. It reaches everything its creator can see, needs no page shared with it, and lasts one year at most. **Nobody has tried one with the program's calls yet,** and Notion's page gives no beginning for it: that it starts with `ntn_` is an example on Notion's [page on keeping tokens safe](https://developers.notion.com/guides/authorization/credential-security).
+- **A [personal access token](https://developers.notion.com/guides/connections-and-tokens/personal-access-tokens)** (0.26.0), for someone who doesn't own the workspace. It reaches everything its creator can see, needs no page shared with it, and lasts one year at most. **Nobody has tried one with the program's calls yet,** and Notion's page gives no beginning for it. `ntn_` is an example on Notion's [page on keeping tokens safe](https://developers.notion.com/guides/authorization/credential-security), so a token isn't refused for another beginning.
 
 Nothing in the brain records which kind it is, and one that Notion refuses can't be asked, so the messages name both.
 
@@ -40,7 +40,7 @@ The user gives the token in one of two ways, and never to the agent:
 2. **What to paste**, on standard error before the system's own prompt. On macOS:
 
    ```text
-   Paste your Notion token: the API token of the connection you added to your brain's top page, or your personal access token. It starts with ntn_. It is not your computer's password.
+   Paste your Notion token: the API token of the connection you added to your brain's top page, or your personal access token. Most start with ntn_. It is not your computer's password.
    macOS asks for it twice and calls it a password: first "password data for new item", then "retype password for new item".
    Nothing shows while you paste. Paste it and press Enter, then paste it again and press Enter.
    ```
@@ -48,7 +48,7 @@ The user gives the token in one of two ways, and never to the agent:
    and on Windows:
 
    ```text
-   Paste your Notion token: the API token of the connection you added to your brain's top page, or your personal access token. It starts with ntn_. It is not your computer's password.
+   Paste your Notion token: the API token of the connection you added to your brain's top page, or your personal access token. Most start with ntn_. It is not your computer's password.
    Windows asks for it once: "Paste your Notion token".
    Only asterisks show while you paste. Paste it and press Enter.
    ```
@@ -59,8 +59,11 @@ The user gives the token in one of two ways, and never to the agent:
    | `reason` | Refused |
    |---|---|
    | `empty` | nothing was pasted |
-   | `characters` | a character other than a letter, a digit or `_`, a space included; or hexadecimal digits only, which is how `security` prints a value that isn't plain text |
-   | `not-notion` | not a Notion token: neither `ntn_` and at least 40 letters or digits, nor `secret_` and exactly 43 letters or digits (the secret scan's `notion-token` rule, §5.45.1) |
+   | `characters` | a space, a line break, or a character no access token has (anything but letters, digits and `._~+/=-`); or hexadecimal digits only, which is how `security` prints a value that isn't plain text |
+   | `not-notion` | another service's key, by its beginning: `sk-`, `ghp_`, `gho_`, `github_pat_` or `xox…-` |
+   | `too-short` | fewer than 40 characters, a computer's password included, so it is never sent |
+
+   **An unknown beginning isn't refused** (0.26.0): Notion gives none for a personal access token, so its own answer decides (step 5). The secret scan (§5.45.1) still knows only `ntn_` and `secret_`.
 
 5. **Notion is asked, once** (the only network calls the command makes). The CLI reads the item being checked into memory (`find-generic-password -w` on macOS, `CredReadW` on Windows), and reads each database id in `notion.databases`, each id once, in the keys' order, with `GET /v1/databases/<id>` (§5.57.4), stopping at a `401` or at the first that can't be answered (the last row below). The value is never an argument of a process and never printed, logged or put in an error.
 
@@ -83,6 +86,8 @@ Running `set` again **replaces** the token, only once the new one passed: that i
 
 **The value** goes from that process to the command through a pipe, in memory, and from there to Notion's check and the store. It is written to no item before Notion accepted it, so there is no copy being checked; one that a terminal's `set` left behind is deleted once the new token is saved. The value is in no argument, output, error, log or file. What was typed and refused is dropped, and its message never holds it.
 
+**Windows PowerShell is started without `PSModulePath`,** here and for the secure store. An app started from PowerShell 7 hands its own on, and then Windows PowerShell's own commands may not load ([about_PSModulePath](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath)).
+
 **Before it opens,** step 1's checks are made, except the terminal's. It never opens:
 - in a scheduled run: `NOT_IN_A_JOB` (cli.md §4.2), before anything else;
 - in an app's sandbox (`CODEX_SANDBOX` or `CODEX_SANDBOX_NETWORK_DISABLED` is set), where no window can open and Notion can't be reached;
@@ -99,7 +104,7 @@ Running `set` again **replaces** the token, only once the new one passed: that i
 | the command was told to stop (`SIGTERM`, `SIGINT`, `SIGHUP`) at the window or during the check | the same, `reason` `stopped`, and the window closes. A stop that comes once the save began lets it finish |
 | couldn't open | `WINDOW_NOT_OPENED`, exit 3, `details` `{ "reason": "sandbox" \| "remote" \| "system", "error" }`, `error` the system's number or `null` |
 
-In every row but the first, the token in use and `brain.json` stay as they were. **A command killed by force** answers nothing and saves nothing it hadn't begun to save: on Windows its window closes with it; on macOS the window may stay until its 90 seconds end, and what is typed there goes nowhere. So the skill believes `brain status`, never the absence of an answer. Killed between the store's write and `brain.json`'s, the token is in the store and the brain doesn't name it, so nothing uses it: the next `set` replaces it and `remove` deletes it.
+In every row but the first, the token in use and `brain.json` stay as they were. **A command killed by force** answers nothing and saves nothing it hadn't begun to save: on Windows its window closes with it; on macOS the window may stay until its 90 seconds end, and what is typed there goes nowhere. So with no answer the skill reads `brain status` for a first token. For a token that replaces another, `status` says `saved` for the old one too, so the skill says that it doesn't know and offers the window again. Killed between the store's write and `brain.json`'s, the token is in the store and the brain doesn't name it, so nothing uses it: the next `set` replaces it and `remove` deletes it.
 
 **Where the window was seen** (0199, Evidence, by a trial with a made-up word): on a Mac, from the Claude desktop app, from Claude Code and Codex in a terminal app, and in the ChatGPT desktop app outside its sandbox. **On Windows nobody has seen it open yet:** the program tries it there, and every text gives the terminal's command beside it.
 
@@ -151,4 +156,4 @@ It is acknowledgeable (nothing on the computer is lost), about this computer: it
 
 On a stand-in Notion (a local HTTP server through `UB_TEST_NOTION_API`) and a stand-in store, never the real Notion and never a new token or connection (0118): a token is checked before it replaces the one in use, and a refused one leaves the earlier token and `brain.json` as they were; one that can't reach a database is refused with `top-page-not-shared`, the page named and the databases counted; `remove` leaves today's path (`notionAccess` gives `agent`, `not-set`); a `401` in a command gives one record, one `notion-token` warning however many times it happens, and no write sent; a brain without `notion.token` shows no warning and no setup step; a redirect is never followed and no request reaches where it points; `notion token set` refuses while `UB_TEST_NOTION_API` is set, asks nothing and calls nothing; `UB_TEST_NOTION_API` set to an address other than `127.0.0.1` is refused, and with it unset no token in the store gives `agent`; the token is in no output, file, record or log, and the secret scan finds one planted in a note; the macOS and Windows stores give the same outcome, with the Windows CI job.
 
-**The window** (0.26.0, `tests/token-window.test.ts` and `tests/notion-token.test.ts`): no test opens one. With a stand-in for it: the value is in no output, argument or file, on both systems; every ending above, in both languages; no window in a job; a stop at the window, at the check and at the save. Through the real `osascript` and the real Windows PowerShell, with a stand-in for the dialog alone: each ending, the time running out, and the stop. The dialog's own script is compiled on macOS and parsed on Windows, where the test also looks for the method it calls. On Windows CI, the Credential Manager's round trip under a name only the test uses, and the window closing with a command killed by force. **What no test shows:** that the window appears, on either system, and what a person does with it.
+**The window** (0.26.0, `tests/token-window.test.ts` and `tests/notion-token.test.ts`): no test opens one. With a stand-in for it: the value is in no output, argument or file, on both systems; every ending above, in both languages; no window in a job; a stop at the window, at the check and at the save. Through the real `osascript` and the real Windows PowerShell, with a stand-in for the dialog alone: each ending, the time running out, and the stop. The dialog's own script is compiled on macOS and parsed on Windows, where the test also looks for the method it calls. On Windows CI, the Credential Manager's round trip under a name only the test uses, for an item of each kind (missing, saved, removed), and the window closing with a command killed by force. **What no test shows:** that the window appears, on either system, and what a person does with it.

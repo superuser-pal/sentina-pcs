@@ -236,6 +236,7 @@ export const PHRASES = {
   what_needs_my_decision: word("what needs my decision", "qué tengo que decidir", ["qué necesita mi decisión"]),
   that_change_is_mine: word("that change is mine", "ese cambio es mío"),
   place_them: word("place them", "dales un lugar"),
+  what_has_no_place: word("what has no place?", "¿qué no tiene lugar?"),
   review_my_memories: word("review my memories", `revisa mis ${MEMORIES}`),
   show_my_key_context: word("show my key context", `muestra ${KEY_CONTEXT}`, ["show my key layer", "muestra mi capa clave"]),
   show_my_captures: word("show my captures", "muestra mis capturas"),

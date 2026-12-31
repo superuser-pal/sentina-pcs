@@ -359,9 +359,9 @@ test("brain notion token set refuses in Spanish, with the same reason, and saves
     await runCli(["notion", "token", "set", "--brain", dir, "--now", NOW, "--json"], { io: { stdout: io, stderr: io }, env: { PATH: process.env.PATH }, homeDirectory: join(dir, ".."), secureStore: storeWith(problem), terminal });
     return JSON.parse(out.join("")).error;
   };
-  const wrong = await set("not-notion");
-  assert.deepEqual([wrong.code, wrong.details], ["INPUT_INVALID", { reason: "not-notion" }]);
-  assert.equal(wrong.message, "El cerebro no puede usar ese token: no es un token de Notion, que empieza por ntn_. No se te pide la contraseña de tu equipo, y lo que escribiste no se guardó. No se guardó nada; si ya habías guardado un token, sigue en uso. Luego ejecuta brain notion token set otra vez.");
+  const wrong = await set("too-short");
+  assert.deepEqual([wrong.code, wrong.details], ["INPUT_INVALID", { reason: "too-short" }]);
+  assert.equal(wrong.message, "El cerebro no puede usar ese token: es demasiado corto para un token de Notion. Cópialo entero. No se te pide la contraseña de tu equipo, y lo que escribiste no se guardó. No se guardó nada; si ya habías guardado un token, sigue en uso. Luego ejecuta brain notion token set otra vez.");
   assert.match((await set("top-page-not-shared")).message, /no pudo leer 0 de las bases de datos de tu cerebro\. .*•••/);
   assert.match((await set("empty", false)).message, /^Ejecuta brain notion token set en una terminal tuya/);
   assert.equal(await readFile(join(dir, "brain.json"), "utf8"), before);

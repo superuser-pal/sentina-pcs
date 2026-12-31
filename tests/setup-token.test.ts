@@ -52,14 +52,15 @@ test("no text says that the window opens on Windows, and the line for PowerShell
 
 test("each way the window can end has its own next step, and only the brain's status says that a token is saved", () => {
   for (const reason of [...Object.keys(tokenWindowTexts.all.en.ended), "sandbox", "INPUT_INVALID", "NOTION_UNREACHABLE", "SECRET_STORE_UNAVAILABLE"]) assert.ok(part("| The command answers |", "**The line for a terminal**").includes(`\`${reason}\``), reason);
-  assert.match(TOKEN, /Only `notion_token\.state` `saved` with `path` `program` means that it is saved, also when the app cut the command\./);
+  assert.match(TOKEN, /The token is saved when the command says `saved` and `notion_token` has `state` `saved` and `path` `program`\..*For one that replaces another it can't/);
   assert.ok(WINDOW_SECONDS < 120, "it closes before an app stops the command at two minutes");
 });
 
 test("in the ChatGPT app the permission is asked for with its reason before the command first runs, and its no lets setup go on", () => {
   const paste = part("## 3. Paste it", "**On a Mac,**");
   assert.match(paste, /first ask for permission to run the command outside it, .* with no try inside\. The reason: "Open a window for your Notion token, and check it with Notion"/);
-  assert.match(setup("references/permission.md"), /^\| the window for the Notion token \| .*Setup goes on without it/m);
+  assert.match(setup("references/permission.md"), /^\| the window for the Notion token \(log it as "later".*Setup goes on without it/m);
+  assert.match(TOKEN, /Again after their yes: the line for a terminal, or "later"/);
 });
 
 test("a token pasted in the chat isn't used or repeated, and the user is told to replace it", () => {
