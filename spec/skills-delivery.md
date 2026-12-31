@@ -440,8 +440,10 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 | Row | What 0.26.0 left | Going back |
 |---|---|---|
 | CC-764 | `@lines` in an area's or a project's `notion_published`. 0.25.0 keeps it and never updates it, so a later 0.26.0 would take the brain's lines for the user's | taken out of every note. A page where the user kept lines of their own is named: 0.25.0 writes a brief whole |
+| CC-765 | a waiting proposal that a key fact you deleted in Notion be removed from the brain (`after` is `null`). 0.25.0 would take the yes as a fact with no value, not as a removal | waited for: it is answered first, with 0.26.0 |
 | CC-772 | `migration-record.schema.json`: the input takes `stays`. The file's own form is 0.25.0's | nothing |
 | CC-773, CC-774 | `notion.tasks.properties.agent` with the new name, and migration 0036 | waited for: the name is set back with the field's, and the record is `undone` |
+| CC-776 | the steps F1 and E1 to E4 of 0036. The brain still reads Accepted, as 0.25.0 does | their lines: the buttons, Accept, the skill pages and the texts as they were; what was settled stays |
 | CC-800 | `autoMemoryEnabled` in the brain's `.claude/settings.json`, and the answer on a log line | both stay: 0.25.0 leaves the key as it finds it |
 
 **What each open row must declare,** from its row of `build/TASKS.md`; CC-801 checks that each did, and takes this table out:
@@ -451,7 +453,6 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 | CC-614 | the setting that names the fields, as in the example |
 | CC-768 | the switch, as a setting: taken out, and put back with the user's answer. **Edits taken in stay.** The agent lists those since the upgrade, from their log lines, each with its undo command, and asks which to undo before part 2, while 0.26.0 is there to run it. So the row's log line must let them be listed |
 | CC-775 | the old Home is shown again and the new one stays: the **Back to 0.25.0** lines of its steps |
-| CC-776 | the lines of its steps. A page of Skills or a button it hid is shown again |
 | CC-778, CC-780 | where "leave it" and the approved copy are kept: a file only 0.26.0 reads, or a setting |
 | CC-779 | the task record's form, when 0.25.0 also reads that file |
 | CC-781 | a folder connected as a Factory, and the module it turned on: 0.25.0 knows both, so the row proves it and says **stays**; the eight hidden fields are shown again |

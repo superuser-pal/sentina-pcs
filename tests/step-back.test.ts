@@ -472,6 +472,23 @@ test("a brain already back is looked at again: what 0.26.0 left since waits or i
   assert.deepEqual(stopped.json.error?.details.items.map((item: { kind: string }) => item.kind), ["notion_migration", "agent_field"], stopped.stdout);
 });
 
+test("a deleted key fact that waits for an answer is answered first: 0.25.0 would keep an empty fact", async (context) => {
+  const w = await world(context);
+  await forward(w);
+  const example = (await read("spec/examples/valid/proposal-notion-correction.md")).replaceAll("\r\n", "\n");
+  await mkdir(join(w.brain, "_proposals"), { recursive: true });
+  const path = join(w.brain, "_proposals", "2027-01-10-key-fact.md");
+  const write = async (field: string, after: string) => {
+    await writeFile(path, example.replace(/^field: .*$/m, `field: ${field}`).replace(/^after: .*$/m, `after: ${after}`));
+    await saveAll(w.brain);
+  };
+  for (const [field, after, waits] of [["facts.budget", "null", true], ["facts.budget", "80000 EUR", false], ["client", "null", false]] as const) {
+    await write(field, after);
+    const back = await w.now("upgrade", "--back", "--dry-run");
+    assert.deepEqual((back.json.error?.details.items ?? []).map((item: { kind: string }) => item.kind), waits ? ["fact_deletion"] : [], back.stdout);
+  }
+});
+
 test("a space with no record of the migration is told how to go back all the same", async (context) => {
   const w = await world(context);
   await forward(w);

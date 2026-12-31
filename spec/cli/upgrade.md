@@ -266,11 +266,12 @@ What it is for, the part Notion plays, and how a later change declares what it m
 |---|---|---|
 | `notion_migration` | (also in a brain already back) `notion.template_version` is `0036` or higher, or the record of migration 0036 has another outcome than `undone` | the lines **Back to 0.25.0** of its steps |
 | `agent_field` | `notion.tasks.properties.agent` is Who does it or Quién la hace, and wasn't before the upgrade | rename the option and the field back in Notion, then set the mapping |
+| `fact_deletion` | a proposal still waits that would remove a key fact you deleted in Notion: 0.25.0 would write an empty fact instead | answer it: remove the fact from the brain too, or put it back |
 | `kept_settings` | `_back/settings.json` is there and can't be read | bring it back from Git, or move it away |
 | `name_taken`, `added_file`, for a skill only 0.25.0 has | a skill with its folder's name or its `name`, or a file in its folder, that isn't 0.25.0's: it is yours | give your skill another name, or move the file out |
 | the kinds of §5.15.1 | an edit or a file of yours in a skill the brain has now, or an edited sub-agent or write path | their answers; `surface` never comes up |
 
-   All but the last have `what` and `do`, in the brain's language; the fourth also `skill` and `paths`. With no record of 0036, `do` of the first says how to go back without one. With `--dry-run` it refuses the same way.
+   All but the last have `what` and `do`, in the brain's language; `name_taken` and `added_file` here also `skill` and `paths`. With no record of 0036, `do` of the first says how to go back without one. With `--dry-run` it refuses the same way.
 5. `DIRTY_TREE`: anything uncommitted. A dry run shows its plan all the same.
 
 **Then, in one journaled commit** (§3.6):

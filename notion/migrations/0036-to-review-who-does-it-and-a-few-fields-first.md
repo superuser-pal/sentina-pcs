@@ -45,6 +45,10 @@ Who does each step:
 
 **Nothing of yours is deleted.** No row, field, option, page or text goes, and no value you set changes. Part D takes away eight tabs of ours, each a view of rows you also see elsewhere, after your yes to its list. Fields, options, views, tabs and pages you added stay as they are. Part E writes only where the page still says the product's own words. A skill page you changed is named and left.
 
+**Going back to 0.25.0** (spec/skills-delivery.md §8.4) isn't an undo of all this. Each step has a line **Back to 0.25.0**, and only these three can start it: **undone** (the step's undo, run), **stays** (0.25.0 works with it) or **instead** (something else is done). "take my brain back to 0.25.0" first records a done step "Go back to 0.25.0" with no undo, so that a run cut short is known for what it is. Then it runs them from the last step to the first, but L2, which ends it, with your yes, each recorded; then `brain migration record 0036` with `{ "outcome": "undone", "stays": [the numbers of the steps that stay] }`, and `brain upgrade --back`. **With no record of this migration** (a space made or connected with 0.26.0), the same lines are run on what the space holds: what a line calls undone is done as its step's Undo says, from what is there. No field, option, page or value goes. A field someone deleted isn't in it: it comes back only by hand in Notion, from the database's list of deleted properties, and the agent names it.
+
+**Coming forward again,** after `brain upgrade`: the first step without a number starts a new record. The tasks the way back moved to Doing go back to To review, only those still in Doing; their ids are in Git's earlier version of the record. Then this migration, from F1: what stayed is already done.
+
 ## First · The documents that wait on Accept
 
 ### F1 · Settle each one before anything else (agent, with you)
@@ -71,11 +75,9 @@ Until 0.25.0 you clicked **Accept** on a Document or a report, and the next catc
 
 **Undo:** a text left in Notion: the agent ticks Accepted and sets Accepted at back to the time in its record. A text taken in: "undo that" in the same session, or the commit before it in your brain; the page in Notion never changed.
 
+**Back to 0.25.0:** stays: a text you took in is the brain's, and 0.25.0 writes nothing over one left only in Notion: it holds that page as your draft.
+
 **Read back** (agent): `brain sync waiting` ends with 0, and no page it named has lost a word.
-
-**Going back to 0.25.0** (spec/skills-delivery.md §8.4) isn't an undo of all this. Each step has a line **Back to 0.25.0**, and only these three can start it: **undone** (the step's undo, run), **stays** (0.25.0 works with it) or **instead** (something else is done). "take my brain back to 0.25.0" first records a done step "Go back to 0.25.0" with no undo, so that a run cut short is known for what it is. Then it runs them from the last step to the first, but L2, which ends it, with your yes, each recorded; then `brain migration record 0036` with `{ "outcome": "undone", "stays": [the numbers of the steps that stay] }`, and `brain upgrade --back`. **With no record of this migration** (a space made or connected with 0.26.0), the same lines are run on what the space holds: what a line calls undone is done as its step's Undo says, from what is there. No field, option, page or value goes. A field someone deleted isn't in it: it comes back only by hand in Notion, from the database's list of deleted properties, and the agent names it.
-
-**Coming forward again,** after `brain upgrade`: the first step without a number starts a new record. The tasks the way back moved to Doing go back to To review, only those still in Doing; their ids are in Git's earlier version of the record. Then this migration, from A1: what stayed is already done.
 
 ## Part A · To review
 
@@ -484,6 +486,8 @@ Three phrases stay, and work in any AI you already use: "Today", "prep my meetin
 
 **Undo:** the agent puts back each earlier text from the record, where the page still holds the one it wrote, and takes the lines out of the filter.
 
+**Back to 0.25.0:** undone, so the three pages have the text they had and every page of Skills shows in the view again. One you changed since stays yours. With no earlier text in a record, the pages stay as they are.
+
 **Read back** (agent): the check again. The three say `same`, or are named as yours, and every page it called `yours` or `retired` has the text it had.
 
 ### E2 · The buttons and Accept leave your pages (by hand, or an agent that can write layouts)
@@ -497,6 +501,8 @@ Three phrases stay, and work in any AI you already use: "Today", "prep my meetin
 **Hide, never delete.** The brain still reads Accepted, so a click on a page nobody looked at isn't lost. A later release offers to delete them.
 
 **Undo:** **Customize layout** again: show them.
+
+**Back to 0.25.0:** undone, before anything is typed on a Document: 0.25.0 takes your text in only by Accept.
 
 **Read back** (agent where it reads layouts; otherwise you): the four buttons are on no page, and Documents still has Accepted, with no page ticked that F1 didn't name.
 
@@ -524,6 +530,8 @@ Each only where the page still says the text under **Before**, word for word. **
 
 **Undo:** the agent puts each text back from the record. The guides: you, on the page, **•••** → **Version history**.
 
+**Back to 0.25.0:** undone, since the guides would describe 0.26.0. In First things first, each item you wrote and each tick made since stays.
+
 **Read back** (agent): each place says its After once, its other text and links are the ones it had, and First things first has your items and ticks.
 
 ### E4 · Your own Notion Brain Assistant (you)
@@ -538,6 +546,8 @@ Each only where the page still says the text under **Before**, word for word. **
 **Already done?** Agents shows no Notion Brain Assistant.
 
 **Undo:** you make an agent again; there is no text of the product for it any more, so keep a copy of its Instructions if you may want it back.
+
+**Back to 0.25.0:** stays: an assistant you deleted can't be brought back by the brain, and 0.25.0 works without one. You want it again: 0.25.0's `notion/brain-assistant.md` has its text.
 
 **Read back** (you): Agents shows what you left there.
 

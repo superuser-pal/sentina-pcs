@@ -7,10 +7,12 @@ import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { commitJournaled } from "./journal.ts";
 import { readMigration } from "./migration-record.ts";
+import { pendingCorrections } from "./notion-corrections.ts";
 import { label, manifestDatabase, normalName, notionManifest } from "./notion-manifest.ts";
 import { foldersNamed, ownNames, SKILL_FILE } from "./own-skills.ts";
 import { holds } from "./own-skills-write.ts";
 import { rulesBlock } from "./product-files.ts";
+import { loggedTitle } from "./proposal-read.ts";
 import { assertPlainPath, PRODUCT_FILES, type InstalledProduct } from "./skills.ts";
 import { guardPin, LOCK, parseLock, readLock, type Lock } from "./skills-pin.ts";
 import { comparePrecedence } from "./skills-range.ts";
@@ -28,7 +30,7 @@ const FIRST_AFTER = "0.26.0-0";
 const NOTION_MIGRATION = "0036";
 const LINES = "@lines";
 
-export interface BackWait { kind: "notion_migration" | "agent_field" | "kept_settings" | "name_taken" | "added_file"; what: string; do: string; skill?: string; paths?: string[] }
+export interface BackWait { kind: "notion_migration" | "agent_field" | "fact_deletion" | "kept_settings" | "name_taken" | "added_file"; what: string; do: string; skill?: string; paths?: string[] }
 export interface StepBack {
   from: string;
   to: string;
@@ -89,6 +91,12 @@ async function notionWaits(root: string, config: Readonly<Record<string, unknown
   const before = JSON.parse((await earlier.read("brain.json"))?.toString("utf8") ?? "{}") as Record<string, unknown>;
   if (field !== null && agentFieldRenamed(before) !== field) waits.push({ kind: "agent_field", what: say.agent_field(field), do: say.agent_field_do });
   return waits;
+}
+
+function deletionsWaiting(workspace: Workspace): BackWait[] {
+  const say = backTexts();
+  return [...pendingCorrections(workspace).values()].filter(({ attributes }) => attributes.after === null && String(attributes.field).startsWith("facts."))
+    .map((proposal) => ({ kind: "fact_deletion", what: say.fact_deletion(loggedTitle(proposal, workspace)), do: say.fact_deletion_do }));
 }
 
 async function underOldNames(root: string, earlier: Earlier, current: Lock): Promise<BackWait[]> {
@@ -203,6 +211,8 @@ export async function stepBack({ brain, product, home, now, dryRun, added = ADDE
   if (earlier === null) throw notPossible("never_there", say.never_there);
 
   const waits = await notionWaits(root, config, earlier, product.root);
+  const workspace = await Workspace.open(brain);
+  waits.push(...deletionsWaiting(workspace));
   const stillKept = keptSettings(root);
   if (stillKept === null && existsSync(join(root, KEPT_SETTINGS))) waits.push({ kind: "kept_settings", what: say.kept_settings(KEPT_SETTINGS), do: say.kept_settings_do });
   const pkg = packageSnapshot(product.root, product.version);
@@ -210,7 +220,6 @@ export async function stepBack({ brain, product, home, now, dryRun, added = ADDE
   if (!wasBack) waits.push(...await underOldNames(root, earlier, current));
   refuseWaiting(waits, needs?.items ?? [], needs === null ? [] : needsLines(needs));
 
-  const workspace = await Workspace.open(brain);
   const yourLines = forgetLines(workspace);
   const taken = takeOutSettings(config, added);
   if (taken.settings.length > 0) {
