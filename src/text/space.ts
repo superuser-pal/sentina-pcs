@@ -1,3 +1,4 @@
+import type { StoppedBecause } from "../lib/brief-write.ts";
 import { texts } from "./language.ts";
 
 const some = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -42,7 +43,7 @@ export const spaceTexts = texts({
   control_held: (page: string, columns: readonly (readonly string[])[]) => `Page ${page} was left out: ${columns.map((names) => names.map((name) => `"${name}"`).join(" and ")).join(", ")} say different things about what may go into the brain. Make them say the same, or empty one, and run it again.`,
   failed_items: (count: number) => `${count} failed items\n`,
   to_trash: (count: number) => `${count} Draft pages to move to the trash\n`,
-  brief_not_read: (page: string, status: number | null) => `Page ${page} couldn't be read to its end (${status === null ? "no answer" : `Notion answered ${status}`}), so nothing is written on it: run it again.`,
+  brief_not_read: (page: string, status: number | null) => `Page ${page} couldn't be read to its end (${status === null ? "no answer" : `Notion answered ${status}`}), so nothing more is written on it: run it again.`,
   brief_reply: (file: string) => `${file} isn't a reply of Notion that lists a block's children: save each reply as Notion gave it, in a new folder.`,
   brief_no_page: (id: string) => `${id} has no brief in Notion: only an Area, a project or a weekly review with a page of its own has one, and a note kept on this computer has none.`,
   brief_first: (id: string) => `${id} waits: this week's review took items from its row and isn't in Notion yet. Publish that one first, so what you wrote on them goes along.`,
@@ -57,6 +58,16 @@ export const spaceTexts = texts({
   brief_put_back: (left: number) => `The brief in Notion is back as it was saved.${left === 0 ? "" : ` ${left} line${left === 1 ? "" : "s"} of the brain's ${left === 1 ? "was" : "were"} left out: the brain has withdrawn or changed ${left === 1 ? "it" : "them"} since. Say "write the brief again" for the brain's text of now.`}\n`,
   brief_not_back: (count: number, types: string, file: string) => `Not back: ${count} block${count === 1 ? "" : "s"} that ${count === 1 ? "isn't" : "aren't"} text (${types}), which the brain can't write. Look in Notion's trash or in the page's version history. The saved copy stays in ${file}.\n`,
   brief_waits: "The brief in Notion holds changes of yours. They stay as they are until you say what to do with them.\n",
+  brief_your_word: "Nothing was changed: an answer about a brief, and putting it back, are your word, and a scheduled run is on. Leave it for a session with the user.",
+  brief_waits_for_you: "Nothing was written: this brain publishes only when you say so, and nobody is here. The text waits for a session.\n",
+  brief_moving: "The page kept changing while it was read, so nothing more is written on it: run it again.",
+  brief_stopped: (reason: StoppedBecause, code: string | null) => `${{
+    NO_ANSWER: "Notion didn't answer in the middle of the write, so it isn't known whether the last change arrived",
+    RECENT: "Notion didn't answer a few minutes ago, and those lines aren't on the page yet: wait 10 minutes, so that nothing is written twice",
+    BUSY: "Notion asks to wait before it takes more changes",
+    CHANGING: "The page kept changing while it was written",
+    REFUSED: `Notion refused a change${code === null ? "" : ` (${code})`}`,
+  }[reason]}. What is on the page stays, and running it again goes on from there.\n`,
   brief_failed: (reason: string) => `The brief wasn't written (${reason}).\n`,
   payloads: (count: number) => `${count} payloads\n`,
   task_payload: "Task payload rendered.\n",
@@ -111,7 +122,7 @@ export const spaceTexts = texts({
   control_held: (page, columns) => `La página ${page} se quedó fuera: ${columns.map((names) => names.map((name) => `«${name}»`).join(" y ")).join(", ")} dicen cosas distintas sobre lo que puede entrar en el cerebro. Haz que digan lo mismo, o vacía una, y vuelve a intentarlo.`,
   failed_items: (count) => `${some(count, "elemento con error", "elementos con error")}\n`,
   to_trash: (count) => `${some(count, "página en Borrador", "páginas en Borrador")} para mover a la papelera\n`,
-  brief_not_read: (page, status) => `La página ${page} no se pudo leer hasta el final (${status === null ? "sin respuesta" : `Notion respondió ${status}`}), así que no se escribe nada en ella: ejecuta el comando otra vez.`,
+  brief_not_read: (page, status) => `La página ${page} no se pudo leer hasta el final (${status === null ? "sin respuesta" : `Notion respondió ${status}`}), así que no se escribe nada más en ella: ejecuta el comando otra vez.`,
   brief_reply: (file) => `${file} no es una respuesta de Notion con los bloques que hay dentro de otro: guarda cada respuesta tal como la dio Notion, en una carpeta nueva.`,
   brief_no_page: (id) => `${id} no tiene resumen en Notion: solo lo tiene un Área, un proyecto o una revisión semanal con página propia, y una nota que se queda en este ordenador no tiene ninguno.`,
   brief_first: (id) => `${id} espera: la revisión de esta semana se llevó puntos de su fila y todavía no está en Notion. Publica esa primero, para que lo que escribiste en ellos vaya también.`,
@@ -126,6 +137,16 @@ export const spaceTexts = texts({
   brief_put_back: (left) => `El resumen en Notion vuelve a estar como se guardó.${left === 0 ? "" : ` ${left === 1 ? "Se dejó fuera 1 línea" : `Se dejaron fuera ${left} líneas`} del cerebro, que desde entonces ${left === 1 ? "la" : "las"} ha retirado o cambiado. Di «escribe el resumen otra vez» para tener el texto actual del cerebro.`}\n`,
   brief_not_back: (count, types, file) => `No ${count === 1 ? "ha vuelto 1 bloque que no es" : `han vuelto ${count} bloques que no son`} texto (${types}): el cerebro no puede escribir${count === 1 ? "lo" : "los"}. Mira en la papelera de Notion o en el historial de versiones de la página. La copia guardada sigue en ${file}.\n`,
   brief_waits: "El resumen en Notion tiene cambios tuyos. Se quedan como están hasta que digas qué hacer con ellos.\n",
+  brief_your_word: "No se ha cambiado nada: responder sobre un resumen y devolverlo a como estaba dependen de tu palabra, y esto es una ejecución programada. Queda para una sesión con el usuario.",
+  brief_waits_for_you: "No se ha escrito nada: este cerebro solo publica cuando tú lo dices, y ahora no hay nadie. El texto espera a una sesión.\n",
+  brief_moving: "La página no dejó de cambiar mientras se leía, así que no se escribe nada más en ella: ejecuta el comando otra vez.",
+  brief_stopped: (reason, code) => `${{
+    NO_ANSWER: "Notion dejó de responder a mitad de la escritura, así que no se sabe si el último cambio llegó",
+    RECENT: "Notion no respondió hace unos minutos y esas líneas todavía no están en la página: espera 10 minutos, para no escribir nada dos veces",
+    BUSY: "Notion pide esperar antes de aceptar más cambios",
+    CHANGING: "La página no dejó de cambiar mientras se escribía",
+    REFUSED: `Notion rechazó un cambio${code === null ? "" : ` (${code})`}`,
+  }[reason]}. Lo que hay en la página se queda, y al ejecutarlo otra vez sigue desde ahí.\n`,
   brief_failed: (reason) => `No se escribió el resumen (${reason}).\n`,
   payloads: (count) => `${some(count, "cambio preparado", "cambios preparados")} para Notion\n`,
   task_payload: "Tarea preparada.\n",

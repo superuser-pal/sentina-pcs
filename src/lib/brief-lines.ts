@@ -166,6 +166,17 @@ export function savedLine(raw: Record<string, unknown>, children: Line[]): Line 
   return { type: block.type, key: block.key, rich, links: block.links, more, children };
 }
 
+function formOf(rich: readonly RichText[]): string {
+  const parts: Array<{ words: string; form: string }> = [];
+  for (const part of rich) {
+    const { link, content, ...own } = part[String(part.type)] as Record<string, unknown>;
+    const marks = Object.entries((part.annotations ?? {}) as Record<string, unknown>).filter(([, value]) => value !== false && value !== "default").sort(([a], [b]) => (a < b ? -1 : 1));
+    const next = { words: String(content ?? ""), form: JSON.stringify([part.type, own, isRecord(link) ? link.url : null, marks]) };
+    if (parts.at(-1)?.form === next.form) parts.at(-1)!.words += next.words; else parts.push(next);
+  }
+  return JSON.stringify(parts);
+}
+
 function asBlock(entry: Line, nested = true): Record<string, unknown> {
   const children = nested ? entry.children.slice(0, AT_ONCE).map((child) => asBlock(child, false)) : [];
   return { object: "block", type: entry.type, [entry.type]: { rich_text: entry.rich, ...entry.more, ...(children.length === 0 ? {} : { children }) } };
@@ -231,6 +242,7 @@ function ownedByBlock(section: string, page: readonly Block[], { mine, others, h
   const yours = new Set(others);
   const ids = new Set<string>(); const names: Record<string, string> = { ...before }; const settled = new Set(handed.deleted);
   const all = new Map(flatBlocks(page).map((block) => [block.id, printOf(block.key)]));
+  const childrenOf = new Map(flatBlocks(page).map((block) => [block.id, block.children]));
 
   const arrives = (id: string, given: Given): void => {
     if (given.name !== undefined) { names[id] = given.name; settled.add(id); }
@@ -260,10 +272,20 @@ function ownedByBlock(section: string, page: readonly Block[], { mine, others, h
   for (const [id, print] of all) {
     const given = handed.into[id];
     if (was.get(id) === print) ids.add(id);
-    else if (given?.print === print) arrives(id, given);
+    else if (given?.print === print) { arrives(id, given); inOrder(given.children, childrenOf.get(id)!); }
   }
   newIn(section, page);
   return { ids, names, absent: mine.filter(([id]) => !ids.has(id) && !settled.has(id)) };
+}
+
+export function takenIn(record: SectionRecord, parent: string, after: string | null, made: ReadonlyArray<[string, string]>): SectionRecord | null {
+  const order = record.handed.order[parent] ?? [];
+  const fits = (from: number): boolean => made.every(([, print], at) => { const entry = order[from + at]; return typeof entry === "object" && entry.print === print; });
+  const near = after === null ? order.length - made.length : order.indexOf(after) + 1;
+  const from = [near, ...order.keys()].find((at) => at >= 0 && fits(at));
+  if (made.length === 0 || from === undefined) return null;
+  const given = order.slice(from, from + made.length) as Given[];
+  return { ...record, handed: { ...record.handed, into: { ...record.handed.into, ...Object.fromEntries(made.map(([id], at) => [id, given[at]!])) }, order: { ...record.handed.order, [parent]: [...order.slice(0, from), ...made.map(([id]) => id), ...order.slice(from + made.length)] } } };
 }
 
 export function planSection(section: string, page: readonly Block[], target: readonly Line[], known: Known): SectionPlan {
@@ -297,7 +319,7 @@ export function planSection(section: string, page: readonly Block[], target: rea
     deletes.push({ do: "delete", block: block.id });
     handed.deleted.push(...flatBlocks([block]).map((entry) => entry.id));
   };
-  const changesNothing = (block: Block, entry: Line): boolean => JSON.stringify(savedLine(block.raw, []).rich) === JSON.stringify(entry.rich);
+  const changesNothing = (block: Block, entry: Line): boolean => formOf(savedLine(block.raw, []).rich) === formOf(entry.rich);
 
   const yourLabels = new Set(blocks.filter((block) => isYours(block) && unsettled(block)).map((block) => labelOf(block.key)));
   const labels = counted(flatLines(target).map((entry) => labelOf(entry.key) ?? ""));

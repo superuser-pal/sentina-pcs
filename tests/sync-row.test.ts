@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdir, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 
@@ -14,7 +13,7 @@ import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { area, areaRow, note, project, projectRow, snapshot, task, world } from "./assistant-world.ts";
 import { testPackageRoot } from "./helpers.ts";
-import { Notion, Person, seeded } from "./notion-page.ts";
+import { Notion, NotionOnTheWeb, Person, seeded } from "./notion-page.ts";
 import { brain } from "./pull-fixture.ts";
 import { configure, readText, runWeek, withDatabases } from "./weekly-world.ts";
 
@@ -38,7 +37,7 @@ const SPANISH = { prose: () => ({ in_short: "Nada nuevo en tus notas esta semana
 const noStore: SecureStore = { available: true, async prompt() { return { problem: "empty", copyLeft: null }; }, async read() { return null; }, async presence() { return "missing"; }, async remove() { return { removed: false, message: "" }; } };
 const twice = (id: string, title: string) => note({ id, type: "person", title, aliases: [title.split(" ")[0], title.split(" ")[0]] });
 
-interface Row { root: string; notion: Notion; language: Language; cli(args: string[], now?: string): Promise<Json>; step(id: string, args?: string[], now?: string): Promise<Json>; settle(id: string, args?: string[], now?: string): Promise<Json>; review(now: string, brainStatus?: string): Promise<string>; publish(id: string, page: string, now: string): Promise<Json>; changed(id: string, now?: string): Promise<Json | undefined> }
+interface Row { root: string; notion: Notion; web: NotionOnTheWeb | null; language: Language; cli(args: string[], now?: string): Promise<Json>; step(id: string, args?: string[], now?: string, cut?: number): Promise<Json>; settle(id: string, args?: string[], now?: string): Promise<Json>; review(now: string, brainStatus?: string): Promise<string>; publish(id: string, page: string, now: string): Promise<Json>; changed(id: string, now?: string): Promise<Json | undefined> }
 
 async function rows(context: TestContext, path: Path, language: Language): Promise<Row> {
   const root = await world(context, [
@@ -55,17 +54,10 @@ async function rows(context: TestContext, path: Path, language: Language): Promi
   const commit = () => { git("add", "-A"); git("commit", "-q", "--allow-empty", "-m", "state"); };
   const notion = new Notion();
   let env: NodeJS.ProcessEnv = { PATH: process.env.PATH };
+  let web: NotionOnTheWeb | null = null;
   if (path === "program") {
-    const server = createServer((request, response) => {
-      const block = /\/blocks\/([^/]+)\/children/.exec(request.url ?? "")![1]!;
-      assert.equal(request.method, "GET");
-      const known = notion.inside.has(block);
-      response.writeHead(known ? 200 : 404, { "content-type": "application/json" });
-      response.end(JSON.stringify(known ? { object: "list", results: notion.children(block), has_more: false, next_cursor: null } : { object: "error", status: 404, code: "object_not_found" }));
-    });
-    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-    context.after(() => new Promise<void>((resolve) => { server.closeAllConnections(); server.close(() => resolve()); }));
-    env = { ...env, UB_TEST_NOTION_API: `http://127.0.0.1:${(server.address() as { port: number }).port}/v1` };
+    web = await NotionOnTheWeb.open(context, notion);
+    env = { ...env, UB_TEST_NOTION_API: web.base };
   }
   let files = 0;
   const raw = async (args: string[], now: string): Promise<Json> => {
@@ -76,8 +68,18 @@ async function rows(context: TestContext, path: Path, language: Language): Promi
   };
   const cli = async (args: string[], now = LATER): Promise<Json> => { const reply = await raw(args, now); assert.ok(reply.ok, JSON.stringify(reply.error)); return reply.data; };
   const input = async (value: unknown): Promise<string> => { const file = join(dirname(root), `row-${++files}.json`); await writeFile(file, JSON.stringify(value)); return file; };
-  const step = async (id: string, args: string[] = [], now = LATER): Promise<Json> => {
-    if (path === "program") return cli(["sync", "brief", id, ...args], now);
+  const step = async (id: string, args: string[] = [], now = LATER, cut = Infinity): Promise<Json> => {
+    if (web !== null) {
+      const already = notion.writes.length;
+      web.writesLeft = cut;
+      const reply = await raw(["sync", "brief", id, ...args], now);
+      web.writesLeft = Infinity;
+      assert.deepEqual(web.wrong, []);
+      const edits = notion.writes.slice(already);
+      if (!web.readsAfterACut && reply.error?.code === "NOTION_READ_INCOMPLETE") return { state: "stopped", edits };
+      assert.ok(reply.ok, JSON.stringify(reply.error));
+      return { ...reply.data, edits };
+    }
     const folder = join(dirname(root), `replies-${++files}`);
     await mkdir(folder);
     for (let round = 0; ; round++) {
@@ -94,6 +96,7 @@ async function rows(context: TestContext, path: Path, language: Language): Promi
   const settle = async (id: string, args: string[] = [], now = LATER): Promise<Json> => {
     for (let round = 0; round < 12; round++) {
       const data = await step(id, args, now);
+      assert.notEqual(data.state, "stopped", data.reason);
       if (data.state !== "write") { commit(); return data; }
       notion.apply(data.edits);
     }
@@ -119,7 +122,7 @@ async function rows(context: TestContext, path: Path, language: Language): Promi
     commit();
     return item;
   };
-  return { root, notion, language, cli, step, settle, review, publish, changed };
+  return { root, notion, web, language, cli, step, settle, review, publish, changed };
 }
 
 const item = (notion: Notion, page: string, label: string): string => notion.inside.get(page)!.find((id) => notion.lineOf(id).startsWith(`${label} · `))!;
@@ -224,7 +227,7 @@ for (const path of ["program", "agent"] as const) for (const language of ["en", 
   });
 
   test(`${path}, ${language}: what you typed on an item that moves goes with it at any depth, in several writes, and a write cut short loses none of it (#922)`, async (context) => {
-    const { notion, step, settle, review, publish, changed } = await rows(context, path, language);
+    const { notion, web, step, settle, review, publish, changed } = await rows(context, path, language);
     const id = await review(NOW);
     await publish(id, PAGES[0], NOW);
     const first = item(notion, PAGES[0], "C1");
@@ -240,9 +243,9 @@ for (const path of ["program", "agent"] as const) for (const language of ["en", 
 
     const next = await review(NEXT, "New");
     await publish(next, PAGES[1], NEXT);
-    const cut = await step(next, [], AFTER);
-    assert.equal(cut.state, "write");
-    notion.apply(cut.edits);
+    const cut = await step(next, [], AFTER, 1);
+    assert.equal(cut.state, web === null ? "write" : "stopped");
+    if (web === null) notion.apply(cut.edits);
     assert.equal((await changed(next, "2026-11-16T09:01:00Z"))?.by_line, true, "it is due until all of it is there");
     assert.equal((await settle(next, [], "2026-11-16T09:02:00Z")).state, "written");
     const typed = notion.text(PAGES[0]).filter((text) => /^(LEVEL|more|inside an empty|beside|and after)/.test(text));
@@ -388,12 +391,13 @@ test("what sync brief refuses on a weekly review: an answer, a failure, a review
 });
 
 const SEEDS = Number(process.env.SYNC_ROW_SEEDS ?? 8);
+const FIRST = Number(process.env.SYNC_ROW_FIRST ?? 1);
 
 async function randomRow(context: TestContext, path: Path, language: Language, seed: number, faults: string[]): Promise<void> {
   const random = seeded(seed * 7919 + (path === "agent" ? 1 : 0) + (language === "es" ? 2 : 0));
   const pick = <T>(list: readonly T[]): T => list[random(list.length)]!;
   const say = SAY[language];
-  const { root, notion, step, review, publish } = await rows(context, path, language);
+  const { root, notion, web, step, review, publish } = await rows(context, path, language);
   let clock = Date.parse(NOW);
   const now = (): string => new Date(clock += 60_000).toISOString().replace(".000Z", "Z");
   const id = await review(NOW);
@@ -407,6 +411,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
   const placed = new Map<string, string>();
   const recorded = new Set<string>();
   const removed = new Set<string>();
+  const withdrawn = new Set<string>();
   const story: string[] = [];
   const out = new Set<string>();
   let lost = false; let count = 0; let cuts = 4; let read = new Set<string>();
@@ -421,11 +426,11 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
     keeps: /^[ACU]\d+ · /, prompt: say.note, neverTypes: [say.note, say.show],
     may: (act, each) => act === "delete" ? !inside(each).some((block) => safe.has(block)) : act === "copy" ? recorded.has(pageOf(each)) || mine.has(each) : act !== "tick" || !mine.has(each),
   });
-  const user = (leave: ReadonlySet<string> = new Set()): void => {
+  const user = (leave: ReadonlySet<string> = new Set()): string | null => {
     safe = leave;
     const page = pick(pages());
     const done = person.edit(page, inside(page).filter((each) => (read.has(each) || mine.has(each)) && !safe.has(each)));
-    if (done === null) return;
+    if (done === null) return null;
     for (const [each, text] of done.gone) { removed.add(each); if (!mine.delete(each)) out.add(text); }
     for (const each of done.made) { mine.set(each, notion.lineOf(each)); if (notion.blocks.get(each)!.to_do?.checked === true) ticks.set(each, true); }
     if (done.act === "retype" || done.act === "fill in") { if (!mine.has(done.block!)) out.add(done.text); mine.set(done.block!, notion.lineOf(done.block!)); }
@@ -433,6 +438,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
     if (done.act === "drag") placed.delete(done.block!);
     if (done.act.startsWith("put")) placed.set(done.block!, notion.parentOf(done.block!));
     story.push(done.said);
+    return done.act;
   };
 
   const edit = async (report: string, change: (body: string) => string): Promise<void> => {
@@ -456,7 +462,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
     const { row } = JSON.parse(await readText(root, "_weekly/state.json")).weeks[latest.week];
     const labels = Object.keys(row);
     if (kind === 0) await edit(latest.report, (body) => body.replace(/^(\*\*Highlights?\*\*|\*\*Lo más destacado\*\*|\*\*.+\*\*)$/m, (line) => `${line}\n- ${words}`));
-    else if (kind === 1 && labels.length > 1) { const gone = pick(labels); await edit(latest.report, (body) => body.replace(new RegExp(`^- \\[ \\] ${gone} · .*\\n`, "m"), "")); await weeks((all) => { delete all[latest.week].row[gone]; }); story.push(`the item ${gone} is gone`); return; }
+    else if (kind === 1 && labels.length > 1) { const gone = pick(labels); withdrawn.add(gone); await edit(latest.report, (body) => body.replace(new RegExp(`^- \\[ \\] ${gone} · .*\\n`, "m"), "")); await weeks((all) => { delete all[latest.week].row[gone]; }); story.push(`the item ${gone} is gone`); return; }
     else if (kind === 2) {
       const label = `C${Math.max(0, ...labels.filter((each) => each.startsWith("C")).map((each) => Number(each.slice(1))), ...everywhere().map((each) => Number(/^C(\d+) · /.exec(notion.lineOf(each))?.[1] ?? 0))) + 1}`;
       await edit(latest.report, (body) => `${body.trimEnd()}\n- [ ] ${label} · ${words}\n`);
@@ -465,28 +471,77 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
     story.push(`the brain says ${words} (${kind})`);
   };
 
+  const told = (entry: Edit): string => `${entry.do} ${entry.block.slice(-3)}${entry.do === "delete" ? "" : ` "${(entry.do === "update" ? [entry.rich_text] : entry.children.map((line: Json) => line[line.type].rich_text)).map((rich: Json[]) => rich.map((part) => part.text?.content ?? "").join("")).join(" | ")}"`}`;
+  const allowed = (entry: Edit): void => {
+    if (entry.do !== "append" && mine.has(entry.block)) fault(`${entry.do} of a line of yours, ${shown(entry.block)}`);
+    if (entry.do === "delete" && inside(entry.block).some((each) => mine.has(each))) fault(`a line of yours goes with ${shown(entry.block)}`);
+  };
+  const between = async (): Promise<void> => {
+    if (random(2) === 0) user();
+    if (random(3) === 0) await brain();
+    if (!lost && random(6) === 0) { lost = true; for (const page of pages()) await rm(join(root, "_runs/notion-text", `${page.replaceAll("-", "")}.record.json`), { force: true }); for (const [each, line] of mine) if (line !== "" && !line.startsWith("yours") && !/ yours \d+$/.test(line)) mine.delete(each); story.push("the record is lost"); }
+  };
+  let acts = 0; let budget = 0;
+  const runWithYou = async (asked: string, at: string): Promise<Json> => {
+    let looking: string | null = null;
+    let wrong: unknown = null;
+    const cut = cuts > 0 && random(3) === 0 ? random(6) : undefined;
+    const faulty = cuts > 0 && random(4) === 0;
+    acts = 0;
+    web!.readsAfterACut = random(2) === 0;
+    web!.before = ({ block, edit }) => {
+      try {
+        if (edit !== null) {
+          looking = null;
+          if (!notion.inside.has(edit.block)) return undefined;
+          allowed(edit);
+          if (!faulty || random(4) > 0) return undefined;
+          const end = random(2) === 0 ? "arrives, unanswered" as const : "never arrives" as const;
+          story.push(`${told(edit)} ${end}`);
+          return end;
+        }
+        const theirs = looking === null || !notion.blocks.has(looking) ? [] : [looking, ...inside(looking)];
+        if (acts < budget && random(12) === 0 && user(new Set(theirs)) !== null) acts += 1;
+        if (notion.pages.has(block)) looking = null;
+        else if (looking === null) looking = block;
+        for (const each of notion.inside.get(block) ?? []) read.add(each);
+      } catch (cause) { wrong ??= cause; return "busy"; }
+      return undefined;
+    };
+    web!.written = (edit) => story.push(`a run makes ${told(edit)}`);
+    const data = await step(asked, [], at, cut).finally(() => { web!.before = () => undefined; web!.written = () => {}; web!.readsAfterACut = true; });
+    if (wrong !== null) throw wrong;
+    if (data.state === "stopped") {
+      cuts--;
+      story.push(`it stops: ${data.reason ?? "no read"}`);
+      if (data.reason === "NO_ANSWER" || data.reason === "RECENT") clock += 11 * 60_000;
+    }
+    return data;
+  };
   const drive = async (asked: string): Promise<void> => {
+    budget = 3;
     let last = "";
     const stood = lost ? [] : everywhere().filter((each) => labelOf(each) !== undefined && !mine.has(each)).map((each): [string, string, string] => [each, labelOf(each)!, pageOf(each)]);
     const settled = async (): Promise<void> => {
       if (lost) return;
       for (const [each, label, page] of stood) {
-        if (removed.has(each) || mine.has(each) || !(await readText(root, REPORTS[PAGES.indexOf(page as typeof PAGES[0])]!)).includes(`- [ ] ${label} · `)) continue;
+        if (removed.has(each) || mine.has(each) || withdrawn.has(label) || !(await readText(root, REPORTS[PAGES.indexOf(page as typeof PAGES[0])]!)).includes(`- [ ] ${label} · `)) continue;
         if (!notion.blocks.has(each) || labelOf(each) !== label) fault(`the item ${label} isn't in its block any more, ${each.slice(-3)}`);
       }
     };
     for (let round = 0; round < 40; round++) {
       read = new Set(everywhere());
       const at = now();
-      const data = await step(asked, [], at);
+      const data = web === null ? await step(asked, [], at) : await runWithYou(asked, at);
       clock += 60_000;
+      if (web !== null && data.state !== "written") { await between(); continue; }
+      if (acts > 0) { budget = 0; continue; }
       if (data.state === "written") { story.push("a run ends"); await settled(); for (const page of pages()) if (existsSync(join(root, "_runs/notion-text", `${page.replaceAll("-", "")}.record.json`))) recorded.add(page); return; }
       const edits = data.edits as Edit[];
-      story.push(`a run gives ${edits.map((entry) => `${entry.do} ${entry.block.slice(-3)}${entry.do === "delete" ? "" : ` "${(entry.do === "update" ? [entry.rich_text] : entry.children.map((line: Json) => line[line.type].rich_text)).map((rich: Json[]) => rich.map((part) => part.text?.content ?? "").join("")).join(" | ")}"`}`).join("; ")}`);
+      story.push(`a run gives ${edits.map(told).join("; ")}`);
       if (JSON.stringify(edits) === last && cuts === 0) fault("the same edits come again");
       last = JSON.stringify(edits);
-      for (const entry of edits) if (entry.do !== "append" && mine.has(entry.block)) fault(`${entry.do} of a line of yours, ${shown(entry.block)}`);
-      for (const entry of edits) if (entry.do === "delete" && inside(entry.block).some((each) => mine.has(each))) fault(`a line of yours goes with ${shown(entry.block)}`);
+      for (const entry of edits) allowed(entry);
       const touched = new Set(edits.flatMap((entry) => notion.pages.has(entry.block) ? [] : [entry.block, ...inside(entry.block)]));
       if (random(3) === 0) user(touched);
       const there = edits.filter((entry) => notion.inside.has(entry.block) && !(entry.do === "append" && entry.after !== null && notion.blocks.has(entry.after) && notion.parentOf(entry.after) !== entry.block)).map((entry) => entry.do === "append" && entry.after !== null && !notion.blocks.has(entry.after) ? { ...entry, after: null } : entry);
@@ -496,9 +551,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
       cuts--;
       last = "";
       story.push(`cut after ${cut} of ${there.length}`);
-      if (random(2) === 0) user();
-      if (random(3) === 0) await brain();
-      if (!lost && random(6) === 0) { lost = true; for (const page of pages()) await rm(join(root, "_runs/notion-text", `${page.replaceAll("-", "")}.record.json`), { force: true }); for (const [each, line] of mine) if (line !== "" && !line.startsWith("yours") && !/ yours \d+$/.test(line)) mine.delete(each); story.push("the record is lost"); }
+      await between();
     }
     fault("it never settles");
   };
@@ -552,7 +605,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
       await drive(id);
       const there = notion.text(PAGES[1]);
       const offered = Object.values(JSON.parse(await readText(root, "_weekly/state.json")).weeks["2026-W47"].row as Record<string, Json>).map(({ proposal }) => proposal);
-      for (const [line, proposal] of typed) if (offered.includes(proposal) && !there.some((text) => text === line || text.endsWith(line.slice(line.indexOf(":") + 1)))) fault(`what you wrote didn't move, ${line}`);
+      for (const [line, proposal] of typed) if (offered.includes(proposal) && ![...out].some((text) => text !== "" && line.endsWith(text.slice(text.indexOf(":") + 1).trim())) && !there.some((text) => text === line || text.endsWith(line.slice(line.indexOf(":") + 1)))) fault(`what you wrote didn't move, ${line}`);
       const top = notion.inside.get(PAGES[1])!;
       const lead = top.findIndex((each) => new RegExp(`^${say.from("C\\d+")}$`).test(notion.lineOf(each)));
       const came = [...(lead < 0 ? [] : top.slice(lead).flatMap((each) => [each, ...inside(each)])), ...inside(PAGES[1]).filter((each) => notion.lineOf(each).startsWith(`${say.note} `))];
@@ -566,7 +619,7 @@ async function randomRow(context: TestContext, path: Path, language: Language, s
 }
 
 test("when every line that moved is on the page and the record is lost, on another computer, they aren't written twice", async (context) => {
-  const { root, notion, step, settle, review, publish } = await rows(context, "program", "en");
+  const { root, notion, web, step, settle, review, publish } = await rows(context, "program", "en");
   const id = await review(NOW);
   await publish(id, PAGES[0], NOW);
   const first = item(notion, PAGES[0], "C1");
@@ -575,9 +628,9 @@ test("when every line that moved is on the page and the record is lost, on anoth
   notion.type(first, "Call her on Monday");
   const next = await review(NEXT, "New");
   await publish(next, PAGES[1], NEXT);
-  const write = await step(next, [], AFTER);
-  assert.equal(write.state, "write");
-  notion.apply(write.edits);
+  web!.readsAfterACut = false;
+  for (let runs = 0; !["Your note: only if Lena agrees", "and the price", "Call her on Monday"].every((line) => notion.text(PAGES[1]).includes(line)); runs++) { assert.ok(runs < 9); assert.equal((await step(next, [], AFTER, 1)).state, "stopped"); }
+  web!.readsAfterACut = true;
   const there = notion.text(PAGES[1]);
   assert.equal(there.filter((text) => text === "and the price").length, 1);
   await rm(join(root, "_runs/notion-text"), { recursive: true });
@@ -600,7 +653,7 @@ test("an empty line of yours with text inside is left empty when the review is w
 for (const path of ["program", "agent"] as const) for (const language of ["en", "es"] as const) {
   test(`${path}, ${language}: random edits of yours, reruns, moved items, cut writes and a lost record: nothing of yours goes, by its block, and every run ends`, async (context) => {
     const faults: string[] = [];
-    for (let seed = 1; seed <= SEEDS; seed++) await randomRow(context, path, language, seed, faults);
+    for (let seed = FIRST; seed < FIRST + SEEDS; seed++) await randomRow(context, path, language, seed, faults);
     assert.equal(faults.length, 0, `${faults.length} of ${SEEDS} runs\n${faults.join("\n\n")}`);
   });
 }

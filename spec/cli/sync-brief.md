@@ -7,10 +7,10 @@ brain sync brief <id> [--page <folder>] [--answer yours|brain --question <asked>
 brain sync brief <id> --failed <TEMPLATE_NOT_APPLIED|WRITE_REFUSED> [--code <Notion's code>] [--json]
 ```
 
-[0191](../../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §4: text in Notion that the brain didn't write is never replaced or deleted. `<id>` is an Area or a project with a page of its own, or a weekly review with an Inbox row ([The week's row](#the-weeks-row), below); its **brief** is the `sections` that `sync render` gives it (§5.14.4). The command reads the page's toggles, compares them with what the brain wrote there and what it would write now, and gives the few edits to make. It never writes in Notion: page bodies stay with the agent (0169, 0186), so the agent makes the edits and runs the command again, until it gives none. The same steps hold with a saved token and without one; only who reads the page differs. It runs under the publish lock, needs no pull, and logs nothing.
+[0191](../../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §4: text in Notion that the brain didn't write is never replaced or deleted. `<id>` is an Area or a project with a page of its own, or a weekly review with an Inbox row ([The week's row](#the-weeks-row), below); its **brief** is the `sections` that `sync render` gives it (§5.14.4). The command reads the page's toggles, compares them with what the brain wrote there and what it would write now, and gives the few edits to make. **With the brain's token in use the program makes the edits itself** ([0199](../../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §3; [The program makes the edits](#the-program-makes-the-edits), below). Without one, the agent makes them and runs the command again, until it gives none. The rules of whose line it is are the same on both paths. It runs under the publish lock, needs no pull, and logs nothing.
 
 **The page it compares:**
-- **With the brain's token** the command reads the blocks itself. A read that doesn't end → `NOTION_READ_INCOMPLETE`, and nothing is written.
+- **With the brain's token** the command reads the blocks itself. A read that doesn't end → `NOTION_READ_INCOMPLETE`, and nothing more is written. With `--page`, the agent's path is taken, with a token too.
 - **Without one**, `--page <folder>` holds the agent's reads: every `.json` file is one reply of Notion's block-children read (`API-get-block-children`), saved as it came. A page of more replies goes on in the next file, by name; a block read again counts from its last read. An empty reply holds no block, so its file name does: `blocks.<block id>.<n>.json`, or the hook's own name. A scheduled run gives the product's own `<files>/notion/replies` folder ([schedule.md](schedule.md) §5.21.9), whose replies of other tools are passed over. Any other file → `INPUT_INVALID`. **A reply older than 10 minutes, or than the last edits given for that page, doesn't count:** the block is read again. So one read never gives the same edits twice.
 
 `data` = `{ "id", "page_id", "state", … }`, by `state`:
@@ -22,7 +22,9 @@ brain sync brief <id> --failed <TEMPLATE_NOT_APPLIED|WRITE_REFUSED> [--code <Not
 | `asks` | `asked`, `question`: `[ { "section", "yours", "removed", "instead" } ]` | the brain's own lines are up to date, and the brief holds changes of yours, left as they are: ask once (below) |
 | `written` | | the brief says what the brain has; recorded |
 | `put_back` | `left_out`, `not_back`, `kept`? | after `--back`: the page is back as it was saved, but for `left_out` lines the brain no longer says and the blocks of `not_back`; recorded. `kept` is the saved file, when it stays (below) |
-| `failed` | `reason` | exit 1: a section that can't be written (§5.14.4), recorded with `@content_failed` |
+| `stopped` | `reason`, `code`? | the program only, exit 1: it stopped before the end (below) |
+| `waits` | `reason` `PUBLISH_ASK` | a scheduled run, and `settings.publish` isn't `auto`: nothing was read or written (below) |
+| `failed` | `reason`, `code`? | exit 1: a section that can't be written (§5.14.4), recorded with `@content_failed` |
 
 **The edits**, each with the ids Notion gave:
 - `{ "do": "append", "block", "after", "children" }`: add these blocks inside `block`, right after the child `after`, or at the end with `null`. At most 100 blocks;
@@ -30,6 +32,19 @@ brain sync brief <id> --failed <TEMPLATE_NOT_APPLIED|WRITE_REFUSED> [--code <Not
 - `{ "do": "delete", "block" }`: move that block to Notion's trash.
 
 One line of the brief is one block: a heading, a list item (one inside another when it is indented), a quote, a to-do or a paragraph. Lines that read the same keep their blocks, and so their ids, links and comments. A changed line is one `update`; a new one is appended in its place; one that is gone is deleted. New text is added before old text is changed or deleted, and with more than 100 new lines in a section only additions are given until all are there: **a write cut short leaves extra lines, never a missing half, and the next run settles the rest**, also when the brief changed in between. No section is deleted to be written again.
+
+<a id="the-program-makes-the-edits"></a>
+
+**The program makes the edits (0.26.0, CC-806).** It never answers `read` or `write`. It reads the page, works out the edits, makes them in their order, reads the page again, and so on until nothing is left. Its reply has `made`, how many edits Notion took in this run, and `saved` when it made any.
+- **Read just before each edit.** Before it changes or deletes a block, or adds lines after one, it reads that block again, and what is inside one it deletes. When the block isn't as the plan read it (its words, their form, its tick, its place, what it holds, or it is gone), the edit isn't made: the page is read again and planned again. So a line you edited meanwhile is yours, by the rule below, and goes in the one question. **Limit:** what you type in that same line between this read and the edit, under a second, is lost.
+- **One call for each edit,** never sent twice in a run, but after a `429`, which Notion refuses whole: `PATCH /blocks/<block>/children` with `children` and, after a block, `position` `{ "type": "after_block", "after_block": { "id": … } }` (Notion's API from version 2026-03-11 has no `after`); `PATCH /blocks/<block>` with the type's `rich_text`, which leaves a tick, a colour and what is inside as they are; `PATCH /blocks/<block>` with `in_trash: true`.
+- **An edit whose end isn't known** (no answer, a `5xx`, a `409`) → `stopped`, `NO_ANSWER`. The next run reads the page first, as every run does, so an edit that arrived isn't made again (0146). While new lines aren't on the page and less than 10 minutes have passed, the next run adds nothing: `stopped`, `RECENT`.
+- **An edit Notion refuses** (any other `4xx`): the page is read and planned once more, since you may have moved or deleted that line. When nothing can be made then either, a brief is `failed`, `WRITE_REFUSED`, with Notion's `code`, recorded as `--failed` records it; a week's row is `stopped`, `REFUSED`, and comes back at the next publish. The same end, with no `code`, when Notion took every edit and the page read again still asks for the same ones.
+- **`stopped`, `BUSY`:** Notion asks to wait longer than a command may. **`CHANGING`:** the page was still changing after 20 rounds.
+- **Stopped or cut anywhere,** the page has extra lines at most, never a missing half. Nothing is recorded as written, and the same command finishes it.
+- **A scheduled run** (`UB_RUN_JOB` set) writes only when `settings.publish` is `auto` (0051), on both paths: otherwise `waits`, exit 0, before anything is read. `--answer` and `--back` are your word: `NOT_IN_A_JOB` there. A brief that holds changes of yours ends in `asks`, exit 0: the brain's own lines are up to date, and the question waits for a session.
+
+**On the hosted connection with no token** nobody can write a brief or the row's new text: that connection has no tool for blocks. The skill doesn't start, says so once for the whole request with the words of 0199 §4, and records nothing. The text stays in the brain, and stays due.
 
 **Whose line it is.** Notion's token says who edited a block last and nobody before, and a write by the brain hides it, so the brain keeps its own record. One rule decides, in every run, answer and `--back`: **a line is the brain's when the record says the brain put that text in that block; every other line is yours, and in doubt it is yours.** Its words alone never make a line the brain's, so a line of yours that reads the same as one of its lines is told from it, whoever wrote it first.
 - **The record** is `_runs/notion-text/<page id>.record.json`, on this computer only: which blocks are the brain's and which are yours, by id, with the hash of the brain's text in each; what the last edits given put in which block; and between which blocks each new line was to go. It holds no text of yours. **It is written before the edits are given**, so a write cut at any step is known at the next read.
@@ -67,7 +82,7 @@ Lines are compared by their words and their links to pages. A change of format a
 
 **A page written by 0.25.0 or before** has `@content` and no `@lines`. There the brain's lines are those its brief, decision log or area read ever held in Git, so the first run asks only about yours. A copy you typed there of a line the brief ever had counts as the brain's.
 
-**Limit.** What you type in a line between the read and the edit of that same line is lost, so the page is read just before it is written. The lines the brief doesn't change are never at risk.
+**Limit.** What you type in a line between the read and the edit of that same line is lost, so the page is read just before it is written, and by the program each line too. The lines the brief doesn't change are never at risk.
 
 **When the record is lost in the middle of a cut write** (its file deleted, or the write gone on with on another computer), the brain can't tell the lines that write had added from yours. Then:
 - the new and changed lines already on the page are asked about as yours, and the brain's text for them is written again, so they are there twice. One with a label (`Budget: …`) isn't doubled: the question shows the same text under `yours` and `instead`;
@@ -78,7 +93,7 @@ So finish a cut write on the computer that began it: run the command again there
 
 ##### The week's row
 
-**With a weekly review's id** (0.26.0, CC-769; [weekly-review.md](../weekly-review.md) §15.7) the same steps write its Inbox row, by the same rule of whose line it is. What differs:
+**With a weekly review's id** (0.26.0, CC-769; with the token written by the program, CC-806; [weekly-review.md](../weekly-review.md) §15.7) the same steps write its Inbox row, by the same rule of whose line it is. What differs:
 - **The whole page is one section,** `row` in `@lines` and in the record, and its blocks are read down to the inside of each item, and of a column (`column_list`, `column`). An item is one to-do that holds its **Show the change** toggle and its **Your note:** line.
 - **It asks nothing,** so it has no `asks`, and `--answer` → `USAGE`. Your text stays, as after `--answer yours`. A line of the brain's that you took out or changed stays out while its words are the same; `-<word>` in `@lines` keeps it.
 - **An item is known by its label,** not by its words: a changed `A1` is one `update` of its to-do, so its tick, its note and what you typed in it stay. No second to-do with a label is added while one is on the page, at any depth: an item inside another block is updated there. The brain's lines follow the page's order when you dragged them.

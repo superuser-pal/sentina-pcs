@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdtemp, utimes, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { dirname, join } from "node:path";
+import type { TestContext } from "node:test";
 
 import { linesOf, type Edit } from "../src/lib/brief-lines.ts";
 import { brain } from "./helpers.ts";
@@ -236,6 +238,80 @@ export class Person {
   #hasWords(block: string): boolean { const raw = this.#notion.blocks.get(block)!; return raw[raw.type].rich_text !== undefined; }
   #words(): string { return `yours ${++this.#made}`; }
   #pick<T>(list: readonly T[]): T { return list[this.#random(list.length)]!; }
+}
+
+export interface Asking { method: string; block: string; edit: Edit | null }
+export type Fault = "busy" | "arrives, unanswered" | "never arrives" | { status: number; code: string } | undefined;
+
+export class NotionOnTheWeb {
+  readonly notion: Notion;
+  readonly wrong: string[] = [];
+  base = "";
+  writesLeft = Infinity;
+  readsAfterACut = true;
+  before: (asking: Asking) => Fault = () => undefined;
+  written: (edit: Edit) => void = () => {};
+
+  constructor(notion: Notion) { this.notion = notion; }
+
+  static async open(context: TestContext, notion: Notion, perReply = 5): Promise<NotionOnTheWeb> {
+    const web = new NotionOnTheWeb(notion);
+    const server = createServer((request, response) => {
+      const parts: Buffer[] = [];
+      request.on("data", (part: Buffer) => parts.push(part));
+      request.on("end", () => {
+        const answer = web.#answer(request.method!, new URL(request.url!, "http://stand.in"), parts.length === 0 ? null : JSON.parse(Buffer.concat(parts).toString("utf8")), perReply);
+        if (answer === null) { request.socket.destroy(); return; }
+        response.writeHead(answer.status, { "content-type": "application/json", ...answer.headers });
+        response.end(JSON.stringify(answer.body));
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    context.after(() => new Promise<void>((resolve) => { server.closeAllConnections(); server.close(() => resolve()); }));
+    web.base = `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`;
+    return web;
+  }
+
+  #answer(method: string, url: URL, body: Json | null, perReply: number): { status: number; body: Json; headers?: Record<string, string> } | null {
+    const error = (status: number, code: string, headers = {}) => ({ status, headers, body: { object: "error", status, code, message: code } });
+    const [, block, inside] = /^\/v1\/blocks\/([^/]+)(\/children)?$/.exec(url.pathname) ?? [];
+    if (block === undefined) return error(400, "invalid_request_url");
+    const edit = method === "PATCH" ? this.#editOf(block, inside !== undefined, body!) : null;
+    if (this.writesLeft === 0 && (edit !== null || !this.readsAfterACut)) return error(429, "rate_limited", { "retry-after": "3600" });
+    const fault = this.before({ method, block, edit });
+    if (fault === "busy") return error(429, "rate_limited", { "retry-after": "3600" });
+    if (fault === "never arrives") return null;
+    if (typeof fault === "object") return error(fault.status, fault.code);
+    if (!this.notion.inside.has(block) || !this.notion.pages.has(block) && !this.notion.blocks.has(block)) return error(404, "object_not_found");
+    if (method === "GET" && inside === undefined) return { status: 200, body: { ...this.notion.blocks.get(block), has_children: this.notion.inside.get(block)!.length > 0 } };
+    if (method === "GET") {
+      const all = this.notion.children(block);
+      const cursor = url.searchParams.get("start_cursor");
+      const from = cursor === null ? 0 : all.findIndex((child) => child.id === cursor);
+      if (from < 0) return error(400, "validation_error");
+      const more = all.length > from + perReply;
+      return { status: 200, body: { object: "list", results: all.slice(from, from + perReply), has_more: more, next_cursor: more ? all[from + perReply]!.id : null } };
+    }
+    if (edit === null) return error(400, "validation_error");
+    if (edit.do === "append" && edit.after !== null && !this.notion.inside.get(block)!.includes(edit.after)) return error(400, "validation_error");
+    const already = new Set(this.notion.blocks.keys());
+    try { this.notion.apply([edit]); } catch (cause) { this.wrong.push(String(cause)); return error(400, "validation_error"); }
+    this.writesLeft -= 1;
+    this.written(edit);
+    return fault === "arrives, unanswered" ? null : { status: 200, body: inside === undefined ? { ...this.notion.blocks.get(block) } : { object: "list", results: this.notion.children(block).filter((child) => !already.has(child.id)), has_more: false, next_cursor: null } };
+  }
+
+  #editOf(block: string, inside: boolean, body: Json): Edit | null {
+    const names = Object.keys(body);
+    const only = (...allowed: string[]): boolean => names.every((name) => allowed.includes(name));
+    if (inside && only("children", "position")) {
+      const { type, after_block, ...more } = body.position ?? { type: "after_block", after_block: { id: null } };
+      if (type === "after_block" && Object.keys(more).length === 0) return { do: "append", block, after: after_block.id, children: body.children };
+    } else if (!inside && only("in_trash") && body.in_trash === true) return { do: "delete", block };
+    else if (!inside && names.length === 1 && Object.keys(body[names[0]!]).join() === "rich_text") return { do: "update", block, type: names[0]!, rich_text: body[names[0]!].rich_text } as Edit;
+    this.wrong.push(`${block} ${JSON.stringify(body)}`);
+    return null;
+  }
 }
 
 export async function writtenByLine(root: string, id: string, notion: Notion, now: string): Promise<Edit[]> {

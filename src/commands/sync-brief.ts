@@ -1,13 +1,16 @@
 import type { Command, CommandResult } from "../lib/command.ts";
 import type { Brain } from "../lib/brain.ts";
 import { BRIEF_FAILURE_REASONS } from "../lib/brief-failure.ts";
-import { flatLines, holdsNoOneElses, knownFrom, linesOf, nothingHanded, planSection, printOf, toPutBack, type Edit, type Known, type Line, type SectionPlan } from "../lib/brief-lines.ts";
-import { childrenByToken, childrenFromReplies, forgetSaved, lastSaved, notText, onceInGit, readPage, readPageRecord, readSince, saveText, setAside, toRestore, writePageRecord, type AnswerInHand, type Children, type PageNow, type PageRead, type PageRecord, type Prints, type Restored } from "../lib/brief-page.ts";
+import { flatLines, holdsNoOneElses, knownFrom, linesOf, nothingHanded, planSection, printOf, takenIn, toPutBack, type Edit, type Known, type Line, type SectionPlan } from "../lib/brief-lines.ts";
+import { childrenFromReplies, forgetSaved, lastSaved, notText, onceInGit, readPage, readPageRecord, readSince, saveText, setAside, toRestore, writePageRecord, type AnswerInHand, type Children, type PageNow, type PageRead, type PageRecord, type Prints, type Restored } from "../lib/brief-page.ts";
+import { writeByProgram } from "../lib/brief-write.ts";
 import { BrainError } from "../lib/errors.ts";
+import { inAJob } from "../lib/inputs-key.ts";
 import { isRecord } from "../lib/input.ts";
 import type { Note } from "../lib/notes.ts";
 import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
 import { notionAccess, notionCall } from "../lib/notion-token.ts";
+import { publishesByItself } from "../lib/modules.ts";
 import { PAGE_READ } from "../lib/page-read.ts";
 import { withPublishLock } from "../lib/records-lock.ts";
 import { inSpaceLanguage, sectionName } from "../lib/space-names.ts";
@@ -22,18 +25,21 @@ export const LINES = "@lines";
 const ANSWERS = ["yours", "brain"] as const;
 const FAILED_BY_HAND = BRIEF_FAILURE_REASONS.filter((reason) => reason !== "SECTION_NOT_FOUND");
 type Sections = Record<string, SectionPlan>;
+const SURE_AFTER_MS = 600_000;
 
 interface Asked { answer?: string; question?: string; back: boolean; failed?: string; code?: string }
 
 export const syncBriefCommand: Command = {
   name: "sync brief",
-  usage: "brain sync brief <id> [--page <folder>] [--answer yours|brain --question <asked> | --back] [--json] | brain sync brief <id> --failed <TEMPLATE_NOT_APPLIED|WRITE_REFUSED> [--code <Notion's code>]", summary: "Read an Area's or a project's brief, or a weekly review's row, in Notion and say which lines to write, keeping what you wrote; with nothing left to write, record it.",
+  usage: "brain sync brief <id> [--page <folder>] [--answer yours|brain --question <asked> | --back] [--json] | brain sync brief <id> --failed <TEMPLATE_NOT_APPLIED|WRITE_REFUSED> [--code <Notion's code>]", summary: "Bring an Area's or a project's brief, or a weekly review's row, up to date in Notion with the brain's token, keeping what you wrote, and record it; with no token, say which lines the agent writes.",
   options: { page: "string", answer: "string", question: "string", back: "boolean", failed: "string", code: "string" }, maxPositionals: 1, needsBrain: true,
   async run({ args, brain, now, environment }) {
     const id = args.positionals[0];
     if (id === undefined) throw new BrainError("USAGE", "sync brief needs the id of an Area, a project or a weekly review");
     const asked: Asked = { answer: args.options.answer as string | undefined, question: args.options.question as string | undefined, back: args.options.back === true, failed: args.options.failed as string | undefined, code: args.options.code as string | undefined };
     checkOptions(asked);
+    const env = environment.env ?? process.env;
+    if (inAJob(env) && (asked.back || asked.answer !== undefined)) throw new BrainError("NOT_IN_A_JOB", spaceTexts().brief_your_word, { command: "sync brief", job: env.UB_RUN_JOB });
     return withPublishLock(brain!.root, async () => {
       const workspace = await Workspace.open(brain!);
       const note = workspace.get(id);
@@ -41,18 +47,41 @@ export const syncBriefCommand: Command = {
       const weekly = isWeekly(note);
       if (weekly && (asked.answer !== undefined || asked.failed !== undefined)) throw new BrainError("USAGE", spaceTexts().row_only);
       const brief = weekly ? null : briefToWrite(workspace, note);
-      if (brief === null && !weekly) throw new BrainError("USAGE", spaceTexts().brief_no_page(id));
+      if ((brief === null && !weekly) || typeof note.attributes.notion !== "string") throw new BrainError("USAGE", spaceTexts().brief_no_page(id));
       if (brief !== null && asked.failed !== undefined) return failed(brain!, workspace, note, brief, asked.failed, now, asked.code);
+      const page = note.attributes.notion;
+      if (inAJob(env) && !publishesByItself(brain!.config)) return { data: { id, page_id: page, state: "waits", reason: "PUBLISH_ASK" }, human: spaceTexts().brief_waits_for_you };
+      const plan = async (read: ReadOf): Promise<CommandResult> => {
+        if (weekly) return writeRow(brain!, id, read, asked.back, now);
+        const fresh = await Workspace.open(brain!);
+        const own = fresh.get(id)!;
+        const due = briefToWrite(fresh, own)!;
+        return write(brain!, fresh, own, due, await read(due.page), asked, now);
+      };
       const folder = args.options.page as string | undefined;
-      const env = environment.env ?? process.env;
-      let read: ReadOf;
-      if (folder !== undefined) read = async (page) => childrenFromReplies(folder, readSince(now, await readPageRecord(brain!.root, page)));
-      else {
-        const access = await notionAccess(brain!.root, brain!.config, environment.secureStore, env);
-        const children: Children = access.path === "program" ? childrenByToken(new Reader(async (method, path, body) => notionCall(brain!.root, access, method, path, body), environment.notionPace ?? NOTION_PACE)) : async (block) => ({ block });
-        read = async () => children;
-      }
-      return brief === null ? writeRow(brain!, id, read, asked.back, now) : write(brain!, workspace, note, brief, await read(brief.page), asked, now);
+      if (folder !== undefined) return plan(async (of) => childrenFromReplies(folder, readSince(now, await readPageRecord(brain!.root, of))));
+      const access = await notionAccess(brain!.root, brain!.config, environment.secureStore, env);
+      if (access.path === "agent") return plan(async () => async (block) => ({ block }));
+      return writeByProgram(new Reader(async (method, path, body) => notionCall(brain!.root, access, method, path, body), environment.notionPace ?? NOTION_PACE), {
+        plan: (children) => plan(async () => children),
+        unsure: async (of) => { const since = (await readPageRecord(brain!.root, of))?.unsure; return since !== undefined && now.getTime() - Date.parse(since) < SURE_AFTER_MS; },
+        noteUnsure: async (of) => { const kept = await readPageRecord(brain!.root, of); if (kept !== null) await writePageRecord(brain!.root, of, now, { ...kept, unsure: now.toISOString() }); },
+        noteMade: async (of, edit, made) => {
+          const kept = await readPageRecord(brain!.root, of);
+          const after = edit.do === "append" ? edit.after : null;
+          for (const [name, section] of Object.entries(kept?.sections ?? {})) {
+            const taken = takenIn(section, edit.block, after, made);
+            if (taken !== null) return writePageRecord(brain!.root, of, now, { ...kept!, sections: { ...kept!.sections, [name]: taken } });
+          }
+        },
+        refused: async (code) => {
+          if (weekly) return null;
+          const fresh = await Workspace.open(brain!);
+          const own = fresh.get(id)!;
+          return failed(brain!, fresh, own, briefToWrite(fresh, own)!, "WRITE_REFUSED", now, code ?? undefined);
+        },
+        stopped: (result, reason, code) => ({ data: { id: (result.data as { id: string }).id, page_id: (result.data as { page_id: string }).page_id, state: "stopped", reason, ...(code === null ? {} : { code }) }, exitCode: 1, human: spaceTexts().brief_stopped(reason, code) }),
+      });
     });
   },
 };
@@ -77,7 +106,7 @@ export async function save(brain: Brain, workspace: Workspace, note: Note, brief
 
 async function failed(brain: Brain, workspace: Workspace, note: Note, brief: BriefToWrite, reason: string, now: Date, code?: string): Promise<CommandResult> {
   await save(brain, workspace, note, brief, { "@content_failed": { hash: brief.hash, reason, ...(code === undefined ? {} : { notion_code: code }) } }, now);
-  return { data: { id: note.id, page_id: brief.page, state: "failed", reason, recorded: true }, exitCode: 1, human: spaceTexts().brief_failed(reason) };
+  return { data: { id: note.id, page_id: brief.page, state: "failed", reason, ...(code === undefined ? {} : { code }), recorded: true }, exitCode: 1, human: spaceTexts().brief_failed(reason) };
 }
 
 export function linesBySection(value: unknown): Record<string, string> {
@@ -151,14 +180,14 @@ export const sameLines = (lines: Readonly<Record<string, string>>): string => JS
 export async function recordNow(brain: Brain, brief: Pick<BriefToWrite, "page">, recorded: Record<string, string>): Promise<Omit<PageRecord, "at">> {
   const kept = await readPageRecord(brain.root, brief.page);
   if (kept !== null && kept.lines === sameLines(recorded)) return kept;
-  return { turn: kept?.turn ?? 0, lines: sameLines(recorded), names: kept?.names ?? {}, sections: {}, answer: null };
+  return { turn: kept?.turn ?? 0, lines: sameLines(recorded), names: kept?.names ?? {}, sections: {}, answer: null, ...(kept?.unsure === undefined ? {} : { unsure: kept.unsure }) };
 }
 
 export const namesIn = (record: Omit<PageRecord, "at">, sections: Sections): PageRecord["names"] => Object.assign({}, record.names, ...Object.values(sections).map((section) => Object.fromEntries(Object.entries(section.names).filter(([id, name]) => record.names[id] !== name))));
 
 export async function handOut({ brain, brief, record, recorded, now }: Run, sections: Sections, answer: AnswerInHand | null): Promise<void> {
   await writePageRecord(brain.root, brief.page, now, {
-    turn: record.turn + 1, lines: sameLines(recorded), names: namesIn(record, sections), sections: { ...record.sections, ...each(sections, (section) => section.record) }, answer,
+    turn: record.turn + 1, lines: sameLines(recorded), names: namesIn(record, sections), sections: { ...record.sections, ...each(sections, (section) => section.record) }, answer, ...(record.unsure === undefined ? {} : { unsure: record.unsure }),
   });
 }
 

@@ -3,6 +3,7 @@ import type { Brain } from "../lib/brain.ts";
 import { knownFrom, nothingHanded, planSection, type Block } from "../lib/brief-lines.ts";
 import { bodiesInGit, readWhole, saveText, type Children, type PageRead, type ToRead } from "../lib/brief-page.ts";
 import { BrainError } from "../lib/errors.ts";
+import { isRecord } from "../lib/input.ts";
 import type { Note } from "../lib/notes.ts";
 import { rowsFirst, rowTexts, rowToWrite, type MovedItem, type RowToWrite } from "../lib/sync.ts";
 import { formatTimestamp } from "../lib/time.ts";
@@ -93,7 +94,7 @@ async function writeOne(brain: Brain, workspace: Workspace, note: Note, read: Re
 async function fromEarlier(brain: Brain, workspace: Workspace, moved: readonly MovedItem[], read: ReadOf): Promise<{ typed: FromEarlier[]; missing: ToRead[] }> {
   const pages = new Map<string, { blocks: Block[]; missing: ToRead[] }>();
   for (const { from } of moved) if (!pages.has(from.report)) pages.set(from.report, await readWhole(await read(from.page), from.page).catch((error: unknown) => {
-    if (error instanceof BrainError && error.code === "NOTION_READ_INCOMPLETE" && (error.details as { status?: unknown } | undefined)?.status === 404) return { blocks: [], missing: [] };
+    if (error instanceof BrainError && error.code === "NOTION_READ_INCOMPLETE" && isRecord(error.details) && error.details.status === 404 && error.details.block === from.page) return { blocks: [], missing: [] };
     throw error;
   }));
   const missing = [...pages.values()].flatMap((page) => page.missing);

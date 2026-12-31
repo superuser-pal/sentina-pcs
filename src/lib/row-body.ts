@@ -1,5 +1,5 @@
 import { isRecord } from "./input.ts";
-import { databaseId } from "./modules.ts";
+import { databaseId, publishesByItself } from "./modules.ts";
 import { compareCodePoints } from "./notes.ts";
 import { ok, type Reader } from "./notion-read.ts";
 import type { OpenWrite, PublishItem } from "./notion-write.ts";
@@ -135,16 +135,15 @@ function textRenderedNow(workspace: Workspace, item: PublishItem, now: Date): Pa
 export function textsToSend(workspace: Workspace, items: readonly PublishItem[], job: string | undefined, now: Date): TextsToSend {
   const texts = new Map<string, PageText>();
   const held = new Map<string, HeldBecause>();
-  const publishes = isRecord(workspace.config.settings) && workspace.config.settings.publish === "auto";
-  const newestWeek = workspace.notes.filter(isWeekly).sort((a, b) => String(a.attributes.week).localeCompare(String(b.attributes.week))).at(-1)?.id;
+  const publishes = publishesByItself(workspace.config);
   for (const item of items) {
     if (item.action !== "create" || typeof item.body !== "string" || item.template !== undefined) continue;
-    const document = item.database === "documents";
-    if (!document && !(item.id === newestWeek && job === "weekly-review" && publishes)) continue;
+    const note = workspace.get(item.id);
+    if (item.database !== "documents" && !(item.database === "inbox" && note !== undefined && isWeekly(note))) continue;
     const text = textRenderedNow(workspace, item, now);
-    if (document && viewWithheld(workspace, item.id)) held.set(item.id, "WITHHELD");
-    else if (text === null) { if (document) held.set(item.id, "RENDER_AGAIN"); }
-    else if (document && job !== undefined && job !== "" && !publishes) held.set(item.id, "PUBLISH_ASK");
+    if (viewWithheld(workspace, item.id)) held.set(item.id, "WITHHELD");
+    else if (text === null) held.set(item.id, "RENDER_AGAIN");
+    else if (job !== undefined && job !== "" && !publishes) held.set(item.id, "PUBLISH_ASK");
     else texts.set(item.id, text);
   }
   return { texts, held };
