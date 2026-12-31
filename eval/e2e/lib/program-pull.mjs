@@ -2,31 +2,38 @@ import { readFileSync, realpathSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const PROGRAM_COMMANDS = ["brain sync pull *", "brain sync publish *"];
-export const PULL_ALONE = "Nothing ran. In this session brain sync pull and brain sync publish run only as the whole command, with nothing before it, after it or piped: brain sync pull --output <file> [--catch-up | --ready] [--brain .] [--json], or brain sync publish (--render <file> [--tasks] | --tasks) [--brain .] [--json]. Run it alone from the brain's folder, then go on. To search for these words, use the Grep tool.";
+const RUNS = {
+  "sync pull": { flags: ["--json", "--catch-up", "--ready"], values: ["--output"], needs: ["--output"], says: "--output <file> [--catch-up | --ready]" },
+  "sync publish": { flags: ["--json", "--tasks"], values: ["--render"], needs: ["--render", "--tasks"], says: "(--render <file> [--tasks] | --tasks)" },
+  "database read": { flags: ["--json"], values: ["--contains"], named: true, says: "<name> [--contains <text>]" },
+  "database connect": { flags: ["--json"], values: ["--input", "--mode", "--field"], repeats: ["--field"], named: true, needs: ["--field", "--input"], says: "<name> --mode reference (--field <name>… | --input <file>)" },
+};
+export const PROGRAM_COMMANDS = Object.keys(RUNS).map((run) => `brain ${run} *`);
+export const PULL_ALONE = `Nothing ran. In this session these commands run only as the whole command, with nothing before it, after it or piped: ${Object.entries(RUNS).map(([run, { says }]) => `brain ${run} ${says} [--brain .] [--json]`).join("; ")}. Run it alone from the brain's folder, then go on. To search for these words, use the Grep tool.`;
 
 const WORD = /"[^"$`\\\n]*"|'[^'\n]*'|[\w./:@%+=,-]+/.source;
-const ALONE = new RegExp(`^brain sync (pull|publish)(?: (?:${WORD}))+$`);
-const FILE_OPTION = { pull: "--output", publish: "--render" };
-const FLAGS = { pull: ["--json", "--catch-up", "--ready"], publish: ["--json", "--tasks"] };
+const ALONE = new RegExp(`^brain (${Object.keys(RUNS).join("|")})(?: (?:${WORD}))+$`);
 const realOf = (path) => { try { return realpathSync(path); } catch { return path; } };
-const names = (command) => /sync\s+pu(ll|blish)/i.test(command.replace(/\\\r?\n/g, "").replace(/["'\\]/g, ""));
+const names = (command) => /sync\s+pu(ll|blish)|database\s+(read|connect)/i.test(command.replace(/\\\r?\n/g, "").replace(/["'\\]/g, ""));
 
 export function alone(command, cwd, brain) {
-  const which = ALONE.exec(command)?.[1];
-  if (which === undefined) return false;
+  const run = RUNS[ALONE.exec(command)?.[1]];
+  if (run === undefined) return false;
   const words = command.match(new RegExp(WORD, "g")).slice(3).map((word) => word.replace(/^(["'])(.*)\1$/, "$2"));
   const roots = [brain, realOf(brain)].map((path) => resolve(path));
   const isBrain = (path) => (path === "." ? typeof cwd === "string" && roots.includes(resolve(cwd)) : isAbsolute(path ?? "") && roots.includes(resolve(path)));
-  let output = 0;
+  if (run.named && !/^[a-z0-9][a-z0-9-]*$/.test(words.shift() ?? "")) return false;
+  const given = new Set();
   for (let i = 0; i < words.length; i++) {
     const word = words[i];
-    if (FLAGS[which].includes(word)) continue;
-    if (word === "--brain") { if (!isBrain(words[++i])) return false; }
-    else if (word === FILE_OPTION[which]) { const file = words[++i]; if (file === undefined || file.startsWith("-") || /[$`]/.test(file)) return false; output++; }
-    else return false;
+    if (run.flags.includes(word)) { given.add(word); continue; }
+    if (word === "--brain") { if (!isBrain(words[++i])) return false; continue; }
+    if (!run.values.includes(word) || (given.has(word) && !run.repeats?.includes(word))) return false;
+    const value = words[++i];
+    if (value === undefined || value.startsWith("-") || /[$`]/.test(value)) return false;
+    given.add(word);
   }
-  return output === 1 || (which === "publish" && output === 0 && words.includes("--tasks"));
+  return run.needs === undefined || run.needs.some((word) => given.has(word));
 }
 
 export function allowProgramPull(settings, brain) {
