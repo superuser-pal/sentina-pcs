@@ -6,7 +6,7 @@ import { inLanguage, LANGUAGES, staysEnglish } from "../text/language.ts";
 import { spaceTexts } from "../text/space.ts";
 import { pageTexts } from "../text/weekly.ts";
 import { areaReadPath } from "./area-read.ts";
-import { blockOf, flatBlocks, isWithdrawn, linesOf, nameOf, printOf, richOf, savedLine, textOf, type Block, type Line, type Names, type SectionRecord } from "./brief-lines.ts";
+import { blockOf, flatBlocks, flatLines, isWithdrawn, linesOf, nameOf, printOf, richOf, savedLine, textOf, type Block, type Line, type Names, type SectionRecord } from "./brief-lines.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord, readJsonInput } from "./input.ts";
 import { ok, statusOf, type Reader } from "./notion-read.ts";
@@ -118,14 +118,17 @@ export interface PageNow { brief: readonly Line[]; page: readonly Block[]; yours
 export function toRestore(was: readonly SavedBlock[], brains: ReadonlySet<string>, { brief, page, yours, names, savedNames }: PageNow): Restored {
   let leftOut = 0;
   const there = new Map(flatBlocks(page).filter((block) => yours.has(block.id)).map((block) => [nameOf(names, block.id), block.key]));
+  const given = new Set<string>();
   const yoursNow = (line: Line, id: string): Line => {
-    const name = nameOf(savedNames, id);
-    const key = there.get(name);
-    return key === undefined ? { ...line, name, yours: "gone" } : { ...line, name, key, links: [], yours: "there" };
+    let name = nameOf(savedNames, id);
+    while (given.has(name) || (there.has(name) && there.get(name) !== line.key)) name += "'";
+    given.add(name);
+    return there.has(name) ? { ...line, name, links: [], yours: "there" } : { ...line, name, yours: "gone" };
   };
   const saysNow = [...brief];
   const linesFrom = (blocks: readonly SavedBlock[]): Line[] => blocks.filter(({ block }) => richOf(block) !== null).flatMap(({ block, children }) => {
     const line = savedLine(block, linesFrom(children));
+    if (line.key === "") return flatLines(line.children).some(({ yours: whose }) => whose === "gone") ? [line] : line.children;
     if (!brains.has(String(block.id))) return [yoursNow(line, String(block.id))];
     const said = saysNow.findIndex(({ key }) => key === line.key);
     const now = said < 0 ? undefined : saysNow.splice(said, 1)[0];
@@ -144,15 +147,15 @@ async function writeWhole(root: string, name: string, value: unknown): Promise<s
   return `${TEXTS_DIR}/${name}`;
 }
 
-async function savedNames(root: string, page: string): Promise<string[]> {
+async function savedNames(root: string, page: string, setAsideToo = false): Promise<string[]> {
   const names = await readdir(join(root, TEXTS_DIR)).catch(() => [] as string[]);
-  return names.filter((name) => name.startsWith(`${compact(page)}.`) && /^[0-9a-f]+\.\d+\.json$/.test(name)).sort(inOrder.compare);
+  return names.filter((name) => name.startsWith(`${compact(page)}.`) && (setAsideToo ? /^[0-9a-f]+\.\d+\.(kept\.)?json$/ : /^[0-9a-f]+\.\d+\.json$/).test(name)).sort(inOrder.compare);
 }
 
 export async function saveText(root: string, text: Omit<SavedText, "v" | "sections">, sections: Readonly<Record<string, Section>>, again: boolean): Promise<string> {
   const names = await savedNames(root, text.page_id);
   if (names.length > 0 && !again) return `${TEXTS_DIR}/${names.at(-1)}`;
-  const count = Number(names.at(-1)?.split(".")[1] ?? 0) + 1;
+  const count = Math.max(0, ...(await savedNames(root, text.page_id, true)).map((name) => Number(name.split(".")[1]))) + 1;
   const whole: SavedText = { v: 1, ...text, sections: Object.fromEntries(Object.entries(sections).map(([name, section]) => [name, section.heading === null ? null : saved(section.blocks)])) };
   return writeWhole(root, `${compact(text.page_id)}.${count}.json`, whole);
 }
@@ -160,6 +163,17 @@ export async function saveText(root: string, text: Omit<SavedText, "v" | "sectio
 export async function lastSaved(root: string, page: string): Promise<{ path: string; text: SavedText } | null> {
   const name = (await savedNames(root, page)).at(-1);
   return name === undefined ? null : { path: `${TEXTS_DIR}/${name}`, text: JSON.parse(await readFile(join(root, TEXTS_DIR, name), "utf8")) as SavedText };
+}
+
+export async function setAside(root: string, path: string): Promise<string> {
+  const kept = path.replace(/\.json$/, ".kept.json");
+  await rename(join(root, path), join(root, kept));
+  return kept;
+}
+
+export function notText(was: readonly SavedBlock[], page: readonly Block[]): string[] {
+  const there = new Set(flatBlocks(page).map(({ id }) => id));
+  return was.flatMap(({ block, children }) => [...(richOf(block) === null && !there.has(String(block.id)) ? [String(block.type)] : []), ...notText(children, page)]);
 }
 
 export const forgetSaved = (root: string, path: string): Promise<void> => rm(join(root, path), { force: true });

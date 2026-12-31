@@ -62,7 +62,7 @@ Every picture and the demo hold **invented data only**: the brain of Sam Rivera 
 | `folder-mac` | The Claude app on a Mac, in Code, with the empty folder `Brain` open and nothing written yet | CC-738 |
 | `folder-windows` | The same on Windows | CC-738 |
 | `no-password` | "Our install asks for no password." That sentence and nothing wider, and only if the run showed it on both systems | CC-738 |
-| `allow-mac` | The app asking to allow one of the two commands, with the button to choose in sight, on a Mac | CC-738 |
+| `allow-mac` | The app asking to allow the install, with the button to choose in sight, on a Mac. Left out if the app asked nothing | CC-738 |
 | `allow-windows` | The same on Windows | CC-738 |
 | `first-answer` | An answer in the chat with the name of its file, and "What your brain knows" in Notion beside it | CC-738 |
 

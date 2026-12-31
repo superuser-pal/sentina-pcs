@@ -97,14 +97,25 @@ export function buildInstallers(outFolder, options) {
 }
 
 export const PROMPT_KINDS = ["new", "github"];
+const OPTION_WORDS = {
+  en: { folder: "followed by this folder's full path", and: " and " },
+  es: { folder: "seguido de la ruta completa de esta carpeta", and: " y " },
+};
+function optionsFor(language, kind, [brain, from, chosen]) {
+  const { folder, and } = OPTION_WORDS[language];
+  const more = [...(kind === "github" ? [`${from} github`] : []), ...(language === "en" ? [] : [`${chosen} ${language}`])];
+  const given = [`${brain} ${folder}`, ...more];
+  return given.length === 1 ? given[0] : `${given.slice(0, -1).join(", ")}${and}${given.at(-1)}`;
+}
 export function promptFor(language, version, kind = "new") {
-  const words = JSON.parse(installerSource("prompt-kinds.json"))[language][kind];
-  const from = kind === "github" ? { macos: " --from github", windows: " -From github" } : { macos: "", windows: "" };
-  const [macos, windows] = [addressOf(FILES.macos, version), addressOf(FILES.windows, version)];
-  const more = language === "en" ? { macos: "", windows: "" } : { macos: ` --language ${language}`, windows: ` -Language ${language}` };
-  return Object.entries(words).reduce((text, [key, said]) => text.replace(`@${key}@`, () => said), installerSource(`prompt-${language}.txt`).trimEnd())
-    .replace("@MACOS@", () => `curl -fsSL -o "\${TMPDIR:-/tmp}/${FILES.macos}" ${macos}\n/bin/bash "\${TMPDIR:-/tmp}/${FILES.macos}" --brain "$PWD"${from.macos}${more.macos}`)
-    .replace("@WINDOWS@", () => `curl.exe -fsSL -o "$env:TEMP\\${FILES.windows}" ${windows}\npowershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\\${FILES.windows}" -Brain "$PWD"${from.windows}${more.windows}`);
+  const said = {
+    ...JSON.parse(installerSource("prompt-kinds.json"))[language][kind],
+    MACOS: addressOf(FILES.macos, version),
+    WINDOWS: addressOf(FILES.windows, version),
+    MACOPTIONS: optionsFor(language, kind, ["--brain", "--from", "--language"]),
+    WINDOWSOPTIONS: optionsFor(language, kind, ["-Brain", "-From", "-Language"]),
+  };
+  return Object.entries(said).reduce((text, [key, words]) => text.replace(`@${key}@`, () => words), installerSource(`prompt-${language}.txt`).trimEnd());
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

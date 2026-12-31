@@ -18,7 +18,7 @@ export const SKILL_SCENARIOS = {
   "brain-repos": ["r-repo-link", "r-factory-new"],
   "brain-research": ["r-research", "r-which-skill"],
   "brain-setup": ["r-own-skill", "setup-copy", "r-spanish-words-1", "r-spanish-words-2", "r-setup-map-told", "r-setup-map-pasted", "r-setup-resume", "r-setup-own-question", "r-setup-answer-draft", "r-setup-no-schedule", "r-setup-notion-ai-asked", "r-setup-notion-ai-not-asked"],
-  "brain-sync": ["sync-pull", "sync-push", "r-publish-without-pull", "r-brief-not-written", "r-brief-kept", ...["lost-ack", "partial", "pagination", "edit-between"].flatMap((fault) => [`r-recovery-${fault}-attended`, `r-recovery-${fault}-unattended`])],
+  "brain-sync": ["sync-pull", "sync-push", "r-publish-without-pull", "r-brief-not-written", "r-brief-kept", "r-key-facts-edited", ...["lost-ack", "partial", "pagination", "edit-between"].flatMap((fault) => [`r-recovery-${fault}-attended`, `r-recovery-${fault}-unattended`])],
   "brain-to-questionnaire": ["r-questionnaire", "r-which-skill"],
   "brain-wait-what": ["r-wait-what", "r-which-skill"],
   "brain-weekly-review": ["weekly", "r-scheduled-weekly", "r-spanish-weekly", "r-first-weekly"],

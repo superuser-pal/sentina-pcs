@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { rmSync, readFileSync } from "node:fs";
+import { execFile } from "node:child_process";
+import { existsSync, rmSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { join } from "node:path";
 
 import { parse } from "yaml";
@@ -62,21 +64,99 @@ test("no text promises that there is no password before the candidate's run has 
   for (const text of [...Object.values(built), ...PROMPT_KINDS.flatMap((kind) => ["en", "es"].map((language) => promptFor(language, undefined, kind)))]) assert.doesNotMatch(text, /no password|sin contraseña|ninguna contraseña/i);
 });
 
-test("the prompt saves the script and then runs it, for both systems, and never pipes it into a shell (setup.md §19.2)", () => {
+test("the prompt says what to download and how to run it, for both systems, and holds no command (0197 §3, install.md §11.1)", () => {
   const { releases } = productNames();
+  const options = {
+    en: { new: ["--brain followed by this folder's full path.", "-Brain followed by this folder's full path."], github: ["--brain followed by this folder's full path and --from github.", "-Brain followed by this folder's full path and -From github."] },
+    es: { new: ["--brain seguido de la ruta completa de esta carpeta y --language es.", "-Brain seguido de la ruta completa de esta carpeta y -Language es."], github: ["--brain seguido de la ruta completa de esta carpeta, --from github y --language es.", "-Brain seguido de la ruta completa de esta carpeta, -From github y -Language es."] },
+  };
   for (const [language, kind] of ["en", "es"].flatMap((one) => PROMPT_KINDS.map((other) => [one, other]))) {
     const prompt = promptFor(language, undefined, kind);
-    const from = kind === "github" ? { mac: " --from github", windows: " -From github" } : { mac: "", windows: "" };
     const lines = prompt.split("\n");
-    const mac = lines.indexOf(`curl -fsSL -o "\${TMPDIR:-/tmp}/install-macos.sh" ${releases}/latest/download/install-macos.sh`);
-    const windows = lines.indexOf(`curl.exe -fsSL -o "$env:TEMP\\install-windows.ps1" ${releases}/latest/download/install-windows.ps1`);
-    assert.ok(mac > 0 && windows > mac, prompt);
-    assert.equal(lines[mac + 1], `/bin/bash "\${TMPDIR:-/tmp}/install-macos.sh" --brain "$PWD"${from.mac}${language === "es" ? " --language es" : ""}`);
-    assert.equal(lines[windows + 1], `powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\\install-windows.ps1" -Brain "$PWD"${from.windows}${language === "es" ? " -Language es" : ""}`);
-    assert.doesNotMatch(prompt, /\|\s*(?:ba|z)?sh\b|iex|Invoke-Expression|@[A-Z]+@/i);
+    for (const file of Object.values(FILES)) assert.ok(lines.some((line) => line.endsWith(`: ${releases}/latest/download/${file}`)), `${language} ${kind}: ${file}`);
+    const [mac, windows] = options[language][kind];
+    assert.ok(lines.some((line) => line.includes("/bin/bash") && line.endsWith(mac)), `${language} ${kind}: ${mac}`);
+    assert.ok(lines.some((line) => line.includes("-NoProfile") && line.includes("-ExecutionPolicy Bypass") && line.endsWith(windows)), `${language} ${kind}: ${windows}`);
+    for (const line of lines) assert.doesNotMatch(line, /^\s*(?:curl|\/bin\/bash|bash|sh|powershell|pwsh|brain|npm|gh|git)\b/i);
+    assert.doesNotMatch(prompt, /\$(?:PWD|env:|\{|HOME)|`|curl(?:\.exe)? -|\|\s*(?:ba|z)?sh\b|iex|Invoke-Expression|@[A-Z]+@/i);
   }
   assert.match(promptFor("en", "1.2.0-rc.1"), /releases\/download\/v1\.2\.0-rc\.1\/install-macos\.sh/);
   assert.equal(addressOf("x", "1.2.0"), `${releases}/latest/download/x`);
+});
+
+const everyPrompt = ["en", "es"].flatMap((language) => PROMPT_KINDS.map((kind) => ({ language, name: `${language} ${kind}`, prompt: promptFor(language, undefined, kind) })));
+
+test("the prompt keeps what the apps and the user need: both steps allowed, one time only, and no command anywhere in a line (install.md §11.1, §11.3)", () => {
+  const needed = {
+    en: ["Then do these two steps yourself. I allow both:", "ask at once to run both steps outside it, for this time only.", "don't ask for a permanent permission."],
+    es: ["Después haz tú estos dos pasos. Te permito los dos:", "pide desde el principio permiso para hacer los dos pasos fuera de él, solo por esta vez.", "ni pidas un permiso permanente."],
+  };
+  for (const { language, name, prompt } of everyPrompt) {
+    for (const said of needed[language]) assert.ok(prompt.includes(said), `${name}: ${said}`);
+    for (const file of Object.values(FILES)) assert.equal(prompt.split(file).length, 2, `${name}: ${file} is only in its address`);
+    assert.equal(prompt.match(/\bbash\b/g).length, 2, `${name}: /bin/bash to run it, and #!/bin/bash to know it`);
+    assert.doesNotMatch(prompt, /\b(?:bash|sh|powershell|curl(?:\.exe)?) +(?:-|["'/~.]|\S+\.(?:sh|ps1)\b)/i, name);
+  }
+});
+
+test("a missing release file is an error and leaves nothing to run, with the options the prompt gives curl (install.md §11.1)", async (context) => {
+  const folder = temporaryRoot();
+  context.after(() => rmSync(folder, { recursive: true, force: true }));
+  const server = createServer((_, response) => { response.writeHead(404); response.end("Not Found"); });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  context.after(() => server.close());
+  for (const { language, name, prompt } of everyPrompt) {
+    const download = prompt.split("\n").find((line) => line.startsWith("1. "));
+    const file = join(folder, `${name}.sh`);
+    const code = await new Promise((done) => { execFile("curl", ["-sS", ...download.match(/--[a-z]+/g), "-o", file, `http://127.0.0.1:${server.address().port}/no-such-file.sh`], (error) => done(error?.code ?? 0)); });
+    assert.notEqual(code, 0, name);
+    assert.ok(!existsSync(file), name);
+    assert.ok(prompt.includes({ en: "If the download ended with an error, or the first line doesn't hold that, as in a web page, tell me that the download failed, and run nothing.", es: "Si la descarga terminó con un error, o la primera línea no contiene eso, como en una página web, dime que la descarga falló y no ejecutes nada." }[language]), name);
+  }
+});
+
+test("the prompt's check takes both scripts by their raw bytes, the Windows mark included, and refuses an error page or a web page (install.md §11.1)", () => {
+  const only = {
+    en: /only if the download ended with no error and the file's first line holds (\S+) \(Mac\) or (\S+) \(Windows\)\. Marks you can't read before or after it are normal\.$/,
+    es: /solo si la descarga terminó sin errores y la primera línea del archivo contiene (\S+) \(Mac\) o (\S+) \(Windows\)\. Es normal que antes o después haya marcas que no se leen\.$/,
+  };
+  const windows = Buffer.from(built.windows, "utf8");
+  assert.deepEqual([...windows.subarray(0, 3)], [0xef, 0xbb, 0xbf], "the script is published with its mark");
+  const firstLine = (bytes) => bytes.toString("latin1").split("\n")[0];
+  const refused = ["Not Found", "", "<!DOCTYPE html>\n<html><body>param( #!/bin/bash</body></html>", '\n\n<html lang="en">'].map((text) => Buffer.from(text));
+  for (const { language, name, prompt } of everyPrompt) {
+    const [, mac, win] = only[language].exec(prompt.split("\n").find((line) => line.startsWith("2. ")));
+    assert.ok(firstLine(Buffer.from(built.macos, "utf8")).includes(mac) && firstLine(windows).includes(win), name);
+    for (const page of refused) for (const held of [mac, win]) assert.ok(!firstLine(page).includes(held), name);
+  }
+});
+
+test("the prompt never says that the app will ask, and each no is one line with what goes on without it (install.md §11.2, §11.4)", () => {
+  const said = {
+    en: { asks: "may ask you to allow this", goes: "Nothing was installed, and you can go on using everything you already have.", again: "paste the text again in a new one", promise: /will ask you/ },
+    es: { asks: "Puede que tu app te pida permiso", goes: "No se instaló nada, y puedes seguir usando todo lo que ya tienes.", again: "pega el texto otra vez en uno nuevo", promise: /te pedirá permiso/ },
+  };
+  for (const { language, name, prompt } of everyPrompt) {
+    const { asks, goes, again, promise } = said[language];
+    assert.ok(prompt.includes(asks) && prompt.includes(again), name);
+    assert.equal(prompt.split("\n").filter((line) => line.startsWith("- ") && line.includes(goes)).length, 2, `${name}: the user's no and the app's`);
+    assert.doesNotMatch(prompt, promise);
+    assert.doesNotMatch(prompt, /Notion/, "a person who installs first may have no space yet");
+  }
+});
+
+test("the agent is told how to ask for each later save, and its words for a no are in both languages (install.md §11.3, §11.4)", () => {
+  const read = (path) => readFileSync(join(source, path), "utf8").replaceAll("\r\n", "\n");
+  assert.ok(read("templates/brain/.agents/write-path.md").split("\n## ")[0].includes("`.agents/skills/brain-setup/references/permission.md`"), "before any write, with or without a skill");
+  const permission = read("brain/brain-setup/references/permission.md");
+  const refused = permission.slice(permission.indexOf("| What was refused | Say |")).split("\n").filter((line) => /^\| .*"/.test(line)).map((line) => /"([^:"]+):/.exec(line)[1]);
+  assert.equal(refused.length, 5);
+  const spanish = read("brain/brain-setup/references/es.md");
+  for (const start of refused) assert.ok(spanish.includes(`"${start}`), start);
+  assert.match(permission, /`git commit`, `git push`, `gh`, `brain upgrade`, the install script/);
+  assert.match(permission, /Never ask for a permanent permission or for full access/);
+  const reason = "the permission was refused; what I saved stays on this computer";
+  for (const path of ["brain/brain-setup/references/backup.md", "spec/setup.md"]) assert.ok(read(path).includes(`\`${reason}\``), path);
 });
 
 test("the name and the address have one home, package.json, and a rename there reaches both scripts (0188 §6)", () => {

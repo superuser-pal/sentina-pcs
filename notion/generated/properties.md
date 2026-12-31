@@ -228,7 +228,7 @@ Module: core.
 | Report | `report` | Relation → Documents | Brain | the brain | Reports |
 | Tasks | `tasks` | Relation → Tasks | You | you | Tasks |
 | Alert | `alert` | Formula | You | Notion |  |
-| Date | `date` | Date | You | you |  |
+| Date | `date` | Date | You | you, the brain |  |
 | Brain ID | `brain_id` | Text | System | the brain |  |
 | Last Synced | `last_synced` | Date | System | the brain |  |
 | Created | `created` | Created time | System | Notion |  |

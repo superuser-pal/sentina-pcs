@@ -297,7 +297,7 @@ Everything that came into the brain except meetings, which have their own databa
 | Report | Relation → Documents (two-way with Asked in) | Brain: on an Ask row, the report that answers it (Notion fills it from the report's Asked in; a relation within the Inbox before 0.9.1, 0071) |
 | Tasks | Relation → Tasks (two-way with Source) | You |
 | Alert | Formula: `⚠️ Missing: Area` when Area is empty, Brain Status is Done and Kind is not Ask, Catch-up, Weekly or Changed, else empty (0.19.0, [0120](../decisions/0120-every-open-row-has-an-area-and-domain-homes-in-the-author-s-layout.md) §3: a row not taken in yet, a question, a summary, the week's review and a changed version never show it) | You (derived, Notion-only; the brain never reads it) |
-| Date | Date | You (0.26.0, [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §3): the day the input itself is from (an email's day, a letter's date), when it isn't the day the row was made. The brain doesn't write it, and an empty one asks for nothing |
+| Date | Date | You (0.26.0, [0193](../decisions/0193-a-shorter-notion-and-a-place-for-everything.md) §3): the day the input itself is from (an email's day, a letter's date), when it isn't the day the row was made. The brain fills it on a row it creates, from the source's own date, and never writes it again: the day you set stands, and so does an empty one (CC-765) |
 | Brain ID | Text | System (the source's id, `src-…`) |
 | Last Synced | Date (with time) | System |
 | Created | Created time | System |

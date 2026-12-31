@@ -43,7 +43,9 @@ They need no change to the product: they run on 0.25.0. CC-763 records them. On 
 
 **Who runs what is left** (the author, 2026-12-30, who makes no new accounts):
 1. **Agents first** try the pasted text on made-up data. That shows whether a model follows it, not what the apps do.
-2. **Then one or two of the first people who start from nothing,** with accounts they already have, run what is left of trials 1, 2, 3, 4, 5 and 7 in the real apps, one of them on Windows. It is done before CC-777, CC-782 and CC-783 are finished. What their accounts can't show, such as a free plan, stays open, and no text promises it.
+2. **Then one or two of the first people who start from nothing,** with accounts they already have, run what is left of trials 1, 2, 3, 4, 5 and 7 in the real apps, one of them on Windows. It is done before the last candidate (the note below). What their accounts can't show, such as a free plan, stays open, and no text promises it.
+
+**Note, 2026-12-30: three rows may merge before the people's trials.** The author said yes that day to a question from CC-783's review. This section asked for the trials before CC-777, CC-782 and CC-783 were finished. Now those three may merge first. What a trial changes in them is corrected afterwards, in CC-794, before the last candidate. The release still waits for the trials. CC-786, which waits for trial 4, stays as it was.
 
 **About the table.** The last column marks what was **tried**; the rest is what the vendors' pages suggest.
 

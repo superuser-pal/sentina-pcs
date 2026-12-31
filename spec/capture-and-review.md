@@ -477,7 +477,7 @@ The user answers Q1 "a", Q2 "a", part 1 "yes", and part 2 "later". The ingest th
 **7.5 The session's questions (0096 §5, 0098 §3).**
 - **When.** An attended catch-up asks its own run's questions first, part by part (§7.3). Then it asks the first round of waiting ones. "What needs my decision" asks them at any time, in Claude Code or Codex.
 - **What waits, and in what order.** `brain proposal list --waiting` returns the pending proposals that can be decided (from 0.17.0, not a weekly row's items, which wait for their ticks, weekly-review.md §15.6), in four groups whose order is defined there (cli §5.6): changes to what the brain holds come first. A source's notes, additions, links and new facts that wait (from a run without the user, or a part left for later) are **one question per source**, whatever number of parts' `review_notes` hold them: the question lists each part with its subject's short view (§7.3, step 1) and its counts ("From the Acme kickoff: Pilot rollout (4 notes, 1 addition), Hiring (3 notes): accept all, all except …, or reject?"), and its items are lettered on across the parts (schema §11.3). A proposal withheld by the excluded-evidence rule (cli §5.7) is not a question: it is listed under `held`, the skill names how many there are, and on the user's yes it rejects them together, since none of them can ever be applied.
-- **Your corrections from Notion (0101 §4)** are **one question**, the first of a round (`--waiting` lists every pending `notion_correction` first, together): each correction lettered on one line, `<note title> · <property>: <the brain's value> → <Notion's value>`, then the three answers. It says that the brain can't tell who made an edit, so an edit that isn't the user's can be turned down here. It counts as one question and shows no subject view: each line names its note.
+- **Your corrections from Notion (0101 §4)** are **one question**, the first of a round (`--waiting` lists every pending `notion_correction` first, together), the facts deleted in Notion apart (below): each correction lettered on one line, `<note title> · <property>: <the brain's value> → <Notion's value>`, then the three answers. It says that the brain can't tell who made an edit, so an edit that isn't the user's can be turned down here. It counts as one question and shows no subject view: each line names its note.
 
   ```
   3 corrections from Notion (the brain can't tell who made them):
@@ -488,6 +488,16 @@ The user answers Q1 "a", Q2 "a", part 1 "yes", and part 2 "later". The ingest th
   ```
 
   The recommended answer is "accept all", unless a correction contradicts what a source in the brain says: then "all except" it, naming the source. Each correction gets its own decision item with the same `note`: **accept all** approves each; **"all except b"** rejects b and approves the rest; **reject** rejects each; a value given instead ("b, but 30 March") is that correction's `fix` with the value, attributed as §7.7 says; **"later"** records nothing. An accepted correction is applied as decision 0027 says, and a rejected one is put back in Notion by the next publish (cli §5.7, §5.14.4).
+- **Facts deleted in Notion (0.26.0, 0191 §3)**, the pending `notion_correction`s on a `facts.<key>` whose `after` is `null`, are **one question of their own**, right after the corrections. It is asked whatever any setting says. An added fact is one of the corrections, `<note title> · <property>: (new) → <Notion's value>`.
+
+  ```
+  Deleted in Notion:
+    a) Atlas · Budget: 80,000
+    b) Atlas · Launch date: 2027-02
+    Remove them from the brain too, put them back in Notion, or say which?
+  ```
+
+  There is no recommended answer: only the user knows whether it was on purpose. **Remove** approves each, and the old value stays in the note's history; **put back** rejects each, and the next publish writes it on the page again; a value given instead is that one's `fix`; **"later"** records nothing, and the page stays as the user left it.
 - **A tracked question's finished task (0101 §6)** is one question per `tracked_task`, among the answers (group 2), with the question's subject (below):
 
   ```

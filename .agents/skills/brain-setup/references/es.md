@@ -474,6 +474,7 @@ The setup report stays in English: it goes to the product's repository, which ot
 - "<n> changes not backed up yet" → <n> cambios todavía sin copia de seguridad (Copia de seguridad al final de cada ejecución: recuérdamelo).
 - "Not run: off-working-branch." → Not run: off-working-branch. El cerebro no está en su rama de trabajo; di «arregla mi copia de seguridad» en una sesión del cerebro.
 - "no backup is set up" → no hay ninguna copia de seguridad configurada
+- "the permission was refused; what I saved" → el permiso fue rechazado; lo que guardé sigue en este equipo
 - "the brain is not on its working branch" → el cerebro no está en su rama de trabajo
 - "your backup has changes" → tu copia de seguridad tiene cambios que no están en tu equipo
 - "GitHub sign-in needed" → hay que iniciar sesión en GitHub
@@ -509,6 +510,26 @@ The setup report stays in English: it goes to the product's repository, which ot
 ### The brain's warnings, and "I know"
 
 - "<k> more: say" → <k> más: di «muestra los avisos de mi cerebro».
+
+## permission.md
+
+### Asking
+
+- "Your app may ask you to allow this" → Puede que tu app te pida permiso para esto: voy a anotar lo que acordaste. Di que sí.
+- "save what you agreed" → anotar lo que acordaste
+- "Save your notes in your brain" → Dejar tus notas en tu cerebro
+- "send it to your private copy" → enviarlo a tu copia privada
+- "get the newest version" → traer la versión más nueva
+- "install <tool>" → instalar <tool>
+
+### A no
+
+- "Not saved yet:" → Todavía no está guardado: el permiso fue rechazado. Puedo seguir respondiendo con lo que tu cerebro ya tiene. Di «guarda mis cambios» para intentarlo otra vez.
+- "No private copy yet:" → Todavía no hay copia privada: el permiso fue rechazado. Tu mapa sigue en este equipo, y puedes corregirlo y preguntar por él. Di «haz mi copia privada» para intentarlo otra vez.
+- "Nothing was updated:" → No se actualizó nada: el permiso fue rechazado. Tu cerebro sigue con la versión que tiene. Di «actualiza mi cerebro» para intentarlo otra vez.
+- "The program is new, but your brain isn't up to it yet:" → El programa ya es nuevo, pero tu cerebro todavía no está al día con él: el permiso fue rechazado. Puedes seguir preguntándome cosas. Di «actualiza mi cerebro» para terminar.
+- "<tool> isn't installed:" → <tool> no está instalado: el permiso fue rechazado. <what goes on without it>. Di «instálalo» para intentarlo otra vez.
+- "Your app decided that by itself: to answer it yourself" → Tu app lo decidió por su cuenta: para responder tú, cambia el modo debajo del cuadro de mensaje, en Claude de Auto a Manual, en ChatGPT de Approve for me a Ask for approval, y di «inténtalo otra vez».
 
 ## own-skills.md
 

@@ -121,6 +121,8 @@ CC-738 runs in a new account on a computer in use. These stay not proven even wh
 | How it goes with a Documents folder kept in iCloud or OneDrive | The accounts sign in to neither. Decision [0185](../../decisions/0185-new-files-go-to-a-folder-no-system-protects-and-a-folder-that-does-not-answer-stops-nothing.md) keeps the brain out of those places |
 | A first day with new online accounts | The person signs in with their own Claude, ChatGPT, GitHub and Notion. What those already hold comes along |
 
+**From 0.26.0 the text to paste holds no command** (CC-783). What is proven of it, by app and system, is the table of [spec/install.md](../../spec/install.md) §11.5. After a run, the cell it showed is changed there, with the run's name.
+
 What the check in the [README](README.md#see-what-the-account-already-finds) lists may add rows. A row may leave only when a run showed it.
 
 ## For CC-738 to fill
@@ -163,6 +165,13 @@ Each cell: the command and its output, or "not possible" and what was seen. The 
 | What it left in the empty open folder | | | | |
 | Questions before the script ran, word for word | | | | |
 | Did it refuse, change or cut a command? | | | | |
+| Did the person paste or type any command, at any point? Which | | | | |
+| The commands the agent wrote from the text, word for word | | | | |
+| Who answered each permission: the person, or the app by itself | | | | |
+| First saved note: questions, word for word, and is it in the brain's history? | | | | |
+| Private copy and the next backup: questions, and did it arrive? | | | | |
+| "Upgrade my brain": questions, and the version after it | | | | |
+| One no, if the person gave one: what the agent said, and what went on | | | | |
 | Did Apple's tools window open by itself? | | | n/a | n/a |
 | Tools by full path, same chat | | | | |
 | Tools by name, and from which folder: same chat, new chat or restart | | | | |
