@@ -6,7 +6,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 brain sync waiting --input <snapshot> [--left <note id>]… [--json]
 ```
 
-Says which Documents and reports hold text in Notion that the brain doesn't have, so [migration 0036](../../notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) can settle them before the Accept step leaves ([0194](../../decisions/0194-notion-ai-leaves-and-one-app-does-it-all.md) §1). Read-only. It prints note ids, Notion page ids, kinds and reason codes, never a title or a text (eligibility.md §7). With Documents off it is `MODULE_OFF`.
+Says which Documents and reports hold text in Notion that the brain doesn't have, so [migration 0036](../../notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md) can settle them before the Accept step leaves ([0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1). Read-only. It prints note ids, Notion page ids, kinds and reason codes, never a title or a text (eligibility.md §7). With Documents off it is `MODULE_OFF`.
 
 - **`--input`** is a snapshot of `brain sync snapshot` or `sync pull`, recorded and not older than the last apply or publication, as `sync plan` takes it (§5.14.10). For this command the skill reads the page of **every** candidate of `sync wording`, not only those edited since `since`.
 - **`--left`**, one for each note: the user saw this page and said to leave its text in Notion only. An id that isn't a note's is `USAGE`.
