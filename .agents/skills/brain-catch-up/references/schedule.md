@@ -55,7 +55,7 @@ The yes covers what the question says: the slots, the tools the runs may use, an
 
 ## 3. At most one step for the user
 
-**With Claude Code, the sign-in that lasts,** when `schedule.token.state` isn't `saved`: a claude.ai sign-in ends after a while, and a scheduled run can't renew it. Give one step, in their own terminal, never here:
+**With Claude Code, the sign-in that lasts,** when `schedule.token.state` isn't `saved`. **When it is `unreadable`,** the sign-in may still be there, so ask for no new one yet: `This computer's password store didn't answer, so I can't tell whether your sign-in is still there. Unlock it or restart your computer, then say "schedule my brain" again. You may not need to sign in again.` Only when it is still `unreadable` after that, go on. A claude.ai sign-in ends after a while, and a scheduled run can't renew it. Give one step, in their own terminal, never here:
 
 `One last step, in a terminal of your own (not this chat): go to your brain's folder and run brain schedule sign-in. Your browser opens: approve access, and you're done. There's nothing to copy. Tell me when it says Saved.`
 

@@ -128,6 +128,12 @@ Only once they say that they copied it: the window waits a minute and a half, th
 
 ## A new token in place of the old one
 
+**`state` `unreadable`:** the token may still be there, so ask for no new one yet. Say this and stop. Only when it is still `unreadable` after they tried, or they want to change it, go on below.
+
+```text
+This computer's password store didn't answer, so I can't tell whether your Notion token is still there. Unlock it or restart your computer, then say "set up my Notion token" again. You may not need a new one.
+```
+
 `notion_token.refused` set, or `state` `missing`, or they want to change it. Say which it is, give the steps, then part 3. The one in use stays until the new one is accepted.
 
 ```text

@@ -11,6 +11,10 @@ The reviewed Spanish of [schedule.md](schedule.md)'s sentences about the weekly 
 - "every day at 07:30 I take in the files" → cada día a las 07:30 proceso los archivos de tu carpeta de entrada y lo que cambió en tus repos vinculados, y cada lunes a las 08:00 escribo la revisión semanal en tu cerebro
 - "but not read your Notion" → pero no leer tu Notion: para eso hace falta un token de Notion
 
+### 3. At most one step for the user
+
+- "This computer's password store didn't answer" → El almacén de contraseñas de este equipo no respondió, así que no sé si tu inicio de sesión sigue ahí. Desbloquéalo o reinicia el equipo, y vuelve a decir «programa mi cerebro». Puede que no tengas que iniciar sesión otra vez.
+
 ### 4. The test run, then the end checklist
 
 - "Each weekly review: at most" → Cada revisión semanal: <n> USD como máximo. Para cambiarlo, di «cambia mi límite semanal a 4 dólares».

@@ -15,7 +15,7 @@ This skill orders the work; the other skills hold the steps: brain-sync (pull an
 
 **Example rows** (decisions 0084, 0087): nothing in the brain is ever made from a row whose title starts with `Example · ` (the Notion template's invented rows): [references/read-only-pass.md](references/read-only-pass.md), "Example rows".
 
-**No Notion token** (0199 §4). With `notion_token.path` `agent` in `brain status` and none of your Notion tools named `API-…`, this run reads and publishes nothing in Notion. Skip steps 1.2 to 1.4, 1.6 to 1.6c, 1.8, 1.9, 1.13 and all of 4.1 but the tasks; the drop folder, the linked repos and the decisions waiting go on. Its report ends with the one line of brain-sync references/no-token.md, and never says "nothing waiting".
+**No Notion token** (0199 §4). With `notion_token.path` `agent` in `brain status` and none of your Notion tools named `API-…`, this run reads and publishes nothing in Notion. Skip steps 1.2 to 1.4, 1.6 to 1.6c, 1.8, 1.9, 1.13, 1.14's connected Notion databases, the minutes and all of 4.1 but the tasks; the drop folder, the linked repos and the decisions waiting go on. Its report ends with the one line of brain-sync references/no-token.md, and never says "nothing waiting".
 
 **What to read, and when** (CC-264). Read each part at its step, once, and only when that step has work: it stays in the session, paid for on every later call.
 
@@ -93,7 +93,7 @@ The pass is done when every input that is waiting has been found and each of its
 - the identities question (default: skip for now, ask again next catch-up). The user's answer is their approval of those aliases;
 - with `settings.publish: ask` and Notion configured: "Publish to Notion at the end?" (default yes). This is the run's only publish question. Without Notion there is nothing to publish: leave it out.
 
-When nothing blocks, don't ask: say what you will do in one line and start. The batch never holds a part or a decision: those are asked in the run, where their context is. When nothing waits (`old_text_in_notion` empty too, no `waits` in `new_texts`), give the report with `Done: nothing waiting` and stop.
+When nothing blocks, don't ask: say what you will do in one line and start. The batch never holds a part or a decision: those are asked in the run, where their context is. When nothing waits (`old_text_in_notion` empty too, no `waits` in `new_texts`), give the report with `Done: nothing waiting` and stop. With no Notion token that is `Done: no files waiting`, and the one line.
 
 ## 3. Run, in this order
 

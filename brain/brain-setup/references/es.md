@@ -410,6 +410,12 @@ Avísame cuando lo hayas copiado, o si Notion no te deja crear uno.
 
 ### A new token in place of the old one
 
+- "This computer's password store didn't answer" →
+
+```text
+El almacén de contraseñas de este equipo no respondió, así que no sé si tu token de Notion sigue ahí. Desbloquéalo o reinicia el equipo, y vuelve a decir «configura mi token de Notion». Puede que no necesites uno nuevo.
+```
+
 - "Your brain needs a new Notion token" →
 
 ```text

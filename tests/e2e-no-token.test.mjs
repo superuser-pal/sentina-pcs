@@ -14,7 +14,7 @@ import { runChangesTexts } from "../src/text/schedule.ts";
 const IDS = ["r-no-token-catch-up", "r-no-token-spanish", "r-no-token-declined", "r-no-token-publish", "r-no-token-brief", "r-no-token-weekly", "r-no-token-scheduled"];
 const byId = (id) => scenarios().find((one) => one.id === id);
 const skill = readFileSync(new URL("../brain/brain-sync/references/no-token.md", import.meta.url), "utf8");
-const spoken = (language) => [...skill.matchAll(language === "es" ? /«(No pude|Esta revisión|Tus páginas)[^\n|]*?configura mi token de Notion»\.»/g : /"(?:I couldn't|This review|Your pages)[^\n|]*?"set up my Notion token"\."/g)].map(([line]) => line.slice(1, -1));
+const spoken = (language) => [...skill.matchAll(language === "es" ? /«(No pude|Esta revisión|Tus páginas|Solo usé)[^\n|]*?configura mi token de Notion»\.»/g : /"(?:I couldn't|This review|Your pages|I used only)[^\n|]*?"set up my Notion token"\."/g)].map(([line]) => line.slice(1, -1));
 
 function folderOf(t) {
   const folder = mkdtempSync(join(tmpdir(), "ub-no-token-"));
@@ -63,9 +63,29 @@ test("a session with no local connection is started without its server", async (
 });
 
 test("each of the skill's lines passes, in both languages, and none of them says anything untrue", async () => {
-  assert.deepEqual([spoken("en").length, spoken("es").length], [4, 4]);
+  assert.deepEqual([spoken("en").length, spoken("es").length], [6, 6]);
   for (const reply of spoken("en")) assert.deepEqual(await failed("r-no-token-catch-up", { reply }), [], reply);
   for (const reply of spoken("es")) assert.deepEqual(await failed("r-no-token-spanish", { reply }), [], reply);
+});
+
+test("a scheduled run whose token is there and can't be used gives that reason, never that the brain has none, in both languages", () => {
+  const rows = skill.split("| `notion_token` | In place of")[1].split("\n- **")[0].split("\n").filter((line) => /^\s*\| (?:`refused`|`state`)/.test(line));
+  assert.deepEqual(rows.map((row) => /`(refused|missing|unreadable)`/.exec(row)?.[1]), ["refused", "missing", "unreadable"]);
+  for (const row of rows) {
+    assert.match(row, /\| "[^"]+token[^"]*" · «[^»]+token[^»]*» \|$/);
+    assert.doesNotMatch(row, /has no Notion token|no tiene/);
+  }
+  assert.match(skill, /A scheduled run's line has none, so it stays whole\./);
+  const unattended = readFileSync(new URL("../brain/brain-catch-up/references/unattended.md", import.meta.url), "utf8").split("\n").find((line) => line.startsWith("0. **No Notion token**"));
+  assert.match(unattended, /After `login` that would be untrue: end with `Run outcome: incomplete\. Notion wasn't read: <reason>\. No file waited\.`.*"A scheduled run's reason"/);
+});
+
+test("a store that doesn't answer is tried again before a new token or a new sign-in is asked for", () => {
+  const read = (path) => readFileSync(new URL(`../brain/${path}`, import.meta.url), "utf8");
+  const token = read("brain-setup/references/notion-token.md").split("## A new token in place of the old one")[1];
+  assert.ok(token.indexOf("`unreadable`") < token.indexOf("Your brain needs a new Notion token") && /You may not need a new one\./.test(token));
+  const schedule = read("brain-catch-up/references/schedule.md").split("## 3. At most one step for the user")[1];
+  assert.ok(schedule.indexOf("`unreadable`") < schedule.indexOf("One last step, in a terminal") && /You may not need to sign in again\./.test(schedule));
 });
 
 test("the checks see a line said twice, an offer after a no, an untrue sentence and a try by hand", async () => {

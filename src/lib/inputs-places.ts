@@ -198,11 +198,11 @@ async function repoPlace(name: string, { config, home }: PlacesRequest): Promise
   }
 }
 
-function pullPlace(name: string, { config, pulls }: PlacesRequest): ListedPlace {
+function pullPlace(name: string, { config, pulls, notionFailed }: PlacesRequest): ListedPlace {
   const plan = pulls.find((entry) => entry.place === name);
   const rule = sourceDatabases(config).find((entry) => databasePlace(entry) === name);
   if (plan?.refused === true || (plan === undefined && rule?.check?.state === "refused")) return place(name, "refused");
-  if (plan === undefined) return place(name, "failed");
+  if (plan === undefined) return place(name, notionFailed === "no-token" ? "not-set" : "failed");
   return place(name, "listed", plan.items.map((item) => ({ key: item.key, kind: "pulled", place: name, at: item.changed, facts: { digests: item.digests }, files: [] })), { left: plan.left });
 }
 

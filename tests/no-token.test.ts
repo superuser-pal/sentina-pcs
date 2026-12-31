@@ -177,6 +177,20 @@ test("a scheduled weekly review with no token is complete with its report, witho
   }
 });
 
+test("the run's own word isn't enough: with a token set up, a snapshot that says no-token doesn't make the run complete", async (context) => {
+  for (const token of [null, "notion-token"]) {
+    const w = await world(context, "weekly-review", (config) => { if (token !== null) config.notion.token = token; });
+    const agent = agentThat("Run outcome: complete. Done.", async (spawn) => {
+      await cli(w, ["weekly", "snapshot", "--notion-failed", "login"], { env: spawn.env });
+      const path = weeklySnapshotPath(w.dir, w.home);
+      await writeFile(path, JSON.stringify({ ...JSON.parse(await readFile(path, "utf8")), why: "no-token" }));
+      await report(w)();
+    });
+    const { run } = (await cli(w, ["run-due"], { agent })).json.data;
+    assert.deepEqual([run.outcome, run.reason, run.notion], token === null ? ["complete", undefined, "no-token"] : ["failed", "not-published", undefined], String(token));
+  }
+});
+
 test("a snapshot of an earlier run doesn't speak for this one", async (context) => {
   const w = await world(context, "weekly-review");
   await cli(w, ["weekly", "snapshot", "--notion-failed", "no-token"], { now: iso(22, 8) });
