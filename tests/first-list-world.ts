@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:fs/promises";
+import { execFileSync, spawnSync } from "node:child_process";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import type { TestContext } from "node:test";
@@ -28,6 +28,9 @@ export const FILLED: readonly Row[] = [
   person(1, "Robin Vale", { Role: "Builder" }), person(2, "Robbin Vale"),
 ];
 
+const KILL_AFTER = new URL("./kill-after-writes.mjs", import.meta.url).href;
+const CLI = join(import.meta.dirname, "..", "src", "cli.ts");
+
 export async function firstListWorld(context: TestContext, { language = "en" }: { language?: "en" | "es" } = {}) {
   const parent = await mkdtemp(join(tmpdir(), "brain-first-list-"));
   context.after(() => rm(parent, { recursive: true, force: true, maxRetries: 5 }));
@@ -42,11 +45,21 @@ export async function firstListWorld(context: TestContext, { language = "en" }: 
     KEYS.forEach((key, index) => { config.notion.databases[key] = `e0000000-0000-4000-8000-00000000000${index}`; });
     if (language === "es") config.settings.language = "es";
   });
-  const git = (...args: string[]): string => execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", ...args], { cwd: dir, encoding: "utf8" });
-  git("init", "-q");
+  gitIn(dir)("init", "-q");
+  const world = worldAt(parent, dir, configure);
+  world.commit("start");
+  return world;
+}
+
+const gitIn = (dir: string) => (...args: string[]): string => execFileSync("git", ["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "core.autocrlf=false", "-c", "commit.gpgsign=false", ...args], { cwd: dir, encoding: "utf8" });
+let counter = 0;
+
+const KILLED_ON_WINDOWS = 1;
+export type FirstListWorld = ReturnType<typeof worldAt>;
+
+function worldAt(parent: string, dir: string, configure: (change: (config: any) => void) => Promise<void>) {
+  const git = gitIn(dir);
   const commit = (subject: string): void => { git("add", "-A"); git("commit", "-q", "--no-verify", "--allow-empty", "-m", subject); };
-  commit("start");
-  let counter = 0;
   const file = async (value: unknown): Promise<string> => { const path = join(parent, `file-${counter += 1}.json`); await writeFile(path, JSON.stringify(value)); return path; };
   const run = (args: readonly string[], now = NOW): Promise<CliRun> => brain([...args, "--brain", dir, "--now", now, "--json"]);
   const ok = async (args: readonly string[], now = NOW): Promise<any> => { const result = await run(args, now); assert.equal(result.code, 0, `${args.join(" ")}: ${result.stdout}`); return result.json.data; };
@@ -65,21 +78,29 @@ export async function firstListWorld(context: TestContext, { language = "en" }: 
     for (const entry of await readdir(dir, { recursive: true, withFileTypes: true })) {
       if (!entry.isFile()) continue;
       const path = relative(dir, join(entry.parentPath, entry.name)).replaceAll("\\", "/");
-      if (!/^(?:\.git|_runs|log|_assistant)\//.test(path) && path !== "index.md") out[path] = await readFile(join(dir, path), "utf8");
+      if (!/^(?:\.git|_runs|log|_assistant)\//.test(path) && path !== "index.md" && !path.endsWith(".tmp")) out[path] = await readFile(join(dir, path), "utf8");
     }
     return out;
   };
   return {
+    clone: async () => { const copy = join(parent, `copy-${counter += 1}`); await cp(dir, copy, { recursive: true }); return worldAt(parent, copy, configure); },
+    kill: (args: readonly string[], writes: number, now = NOW): boolean => {
+      const run = spawnSync(process.execPath, ["--experimental-strip-types", "--import", KILL_AFTER, CLI, ...args, "--brain", dir, "--now", now, "--json"], { encoding: "utf8", env: { ...process.env, KILL_AFTER_WRITES: String(writes) } });
+      if (run.status === 0) return false;
+      assert.ok(run.signal === "SIGKILL" || run.status === KILLED_ON_WINDOWS, `${run.status} ${run.stdout}${run.stderr}`);
+      return true;
+    },
     dir, parent, configure, git, commit, file, run, ok, snapshot, files,
     plan: async (taken: string, now = NOW) => ok(["sync", "plan", "--input", taken], now),
     apply: async (taken: string, now = NOW) => ok(["sync", "apply", "--input", await file(await ok(["sync", "plan", "--input", taken], now))], now),
     list: async (taken: string, now = NOW, ...more: string[]) => ok(["sync", "list", "--input", taken, ...more], now),
-    take: async (taken: string, answers: unknown, now = NOW) => ok(["sync", "take", "--input", taken, "--answers", await file(answers)], now),
-    undo: async (n = 1, now = NOW) => ok(["sync", "undo", String(n)], now),
+    answers: async (taken: string, given: Record<string, unknown>, now = NOW) => file({ list: (await ok(["sync", "list", "--input", taken], now)).list, ...given }),
+    take: async (taken: string, given: Record<string, unknown>, now = NOW) => ok(["sync", "take", "--input", taken, "--answers", await file({ list: (await ok(["sync", "list", "--input", taken], now)).list, ...given })], now),
+    undo: async (n = 1, now = NOW, ...more: string[]) => ok(["sync", "undo", String(n), ...more], now),
     state: async () => JSON.parse(await readFile(join(dir, "_assistant", "taken-in.json"), "utf8")),
     note: async (input: Record<string, unknown>) => (await ok(["note", "new", "--input", await file({ notes: [{ body: "", ...input }] })])).created[0],
     titles: async (): Promise<string[]> => Object.entries(await files()).filter(([path]) => /^(?:areas|goals|projects|knowledge)\//.test(path) && !/\/brief/.test(path)).map(([, text]) => /^title: "?(.+?)"?$/m.exec(text)?.[1] ?? "").sort(),
     lint: async () => { const result = await run(["lint"]); return (result.json.data.issues as any[]).filter((issue) => issue.severity === "error"); },
   };
 }
-export type FirstListWorld = Awaited<ReturnType<typeof firstListWorld>>;
+

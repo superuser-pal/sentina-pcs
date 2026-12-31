@@ -58,6 +58,8 @@ Planning the same snapshot again is free until the brain publishes: it needs no 
 
 **`first_list` (0.26.0, CC-767, [sync-list.md](sync-list.md) §5.14.23).** `[ { "database", "page_id" } ]`: the rows of a Notion filled before the brain that wait for the user's one yes. Such a row is in no other list: no `create`, no conflict, no orphan, also in `goals` with Planning off. A row the user left in Notion is `ignored`, `LEFT_IN_NOTION`. The rule below is for every other row.
 
+**A link to a row that waits or stays in Notion** (0.26.0, §5.14.23): a relation of a linked note's row that holds one is `ignored`, `LINK_NOT_IN_BRAIN`, with its `property`, and its baseline becomes `null`: held. It is no `UNRESOLVED_RELATION` and no correction. Once every row it points to is in the brain, a value equal to the brain's writes the baseline, and a different one is a `corrections` item, whatever the brain has.
+
 **Rows with empty `Brain ID`:** first, a note whose `notion` equals the row's `page_id` is that row's note (a create whose publish failed); the row is then treated as if it had that Brain ID, and the next render writes the Brain ID. Otherwise:
 - In `domains`, `areas`, `goals`, `projects`, `people`, `orgs` → a `create` item (0021, 0065): a `note new` input with a pre-generated id and:
   - `title` = Name; `summary` = Summary, or Name if empty; `lifecycle` from Lifecycle (default `draft`), and `reviewed` for areas, goals, projects, orgs and domains, which have no Lifecycle (0070);

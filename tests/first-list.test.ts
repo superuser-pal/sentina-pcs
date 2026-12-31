@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { existsSync } from "node:fs";
 import { test } from "node:test";
 
 import { parseFrontmatter, serializeFrontmatter } from "../src/lib/frontmatter.ts";
 import { shownTitle } from "../src/lib/first-list.ts";
 import { excludableDecision, mark, SECRET } from "./exclusion-fixture.ts";
-import { brain } from "./helpers.ts";
 import { area, at, FILLED, firstListWorld, goal, NOW, page, person, project, type FirstListWorld, type Row } from "./first-list-world.ts";
 
 const TAX = page("projects", 4);
@@ -22,7 +22,13 @@ const edit = async (w: FirstListWorld, path: string, change: (a: Record<string, 
 };
 const pagesIn = (plan: any): string[] => plan.first_list.map((row: any) => row.page_id).sort();
 
-test("the list a person reads: new, maybe repeated once a set, what lacks something, and that nobody can tell who wrote it", async (context) => {
+const ROBIN = page("people", 1);
+const ROBBIN = page("people", 2);
+const byTitle = (items: any[], title: string): any => items.find((item) => item.title === title);
+const markdownOf = (files: Record<string, string>): string[] => Object.keys(files).filter((path) => path.endsWith(".md"));
+const sentOf = async (w: FirstListWorld, taken: string, now = NOW): Promise<any[]> => (await w.ok(["sync", "render", "--changed", "--plan", await w.file(await w.plan(taken, now))], now)).items;
+
+test("the list a person reads: new, there twice, the same or two, what lacks something, and that nobody can tell who wrote it", async (context) => {
   const w = await firstListWorld(context);
   const list = await w.list(await w.snapshot(FILLED));
   assert.equal(list.text, `Your Notion has 10 things that aren't in your brain yet.
@@ -32,21 +38,22 @@ New (4)
   Areas: "Clients", "Money"
   Goals: "Save six months of costs"
   Projects: "Harbor Lane renovation"
-Maybe repeated (2)
-  1. "Robin Vale" (person) looks like "Robbin Vale": only "Robin Vale" goes in.
-  2. "New website" (project) is there twice: one goes in, the other stays in Notion.
+There twice (1)
+  1. "New website" (project) is there twice: one goes in, the other stays in Notion.
+The same, or two different? (1)
+  2. "Robbin Vale" and "Robin Vale" (person)
 Lacks something (2)
   3. "Open a second studio" (goal). Why do you want it?
   4. "Tax return" (project). Which area?
 
-Say "yes" and they come in, one of each repeated one. What lacks something waits for your answer.
-Answer those by number, for example "4 Clients".
+Say "yes" and what is new and one of each that is there twice come in. The rest waits for your answers.
+Answer the others by number, for example "2 different" or "4 Clients".
 To change one, tell me its name or number. "No" leaves everything in Notion. Your Notion doesn't change with either answer.
 If a goal comes in, your brain starts to use Goals.
 `);
-  assert.deepEqual([list.waiting, list.new, list.repeated, list.lacking], [10, 4, 4, 2]);
-  assert.deepEqual(list.items.map((item: any) => [item.n, item.page_id, item.default]), [
-    [1, page("people", 2), "out"], [1, page("people", 1), "in"], [2, page("projects", 2), "in"], [2, page("projects", 3), "out"], [3, STUDIO, "later"], [4, TAX, "later"],
+  assert.deepEqual([list.waiting, list.new, list.same_name, list.near_name, list.lacking, list.too_long], [10, 4, 1, 1, 2, 0]);
+  assert.deepEqual(list.items.map((item: any) => [item.n, item.kind, item.rows.map((row: any) => [row.page_id, row.default])]), [
+    [1, "same_name", [[page("projects", 2), "in"], [page("projects", 3), "out"]]], [2, "near_name", [[ROBBIN, "later"], [ROBIN, "later"]]], [3, "lacks", [[STUDIO, "later"]]], [4, "lacks", [[TAX, "later"]]],
   ]);
 });
 
@@ -56,24 +63,27 @@ test("one yes takes it in once, a second run takes in nothing, and one undo leav
   const taken = await w.snapshot(FILLED);
   const plan = await w.plan(taken);
   assert.deepEqual([plan.create, plan.conflicts, plan.first_list.length], [[], [], 10], "the program takes in nothing by itself");
+  const yes = await w.answers(taken, { yes: true });
   const first = await w.take(taken, { yes: true });
-  assert.deepEqual([first.n, first.taken.length, first.planning], [1, 6, true]);
-  assert.deepEqual(first.left.map((row: any) => [row.title, row.why]), [["Robbin Vale", "repeated"], ["New website", "repeated"]]);
-  assert.deepEqual(first.waiting.map((row: any) => [row.title, row.lacks]), [["Open a second studio", ["why"]], ["Tax return", ["area"]]], "asked about, and not dropped");
+  assert.deepEqual([first.n, first.taken.length, first.planning], [1, 5, true]);
+  assert.deepEqual(first.left.map((row: any) => [row.title, row.why]), [["New website", "repeated"]]);
+  assert.deepEqual(first.waiting.map((row: any) => [row.title, row.lacks]), [["Open a second studio", ["why"]], ["Robbin Vale", []], ["Robin Vale", []], ["Tax return", ["area"]]], "asked about, and not dropped");
   assert.match(first.text, /To take it out again: undo 1\.\n$/);
   assert.deepEqual(await w.lint(), []);
   const [, website] = await attributes(w, first.taken.find((note: any) => note.title === "New website").id);
-  assert.deepEqual([website.sources, website.notion, website.people.length], [[`notion:${page("projects", 2)}`], page("projects", 2), 1], "each note says it came from Notion, and a link to the repeated row is a link to the one that came in");
+  assert.deepEqual([website.sources, website.notion, website.people, website.notion_published.People], [[`notion:${page("projects", 2)}`], page("projects", 2), [], null], "each note says it came from Notion, and a link to a row that waits is held");
 
   const after = await w.files();
   const again = await w.take(taken, { yes: true });
   assert.deepEqual([again.n, again.taken, again.left], [null, [], []]);
+  const old = await w.run(["sync", "take", "--input", taken, "--answers", yes]);
+  assert.deepEqual([old.code, old.json.data.other_list], [1, true], "the same command run again takes nothing");
   const next = await w.plan(await w.snapshot(FILLED, at(10)), at(10));
-  assert.deepEqual([next.create, next.conflicts, next.orphans, next.corrections, pagesIn(next)], [[], [], [], [], [STUDIO, TAX]]);
+  assert.deepEqual([next.create, next.conflicts, next.orphans, next.corrections, pagesIn(next)], [[], [], [], [], [STUDIO, TAX, ROBIN, ROBBIN].sort()]);
   assert.deepEqual(await w.files(), after);
 
   const undone = await w.undo(1, at(20));
-  assert.deepEqual([undone.removed.length, undone.changed, undone.kept, undone.planning], [6, [], [], true]);
+  assert.deepEqual([undone.removed.length, undone.changed, undone.kept, undone.planning], [5, [], [], true]);
   assert.deepEqual(await w.files(), before);
   assert.deepEqual(await w.lint(), []);
   assert.deepEqual((await w.undo(1, at(21))).removed, []);
@@ -86,7 +96,7 @@ test("the area and the why the user gives go in, and the next publish writes the
   const w = await firstListWorld(context);
   const taken = await w.snapshot(FILLED);
   const result = await w.take(taken, { yes: true, rows: { [TAX]: { area: page("areas", 2) }, [STUDIO]: { why: "To take on two builds at once" } } });
-  assert.deepEqual([result.taken.length, result.waiting], [8, []]);
+  assert.deepEqual([result.taken.length, result.waiting.length], [7, 2]);
   const tax = result.taken.find((note: any) => note.title === "Tax return").id;
   const studio = result.taken.find((note: any) => note.title === "Open a second studio").id;
   assert.equal((await attributes(w, tax))[1].area, result.taken.find((note: any) => note.title === "Money").id);
@@ -102,11 +112,11 @@ test("the area and the why the user gives go in, and the next publish writes the
 test("one answer for each row: in, out, later, the same; and an area for all that lack one", async (context) => {
   const w = await firstListWorld(context);
   const taken = await w.snapshot(FILLED);
-  const result = await w.take(taken, { yes: true, area: page("areas", 1), rows: { [page("people", 2)]: { do: "in" }, [page("goals", 2)]: { do: "out" }, [page("projects", 1)]: { do: "later" }, [STUDIO]: { do: "out" } } });
+  const result = await w.take(taken, { yes: true, area: page("areas", 1), pairs: { 2: "different" }, rows: { [page("goals", 2)]: { do: "out" }, [page("projects", 1)]: { do: "later" }, [STUDIO]: { do: "out" } } });
   assert.deepEqual(result.taken.map((note: any) => note.title), ["Clients", "Money", "Robbin Vale", "Robin Vale", "New website", "Tax return"]);
   assert.deepEqual([result.waiting.map((row: any) => row.title), result.planning], [["Harbor Lane renovation"], false], "no goal came in, so Planning stays off");
   assert.deepEqual((await w.state()).left.map((row: any) => row.why).sort(), ["no", "no", "repeated"]);
-  const wrong = await w.run(["sync", "take", "--input", taken, "--answers", await w.file({ yes: true, rows: { nowhere: { do: "in" }, [TAX]: { area: "area-00000000", do: "maybe" } } })]);
+  const wrong = await w.run(["sync", "take", "--input", taken, "--answers", await w.file({ yes: true, pairs: { 9: "maybe" }, rows: { nowhere: { do: "in" }, [TAX]: { area: "area-00000000", do: "maybe" } } })]);
   assert.equal(wrong.json.error.code, "INPUT_INVALID");
   assert.equal((await w.run(["sync", "take", "--input", taken, "--answers", await w.file({})])).json.error.code, "INPUT_INVALID", "no answer is no yes");
 });
@@ -117,25 +127,110 @@ test("a project whose area stays in Notion is asked about, not taken in with no 
   assert.deepEqual([result.n, result.taken, result.waiting.map((row: any) => [row.title, row.lacks])], [null, [], [["Attic", ["area"]], ["Harbor Lane", ["area"]]]]);
 });
 
-test("what the brain already has: the same name is joined, nearly the same stays in Notion, and the undo takes the link away", async (context) => {
+test("what the brain already has: the same name is joined, a near one is a question, and the undo takes the link away", async (context) => {
   const w = await firstListWorld(context);
   const clients = await w.note({ type: "area", title: "Clientes y café", frontmatter: { summary: "s" } });
   const robin = await w.note({ type: "person", title: "Robin Vale", frontmatter: { summary: "s", aliases: ["R. Vale the builder"] } });
   w.commit("map");
   const before = await w.files();
-  const taken = await w.snapshot([area(1, "CAFE, clientes Y"), area(2, "clientes y cafe"), person(1, "Robyn Vale"), project(1, "Attic", [2]), person(3, "Team A"), person(4, "Team B"), person(5, "Phase 1"), person(6, "Phase 2")]);
+  const taken = await w.snapshot([area(1, "CLIENTES Y CAFE"), area(2, "clientes y cafe"), person(1, "Robyn Vale"), project(1, "Attic", [1]), person(3, "Team A"), person(4, "Team B"), person(5, "Phase 1"), person(6, "Phase 2")]);
   const list = await w.list(taken);
-  assert.match(list.text, /"clientes y cafe" \(area\) is already in your brain: I join the two\.|"CAFE, clientes Y" \(area\) is like "Clientes y café" in your brain: I join the two\./);
-  assert.match(list.text, /"Robyn Vale" \(person\) is like "Robin Vale" in your brain: it stays in Notion\./);
+  assert.match(list.text, /1\. "CLIENTES Y CAFE" \(area\) is already in your brain, and is there also as "clientes y cafe": I join the two, and the other row stays in Notion\./);
+  assert.match(list.text, /2\. "Robyn Vale" and "Robin Vale" in your brain \(person\)/);
   assert.match(list.text, /People: "Phase 1", "Phase 2", "Team A", "Team B"/, "a number or a short word that differs is another thing");
   const result = await w.take(taken, { yes: true });
-  assert.deepEqual([result.linked.map((note: any) => note.id), result.taken.length], [[clients.id], 5]);
-  assert.equal((await attributes(w, result.taken.find((note: any) => note.title === "Attic").id))[1].area, clients.id, "a link to the repeated area is a link to the brain's");
+  assert.deepEqual([result.linked.map((note: any) => note.id), result.taken.length, result.waiting.map((row: any) => row.title)], [[clients.id], 5, ["Robyn Vale"]]);
+  assert.equal((await attributes(w, byTitle(result.taken, "Attic").id))[1].area, clients.id);
   assert.equal((await attributes(w, robin.id))[1].notion, undefined);
   assert.deepEqual((await w.plan(taken)).create, []);
   await w.apply(taken);
   assert.deepEqual((await w.undo()).unlinked.map((note: any) => note.id), [clients.id]);
   assert.deepEqual(await w.files(), before);
+});
+
+test("a near name waits for its answer: the same is one, different is two, and nothing goes through a third name", async (context) => {
+  const names = ["Marta Ruiz", "Maria Ruiz", "Marte Ruiz"].map((name, index) => person(index + 1, name));
+  const [marta, maria, marte] = names.map((row) => row.page_id);
+  const outcome = async (pairs: Record<string, string>, more: Record<string, unknown> = {}) => {
+    const w = await firstListWorld(context);
+    const taken = await w.snapshot(names);
+    const list = await w.list(taken);
+    assert.deepEqual(list.items.map((item: any) => [item.kind, item.rows.map((row: any) => row.title)]), [["near_name", ["Maria Ruiz", "Marta Ruiz"]], ["near_name", ["Marta Ruiz", "Marte Ruiz"]]], "Maria and Marte are no pair");
+    const result = await w.take(taken, { yes: true, pairs, ...more });
+    return [result.taken.map((note: any) => note.title), result.left.map((row: any) => `${row.title} ${row.why}`), result.waiting.map((row: any) => row.title)];
+  };
+  assert.deepEqual(await outcome({}), [[], [], ["Maria Ruiz", "Marta Ruiz", "Marte Ruiz"]]);
+  assert.deepEqual(await outcome({ 1: "different", 2: "different" }), [["Maria Ruiz", "Marta Ruiz", "Marte Ruiz"], [], []]);
+  assert.deepEqual(await outcome({ 1: "different" }), [["Maria Ruiz"], [], ["Marta Ruiz", "Marte Ruiz"]]);
+  assert.deepEqual(await outcome({ 1: "same", 2: "different" }), [["Marta Ruiz", "Marte Ruiz"], ["Maria Ruiz repeated"], []]);
+  assert.deepEqual(await outcome({ 1: "same" }), [[], [], ["Maria Ruiz", "Marta Ruiz", "Marte Ruiz"]]);
+  assert.deepEqual(await outcome({ 1: "same", 2: "same" }), [["Marta Ruiz"], ["Maria Ruiz repeated", "Marte Ruiz repeated"], []]);
+  assert.deepEqual(await outcome({ 1: "same", 2: "different" }, { rows: { [maria!]: { do: "in" } } }), [["Maria Ruiz", "Marte Ruiz"], ["Marta Ruiz repeated"], []]);
+  assert.deepEqual(await outcome({}, { rows: { [marta!]: { do: "out" } } }), [["Maria Ruiz", "Marte Ruiz"], ["Marta Ruiz no"], []]);
+  assert.deepEqual(await outcome({}, { yes: false, rows: { [marte!]: { do: "in" } } }), [["Marte Ruiz"], ["Maria Ruiz no", "Marta Ruiz no"], []]);
+});
+
+test("the same as one in the brain: joined when its note has no page, left in Notion when it has one, two when different", async (context) => {
+  for (const [linked, answer, expected] of [[false, "same", [1, 0, 0]], [true, "same", [0, 0, 1]], [true, "different", [0, 1, 0]]] as const) {
+    const w = await firstListWorld(context);
+    await w.note({ type: "person", title: "Robin Vale", frontmatter: { summary: "s", ...(linked ? { notion: page("people", 9) } : {}) } });
+    const result = await w.take(await w.snapshot([person(1, "Robyn Vale")]), { yes: true, pairs: { 1: answer } });
+    assert.deepEqual([result.linked.length, result.taken.length, result.left.length], expected);
+  }
+});
+
+test("a link to a row that waits, stays or is there twice is never changed by a publish, until every row it points to is in the brain", async (context) => {
+  const w = await firstListWorld(context);
+  const map = await w.note({ type: "project", title: "Old barn", frontmatter: { summary: "s", area: (await w.note({ type: "area", title: "Home", frontmatter: { summary: "s" } })).id } });
+  const rows = (more: Record<string, unknown> = {}): Row[] => [
+    area(1, "Clients"), area(2, "CLIENTS"), person(1, "Robin Vale"), person(2, "Robbin Vale"), person(3, "Ana Prado"), person(4, "ana prado"),
+    project(1, "Attic", [1], { People: [ROBBIN, page("people", 3)] }), project(2, "Cellar", [1], { People: [page("people", 4)], ...more }), project(3, "Roof", [2]), project(4, "Old barn", [], { People: [ROBBIN] }),
+  ];
+  const taken = await w.snapshot(rows());
+  const first = await w.take(taken, { yes: true, area: page("areas", 1) });
+  assert.deepEqual([first.taken.length, first.linked.map((note: any) => note.id)], [5, [map.id]]);
+  const of = async (title: string) => (await attributes(w, byTitle(first.taken, title).id))[1];
+  assert.deepEqual([(await of("Attic")).people.length, (await of("Attic")).notion_published.People, (await of("Cellar")).notion_published.People, (await of("Roof")).notion_published.Area], [1, null, null, null]);
+  await w.ok(["views"]);
+  const plan = await w.plan(taken);
+  assert.deepEqual([plan.conflicts, plan.corrections, plan.create], [[], [], []]);
+  assert.equal(plan.ignored.filter((item: any) => item.reason === "LINK_NOT_IN_BRAIN").length, 4);
+  const held = ["Attic", "Cellar", "Roof", "Old barn"].map((title) => (title === "Roof" ? "Area" : "People"));
+  const check = async (snapshot: string, now = NOW): Promise<void> => {
+    const items = await sentOf(w, snapshot, now);
+    [...["Attic", "Cellar", "Roof"].map((title) => byTitle(first.taken, title).id), map.id].forEach((id, index) => assert.ok(!Object.hasOwn(items.find((item) => item.id === id)?.properties ?? {}, held[index]!), `${id} ${held[index]}`));
+    assert.ok(items.every((item) => !item.pending_relations.some((entry: any) => entry.property === "People")));
+  };
+  await check(taken);
+  await w.apply(taken);
+  assert.equal((await attributes(w, map.id))[1].notion_published.People, null);
+  await check(await w.snapshot(rows(), at(1)), at(1));
+
+  await edit(w, (await attributes(w, byTitle(first.taken, "Attic").id))[0], (a) => { a.people = []; });
+  await check(await w.snapshot(rows(), at(1)), at(1));
+  await w.ok(["sync", "list-again"], at(1));
+  const more = await w.snapshot(rows(), at(2));
+  const second = await w.take(more, { yes: true, pairs: { [(await w.list(more, at(2))).items.find((item: any) => item.kind === "near_name").n]: "different" } }, at(2));
+  assert.deepEqual(second.taken.map((note: any) => note.title), ["Robbin Vale", "Robin Vale"]);
+  const now = await w.plan(more, at(2));
+  assert.deepEqual(now.corrections.map((item: any) => [item.target, item.property]).sort(), [[byTitle(first.taken, "Attic").id, "People"], [map.id, "People"]].sort(), "asked about, once every row is there");
+  assert.deepEqual(now.ignored.filter((item: any) => item.reason === "LINK_NOT_IN_BRAIN").map((item: any) => item.property).sort(), ["Area", "People"], "what points to the one there twice stays held");
+  assert.deepEqual([now.conflicts, now.create], [[], []]);
+
+  const gone = await w.snapshot(rows({ People: [] }), at(3));
+  const freed = (await w.plan(gone, at(3))).updates.find((item: any) => item.id === byTitle(first.taken, "Cellar").id);
+  assert.deepEqual(freed.published.People, [], "the link the user took away frees the property");
+});
+
+test("a link the user makes later to a row that stays in Notion is held too, and a row with no name waits", async (context) => {
+  const w = await firstListWorld(context);
+  const rows = (people: string[]): Row[] => [area(1, "Clients"), person(1, "Robin Vale"), person(2, "  "), project(1, "Attic", [1], { People: people })];
+  const result = await w.take(await w.snapshot(rows([page("people", 2)])), { yes: true, rows: { [ROBIN]: { do: "out" } } });
+  assert.deepEqual([result.taken.length, result.failed, (await w.state()).waiting], [2, [], [page("people", 2)]]);
+  const later = await w.snapshot(rows([ROBIN]), at(5));
+  const plan = await w.plan(later, at(5));
+  assert.deepEqual([plan.conflicts, plan.corrections, plan.ignored.filter((item: any) => item.reason === "LINK_NOT_IN_BRAIN").length], [[], [], 1]);
+  assert.ok((await sentOf(w, later, at(5))).every((item) => !Object.hasOwn(item.properties, "People")));
 });
 
 test("the undo also takes out a note the user changed, once the change is saved, and names it", async (context) => {
@@ -148,11 +243,16 @@ test("the undo also takes out a note the user changed, once the change is saved,
   const [path] = await attributes(w, result.taken.find((note: any) => note.title === "Harbor Lane renovation").id);
   await writeFile(join(w.dir, path), `${await readFile(join(w.dir, path), "utf8")}\nThe roof comes first.\n`);
   const changed = await w.files();
-  const refused = await w.run(["sync", "undo", "1"]);
+  const id = byTitle(result.taken, "Harbor Lane renovation").id;
+  const asked = await w.undo();
+  assert.deepEqual([asked.asks, asked.changed, asked.text], [true, [{ id, title: "Harbor Lane renovation" }], `You have changed "Harbor Lane renovation" since. Undo 1 takes it out too, with what you wrote there. Your brain's history keeps it. Do I go on? (yes / no)\n`]);
+  assert.equal((await w.undo(1, NOW, "--changed-too", "prj-00000000")).asks, true, "a yes about another note is no yes to this one");
+  assert.deepEqual(await w.files(), changed);
+  const refused = await w.run(["sync", "undo", "1", "--changed-too", id]);
   assert.equal(refused.json.error.code, "DIRTY_TREE");
   assert.deepEqual(await w.files(), changed, "a change that isn't saved yet is never lost");
   w.commit("roof");
-  const undone = await w.undo();
+  const undone = await w.undo(1, NOW, "--changed-too", id);
   assert.deepEqual(undone.changed.map((note: any) => note.title), ["Harbor Lane renovation"]);
   assert.deepEqual(await w.files(), before);
   assert.match(w.git("show", `HEAD:${path}`), /The roof comes first/);
@@ -169,7 +269,7 @@ test("briefs, proposals and the page of what the brain knows don't hold the undo
   await w.note({ type: "project", title: "Mine", frontmatter: { summary: "s", area: id("Clients") } });
   w.commit("mine");
   const undone = await w.undo(1, at(10));
-  assert.deepEqual([undone.kept.map((note: any) => note.title), undone.removed.length], [["Clients"], 5]);
+  assert.deepEqual([undone.kept.map((note: any) => note.title), undone.removed.length], [["Clients"], 4]);
   assert.match(undone.text, /Stays, because something else needs it: "Clients"/);
   assert.deepEqual(await w.lint(), []);
   await w.ok(["views"], at(11)); await w.ok(["index"], at(11));
@@ -215,7 +315,7 @@ test("with nobody there the rows are held by name, goals too; a row added later 
   const later = await w.snapshot([home, ...FILLED, person(8, "Ana Prado")], at(60));
   const plan = await w.plan(later, at(60));
   assert.deepEqual([plan.create.map((item: any) => item.title), plan.first_list.length], [["Ana Prado"], 10]);
-  assert.equal((await w.take(later, { yes: true }, at(60))).taken.length, 6);
+  assert.equal((await w.take(later, { yes: true }, at(60))).taken.length, 5);
 });
 
 test("a brain that has synced before sees no list, and rows come in as they always did", async (context) => {
@@ -228,33 +328,142 @@ test("a brain that has synced before sees no list, and rows come in as they alwa
   assert.equal("goals" in (await w.ok(["sync", "properties"])).databases, false);
 });
 
-test("a take cut in the middle leaves nothing, and the same command then takes it in once", async (context) => {
+test("a take that fails leaves nothing, and the same command then takes it in once", async (context) => {
   const w = await firstListWorld(context);
   const before = await w.files();
   const taken = await w.snapshot(FILLED);
   await writeFile(join(w.dir, "projects"), "in the way").catch(async () => { await rm(join(w.dir, "projects"), { recursive: true }); await writeFile(join(w.dir, "projects"), "in the way"); });
-  const cut = await w.run(["sync", "take", "--input", taken, "--answers", await w.file({ yes: true })]);
+  const cut = await w.run(["sync", "take", "--input", taken, "--answers", await w.answers(taken, { yes: true })]);
   assert.equal(cut.json.ok, false);
+  assert.equal(existsSync(join(w.dir, "_assistant", "taken-in-unfinished.json")), false, "it was put back, so nothing is left to finish");
   await rm(join(w.dir, "projects")); await mkdir(join(w.dir, "projects"));
   assert.deepEqual(Object.keys(await w.files()).filter((path) => path.endsWith(".md")), Object.keys(before).filter((path) => path.endsWith(".md")));
-  assert.equal((await w.take(taken, { yes: true })).taken.length, 6);
+  assert.equal((await w.take(taken, { yes: true })).taken.length, 5);
   assert.equal((await w.titles()).filter((title) => title === "New website").length, 1);
 });
 
-test("another computer makes the same notes with the same ids and paths", async (context) => {
+test("two computers: the second finds the list taken after its pull, and when both took it the same way Git merges the two by itself", async (context) => {
   const w = await firstListWorld(context);
-  const other = join(w.parent, "other");
-  await cp(w.dir, other, { recursive: true });
-  const taken = await w.snapshot(FILLED);
-  const here = await w.take(taken, { yes: true });
-  const replies = join(w.parent, "other-read");
-  await mkdir(replies);
-  await writeFile(join(replies, "rows.json"), JSON.stringify({ rows: FILLED }));
-  for (const database of ["areas", "goals", "key_results", "projects", "people", "orgs", "inbox", "documents"]) await writeFile(join(replies, `${database}.1.json`), JSON.stringify({ object: "list", results: [], has_more: false, next_cursor: null }));
-  const run = (args: string[]) => brain([...args, "--brain", other, "--now", at(3), "--json"]);
-  await run(["sync", "snapshot", "--input", replies, "--output", join(w.parent, "other.json")]);
-  const there = await run(["sync", "take", "--input", join(w.parent, "other.json"), "--answers", await w.file({ yes: true })]);
-  assert.deepEqual(there.json.data.taken, here.taken);
+  const other = await w.clone();
+  const answers = { yes: true, pairs: { 2: "different" } };
+  const here = await w.take(await w.snapshot(FILLED), answers);
+  w.commit("here");
+  const there = await other.take(await other.snapshot(FILLED, at(60 * 50)), answers, at(60 * 50));
+  assert.deepEqual(there.taken, here.taken);
+  const month = join("log", "2027-01.md");
+  await writeFile(join(other.dir, month), await readFile(join(w.dir, month), "utf8"));
+  other.commit("there");
+  other.git("pull", "-q", "--no-rebase", "--no-edit", w.dir, "HEAD");
+  assert.equal(other.git("status", "--porcelain"), "");
+  assert.deepEqual(await other.files(), await w.files());
+
+  const late = await firstListWorld(context);
+  const second = await late.clone();
+  await late.take(await late.snapshot(FILLED), answers);
+  late.commit("here");
+  second.git("pull", "-q", "--ff-only", late.dir, "HEAD");
+  const list = await second.list(await second.snapshot(FILLED, at(60)), at(60));
+  assert.deepEqual([list.waiting, list.new], [2, 0], "only what still waits");
+});
+
+test("a take or an undo killed between any two writes is finished by the next command, once", async (context) => {
+  const w = await firstListWorld(context);
+  const map = await w.note({ type: "area", title: "Clients", frontmatter: { summary: "s" } });
+  const rows = [area(1, "clients"), area(2, "Money"), person(1, "Ana Prado"), person(2, "ana prado"), goal(1, "Save", "To sleep well", [2]), project(1, "Attic", [1], { People: [page("people", 1)] })];
+  await w.ok(["views"]); await w.ok(["index"]);
+  w.commit("start");
+  const taken = await w.snapshot(rows);
+  const answers = await w.answers(taken, { yes: true });
+  const everything = async (one: FirstListWorld): Promise<Record<string, string>> => ({ ...(await one.files()), log: await readFile(join(one.dir, "log", "2027-01.md"), "utf8"), state: await readFile(join(one.dir, "_assistant", "taken-in.json"), "utf8") });
+  const whole = await w.clone();
+  const take = ["sync", "take", "--input", taken, "--answers", answers];
+  const plain = await whole.ok(take);
+  const takenIn = await everything(whole);
+  whole.commit("taken");
+  const undo = ["sync", "undo", "1"];
+  const start = await whole.clone();
+  await whole.ok(undo, at(5));
+  const undone = await everything(whole);
+  assert.equal(markdownOf(undone).some((path) => undone[path]!.includes("Attic")), false);
+
+  for (const [from, command, now, end] of [[w, take, NOW, takenIn], [start, undo, at(5), undone]] as const) {
+    let cuts = 0;
+    for (let writes = 1; ; writes += 1) {
+      const same = await from.clone();
+      const killed = same.kill(command, writes, now);
+      const next = await same.clone();
+      if (!killed) { assert.deepEqual(await everything(same), end); break; }
+      cuts += 1;
+      const waits = existsSync(join(same.dir, "_assistant", "taken-in-unfinished.json"));
+      const again = await same.run(command, now);
+      if (waits) assert.equal(again.code, 0, again.stdout);
+      if (waits && command === take) assert.deepEqual(again.json.data, plain, "the same command says what was done");
+      assert.deepEqual(await everything(same), end, `${command[1]} cut after ${writes} writes, run again`);
+      if (!waits) continue;
+      const plan = await next.run(["sync", "plan", "--input", taken], now);
+      assert.equal(plan.code, 0, plan.stdout);
+      assert.deepEqual([plan.json.data.create, plan.json.data.conflicts], [[], []], "nothing of it looks new");
+      assert.match(plan.json.warnings.find((warning: any) => warning.code === "TAKEN_IN_FINISHED").message, /I finished it first/);
+      assert.deepEqual(await everything(next), end, `${command[1]} cut after ${writes} writes, then a plan`);
+      assert.equal(existsSync(join(next.dir, "_assistant", "taken-in-unfinished.json")), false);
+    }
+    assert.ok(cuts >= 7, `${cuts} cuts`);
+  }
+  assert.equal((await attributes(w, map.id))[1].notion, undefined);
+});
+
+test("what someone changed between the cut and the finish is never overwritten", async (context) => {
+  const w = await firstListWorld(context);
+  const map = await w.note({ type: "area", title: "Clients", frontmatter: { summary: "s" } });
+  w.commit("start");
+  const taken = await w.snapshot([area(1, "clients"), project(1, "Attic", [1])]);
+  const answers = await w.answers(taken, { yes: true });
+  assert.equal(w.kill(["sync", "take", "--input", taken, "--answers", answers], 1), true);
+  const path = (await attributes(w, map.id))[0];
+  await writeFile(join(w.dir, path), `${await readFile(join(w.dir, path), "utf8")}\nMine.\n`);
+  await w.ok(["lint"]);
+  const text = await readFile(join(w.dir, path), "utf8");
+  assert.match(text, /Mine\./);
+  assert.match(text, new RegExp(`notion: "?${page("areas", 1)}`));
+  assert.equal((await w.plan(taken)).create.length, 0);
+  await writeFile(join(w.dir, "_assistant", "taken-in-unfinished.json"), "{");
+  assert.equal((await w.run(["sync", "plan", "--input", taken])).json.error.code, "TAKEN_IN_UNREADABLE");
+});
+
+test("the yes is for the list that was shown: another snapshot's list takes nothing and is shown", async (context) => {
+  const w = await firstListWorld(context);
+  const seen = await w.answers(await w.snapshot([area(1, "Clients")]), { yes: true });
+  const before = await w.files();
+  for (const rows of [[area(1, "Clients"), area(2, "Money")], [area(1, "Clients and friends")]]) {
+    const newer = await w.snapshot(rows, at(5));
+    const other = await w.run(["sync", "take", "--input", newer, "--answers", seen], at(5));
+    assert.deepEqual([other.code, other.json.data.other_list, other.json.data.list], [1, true, (await w.list(newer, at(5))).list]);
+    assert.match(other.json.data.text, /^That list has changed since you saw it, so I took nothing in\. This is the list now:\n\nYour Notion has/);
+  }
+  assert.deepEqual(await w.files(), before);
+  assert.equal((await w.run(["sync", "take", "--input", await w.snapshot([area(1, "Clients")], at(6)), "--answers", await w.file({ yes: true })], at(6))).json.error.code, "INPUT_INVALID", "a yes to no list is no yes");
+  assert.equal((await w.run(["sync", "take", "--input", await w.snapshot([area(1, "Clients")], at(7)), "--answers", seen], at(7))).code, 0, "the same rows are the same list, whenever they are read");
+});
+
+test("a name over 120 characters is said with its reason, and a pull that found nothing leaves the list due", async (context) => {
+  const w = await firstListWorld(context);
+  await w.apply(await w.snapshot([]));
+  const long = "Clients ".repeat(16).trim();
+  const taken = await w.snapshot([area(1, long), project(1, "Attic", [1])], at(5));
+  const list = await w.list(taken, at(5));
+  assert.match(list.text, /Can't come in yet \(1\)\n  2\. "Clients [^\n]*…" \(area\)\. Its name has more than 120 characters: shorten it in Notion, and it comes in the next list\./);
+  assert.match(list.text, /1\. "Attic" \(project\)\. A yes doesn't take in its area, "Clients [^\n]*…"\. Which area\?/);
+  const result = await w.take(taken, { yes: true }, at(5));
+  assert.deepEqual([result.n, result.failed, result.waiting.length], [null, [], 2]);
+  assert.equal((await w.take(await w.snapshot([area(1, "Clients"), project(1, "Attic", [1])], at(9)), { yes: true }, at(9))).taken.length, 2);
+});
+
+test("a set shows three of its other names, and every one with --all", async (context) => {
+  const w = await firstListWorld(context);
+  const taken = await w.snapshot(["Harbor Lane", "HARBOR LANE", "harbor lane", "Harbor lane", "harborlane", "Hárbor Lane"].map((name, index) => area(index + 1, name)));
+  assert.match((await w.list(taken)).text, /is there 6 times, also as "[^"]+", "[^"]+", "[^"]+", and 2 more: one goes in, the others stay in Notion\./);
+  const all = (await w.list(taken, NOW, "--all")).text;
+  for (const name of ["Harbor Lane", "HARBOR LANE", "harbor lane", "Harbor lane", "harborlane", "Hárbor Lane"]) assert.ok(all.includes(`"${name}"`), name);
 });
 
 test("hundreds of rows make one readable list, and one yes takes them in", async (context) => {
@@ -267,7 +476,7 @@ test("hundreds of rows make one readable list, and one yes takes them in", async
   assert.match(list.text, /and 140 more/);
   assert.match(list.text, /And 50 more: say "show me all"\./);
   const all = await w.list(taken, NOW, "--all");
-  assert.equal(all.items.length, rows.length);
+  assert.equal(all.items.flatMap((item: any) => item.rows).length, rows.length);
   assert.ok(!/more: say|and \d+ more/.test(all.text));
   const result = await w.take(taken, { yes: true, area: page("areas", 1) });
   assert.deepEqual([result.taken.length, result.waiting.length], [1 + 150 + 60 + 20, 0]);
@@ -292,7 +501,7 @@ test("in Spanish the list and its answers are in Spanish", async (context) => {
   assert.match(text, /«New website» \(proyecto\) está dos veces: entra una y la otra se queda en Notion\./);
   assert.match(text, /«Tax return» \(proyecto\)\. ¿En qué área va\?/);
   assert.match((await w.take(taken, { yes: true })).text, /Para sacarlo otra vez: deshaz 1\./);
-  assert.match((await w.undo()).text, /^Fuera de tu cerebro otra vez: 6 notas\./);
+  assert.match((await w.undo()).text, /^Fuera de tu cerebro otra vez: 5 notas\./);
 });
 
 test("a damaged file stops what reads it, and a scheduled run neither takes in nor undoes", async (context) => {
@@ -347,9 +556,9 @@ test("the title of a brain note that rests on something excluded isn't shown in 
   const path = join(w.dir, held.path);
   await writeFile(path, `${await readFile(path, "utf8")}\n${SECRET} ${mark(2, SECRET)}\n`);
   const taken = await w.snapshot([project(1, "Velvet Oter launch", [])]);
-  assert.match((await w.list(taken)).text, /is like "Velvet Otter launch" in your brain/);
+  assert.match((await w.list(taken)).text, /"Velvet Oter launch" and "Velvet Otter launch" in your brain \(project\)/);
   await decision.exclude();
   const list = await w.list(taken);
-  assert.match(list.text, /"Velvet Oter launch" \(project\) is like something in your brain: it stays in Notion\./);
+  assert.match(list.text, /"Velvet Oter launch" and something in your brain \(project\)/);
   assert.doesNotMatch(JSON.stringify(list), /Velvet Otter/);
 });

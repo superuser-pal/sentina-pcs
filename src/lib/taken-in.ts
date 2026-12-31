@@ -5,7 +5,6 @@ import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { databaseId, modulesOf, storedBlock, withModules } from "./modules.ts";
 import { compareCodePoints } from "./notes.ts";
-import { normalizeTimestamp } from "./time.ts";
 import type { Workspace } from "./workspace.ts";
 import { firstListTexts } from "../text/first-list.ts";
 import { staysEnglish } from "../text/language.ts";
@@ -14,9 +13,9 @@ export const TAKEN_IN_PATH = "_assistant/taken-in.json";
 
 const REASONS = ["repeated", "no", "undone"] as const;
 export type LeftReason = (typeof REASONS)[number];
-export interface LeftRow { page: string; why: LeftReason; note?: string; at: string }
+export interface LeftRow { page: string; why: LeftReason }
 export interface TakenNote { id: string; page: string; was: string }
-export interface TakenEntry { n: number; at: string; notes: TakenNote[]; linked: Array<{ id: string; page: string }>; planning?: true; undone?: string }
+export interface TakenEntry { n: number; notes: TakenNote[]; linked: Array<{ id: string; page: string }>; planning?: true; undone?: true }
 export interface TakenIn { waiting: string[]; left: LeftRow[]; taken: TakenEntry[] }
 
 function unreadable(problem: string): never {
@@ -27,15 +26,14 @@ const filled = (value: unknown): value is string => typeof value === "string" &&
 const holdsOnly = (value: Record<string, unknown>, keys: readonly string[]): boolean => Object.keys(value).every((key) => keys.includes(key));
 
 function leftRow(value: unknown): value is LeftRow {
-  return isRecord(value) && holdsOnly(value, ["page", "why", "note", "at"]) && filled(value.page) && (REASONS as readonly unknown[]).includes(value.why)
-    && (value.note === undefined || filled(value.note)) && normalizeTimestamp(value.at) !== undefined;
+  return isRecord(value) && holdsOnly(value, ["page", "why"]) && filled(value.page) && (REASONS as readonly unknown[]).includes(value.why);
 }
 
 function takenEntry(value: unknown): value is TakenEntry {
-  return isRecord(value) && holdsOnly(value, ["n", "at", "notes", "linked", "planning", "undone"]) && Number.isInteger(value.n) && Number(value.n) > 0 && normalizeTimestamp(value.at) !== undefined
+  return isRecord(value) && holdsOnly(value, ["n", "notes", "linked", "planning", "undone"]) && Number.isInteger(value.n) && Number(value.n) > 0
     && Array.isArray(value.notes) && value.notes.every((note) => isRecord(note) && filled(note.id) && filled(note.page) && filled(note.was))
     && Array.isArray(value.linked) && value.linked.every((note) => isRecord(note) && filled(note.id) && filled(note.page))
-    && (value.planning === undefined || value.planning === true) && (value.undone === undefined || normalizeTimestamp(value.undone) !== undefined);
+    && (value.planning === undefined || value.planning === true) && (value.undone === undefined || value.undone === true);
 }
 
 export function readTakenIn(root: string): TakenIn | null {
@@ -46,8 +44,8 @@ export function readTakenIn(root: string): TakenIn | null {
   if (!isRecord(value) || value.version !== 1 || !holdsOnly(value, ["version", "waiting", "left", "taken"])) unreadable(staysEnglish("isn't { version: 1, waiting, left, taken }"));
   const { waiting, left, taken } = value as Record<string, unknown>;
   if (!Array.isArray(waiting) || !waiting.every(filled)) unreadable(staysEnglish("waiting isn't a list of pages"));
-  if (!Array.isArray(left) || !left.every(leftRow)) unreadable(staysEnglish("left isn't a list of { page, why, note, at }"));
-  if (!Array.isArray(taken) || !taken.every(takenEntry) || new Set(taken.map(({ n }) => n)).size !== taken.length) unreadable(staysEnglish("taken isn't a list of { n, at, notes, linked }"));
+  if (!Array.isArray(left) || !left.every(leftRow)) unreadable(staysEnglish("left isn't a list of { page, why }"));
+  if (!Array.isArray(taken) || !taken.every(takenEntry) || new Set(taken.map(({ n }) => n)).size !== taken.length) unreadable(staysEnglish("taken isn't a list of { n, notes, linked }"));
   return { waiting: waiting as string[], left: left as LeftRow[], taken: taken as TakenEntry[] };
 }
 

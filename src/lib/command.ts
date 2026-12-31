@@ -4,6 +4,7 @@ import { brainWasChosen } from "./brain-path.ts";
 import { openBrain, type Brain } from "./brain.ts";
 import { BrainError, exitCodeFor } from "./errors.ts";
 import { refuseInterruptedWrite } from "./journal.ts";
+import { finishedWarning, finishTakenIn, type Finished } from "./unfinished-take.ts";
 import { guardPin, PIN_EXEMPT } from "./skills-pin.ts";
 import { installedProduct } from "./skills.ts";
 import type { ReadTiming } from "./notion-read.ts";
@@ -37,6 +38,7 @@ export interface CommandContext {
   brain: Brain | null;
   now: Date;
   environment: RunEnvironment;
+  finished?: Finished | null;
 }
 
 export interface CommandResult {
@@ -45,6 +47,7 @@ export interface CommandResult {
   warnings?: Warning[];
   exitCode?: 0 | 1;
   human?: string;
+  saysFinished?: true;
 }
 
 export interface Command {
@@ -131,8 +134,10 @@ export async function runCommand(
         if (!PIN_EXEMPT.has(command.name)) guardPin(brain.root, () => installedProduct().version);
       }
 
-      const result = await command.run({ args, brain, now, environment });
-      const warnings = result.warnings ?? [];
+      const finished = brain === null || JOURNAL_EXEMPT.has(command.name) ? null : await finishTakenIn(brain.root);
+      const opened = finished === null ? brain : await openBrain(resolution, command.allowInvalidBrainConfig);
+      const result = await command.run({ args, brain: opened, now, environment, finished });
+      const warnings = [...(result.warnings ?? []), ...(finished === null || result.saysFinished === true ? [] : [finishedWarning(finished)])];
       if (json) {
         writeJson(io, { ok: true, command: command.name, brain: result.resolvedBrain ?? brainRoot, data: result.data, warnings });
       } else {

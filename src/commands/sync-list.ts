@@ -2,7 +2,7 @@ import type { Brain } from "../lib/brain.ts";
 import type { Command } from "../lib/command.ts";
 import { requireCurrentSnapshot } from "../lib/current-snapshot.ts";
 import { BrainError } from "../lib/errors.ts";
-import { firstList, listAgain, listItems, listText, planUndo, takeIn, undoTaken } from "../lib/first-list.ts";
+import { askedFirst, firstList, listAgain, listCounts, listItems, listText, parseAnswers, planUndo, takeIn, undoTaken } from "../lib/first-list.ts";
 import { atomicWriteFile, ensureDirectory } from "../lib/fs-safe.ts";
 import { readJsonInput } from "../lib/input.ts";
 import { assertCommitted } from "../lib/journal.ts";
@@ -36,9 +36,8 @@ export const syncListCommand: Command = {
     const { workspace, snapshot } = await current(brain!, inputOf(args.options.input, "sync list"), "sync list");
     const list = firstList(workspace, snapshot);
     const all = args.options.all === true;
-    const of = (group: string): number => list.rows.filter((item) => item.group === group).length;
     const text = listText(list, all);
-    return { data: { text, waiting: list.rows.length, new: of("new"), repeated: of("repeated"), lacking: of("lacking"), items: listItems(list, all) }, human: text === "" ? `${firstListTexts().nothing}\n` : text };
+    return { data: { list: list.id, text, ...listCounts(list), items: listItems(list, all) }, human: text === "" ? `${firstListTexts().nothing}\n` : text };
   },
 };
 
@@ -70,31 +69,36 @@ export const syncTakeCommand: Command = {
   options: { input: "string", answers: "string" },
   maxPositionals: 0,
   needsBrain: true,
-  async run({ args, brain, now }) {
+  async run({ args, brain, now, finished }) {
     const input = inputOf(args.options.input, "sync take");
     if (typeof args.options.answers !== "string") throw new BrainError("USAGE", "brain sync take needs --answers <file> with what the user said");
     const answers = await readJsonInput(args.options.answers, "sync take");
-    const { text, ...data } = await withRecordsLock(brain!.root, TAKEN_IN_PATH, async () => {
+    if (finished?.command === "take" && finished.list === parseAnswers(answers).list) return { data: finished.data, human: finished.data.text, saysFinished: true };
+    const data = await withRecordsLock(brain!.root, TAKEN_IN_PATH, async () => {
       const { workspace, snapshot } = await current(brain!, input, "sync take");
       return takeIn(workspace, snapshot, answers, now);
     });
-    return { data: { ...data, text }, exitCode: data.failed.length > 0 ? 1 : 0, human: text };
+    return { data, exitCode: "other_list" in data || data.failed.length > 0 ? 1 : 0, human: data.text };
   },
 };
 
 export const syncUndoCommand: Command = {
   name: "sync undo",
-  usage: "brain sync undo <n> [--json]",
+  usage: "brain sync undo <n> [--changed-too <id>[,<id>…]] [--json]",
   summary: "Take out of the brain what one yes took in from Notion. Notion isn't touched.",
-  options: {},
+  options: { "changed-too": "string" },
   maxPositionals: 1,
   needsBrain: true,
-  async run({ args, brain, now }) {
+  async run({ args, brain, now, finished }) {
     const [given] = args.positionals;
     if (given === undefined || !/^[1-9]\d*$/.test(given)) throw new BrainError("USAGE", "brain sync undo needs the number of the undo, as in: brain sync undo 1");
+    if (finished?.command === "undo" && finished.n === Number(given)) return { data: finished.data, human: finished.data.text, saysFinished: true };
+    const agreed = new Set(String(args.options["changed-too"] ?? "").split(",").map((id) => id.trim()));
     const data = await withRecordsLock(brain!.root, TAKEN_IN_PATH, async () => {
       const workspace = await Workspace.open(brain!);
-      const plan = planUndo(workspace, Number(given), now);
+      const plan = planUndo(workspace, Number(given));
+      const asks = askedFirst(workspace, plan, agreed);
+      if (asks !== null) return asks;
       await assertCommitted(brain!.root, plan.changed.map((note) => note.path));
       return undoTaken(workspace, plan, now);
     });

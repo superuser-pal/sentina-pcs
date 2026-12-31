@@ -43,7 +43,9 @@ Three renders need no pull:
 **What the plan holds back.** An edit of yours that the pull saw is never overwritten, whether the plan was applied or not, and whatever the brain writes after the plan was made. Left out of `properties`, `published` and `pending_relations` is every property of a note that the plan names in:
 - a `conflicts` item with that `property` (`BOTH_CHANGED`, until the skill has your answer, and from 0.20.0 `UNRESOLVED_RELATION`, `REQUIRED_EMPTY`, `AMBIGUOUS_PERSON` and `MULTIPLE_DOMAINS`);
 - a `corrections` item, or Lifecycle in an `updates` item, until this plan's apply settled it (any outcome but `failed` and `skipped` with `ROW_CONFLICTED` or `BASELINE_CHANGED`). From then on a correction's own proposal holds the property (below), and a Lifecycle is in the brain;
-- an `ignored` item with reason `NOT_CORRECTABLE`, `UNKNOWN_OPTION`, `FACT_NOT_READ` or `FACT_TWICE`.
+- an `ignored` item with reason `NOT_CORRECTABLE`, `UNKNOWN_OPTION`, `FACT_NOT_READ`, `FACT_TWICE` or `LINK_NOT_IN_BRAIN` (0.26.0).
+
+**A relation whose baseline is `null`** (0.26.0, §5.14.23) is left out in the same way, with any plan, with `--first` and with `--pending`: in Notion it points at a row that isn't in the brain.
 
 Key Facts is held whole when any of its keys is. Example: you set a project's Summary in Notion and the weekly review plans it without applying; a note change then gives the brain another Summary. Render sends no Summary. The next pull finds N ≠ S and B ≠ S and asks you (`BOTH_CHANGED`). A fact you deleted holds Key Facts as a changed one does, until you answer (0.26.0); an emptied Why (`FACT_REMOVAL_NOT_SUPPORTED`) holds nothing.
 
