@@ -25,6 +25,11 @@ export const CHECKS = [
   { name: "settings commands", run: `${TEST} tests/config-commands.test.ts`, repair: "print a brain config command as the program takes it: a key of spec/schemas/brain.schema.json, and a JSON value ('\"es\"')" },
   { name: "skill commands", run: `${TEST} tests/skills-commands.test.ts`, repair: "write in brain/<name>/ what the test asks for: a command as the CLI takes it, or a link from the skill to its reference" },
   { name: "guides", run: `${TEST} "tests/guides-*.test.ts"`, repair: "make the README and the setup page, in both languages, say what the product says" },
+  { name: "installer", run: `${TEST} tests/installer.test.mjs`, repair: "make the install prompt, both scripts, their pins and the skill's words for a no agree, in both languages" },
+  { name: "product name", run: `${TEST} tests/product-name.test.ts`, repair: "write the product's names, old and new, where the test looks for them (spec/product-name.md)" },
+  { name: "command lists", run: `${TEST} tests/made-up-language.test.ts tests/text-space-rows.test.ts`, repair: "put a new command, or a new input of one, on the list the test names, with its reason" },
+  { name: "going back", run: `${TEST} tests/rollback-before-0-22-0.test.ts`, repair: "name a new setting of brain.json in the test's list and where going back is explained: spec/skills-delivery.md §8.1, docs/setup.md, docs/releasing.md" },
+  { name: "setup texts", run: `${TEST} tests/setup-spanish.test.ts tests/setup-used.test.ts`, repair: "make brain/brain-setup/ and its references/es.md say the same, or change the test with the text it quotes" },
 ];
 
 function outcomeOf(status, output) {
