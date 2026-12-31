@@ -9,6 +9,7 @@ import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import { recordRefusals } from "../src/lib/skill-refusals.ts";
 import { area, areaRow, meeting, note, project, projectRow, snapshot, task, world, type NoteSpec } from "./assistant-world.ts";
 import { runProblemLine, withRunSlot } from "../src/lib/run-slot.ts";
+import { Notion, writtenByLine } from "./notion-page.ts";
 import { brain } from "./pull-fixture.ts";
 import { weeklyTexts } from "../src/text/weekly.ts";
 import { bodies, configure, decide, handedOver, homeOf, plan, prepare, proposalFiles, prose, readText, record, reviewedBefore, runWeek, select, tree, weeklyLines, withDatabases, type Judge } from "./weekly-world.ts";
@@ -122,7 +123,7 @@ test("busy: one row with Your week and Clean-up, the caps held in priority order
 
   const lines = await weeklyLines(root);
   assert.equal(lines.length, 1);
-  assert.match(lines[0]!, /^- 2026-11-09T08:00:00Z weekly - "" mode=unattended week=2026-W46 coverage=complete actions=5 doubtful=1 cleaned=0 targets=1 queued=1 changes=4 failed=0 published=no notes_read=3 seconds=60$/);
+  assert.match(lines[0]!, /^- 2026-11-09T08:00:00Z weekly - "" mode=unattended week=2026-W46 coverage=complete actions=5 doubtful=1 cleaned=0 targets=1 queued=1 changes=4 failed=0 labels=A5,C1,U0 published=no notes_read=3 seconds=60$/);
 
   const saved = await state(root);
   assert.deepEqual(saved.last_success, { week: "2026-W46", report: data.id, covered_to: NOW, covered_on_to: [], coverage: "complete" });
@@ -462,16 +463,19 @@ test("publishing: a same-week rerun updates the week's Inbox row in place, and t
   assert.equal(rerun.record!.code, 0, rerun.record!.stdout);
   assert.equal(rerun.record!.json.data.id, id);
   const blind = await renderChanged(root, later);
-  assert.deepEqual([blind.items.some((item: any) => item.id === id), blind.skipped.filter((entry: any) => entry.id === id).map((entry: any) => entry.reason)], [false, ["ROW_STATE_REQUIRED"]]);
-  const rowState = await inputFile(root, [{ page: PAGE, items: [{ label: "A1", ticked: true, note: "" }, { label: "C1", ticked: false, note: "Keep it for spring" }] }]);
-  const updated = (await brain(["sync", "render", "--changed", "--row-state", rowState, "--brain", root, "--json", "--now", later])).json.data.items.filter((item: any) => item.id === id);
+  assert.deepEqual([blind.items.some((item: any) => item.id === id), blind.skipped.filter((entry: any) => entry.id === id).map((entry: any) => entry.reason)], [true, []]);
+  const updated = blind.items.filter((item: any) => item.id === id);
   assert.equal(updated.length, 1, "one row for the week");
-  assert.deepEqual([updated[0].database, updated[0].action, updated[0].page_id], ["inbox", "update", PAGE]);
-  assert.match(updated[0].body, /Move the Harbor demo to Friday/, "the new report goes out");
-  assert.match(updated[0].body, /^- \[x\] A1 · /m, "the tick is kept");
-  assert.match(updated[0].body, /^\tYour note: Keep it for spring$/m, "the note is kept");
+  assert.deepEqual([updated[0].database, updated[0].action, updated[0].page_id, updated[0].body, updated[0].by_line], ["inbox", "update", PAGE, null, true]);
   assert.deepEqual(Object.keys(updated[0].properties).sort(), ["Last Synced"], "Name, Kind, Brain Status and Brain ID are unchanged");
-  assert.equal((await recordPage(root, id, updated[0].published, later)).code, 0);
+  const notion = new Notion(PAGE);
+  notion.write(PAGE, first.body);
+  const box = notion.inside.get(PAGE)!.find((block) => notion.lineOf(block).startsWith("A1 · "))!;
+  notion.blocks.get(box)!.to_do.checked = true;
+  notion.retype(notion.inside.get(box)!.at(-1)!, "Your note: Keep it for spring");
+  await writtenByLine(root, id, notion, later);
+  assert.match(notion.text(PAGE).join("\n"), /Move the Harbor demo to Friday/, "the new report goes out");
+  assert.ok(notion.blocks.get(box)!.to_do.checked && notion.text(box).includes("Your note: Keep it for spring"), "the tick and the note are kept");
 
   const ids = Object.entries((await state(root)).weeks["2026-W46"].row).filter(([label]) => !label.startsWith("U")).map(([, slot]: [string, any]) => slot.proposal as string);
   assert.equal(ids.length, 2, JSON.stringify(ids));
@@ -479,7 +483,7 @@ test("publishing: a same-week rerun updates the week's Inbox row in place, and t
     const decided = await decide(root, proposal, "reject", "2026-11-10T09:00:00Z");
     assert.equal(decided.code, 0, decided.stdout);
     const row = (await renderChanged(root, "2026-11-10T09:30:00Z")).items.filter((item: any) => item.id === id);
-    if (index < ids.length - 1) { assert.deepEqual(row, [], "still New while an item waits"); continue; }
+    if (index < ids.length - 1) { assert.deepEqual(row.map((item: any) => [item.by_line, item.properties["Brain Status"]]), [[true, undefined]], "still New while an item waits: only the end of the settled action's line is due"); continue; }
     assert.equal(row.length, 1);
     assert.deepEqual([row[0].action, row[0].properties["Brain Status"], row[0].body], ["update", { type: "select", value: "Done" }, null]);
   }

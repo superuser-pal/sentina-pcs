@@ -7,6 +7,7 @@ import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import { meeting, note, project, projectPage, snapshot, world } from "./assistant-world.ts";
 import { excludableDecision, INPUT } from "./exclusion-fixture.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
+import { Notion, writtenByLine } from "./notion-page.ts";
 import { brain as behindAPull } from "./pull-fixture.ts";
 import { attentionTexts } from "../src/text/status.ts";
 import { PHRASES } from "../src/text/words.ts";
@@ -160,6 +161,21 @@ test("a published review and an exclusion after it (CC-726): the ids are recorde
   assert.ok(!rewritten.includes(NOTICE.en) && !rewritten.includes("95,000"), rewritten);
 });
 
+test("a week run again after an exclusion, before the notice went out, is written whole once: a typed line may repeat what was excluded (CC-769)", async (context) => {
+  const { dir, id, path, exclude } = await week(context);
+  await exclude();
+  await runWeek(dir, snapshot({ as_of: AFTER }), AFTER);
+  const held = async () => (parseFrontmatter(await readText(dir, path)).attributes as { notion_published: Record<string, unknown> }).notion_published["@row_text"];
+  assert.equal(await held(), "excluded");
+  const refused = await run(dir, ["sync", "brief", id], AFTER);
+  assert.deepEqual([refused.json.ok, refused.json.error.code], [false, "USAGE"]);
+  const rows = await given(dir, { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }] });
+  const [item] = (await publishable(dir, AFTER, "--ids", id, "--row-state", rows)).items;
+  assert.ok(typeof item.body === "string" && !item.body.includes("95,000"));
+  await record(dir, id, item.published, AFTER);
+  assert.match(String(await held()), /^sha256:/);
+});
+
 test("a tick's line that names a note excluded after the row was published leaves the row, while the rest of the review is still shown (CC-747)", async (context) => {
   const { dir, id, decision, path, exclude } = await week(context);
   await change(dir, path, (text) => text.replace(/^sources_read: .*(?:\n +.*)*$/m, "sources_read: []").replace(/^generated_from: .*$/m, "generated_from: []").replace(/^\*\*One change you know:\*\* .*\n\n/m, "").replace("Pricing was 95,000.", "A quiet week.").replace(/^(- \[ \] C1 · ).*?( · \[)/m, "$1Fix the price of 95,000$2"));
@@ -167,9 +183,10 @@ test("a tick's line that names a note excluded after the row was published leave
   await change(dir, link, (text) => text.replace(/^target: .*$/m, `target: ${decision.id}`));
   const rows = await given(dir, { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }, { label: "C2", ticked: false, note: "keep both" }] });
   const render = async (at: string) => (await publishable(dir, at, "--ids", id, "--row-state", rows)).items[0];
-  const shown = await render(AFTER);
-  assert.match(shown.body, /C1 · Fix the price of 95,000/);
-  await record(dir, id, shown.published, AFTER);
+  assert.equal((await render(AFTER)).by_line, true);
+  const notion = new Notion(PAGE);
+  await writtenByLine(dir, id, notion, AFTER);
+  assert.match(notion.text(PAGE).join("\n"), /C1 · Fix the price of 95,000/);
   assert.equal(await render("2026-12-11T13:00:00Z"), undefined, "nothing to write while nothing changed");
 
   await exclude();

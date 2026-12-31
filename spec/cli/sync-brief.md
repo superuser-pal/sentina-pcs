@@ -7,7 +7,7 @@ brain sync brief <id> [--page <folder>] [--answer yours|brain --question <asked>
 brain sync brief <id> --failed <TEMPLATE_NOT_APPLIED|WRITE_REFUSED> [--code <Notion's code>] [--json]
 ```
 
-[0191](../../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §4: text in Notion that the brain didn't write is never replaced or deleted. `<id>` is an Area or a project with a page of its own; its **brief** is the `sections` that `sync render` gives it (§5.14.4). The command reads the page's toggles, compares them with what the brain wrote there and what it would write now, and gives the few edits to make. It never writes in Notion: page bodies stay with the agent (0169, 0186), so the agent makes the edits and runs the command again, until it gives none. The same steps hold with a saved token and without one; only who reads the page differs. It runs under the publish lock, needs no pull, and logs nothing.
+[0191](../../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §4: text in Notion that the brain didn't write is never replaced or deleted. `<id>` is an Area or a project with a page of its own, or a weekly review with an Inbox row ([The week's row](#the-weeks-row), below); its **brief** is the `sections` that `sync render` gives it (§5.14.4). The command reads the page's toggles, compares them with what the brain wrote there and what it would write now, and gives the few edits to make. It never writes in Notion: page bodies stay with the agent (0169, 0186), so the agent makes the edits and runs the command again, until it gives none. The same steps hold with a saved token and without one; only who reads the page differs. It runs under the publish lock, needs no pull, and logs nothing.
 
 **The page it compares:**
 - **With the brain's token** the command reads the blocks itself. A read that doesn't end → `NOTION_READ_INCOMPLETE`, and nothing is written.
@@ -75,3 +75,15 @@ Lines are compared by their words and their links to pages. A change of format a
 - none of your own lines is deleted without your answer, but for one that reads word for word as a line `@lines` has and the page no longer shows elsewhere: that one counts as the brain's.
 
 So finish a cut write on the computer that began it: run the command again there. A record lost between writes, with nothing cut, does none of this: `@lines` has every line. Only `--back` may then write a line of yours a second time: when it can't tell that a line on the page is the one it saved, it gives you both.
+
+##### The week's row
+
+**With a weekly review's id** (0.26.0, CC-769; [weekly-review.md](../weekly-review.md) §15.7) the same steps write its Inbox row, by the same rule of whose line it is. What differs:
+- **The whole page is one section,** `row` in `@lines` and in the record, and its blocks are read down to the inside of each item, and of a column (`column_list`, `column`). An item is one to-do that holds its **Show the change** toggle and its **Your note:** line.
+- **It asks nothing,** so it has no `asks`, and `--answer` → `USAGE`. Your text stays, as after `--answer yours`. A line of the brain's that you took out or changed stays out while its words are the same; `-<word>` in `@lines` keeps it.
+- **An item is known by its label,** not by its words: a changed `A1` is one `update` of its to-do, so its tick, its note and what you typed in it stay. No second to-do with a label is added while one is on the page, at any depth: an item inside another block is updated there. The brain's lines follow the page's order when you dragged them.
+- **When only the one action's line is due** (weekly-review.md §3.6), or only text from an earlier row, no other line of the brain's changes.
+- **Rows that go first.** When an item moved here from an earlier row, that row's page is read too, and `read` can name its blocks. Asked for a row that others wait for, the command writes those first, oldest week first, so `edits` can be for another week's page: make them as they are and run it again. An earlier row isn't written while the latest review, which took its items, has no page yet → `USAGE`: publish that one first. An earlier page that is gone gives nothing.
+- **A copy is saved** at the start of each write, and `--back` works as for a brief.
+- **What it records:** `@lines`, `@content`, `@row_text` ([sync-render.md](sync-render.md)) and `@carried`, the proposals whose text of yours came along, so it comes once. `@content` and `@row_text` are removed before the first edits of a changed report, so a cut write comes back in the next `sync render --changed`.
+- **A row that must be written whole,** because of something excluded (weekly-review.md §15.8) → `USAGE`; that is `sync render --row-state`'s. `--failed` → `USAGE`: an edit Notion refused is left, and the row comes back.

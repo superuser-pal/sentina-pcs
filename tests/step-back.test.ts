@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { chmod, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { chmod, cp, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 
 import { Ajv2020 } from "ajv/dist/2020.js";
 
 import { ADDED_SINCE_0_25_0, KEPT_SETTINGS, putSettingsBack, takeOutSettings, type AddedSetting } from "../src/lib/added-settings.ts";
 import { stepBack } from "../src/lib/step-back.ts";
+import { rowToWrite, type RowToWrite } from "../src/lib/sync.ts";
+import { Workspace } from "../src/lib/workspace.ts";
+import { note } from "./assistant-world.ts";
 import { brainOnPath } from "./helpers.ts";
 import { git, initBrain, productRoot, run, snapshotCopy, temp } from "./skills-fixtures.ts";
 
@@ -374,6 +377,90 @@ test("the words of your briefs' lines are taken out, and the pages where you wro
   assert.match(text, /@content/);
 });
 
+for (const language of ["en", "es"] as const) test(`each week's row that 0.25.0 can write over what you typed is named before it does: ${language}`, async (context) => {
+  const w = await world(context);
+  await forward(w);
+  await setConfig(w.brain, (config) => { config.settings.language = language; });
+  for (const part of ["reports", "_weekly", "_proposals"]) await cp(join(ROOT, "tests/fixtures/weekly-row-0.24.0", language, part), join(w.brain, part), { recursive: true });
+  for (const { path, ...attributes } of [note({ id: "dec-2p9f6h1r", type: "decision", title: "Launch in March", date: "2026-11-04" }), note({ id: "per-3h8w2n6c", type: "person", title: "Lena Hart", aliases: ["Lena", "Lena"] })]) {
+    await mkdir(join(w.brain, dirname(path)), { recursive: true });
+    await writeFile(join(w.brain, path), `---\n${Object.entries(attributes).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join("\n")}\n---\n\nSynthetic.\n`);
+  }
+  const week = "2026-W46";
+  const report = join(w.brain, "reports/2026-11-09-weekly-review.md");
+  const proposal = join(w.brain, "_proposals", (await readdir(join(w.brain, "_proposals"))).find((name) => name.startsWith("2026-11-09-"))!);
+  const record = async (text: string, content: string) => writeFile(report, (await readFile(report, "utf8")).replace(/ {2}"@content": .+\n(?: {2}"@(?:row_text|carried)": .+\n| {2}"@lines":\n(?: {4}.+\n)+)*/, `  "@content": ${content}\n  "@row_text": ${text}\n  "@carried": prp-3k8m2q5v\n  "@lines":\n    Week: 0123456789ab +ba9876543210\n`));
+  const row = async () => {
+    const workspace = await Workspace.open((await w.input()).brain);
+    return rowToWrite(workspace, workspace.notes.find((note) => note.attributes.week === week)!) as RowToWrite;
+  };
+  const carriedTo = async (next: string | null) => {
+    const path = join(w.brain, "_weekly/state.json");
+    const state = JSON.parse(await readFile(path, "utf8"));
+    state.weeks[week].carried_to = next;
+    await writeFile(path, `${JSON.stringify(state, null, 2)}\n`);
+  };
+  const human = (...args: string[]) => run(["upgrade", "--back", ...args, "--brain", w.brain, "--now", NOW], { product: w.newer, home: w.home });
+  const named = async (now = NOW) => (await stepBack({ ...await w.input(), now: new Date(now), dryRun: true })).weekly_rows.map(({ week, at }) => [week, at]);
+
+  await record("sha256:earlier", "sha256:earlier");
+  await carriedTo("2026-W47");
+  assert.deepEqual(await named(), [[week, "next_publish"]], "its page still waits for the text of today");
+  const { text, hash } = await row();
+  await record(text, hash);
+  assert.equal((await row()).same, true);
+  assert.deepEqual(await named(), [], "its items went on to the next week, and its page is up to date");
+  assert.deepEqual(await named("2026-11-11T09:00:00Z"), [[week, "next_change"]], "this week can be run again");
+  await carriedTo(null);
+  assert.deepEqual(await named(), [[week, "next_change"]], "its open item moves to the next week");
+  const waiting = await readFile(proposal, "utf8");
+  await writeFile(proposal, waiting.replace("status: pending", "status: rejected\ndecided_on: 2026-11-10"));
+  const settled = await row();
+  await record(settled.text, settled.hash);
+  assert.deepEqual(await named(), [], "nothing of it is open");
+  await writeFile(proposal, waiting);
+  await record(text, hash);
+  await saveAll(w.brain);
+
+  const title = language === "es" ? "Semana del 9 nov 2026" : "Week of 9 Nov 2026";
+  const says = language === "es"
+    ? new RegExp(`La 0\\.25\\.0 puede escribir entera la página de estas revisiones semanales: ${title}\\..+copia en otro sitio todo lo tuyo`)
+    : new RegExp(`0\\.25\\.0 can write the page of these weekly reviews whole: ${title}\\..+copy everything of yours on those pages`);
+  const saysWhatGoes = language === "es" ? /Un punto que pasa a la semana siguiente o sale de la revisión se va entonces de la página con su marca y su nota.+copia en otro sitio todo lo tuyo de esas páginas: las marcas sin enviar, las notas y las líneas\./ : /An item that moves or leaves the review then goes from the page with its tick and its note.+copy everything of yours on those pages somewhere else: ticks not yet sent, notes and lines\./;
+  await setConfig(w.brain, (config) => { config.notion.template_version = "0036"; });
+  await saveAll(w.brain);
+  for (const dryRun of [["--dry-run"], []]) {
+    const stopped = await w.now("upgrade", "--back", ...dryRun);
+    assert.deepEqual([stopped.code, stopped.json.error.code, stopped.json.error.details.items.map((one: { kind: string }) => one.kind)], [5, "UPGRADE_NEEDS_YOU", ["notion_migration"]]);
+    assert.deepEqual(stopped.json.error.details.weekly_rows.map((one: { title: string; at: string }) => [one.title, one.at]), [[title, "next_change"]], "also while Notion's changes wait");
+    const told = (await human(...dryRun)).stderr;
+    assert.match(told, says);
+    assert.match(told, saysWhatGoes);
+  }
+  await setConfig(w.brain, (config) => { config.notion.template_version = "0035"; });
+  await saveAll(w.brain);
+  const dry = await w.now("upgrade", "--back", "--dry-run");
+  assert.deepEqual(dry.json.data.weekly_rows.map((one: { title: string; at: string }) => [one.title, one.at]), [[title, "next_change"]]);
+  assert.match(await readFile(report, "utf8"), /@lines/, "a dry run writes nothing");
+  assert.match((await human("--dry-run")).stdout, says);
+  const back = await human();
+  assert.equal(back.code, 0, back.stdout);
+  assert.match(back.stdout, says);
+  const after = await readFile(report, "utf8");
+  assert.doesNotMatch(after, /@lines/);
+  assert.match(after, /"@carried": prp-3k8m2q5v/);
+  await writeFile(report, after.replace(/"@carried": .+/, '"@lines":\n    Week: 0123456789ab'));
+  await saveAll(w.brain);
+  await stepBack(await w.input());
+  assert.match(await readFile(report, "utf8"), /"@carried": ""\n/, "a move that waits can still be brought along later");
+  assert.match((await human()).stdout, says, "and again when the brain is already back");
+});
+
+test("the week's row is declared with what goes, what stays and what 0.25.0 writes over", async () => {
+  const declared = (await part84()).split("\n").find((line) => line.startsWith("| CC-769 |"))!;
+  for (const word of ["`@lines`", "`@carried`", "`weekly_rows`"]) assert.ok(declared.includes(word), word);
+});
+
 test("a declared setting is taken out, 0.25.0's schema accepts the file, and the next upgrade puts it back", async (context) => {
   const w = await world(context);
   await forward(w);
@@ -503,7 +590,10 @@ test("a way back that stopped halfway can be told from the migration, and the sk
   const reference = await read("brain/brain-notion-change/references/migration-record.md");
   const halfway = reference.slice(reference.indexOf("## One that stopped halfway"), reference.indexOf("## Back to 0.25.0"));
   assert.ok(halfway.includes(`"${mark}"`));
-  assert.ok(reference.slice(reference.indexOf("## Back to 0.25.0")).includes(`"what": "${mark}"`));
+  const back = reference.slice(reference.indexOf("## Back to 0.25.0"));
+  assert.ok(back.includes(`"what": "${mark}"`));
+  const order = ["`{ \"outcome\": \"undone\"", "`brain upgrade --back --brain .`", "`weekly_rows`", "ticks not yet sent, notes", "Wait until they say", "Give its `next`"].map((part) => back.indexOf(part));
+  assert.ok(order.every((at, index) => at > (order[index - 1] ?? 0)), `the person copies what is theirs before the line that installs 0.25.0: ${order}`);
   const files = await readdir(join(ROOT, "notion", "migrations"));
   assert.ok((await read(`notion/migrations/${files.find((name) => name.startsWith("0036-"))!}`)).includes(`"${mark}"`));
   assert.ok((await read("spec/cli/migration.md")).includes(`"${mark}"`));

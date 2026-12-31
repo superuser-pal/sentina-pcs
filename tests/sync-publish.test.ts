@@ -819,12 +819,12 @@ test("a write Notion didn't take is settled not-written, sent again, and its res
   assert.match(await frontmatter(dir, "knowledge/people/maria-lopez.md"), /notion_published:[\s\S]*Summary: Product manager at Acme\./);
 });
 
-test("a Weekly row's opening line waits for the agent as a body does, and isn't recorded as sent (CC-746)", async (context) => {
+test("a Weekly row written by line waits for the agent as a body does, and isn't recorded as sent (CC-746, CC-769)", async (context) => {
   const notion = await standIn(context);
   const { dir, home, run } = await brainCopy(context);
-  const item = update({ Summary: { type: "rich_text", value: "New" } }, { Summary: "New", "@content": `sha256:${"b".repeat(64)}`, "@row_text": `sha256:${"c".repeat(64)}` }, { body: null, opening: { old: ". Do it now.", new: ". Done." } });
+  const item = update({ Summary: { type: "rich_text", value: "New" } }, { Summary: "New", "@content": `sha256:${"b".repeat(64)}`, "@row_text": `sha256:${"c".repeat(64)}`, "@lines": { row: "aaaaaaaaaaaa" } }, { body: null, by_line: true });
   const published = await cli(dir, home, ["sync", "publish", "--render", await renderFile(run, [item])], { UB_TEST_NOTION_API: notion.base });
   assert.equal(published.code, 0, published.text);
   assert.deepEqual(published.json.data.items.map((one: PublishResult) => [one.result, one.waiting]), [["written", "body"]]);
-  assert.doesNotMatch(await frontmatter(dir, "knowledge/people/maria-lopez.md"), /@content|@row_text/);
+  assert.doesNotMatch(await frontmatter(dir, "knowledge/people/maria-lopez.md"), /@content|@row_text|@lines/);
 });
