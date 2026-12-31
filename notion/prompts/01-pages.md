@@ -28,4 +28,4 @@ The published template also has a line `Template version: NNNN`, the last one of
 
 ## Verify
 - [ ] "Sentina PCS" starts with the "Start here:" callout, its "Get started" and "First things first" linked, then contains the pages above, in that order, with no "Home" page (ten with every module; eight with neither Tasks nor Planning), and "System" contains "Archive" and "How it works".
-- [ ] "First things first" holds the eight to-dos of §10.1, unticked, with their links; "System" starts with a link to it.
+- [ ] "First things first" holds the three to-dos of §10.1, unticked, with their links; "System" starts with a link to it.

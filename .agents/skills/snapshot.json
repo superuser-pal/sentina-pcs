@@ -479,8 +479,8 @@
         },
         {
           "path": "references/es.md",
-          "sha256": "1ef879aa1c9d85bdbecbb57ea8d4e366049aec25f869005e370595f9dbb3e27e",
-          "bytes": 32354
+          "sha256": "068707538937f732df8d5c1bdeb69a6ad7fc8ccc5eec9179d4d0f1da049d76ba",
+          "bytes": 32388
         },
         {
           "path": "references/map.md",
@@ -494,8 +494,8 @@
         },
         {
           "path": "references/notion.md",
-          "sha256": "e8c602980c36ec973a1045bb180cf838bdc68e3bb5103b6657174fb110f1485c",
-          "bytes": 18897
+          "sha256": "1167f02251c6e60897018a8fc2a38834fc9d5d9b69d03ada1f5d1514314606eb",
+          "bytes": 18907
         },
         {
           "path": "references/own-skills.md",

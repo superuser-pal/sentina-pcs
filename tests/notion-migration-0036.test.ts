@@ -459,6 +459,7 @@ test("part H asks once, makes a page of its own, and a no makes nothing", async 
   assert.match(h2!, /the Home you have reads word for word as in H1/);
   for (const [step, who] of [[h3!, /^H3 · [^\n]*\(you\)/], [h5!, /^H5 · [^\n]*\(you, only if you like\)/]] as const) assert.match(step, who);
   assert.match(h4!, /untick \*\*Hidden\*\* on its row/);
+  for (const step of [h1!, h2!, h3!, h4!, h5!]) for (const word of [/\*\*Undo:\*\* \S/, /\*\*Back to 0\.25\.0:\*\* \S/, /\*\*Read back\b/]) assert.match(step, word);
   assert.doesNotMatch(part, /Order (?:10|20|30|40)\b/, "no page of the product's is moved in the menu");
 });
 
