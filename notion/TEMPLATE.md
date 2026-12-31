@@ -1,6 +1,6 @@
 # The Sentina PCS Notion template
 
-A new user **duplicates this template** into their Notion workspace instead of building the space from the prompts (decision 0078 §1). This file is the only place its link and its version are kept: docs/setup.md and the `brain-setup` skill take them from here (spec/setup.md §6.2, §9). The design it follows is [docs/notion-space-design.md](../docs/notion-space-design.md) §10.
+A new user **duplicates this template** into their Notion workspace instead of building the space from the prompts (decision 0078 §1). This file is the one source of its link and its version: docs/setup.md and the `brain-setup` skill take them from here (spec/setup.md §6.2, §9). **The link is written in one other place,** the text to paste in a chat, in [README.md](../README.md) and [docs/es/README.md](../docs/es/README.md) (spec/setup.md §20). `tests/start-from-a-chat.test.ts` fails until they and their entries in `scripts/leak-allow.txt` are the links below. The design it follows is [docs/notion-space-design.md](../docs/notion-space-design.md) §10.
 
 Two templates exist; this one is the **Notion template**. The **brain folder** (`templates/brain/`) is the Git repository `brain init` creates.
 

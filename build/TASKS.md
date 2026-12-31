@@ -241,6 +241,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-799 | A brief counts what it leaves out | `spec/schema.md` §16, `src/lib/views.ts`, `src/text/written.ts`, tests | now; it merges after CC-764 and before U-74 |
 | CC-800 | A session starts from the latest copy, and from the brain alone | `spec/cli/{status-line,upgrade,status}.md`, `spec/setup.md` §15, `src/commands/{status-line,run-due}.ts`, `src/lib/{backup,upgrade*}.ts`, `templates/brain/.claude/settings.json`, tests | now; before CC-772, CC-784, CC-786 and CC-788 |
 | CC-804 | Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds | `tests/{notion-page,sync-brief,sync-row}*.ts`, `scripts/guards.mjs`, `.claude/agents/builder.md` | now; before CC-768 |
+| CC-807 | Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first | `.claude/agents/{builder,pr-reviewer}.md`, `scripts/guards.mjs`, `scripts/test-package.mjs`, `tests/scripts-{guards,test-package}.test.mjs` | after CC-804 |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -622,7 +623,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A run with nobody there never reads it.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-782 · Start from a chat · `todo`
+### CC-782 · Start from a chat · `done` (#974)
 **Release:** 0.26.0
 **Changelog:** Paste a short text in ChatGPT or Claude and see your Notion filled with your work, before you install anything.
 **Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §1, `spec/setup.md` first: one short text for both apps, copied from the README, in both languages. **The text itself says** to check that the Notion is empty and that there is one copy of the template, to show the list and to wait for a yes. A link in it only adds background, since Claude gave the sense of a linked page and not its words (trial 1). It follows [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md)'s rules. An app that failed trial 1 or 2 gets the way that installs first. This row may merge before the people's trials: CC-794 corrects what they change ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §3, the note of 2026-12-30).
@@ -748,7 +749,7 @@ They were found by their wording, so the guides are read once more for others.
 ### CC-792 · The new template, in both languages · `todo`
 **Release:** 0.26.0
 **Changelog:** A new Notion template, shorter and with fewer fields, in English and Spanish.
-**Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §5. Two new copies made and scrubbed as `notion/TEMPLATE.md` says, at version 0036, with their new links. The links of 0.25.0 stay published and unchanged. The views and sections in which the new templates differ from the design are counted again, in `notion/TEMPLATE.md` and in step C4 of `notion/es/template.md`. It is done before the last candidate, since the package carries the links.
+**Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §5. Two new copies made and scrubbed as `notion/TEMPLATE.md` says, at version 0036, with their new links. The links of 0.25.0 stay published and unchanged. The views and sections in which the new templates differ from the design are counted again, in `notion/TEMPLATE.md` and in step C4 of `notion/es/template.md`. It is done before the last candidate, since the package carries the links. **Every place that holds a link** (CC-782): the two rows of `notion/TEMPLATE.md`, the text to paste in `README.md` and in `docs/es/README.md`, and the four entries of `scripts/leak-allow.txt` (two for `notion/TEMPLATE.md`, one for each README). `tests/start-from-a-chat.test.ts` fails while a README or its entry differs from `notion/TEMPLATE.md`.
 **Acceptance:**
 - [ ] The read-only scan finds nothing that isn't the product's own text.
 - [ ] A person on 0.25.0 still gets the old template, and one on 0.26.0 the new one.
@@ -959,6 +960,18 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A week run again changes the text of its row in Notion, in a session and in a scheduled run with `publish: auto`: every tick and every note the user wrote is still there, word for word, and there is no second row.
 - [ ] On the hosted connection with no token, a week run again says that its row in Notion wasn't changed and where the new report is, and doesn't record it as published.
 - [ ] With the token, a weekly review run in a session puts its new row in Notion whole, and the agent types none of it. A lost answer or a second publish makes no second row, and a row with part of its text isn't recorded as published.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-807 · Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first · `done` (#973)
+**Release:** 0.26.0
+**Changelog:** Internal: an agent that hands a step to the program lists every path through it first, a fix that needs a new rule asks for it, and the quick checks before a push hold the tests that failed late.
+**Output:** three improvements the author accepted on 2026-12-31, and one repair, in one PR; nothing changes in the product. (1) When a program takes over a step an agent did, the builder first lists every path through it, with what is done before and after and by whom, as a table in the PR; the reviewer checks it against the code. (2) A fix that needs a rule no spec or decision defines stops and asks, proposing the simplest rule. (3) The guards also run the tests of the installer, the product's name, the lists of commands, the settings that older versions refuse and the setup texts. `tests/step-back.test.ts` stays out: it takes about 55 seconds alone. (4) `scripts/test-package.mjs` retries its clean-up, as `scripts/test-extension.mjs` does, and a clean-up that fails is told beside the first error, never instead of it: on Windows it had hidden why the package's check failed.
+**Acceptance:**
+- [ ] `.claude/agents/builder.md` asks for the table of paths, and `.claude/agents/pr-reviewer.md` has it checked against the code.
+- [ ] `.claude/agents/builder.md` says in one place that a missing rule stops the work, in a fix too, and who is asked.
+- [ ] `npm run guards` runs the added test files, and ends in under a minute.
+- [ ] `npm run guards` fails when a command is on no list, or a setting is missing where going back is explained.
+- [ ] When the package's check and its clean-up both fail, both errors are shown, the first one whole, and the check fails.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ## 0.26.x — The clean-up
