@@ -44,7 +44,7 @@ const LOG_OPS = new Set([
   "init", "note-new", "proposal-new", "apply", "sync-create", "sync-update", "upgrade", "repo-add", "repo-record", "full-text", "modules", "report-new", "report-refresh",
   "report-fix", "question-drop", "sync-question", "assistant-dismiss", "weekly-corrections", "correct", "ingest", "publish", "catch-up", "query", "assistant", "reflect", "setup", "notion-read",
   "minutes-written", "meeting-file", "weekly", "tidy", "tidy-undo", "weekly-ticks", "area-read", "factory-add", "factory-set", "factory-archive", "factory-overview",
-  "left-out",
+  "left-out", "taken-in", "taken-in-undo", "taken-in-again",
 ]);
 const TEMPLATE_WORDS = [
   ...[PRODUCT, OLD_PRODUCT].flatMap((product) => [`${product} problem report`, `${product} setup report`]), "CLI", "skills", "ultimate-brain-skills", "agent", "Claude Code", "Codex", "platform", "Failed", "Brain",

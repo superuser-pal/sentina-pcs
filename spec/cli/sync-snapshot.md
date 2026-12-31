@@ -24,7 +24,7 @@ Writes the snapshot of §5.14.1 from the Notion replies the skill saved, so the 
 | `domains` | Domains is on |
 | `orgs` | Orgs is on |
 | `documents` (or `references`) | Documents is on |
-| `goals`, `key_results` | Planning is on |
+| `goals`, `key_results` | Planning is on, or rows of a Notion filled before the brain may wait (0.26.0, §5.14.23) |
 | `tasks` | Tasks and Documents are on and `notion.tasks.properties.document_asked` is mapped |
 
 No other database is expected: not a retired one, not Meetings or Factories, and not the Tasks query of a catch-up for tasks with no Area. Nor the closed tasks (0.23.0, CC-624): Done and Won't Do tasks are found by their own query, filtered in Notion on the status and on a last edit at or after a bookmark, and never pass through a snapshot ([sync-closed.md](sync-closed.md), §5.14.18, which also says how a task closed before the start is left out). The tasks read by id are pages, not a database: one that couldn't be read passes no row (§5.14.1) and doesn't make the read incomplete.

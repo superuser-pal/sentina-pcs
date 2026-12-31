@@ -222,6 +222,7 @@ export function link({ out, anchor, map = null }) {
   for (const u of plan.updates) for (const key of Object.keys(u)) if (!["id", "notion_fields", "published"].includes(key)) remainder.push({ kind: "plan_update", id: u.id, property: key, notion: u[key] });
   const applied = brainCli(brain, now, ["sync", "apply", "--input", "-"], JSON.stringify(plan));
   if (!applied.ok || applied.data.updates.some((u) => u.result === "failed")) throw new Error(`sync apply: ${JSON.stringify(applied.error ?? applied.data.updates.filter((u) => u.result === "failed"))}`);
+  rmSync(join(brain, "_assistant", "taken-in.json"), { force: true });
   const record = (entries) => {
     const reply = brainCli(brain, now, ["sync", "record", "--input", "-"], JSON.stringify({ records: entries }));
     if (!reply.ok || reply.data.records.some((r) => r.result === "failed")) throw new Error(`sync record: ${JSON.stringify(reply.error ?? reply.data.records.filter((r) => r.result === "failed"))}`);

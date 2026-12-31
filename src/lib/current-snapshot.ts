@@ -2,6 +2,7 @@ import { isRecord } from "./input.ts";
 import type { Note } from "./notes.ts";
 import { expectedDatabases, readPull, requireEveryRead, requireNothingPublishedSince, requireRecordedSnapshot, snapshotDigest, type Pull, type SnapshotBinding } from "./sync-pull.ts";
 import { notesOfRows, parseSnapshot } from "./sync.ts";
+import { configToRead } from "./taken-in.ts";
 import type { Workspace } from "./workspace.ts";
 
 export interface CurrentSnapshot {
@@ -18,6 +19,6 @@ export async function requireCurrentSnapshot(workspace: Workspace, raw: unknown)
   const { pull, snapshot: bound } = requireRecordedSnapshot(raw, digest, await readPull(workspace.root));
   const matched = notesOfRows(workspace, snapshot);
   requireNothingPublishedSince(pull, matched);
-  requireEveryRead(expectedDatabases(workspace.config), bound.reads);
+  requireEveryRead(expectedDatabases(configToRead(workspace)), bound.reads);
   return { digest, snapshot, pull, bound, matched };
 }

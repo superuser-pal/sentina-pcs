@@ -21,7 +21,7 @@ import { isNoise, listFiles, pruneEmpty, readFileIfRegular } from "./tree-files.
 import { gitUnreadable } from "./unreadable.ts";
 import { git, gitContext } from "./upgrade-git.ts";
 import { needsLines, upgradeNeeds, type NeedItem } from "./upgrade-needs.ts";
-import { oldTextInNotion, rowToWrite, weeklyRowName } from "./sync.ts";
+import { baselineBefore026, oldTextInNotion, rowToWrite, weeklyRowName } from "./sync.ts";
 import { isoWeek, localDate, readState } from "./weekly-state.ts";
 import { Workspace } from "./workspace.ts";
 import { staysEnglish } from "../text/language.ts";
@@ -186,6 +186,15 @@ async function restoreProductFiles(workspace: Workspace, earlier: Earlier, curre
   return removed.sort();
 }
 
+function sendNothingOver(workspace: Workspace): void {
+  const baselines = workspace.notes.map((note) => [note, baselineBefore026(workspace, note)] as const);
+  for (const [note, baseline] of baselines) if (baseline !== null) {
+    const document = workspace.edit(note);
+    document.attributes.notion_published = baseline;
+    workspace.save(note.path, document);
+  }
+}
+
 function forgetLines(workspace: Workspace): StepBack["your_lines"] {
   const yours: StepBack["your_lines"] = [];
   for (const note of workspace.notes) {
@@ -243,6 +252,7 @@ export async function stepBack({ brain, product, home, now, dryRun, added = ADDE
   const weeklyRows = rowsWrittenWhole(workspace, now);
   refuseWaiting(waits, needs?.items ?? [], needs === null ? [] : needsLines(needs), weeklyRows);
 
+  sendNothingOver(workspace);
   const yourLines = forgetLines(workspace);
   const taken = takeOutSettings(config, added);
   if (taken.settings.length > 0) {

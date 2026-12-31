@@ -36,6 +36,7 @@ Then do the read-only pass (step 1), but never interpret a What to fix: in step 
 
    | The batch would ask about | Unattended |
    |---|---|
+   | The list of a Notion filled before the brain (`first_list`) | **Nothing comes in:** the apply writes down that the rows wait, committed with the run, and one line under Needs you says how many (brain-sync references/first-list.md, "With nobody there") |
    | A sync conflict | **Skip the whole row**: nothing from it is applied or published (`--skip-conflicted`); named under Needs you |
    | What to fix on a report (`report_fixes`) | **Skip** it: it waits for an attended run, and the report isn't refreshed meanwhile |
    | The page What your brain knows: out of date, edited in Notion, Refresh asked or What to fix | **Leave it** to the next session (brain-sync references/key-context-page.md); an edit on it is named under Needs you |

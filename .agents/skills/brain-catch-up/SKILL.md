@@ -35,6 +35,7 @@ This skill orders the work; the other skills hold the steps: brain-sync (pull an
 | brain-ingest references/parts.md, steps 9–11 | Run step 3 | an input is written |
 | brain-apply steps 2–4 | Run step 1, step 4.7 | a correction or finished task was written, or decisions wait |
 | brain-sync "Push" and "Accepted wording" steps 6–9, brain-ingest references/notion.md "Publish" | step 4.1 | the publish sub-agent reads them itself; the run reads only "Accepted wording" step 7, for step 4.1.4b |
+| brain-sync references/first-list.md | step 1.2, step 2, Run step 1 | the plan's `first_list` isn't empty |
 | [references/closed-tasks.md](references/closed-tasks.md) | step 6b, Run step 1e | *(Tasks)* the run is attended |
 | [references/places.md](references/places.md) | step 6c, Run step 1f | the run is attended |
 | [references/unattended.md](references/unattended.md) | before the first command | the run is unattended |
@@ -82,6 +83,7 @@ The pass is done when every input that is waiting has been found and each of its
 
 **The batch's first line,** when `unattended.catch_up` in `brain status` isn't null, says what the scheduled runs did since the last attended one: `Since last time: <runs> scheduled runs, <inputs> inputs in, <skipped> skipped, <open> inputs left out, <waiting> decisions waiting, <failed> failed: <failures>.` (`1 scheduled run`, `1 input in`, `1 input left out`; a part at 0 left out). Then the other lines of [references/read-only-pass.md](references/read-only-pass.md), "The batch's opening line". Then ask once, in one message, numbered and grouped by input, each with the answer you will use if the user says "go" (the **default**):
 - sync conflicts (`BOTH_CHANGED`, `MISSING_REQUIRED`, `UNRESOLVED_RELATION`, …), as brain-sync step 5 shows them (your corrections and finished tasks are not here: they are decisions, asked in Run step 1);
+- **a Notion filled before the brain:** when the plan's `first_list` isn't empty, the text of `brain sync list`, first of all and as it is (brain-sync references/first-list.md; default: it waits, and "go" isn't a yes to it);
 - each meeting's and input's pre-check blockers;
 - each accepted text to import and each row with no baseline (*Documents*, *Reports*), and *(Reports)* each Ask row, Report row to refresh and report What to fix, worded as [references/read-only-pass.md](references/read-only-pass.md), "The batch's questions on accepted text and reports", says;
 - the drop-folder list, all files selected, each with "keep as document? no / all / only …" (default **no**) when Documents is on;
@@ -100,7 +102,7 @@ When nothing blocks, don't ask: say what you will do in one line and start. The 
 Every note, Document, report and question this run writes follows [the writing reference](../brain-query/references/writing.md) (decision 0081 §7); give its path to each sub-agent that analyses an input.
 
 0. **The backlog, once** (decision 0041): `brain proposal backlog` ([references/run-steps.md](references/run-steps.md), "Run step 0").
-1. **Pull and apply:** [references/run-steps.md](references/run-steps.md), "Run step 1": settle accepted wording, run `brain sync apply --input plan.json`, and ask the corrections and finished tasks before any input. Conflicts the user didn't answer stay conflicts.
+1. **Pull and apply:** [references/run-steps.md](references/run-steps.md), "Run step 1": take in the list of a Notion filled before the brain when the user answered it, settle accepted wording, run `brain sync apply --input plan.json`, and ask the corrections and finished tasks before any input. Conflicts the user didn't answer stay conflicts.
 1b. **After the apply, for each accepted Document or report imported** *(Documents, Reports)*: [references/run-steps.md](references/run-steps.md), "Run step 1b".
 1c. **Meetings without minutes** *(Notion)*, after the apply and before any input: make each meeting file a Meetings row (brain-ingest references/minutes.md §5), then write the minutes of each meeting the user said yes to, one at a time (minutes.md §3: the check, the append, the `minutes-written` log line and its commit). They stay New: this run doesn't ingest them.
 1d. **Your ticks** in each Ready Weekly row: `brain cleanup ticks --attended`, the noted items applied as the batch answered, then `ticks` again, as [references/weekly-ticks.md](references/weekly-ticks.md), "Run step 1d", says.

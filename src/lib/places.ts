@@ -15,6 +15,7 @@ import { contextFor, requireSuppressions } from "./suppressions.ts";
 import { normalize } from "./sync-snapshot.ts";
 import { planTaskArea, type PlannedCreate, type TaskArea, type TaskAreaUnset } from "./task-areas.ts";
 import { formatDate, formatTimestamp, normalizeTimestamp } from "./time.ts";
+import { readTakenIn } from "./taken-in.ts";
 import { taskState, type TaskRow } from "./tracked-tasks.ts";
 import type { Workspace } from "./workspace.ts";
 import { staysEnglish } from "../text/language.ts";
@@ -173,13 +174,14 @@ function readRows(workspace: Workspace, inputs: readonly PlacesInput[]): Map<Dat
   return out;
 }
 
-export interface PulledPlan { create: PlannedCreate[]; edited: ReadonlySet<string> }
+export interface PulledPlan { create: PlannedCreate[]; edited: ReadonlySet<string>; listed: string[] }
 
 export function pulledPlan(value: unknown): PulledPlan {
   const plan = isRecord(value) && isRecord(value.data) ? value.data : value;
   if (!isRecord(plan) || !Array.isArray(plan.create) || !plan.create.every((item) => isRecord(item) && typeof item.type === "string" && isRecord(item.frontmatter))) throw new BrainError("INPUT_INVALID", "--plan must be the reply of brain sync plan", [{ pointer: "/create", message: "is not a sync plan's list" }]);
   const corrections = Array.isArray(plan.corrections) ? plan.corrections.filter(isRecord) : [];
-  return { create: plan.create as unknown as PlannedCreate[], edited: new Set(corrections.filter((item) => item.field === "area").map((item) => String(item.target))) };
+  const listed = Array.isArray(plan.first_list) ? plan.first_list.filter(isRecord).map((row) => text(row.page_id)) : [];
+  return { listed, create: plan.create as unknown as PlannedCreate[], edited: new Set(corrections.filter((item) => item.field === "area").map((item) => String(item.target))) };
 }
 
 export interface PlaceContext { dismissals: readonly Dismissal[]; left: readonly Left[]; now: Date; pulled: PulledPlan | null; only: ReadonlySet<string> | null }
@@ -267,10 +269,12 @@ export function planPlaces(workspace: Workspace, inputs: readonly PlacesInput[],
 
   const onPage = (type: string, page: string): Note | undefined => notes.find((note) => note.type === type && typeof note.attributes.notion === "string" && compactId(note.attributes.notion) === compactId(page));
   const carried = new Map<string, { tasks: number }>();
+  const inTheList = new Set([...(readTakenIn(workspace.root)?.waiting ?? []), ...(pulled?.listed ?? [])].map(compactId));
   for (const [database, kind] of [["projects", "project"], ["goals", "goal"]] as const) {
     for (const row of rows.get(database) ?? []) {
       const { properties } = row;
       const title = text(properties.Name);
+      if (inTheList.has(compactId(row.page)) && onPage(kind, row.page) === undefined) { if (kind === "project") carried.set(compactId(row.page), { tasks: 0 }); continue; }
       if (list(properties.Area).length > 0 || properties.Archived === true || CLOSED[database].includes(text(properties.Status)) || isExample(title)) continue;
       const own = onPage(kind, row.page);
       const goal = list(properties.Goal).map((page) => onPage("goal", page)).find((note) => note !== undefined);
