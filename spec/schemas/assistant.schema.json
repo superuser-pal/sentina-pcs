@@ -43,6 +43,12 @@
             "unreachable"
           ]
         },
+        "why": {
+          "description": "Why Notion wasn't read, when nobody could: the brain has no Notion token and the agent has the hosted connection (0.26.0, spec/cli/notion-token.md §5.57.7). Written by brain weekly snapshot. Optional, unreachable only.",
+          "enum": [
+            "no-token"
+          ]
+        },
         "project_statuses": {
           "type": "array",
           "description": "The option names of Projects · Status in the database's order (spec/assistant.md §2.1, decision 0119 §3). Optional, live only.",
