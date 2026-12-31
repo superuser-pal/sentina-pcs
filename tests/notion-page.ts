@@ -21,6 +21,7 @@ export class Notion {
   writes: Edit[] = [];
   readonly blocks = new Map<string, Json>();
   readonly inside = new Map<string, string[]>();
+  readonly trash = new Map<string, Json>();
 
   readonly pages = new Set<string>();
 
@@ -79,6 +80,7 @@ export class Notion {
   remove(id: string): void {
     for (const child of this.inside.get(id)!.slice()) this.remove(child);
     for (const list of this.inside.values()) if (list.includes(id)) list.splice(list.indexOf(id), 1);
+    this.trash.set(id, { ...this.blocks.get(id)!, in_trash: true });
     this.blocks.delete(id);
   }
 
@@ -285,6 +287,9 @@ export class NotionOnTheWeb {
     if (fault === "busy") return error(429, "rate_limited", { "retry-after": "3600" });
     if (fault === "never arrives") return null;
     if (typeof fault === "object") return error(fault.status, fault.code);
+    const trashed = this.notion.trash.get(block);
+    if (trashed !== undefined && edit !== null) return error(400, "validation_error");
+    if (trashed !== undefined && inside === undefined) return { status: 200, body: trashed };
     if (!this.notion.inside.has(block) || !this.notion.pages.has(block) && !this.notion.blocks.has(block)) return error(404, "object_not_found");
     if (method === "GET" && inside === undefined) return { status: 200, body: { ...this.notion.blocks.get(block), has_children: this.notion.inside.get(block)!.length > 0 } };
     if (method === "GET") {
@@ -296,6 +301,7 @@ export class NotionOnTheWeb {
       return { status: 200, body: { object: "list", results: all.slice(from, from + perReply), has_more: more, next_cursor: more ? all[from + perReply]!.id : null } };
     }
     if (edit === null) return error(400, "validation_error");
+    if (edit.do === "append" && edit.after !== null && this.notion.trash.has(edit.after)) edit.after = null;
     if (edit.do === "append" && edit.after !== null && !this.notion.inside.get(block)!.includes(edit.after)) return error(400, "validation_error");
     const already = new Set(this.notion.blocks.keys());
     try { this.notion.apply([edit]); } catch (cause) { this.wrong.push(String(cause)); return error(400, "validation_error"); }

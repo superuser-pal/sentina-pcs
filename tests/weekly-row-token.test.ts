@@ -7,7 +7,7 @@ import { test, type TestContext } from "node:test";
 
 import { NOTION_PACE } from "../src/lib/notion-read.ts";
 import { WRITES_PATH } from "../src/lib/notion-write.ts";
-import { holdsBody } from "../src/lib/row-body.ts";
+import { holdsBody, marksDiffer } from "../src/lib/row-body.ts";
 import { weeklyOutcome, weeklyReached } from "../src/lib/weekly-reached.ts";
 import { area, areaPage, project, projectPage, taskPage, world } from "./assistant-world.ts";
 import { answerOf, box, cli, date, options, page, relation, schema, scheduledRun, select, sourceOf, status, TASK_STATUS, text, title, type Fake } from "./saved-replies-world.ts";
@@ -245,6 +245,9 @@ test("a page holds the text sent whatever form Notion gives it back in, with you
   assert.equal(holdsBody(back.replace(/1\. Harbor.*$/, ""), sent), false);
   assert.equal(holdsBody("", sent), false);
   assert.equal(holdsBody("- [ ] C1 · Mueve Harbor\n\tTu nota: sí", "- [ ] C1 · Mueve Harbor\n\tTu nota:"), true);
+  const row = "Covered: 1 change.\n\n## Clean-up\n**For you to tick**\n- [ ] C1 · Remove a repeated value from aliases of \"Lena Hart\"\n\t<details>\n\t<summary>Show the change</summary>\n\t\taliases: [\"Lena\",\"Lena\"] → [\"Lena\"]\n\t</details>\n\tYour note:\n";
+  const asNotionAnswers = "Covered: 1 change.\n## Clean-up\n**For you to tick**\n- [ ] C1 · Remove a repeated value from aliases of \"Lena Hart\"\n\t<details>\n\t<summary>Show the change</summary>\n\t\taliases: \\[\"Lena\",\"Lena\"\\] → \\[\"Lena\"\\]\n\t</details>\n\tYour note:";
+  assert.deepEqual([holdsBody(asNotionAnswers, row, true), marksDiffer(asNotionAnswers, row)], [true, false]);
 });
 
 test("the skills say, in both languages, that with no token a brief or a week's row wasn't changed, and never record it", async () => {
