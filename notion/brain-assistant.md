@@ -9,7 +9,7 @@
 | "Write the minutes" | Write minutes |
 
 - **In Claude Code or Codex,** in your brain's folder, the phrase is enough: your agent has the same texts from the installed version, and "write the minutes" also checks them before it writes ([minutes.md](../.agents/skills/brain-ingest/references/minutes.md)).
-- **In the Claude or ChatGPT app,** connected to your Notion ([docs/chatgpt.md](../docs/chatgpt.md)), name the page the first time: "Today: follow the page Today in Skills, in my Notion." Today and Prep only read. Write minutes writes on the meeting's page.
+- **In the Claude or ChatGPT app,** connected to your Notion ([docs/chatgpt.md](../docs/chatgpt.md)), name the page the first time: "Today: follow the page Today in Skills, in my Notion." Today and Prep only read. Write minutes shows you the minutes, and after your yes writes them on the meeting's page.
 - **A connected app has all your permissions in Notion.** A page can ask it to only read; it can't stop it.
 
 **In a Spanish space** the pages are Hoy, Preparar reunión and Escribir notas: [es/brain-assistant.md](es/brain-assistant.md).
@@ -58,7 +58,7 @@ Read only. Don't edit anything.
 ```
 
 ### Write minutes
-**Description:** Write a meeting's minutes from its transcript, in the shape my brain reads. Use when I say "write the minutes". The meeting is the page I have open, or the one I name; when two could be it, ask me which. Read its page in the Meetings database inside Brain Data, then do what the text in this page's body says, and write the minutes on the meeting's page, below the transcript, and nothing else. No transcript on the page, minutes already there, or a Brain Status that isn't New: say so and write nothing. If you can't write on the page, give me the minutes to paste. Leave Brain Status as it is: I set it to Ready.
+**Description:** Write a meeting's minutes from its transcript, in the shape my brain reads. Use when I say "write the minutes". The meeting is the page I have open, or the one I name; when two could be it, ask me which. Read its page in the Meetings database inside Brain Data, then do what the text in this page's body says, show me the minutes, and wait for my yes. Only then write them on the meeting's page, below the transcript, and nothing else. No transcript on the page, minutes already there, or a Brain Status that isn't New: say so and write nothing. If you can't write on the page, give me the minutes to paste. Leave Brain Status as it is: I set it to Ready.
 
 **Text:** the minutes prompt, the text block of [minutes-format.md](minutes-format.md), word for word. It is not copied here, so the prompt has one source: when the minutes prompt changes, this page's body is published again from that block.
 

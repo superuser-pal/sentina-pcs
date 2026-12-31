@@ -126,13 +126,13 @@
         },
         {
           "path": "references/apps-es.md",
-          "sha256": "851aa5f3cfc0f1ac5f3c9027e5bfc2b1f0aee26d692361799d3c9ede915ccf76",
-          "bytes": 4194
+          "sha256": "dcee2024a7b6cf2ee764f55178ef7df58c8ca344e50d6ff3a275c369069ed33a",
+          "bytes": 4289
         },
         {
           "path": "references/apps.md",
-          "sha256": "904abbef3f38d9a6d95b0e92826b3cd4b38f7b17ae202a3bf8b16b3a93a462ac",
-          "bytes": 6247
+          "sha256": "1e6a6008470774bbf902f430ab412879058139bf0f142d5665ca45331ec13a8d",
+          "bytes": 6254
         },
         {
           "path": "references/databases.md",
@@ -547,8 +547,8 @@
         },
         {
           "path": "references/accepted-wording.md",
-          "sha256": "47e5c958fb4eb110cdcc03aba1d5b3c2ad4e93ce215d8b7c19ed5e38ac02ccf3",
-          "bytes": 18865
+          "sha256": "bfb0e65204522b1aff2cbb2341caa89c6119e4c1a860f97165f144be37cf9483",
+          "bytes": 18936
         },
         {
           "path": "references/by-hand.md",

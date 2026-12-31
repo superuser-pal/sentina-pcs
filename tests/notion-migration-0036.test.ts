@@ -395,6 +395,8 @@ test("the documents that wait on Accept are settled before any other step, and t
   assert.match(f1, /\*\*Again from 3,\*\* with the same `--left` ids, until the command ends with 0\./);
   assert.match(f1, /\*\*No answer, a no to the migration, or a stop here:\*\*[^\n]*The template version doesn't change[^\n]*\*\*A scheduled run never answers for you\.\*\*/);
   assert.match(f1, /Never take an unread page for an empty one/);
+  assert.match(f1, /The brain's own text is withheld\*\*[^\n]*don't offer to take the page in, since that would replace text you can't see/);
+  assert.match(await read("brain/brain-sync/references/accepted-wording.md"), /\*\*With `adopt` and a withheld note, say so and offer nothing:\*\* it would replace text the user can't see/);
   assert.match(between(migration, "### L2 · ", "## What this"), /once F1 is settled and after the parts above/);
   assert.match(between(migration, "## Part E · ", "### E1 · "), /if a session ended in between, the agent runs F1's check again first/);
   const contract = await read("spec/cli/sync-waiting.md");
@@ -404,6 +406,7 @@ test("the documents that wait on Accept are settled before any other step, and t
 test("a skill page is written only when the check calls it earlier, and one the user changed is named, left, and never filtered out", async () => {
   const e1 = between(await read(MIGRATION), "### E1 · ", "### E2 · ");
   const then = new Map(tableRows(e1).map((row) => [row["It says"]!.replaceAll("`", ""), row.Then!]));
+  assert.match(e1, /A page with its text in the body gets today's Description line too,\*\* Write minutes always/);
   const script = await read("scripts/skills-pages-check.mjs");
   const said = /const counts = \[([^\]]+)\]/.exec(script)![1]!.replaceAll('"', "").split(", ");
   assert.deepEqual([...then.keys()].sort(), [...said].sort());

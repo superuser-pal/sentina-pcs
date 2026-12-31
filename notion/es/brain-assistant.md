@@ -11,7 +11,7 @@ La copia en español de [brain-assistant.md](../brain-assistant.md), para un esp
 | «Escribe las notas» | Escribir notas |
 
 - **En Claude Code o Codex,** en la carpeta de tu cerebro, basta con la frase.
-- **En la aplicación de Claude o de ChatGPT,** conectada a tu Notion, nombra la página la primera vez: «Hoy: sigue la página Hoy de Skills, en mi Notion». Hoy y Preparar reunión solo leen. Escribir notas escribe en la página de la reunión.
+- **En la aplicación de Claude o de ChatGPT,** conectada a tu Notion, nombra la página la primera vez: «Hoy: sigue la página Hoy de Skills, en mi Notion». Hoy y Preparar reunión solo leen. Escribir notas te muestra las notas y, después de tu sí, las escribe en la página de la reunión.
 - **Una aplicación conectada tiene todos tus permisos en Notion.** Una página puede pedirle que solo lea; no puede impedirle escribir.
 
 **Una página que cambiaste es tuya:** nada del producto escribe en ella.
@@ -56,7 +56,7 @@ Solo lectura. No edites nada.
 ```
 
 ### Escribir notas
-**Descripción:** Escribe las notas de una reunión a partir de su transcripción, con la forma que lee mi cerebro. Úsala cuando digo «escribe las notas». La reunión es la página que tengo abierta, o la que nombro; si pueden ser dos, pregúntame cuál. Lee su página en la base de datos Reuniones dentro de Datos del cerebro, haz lo que dice el texto de esta página y escribe las notas en la página de la reunión, debajo de la transcripción, y nada más. Si la página no tiene transcripción, si ya tiene notas o si su Estado del cerebro no es Nuevo, dilo y no escribas nada. Si no puedes escribir en la página, dame las notas para que las pegue. Deja el Estado del cerebro como está: yo lo pongo en Listo.
+**Descripción:** Escribe las notas de una reunión a partir de su transcripción, con la forma que lee mi cerebro. Úsala cuando digo «escribe las notas». La reunión es la página que tengo abierta, o la que nombro; si pueden ser dos, pregúntame cuál. Lee su página en la base de datos Reuniones dentro de Datos del cerebro, haz lo que dice el texto de esta página, muéstrame las notas y espera mi sí. Solo entonces escríbelas en la página de la reunión, debajo de la transcripción, y nada más. Si la página no tiene transcripción, si ya tiene notas o si su Estado del cerebro no es Nuevo, dilo y no escribas nada. Si no puedes escribir en la página, dame las notas para que las pegue. Deja el Estado del cerebro como está: yo lo pongo en Listo.
 
 **Texto:** el prompt de las notas, el bloque de texto de [minutes-format.md](minutes-format.md), palabra por palabra. No se copia aquí, para que el prompt tenga una sola fuente: cuando cambia, se publica otra vez el texto de esta página con ese bloque.
 

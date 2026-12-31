@@ -22,7 +22,7 @@ Says which Documents and reports hold text in Notion that the brain doesn't have
 ```
 
 - **What is looked at:** every candidate of kind `document` or `report` that has a page. One with no `notion` counts when the snapshot has a row with its Brain ID.
-- **`waiting`**: the candidates that §5.14.7's table puts in `accepted_wording`, `wording_waiting` or `wording_held`. `state` is `accepted` when Accepted is ticked, else `proposal` when a proposed text is on the page, else `draft`. `reason` is the row's reason, `ACCEPTED` for one that a catch-up takes in as it is. `can_take_in` is true for that one and for a row with `adopt`.
+- **`waiting`**: the candidates that §5.14.7's table puts in `accepted_wording`, `wording_waiting` or `wording_held`. `state` is `accepted` when Accepted is ticked, else `proposal` when a proposed text is on the page, else `draft`. `reason` is the row's reason, `ACCEPTED` for one that a catch-up takes in as it is. `can_take_in` is true for that one and for a row with `adopt`. It doesn't say whether `brain query --read` withholds the note's own text: the skill sees that when it shows the difference, and then offers no import, only leaving the text in Notion.
 - **Not waiting:** a page whose text is the brain's already, or one that hasn't changed since the last publication. Nothing would be lost.
 - **`left`**: the notes that `--left` answered. **It never answers an accepted page:** that one waits until its text is in the brain or the user unticks Accepted, so an accepted text can't be passed over by a flag.
 - **`unread`**: a candidate whose page isn't in the snapshot with its `wording`. It counts as not settled: an unread page is never taken for an empty one. `--left` answers it, for a page the user deleted.

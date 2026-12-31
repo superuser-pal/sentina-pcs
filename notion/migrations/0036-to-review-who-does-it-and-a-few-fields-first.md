@@ -58,6 +58,7 @@ Until 0.25.0 you clicked **Accept** on a Document or a report, and the next catc
 5. **Show each one,** with its title, its link and the whole difference between the page and the brain, and ask:
    > **<title>** has text in Notion that your brain doesn't have. Take it in, or leave it only in Notion?
    - **Take it in:** accepted-wording.md step 8. Where `can_take_in` is false, say why, and what would let it in: a Proposed revision or refresh still on the page (move what you want into the text, then delete the toggle); a block that can't be converted (turn the table or the image into text); an empty page; a report that lost a heading or a link.
+   - **The brain's own text is withheld** (you excluded something it rests on): say so, and don't offer to take the page in, since that would replace text you can't see. Leaving it only in Notion is the one answer here.
    - **Leave it only in Notion:** where `state` is `accepted`, the agent keeps the time of Accepted at in this step's record, unticks **Accepted** and clears **Accepted at**, with your yes, and reads both back. For a draft or a proposal it changes nothing. Either way the page's text stays, and the note's id goes to the next check with `--left <note id>`.
 6. **`unread`:** a page that couldn't be read. Read it again. A page you deleted is answered with `--left`. Never take an unread page for an empty one.
 7. **Again from 3,** with the same `--left` ids, until the command ends with 0.
@@ -418,7 +419,7 @@ Only after D6 and D7. Your menu has one of two forms.
 
 ## Part E · Notion AI leaves
 
-Three phrases stay, and work in any AI you already use: "Today", "prep my meeting" and "write the minutes". In Claude Code or Codex you need nothing for them. A Claude or ChatGPT app connected to your Notion follows their pages in **Skills**. Notion Brain Assistant, its three buttons and Accept leave (decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1). **F1 is settled before this part starts;** if a session ended in between, the agent runs F1's check again first.
+Three phrases stay, and work in any AI you already use: "Today", "prep my meeting" and "write the minutes". In Claude Code or Codex you need nothing for them. A Claude or ChatGPT app connected to your Notion follows their pages in **Skills**. The text you may have pasted in that app before 0.26.0 lets it follow no page: say "give me the text for ChatGPT" and paste the new one in its place. Notion Brain Assistant, its three buttons and Accept leave (decision [0194](../../decisions/0194-what-leaves-in-0-26-0.md) §1). **F1 is settled before this part starts;** if a session ended in between, the agent runs F1's check again first.
 
 ### E1 · The pages of Skills (agent; or by hand)
 
@@ -434,7 +435,7 @@ Three phrases stay, and work in any AI you already use: "Today", "prep my meetin
 | It says | The page | Then |
 |---|---|---|
 | `same` | Today, Prep or Write minutes, with today's text | **Already done?** Yes |
-| `earlier` | one of the three, with the whole text of an earlier version | With your yes, today's text goes where that page keeps it: Description, or the body. Its title stays, and each page it mentions stays a mention |
+| `earlier` | one of the three, with the whole text of an earlier version | With your yes, today's text goes where that page keeps it: Description, or the body. **A page with its text in the body gets today's Description line too,** Write minutes always: there the line may be all that changed. Its title stays, and each page it mentions stays a mention |
 | `retired` | a skill with no page any more (Check minutes, Weekly review, Plan check, Tidy capture, Voice summary, Clean email, Write up, Refresh report), with the product's whole text | Nothing on it changes. It is left out of the list: 4 |
 | `yours` | a page you changed, or made | **Nothing. It is named to you, and stays** |
 | `missing` | one of the three isn't there | The agent offers to make it, from [brain-assistant.md](../brain-assistant.md) (or [es/brain-assistant.md](../es/brain-assistant.md)) |
