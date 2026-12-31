@@ -33,17 +33,20 @@ const CLOSED: Readonly<Record<"projects" | "goals", readonly string[]>> = { proj
 const EXAMPLES = spellings(NOTION_TEXT.example);
 const KEY = /^no_area:(?:notion:[0-9a-f-]{32,36}|(?:mtg|ref|con|src)-[0-9a-z]{8})$/;
 const REPLY = /^places\.(tasks|projects|goals)\.([1-9]\d*)\.json$/;
+const PAGE_READ = /^places\.page\.([0-9a-fA-F-]{32,36})\.json$/;
+const ROW_OF: Readonly<Record<string, string>> = { meeting: "meetings", reference: "documents", source: "inbox" };
 
 export interface Left { key: string; at: string }
 export interface PlacesInput { path: string; value: unknown }
 export interface AskItem { n: number; key: string; keys: string[]; kind: PlaceKind; title: string; suggested: string[]; tasks: number }
+type Origin = "project" | "source" | "notion";
 export interface Named { key: string; keys: string[]; kind: PlaceKind; title: string }
-export interface SureNote { id: string; kind: PlaceKind; title: string; area: string; area_title: string; from: "project" | "source" }
+export interface SureNote { id: string; kind: PlaceKind; title: string; area: string; area_title: string; from: Origin }
 export type SureTask = TaskArea & { area_title: string };
 export interface PlacesPlan {
   as_of: string; read: Database[]; not_read: Database[]; areas: Array<{ id: string; title: string }>;
   sure: { notes: SureNote[]; tasks: SureTask[] }; ask: AskItem[]; left: Named[];
-  waiting: Array<Named & { reason: "proposal" | "write" | "skipped" }>; later: Array<Named & { reason: "project" | "area" }>;
+  waiting: Array<Named & { reason: "proposal" | "write" | "skipped" }>; later: Array<Named & { reason: "project" | "area" | "notion" | "unread" }>;
 }
 
 const compactId = (id: string): string => id.replaceAll("-", "").toLowerCase();
@@ -105,6 +108,31 @@ export function placeQueries(workspace: Workspace): Array<{ database: Database; 
   });
 }
 
+const rowPage = (workspace: Workspace, note: Note): string => (databaseId(workspace.config, ROW_OF[note.type]!) === "" ? "" : text(note.attributes.notion));
+
+export function placePages(workspace: Workspace, now: Date): string[] {
+  return [...new Set(findingsWithNoArea(workspace, now).map((finding) => rowPage(workspace, workspace.get(String(finding.subject.id))!)).filter((page) => page !== ""))].sort(compareCodePoints);
+}
+
+function readPages(inputs: readonly PlacesInput[]): { pages: Map<string, Record<string, unknown> | null>; rest: PlacesInput[] } {
+  const problems: InputProblem[] = [];
+  const pages = new Map<string, Record<string, unknown> | null>();
+  const rest: PlacesInput[] = [];
+  for (const input of inputs) {
+    const id = PAGE_READ.exec(basename(input.path))?.[1];
+    if (id === undefined) { rest.push(input); continue; }
+    const { value } = input;
+    if (isRecord(value) && value.gone === true) pages.set(compactId(id), null);
+    else if (isRecord(value) && typeof value.id === "string" && compactId(value.id) === compactId(id) && isRecord(value.properties)) {
+      const read: Record<string, unknown> = {};
+      for (const [name, property] of Object.entries(value.properties)) if (isRecord(property)) read[name] = normalize(property, () => undefined);
+      pages.set(compactId(id), value.in_trash === true ? null : read);
+    } else problems.push({ pointer: `${input.path}#`, message: "must hold that page, or { \"gone\": true }" });
+  }
+  assertNoProblems(problems);
+  return { pages, rest };
+}
+
 interface Row { page: string; edited: string; properties: Record<string, unknown> }
 
 function readRows(workspace: Workspace, inputs: readonly PlacesInput[]): Map<Database, Row[]> {
@@ -159,7 +187,8 @@ interface Draft { key: string; keys: string[]; kind: PlaceKind; title: string; s
 export function planPlaces(workspace: Workspace, inputs: readonly PlacesInput[], context: PlaceContext): PlacesPlan {
   const { notes, config } = workspace;
   const { now, pulled } = context;
-  const rows = readRows(workspace, inputs);
+  const { pages, rest } = readPages(inputs);
+  const rows = readRows(workspace, rest);
   const configured = context.only === null ? DATABASES.filter((database) => databaseOf(workspace, database) !== "") : [];
   const shown = contextFor(notes, requireSuppressions(workspace.root));
   const liveArea = (id: unknown): Note | undefined => { const note = typeof id === "string" ? workspace.get(id) : undefined; return note?.type === "area" && !isArchived(note) ? note : undefined; };
@@ -185,8 +214,21 @@ export function planPlaces(workspace: Workspace, inputs: readonly PlacesInput[],
     return reason !== undefined;
   };
 
+  const space = spaceLanguage(config);
+  const onRow = (member: Note): { read: boolean; areas: string[] } => {
+    const page = rowPage(workspace, member);
+    if (page === "" || context.only !== null) return { read: true, areas: [] };
+    const read = pages.get(compactId(page));
+    return { read: read !== undefined, areas: read === undefined || read === null ? [] : list(englishRow(space, ROW_OF[member.type]!, read).row.Area) };
+  };
   for (const draft of notesWithNoArea(workspace, now, context.only, shown)) {
+    const members = draft.keys.map((key) => workspace.get(key.slice("no_area:".length))!);
+    const own = members.filter((member) => member.type !== "reference").flatMap((member) => onRow(member).areas);
+    const chosen = own.length === 1 ? liveArea(notes.find((note) => note.type === "area" && typeof note.attributes.notion === "string" && compactId(note.attributes.notion) === compactId(own[0]!))?.id) : undefined;
+    if (chosen !== undefined) { plan.sure.notes.push({ id: draft.key.slice("no_area:".length), kind: draft.kind, title: draft.title, area: chosen.id, area_title: titleOf(chosen.id), from: "notion" }); continue; }
     if (settled(draft)) continue;
+    const held = members.map(onRow);
+    if (held.some((row) => row.areas.length > 0 || !row.read)) { plan.later.push({ key: draft.key, keys: draft.keys, kind: draft.kind, title: draft.title, reason: held.some((row) => row.areas.length > 0) ? "notion" : "unread" }); continue; }
     const { sure, from, candidates } = placeOfNote(workspace, draft, liveArea);
     if (sure !== null) plan.sure.notes.push({ id: draft.key.slice("no_area:".length), kind: draft.kind, title: draft.title, area: sure, area_title: titleOf(sure), from });
     else drafts.push({ ...draft, suggested: candidates.length > 0 ? suggest(candidates, false) : draft.suggested });
@@ -238,13 +280,14 @@ export function planPlaces(workspace: Workspace, inputs: readonly PlacesInput[],
 
 const isExample = (title: string): boolean => EXAMPLES.some((mark) => title.startsWith(mark));
 
-function findingsWithNoArea(workspace: Workspace, notes: readonly Note[], now: Date) {
+function findingsWithNoArea(workspace: Workspace, now: Date) {
+  const notes = workspace.notes.filter((note) => note.type !== "proposal");
   const snapshot: Snapshot = { as_of: formatTimestamp(now), notion: "unreachable", repos: [] };
   return computeFindings({ snapshot, notes, config: workspace.config, dismissals: [], scope: null, signal: "no_area", exclude: new Set(), limit: Number.MAX_SAFE_INTEGER, numberFrom: 1 }).findings;
 }
 
 function notesWithNoArea(workspace: Workspace, now: Date, only: ReadonlySet<string> | null, shown: Parameters<typeof namedTitle>[1]): Draft[] {
-  const found = new Map(findingsWithNoArea(workspace, workspace.notes.filter((note) => note.type !== "proposal"), now).map((finding) => [String(finding.subject.id), finding]));
+  const found = new Map(findingsWithNoArea(workspace, now).map((finding) => [String(finding.subject.id), finding]));
   const taken = new Set<string>();
   const drafts: Draft[] = [];
   for (const [id, finding] of found) {
@@ -261,7 +304,7 @@ function notesWithNoArea(workspace: Workspace, now: Date, only: ReadonlySet<stri
   return drafts;
 }
 
-function placeOfNote(workspace: Workspace, draft: Draft, liveArea: (id: unknown) => Note | undefined): { sure: string | null; from: "project" | "source"; candidates: string[] } {
+function placeOfNote(workspace: Workspace, draft: Draft, liveArea: (id: unknown) => Note | undefined): { sure: string | null; from: Origin; candidates: string[] } {
   const group = areaGroup(workspace, workspace.get(draft.key.slice("no_area:".length))!);
   const held = group.map((note) => text(note.attributes.area)).filter((id) => id !== "");
   const projects = [...new Set(group.flatMap((note) => list(note.attributes.projects)))].map((id) => workspace.get(id));
@@ -389,6 +432,7 @@ export function recordPlaces(workspace: Workspace, store: readonly Left[], plan:
   const seen = new Set<string>();
   const at = formatTimestamp(now);
   const kept = new Map(store.map((entry) => [entry.key, entry]));
+  const waits = waitingKeys(workspace, [], now);
   const out: RecordedPlaces = { store: [], left: 0, removed: 0, placed_already: [], proposals: [], rows: [] };
   answers!.forEach((entry, index) => {
     const pointer = `/answers/${index}`;
@@ -403,7 +447,7 @@ export function recordPlaces(workspace: Workspace, store: readonly Left[], plan:
     const isNote = NOTE_KINDS.has(item.kind);
     const note = isNote ? workspace.get(item.key.slice("no_area:".length)) : undefined;
     if (isNote && note === undefined) throw new BrainError("UNKNOWN_ID", `${pointer}/key: no note with id ${item.key.slice("no_area:".length)}`);
-    if (note !== undefined && text(note.attributes.area) !== "") { out.placed_already.push(item.key); return; }
+    if ((note !== undefined && text(note.attributes.area) !== "") || item.keys.some((key) => waits.get(key) === "write")) { out.placed_already.push(item.key); return; }
     if (entry.answer === "leave") {
       for (const key of item.keys) if (!kept.has(key)) { kept.set(key, { key, at }); out.left += 1; }
       return;

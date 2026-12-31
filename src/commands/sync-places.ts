@@ -7,7 +7,7 @@ import { BrainError } from "../lib/errors.ts";
 import { atomicWriteFile, ensureDirectory } from "../lib/fs-safe.ts";
 import { readJsonInput } from "../lib/input.ts";
 import { appendLog } from "../lib/log.ts";
-import { fillPlaces, parsePlacesPlan, PLACES_PATH, placeQueries, placesQuestion, planPlaces, pulledPlan, readLeft, recordPlaces, serializeLeft, type PlaceContext, type PlacesInput } from "../lib/places.ts";
+import { fillPlaces, parsePlacesPlan, PLACES_PATH, placePages, placeQueries, placesQuestion, planPlaces, pulledPlan, readLeft, recordPlaces, serializeLeft, type PlaceContext, type PlacesInput } from "../lib/places.ts";
 import { withRecordsLock } from "../lib/records-lock.ts";
 import { formatTimestamp } from "../lib/time.ts";
 import { Workspace } from "../lib/workspace.ts";
@@ -34,6 +34,13 @@ function contextOf(workspace: Workspace, now: Date, ids: string | undefined, pul
   return { dismissals: store.entries, left: readLeft(workspace.root), now, pulled, only };
 }
 
+function given(options: Readonly<Record<string, unknown>>): { paths: string[] | undefined; ids: string | undefined } {
+  const paths = options.input as string[] | undefined;
+  const ids = options.ids as string | undefined;
+  if (paths !== undefined && ids !== undefined) throw new BrainError("USAGE", "--ids is of what a run just wrote, and --input of what was read in Notion: give one of them");
+  return { paths, ids };
+}
+
 function planOption(value: unknown, command: string): string {
   if (typeof value !== "string") throw new BrainError("USAGE", `brain ${command} needs --plan <file>`);
   return value;
@@ -47,14 +54,13 @@ export const syncPlacesCommand: Command = {
   maxPositionals: 0,
   needsBrain: true,
   async run({ args, brain, now }) {
-    const paths = args.options.input as string[] | undefined;
-    const ids = args.options.ids as string | undefined;
-    if (paths !== undefined && ids !== undefined) throw new BrainError("USAGE", "--ids is of notes in the brain, and --input of rows in Notion: give one of them");
+    const { paths, ids } = given(args.options);
     const workspace = await Workspace.open(brain!);
     if (paths === undefined && ids === undefined) {
       readLeft(workspace.root);
       const queries = placeQueries(workspace);
-      return { data: { as_of: formatTimestamp(now), queries }, human: placesTexts().queries(queries.length) };
+      const pages = placePages(workspace, now);
+      return { data: { as_of: formatTimestamp(now), queries, pages }, human: placesTexts().queries(queries.length, pages.length) };
     }
     const planPath = args.options.plan as string | undefined;
     const pulled = planPath === undefined ? null : pulledPlan(await readJsonInput(planPath, "sync places"));
@@ -65,14 +71,15 @@ export const syncPlacesCommand: Command = {
 
 export const syncPlacesFillCommand: Command = {
   name: "sync places-fill",
-  usage: "brain sync places-fill [--ids <id,…>] [--json]",
+  usage: "brain sync places-fill [--input <file|dir> …] [--ids <id,…>] [--json]",
   summary: "Write the Area of each meeting, Document and source whose project or source gives it one sure place, and list them. Asks and guesses nothing.",
-  options: { ids: "string" },
+  options: { input: "list", ids: "string" },
   maxPositionals: 0,
   needsBrain: true,
   async run({ args, brain, now }) {
+    const { paths, ids } = given(args.options);
     const workspace = await Workspace.open(brain!);
-    const plan = planPlaces(workspace, [], contextOf(workspace, now, args.options.ids as string | undefined));
+    const plan = planPlaces(workspace, await replyFiles(paths ?? [], "sync places-fill"), contextOf(workspace, now, ids));
     const { placed, log } = fillPlaces(workspace, plan, now);
     const { changed } = placed.length === 0 ? { changed: [] } : await workspace.commit(log, now);
     const say = placesTexts();

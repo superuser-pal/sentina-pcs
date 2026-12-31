@@ -4,7 +4,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 
 ```text
 brain sync places [--input <file|dir> …] [--plan <plan.json>] [--ids <id,…>] [--json]
-brain sync places-fill [--ids <id,…>] [--json]
+brain sync places-fill [--input <file|dir> …] [--ids <id,…>] [--json]
 brain sync places-question --plan <file> [--input <file|->] [--from <n>] [--all] [--json]
 brain sync places-record --plan <file> --input <file|-> [--json]
 ```
@@ -31,12 +31,15 @@ The deterministic half of capture-and-review §20 (decision [0193](../../decisio
         { "property": "Status", "select": { "does_not_equal": "Done" } },
         { "property": "Status", "select": { "does_not_equal": "Won't Do" } } ] }, "page_size": 100 } },
     { "database": "projects", "query": { "…": "Area empty, Archived unticked, Status neither Done nor Cancelled" } },
-    { "database": "goals", "query": { "…": "Area empty, Archived unticked, Status neither Achieved nor Dropped" } } ] } }
+    { "database": "goals", "query": { "…": "Area empty, Archived unticked, Status neither Achieved nor Dropped" } } ],
+    "pages": [ "<page id of a note with no Area>" ] } }
 ```
+
+`pages` are the rows of the meetings, Documents and sources that have no Area in the brain. The user may have set one there since, and nothing else reads it for a meeting or a capture. Each is read by id and saved as `places.page.<page id>.json`, or as `{ "gone": true }` when the read answers 404.
 
 A Tasks database with no Area or no Status mapped is asked nothing. A Tasks status is filtered as `status` when `status_type` is `status`. The skill follows `next_cursor` to the end and saves each reply as `places.<database>.<n>.json`, `n` from 1.
 
-**With `--input`**, repeated, each a file or a directory (its `places.*.json` files, in name order), it gives the plan. The meetings, Documents and sources come from the brain, not from Notion. Each database's replies are pages 1 to the last, the last with `has_more` false (`INPUT_INVALID`, `INCOMPLETE_READ: …`), and hold only its own pages (`INPUT_INVALID`). A configured database with no reply is in `not_read`, and the question says so; it isn't an error. **With `--ids`** the plan is of those notes alone and reads nothing of Notion: what a run just wrote. With both, `USAGE`. `--plan` is this run's `sync plan` reply: a project it creates already counts as in the brain, and a note whose Area the user set in Notion since (`corrections`) is `waiting`, not asked.
+**With `--input`**, repeated, each a file or a directory (its `places.*.json` files, in name order), it gives the plan. The meetings, Documents and sources come from the brain, with the Area of their row in Notion. Each database's replies are pages 1 to the last, the last with `has_more` false (`INPUT_INVALID`, `INCOMPLETE_READ: …`), and hold only its own pages (`INPUT_INVALID`). A configured database with no reply is in `not_read`, and the question says so; it isn't an error. **With `--ids`** the plan is of those notes alone and takes nothing of Notion: what a run just wrote, from rows it had just read. With both, `USAGE`. `--plan` is this run's `sync plan` reply: a project it creates already counts as in the brain, and a note whose Area the user set in Notion since (`corrections`) is `waiting`, not asked.
 
 **What counts** (the rows Sort shows, [notion-space-design.md](../../docs/notion-space-design.md)): with no Area,
 - a **task** that is neither Done nor Won't Do, a **project** that is neither Done nor Cancelled, a **goal** that is neither Achieved nor Dropped, none of them archived;
@@ -56,11 +59,11 @@ A row in the trash, one whose title starts with `Example · ` (or its Spanish fo
 } }
 ```
 
-Each row is in the first of these that holds. A task that capture-and-review §6.5 fills is `sure` before any of them, also when it was left once: it has a project now.
+Each row is in the first of these that holds. Two are `sure` before any of them, also when they were left once: a task that capture-and-review §6.5 fills, and a meeting or source whose row in Notion has one Area that the brain knows (`from` `notion`): the user chose it.
 1. **`left`:** its key is in the file.
 2. **`waiting`:** it was already asked, or its answer is being written. `reason` `proposal`: a pending proposal that gives it an Area (the user's own edit in Notion, or an item of a 0.25.0 Weekly row). `reason` `write`: an approved change whose write in Notion isn't settled. `reason` `skipped`: a "skip" or a "no" of the last 30 days (assistant.md §8).
 3. **`sure`:** one place, that the brain knows and the user didn't choose against. A **task**: capture-and-review §6.5's rule. A **note**: `from` `project`, all its projects are in the brain and in one Area; or `from` `source`, the source and whole Documents it belongs with ([proposal.md](proposal.md) `set_field`) are in one Area. The Area isn't archived. A note whose Area the user emptied in Notion (an applied `notion_correction` to no value) is never sure: it is asked, with that Area suggested.
-4. **`later`:** a task whose project isn't in the brain yet, when no `--plan` was given (`reason` `project`), and a task whose Area has no page in Notion yet (`reason` `area`). The next catch-up places or asks it.
+4. **`later`:** a note whose row has an Area the brain can't take here (`reason` `notion`: a Document's, which sync asks to confirm, or an Area not in the brain yet), or whose row wasn't read (`reason` `unread`); this is looked at before `sure`. A task whose project isn't in the brain yet, when no `--plan` was given (`reason` `project`), and a task whose Area has no page in Notion yet (`reason` `area`). The next catch-up places or asks each.
 5. **With its project:** a task whose project is itself in `ask` or `left` isn't listed. Its project's `tasks` counts it. It gets the project's Area at a later catch-up.
 6. **`ask`:** every other row, numbered from 1: projects, goals, meetings, Documents, sources, tasks, each by title. `suggested` holds 0 to 2 Areas: the finding's own (assistant.md §3.3), the Areas of a task's projects, the Area of a project's goal, or the Area of the note that the row belongs to. A source and its whole Documents are one item, and `keys` holds the key of each.
 
@@ -70,7 +73,7 @@ Exit 0. Errors: `USAGE`, `INPUT_UNREADABLE`, `INPUT_INVALID`, `UNKNOWN_ID`, `PLA
 
 ##### `brain sync places-fill`
 
-Writes the Area of each `sure.notes` item, computed again at that moment, on the note and on the source and whole Documents it belongs with. It never writes a task: `sync plan`'s `task_areas` does (capture-and-review §6.5). `--ids` limits it to those notes. It writes no proposal, creates no Area, and doesn't change `lifecycle`. One log line each: `place <id> "<title>" area=<area id>`. It is allowed while a job runs: it asks nothing and guesses nothing.
+Writes the Area of each `sure.notes` item, computed again at that moment, on the note and on the source and whole Documents it belongs with. `--input` is `sync places`'s: a note whose row wasn't read is not written, since the user may have chosen another Area there. It never writes a task: `sync plan`'s `task_areas` does (capture-and-review §6.5). `--ids` limits it to those notes, as above. It writes no proposal, creates no Area, and doesn't change `lifecycle`. One log line each: `place <id> "<title>" area=<area id>`. It is allowed while a job runs: it asks nothing and guesses nothing.
 
 ```json
 { "data": { "placed": [ { "id": "mtg-7k2m9q4x", "kind": "meeting", "title": "Kickoff call", "area": "area-2m7c4h8n", "area_title": "Clients", "from": "project" } ], "changed": ["knowledge/meetings/…"] } }
@@ -116,7 +119,7 @@ The input holds the answers the user gave, and only those. An item with no answe
 ```
 
 - A `key` is of the plan's `ask` or `left` (so what was left can be placed by name), once (`INPUT_INVALID`). An `area` is an Area of the brain that isn't archived (`UNKNOWN_ID`, `INPUT_INVALID`); for a row in Notion it has a page there. No Area is ever created.
-- `leave` adds each of the item's keys to the file. `area` takes them out of it. A note that got an Area since the plan is in `placed_already` and nothing is recorded or proposed for it.
+- `leave` adds each of the item's keys to the file. `area` takes them out of it. A note that got an Area since the plan, or a task whose Area was approved since and isn't written in Notion yet (two sessions at once), is in `placed_already` and nothing is recorded or proposed for it.
 - **What it returns to write:** `proposals`, the input of `brain proposal new` for each note (`set_field`) and each task (`notion_change`), with the finding's key, to apply with the user's yes; and `rows`, for each project and goal, the Area to write in Notion, only while it is empty. The brain has no note for these yet: the next catch-up takes them in.
 
 ```json

@@ -58,7 +58,7 @@ Run CLI commands as `brain <command> --brain <brain> --json`. If `brain` isn't f
    - **Reports** (`refresh_requests`, `report_fixes`): "Acme launch report: refresh asked", "Acme launch report: 'Lucía left Acme in June'". Of the page What your brain knows: [references/key-context-page.md](references/key-context-page.md).
    - **Conflicts**, one line each with what the user can do:
      - `BOTH_CHANGED`: you and the brain both changed a value. Show both and ask which to keep.
-     - `MISSING_REQUIRED`: e.g. a goal with no Area. Fill it in Notion.
+     - `MISSING_REQUIRED`: e.g. a goal with no Why. Fill it in Notion. For a project or goal that only has no Area, offer "what has no place?" (the brain-catch-up skill's references/places.md; a catch-up asks it by itself).
      - `UNRESOLVED_RELATION`: a link to a page the brain doesn't know. Sync that row first, or remove the link.
      - `UNKNOWN_BRAIN_ID` or `NOTION_ID_MISMATCH`: a page and a note disagree. Ask before doing anything.
    - **Ignored:** e.g. `NOT_CORRECTABLE`, `FACT_NOT_READ`, `FACT_TWICE`, `MODULE_OFF`, `RETIRED_DATABASE`: what to say for each is in [references/formats.md](references/formats.md), "Ignored plan items".

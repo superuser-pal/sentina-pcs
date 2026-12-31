@@ -2,7 +2,7 @@ import { texts } from "./language.ts";
 import { PHRASES } from "./words.ts";
 
 type RowKind = "project" | "goal" | "meeting" | "document" | "source" | "task";
-type Reason = "proposal" | "write" | "skipped" | "project" | "area";
+type Reason = "proposal" | "write" | "skipped" | "project" | "area" | "notion" | "unread";
 
 const lines = (named: readonly string[]): string => named.join(", ");
 const either = (names: readonly string[], or: string): string => names.join(` ${or} `);
@@ -31,11 +31,12 @@ export const placesTexts = texts({
   reason: {
     proposal: "a change waits for your answer", write: "its area is still to be written in Notion", skipped: "you said no or skip in the last 30 days",
     project: "its project isn't in the brain yet", area: "its area isn't in Notion yet",
+    notion: "it has an area in Notion that the next catch-up reads", unread: "its page in Notion wasn't read",
   } satisfies Record<Reason, string>,
   because: (title: string, reason: string) => `"${title}" (${reason})`,
   nothing: "Everything open has a place.",
   nothing_read: "Nothing else open is without a place.",
-  queries: (n: number) => `${n} ${n === 1 ? "query" : "queries"} to make in Notion.\n`,
+  queries: (n: number, pages: number) => `${n} ${n === 1 ? "query" : "queries"} to make in Notion, and ${pages} ${pages === 1 ? "page" : "pages"} to read.\n`,
   planned: (sure: number, ask: number) => `${sure} with a sure place, ${ask} to ask about.\n`,
   placed: (named: readonly string[]) => (named.length === 0 ? "Nothing to place.\n" : `Placed: ${lines(named)}.\n`),
   recorded: (left: number, writes: number) => `${left} left without a place, ${writes} to write.\n`,
@@ -66,11 +67,12 @@ export const placesTexts = texts({
   reason: {
     proposal: "un cambio espera tu respuesta", write: "falta escribir su área en Notion", skipped: "dijiste que no o que la saltara en los últimos 30 días",
     project: "su proyecto todavía no está en el cerebro", area: "su área todavía no está en Notion",
+    notion: "tiene un área en Notion que leeré la próxima vez que nos pongamos al día", unread: "no se leyó su página en Notion",
   },
   because: (title, reason) => `«${title}» (${reason})`,
   nothing: "Todo lo abierto tiene un lugar.",
   nothing_read: "No hay nada más abierto sin lugar.",
-  queries: (n) => `${n} ${n === 1 ? "consulta" : "consultas"} por hacer en Notion.\n`,
+  queries: (n, pages) => `${n} ${n === 1 ? "consulta" : "consultas"} por hacer en Notion, y ${pages} ${pages === 1 ? "página" : "páginas"} por leer.\n`,
   planned: (sure, ask) => `${sure} con un lugar seguro, ${ask} por preguntar.\n`,
   placed: (named) => (named.length === 0 ? "No hay nada que poner en un lugar.\n" : `En su lugar: ${lines(named)}.\n`),
   recorded: (left, writes) => `${left} sin lugar por decisión tuya, ${writes} por escribir.\n`,

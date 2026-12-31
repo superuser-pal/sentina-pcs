@@ -81,8 +81,8 @@ export class Places {
     assert.equal(run.code, 0, run.stdout + run.stderr);
     return run.json.data;
   }
-  async replies(space: Space, { size = 100, without = [] as Database[] } = {}): Promise<string> {
-    const { queries } = await this.ok(["sync", "places"]);
+  async replies(space: Space, { size = 100, without = [] as Database[], rows = {} as Record<string, string[]>, unread = [] as string[] } = {}): Promise<string> {
+    const { queries, pages } = await this.ok(["sync", "places"]);
     const folder = join(dirname(this.root), `places-${made += 1}`);
     await mkdir(folder);
     for (const { database, query } of queries as Array<{ database: Database; query: any }>) {
@@ -90,10 +90,11 @@ export class Places {
       const found = (space[database] ?? []).filter((row) => row.trash !== true).map((row) => pageOf(database, row, this.language)).filter((page) => query.filter.and.every((clause: any) => holds(page, clause)));
       for (let n = 0; n === 0 || n * size < found.length; n += 1) await writeFile(join(folder, `places.${database}.${n + 1}.json`), JSON.stringify({ object: "list", results: found.slice(n * size, (n + 1) * size), has_more: (n + 1) * size < found.length }));
     }
+    for (const id of pages as string[]) if (!unread.includes(id)) await writeFile(join(folder, `places.page.${id}.json`), JSON.stringify(rows[id] === undefined ? { gone: true } : { object: "page", id, properties: { [NAMES[this.language].Area]: { type: "relation", relation: rows[id].map((area) => ({ id: area })), has_more: false } } }));
     return folder;
   }
-  async plan(space: Space = {}, { now = AS_OF, plan, without }: { now?: string; plan?: unknown; without?: Database[] } = {}): Promise<any> {
-    const folder = await this.replies(space, { without: without ?? [] });
+  async plan(space: Space = {}, { now = AS_OF, plan, ...read }: { now?: string; plan?: unknown; without?: Database[]; rows?: Record<string, string[]>; unread?: string[] } = {}): Promise<any> {
+    const folder = await this.replies(space, read);
     return this.ok(["sync", "places", "--input", folder, ...(plan === undefined ? [] : ["--plan", await jsonFile(this.root, plan)])], now);
   }
   async question(plan: any, suggestions: Record<string, string | null> = {}, args: readonly string[] = []): Promise<any> {
@@ -114,7 +115,7 @@ export async function places(context: TestContext, notes: readonly NoteSpec[] = 
   const root = await world(context, [...GROUND, ...notes], { ...options, modules: { planning: true, ...options.modules } });
   const path = join(root, "brain.json");
   const config = JSON.parse(await readFile(path, "utf8"));
-  Object.assign(config.notion.databases, { projects: DATABASES.projects, goals: DATABASES.goals });
+  Object.assign(config.notion.databases, { projects: DATABASES.projects, goals: DATABASES.goals, meetings: "0d000000-0000-4000-8000-000000000004", inbox: "0d000000-0000-4000-8000-000000000005", documents: "0d000000-0000-4000-8000-000000000006" });
   if (language === "es") {
     config.notion.language = "es";
     config.settings = { ...config.settings, language: "es" };

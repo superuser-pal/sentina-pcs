@@ -330,3 +330,36 @@ test("an old meeting, an archived Document, minutes and a person are never here"
   const plan = await w.plan();
   assert.deepEqual([plan.ask, plan.sure.notes], [[], []]);
 });
+
+test("an Area the user set on the row in Notion is theirs: a meeting and a capture take it, a Document waits for its question, and a row that wasn't read is neither placed nor asked", async (context) => {
+  const row = (n: number) => `e0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  for (const language of ["en", "es"] as const) {
+    const w = await places(context, [
+      call(1, "Kickoff call", { projects: ["prj-aaaaaaa1"], notion: row(1) }), call(2, "Edge sync", { notion: row(2) }), call(3, "Not read", { projects: ["prj-aaaaaaa1"], notion: row(3) }), call(4, "New area", { notion: row(4) }),
+      reference("ref-aaaaaaa1", "Pricing notes", { notion: row(5) }), capture("src-aaaaaaa1", "Voice memo", { notion: row(6) }), call(6, "Gone page", { notion: row(7) }),
+    ], { language });
+    assert.deepEqual((await w.ok(["sync", "places"])).pages, [1, 2, 3, 4, 5, 6, 7].map(row));
+    const read = { rows: { [row(1)]: [areaPage(2)], [row(2)]: [], [row(4)]: [areaPage(9)], [row(5)]: [areaPage(1)], [row(6)]: [areaPage(1)] }, unread: [row(3)] };
+    const plan = await w.plan({}, read);
+    assert.deepEqual(pick(plan.sure.notes, "title", "area_title", "from"), [["Kickoff call", "Finance", "notion"], ["Voice memo", "Clients", "notion"]], "not the project's Area: the user chose another");
+    assert.deepEqual(pick(plan.later, "title", "reason"), [["New area", "notion"], ["Not read", "unread"], ["Pricing notes", "notion"]]);
+    assert.deepEqual(pick(plan.ask, "title"), [["Edge sync"], ["Gone page"]]);
+    assert.deepEqual((await w.ok(["sync", "places-fill"])).placed, [], "with no row read, nothing published is filled");
+    assert.deepEqual(pick((await w.ok(["sync", "places-fill", "--input", await w.replies({}, read)])).placed, "title"), [["Kickoff call"], ["Voice memo"]]);
+  }
+});
+
+test("two sessions answer the same task: the second finds the first one's yes and writes nothing over it; a session that stopped before applying is asked again", async (context) => {
+  const w = await places(context);
+  const space = { tasks: [{ id: taskPage(1), name: "Renew the licence", status: "To Do" }] };
+  const [first, second] = [await w.plan(space), await w.plan(space)];
+  const answer = (area: string) => [{ key: taskKey(1), answer: "area", area }];
+  const recorded = (await w.record(first, answer(CLIENTS))).json.data;
+  assert.deepEqual(pick((await w.plan(space)).ask, "title"), [["Renew the licence"]], "nothing was applied yet");
+  await w.apply(recorded.proposals);
+  for (const answers of [answer(FINANCE), [{ key: taskKey(1), answer: "leave" }]]) {
+    const { data } = (await w.record(second, answers)).json;
+    assert.deepEqual([data.placed_already, data.proposals, data.left], [[taskKey(1)], [], 0]);
+  }
+  assert.deepEqual(pick((await w.plan(space)).waiting, "title", "reason"), [["Renew the licence", "write"]]);
+});

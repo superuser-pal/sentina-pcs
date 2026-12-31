@@ -1441,7 +1441,7 @@ It is placed at that moment, as an ingest already does (§4, §6.5). When the br
 
 ### 20.2 What the user adds
 Nothing is blocked. The next catch-up looks at every open row with no Area: tasks, projects, goals, meetings, Documents and captures already taken in. A person, an organisation, a report and a capture not taken in yet are left out (0193 §1).
-- **It places what it is sure of, and says which:** a task whose projects share one Area (§6.5), and a meeting, a Document or a source whose projects share one, or that belongs with a source that has one. The report names each: `Placed: "Kickoff call" in Clients`.
+- **It places what it is sure of, and says which:** a task whose projects share one Area (§6.5), a meeting or a capture whose row in Notion has the Area the user set there after it was taken in, and a meeting, a Document or a source whose projects share one, or that belongs with a source that has one. The report names each: `Placed: "Kickoff call" in Clients`.
 - **It asks the others in one question.** A likeness, a person in common or a title is a suggestion in it, never a write.
 - **Nothing else is asked again there.** A project or goal with no Area is asked here and not as a sync conflict (`MISSING_REQUIRED`, `REQUIRED_EMPTY`). A task whose project is in the question goes with the project.
 
