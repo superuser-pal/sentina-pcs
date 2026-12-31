@@ -10,6 +10,8 @@ import { promisify } from "node:util";
 import { runCli } from "../src/cli.ts";
 import { notionAccess, notionCall, NOTION_SECRET, notionTokenItem, REFUSAL_PATH } from "../src/lib/notion-token.ts";
 import { credentialManager, keychain, shapeProblem, windowsScripts, type SecureStore, type StoreItem, type StoreProcess } from "../src/lib/secure-store.ts";
+import type { PasswordWindow, WindowAnswer } from "../src/lib/token-window.ts";
+import { tokenWindowTexts } from "../src/text/access.ts";
 import { brainLabel } from "../src/lib/weekly-state.ts";
 import { fixtureCopy, testPackageRoot } from "./helpers.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
@@ -81,7 +83,7 @@ async function world(context: TestContext): Promise<World> {
   return { dir, home, notion, databases, env: { PATH: process.env.PATH, UB_SCHEDULE_PLATFORM: "darwin", UB_TEST_NOTION_API: notion.base } };
 }
 
-async function cli(w: World, args: string[], extra: { store?: SecureStore; terminal?: boolean; env?: NodeJS.ProcessEnv } = {}) {
+async function cli(w: World, args: string[], extra: { store?: SecureStore; terminal?: boolean; env?: NodeJS.ProcessEnv; window?: PasswordWindow } = {}) {
   setInstalledProductRootForTests(await testPackageRoot());
   const out: string[] = [];
   const err: string[] = [];
@@ -89,9 +91,17 @@ async function cli(w: World, args: string[], extra: { store?: SecureStore; termi
     io: { stdout: { write: (value) => out.push(String(value)) }, stderr: { write: (value) => err.push(String(value)) } },
     env: extra.env ?? w.env, homeDirectory: w.home, notionApi: w.notion.base,
     secureStore: extra.store ?? memoryStore(GOOD).store,
+    passwordWindow: extra.window ?? NO_REAL_WINDOW,
     ...(extra.terminal === undefined ? {} : { terminal: extra.terminal }),
   });
   return { code, json: JSON.parse(out.join("")), text: out.join("") + err.join("") };
+}
+
+const NO_REAL_WINDOW: PasswordWindow = { ask: () => { throw new Error("a test asked for a window it didn't stand in for"); } };
+
+function windowGiving(answer: WindowAnswer) {
+  const asked = { times: 0, window: { async ask() { asked.times += 1; return answer; } } satisfies PasswordWindow };
+  return asked;
 }
 
 const brainJson = (w: World) => readFile(join(w.dir, "brain.json"), "utf8");
@@ -112,6 +122,7 @@ function memoryStore(pasted: string, options: { available?: boolean; refuse?: bo
       items.set(key(item), value);
       return { problem: null, copyLeft: null };
     },
+    async save(item, value) { items.set(key(item), value); },
     async read(item) { return items.get(key(item)) ?? null; },
     async presence(item) { return items.has(key(item)) ? "saved" : "missing"; },
     async remove(item) {
@@ -159,6 +170,7 @@ function fakeCredentialManager(pasted: string) {
   const items = new Map<string, string>();
   const said: string[] = [];
   const inputs: string[] = [];
+  const argv: string[] = [];
   const decode = (args: readonly string[]) => Buffer.from(args.at(-1)!, "base64").toString("utf16le");
   const targetOf = (script: string) => /\[UbCred\]::(?:Write|Read|Delete)\('([^']+)'/.exec(script)?.[1] ?? "";
   const process: StoreProcess = {
@@ -173,7 +185,10 @@ function fakeCredentialManager(pasted: string) {
       return 0;
     },
     async run(_file, args, options) {
+      const listed = /^\/list:(.+)$/.exec(args[0] ?? "")?.[1];
+      if (listed !== undefined) return { code: 0, stdout: items.has(listed) ? `Target: ${listed}` : "* NONE *", stderr: "" };
       const script = decode(args);
+      argv.push(...args, script);
       const target = targetOf(script);
       if (script.includes("ReadToEnd")) {
         inputs.push(options?.input ?? "");
@@ -188,7 +203,7 @@ function fakeCredentialManager(pasted: string) {
       return { code: 1, stdout: "", stderr: "" };
     },
   };
-  return { store: credentialManager({ SystemRoot: "C:\\Windows" }, process), items, said, inputs };
+  return { store: credentialManager({ SystemRoot: "C:\\Windows" }, process), items, said, inputs, argv };
 }
 
 async function filesHolding(root: string, value: string): Promise<string[]> {
@@ -219,7 +234,7 @@ test("on macOS and on Windows a token is checked with Notion before it replaces 
     const databaseReads = w.notion.calls.filter((call) => call.method === "GET");
     assert.equal(databaseReads.length, w.databases.length, "each database is read once");
     assert.ok(databaseReads.every((call) => call.authorization === `Bearer ${GOOD}`), "the pasted token is what is checked");
-    assert.ok(store.said.join("").includes("Internal Integration Secret"), "it says what to paste");
+    assert.ok(store.said.join("").includes("the API token of the connection you added to your brain's top page, or your personal access token"), "it says what to paste");
     assert.ok(!saved.text.includes(GOOD) && !saved.text.includes(EARLIER), "the token is in no output");
     if (system === "darwin") assert.ok(!(store as ReturnType<typeof fakeKeychain>).argv.includes(GOOD), "the token is no argument of a process");
   }
@@ -244,6 +259,118 @@ test("a token Notion refuses, or one of the wrong shape, never replaces the one 
   }
 });
 
+const SYSTEMS = [["darwin", fakeKeychain], ["win32", fakeCredentialManager]] as const;
+const inUseOf = (w: World, system: "darwin" | "win32") => system === "darwin" ? `eu.ultimate-brain.notion-token/${brainLabel(w.dir)}` : `eu.ultimate-brain/notion-token/${brainLabel(w.dir)}`;
+const onSystem = (w: World, system: string): NodeJS.ProcessEnv => ({ ...away(w), UB_SCHEDULE_PLATFORM: system });
+const setInWindow = (w: World, system: string, store: SecureStore, window: PasswordWindow, env: NodeJS.ProcessEnv = {}) =>
+  cli(w, ["notion", "token", "set", "--window"], { store, window, terminal: false, env: { ...onSystem(w, system), ...env } });
+
+test("a token pasted in the window is checked with Notion, then saved in place of the one in use, and is nowhere else (CC-803)", async (context) => {
+  for (const [system, fake] of SYSTEMS) {
+    const w = await world(context);
+    const store = fake("the terminal is never asked");
+    const inUse = inUseOf(w, system);
+    store.items.set(inUse, EARLIER);
+    const asked = windowGiving({ ended: "typed", value: `  ${GOOD}\r\n` });
+    const saved = await setInWindow(w, system, store.store, asked.window);
+    assert.deepEqual([saved.code, saved.json.data, asked.times], [0, { name: "notion-token", state: "saved", databases: w.databases.length }, 1], saved.text);
+    assert.deepEqual([...store.items], [[inUse, GOOD]], system);
+    assert.deepEqual(store.said, [], "no word about a terminal");
+    assert.ok(w.notion.calls.length === w.databases.length && w.notion.calls.every((call) => call.method === "GET" && call.authorization === `Bearer ${GOOD}`));
+    assert.equal(JSON.parse(await brainJson(w)).notion.token, "notion-token");
+    assert.ok(!saved.text.includes(GOOD) && !saved.text.includes(EARLIER));
+    assert.ok(!store.argv.join("\n").includes(GOOD), "no argument of a process holds it, as it is or encoded");
+    for (const root of [w.dir, w.home]) assert.deepEqual(await filesHolding(root, GOOD), []);
+  }
+});
+
+test("whatever else is typed in the window is thrown away: the one in use stays, the answer names the reason and never what was typed", async (context) => {
+  const cases = [["", "empty"], ["Horse Battery 9!", "characters"], ["HorseBattery9", "not-notion"], [`${GOOD.slice(0, 20)} ${GOOD.slice(20)}`, "characters"], [`${GOOD.slice(0, 20)}\n${GOOD.slice(20)}`, "characters"], ["contraseña", "characters"], [OTHER, "refused-by-notion"]] as const;
+  for (const [system, fake] of SYSTEMS) {
+    for (const [value, reason] of cases) {
+      const w = await world(context);
+      const before = await brainJson(w);
+      const store = fake("");
+      store.items.set(inUseOf(w, system), EARLIER);
+      const refused = await setInWindow(w, system, store.store, windowGiving({ ended: "typed", value }).window);
+      assert.deepEqual([refused.code, refused.json.error.code, refused.json.error.details], [4, "INPUT_INVALID", { reason }]);
+      assert.deepEqual([...store.items], [[inUseOf(w, system), EARLIER]]);
+      assert.equal(await brainJson(w), before);
+      assert.equal(w.notion.calls.length > 0, reason === "refused-by-notion");
+      for (const part of value.split(/\s/).filter((each) => each.length > 3)) assert.ok(!refused.text.includes(part) && !store.argv.join("\n").includes(part), `${reason}: ${part}`);
+    }
+  }
+});
+
+test("a window that is closed, runs out, is stopped or can't open saves nothing, and each says so in its own words, in both languages", async (context) => {
+  for (const language of ["en", "es"] as const) {
+    const w = await world(context);
+    const config = JSON.parse(await brainJson(w));
+    await writeFile(join(w.dir, "brain.json"), `${JSON.stringify({ ...config, settings: { ...config.settings, ...(language === "es" ? { language } : {}) } }, null, 2)}\n`);
+    const before = await brainJson(w);
+    const memory = memoryStore("");
+    const texts = tokenWindowTexts.all[language];
+    for (const ended of ["closed", "no-answer", "stopped"] as const) {
+      const answer = await setInWindow(w, "darwin", memory.store, windowGiving({ ended }).window);
+      assert.deepEqual([answer.code, answer.json.data], [1, { name: "notion-token", state: "not-saved", reason: ended, says: texts.ended[ended] }]);
+    }
+    for (const why of ["sandbox", "remote", "system"] as const) {
+      const answer = await setInWindow(w, "win32", memory.store, windowGiving({ ended: "no-window", why, error: null }).window);
+      assert.deepEqual([answer.code, answer.json.error], [3, { code: "WINDOW_NOT_OPENED", message: texts.notOpened[why], details: { reason: why, error: null } }]);
+    }
+    assert.deepEqual([memory.items.size, w.notion.calls.length, await brainJson(w)], [0, 0, before]);
+  }
+});
+
+test("no window opens in a scheduled run, nor when the command doesn't ask for one", async (context) => {
+  const w = await world(context);
+  const memory = memoryStore("");
+  const asked = windowGiving({ ended: "typed", value: GOOD });
+  const inAJob = await setInWindow(w, "darwin", memory.store, asked.window, { UB_RUN_JOB: "catch-up" });
+  assert.equal(inAJob.json.error.code, "NOT_IN_A_JOB");
+  const without = await cli(w, ["notion", "token", "set"], { store: memory.store, window: asked.window, terminal: false, env: away(w) });
+  assert.equal(without.json.error.code, "NOT_A_TERMINAL");
+  assert.match(without.json.error.message, /--window/);
+  assert.deepEqual([asked.times, memory.items.size], [0, 0]);
+});
+
+test("an app that stops the command ends it with nothing half saved: before the token is accepted nothing is kept, and a save that began is finished", async (context) => {
+  const w = await world(context);
+  const listeners = () => ["SIGINT", "SIGTERM", "SIGHUP"].map((signal) => process.listenerCount(signal));
+  const outside = listeners();
+  const before = await brainJson(w);
+  const store = fakeKeychain("");
+  const waiting: PasswordWindow = { ask: (stopped) => new Promise((resolve) => { stopped.addEventListener("abort", () => resolve({ ended: "stopped" })); setImmediate(() => process.emit("SIGTERM", "SIGTERM")); }) };
+  const atTheWindow = await setInWindow(w, "darwin", store.store, waiting);
+  assert.equal(atTheWindow.json.data.reason, "stopped");
+  w.notion.answer = () => { process.emit("SIGTERM", "SIGTERM"); return null; };
+  const atTheCheck = await setInWindow(w, "darwin", store.store, windowGiving({ ended: "typed", value: GOOD }).window);
+  assert.equal(atTheCheck.json.data.reason, "stopped");
+  assert.deepEqual([store.items.size, await brainJson(w)], [0, before]);
+  w.notion.answer = null;
+  const saving: SecureStore = { ...store.store, async save(item, value) { process.emit("SIGTERM", "SIGTERM"); await store.store.save!(item, value); } };
+  const atTheSave = await setInWindow(w, "darwin", saving, windowGiving({ ended: "typed", value: GOOD }).window);
+  assert.deepEqual([atTheSave.json.data.state, store.items.size, JSON.parse(await brainJson(w)).notion.token], ["saved", 1, "notion-token"]);
+  assert.deepEqual(listeners(), outside);
+});
+
+test("a store that refuses the token leaves the brain as it was, and a copy an earlier terminal left behind goes with the next save", async (context) => {
+  for (const [system, fake] of SYSTEMS) {
+    const w = await world(context);
+    const before = await brainJson(w);
+    const refusing: StoreProcess = { say() { return; }, async interactive() { return 1; }, async run() { return { code: 1, stdout: "", stderr: "User interaction is not allowed." }; } };
+    const store = system === "darwin" ? keychain(refusing) : credentialManager({}, refusing);
+    const failed = await setInWindow(w, system, store, windowGiving({ ended: "typed", value: GOOD }).window);
+    assert.deepEqual([failed.code, failed.json.error.code, await brainJson(w)], [3, "SECRET_STORE_UNAVAILABLE", before]);
+    assert.ok(!failed.text.includes(GOOD));
+    const working = fake("");
+    const left = system === "darwin" ? `eu.ultimate-brain.notion-token.new/${brainLabel(w.dir)}` : `eu.ultimate-brain/notion-token.new/${brainLabel(w.dir)}`;
+    working.items.set(left, OTHER);
+    assert.equal((await setInWindow(w, system, working.store, windowGiving({ ended: "typed", value: GOOD }).window)).code, 0);
+    assert.deepEqual([...working.items], [[inUseOf(w, system), GOOD]]);
+  }
+});
+
 test("a token that can't reach the brain's top page is refused, naming that page and counting the databases it couldn't read", async (context) => {
   const w = await world(context);
   const before = await brainJson(w);
@@ -255,7 +382,7 @@ test("a token that can't reach the brain's top page is refused, naming that page
   assert.equal(refused.json.error.details.reason, "top-page-not-shared");
   assert.equal(refused.json.error.details.unreached.length, 2);
   assert.match(refused.json.error.message, /can't open your brain's top page in Notion, the page Brain Data is in \("Sentina PCS" in a fresh duplicate, or "Ultimate Brain" in one from before 0\.25\.0\): it couldn't read 2 of your brain's databases/);
-  assert.match(refused.json.error.message, /Connections, and add your integration/);
+  assert.match(refused.json.error.message, /••• › Connections › Add connection, and add yours\. With a personal access token: your own Notion account must be able to open that page/);
   assert.equal(memory.items.size, 0);
   assert.equal(await brainJson(w), before);
 });
@@ -325,11 +452,11 @@ test("a token Notion refuses in a run stops it before any write, gives one keyed
   const next = await notionAccess(w.dir, config, memory.store, env);
   assert.equal(next.path, "agent");
   assert.equal((next as { reason: string }).reason, "refused");
-  assert.match((next as { says: string }).says, /^Notion is read and written through your agent this time: Notion stopped accepting the brain's token\.$/);
+  assert.match((next as { says: string }).says, /^The brain's program couldn't use Notion this time: Notion stopped accepting the brain's token\.$/);
   const status = await cli(w, ["status"], { store: memory.store, env });
   const warnings = status.json.data.attention.warnings.filter((warning: { key: string }) => warning.key === "notion-token");
   assert.equal(warnings.length, 1, "one keyed problem");
-  assert.match(warnings[0].message, /^Notion stopped accepting the brain's token, so the brain reads and writes Notion through your agent until it is fixed: .*brain notion token set\.$/);
+  assert.match(warnings[0].message, /^Notion stopped accepting the brain's token, so the brain's own program can't read or update your Notion\. .*A personal access token runs out within a year, and then you need a new one\. To fix it, say "set up my Notion token"\.$/);
   assert.equal(warnings[0].acknowledgeable, true);
   assert.deepEqual(status.json.data.notion_token, { name: "notion-token", state: "saved", path: "agent", refused: NOW });
   w.notion.valid.add(GOOD);
@@ -384,7 +511,7 @@ test("the test API must be on 127.0.0.1; set, the program path needs no token an
   assert.equal(w.notion.calls.at(-1)!.authorization, undefined, "the guard authenticates: no Authorization is sent");
   assert.equal((await cli(w, ["status"], { store: empty.store })).json.data.notion_token.path, "program");
   const unset = { ...w.env, UB_TEST_NOTION_API: "" };
-  assert.deepEqual(await notionAccess(w.dir, { ...config, notion: { ...config.notion, token: "notion-token" } }, empty.store, unset), { path: "agent", reason: "missing", says: "Notion is read and written through your agent this time: the brain's Notion token isn't saved on this computer." });
+  assert.deepEqual(await notionAccess(w.dir, { ...config, notion: { ...config.notion, token: "notion-token" } }, empty.store, unset), { path: "agent", reason: "missing", says: "The brain's program couldn't use Notion this time: the brain's Notion token isn't saved on this computer." });
   assert.equal((await notionAccess(w.dir, config, empty.store, unset)).path, "agent");
 });
 
@@ -405,7 +532,7 @@ test("a computer without the saved token is told once, and a person who isn't th
   assert.deepEqual(elsewhere.notion_token, { name: "notion-token", state: "missing", path: "agent", refused: null });
   const missing = elsewhere.attention.warnings.filter((warning: { key: string }) => warning.key === "notion-token");
   assert.equal(missing.length, 1);
-  assert.equal(missing[0].message, "Your Notion token isn't saved on this computer, so the brain reads and writes Notion through your agent here: in a terminal, run brain notion token set.");
+  assert.equal(missing[0].message, 'Your Notion token isn\'t saved on this computer, so here the brain\'s own program can\'t read or update your Notion. Your notes are safe. To add it, say "set up my Notion token".');
 });
 
 test("the token is in no file of the brain once saved, and the secret scan finds one planted in a note", async (context) => {
@@ -434,7 +561,7 @@ test("the Windows script refuses the same values as Node before it writes, and t
   const rules = [...script.matchAll(/^if \(\$plain -cmatch '(.*)'\) \{ exit (\d+) \}$/gm)];
   assert.equal(rules.length, NOTION_SECRET.rules.length);
   assert.ok(rules.every((rule) => rule.index! < script.indexOf("[UbCred]::Write(")));
-  assert.ok(script.includes("Read-Host -AsSecureString -Prompt 'Paste your Notion integration''s token'"));
+  assert.ok(script.includes("Read-Host -AsSecureString -Prompt 'Paste your Notion token'"));
   for (const value of ["", "has space", "abcdef0123".repeat(5), `ntn_${"a".repeat(39)}`, GOOD, LEGACY, `secret_${"a".repeat(42)}`]) {
     const node = shapeProblem(NOTION_SECRET.rules, value);
     const first = rules.find((rule) => new RegExp(rule[1]!).test(value));

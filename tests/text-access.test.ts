@@ -322,7 +322,7 @@ test("saving a token speaks Spanish, and an item saved in one language is read a
   };
   const store = keychain(process_);
   await inLanguage("es", () => store.prompt(notionTokenItem("/brain")));
-  assert.match(heard[0]!, /^Pega el token de tu integración de Notion: .*\nmacOS lo pide dos veces y lo llama contraseña: primero "password data for new item" y luego "retype password for new item"\.\n/);
+  assert.match(heard[0]!, /^Pega tu token de Notion: .*\nmacOS lo pide dos veces y lo llama contraseña: primero "password data for new item" y luego "retype password for new item"\.\n/);
   assert.equal(heard[1], "Ultimate Brain: tu token de Notion (por comprobar)");
   assert.notEqual(await store.read(notionTokenItem("/brain")), null);
   assert.deepEqual(await store.remove(notionTokenItem("/brain")), { removed: true, message: "" });
@@ -330,12 +330,12 @@ test("saving a token speaks Spanish, and an item saved in one language is read a
 
   inLanguage("es", () => {
     for (const item of [tokenItem("/brain"), notionTokenItem("/brain")]) for (const each of [item, checkedItem(item)]) assert.match(each.label, ASCII);
-    assert.match(NOTION_SECRET.guide.win32, /Windows lo pide una vez: "Pega el token de tu integración de Notion"\./);
-    assert.match(windowsScripts(notionTokenItem("/brain")).prompt, /-Prompt 'Pega el token de tu integración de Notion'/);
+    assert.match(NOTION_SECRET.guide.win32, /Windows lo pide una vez: "Pega tu token de Notion"\./);
+    assert.match(windowsScripts(notionTokenItem("/brain")).prompt, /-Prompt 'Pega tu token de Notion'/);
     assert.match(windowsScripts(tokenItem("/brain")).prompt, /-Prompt 'Pega el token de claude setup-token'/);
     assert.match(copyLeftMessage("eu.ultimate-brain.claude-token.new"), /en el Llavero, como eu\.ultimate-brain\.claude-token\.new: .* brain schedule token set o brain schedule token remove$/);
     assert.match(copyLeftMessage("eu.ultimate-brain/notion-token.new/a", notionTokenItem("/brain")), /en el Administrador de credenciales, .* brain notion token set o brain notion token remove$/);
-    assert.equal(saysFor("refused"), "Esta vez Notion se lee y se escribe a través de tu agente: Notion dejó de aceptar el token del cerebro.");
+    assert.equal(saysFor("refused"), "Esta vez el programa del cerebro no pudo usar Notion: Notion dejó de aceptar el token del cerebro.");
     assert.equal(saysFor("not-set"), "");
     const output = new SetupTokenOutput();
     output.push(`Token: sk-ant-oat01-${"a1B2".repeat(12)}\n`);
@@ -361,7 +361,7 @@ test("brain notion token set refuses in Spanish, with the same reason, and saves
   };
   const wrong = await set("not-notion");
   assert.deepEqual([wrong.code, wrong.details], ["INPUT_INVALID", { reason: "not-notion" }]);
-  assert.equal(wrong.message, "El cerebro no puede usar ese token: no es un token de Notion, que empieza por ntn_. No se te pide la contraseña de tu equipo. No se guardó nada; si ya habías guardado un token, sigue en uso. Luego ejecuta brain notion token set otra vez.");
+  assert.equal(wrong.message, "El cerebro no puede usar ese token: no es un token de Notion, que empieza por ntn_. No se te pide la contraseña de tu equipo, y lo que escribiste no se guardó. No se guardó nada; si ya habías guardado un token, sigue en uso. Luego ejecuta brain notion token set otra vez.");
   assert.match((await set("top-page-not-shared")).message, /no pudo leer 0 de las bases de datos de tu cerebro\. .*•••/);
   assert.match((await set("empty", false)).message, /^Ejecuta brain notion token set en una terminal tuya/);
   assert.equal(await readFile(join(dir, "brain.json"), "utf8"), before);

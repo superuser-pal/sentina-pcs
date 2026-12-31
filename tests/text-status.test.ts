@@ -44,7 +44,7 @@ const ENGLISH_GONE = [
 ];
 
 const TODAYS_FINGERPRINTS: Readonly<Record<string, string>> = {
-  "notion-token": "a478cd84454cb06befb4de839860b89e9d0cff1583f9379d388a24f7d87ad6c6",
+  "notion-token": "f36e5c51aeee4c055f9b16e38cb8b15801d69e39cf2cb570a1047ea23a9e3d51",
   "backup-ahead": "ddbab99af36f407fd36d9276830a10a01647a5b58ee555b47379f69aab5baaf2",
   "backup-uncommitted": "07e3ea9a3fd75fe526520cbf1c1508ee13af389f0728e5a9f0e170041db7f5d6",
   "run-waiting:catch-up": "6c18ba993061c57e7622312d15870edc67f0543c0756ffd825c3a55a909e1e58",
@@ -118,7 +118,7 @@ test("the English that had to be cut differently reads as before", () => {
   assert.deepEqual([line.ahead(1), line.ahead(3), line.uncommitted(1), line.uncommitted(2)], ["1 change not backed up", "3 changes not backed up", "1 note not saved", "2 notes not saved"]);
 });
 
-test("a warning has one fingerprint in both languages, the one it had before Spanish", () => {
+test("a warning has one fingerprint in both languages, the one it had before Spanish or since its English words last changed", () => {
   for (const language of LANGUAGES) {
     const found = inLanguage(language, () => fingerprinted(everyWarning()));
     assert.deepEqual(Object.fromEntries(found.map(({ key, fingerprint }) => [key, fingerprint.replace("sha256:", "")])), TODAYS_FINGERPRINTS, language);
