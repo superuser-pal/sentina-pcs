@@ -1,8 +1,9 @@
 import { isRecord } from "./input.ts";
 import { ok, type Reader } from "./notion-read.ts";
-import { readsWhole } from "./row-body.ts";
-import { isTaskWrite, openWriteRecord, readValue, sameField, type OpenWrite } from "./notion-write.ts";
+import { editedSinceMade, readsWhole, type PageRead, type PageText } from "./row-body.ts";
+import { isTaskWrite, notionBodyRead, openWriteRecord, readValue, sameField, type OpenWrite } from "./notion-write.ts";
 import { staysEnglish } from "../text/language.ts";
+import { spaceTexts } from "../text/space.ts";
 import { settleTexts } from "../text/status.ts";
 
 export type Placement = "sent" | "before" | "other" | "absent" | "unreadable";
@@ -15,6 +16,7 @@ export interface SettledWrite {
   page_id: string | null;
   outcome: Outcome;
   fields: Partial<Record<Placement, string[]>>;
+  marks_differ?: true;
 }
 
 export interface LeftWrite { write: string; id: string; result: "left"; reason: "RECENT" | "NOT_READ" | "NO_DATABASE" }
@@ -27,7 +29,7 @@ export interface SettleRequest {
   root: string;
   now: () => Date;
   databaseIdOf: (database: string) => string | null;
-  rowBody: (id: string, content: unknown) => Promise<string | null>;
+  textSent: (id: string, content: unknown) => Promise<PageText | null>;
 }
 
 const RECENT_MS = 10 * 60_000;
@@ -36,6 +38,8 @@ const PLACEMENTS: readonly Placement[] = ["sent", "before", "other", "absent", "
 const UNSURE: ReadonlySet<Outcome> = new Set(["edited", "unclear", "duplicate", "no-body"]);
 
 interface SentField { before?: unknown; sent: unknown }
+type Placed = Record<string, { now: unknown; is: Placement }>;
+interface Settled { outcome: Outcome; pageId: string | null; placed: Placed; edited?: boolean }
 
 function oldEnough(at: unknown, now: Date): boolean {
   const age = now.getTime() - (typeof at === "string" ? Date.parse(at) : Number.NaN);
@@ -118,25 +122,26 @@ export async function settleWrites(reader: Reader, request: SettleRequest, settl
     const done = await settleOne(open, sending);
     if (typeof done === "string") { left(done); continue; }
     const { pageId, placed } = done;
-    const outcome = sending.with_body === true && done.outcome === "written" ? await withItsBody(open.note, sending, String(pageId)) : done.outcome;
-    if (outcome === null) { left("NOT_READ"); continue; }
-    await record.add({ write: open.write, event: "settled", page_id: pageId, outcome, fields: placed });
+    const text = sending.with_body === true && done.outcome === "written" ? await textReadBack(open.note, sending, String(pageId)) : null;
+    if (text === "NOT_READ") { left(text); continue; }
+    const outcome = text !== null && !text.whole ? "no-body" : done.outcome;
+    const look = outcome === "written" && text?.marksDiffer === true ? { marks_differ: true as const } : {};
+    await record.add({ write: open.write, event: "settled", page_id: pageId, outcome, fields: placed, ...look });
     const database = String(sending.database ?? "");
-    settled.settled.push({ write: open.write, id: open.note, database, page_id: pageId, outcome, fields: grouped(placed) });
+    settled.settled.push({ write: open.write, id: open.note, database, page_id: pageId, outcome, fields: grouped(placed), ...look });
     const create = sending.action === "create";
     const recordable = create ? outcome === "written" : ["written", "part-written", "edited", "unclear"].includes(outcome);
-    const published = recordable ? provenPublished(sending, placed, outcome) : {};
+    const proven = recordable ? provenPublished(sending, placed, outcome) : {};
+    const published = text === null ? proven : notionBodyRead(proven, done.edited === true ? null : text.notionBody);
     if (recordable && Object.keys(published).length > 0) settled.records.push({ id: open.note, notion: pageId, published });
   }
 
-  async function withItsBody(note: string, sending: Record<string, unknown>, pageId: string): Promise<Outcome | null> {
-    const sent = await request.rowBody(note, isRecord(sending.published) ? sending.published["@content"] : undefined);
-    if (sent === null) return "no-body";
-    const whole = await readsWhole(reader, pageId, sent);
-    return whole === null ? null : whole ? "written" : "no-body";
+  async function textReadBack(note: string, sending: Record<string, unknown>, pageId: string): Promise<PageRead | "NOT_READ"> {
+    const text = await request.textSent(note, isRecord(sending.published) ? sending.published["@content"] : undefined);
+    return text === null ? { whole: false, notionBody: null, marksDiffer: false } : await readsWhole(reader, pageId, text) ?? "NOT_READ";
   }
 
-  async function settleOne(open: OpenWrite, sending: Record<string, unknown>): Promise<{ outcome: Outcome; pageId: string | null; placed: Record<string, { now: unknown; is: Placement }> } | LeftWrite["reason"]> {
+  async function settleOne(open: OpenWrite, sending: Record<string, unknown>): Promise<Settled | LeftWrite["reason"]> {
     const database = String(sending.database ?? "");
     const fields = sentFields(sending);
     if (open.page_id === null) {
@@ -152,16 +157,16 @@ export async function settleWrites(reader: Reader, request: SettleRequest, settl
       if (pages.length > 1) return { outcome: "duplicate", pageId: null, placed: {} };
       const page = pages[0]!;
       const placed = placeAll(database, fields, isRecord(page.properties) ? page.properties : {});
-      return { outcome: outcomeOf(placed), pageId: String(page.id), placed };
+      return { outcome: outcomeOf(placed), pageId: String(page.id), placed, edited: editedSinceMade(page) };
     }
     const answer = await reader.request("GET", `/pages/${open.page_id}`);
     const code = answer !== null && isRecord(answer.body) ? answer.body.code : undefined;
-    if (answer !== null && (answer.status === 404 || (answer.status === 400 && code === "object_not_found"))) return { outcome: "gone", pageId: open.page_id, placed: {} };
+    if (answer !== null && (answer.status === 404 || (answer.status === 400 && code === "object_not_found"))) return sending.action === "create" && !oldEnough(sending.at, request.now()) ? "RECENT" : { outcome: "gone", pageId: open.page_id, placed: {} };
     if (!ok(answer)) return "NOT_READ";
     const page = answer.body as Record<string, unknown>;
     if (page.in_trash === true || page.archived === true) return { outcome: "gone", pageId: open.page_id, placed: {} };
     const placed = placeAll(database, fields, isRecord(page.properties) ? page.properties : {});
-    return { outcome: outcomeOf(placed), pageId: open.page_id, placed };
+    return { outcome: outcomeOf(placed), pageId: open.page_id, placed, edited: editedSinceMade(page) };
   }
 }
 
@@ -174,6 +179,7 @@ export function settledLines(settled: ReadonlyArray<SettledWrite | LeftWrite>): 
   const lines: string[] = [];
   for (const entry of settled) {
     if ("result" in entry) { lines.push(entry.reason === "NO_DATABASE" ? said.no_database(entry.id) : said.left(entry.id, entry.reason === "RECENT")); continue; }
+    if (entry.marks_differ === true) lines.push(spaceTexts().marks_differ(entry.id));
     if (entry.outcome === "written" || entry.outcome === "not-written" || entry.outcome === "part-written") continue;
     const named = [...(entry.fields.other ?? []).map(said.yours), ...(entry.fields.absent ?? []).map(said.absent), ...(entry.fields.unreadable ?? []).map(said.not_whole)];
     lines.push(said.read_back(entry.id, said.outcomes[entry.outcome], named));

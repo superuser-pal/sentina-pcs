@@ -415,7 +415,7 @@ export const settleTexts = texts({
   yours: (name: string) => `${name} is yours`,
   absent: (name: string) => `${name} is absent`,
   not_whole: (name: string) => `${name} can't be read whole`,
-  outcomes: { written: "written", "not-written": "not-written", "part-written": "part-written", edited: "edited", unclear: "unclear", gone: "gone", duplicate: "duplicate", "no-body": "the page is there without its whole text; the next catch-up links it, and your next session writes the text" },
+  outcomes: { written: "written", "not-written": "not-written", "part-written": "part-written", edited: "edited", unclear: "unclear", gone: "gone", duplicate: "duplicate", "no-body": "the page is there, but its whole text wasn't found on it, so it isn't recorded as published" },
   read_back: (id: string, outcome: string, named: readonly string[]) => `${id}: a write not confirmed was read back: ${outcome}${named.length > 0 ? `, ${named.join(", ")}, kept` : ""}`,
 }, {
   no_database: (id) => `${id}: te necesita: puede haber en Notion una página creada para esta nota, pero su base de datos ya no está en brain.json y no se puede buscar; vuelve a indicar la base de datos`,
@@ -423,7 +423,7 @@ export const settleTexts = texts({
   yours: (name) => `${name} es tuyo`,
   absent: (name) => `falta ${name}`,
   not_whole: (name) => `${name} no se puede leer completo`,
-  outcomes: { written: "escrita", "not-written": "no escrita", "part-written": "escrita en parte", edited: "alguien la editó", unclear: "no está claro", gone: "la página ya no está", duplicate: "hay más de una página", "no-body": "la página está, pero sin todo su texto; la próxima puesta al día la enlaza y tu próxima sesión escribe el texto" },
+  outcomes: { written: "escrita", "not-written": "no escrita", "part-written": "escrita en parte", edited: "alguien la editó", unclear: "no está claro", gone: "la página ya no está", duplicate: "hay más de una página", "no-body": "la página está, pero no se encontró en ella todo su texto, así que no consta como publicada" },
   read_back: (id, outcome, named) => `${id}: se leyó en Notion una escritura sin confirmar: ${outcome}${named.length > 0 ? `; ${named.join(", ")}; se conserva` : ""}`,
 });
 
