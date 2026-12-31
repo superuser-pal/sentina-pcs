@@ -13,6 +13,7 @@ import { NO_LIFECYCLE_PROPERTY } from "./note-new.ts";
 import { localNotes } from "./reach.ts";
 import { bodyHash, bodyOf, decisionFingerprint, reviewTitle, sourceTitle, stageNewItem, subjectLabel, writeProposal } from "./proposals.ts";
 import { brainFieldValue, settlePublished } from "./notion-corrections.ts";
+import { changedMeanwhile } from "./notion-edits.ts";
 import { itemInputs } from "./cleanup.ts";
 import { acceptCleanupItem, CLEANUP_KINDS, CleanupSkip, reconcile } from "./cleanup-row.ts";
 import { loadSchemas } from "./schemas.ts";
@@ -46,6 +47,7 @@ export interface DecisionInput extends Decision {
 
 export interface ApplyInput {
   decisions: DecisionInput[] | null;
+  list?: string;
 }
 
 export interface ItemResult {
@@ -100,7 +102,8 @@ export function parseApplyInput(input: unknown): ApplyInput {
   if (!isRecord(input)) assertNoProblems([{ pointer: "", message: "must be an object" }]);
   const record = input as Record<string, unknown>;
   if (Object.hasOwn(record, "corrections")) assertNoProblems([{ pointer: "/corrections", message: "is retired in 0.16.0: a correction from Notion is a pending notion_correction proposal, decided in the session (spec/cli.md §5.7)" }]);
-  const problems: InputProblem[] = unknownKeys(record, ["decisions"], "");
+  const problems: InputProblem[] = unknownKeys(record, ["decisions", "list"], "");
+  if (record.list !== undefined && typeof record.list !== "string") problems.push({ pointer: "/list", message: "must be the id that brain sync edits gave with the question" });
   const decisions = record.decisions;
   if (!Array.isArray(decisions) || decisions.length === 0) problems.push({ pointer: "/decisions", message: "must be a non-empty list" });
   assertNoProblems(problems);
@@ -125,6 +128,7 @@ export function parseApplyInput(input: unknown): ApplyInput {
   assertNoProblems(problems);
   return {
     decisions: (decisions as DecisionInput[]).map((item) => ({ ...item, decided_at: normalizeTimestamp(item.decided_at)! })),
+    ...(typeof record.list === "string" ? { list: record.list } : {}),
   };
 }
 
@@ -290,6 +294,16 @@ function applyDecision(workspace: Workspace, input: DecisionInput, today: string
     return recordOnly ? { result: "recorded", action } : { result: "awaiting_notion", action, write };
   }
 
+  if (p.kind === "notion_correction" && brainMovedOn(workspace, p)) {
+    const current = brainFieldValue(workspace.get(String(p.target))!, String(p.field));
+    if (current === undefined) delete p.before; else p.before = current;
+    delete p.decision;
+    p.status = "pending";
+    p.updated = today;
+    workspace.save(proposal.path, document);
+    return { result: "failed", reason: "VALUE_CHANGED", message: changedMeanwhile(workspace, workspace.get(proposal.id)!), action };
+  }
+
   p.decision = decision;
   p.status = decision.action === "approve" ? "approved" : decision.action === "reject" ? "rejected" : "edited";
   p.updated = today;
@@ -311,7 +325,13 @@ function applyDecision(workspace: Workspace, input: DecisionInput, today: string
   const V = decision.action === "edit" ? decision.value : fixed.value;
   if (p.kind === "orphan" && isRecord(V) && (V.archive === true || V.publish_again === true) && !latestReadApplied) throw new ItemFailure("READ_NOT_APPLIED", "Notion was read again and that read isn't applied yet: it may show the page back. Apply its plan (brain sync apply), then answer again");
   if (p.kind === "notion_correction" || p.kind === "tracked_task" || p.kind === "orphan") {
-    const stale = p.kind === "notion_correction" ? applyNotionCorrection(workspace, p, V, today, decision.action === "fix" ? proposal.id : undefined) : p.kind === "orphan" ? applyOrphanAnswer(workspace, p, V as Record<string, unknown>, today) : applyTrackedAnswer(workspace, p, V as Record<string, unknown>, D, today);
+    if (p.kind === "notion_correction") {
+      applyNotionCorrection(workspace, p, V, today, decision.action === "fix" ? proposal.id : undefined);
+      p.status = "applied";
+      workspace.save(proposal.path, document);
+      return { result: "applied", action };
+    }
+    const stale = p.kind === "orphan" ? applyOrphanAnswer(workspace, p, V as Record<string, unknown>, today) : applyTrackedAnswer(workspace, p, V as Record<string, unknown>, D, today);
     p.status = stale === null ? "applied" : "closed";
     if (stale !== null) p.closed_reason = "stale";
     workspace.save(proposal.path, document);
@@ -695,19 +715,26 @@ function correctionValueProblem(workspace: Workspace, field: string, value: unkn
   return undefined;
 }
 
-function applyNotionCorrection(workspace: Workspace, p: Record<string, unknown>, V: unknown, today: string, correctedBy: string | undefined): string | null {
+const factKeyOf = (field: string): string | undefined => /^facts\.([a-z][a-z0-9_]*)$/.exec(field)?.[1];
+
+function correctableOn(note: Note, field: string): boolean {
+  const known = loadSchemas().knownKeys(note.type);
+  return KNOWLEDGE_TYPES.has(note.type) && (factKeyOf(field) !== undefined ? known?.has("facts") === true : ["title", "summary", "why", "domain", "area", "goal", "client", "org", "people"].includes(field) && known?.has(field) === true);
+}
+
+function brainMovedOn(workspace: Workspace, p: Record<string, unknown>): boolean {
+  const note = workspace.get(String(p.target));
+  if (note === undefined || !correctableOn(note, String(p.field))) return false;
+  const current = brainFieldValue(note, String(p.field));
+  return !isDeepStrictEqual(current, p.before) && !isDeepStrictEqual(current ?? null, p.after ?? null);
+}
+
+function applyNotionCorrection(workspace: Workspace, p: Record<string, unknown>, V: unknown, today: string, correctedBy: string | undefined): void {
   const note = existing(workspace, String(p.target));
   const field = String(p.field);
-  const factKey = /^facts\.([a-z][a-z0-9_]*)$/.exec(field)?.[1];
-  const known = loadSchemas().knownKeys(note.type);
-  const correctable = KNOWLEDGE_TYPES.has(note.type) && (factKey !== undefined ? known?.has("facts") === true : ["title", "summary", "why", "domain", "area", "goal", "client", "org", "people"].includes(field) && known?.has(field) === true);
-  if (!correctable) throw new ItemFailure("FIELD_NOT_CORRECTABLE", `${field} cannot be corrected on a ${note.type}`);
+  const factKey = factKeyOf(field);
+  if (!correctableOn(note, field)) throw new ItemFailure("FIELD_NOT_CORRECTABLE", `${field} cannot be corrected on a ${note.type}`);
   const current = brainFieldValue(note, field);
-  if (!isDeepStrictEqual(current, p.before)) {
-    const moved = staleValue(workspace, field, current, p.before, staysEnglish("the correction"));
-    if (factKey !== undefined && p.after === null && current !== undefined) throw new ItemFailure("FACT_CHANGED", moved);
-    return moved;
-  }
   const value = V === undefined ? p.after : V;
   const document = workspace.edit(note);
   const a = document.attributes;
@@ -722,7 +749,6 @@ function applyNotionCorrection(workspace: Workspace, p: Record<string, unknown>,
   }
   settlePublished(a, String(p.property), p.notion_value);
   workspace.save(note.path, document, [field]);
-  return null;
 }
 
 const openQuestion = (a: Record<string, unknown>): boolean => a.answer === undefined && a.dropped === undefined && a.lifecycle !== "archived";

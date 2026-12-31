@@ -1,10 +1,12 @@
 import { applyAll, parseApplyInput } from "../lib/apply.ts";
 import type { Command } from "../lib/command.ts";
 import { readJsonInput } from "../lib/input.ts";
+import { editsQuestion, questionText } from "../lib/notion-edits.ts";
 import { readPull } from "../lib/sync-pull.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { lintWarnings } from "../lib/warnings.ts";
 import { decisionLine, writePrintedTexts } from "../text/findings.ts";
+import { notionEditsTexts } from "../text/notion-edits.ts";
 
 export const applyCommand: Command = {
   name: "apply",
@@ -18,6 +20,13 @@ export const applyCommand: Command = {
     const input = path === undefined ? { decisions: null } : parseApplyInput(await readJsonInput(path, "apply"));
     const dryRun = args.options["dry-run"] === true;
     const workspace = await Workspace.open(brain!);
+    if (input.list !== undefined) {
+      const question = editsQuestion(workspace);
+      if (question.list !== input.list) {
+        const text = notionEditsTexts().other_list(questionText(question));
+        return { data: { other_list: true, list: question.list, text }, exitCode: 1, human: `${text}\n` };
+      }
+    }
     const pulled = await readPull(brain!.root);
     const latestReadApplied = pulled.state === "read" && pulled.pull.plans.some((run) => run.finished !== null);
     const result = applyAll(workspace, input, { now, recordOnly: args.options["record-only"] === true, latestReadApplied });

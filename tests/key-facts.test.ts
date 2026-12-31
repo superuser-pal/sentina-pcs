@@ -66,10 +66,10 @@ test("an added fact turned down leaves the page at the next publish, and isn't a
   assert.deepEqual((await pulled(b, text, 5)).plan.corrections, []);
 });
 
-test("a fact added on a page whose Key Facts was never recorded is asked about too, and one that differs there is a conflict", async (context) => {
+test("a fact added on a page whose Key Facts was never recorded is asked about too, and so is one that differs there, with both values", async (context) => {
   const b = await published(context, null);
   const { path, plan } = await pulled(b, "Budget: 90 · Launch date: 2027-02 · VAT rate: 21%");
-  assert.deepEqual([plan.corrections.map((item: any) => item.field), plan.conflicts.map((item: any) => [item.code, item.property])], [["facts.vat_rate"], [["BOTH_CHANGED", "Key Facts/budget"]]]);
+  assert.deepEqual([plan.corrections.map((item: any) => [item.field, item.before, item.value, item.both]), plan.conflicts], [[["facts.budget", "80000 EUR", "90", true], ["facts.vat_rate", undefined, "21%", undefined]], []]);
   assert.equal(await sentText(b, path), undefined);
 });
 
@@ -117,16 +117,16 @@ test("a deleted fact whose value the brain changed meanwhile stays one question,
   assert.equal((await b.attributes(PROJECT_PATH)).facts.budget, "99000 EUR");
 });
 
-test("a yes to a deletion whose value the brain changed since closes nothing: the next plan asks with the new value, its page unread", async (context) => {
+test("a yes to a deletion whose value the brain changed since changes nothing: the question stays, with the new value", async (context) => {
   const b = await published(context);
   await pulled(b, "Launch date: 2027-02");
   const [asked] = await waiting(b);
   await brainSets(b, "budget", "95000 EUR");
   const yes = await b.file({ decisions: [{ proposal: asked.id, action: "approve", decided_by: "chat", decided_at: NOW, note: "yes" }] });
-  assert.match((await b.run(["apply", "--input", yes])).stdout, /FACT_CHANGED/);
-  assert.deepEqual((await waiting(b)).map((item) => item.id), [asked.id]);
+  assert.match((await b.run(["apply", "--input", yes])).stdout, /VALUE_CHANGED/);
+  assert.deepEqual((await waiting(b)).map((item) => [item.id, item.before]), [[asked.id, "95000 EUR"]]);
   const { path, plan } = await b.planned([], at(5));
-  assert.deepEqual(plan.corrections.map((item: any) => [item.proposal, item.before]), [[asked.id, "95000 EUR"]]);
+  assert.deepEqual(plan.corrections, [], "the question already has it");
   await b.ok(["sync", "apply", "--input", path], at(5));
   assert.equal(await sentText(b, path, 5), undefined, "it hasn't come back");
   await decide(b, [{ proposal: asked.id, action: "approve" }], 5);
@@ -344,7 +344,7 @@ async function anyOrder(context: TestContext, seed: number): Promise<void> {
       trail.push(`  ${action} ${key} → ${item.after}`);
       const result = (await b.run(["apply", "--input", await b.file({ decisions: [{ proposal: item.id, action, ...(action === "fix" ? { fixes: [{ value: `f${next()}` }] } : {}), decided_by: "chat", decided_at: at(minute), note: "yes" }] })], at(minute))).json;
       const said = JSON.stringify(result);
-      if (said.includes("FACT_CHANGED")) { assert.ok((await waiting(b)).some(({ id }) => id === item.id), why(`${key}'s question closed`)); continue; }
+      if (said.includes("VALUE_CHANGED")) { assert.ok((await waiting(b)).some(({ id }) => id === item.id), why(`${key}'s question closed`)); continue; }
       if (said.includes("STALE_PROPOSAL")) { if (item.after === null) gone.delete(key); continue; }
       assert.equal(result.ok, true, why(said));
       gone.delete(key);

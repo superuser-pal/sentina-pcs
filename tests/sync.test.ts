@@ -422,7 +422,7 @@ test("sync keeps a Notion edit made before the first publish and refuses an empt
   const id = apply.json.data.create[0].id;
   const early = { ...row, properties: { ...row.properties, Summary: "Ops" } };
   const replan = await brain(["sync", "plan", "--brain", dir, "--input", await input(dir, "snapshot2.json", { as_of: NOW, rows: [early] }), "--json"]);
-  assert.deepEqual(replan.json.data.conflicts.map((item: { code: string; property: string }) => [item.code, item.property]), [["BOTH_CHANGED", "Summary"]]);
+  assert.deepEqual([replan.json.data.conflicts, replan.json.data.corrections.map((item: { property: string; value: string; both: boolean }) => [item.property, item.value, item.both])], [[], [["Summary", "Ops", true]]]);
   const render = await brain(["sync", "render", "--brain", dir, "--now", NOW, "--changed", "--plan", await input(dir, "plan2.json", replan.json.data), "--json"]);
   const item = render.json.data.items.find((entry: { id: string }) => entry.id === id);
   assert.equal(item.properties.Summary, undefined);
@@ -490,7 +490,8 @@ test("sync keeps unpublished links and reports invalid Notion values before comp
   const project = (properties: Record<string, unknown>) => ({ database: "projects", page_id: projectPage, last_edited: "2026-12-10T08:00:00Z", properties: { "Brain ID": "prj-9x4t1b7e", ...properties } });
   const codes = (data: { conflicts: Array<{ code: string; property: string }>; ignored: Array<{ reason: string; property: string }>; corrections: unknown[] }) => [data.conflicts.map((item) => [item.code, item.property]), data.ignored.map((item) => [item.reason, item.property]), data.corrections];
 
-  assert.deepEqual(codes(await plan("people.json", [project({ People: [] })])), [[["BOTH_CHANGED", "People"]], [], []]);
+  const people = codes(await plan("people.json", [project({ People: [] })]));
+  assert.deepEqual([people[0], people[1], (people[2] as Array<{ property: string; value: string[]; both: boolean }>).map((item) => [item.property, item.value, item.both])], [[], [], [["People", ["per-9t2c6m4a"], true]]], "a person with no page in Notion was never taken out there");
   assert.deepEqual(codes(await plan("empty.json", [project({ Summary: "" })])), [[["REQUIRED_EMPTY", "Summary"]], [], []]);
   assert.deepEqual(codes(await plan("unknown.json", [project({ Lifecycle: "Foo" })])).flat(), []);
   assert.deepEqual(codes(await plan("stale.json", [project({ Lifecycle: null })])).flat(), []);

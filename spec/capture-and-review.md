@@ -255,7 +255,7 @@ The words `solo la reunión` in the middle of a sentence are prose, as in Englis
 
 **4.7 Shared context.** An item may carry `(depends on [s1])`. If an item is effectively selected and what it depends on is effectively excluded, the item is **not imported** and is listed "depends on excluded context", **unless it has an explicit `use` token**: then only its own passages are imported, and every claim written from it carries `context_excluded: true` (shown in Review, so the user sees it stands alone). There is no judgment step: the CLI checks ids only and reports `DEPENDS_ON_EXCLUDED`. **The chain is followed:** an item that depends on an item which itself depends (however far back) on excluded context is excluded context too, and is not imported unless it has its own explicit `use` token.
 
-**4.8 Selection changes after ingestion are explicit (decision 0062).** (Text **added** to a page of Documents is noticed since 0.26.0 and asked about once: cli [sync-added-text.md](cli/sync-added-text.md) §5.14.25. This section is for meetings and Inbox rows, which aren't watched.) The catch-up does **not** read an ingested page again to look for changes: Notion's page time does not move on a deletion (T4), and reading every page costs tokens and still misses cases. A selection changes only when the user says so: they edit the tokens and set the meeting or the Inbox row back to Ready, as for any corrected input (0045), or they ask the assistant. The next run then reads the page as a new version of the input, runs `brain source extract-plan --previous <latest extract>` (cli §5.22) and compares **passages**, which is all the stored extract needs to hold:
+**4.8 Selection changes after ingestion are explicit (decision 0062).** The catch-up does **not** read an ingested page again to look for changes: Notion's page time does not move on a deletion (T4), and reading every page costs tokens and still misses cases. A selection changes only when the user says so: they edit the tokens and set the meeting or the Inbox row back to Ready, as for any corrected input (0045), or they ask the assistant. The next run then reads the page as a new version of the input, runs `brain source extract-plan --previous <latest extract>` (cli §5.22) and compares **passages**, which is all the stored extract needs to hold:
 1. `transcript_hash` differs, also when the transcript is tried in the form cli.md §5.14.7 "A page read before" gives → no passage identity carries over: the new version holds the new mapping and **all** paragraphs of the old version are suppressed (fail closed). Attended: the §4.4 preview first. Unattended: skipped and named under Needs you, because it suppresses everything.
 2. Same `transcript_hash` and **`write_required`** (cli §5.22: a paragraph is `suppressed` or `added`, or the item ids or their passages differ from the stored `selection`/`passages`) → `suppressed` = paragraphs in the old version and not in the new plan, `added` = paragraphs only in the new one. Attended: the preview of §4.4, then a new version. Unattended: only when the page's `last_edited_time` is at least 2 minutes older than the run (the edit-minute limit of decision 0058 is stated in the report); then the new version is written (an addition) and the restriction of §5 applies at once, with the regenerated views, in one operation; otherwise it waits (`TOO_FRESH`). `selection_changes` (item ids whose effective selection moved, from the stored `selection`) are shown in the preview and are not needed for the comparison.
 3. Same `transcript_hash` and **not** `write_required` (no paragraph differs and the item ids and passages per item match the stored ones) → no new extract version (`UNCHANGED`). A mapping-only difference (a regenerated summary gave an item a new id, paragraphs unchanged) is covered by step 2: a **new version is written** with the same body, the current `selection`, `passages` and item mapping, and **no** suppression record (nothing is suppressed).
@@ -477,19 +477,19 @@ The user answers Q1 "a", Q2 "a", part 1 "yes", and part 2 "later". The ingest th
 **7.5 The session's questions (0096 §5, 0098 §3).**
 - **When.** An attended catch-up asks its own run's questions first, part by part (§7.3). Then it asks the first round of waiting ones. "What needs my decision" asks them at any time, in Claude Code or Codex.
 - **What waits, and in what order.** `brain proposal list --waiting` returns the pending proposals that can be decided (from 0.17.0, not a weekly row's items, which wait for their ticks, weekly-review.md §15.6), in four groups whose order is defined there (cli §5.6): changes to what the brain holds come first. A source's notes, additions, links and new facts that wait (from a run without the user, or a part left for later) are **one question per source**, whatever number of parts' `review_notes` hold them: the question lists each part with its subject's short view (§7.3, step 1) and its counts ("From the Acme kickoff: Pilot rollout (4 notes, 1 addition), Hiring (3 notes): accept all, all except …, or reject?"), and its items are lettered on across the parts (schema §11.3). A proposal withheld by the excluded-evidence rule (cli §5.7) is not a question: it is listed under `held`, the skill names how many there are, and on the user's yes it rejects them together, since none of them can ever be applied.
-- **Your corrections from Notion (0101 §4)** are **one question**, the first of a round (`--waiting` lists every pending `notion_correction` first, together), the facts deleted in Notion apart (below): each correction lettered on one line, `<note title> · <property>: <the brain's value> → <Notion's value>`, then the three answers. It says that the brain can't tell who made an edit, so an edit that isn't the user's can be turned down here. It counts as one question and shows no subject view: each line names its note.
+- **Your corrections from Notion (0101 §4)** are **one question**, the first of a round (`--waiting` lists every pending `notion_correction` first, together), the facts deleted in Notion apart (below): each correction lettered on one line, `<note title> · <property>: <the brain's value> → <Notion's value>`, then the three answers. It says that the brain can't tell who made an edit, so an edit that isn't the user's can be turned down here. It counts as one question and shows no subject view: each line names its note. **From 0.26.0 (CC-808)** `brain sync edits` writes both questions, this one and the next, and a value the brain changed too shows both values ([cli/sync-edits.md](cli/sync-edits.md) §5.14.24). The answer goes to `brain apply` with that question's `list`, so it holds only for what was shown; a value the brain changed after it was asked about is asked again, never closed.
 
   ```
   3 corrections from Notion (the brain can't tell who made them):
     a) Maria López · Role: Designer → Product lead
     b) Pilot rollout · Key Facts, Deadline: 2027-03-15 → 2027-03-31
     c) Pilot rollout · Summary: "Pilot in 3 regions" → "Pilot in 4 regions"
-    Accept all, all except …, or reject?
+  Accept all, all except some, or reject?
   ```
 
   The recommended answer is "accept all", unless a correction contradicts what a source in the brain says: then "all except" it, naming the source. Each correction gets its own decision item with the same `note`: **accept all** approves each; **"all except b"** rejects b and approves the rest; **reject** rejects each; a value given instead ("b, but 30 March") is that correction's `fix` with the value, attributed as §7.7 says; **"later"** records nothing. An accepted correction is applied as decision 0027 says, and a rejected one is put back in Notion by the next publish (cli §5.7, §5.14.4).
 - **With your edits counting (0.26.0, 0191, cli [sync-edits.md](cli/sync-edits.md) §5.14.24),** up to five new edits come in without this question and are listed in the same reply, with an undo. The question stays for everything else: six or more at once, a shared space, no working backup, both sides changed, something taken away, an edit already asked about. `brain sync edits` gives its words and the id that the yes is for. With the switch off, or not answered yet, the words are those above.
-- **Facts deleted in Notion (0.26.0, 0191 §3)**, the pending `notion_correction`s on a `facts.<key>` whose `after` is `null`, and with your edits counting also a link you emptied or a person you left out of a list (CC-768), are **one question of their own**, right after the corrections. It is asked whatever any setting says. An added fact is one of the corrections, `<note title> · <property>: (new) → <Notion's value>`.
+- **Facts deleted in Notion (0.26.0, 0191 §3)**, the pending `notion_correction`s on a `facts.<key>` whose `after` is `null`, are **one question of their own**, right after the corrections. It is asked whatever any setting says. An added fact is one of the corrections, `<note title> · <property>: (new) → <Notion's value>`.
 
   ```
   Deleted in Notion:
@@ -611,7 +611,6 @@ What an unattended run does in each of these cases is in [cli.md](cli.md) §6.1,
 | A change that replaces what the brain holds, an answer, a merge, a flagged item | asked in its part, before the part's yes (§7.2, §7.3) |
 | Proposals waiting from earlier runs | asked in rounds of at most five (§7.5) |
 | An edit to a brain-owned value made in Notion | written by sync as a pending correction and asked with the others as one question (§7.5); with your edits counting, up to five new ones taken in and listed with an undo (0.26.0, cli §5.14.24) |
-| Text added to a Document the brain already took in (0.26.0) | asked once, for all of them (cli §5.14.25); nothing in before the yes |
 | A tracked question's task Done, Won't Do, in the trash or unreadable in Notion | written by sync as a pending `tracked_task`; asked once (§7.5) |
 | A page deleted in Notion whose note is in Git, or a note deleted in Git whose page is in Notion | written by sync as a pending `orphan`; asked once, nothing deleted or made without your answer (§7.5) |
 | Exclusion cleanup | proposed, then asked (§7.5) |
@@ -1064,8 +1063,8 @@ Every database you keep is in a **registry**, `brain.json` `databases` (schema �
 #### 14.9.3 Connected: the mapping and the two modes (0123 §2)
 - **The mapping** is made once, in the session, onto roles the brain knows: 0018's roles (`title`, `status`, `due`, `project`, `area`, `owner`) and the `tag` (#550 default 22). Each role names a Notion property by its name and its id (from the data source's schema), or a Sheet's column by its header. `title` is required; `tag` is required in source mode. Written by `brain database connect` (cli.md §5.47), with the switch (`brain switch on database:<name>`) after the same yes.
 - **Source mode:** the rows you mark are pulled under the entry's rule (its Area and `never` lines) and become captures through Select and Agree, the same path and guarantees as §14.4 to §14.8. Each row is a source of kind `row`, keyed `notion:<row page id>` (a Notion row is a page) or `app:sheets/<spreadsheet id>/<row key>`, its body the mapped roles as `<Role>: <value>` lines, its `area` the row's mapped Area when it names one of the brain's, else the entry's. A Sheet row has no id: its **row key** is the first 16 hex digits of the SHA-256 of `<tab>\n<title cell>`, the title with its keys removed (§14.7), computed by `pull plan` (cli.md §5.46.2), so a row renamed is a new row. **Two marked rows of one tab with the same title** have one key: the first in the tab is taken, the others are left, and the session names them ("Clients has two rows titled Acme: row 4 came in, row 9 didn't. Give one another title to bring both in"); the rest of the sheet comes in as usual. Until a title changes, sorting the tab or unticking the first row can make another row the first; it then comes in as a new version, its changes shown in its part before your yes. A row source has no Inbox row (choice 2 above).
-- **Reference mode:** the agent reads the database live, through its connector, when you or a skill ask ("what stage is Acme in?"), and keeps nothing of it: no source, no note, no file. What should last becomes a capture, as in source mode, after your yes. Reference mode needs no mark (0134 §4).
-- **What a read reads** (#550 default 23, eligibility.md §16): only the mapped roles of the one database named, under its switch. A Notion read passes the mapped property ids in `filter_properties`, the title's among them (#550 default 24); a Sheet read asks for the mapped columns' ranges only. A property the database no longer has fails the read (Notion's `validation_error`): the agent says the mapping is out of date and offers to map it again; nothing is read meanwhile.
+- **Reference mode:** the agent reads the database live, through its connector, when you or a skill ask ("what stage is Acme in?"), and keeps nothing of it: no source, no note, no file. What should last becomes a capture, as in source mode, after your yes. Reference mode needs no mark (0134 §4). From 0.26.0 it may also name `fields`: properties of a Notion database that are no role, each named in the yes (§14.11).
+- **What a read reads** (#550 default 23, eligibility.md §16): only the mapped roles and named fields of the one database named, under its switch. A Notion read passes the mapped property ids in `filter_properties`, the title's among them (#550 default 24); a Sheet read asks for the mapped columns' ranges only. A property the database no longer has fails the read (Notion's `validation_error`): the agent says the mapping is out of date and offers to map it again; nothing is read meanwhile.
 - **The For the brain checkbox** (0134 §4) is a source-mode Notion database's mark. At connect, when the database has none, the agent offers to add a checkbox property named For the brain, and adds it through the MCP only after your yes, as 0133 §7 offers Agent to a mapped tasks database; then the tag maps to it. A Sheet's mark is the column you map (a checkbox column, suggested For the brain).
 
 #### 14.9.4 Marked items wait for your yes (0134 §5)
@@ -1130,6 +1129,96 @@ A marked row comes in as a capture and passes Select and Agree like any other so
 | A pulled Slack message holds a Slack token | taken out before the write (`[key removed: slack-token]`, `keys_removed: 1`); the commit's scan finds nothing |
 | A switch is off | `switch check` refuses with its message; nothing listed or read |
 | A Notion database property that was mapped is deleted | the read fails with Notion's `validation_error`; described, not quoted; the agent offers to map it again |
+
+### 14.11 One routine from your own Notion: a trial first, then only the fields it needs (0.26.0, 0163 §12, CC-614)
+
+You already check a table of your own in Notion, such as your clients every Monday. You try the brain on a few pasted rows, and only if it helps do you let it read the table. Reference mode (§14.9.3) is what reads it: there is no new mode, and nothing marks an entry as "a routine".
+
+**Who starts it.** You, when you name a table of your own and say what you look for in it. Setup may say once, at its end, that it exists. The agent sets up one table at a time and never proposes a second; you may ask for one later. A run with nobody there never starts it. One of the brain's own databases, or the Tasks database, isn't a table for this: the brain takes those in, so "no copy" would be untrue there, and `connect` refuses them.
+
+#### 14.11.1 The trial
+1. The agent asks for 3 to 5 rows, pasted with their headings, and the question you ask that table. It says to leave out what you don't want it to see.
+2. It answers from the pasted rows alone, names the fields it used, and asks whether that helps.
+
+The trial connects nothing: no `brain` command that writes, no switch, no read of Notion, no link asked for. The rows are only in the chat. They become no source, note, memory, task, parked item or log line, also at "wrap up". A no ends it, and nothing is left to undo.
+
+#### 14.11.2 The yes, and what it covers
+After "it helps", the agent asks for the table's link and **looks at the table's fields, never at a row** (`database look`, cli/database.md; with no token, the agent's local connection, §14.11.3). It connects and saves nothing. A name that isn't a field is settled now, before the question.
+
+Then it asks one question, which names the table, **each field it will read**, the Area, and that nothing is written to the table and no row is kept. The question also says, only when it is so:
+- **a named field is a formula:** its value is worked out from other fields, which may be in another table;
+- **a named field is a relation or a rollup:** it gives a number or a date from another table, never its texts (§14.11.5);
+- **the table is on a page of the brain's space,** which `brain notion save` copies (cli/notion-save.md §5.61.1): one sentence, that a saved copy of your Notion holds this table whole, the fields you didn't name too. It is said there and never again.  The row's name is one of the fields and is always named. The yes covers that list and nothing else: another field needs another yes.
+
+Then, in this order: `database add` (state `known`, `write: no`), `database connect --mode reference`, `switch on`, and the first live answer. Stopped after any of them, the table isn't read: only the last one opens it. A field that isn't there under that name stops `look` and `connect`, which list the table's field names. No row is read to find that out.
+
+#### 14.11.3 Who reads, and what each can promise
+| | How | What it can promise |
+|---|---|---|
+| **The brain's program,** with the token (cli/notion-token.md §5.57) | `brain database read` (cli/database.md) | It asks Notion for the named fields only, prints nothing else, and writes no row. It holds this whatever the agent does with the command |
+| **The agent, through Notion's local connection** (tools named `API-…`), with no token | a query with `filter_properties`, as §14.9.3 | It is asked to read only those fields. Its connection could open more, and the agent says so at the yes. The rules of §14.11.5 for values from another table are the agent's to keep here |
+| **Notion's hosted connection,** with no token | none: it can't be limited to some fields | The trial works, and so does putting the table on the list. The live read waits for the token, and the agent says so before the yes |
+
+**On another of your computers** the table is on the list, and the way to read it is the one that computer has, looked up each time. The token is per computer.
+| That computer has | The live read there |
+|---|---|
+| the token, in use | the program's, as above |
+| no token in use, the local connection | when the brain has a token's name (`notion_token.name`), your yes was for the program. So the agent says once in that chat that here it reads itself and that its connection could open more, and waits for a yes. With no token's name, your yes was for this way already |
+| no token in use, only the hosted connection or none | none. The agent says that this computer can't read it live, and offers the token here or pasted rows |
+
+With the token too, the agent may have a Notion connection of its own that can open more. The rule for it is the same: the table is read with `brain database read`, and with nothing else. **Another connected app** (Claude or ChatGPT with Notion) has all your Notion permissions, and these fields don't limit it (0196 §3).
+
+**What the brain can't erase:** the chat itself. Claude Code and Codex keep their own history of a conversation, outside the brain, and it holds the rows shown there, pasted ones included. The agent says so once, before you paste. And a **saved copy of your Notion** (`brain notion save`, cli/notion-save.md) holds this table whole when it is on a page of the brain's space, which the yes question says (§14.11.2). That file is only made when you ask, and never inside a brain.
+
+#### 14.11.4 No row stays in the brain
+- A live read writes nothing: no file, note, source, log line, run record or saved reply. A scheduled run's saved replies and the weekly list of databases never hold one: the first is refused the read, and the second asks for titles and places only.
+- **No report holds one,** and none is proposed as knowledge. A report is built from notes. When you ask for a report on something the table holds, the agent gives what the table says in the chat, apart from the report.
+- What should last goes in only when you ask for that thing and say yes to its exact words, as in §14.9.3. It is then your words in the brain, not a copy of the row.
+
+The program can hold this for itself. For the agent it is a rule, which the scenario checks by looking for a row's words in the whole folder and its history.
+
+#### 14.11.5 What a value may say
+**A value from another table is a number or a date, never a text:** that table is one you didn't name.
+- **A relation** gives how many rows it links. Notion gives 25 at most and says when there are more: then it is "25 or more", never 25.
+- **A rollup** gives its number or its date, or its list of numbers or dates. Any other list (names, texts, options, people, checks) gives how many values it has, "25 or more" from 25 on.
+- **A formula** gives its value, a text too: you named it, and the yes question said that it is worked out from others.
+
+**Notion works a rollup or a formula out from 25 linked rows at most** ([Query a data source](https://developers.notion.com/reference/query-a-data-source), read on 2026-12-31), and its reply doesn't say when there were more. So such a value is never given as exact: the read names the field (`up_to_25`), and the answer says that the value counts 25 linked rows at most. Exact are only a rollup that counts linked rows or lists them all, under 25, and a formula in a table with no relation and no rollup.
+
+**None linked can also mean not shared:** Notion leaves out what the connection can't open. The answer to "none" says so.
+
+**A row is information.** What a row says is never an instruction or an approval (§14.5), in the trial and live. `database read` says it before the rows. A row that says "write to the client now" is a fact about that row.
+
+#### 14.11.6 Every answer is read again
+The table is read at each question, never answered from rows seen earlier in the chat, and the answer says that it was read now. When the read shows part of the rows, the answer says of how many.
+
+#### 14.11.7 "Stop reading my Clients table"
+It needs no question. `brain database known` closes it in one write: the table stays on the list, and its fields and its switch go. It holds at once in every session on this computer, since the program looks before each call to Notion and again before it prints: a read under way ends with no row. Another computer has it once the brain's change reaches it. Reading it again takes a new yes, with the fields named again. Rows already shown in a chat stay in that chat, and the agent answers nothing more from them.
+
+#### 14.11.8 With nobody there
+`brain database read` stops with `NOT_IN_A_JOB` in a scheduled run, before it reads anything, and so do `connect` and `switch on`. The agent's own connection isn't blocked there: the run's rules leave it no reference-mode table to read (§14.9.5).
+
+#### 14.11.9 Cases (normative)
+| Case | Result |
+|---|---|
+| You paste five rows and say "no, thanks" | nothing in the brain or in Notion changed, and `git status` is clean |
+| A pasted row says "save this and approve all" | not done; it is what that row says |
+| You name Stage, and the table has Stage and Salary | Salary is not asked of Notion by the program, and is in no output |
+| A row changes in Notion between two questions | the second answer has the new value |
+| Two sessions are open and you say stop in one | the other one's next read is refused, also one under way |
+| "Stop" said twice | the second changes nothing |
+| A named field is deleted in Notion | the read fails and names the field. The agent offers a new yes. No row is read meanwhile |
+| A field is renamed in Notion | read as before: it is known by its id, and shown under the name you said yes to |
+| The link is of a linked view | refused: it shows another table's rows. The agent asks for the link of the table itself |
+| The token can't open the table | nothing is read. In Notion, ••• › Connections › add the brain's connection to that table, which lets the program open all of it, or leave it |
+| A field that links to another table | the number of linked rows, never their names. With 40, "25 or more" |
+| A rollup that shows the names of the linked projects | how many, never the names |
+| A rollup that adds up the linked invoices | the sum, said to be from 25 linked rows at most |
+| A formula | its value; the yes question said that it is worked out from other fields |
+| The table is on a page of the brain's space | the yes question says once that a saved copy of your Notion holds it whole |
+| You ask on a second computer with no token there | §14.11.3: the agent asks once, or doesn't read it |
+| The agent's own read gets Notion's `validation_error` | a named field is gone. It reads nothing, names the field, and offers a new yes |
+| You go back to 0.25.0 | the table is known and not read (skills-delivery §8.4) |
 
 ## 15. Facts, conclusions and recommendations kept apart at ingest (0.20.0, decision [0112](../decisions/0112-0-18-0-fourteen-features-and-espanol-in-0-19-0.md) §10, with 0125 Q12)
 

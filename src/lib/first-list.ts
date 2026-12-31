@@ -149,9 +149,9 @@ function compareNames(rows: readonly ListRow[], notes: readonly Note[]): { same:
   return { same, near };
 }
 
-export function shownTitle(title: string): string {
+export function shownTitle(title: string, cap = TITLE_CAP): string {
   const line = [...title.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\s]+/gu, " ").trim()];
-  return line.length > TITLE_CAP ? `${line.slice(0, TITLE_CAP - 1).join("")}…` : line.join("");
+  return line.length > cap ? `${line.slice(0, cap - 1).join("")}…` : line.join("");
 }
 
 export function listText({ rows, lines, brainTitle, areaNamed, turnsPlanningOn }: FirstList, all: boolean): string {
