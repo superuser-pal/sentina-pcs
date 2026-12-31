@@ -130,7 +130,7 @@ test("a yes takes the text in, whatever stopped the Accept, and then nothing wai
     const plan = planned.json.data;
     assert.deepEqual(plan.accepted_wording, []);
     const { adopt } = [...plan.wording_waiting, ...plan.wording_held][0];
-    const files = { plan: join(dir, "..", `plan-${given.accepted}-${given.accepted_at}.json`), verified: join(dir, "..", `yes-${given.accepted}-${given.accepted_at}.json`) };
+    const files = { plan: join(dir, "..", "plan-yes.json"), verified: join(dir, "..", "verified-yes.json") };
     await writeFile(files.plan, JSON.stringify(plan));
     await writeFile(files.verified, JSON.stringify({ verified: [{ note: DOCUMENT, fingerprint: adopt.fingerprint, page_edited_at: adopt.page_edited_at, adopt: true }] }));
     const applied = await brain(["sync", "apply", "--brain", dir, "--now", NOW, "--input", files.plan, "--verified", files.verified, "--json"]);

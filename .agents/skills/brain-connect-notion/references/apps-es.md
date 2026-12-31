@@ -10,7 +10,7 @@ After a no: «Está bien. Si cambias de idea, di «dame el texto para ChatGPT».
 
 ## Make the text
 
-With no link to Skills (apps.md step 1), leave out the paragraph `EXCEPCIÓN` and the line "- Notas", and say: «He quitado Hoy, Preparar reunión y Escribir notas, porque no encontré tus Skills. En la aplicación esas frases no funcionarán; aquí sí.»
+The database Skills has the same title in a Spanish space, or Brain Assistant Skills in one built before 0.14.0. With no link to it (apps.md step 1), leave out the paragraph `EXCEPCIÓN` and the line "- Notas", and say: «He quitado Hoy, Preparar reunión y Escribir notas, porque no encontré tus Skills. En la aplicación esas frases no funcionarán; aquí sí.»
 
 ```text
 Mi cerebro está en Notion. Sigue esto para mi trabajo o «mi cerebro». En una carpeta con las reglas de mi cerebro (Claude Code, Codex), sigue esas.

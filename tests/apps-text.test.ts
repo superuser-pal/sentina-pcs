@@ -187,7 +187,8 @@ test("no text says that an app asks before each write by itself, and each claim 
 
 test("without a proven link to this space's Skills, the exception and the minutes leave the text whole (spec/setup.md §19.7)", () => {
   assert.match(ENGLISH, /only its parents prove it/);
-  assert.match(ENGLISH, /\*\*No Skills there, two of them, or it can't be read:\*\* leave out the whole paragraph `EXCEPTION` and the line "- Minutes", never the link alone/);
+  for (const page of [ENGLISH, SPANISH, read("spec/setup.md")]) assert.match(page, /Skills[^\n]*, or Brain Assistant Skills in (?:a space|one) built before 0\.14\.0/);
+  assert.match(ENGLISH, /\*\*No Skills there, two of them \(one of each title included\), or it can't be read:\*\* leave out the whole paragraph `EXCEPTION` and the line "- Minutes", never the link alone/);
   assert.match(SPANISH, /leave out the paragraph `EXCEPCIÓN` and the line "- Notas"/);
   for (const [text, exception, minutes] of [[TEXT.en, "EXCEPTION", "- Minutes"], [TEXT.es, "EXCEPCIÓN", "- Notas"]] as const) {
     const left = text.split("\n").filter((line) => !line.startsWith(exception) && !line.startsWith(minutes));
