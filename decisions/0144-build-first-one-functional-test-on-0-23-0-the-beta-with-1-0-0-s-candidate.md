@@ -13,7 +13,7 @@
 **Amended by:** [0172](0172-the-0-23-0-scope-review-memory-scheduling-and-the-rules-trial.md) (2026-12-20; 0.23.0): §7: memory retirement is reviewed in the session; correction offers keep their existing behavior.
 **Amended by:** [0180](0180-a-release-s-live-test-takes-at-most-two-hours.md) (2026-12-24; 0.23.0): §3 and §4: from 0.23.0 a release's live test is one short list of sessions, each run once, in at most two hours; 0.23.0's is in Claude Code only, and 0.24.0's is the same list with the Spanish retrieval test
 **Amended by:** [0182](0182-agents-md-holds-only-what-every-agent-needs.md) (2026-12-25; 0.24.0): §7: the one release table is in `docs/roadmap.md`
-**Amended by:** [0199](0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) (2026-12-31; 0.26.0): §7: some page bodies move to the program: new Documents, new reports and briefs
+**Amended by:** [0199](0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) (2026-12-31; 0.26.0): §7: some page bodies move to the program: new Documents, new reports, briefs, and the text of a week's row that exists
 
 ## Context
 

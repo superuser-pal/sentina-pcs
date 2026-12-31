@@ -38,7 +38,7 @@ A brain whose agent uses the older local connection, with its `API-…` tools, c
 - **It opens only for a user who is there,** never in a scheduled run.
 - **A token pasted in the chat isn't used or repeated.** The agent says so and asks the user to replace it in Notion with a new one.
 - **Where the window can't open,** the user can type one command in a terminal, as today, or leave the token for later. Setup finishes either way. **This is the one named exception to [0197](0197-start-from-a-chat-and-github-optional.md) §3,** which promises no command to paste. It doesn't keep the beta closed ([0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) §2), since nobody must do it.
-- **In the ChatGPT app the agent asks for permission first,** before it runs the command, and says why: the app's sandbox lets it open no window and reach no Notion.
+- **If the window opens in neither app on one of the two systems,** the author is asked again.
 - **It was tried small first,** as the author was told (Evidence). Each app and system where nobody has seen the window open is listed as not proven, and no text promises it there.
 
 ### 3. With the token, the program writes the text the agent retypes
@@ -74,7 +74,7 @@ Example, on "catch up": `I couldn't read your Notion: that needs a Notion token,
 No text says any longer that everything works without one. The sentences that say so are listed in the rows that own their files.
 
 ## Details chosen by the agent
-The agent that wrote this record chose these, inside what the author accepted: the step's place in setup, that an upgraded brain isn't asked, that the line after a no offers nothing, and what happens to a token pasted in the chat.
+The agent that wrote this record chose these, inside what the author accepted: the step's place in setup, that an upgraded brain isn't asked, that the line after a no offers nothing, and what happens to a token pasted in the chat. From the window's trial, and not asked of the author: in the ChatGPT app the agent asks for permission first, before it runs the command, and says why, since that app's sandbox lets it open no window and reach no Notion.
 
 ## What waits until after the beta
 - **The program reading hosted replies.** They lack the last edit, a mark for the trash and a sure sign for an empty value. A value read wrongly could lead the brain to write over the user's.
