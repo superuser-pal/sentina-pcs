@@ -6,8 +6,9 @@ import { join } from "node:path";
 import { CORE } from "../eval/e2e/lib/core.mjs";
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { packageHash } from "../eval/e2e/lib/verdict.mjs";
-import { candidateAt, checkOf, judgeCore, verdictGate } from "../scripts/release-verdict.mjs";
+import { candidateAt, checkOf, judgeCore, unreleasedBase, verdictGate } from "../scripts/release-verdict.mjs";
 import { test, temporaryRoot, runAsync, command } from "./scripts-helpers.mjs";
+import { buildSnapshot, readSource, replaceCopy } from "../scripts/skills-snapshot.mjs";
 import { skillsRelease } from "./skills-release-fixture.mjs";
 
 const HASH = "a".repeat(64);
@@ -263,4 +264,57 @@ test("release.mjs refuses 0.26.0 without the record of its candidate, or with an
   assert.equal(wrong.status, 1);
   assert.match(wrong.stderr, /is the run of 0\.25\.0-rc\.1, not a candidate of 0\.26\.0/);
   assert.match(wrong.stderr, /setup-copy, none: not run/);
+});
+
+test("a patch needs its planned version's tag on origin, and only a patch from 0.23.0 on is asked for it (0118 §1)", () => {
+  const asked = [];
+  const origin = (...tags) => (tag) => { asked.push(tag); return { ok: true, stdout: tags.includes(tag) ? `abc\trefs/tags/${tag}` : "" }; };
+  const none = (version) => `${version} is a patch of 0.26.0, which was never released: origin has no tag v0.26.0 (docs/releasing.md, rule 13)`;
+  for (const version of ["0.26.1", "0.26.10", "0.26.1-rc.1"]) {
+    assert.deepEqual(unreleasedBase(version, origin("v0.25.0")), [none(version)]);
+    assert.deepEqual(unreleasedBase(version, origin("v0.26.0")), []);
+  }
+  for (const version of ["0.23.1", "0.24.1", "0.25.1-rc.2"]) assert.deepEqual(unreleasedBase(version, origin("v0.23.0", "v0.24.0", "v0.25.0")), [], version);
+  assert.deepEqual(unreleasedBase("0.26.1", () => ({ ok: false, message: "no route\nmore" })), ["cannot read the tag v0.26.0 on origin, and 0.26.1 needs it: no route"]);
+  asked.length = 0;
+  for (const version of ["0.26.0", "0.26.0-rc.1", "1.0.0", "0.22.1"]) assert.deepEqual(unreleasedBase(version, origin()), [], version);
+  assert.deepEqual(asked, []);
+});
+
+test("release.mjs refuses 0.26.1 with a passing record while 0.26.0 isn't out, and releases it once v0.26.0 is on origin (review of #961)", async (t) => {
+  const files = temporaryRoot();
+  t.after(() => rmSync(files, { recursive: true, force: true }));
+  const tarball = candidateTarball(files, "0.26.1-rc.1");
+  const { root, env } = skillsRelease(t, {
+    npm: packNpm(tarball.file, join(files, "npm.log"), "0.26.1"),
+    edit: (at) => {
+      writeFileSync(join(at, "snapshot.config.json"), '{\n  "cli": ">=0.26.0-0 <0.27.0",\n  "linked_repo": ["brain-query"]\n}\n');
+      replaceCopy(at, buildSnapshot(readSource(at)).files);
+      writeFileSync(join(at, "build/TASKS.md"), "### CC-791 · The list · `in progress`\n**Release:** 0.26.0\n**Changelog:** The list\n\n### CX-1 · One · `done` (#1)\n**Release:** 0.26.1\n**Changelog:** One\n");
+    },
+  });
+  command(root, ["tag", "-a", "v0.26.1-rc.1", "-m", "0.26.1-rc.1"]);
+  const isTrust = new Set(scenarios().filter((s) => s.trust).map((s) => s.id));
+  const sessions = [...CORE.sessions.filter((s) => isTrust.has(s.scenario)), { scenario: "weekly", agent: "claude" }];
+  const { file, results } = coreRecord({ version: "0.26.1-rc.1", hash: tarball.hash, sessions });
+  writeFileSync(join(files, file), JSON.stringify(results));
+  const weekly = new URL("../eval/e2e/lib/scenarios/0140-weekly.mjs", import.meta.url).href;
+  const fixed = `data:text/javascript,${encodeURIComponent(`import list from "${weekly}"; [list].flat().find((s) => s.id === "weekly").fixes = ["0.26.1"];`)}`;
+  const dryRun = (version, ...args) => runAsync("release.mjs", [version, "--dry-run", ...args], { root, env: { ...env, NODE_OPTIONS: `--import=${fixed}` } });
+  const patch = () => dryRun("0.26.1", "--results", join(files, file));
+  const refusal = (version) => new RegExp(`Release refused: ${version.replaceAll(".", "\\.")} is a patch of 0\\.26\\.0, which was never released: origin has no tag v0\\.26\\.0 \\(docs/releasing\\.md, rule 13\\)\\s*$`);
+
+  for (const step of ["no tag", "a tag only here"]) {
+    if (step === "a tag only here") command(root, ["tag", "-a", "v0.26.0", "-m", "0.26.0"]);
+    const refused = await patch();
+    assert.deepEqual([refused.status, refusal("0.26.1").test(refused.stderr)], [1, true], `${step}: ${refused.stderr}`);
+  }
+  const candidate = await dryRun("0.26.1-rc.2");
+  assert.deepEqual([candidate.status, refusal("0.26.1-rc.2").test(candidate.stderr)], [1, true], candidate.stderr);
+
+  command(root, ["push", "-q", "origin", "v0.26.0"]);
+  for (const [version, result] of [["0.26.1", await patch()], ["0.26.1-rc.2", await dryRun("0.26.1-rc.2")]]) {
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.includes(`Would release ${version}`), result.stdout);
+  }
 });

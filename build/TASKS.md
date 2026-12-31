@@ -794,6 +794,7 @@ At least 30 days after 0.26.0 is published ([0190](../decisions/0190-work-in-not
 **Changelog:** Fields and pages you no longer use are deleted from your Notion, after your yes to the list.
 **Output:** the hidden fields, the old Home and Sort, and the old skill pages identical to the product's text, each listed first. Before the yes, the list says that the program can't bring a deleted field back: only the user can, by hand, in Notion's settings. The step back to 0.25.0 leaves the program. The rehearsal's copies are deleted.
 **Its check** (`docs/releasing.md`, "0.26.x, the clean-up"): a step with no way back needs its proof before it. `release.mjs` treats this version as a patch and wants a scenario that names it.
+**Also settled here:** that check takes any scenario that names the version, not `r-clean-up` itself, though `docs/releasing.md` says that the version is refused without `r-clean-up`. Make the check ask for it, or correct the text (the review of #961).
 **Acceptance:**
 - [ ] Before anything is deleted, a restore is proven on a copy: the brain from its backup, and the Notion from CC-770's file.
 - [ ] The scenario `r-clean-up`, with this version in its `since`, passes on the candidate: the list, a no that deletes nothing, a yes that deletes only what was listed, and a brain that still opens.
