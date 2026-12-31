@@ -20,11 +20,12 @@ const TICK = /^[\s>]*(?:[-*+]|\d+[.)])\s+\[([ xX])\]\s/;
 const FENCE_OPENS = /^[\s>]*(?:`{3,}|~{3,})[^`]*$/;
 const LIST_AND_QUOTE_SIGNS = /^\s*(?:(?:[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+|>\s?)\s*)+/;
 const LINK_ADDRESS = /\]\((?:<[^<>]*>|(?:[^()\s]|\([^()\s]*\))*)(?:\s+(?:"[^"]*"|'[^']*'))?\)/g;
-const TAG_NAMES = [
-  "a", "abbr", "b", "blockquote", "br", "code", "del", "div", "em", "figcaption", "figure", "h[1-6]", "hr", "i", "iframe", "img", "ins", "kbd", "li", "mark", "ol", "p", "pre", "s", "small", "strong", "sub", "sup", "u", "ul",
-  "details", "summary", "table", "thead", "tbody", "tfoot", "colgroup", "col", "tr", "td", "th", "callout", "toggle", "columns", "column", "audio", "video", "file", "pdf", "page", "database", "table_of_contents", "synced_block", "synced_block_reference", "empty-block", "custom-block", "span", "date", "mention(?:-[a-z-]+)?",
-].join("|");
-const TAG = new RegExp(`</?(?:${TAG_NAMES})(?:\\s+[a-zA-Z:-]+="[^"]*")*\\s*/?>`, "gi");
+const HTML = "a|abbr|b|blockquote|br|code|del|details|div|em|figcaption|figure|h[1-6]|hr|i|iframe|img|ins|kbd|li|mark|ol|p|pre|s|small|strong|sub|summary|sup|table|tbody|td|tfoot|th|thead|tr|u|ul";
+const NOTION_TAGS = "audio|callout|col|colgroup|column|columns|custom-block|database|date|empty-block|file|mention(?:-[a-z-]+)?|page|pdf|span|synced_block|synced_block_reference|table_of_contents|toggle|video";
+const tagsNamed = (names: string): RegExp => new RegExp(`</?(?:${names})(?:\\s+[a-zA-Z:-]+="[^"]*")*\\s*/?>`, "gi");
+const HTML_TAG = tagsNamed(HTML);
+const NOTION_TAG = tagsNamed(NOTION_TAGS);
+const MARK = "\u0000";
 const LATIN_1 = staysEnglish("nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml");
 const ENTITIES: ReadonlyMap<string, string> = new Map([
   ...LATIN_1.split(" ").map((name, at): [string, string] => [name, String.fromCodePoint(0xa0 + at)]),
@@ -32,8 +33,6 @@ const ENTITIES: ReadonlyMap<string, string> = new Map([
 ]);
 const ENTITY = /&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([a-zA-Z][a-zA-Z0-9]{1,7}));/g;
 const LINK_DEFINITION = /^[ \t>]*\[([^\]\n]+)\]:[ \t]+<?((?:[a-z][a-z0-9+.-]*:|[/#.])[^\s>]*)>?(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*$/gim;
-const TOGGLE = /<(\/?)(?:details|toggle)(?:\s+[a-zA-Z:-]+="[^"]*")*\s*>/gi;
-const TITLE_ON_ITS_LINE = /<summary>([^\n]*[^\s<][^\n]*)<\/summary>/gi;
 const COMMENT = /<!--[\s\S]*?-->/g;
 const LINK_BY_LABEL = /\[([^\]\n]+)\]\[([^\]\n]+)\]/g;
 const PAGE_MENTION = /<mention-page\s+url="([^"]*)"\s*(?:\/>|>\s*<\/mention-page>)/gi;
@@ -43,94 +42,65 @@ function character(code: number): string {
   return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : "\ufffd";
 }
 
-function definitionsUsed(text: string): Map<string, string> {
-  const used = new Set([...text.matchAll(LINK_BY_LABEL)].map((match) => match[2]!.toLowerCase()));
-  return new Map([...text.matchAll(LINK_DEFINITION)].map((match): [string, string] => [match[1]!.toLowerCase(), match[2]!]).filter(([label]) => used.has(label)));
+function withLinksResolved(text: string): string {
+  const defined = new Set([...text.matchAll(LINK_DEFINITION)].map((match) => match[1]!.toLowerCase()));
+  const used = new Set([...text.matchAll(LINK_BY_LABEL)].map((match) => match[2]!.toLowerCase()).filter((label) => defined.has(label)));
+  return text
+    .replace(LINK_DEFINITION, (line, label: string) => used.has(label.toLowerCase()) ? "" : line)
+    .replace(LINK_BY_LABEL, (all, shown: string, label: string) => used.has(label.toLowerCase()) ? `[${shown}]` : all);
 }
 
-function linksResolved(text: string, labels: ReadonlySet<string>): string {
-  return text
-    .replace(LINK_DEFINITION, (line, label: string) => labels.has(label.toLowerCase()) ? "" : line)
-    .replace(LINK_BY_LABEL, (all, shown: string, label: string) => labels.has(label.toLowerCase()) ? `[${shown}]` : all);
-}
-
-function decoded(text: string): string {
-  return text
-    .replace(TOGGLE, "<$1details>")
-    .replace(TITLE_ON_ITS_LINE, "$1")
-    .replace(PAGE_MENTION, "$1")
+function linesOf(text: string): string[] {
+  return withLinksResolved(text.replace(COMMENT, MARK))
     .replace(NOTION_PAGE, "notionpage$1")
     .replace(ENTITY, (all, number: string | undefined, hex: string | undefined, name: string | undefined) => name === undefined ? character(number === undefined ? Number.parseInt(hex!, 16) : Number(number)) : ENTITIES.get(name) ?? all)
-    .replace(/\\([^\p{L}\p{N}\s])/gu, "$1");
+    .replace(/\\([^\p{L}\p{N}\s])/gu, "$1")
+    .split("\n");
 }
+
+const linesOfPage = (page: string): string[] => linesOf(page.replace(PAGE_MENTION, "$1").replace(NOTION_TAG, MARK));
 
 function lettersOf(line: string): string {
   if (FENCE_OPENS.test(line)) return "";
-  return line.replace(LIST_AND_QUOTE_SIGNS, "").replace(LINK_ADDRESS, "]").normalize("NFC").replace(/[^\p{L}\p{N}]/gu, "");
-}
-
-function signsOf(line: string): string {
-  const signs = line.replace(/\s/g, "");
-  if (/^>*$/.test(signs) || lettersOf(line) !== "") return "";
-  if (FENCE_OPENS.test(line)) return "```";
-  if (/^(?:-{3,}|\*{3,}|_{3,})$/.test(signs)) return "---";
-  if (/^\|?:?-+:?(?:\|:?-+:?)*\|?$/.test(signs) && signs.includes("|")) return "|---|";
-  return signs.replace(/\d+/g, "1");
-}
-
-interface Compared { page: string[]; sent: string[]; linksKept: boolean }
-
-function compared(page: string, sent: string): Compared {
-  const addresses = definitionsUsed(sent);
-  const labels = new Set(addresses.keys());
-  const onPage = definitionsUsed(page);
-  const linksKept = [...addresses].every(([label, address]) => onPage.get(label) === address
-    || (page.includes(`](${address}`) && ![...page.matchAll(LINK_BY_LABEL)].some((match) => match[2]!.toLowerCase() === label)));
-  const text = decoded(linksResolved(sent, labels));
-  const own = new Set([...text.matchAll(TAG), ...text.matchAll(COMMENT)].map(([tag]) => tag));
-  const extra = (tag: string): string => own.has(tag) ? tag : "";
-  return { page: decoded(linksResolved(page, labels)).replace(COMMENT, extra).replace(TAG, extra).split("\n"), sent: text.split("\n"), linksKept };
+  return line.replace(LIST_AND_QUOTE_SIGNS, "").replace(HTML_TAG, MARK).replace(LINK_ADDRESS, "]").normalize("NFC").replace(/[^\p{L}\p{N}]/gu, "");
 }
 
 const lettersIn = (lines: readonly string[]): string => lines.map(lettersOf).join("");
 const ticksIn = (lines: readonly string[]): string => lines.map((line) => TICK.exec(line)?.[1]?.toLowerCase() ?? "").join("");
 
-function countOf(lines: readonly string[]): Map<string, number> {
-  const count = new Map<string, number>();
-  for (const signs of lines.map(signsOf)) if (signs !== "") count.set(signs, (count.get(signs) ?? 0) + 1);
-  return count;
-}
-
 export function holdsBody(page: string, sent: string, weekly = false): boolean {
-  const both = compared(page, sent);
-  if (!both.linksKept) return false;
-  const lines = both.sent.filter((line) => !(weekly && NOTE_LINE.test(line)));
-  const held = lettersIn(both.page);
+  const held = lettersIn(linesOfPage(page));
   let from = 0;
-  for (const line of lines.map(lettersOf)) {
+  for (const line of linesOf(sent).filter((text) => !(weekly && NOTE_LINE.test(text))).map(lettersOf)) {
     const at = held.indexOf(line, from);
     if (at < 0) return false;
     from = at + line.length;
   }
-  const signs = countOf(both.page);
-  const tables = page.match(/<table[\s>]/gi)?.length ?? 0;
-  return [...countOf(lines)].every(([sign, times]) => (signs.get(sign) ?? 0) + (sign === "|---|" ? tables : 0) >= times);
+  return true;
+}
+
+export function marksDiffer(page: string, sent: string): boolean {
+  const marks = (text: string): string => linesOf(text).map((line) => line.replace(/^\s*\d+[.)]/, "1.").replace(/\s/g, "")).join("");
+  const converted = textOfReply(page);
+  return converted === null || marks(converted) !== marks(sent);
 }
 
 function baselineOf(page: string, text: PageText): string | null {
-  const both = compared(page, text.body);
-  if (lettersIn(both.page) !== lettersIn(both.sent) || ticksIn(both.page) !== ticksIn(both.sent)) return null;
+  const [onPage, sent] = [linesOfPage(page), linesOf(text.body)];
+  if (lettersIn(onPage) !== lettersIn(sent) || ticksIn(onPage) !== ticksIn(sent)) return null;
   const converted = textOfReply(page);
   return converted === null ? null : textHash(text.report ? withoutFreshnessLine(converted) : converted);
 }
 
-export async function readsWhole(reader: Reader, pageId: string, text: PageText): Promise<{ whole: boolean; notionBody: string | null } | null> {
+export interface PageRead { whole: boolean; notionBody: string | null; marksDiffer: boolean }
+
+export async function readsWhole(reader: Reader, pageId: string, text: PageText): Promise<PageRead | null> {
   const answer = await reader.request("GET", staysEnglish(`/pages/${pageId}/markdown?markdown_version=v1`));
   if (!ok(answer)) return null;
   const { markdown, truncated, unknown_block_ids: unread } = answer.body as { markdown?: unknown; truncated?: unknown; unknown_block_ids?: unknown };
   if (typeof markdown !== "string") return null;
-  if (truncated === true || !holdsBody(markdown, text.body, text.weekly)) return { whole: false, notionBody: null };
-  return { whole: true, notionBody: Array.isArray(unread) && unread.length > 0 ? null : baselineOf(markdown, text) };
+  if (truncated === true || !holdsBody(markdown, text.body, text.weekly)) return { whole: false, notionBody: null, marksDiffer: false };
+  return { whole: true, notionBody: Array.isArray(unread) && unread.length > 0 ? null : baselineOf(markdown, text), marksDiffer: !text.weekly && marksDiffer(markdown, text.body) };
 }
 
 export function editedSinceMade(page: Record<string, unknown>): boolean {
@@ -179,20 +149,20 @@ export function textSent(workspace: Workspace, id: string, content: unknown, now
   return content !== undefined && own.item.published["@content"] === content ? own.text : null;
 }
 
-export interface NewText { id: string; kind: "document" | "report"; asked_in: string[]; waits: boolean }
+export interface NewText { id: string; kind: "document" | "report"; asked_in: string[]; waits: boolean; reason: string | null }
 
-const UNKNOWN_END: ReadonlySet<string> = new Set(["sending", "unknown"]);
-const LINKED: ReadonlySet<string> = new Set(["written", "found", "not-written"]);
+const SETTLED_AS: Readonly<Record<string, string>> = { "no-body": "BODY_NOT_WHOLE", edited: "FOUND", unclear: "FOUND", duplicate: "DUPLICATE_PAGES", gone: "GONE" };
 
-function onlyTheUserCan(write: OpenWrite, content: unknown, publishAgain: (note: string, page: string) => boolean): boolean {
-  if (write.event === "not-made" && write.last.reason === "TEXT_TOO_LONG") return write.last.content === content;
-  if (UNKNOWN_END.has(write.event) || LINKED.has(write.event) || (write.event === "settled" && LINKED.has(String(write.last.outcome)))) return false;
-  if (write.event === "refused") {
-    const sent = isRecord(write.sending?.published) ? write.sending.published["@content"] : undefined;
-    return write.last.status !== 401 && write.last.status !== 429 && sent === content;
-  }
-  return write.page_id === null || !publishAgain(write.note, write.page_id);
+function stoppedBy(write: OpenWrite): string | null {
+  const { event, reason, status, body, outcome, code } = write.last;
+  if (event === "not-made") return String(reason);
+  if (event === "differs") return body === "not-whole" ? "BODY_NOT_WHOLE" : "FOUND";
+  if (event === "settled") return SETTLED_AS[String(outcome)] ?? null;
+  if (event !== "refused" || status === 401 || status === 429) return null;
+  return textRefused(status, code) ? "TEXT_REFUSED" : "REFUSED";
 }
+
+export const textRefused = (status: unknown, code: unknown): boolean => status === 413 || (status === 400 && code === "validation_error");
 
 export function newTexts(workspace: Workspace, writes: readonly OpenWrite[], publishAgain: (note: string, page: string) => boolean, now: Date): NewText[] {
   if (databaseId(workspace.config, "documents") === "") return [];
@@ -202,10 +172,14 @@ export function newTexts(workspace: Workspace, writes: readonly OpenWrite[], pub
   return items.map((item): NewText => {
     const note = workspace.get(item.id)!;
     const asked = note.attributes.asked_in;
-    const last = writes.filter((write) => write.note === item.id && (write.sending?.action ?? write.last.action) === "create").at(-1);
+    const last = writes.filter((write) => write.note === item.id && (write.sending ?? write.last).action === "create").at(-1);
+    const tried = last?.sending ?? last?.last;
+    const content = isRecord(tried?.published) ? tried.published["@content"] : tried?.content;
+    const same = last !== undefined && content === item.published["@content"] && tried?.database_id === item.database_id;
+    const reason = same && !(last.page_id !== null && publishAgain(item.id, last.page_id)) ? stoppedBy(last) : null;
     return {
       id: item.id, kind: isReport(note) ? "report" : "document", asked_in: (Array.isArray(asked) ? asked : asked === undefined ? [] : [asked]).map(String),
-      waits: !(last !== undefined && onlyTheUserCan(last, item.published["@content"], publishAgain)),
+      waits: reason === null, reason,
     };
   }).sort((a, b) => compareCodePoints(a.id, b.id));
 }

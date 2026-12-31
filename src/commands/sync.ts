@@ -292,6 +292,7 @@ function publishedLines(items: readonly PublishResult[]): string {
   for (const item of items) {
     for (const kept of item.kept ?? []) if (kept.reason === "CHANGED_IN_NOTION" || kept.reason === "NO_BASELINE") lines.push(spaceTexts().kept_as_notion(item.id, kept.property, kept.reason));
     if (item.result === "unknown" || item.result === "failed" || item.result === "differs") lines.push(`${item.id}: ${item.result}${item.reason === undefined ? "" : ` (${item.reason})`}${item.fields !== undefined && item.result === "differs" ? `: ${item.fields.join(", ")}` : ""}`);
+    if (item.marks_differ === true) lines.push(spaceTexts().marks_differ(item.id));
     if (item.waiting !== undefined) lines.push(spaceTexts().waits_for_agent(item.id, item.reason === undefined ? item.waiting : `${item.waiting}, ${item.reason}`));
   }
   return lines.map((line) => `${line}\n`).join("");

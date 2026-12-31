@@ -37,7 +37,7 @@ const plain = (parts: Json[] | undefined): Json[] => (parts ?? []).map((part) =>
 
 function asNotionGivesIt(markdown: string): string {
   let number = 0;
-  return markdown.split("\n").filter((line) => line.trim() !== "").map((line) => {
+  return markdown.split("\n").filter((line) => line.trim() !== "" && !/^<!--.*-->$/.test(line)).map((line) => {
     const [, indent, rest] = /^(\s*)(.*)$/.exec(line)! as unknown as [string, string, string];
     number = indent === "" ? /^\d+\. /.test(rest) ? number + 1 : 0 : number;
     return `${indent === "" ? "" : "\t"}${rest.replace(/^\d+\. /, `${number}. `).replace(/[<>${}~^|]/g, "\\$&")}`;
@@ -458,13 +458,13 @@ test("brain status lists a new text while a publish can make its page, so a sche
   const known = new Set((await listed()).map((entry) => entry.id));
   const mine = async () => (await listed()).filter((entry) => !known.has(entry.id));
   const report = (await w.run(["report", "new"], { title: "Quorvane: where we stand", question: "Where does Quorvane stand?", body: REPORT, asked_in: ELSEWHERE })) as { id: string };
-  assert.deepEqual(await mine(), [{ id: report.id, kind: "report", asked_in: [ELSEWHERE], waits: true }]);
+  assert.deepEqual(await mine(), [{ id: report.id, kind: "report", asked_in: [ELSEWHERE], waits: true, reason: null }]);
   w.notion.fault = "refused";
   assert.equal((await w.publish(report.id, "catch-up")).item.reason, "TEXT_REFUSED");
   assert.equal((await mine())[0]!.waits, false, "the same text would be refused again");
   const contract = await w.keep();
   const of = async (id: string) => (await mine()).find((entry) => entry.id === id);
-  assert.deepEqual(await of(contract.id), { id: contract.id, kind: "document", asked_in: [], waits: true });
+  assert.deepEqual(await of(contract.id), { id: contract.id, kind: "document", asked_in: [], waits: true, reason: null });
   w.notion.fault = "lost-cut";
   await w.publish(contract.id, "catch-up");
   assert.equal((await of(contract.id))!.waits, true, "its end isn't known: the next run settles it");
@@ -485,6 +485,7 @@ test("a new text that fails the same way starts one scheduled run, never a secon
   const forget = (w: Awaited<ReturnType<typeof world>>) => rm(join(w.root, WRITES_PATH), { force: true });
   for (const [reason, prepare] of [
     ["BODY_NOT_WHOLE", async (w, id) => { w.notion.fault = "cut"; await w.publish(id); }],
+    ["GONE", async (w, id) => { w.notion.fault = "cut"; await w.publish(id); w.notion.pages[0]!.in_trash = true; }],
     ["FOUND", async (w, id) => { w.notion.fault = "lost"; await w.publish(id); w.notion.pages[0]!.properties.Name.title[0].plain_text = "Another name"; }],
     ["DUPLICATE_PAGES", async (w, id) => { w.notion.fault = "lost"; await w.publish(id); w.notion.pages.push({ ...w.notion.pages[0]!, id: "c0000000-0000-4000-8000-0000000000ff" }); }],
   ] as Array<[string, (w: Awaited<ReturnType<typeof world>>, id: string) => Promise<void>]>) {
@@ -492,13 +493,18 @@ test("a new text that fails the same way starts one scheduled run, never a secon
     const { id } = await w.report();
     await prepare(w, id);
     w.notion.fault = null;
-    await forget(w);
-    assert.equal(await waits(w, id), true, `${reason}: this computer knows nothing yet`);
+    if (reason !== "GONE") {
+      await forget(w);
+      assert.equal(await waits(w, id), true, `${reason}: this computer knows nothing yet`);
+    }
     assert.equal((await w.publish(id, "catch-up")).item.reason, reason);
     assert.equal(await waits(w, id), false, reason);
+    assert.equal((await w.run(["status"])).new_texts.find((entry: Json) => entry.id === id).reason, reason);
     const lines = (await w.lines()).length;
     assert.equal((await w.publish(id, "catch-up")).item.reason, reason);
     assert.equal((await w.lines()).length, lines, "the same result is noted once");
+    await w.rewrite((line) => ({ ...line, ...(line.content === undefined ? {} : { content: "sha256:earlier" }) }));
+    assert.equal(await waits(w, id), true, "a changed text is tried again");
   }
   const w = await world(context, "auto");
   const small = await w.keep("A", "Quorvane annex");
@@ -518,38 +524,37 @@ test("a new text that fails the same way starts one scheduled run, never a secon
   assert.equal(await waits(w, near.id), true, "another text is another call");
 });
 
-test("a line missing from the page is noticed each time, whatever the text holds, and the whole text isn't taken for part of it", () => {
+test("a letter or a digit missing from the page is noticed each time, and marks alone never make a page not whole", () => {
   let seed = 766;
   const next = (below: number): number => { seed = (seed * 48_271) % 2_147_483_647; return seed % below; };
   const word = (): string => ["depot", "fee", "Quorvane", "\u00e1rea", "5", "18,400 EUR", "a", "50", "annex", "x"][next(10)]!;
   const some = (): string => Array.from({ length: 1 + next(4) }, word).join(" ");
-  const kinds: Array<() => string[]> = [
-    () => [some()], () => [word()], () => [`## ${some()}`], () => [`- ${some()}`, `  - ${some()}`], () => [`${1 + next(30)}. ${some()}`], () => [`- [${" x"[next(2)]}] ${some()}`], () => [`> ${some()}`],
-    () => ["---"], () => ["???"], () => ["\u2014"], () => ["\ud83d\ude9a"], () => ["```js", `${word()} = ${word()};`, "```"], () => ["| a | b |", "|---|---|", `| ${word()} | ${word()} |`],
-    () => { const label = `p${next(1_000_000)}`; return [`See [${some()}][${label}]`, `[${label}]: https://example.com/${label}`]; },
-    () => [`[${word()}]: EUR:${next(900)}`], () => [`[${word()}]: .${next(90)}`], () => [`[${word()}]: https://example.com/${word().replace(/\W/g, "")}`],
-    () => [`<!-- ${some()} -->`], () => ["<br>"], () => ["<details>", `<summary>${some()}</summary>`, some(), "</details>"], () => [`&lt;${word()}&gt; &mdash; caf&eacute;`], () => ["&euro;"], () => ["1."], () => [`![](https://example.com/${next(99)}.png)`],
-    () => [`https://www.notion.so/${String(next(1_000_000)).padStart(32, "a")}`], () => [`Your note: ${some()}`],
+  const said: Array<(text: string) => [sent: string, back: string]> = [
+    (text) => [text, text], (text) => [`## ${text}`, `### ${text}`], (text) => [`${text}\n===`, `# ${text}`], (text) => [`${text}\n---`, `## ${text}`], (text) => [`- ${text}`, `* ${text}`], (text) => [`18) ${text}`, `1. ${text}`],
+    (text) => [`- [ ] ${text}`, `- [x] ${text}`], (text) => [`> ${text}`, `> ${text}\n>`], (text) => [`<b>${text}</b>`, `**${text}**`], (text) => [`${text}<br/>`, `${text}<br>`], (text) => [`See <date> ${text}`, `See \\<date\\> ${text}`],
+    (text) => [`\`\`\`js\n${text}\n\`\`\``, `\`\`\`javascript\n${text}\n\`\`\``], (text) => [`| ${text} | 5. x |\n|---|---|\n| | |\n| - | \u2713 |`, `<table header-row="true">\n\t<tr>\n\t\t<td>${text}</td>\n\t\t<td>5. x</td>\n\t</tr>\n</table>`],
+    (text) => [`<details>\n<summary>${text}</summary>\n</details>`, `<toggle>\n${text}\n</toggle>`], (text) => [`[${text}][p]\n\n[p]: https://example.com/p`, `[${text}](https://example.com/p)`], (text) => [`[Fee]: EUR:${text.replace(/\W/g, "")}`, `\\[Fee\\]: EUR:${text.replace(/\W/g, "")}`],
+    (text) => [`&lt;${text}&gt; &mdash; caf&eacute;`, `\\<${text}\\> \u2014 caf\u00e9`],
   ];
-  const drawn = (lines: readonly string[]): string => {
-    const text = asNotionGivesIt(lines.join("\n"));
-    const addresses = new Map([...text.matchAll(/^\[(p\d+)\]: (\S+)$/gm)].map((match) => [match[1]!, match[2]!]));
-    return text
-      .replace(/^\\\| a \\\| b \\\|\n\\\|---\\\|---\\\|\n\\\| (.*) \\\| (.*) \\\|$/gm, "<table>\n<tr>\n<td>a</td>\n<td>b</td>\n</tr>\n<tr>\n<td>$1</td>\n<td>$2</td>\n</tr>\n</table>")
-      .replace(/^\[(p\d+)\]: \S+\n?/gm, "").replace(/\[([^\]\n]+)\]\[(p\d+)\]/g, (all, shown: string, label: string) => addresses.has(label) ? `[${shown}](${addresses.get(label)})` : all)
-      .replace(/^https:\/\/www\.notion\.so\/(\w+)$/gm, "<mention-page url=\"https://www.notion.so/$1\"/>").replace(/<(\/?)details>/g, "<$1toggle>").replace(/<\/?summary>/g, "").replaceAll("&mdash;", "\u2014").replaceAll("&eacute;", "\u00e9").replaceAll("&euro;", "\u20ac");
-  };
+  const marks: Array<[sent: string, back: string]> = [["---", ""], ["***", "---"], ["\u2014", ""], ["-", ""], ["\u2713", ""], ["<!-- a comment -->", ""], ["<hr>", "---"], ["", "<empty-block/>"], ["![](https://example.com/5.png)", ""]];
   for (let round = 0; round < 1500; round += 1) {
-    const lines = Array.from({ length: 1 + next(7) }, () => kinds[next(kinds.length)]!()).flat();
-    const sent = lines.join("\n");
-    for (const [form, give] of [["as Notion draws it", drawn], ["as it was sent", (kept: readonly string[]) => kept.join("\n")]] as const) {
-      assert.equal(holdsBody(give(lines), sent), true, `${form}, whole:\n${sent}\n=>\n${give(lines)}`);
-      for (const at of lines.keys()) {
-        const kept = lines.filter((_line, one) => one !== at);
-        assert.equal(holdsBody(give(kept), sent), false, `${form}, without line ${at + 1} (${lines[at]}):\n${sent}\n=>\n${give(kept)}`);
-      }
-    }
+    const parts = Array.from({ length: 1 + next(6) }, () => next(4) === 0 ? marks[next(marks.length)]! : said[next(said.length)]!(some()));
+    const [sent, back] = [0, 1].map((side) => parts.map((part) => part[side]).join("\n")) as [string, string];
+    assert.equal(holdsBody(back, sent), true, `${sent}\n=>\n${back}`);
+    const text = back.replace(/<\/?[a-z][^>]*>|- \[x\] |\]\([^)]*\)|^\s*\d+\. |```\w*/gm, (mark) => " ".repeat(mark.length));
+    const letters = [...text.matchAll(/[\p{L}\p{N}]/gu)].map((match) => match.index);
+    if (letters.length === 0) continue;
+    const at = letters[next(letters.length)]!;
+    assert.equal(holdsBody(`${back.slice(0, at)}${back.slice(at + 1)}`, sent), false, `without "${back[at]}" at ${at}:\n${sent}\n=>\n${back}`);
   }
+});
+
+test("a page with all its text whose look differs is recorded, and the reply says so in one line; one that looks the same says nothing", async (context) => {
+  const w = await world(context);
+  const report = await w.publish((await w.report()).id);
+  assert.deepEqual([report.item.result, report.item.marks_differ], ["written", undefined], report.stdout);
+  const plan = await w.publish((await w.keep("A made-up plan.\n\n| Depot | Signed |\n|---|---|\n| | |\n\n<!-- a comment -->\n\n<b>End</b>", "Quorvane plan")).id);
+  assert.deepEqual([plan.item.result, plan.item.marks_differ], ["written", true]);
 });
 
 test("every line of a Document counts, in whatever form Notion gives it back", () => {
@@ -670,10 +675,10 @@ test("a new text and a thing with no place each count by themselves: placing a D
 test("what the agent did after it wrote a page still happens when the program writes it: the Ask row, the box, the link, the file, the missing Origin", async () => {
   const skill = (path: string) => readFile(new URL(`../brain/${path}`, import.meta.url), "utf8");
   const program = (await skill("brain-catch-up/references/publish.md")).split("\n").find((line) => line.trimStart().startsWith("**With `notion_token.path` `program`:** `brain sync publish --render"))!;
-  assert.match(program, /each report `written`[^.]*Ask row[^.]*Brain Status to Done[^.]*`names` in `brain sync properties`/);
+  assert.match(program, /`create` of a report `written`[^.]*Ask row[^.]*Brain Status to Done[^.]*`names` in `brain sync properties`/);
   const after = (await skill("brain-sync/references/writes.md")).split("## After the program made a page")[1]!.split("\n## ")[0]!;
   for (const step of [/Ask row/, /`names` in `brain sync properties`/, /page_id/, /Document asked/, /Origin/, /@notion_body/]) assert.match(after, step);
   for (const path of ["brain-sync/references/publishing.md", "brain-sync/SKILL.md", "brain-query/references/report.md", "brain-ingest/references/notion.md"]) assert.match(await skill(path), /After the program made a page/, path);
   assert.match(await skill("brain-workflow/references/notion.md"), /`written`[^\n]*attach/);
-  assert.match(await skill("brain-catch-up/references/run-steps.md"), /\*\*Report\*\* relation/);
+  assert.doesNotMatch(await skill("brain-catch-up/references/run-steps.md"), /\*\*Report\*\* relation/, "an Ask row set Ready again is a new report");
 });

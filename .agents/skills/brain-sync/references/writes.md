@@ -17,12 +17,13 @@ The cases of step 10 beyond a plain `create` or `update`: what to do with each i
 
 ## After the program made a page
 
-`sync publish` writes the page and its record, and nothing else. For each Document or report it answers `written`, do what follows a page you write yourself:
+`sync publish` writes the page and its record, and nothing else. For each new page (`action` `create`) of a Document or report it answers `written`, do what follows a page you write yourself:
 
 - **A report that answers an Ask row** (the pages of **Asked in** in its item of the render file, by the space's name for it): set each of those rows' Brain Status to Done through the MCP, by the space's own names (`names` in `brain sync properties`). An Ask row left open is taken for a new question, and gets a second report.
 - **A request to keep something as a document:** untick Document asked on its row or task, as the step that sent you here says.
 - **A file that belongs on the page** (a workflow's binary artifact): attach it to `page_id`. The page then no longer is as the program read it, so read it back once and record it with the new `@notion_body` (accepted-wording.md step 6), else the next pull takes the file for an edit of the user's.
 - **`kept` names Origin as `ABSENT`:** say "Documents has no Origin yet", with its fix ("Documents · Origin missing", above).
+- **`marks_differ`:** say "All the text of <title> is in Notion; its look may differ a little."
 - **The link** you give the user is `https://www.notion.so/<page_id without dashes>`. Then the log line, the commit and the report of the step that sent you here, as for a page you write.
 
 ## A new page the program didn't make
