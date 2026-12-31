@@ -462,7 +462,7 @@ for (const path of ["program", "agent"] as const) {
     assert.ok(notion.text(section).includes("Ana decides the colours"), "it is yours: the brain can't withdraw it");
   });
 
-  test(`${path}: in doubt a line is yours: a new line of the brain's dragged away before it was read is asked about, not deleted`, async (context) => {
+  test(`${path}: in doubt a line is yours: a new line of the brain's dragged away before it was read is ${path === "program" ? "known by the id Notion answered" : "asked about, not deleted"}`, async (context) => {
     const { dir, notion, brief } = await world(context, path);
     const section = notion.toggle(PAGE, "Project brief");
     notion.toggle(PAGE, "Decision log");
@@ -471,10 +471,12 @@ for (const path of ["program", "agent"] as const) {
     const dragged = notion.ids(section).get("Carlos Ruiz — Developer")!;
     list.splice(list.indexOf(dragged), 1); list.unshift(dragged);
     const { question } = await brief();
-    assert.deepEqual(question, [{ section: "Project brief", yours: ["Carlos Ruiz — Developer"], removed: [], instead: [] }]);
+    const known = path === "program";
+    assert.deepEqual(question, known ? undefined : [{ section: "Project brief", yours: ["Carlos Ruiz — Developer"], removed: [], instead: [] }]);
     await change(dir, /- .*Carlos Ruiz.*\n/.exec(await readFile(join(dir, BRIEF_FILE), "utf8"))![0], "");
     await brief();
-    assert.ok(notion.blocks.has(dragged) && notion.text(section).filter((line) => line === "Carlos Ruiz — Developer").length === 1);
+    if (known) assert.ok(!notion.text(section).includes("Carlos Ruiz — Developer"), "Notion's answer to the edit said which block it is");
+    else assert.ok(notion.blocks.has(dragged) && notion.text(section).filter((line) => line === "Carlos Ruiz — Developer").length === 1);
   });
 
   test(`${path}: a line of the brain's that you drag inside one of yours is still the brain's`, async (context) => {
@@ -1048,7 +1050,7 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
   const saved = new Map<string, Snapshot>();
   const perhapsSaved = new Map<string, Snapshot>();
   const mineNow = (): Snapshot => inside(section).filter((id) => mine.has(id)).map((id) => ({ name: mine.get(id)!, text: notion.lineOf(id) }));
-  let duringTheRun: { touched: Set<string>; seen: Snapshot; acts: number } = { touched: new Set(), seen: [], acts: 0 };
+  let duringTheRun: { touched: Set<string>; justReturned: Set<string>; seen: Snapshot; acts: number } = { touched: new Set(), justReturned: new Set(), seen: [], acts: 0 };
   let lastActs = 0;
   let movedMidRead = false;
   const keptOut = new Set<string>();
@@ -1107,7 +1109,7 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
   };
   const told = (edit: Edit): string => `${edit.do} ${edit.block.slice(-3)}${edit.do === "delete" ? "" : ` "${(edit.do === "update" ? [edit.rich_text] : edit.children.map((line: Json) => line[line.type].rich_text)).map((rich: Json[]) => rich.map((part) => part.text.content).join("")).join(" | ")}"`}`;
   const runWithYou = async (args: string[], mayTake: ReadonlyMap<string, string>, acts: number): Promise<Json> => {
-    duringTheRun = { touched: new Set(), seen: [], acts: 0 };
+    duringTheRun = { touched: new Set(), justReturned: new Set(), seen: [], acts: 0 };
     let looking: string | null = null;
     let wrong: unknown = null;
     const cut = cuts > 0 && random(2) === 0;
@@ -1128,11 +1130,13 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
         const theirs = looking === null || !notion.blocks.has(looking) ? [] : [looking, ...inside(looking)];
         if (duringTheRun.acts < acts && random(10) === 0) {
           const was = mineNow();
+          const notKnownYet = inside(section).filter((id) => !mine.has(id)).map((id) => ({ id, text: notion.lineOf(id) }));
           const act = user(inside(section).filter((id) => !theirs.includes(id)));
           if (act !== null) {
             if ((act === "drag" || act === "put inside") && looking === null && !notion.pages.has(block)) movedMidRead = true;
             duringTheRun.acts += 1;
             const is = mineNow();
+            for (const { id, text } of notKnownYet) if (!notion.blocks.has(id) || notion.lineOf(id) !== text) duringTheRun.justReturned.add(text);
             for (const line of was) if (!is.some((each) => each.name === line.name && each.text === line.text)) duringTheRun.touched.add(line.name);
             duringTheRun.seen.push(...was, ...is);
           }
@@ -1250,7 +1254,7 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
         const end = await drive(["--back"], new Map());
         story.push(`the way back ends ${end.state}`);
         if (end.state === "put_back") {
-          for (const line of due) if (!onPage(line) && !duringTheRun.touched.has(line.name)) fault(`a line of yours isn't back, ${line.text}`);
+          for (const line of due) if (!onPage(line) && !duringTheRun.touched.has(line.name) && !duringTheRun.justReturned.has(line.text)) fault(`a line of yours isn't back, ${line.text}`);
           saved.delete(last);
           keptOut.clear();
         }

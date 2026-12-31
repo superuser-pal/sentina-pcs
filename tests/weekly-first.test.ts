@@ -250,9 +250,9 @@ test("a settled opening line that sync publish left waiting comes back with --ch
   assert.deepEqual(await again("2026-11-09T11:30:00Z"), []);
 
   const skill = (path: string) => readFile(join(import.meta.dirname, "..", "brain", path), "utf8");
-  assert.match(await skill("brain-weekly-review/SKILL.md"), /\*\*An item with `by_line`, or a row it leaves `waiting` `body`:\*\* `brain sync brief <the report's id>`/);
+  assert.match(await skill("brain-weekly-review/SKILL.md"), /\*\*An item with `by_line`, or a row or an Area it leaves `waiting` `body`:\*\* `brain sync brief <id>`/);
   assert.match(await skill("brain-weekly-review/references/row.md"), /It is published when `sync brief` answers `written`/);
-  assert.match(await skill("brain-sync/SKILL.md"), /an Area's or a project's brief, or a Weekly row with `by_line`, with `brain sync brief <id>`/);
+  assert.match(await skill("brain-sync/SKILL.md"), /`waiting` `body` on an Area, a project or a Weekly row with `by_line`: `brain sync brief <id>`/);
 });
 
 for (const language of ["en", "es"] as const) for (const decision of ["approve", "reject"] as const) test(`a row and a ledger that 0.24.0 wrote keep what was typed on the row, before and after an item is settled (CC-746): ${language}, ${decision}`, async (context) => {

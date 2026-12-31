@@ -229,7 +229,7 @@ test("the catch-up's own pages count the status's list as waiting work, attended
   for (const start of [/^\| \[references\/weekly-ticks\.md\]/, /^1\. \*\*Status\.\*\*/, /^When nothing blocks/, /^ +1c\. \*\*Weekly rows:\*\*/]) assert.match(line(skill, start), /`old_text_in_notion`/, String(start));
   const stop = line(await page("references/unattended.md"), /^1\. \*\*Nothing waiting and nothing failed: stop\.\*\*/);
   assert.match(stop, /So is a page in `brain status`'s `old_text_in_notion`, with `publish: auto` and `notion_token\.path` `agent`/);
-  assert.match(stop, /With `notion_token\.path` `program` it isn't either: no text of a page that is already in Notion is written here, so it waits for a session/);
+  assert.match(stop, /With `notion_token\.path` `program`, only one of `kind` `area` is, which the program writes in step 6: a `weekly` and a `report` there are written whole, so they wait for a session/);
   assert.match(await page("references/weekly-ticks.md"), /each `weekly` in `brain status`'s `old_text_in_notion`, Ready or not/);
 });
 
