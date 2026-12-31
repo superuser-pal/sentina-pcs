@@ -43,7 +43,7 @@ test("migration 0036 is 0.26.0's one migration, the newest, its version in TEMPL
 test("each step of 0036 says its undo and its read-back, and To review exists before Today or a folder names it", async () => {
   const migration = await read(MIGRATION);
   const steps = migration.slice(0, migration.indexOf("## What this migration doesn't do")).split(/^### /m).slice(1);
-  assert.deepEqual(steps.map((step) => step.slice(0, 2)), ["F1", "A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "C1", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "E1", "E2", "E3", "E4", "G1", "G2", "L1", "L2"]);
+  assert.deepEqual(steps.map((step) => step.slice(0, 2)), ["F1", "A1", "A2", "A3", "A4", "A5", "B1", "B2", "B3", "C1", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "E1", "E2", "E3", "E4", "G1", "G2", "H1", "H2", "H3", "H4", "H5", "L1", "L2"]);
   for (const step of steps) for (const part of [/\*\*Undo:\*\*/, /\*\*Read back(?::\*\*|\*\* \()/]) assert.match(step, part, step.slice(0, 40));
   for (const step of steps.filter((each) => !/^[ADFL]1/.test(each))) assert.match(step, /\*\*Already done\?\*\*/, step.slice(0, 40));
   assert.match(migration, /At no point is a task in a status that Today doesn't show/);
@@ -119,14 +119,16 @@ const IN_THE_VIEWS_GUIDE_OF_0_25_0: readonly View[] = [
     { place: "page · Done", filter: "Status is Done" },
   ]),
 ];
+const NEW_ON_HOME = ["Today's tasks", "Open tasks"];
+const ON_THE_HOME_OF_0_25_0 = ["Due", "Due today"];
 const FACTORY_BOARD_OF_0_25_0 = "Board grouped by Status · **Factory** contains **This page**, and (Last edited time is within *Past month* (relative), **or** Status is not Done and Status is not Won't Do)";
 
 test("every view of Tasks shows the rows it showed in 0.25.0", async () => {
-  const views = await viewsOfTasks();
+  const views = (await viewsOfTasks()).filter(({ place }) => !NEW_ON_HOME.includes(place));
   const moved: Readonly<Record<string, string>> = { Upcoming: "Next", "No date": "Next", Someday: "Next", "Waiting On": "Waiting", "For the brain": "For AI" };
   const spaces = section(await read("notion/views-guide.md"), /^## 7a\. Sort/m, /^## 7b\./m);
   assert.match(spaces, /its tabs stay below with their views, "… with no place" \(views 8a to 8f\), as they were/);
-  const earlier = IN_THE_VIEWS_GUIDE_OF_0_25_0.filter(({ place }) => place !== "Tasks with no place").map(({ place, filter }) => ({ place: moved[place] ?? place, filter }));
+  const earlier = IN_THE_VIEWS_GUIDE_OF_0_25_0.filter(({ place }) => !["Tasks with no place", ...ON_THE_HOME_OF_0_25_0].includes(place)).map(({ place, filter }) => ({ place: moved[place] ?? place, filter }));
   const before = tasksWith(["To Do", "Doing", "Waiting On", "Someday", "Done", "Won't Do", "An option of yours"]);
   const rows = (text: string) => before.filter((task) => shows(text, task)).map(({ name }) => name);
   const shown = (list: readonly View[]) => list.map(({ place, filter }) => `${place}: ${rows(filter).join(", ")}`).sort();
@@ -172,9 +174,9 @@ test("a task in To review shows in Today whatever its Due, in Open on area and p
   const review = tasksWith(["To review"]);
   const whole = views.filter(({ filter }) => review.every((task) => shows(filter, task))).map(({ place }) => place);
   const some = views.filter(({ place, filter }) => !whole.includes(place) && review.some((task) => shows(filter, task))).map(({ place }) => place);
-  assert.deepEqual([whole, some], [["Today", "Tasks", "page · Open", "page · Open"], ["Due"]]);
+  assert.deepEqual([whole, some], [["Today", "Today's tasks", "Open tasks", "Tasks", "page · Open", "page · Open"], []]);
   const table = between(await read("notion/views-guide.md"), "**Where a task set to To review shows**", "\n---");
-  for (const place of ["**Today** on this page", "Home's **Due** in the Areas tab", "a Domain home's **Tasks**", "a Factory's board", "**Tasks with no place**", "Home's **Due today**", "**Open**, in the tab Tasks of its area and project pages"]) assert.ok(table.includes(place), place);
+  for (const place of ["**Today** on this page", "Home's **Today's tasks** and **Open tasks**", "a Domain home's **Tasks**", "a Factory's board", "**Tasks with no place**", "**Due today** of a Home made before 0.26.0", "**Open**, in the tab Tasks of its area and project pages"]) assert.ok(table.includes(place), place);
   assert.equal((await read("notion/prompts/06-templates.md")).split('"Open" Status is To Do, Doing or To review;').length - 1, 2);
   const step = between(await read(MIGRATION), "### A4 · ", "### A5 · ");
   for (const name of ["**Status is To Do, Doing or To review**", "**Por revisar**", "**Abiertas**", "**Tareas abiertas**"]) assert.ok(step.includes(name), name);
@@ -288,7 +290,7 @@ const PAGES: ReadonlyArray<readonly [string, string, string, readonly string[], 
   ["skills_space", "Skills", "Skills", [], []],
   ["guide_space", "Guide", "Guía", [], []],
 ];
-const partD = async () => between(await read(MIGRATION), "## Part D · ", "## The last steps");
+const partD = async () => between(await read(MIGRATION), "## Part D · ", "## Part E · ");
 
 test("the seven pages hold the 17 tabs of 0193 §2, in that order and in both languages, in the manifest, the views guide, the prompts, the design and part D", async () => {
   assert.equal(PAGES.flatMap(([, , , tabs]) => tabs).length, 17);
@@ -337,7 +339,7 @@ test("part D makes each view in its new place before the old tab goes, asks once
   const part = await partD();
   assert.match(part, /\*\*No status, option or field changes in this part, and no row does:\*\*/);
   const d1 = between(part, "### D1 · ", "### D2 · ");
-  const retired = [...new Set(notionManifest().pages.filter((page) => page.retired === undefined).flatMap((page) => page.views.filter((view) => view.retired === "0.26.0").map((view) => `${page.key}.${view.key.split(".")[0]}`)))];
+  const retired = [...new Set(notionManifest().pages.filter((page) => page.retired === undefined && page.key !== "home").flatMap((page) => page.views.filter((view) => view.retired === "0.26.0").map((view) => `${page.key}.${view.key.split(".")[0]}`)))];
   assert.deepEqual([...d1.matchAll(/`(\w+_space\.\w+)`/g)].map(([, tab]) => tab).sort(), retired.sort());
   assert.match(d1, /\*\*A tab that leaves but holds something of yours stays, whole, until you say otherwise;\*\*/);
   for (const [step, made, gone] of [["D2", "add two linked views", "Then delete the tabs **No date** and **Someday**"], ["D3", "add a linked view", "Then delete the tab **Ready**"]] as const) {
@@ -438,4 +440,73 @@ test("part E hides and never deletes, its texts are the ones the design and the 
   assert.match(e4, /^### E4 · Your own Notion Brain Assistant \(you\)/);
   assert.match(e4, /\*\*It is yours: nothing deletes it for you,\*\*/);
   assert.match(e4, /Copy out anything you wrote there that you want to keep/);
+});
+
+const partH = async () => between(await read(MIGRATION), "## Part H · ", "## The last steps");
+
+test("part H asks once, makes a page of its own, and a no makes nothing", async () => {
+  const part = await partH();
+  assert.match(part, /\*\*It is a new page, called New Home \(Inicio nuevo\)\. The Home you have stays as it is, whole:\*\*[^\n]*Nothing in this part writes on it, moves anything out of it or hides it\./);
+  const [h1, h2, h3, h4, h5] = part.split(/^### /m).slice(1);
+  assert.match(h1!, /^H1 · [^\n]*\(agent; reads only\)/);
+  assert.equal(part.match(/^\s*> /gm)?.length, 1, "one question");
+  assert.match(h1!, /\*\*You say no:\*\* nothing of part H is done/);
+  assert.match(h1!, /Name any you want on the new one too/);
+  assert.match(h2!, /Hidden \(Oculto\) ticked until H4/);
+  assert.ok(h2!.indexOf("**Record its id at once,**") < h2!.indexOf("2. **Its left column**"), "the undo has its id before anything else is made");
+  assert.match(h2!, /never confirms a call that would delete something/);
+  assert.match(h2!, /\*\*Moving a view into a tab or a column this way hasn't been tried yet\.\*\*/);
+  assert.match(h2!, /the Home you have reads word for word as in H1/);
+  for (const [step, who] of [[h3!, /^H3 · [^\n]*\(you\)/], [h5!, /^H5 · [^\n]*\(you, only if you like\)/]] as const) assert.match(step, who);
+  assert.match(h4!, /untick \*\*Hidden\*\* on its row/);
+  for (const step of [h1!, h2!, h3!, h4!, h5!]) for (const word of [/\*\*Undo:\*\* \S/, /\*\*Back to 0\.25\.0:\*\* \S/, /\*\*Read back\b/]) assert.match(step, word);
+  assert.doesNotMatch(part, /Order (?:10|20|30|40)\b/, "no page of the product's is moved in the menu");
+});
+
+test("part H goes on where it stopped, also after a way back, and asks a second time only after an undo", async () => {
+  const part = await partH();
+  const found = tableRows(part).filter((row) => row["What it finds"] !== undefined).map((row) => [row["What it finds"]!, row["What it does"]!]);
+  assert.equal(found.length, 6);
+  const does = (start: string) => found.find(([what]) => what!.startsWith(start))![1]!;
+  assert.match(does("Your top page has the layout"), /^There is one Home\. Skip part H/);
+  assert.match(does("The record has the new page's id, and the page is there"), /asks nothing again\.[^|]*goes on at the first of H2, H3 and H4 that isn't done, whether the run stopped or the space came back from 0\.25\.0/);
+  assert.match(does("The record has the id and H2 isn't undone"), /makes no other, unless you ask for part H: then the question below/);
+  assert.match(does("The record has your no"), /^Nothing, unless you ask/);
+  assert.match(does("None of these"), /The question below/);
+  const h4 = between(part, "### H4 · ", "### H5 · ");
+  assert.match(h4, /A run that stopped before this step, or a way back to 0\.25\.0, left it out of the menu:\*\* do it now/);
+  assert.match(await read("brain/brain-notion-change/references/migration-record.md"), /part H's answer and page \(New Home\)/);
+});
+
+test("the line on What your brain knows is written only with the Reports module, whose view shows that page", async () => {
+  const part = await partH();
+  assert.match(part, /\| Reports, or Documents \(which turns Reports off\) \| the last line/);
+  assert.match(part, /Write the last line only when Knowledge shows the view Which reports do I have\?\*\* \(¿Qué reportes tengo\?\)/);
+  assert.match(await read("notion/prompts/07a-home.md"), /^\[Reports\] Last, the text "What your brain knows is in Knowledge\."/m);
+  const knowledge = notionManifest().pages.find(({ key }) => key === "knowledge_space")!.views;
+  assert.equal(knowledge.find(({ key }) => key === "documents.which_reports_do_i_have")!.module, "reports");
+  const favorites = knowledge.find(({ key }) => key === "documents.what_are_my_favorites")!;
+  const d5 = between(await read(MIGRATION), "### D5 · ", "### D6 · ");
+  for (const name of Object.values(favorites.labels)) assert.ok(d5.includes(name), name);
+});
+
+test("part H's names are the manifest's in both languages, and its undo touches the new page alone", async () => {
+  const part = await partH();
+  const pairs = tableRows(part).filter((row) => row.English !== undefined).map((row) => [row.English!, row.Spanish!]);
+  const home = notionManifest().pages.find(({ key }) => key === "home")!;
+  const said = pairs.flatMap(([en, es]) => en!.split(" · ").map((name, index) => [name, es!.split(" · ")[index]!]));
+  for (const view of home.views.filter((each) => each.retired === undefined && each.optional !== true)) {
+    for (const labels of [view.labels, view.block!]) assert.ok(said.some(([en, es]) => en === labels.en && es === labels.es), labels.en);
+  }
+  const lines = [...part.matchAll(/^\*\*Back to 0\.25\.0:\*\* (\w+)/gm)].map(([, word]) => word);
+  assert.deepEqual(lines, ["stays", "stays", "stays", "undone", "stays"]);
+  const undo = [...part.matchAll(/^\*\*Undo:\*\* ([^\n]+)$/gm)].map(([, text]) => text!);
+  assert.match(undo[1]!, /by the id in its record, and only while you added nothing to it: otherwise it asks, or hides it\./);
+  assert.match(await read("spec/skills-delivery.md"), /^\| CC-775 \| nothing in the brain's files\. In Notion, the steps H1 to H5 of 0036/m);
+});
+
+test("no text says that Home waits for the author's yes", async () => {
+  for (const path of [MIGRATION, "notion/views-guide.md", "docs/notion-space-design.md", "decisions/0193-a-shorter-notion-and-a-place-for-everything.md"]) {
+    assert.doesNotMatch(await read(path), /layout[^.\n]* waits for|waits for (?:U-69|the author's yes)/, path);
+  }
 });

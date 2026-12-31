@@ -14,7 +14,7 @@ import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { fixtureCopy, testPackageRoot } from "./helpers.ts";
-import { Notion } from "./notion-page.ts";
+import { Notion, Person, seeded } from "./notion-page.ts";
 
 type Json = Record<string, any>;
 const NOW = "2026-12-30T09:00:00Z";
@@ -911,11 +911,12 @@ test("new lines go above the first one, and headings you wrote with the brain's 
 
 const SEEDS = Number(process.env.SYNC_BRIEF_SEEDS ?? 10);
 
+const LABEL = /^[^:]+: /;
+
 type Snapshot = Array<{ name: string; text: string }>;
 
 async function randomRun(context: TestContext, path: Path, language: "en" | "es", seed: number, faults: string[]): Promise<void> {
-  let state = seed * 7919 + (path === "agent" ? 1 : 0) + (language === "es" ? 2 : 0);
-  const random = (below: number): number => { state = (state * 1103515245 + 12345) % 2147483648; return Math.floor(state / 65536) % below; };
+  const random = seeded(seed * 7919 + (path === "agent" ? 1 : 0) + (language === "es" ? 2 : 0));
   const { dir, notion, step } = await world(context, path);
   if (language === "es") {
     const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
@@ -925,9 +926,8 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
   const neutral = language === "es" ? "El cerebro quitó la línea que tenía aquí." : "The brain took its line out here.";
   const section = notion.toggle(PAGE, language === "es" ? "Resumen del proyecto" : "Project brief", random(2) === 0 ? ["hand one", "hand two"] : []);
   const log = notion.toggle(PAGE, language === "es" ? "Registro de decisiones" : "Decision log");
-  const inside = (id: string): string[] => notion.inside.get(id)!.flatMap((child) => [child, ...inside(child)]);
+  const inside = (id: string): string[] => notion.under(id);
   const mine = new Map<string, string>(inside(section).map((id) => [id, id]));
-  const typed = notion.text(section);
   const story: string[] = [];
   const shown = (id: string): string => `${mine.has(id) ? "you  " : "brain"} ${id.slice(-3)} ${notion.lineOf(id)}`;
   const fault = (what: string): void => { faults.push(`${path} ${language} seed ${seed}: ${what}\n  ${story.join("\n  ")}\n  on the page:\n  ${inside(section).map(shown).join("\n  ")}`); throw new Error("fault"); };
@@ -938,25 +938,20 @@ async function randomRun(context: TestContext, path: Path, language: "en" | "es"
   let read = new Set<string>();
   let count = 0; let cuts = 5; let names = 0;
 
+  const person = new Person(notion, random, {
+    acts: { "type after": 2, "type inside": 1, "type its words": 1, "type your words again": 1, retype: 1, delete: 1, drag: 1, "put inside": 1 },
+    keeps: LABEL, neverTypes: [neutral],
+    may: (act, id) => act !== "drag" && act !== "put inside" || notion.inside.get(section)!.includes(id) && (mine.has(id) || read.has(id)),
+  });
+  person.typed.push(...notion.text(section));
+  const { typed } = person;
   const user = (): void => {
-    const ids = inside(section);
-    if (ids.length === 0) return;
-    const id = ids[random(ids.length)]!;
-    const text = notion.lineOf(id);
-    const kind = random(8);
-    const copied = kind === 5 && text !== neutral ? text : kind === 6 && typed.length > 0 ? typed[random(typed.length)]! : null;
-    const label = /^([^:]+):/.exec(text)?.[1];
-    const line = copied ?? `${label !== undefined && kind === 1 ? `${label}: ` : ""}yours ${++count}`;
-    if (kind === 1) { if (!mine.has(id)) mine.set(id, `typed ${++names}`); notion.retype(id, line); story.push(`you retype ${id.slice(-3)} ${text} as ${line}`); }
-    else if (kind === 4) { for (const gone of [...inside(id), id]) mine.delete(gone); notion.remove(id); story.push(`you delete ${id.slice(-3)} ${text}`); return; }
-    else if (kind === 7) { const list = notion.inside.get(section)!; if (!list.includes(id) || !mine.has(id) && !read.has(id)) return; list.splice(list.indexOf(id), 1); const into = random(3) === 0 && list.length > 0 ? list[random(list.length)]! : section; const there = notion.inside.get(into)!; there.splice(random(there.length + 1), 0, id); notion.blocks.get(id)!.parent = { type: "block_id", block_id: into }; story.push(`you drag ${id.slice(-3)} ${text} into ${into.slice(-3)}`); return; }
-    else {
-      const top = notion.inside.get(section)!.includes(id);
-      const made = notion.add(kind === 2 ? id : section, { type: random(2) === 0 ? "paragraph" : "bulleted_list_item", paragraph: { rich_text: [{ type: "text", text: { content: line } }] }, bulleted_list_item: { rich_text: [{ type: "text", text: { content: line } }] } }, kind === 2 || !top ? null : id);
-      mine.set(made, made);
-      story.push(`you type ${made.slice(-3)} ${line} ${kind === 2 ? "inside" : "after"} ${id.slice(-3)} ${text}`);
-    }
-    typed.push(line);
+    const edit = person.edit(section);
+    if (edit === null) return;
+    for (const id of edit.gone.keys()) mine.delete(id);
+    for (const id of edit.made) mine.set(id, id);
+    if (edit.act === "retype" && !mine.has(edit.block!)) mine.set(edit.block!, `typed ${++names}`);
+    story.push(edit.said);
   };
   const brain = async (): Promise<void> => {
     const text = await readFile(join(dir, BRIEF_FILE), "utf8");
@@ -1093,8 +1088,7 @@ for (const path of ["program", "agent"] as const) for (const language of ["en", 
 }
 
 async function lossRun(context: TestContext, path: Path, seed: number): Promise<void> {
-  let state = seed * 6007 + (path === "agent" ? 1 : 0);
-  const random = (below: number): number => { state = (state * 1103515245 + 12345) % 2147483648; return Math.floor(state / 65536) % below; };
+  const random = seeded(seed * 6007 + (path === "agent" ? 1 : 0));
   const { dir, notion, step } = await world(context, path);
   let section = notion.toggle(PAGE, "Project brief", ["typed first"]);
   notion.toggle(PAGE, "Decision log");
@@ -1105,20 +1099,22 @@ async function lossRun(context: TestContext, path: Path, seed: number): Promise<
   const saved = new Map<string, string[]>();
   const changed = new Set<string>();
   let count = 0;
-  const inside = (id: string): string[] => notion.inside.get(id)!.flatMap((child) => [child, ...inside(child)]);
+  const inside = (id: string): string[] => notion.under(id);
   const drop = (id: string): void => { for (const gone of [...inside(id), id]) mine.delete(gone); notion.remove(id); };
   const files = async (): Promise<string[]> => (await readdir(join(dir, TEXTS_DIR)).catch(() => [] as string[])).filter((name) => /\.\d+\.json$/.test(name));
+  const person = new Person(notion, random, {
+    acts: { "type after": 2, "type an empty line": 1, "type inside": 3, retype: 9, delete: 3 },
+    keeps: LABEL,
+    may: (act, id) => act !== "retype" || notion.lineOf(id) !== "",
+  });
   const user = (): void => {
-    const ids = inside(section);
-    const again = [...changed].filter((id) => ids.includes(id));
-    const same = again.length > 0 && random(3) > 0;
-    const kind = same ? 5 : random(6);
-    const id = same ? again[random(again.length)] : ids[random(Math.max(ids.length, 1))];
-    if (id === undefined || kind === 0) { const made = notion.type(section, random(3) === 0 ? "" : `yours ${++count}`); if (notion.lineOf(made) !== "") mine.set(made, notion.lineOf(made)); }
-    else if (kind === 1) drop(id);
-    else if (kind === 2) { const made = notion.type(id, `yours ${++count}`); mine.set(made, notion.lineOf(made)); }
-    else if (notion.lineOf(id) !== "") { const label = /^([^:]+):/.exec(notion.lineOf(id))?.[1]; notion.retype(id, `${label === undefined ? "" : `${label}: `}yours ${++count}`); mine.set(id, notion.lineOf(id)); changed.add(id); }
-    story.push(`you, ${kind}: ${notion.text(section).join(" | ")}`);
+    const again = inside(section).filter((id) => changed.has(id));
+    const edit = again.length > 0 && random(3) > 0 ? person.edit(section, again, { retype: 1 }) : person.edit(section);
+    if (edit === null) return;
+    for (const id of edit.gone.keys()) mine.delete(id);
+    if (edit.act === "retype") changed.add(edit.block!);
+    for (const id of [...edit.made, ...edit.act === "retype" ? [edit.block!] : []]) if (notion.lineOf(id) !== "") mine.set(id, notion.lineOf(id));
+    story.push(`${edit.said}: ${notion.text(section).join(" | ")}`);
   };
   const drive = async (given: string[], mayTake: ReadonlySet<string>): Promise<Json> => {
     for (let round = 0; round < 25; round++) {

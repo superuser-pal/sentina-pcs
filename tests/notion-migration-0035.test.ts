@@ -43,14 +43,11 @@ test("Home's view finds the page by the name the brain gives its row, in both la
   assert.ok(step.includes(`Origin is Report · Name is "${en}" | Origen is Reporte · Nombre is "${es}"`));
   const manifest = JSON.parse(await read("notion/manifest.json"));
   const view = manifest.pages.find((page: { key: string }) => page.key === "home").views.find((entry: { key: string }) => entry.key === "what_your_brain_knows");
-  assert.deepEqual(view, { key: "what_your_brain_knows", labels: { en, es }, module: "documents" });
+  assert.deepEqual(view, { key: "what_your_brain_knows", labels: { en, es }, module: "documents", retired: "0.26.0" });
   const documents = manifest.databases.find((database: { key: string }) => database.key === "documents");
   const labels = (key: string) => documents.properties.find((property: { key: string }) => property.key === key).labels;
   const origin = documents.properties.find((property: { key: string }) => property.key === "origin");
   assert.deepEqual([labels("origin").es, labels("name").es, origin.options.find((option: { labels: { en: string } }) => option.labels.en === "Report").labels.es], ["Origen", "Nombre", "Reporte"]);
-  assert.ok((await read("notion/prompts/07a-home.md")).includes(`[Documents] 1b. A linked view of "Documents", List, named "${en}": filter Origin is Report and Name is "${en}"; show Name.`));
-  assert.ok((await read("notion/views-guide.md")).includes(`| 5f | — | ${en} *(Documents)* | Documents | List | Origin is Report · Name is "${en}" |`));
-  assert.ok((await read("notion/es/template.md")).includes(`Nombre is «${es}»`));
 });
 
 const LEFT_WITH_0036 = /\*\*Migration 0036 leaves this step with nothing to do\.\*\*[^\n]*so skip it, whether or not [^\n]* has run, and say so/;

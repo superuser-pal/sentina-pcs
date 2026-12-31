@@ -75,6 +75,8 @@ test("the Template version line is found inside a column and inside a callout, t
   const inCallout = { root: [block("system", "callout", "System", true)], system: [line] };
   assert.equal(await readTemplateVersion(guardOf(inColumn)), "0033", "inside a column");
   assert.equal(await readTemplateVersion(guardOf(inCallout)), "0033", "inside a callout");
+  const atTheFoot = { root: [block("columns", "column_list", "", true), block("system", "toggle", "System", true), line], columns: [], system: [block("first", "child_page")] };
+  assert.equal(await readTemplateVersion(guardOf(atTheFoot)), "0033", "the last line of the page, below the closed toggle System (0193 §4)");
   assert.equal(await readTemplateVersion(guardOf({ root: [block("title", "heading_1", "Home")] })), null, "no line anywhere");
 });
 
