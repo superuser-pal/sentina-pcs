@@ -78,6 +78,12 @@ test("a scheduled run whose token is there and can't be used gives that reason, 
   assert.match(skill, /A scheduled run's line has none, so it stays whole\./);
 });
 
+test("after a recorded no, a table of the user's own offers no token either", () => {
+  const table = readFileSync(new URL("../brain/brain-query/references/your-table.md", import.meta.url), "utf8");
+  const rule = table.indexOf("is `declined`), leave *set up my Notion token* out of every sentence below");
+  assert.ok(rule > 0 && rule < table.indexOf("say *set up my Notion token*"));
+});
+
 test("a store that doesn't answer is tried again before a new token or a new sign-in is asked for", () => {
   const read = (path) => readFileSync(new URL(`../brain/${path}`, import.meta.url), "utf8");
   const token = read("brain-setup/references/notion-token.md").split("## A new token in place of the old one")[1];
