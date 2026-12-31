@@ -46,10 +46,10 @@ An added line whose word is in `@asked_text` isn't asked about again. One added 
 
 | `origin` | The added text |
 |---|---|
-| `promoted`, `workflow`: the text is the user's | goes into the brain's body, at the place it has on the page. Every line the brain had stays, also one the user changed or deleted in Notion. `@git_body` becomes the new body's hash. `@notion_body` stays, so while the two texts differ the page is still held and "take in this document" still finds it; once they are equal, §5.14.7's row 8 records both |
+| `promoted`, `workflow`: the text is the user's | goes into the brain's body, at the place it has on the page. Every line the brain had stays, also one the user changed or deleted in Notion. `@git_body` becomes the new body's hash when it was the old one's; when the brain's text had changed since it was sent, it stays, so the lines the page still has from before aren't taken for the user's. `@notion_body` stays, so while the two texts differ the page is still held and "take in this document" still finds it; once they are equal, §5.14.7's row 8 records both |
 | `whole`, `part`, `learned`, none: the text is a source's, or the brain's | the body stays as it is, byte for byte. The program writes the lines as a source of their own (`kind: note`, the Document's Area and Projects). `source` is its id, and the agent takes its parts in as any input's, asked as always |
 
-**The mark is written only with the text:** note, source and `@asked_text` are one write, all or none. A run cut at any point leaves both or neither, so no line is ever marked as answered and not in the brain. The log line is `text-added <ref-id> lines=<n>`, or `text-left`. "Take in this document" stays, for the whole page.
+**The mark is written only once the text is in the brain.** The lines and the mark of a `promoted` or `workflow` Document are one file, written at once. For the others the source is written first, and the mark after it. A run cut between the two asks again, and a second yes finds the source it made instead of making another. No line is ever marked as answered and not in the brain. The log line is `text-added <ref-id> lines=<n>`, or `text-left`. "Take in this document" stays, for the whole page.
 
 **Before a page is replaced.** The agent replaces the page of a Document with the `body` of its item by hand (§5.14.4, and `waiting: ["body"]` of §5.14.18). First it reads the page, and gives `--page` this file:
 
@@ -71,6 +71,7 @@ An added line whose word is in `@asked_text` isn't asked about again. One added 
 - **A reworded line stays beside the brain's**, and `text` names it.
 - **Comments aren't in the page's Markdown.** The hosted connection gives every comment of a page in one request. The local one gives those of one block at a time: the agent asks for the page and for each of its blocks. When it can't ask, `comments` is `unread` and the page stays.
 - **The page is read just before the write.** When its `last_edited_time` or its text is another one than in the file, the command runs again on the new read.
+- **Limit:** a link or a format put on a line of the brain's, with nothing typed on the page, isn't seen, so it goes when the page is replaced, as before 0.26.0.
 - It asks nothing, so it runs in a scheduled run too. It writes only `@text_waits`, so that lines nobody was asked about are asked about at the next attended catch-up, and `@text_kept`.
 
 **What a person sees:**
@@ -90,6 +91,8 @@ An added line whose word is in `@asked_text` isn't asked about again. One added 
 | One of them reworded a line of the brain's | `You had reworded this one, so it now stands beside the brain's: "The launch is in May"` | «Esta la habías cambiado, así que ahora está junto a la del cerebro: «El lanzamiento es en mayo»» |
 | The heading at the end of a page | `Lines you wrote here` | «Líneas que escribiste aquí» |
 | A page that stays | `I didn't update the text of Atlas brief in Notion: something you put there would be lost. The new text is in your brain.` | «No actualicé el texto de Resumen de Atlas en Notion: se perdería algo que pusiste ahí. El texto nuevo está en tu cerebro.» |
+
+A heading `Lines you wrote here` on a page is the program's, never an added line.
 
 The sentence about the whole page is given only for a `promoted` or `workflow` Document: "take in this document" does nothing for the others.
 

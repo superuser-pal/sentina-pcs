@@ -77,6 +77,7 @@ export const WRITING_COMMANDS: readonly string[] = [
   "status-line on",
   "switch off",
   "switch on",
+  "sync added",
   "sync apply",
   "sync brief",
   "sync closed-record",

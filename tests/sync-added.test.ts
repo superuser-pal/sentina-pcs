@@ -1,0 +1,377 @@
+import assert from "node:assert/strict";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { test, type TestContext } from "node:test";
+
+import { runCli } from "../src/cli.ts";
+import { openBrain } from "../src/lib/brain.ts";
+import { serializeNewFile } from "../src/lib/frontmatter.ts";
+import { textOfReply } from "../src/lib/page-text.ts";
+import { publishedContentHash, renderedContent } from "../src/lib/sync.ts";
+import { gitBodyOf, textHash } from "../src/lib/wording.ts";
+import { Workspace } from "../src/lib/workspace.ts";
+import { firstListWorld, type FirstListWorld } from "./first-list-world.ts";
+import { seeded } from "./notion-page.ts";
+
+type Origin = "promoted" | "workflow" | "whole" | "part" | "learned" | "session";
+type Json = Record<string, any>;
+
+const minute = (n: number): string => new Date(Date.parse("2027-01-08T10:00:00Z") + n * 60_000).toISOString().replace(".000Z", "Z");
+const pageId = (n: number): string => `f0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const PATH = (n: number): string => `knowledge/references/doc-${n}.md`;
+const ID = (n: number): string => `ref-${String(n).repeat(8)}`;
+const BODY = "The kiln is shared.\n\n- Book it\n- Fire it\n\nThe end.\n";
+
+async function library(context: TestContext, language: "en" | "es" = "en") {
+  const world = await firstListWorld(context, { language });
+  const area = await world.note({ type: "area", title: "Studio", frontmatter: { summary: "The studio" } });
+  const source = await world.note({ type: "source", title: "A file", frontmatter: { source_key: "agent:claude-code/2027-01-01-a-file", kind: "note" }, body: "Something.\n" });
+  const decision = await world.note({ type: "decision", title: "Share the kiln", frontmatter: { area: area.id, date: "2027-01-01", assessment: "accepted", summary: "The kiln is shared", sources: [source.id] }, body: "The kiln is shared.\n" });
+  return library2(world, area.id, source.id, decision.id);
+}
+
+function library2(world: FirstListWorld, area: string, source: string, decision: string) {
+  const pages = new Map<number, { text: string; edited: string; block?: boolean; toggle?: boolean }>();
+  const read = (n: number): Promise<string> => readFile(join(world.dir, PATH(n)), "utf8");
+  const open = async (): Promise<Workspace> => Workspace.open(await openBrain({ brainFlag: world.dir, env: {} }));
+  const save = async (n: number, change: (attributes: Json) => void, body?: string): Promise<void> => {
+    const workspace = await open();
+    const note = workspace.get(ID(n))!;
+    const doc = workspace.edit(note);
+    change(doc.attributes);
+    if (body !== undefined) doc.body = `\n${body}`;
+    workspace.save(note.path, doc);
+    await workspace.commit();
+  };
+  const publish = async (n: number, when: string, text?: string): Promise<void> => {
+    const workspace = await open();
+    const note = workspace.get(ID(n))!;
+    const wording = ["promoted", "workflow"].includes(String(note.attributes.origin));
+    const shown = text ?? `${renderedContent(note, workspace).body!.trim()}\n`;
+    pages.set(n, { text: shown, edited: when });
+    const own = textHash(gitBodyOf(note));
+    await save(n, (attributes) => {
+      attributes.last_synced = when;
+      attributes.notion_published = { ...attributes.notion_published, "@content": publishedContentHash(note, workspace), ...(wording ? { "@notion_body": textHash(shown), "@git_body": own } : {}) };
+    });
+    world.commit("published");
+  };
+  const make = async (n: number, title: string, origin: Origin, body = BODY): Promise<void> => {
+    const path = join(world.dir, PATH(n));
+    await mkdir(dirname(path), { recursive: true });
+    const more = origin === "promoted" ? { promoted_from: decision } : origin === "workflow" ? { workflow: { id: "wf-11111111", artifact: "art-11111111" } } : {};
+    await writeFile(path, serializeNewFile({ id: ID(n), type: "reference", title, summary: title, lifecycle: "reviewed", area, origin, sources: [source], created: "2027-01-01", updated: "2027-01-01", notion: pageId(n), ...more } as never, body));
+    world.commit("made");
+    await publish(n, minute(0));
+  };
+  const type = (n: number, line: string, after: string | null, when: string): void => {
+    const page = pages.get(n)!;
+    page.text = after === null ? `${line}\n\n${page.text}` : page.text.replace(`${after}\n`, `${after}\n${after.startsWith("- ") && line.startsWith("- ") ? "" : "\n"}${line}\n`);
+    page.edited = when;
+  };
+  const snapshot = (now: string): Promise<string> => world.snapshot([...pages].map(([n, page]) => ({
+    database: "documents", page_id: pageId(n), last_edited: page.edited, properties: { "Brain ID": ID(n) },
+    wording: { accepted: false, accepted_at: null, page_edited_at: page.edited, body_markdown: page.block === true ? null : page.text, unconvertible: page.block === true, pending_revision: page.toggle === true, pending_refresh: false },
+  }) as never), now);
+  const list = async (now: string): Promise<Json> => world.ok(["sync", "added", "--input", await snapshot(now)], now);
+  const answer = async (now: string, given: Json, id?: string): Promise<Json> => {
+    const input = await snapshot(now);
+    const shown = id ?? (await world.ok(["sync", "added", "--input", input], now)).list;
+    return world.ok(["sync", "added", "--input", input, "--answers", await world.file({ list: shown, ...given })], now);
+  };
+  const before = async (n: number, now: string, more: Json = {}): Promise<Json> => world.ok(["sync", "added", "--page", await world.file({ note: ID(n), page_edited_at: pages.get(n)!.edited, markdown: pages.get(n)!.text.replaceAll("\n  - ", "\n\t- "), whole: true, ...more })], now);
+  const published = async (n: number): Promise<Json> => (await open()).get(ID(n))!.attributes.notion_published as Json;
+  const watched = async (n: number): Promise<Json> => (await world.ok(["sync", "wording"])).watched.find((item: Json) => item.id === ID(n));
+  return { world, area, source, pages, read, open, save, publish, make, type, snapshot, list, answer, before, published, watched, bodyOf: async (n: number) => gitBodyOf((await open()).get(ID(n))!) };
+}
+
+test("three documents are one question; a no and a yes are kept; a later addition is asked about alone", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Atlas brief", "promoted");
+  await lib.make(2, "Hiring plan", "learned");
+  await lib.make(3, "Kiln notes", "whole");
+  await lib.make(4, "Untouched", "part");
+  assert.equal((await lib.list(minute(5))).text, "");
+  lib.type(1, "The launch moves to March.", "The kiln is shared.", minute(10));
+  lib.type(1, "And one more.", "The launch moves to March.", minute(10));
+  lib.type(2, "- Ask Lena", "- Fire it", minute(10));
+  lib.type(3, "Mine first.", null, minute(10));
+  const before = await lib.bodyOf(1);
+  const shown = await lib.list(minute(15));
+  assert.equal(shown.text, [
+    "You added text to 3 documents that are already in your brain:", "a) Atlas brief, 2 lines: \"The launch moves to March.\"", "b) Hiring plan, 1 line: \"Ask Lena\"", "c) Kiln notes, 1 line: \"Mine first.\"", "",
+    "Shall I take it in? (yes / no / which ones) With \"no\" it stays in your Notion and I won't ask about it again.",
+  ].join("\n"));
+  assert.equal(await lib.bodyOf(1), before);
+  assert.equal((await lib.list(minute(16))).list, shown.list);
+
+  const done = await lib.answer(minute(17), { take: ["a", "c"], leave: ["b"] }, shown.list);
+  assert.equal(done.text, "Taken in: the text you added to Atlas brief and Kiln notes.\nIt stays only in your Notion: Hiring plan.");
+  assert.equal(await lib.bodyOf(1), "The kiln is shared.\n\nThe launch moves to March.\n\nAnd one more.\n\n- Book it\n- Fire it\n\nThe end.\n");
+  assert.equal(await lib.bodyOf(3), BODY);
+  const source = (await lib.open()).get(done.taken[1].source)!;
+  assert.equal(gitBodyOf(source), "Mine first.\n");
+  assert.equal(source.attributes.kind, "note");
+  assert.equal(source.attributes.area, lib.area);
+  assert.equal((await lib.list(minute(18))).text, "");
+  assert.deepEqual(await lib.world.lint(), []);
+
+  lib.type(2, "- Ask Tom", "- Ask Lena", minute(30));
+  const later = await lib.list(minute(31));
+  assert.deepEqual(later.items.map((item: Json) => [item.title, item.lines]), [["Hiring plan", ["- Ask Tom"]]]);
+  const marks = JSON.stringify(await lib.published(2));
+  for (const word of ["Lena", "Tom", "Ask"]) assert.equal(marks.includes(word), false);
+  assert.match((await lib.published(2))["@asked_text"], /^[0-9a-f]{12}$/);
+});
+
+test("the whole flow in Spanish", async (context) => {
+  const lib = await library(context, "es");
+  await lib.make(1, "Resumen de Atlas", "promoted");
+  lib.type(1, "El lanzamiento pasa a marzo.", "The kiln is shared.", minute(10));
+  lib.pages.get(1)!.text = lib.pages.get(1)!.text.replace("The end.", "El final.");
+  const shown = await lib.list(minute(15));
+  assert.equal(shown.text, "Agregaste texto a 1 documento que ya está en tu cerebro:\na) Resumen de Atlas, 1 línea: «El lanzamiento pasa a marzo.»\n\nResumen de Atlas también es distinto de tu cerebro en otras líneas. Para traer la página entera como está, di «guarda este documento en el cerebro».\n\n¿Lo tomo? (sí / no / cuáles) Con «no» se queda en tu Notion y no te vuelvo a preguntar por él.");
+  assert.equal((await lib.answer(minute(16), { take: ["a"] }, shown.list)).text, "Entró el texto que agregaste a Resumen de Atlas.");
+  assert.equal((await lib.bodyOf(1)).includes("The end."), true);
+});
+
+test("a list that changed takes nothing in and is shown again", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Atlas brief", "promoted");
+  lib.type(1, "One.", "The kiln is shared.", minute(10));
+  const shown = await lib.list(minute(15));
+  lib.type(1, "Two.", "One.", minute(16));
+  const run = await lib.world.run(["sync", "added", "--input", await lib.snapshot(minute(17)), "--answers", await lib.world.file({ list: shown.list, take: ["a"] })], minute(17));
+  assert.equal(run.code, 1);
+  assert.equal(run.json.data.other_list, true);
+  assert.match(run.json.data.text, /^Those documents have changed since you saw the list, so I took nothing in\. This is the list now:\n\nYou added text to 1 document/);
+  assert.equal(await lib.bodyOf(1), BODY);
+  const unknown = await lib.world.run(["sync", "added", "--input", await lib.snapshot(minute(17)), "--answers", await lib.world.file({ list: run.json.data.list, take: ["b"] })], minute(17));
+  assert.equal(unknown.json.error.code, "INPUT_INVALID");
+});
+
+test("nobody there: nothing is compared, the answer is refused, and the question comes at the next session, also after a publish", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Kiln notes", "whole");
+  lib.type(1, "Mine.", "The kiln is shared.", minute(10));
+  const input = await lib.snapshot(minute(15));
+  const inJob = async (args: string[]): Promise<Json> => {
+    const out: string[] = [];
+    await runCli([...args, "--brain", lib.world.dir, "--now", minute(15), "--json"], { io: { stdout: { write: (text) => out.push(String(text)) }, stderr: { write: () => true } }, env: { UB_RUN_JOB: "catch-up" }, homeDirectory: lib.world.parent });
+    return JSON.parse(out.join(""));
+  };
+  const run = (await inJob(["sync", "added", "--input", input])).data;
+  assert.deepEqual([run.text, run.items, run.waits], ["", [], 1]);
+  assert.equal((await inJob(["sync", "added", "--input", input, "--answers", await lib.world.file({ list: "x" })])).error.code, "NOT_IN_A_JOB");
+  await lib.save(1, (attributes) => { attributes.last_synced = minute(20); });
+  lib.pages.get(1)!.edited = minute(20);
+  assert.equal((await lib.watched(1)).waits, true);
+  const shown = await lib.list(minute(30));
+  assert.deepEqual(shown.items[0].lines, ["Mine."]);
+  await lib.save(1, (attributes) => { attributes.last_synced = minute(35); });
+  assert.equal((await lib.watched(1)).waits, true, "an unanswered question outlives a publish");
+  await lib.answer(minute(40), { leave: ["a"] });
+  assert.equal((await lib.watched(1)).waits, false);
+});
+
+test("a page that can't be compared is said once, and again only when it is edited later", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Atlas brief", "promoted");
+  Object.assign(lib.pages.get(1)!, { block: true, edited: minute(10) });
+  assert.equal((await lib.list(minute(15))).text, "I can't compare Atlas brief: it holds a table or an image.");
+  assert.equal((await lib.list(minute(16))).text, "");
+  lib.pages.get(1)!.edited = minute(20);
+  assert.equal((await lib.list(minute(25))).unread[0].reason, "block");
+  await lib.make(2, "Kiln notes", "learned");
+  lib.pages.get(2)!.text = BODY.replace("The kiln is shared.", "One.\n\nTwo.");
+  lib.pages.get(2)!.edited = minute(26);
+  assert.equal((await lib.list(minute(27))).text, "I can't tell what is new in Kiln notes: parts of its text are different there.");
+  assert.equal((await lib.list(minute(28))).text, "");
+});
+
+test("a changed or deleted line, a session document, a proposal on the page and an unedited page ask nothing", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Atlas brief", "promoted");
+  await lib.make(2, "A session", "session");
+  await lib.make(3, "Kiln notes", "whole");
+  await lib.make(4, "Workflow", "workflow");
+  lib.pages.get(1)!.text = BODY.replace("The end.", "The very end.");
+  lib.pages.get(1)!.edited = minute(10);
+  lib.type(2, "Mine.", "The end.", minute(10));
+  lib.pages.get(3)!.text = `${lib.pages.get(3)!.text}\nNotion's own.\n`;
+  lib.type(4, "Mine.", "The end.", minute(10));
+  lib.pages.get(4)!.toggle = true;
+  const shown = await lib.list(minute(15));
+  assert.deepEqual([shown.text, shown.items, shown.unread], ["", [], []]);
+});
+
+test("the brain's text changed too: a yes keeps both, and nothing of the brain's is taken for the user's", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Atlas brief", "promoted");
+  lib.type(1, "Mine.", "The kiln is shared.", minute(10));
+  await lib.save(1, () => {}, "The kiln is shared.\n\n- Book it early\n- Fire it\n\nA new end.\n");
+  const shown = await lib.list(minute(15));
+  assert.deepEqual(shown.items[0].lines, ["Mine."]);
+  await lib.answer(minute(16), { take: ["a"] }, shown.list);
+  assert.equal(await lib.bodyOf(1), "The kiln is shared.\n\nMine.\n\n- Book it early\n- Fire it\n\nA new end.\n");
+  assert.equal((await lib.list(minute(17))).text, "");
+});
+
+test("a run cut at any write leaves the text and its mark, or neither", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Atlas brief", "promoted");
+  await lib.make(2, "Kiln notes", "whole");
+  lib.type(1, "Mine one.", "The kiln is shared.", minute(10));
+  lib.type(2, "Mine two.", "The kiln is shared.", minute(10));
+  const input = await lib.snapshot(minute(15));
+  const { list } = await lib.world.ok(["sync", "added", "--input", input], minute(15));
+  lib.world.commit("asked");
+  const args = ["sync", "added", "--input", input, "--answers", await lib.world.file({ list, take: ["a", "b"] })];
+  let cuts = 0;
+  for (let writes = 1; writes < 40; writes += 1) {
+    const world = await lib.world.clone();
+    const cut = world.kill(args, writes, minute(15));
+    const files = await world.files();
+    const text = (n: number): string => files[PATH(n)]!;
+    const sources = Object.entries(files).filter(([path]) => path.startsWith("sources/")).map(([, content]) => content).join("");
+    const marked = [1, 2].map((n) => text(n).includes("@asked_text"));
+    assert.equal(text(1).includes("Mine one."), marked[0], `cut after ${writes} writes`);
+    assert.ok(sources.includes("Mine two.") || !marked[1], `cut after ${writes} writes: marked and not in the brain`);
+    if (!cut) { assert.deepEqual(marked, [true, true]); break; }
+    cuts += 1;
+    const again = await world.run(args, minute(17));
+    assert.equal(again.code, marked.includes(true) ? 1 : 0, again.stdout);
+    const rest = again.json.data.other_list === true ? await world.run(["sync", "added", "--input", input, "--answers", await world.file({ list: again.json.data.list, take: marked.every(Boolean) ? [] : ["a"] })], minute(18)) : again;
+    assert.equal(rest.code, 0, rest.stdout);
+    const after = await world.files();
+    assert.equal(Object.values(after).filter((content) => content.includes("Mine two.")).length, 1, "one source, however often it was cut");
+    assert.deepEqual([1, 2].map((n) => after[PATH(n)]!.includes("@asked_text")), [true, true]);
+  }
+  assert.ok(cuts > 2, `${cuts} cuts`);
+});
+
+test("before a page is replaced: nobody's lines, the user's lines, a table, a colour, a tick, a toggle and a comment", async (context) => {
+  const lib = await library(context);
+  const task = "The kiln is shared.\n\n- [ ] Book it\n\nThe end.\n";
+  await lib.make(1, "Kiln notes", "learned", task);
+  await lib.save(1, () => {}, `${task.replace("The end.", "A new end.")}`);
+  assert.equal((await lib.before(1, minute(5))).do, "replace");
+  lib.type(1, "Mine.", "The kiln is shared.", minute(10));
+  const page = lib.pages.get(1)!;
+  const typed = page.text;
+  assert.deepEqual((await lib.before(1, minute(11))).do, "comments");
+  const merged = await lib.before(1, minute(11), { comments: "none" });
+  assert.deepEqual([merged.do, merged.body, merged.text], ["write", "\nThe kiln is shared.\n\nMine.\n\n- [ ] Book it\n\nA new end.\n", "I updated Kiln notes in Notion, and the lines you wrote there stayed."]);
+  assert.equal((await lib.watched(1)).waits, true, "nobody was asked about them yet");
+  page.text = typed.replace("The end.", "Soon the end.");
+  const reworded = await lib.before(1, minute(11), { comments: "none" });
+  assert.equal(reworded.text, "I updated Kiln notes in Notion, and the lines you wrote there stayed.\nYou had reworded this one, so it now stands beside the brain's: \"Soon the end.\"");
+  assert.match(reworded.body, /Soon the end\.\n\nA new end\./);
+
+  const stays: Array<[string, string, Json]> = [
+    ["a comment", typed, { comments: "some" }], ["comments not read", typed, { comments: "unread" }], ["a cut read", typed, { whole: false, comments: "none" }],
+    ["a table", `${typed}<table>\n<tr>\n<td>1</td>\n</tr>\n</table>`, { comments: "none" }], ["a colour", typed.replace("Mine.", "Mine. {color=\"red\"}"), { comments: "none" }],
+    ["a mention", typed.replace("Mine.", "Mine <mention-page url=\"https://app.notion.com/p/00000000000040008000000000000181\">A</mention-page>"), { comments: "none" }],
+    ["a tick", typed.replace("- [ ]", "- [x]"), { comments: "none" }], ["a toggle", `${typed}<details>\n<summary>Mine</summary>\n\tHere.\n</details>`, { comments: "none" }],
+  ];
+  let when = 20;
+  for (const [what, text, more] of stays) {
+    Object.assign(page, { text, edited: minute(when += 1) });
+    const first = await lib.before(1, minute(when), more);
+    assert.deepEqual([first.do, first.said, first.body], ["stays", false, null], what);
+    assert.equal(first.text, "I didn't update the text of Kiln notes in Notion: something you put there would be lost. The new text is in your brain.");
+    const second = await lib.before(1, minute(when), more);
+    assert.deepEqual([second.do, second.said, second.text], ["stays", true, ""], what);
+  }
+});
+
+test("a page with a table that nobody touched is replaced as before", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Prices", "whole", "Prices.\n\n| Item | Cost |\n|---|---|\n| Clay | 12 |\n");
+  lib.pages.get(1)!.text = "Prices.\n<table header-row=\"true\">\n<tr>\n<td>Item</td>\n<td>Cost</td>\n</tr>\n<tr>\n<td>Clay</td>\n<td>12</td>\n</tr>\n</table>";
+  assert.equal((await lib.before(1, minute(5))).do, "replace");
+});
+
+test("any order of edits, answers and new texts of the brain: every line typed is on the page or was replaced by the person", async (context) => {
+  const lib = await library(context);
+  let clock = 10;
+  for (let seed = 1; seed <= 6; seed += 1) {
+    const random = seeded(seed);
+    await lib.make(seed, `Doc ${seed}`, random(2) === 0 ? "learned" : "part", BODY);
+    await lib.publish(seed, minute(clock += 10));
+    const typed = new Set<string>();
+    const offered: string[] = [];
+    const refusedOrTaken = new Set<string>();
+    for (let step = 0; step < 9; step += 1) {
+      clock += 10;
+      const page = lib.pages.get(seed)!;
+      const lines = page.text.trimEnd().split("\n\n").flatMap((block) => (block.startsWith("- ") ? [block] : [block]));
+      const act = random(4);
+      if (act <= 1) {
+        const line = `Typed ${seed} ${step}.`;
+        const at = random(lines.length + 1);
+        const over = random(4) === 0 && typed.has(lines[at] ?? "");
+        if (over) typed.delete(lines[at]!);
+        lines.splice(at, over ? 1 : 0, line);
+        typed.add(line);
+        Object.assign(page, { text: `${lines.join("\n\n")}\n`, edited: minute(clock) });
+      } else if (act === 2) {
+        const body = [...Array(1 + random(3)).keys()].map((n) => `Brain ${seed} ${random(3)} ${n}.`).concat(random(2) === 0 ? ["The kiln is shared."] : []).join("\n\n");
+        await lib.save(seed, () => {}, `${body}\n`);
+        lib.world.commit("changed");
+        const reply = await lib.before(seed, minute(clock), { comments: "none" });
+        assert.ok(["replace", "write"].includes(reply.do), `seed ${seed} step ${step}: ${reply.do}`);
+        const text = textOfReply(`${(reply.body ?? body).trim().replaceAll("\n\n", "\n")}\n`)!;
+        assert.equal(body.split("\n\n").every((line) => text.includes(line)), true);
+        assert.ok(text.split("Lines you wrote here").length <= 2, "one heading, however often the page is replaced");
+        await lib.publish(seed, minute(clock + 1), text);
+      } else {
+        const shown = await lib.list(minute(clock));
+        const mine = shown.items.filter((item: Json) => item.note === ID(seed)).flatMap((item: Json) => item.lines);
+        for (const line of mine) { assert.equal(typed.has(line), true, `seed ${seed}: offered ${line}`); assert.equal(refusedOrTaken.has(line), false); offered.push(line); refusedOrTaken.add(line); }
+        const letters = shown.items.map((item: Json) => item.letter);
+        if (letters.length > 0) await lib.answer(minute(clock), random(2) === 0 ? { take: letters } : { leave: letters }, shown.list);
+      }
+      for (const line of typed) assert.equal(lib.pages.get(seed)!.text.includes(line), true, `seed ${seed} step ${step}: ${line} is gone`);
+    }
+    clock += 20;
+    const last = await lib.list(minute(clock));
+    for (const line of last.items.filter((item: Json) => item.note === ID(seed)).flatMap((item: Json) => item.lines)) { assert.equal(refusedOrTaken.has(line), false); offered.push(line); }
+    if (last.items.length > 0) await lib.answer(minute(clock), { leave: last.items.map((item: Json) => item.letter) }, last.list);
+    assert.equal(new Set(offered).size, offered.length, "each once");
+  }
+});
+
+test("a note that rests on something the user took out is left out, and its old text isn't written back as theirs", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Kiln notes", "learned");
+  lib.type(1, "Mine.", "The end.", minute(10));
+  await mkdir(join(lib.world.dir, "_suppressions"), { recursive: true });
+  await writeFile(join(lib.world.dir, "_suppressions", "a-file.json"), JSON.stringify({ input: "agent:claude-code/2027-01-01-a-file", records: [{ version: 1, kind: "forget", written: minute(1), passages: [{ n: 1 }], status: "active" }] }));
+  const shown = await lib.list(minute(15));
+  assert.deepEqual([shown.text, shown.items], ["", []]);
+  const reply = await lib.before(1, minute(16), { comments: "none" });
+  assert.deepEqual([reply.do, reply.lines], ["write", ["Mine."]]);
+  assert.equal(String(reply.body).includes("kiln is shared"), false);
+  assert.match(reply.body, /Mine\./);
+});
+
+test("each origin: whose text it is says where a yes goes", async (context) => {
+  const lib = await library(context);
+  const origins: Origin[] = ["promoted", "workflow", "whole", "part", "learned"];
+  for (const [at, origin] of origins.entries()) {
+    await lib.make(at + 1, `Doc ${at + 1}`, origin);
+    lib.type(at + 1, `Mine ${at}.`, "The end.", minute(10));
+  }
+  const shown = await lib.list(minute(15));
+  assert.deepEqual(shown.items.map((item: Json) => item.as), ["body", "body", "input", "input", "input"]);
+  const done = await lib.answer(minute(16), { take: ["a", "b", "c", "d", "e"] }, shown.list);
+  assert.deepEqual(done.taken.map((item: Json) => item.source === null), [true, true, false, false, false]);
+  assert.equal(new Set(done.taken.map((item: Json) => item.source)).size, 4);
+  for (const at of origins.keys()) assert.equal((await lib.bodyOf(at + 1)).includes("Mine"), at < 2);
+  assert.equal((await lib.list(minute(17))).text, "");
+  assert.deepEqual(await lib.world.lint(), []);
+  const log = await readFile(join(lib.world.dir, "log/2027-01.md"), "utf8");
+  assert.equal(log.match(/text-added ref-/g)!.length, 5);
+  assert.equal(log.includes("Mine"), false);
+});

@@ -699,6 +699,7 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `skills check`
   - `source cleanup-propose`
   - `source extract`
+  - `sync added`
   - `sync apply`
   - `sync brief`
   - `sync places-fill`

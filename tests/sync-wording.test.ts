@@ -43,7 +43,7 @@ async function wording(dir: string) {
 }
 
 function holdsNoText(data: Record<string, unknown>, stdout: string, texts: string[]): void {
-  assert.deepEqual(Object.keys(data).sort(), ["candidates", "no_since", "since"]);
+  assert.deepEqual(Object.keys(data).sort(), ["candidates", "no_since", "since", "watched"]);
   for (const item of data.candidates as Array<Record<string, unknown>>) assert.deepEqual(Object.keys(item).sort(), ["id", "kind", "notion_body", "page_id"]);
   for (const item of data.no_since as Array<Record<string, unknown>>) assert.deepEqual(Object.keys(item).sort(), ["id", "reason"]);
   for (const text of texts) assert.equal(stdout.includes(text), false, `the output holds "${text}"`);
@@ -136,7 +136,27 @@ test("a report that brain query --read withholds is still listed by id, with non
 test("with no candidate there is no since and nothing to select", async (context) => {
   const dir = await fixtureCopy(context);
   const { data } = await wording(dir);
-  assert.deepEqual(data, { since: null, no_since: [], candidates: [] });
+  assert.deepEqual(data, { since: null, no_since: [], candidates: [], watched: [] });
   const human = await brain(["sync", "wording", "--brain", dir]);
   assert.equal(human.stdout, "no candidates\n");
+});
+
+test("watched: each published Document but a session's, from its own time, and from the mark while its question waits", async (context) => {
+  const dir = await fixtureCopy(context);
+  await setModules(dir, { documents: true, reports: true });
+  const made = (id: string, page: string, origin: string | undefined, marks: Record<string, unknown> = {}) =>
+    put(dir, `knowledge/references/${id}.md`, reference(id, id, { ...(origin === undefined ? {} : { origin }), notion: page, notion_published: { ...BASELINES, ...marks }, last_synced: "2026-11-30T09:00:20Z" }), "Text.\n");
+  const page = (n: number) => `e2000000-0000-4000-8000-00000000010${n}`;
+  await made("ref-11111111", page(1), "promoted");
+  await made("ref-22222222", page(2), "whole");
+  await made("ref-33333333", page(3), undefined, { "@text_seen": "2026-12-01T10:00:00Z" });
+  await made("ref-44444444", page(4), "learned", { "@text_seen": "2026-12-01T10:00:00Z", "@text_waits": "2026-11-29T10:00:00Z" });
+  await made("ref-55555555", page(5), "session");
+  const { data } = await wording(dir);
+  assert.deepEqual(data.watched.filter((item: { page_id: string }) => item.page_id.startsWith("e2000000")), [
+    { id: "ref-11111111", page_id: page(1), since: "2026-11-30T08:58:20Z", waits: false },
+    { id: "ref-22222222", page_id: page(2), since: "2026-11-30T09:01:00Z", waits: false },
+    { id: "ref-33333333", page_id: page(3), since: "2026-12-01T10:00:00Z", waits: false },
+    { id: "ref-44444444", page_id: page(4), since: "2026-11-29T10:00:00Z", waits: true },
+  ]);
 });
