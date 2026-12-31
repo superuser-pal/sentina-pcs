@@ -179,7 +179,7 @@ test("what the row leaves empty is filled in, what is equal is nothing, and an a
   assert.deepEqual(byId, { [clients.id]: ["Brain ID", "Summary"], [old.id]: ["Brain ID"] });
 });
 
-for (const [language, says] of [["en", /^Lifecycle keeps the value it had in your Notion: "Robin Vale"\.$/m], ["es", /^Lifecycle se queda con el valor que tenía en tu Notion: «Robin Vale»\.$/m]] as const) test(`the undo says that a joined person keeps the Lifecycle of Notion, only when that happened: ${language}`, async (context) => {
+for (const [language, says] of [["en", /^Lifecycle isn't what it was before, and I left it: "Robin Vale"\.$/m], ["es", /^Lifecycle no es lo que era antes, y lo dejé así: «Robin Vale»\.$/m]] as const) test(`the undo names a joined person whose Lifecycle isn't what it was before, only when that happened: ${language}`, async (context) => {
   for (const [lifecycle, happened, twice] of [["Reviewed", true, false], ["Reviewed", true, true], ["Draft", false, false]] as const) {
     const w = await firstListWorld(context, { language });
     const robin = await w.note({ type: "person", title: "Robin Vale", frontmatter: { summary: "s" } });

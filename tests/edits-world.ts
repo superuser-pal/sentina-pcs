@@ -460,6 +460,10 @@ export class World {
       const text = `${asked.json.data.text}\n${asked.json.data.deleted.text}`;
       for (const item of items) for (const value of [item.before, item.after]) if (typeof value === "string" && /^(?:typed|brain) /.test(value) && !text.includes(value)) throw new Broken(`${value} waits for an answer and the question doesn't show it: ${text}`);
     }
+    if (asked.code === 0) {
+      const named = new Map((asked.json.data.items as Json[]).map((item) => [item.proposal, item.emptied]));
+      for (const item of items) if (named.has(item.id) && named.get(item.id) !== (NEVER_EMPTY.has(item.property) && item.after === null)) throw new Broken(`the question says ${named.get(item.id)} for "${item.property} was emptied"`);
+    }
     this.shown = { items, list, at: this.at };
     this.said.push(`the person reads the question: ${items.map((item) => `${item.property}: ${words(item.before)} → ${words(item.after)}`).join("; ") || "nothing waits"}`);
   }

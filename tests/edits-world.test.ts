@@ -36,6 +36,8 @@ const STORIES: Readonly<Record<string, Step[]>> = {
     steps(["brain_writes", SUMMARY], ["pull", SUMMARY, READ], ["publish", SUMMARY, TYPED_BEFORE_HAND]),
   "a value typed while the program waits on a 429":
     steps(["brain_writes", SUMMARY], ["pull", SUMMARY, READ], ["publish", SUMMARY, PROGRAM_WAITS]),
+  "a fact typed where nothing was published and taken out again, while the brain writes its own (seed 7059)":
+    steps(["pull", LAUNCH, READ_ALL], ["brain_drops", LAUNCH], ["publish", LAUNCH, PROGRAM], ["brain_writes", LAUNCH], ["type", LAUNCH], ["clear", LAUNCH], ["pull", LAUNCH, READ], ["publish", LAUNCH, PROGRAM]),
 };
 
 const ON: readonly Told[] = [["pull", SUMMARY, READ_ALL], ["switch", SUMMARY]];

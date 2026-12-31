@@ -19,7 +19,7 @@ const LINES_SHOWN = 10;
 const VALUE_CAP = 300;
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 
-export interface EditLine { letter: string; proposal: string; target: string; property: string; both: boolean }
+export interface EditLine { letter: string; proposal: string; target: string; property: string; both: boolean; emptied: boolean }
 export interface EditsQuestion { list: string; text: string; items: EditLine[]; deleted: { text: string; items: EditLine[] } }
 
 type Item = Record<string, unknown>;
@@ -81,7 +81,7 @@ export function editsQuestion(workspace: Workspace, all = false, edits: EditsSwi
   const both = new Set(waiting.filter((item) => { const note = workspace.get(String(item.target)); return note !== undefined && brainChangedToo(workspace, note, String(item.property)); }));
   const deleted = waiting.filter(deletedFact);
   const changed = waiting.filter((item) => !deletedFact(item));
-  const lines = (items: readonly Item[]): EditLine[] => items.map((item, index) => ({ letter: letterOf(index), proposal: String(item.id), target: String(item.target), property: String(item.property), both: both.has(item) }));
+  const lines = (items: readonly Item[]): EditLine[] => items.map((item, index) => ({ letter: letterOf(index), proposal: String(item.id), target: String(item.target), property: String(item.property), both: both.has(item), emptied: emptied(item) }));
   const line = (item: Item): string => {
     const { title, property, brain, notion, quoted, fresh } = shownEdit(workspace, item, context);
     if (emptied(item)) return say.emptied(title, property, quoted.brain);
@@ -90,7 +90,9 @@ export function editsQuestion(workspace: Workspace, all = false, edits: EditsSwi
   const gone = (item: Item): string => { const { title, property, brain } = shownEdit(workspace, item, context); return say.gone(title, property, brain); };
   const { first, last } = headings(edits, changed.length);
   const one = changed.length === 1 ? changed[0] : undefined;
-  const asks = one === undefined ? last : emptied(one) ? say.put_back : both.has(one) ? say.which : last;
+  const cantStay = changed.filter(emptied).length;
+  const closing = cantStay === 0 ? last : cantStay === changed.length ? say.put_back(cantStay) : say.some_emptied(last);
+  const asks = one !== undefined && !emptied(one) && both.has(one) ? say.which : closing;
   const whole = waiting.map((item) => workspace.get(String(item.id))!.attributes).map(({ id, before, after }) => [id, before ?? null, after ?? null]);
   return {
     list: createHash("sha256").update(JSON.stringify(whole)).digest("hex").slice(0, 16),

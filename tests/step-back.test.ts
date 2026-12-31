@@ -47,10 +47,10 @@ const hashOf = (schema: string): string => createHash("sha256").update(JSON.stri
 
 interface Declared extends Difference { path: string; example: (config: any) => void }
 const DIFFERENCES: readonly Declared[] = [
-  { at: "/properties/settings/properties/notion_edits", now: { type: "boolean" }, path: "settings.notion_edits", example: (config) => { config.settings = { ...config.settings, notion_edits: true }; } },
   { at: "/properties/databases/items/properties/fields", now: { type: "array", minItems: 1, maxItems: 20, items: { $ref: "#/$defs/notionRole" } }, path: "databases[].fields", example: (config) => {
     config.databases = [{ name: "clients", title: "Clients", app: "notion", id: "0".repeat(32), area: "area-2m7c4h8n", purpose: "Who to call", write: "no", state: "reference", map: { title: { name: "Client", id: "title" } }, fields: [{ name: "Stage", id: "stg1" }] }];
   } },
+  { at: "/properties/settings/properties/notion_edits", now: { type: "boolean" }, path: "settings.notion_edits", example: (config) => { config.settings = { ...config.settings, notion_edits: true }; } },
 ];
 
 const accepts = (schema: Schema) => { const validate = new Ajv2020({ allErrors: true, strict: false }).compile(schema); return (config: unknown): boolean => validate(config); };

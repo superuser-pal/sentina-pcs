@@ -20,8 +20,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "d4d431bd595b9537c971d6fdd6ed252fb2e5a655ff791537a4fd2e940e8ebd30",
-          "bytes": 22645
+          "sha256": "d3bfb5cd4d95e32f57abe08eb5515200d016c7351e4aec1f0439e7d103e5d0b0",
+          "bytes": 22657
         },
         {
           "path": "references/checked-drafts.md",
@@ -63,8 +63,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "f6b249a31c35a007ca017ccdf50e52b352531e41dcecc66c334780b47909d2ea",
-          "bytes": 28135
+          "sha256": "658627a3431a85c32300aaca00f6a169fda20d1164d4d3d578e6474293427d1f",
+          "bytes": 28134
         },
         {
           "path": "references/closed-tasks.md",
@@ -557,8 +557,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "f0b4a7e24ec13ada2742c32af46baaafa62c9b38687b061378a2f485e780b660",
-          "bytes": 17866
+          "sha256": "509331727c50780859ba909b12a530be152e5f82357a5e58678dac2cb9227713",
+          "bytes": 17988
         },
         {
           "path": "references/accepted-wording.md",
@@ -592,8 +592,8 @@
         },
         {
           "path": "references/publishing.md",
-          "sha256": "a31b06d68602d097a2730b66da4c4c7323040f66680e1c965a8e0ee626910c23",
-          "bytes": 3764
+          "sha256": "3ac53c09434ee59d2b8911fbca6dd18f296bb8109acb9f5a6214344680afbe44",
+          "bytes": 3922
         },
         {
           "path": "references/writes.md",

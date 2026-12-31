@@ -1,13 +1,13 @@
 ---
 name: brain-sync
-description: Sync the brain with the user's Notion space in both directions. Use when the user says "sync with Notion", "pull my Notion edits", "publish the brain" («publica el cerebro»), "take in my changes without asking", "ask me before you take in my changes", "undo 3" («deshaz 3»), or after editing pages in Notion. Pulls first (imports rows the user created in Notion, takes in or asks about their edits to brain-owned values, refreshes Notion-owned fields like status and priority, and reads the tasks that follow up open questions), then publishes the brain's new and changed notes back to Notion.
+description: Sync the brain with the user's Notion space in both directions. Use when the user says "sync with Notion", "pull my Notion edits", "publish the brain" («publica el cerebro»), or after editing pages in Notion. Pulls first (imports rows the user created in Notion, queues their edits to brain-owned values as corrections to ask in the session, refreshes Notion-owned fields like status and priority, and reads the tasks that follow up open questions), then publishes the brain's new and changed notes back to Notion.
 ---
 
 # Sync with Notion
 
 Notion is the user's view of the brain. The brain is canonical (Markdown + Git), so a sync never treats Notion as a second knowledge base. It reads four things from Notion:
 - rows the user **created** there (decision 0021);
-- **edits** to brain-owned values, which wait as corrections until the user says yes in the session (0023, 0027, 0101 §4: the brain can't tell the user's edit from one made by another tool), or come in by themselves, listed with an undo, where the user asked for that (0191, [references/your-edits.md](references/your-edits.md));
+- **edits** to brain-owned values, which wait as corrections until the user says yes in the session (0023, 0027, 0101 §4: the brain can't tell the user's edit from one made by another tool), or come in by themselves, listed with an undo, where the user asked for that (0191). "Take in my changes without asking" («toma mis cambios sin preguntar»), "ask me before you take in my changes" («pregúntame antes de tomar mis cambios») and "undo 3" («deshaz 3») are done as [references/your-edits.md](references/your-edits.md) says;
 - the **Notion-owned** fields: status, priority, dates, progress, archived, email and so on;
 - *(Tasks)* the **tasks that follow up open questions**, to ask about a finished one (0101 §6).
 

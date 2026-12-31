@@ -259,7 +259,7 @@ const summaryAndFacts = projectRow({ Summary: "Edited in\nNotion.", "Key Facts":
 test("sync edits shows what waits in the user's language, with both values when both sides changed, and writes nothing (cli §5.14.24)", async (context) => {
   const dir = await fixtureCopy(context);
   await published(dir);
-  assert.deepEqual(await question(dir), { list: "", text: "", items: [], deleted: { text: "", items: [] } });
+  assert.deepEqual(await question(dir), { on: false, why: "NOT_ANSWERED", list: "", text: "", items: [], deleted: { text: "", items: [] } });
   assert.equal((await brain(["sync", "edits", "--brain", dir])).stdout, "Nothing you changed in Notion waits.\n");
   await edit(dir, PROJECT_PATH, (a) => { a.facts = { ...(a.facts as Record<string, unknown>), budget: "90000 EUR" }; });
   await syncApply(dir, await plan(dir, [summaryAndFacts]));
@@ -289,6 +289,19 @@ test("sync edits shows what waits in the user's language, with both values when 
   assert.match(spanish.text, /^3 correcciones desde Notion .*\n[^]*\n¿Las aceptas todas, todas menos alguna, o las rechazas\? Lo que aceptes entra en tu cerebro; lo que rechaces vuelve, en tu Notion, a lo que tiene tu cerebro\.$/);
   assert.equal(spanish.deleted.text, "Borrado en Notion:\n  a) Acme website · Launch date: 2027-02\n¿Lo quito también del cerebro o lo devuelvo a Notion?");
   assert.equal(await readFile(join(dir, PROJECT_PATH), "utf8"), before);
+});
+
+test("beside other edits an emptied Summary keeps its own last words, and `items` marks it when its line isn't shown (cli §5.14.24)", async (context) => {
+  const dir = await fixtureCopy(context);
+  await published(dir);
+  const typed = Array.from({ length: 24 }, (_, n) => `Item ${n + 1}: ${n + 1}`).join(" · ");
+  await syncApply(dir, await plan(dir, [projectRow({ Summary: null, "Key Facts": `${KEY_FACTS} · ${typed}` })]));
+  const asked = await question(dir);
+  assert.equal(asked.items.length, 25);
+  assert.deepEqual(asked.items.filter((item: any) => item.emptied).map((item: any) => item.property), ["Summary"]);
+  assert.match(closing(asked.text)!, /^Accept all, .* to what your brain has\. What can't stay empty goes back either way, unless you give me another\.$/);
+  await speaks(dir, "es");
+  assert.match(closing((await question(dir)).text)!, /^¿Las aceptas todas, .* a lo que tiene tu cerebro\. Lo que no puede quedarse vacío vuelve de todos modos, a no ser que me des otro\.$/);
 });
 
 test("more than ten edits show ten lines, and --all shows them all (cli §5.14.24)", async (context) => {
@@ -410,7 +423,11 @@ test("a Name, a Summary or a Why emptied in Notion is asked about, stays empty t
   assert.deepEqual([data.conflicts, data.ignored], [[], []]);
   await syncApply(dir, data, ["--skip-conflicted"]);
   const asked = await question(dir);
-  assert.deepEqual(asked.items.map((item: any) => item.property).sort(), ["Name", "Summary", "Why"]);
+  assert.deepEqual(asked.items.map((item: any) => [item.property, item.emptied]).sort(), [["Name", true], ["Summary", true], ["Why", true]]);
+  assert.equal(closing(asked.text), "Put them back in your Notion, or give me others?");
+  await speaks(dir, "es");
+  assert.equal(closing((await question(dir)).text), "¿Los devuelvo a tu Notion, o me das otros?");
+  await speaks(dir, "en");
   assert.ok(asked.text.includes(`Acme website · Summary: "${SUMMARY}" in your brain, empty in your Notion (it can't stay empty, so I put it back unless you give me another)`), asked.text);
   await edit(dir, GOAL, (a) => { a.why = "The brain's why."; });
   const sent = async (id: unknown) => (await brain(["sync", "render", "--brain", dir, "--now", NOW, "--ids", String(id), "--json"])).json.data.items.flatMap((item: any) => Object.keys(item.properties));
