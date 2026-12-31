@@ -949,7 +949,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] With no token, a value typed after the pull isn't overwritten: the render says what the page held, and the skill looks first. With the token, a value typed while the program waits on a 429 isn't either.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-809 · Text added to a document is asked about once · `todo`
+### CC-809 · Text added to a document is asked about once · `in progress`
 **Release:** 0.26.0
 **Changelog:** Text you add to a document that is already in your brain is noticed, and your agent asks you once whether to take it in.
 **Split from CC-768 on 2026-12-31.** It uses a command and a module of its own and nothing in `src/lib/sync.ts`, so it can be built beside CC-808 or CC-768. Its contract is written on CC-768's branch (`spec/cli/sync-added-text.md`), and waits for the author's answer on which documents it covers.
