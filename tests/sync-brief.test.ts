@@ -14,6 +14,7 @@ import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { fixtureCopy, testPackageRoot } from "./helpers.ts";
+import { Notion } from "./notion-page.ts";
 
 type Json = Record<string, any>;
 const NOW = "2026-12-30T09:00:00Z";
@@ -23,86 +24,6 @@ const BRIEF_FILE = "projects/acme-website/brief.md";
 const PAGE = "2b3c4d5e-6f7a-4b9c-8d1e-2f3a4b5c6d7e";
 const AREA = "area-2m7c4h8n";
 const BY_HAND = ["The client pays late in summer.", "Call Lucía before any launch.", "None"];
-
-class Notion {
-  made = 0;
-  writes: Edit[] = [];
-  readonly blocks = new Map<string, Json>();
-  readonly inside = new Map<string, string[]>();
-
-  constructor(page: string) { this.inside.set(page, []); }
-
-  add(parent: string, given: Json, after: string | null = null): string {
-    const id = `b0000000-0000-4000-8000-${String(++this.made).padStart(12, "0")}`;
-    const { children = [], ...own } = structuredClone(given[given.type]);
-    for (const part of own.rich_text ?? []) {
-      part.plain_text = part.plain_text ?? part.text?.content ?? "";
-      part.annotations = { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations };
-      part.href = part.text?.link?.url ?? null;
-    }
-    this.blocks.set(id, { object: "block", id, type: given.type, parent: parent === [...this.inside.keys()][0] ? { type: "page_id", page_id: parent } : { type: "block_id", block_id: parent }, in_trash: false, [given.type]: own });
-    const list = this.inside.get(parent) ?? [];
-    list.splice(after === null ? list.length : list.indexOf(after) + 1, 0, id);
-    this.inside.set(parent, list);
-    this.inside.set(id, []);
-    for (const child of children) this.add(id, child);
-    return id;
-  }
-
-  toggle(page: string, name: string, lines: readonly string[] = []): string {
-    const id = this.add(page, { type: "heading_2", heading_2: { rich_text: [{ type: "text", text: { content: name } }], is_toggleable: true } });
-    for (const line of lines) this.type(id, line);
-    return id;
-  }
-
-  type(parent: string, text: string, after: string | null = null): string {
-    return this.add(parent, { type: "paragraph", paragraph: { rich_text: [{ type: "text", text: { content: text } }] } }, after);
-  }
-
-  retype(id: string, text: string): void {
-    const block = this.blocks.get(id)!;
-    block[block.type].rich_text = [{ type: "text", text: { content: text }, plain_text: text }];
-  }
-
-  remove(id: string): void {
-    for (const child of this.inside.get(id)!.slice()) this.remove(child);
-    for (const list of this.inside.values()) if (list.includes(id)) list.splice(list.indexOf(id), 1);
-    this.blocks.delete(id);
-  }
-
-  children(id: string): Json[] {
-    return (this.inside.get(id) ?? []).map((child) => ({ ...this.blocks.get(child)!, has_children: (this.inside.get(child) ?? []).length > 0 }));
-  }
-
-  apply(edits: readonly Edit[]): void {
-    for (const edit of edits) {
-      this.writes.push(edit);
-      if (edit.do === "delete") { assert.ok(this.blocks.has(edit.block)); this.remove(edit.block); }
-      else if (edit.do === "update") {
-        const block = this.blocks.get(edit.block)!;
-        assert.equal(block.type, edit.type, "Notion doesn't change a block's type");
-        block[edit.type].rich_text = edit.rich_text.map((part: Json) => ({ ...part, annotations: { bold: false, italic: false, strikethrough: false, underline: false, code: false, color: "default", ...part.annotations }, plain_text: part.text?.content ?? "", href: part.text?.link?.url ?? null }));
-      } else {
-        assert.ok(edit.children.length > 0 && edit.children.length <= 100, "Notion takes at most 100 children");
-        let after = edit.after;
-        for (const child of edit.children) after = this.add(edit.block, child as Json, after);
-      }
-    }
-  }
-
-  text(id: string): string[] {
-    return this.children(id).flatMap((block) => [(block[block.type].rich_text ?? []).map((part: Json) => part.plain_text).join(""), ...this.text(block.id)]);
-  }
-
-  ids(id: string): Map<string, string> {
-    return new Map(this.children(id).map((block) => [this.lineOf(block.id), block.id]));
-  }
-
-  lineOf(id: string): string {
-    const block = this.blocks.get(id)!;
-    return (block[block.type].rich_text ?? []).map((part: Json) => part.plain_text).join("");
-  }
-}
 
 const noStore: SecureStore = {
   available: true,

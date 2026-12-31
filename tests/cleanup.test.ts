@@ -9,6 +9,7 @@ import { decisionFingerprint } from "../src/lib/proposals.ts";
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import { meeting, note, snapshot, world, type NoteSpec } from "./assistant-world.ts";
 import { faults, stuckRestore } from "./faults.ts";
+import { Notion, writtenByLine } from "./notion-page.ts";
 import { brain } from "./pull-fixture.ts";
 import { bodies, configure, plan, proposalFiles, readText, reviewedBefore, runWeek, tree } from "./weekly-world.ts";
 
@@ -415,7 +416,8 @@ test("a same-week rerun (§14): one row, the ticks and notes kept on their label
   const week = await runWeek(root, snapshot({ as_of: NOW }), NOW, { mode: "unattended", publish: true });
   assert.equal(week.record!.code, 0, week.record!.stdout);
   const id = week.record!.json.data.id;
-  await publish(root, id, NOW);
+  const notion = new Notion(PAGE);
+  notion.write(PAGE, (await publish(root, id, NOW)).item.body);
   const before = await rowOf(root, "2026-W46");
 
   const extra = person("per-5j8r3x6m", "Mira Lund", { aliases: ["Mira", "Mira"] });
@@ -431,12 +433,13 @@ test("a same-week rerun (§14): one row, the ticks and notes kept on their label
   for (const [label, slot] of Object.entries(before)) assert.equal(after[label]?.proposal, slot.proposal, `${label} keeps its item`);
   assert.deepEqual(Object.keys(after).filter((label) => before[label] === undefined), ["C7"]);
 
-  const rowState = { page: PAGE, items: [{ label: "C1", ticked: true, note: "" }, { label: "C2", ticked: false, note: "keep both aliases" }] };
-  const { item } = await publish(root, id, later, rowState);
-  assert.equal(item.action, "update");
-  assert.match(item.body, /^- \[x\] C1 · /m);
-  assert.match(item.body, /^- \[ \] C2 · [^\n]+\n(?:\t[^\n]*\n)*\tYour note: keep both aliases$/m);
-  assert.match(item.body, /^- \[ \] C7 · /m);
+  const box = (label: string) => notion.inside.get(PAGE)!.find((block) => notion.lineOf(block).startsWith(`${label} · `))!;
+  notion.blocks.get(box("C1"))!.to_do.checked = true;
+  notion.retype(notion.inside.get(box("C2"))!.at(-1)!, "Your note: keep both aliases");
+  await writtenByLine(root, id, notion, later);
+  assert.equal(notion.blocks.get(box("C1"))!.to_do.checked, true);
+  assert.ok(notion.text(box("C2")).includes("Your note: keep both aliases"));
+  assert.equal(notion.blocks.get(box("C7"))!.to_do.checked, false);
 });
 
 test("the caps hold: at most 10 doubtful items, the rest queued with the clean-up off; a quiet week writes nothing", async (context) => {
@@ -460,7 +463,7 @@ test("the caps hold: at most 10 doubtful items, the rest queued with the clean-u
   assert.deepEqual(await tree(quiet), before);
 });
 
-test("sync render keeps a Ready row Ready, needs the row's state to update a 0.17.0 row, and sets Done once nothing waits", async (context) => {
+test("sync render keeps a Ready row Ready, and a week run again is written by line, with no row state", async (context) => {
   const root = await publishing(context, "off");
   const week = await runWeek(root, snapshot({ as_of: NOW }), NOW, { mode: "unattended", publish: true });
   const id = week.record!.json.data.id;
@@ -472,9 +475,8 @@ test("sync render keeps a Ready row Ready, needs the row's state to update a 0.1
   await runWeek(root, snapshot({ as_of: later }), later, { mode: "unattended", publish: true });
   settle(root, "rerun");
   const blind = (await run(root, ["sync", "render", "--ids", id], later)).json.data;
-  assert.deepEqual([blind.items, blind.skipped], [[], [{ id, reason: "ROW_STATE_REQUIRED" }]]);
-  const withState = (await run(root, ["sync", "render", "--ids", id, "--row-state", await input(root, { page: PAGE, items: [] })], later)).json.data;
-  assert.equal(withState.items[0].properties["Brain Status"], undefined, "Brain Status is left as the user set it");
+  assert.deepEqual([blind.items.map((item: any) => [item.body, item.by_line]), blind.skipped], [[[null, true]], []]);
+  assert.equal(blind.items[0].properties["Brain Status"], undefined, "Brain Status is left as the user set it");
 });
 
 test("the hand-off: weekly plan carries the clean-up's items, settings.cleanup.auto, and the source the skill writes them with", async (context) => {

@@ -52,11 +52,13 @@ const isListOfBlocks = (reply: unknown): reply is Raw & { results: Raw[] } => is
 
 export async function childrenFromReplies(folder: string, since: Date): Promise<Children> {
   const held = new Map<string, { blocks: Map<string, Raw>; next: string | null }>();
+  const gone = new Set<string>();
   const names = (await readdir(folder).catch((error: unknown) => { throw new BrainError("INPUT_UNREADABLE", staysEnglish(`Cannot read input ${folder}: ${error instanceof Error ? error.message : String(error)}`)); })).filter((name) => name.endsWith(".json") && !OTHER_REPLY.test(name)).sort(inOrder.compare);
   for (const name of names) {
     const file = join(folder, name);
     if ((await stat(file)).mtimeMs < since.getTime()) continue;
     const reply = await readJsonInput(file, "sync brief");
+    if (isRecord(reply) && reply.object === "error" && reply.status === 404 && IN_NAME.test(name)) { gone.add(compact(IN_NAME.exec(name)![0])); continue; }
     if (!isListOfBlocks(reply)) throw new BrainError("INPUT_INVALID", spaceTexts().brief_reply(file));
     const parent = reply.results.length > 0 ? parentOf(reply.results[0]!) : compact(IN_NAME.exec(name)?.[0] ?? "");
     if (parent === "") continue;
@@ -70,6 +72,7 @@ export async function childrenFromReplies(folder: string, since: Date): Promise<
   }
   return async (block) => {
     const known = held.get(compact(block));
+    if (known === undefined && gone.has(compact(block))) throw new BrainError("NOTION_READ_INCOMPLETE", spaceTexts().brief_not_read(block, 404), { block, status: 404 });
     if (known === undefined) return { block };
     return known.next === null ? [...known.blocks.values()] : { block, start_cursor: known.next };
   };
@@ -80,12 +83,19 @@ export function readSince(now: Date, record: PageRecord | null): Date {
   return new Date(Math.max(now.getTime() - FRESH_MS, Number.isNaN(handedOut) ? 0 : handedOut));
 }
 
-async function tree(children: Children, block: string, missing: ToRead[]): Promise<Block[]> {
+const HOLDS_TEXT: ReadonlySet<string> = new Set(["column_list", "column"]);
+
+async function tree(children: Children, block: string, missing: ToRead[], columns = false): Promise<Block[]> {
   const raws = await children(block);
   if (!Array.isArray(raws)) { missing.push(raws); return []; }
   const out: Block[] = [];
-  for (const raw of raws.filter((entry) => entry.in_trash !== true && entry.archived !== true)) out.push(blockOf(raw, raw.has_children === true && richOf(raw) !== null ? await tree(children, String(raw.id), missing) : []));
+  for (const raw of raws.filter((entry) => entry.in_trash !== true && entry.archived !== true)) out.push(blockOf(raw, raw.has_children === true && (richOf(raw) !== null || (columns && HOLDS_TEXT.has(String(raw.type)))) ? await tree(children, String(raw.id), missing, columns) : []));
   return out;
+}
+
+export async function readWhole(children: Children, page: string): Promise<{ blocks: Block[]; missing: ToRead[] }> {
+  const missing: ToRead[] = [];
+  return { blocks: await tree(children, page, missing, true), missing };
 }
 
 function isToggleHeading(raw: Raw): boolean {
@@ -208,4 +218,13 @@ export async function onceInGit(root: string, note: Note): Promise<ReadonlySet<s
     }
   }
   return prints;
+}
+
+const VERSIONS_READ = 40;
+
+export async function bodiesInGit(root: string, note: Note): Promise<string[]> {
+  const read = (args: string[]): Promise<string> => git(root, args, { literal: true }).then(({ stdout }) => stdout.toString("utf8"), () => "");
+  const commits = (await read(["log", "--format=%H", `--max-count=${VERSIONS_READ}`, "--", note.path])).split("\n").filter(Boolean);
+  const files = await Promise.all(commits.map((commit) => read(["show", `${commit}:${note.path}`])));
+  return files.map((file) => file.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")).filter((body) => body !== "");
 }

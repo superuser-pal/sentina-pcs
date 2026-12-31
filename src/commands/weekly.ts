@@ -52,7 +52,9 @@ import { readForTheBrain } from "../lib/answers.ts";
 import type { ReadNote } from "../lib/query.ts";
 import { evidenceProblems, handOver, type HandedOver } from "../lib/weekly-evidence.ts";
 import { language, staysEnglish } from "../text/language.ts";
+import { withoutExcluded } from "../lib/sync.ts";
 import { weeklyTexts } from "../text/weekly.ts";
+import { labelsPair, usedLabels } from "../lib/weekly-labels.ts";
 import { readSnapshot } from "./assistant.ts";
 import { repoRollup } from "./repo.ts";
 
@@ -276,7 +278,7 @@ export const weeklyRecordCommand: Command = {
     const get = (id: string) => workspace.get(id);
     const previous = current?.weeks[input.plan.week]?.row ?? {};
     const context = contextFor(workspace.notes, requireSuppressions(brain!.root));
-    const row = buildRow(input, previous, (item) => item.proposal ?? proposals.get(item.key)!, get, namedNotes(workspace.notes, context), local, (id) => shownProposal(get(id)!, workspace, context), current?.weeks[input.plan.week]?.expectations ?? {}, notionNames(brain!.config));
+    const row = buildRow(input, previous, (item) => item.proposal ?? proposals.get(item.key)!, get, namedNotes(workspace.notes, context), local, (id) => shownProposal(get(id)!, workspace, context), current?.weeks[input.plan.week]?.expectations ?? {}, notionNames(brain!.config), await usedLabels(brain!, input.plan.week, workspace.get(current?.weeks[input.plan.week]?.report ?? "")));
     const setWeekly = (id: string, value: string | null) => {
       const note = workspace.get(id);
       if (note === undefined || note.attributes.status !== "pending") return;
@@ -323,7 +325,7 @@ export const weeklyRecordCommand: Command = {
     let path: string;
     if (existing !== undefined) {
       const document = workspace.edit(existing);
-      Object.assign(document.attributes, fields, writtenIn(existing.body) === language() ? {} : { title: weeklyTitle(monday) }, { window: { from: (document.attributes.window as { from: string } | undefined)?.from ?? plan.window.from, to: plan.window.to }, updated: date });
+      Object.assign(document.attributes, fields, withoutExcluded(existing, workspace), writtenIn(existing.body) === language() ? {} : { title: weeklyTitle(monday) }, { window: { from: (document.attributes.window as { from: string } | undefined)?.from ?? plan.window.from, to: plan.window.to }, updated: date });
       document.body = `\n${rendered.body}`;
       workspace.save(existing.path, document);
       id = existing.id;
@@ -358,7 +360,7 @@ export const weeklyRecordCommand: Command = {
     const pairs = [
       ["mode", input.mode], ["week", plan.week], ["coverage", coverage], ["actions", counts.actions], ["doubtful", counts.doubtful], ["cleaned", counts.cleaned],
       ["targets", counts.targets], ["queued", counts.queued], ["changes", plan.changes.length], ["failed", input.failures.length], ...failures,
-      ["published", input.publish ? "yes" : "no"], ["notes_read", input.notes_read], ["seconds", input.seconds],
+      ["labels", labelsPair(row.highest)], ["published", input.publish ? "yes" : "no"], ["notes_read", input.notes_read], ["seconds", input.seconds],
     ] as const;
     const result = await workspace.commit([{ op: "weekly", id: "-", title: "", pairs: withRunSlot("weekly", pairs, environment.env ?? process.env) }], now);
     await rm(files.plan, { force: true });
