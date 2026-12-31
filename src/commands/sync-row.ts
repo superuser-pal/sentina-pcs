@@ -1,7 +1,7 @@
 import type { CommandResult } from "../lib/command.ts";
 import type { Brain } from "../lib/brain.ts";
 import { knownFrom, nothingHanded, planSection, type Block } from "../lib/brief-lines.ts";
-import { bodiesInGit, readWhole, saveText, type Children, type PageRead, type ToRead } from "../lib/brief-page.ts";
+import { blocksOnRecord, bodiesInGit, readWhole, saveText, type Children, type PageRead, type ToRead } from "../lib/brief-page.ts";
 import { BrainError } from "../lib/errors.ts";
 import { isRecord } from "../lib/input.ts";
 import type { Note } from "../lib/notes.ts";
@@ -47,10 +47,12 @@ async function whoseLines(brain: Brain, workspace: Workspace, note: Note, lines:
 
 async function open(brain: Brain, workspace: Workspace, note: Note, read: ReadOf, now: Date): Promise<Opened | ToRead[]> {
   const row = toWriteByLine(workspace, note);
-  const page = await readWhole(await read(row.page), row.page);
+  const children = await read(row.page);
+  const page = await readWhole(children, row.page);
   if (page.missing.length > 0) return page.missing;
   const recorded = linesBySection(publishedOf(note)[LINES]);
   const { record, known } = await whoseLines(brain, workspace, note, recorded[ROW]);
+  await children.missedNone?.(blocksOnRecord(record));
   const sections: PageRead = { sections: { [ROW]: { heading: row.page, blocks: page.blocks } }, toggles: 0, missing: [] };
   const run: Run = { brain, workspace, note, brief: { database: "inbox", page: row.page, sections: { [ROW]: row.body }, hash: row.hash }, page: sections, target: { [ROW]: weekLines(row.body) }, record, recorded, now };
   return { run, row, blocks: page.blocks, known };
@@ -104,7 +106,8 @@ async function fromEarlier(brain: Brain, workspace: Workspace, moved: readonly M
     const report = workspace.get(from.report)!;
     const { blocks } = pages.get(from.report)!;
     const lines = linesBySection(publishedOf(report)[LINES])[ROW];
-    const { known } = await whoseLines(brain, workspace, report, lines);
+    const { known, record } = await whoseLines(brain, workspace, report, lines);
+    if (blocks.length > 0) await (await read(from.page)).missedNone?.(blocksOnRecord(record));
     const own = planSection(from.page, blocks, [], known);
     typed.push({ label, from: from.name, ...typedOn(blocks, own, from.label) });
   }

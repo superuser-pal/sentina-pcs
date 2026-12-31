@@ -1,9 +1,9 @@
 import type { CommandResult } from "./command.ts";
 import { blockOf, printOf, type Edit } from "./brief-lines.ts";
-import { childrenByToken, type Children, type Raw } from "./brief-page.ts";
+import { childrenByToken, compact, type Children, type Raw } from "./brief-page.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
-import { ok, type Reader } from "./notion-read.ts";
+import { ok, statusOf, type Reader } from "./notion-read.ts";
 import { staysEnglish } from "../text/language.ts";
 import { spaceTexts } from "../text/space.ts";
 
@@ -12,28 +12,58 @@ interface Refused { status: number; code: string | null }
 interface Made { made: number; ended: "all" | "changed" | "busy" | Refused | { unsure: Edit } }
 
 const ROUNDS = 20;
-const TORN_READS = 3;
+const TORN_READS = 5;
 const changedWhileRead = (): BrainError => new BrainError("NOTION_READ_INCOMPLETE", spaceTexts().brief_moving, { changed: true });
 const movedWhileRead = (error: unknown): boolean => error instanceof BrainError && error.code === "NOTION_READ_INCOMPLETE" && isRecord(error.details) && (error.details.changed === true || error.details.status === 400 || error.details.status === 404);
 
 export interface AsRead { children: Children; blocks: Map<string, Raw>; inside: Map<string, string[]> }
 
-export function pageAsRead(reader: Reader): AsRead {
+export function pageAsRead(reader: Reader, elsewhere: Set<string> = new Set()): AsRead {
   const read = childrenByToken(reader);
   const blocks = new Map<string, Raw>();
   const inside = new Map<string, string[]>();
   const under = new Map<string, string>();
-  return {
-    blocks, inside,
-    children: async (block) => {
-      const raws = await read(block) as Raw[];
-      const ids = raws.map((raw) => String(raw.id));
-      if (new Set(ids).size < ids.length || ids.some((id) => (under.get(id) ?? block) !== block)) throw changedWhileRead();
-      inside.set(block, ids);
-      for (const raw of raws) { blocks.set(String(raw.id), raw); under.set(String(raw.id), block); }
-      return raws;
-    },
+  const placeMissed = async (id: string): Promise<boolean> => {
+    for (let at = id; ;) {
+      const answer = await reader.request("GET", `/blocks/${at}`);
+      if (answer?.status === 404 || answer?.status === 400) return false;
+      if (!ok(answer)) throw new BrainError("NOTION_READ_INCOMPLETE", spaceTexts().brief_not_read(at, statusOf(answer)), { block: at, status: statusOf(answer) });
+      const parent = parentOf(answer.body as Raw);
+      if ((answer.body as Raw).in_trash === true || typeof parent !== "string") return false;
+      if ([...inside.keys()].some((block) => compact(block) === compact(parent))) return true;
+      const holder = blocks.get(parent);
+      if (holder !== undefined) return holder.has_children !== true;
+      if ((answer.body as { parent: Raw }).parent.type !== "block_id") return false;
+      at = parent;
+    }
   };
+  let readTwice = false;
+  const sameReadAgain = async (): Promise<void> => {
+    if (readTwice) return;
+    readTwice = true;
+    for (const block of [...inside.keys()]) for (const raw of await read(block) as Raw[]) {
+      const before = blocks.get(String(raw.id));
+      if (before === undefined || under.get(String(raw.id)) !== block || (raw.has_children === true && before.has_children !== true)) throw changedWhileRead();
+    }
+  };
+  const children: Children = Object.assign(async (block: string) => {
+    const raws = await read(block) as Raw[];
+    const ids = raws.map((raw) => String(raw.id));
+    if (new Set(ids).size < ids.length || ids.some((id) => (under.get(id) ?? block) !== block)) throw changedWhileRead();
+    inside.set(block, ids);
+    for (const raw of raws) { blocks.set(String(raw.id), raw); under.set(String(raw.id), block); }
+    return raws;
+  }, {
+    missedNone: async (known: readonly string[]) => {
+      if (known.length === 0) return sameReadAgain();
+      for (const id of known) {
+        if (blocks.has(id) || elsewhere.has(id)) continue;
+        if (await placeMissed(id)) throw changedWhileRead();
+        elsewhere.add(id);
+      }
+    },
+  });
+  return { blocks, inside, children };
 }
 
 function wordsAndForm(raw: Raw): string {
@@ -110,9 +140,10 @@ export async function writeByProgram(reader: Reader, { plan, unsure, noteUnsure,
   let last = "";
   let refusedBefore = false;
   let torn = 0;
+  const elsewhere = new Set<string>();
   const said = (result: CommandResult): CommandResult => ({ ...result, data: { ...(result.data as Raw), made, ...(made === 0 || saved === null ? {} : { saved }) } });
   for (let round = 1; ; round++) {
-    const page = pageAsRead(reader);
+    const page = pageAsRead(reader, elsewhere);
     const result = await plan(page.children).catch((error: unknown) => { if (!movedWhileRead(error)) throw error; if (++torn < TORN_READS) return null; throw changedWhileRead(); });
     if (result === null) continue;
     torn = 0;

@@ -153,7 +153,7 @@ async function world(context: TestContext, setting: "ask" | "auto" = "ask") {
   const rewrite = async (change: (line: Json) => Json) => writeFile(join(root, WRITES_PATH), (await lines()).map((line) => `${JSON.stringify(change(line))}\n`).join(""));
   const made = () => notion.calls.filter(({ call }) => call === "POST /pages");
   const touched = () => notion.calls.filter(({ call }) => /^(?:PATCH|DELETE)/.test(call));
-  return { notion, root, saved, configure, run, keep, report, rendered, pulled, pullByProgram, publish, publishFile, note, unlink, lines, rewrite, age: () => rewrite((line) => ({ ...line, at: "2026-01-01T00:00:00Z" })), made, touched };
+  return { notion, root, saved, configure, run, keep, report, rendered, planned, pulled, pullByProgram, publish, publishFile, note, unlink, lines, rewrite, age: () => rewrite((line) => ({ ...line, at: "2026-01-01T00:00:00Z" })), made, touched };
 }
 
 test("in a session a long Document and a report are each made in one call with their whole text, read back, and recorded", async (context) => {

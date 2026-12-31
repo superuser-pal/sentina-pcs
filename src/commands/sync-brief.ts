@@ -2,7 +2,7 @@ import type { Command, CommandResult } from "../lib/command.ts";
 import type { Brain } from "../lib/brain.ts";
 import { BRIEF_FAILURE_REASONS } from "../lib/brief-failure.ts";
 import { flatLines, holdsNoOneElses, knownFrom, linesOf, nothingHanded, planSection, printOf, takenIn, toPutBack, type Edit, type Known, type Line, type SectionPlan } from "../lib/brief-lines.ts";
-import { childrenFromReplies, forgetSaved, lastSaved, notText, onceInGit, readPage, readPageRecord, readSince, saveText, setAside, toRestore, writePageRecord, type AnswerInHand, type Children, type PageNow, type PageRead, type PageRecord, type Prints, type Restored } from "../lib/brief-page.ts";
+import { blocksOnRecord, childrenFromReplies, forgetSaved, lastSaved, notText, onceInGit, readPage, readPageRecord, readSince, saveText, setAside, toRestore, writePageRecord, type AnswerInHand, type Children, type PageNow, type PageRead, type PageRecord, type Prints, type Restored } from "../lib/brief-page.ts";
 import { writeByProgram } from "../lib/brief-write.ts";
 import { BrainError } from "../lib/errors.ts";
 import { inAJob } from "../lib/inputs-key.ts";
@@ -127,6 +127,7 @@ async function write(brain: Brain, workspace: Workspace, note: Note, brief: Brie
   const published = publishedOf(note);
   const recorded = linesBySection(published[LINES]);
   const record = await recordNow(brain, brief, recorded);
+  await children.missedNone?.(blocksOnRecord(record));
   const once = published[LINES] === undefined && typeof published["@content"] === "string" ? await onceInGit(brain.root, note) : new Set<string>();
   const known = (words: Prints = {}): Record<string, Known> => Object.fromEntries(Object.keys(names).map((name) => [name, knownFrom(recorded[name] ?? "", { record: record.sections[name] ?? null, names: record.names, turn: record.turn, once, taken: new Set(words[name] ?? []) })]));
   const target = Object.fromEntries(Object.entries(brief.sections).map(([name, text]) => [name, linesOf(text)]));

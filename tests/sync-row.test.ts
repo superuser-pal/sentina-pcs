@@ -657,6 +657,26 @@ test("when every line that moved is on the page and the record is lost, on anoth
   assert.deepEqual(notion.text(PAGES[1]), there);
 });
 
+for (const known of [false, true]) test(`an item you move past the program while it reads the page ${known ? "again" : "for the first time"} isn't added a second time`, async (context) => {
+  const { root, notion, web, settle, review, publish } = await rows(context, "program", "en");
+  const id = await review(NOW);
+  await publish(id, PAGES[0], NOW);
+  if (known) await settle(id);
+  const moved = item(notion, PAGES[0], "C1");
+  const [first] = notion.inside.get(PAGES[0])!;
+  const holder = item(notion, PAGES[0], "C2");
+  notion.move(moved, holder);
+  await writeFile(join(root, REPORTS[0]), (await readText(root, REPORTS[0])).replace(/^(- \[ \] C1 · ).*$/m, "$1Tidy the names of Lena"));
+  web!.before = ({ method, block, edit }) => {
+    if (method === "GET" && edit === null && block === holder && notion.parentOf(moved) === holder) notion.move(moved, first!);
+    return undefined;
+  };
+  if (known) await settle(id, [], AFTER); else await settle(id);
+  web!.before = () => undefined;
+  assert.equal(notion.parentOf(moved), first);
+  assert.deepEqual([...notion.blocks.keys()].filter((each) => /^C1 · /.test(notion.lineOf(each))).map((each) => [each, notion.lineOf(each)]), [[moved, "C1 · Tidy the names of Lena"]]);
+});
+
 test("an empty line of yours with text inside is left empty when the review is written again", async (context) => {
   const { root, notion, settle, review, publish } = await rows(context, "program", "en");
   const id = await review(NOW);

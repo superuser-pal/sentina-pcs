@@ -17,7 +17,7 @@ import { areaBriefPath, projectViewPath } from "./views.ts";
 
 export type Raw = Record<string, unknown>;
 export interface ToRead { block: string; start_cursor?: string }
-export type Children = (block: string) => Promise<Raw[] | ToRead>;
+export interface Children { (block: string): Promise<Raw[] | ToRead>; missedNone?: (known: readonly string[]) => Promise<void> }
 export interface Section { heading: string | null; blocks: Block[] }
 export interface PageRead { sections: Record<string, Section>; toggles: number; missing: ToRead[] }
 
@@ -28,7 +28,7 @@ const IN_NAME = /[0-9a-f]{8}-?(?:[0-9a-f]{4}-?){3}[0-9a-f]{12}/i;
 const EARLIER_NAME = "Brief";
 const EARLIER_CALLED: ReadonlySet<string> = new Set(["Project brief", "Area brain brief"]);
 
-const compact = (id: string): string => id.replaceAll("-", "").toLowerCase();
+export const compact = (id: string): string => id.replaceAll("-", "").toLowerCase();
 const inOrder = new Intl.Collator("en", { numeric: true });
 
 export function childrenByToken(reader: Reader): Children {
@@ -193,6 +193,10 @@ export const forgetSaved = (root: string, path: string): Promise<void> => rm(joi
 export type Prints = Record<string, string[]>;
 export interface AnswerInHand { question: string; words: Prints }
 export interface PageRecord { at: string; turn: number; lines: string; names: Names; sections: Record<string, SectionRecord>; answer: AnswerInHand | null; unsure?: { at: string; block: string } }
+export const blocksOnRecord = (record: Pick<PageRecord, "sections">): string[] => {
+  const all = Object.values(record.sections).flatMap(({ mine, others, handed }) => [...mine.map(([id]) => id), ...others, ...Object.keys(handed.into)].filter((id) => !handed.deleted.includes(id)));
+  return [...new Set(all)];
+};
 const recordName = (page: string): string => `${compact(page)}.record.json`;
 
 export async function readPageRecord(root: string, page: string): Promise<PageRecord | null> {
