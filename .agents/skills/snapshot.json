@@ -567,13 +567,13 @@
         },
         {
           "path": "references/added-text.md",
-          "sha256": "60a3751e4b3322fdc9e1fb0be98c5c72c374fa2cd4166e3d3a369de360f19cde",
-          "bytes": 3982
+          "sha256": "5a90eb78009e9f5dc14cd2581f9f5d15017200b76847f4199d646afc2a185195",
+          "bytes": 4092
         },
         {
           "path": "references/by-hand.md",
-          "sha256": "046f0930ed3e6f240c746313a7a9aa85050df9f56b8368cb3ac1daeb57c29d02",
-          "bytes": 8150
+          "sha256": "f33d75f21bbcfc58129897dc5aae28130c5cd0515ca2865cfee06c10691a6c55",
+          "bytes": 8447
         },
         {
           "path": "references/first-list.md",

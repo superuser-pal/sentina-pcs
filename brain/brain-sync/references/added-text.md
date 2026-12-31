@@ -8,9 +8,9 @@ Read at a catch-up ("Look", "Ask", "Take in"), and before you replace a Document
 
 After the snapshot and **before `brain sync plan`**, with Documents on:
 
-1. **In a session:** `brain sync wording` lists the pages in `watched`. Read each with `waits: true` or `since: null`, by its id, and each edited at or after its `since`: take the edit times from the Documents rows accepted-wording.md step 1 selects, and query Documents from the earliest `since` in `watched` when that read starts later (a `null` doesn't count: you read that page by its id). Read a page's text as accepted-wording.md steps 2 and 3 say, and put its row, with its `wording` object, in the same rows file, with the promoted ones. Then make the snapshot again with it, and use that one for everything after.
-2. **In a scheduled run,** read none of these pages.
-3. `brain sync added --input <snapshot.json>`, attended or not. In a scheduled run it only keeps the question for the next session. Its notes go in the run's next commit.
+1. **`brain sync added --input <snapshot.json>`,** attended or not. With the brain's Notion token the program reads the pages that need it: never read one yourself. In a scheduled run it reads none and only keeps the question for the next session. Its notes go in the run's next commit.
+2. **When `to_read` isn't empty** (in a session), read those pages and no other, by `page_id`, as accepted-wording.md steps 2 and 3 say. Put each row, with its `wording` object, in the same rows file, make the snapshot again with it, use that one for everything after, and run step 1 again. Its `text` counts only then. A page you can't read stays for the next session.
+3. **Without the token, when Documents were read only since a cut-off:** a page edited before it can be missing. Query Documents from the earliest `since` in `watched` (`brain sync wording`) with `Brain ID` alone, and put the rows edited at or after their own `since` in the rows file before step 1.
 
 **On a connection that can't query Notion** nothing is noticed: say that Notion wasn't read, never that nothing changed.
 
