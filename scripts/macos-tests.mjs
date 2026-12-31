@@ -6,6 +6,7 @@ import { readList, tryCommand } from "./common.mjs";
 
 export const MACOS_FILES = [
   ".github/workflows/ci.yml",
+  "eval/e2e/lib/conditions.mjs",
   "eval/e2e/lib/guided-schedule.mjs",
   "eval/e2e/lib/login.mjs",
   "eval/e2e/lib/program-pull.mjs",
@@ -30,7 +31,6 @@ export const MACOS_FILES = [
   "eval/reference-brain/link.mjs",
   "eval/reference-brain/make-brain.mjs",
   "eval/rename-0.25/move.mjs",
-  "eval/skills-0.26/keep-out.mjs",
   "eval/skills-0.26/run.mjs",
   "eval/weekly-row-0.17/prepare.sh",
   "package-lock.json",

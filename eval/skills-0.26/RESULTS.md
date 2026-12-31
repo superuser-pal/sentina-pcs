@@ -1,22 +1,23 @@
 # Which skill each phrase starts on 0.25.0 (CC-785)
 
-**In one line:** Claude Code opened the right skill in 114 of 114 phrases, and Codex in 99 of 114: 90 alone and 9 beside another skill. The 15 others opened the wrong one.
+**In one line:** Claude Code opened the right skill in 114 of 114 phrases, and Codex in 100 of 114: 90 alone and 10 beside another skill. The 14 others opened the wrong one.
 
 - **How to run it and what "right" means:** [README.md](README.md). The same results, phrase by phrase: [results-0.25.0.json](results-0.25.0.json).
 - **One session for each phrase,** so a phrase that changes once is a sign and not a proof.
 - **Codex ran in two parts,** on 2026-12-30 at 18:08 and at 21:03 (Madrid): a usage limit stopped it after 80 of its 130 sessions. The second part asked only the other 50.
-- **The sessions had** Codex's app connectors off, two private folders closed (`--keep-out`), and folder names that don't give the phrase away.
-- **Claude Code's model was `claude-opus-5-6`.** The runner takes the login's default, which can change: name it beside any difference.
+- **The sessions had** Codex's app connectors off, two of the tester's own folders closed (`--keep-out`), and folder names that don't give the phrase away.
+- **Models:** `claude-opus-5-6` and `gpt-6.3-astra`, each login's default that day. A run to compare asks for Opus by name: `--claude-model claude-opus-5-6`.
+- **Judged again on 2026-12-31,** all 260 sessions, with a judge that reads a pattern such as `brain-workflow*`. One changed: "move this plan into Notion" in Codex had opened `brain-workflow-adopt` too, so 99 became 100.
 - **An earlier pass that day isn't valid and isn't here:** each session's folder was named after the skill expected.
 
 ## What CC-786 has to match
 
 | | Claude Code | Codex |
 |---|---|---|
-| Right skill | 114 of 114 | 99 of 114 |
+| Right skill | 114 of 114 | 100 of 114 |
 | Of them, alone | 114 | 90 |
 
-By skill, each count of the table below. Codex's weak ones are `brain-connect-notion` (2 of 6), then `brain-apply`, `brain-catch-up`, `brain-notion-change` and `brain-query` (4 of 6 each), then `brain-setup`, `brain-weekly-review` and `brain-workflow-adopt` (5 of 6 each). A phrase whose wrong skill is merged into the right one becomes right by the merge alone.
+By skill, each count of the table below. Codex's weak ones are `brain-connect-notion` (2 of 6), then `brain-apply`, `brain-catch-up`, `brain-notion-change` and `brain-query` (4 of 6 each), then `brain-setup` and `brain-weekly-review` (5 of 6 each). A phrase whose wrong skill is merged into the right one becomes right by the merge alone.
 
 ## The run
 
@@ -24,8 +25,8 @@ By skill, each count of the table below. Codex's weak ones are `brain-connect-no
 **claude:** 2.1.358 (Claude Code), claude-opus-5-6.
 **codex:** codex-cli 0.180.0, gpt-6.3-astra.
 **Phrases for the skills:** 114, list 1ddd99306bcd, 1 each; started 2026-12-30T17:08:39.129Z, 8 minutes.
-**Part 1:** 210 sessions in claude and codex, started 2026-12-30T17:08:39.129Z, 8 minutes.
-**Part 2:** 50 sessions in codex, started 2026-12-30T20:03:01.020Z, 8 minutes.
+**Part 1:** 210 sessions in claude and codex, started 2026-12-30T17:08:39.129Z, 8 minutes, runner 4c0c68b4063dd8355684e57cdc1be59b7cbdd193.
+**Part 2:** 50 sessions in codex, started 2026-12-30T20:03:01.020Z, 8 minutes, runner 675e51676a69a84bc9af5e873f7eeef53327a707.
 
 | Skill | claude, en | claude, es | codex, en | codex, es |
 |---|---|---|---|---|
@@ -46,9 +47,9 @@ By skill, each count of the table below. Codex's weak ones are `brain-connect-no
 | `brain-wait-what` | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
 | `brain-weekly-review` | 3 of 3 | 3 of 3 | 2 of 3 | 3 of 3 |
 | `brain-workflow` | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
-| `brain-workflow-adopt` | 3 of 3 | 3 of 3 | 2 of 3 | 3 of 3 |
+| `brain-workflow-adopt` | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
 | `ultimate-assistant` | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
-| **All** | 57 of 57 | 57 of 57 | 50 of 57 | 49 of 57 |
+| **All** | 57 of 57 | 57 of 57 | 51 of 57 | 49 of 57 |
 
 ## Phrases that started another skill, or none
 
@@ -68,11 +69,10 @@ By skill, each count of the table below. Codex's weak ones are `brain-connect-no
 | muestra lo esencial | `brain-query` | codex | brain-setup + ultimate-assistant |
 | ¿Hay una versión nueva de Sentina PCS? Instálala. | `brain-setup` | codex | brain-howto |
 | what happened this week? | `brain-weekly-review` | codex | brain-query |
-| move this plan into Notion | `brain-workflow-adopt` | codex | brain-workflow |
 
 ## Right, but opened with another skill
 
-Codex only, all in one command. They count as right above.
+Codex only, each in one command. They count as right above.
 
 | Phrase | Should start | Opened, in order |
 |---|---|---|
@@ -84,6 +84,7 @@ Codex only, all in one command. They count as right above.
 | what is linked | `brain-repos` | brain-repos + ultimate-assistant |
 | ¿qué está enlazado? | `brain-repos` | brain-repos + ultimate-assistant |
 | Redacta las preguntas que Kessel aún nos tiene que responder, para enviárselas. | `brain-to-questionnaire` | brain-to-questionnaire + ultimate-assistant |
+| move this plan into Notion | `brain-workflow-adopt` | brain-workflow + brain-workflow-adopt |
 | This repo already has its own task list. Bring it into Notion and keep its history. | `brain-workflow-adopt` | brain-workflow + brain-workflow-adopt |
 
 ## Places named, a group of its own

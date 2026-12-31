@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import "./git-env.ts";
 import { WORLD_DIR } from "../eval/memory-0.12/native/lib/world.mjs";
-import { codexKeptOut, readRule } from "../eval/skills-0.26/keep-out.mjs";
+import { codexKeptOut, conditionsIn, conditionsRecorded, conditionsRefused, readRule, runnerCommit, underConditions } from "../eval/e2e/lib/conditions.mjs";
 import { foldersFor, neutralFolder } from "../eval/e2e/lib/neutral-folders.mjs";
 import { countRun, wholeNotesOpened, whereTheMaybeWent } from "../eval/rules-baseline-0.25/count.mjs";
 import { briefsOf, briefsRead } from "../eval/skills-0.26/briefs.mjs";
@@ -189,7 +189,7 @@ test("a later part asks only what wasn't run, and never replaces a first result,
 });
 
 test("a folder kept out is refused to both agents, and Codex gets no app connector of its account", () => {
-  const command = (agent, keepOut) => agentCommand({ agent, bin: agent, dir: "/run", cwd: "/run/brain", brain: "/run/brain", tmp: "/tmp/x", keepOut }).args;
+  const command = (agent, keepOut, models = {}) => agentCommand({ agent, bin: agent, dir: "/run", cwd: "/run/brain", brain: "/run/brain", tmp: "/tmp/x", conditions: { keepOut, withoutApps: true, models } }).args;
   const claude = command("claude", ["/own/brain"]);
   const settings = JSON.parse(claude[claude.indexOf("--settings") + 1]);
   assert.deepEqual(settings.permissions.deny, ["Read(//own/brain/**)"]);
@@ -204,6 +204,41 @@ test("a folder kept out is refused to both agents, and Codex gets no app connect
   assert.ok(codex.every((arg, i) => arg !== "-c" || /^[\w.]+=/.test(codex[i + 1])));
   assert.ok(command("codex", []).includes("workspace-write"));
   for (const keepOut of [[], ["/own/brain"]]) assert.ok(command("codex", keepOut).includes("features.apps=false"));
+});
+
+test("the conditions of a run are options, reach each agent's command, and are recorded without naming a folder", () => {
+  const closed = mkdtempSync(join(tmpdir(), "ub-closed-"));
+  const conditions = conditionsIn(["--keep-out", closed, "--codex-without-apps", "--claude-model", "one", "--codex-model", "two"]);
+  rmSync(closed, { recursive: true });
+  const base = { claude: { bin: "claude", args: ["-p", "--settings", JSON.stringify({ sandbox: { filesystem: {} } })] }, codex: { bin: "codex", args: ["exec", "-s", "workspace-write", "-c", 'sandbox_workspace_write.writable_roots=["/run"]', "-o", "r", "-"] } };
+  const claude = underConditions("claude", base.claude, conditions).args;
+  assert.equal(claude[claude.indexOf("--model") + 1], "one");
+  assert.ok(claude[claude.indexOf("--settings") + 1].includes("denyRead"));
+  const codex = underConditions("codex", base.codex, conditions).args;
+  assert.equal(codex[codex.indexOf("-m") + 1], "two");
+  assert.ok(codex.includes("features.apps=false") && codex.some((arg) => arg.includes('="deny"')));
+  assert.deepEqual(codex.slice(-3), ["-o", "r", "-"]);
+  for (const agent of ["claude", "codex"]) {
+    assert.deepEqual(underConditions(agent, base[agent]), base[agent]);
+    assert.deepEqual(underConditions(agent, base[agent], conditionsIn([])).args, base[agent].args, "without options the command is as before");
+  }
+  const recorded = conditionsRecorded(conditions);
+  assert.deepEqual([recorded.codex_apps, recorded.models_asked], ["off", { claude: "one", codex: "two" }]);
+  assert.ok(recorded.closed_folders >= 1 && !JSON.stringify(recorded).includes("ub-closed"));
+  assert.match(conditionsRefused(conditions, [{ id: "made-up", scheduled: "catch-up" }]), /don't reach the sessions of made-up/);
+  assert.equal(conditionsRefused(conditionsIn([]), [{ id: "made-up", scheduled: "catch-up" }]), null);
+  assert.throws(() => conditionsIn(["--claude-model", "--codex-without-apps"]), /--claude-model needs a value/);
+  assert.match(runnerCommit(), /^[0-9a-f]{40}/);
+});
+
+test("a pattern that names skills opens each one it matches; a search over every skill opens none", () => {
+  const both = ["brain-workflow", "brain-workflow-adopt"];
+  assert.deepEqual(opened(codexCall("/bin/zsh -c 'ls -a; cat .agents/skills/brain-workflow*/SKILL.md'")), both);
+  assert.deepEqual(opened(codexCall("/bin/zsh -c 'cat .agents/skills/brain-workflow{,-adopt}/SKILL.md'")), both);
+  assert.deepEqual(opened(codexCall("/bin/zsh -c 'head -30 .agents/skills/brain-{howto,setup}/SKILL.md'")), ["brain-howto", "brain-setup"]);
+  assert.deepEqual(opened(claudeCall("Bash", { command: "cat .claude/skills/brain-work*/SKILL.md" })), both);
+  assert.deepEqual(opened(codexCall("/bin/zsh -c \"cat .agents/skills/brain-howto/SKILL.md; rg -in 'forget' .agents/skills/*/SKILL.md | head\"")), ["brain-howto"]);
+  for (const search of ["grep -in forget .agents/skills/*/SKILL.md", "rg forget .agents/skills/brain-*/SKILL.md", "ls .agents/skills/brain-*/SKILL.md"]) assert.deepEqual(opened(codexCall(`/bin/zsh -c '${search}'`)), [], search);
 });
 
 test("a login folder is asked for each agent, and an unknown agent is refused", () => {

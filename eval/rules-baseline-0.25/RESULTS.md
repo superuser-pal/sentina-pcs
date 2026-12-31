@@ -144,7 +144,7 @@ Chance alone gives a gap that size about 3% of the time. Adding the two rows up 
 | | |
 |---|---|
 | Package | `sentina-pcs@0.25.0` from npm; the runner's hash of its files `e9954b30fadf4564cf801d7fc96ae0ef7ec26ea1d71f67083bce2db50f087ff3` |
-| Runner | commit `675e51676`, with `--neutral-folders` |
+| Runner | commit `675e51676a69a84bc9af5e873f7eeef53327a707`, with `--neutral-folders` and two of the tester's own folders closed. A launcher closed them and turned the connectors off; the runner has [options](README.md#on-0250-as-published-cc-785) for both since then |
 | Claude Code | 2.1.358, **`claude-sonnet-5-6`** in every session. The runs above, and the phrases of CC-785, had `claude-opus-5-6`. Nobody chose it: the login's default changed between the login check and the first session, and the records don't say why |
 | Codex | 0.180.0, `gpt-6.3-astra`, app connectors off |
 | Notion | the test space, at template version 0035 |
@@ -196,4 +196,4 @@ Codex read the write path's file whole, 20 of 20 lines, in its first command of 
 
 - **None that passes here fails there:** the 8 of Claude Code and the 11 of Codex.
 - **Not worse in the four that fail in Claude Code or in Codex's `r-where-keep`.** They fail today, so a pass there is a gain.
-- **Both texts with one named Claude model.** If it is `claude-opus-5-6`, today's text has to run again with it: this run says nothing about that model.
+- **Both texts run on `claude-opus-5-6`, by name.** So today's text runs again with it: this run says nothing about that model, and is the guide for Codex and for where each scenario fails.

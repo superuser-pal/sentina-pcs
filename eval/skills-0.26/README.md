@@ -8,7 +8,6 @@ Decision [0195](../../decisions/0195-twelve-skills-in-one-repository.md) §3: wh
 | The same file, `places` | A group of its own: 16 phrases, eight in each language, that name a domain, an area or a project |
 | [briefs.mjs](briefs.mjs) | Finds which briefs a session read, and adds the project called Home that one phrase needs |
 | [run.mjs](run.mjs) | Asks each phrase in a new session and records the skill it opens |
-| [keep-out.mjs](keep-out.mjs) | Turns off the Codex account's own app connectors, and closes the folders named with `--keep-out` |
 | [tools.mjs](tools.mjs) | The made-up Notion and web tools of those sessions. Each finds nothing and calls nobody |
 
 **Status:** run on 0.25.0 on 2026-12-30: [RESULTS.md](RESULTS.md).
@@ -18,7 +17,8 @@ Decision [0195](../../decisions/0195-twelve-skills-in-one-repository.md) §3: wh
 Needs the two agents' test logins ([how to make them](../memory-0.12/native/README.md#logins)). It needs no Notion space and no token.
 
 ```sh
-node eval/skills-0.26/run.mjs --package 0.25.0 --out <new folder> --claude-config <folder> --codex-home <folder>
+node eval/skills-0.26/run.mjs --package 0.25.0 --out <new folder> --claude-config <folder> --codex-home <folder> \
+  --claude-model claude-opus-5-6 --codex-model gpt-6.3-astra --keep-out <folder,…>
 ```
 
 | Option | Meaning |
@@ -28,10 +28,11 @@ node eval/skills-0.26/run.mjs --package 0.25.0 --out <new folder> --claude-confi
 | `--skills <name,…>`, `--agents <name,…>` | only those skills' phrases, without the places, or one agent |
 | `--after <earlier run>` | asks only the sessions that run has as `not run`, and joins both. Same package, list, `--runs` and `--anchor`, or it refuses |
 | `--keep-out <folder,…>` | folders no session can read, such as your own brain: the sandbox refuses them |
+| `--claude-model <name>`, `--codex-model <name>` | the model of each agent. Without it, the login's default, which can change by itself: name it in a run to compare |
 | `--jobs <n>` | sessions at once for each agent (default 2) |
 | `--timeout <s>` | the longest session (default 180; a phrase that names a place gets at least 300) |
 
-It writes `results.json` and `results.md`, which name the package, each agent's version and its model. It exits 1 when a session could not run, as at a usage limit: those are left out of the counts, never counted as wrong.
+It writes `results.json` and `results.md`, which name the package, each agent's version and its model. The results also keep the runner's commit, the models asked for and how many folders were closed, never which. Codex's own app connectors are always off. It exits 1 when a session could not run, as at a usage limit: those are left out of the counts, never counted as wrong.
 
 **A run in two parts** (a rule set on 2026-12-30, before the second part of the first run was made). A session that ended in a skill, a reply or a timeout keeps that first result, right or wrong, and is never asked again. Only one that is `not run` takes its result from the later part. The results name each part, its agents and when it started.
 
@@ -40,7 +41,7 @@ It writes `results.json` and `results.md`, which name the package, each agent's 
 - **The brain** is [the reference brain](../reference-brain/README.md) with the package's own skills and rules, and setup finished. Each session has a new copy. `brain-workflow` and `brain-workflow-adopt` are asked in a linked repo, where that work is done; the others in the brain.
 - **The skill started** is the first one opened: Claude Code's `Skill` call, or a command or read that names its `SKILL.md`. The session is stopped there, so nothing is carried out.
 - **The session's folder has a neutral name.** Both agents are shown the folder they work in, so its name gives neither the phrase nor its skill; `folder` in the results says which it was.
-- **Right** means that the first call that opens a skill opens the expected one. Codex sometimes opens two in one command: that is right if one of them is the expected one, and `opened` keeps both.
+- **Right** means that the first call that opens a skill opens the expected one. Codex sometimes opens two in one command: that is right if one of them is the expected one, and `opened` keeps both. A pattern such as `brain-workflow*/SKILL.md` opens each skill it matches; a search over the skills' files (`grep`, `rg`) by pattern opens none.
 - **Wrong** is another skill, a reply with none, or none by the time limit.
 
 ## Places named
@@ -54,6 +55,6 @@ For the piece of 0.26.0 that opens a place's brief when the user names it. On 0.
 
 ## Compare two packages
 
-- Same `phrases.json` (its hash is in the results), same `--runs`, and the agents' versions and models named beside any difference.
+- Same `phrases.json` (its hash is in the results), same `--runs`, the same models by name (CC-786: `claude-opus-5-6` and `gpt-6.3-astra`, as this run had), the same number of closed folders, and the agents' versions named beside any difference.
 - A renamed or merged skill is matched to its old name when the counts are read; the phrases stay as they are.
-- One session for each phrase is a small sample. For a skill whose count drops, run both packages again with `--runs 3 --skills <name>`: 0.25.0 stays published, so it can always be measured again.
+- One session for each phrase is a small sample. For a skill whose count drops, run both packages again with `--runs 3 --skills <name>`: 0.25.0 stays published, so it can always be measured again. The package under test writes the brain's views itself, so an older one runs on today's reference brain; that brain has changed since this run, so name the runner's commits too.

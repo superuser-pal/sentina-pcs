@@ -25,24 +25,31 @@ node eval/e2e/run.mjs --package <the package's .tgz> --out <new folder>/notion -
 
 ## On 0.25.0 as published (CC-785)
 
-The base that CC-787 compares its shorter block with. **Status:** run on 2026-12-31: [its numbers](RESULTS.md#on-0250-as-published). It has the two commands above with `--package 0.25.0` and `--neutral-folders`, but `r-write-path` and `r-where-mixed` run apart, three times each whatever the result, so that the two items are counted on the same number of sessions:
+The base that CC-787 compares its shorter block with. **Status:** run on 2026-12-31: [its numbers](RESULTS.md#on-0250-as-published). `r-write-path` and `r-where-mixed` run apart, three times each whatever the result, so that items 132 and 133 are counted on the same number of sessions. The first command needs no Notion:
 
 ```sh
-node eval/e2e/run.mjs --package 0.25.0 --out <new folder>/counted --agents claude,codex --plan full \
-  --scenarios r-write-path,r-where-mixed --neutral-folders --claude-config <folder> --codex-home <folder>
-node eval/rules-baseline-0.25/count.mjs <new folder>/counted
+SAME="--agents claude,codex --neutral-folders --codex-without-apps --keep-out <folder,…> --claude-model claude-opus-5-6 --codex-model gpt-6.3-astra --claude-config <folder> --codex-home <folder>"
+node eval/e2e/run.mjs --package <package> --out <new folder>/part-1 $SAME --plan once-rerun --no-space --only case --scenarios trust-14,trust-18,memory-before-nothing
+node eval/e2e/run.mjs --package <package> --out <new folder>/part-2 $SAME --plan full --scenarios r-write-path,r-where-mixed
+node eval/e2e/run.mjs --package <package> --out <new folder>/part-3 $SAME --plan once-rerun \
+  --scenarios r-where-task,r-where-keep,r-where-save,r-where-offer,r-where-later,r-where-nothing,r-where-maybe
+node eval/rules-baseline-0.25/count.mjs <new folder>/part-2
 ```
 
-**Every run compared with this one, CC-787's two texts included, needs the same four conditions:**
+In zsh, write `${=SAME}` for `$SAME`.
+
+**What the run of 2026-12-31 had, and what differs now.** Its sessions had the same folders, connectors and arguments, passed by a launcher in front of each agent instead of these options. It asked for no model, so Claude Code took the login's default, which had changed by itself to `claude-sonnet-5-6`; every run before had `claude-opus-5-6`.
+
+**For CC-787, both texts run with these commands on `claude-opus-5-6`, today's text included:** the numbers of 2026-12-31 say nothing about Opus. The same in both:
 
 - `--neutral-folders`: the agents are shown the folder they work in, and `r-where-keep` hints at the answer.
-- Codex's app connectors off: `features.apps=false`, for these sessions only.
-- The tester's own brain and private folders closed to both agents. [keep-out.mjs](../skills-0.26/keep-out.mjs) makes the arguments of both. Each agent's prompt then names the closed folders, so close the same ones.
-- One Claude model, named, for both texts. The runner takes the login's default, and it changed by itself on 2026-12-31: that run had `claude-sonnet-5-6`, and every run before it `claude-opus-5-6`. `ANTHROPIC_MODEL` and the login's settings don't reach a session, so the launcher has to pass `--model`.
+- `--codex-without-apps`: a login's own connectors differ from one account to another.
+- `--keep-out`: the tester's own brain and private folders, given by who runs it. Each agent's instructions name the closed folders, so close the same ones. The results say how many, never which.
+- The models by name. The results keep what was asked for, what answered, the agents' versions and the runner's commit.
 
-The run of 2026-12-29 and the settling test had none of the first three, so they don't compare one to one with it.
+The runs of 2026-12-29 and the settling test had none of the first three, so they don't compare one to one with these.
 
-**Before the test space takes migration 0036** (CC-773): the runner refuses 0.25.0 on a newer template.
+**0.25.0 itself runs only from commit `675e51676` and with the test space at 0035.** The runner refuses it on a newer template (migration 0036, CC-773), and on today's reference brain, whose briefs 0.25.0 would write otherwise. So CC-787 puts today's text and the shorter one on packages of its own time.
 
 | Item | What is counted in each session |
 |---|---|
