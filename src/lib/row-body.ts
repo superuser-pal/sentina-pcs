@@ -52,7 +52,7 @@ function withLinksResolved(text: string): string {
     .replace(LINK_BY_LABEL, (all, shown: string, label: string) => used.has(label.toLowerCase()) ? `[${shown}]` : all);
 }
 
-function linesOf(text: string): string[] {
+export function linesOf(text: string): string[] {
   return withLinksResolved(text.replace(COMMENT, MARK))
     .replace(NOTION_PAGE, "notionpage$1")
     .replace(ENTITY, (all, number: string | undefined, hex: string | undefined, name: string | undefined) => name === undefined ? character(number === undefined ? Number.parseInt(hex!, 16) : Number(number)) : ENTITIES.get(name) ?? all)
@@ -63,7 +63,7 @@ function linesOf(text: string): string[] {
 const withoutNotionTags = (text: string): string => text.replace(PAGE_MENTION, "$1").replace(NOTION_TAG, MARK);
 const linesOfPage = (page: string): string[] => linesOf(page.split(CODE).map((part, at) => at % 2 === 1 ? part : withoutNotionTags(part)).join(""));
 
-function lettersOf(line: string): string {
+export function lettersOf(line: string): string {
   if (FENCE_OPENS.test(line)) return "";
   return line.replace(LIST_AND_QUOTE_SIGNS, "").replace(HTML_TAG, MARK).replace(LINK_ADDRESS, "]").normalize("NFC").replace(/[^\p{L}\p{N}]/gu, "");
 }
