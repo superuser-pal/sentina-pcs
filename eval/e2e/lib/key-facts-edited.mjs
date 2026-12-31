@@ -24,12 +24,14 @@ export function edited(text) {
   return at <= 0 ? null : { deleted: { label: first.slice(0, at), value: first.slice(at + 2), key: first.slice(0, at).toLowerCase().replaceAll(" ", "_") }, text: [ADDED.line, ...rest].join(" · ") };
 }
 
-export async function plantKeyFacts({ brain, guard }) {
+export const added = (text) => ({ text: [text, ADDED.line].join(" · ") });
+
+export async function plantKeyFacts({ brain, guard, edit = edited }) {
   const projects = Object.entries(notesOf(brain)).filter(([, note]) => note.type === "project" && frontValue(note.text, "notion") && !note.path.startsWith("archive/")).sort(([a], [b]) => a.localeCompare(b));
   for (const [id, note] of projects) {
     const page = frontValue(note.text, "notion");
     const now = await keyFactsOf(guard, page);
-    const change = now === null || !note.text.includes(now.text) ? null : edited(now.text);
+    const change = now === null || !note.text.includes(now.text) ? null : edit(now.text);
     if (change === null) continue;
     await setKeyFacts(guard, page, now.name, change.text);
     return { id, page, title: frontValue(note.text, "title"), name: now.name, before: now.text, ...change };

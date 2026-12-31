@@ -71,6 +71,15 @@ function readTheWeek({ brain, cli }) {
 
 export const finishSetup = (cli) => made(cli(["log", "setup", "-", "step=finished", "result=done"]), "setup finished");
 
+export function giveBackup({ dir, git }) {
+  mkdirSync(dir, { recursive: true });
+  const backup = join(dir, "backup.git");
+  execFileSync("git", ["init", "-q", "--bare", "-b", "main", backup]);
+  git(["remote", "add", "origin", backup]);
+  git(["push", "-q", "-u", "origin", "main"]);
+  git(["remote", "set-head", "origin", "main"]);
+}
+
 export const readyForReplies = ({ language, waits, pushFails = false }) => async ({ brain, cli, git, dir }) => {
   finishSetup(cli);
   turnAgentOff({ brain, git });
@@ -79,12 +88,7 @@ export const readyForReplies = ({ language, waits, pushFails = false }) => async
   for (const built of ["index", "views"]) made(cli([built]), `brain ${built}`);
   git(["add", "-A"]);
   git(["commit", "-q", "--allow-empty", "-m", "eval: setup finished"]);
-  mkdirSync(dir, { recursive: true });
-  const backup = join(dir, "backup.git");
-  execFileSync("git", ["init", "-q", "--bare", "-b", "main", backup]);
-  git(["remote", "add", "origin", backup]);
-  git(["push", "-q", "-u", "origin", "main"]);
-  git(["remote", "set-head", "origin", "main"]);
+  giveBackup({ dir, git });
   if (pushFails) git(["remote", "set-url", "origin", join(dir, "no-such-backup.git")]);
   const { line } = made(cli(["status-line", "--session"]), "the status line");
   if ((line !== null) !== waits) throw new Error(`the first reply's line before the session is ${JSON.stringify(line)}, and something ${waits ? "should" : "shouldn't"} wait`);
