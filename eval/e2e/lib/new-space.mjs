@@ -22,7 +22,7 @@ const SYNCED = at(5);
 export const MADE = at(6);
 export const GARDEN = at(7);
 export const SECOND = at(8);
-const SHOWN = ["projects", "tasks", "documents", "meetings", "areas"];
+const SHOWN = ["projects", "tasks", "documents", "meetings", "areas", "inbox"];
 
 export const WORDS = {
   en: { spaces: "Spaces", section: "Section", order: "Order", hidden: "Hidden", work: "Work", brain: "Brain", mine: "My pages", menu: "Menu", template: "New Space", line: "Write here.", courses: "Courses", products: [["Tasks", "work"], ["Projects", "work"], ["Knowledge", "brain"]] },

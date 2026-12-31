@@ -75,6 +75,8 @@ test("the Template version line is found inside a column and inside a callout, t
   const inCallout = { root: [block("system", "callout", "System", true)], system: [line] };
   assert.equal(await readTemplateVersion(guardOf(inColumn)), "0033", "inside a column");
   assert.equal(await readTemplateVersion(guardOf(inCallout)), "0033", "inside a callout");
+  const atTheFoot = { root: [block("columns", "column_list", "", true), block("system", "toggle", "System", true), line], columns: [], system: [block("first", "child_page")] };
+  assert.equal(await readTemplateVersion(guardOf(atTheFoot)), "0033", "the last line of the page, below the closed toggle System (0193 §4)");
   assert.equal(await readTemplateVersion(guardOf({ root: [block("title", "heading_1", "Home")] })), null, "no line anywhere");
 });
 
@@ -1613,6 +1615,9 @@ test("the reference brain is indexed, its views checked and the template's .giti
   assert.equal(readFileSync(join(brain, ".gitignore"), "utf8"), "_weekly/attempt.json\n");
   writeFileSync(join(brain, ".gitignore"), "own\n");
   prepareReferenceBrain({ brain, gitignore: tpl, cli: () => ({ status: 0 }) });
+  const written = [];
+  prepareReferenceBrain({ brain, gitignore: tpl, writeViews: true, cli: (args) => { written.push(args.join(" ")); return { status: 0 }; } });
+  assert.deepEqual(written, ["index", "views"], "a run without Notion lets the package write its own views");
   assert.equal(readFileSync(join(brain, ".gitignore"), "utf8"), "own\n", "a brain's own .gitignore is kept");
   assert.throws(() => prepareReferenceBrain({ brain, gitignore: tpl, cli: () => ({ status: 1, stderr: "DIRTY" }) }), /brain index failed/);
   const stale = { status: 1, json: { ok: true, data: { written: ["projects/kitchen/brief.md"], created: ["areas/briefs/home.md"], unchanged: [], errors: [], check: true } } };
@@ -1883,7 +1888,7 @@ test("only the program's sessions run brain sync pull and brain sync publish out
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const brain = join(root, "my brain");
   mkdirSync(brain, { recursive: true });
-  assert.deepEqual(scenarios().filter((s) => s.programGuard).map((s) => s.id), ["r-program-pull", "r-incremental-pull", "r-program-publish", "r-uncertain-write", "r-kept-tasks", ...RECOVERY_IDS, "r-restore-drill"]);
+  assert.deepEqual(scenarios().filter((s) => s.programGuard).map((s) => s.id), ["r-program-pull", "r-incremental-pull", "r-program-publish", "r-uncertain-write", "r-kept-tasks", ...RECOVERY_IDS, "r-restore-drill", "r-keep-in-full", "r-scheduled-new-texts"]);
   const base = { bin: "claude", sessionRoot: root, server: null, tmp: "/private/tmp/ube2e-AbC123" };
   const plain = claudeMcpCommand(base).args, pull = claudeMcpCommand({ ...base, programApi: "http://127.0.0.1:9/v1", brain }).args;
   const at = plain.indexOf("--settings") + 1;

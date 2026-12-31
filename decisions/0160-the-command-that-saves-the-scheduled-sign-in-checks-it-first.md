@@ -5,7 +5,7 @@
 **Release:** 0.21.0
 **Amends:** [0137](0137-scheduled-runs-sign-in-from-the-secure-store-and-nothing-wakes-the-computer.md) §1 (`brain schedule token set` also reads the token, once, to check it before it is in use)
 **Keeps:** 0137 §1's other rules (the secure store only, one item per brain on each computer, typed by the user in a terminal of their own, the agent sees a name and a state, no fallback); [0123](0123-the-access-layer-and-connected-sources-join-0-20-0.md) §3; [0015](0015-notion-access-via-mcp.md) (the brain's program calls no service); [0104](0104-product-design-principles.md) §7
-**Amended by:** —
+**Amended by:** [0199](0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) (2026-12-31; 0.26.0): for the Notion token only: a terminal is no longer the one place to enter it. The check before it is in use stays, and so does the Claude sign-in's terminal
 
 ## Context
 

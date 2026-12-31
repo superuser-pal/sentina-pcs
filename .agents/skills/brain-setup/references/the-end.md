@@ -26,12 +26,11 @@ Your other areas and projects are here when you want them.
 
 ## 2. After the end, one at a time
 
-Four offers, in this order, each once, each waiting for its answer before the next. "Later" or another subject ends them: say nothing more about it. Another day, only "set up my brain" brings back what was never answered: the report while `setup.report` is `null`, then the schedule.
+Three offers, in this order, each once, each waiting for its answer before the next. "Later" or another subject ends them: say nothing more about it. Another day, only "set up my brain" brings back what was never answered: the report while `setup.report` is `null`, then the schedule.
 
 1. **The setup report,** in the same message as the end: [report.md](report.md).
 2. **The schedule:** part 3.
-3. **The Notion token,** only when a schedule was installed: [notion.md](notion.md), "Your Notion token". After any other answer to the schedule, never mention it.
-4. **The text for Claude or ChatGPT:** brain-connect-notion's [references/apps.md](../../brain-connect-notion/references/apps.md), "When to offer it".
+3. **The text for Claude or ChatGPT:** brain-connect-notion's [references/apps.md](../../brain-connect-notion/references/apps.md), "When to offer it".
 
 ## 3. The schedule
 
@@ -41,7 +40,7 @@ Follow brain-catch-up's [schedule reference](../../brain-catch-up/references/sch
 
 - **In Codex or ChatGPT's app,** say first: "A scheduled run in Codex isn't ready yet: use Claude Code for the schedule." When `notion_token.path` is `agent`, add once: "A scheduled run in Codex reads Notion with your token. Without it, schedule with Claude Code, or say catch up yourself." With Claude Code installed, offer the schedule with it. Without it, offer nothing more: "Until then, say "catch up" whenever you want." Install one with Codex only if they still ask.
 - **Done** (one job or both): log `step=schedule result=done`, commit.
-- **No to both:** `brain config set settings.schedule '"off"'`, log `step=schedule result=declined`, commit, and say "Fine. Say "catch up" whenever you want, or "schedule my brain" if you change your mind." Go to offer 4.
+- **No to both:** `brain config set settings.schedule '"off"'`, log `step=schedule result=declined`, commit, and say "Fine. Say "catch up" whenever you want, or "schedule my brain" if you change your mind." Go to offer 3.
 - **No answer:** write nothing.
 - **An install fails:** say why in one line (the reference's "What `install` answers"), log `step=schedule result=failed reason=<code>` (`AGENT_NOT_FOUND`, `BRAIN_NOT_GIT`, or `schedule-not-loaded` for `SCHEDULE_NOT_LOADED`), and offer to try again or leave it. After `FOLDER_PROTECTED`, `AGENT_NOT_FOUND`, `BRAIN_NOT_GIT`, `BRAIN_CLI_NOT_FOUND` or `SKILL_MISSING` nothing was written: ask for the times again once the cause is fixed.
 - **`brain status`'s `folder.protected` isn't `null`** (a Mac holds back what runs there with nobody present): look before the question, don't ask it, and install nothing. The program refuses there too, with `FOLDER_PROTECTED`. Log `step=schedule result=failed reason=folder-protected`, commit, and say "Your brain is in a folder that your Mac protects, so it may never start there on its own. Say "catch up" whenever you want." A schedule already installed stays.

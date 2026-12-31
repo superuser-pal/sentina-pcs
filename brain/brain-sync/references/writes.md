@@ -13,6 +13,38 @@ The cases of step 10 beyond a plain `create` or `update`: what to do with each i
 - **`sections` (projects and Areas):** record the page's properties without the item's `@content`, then "How to write a section" below. The command finds the toggles by the space's names, or "Brief" (their name before 0.19.0), adds them where a page may have them, and never renames one. On a page you just created from the template, wait for its toggles first (above); if they don't come, `brain sync brief <id> --failed TEMPLATE_NOT_APPLIED`.
 - **A section that can't be written** (spec/cli.md §5.14.4): the command records it, and the next renders don't send it until the brief changes; `brain status` names the page with its fix. **"Write the brief again"**, once the user fixed the page: `brain sync brief <note id>`.
 - **`"mode"` on a property:** `"add"` adds pages and keeps the existing ones. `"if_empty"` writes only to an empty property: read the property first, and leave it as it is when it holds anything. It is on Meeting and Inbox relations, and on an Inbox row's **Kind**, so a Kind the user chose stands (decision 0048). Never write a meeting's Name, Date or body (0007).
+- **`"expect"` on a property** (an Area that replaces another): read the property first, just before you write it, and write only when it holds exactly those pages, in any order (`[]`: only when it is empty). Otherwise the user changed it: leave it, take it out of the `published` you record, and name it in the report as their edit.
+
+## After the program made a page
+
+`sync publish` writes the page and its record, and nothing else. For each new page (`action` `create`) of a Document or report it answers `written`, do what follows a page you write yourself:
+
+- **A report that answers an Ask row** (the pages of **Asked in** in its item of the render file, by the space's name for it): set each of those rows' Brain Status to Done through the MCP, by the space's own names (`names` in `brain sync properties`). An Ask row left open is taken for a new question, and gets a second report.
+- **A request to keep something as a document:** untick Document asked on its row or task, as the step that sent you here says.
+- **A file that belongs on the page** (a workflow's binary artifact): attach it to `page_id`. The page then no longer is as the program read it, so read it back once and record it with the new `@notion_body` (accepted-wording.md step 6), else the next pull takes the file for an edit of the user's.
+- **`kept` names Origin as `ABSENT`:** say "Documents has no Origin yet", with its fix ("Documents · Origin missing", above).
+- **`marks_differ`** (on an item, or on an entry of `settled`, a pull's too): say "All the text of <title> is in Notion; its look may differ a little."
+- **The link** you give the user is `https://www.notion.so/<page_id without dashes>`. Then the log line, the commit and the report of the step that sent you here, as for a page you write.
+
+## A new page the program didn't make
+
+With a token, `sync publish` makes the page of a new Document or report with its whole text, and reads it back. When it doesn't, the text is whole in the brain. Never make or complete that page by hand: that would be the second page, or half a text. Do what its `reason` says, and tell the user in one line, with the title (`new_texts` gives no `code` or `fields`: leave those words out):
+
+| `reason` | Do | Say |
+|---|---|---|
+| `RENDER_AGAIN` | render again (`sync render --changed --plan plan.json`) and publish that render, once | nothing, when it is then made |
+| `WITHHELD` | nothing | "<title> isn't in Notion: it rests on something you left out, or keep on this computer." |
+| `PUBLISH_ASK` (a scheduled run) | nothing: the next session publishes it | the pages that wait, counted |
+| `TEXT_TOO_LONG` | nothing | "<title> isn't in Notion: it is too long to send. It is whole in your brain." |
+| `TEXT_REFUSED` | nothing | "<title> isn't in Notion: Notion didn't take it. It is whole in your brain." |
+| `BODY_NOT_WHOLE` | nothing on the page | "I couldn't find the whole text of <title> on its page in Notion. The page may be whole, or part may be missing: have a look. All of the text is in your brain. If part is missing, copy anything you typed on that page, delete it in Notion and say "publish <title> again". The new page has only the brain's text." |
+| `FOUND` (`fields`: what is different) | nothing on the page | "<title> already has a page in Notion, but its <fields> there isn't what your brain has: it may have been renamed. I changed nothing and made no second page. Put it back as <the brain's value> and the next publish takes that page, or delete it and say "publish <title> again"." |
+| `DUPLICATE_PAGES` | nothing | "There are two pages or more for <title> in Notion, so I wrote nothing. Delete the ones you don't want, and the next publish takes the one that stays." |
+| `REFUSED` (`code`) | nothing: the next publish tries again | "<title> isn't in Notion: Notion refused it (<code>). It is whole in your brain." |
+| `GONE` | nothing | "The page <title> is in Notion's trash, so I didn't make another. Restore it there, or say "publish <title> again" for a new one. The new page has only the brain's text, not what you typed on the old one." |
+| `UNSETTLED`, `NO_ANSWER`, `SERVER_ERROR`, `CONFLICT`, `NOT_READ_BACK`, `NOT_READ` | nothing: the next publish looks for the page before it sends anything | "I don't know yet whether <title> reached Notion. The next catch-up looks." |
+
+**"Publish <title> again"**, «publica otra vez <título>», once the page is in the trash: publish a new render with `brain sync publish --render <file> --again <note id>`. Only at the user's words, never by yourself. A page still in Notion isn't made again: say so.
 
 ## How to write a section
 
@@ -28,7 +60,7 @@ The cases of step 10 beyond a plain `create` or `update`: what to do with each i
 
 ## Writing a block
 
-Every write of a page body, a section, a template's block or a heading that is left to you. The program writes no block (0169).
+Every write of a page body, a section, a template's block or a heading that is left to you. The program changes no block of a page that exists (0169); a new Document's or report's page it makes whole (0199).
 - **The update tool's body shape.** The local MCP's `API-update-a-block` nests the body under a `type` field, and Notion answers 400. Rename a heading or rewrite a block's text with a direct `PATCH /v1/blocks/{id}` whose body names the block's type (`{ "heading_2": { "rich_text": [ … ] } }`), with the `annotations` you read sent back.
 - **Its `archived` defaults to true.** A call through that tool without `archived: false` moves the block to the trash. Send `archived: false`, or use the direct `PATCH`, and read the block back: a trashed block reads `in_trash: true`.
 - **Two databases of one name** (a test space, a template copy): take the one under the top page that holds Brain Data; with two there, stop and ask.

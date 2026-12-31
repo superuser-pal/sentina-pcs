@@ -53,6 +53,10 @@ export function heldOrphan(workspace: Workspace, item: PlannedOrphan): Note | un
   return orphanProposals(workspace).find((note) => !withdrawnProposal(note) && holds(note, item));
 }
 
+export function publishAgainAnswered(workspace: Workspace, note: string, page: string): boolean {
+  return orphanProposals(workspace).some((proposal) => proposal.attributes.status === "applied" && holds(proposal, { orphan: "no_page", page_id: page, note }));
+}
+
 const rowTitle = (row: OrphanRow, brainId: string): string => typeof row.properties.Name === "string" && row.properties.Name.trim() !== "" ? row.properties.Name : brainId;
 
 export interface OrphanScope { naming: ReadonlySet<string>; held: ReadonlySet<string> }

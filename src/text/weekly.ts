@@ -39,7 +39,7 @@ export const weeklyTexts = texts({
     },
     unread: {
       checks: "what to check on your due questions", meetings: "your meetings", goals: "your goals",
-      databases: "the databases in your space", links: "some links between rows",
+      databases: "the databases in your space", some_databases: "where some databases in your Notion are", links: "some links between rows",
     },
     not_read: (parts: readonly string[]) => `Not read: ${parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`}. The rest of this review stands.`,
     runs: (parts: string, more: number) => `Scheduled runs: ${parts}${more > 0 ? `; and ${more} more` : ""}.`,
@@ -76,7 +76,6 @@ export const weeklyTexts = texts({
     refused: (skill: string, n: number) => `${skill} (${n === 1 ? "once" : `${n} times`})`,
     refusals: (named: string, first: string) => `**${WEEKLY.skills_you_tried_to_change.en}:** ${named}. To keep a change, say *make ${first} my own* in Claude Code or Codex.`,
     not_shown: (n: number) => `**${WEEKLY.not_shown.en}:** ${n} more notice${n === 1 ? " waits" : "s wait"} for the session: ask about this week's review in Claude Code or Codex.`,
-    unplaced: (n: number) => `- ${n} ${n === 1 ? "row has" : "rows have"} no Area and no one Area I can suggest: say *place them* in Claude Code or Codex.`,
     nothing_to_clean: "- Nothing to clean up this week.",
     withheld: `Not shown: you excluded content from the brain after this review was written, and its text may repeat it. Your ticks, notes and items stay. In the same week, say "${PHRASES.weekly_review.en}" in Claude Code or Codex to write it again; for an earlier week, ask there for a report.`,
     moved: (week: string, actions: number, cleanUp: number) => `Moved to Week of ${week}: ${actions} action${actions === 1 ? "" : "s"} and ${cleanUp} clean-up item${cleanUp === 1 ? "" : "s"}.`,
@@ -215,7 +214,7 @@ export const weeklyTexts = texts({
     },
     unread: {
       checks: "qué comprobar en tus preguntas que vencen", meetings: "tus reuniones", goals: "tus objetivos",
-      databases: "las bases de datos de tu espacio", links: "algunos enlaces entre filas",
+      databases: "las bases de datos de tu espacio", some_databases: "dónde están algunas bases de datos de tu Notion", links: "algunos enlaces entre filas",
     },
     not_read: (parts) => `Sin leer: ${parts.length < 2 ? parts.join("") : `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}`}. El resto de esta revisión vale.`,
     runs: (parts, more) => `Ejecuciones programadas: ${parts}${more > 0 ? `; y ${more} más` : ""}.`,
@@ -249,7 +248,6 @@ export const weeklyTexts = texts({
     refused: (skill, n) => `${skill} (${cuantos(n, "vez", "veces")})`,
     refusals: (named, first) => `**${WEEKLY.skills_you_tried_to_change.es}:** ${named}. Para conservar un cambio, di *${PHRASES.make_skill_my_own(first).es}* ${SESSION}.`,
     not_shown: (n) => `**${WEEKLY.not_shown.es}:** ${cuantos(n, "aviso más espera", "avisos más esperan")} en la sesión: pregunta por la revisión de esta semana ${SESSION}.`,
-    unplaced: (n) => `- ${cuantos(n, "fila no tiene", "filas no tienen")} área y no puedo sugerir una sola: di *${PHRASES.place_them.es}* ${SESSION}.`,
     nothing_to_clean: "- No hay nada que limpiar esta semana.",
     withheld: `Sin mostrar: excluiste contenido del cerebro después de escribirse esta revisión, y su texto puede repetirlo. Tus marcas, tus notas y las propuestas siguen aquí. En la misma semana, di «${PHRASES.weekly_review.es}» en Claude Code o Codex para escribirla de nuevo; de una semana anterior, pide allí un reporte.`,
     moved: (week, actions, cleanUp) => `Pasó a la semana del ${week}: ${cuantos(actions, "acción", "acciones")} y ${cuantos(cleanUp, "elemento", "elementos")} de limpieza.`,

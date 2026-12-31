@@ -17,27 +17,28 @@ test("0.16.2 has one Notion migration, 0029, right after 0028", async () => {
   assert.match(readme, /\[0029\][^\n]*New task on Home[^\n]*CC-355 \(release 0\.16\.2\)/);
 });
 
-test("the design, the views guide and prompt 7a put New task right after New project, with Kind Task and no project or due date", async () => {
+test("the design, the views guide and prompt 7a put New task between Quick capture and New meeting, with Kind Task and no project or due date", async () => {
   const design = await read("docs/notion-space-design.md");
   const home = design.split("\n").find((l) => l.startsWith("| **Home** |"));
   assert.ok(home);
-  assert.match(home, /New project, New task \(→ Tasks, Kind Task, the database's default Status, no project or due date; Tasks module;/);
+  assert.match(home, /New task \(→ Tasks, Kind Task, the database's default Status, no project or due date; Tasks module;/);
 
   const guide = await read("notion/views-guide.md");
   const rows = guide.split("\n");
-  const project = rows.findIndex((l) => l.startsWith("| New project |"));
-  assert.ok(rows[project + 1].startsWith("| New task *(Tasks)* | Add page to *Tasks*, Kind = Task."));
-  assert.match(rows[project + 1], /no Project, Area or Due is set/);
-  assert.match(rows[project + 1], /your own Tasks database \(0018\)/);
-  assert.match(guide, /- \[ \] \(Tasks\) New task, next to New project, opens a new Tasks row with Kind Task, the default Status and no project or due date\./);
+  const before = rows.findIndex((l) => l.startsWith("| Quick capture | Add page to *Inbox*, Kind = Capture, Brain Status = **Ready**"));
+  assert.ok(rows[before + 1].startsWith("| New task *(Tasks)* | Add page to *Tasks*, Kind = Task."));
+  assert.match(rows[before + 1], /no Project, Area or Due is set/);
+  assert.match(rows[before + 1], /your own Tasks database \(0018\)/);
+  assert.ok(rows[before + 2].startsWith("| New meeting |"));
+  assert.match(guide, /- \[ \] \(Tasks\) New task, between them, opens a new Tasks row with Kind Task, the default Status and no project or due date\./);
 
   const prompt = await read("notion/prompts/07a-home.md");
   const lines = prompt.split("\n");
-  const p5 = lines.findIndex((l) => l.startsWith('5. A button "New project"'));
-  assert.ok(p5 > 0);
-  assert.ok(lines[p5 + 1].startsWith('[Tasks] 5a. A button "New task", right after New project: Add page to "Tasks", set Kind = Task, open the page after creation.'));
-  assert.match(lines[p5 + 1], /no Project and no Due/);
-  assert.match(prompt, /- \[ \] \(Tasks\) New task sits right after New project and opens a new Tasks row with Kind Task/);
+  const capture = lines.findIndex((l) => l.startsWith('2. A button "Quick capture"'));
+  assert.ok(capture > 0);
+  assert.ok(lines[capture + 1].startsWith('[Tasks] 3. A button "New task": Add page to "Tasks", set Kind = Task, open the page after creation.'));
+  assert.match(lines[capture + 1], /no Project and no Due/);
+  assert.match(prompt, /- \[ \] \(Tasks\) New task sits between them and opens a new Tasks row with Kind Task/);
   assert.match(prompt, /New task button's page to that database, setting its mapped Kind property to Task, or nothing if it has none/);
 });
 

@@ -44,11 +44,11 @@ const PART_4: Readonly<Record<string, readonly string[]>> = {
   A7: ["For the brain", "Voice note", "Domain", "New Space"],
   A8: ["What I want", "Done when", "Before setting Ready", "Highlights", "Commitments", "Ideas to explore", "Attendees linked", "Project linked", "Minutes follow the format", "Minutes checked and corrected", "Write here."],
   A9: ["Open Tasks", "Kanban", "Set to ready"],
-  A11: ["System", "Quick access", "Start here:", "Put shortcuts to your Domains or Areas here: type @ and pick the page."],
+  A11: ["System", "Quick access", "Start here:", "For anything else, type @ here and pick the page.", "What your brain knows is in Knowledge."],
   A14: ["Today", "Prep", "Write minutes"],
   B1: ["Keep as document", "Archive this", "Archive this? It leaves your views. Untick Archived to bring it back.", "Cancel"],
   B8: ["New goal"],
-  B9: ["Quick capture", "Ask the brain", "New meeting", "New project", "New task"],
+  B9: ["Quick capture", "New task", "New meeting"],
   B10: ["Home"],
   D1: ["Week of …", "Your week", "Clean-up", "In short", "Highlights", "Done this week", "Actions", "Focus first", "Waiting for you", "Already cleaned", "For you to tick", "Show the change", "Your note:"],
   D2: ["Where it stands", "Timeline", "Decisions in force", "Open questions and risks", "People involved", "Gaps"],
@@ -101,7 +101,7 @@ test("each option whose Spanish differs is changed once, by the agent or by hand
     (property.options ?? []).filter((option) => label(option) !== spanish(option)).map((option) => [`${spanish(entry)} · ${spanish(property)} · ${label(option)}`, spanish(option)] as const))));
   assert.deepEqual([...optionsBy].sort(), [...expected].sort());
   const buttonsInDatabases = 5 + 2;
-  const buttonsOnPages = 5 + 5 + 8;
+  const buttonsOnPages = 5 + 3 + 8;
   const notesTitleAndClicks = 2;
   assert.ok(LIST.includes(`the ${optionsBy.size - before} options are renamed in place, then ${buttonsInDatabases + buttonsOnPages + notesTitleAndClicks} small changes in nine places`));
 });

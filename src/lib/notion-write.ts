@@ -7,7 +7,7 @@ import { ensureIgnored } from "../commands/schedule.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { NOTION_PACE, ok, Reader, type NotionAnswer, type NotionSend, type ReadSummary, type ReadTiming } from "./notion-read.ts";
-import { readsWhole } from "./row-body.ts";
+import { editedSinceMade, readsWhole, textRefused, type PageText, type TextsToSend } from "./row-body.ts";
 import { RUNS_DIR } from "./run-log.ts";
 import { missingOption } from "./space-names.ts";
 import { normalize } from "./sync-snapshot.ts";
@@ -16,10 +16,11 @@ import { formatTimestamp } from "./time.ts";
 
 export const WRITES_PATH = `${RUNS_DIR}/notion-writes.jsonl`;
 const TEXT_LIMIT = 2000;
+const CALL_LIMIT_BYTES = 500_000;
 const BRAIN_OWNED = "Last Synced";
 const UUID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
-export interface RenderedProperty { type: string; value: unknown; mode?: string }
+export interface RenderedProperty { type: string; value: unknown; mode?: string; expect?: string[] }
 
 export interface PublishItem {
   id: string;
@@ -55,14 +56,14 @@ export interface PublishResult {
   fields?: string[];
   kept?: Array<{ property: string; reason: KeptReason }>;
   waiting?: Waiting;
+  marks_differ?: true;
   recorded?: Record<string, unknown>;
 }
 
-export interface RowToMake { id: string; body: string }
-
 export interface PublishRequest {
   root: string;
-  row?: RowToMake | null;
+  toSend?: TextsToSend;
+  remade?: (note: string, page: string) => boolean;
   render: PublishRender;
   readFrom: string | null;
   language?: string;
@@ -90,7 +91,7 @@ export function parsePublishRender(value: unknown): PublishRender {
     if (!isRecord(item) || typeof item.id !== "string" || typeof item.database !== "string" || typeof item.database_id !== "string" || !(item.page_id === null || typeof item.page_id === "string")
       || !["create", "update", "trash"].includes(String(item.action)) || !isRecord(item.properties) || !isRecord(item.published)) throw inputInvalid(`${at} is not a render item`);
     if (item.action === "update" && item.page_id === null) throw inputInvalid(`${at} is an update with no page_id`);
-    for (const [name, property] of Object.entries(item.properties)) if (!isRecord(property) || typeof property.type !== "string") throw inputInvalid(`${at}/properties/${name} has no type`);
+    for (const [name, property] of Object.entries(item.properties)) if (!isRecord(property) || typeof property.type !== "string" || (property.expect !== undefined && !(Array.isArray(property.expect) && property.expect.every((page) => typeof page === "string")))) throw inputInvalid(`${at}/properties/${name} has no type, or an expect that is no list of pages`);
     return { ...item, pending_relations: Array.isArray(item.pending_relations) ? item.pending_relations : [] } as unknown as PublishItem;
   });
   return { rendered_at: value.rendered_at, snapshot: value.snapshot as string | null, items };
@@ -185,6 +186,15 @@ export interface WriteRecord {
   get(write: string): OpenWrite | undefined;
   all(): OpenWrite[];
   add(line: Record<string, unknown>): Promise<void>;
+  notMade(line: Record<string, unknown> & { note: string }): Promise<void>;
+}
+
+function pageLinked(entry: OpenWrite): boolean {
+  return entry.event === "written" || entry.event === "found" || (entry.event === "settled" && entry.last.outcome === "written");
+}
+
+export function notionBodyRead(published: Record<string, unknown>, notionBody: string | null): Record<string, unknown> {
+  return Object.hasOwn(published, "@git_body") ? { ...published, "@notion_body": notionBody } : published;
 }
 
 export async function openWriteRecord(root: string, now: () => Date): Promise<WriteRecord> {
@@ -218,7 +228,12 @@ export async function openWriteRecord(root: string, now: () => Date): Promise<Wr
   }
   const isOpen = (entry: OpenWrite): boolean => entry.event === "sending" || entry.event === "unknown";
   let ready = false;
-  return {
+  const writeRecord: WriteRecord = {
+    async notMade(line) {
+      const before = [...last.values()].filter((entry) => entry.note === line.note).at(-1)?.last;
+      if (before?.event === "not-made" && Object.entries(line).every(([name, value]) => before[name] === value)) return;
+      await writeRecord.add({ write: newWrite(), event: "not-made", ...line });
+    },
     unsettled(note) {
       for (const [write, entry] of last) if (entry.note === note && isOpen(entry) && !isTaskWrite(entry)) return write;
       return null;
@@ -249,6 +264,7 @@ export async function openWriteRecord(root: string, now: () => Date): Promise<Wr
       remember(entry);
     },
   };
+  return writeRecord;
 }
 
 function waitingOf(item: PublishItem): Waiting | null {
@@ -275,6 +291,8 @@ export async function publishItems(send: NotionSend, request: PublishRequest, re
   const reader = shared ?? new Reader(send, timing);
   const record = await openWriteRecord(request.root, request.now);
   const sources = new Map<string, { source: string; schema: Schema } | null>();
+  const notionBodies = new Map<string, string | null>();
+  const marksDiffer = new Set<string>();
 
   async function sourceOf(databaseId: string): Promise<{ source: string; schema: Schema } | null> {
     if (sources.has(databaseId)) return sources.get(databaseId)!;
@@ -296,17 +314,22 @@ export async function publishItems(send: NotionSend, request: PublishRequest, re
 
   async function one(item: PublishItem): Promise<PublishResult> {
     const base = { id: item.id, database: item.database, page_id: item.page_id, action: item.action };
-    const body = request.row != null && request.row.id === item.id && request.row.body === item.body ? request.row.body : null;
-    const whole = body === null ? waitingOf(item) : null;
-    if (whole !== null) return { ...base, result: "waiting", waiting: whole };
+    const text = request.toSend?.texts.get(item.id) ?? null;
+    const whole = text === null ? waitingOf(item) : null;
+    const because = request.toSend?.held.get(item.id);
+    if (whole !== null) return { ...base, result: "waiting", waiting: whole, ...(because === undefined ? {} : { reason: because }) };
     const { properties, published, bodyWaits } = holdBody(item);
     if (!Object.keys(properties).some((name) => name !== BRAIN_OWNED)) return { ...base, result: "waiting", waiting: bodyWaits ? "body" : "relations" };
     const unsettled = record.unsettled(item.id);
     if (unsettled !== null) return { ...base, result: "failed", reason: "UNSETTLED", write: unsettled };
     const source = await sourceOf(item.database_id);
     if (source === null) return { ...base, result: "failed", reason: "NOT_READ" };
-    const done = item.action === "create" ? await create(item, properties, source, published, body) : await update(item, properties, source.schema, published);
-    if (done.result === "written") done.recorded = recordable(published, done.kept ?? []);
+    const done = item.action === "create" ? await create(item, properties, source, published, text) : await update(item, properties, source.schema, published);
+    if (done.result === "written") {
+      done.recorded = recordable(published, done.kept ?? []);
+      if (text !== null) done.recorded = notionBodyRead(done.recorded, notionBodies.get(item.id) ?? null);
+    }
+    if (done.result === "written" && marksDiffer.has(item.id)) done.marks_differ = true;
     if (bodyWaits && done.result === "written") done.waiting = "body";
     return done;
   }
@@ -354,6 +377,7 @@ export async function publishItems(send: NotionSend, request: PublishRequest, re
         const added = (Array.isArray(property.value) ? property.value : []).map(String).filter((id) => !have.some((page) => compact(page) === compact(id)));
         return { value: [...have, ...added], before: now };
       }
+      if (property.expect !== undefined) return sameField(item.database, name, now, property.expect) ? { value: property.value, before: now } : "CHANGED_IN_NOTION";
       if (Object.hasOwn(baseline, name)) return sameField(item.database, name, now, baseline[name]) ? { value: property.value, before: now } : "CHANGED_IN_NOTION";
       return editedBefore(page, request.readFrom) ? { value: property.value, before: now } : "NO_BASELINE";
     });
@@ -363,44 +387,59 @@ export async function publishItems(send: NotionSend, request: PublishRequest, re
     return send_(item, "PATCH", `/pages/${item.page_id}`, { properties: payload(staged) }, staged, kept, "updated", recordable(published, kept));
   }
 
-  async function create(item: PublishItem, properties: Record<string, RenderedProperty>, source: { source: string; schema: Schema }, published: Record<string, unknown>, body: string | null): Promise<PublishResult> {
+  async function create(item: PublishItem, properties: Record<string, RenderedProperty>, source: { source: string; schema: Schema }, published: Record<string, unknown>, text: PageText | null): Promise<PublishResult> {
     const base = { id: item.id, database: item.database, page_id: null, action: item.action };
     const brainId = source.schema["Brain ID"]?.type;
     if (brainId !== "rich_text" && brainId !== "title") return { ...base, result: "failed", reason: "NOT_READ" };
-    const before = body === null ? null : await pageMadeBefore(item.id);
+    const before = text === null ? null : await pageMadeBefore(item.id, item.database_id);
     if (before === undefined) return { ...base, result: "failed", reason: "NOT_READ" };
+    const notMade = async (reason: string, pageId: string | null, more: { fields?: string[] } = {}): Promise<PublishResult> => {
+      if (text !== null) await record.notMade({ note: item.id, database: item.database, database_id: item.database_id, page_id: pageId, action: "create", reason, content: item.published["@content"] ?? null });
+      return { ...base, page_id: pageId, result: "failed", reason, ...more };
+    };
+    if (typeof before === "string") return notMade("GONE", before);
     const look = before !== null ? { status: 200, headers: {}, body: { results: [before] } } : await reader.request("POST", `/data_sources/${source.source}/query`, { page_size: 10, filter: { property: "Brain ID", [brainId]: { equals: item.id } } });
     const lookStatus = look === null ? null : look.status;
     if (!ok(look) || !Array.isArray((look.body as { results?: unknown }).results) || (look.body as { has_more?: unknown }).has_more === true) return { ...base, result: "failed", reason: "NOT_READ", status: lookStatus };
     const pages = ((look.body as { results: unknown[] }).results).filter((page): page is Record<string, unknown> => isRecord(page) && page.in_trash !== true && page.archived !== true);
     const { staged, kept } = stage(item.database, properties, source.schema, (_name, property) => ({ value: property.value }));
-    if (pages.length > 1) return { ...base, result: "failed", reason: "DUPLICATE_PAGES" };
+    if (pages.length > 1) return notMade("DUPLICATE_PAGES", null);
     if (pages.length === 1) {
       const page = pages[0]!;
       const pageId = String(page.id);
       const held = isRecord(page.properties) ? page.properties : {};
       const differs = staged.filter((field) => field.name !== BRAIN_OWNED && !sameField(item.database, field.name, readValue(held[field.name]), field.value, true));
-      if (differs.length > 0) return { ...base, page_id: pageId, result: "failed", reason: "FOUND", fields: differs.map((field) => field.name) };
-      const whole = body === null ? true : await readsWhole(reader, pageId, body);
-      if (whole !== true) return { ...base, page_id: pageId, result: "failed", reason: whole === null ? "NOT_READ" : "BODY_NOT_WHOLE" };
+      if (differs.length > 0) return notMade("FOUND", pageId, { fields: differs.map((field) => field.name) });
+      const read = text === null ? null : await readsWhole(reader, pageId, text);
+      if (text !== null && read === null) return { ...base, page_id: pageId, result: "failed", reason: "NOT_READ" };
+      if (read !== null && !read.whole) return notMade("BODY_NOT_WHOLE", pageId);
+      if (read?.marksDiffer === true) marksDiffer.add(item.id);
+      notionBodies.set(item.id, editedSinceMade(page) ? null : read?.notionBody ?? null);
       const write = newWrite();
-      await record.add({ write, event: "found", note: item.id, database: item.database, page_id: pageId, action: "create", rendered_at: request.render.rendered_at, snapshot: request.render.snapshot });
+      await record.add({ write, event: "found", note: item.id, database: item.database, database_id: item.database_id, page_id: pageId, action: "create", rendered_at: request.render.rendered_at, snapshot: request.render.snapshot });
       return { ...base, page_id: pageId, result: "written", how: "found", write, fields: [], kept };
     }
-    return send_(item, "POST", "/pages", { parent: { type: "data_source_id", data_source_id: source.source }, properties: payload(staged), ...(body === null ? {} : { markdown: body, markdown_version: "v1" }) }, staged, kept, "created", recordable(published, kept), body);
+    const body = { parent: { type: "data_source_id", data_source_id: source.source }, properties: payload(staged), ...(text === null ? {} : { markdown: text.body, markdown_version: "v1" }) };
+    if (text !== null && Buffer.byteLength(JSON.stringify(body), "utf8") > CALL_LIMIT_BYTES) return notMade("TEXT_TOO_LONG", null);
+    return send_(item, "POST", "/pages", body, staged, kept, "created", recordable(published, kept), text);
   }
 
-  async function pageMadeBefore(id: string): Promise<Record<string, unknown> | null | undefined> {
-    const pageId = record.all().filter((entry) => entry.note === id && entry.page_id !== null).at(-1)?.page_id;
-    if (pageId === undefined) return null;
+  async function pageMadeBefore(id: string, databaseId: string): Promise<Record<string, unknown> | string | null | undefined> {
+    const made = record.all().filter((entry) => {
+      const database = entry.sending?.database_id ?? entry.last.database_id;
+      return entry.note === id && entry.event !== "not-made" && entry.page_id !== null && (typeof database !== "string" || compact(database) === compact(databaseId));
+    }).at(-1);
+    if (made === undefined) return null;
+    const pageId = made.page_id!;
     const answer = await reader.request("GET", `/pages/${pageId}`);
     if (answer?.status === 404) return null;
     if (!ok(answer)) return undefined;
     const page = answer.body as Record<string, unknown>;
-    return page.in_trash === true || page.archived === true ? null : page;
+    if (page.in_trash !== true && page.archived !== true) return page;
+    return made.sending?.action !== "create" || pageLinked(made) || request.remade?.(id, pageId) === true ? null : pageId;
   }
 
-  async function send_(item: PublishItem, method: "POST" | "PATCH", path: string, body: unknown, staged: Staged[], kept: Array<{ property: string; reason: KeptReason }>, how: "created" | "updated", published: Record<string, unknown>, text: string | null = null): Promise<PublishResult> {
+  async function send_(item: PublishItem, method: "POST" | "PATCH", path: string, body: unknown, staged: Staged[], kept: Array<{ property: string; reason: KeptReason }>, how: "created" | "updated", published: Record<string, unknown>, text: PageText | null = null): Promise<PublishResult> {
     const base = { id: item.id, database: item.database, page_id: item.page_id, action: item.action };
     const write = newWrite();
     const fields = Object.fromEntries(staged.map((field) => [field.name, { ...("before" in field ? { before: field.before ?? null } : {}), sent: field.value }]));
@@ -413,17 +452,22 @@ export async function publishItems(send: NotionSend, request: PublishRequest, re
       throw error;
     }
     if (answer === null || answer.status >= 500 || answer.status === 409) {
-      await record.add({ write, event: "unknown", page_id: item.page_id, status: answer?.status ?? null });
+      const saved = answer !== null && isRecord(answer.body) && isRecord(answer.body.additional_data) ? answer.body.additional_data.committed_resource_id : undefined;
+      const savedPage = method === "POST" && typeof saved === "string" && UUID.test(saved) ? saved : null;
+      await record.add({ write, event: "unknown", page_id: item.page_id ?? savedPage, status: answer?.status ?? null });
       return { ...base, result: "unknown", reason: answer === null ? "NO_ANSWER" : answer.status === 409 ? "CONFLICT" : "SERVER_ERROR", status: answer?.status ?? null, write };
     }
     if (answer.status < 200 || answer.status >= 300) {
       const code = isRecord(answer.body) && typeof answer.body.code === "string" ? answer.body.code : null;
       await record.add({ write, event: "refused", page_id: item.page_id, status: answer.status, code });
-      return { ...base, result: "failed", reason: "REFUSED", status: answer.status, code, write };
+      return { ...base, result: "failed", reason: text !== null && textRefused(answer.status, code) ? "TEXT_REFUSED" : "REFUSED", status: answer.status, code, write };
     }
     const pageId = item.page_id ?? (isRecord(answer.body) && typeof answer.body.id === "string" ? answer.body.id : null);
     const back = pageId === null ? null : await reader.request("GET", `/pages/${pageId}`);
-    const whole = text === null ? true : pageId === null || !ok(back) ? null : await readsWhole(reader, pageId, text);
+    const read = text === null || pageId === null || !ok(back) ? null : await readsWhole(reader, pageId, text);
+    const whole = text === null ? true : read?.whole ?? null;
+    notionBodies.set(item.id, read?.notionBody ?? null);
+    if (read?.marksDiffer === true) marksDiffer.add(item.id);
     if (pageId === null || !ok(back) || whole === null) {
       await record.add({ write, event: "unknown", page_id: pageId, status: answer.status });
       return { ...base, page_id: pageId, result: "unknown", reason: "NOT_READ_BACK", status: answer.status, write };

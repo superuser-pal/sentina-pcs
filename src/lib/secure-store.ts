@@ -101,9 +101,13 @@ export class SignInUnconfirmed extends Error {}
 export const copyLeftMessage = (left: string, item?: StoreItem): string =>
   secureStoreTexts().copyLeft(left, commandOf(item));
 
+export function withoutModulePath(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(env).filter(([name]) => name.toUpperCase() !== "PSMODULEPATH"));
+}
+
 function run(file: string, args: readonly string[], options: { input?: string } = {}): Promise<Ran> {
   return new Promise((resolve) => {
-    const child = execFile(file, [...args], { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 20 }, (error, stdout, stderr) => {
+    const child = execFile(file, [...args], { encoding: "utf8", env: withoutModulePath(), windowsHide: true, maxBuffer: 1 << 20 }, (error, stdout, stderr) => {
       const code = error === null ? 0 : typeof (error as NodeJS.ErrnoException & { code?: unknown }).code === "number" ? (error as unknown as { code: number }).code : 1;
       resolve({ code, stdout: String(stdout), stderr: String(stderr) });
     });
@@ -116,7 +120,7 @@ function run(file: string, args: readonly string[], options: { input?: string } 
 
 function interactive(file: string, args: readonly string[]): Promise<number> {
   return new Promise((resolve, reject) => {
-    const child = spawn(file, [...args], { stdio: "inherit", windowsHide: false });
+    const child = spawn(file, [...args], { stdio: "inherit", env: withoutModulePath(), windowsHide: false });
     child.on("error", reject);
     child.on("close", (code) => resolve(code ?? 1));
   });
@@ -265,6 +269,13 @@ public static class UbCred {
       return Marshal.PtrToStringUni(credential.CredentialBlob, credential.CredentialBlobSize / 2);
     } finally { CredFree(pointer); }
   }
+  public static string Find(string target) {
+    IntPtr pointer;
+    if (CredReadW(target, 1, 0, out pointer)) { CredFree(pointer); return "saved"; }
+    var error = Marshal.GetLastWin32Error();
+    if (error == 1168) return "missing";
+    throw new System.ComponentModel.Win32Exception(error);
+  }
   public static string Delete(string target) {
     if (CredDeleteW(target, 1, 0)) return "deleted";
     var error = Marshal.GetLastWin32Error();
@@ -277,7 +288,7 @@ public static class UbCred {
 
 const psQuote = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
-export function windowsScripts(item: StoreItem): { prompt: string; read: string; remove: string; presence: string[]; write: string } {
+export function windowsScripts(item: StoreItem): { prompt: string; read: string; remove: string; presence: string; write: string } {
   return {
     prompt: staysEnglish([
       "$ErrorActionPreference = 'Stop'",
@@ -309,7 +320,11 @@ export function windowsScripts(item: StoreItem): { prompt: string; read: string;
       CRED_TYPE,
       `[Console]::Out.Write([UbCred]::Delete(${psQuote(item.target)}))`,
     ].join("\n")),
-    presence: [`/list:${item.target}`],
+    presence: staysEnglish([
+      "$ErrorActionPreference = 'Stop'",
+      CRED_TYPE,
+      `[Console]::Out.Write([UbCred]::Find(${psQuote(item.target)}))`,
+    ].join("\n")),
   };
 }
 
@@ -368,8 +383,8 @@ export function credentialManager(env: NodeJS.ProcessEnv, system: StoreProcess =
     read,
     save,
     async presence(item) {
-      const result = await system.run(join(windows, "System32", "cmdkey.exe"), windowsScripts(item).presence);
-      return result.code === 0 && result.stdout.includes(item.target) ? "saved" : "missing";
+      const result = await system.run(powershell, ["-NoProfile", "-NonInteractive", "-EncodedCommand", encoded(windowsScripts(item).presence)]);
+      return result.code === 0 && result.stdout.trim() === "saved" ? "saved" : "missing";
     },
     async remove(item) {
       if (!isNotion(item)) return remove(item);

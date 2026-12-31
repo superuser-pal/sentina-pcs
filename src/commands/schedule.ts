@@ -27,7 +27,7 @@ import {
   type Agent, type AnyEntry, type Day, type Job, type RunDueEntry, type ScheduleObject, type Slot,
 } from "../lib/schedule.ts";
 import { pausesOf } from "../lib/schedule-status.ts";
-import { SignInUnconfirmed, TOKEN_NAME, copyLeftMessage, systemStore, tokenItem, type PromptResult, type SecureStore, type TokenProblem } from "../lib/secure-store.ts";
+import { SignInUnconfirmed, TOKEN_NAME, copyLeftMessage, systemStore, tokenItem, withoutModulePath, type PromptResult, type SecureStore, type TokenProblem } from "../lib/secure-store.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
 import { LOOKBACK_DAYS, pauseNow, type Pause } from "../lib/slots.ts";
 import { formatTimestamp } from "../lib/time.ts";
@@ -1077,7 +1077,7 @@ function home(context: CommandContext): string {
   return context.environment.homeDirectory ?? homedir();
 }
 
-function processOf(environment: RunEnvironment): SchedulerProcess {
+export function processOf(environment: RunEnvironment): SchedulerProcess {
   if (environment.scheduler !== undefined) return environment.scheduler;
   const env = environment.env ?? process.env;
   const run = promisify(execFile);
@@ -1089,7 +1089,7 @@ function processOf(environment: RunEnvironment): SchedulerProcess {
       const encoded = Buffer.from(script, "utf16le").toString("base64");
       const exe = join(env.SystemRoot ?? env.SYSTEMROOT ?? "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
       try {
-        return (await run(exe, ["-NoProfile", "-NonInteractive", "-EncodedCommand", encoded], { windowsHide: true })).stdout;
+        return (await run(exe, ["-NoProfile", "-NonInteractive", "-EncodedCommand", encoded], { env: withoutModulePath(), windowsHide: true })).stdout;
       } catch (error) {
         const stderr = (error as { stderr?: unknown }).stderr;
         throw new Error(typeof stderr === "string" && stderr.trim() !== "" ? stderr.trim() : messageOf(error));

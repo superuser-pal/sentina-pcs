@@ -69,7 +69,7 @@ test("0033's A1 holds Sort's tabs in the author's order, and Home has none of th
   assert.ok(a1.includes(SORT_TABS.map((t) => `**${t}**`).join(", ")), "A1's order");
   assert.match(a1, /\*\*Move to\*\* → \*\*Sort\*\*/);
   const home = between(await read("notion/views-guide.md"), "## 1. Home", "## 2. Tasks");
-  assert.doesNotMatch(between(home, "| # | Tab | View name |", "\n\n"), /with no place|\| 2 \| — \| To review/);
+  assert.doesNotMatch(between(home, "| # | Block | View name |", "\n\n"), /with no place|\| 2 \| — \| To review/);
   assert.doesNotMatch(between(await read("notion/prompts/07a-home.md"), "```text", "\n```\n"), /Needs a place|Needs you|"To review"/);
   assert.doesNotMatch(between(await read("notion/prompts/01-pages.md"), "```text", "\n```\n"), /^"Home"$/m);
 });
@@ -176,22 +176,21 @@ test("the template has no Example rows; setup's search and the guard stay, for d
   assert.match(design, /\*\*From 0\.20\.0 it carries no Example rows\*\*/);
 });
 
-test("Home is the top page: the System callout, the version line looked for inside callouts and columns, and the three questions", async () => {
+test("Home is the top page: System at its foot, the version line looked for inside callouts and columns, and the two questions", async () => {
   const design = await read("docs/notion-space-design.md");
   const homeRow = design.split("\n").find((l) => l.startsWith("| **Home** |"))!;
-  assert.match(homeRow, /then the \*\*System\*\* callout \(§10: First things first, How it works, Skills, Brain Data, Archive, the line "\*\*Everyday guide\*\* · Daily actions and what to say to your agent\."/);
-  assert.match(homeRow, /\*\*Gone from Home in 0\.20\.0\*\*/);
-  assert.match(homeRow, /\*\*Right column,\*\* top to bottom: the \*\*Start here\*\* callout \(§10; before 0\.20\.0 the top page's first block\); then a callout holding the buttons/);
-  assert.match(design, /\| \*\*Start here\*\* callout \| [^|]*the callout sits at the top of its \*\*right column\*\*, above the buttons' callout/);
+  assert.match(homeRow, /\*\*At the foot of the page, below the columns, when Home is the top page:\*\* a closed toggle \*\*System\*\* with the pages that live under it, and in the template the Template version line alone below it/);
+  assert.match(homeRow, /\*\*Right column,\*\* top to bottom: in the template, the \*\*Start here\*\* callout \(§10\); then three buttons/);
+  assert.match(design, /\| \*\*Start here\*\* callout \| [^|]*the callout sits at the top of its \*\*right column\*\*, above the buttons/);
   assert.match(design, /From 0\.20\.0 \(0136 §2\) the sentences after the bold "Start here:" are gray\./);
   assert.match(await read("notion/prompts/01-pages.md"), /add a callout with Notion's info icon\. Its text is "Start here:" in bold, then these sentences, in gray:/);
   assert.match(await read("notion/prompts/07a-home.md"), /In the right column, top to bottom:\nFirst the "Start here" callout, moved here from the top of the page, unchanged\./);
-  assert.match(await read("notion/TEMPLATE.md"), /at the top of Home's right column, above the buttons' callout/);
+  assert.match(await read("notion/TEMPLATE.md"), /at the top of Home's right column, above the buttons/);
   assert.match(await read(MIGRATION), /\*\*The right column, top to bottom:\*\* the \*\*Start here\*\* callout, the buttons' callout,/);
   for (const path of ["docs/notion-space-design.md", "notion/views-guide.md", "notion/TEMPLATE.md", MIGRATION, DECISION]) assert.doesNotMatch(await read(path), /not settled|CC-493's open question|is proposed|placeholder:/, path);
   assert.match(await read("spec/setup.md"), /including the blocks inside its callouts and its columns/);
   const labels = between(design, "**Labels on Home, the Domain home", "| Database | Template body |");
-  assert.match(labels, /\*\*Three names on Home are questions\*\*[^\n]*"What's in my inbox\?", the Projects tab's view "What's active\?" and the toggle heading "What did the brain take in\?"/);
+  assert.match(labels, /\*\*Two names on Home are questions\*\*[^\n]*"What's in my inbox\?" and the Projects tab's view "What's active\?"/);
   assert.match(await read("notion/migrations/0033-sort-home-on-the-top-page-the-areas-buttons-and-no-example-rows.md"), /rename the view \*\*Inbox\*\*, in the buttons' callout, to `What's in my inbox\?`; the view \*\*Active\*\*, in the Projects tab, to `What's active\?`; and the toggle heading \*\*Taken in\*\* to `What did the brain take in\?`/);
 });
 

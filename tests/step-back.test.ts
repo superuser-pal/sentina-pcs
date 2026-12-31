@@ -75,7 +75,9 @@ const STORED_AT_0_25_0: Readonly<Record<string, string>> = {
   "workflow": "4aa32d979e0a61d0986db59a2b634d1adc184cfc6eff91f6e09fee10c26849e0",
 };
 const CHANGED_SINCE: Readonly<Record<string, string>> = {
+  "assistant": "545afb621ad19896d4d5d5a8b3e4c535ee8d2ec4331388acb8f80fdcc9952117",
   "migration-record": "5345b0cd327fa65b604f81e24aca61c337367ae031bfe7b6936934de7749d72e",
+  "weekly": "4f8b70b29b6f4205c29aef237b1a4a0c7db19dce81768c23bb390f13ef2ae0ea",
 };
 
 test("the vendored 0.25.0 schema is the published one", async (context) => {
@@ -459,6 +461,22 @@ for (const language of ["en", "es"] as const) test(`each week's row that 0.25.0 
 test("the week's row is declared with what goes, what stays and what 0.25.0 writes over", async () => {
   const declared = (await part84()).split("\n").find((line) => line.startsWith("| CC-769 |"))!;
   for (const word of ["`@lines`", "`@carried`", "`weekly_rows`"]) assert.ok(declared.includes(word), word);
+});
+
+test("what you left without a place is declared, and stays as it is through a step back and the next upgrade", async (context) => {
+  assert.match((await part84()).split("\n").find((line) => line.startsWith("| CC-778 |"))!, /`_assistant\/places\.json`.*all stay/);
+  const w = await world(context);
+  await forward(w);
+  const file = join(w.brain, "_assistant", "places.json");
+  const kept = `${JSON.stringify({ version: 1, left: [{ key: "no_area:src-aaaaaaa1", at: "2027-01-10T09:00:00Z" }] }, null, 2)}\n`;
+  await mkdir(join(w.brain, "_assistant"), { recursive: true });
+  await writeFile(file, kept);
+  await saveAll(w.brain);
+  await stepBack(await w.input());
+  assert.equal(await readFile(file, "utf8"), kept);
+  assert.equal((await w.old("lint")).code, 0);
+  await forward(w);
+  assert.equal(await readFile(file, "utf8"), kept);
 });
 
 test("a declared setting is taken out, 0.25.0's schema accepts the file, and the next upgrade puts it back", async (context) => {

@@ -63,5 +63,6 @@ The `reason=` of a `result=failed` line:
 | `no-cited-answer` | the material couldn't give a useful answer, and the user stopped there (step 6) |
 | `answer-not-used` | the answer is cited, and wasn't used yet (step 6) |
 | `folder-protected` | the brain is in a folder macOS protects, so no schedule is installed |
+| `later` | the Notion token: the user left it for another day, or their Notion doesn't allow one (`notion-token` lines only) |
 | `user-stopped` | the user stopped during a check that had started (a test page made, a test task created) |
 | a CLI error code | a `brain` command failed (its `error.code`, such as `INPUT_INVALID`) |

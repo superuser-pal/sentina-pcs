@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { NOTION_TEXT } from "../src/text/words.ts";
+import { label, notionManifest } from "../src/lib/notion-manifest.ts";
 
 const root = join(import.meta.dirname, "..");
 const read = (path: string) => readFile(join(root, path), "utf8");
@@ -25,56 +25,75 @@ function isShortLabel(label: string): boolean {
   return !label.includes("?") && words.length >= 1 && words.length <= 2;
 }
 
-const HOME_TABS = ["Areas", "Projects", "Tasks", "Documents", "Calendar"];
-const HOME_QUESTIONS = ["What's in my inbox?", "What's active?", "What did the brain take in?"];
+const HOME_TABS = ["Projects", "Tasks"];
+const HOME_HEADINGS = ["Today", "Inbox"];
+const HOME_BUTTONS = ["Quick capture", "New task", "New meeting"];
+const HOME_QUESTIONS = ["What's in my inbox?", "What's active?"];
+const HOME_LINE = "For anything else, type @ here and pick the page.";
 const AREA_TABS = ["Projects", "Goals", "Tasks", "Meetings", "Documents", "Factories"];
 const PROJECT_TABS = ["Inbox", "Tasks", "Meetings", "People", "Documents"];
 
-test("Home: the design, the views guide and Prompt 7a name the same views, in one layout for Domains on and off", async () => {
-  const design = await read("docs/notion-space-design.md");
-  const homeRow = design.split("\n").find((l) => l.startsWith("| **Home** |"))!;
-  const guide = await read("notion/views-guide.md");
-  const home = between(guide, "## 1. Home", "## 2. Tasks");
-  const views = rows(between(home, "| # | Tab | View name |", "\n\n"));
-  const named = views.filter(([id]) => !id!.startsWith("8"));
-  assert.deepEqual(named.map(([id]) => id), ["5b", "5f", "0", "0b", "5", "3", "5c", "5d", "5e", "6", "7"]);
-  assert.deepEqual(views.filter(([id]) => id!.startsWith("8")), [], "views 8a to 8f are Sort's (0136 §1)");
-  const prompt = await read("notion/prompts/07a-home.md");
-  for (const [id, , name] of named) {
-    const label = name!.replace(/\s*\*\([^)]*\)\*/g, "");
-    assert.ok(isShortLabel(name!) || HOME_QUESTIONS.includes(label) || label === NOTION_TEXT.what_your_brain_knows.en, `view ${id}, ${name}: one or two words, no question, one of the three, or the name of the page it lists`);
-    assert.ok(homeRow.includes(`**${label}**`), `the design names view ${id}, ${label}`);
-    assert.ok(prompt.includes(`"${label}"`), `Prompt 7a names view ${id}, ${label}`);
+const homeOf = async () => {
+  const design = (await read("docs/notion-space-design.md")).split("\n").find((l) => l.startsWith("| **Home** |"))!;
+  const guide = between(await read("notion/views-guide.md"), "## 1. Home", "## 2. Tasks");
+  const prompt = between(await read("notion/prompts/07a-home.md"), "```text", "\n```\n");
+  const migration = between(await read("notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md"), "## Part H · ", "## The last steps");
+  return { design, guide, prompt, migration, views: rows(between(guide, "| # | Block | View name |", "\n\n")) };
+};
+const plain = (name: string) => name.replace(/\s*\*\([^)]*\)\*/g, "");
+const inOrder = (text: string, parts: readonly string[], where: string) => {
+  let at = -1;
+  for (const part of parts) {
+    const next = text.indexOf(part, at + 1);
+    assert.ok(next > at, `${where}: ${part}, in its place`);
+    at = next;
   }
-  const tabsAt = (text: string) => HOME_TABS.map((t) => text.indexOf(`**${t}**`));
-  const order = tabsAt(between(homeRow, "**Then one tabs block:**", "**Then** a toggle heading"));
-  assert.deepEqual([...order].sort((a, b) => a - b), order, "the design's tab order");
-  assert.ok(order.every((i) => i >= 0));
-  assert.ok(home.includes(`one tabs block, ${HOME_TABS.map((t) => `**${t}**`).join(", ")}`), "the guide's tab order");
-  const promptTabs = [...prompt.matchAll(/^(?:\[[A-Za-z ]+\] )*\d+[ab]?\. Tab "([^"]+)"(?!, named "[^"]* with no place")/gm)].map((m) => m[1]);
-  assert.deepEqual(promptTabs, [...HOME_TABS, "Came in", "Meetings"], "Prompt 7a's tabs, then Taken in's");
-  assert.match(homeRow, /a toggle heading 3 \*\*What did the brain take in\?\*\*, collapsed/);
-  assert.match(prompt, /a toggle heading 3 "What did the brain take in\?", left closed/);
-  assert.match(homeRow, /a \*\*Quick access\*\* callout \(titled Domains until 0\.24\.0\) holding the text "Put shortcuts to your Domains or Areas here: type @ and pick the page\."/);
-  assert.match(homeRow, /\*\*One layout, with Domains on or off\*\*/);
-  assert.match(homeRow, /\*\*The top page holds Home's layout\*\*/);
-  const block = prompt.slice(prompt.indexOf("```text"), prompt.indexOf("```\n", prompt.indexOf("```text") + 7));
-  assert.doesNotMatch(block, /Needs you|Needs a place|"To review"/);
-  for (const line of block.split("\n")) {
-    for (const m of line.matchAll(/"([^"]*\?)"/g)) assert.ok(HOME_QUESTIONS.includes(m[1]!), `${m[1]} is one of Home's three questions`);
+};
+
+test("Home has 0193 §4's layout, the same in the manifest, the design, the views guide, Prompt 7a and migration 0036", async () => {
+  const { design, guide, prompt, migration, views } = await homeOf();
+  const page = notionManifest().pages.find(({ key }) => key === "home")!;
+  const live = page.views.filter((view) => view.retired === undefined && view.optional !== true);
+  assert.deepEqual(views.map(([, block, name]) => [block, plain(name!)]), live.map((view) => [view.block!.en, label(view)]));
+  assert.deepEqual([...new Set(views.map(([, block]) => block))], ["Quick access", ...HOME_HEADINGS, ...HOME_TABS]);
+  const names = views.map(([, , name]) => plain(name!));
+  for (const name of names) assert.ok(name.split(" ").length <= 3 && (!name.includes("?") || HOME_QUESTIONS.includes(name)) || HOME_QUESTIONS.includes(name), name);
+  for (const button of HOME_BUTTONS) assert.ok(guide.includes(`\n| ${button}`) && migration.includes(`| ${button} |`), button);
+  assert.deepEqual([...prompt.matchAll(/A button "([^"]+)"/g)].map(([, button]) => button), HOME_BUTTONS);
+  const table = rows(between(migration, "\n   | Where | View |", "\n\n").replaceAll("\n   |", "\n|"));
+  assert.deepEqual(table.map(([, name]) => name), names);
+  inOrder(prompt, ["the navigation, as it is", '"Quick access"', '"Areas"', `"${HOME_LINE}"`, '"Start here"', '"Quick capture"', '"New task"', '"New meeting"', 'a heading 3 "Today"', ...names.slice(1, 3).map((name) => `named "${name}"`), 'a heading 3 "Inbox"', ...names.slice(3, 5).map((name) => `named "${name}"`), 'Tab "Projects"', 'Tab "Tasks"', '"What your brain knows is in Knowledge."', 'a closed toggle "System"'], "Prompt 7a");
+  inOrder(design, ["the menu box", "**Quick access**", "**Areas**", `"${HOME_LINE}"`, "**Start here**", "Quick capture", "New task", "New meeting", "heading 3 **Today**", "**Today's tasks**", "**Today's meetings**", "heading 3 **Inbox**", "**What's in my inbox?**", "**Meetings to check**", "**Projects**", "**What's active?**", "**Tasks**", "**Open tasks**", "**What your brain knows** is in Knowledge.", "closed toggle **System**", "Template version line alone below it"], "the design");
+  for (const [text, where] of [[guide, "the guide"], [migration, "the migration"]] as const) assert.ok(text.includes(HOME_LINE), where);
+  for (const [, question] of prompt.matchAll(/"([^"]*\?)"/g)) assert.ok(HOME_QUESTIONS.includes(question!), question);
+  assert.match(design, /\*\*One layout, with Domains on or off\.\*\*/);
+});
+
+test("each view of Home has one filter, sort and list of fields, in the views guide, Prompt 7a and migration 0036", async () => {
+  const { prompt, migration, views } = await homeOf();
+  const words = (text: string) => plain(text).replaceAll("**", "").replace(/\*\((?:Orgs|Tasks)\)\*/g, "").replace(/[()]/g, "").replaceAll(" · ", " and ").replace(/ or Status is Doing or (?:Status is )?To review/, " or Doing or To review").replaceAll("and is not", "and Status is not").trim();
+  const table = rows(between(migration, "\n   | Where | View |", "\n\n").replaceAll("\n   |", "\n|"));
+  for (const [index, [, , name, database, , filter, , show]] of views.entries()) {
+    const line = prompt.split("\n").find((each) => each.includes(`named "${plain(name!)}"`)) ?? assert.fail(name);
+    const [, asked, shown] = /filter (.+?); sort .+?; show (.+?)\.(?: |$)/.exec(line)!;
+    assert.equal(words(asked!), words(filter!), `${name}: Prompt 7a's filter`);
+    assert.equal(words(table[index]![3]!), words(filter!), `${name}: the migration's filter`);
+    assert.ok(table[index]![2]!.startsWith(`${database},`), `${name}: the database`);
+    const fields = plain(show!).split(",").map((each) => each.trim());
+    assert.deepEqual(table[index]![5]!.split(", "), show!.replace(/\*\([^)]*\)\* /g, "").split(", "), `${name}: the migration's fields`);
+    assert.deepEqual(shown!.split(", ").filter((each) => !fields.includes(each)), [], `${name}: Prompt 7a's fields`);
   }
 });
 
-test("Home keeps what the brain and the skills rely on: the Inbox view and the brain feed keep their filters; To review is the Meetings Space's", async () => {
+test("Home keeps what the skills rely on: the Inbox view with the week's review, and the meetings to check as the Meetings Space has them", async () => {
   const guide = await read("notion/views-guide.md");
-  const view = (id: string) => rows(between(between(guide, "## 1. Home", "## 2. Tasks"), "| # | Tab | View name |", "\n\n")).find(([n]) => n === id)!;
-  assert.equal(view("2"), undefined);
+  const { views } = await homeOf();
+  const view = (name: string) => views.find((row) => plain(row[2]!) === name)!;
   const meetingsSpace = rows(between(guide, "## 3. Meetings", "## 4. Projects")).find(([, tab]) => tab === "To check")!;
   assert.equal(meetingsSpace[4], "Brain Status is New · Date is on or before today");
-  assert.equal(view("5b")[5], "Brain Status is New or Ready");
-  assert.match(view("5b")[8]!, /The week's review \(Kind Weekly\) and a catch-up's summary \(Kind Catch-up\) show here until they are Done/);
-  assert.equal(view("6")[5], "Brain Status is Done");
-  assert.equal(view("7")[6], "Ingested At, descending");
+  assert.equal(view("Meetings to check")[5], meetingsSpace[4]);
+  assert.equal(view("What's in my inbox?")[5], "Brain Status is New or Ready");
+  assert.match(view("What's in my inbox?")[8]!, /The week's review \(Kind Weekly\) and a catch-up's summary \(Kind Catch-up\) show here until they are Done/);
   const plan = rows(between(guide, "## 5. Plan", "## 6. Review"));
   const noDomain = plan.find(([n]) => n === "1b")!;
   assert.deepEqual([noDomain[2], noDomain[4]], ["Which areas have no domain?", "Domain is empty · Archived is unchecked"]);
@@ -137,10 +156,10 @@ test("the Areas and Projects page templates: the design, the views guide and Pro
 test("the label rule is recorded in the design's §4 and §5, and the Domain home already follows it", async () => {
   const design = await read("docs/notion-space-design.md");
   const s4 = between(design, "## 4. Templates", "### 4.1");
-  assert.match(s4, /\*\*Labels on Home, the Domain home, the Area page and the Project page \(0\.19\.0, the author's answer of 2026-11-30; CC-433\)\.\*\* Every block heading, tab label and view name on these four pages is one or two descriptive words, never a question/);
+  assert.match(s4, /\*\*Labels on Home, the Domain home, the Area page and the Project page \(0\.19\.0, the author's answer of 2026-11-30; CC-433\)\.\*\* Every block heading, tab label and view name on these four pages is [^\n]*never a question/);
   assert.match(s4, /The Spaces \(Tasks, Meetings, Projects, Plan, Knowledge\) keep their view names/);
-  assert.match(between(design, "## 5. Layout", "## 6."), /Home is the exception: its headings, tabs and views are one or two words/);
-  const domain = rows(between(await read("notion/views-guide.md"), "| Block | View name | Database | Layout |", "\n\n"));
+  assert.match(between(design, "## 5. Layout", "## 6."), /Home is the exception: its headings, tabs and views are short labels/);
+  const domain = rows(between(await read("notion/views-guide.md"), "\n| Block | View name | Database | Layout |", "\n\n"));
   for (const [block, name] of domain) {
     assert.ok(isShortLabel(name!), `Domain home view ${name}`);
     if (block) assert.ok(isShortLabel(block.replace(/^Tabs: /, "")), `Domain home block ${block}`);
@@ -185,6 +204,7 @@ test("the template's documents and setup describe one Home and the 0.19.0 page t
   assert.match(template, /The Areas and Projects page templates are the author's layout of 0\.19\.0/);
   assert.match(template, /Documents has the \*\*Favorite\*\* checkbox, yours and Notion-only/);
   const setup = await read("spec/setup.md");
+  assert.match(setup, /From 0\.26\.0\*\* [^\n]*so setup says nothing about it\. The agent sees it by reading the callout[^\n]*\*\*Where it holds only shortcuts, or can't be read/);
   assert.ok(setup.includes('seeding\'s report ends with one by-hand line, with Domains on or off: "On Home, add a shortcut to each of your Domains or Areas in the Quick access callout: type @ and pick its page."'));
   const templates = await read("notion/templates.md");
   assert.match(templates, /### Areas · "Default Area" \(default; 0\.19\.0 as designed, not yet pulled\)/);

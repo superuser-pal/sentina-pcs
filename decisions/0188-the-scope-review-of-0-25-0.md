@@ -15,6 +15,7 @@
 **Amended by:** [0195](0195-twelve-skills-in-one-repository.md) (2026-12-30; 0.26.0): §8: three of the four skills become pages in Skills, and "wait, what" a line in the rules
 **Amended by:** [0196](0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md) (2026-12-30; 0.26.0): §4: the page for other AIs is the guide in Notion; §13: the text to paste in a chat sends it to the guide
 **Amended by:** [0197](0197-start-from-a-chat-and-github-optional.md) (2026-12-30; 0.26.0): §13: setup goes on without a private copy
+**Amended by:** [0199](0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) (2026-12-31; 0.26.0): §13: setup asks for the Notion token right after Notion is connected, with or without a schedule; later is allowed and a no is kept
 
 ## Context
 0163 and 0164 were agreed on 2026-12-16, before 0.21.0 to 0.24.0 were built. Before 0.25.0 starts, its rows were read against `main`, Notion's, Claude's and ChatGPT's public pages were read again, and the author answered this scope review on 2026-12-27. Two issues held ideas for it: #886 (the menu, a new Space, one text for the apps) and #887 (the product's words). #742 held the small findings on 0163.

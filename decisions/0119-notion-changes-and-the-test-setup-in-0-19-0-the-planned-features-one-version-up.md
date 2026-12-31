@@ -10,6 +10,7 @@
 **Amended by:** [0122](0122-the-0-19-0-template-is-made-from-the-author-s-space.md) (2026-11-30; 0.19.0): §6's views reach the published template through a copy of the author's space, emptied; the Favorite checkbox on Documents and Home's Recents and Favorites are recorded by CC-433
 **Amended by:** [0123](0123-the-access-layer-and-connected-sources-join-0-20-0.md) (2026-12-01; 0.20.0): §8's 0.21.0 (the access layer) joins 0.20.0, Español ships in 0.21.0, and 1.0.0 follows it
 **Amended by:** [0136](0136-sort-home-on-the-top-page-the-areas-buttons-and-a-template-without-example-rows.md) (2026-12-07; 0.20.0): §6's label rule on Home keeps three question names, "What's in my inbox?", "What's active?" and "What did the brain take in?"; Home is the top page, without Needs you
+**Amended by:** [0193](0193-a-shorter-notion-and-a-place-for-everything.md) (2026-12-31; 0.26.0) §4: §6's label rule: one label on Home, "Meetings to check", has three words, and Home's questions are two
 
 ## Context
 
