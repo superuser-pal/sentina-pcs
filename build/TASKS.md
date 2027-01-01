@@ -245,6 +245,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-804 | Fewer review rounds: one way to imitate a person's edits, and quicker fix rounds | `tests/{notion-page,sync-brief,sync-row}*.ts`, `scripts/guards.mjs`, `.claude/agents/builder.md` | now; before CC-768 |
 | CC-807 | Agents list the steps a program takes over, ask when a rule is missing, and run the late tests first | `.claude/agents/{builder,pr-reviewer}.md`, `scripts/guards.mjs`, `scripts/test-package.mjs`, `tests/scripts-{guards,test-package}.test.mjs` | after CC-804 |
 | CC-812 | The last sentences that are untrue without a Notion token | `src/commands/sync.ts`, `src/lib/{sync,notion-write,setup}.ts`, `src/text/table.ts`, `spec/cli/{sync-render,sync-publish,notion-token}.md`, `spec/setup.md`, `brain/{brain-setup,brain-sync,brain-query,brain-apply,brain-ingest}/`, one or two lines in four other skills | after CC-805, CC-767 and CC-782; before CC-786 |
+| CC-813 | Cancelled checks stay cancelled, and the last wave's lessons | `scripts/{rerun-macos,touched,release,common}.mjs`, `.claude/agents/{builder,pr-reviewer}.md`, `docs/releasing.md`, [0200](../decisions/0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md), tests | now |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -1048,6 +1049,20 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] Going on never makes again a page the user put in the trash, never changes a relation or a text they set, gives nothing to a row that was only joined, and names what it left. What they typed between the two runs, a line on What your brain knows or a relation, is never recorded as the brain's own. The one exception: a relation they emptied on a page not recorded yet is sent again. Once the map was shown, a publication needs its pull again.
 - [ ] With no token on the hosted connection, no skill promises that a later catch-up or publish does what needs a read of Notion, and the table command doesn't say that the brain's own rows come in, in either language (tests).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-813 · Cancelled checks stay cancelled, and the last wave's lessons · `done` (#980)
+**Release:** 0.26.0
+**Changelog:** Internal: a test run that someone cancels by hand stays cancelled, the quick tests of a fix start from the last push, and a stack of changes may land with one merge.
+**Output:** what a look back at PRs #972 and #975 to #979 found, in one PR; nothing changes in the product. (1) `rerun-macos` leaves a run alone when GitHub says that someone cancelled it by hand; a lost runner and a run replaced by a newer one are treated as before, and `release.mjs` says when `main`'s run was cancelled and how to run it again ([0200](../decisions/0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md) §1). (2) The builder puts the new steps of a change that writes to Notion or reads back from it in `tests/edits-world.ts` first, a file that comes with CC-768 (#978). (3) `npm run touched` without a base starts from the head the branch last pushed, or from `main` before the first push, and says which. After a merge of `main` it also counts what `main` brought; `-- main` gives the branch's own changes. (4) The reviewer compares each step of a test that plays the agent with the skill's sentence. (5) A stack may land through its top PR (0200 §2).
+**Acceptance:**
+- [ ] `rerun-macos` refuses a run with a cancelled job that says "The run was canceled by" or "The run was canceled forcefully by", and restarts one whose runner was lost. A run replaced by a newer one is treated as before. Each has a test.
+- [ ] Decision 0200 amends 0179, 0184 and 0046, which point to it, and `docs/releasing.md` no longer says that a run cancelled by hand comes back.
+- [ ] `npm run touched` without a base takes the branch's pushed head, or `main` before the first push, and its output names the base it took; a test holds both.
+- [ ] `.claude/agents/builder.md` has the sentence on `tests/edits-world.ts`, no longer repeats what `npm run touched` says itself, and gives no base in a fix round.
+- [ ] `.claude/agents/pr-reviewer.md` check 4 compares the steps of a test that plays the agent with the skill.
+- [ ] Neither agent file is longer than before.
+- [ ] `docs/releasing.md` says when the top PR of a stack may land alone, and that changing a PR's base doesn't rerun CI.
+- [ ] `npm run guards` and the tests of both scripts pass.
 
 ## 0.26.x — The clean-up
 
