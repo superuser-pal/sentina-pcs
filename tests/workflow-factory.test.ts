@@ -340,7 +340,7 @@ test("adopt takes only Notion's own tasks on a Factory: a plan item never become
   const input = (items: unknown[]) => ({ sources: [{ kind: "markdown", ref: "PLAN.md" }], items, unsupported: [], conventions: [], selected: null, treatments: {}, status_read: {} });
   const preview = async (items: unknown[]) => c.call(["workflow", "adopt", "preview", wf, "--input", await c.file(input(items))]);
   const refused = await preview([notion, md]);
-  assert.deepEqual([code(refused), pointer(refused), refused.json.error.details[0].message], ["INPUT_INVALID", "/items/1/origin/kind", "a Factory's plan stays in its folder"]);
+  assert.deepEqual([code(refused), pointer(refused), refused.json.error.details[0].message], ["INPUT_INVALID", "/items/1/origin/kind", "a Factory's plan stays in its folder, and its lines and issues don't become tasks. Its progress is in Overview, on the Factory's page in Notion; to hear what is left, ask \"what's the status of this work\" in a session in the folder"]);
   assert.equal((await preview([notion])).code, 0);
   const apply = await c.call(["workflow", "adopt", "apply", wf, "--rev", "1", "--input", await c.file(input([md]))]);
   assert.equal(pointer(apply), "/items/0/origin/kind");

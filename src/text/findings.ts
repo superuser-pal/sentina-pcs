@@ -392,6 +392,7 @@ export const findingsTexts = texts({
     reconciled: (changes: number, questions: number, operations: number) => `${changes} routine change(s), ${questions} question(s), ${operations} operation(s) to run\n`,
     preview: (create: number, update: number, missing: number) => `${create} to create, ${update} to update, ${missing} missing\n`,
     adopted: (created: number, updated: number) => `${created} item(s) created, ${updated} updated\n`,
+    plan_stays: (overview: string) => `a Factory's plan stays in its folder, and its lines and issues don't become tasks. Its progress is in ${overview}, on the Factory's page in Notion; to hear what is left, ask "what's the status of this work" in a session in the folder`,
     nothing_to_publish: "nothing to publish\n",
   },
 }, {
@@ -595,6 +596,7 @@ export const findingsTexts = texts({
     reconciled: (changes, questions, operations) => `${count(changes, "cambio de rutina", "cambios de rutina")}, ${count(questions, "pregunta")}, ${count(operations, "operación", "operaciones")} por ejecutar\n`,
     preview: (create, update, missing) => `${create} por crear, ${update} por actualizar, ${missing} sin encontrar\n`,
     adopted: (created, updated) => `${count(created, "elemento creado", "elementos creados")}, ${count(updated, "actualizado")}\n`,
+    plan_stays: (overview) => `el plan de una fábrica se queda en su carpeta, y sus líneas e incidencias no pasan a ser tareas. Su avance está en ${overview}, en la página de la fábrica en Notion; para saber qué falta, pregunta «¿cómo va este trabajo?» en una sesión en la carpeta`,
     nothing_to_publish: "nada que publicar\n",
   },
 });

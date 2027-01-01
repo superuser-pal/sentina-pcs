@@ -133,7 +133,7 @@ Every note, Document, report and question this run writes follows [the writing r
    4b. *(Documents, Reports)* **Accepted:** untick Accepted and clear Accepted at as brain-sync "Accepted wording" step 7 says (only for pages whose acceptance this run consumed).
    5. Log `brain log publish - pages=<n>` and commit `publish: catch up`.
    6. A meeting read again keeps Brain Status Ready until you set it back to **Done** through the MCP (brain-ingest step 12): do it for each re-read meeting.
-   7. *(Factories)* **Overviews,** after the commit of step 4.1.5: for each Factory that changed, the Plan sentences, its Overview toggle and Overview as of, then `--written`: [references/publish.md](references/publish.md), "Step 4.1.7".
+   7. *(Factories)* **Overviews,** after the commit of step 4.1.5: for each Factory that changed, the Plan sentences, then its overview written and recorded: [references/publish.md](references/publish.md), "Step 4.1.7".
 2. **Move the drop-folder files** (sources.md, "The drop folder", step 4): after the publish commit, or right after each file's ingest commit when the run doesn't publish.
 3. **Finish the ledger, then log the run.** `brain inputs finish --run <run>`: when it answers `complete: false`, go back for each input in `open`, then finish again ([references/publish.md](references/publish.md), "Step 4.3"). Then `brain log catch-up - notes_read=<n> seconds=<s>`. Commit it: `log: catch up`.
 4. **Push** per `settings.push` (`.agents/write-path.md`), never off the working branch; the report then ends with the backup line ([references/publish.md](references/publish.md), "Step 4.4").

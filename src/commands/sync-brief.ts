@@ -26,7 +26,7 @@ export const LINES = "@lines";
 const ANSWERS = ["yours", "brain"] as const;
 const FAILED_BY_HAND = BRIEF_FAILURE_REASONS.filter((reason) => reason !== "SECTION_NOT_FOUND");
 type Sections = Record<string, SectionPlan>;
-const SURE_AFTER_MS = 600_000;
+export const SURE_AFTER_MS = 600_000;
 
 interface Asked { answer?: string; question?: string; back: boolean; failed?: string; code?: string }
 
@@ -116,7 +116,7 @@ export function linesBySection(value: unknown): Record<string, string> {
   return isRecord(value) ? Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string")) : {};
 }
 
-const toggleHeading = (name: string): Record<string, unknown> => ({ object: "block", type: "heading_2", heading_2: { rich_text: [{ type: "text", text: { content: name } }], is_toggleable: true } });
+export const toggleHeading = (name: string): Record<string, unknown> => ({ object: "block", type: "heading_2", heading_2: { rich_text: [{ type: "text", text: { content: name } }], is_toggleable: true } });
 const each = <T>(sections: Sections, take: (plan: SectionPlan) => T): Record<string, T> => Object.fromEntries(Object.entries(sections).map(([name, plan]) => [name, take(plan)]));
 
 async function write(brain: Brain, workspace: Workspace, note: Note, brief: BriefToWrite, children: Children, asked: Asked, now: Date): Promise<CommandResult> {

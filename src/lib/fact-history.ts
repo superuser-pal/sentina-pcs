@@ -29,11 +29,14 @@ export function lastCurrentEntry(target: string, field: string, entries: readonl
     const [claim] = unmatched.splice(at, 1);
     return !disputes.some((proposal) => decidedAt(proposal) > decidedAt(claim!) && isDeepStrictEqual(chosenValue(proposal), entry.value));
   };
+  const undone = (before: Entry | undefined, entry: Entry, next: Entry | undefined): boolean =>
+    before !== undefined && next !== undefined && typeof entry.source === "string" && (entry.source === "notion-edit" || entry.source.startsWith(CORRECTION))
+    && isDeepStrictEqual([before.value, before.source, before.passage], [next.value, next.source, next.passage]) && entry.from === entry.until && entry.until === next.from && entry.learned === next.learned;
   const refused = (entry: Entry, next: Entry | undefined): boolean => {
     if (typeof next?.source !== "string" || !next.source.startsWith(CORRECTION)) return false;
     const correctedKind = byId.get(next.source.slice(CORRECTION.length))?.kind;
     return correctedKind !== undefined && correctedKind !== "contradiction" && entry.from === entry.until && entry.until === next.from && entry.learned === next.learned;
   };
   const history = entries.filter((entry) => entry.field === field);
-  return history.slice(0, -1).filter((entry, index) => !claimed(entry) && !refused(entry, history[index + 1])).at(-1);
+  return history.slice(0, -1).filter((entry, index) => !claimed(entry) && !refused(entry, history[index + 1]) && !undone(history[index - 1], entry, history[index + 1])).at(-1);
 }

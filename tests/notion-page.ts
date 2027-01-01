@@ -115,6 +115,7 @@ export class Notion {
         assert.ok(edit.children.length > 0 && edit.children.length <= 100, "Notion takes at most 100 children");
         let after = edit.after;
         for (const child of edit.children) after = this.add(edit.block, child as Json, after);
+        if (edit.first === true) for (const [at, id] of this.inside.get(edit.block)!.slice(-edit.children.length).entries()) this.place(id, edit.block, at);
       }
     }
   }
@@ -267,6 +268,7 @@ export class NotionOnTheWeb {
   base = "";
   writesLeft = Infinity;
   readsAfterACut = true;
+  readonly rows = new Map<string, Json>();
   before: (asking: Asking) => Fault = () => undefined;
   written: (edit: Edit) => void = () => {};
 
@@ -292,6 +294,12 @@ export class NotionOnTheWeb {
 
   answer(method: string, url: URL, body: Json | null, perReply = 5): { status: number; body: Json; headers?: Record<string, string> } | null {
     const error = (status: number, code: string, headers = {}) => ({ status, headers, body: { object: "error", status, code, message: code } });
+    const row = /^\/v1\/pages\/([^/]+)$/.exec(url.pathname)?.[1];
+    if (row !== undefined && method === "PATCH" && Object.keys(body ?? {}).join() === "properties") {
+      if (this.writesLeft === 0) return error(429, "rate_limited", { "retry-after": "3600" });
+      this.rows.set(row, { ...this.rows.get(row), ...body!.properties });
+      return { status: 200, body: { object: "page", id: row } };
+    }
     const [, block, inside] = /^\/v1\/blocks\/([^/]+)(\/children)?$/.exec(url.pathname) ?? [];
     if (block === undefined) return error(400, "invalid_request_url");
     const edit = method === "PATCH" ? this.#editOf(block, inside !== undefined, body!) : null;
@@ -334,6 +342,7 @@ export class NotionOnTheWeb {
     const names = Object.keys(body);
     const only = (...allowed: string[]): boolean => names.every((name) => allowed.includes(name));
     if (inside && only("children", "position")) {
+      if (JSON.stringify(body.position) === '{"type":"start"}') return { do: "append", block, after: null, first: true, children: body.children };
       const { type, after_block, ...more } = body.position ?? { type: "after_block", after_block: { id: null } };
       if (type === "after_block" && Object.keys(more).length === 0) return { do: "append", block, after: after_block.id, children: body.children };
     } else if (!inside && only("in_trash") && body.in_trash === true) return { do: "delete", block };

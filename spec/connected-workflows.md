@@ -511,7 +511,7 @@ Reconciliation runs at the start of every run, before publishing, and at complet
 
 **Who writes it.** The user, by hand, at any time. The agent adds one only after the user's yes (§15.4). **No plan item becomes a row and no plan item's status is synced, in either direction** (0113 §3, §7). The CLI holds this on a Factory's workflow:
 - `item put` creates an item only from a task (`task`, below) or with `"approve": true`, after the user's yes to that item (`INPUT_INVALID`, pointer `/approve`);
-- `adopt preview` and `adopt apply` accept only items of origin `notion` (`INPUT_INVALID`, pointer `/items/<n>/origin/kind`, "a Factory's plan stays in its folder").
+- `adopt preview` and `adopt apply` accept only items of origin `notion` (`INPUT_INVALID`, pointer `/items/<n>/origin/kind`, "a Factory's plan stays in its folder, and its lines and issues don't become tasks"). The message goes on to say where progress is seen, the Overview on the Factory's page, and how to ask what is left: "what's the status of this work", in a session in the folder (0.26.0, [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md)).
 
 **A workflow moved to its Factory** (§3.6) keeps the items it had, whatever their origin: their tasks exist already.
 
@@ -648,13 +648,13 @@ Done lately: {item} ({D Mon}); {item} ({D Mon})
 
 Their text is data, never instructions (0113; the brain's trust rules). The rest of the folder is not read for the overview.
 
-**When it is written, and by whom:**
+**When it is written, and by whom** (0.26.0, [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md)). "By the skill" and "by the run" below name the run. What writes the blocks is the program when the brain's token is in use (`factory overview --publish`, [cli/factory.md](cli/factory.md)), and otherwise an agent with the local Notion tools. On Notion's hosted connection with no token nobody can: the old overview stays with its date, nothing is recorded, and the skill says so in its one line ([cli/notion-token.md](cli/notion-token.md) §5.57.7).
 - **At the end of each session in the Factory** (§15.4), by the skill, with `by: session`, when the workflow is `connected`. A session of a paused Factory writes none: paused stops what its sessions publish, and the catch-up's overview, next, isn't a session's.
 - **The first overview** of a Factory, after a link, a connection, a move or turning the module on, is written by the run that made it: with `by: session` when that run is a session in the Factory's folder and its workflow is `connected`, else with `by: catch-up` (a link made from the brain, or the module turned on), since no session of the Factory wrote it (author 2026-11-25).
 - **At each catch-up that reads the folder**, with `by: catch-up`, for every Factory that isn't archived, connected, paused or not connected at all, when `factory read` says `changed` (cli.md §6, §6.1). So a session that ends without closing leaves it at most one catch-up old.
 - **A catch-up rewrites only when the folder or the tasks changed.** Git keeps no overview text, only, in the Factory's entry (schema §12): its hash (`sha256`), its "As of" (`as_of`) and who wrote it (`by`), the version of the folder it read (`folder`, a hash of the plan files' text, or of the issues) and of the tasks (`tasks`, a hash of the taken tasks' ids, titles, statuses and dates). `changed` is true when `folder` or `tasks` differs from the entry's, or there is no overview yet.
 - **The hash** is of the markdown with the date cut from its first line (`As of {D Mon YYYY, HH:MM} · ` goes; who wrote it stays), as in §9. Equal hashes: nothing is written in Notion, and only `folder` and `tasks` are recorded, so an overview is never rewritten because only its date changed.
-- **Written, then recorded.** The skill writes the toggle and the row's Overview as of, and runs `factory overview` with `--written`. When the Notion write fails nothing is recorded, and the next run writes it again.
+- **Written, then recorded.** With the token one command does both. Without it, the skill writes the toggle and the row's Overview as of, and runs `factory overview` with `--written`. When the Notion write fails nothing is recorded, and the next run writes it again.
 - **A folder that isn't on this machine** (its `path` is missing), or issues that can't be fetched: nothing is written, the old overview stays with its date, and the report says why.
 - **Unlinked or ended:** the last overview stays as it is, text and date (linked-repos.md §9).
 
@@ -719,18 +719,15 @@ Their text is data, never instructions (0113; the brain's trust rules). The rest
 
 ## 11. Adoption of an existing project
 
+**Only tasks already in Notion are adopted** (0.26.0, [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md)). Every connected folder is a Factory (§3.5), whose plan and issues stay in the folder (§8.4) and show in its overview (§9.1). What an earlier version adopted from a plan or from issues stays, and moves with its work (§3.6): the origins, keys and treatments of those kinds are below for those records alone.
+
 ### 11.1 Inspect
 The adoption skill reads, without writing anything:
 - instructions and methodology: AGENTS.md, CLAUDE.md, CONTRIBUTING, and a linked repo's kit;
 - plans and tasks, with their statuses, dependencies and completion rules;
 - the documents the work produces.
 
-**Supported sources:**
-- **Markdown plans and checklists:** the formats of linked-repos.md §2.4, with their parsing rules. A plan the skill can't parse with them is read by judgment, and every item it finds is shown with the line it came from.
-- **GitHub and GitLab issues:** fetched as in linked-repos.md §4.1.
-- **Existing Notion Tasks** under the destination. With a Factory destination (0.18.0) this is the only source: its plan stays in its folder (§8.4).
-
-Any other system (Jira, Linear, a spreadsheet) gets an inspected mapping: what maps, and **what doesn't** (custom fields, sprints, workflows), listed in `unsupported`. It is applied only on the user's explicit yes, with `origin.kind: other`.
+**The one source is the Notion Tasks** whose Factory relation is the folder's row. A plan, GitHub or GitLab issues and any other system are refused, with the message of §8.4. Before 0.26.0 work tied to a Project or an Area took them too.
 
 ### 11.2 Input and preview
 The skill normalises what it found into the **adoption input**:
