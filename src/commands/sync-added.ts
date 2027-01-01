@@ -32,9 +32,9 @@ export const syncAddedCommand: Command = {
     const { snapshot: pulled, bound } = await requireCurrentSnapshot(workspace, await readJsonInput(input!, "sync added"));
     const access = job === "" ? await notionAccess(brain!.root, brain!.config, environment.secureStore, environment.env ?? process.env) : null;
     const reader = access?.path === "program" ? new Reader(sendInEnglish(async (method, path, body) => notionCall(brain!.root, access, method, path, body), brain!.config), environment.notionPace ?? NOTION_PACE) : null;
-    const { snapshot, gone: found } = reader === null ? { snapshot: pulled, gone: [] } : await withTextsRead(reader, brain!.config, askableNotes(workspace), pulled, bound.reads.find((read) => read.database === "documents")?.since ?? null);
+    const { snapshot, gone: found } = reader === null ? { snapshot: pulled, gone } : await withTextsRead(reader, brain!.config, askableNotes(workspace), pulled, bound.reads.find((read) => read.database === "documents")?.since ?? null);
     if (answers === undefined) {
-      const data = await addedList(workspace, snapshot, job !== "", now, [...gone, ...found]);
+      const data = await addedList(workspace, snapshot, job !== "", now, found);
       return { data, human: data.text === "" ? "" : `${data.text}\n` };
     }
     const data = await answerAdded(workspace, snapshot, await readJsonInput(answers, "sync added"), now);

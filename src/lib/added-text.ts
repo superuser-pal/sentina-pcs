@@ -31,7 +31,7 @@ const OUR_HEADING_ROWS: ReadonlySet<string> = new Set(LANGUAGES.map((language) =
 
 export interface AddedItem { letter: string; note: string; title: string; as: "body" | "input"; lines: string[]; changed: boolean }
 interface Offered extends AddedItem { units: Unit[]; gaps: Gap[]; words: string[]; sent: string; page: Unit[]; sentUnits: Unit[]; compared: Comparison; edited: string }
-export interface AddedList { list: string; text: string; items: AddedItem[]; unread: Array<{ note: string; title: string; reason: "block" | "text" }>; waits: number; to_read: Array<{ note: string; page_id: string }> }
+export interface AddedList { list: string; text: string; items: AddedItem[]; unread: Array<{ note: string; title: string; reason: "block" | "text"; text: string }>; waits: number; to_read: Array<{ note: string; page_id: string }> }
 
 const publishedOf = (note: Note): Record<string, unknown> => (isRecord(note.attributes.notion_published) ? note.attributes.notion_published : {});
 const wordsAsked = (note: Note): string[] => { const asked = publishedOf(note)["@asked_text"]; return typeof asked === "string" ? asked.split(" ").filter(Boolean) : []; };
@@ -101,7 +101,7 @@ async function compare(workspace: Workspace, note: Note, watched: Watched, row: 
   if (job || wording === undefined) return waits();
   const edited = wording.page_edited_at;
   const seen = { "@text_seen": seenAt(edited, readAt), "@text_waits": null };
-  const unread = (reason: "block" | "text"): void => { out.unread.push({ note: note.id, title, reason }); out.marks.set(note.id, seen); };
+  const unread = (reason: "block" | "text"): void => { out.unread.push({ note: note.id, title, reason, text: reason === "block" ? addedTexts().no_text(title) : addedTexts().cannot_tell(title) }); out.marks.set(note.id, seen); };
   if (wording.pending_revision || wording.pending_refresh) { out.marks.set(note.id, seen); return; }
   if (wording.unconvertible || wording.body_markdown === null) {
     if (watched.waits || editedSincePublish(note, edited)) return unread("block");
@@ -151,7 +151,7 @@ function listOf({ offers, unread, waits }: Looked): Omit<AddedList, "to_read"> {
     blocks.push(...offers.filter((item) => item.changed && item.as === "body").map((item) => say.also_differs(item.title)));
     blocks.push(say.shall_i);
   }
-  blocks.push(...unread.map((page) => (page.reason === "block" ? say.no_text(page.title) : say.cannot_tell(page.title))));
+  blocks.push(...unread.map((page) => page.text));
   return {
     list: createHash("sha256").update(JSON.stringify(offers.map((item) => [item.note, item.words]))).digest("hex").slice(0, 16),
     text: blocks.join("\n\n"),
@@ -172,8 +172,7 @@ export async function addedList(workspace: Workspace, snapshot: Snapshot, job: b
   const toReadNow = due.filter(({ page_id }) => !left.has(compact(page_id))).map(({ id, page_id }) => ({ note: id, page_id }));
   for (const { id, page_id } of due) if (left.has(compact(page_id))) mark(workspace, id, { "@text_seen": seenAt(formatTimestamp(now), formatTimestamp(new Date(now.getTime() + MINUTE))), "@text_waits": null });
   const looked = await look(workspace, snapshot, job);
-  const sayAgain = new Set(job || toReadNow.length === 0 ? [] : looked.unread.map(({ note }) => note));
-  for (const [id, marks] of looked.marks) if (!sayAgain.has(id)) mark(workspace, id, marks);
+  for (const [id, marks] of looked.marks) mark(workspace, id, marks);
   await workspace.commit([], now);
   return { ...listOf(looked), to_read: job ? [] : toReadNow };
 }

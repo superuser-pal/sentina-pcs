@@ -44,7 +44,7 @@ async function library(context: TestContext) {
   }
   world.commit("published");
   const pages = new Map(Array.from({ length: DOCUMENTS }, (_, index) => [pageId(index + 1), { text: SHOWN, edited: at(0), summary: "Before" }]));
-  const state = { calls: [] as string[], clock: 0, gone: new Map<string, "trash" | number>() };
+  const state = { calls: [] as string[], clock: 0, gone: new Map<string, "trash" | number>(), unreadable: new Set<string>() };
   const server = createServer((request, response) => {
     let raw = "";
     request.on("data", (chunk) => { raw += chunk; });
@@ -64,6 +64,7 @@ async function library(context: TestContext) {
         response.writeHead(state.gone.get(id) as number, { "content-type": "application/json" });
         return response.end(JSON.stringify({ object: "error", code: "made_up" }));
       }
+      if (rest === "markdown" && state.unreadable.has(id)) { response.writeHead(403, { "content-type": "application/json" }); return response.end(JSON.stringify({ object: "error", code: "restricted_resource" })); }
       if (rest === "markdown") return send({ object: "page_markdown", id, markdown: page.text, truncated: false, unknown_block_ids: [] });
       if (request.method === "PATCH") { page.summary = body.properties.Summary.rich_text[0].text.content; page.edited = at(state.clock); }
       return send(shown(id));
@@ -176,7 +177,7 @@ test("a page in the trash or deleted is asked for once, by the program and by th
   assert.equal(asked(), 4, "only the unclear one is asked for again");
 });
 
-test("without a token, what the first run couldn't compare is still said by the run after the reading, and then no more", async (context) => {
+test("without a token, what the first run couldn't compare is in its reply with the sentence to show, and no later run says it", async (context) => {
   const lib = await library(context);
   lib.type(1, "Mine 1.", 10);
   lib.type(2, "Mine 2.", 10);
@@ -185,9 +186,30 @@ test("without a token, what the first run couldn't compare is still said by the 
   const read = { ...wording, body_markdown: "The kiln is shared.\n\nThe end.\n\nMine 2.\n", unconvertible: false };
   const rows = (...given: Array<[number, Json | undefined]>) => given.map(([n, own]) => ({ database: "documents", page_id: pageId(n), last_edited: at(10), properties: { "Brain ID": code(n) }, ...(own === undefined ? {} : { wording: own }) }));
   const first = await lib.run(["sync", "added", "--input", await lib.world.snapshot(rows([1, table], [2, undefined]), at(15))], 15, false);
-  assert.deepEqual([first.to_read.length, first.unread.length], [1, 1]);
+  assert.equal(first.to_read.length, 1);
+  assert.match(first.unread[0].text, /^I can't compare Doc 1: /);
   const both = await lib.world.snapshot(rows([1, table], [2, read]), at(16));
   const second = await lib.run(["sync", "added", "--input", both], 16, false);
-  assert.match(second.text, /Mine 2[\s\S]*I can't compare Doc 1/);
+  assert.match(second.text, /Mine 2/);
+  assert.equal(second.text.includes("compare"), false);
   assert.equal((await lib.run(["sync", "added", "--input", both], 17, false)).text.includes("compare"), false);
+});
+
+test("a page that can never be read keeps no other page from being named once and settled", async (context) => {
+  const lib = await library(context);
+  for (const n of [1, 2]) lib.type(n, `Mine ${n}.`, 10);
+  lib.pages.get(pageId(1))!.text = "Nothing like it.\nNor this.\nMine 1.";
+  lib.state.unreadable.add(pageId(2));
+  const first = await lib.catchUp(15);
+  assert.deepEqual([first.reply.to_read.length, first.reply.unread.length], [1, 1]);
+  const second = await lib.catchUp(20);
+  assert.deepEqual([second.reply.to_read.length, second.reply.unread.length, second.read], [1, 0, 1]);
+});
+
+test("with a token a page named as gone is read all the same", async (context) => {
+  const lib = await library(context);
+  lib.type(5, "Mine 5.", 10);
+  await lib.run(["sync", "added", "--input", await lib.snapshot(12)], 12, false);
+  const reply = await lib.run(["sync", "added", "--input", await lib.snapshot(15, () => false), "--gone", pageId(5)], 15);
+  assert.deepEqual(reply.items.map((item: Json) => item.lines), [["Mine 5."]]);
 });
