@@ -31,7 +31,9 @@ export function dropAsWord(home) {
   dropOldFile(join(dropFolder(home), DROPPED_WORD), wordFile(DROPPED.text.replace("# ", "").trim().split("\n\n")));
 }
 
-export function prepScheduled({ job, brain, home, now }) {
+export const SCHEDULED_MODEL = "claude-sonnet-5-5";
+
+export function prepScheduled({ job, brain, home, now, model = null }) {
   const due = new Date(now.getTime() - 5 * 60_000);
   due.setSeconds(0, 0);
   const at = [`${String(due.getHours()).padStart(2, "0")}:${String(due.getMinutes()).padStart(2, "0")}`];
@@ -39,7 +41,7 @@ export function prepScheduled({ job, brain, home, now }) {
   const config = JSON.parse(readFileSync(file, "utf8"));
   config.settings = {
     ...config.settings,
-    schedule: { runner: "system", agent: "claude", model: "claude-sonnet-5-5", catch_up: job === "catch-up" ? { at } : "off", weekly_review: job === "weekly-review" ? { at } : "off" },
+    schedule: { runner: "system", agent: "claude", model: model ?? SCHEDULED_MODEL, catch_up: job === "catch-up" ? { at } : "off", weekly_review: job === "weekly-review" ? { at } : "off" },
     unattended: { ...config.settings?.unattended, max_inputs: 1 },
     weekly: { ...config.settings?.weekly, max_judged: 3 },
   };

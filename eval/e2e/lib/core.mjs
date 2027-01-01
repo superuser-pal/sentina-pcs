@@ -9,7 +9,8 @@ export const NO_AGENT = "none";
 const MINUTE = 60_000;
 export const nameOf = ({ scenario, agent }) => `${scenario}/${agent}`;
 
-const measured = ({ scenario, agent }) => CORE.sessions.find((s) => s.scenario === scenario && s.agent === agent)?.minutes;
+export const KNOWN_SESSIONS = [...CORE.sessions, ...CORE.off_the_list];
+const measured = ({ scenario, agent }) => KNOWN_SESSIONS.find((s) => s.scenario === scenario && s.agent === agent)?.minutes;
 export const minutesOf = (session) => measured(session) ?? CORE.unmeasured_minutes;
 
 export function expectedTime(sessions, { setupCopy = false } = {}) {

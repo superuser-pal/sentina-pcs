@@ -842,11 +842,12 @@ They were found by their wording, so the guides are read once more for others.
 - [ ] No guide says that a brain with no token takes in or sends what it can't, in either language.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-791 · The list and the gate of 0.26.0's live test · `in progress`
+### CC-791 · The list and the gate of 0.26.0's live test · `done` (#961)
 **Release:** 0.26.0
 **Changelog:** development only: 0.26.0's live test has its list, in at most two hours.
 **Output:** `CHECKS` names 0.26.0 as `core` with `setupCopy`, since it changes setup. The list keeps the trust sessions and takes in, for this release: a brief written by hand, an edit with its undo, six edits, a task to To review, a changed process, a first fill taken in. What leaves the list is named.
-**In two parts:** the gate comes first, in a PR of its own, and this row stays open. The list comes after CC-787; until then the gate reads the list of 0.25.0, and `release.mjs` refuses 0.26.0 anyway, because this row isn't `done`.
+**The list** ([README](../eval/e2e/README.md#the-list-of-a-live-test)): 12 sessions in Claude Code, 117 minutes with `setup-copy`, 119 with the Spanish retrieval test. `r-six-edits` is new, since no scenario had six edits; `r-where-mixed` joins because a first text of CC-787's rules failed it. What left is in `core.json`, `off_the_list`, with its minutes. `--claude-model` now reaches every session, the scheduled ones too.
+**What the list doesn't show:** a scheduled run. `r-scheduled-catch-up` is the first to run by hand when time is left. The PR says, for each **Live-only:** line of 0.26.0, whether this list, a person's run or nobody covers it.
 **Acceptance:**
 - [ ] The rehearsal shows at most 120 minutes.
 - [ ] `release.mjs` refuses 0.26.0 without the record of its candidate.

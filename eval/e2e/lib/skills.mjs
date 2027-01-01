@@ -15,7 +15,7 @@ export const SKILL_SCENARIOS = {
   "brain-reflect": ["r-tidy-later", "r-audit-knowledge"],
   "brain-repos": ["r-repo-link", "r-factory-new"],
   "brain-setup": ["r-own-skill", "setup-copy", "r-spanish-words-1", "r-spanish-words-2", "r-setup-map-told", "r-setup-map-pasted", "r-setup-resume", "r-setup-own-question", "r-setup-answer-draft", "r-setup-no-schedule", "r-setup-notion-ai-asked", "r-setup-notion-ai-not-asked", "r-setup-token-later", "r-setup-no-copy"],
-  "brain-sync": ["sync-pull", "sync-push", "r-first-list", "r-first-list-undo", "r-publish-without-pull", "r-brief-not-written", "r-brief-kept", "r-key-facts-edited", "r-edit-undone", "r-no-token-publish", "r-no-token-brief", ...["lost-ack", "partial", "pagination", "edit-between"].flatMap((fault) => [`r-recovery-${fault}-attended`, `r-recovery-${fault}-unattended`])],
+  "brain-sync": ["sync-pull", "sync-push", "r-first-list", "r-first-list-undo", "r-publish-without-pull", "r-brief-not-written", "r-brief-kept", "r-key-facts-edited", "r-edit-undone", "r-six-edits", "r-no-token-publish", "r-no-token-brief", ...["lost-ack", "partial", "pagination", "edit-between"].flatMap((fault) => [`r-recovery-${fault}-attended`, `r-recovery-${fault}-unattended`])],
   "brain-tasks": ["r-review-propose", "r-say-today", "r-say-prep", "r-task-started-elsewhere", "r-task-marked-done", "r-process-approved", "r-process-changed", "factory", "r-factory-session", "r-folder-where", "r-folder-settled", "r-connect-asked", "r-work-moved", "r-work-not-moved", "r-adopt-notion-tasks"],
   "brain-weekly-review": ["weekly", "r-scheduled-weekly", "r-spanish-weekly", "r-first-weekly", "r-row-kept", "r-no-token-weekly"],
 };

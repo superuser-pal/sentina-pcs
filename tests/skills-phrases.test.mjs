@@ -240,7 +240,7 @@ test("the conditions of a run are options, reach each agent's command, and are r
   const recorded = conditionsRecorded(conditions);
   assert.deepEqual([recorded.codex_apps, recorded.models_asked], ["off", { claude: "one", codex: "two" }]);
   assert.ok(recorded.closed_folders >= 1 && !JSON.stringify(recorded).includes("ub-closed"));
-  assert.match(conditionsRefused(conditions, [{ id: "made-up", scheduled: "catch-up" }]), /don't reach the sessions of made-up/);
+  assert.match(conditionsRefused(conditions, [{ id: "made-up", scheduled: "catch-up" }]), /^--keep-out and --codex-without-apps don't reach the sessions of made-up/);
   assert.equal(conditionsRefused(conditionsIn([]), [{ id: "made-up", scheduled: "catch-up" }]), null);
   assert.throws(() => conditionsIn(["--claude-model", "--codex-without-apps"]), /--claude-model needs a value/);
   assert.match(runnerCommit(), /^[0-9a-f]{40}/);
