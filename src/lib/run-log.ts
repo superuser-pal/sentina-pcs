@@ -52,8 +52,10 @@ export interface RunLog {
   runs: Run[];
 }
 
+export const UPGRADE_LOCK = "upgrade";
+
 export interface Lock {
-  job: Job;
+  job: Job | typeof UPGRADE_LOCK;
   slot: string;
   pid: number;
   host: string;

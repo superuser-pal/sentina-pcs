@@ -65,7 +65,7 @@ const SAID: Record<string, readonly RegExp[]> = {
   "docs/es/setup.md": [/que ya no son parte de Sentina PCS/, /Sentina PCS no usa Notion AI/, /[Ss]i creaste un Notion Brain Assistant/],
   "notion/brain-assistant.md": [/was a Notion agent you could make until 0\.25\.0\. It is no longer part of the product/],
   "notion/migrations/README.md": [/^\| \[00\d\d\]/, /\*\*skip every step that makes, changes or checks\*\*/],
-  "brain/brain-notion-change/SKILL.md": [/A migration from before 0\.26\.0 may say \*\*Notion AI\*\*/, /Never ask the user to pay for it/],
+  "brain/brain-connect-notion/references/migrate.md": [/A migration from before 0\.26\.0 may say \*\*Notion AI\*\*/, /Never ask the user to pay for it/],
   "brain/brain-howto/SKILL.md": [/a Notion Brain Assistant they made/i, /How do I delete my Notion Brain Assistant\?/],
   "brain/brain-howto/references/guide.md": [/Sentina PCS doesn't use Notion AI/],
   "brain/brain-howto/references/es/guide.md": [/Sentina PCS no usa Notion AI/, /cualquiera que pueda editar tu espacio, la IA de Notion/],
@@ -74,7 +74,6 @@ const SAID: Record<string, readonly RegExp[]> = {
   "brain/brain-setup/references/notion.md": [/^## Notion Brain Assistant$/, /It is no longer part of the product/, /isn't part of Sentina PCS any more/],
   "brain/brain-setup/references/es.md": [/^### Notion Brain Assistant$/, /ya no es parte de Sentina PCS/, /^### They show a need, and don't ask/, /Sentina PCS no usa Notion AI/],
   "brain/brain-setup/references/report.md": [/before 0\.26\.0 only/],
-  "brain/ultimate-assistant/SKILL.md": [/^description: /],
 };
 
 async function productTexts(): Promise<string[]> {

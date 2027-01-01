@@ -9,7 +9,7 @@ import { brain, fixtureCopy } from "./helpers.ts";
 const root = join(import.meta.dirname, "..");
 const read = async (path: string) => (await readFile(join(root, path), "utf8")).replaceAll("\r\n", "\n");
 const PAGE = "5bace000-0000-4000-8000-000000000006";
-const REFERENCE = "brain/brain-notion-change/references/new-space.md";
+const REFERENCE = "brain/brain-connect-notion/references/new-space.md";
 
 test("the line that proves the agent made a Space is written and found by its page and state, without its title (CC-733)", async (t) => {
   const root = await fixtureCopy(t);
@@ -40,9 +40,9 @@ test("the proposal the skill shows is short, and holds the name, the section, th
 });
 
 test("the check of a space looks for the menu's database by its own place, and says nothing when there is none (CC-747)", async () => {
-  const step = /^1\. \*\*Find the databases\*\*.+$/m.exec(await read("brain/brain-notion-change/SKILL.md"))![0];
-  assert.match(step, /Spaces, by \[references\/menu\.md\]\(references\/menu\.md\), "Find it": in the snapshot when it's there, not a word when it isn't\./);
-  assert.match(await read("brain/brain-notion-change/references/menu.md"), /^#+ Find it/m);
+  const step = /^1\. \*\*Find the databases\*\*.+$/m.exec(await read("brain/brain-connect-notion/references/check.md"))![0];
+  assert.match(step, /Spaces, by \[menu\.md\]\(menu\.md\), "Find it": in the snapshot when it's there, not a word when it isn't\./);
+  assert.match(await read("brain/brain-connect-notion/references/menu.md"), /^#+ Find it/m);
   const config = { modules: { domains: false, orgs: true, documents: true, reports: true, tasks: false, planning: true, factories: false }, notion: { databases: {} } };
   assert.deepEqual(checkNotionSpace({ format: 1, databases: [] } as never, config).drift, []);
   const broken = { title: "Spaces", properties: [{ name: "Name", type: "title" }, { name: "Section", type: "select", options: ["Work", "Brain", "My pages"] }, { name: "Order", type: "number" }] };
@@ -50,7 +50,7 @@ test("the check of a space looks for the menu's database by its own place, and s
 });
 
 test("the skill starts on the request in both languages and sends it to the steps, which start from the menu's", async () => {
-  const skill = await read("brain/brain-notion-change/SKILL.md");
+  const skill = await read("brain/brain-connect-notion/SKILL.md");
   const description = /^description: (.+)$/m.exec(skill)![1]!;
   for (const phrase of ["make me a Space for my courses", "hazme un espacio para mis cursos", "undo the Space Courses"]) assert.ok(description.includes(phrase), phrase);
   assert.ok(skill.includes("(references/new-space.md)"));

@@ -71,7 +71,7 @@ node -e 'const fs=require("fs");fs.writeFileSync(process.argv[2],JSON.stringify(
 
 ## Issues
 
-The same data goes to `brain repo tasks <name> --input <file>` and, with each item's `closed_at` (brain-workflow's references/overview.md, "Issues"), to `brain factory read` and `factory overview` as `--issues`: `{ "fetched_at": "<UTC now>", "items": [{ "number", "title", "state", "state_reason"?, "labels": [names], "url" }] }`:
+The same data goes to `brain repo tasks <name> --input <file>` and, with each item's `closed_at` (brain-tasks' references/overview.md, "Issues"), to `brain factory read` and `factory overview` as `--issues`: `{ "fetched_at": "<UTC now>", "items": [{ "number", "title", "state", "state_reason"?, "labels": [names], "url" }] }`:
 - **GitHub:** `gh issue list --repo <owner/name> --state all --limit 1000 --json number,title,state,stateReason,labels,url`. `state` `OPEN`/`CLOSED` → `open`/`closed`; `stateReason` `COMPLETED`/`NOT_PLANNED` → `completed`/`not_planned`, anything else left out; `labels[].name` → `labels`.
 - **GitLab:** `glab issue list --repo <group/name> --all --per-page 100 --page <n> --output json`, page by page until one is empty; `iid` → `number`, `state` as given (`opened`/`closed`), `labels`, `web_url` → `url`.
 - At most 1,000 issues: pass the first 1,000.
@@ -95,7 +95,7 @@ The same data goes to `brain repo tasks <name> --input <file>` and, with each it
 | `PLAN_FILE_MISSING` (warning) | A `plan` file isn't in the repo's last commit: fix or remove the path (a change), or commit the file |
 | `TASK_SOURCE_MISSING` (error) | The task file isn't in the repo's last commit: fix the path, or commit the file |
 | `STATUS_UNMAPPED` (warning) | Map that status in the kit's `status_map` (a change) |
-| `CONNECTED_WITHOUT_WORKFLOW` (warning) | Tasks are meant for Notion but no workflow runs: adopt them (brain-workflow-adopt) or switch the mode |
+| `CONNECTED_WITHOUT_WORKFLOW` (warning) | Tasks are meant for Notion but no workflow runs: adopt them (brain-tasks) or switch the mode |
 | `WORKFLOW_WITHOUT_CONNECTED` (warning) | A connected workflow on a Project or an Area runs but the kit says otherwise: set `mode: connected`, or end the workflow |
 | `BRAIN_LINK_STALE` (info) | The repo's `.brain` names another Area, or a Project that isn't one of its Projects: run `brain link` again with the kit's placement |
 | `ROLLUP_STALE` (warning) | Rebuild the rollup (Factories off only) |

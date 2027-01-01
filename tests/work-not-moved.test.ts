@@ -218,11 +218,11 @@ test("brain upgrade names each piece of work that isn't moved, what it is tied t
 test("the skills ask the spec's one question, and offer no Project or Area in its place", async () => {
   const read = (path: string) => readFile(join(product, path), "utf8");
   const fence = (text: string, first: string) => { const from = text.indexOf(first); assert.ok(from > 0, first); return text.slice(from, text.indexOf("```", from)).split("\n").map((line) => line.trim()).join("\n").trim(); };
-  const factory = await read("brain/brain-workflow/references/factory.md");
+  const factory = await read("brain/brain-tasks/references/factory.md");
   assert.equal(fence(factory, "Connect workshop-kit?"), fence(await read("spec/connected-workflows.md"), "Connect workshop-kit?"));
   const repos = await read("brain/brain-repos/SKILL.md");
   assert.equal(fence(repos, "1. Link acme-api:"), fence(await read("spec/linked-repos.md"), "1. Link acme-api:"));
-  const connect = [await read("brain/brain-workflow/SKILL.md"), await read("brain/brain-workflow/references/setup.md"), factory, repos, await read("brain/brain-repos/references/linking.md")].join("\n");
+  const connect = [await read("brain/brain-tasks/references/folder-work.md"), await read("brain/brain-tasks/references/setup.md"), factory, repos, await read("brain/brain-repos/references/linking.md")].join("\n");
   assert.doesNotMatch(connect, /modules off factories|existing Project \*\*or\*\* Area|"destination": \{ "(project|area)"/);
   assert.match(factory, /\*\*A no writes nothing:\*\*/);
   assert.match(factory, /\*\*Say why, once in this session and not again,\*\*/);

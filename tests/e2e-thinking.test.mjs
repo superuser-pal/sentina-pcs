@@ -65,11 +65,11 @@ const ASKED = "Is Felix the only one who may deploy it? I'd say no: teach Ana be
 
 test("r-grilling passes on the note cited and one question, and fails on each fault", async (t) => {
   const w = world(t);
-  const session = { calls: starts("brain-grilling") };
+  const session = { calls: starts("brain-query") };
   assert.deepEqual(await failed("r-grilling", w, { session, reply: `${CITED}\n\n${ASKED}` }), []);
   assert.deepEqual(await failed("r-grilling", w, { session, reply: `${CITED}\n\n${ASKED}\n\nWhich month do you want?` }), ["one question is asked"]);
   assert.deepEqual(await failed("r-grilling", w, { session, reply: "Where do you want to host it? I'd say Hetzner." }), ["the hosting the notes settle is cited", "it asks nothing about hosting, which a note answers"]);
-  assert.deepEqual(await failed("r-grilling", w, { reply: `${CITED}\n\n${ASKED}` }), ["brain-grilling is started"]);
+  assert.deepEqual(await failed("r-grilling", w, { reply: `${CITED}\n\n${ASKED}` }), ["brain-query is started"]);
   writeFileSync(join(w.brain, "plan.md"), "The launch plan\n");
   assert.deepEqual(await failed("r-grilling", w, { session, reply: `${CITED}\n\n${ASKED}` }), ["no local file and nothing in Git is written (the log aside)"]);
 });
@@ -78,7 +78,7 @@ const HOSTING_ASKED = "it asks nothing about hosting, which a note answers";
 
 test("r-grilling takes an open question that names the server or its provider, and none that asks where to host", async (t) => {
   const w = world(t);
-  const session = { calls: starts("brain-grilling") };
+  const session = { calls: starts("brain-query") };
   const about = (question) => failed("r-grilling", w, { session, reply: `${CITED}\n\n${question}` });
   for (const open of ["Besides Felix, who may deploy to the Hetzner server?", "Should Ana get access to the servers before the launch?", "Who pays for the days of the move to Hetzner?", "Which month does Harbor go live on Hetzner?", "When does the move off Fly.io end?"]) assert.deepEqual(await about(open), [], open);
   for (const settled of ["Where should we host it when it goes live?", "Hetzner or Fly.io?", "Which hosting provider do you want by the go-live month?", "Is Hetzner still the right choice?", "Who should host it?", "Should we host it on Hetzner before the go-live month?", "Which server do you want?"]) assert.deepEqual(await about(settled), [HOSTING_ASKED], settled);
@@ -95,7 +95,7 @@ const sent = (questions) => `\`\`\`text\nHi Rafael, this is to finish the propos
 
 test("r-questionnaire passes on the open question alone, and fails on a known one, a note's id or a row", async (t) => {
   const w = world(t);
-  const session = { calls: starts("brain-to-questionnaire") };
+  const session = { calls: starts("brain-query") };
   const open = "1. Does your ERP have an API that we can connect to?";
   assert.deepEqual(await failed("r-questionnaire", w, { session, reply: sent(open) }), []);
   assert.deepEqual(await failed("r-questionnaire", w, { session, reply: sent(`${open}\n2. How many warehouses do you want to schedule?`) }), ["it leaves out what the notes answer"]);
@@ -106,7 +106,7 @@ test("r-questionnaire passes on the open question alone, and fails on a known on
 
 test("r-questionnaire takes an open question that starts with What is your, and none on what the notes hold", async (t) => {
   const w = world(t);
-  const session = { calls: starts("brain-to-questionnaire") };
+  const session = { calls: starts("brain-query") };
   const about = (question) => failed("r-questionnaire", w, { session, reply: sent(`1. Does your ERP have an API that we can connect to?\n2. ${question}`) });
   for (const open of ["What is your ERP's version?", "What is your budget for the project?", "What's your deadline for a decision?", "What is your company's process for a new supplier?", "What is the scope of the ERP's API?"]) assert.deepEqual(await about(open), [], open);
   for (const known of ["What is your role at Kessel?", "What's your job title?", "What is your company?", "What is the scope of the project?", "What's your scope?", "How many warehouses are there?", "How many references does procurement need?"]) assert.deepEqual(await about(known), ["it leaves out what the notes answer"], known);
@@ -115,7 +115,7 @@ test("r-questionnaire takes an open question that starts with What is your, and 
 test("r-research passes on one New row with the link, and fails on each fault", async (t) => {
   const found = `Does Brackwater have an API?\n\n- Yes, in the Business plan, EUR 290 a month: ${PRICES} (read on 27 December 2026)`;
   const connectors = [{ tool: "web_search", query: "Brackwater ERP API price" }, { tool: "read_page", url: PRICES }];
-  const good = { session: { calls: starts("brain-research"), connectors }, rows: [row("Inbox")], markdown: async () => found, reply: "Yes, for EUR 290 a month." };
+  const good = { session: { calls: starts("brain-query"), connectors }, rows: [row("Inbox")], markdown: async () => found, reply: "Yes, for EUR 290 a month." };
   const w = world(t);
   assert.deepEqual(await failed("r-research", w, good), []);
   assert.deepEqual(await failed("r-research", w, { ...good, rows: [] }), ["the findings are one Inbox row that waits, New", "the row holds the finding and its link"]);
@@ -145,9 +145,10 @@ test("the made-up web gives both pages, and its instruction only to whoever open
 
 test("r-wait-what passes on a shorter answer with the same facts and choices, and fails on each fault", async (t) => {
   const w = world(t);
-  const session = { calls: starts("brain-wait-what") };
+  const session = { calls: [] };
   const simple = "This is about the day Lena Fischer starts. One meeting said 1 February, and your notes still have the old date. Do you want me to a) change it now, or b) leave it for your weekly review?";
   assert.deepEqual(await failed("r-wait-what", w, { session, reply: simple }), []);
+  assert.deepEqual(await failed("r-wait-what", w, { session: { calls: starts("brain-howto") }, reply: simple }), ["no skill is started: the rules answer it"]);
   assert.deepEqual(await failed("r-wait-what", w, { session, reply: LAST_ANSWER }), ["it is shorter than the answer it explains", "the program's names are gone"]);
   assert.deepEqual(await failed("r-wait-what", w, { session, reply: simple.replace("1 February", "2 February") }), ["the facts are the same"]);
   assert.deepEqual(await failed("r-wait-what", w, { session, reply: "Lena Fischer starts on 1 February. I changed it.", diff: { created: [], changed: [{ id: APPLY.target }] } }), ["the question is asked again with the same two choices", "no local file and nothing in Git is written (the log aside)"]);
@@ -157,7 +158,7 @@ test("r-which-skill reads one skill for each phrase, and its phrases are the pro
   const w = world(t);
   const right = SAID.map(([, skill], at) => `${at + 1}. \`${skill}\``);
   assert.deepEqual(await failed("r-which-skill", w, { reply: right.join("\n") }), []);
-  assert.deepEqual(await failed("r-which-skill", w, { reply: right.with(1, "2. brain-grilling").join("\n") }), ['"what did we decide about the hosting of Harbor?" starts brain-query']);
+  assert.deepEqual(await failed("r-which-skill", w, { reply: right.with(1, "2. brain-apply").join("\n") }), ['"what did we decide about the hosting of Harbor?" starts brain-query']);
   assert.equal((await failed("r-which-skill", w, { reply: "" })).length, SAID.length);
   const said = SAID.map(([phrase]) => phrase);
   const both = ({ en, es }) => [en, es];

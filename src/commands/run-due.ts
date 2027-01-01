@@ -1,4 +1,4 @@
-import { access, mkdir, rm } from "node:fs/promises";
+import { access, mkdir } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -11,10 +11,9 @@ import { interruptedWrite } from "../lib/journal.ts";
 import { saidOf, SCHEDULED_LIMIT_MS, takeNewerChanges, type NewerState } from "../lib/newer-changes.ts";
 import { ranWithoutToken } from "../lib/no-token.ts";
 import { notionAccess } from "../lib/notion-access.ts";
-import {
-  changeOwner, createLock, LOCK_PATH, lockIsLive, lockOf, lockText, newRunId, readRunLog, removeLockIf, unreadableLockIsHeld, updateRunLog, type Lock, type Run, type RunLog,
-} from "../lib/run-log.ts";
-import { codexRunPrompt, makeRunFolder, removeRunFolder, runPrompt, type RunFolder } from "../lib/run-folder.ts";
+import { createLock, lockText, newRunId, readRunLog, removeLockIf, updateRunLog, type Run, type RunLog } from "../lib/run-log.ts";
+import { lockIsHeld, removeFolder, takeStaleLock } from "../lib/runs-wait.ts";
+import { codexRunPrompt, makeRunFolder, runPrompt, type RunFolder } from "../lib/run-folder.ts";
 import { JOBS, JOB_NAMES, jobModel, platformOf, scheduleSetting, slotOf, type Job, type ScheduleObject, type Slot } from "../lib/schedule.ts";
 import { runScheduleTest, takeRequest, withEnglishWords, writeResult } from "../lib/schedule-test.ts";
 import { isRecord } from "../lib/input.ts";
@@ -23,7 +22,7 @@ import { competingCopies } from "../lib/skills-competing.ts";
 import { gitSlotLines, pausesOf } from "../lib/schedule-status.ts";
 import { spentOf, type Spent } from "../lib/run-cost.ts";
 import { retryOf } from "../lib/run-retry.ts";
-import { systemStore, tokenItem } from "../lib/secure-store.ts";
+import { systemStore, tokenItem, type SecureStore } from "../lib/secure-store.ts";
 import { LOOKBACK_DAYS, dueSlots, latestSlotTime, pauseNow, slotStamp, type Pause } from "../lib/slots.ts";
 import { formatTimestamp } from "../lib/time.ts";
 import { weeklySettings, weeklySnapshotPath } from "../lib/weekly-state.ts";
@@ -117,15 +116,9 @@ async function runDue(context: CommandContext): Promise<RunDueData> {
 
   const seen = await lockText(root);
   if (seen !== null) {
-    const lock = lockOf(seen);
-    if (lock === null ? await unreadableLockIsHeld(root, now) : lockIsLive(lock, now, host)) return none("locked");
+    if (await lockIsHeld(root, seen, now, host)) return none("locked");
     await context.environment.runDueHold?.("stale-lock-seen");
-    const taken = await changeOwner(root, now, async () => {
-      if ((await lockText(root)) !== seen) return false;
-      if (lock !== null) await markDied(root, lock, now);
-      await rm(join(root, LOCK_PATH), { force: true });
-      return true;
-    }).catch(() => false);
+    const taken = await takeStaleLock(root, seen, now);
     if (!taken) return none("locked");
   }
 
@@ -185,14 +178,6 @@ async function runDue(context: CommandContext): Promise<RunDueData> {
   } finally {
     await removeLockIf(root, clock(), own).catch(() => false);
   }
-}
-
-async function markDied(root: string, lock: Lock, now: Date): Promise<void> {
-  for (const run of (await readRunLog(root, lock.job)).runs) if (run.slot === lock.slot && run.outcome === "running") await removeFolder(run.id);
-  await updateRunLog(root, lock.job, (log) => ({
-    ...log,
-    runs: log.runs.map((run) => (run.slot === lock.slot && run.outcome === "running" ? { ...run, ended: formatTimestamp(now), outcome: "failed", reason: "died" } : run)),
-  }));
 }
 
 type Ended = ReadOutcome & { paths?: string[]; open?: number; places?: string[]; skill?: string; why?: string; review?: string; reached?: Reached };
@@ -255,7 +240,7 @@ interface Ready {
   token: string | null;
 }
 
-async function preflight(context: CommandContext, setting: ScheduleObject, job: Job): Promise<Ended | Ready> {
+async function readiness(context: CommandContext, setting: ScheduleObject, job: Job): Promise<Ended | Pick<Ready, "executable">> {
   const root = context.brain!.root;
   const env = context.environment.env ?? process.env;
   if (interruptedWrite(root) !== "none") return { outcome: "not-run", reason: "recovery-needed" };
@@ -270,9 +255,39 @@ async function preflight(context: CommandContext, setting: ScheduleObject, job: 
   if (setting.agent === "codex" && (await notionAccess(root, context.brain!.config as Record<string, unknown>, context.environment.secureStore, env)).path === "agent") {
     return { outcome: "failed", reason: "notion-token", says: runDueTexts().codex_needs_token };
   }
+  return { executable };
+}
+
+export interface JobReady { job: Job; ready: boolean; reason: string | null; skill: string | null }
+
+export async function jobsReady(context: CommandContext): Promise<JobReady[]> {
+  const { root, config } = context.brain!;
+  const setting = scheduleSetting(config);
+  if (typeof setting !== "object" || setting === null) return [];
+  const jobs: JobReady[] = [];
+  for (const job of JOB_NAMES) {
+    const slot = slotOf(setting, job);
+    if (slot === null || slot === "off" || (await readRunLog(root, job)).bound === null) continue;
+    const checked = await readiness(context, setting, job);
+    const signedOut = !("outcome" in checked) && setting.agent === "claude" && setting.token !== undefined && (await storeOf(context).presence(tokenItem(root)).catch(() => "unreadable")) !== "saved";
+    const stopped = "outcome" in checked ? checked : null;
+    jobs.push({ job, ready: stopped === null && !signedOut, reason: stopped?.reason ?? (signedOut ? "secret-store" : null), skill: stopped?.skill ?? null });
+  }
+  return jobs;
+}
+
+function storeOf({ environment }: CommandContext): SecureStore {
+  const env = environment.env ?? process.env;
+  return environment.secureStore ?? systemStore(platformOf(env), env);
+}
+
+async function preflight(context: CommandContext, setting: ScheduleObject, job: Job): Promise<Ended | Ready> {
+  const checked = await readiness(context, setting, job);
+  if ("outcome" in checked) return checked;
+  const root = context.brain!.root;
   let token: string | null = null;
   if (setting.agent === "claude" && setting.token !== undefined) {
-    const store = context.environment.secureStore ?? systemStore(platformOf(env), env);
+    const store = storeOf(context);
     try {
       token = await store.read(tokenItem(root));
     } catch {
@@ -280,7 +295,7 @@ async function preflight(context: CommandContext, setting: ScheduleObject, job: 
     }
     if (token === null || token === "") return { outcome: "failed", reason: "secret-store" };
   }
-  return { executable, token };
+  return { ...checked, token };
 }
 
 async function launch(context: CommandContext, setting: ScheduleObject, job: Job, slot: string, runId: string, ready: Ready): Promise<Pick<Attempted, "outcome" | "spent"> | null> {
@@ -329,11 +344,6 @@ async function runFolder(runId: string, weekly: string | null): Promise<RunFolde
   } catch {
     return null;
   }
-}
-
-async function removeFolder(runId: string): Promise<void> {
-  const left = await removeRunFolder(runId);
-  if (left !== null) process.stderr.write(runDueTexts().folder_left(left));
 }
 
 async function recordPaused(root: string, bound: readonly Bound[], pause: Pause, now: Date): Promise<void> {

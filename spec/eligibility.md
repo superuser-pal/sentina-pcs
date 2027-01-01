@@ -185,13 +185,13 @@ What remains: an agent that omits a passage from the list and restates text it r
 | brain-ingest | the context load of existing notes (up to eight), the search for the notes an input updates or links, duplicate checks, the proposal's `why` and passages | CC-180 |
 | brain-reflect | judging a cluster: its members and its inputs | CC-180 |
 | brain-catch-up | the flows it runs (ingest, apply, sync), refreshing reports and kept Documents, delegated and scheduled runs | CC-180 |
-| ultimate-assistant | any note text it reads to judge a finding, beyond `assistant findings`; the brain-reflect session it loads | CC-180 |
+| brain-tasks | any note text it reads to judge a finding, beyond `assistant findings`; the brain-reflect session it loads | CC-180 |
 | brain-apply | asking pending proposals in the session (a held item without its wording, §4.3; capture-and-review §7.5) | CC-180; CC-298 for the rounds |
-| brain-grilling, brain-to-questionnaire, brain-research (0.25.0) | what the notes settle, leave open or already say, by brain-query's steps ([thinking.md](thinking.md) §1) | CC-735 |
+| brain-query's references/grilling.md, questions.md and research.md (0.25.0, skills of their own until 0.26.0) | what the notes settle, leave open or already say, by brain-query's steps ([thinking.md](thinking.md) §1) | CC-735 |
 | brain-howto | a question about what the brain knows, handed to brain-query's reads; questions about how the brain works and its state use the guide and administrative commands | CC-180 |
 | brain-sync | publishing (a published surface, §6 rule 5, §8); accepted wording's candidates and `since` come from `sync wording` (§7), never from a note's or report's file, and `sync plan` compares the bodies | CC-183 (the CLI); CC-459 (`sync wording` and its skill step) |
 
-brain-repos, brain-workflow, brain-workflow-adopt, brain-connect-notion and brain-notion-change read the linked folder's own files, workflow records through `brain workflow`, Notion structure and `brain.json`: no existing brain knowledge. When one of them needs a fact from the brain, it uses brain-query's reads.
+brain-repos, brain-tasks' references for a folder's work, and brain-connect-notion read the linked folder's own files, workflow records through `brain workflow`, Notion structure and `brain.json`: no existing brain knowledge. When one of them needs a fact from the brain, it uses brain-query's reads.
 
 **Initial intake** is reading the new input being ingested, before it is a source of the brain: a Notion page and its transcript, a file in the drop folder, a URL, pasted text, an attachment, a linked repo's changed files, and the comparisons that place it (`source extract-plan --previous`, `source diff`, both of which restrict their output already, cli.md §5.19, §5.22). It is not retrieval and is not filtered by this rule; its selection and exclusion are 0055's (capture-and-review §4). Once written, it is existing content.
 

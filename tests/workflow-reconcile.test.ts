@@ -34,7 +34,7 @@ const task = (pageId: string, brainId: string | null, title: string, status: str
 interface Options { start?: boolean; read_at?: string; now?: string; destination?: Record<string, unknown>; extra?: Record<string, unknown> }
 
 async function setup(context: TestContext) {
-  const folder = await mkdtemp(join(tmpdir(), "brain-workflow-folder-"));
+  const folder = await mkdtemp(join(tmpdir(), "brain-tasks-folder-"));
   context.after(() => rm(folder, { recursive: true, force: true }));
   const dir = await committedFixture(context, { message: "base", edit: (config) => { config.modules = { tasks: true, documents: true, factories: true };
     config.notion.databases.factories = "a1000000-0000-4000-8000-0000000000fa";

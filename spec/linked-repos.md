@@ -489,7 +489,7 @@ The guide shows how to copy this task format using §2.4's `pattern` source. The
 
 ## 8. Offering `brain link` the other way
 
-After a link (or `repo new`), the skill asks once: "Let this repo read the brain too? It adds `.brain`, a block in AGENTS.md, and the brain-query, brain-workflow and brain-workflow-adopt skills there." (The skills are those the brain's snapshot links, skills-delivery §9.7; before 0.9.2 the offer names brain-query only.) On yes, it runs `brain link <path> --repo-name <name> --area <area>` (with `--project <project>` when the kit has one). This is the existing §5.12 command, a separate write with its own yes; it doesn't pass through the kit. On no, nothing is written, and it isn't asked again for this link. The answer goes in the skill's report.
+After a link (or `repo new`), the skill asks once: "Let this repo read the brain too? It adds `.brain`, a block in AGENTS.md, and the brain-query and brain-tasks skills there." (The skills are those the brain's snapshot links, skills-delivery §9.7; before 0.9.2 the offer names brain-query only.) On yes, it runs `brain link <path> --repo-name <name> --area <area>` (with `--project <project>` when the kit has one). This is the existing §5.12 command, a separate write with its own yes; it doesn't pass through the kit. On no, nothing is written, and it isn't asked again for this link. The answer goes in the skill's report.
 
 **In a brain with Notion** the message of §1.2 has this offer in its last part, together with the connection, and this question isn't asked on its own. The user can still ask for the link back alone ("let acme-api read the brain too"). A repo linked back and not connected gets no Factory paragraph.
 

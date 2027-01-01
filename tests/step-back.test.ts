@@ -645,7 +645,7 @@ test("a space with no record of the migration is told how to go back all the sam
 
 test("a way back that stopped halfway can be told from the migration, and the skill's body leads to it", async () => {
   const mark = "Go back to 0.25.0";
-  const reference = await read("brain/brain-notion-change/references/migration-record.md");
+  const reference = await read("brain/brain-connect-notion/references/migration-record.md");
   const halfway = reference.slice(reference.indexOf("## One that stopped halfway"), reference.indexOf("## Back to 0.25.0"));
   assert.ok(halfway.includes(`"${mark}"`));
   const back = reference.slice(reference.indexOf("## Back to 0.25.0"));
@@ -655,7 +655,7 @@ test("a way back that stopped halfway can be told from the migration, and the sk
   const files = await readdir(join(ROOT, "notion", "migrations"));
   assert.ok((await read(`notion/migrations/${files.find((name) => name.startsWith("0036-"))!}`)).includes(`"${mark}"`));
   assert.ok((await read("spec/cli/migration.md")).includes(`"${mark}"`));
-  const body = (await read("brain/brain-notion-change/SKILL.md")).split(/^---$/m).slice(2).join("---");
+  const body = (await read("brain/brain-connect-notion/SKILL.md")).split(/^---$/m).slice(2).join("---");
   assert.match(body, /take my brain back to 0\.25\.0[^\n]*references\/migration-record\.md/);
 });
 

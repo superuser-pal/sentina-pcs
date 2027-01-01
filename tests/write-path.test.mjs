@@ -9,8 +9,8 @@ const root = resolve(import.meta.dirname, "..");
 const read = (path) => readFileSync(resolve(root, path), "utf8").replaceAll("\r\n", "\n");
 const FILE = ".agents/write-path.md";
 const MOVED = ["## Write path", "## Product files and findings"];
-const NO_WRITE = ["brain-howto", "brain-research", "brain-wait-what", "brain-workflow-adopt"];
-const THROUGH_REFERENCES = { "brain-query": ["memory.md", "report.md"], "brain-workflow": ["notion.md", "setup.md", "factory.md"] };
+const NO_WRITE = ["brain-howto"];
+const THROUGH_REFERENCES = { "brain-query": ["memory.md", "report.md", "grilling.md", "questions.md"], "brain-tasks": ["review.md", "notion.md", "setup.md", "factory.md"] };
 
 const block = /<!-- ultimate-brain:rules:start\b[^>]*-->\n([\s\S]*?)<!-- ultimate-brain:rules:end -->/.exec(read("templates/brain/AGENTS.md"))[1];
 const file = read(`templates/brain/${FILE}`);
@@ -42,7 +42,7 @@ test("every skill file that tells the agent to commit in the brain comes with th
   const commits = /git -C <brain path> commit|git add -A && git commit|\(commit it: `/;
   const texts = readdirSync(resolve(root, "brain"), { recursive: true }).map((path) => String(path).replaceAll("\\", "/")).filter((path) => path.endsWith(".md")).map((path) => ({ path, text: read(`brain/${path}`) }));
   const found = texts.filter(({ text }) => commits.test(text));
-  assert.ok(found.some(({ path }) => path === "brain-workflow/references/notion.md") && found.some(({ path }) => path === "brain-query/references/memory.md"), found.map(({ path }) => path).join(", "));
+  assert.ok(found.some(({ path }) => path === "brain-tasks/references/notion.md") && found.some(({ path }) => path === "brain-query/references/memory.md"), found.map(({ path }) => path).join(", "));
   const loads = (text) => text.includes(".agents/write-path.md");
   assert.deepEqual(found.filter(({ path, text }) => !loads(text) && !loads(read(`brain/${path.split("/")[0]}/SKILL.md`))).map(({ path }) => path), []);
 });

@@ -197,7 +197,7 @@ test("what the product said before 0.25.0 is still understood beside the new for
 test("a Spanish phrase that is near another request is named in the skill that owns it", async () => {
   const owners: ReadonlyArray<readonly [Word, string]> = [
     [PHRASES.what_needs_my_decision, "brain-apply/SKILL.md"],
-    [PHRASES.apply_notion_migrations, "brain-notion-change/SKILL.md"],
+    [PHRASES.apply_notion_migrations, "brain-connect-notion/SKILL.md"],
     [PHRASES.show_my_key_context, "brain-query/SKILL.md"],
     [PHRASES.show_my_key_context, "brain-query/references/key-layer.md"],
     [PHRASES.let_skill_run("brain-catch-up"), "brain-setup/references/own-skills.md"],

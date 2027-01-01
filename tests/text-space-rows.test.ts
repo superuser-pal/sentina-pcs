@@ -463,7 +463,7 @@ test("a memory you aren't sure of is labelled in a pack's language, and in Engli
 test("the skills name the Spanish toggles and lines as the program does", async () => {
   const skill = (path: string) => readFile(new URL(`../brain/${path}`, import.meta.url), "utf8");
   const es = { notion: { language: "es" } };
-  const [workflow, overview, factory, tasks, wording] = await Promise.all(["brain-workflow/references/notion.md", "brain-workflow/references/overview.md", "brain-workflow/references/factory.md", "ultimate-assistant/references/tasks-for-the-brain.md", "brain-sync/references/accepted-wording.md"].map(skill));
+  const [workflow, overview, factory, tasks, wording] = await Promise.all(["brain-tasks/references/notion.md", "brain-tasks/references/overview.md", "brain-tasks/references/factory.md", "brain-tasks/references/tasks-for-the-brain.md", "brain-sync/references/accepted-wording.md"].map(skill));
   const record = sectionName(es, "tasks", "Work record");
   assert.ok(workflow!.includes(record), record);
   assert.ok(overview!.includes(sectionName(es, "factories", "Overview")) && factory!.includes(sectionName(es, "projects", "Workflow")));

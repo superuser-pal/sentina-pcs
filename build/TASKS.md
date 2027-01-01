@@ -248,6 +248,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-812 | The last sentences that are untrue without a Notion token | `src/commands/sync.ts`, `src/lib/{sync,notion-write,setup}.ts`, `src/text/table.ts`, `spec/cli/{sync-render,sync-publish,notion-token}.md`, `spec/setup.md`, `brain/{brain-setup,brain-sync,brain-query,brain-apply,brain-ingest}/`, one or two lines in four other skills | after CC-805, CC-767 and CC-782; before CC-786 |
 | CC-813 | Cancelled checks stay cancelled, and the last wave's lessons | `scripts/{rerun-macos,touched,release,common}.mjs`, `.claude/agents/{builder,pr-reviewer}.md`, `docs/releasing.md`, [0200](../decisions/0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md), tests | now |
 | CC-814 | What a person reads is true before the first candidate (#951, items 6, 33, 34, 52 and 55) | `spec/cli/{database,notion-token,sync-added-text,sync-plan,sync-apply}.md`, `spec/capture-and-review.md` §14.11, `src/commands/{notion,database,sync}.ts`, `src/lib/{added-text,sync-apply,sync-pull,taken-edits}.ts`, `brain/{brain-query,brain-sync}/`, tests | after CC-811; before the first candidate |
+| CC-815 | Migration 0036 says who does each step, and what to do when something is missing | `notion/migrations/{0036-…,README}.md`, `spec/cli/migration.md`, tests | after CC-781; before the migration is applied anywhere |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -727,10 +728,11 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] The run is kept before the first PR that changes a skill's description or the block.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-786 · Twelve skills · `todo`
+### CC-786 · Twelve skills · `done` (#989)
 **Release:** 0.26.0
-**Changelog:** 12 skills instead of 19. The phrases you use stay the same.
-**Output:** [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3, `spec/skills-delivery.md` first. The schedule and the linked folders move with the upgrade. The three pages in Skills, in both languages. **Item 74 of #901:** the skill gives a command form for a Word file the user names, and for one in a linked repo. **Item 140 of #901,** one of 0.25.0's two known gaps, is here because it is in the same skills: after "forget", the reply says that a note drawn from the email can still repeat its text, and that the note's own file stays, archived. It stays in the release even if a merge leaves. If trial 4 failed, 14 skills.
+**Changelog:** 12 skills instead of 19.
+**Live-only:** `r-forget-spanish` and the forget scenario: after "forget", the reply says both things of item 140, in both agents and in Spanish; a Word file named in a session, and one in a linked repo, taken in with the real MarkItDown.
+**Output:** [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3 as amended by [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md), `spec/skills-delivery.md` first. The schedule and the linked folders move with the upgrade. The three pages in Skills, in both languages. **Item 74 of #901:** the skill gives a command form for a Word file the user names, and for one in a linked repo. **Item 140 of #901,** one of 0.25.0's two known gaps, is here because it is in the same skills: after "forget", the reply says that a note drawn from the email can still repeat its text, and that the note's own file stays, archived. It stays in the release even if a merge leaves. If trial 4 failed, 14 skills.
 **From CC-772:** no skill's description says "take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0»), since CC-785 is measuring them. It is in `brain-notion-change`'s body; the description of the skill that keeps it gains the phrase here.
 **From CC-778:** "what has no place?" («¿qué no tiene lugar?») is in the bodies of `brain-catch-up` and `ultimate-assistant`. `ultimate-assistant`'s description has "place them"; the description of the skill that keeps the question gains "what has no place?" here.
 **From CC-768:** no description changed. "Take in my changes without asking" («toma mis cambios sin preguntar»), "ask me before you take in my changes" («pregúntame antes de tomar mis cambios») and "undo 3" («deshaz 3») are in `brain-sync`'s body. Here the description of the skill that keeps them gains them, and says that the user's edits are taken in or asked about: today `brain-sync`'s says that they are queued "as corrections to ask in the session", and `brain-catch-up`'s "as corrections to ask".
@@ -738,8 +740,8 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **From CC-780:** no description changed. "I no longer approve Monthly report" («ya no apruebo el proceso Informe mensual») and "approve this process" («aprueba este proceso») are for `ultimate-assistant`'s body, in its tasks for the AI. The description of the skill that keeps them gains them here.
 **From CC-784:** no description changed. "Make my private copy" («haz mi copia privada») and "go on without it" («sigue sin ella») are in `brain-setup`'s body. The description of the skill that keeps them gains the first one here: after setup it is said on any day.
 **From CC-781:** no description changed, and three are now untrue. `brain-workflow`'s says "as a Factory or on a Project or Area": a connected folder is always a Factory; it has "move this work to its Factory", and gains "connect this folder" («conecta esta carpeta»). `brain-workflow-adopt`'s says "already under the Project or Area": a Factory's. `brain-repos`'s offers "its Factory in Notion and connecting its work" as two things: it is one now.
+**Not proven (2027-01-01):** whether the twelve skills start as often as the nineteen did. The comparison with CC-785's run wasn't made, by the author's decision, for its cost ([0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md)). The phrases were only checked on paper: each of 0.25.0's is in exactly one description, but for the kinds that `tests/twelve-skills.test.mjs` names. CC-817 has the comparison.
 **Acceptance:**
-- [ ] CC-785's phrases start the right skill as often as before, in both agents, on `claude-opus-5-6` and `gpt-6.3-astra` by name, [as its run had](../eval/skills-0.26/README.md#compare-two-packages): 114 of 114 in Claude Code and 100 of 114 in Codex. A merge that doesn't is taken out, and the row says which.
 - [ ] A weekly review scheduled on 0.25.0 runs after the upgrade, on macOS and Windows.
 - [ ] A linked folder holds the new skills and none of the old, also after CC-772's step back.
 - [ ] A skill the user made their own is kept and named.
@@ -1106,6 +1108,19 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] After a no to "can anyone else edit your Notion", the person reads that changes can come in without asking only when something on that computer reads Notion, and reads that the first read, more than five at once and anything taken away are still asked about, in English and Spanish.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
+### CC-815 · Migration 0036 says who does each step, and what to do when something is missing · `done` (#988)
+**Release:** 0.26.0
+**Changelog:** The update of your Notion says at each step whether your agent does it or only you can, and what happens when your space doesn't have what the step names.
+**Output:** what a close reading of migration 0036 found before anyone applied it. Each part says who does each step: deleting a tab or a view is always the person's, as the skill already has it. Each says what it does when a tab, a view, a template, a field or a page isn't there, or when one that an earlier migration took away still is. Parts G and H say where the parts are listed that they ask for their own yes. The default of Status is compared with what the API gave before, which may be none. Text only: no part, step, field or option is added. The skill's own words are CC-786's.
+**Acceptance:**
+- [ ] No text of the migration lets an agent delete a tab or a view, and part D lists, step by step, what an agent does and what only the person does.
+- [ ] With no tab For the brain, the person is asked once, and the tab For AI is made or left out. The same rule covers the other tabs, and the ones migration 0033 took away.
+- [ ] Parts A to H each say what they do when what they name isn't there.
+- [ ] The list of parts says that G and H need a yes of their own, and that the migration is whole without them.
+- [ ] Verify accepts the default the API gave before, none included, and the person checks the status a new task gets.
+- [ ] A step by hand that nothing waits for can be closed as left, with no undo, and the migration ends. A step of part D run again adds no view twice, and its undo takes out only what it added.
+- [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
 ## 0.26.x — The clean-up
 
 At least 30 days after 0.26.0 is published ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §5). It adds nothing. **After it there is no way back to 0.25.0.** Its number is set when it is planned.
@@ -1255,12 +1270,20 @@ Post-beta candidates under [0170](../decisions/0170-narrow-0-23-0-and-move-four-
 
 | Reference | Work | Prerequisite |
 |---|---|---|
+| CC-817 | Compare skill selection with the 0.25.0 baseline | The author's yes to the cost of the agent runs (0202). Not a gate of 0.26.0 |
 | CC-461 follow-up | Scheduled app pulls | Recheck unattended connector access in both agents on macOS and Windows |
 | CC-406 to CC-408, U-49 | Obsidian as an optional reading room | Recheck setup and links before the contract. U-49 follows delivery |
 | CC-498 | Offer a wrap-up once | Contract, then skill and scenarios for both agents |
 | CC-565 | Save a prepared project fact once from Inbox receipts ([0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §4) | A record from Notion, or a confirmation of the product's own, that proves the approval was yours |
 | 0181 §2 | Convert a Notion space from one language to the other | A user who asks for it. No row yet |
 | CC-626, CC-627 | Save this chat, from Claude and ChatGPT ([0166](../decisions/0166-save-this-chat-a-short-handoff-you-approve-once.md)) | Check what each app can do, then the contract, planned again: the local server it was to use leaves in 0.26.0 ([0194](../decisions/0194-what-leaves-in-0-26-0.md) §3). In Claude Code and Codex it shares CC-498's side |
+
+### CC-817 · Compare skill selection with the 0.25.0 baseline · `todo`
+**Release:** Unscheduled (after 0.26.0)
+**Changelog:** development only: compare which skill each baseline phrase starts in Claude Code and Codex.
+**Output:** [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md). When the author says yes to the cost, run the phrases of the nine changed skills (54 of the 114) with the existing runner, `--skills` naming them, as [the CC-785 comparison](../eval/skills-0.26/README.md#compare-two-packages) says, and record both packages, agents and model versions.
+It is not a gate of 0.26.0.
+**Acceptance:** report the results against the same 54 phrases in [0.25.0's run](../eval/skills-0.26/RESULTS.md), in Claude Code and Codex. Name each changed or missed route and record its follow-up.
 
 ### Scheduled app pulls
 

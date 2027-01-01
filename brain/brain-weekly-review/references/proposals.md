@@ -15,7 +15,7 @@ When `select` hands an item over with `proposal_input`, write it exactly as give
 
 ## The other items, by stream
 
-**`work`: an assistant finding** (an `A` item such as a project to set On Hold or Done, a `C` item such as a misplaced project). The item's `recommendation` (`action`, `value`, `label`) is the change to propose; the finding itself is the plan's `findings` entry with the item's `key` (its `subject`, `area` and `evidence`). Write it as ultimate-assistant references/answers.md writes a change (its table of actions, and step 1 of "A yes": the fields of a `notion_change`, a `set_field` or a `merge`), with these values:
+**`work`: an assistant finding** (an `A` item such as a project to set On Hold or Done, a `C` item such as a misplaced project). The item's `recommendation` (`action`, `value`, `label`) is the change to propose; the finding itself is the plan's `findings` entry with the item's `key` (its `subject`, `area` and `evidence`). Write it as brain-tasks references/answers.md writes a change (its table of actions, and step 1 of "A yes": the fields of a `notion_change`, a `set_field` or a `merge`), with these values:
 - `finding` = the item's `key`; `source` = `agent:brain-weekly-review/<run id>`;
 - `why` = the finding's evidence in a few words, as the plan's `task_analysis` writes it for that key when it lists it (`nothing done or mentioned for 35 days (last: meeting Pinecrest kickoff, 10 Oct)`), else one line from its `evidence`;
 - `value_after` = the recommendation's `value`; `value_before`, `page` and `page_title` from the finding's `subject` (`current`, `page_id`, `title`);

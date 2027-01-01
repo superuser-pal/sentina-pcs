@@ -709,7 +709,7 @@ test("the skills say what each page not made means, and with no token where a te
 test("every skill that leads to a new Document or report page reaches the program's command, and none has the agent write it with a token", async () => {
   const folder = new URL("../brain/", import.meta.url);
   const skill = (path: string) => readFile(new URL(path, folder), "utf8");
-  const rows = ["brain-repos/references/linking.md", "brain-workflow/references/factory.md", "brain-connect-notion/references/modules.md", "ultimate-assistant/references/ramble.md"];
+  const rows = ["brain-repos/references/linking.md", "brain-tasks/references/factory.md", "brain-connect-notion/references/modules.md", "brain-tasks/references/ramble.md"];
   const leads = (await readdir(folder, { recursive: true })).map((path) => path.replaceAll("\\", "/")).filter((path) => path.endsWith(".md") && !rows.includes(path));
   for (const path of leads) {
     for (const [at, line] of (await skill(path)).split("\n").entries()) {
@@ -717,7 +717,7 @@ test("every skill that leads to a new Document or report page reaches the progra
     }
   }
   assert.match(await skill("brain-sync/references/publishing.md"), /With `notion_token\.path` `program`\*\*[^\n]*`brain sync publish --render/);
-  for (const path of ["brain-apply/SKILL.md", "brain-reflect/SKILL.md", "ultimate-assistant/references/where-things-go.md", "ultimate-assistant/references/answers.md", "brain-ingest/references/task-document.md", "brain-ingest/references/sources.md", "brain-workflow/references/notion.md", "brain-query/references/report.md"]) {
+  for (const path of ["brain-apply/SKILL.md", "brain-reflect/SKILL.md", "brain-tasks/references/where-things-go.md", "brain-tasks/references/answers.md", "brain-ingest/references/task-document.md", "brain-ingest/references/sources.md", "brain-tasks/references/notion.md", "brain-query/references/report.md"]) {
     assert.ok((await skill(path)).split("\n").some((line) => /sync render/.test(line) && /publishing\.md/.test(line) && /step 3/.test(line)), path);
   }
   assert.match(await skill("brain-query/references/report.md"), /`brain sync publish --render/);
@@ -755,6 +755,6 @@ test("what the agent did after it wrote a page still happens when the program wr
   const after = (await skill("brain-sync/references/writes.md")).split("## After the program made a page")[1]!.split("\n## ")[0]!;
   for (const step of [/Ask row/, /`names` in `brain sync properties`/, /page_id/, /Document asked/, /Origin/, /@notion_body/]) assert.match(after, step);
   for (const path of ["brain-sync/references/publishing.md", "brain-sync/SKILL.md", "brain-query/references/report.md", "brain-ingest/references/notion.md"]) assert.match(await skill(path), /After the program made a page/, path);
-  assert.match(await skill("brain-workflow/references/notion.md"), /`written`[^\n]*attach/);
+  assert.match(await skill("brain-tasks/references/notion.md"), /`written`[^\n]*attach/);
   assert.doesNotMatch(await skill("brain-catch-up/references/run-steps.md"), /\*\*Report\*\* relation/, "an Ask row set Ready again is a new report");
 });

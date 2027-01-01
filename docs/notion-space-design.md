@@ -632,7 +632,7 @@ Each Space: a narrow left column holding, top to bottom, a button **Home**, with
 
 Every view, with its filters, sort and properties, is in [notion/views-guide.md](../notion/views-guide.md) and Prompts 7a–7h.
 
-**Skills holds three pages any AI can follow** (0.26.0, [0194](../decisions/0194-what-leaves-in-0-26-0.md) §1; [notion/brain-assistant.md](../notion/brain-assistant.md)): Today, Prep and Write minutes. You say "Today", "prep my meeting" or "write the minutes" to Claude Code or Codex in your brain, or to a Claude or ChatGPT app connected to your Notion. Today and Prep only read; Write minutes writes on the meeting's page. Skills is on System, outside Brain Data; a space built before 0.14.0 keeps it wherever it was made, under its name then (0085). Six more run in a session only, by name (spec/assistant.md §13): Check minutes, Plan check, Tidy capture, Voice summary, Clean email and Write up. **A skill page you changed is yours:** no migration writes on it.
+**Skills holds six pages any AI can follow** (0.26.0, [0194](../decisions/0194-what-leaves-in-0-26-0.md) §1, [0195](../decisions/0195-twelve-skills-in-one-repository.md) §1; [notion/brain-assistant.md](../notion/brain-assistant.md)): Today, Prep, Write minutes, Test my plan, Questions for someone and Research. You say "Today", "prep my meeting", "write the minutes", "test my plan", "what do I need to ask Marta?" or "research this" to Claude Code or Codex in your brain, or to a Claude or ChatGPT app connected to your Notion. Five only read; Write minutes writes on the meeting's page. Skills is on System, outside Brain Data; a space built before 0.14.0 keeps it wherever it was made, under its name then (0085). Six more run in a session only, by name (spec/assistant.md §13): Check minutes, Plan check, Tidy capture, Voice summary, Clean email and Write up. **A skill page you changed is yours:** no migration writes on it.
 
 **Where a skill page keeps its text (one layout since 0.18.0, CC-385).** A page of Skills holds the skill's whole text block of [notion/brain-assistant.md](../notion/brain-assistant.md), word for word, in its **Description** property, and its body is empty. An app reads what Description holds. The published template and every space made from it have this layout, and Prompt 9 builds it.
 - **The short Description line** above each block in brain-assistant.md isn't copied into Notion: Description has no room beside the text. It stays in that file, where the session matches what the user says to a skill (spec/assistant.md §13).
@@ -670,7 +670,7 @@ On Home the box comes first, and Quick access is below it (0.26.0, [0193](../dec
 | "Delete Plan" | says that the row is the page, and offers to hide it. A Space you do want to delete, you delete in Notion |
 | "Make me a Space for my courses" | §5.2's proposal; its row and its box are made as here |
 
-The steps, word for word, are the brain-notion-change skill's [references/menu.md](../.agents/skills/brain-notion-change/references/menu.md).
+The steps, word for word, are the brain-connect-notion skill's [references/menu.md](../.agents/skills/brain-connect-notion/references/menu.md).
 
 **What an agent can and can't make** (tried on 2026-12-28 through Notion's hosted connection; all of what was seen, and what wasn't: [the findings](../eval/notion-menu-0.25/FINDINGS.md)):
 
@@ -689,7 +689,7 @@ The steps, word for word, are the brain-notion-change skill's [references/menu.m
 ### 5.2 A new Space on request (0.25.0, decision [0188](../decisions/0188-the-scope-review-of-0-25-0.md) §1, CC-733)
 "Make me a Space for my courses" gives one page that shows, from one angle, what your databases already hold. It brings one part of 0167 §5 and §7 forward; changing a view or a property later, and several Spaces or databases designed together, stay out.
 
-**The way there:** the agent looks, proposes, waits for your yes, makes the page, reads it back and says how to undo it. The steps, word for word, are the brain-notion-change skill's [references/new-space.md](../.agents/skills/brain-notion-change/references/new-space.md).
+**The way there:** the agent looks, proposes, waits for your yes, makes the page, reads it back and says how to undo it. The steps, word for word, are the brain-connect-notion skill's [references/new-space.md](../.agents/skills/brain-connect-notion/references/new-space.md).
 
 **The proposal** is short and concrete: the page's name and its section, each view with its database and what it keeps, any step by hand, and how to undo it. Nothing is written before the yes, and the yes covers that page only.
 
@@ -750,9 +750,9 @@ A new user duplicates the published template instead (§10, 0078 §1); the promp
 | 6 | [Templates](../notion/prompts/06-templates.md) | the templates of §4 |
 | 7 | [Spaces and views](../notion/prompts/07-spaces-views.md) | the views of §5, one prompt per Space, plus Tasks (7g) and Archive (7h) |
 | 8 (optional) | [Navigation](../notion/prompts/08-navigation.md) | the menu: the Spaces as rows of the database Spaces, and a menu box on each page (§5.1) |
-| 9 | [The skills and the guide](../notion/prompts/09-assistant-and-guide.md) | the Skills database on System with its three skills, and How it works filled from the guide |
+| 9 | [The skills and the guide](../notion/prompts/09-assistant-and-guide.md) | the Skills database on System with its six skills, and How it works filled from the guide |
 
-When this design changes, update the matching prompt file in the same change (decision 0022). Spaces that already exist get a migration in [notion/migrations/](../notion/migrations/), written by the `brain-notion-change` skill.
+When this design changes, update the matching prompt file in the same change (decision 0022). Spaces that already exist get a migration in [notion/migrations/](../notion/migrations/), as [changing-the-notion-design.md](changing-the-notion-design.md) says.
 
 ### After building
 See "After building" in [notion/CHECKLIST.md](../notion/CHECKLIST.md): connect the brain to Notion, map your Tasks database (0018), verify the live space (0022) and say "Today".
@@ -811,7 +811,7 @@ What the template has beyond a space built from the prompts:
 | **The menu** (0.25.0) | a box on Home, on each Space and on Archive | The database Spaces under the top page, in System after Skills, with one row per Space and one for Archive, hidden (§3.21); a menu box of its own on each page; the template New Space, set as the default (§5.1) | yes, optional: [Prompt 8](../notion/prompts/08-navigation.md) |
 | **How it works** filled, and **Everyday guide** | How it works and Everyday guide, in System and linked from Guide | What [guide-pages.md](../notion/guide-pages.md#the-two-long-guides) says, the one place for it, as of the release the template is built from | yes: [Prompt 9](../notion/prompts/09-assistant-and-guide.md) |
 | **Guide** and **Guide for any AI** (0.26.0) | Guide, a page of the menu, and a page inside it | The two texts of [notion/guide-pages.md](../notion/guide-pages.md), each link a mention of the template's own page | yes: [Prompt 7j](../notion/prompts/07j-skills-and-guide.md) |
-| **Skills** with its three skills | Skills, in System | In the template, a database of Notion's own skills type: its title property is **Skill name**, and it has **Description** (text), **Select**, **Tags** and **Files**; the product reads and writes the title and Description only. Built from Prompt 9, it has exactly Name (title) and Description (text); the title's name makes no difference. One page per skill of [notion/brain-assistant.md](../notion/brain-assistant.md) "Skills": the name is the title, its text block is in Description and the body is empty; Write minutes alone holds its Description line in Description and the minutes prompt in its body (the layout and its limits: §5) | yes: [Prompt 9](../notion/prompts/09-assistant-and-guide.md) |
+| **Skills** with its six skills | Skills, in System | In the template, a database of Notion's own skills type: its title property is **Skill name**, and it has **Description** (text), **Select**, **Tags** and **Files**; the product reads and writes the title and Description only. Built from Prompt 9, it has exactly Name (title) and Description (text); the title's name makes no difference. One page per skill of [notion/brain-assistant.md](../notion/brain-assistant.md) "Skills": the name is the title, its text block is in Description and the body is empty; Write minutes alone holds its Description line in Description and the minutes prompt in its body (the layout and its limits: §5) | yes: [Prompt 9](../notion/prompts/09-assistant-and-guide.md) |
 
 **What a duplicate can't carry:** the agent's Notion connection (MCP) and the brain's connection to the databases. Setup walks through both (spec/setup.md §2, §6.4).
 

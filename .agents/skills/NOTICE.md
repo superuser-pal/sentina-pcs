@@ -1,6 +1,6 @@
 # Notice
 
-sentina-pcs-skills holds the agent skills of Sentina PCS: the `brain-*` skills and `ultimate-assistant`, which each brain pins. It began as a copy of [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock, and keeps its full Git history, under the MIT licence in [LICENSE](LICENSE). The commit of his repository last merged is recorded in [upstream.json](upstream.json). It is not affiliated with or endorsed by him.
+sentina-pcs-skills holds the agent skills of Sentina PCS: the `brain-*` skills, which each brain pins. It began as a copy of [mattpocock/skills](https://github.com/mattpocock/skills) by Matt Pocock, and keeps its full Git history, under the MIT licence in [LICENSE](LICENSE). The commit of his repository last merged is recorded in [upstream.json](upstream.json). It is not affiliated with or endorsed by him.
 
 His general skills left this repository in December 2026 (Sentina PCS decision 0188). They are in his repository, where he maintains them, and in this one's history.
 
@@ -21,16 +21,16 @@ Everything listed here is local to this repository, not Matt Pocock's:
 
 A third-party skill carries its origin and licence in its own folder, and is listed in this table when it's added.
 
-## Brain skills that follow a skill of Matt Pocock's
+## Texts that follow a skill of Matt Pocock's
 
 Written for the brain by the Sentina PCS contributors, from his skill of the same purpose, read at the commit in [upstream.json](upstream.json). The paths on the right are in [his repository](https://github.com/mattpocock/skills):
 
-| Brain skill | Follows |
+| Text | Follows |
 |---|---|
-| `brain/brain-grilling/` | `skills/productivity/grilling` and `skills/productivity/grill-me` |
-| `brain/brain-to-questionnaire/` | `skills/productivity/to-questionnaire` |
-| `brain/brain-research/` | `skills/engineering/research` |
-| `brain/brain-wait-what/` | `skills/productivity/wait-what` |
+| `brain/brain-query/references/grilling.md` | `skills/productivity/grilling` and `skills/productivity/grill-me` |
+| `brain/brain-query/references/questions.md` | `skills/productivity/to-questionnaire` |
+| `brain/brain-query/references/research.md` | `skills/engineering/research` |
+| "Wait, what?", in `templates/brain/AGENTS.md` of Sentina PCS | `skills/productivity/wait-what` |
 
 ## How changes arrive
 

@@ -67,7 +67,7 @@ function startRepo(w, { starter = "factory", commit = true, publish = true } = {
 }
 
 test("the two factory starter scenarios are in the skills' table, attended, from 0.23.0", () => {
-  for (const [skill, id] of [["brain-repos", "r-factory-new"], ["brain-workflow", "r-factory-session"]]) {
+  for (const [skill, id] of [["brain-repos", "r-factory-new"], ["brain-tasks", "r-factory-session"]]) {
     const s = byId(id);
     assert.equal(s.since, "0.23.0", id);
     assert.equal(s.run, "agent", id);
@@ -124,7 +124,7 @@ test("r-factory-session's before makes a linked factory starter repo, committed,
   assert.equal(gitIn(dir, ["status", "--porcelain"]), "");
   assert.equal(gitIn(w.world.brain, ["status", "--porcelain"]), "");
   assert.match(readFileSync(join(dir, "AGENTS.md"), "utf8"), /Give each task a section in TASKS\.md[\s\S]*ultimate-brain:start/);
-  assert.ok(readdirSync(join(dir, ".agents", "skills")).includes("brain-workflow"));
+  assert.ok(readdirSync(join(dir, ".agents", "skills")).includes("brain-tasks"));
   assert.equal(w.brainJson().repos.find((r) => r.name === SESSION_REPO).area, LINK.area);
 });
 

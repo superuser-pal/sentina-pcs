@@ -33,7 +33,7 @@ How far did we get in Notion?
 
 ## 2. Connect you to Notion
 
-1. **This chat has Notion tools already:** skip to 3. Otherwise say "Now let me into your Notion, so I can put your map there." and give the steps for the agent and the way they use it (the app, or a terminal) from the brain-connect-notion skill, "Connect your agent to Notion", hosted way first. End with "Then come back here and say "done"."
+1. **This chat has Notion tools already:** skip to 3. Otherwise say "Now let me into your Notion, so I can put your map there." and give the steps for the agent and the way they use it (the app, or a terminal) from brain-connect-notion's [references/agent-access.md](../../brain-connect-notion/references/agent-access.md), hosted way first. End with "Then come back here and say "done"."
 2. **On "done", and still no Notion tools here:** "Open a new chat in this same folder and write anything: I'll go on from here." Log nothing: it isn't checked until they are back. Back and still none: log `step=notion-mcp result=failed reason=notion-unreachable`, commit, and give the steps again, asking what they saw.
 3. **Check:** search for the page **Brain Data** or **Datos del cerebro**, both names.
    - **Found once:** log `step=notion-mcp result=done`, commit `setup: notion`, and go on. When they didn't tell you in this chat that they made it, say which one it is, by its topmost page: "I found a copy of the template in your Notion, in "<top page>", so I'll use that one. If it isn't yours, tell me." It isn't theirs: the link (part 1).
@@ -49,7 +49,7 @@ How far did we get in Notion?
 
 ## 3. Store the databases
 
-Nothing to ask. Run the brain-connect-notion skill's procedure, steps 1 to 5, 7 and 8, with these differences: in its step 1, part 2's item 3 says which copy; its step 0 (the usual modules are on), step 6 (the map said who they are) and step 6a (part 4) are skipped, and its report stays out of the chat. A space with no template version line leaves it unknown; that is not a failure.
+Nothing to ask. Run the procedure of brain-connect-notion's [references/connect.md](../../brain-connect-notion/references/connect.md), steps 1 to 5, 7 and 8, with these differences: in its step 1, part 2's item 3 says which copy; its step 0 (the usual modules are on), step 6 (the map said who they are) and step 6a (part 4) are skipped, and its report stays out of the chat. A space with no template version line leaves it unknown; that is not a failure.
 
 A database still missing: log `step=connect result=failed reason=database-missing`, and say "Your copy of the template isn't whole: I can't find <names>. Delete that copy in Notion and make a new one from the link."
 
@@ -59,7 +59,7 @@ Once `checks.databases` passes, remove the Example rows (below), then log `step=
 
 A template published from 0.20.0 carries no Example rows: the search below finds none, and this goes on with `examples=0`. A duplicate of an earlier one carries invented rows that show a filled space, at least one in every database on Brain Data (a Domain, an Area, a Project, a Person, an Org, a Meeting, Tasks, one of them a question followed up, an Inbox row, a Document, a Goal and a Key Result), each titled with the prefix **`Example · `**: the word `Example`, a space, the middle dot `·` (U+00B7), a space, matched exactly, case included. Nothing in the brain may ever be made from one, so they go now, before the map, a sync or an ingest reads Notion.
 
-1. **Only in a duplicate of the template:** `notion.template_version` was stored by brain-connect-notion. Without it (a space built from the prompts, which has no Example rows, or a duplicate whose Template version line was deleted, which can't be told from one), search nothing: log `step=connect result=done examples=0`. The skills that read Notion still leave out any Example row (brain-sync, brain-ingest, brain-catch-up, brain-apply, ultimate-assistant).
+1. **Only in a duplicate of the template:** `notion.template_version` was stored by brain-connect-notion. Without it (a space built from the prompts, which has no Example rows, or a duplicate whose Template version line was deleted, which can't be told from one), search nothing: log `step=connect result=done examples=0`. The skills that read Notion still leave out any Example row (brain-sync, brain-ingest, brain-catch-up, brain-apply, brain-tasks).
 2. **Find them.** Query **every database on the duplicate's Brain Data page** (each id stored in `notion.databases`, and `notion.tasks.database` only when it is the Tasks database on Brain Data), whether its module is on or off, for the rows whose title starts with `Example · `, all pages of each (a title `starts_with` filter, or read the titles and match them yourself). Never search a database outside Brain Data, such as the user's own tasks database (decision 0018).
 3. **None found:** log `step=connect result=done examples=0`, and go on.
 4. **Some found:** show them, one line each with its database ("Projects · Example · Website refresh"), and ask once: "Your template still has these <n> example rows. I'll move them to Notion's trash now, so nothing in your brain is made from them. OK?" On the yes, move each to the trash through the MCP (update the page with `in_trash: true`; `archived: true` on API versions before 2025-09). Query again: none left → log `step=connect result=done examples=<n moved>`.
@@ -111,7 +111,7 @@ Nothing is set up or checked ahead since 0.26.0 (spec/setup.md §6.3). For "chec
 
 > There is nothing to set up for minutes now. When a meeting has its transcript on the page, say "write the minutes" here and I write them, or say it in your Claude or ChatGPT app. Say "check my minutes" to check the ones a page has.
 
-- **"Write the minutes":** brain-ingest references/minutes.md. **"Check my minutes":** ultimate-assistant references/brain-assistant-skills.md.
+- **"Write the minutes":** brain-ingest references/minutes.md. **"Check my minutes":** brain-tasks references/brain-assistant-skills.md.
 - **"Give me the minutes prompt":** the text block of `<product.path>/notion/minutes-format.md` (`notion/es/` in a Spanish space), in the chat, ready to copy, for a tool of their own.
 - **A notetaker** (Granola, Fireflies or another) that writes meetings into Notion: tell the user to turn off its own export of tasks to the brain's Tasks database. The ingest creates a meeting's Tasks, once; a notetaker's tasks would come in twice (decision 0101 §5).
 
@@ -122,5 +122,5 @@ An agent that a user could make in Notion until 0.25.0, with three buttons. It i
 > Notion Brain Assistant isn't part of Sentina PCS any more, so there is nothing to check. "Today", "prep my meeting" and "write the minutes" work here, and in your Claude or ChatGPT app. If you made that agent, it is yours: I can tell you how to delete it.
 
 - **How to delete it:** `<product.path>/notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md`, part E, step E4: give it as text in the chat. The user does it; never do it for them, and never press them to.
-- **"Check the mentions in my Skills pages",** or an app that shows things from another space: read the pages **Today**, **Prep** and **Write minutes** of the Skills database under the space's top page through the MCP, and every page mention in them, in Description and in the body. Each must open a page under that top page (its parent chain reaches it). Name one that opens a page elsewhere, or that can't be opened, with the page it should open. Change it only after the user's yes. **Never change a page's other text.**
+- **"Check the mentions in my Skills pages",** or an app that shows things from another space: read the six pages of `<product.path>/notion/brain-assistant.md`, "Skills", in the Skills database under the space's top page through the MCP, and every page mention in them, in Description and in the body. Each must open a page under that top page (its parent chain reaches it). Name one that opens a page elsewhere, or that can't be opened, with the page it should open. Change it only after the user's yes. **Never change a page's other text.**
 - **Two top pages with the same title** in the workspace: say so, and suggest another title for one of them, so an app doesn't take the wrong space. Nothing in the brain depends on the title.

@@ -338,7 +338,7 @@ Every `brain.json` schema has `additionalProperties: false`, so a CLI refuses a 
 | Added in | Key | Written by |
 |---|---|---|
 | 0.22.0 | `notion.token`, the name of the Notion token in each computer's secure store | `brain notion token set` (cli.md §5.57) |
-| 0.22.0 | `notion.properties`, the binding of the space's properties | brain-notion-change (cli.md §5.56.5) |
+| 0.22.0 | `notion.properties`, the binding of the space's properties | brain-connect-notion (cli.md §5.56.5) |
 | 0.23.0 | `notion.tasks.properties.agent`, the Tasks database's Agent select, also when it is `""` | brain-connect-notion (setup.md §6.2.5) |
 | 0.23.0 | `settings.schedule.catch_up.model`, `settings.schedule.weekly_review.model` | `brain schedule install --job-model` (cli.md §5.21.13) |
 | 0.23.0 | `settings.unattended.max_usd` | `brain schedule install catch-up --max-budget-usd` (cli.md §5.21.13) |
@@ -364,7 +364,7 @@ Each `unset` and `remove` is idempotent and a no-op for a key that is absent (`r
 
 **Already gone back** (the earlier CLI says `BRAIN_CONFIG_INVALID` or `brain-config`): install the CLI that wrote the keys again. If the upgrade was already reverted (step 1 of §8), the guard asks for `brain upgrade` (`SKILLS_INCOMPATIBLE`, CLI newer than the range); run it. Then the recovery above, then §8 again, from the newest upgrade commit. Editing `brain.json` by hand isn't the supported path: it leaves a token in the secure store, where no command of a version before 0.22.0 deletes it.
 
-**Coming forward again,** `brain upgrade`; the workspace's owner runs `brain notion token set` on each computer that should use the token (cli.md §5.57.2), "check my Notion space" (brain-notion-change) saves the binding again, brain-connect-notion maps the Agent select, and "schedule my brain" (brain-catch-up) sets a job's model and the ceiling. For Spanish, `brain config set settings.language '"es"'`. Whether others can edit your space is asked again when a ticked fact waits for the answer.
+**Coming forward again,** `brain upgrade`; the workspace's owner runs `brain notion token set` on each computer that should use the token (cli.md §5.57.2), "check my Notion space" (brain-connect-notion) saves the binding again, brain-connect-notion maps the Agent select, and "schedule my brain" (brain-catch-up) sets a job's model and the ceiling. For Spanish, `brain config set settings.language '"es"'`. Whether others can edit your space is asked again when a ticked fact waits for the answer.
 
 **Its tests** (`tests/rollback-before-0-22-0.test.ts`) keep the published 0.21.0 and 0.22.0 `brain.schema.json` byte for byte, from their tags. They compare today's schema with both, and fail when a key either one refuses isn't in this section and the two guides. They prove on synthetic brains, for each key, that the recovered `brain.json` passes the earlier schema, keeps every other value, and that no secret is in a file or an output. The end-to-end scenario `r-rollback-notion-settings` (since 0.23.0) runs the recovery on the reference brain with the candidate. A run of the token's step against the real Keychain and Credential Manager is native coverage, recorded with the release's native run, not here.
 
@@ -406,7 +406,7 @@ Nothing in the notes is lost or changed by this, but the brain and the space dri
 
 "Take my brain back to 0.25.0" keeps everything added since. It has two parts, in this order, both with 0.26.0 installed:
 
-1. **Notion, by the agent** (brain-notion-change): the **Back to 0.25.0** line of each step of migration 0036, from the last step to the first, each with the user's yes and recorded (cli.md §5.53), then the outcome `undone` with the steps that stay.
+1. **Notion, by the agent** (brain-connect-notion): the **Back to 0.25.0** line of each step of migration 0036, from the last step to the first, each with the user's yes and recorded (cli.md §5.53), then the outcome `undone` with the steps that stay.
 2. **The brain, by the program:** `brain upgrade --back` (cli.md §5.15.2), one commit. It refuses, and names what is left, while part 1 isn't done.
 
 Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back the projects' folders, the schedule's text and the generated lists. A folder linked with `brain link` alone needs that command again.
@@ -460,6 +460,7 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 | CC-779 | The folder `_tasks/`: the record of the tasks given to an AI with no Factory, in the form of `_workflows/` with a `destination` 0.25.0 doesn't know (connected-workflows.md §8.5) (all else new in `workflow.schema.json` is in a snapshot, an input that isn't stored). In `_workflows/`, nothing in form: an item is never `done` without `accepted`, which 0.25.0 accepts too, and `back_to_review` is only in a reply. A Factory's `review` items are 0.25.0's own | `_tasks/` stays: 0.25.0 never reads the folder, and its lint names nothing in it. **What it means there:** 0.25.0 lists a task in Doing for you to go on with, doesn't know who had it, doesn't list one in To review, and marks its own work Done again. A later 0.26.0 reads the records and takes each status from Notion |
 | CC-780 | `_assistant/processes/`, the processes you approved, and the log lines `process-approved` and `process-withdrawn`. Nothing in `_workflows/` or `_tasks/`: an item started by a process has an ordinary `approved_at` and a progress line | all stay. 0.25.0 never reads the folder, so it agrees the plan of every task, also of one that names a process. A later 0.26.0 compares each page with its copy again |
 | CC-781 | nothing in form (`workflow.schema.json` changes only in a snapshot, an input that isn't stored): a moved workflow is an ordinary one on a Factory, in `_workflows/` with its ids, and the entry, the row, the relation on its tasks and `modules.factories` are 0.25.0's own. In Notion, the step C2 of 0036 hides the eight settings on Areas and Projects, and no value of them was changed | all stays, and C2's line shows the eight settings again. A `review` that the move set on To review goes back with A5's line of 0036. **What it means there:** moved work goes on in its Factory in 0.25.0, which can't move it back, and the page of its Project or Area has no Workflow toggle. Work that wasn't moved goes on where it was: 0.25.0 writes its tasks again, and reads its level from the page, as before. What an AI brought back to its record is in it. The old page may still say Connected for work that moved: 0.25.0 doesn't read a Project or an Area with no work tied to it, unless you connect another folder there |
+| CC-786 | nothing in the brain's files that 0.25.0 refuses: twelve skills, whose names the lock holds. In Notion, the pages Test my plan, Questions for someone and Research of Skills, made in step E1 of 0036 | the 19 skills are back from the lock and Git's history, `brain-tasks` goes, and 0.25.0's own `brain upgrade` does the same in each linked folder. The schedule's entry names no skill, so it isn't touched. The three pages that step E1 made go to Notion's trash, each only when it still has the text it was made with; one you changed since stays, and the agent names it. 0.25.0 reads none of them. **A skill or a Factory of yours that you changed to say `brain-tasks`** keeps that text: no program looks for it on the way back, and the agent says so |
 | CC-809 | `@asked_text`, `@text_seen`, `@text_waits` and `@text_kept` in a Document's `notion_published`, all strings with no text, and the log lines `text-added` and `text-left`. Text the user took in is an ordinary body, or a source of `kind: note` | all stay: 0.25.0 keeps the keys and never reads them, so it asks nothing. It replaces a page without looking for the user's lines, as it always did |
 
 **What each open row must declare,** from its row of `build/TASKS.md`; CC-801 checks that each did, and takes this table out:
@@ -468,7 +469,6 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 |---|---|
 | CC-614 | the setting that names the fields, as in the example |
 | CC-784 | "no copy, by choice", when it is a setting; the hook, when its text changes |
-| CC-786 | nothing for the names. It proves, on a linked folder, that 0.25.0's skills are back and the new ones gone |
 | CC-787, CC-788, CC-799 | nothing: rules and skills go back with the lock, and 0.25.0 makes its packs and briefs again |
 
 **Coming forward again** is `brain upgrade` with 0.26.0: it installs the files, puts the kept settings back and deletes `_back/settings.json`. **Nothing is dropped in silence** (warning `SETTINGS_NOT_PUT_BACK`): a setting that can't go back, since its table is gone or the schema refuses it, stays in the file and is named at each upgrade; one you changed meanwhile keeps your newer value, and is named once. Then migration 0036 again: what stayed counts as done, and the tasks that moved to Doing go back to To review, only those still in Doing.
@@ -605,6 +605,8 @@ So the CLI's code changes only in `brain link`'s instruction block. The rest of 
 
 ### 9.7 The workflow skills in any working folder (CC-107's finding 9; the user's choice, 2026-11-05)
 
+**From 0.26.0 the two workflow skills are one, `brain-tasks`** (§9.15), and what follows holds for it. The names below are the ones of 0.9.2.
+
 - **Through `brain link`.** CC-105's fork release sets `snapshot.config.json`'s `linked_repo` to `["brain-query", "brain-workflow", "brain-workflow-adopt"]`. `brain link <folder>` then installs the three skills, pinned to the brain's version, in any folder it links, a Git repo or not (cli.md §5.12). A later `brain link` there refreshes them, and a later release that drops one from `linked_repo` retires it from the folder (§6.2).
 - **The instruction block** names the workflow skills and lets a connected workflow write its records through `brain workflow` commands (cli.md §5.12). A block written before is replaced in place, as every link run replaces it. A snapshot that links brain-workflow-adopt without brain-workflow gets no workflow lines: adoption runs brain-workflow's setup (brain-workflow-adopt step 1), so such a snapshot is a fork mistake, which the block doesn't hide.
 - **Never global.** The CLI still never writes a global skill folder (§4). A global copy of a workflow skill is a competing copy (§5). Without a brain, standard tracking is the fork's general skills' job (0059).
@@ -731,12 +733,76 @@ Where it runs: `npm test` (its `pretest`) and `npm run build` (so `prepack`) wit
 
 ### 9.14 Four skills that follow a general one (CC-735, 0.25.0)
 
+**Until 0.25.0.** From 0.26.0 none of the four is a skill of its own (§9.15). The credits stay, and name where each text is now.
+
 `brain-grilling`, `brain-to-questionnaire`, `brain-research` and `brain-wait-what` are written for the brain from the general skills `grilling` (with `grill-me`), `to-questionnaire`, `research` and `wait-what` of mattpocock/skills ([0188](../decisions/0188-the-scope-review-of-0-25-0.md) §8). What they do is in [thinking.md](thinking.md).
 
 - **Name:** `brain-` and the general skill's own name, so the names stay disjoint (§4) when a user has both. The description of the two a user could mean either way, grilling and research, says that in the brain's folder it takes the general one's place.
 - **Attribution:** `skills-provenance/NOTICE.md` names the skill each one follows, and `LICENSE` holds its licence. They were read at the commit `upstream.json` already records, so it doesn't move (§9.12).
 - **Targets:** `brain` only. `linked_repo` doesn't change.
 - **One text, in English** ([0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §6). The phrases a user says are in both languages in `PHRASES` (`src/text/words.ts`), and a test holds each description to them.
+
+### 9.15 Twelve skills instead of nineteen (CC-786, 0.26.0)
+
+[0195](../decisions/0195-twelve-skills-in-one-repository.md) §1 to §3 as amended by [0202](../decisions/0202-compare-the-skill-phrases-after-0-26-0.md). The table maps the 0.25.0 prompts to their destinations. The live comparison of skill selection is deferred to CC-817.
+
+**What a request reads gets no longer.** A merged skill's `SKILL.md` says what all its requests share and names one reference for each, so a review doesn't read how to adopt a plan. For each request, the rules block, `SKILL.md` and the reference it names add up to no more words than in 0.25.0, by more than the phrase that was added here (`tests/twelve-skills.test.mjs`).
+
+| 0.25.0's skill | Its text goes to |
+|---|---|
+| `brain-ingest` | stays. Gains a command for a Word file the user names, and for one in a linked repo (#901, item 74) |
+| `brain-apply` | stays. After "forget", the reply says what a note can still repeat, and that the note's own file stays, archived (#901, item 140) |
+| `brain-query` | stays. Gains `references/grilling.md`, `references/questions.md` and `references/research.md` |
+| `brain-catch-up`, `brain-setup`, `brain-howto`, `brain-sync`, `brain-weekly-review`, `brain-reflect`, `brain-repos` | stay. Only names of other skills change, and the descriptions of the table below |
+| `ultimate-assistant` | `brain-tasks`: its session is `references/review.md`; its seven references keep their names |
+| `brain-workflow` | `brain-tasks`: its `SKILL.md` is `references/folder-work.md`; its `references/where-things-go.md` is `references/folder-places.md`, since `ultimate-assistant` has a file with that name; the other five keep theirs |
+| `brain-workflow-adopt` | `brain-tasks`: its `SKILL.md` is `references/adopt.md`; its `references/input.md` is `references/adopt-input.md` |
+| `brain-connect-notion` | stays. Its procedure is `references/connect.md` |
+| `brain-notion-change` | `brain-connect-notion`: Migrate is `references/migrate.md`, Check is `references/check.md`, and its three references keep their names. **Change, the product's own design, is no longer a skill:** it is [docs/changing-the-notion-design.md](../docs/changing-the-notion-design.md). "Add a property to Projects" says so, and lets the agent do no more in the user's space than 0.25.0's skills did: a view or a template, and a property only on a database of theirs that the brain may write (0138 §1) |
+| `brain-grilling`, `brain-to-questionnaire`, `brain-research` | three pages in Notion's Skills, in English and Spanish, for any AI ([thinking.md](thinking.md)). In the brain's folder the phrase opens `brain-query`, whose reference also uses what a page can't: citations, the saved Document, the Inbox row |
+| `brain-wait-what` | one line of the rules block, "How to reply" |
+
+**Which description holds each phrase.** Each phrase that a 0.25.0 description had is in exactly one description, and so is each one the release added:
+
+| Phrase | Its description |
+|---|---|
+| all of `ultimate-assistant`'s, `brain-workflow`'s and `brain-workflow-adopt`'s | `brain-tasks` |
+| "connect this folder" («conecta esta carpeta»), from CC-781 | `brain-tasks` |
+| "what has no place?" («¿qué no tiene lugar?»), from CC-778, beside "place them" | `brain-tasks`. The steps are still brain-catch-up's `references/places.md` |
+| "what's ready for me to review?", "that's good, mark it done", from CC-779. It says that a task goes to To review, never to Done | `brain-tasks` |
+| "approve this process", "I no longer approve …", from CC-780 | `brain-tasks` |
+| all of `brain-notion-change`'s, and "take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0»), from CC-772 | `brain-connect-notion` |
+| the English ones of `brain-grilling`, `brain-to-questionnaire` and `brain-research`. Their Spanish ones are in its body, since a description has 900 characters at most | `brain-query` |
+| "take in my changes without asking" («toma mis cambios sin preguntar»), "ask me before you take in my changes" («pregúntame antes de tomar mis cambios»), "undo 3" («deshaz 3»), from CC-768. It says that edits are taken in or asked about, and so does `brain-catch-up`'s | `brain-sync` |
+| "make my private copy" («haz mi copia privada»), from CC-784. "Go on without it" stays in the body: it only answers a question of setup | `brain-setup` |
+| "wait, what?" and its others | none: the rules answer them, and no skill opens |
+
+Two more become true again. `brain-repos` says that a repo's Factory and its connected work are one thing, and `brain-tasks` names no Project or Area as the place of a folder's work (CC-781).
+
+**A linked folder gets** `brain-query` and `brain-tasks` (`linked_repo`). `brain-tasks` says there which of its requests are for the brain's folder.
+
+**What the upgrade does with the old names:**
+1. **The brain's trees and each linked folder:** as §6.2 and §6.3 already say. A skill the new snapshot lacks is retired: its folder goes, and a name in `.brain`'s `skills.names` too.
+2. **A skill you made your own stays,** whatever became of the product's. The upgrade names it and says what does its work now: `Your ultimate-assistant stays. The product does that in brain-tasks now.` `data.skills.yours` has it in `replaced_by`, `null` for a skill that is still the product's and for `brain-wait-what`, whose line says that the rules do it. The same line follows a `retired_edited` item. The list is `RETIRED_SKILLS` (`src/lib/own-skills.ts`).
+3. **Your own skills, sub-agents, commands, rules and Factories that name an old one** are listed with the new name, and the upgrade goes on (upgrade.md §5.15.1). It says which of them stop working until changed: one that has the path of the old skill's folder, and your own version of a skill that a scheduled job uses. A skill's name is part of the surface from 0.26.0 ([surface.md](surface.md) §1.5).
+4. **The schedule is paused, changed, tried and started again:**
+   - **Paused.** From before its first write until its end, the upgrade holds the lock of the scheduled runs, `_runs/lock`, so a run that comes due waits for the next quarter of an hour and loses nothing (run-due.md §5.21.3). When a scheduled run is going on, the upgrade writes nothing and stops: `BRAIN_BUSY` (exit 5). `brain upgrade --back` does the same.
+   - **Changed.** The computer's entry names no skill: it calls `brain run-due`. Which skills a job needs is the installed version's list (§13.5), so nothing on the computer is rewritten, on macOS or Windows.
+   - **Tried.** After the commit, each job with a time is checked as a run checks itself before it starts (run-due.md §5.21.3 step 6): its skill is there, each skill it uses is defined once, yours may run, the agent is found. No agent is started, so it costs nothing. `data.schedule` has one `{ "job", "ready", "reason", "skill" }` for each, `[]` with no schedule. When a check fails, one line says so plainly, and the schedule stays as it was found. "Test my schedule" still makes a real test.
+   - **Started again.** The lock goes. The next pass runs the latest time that was missed, if any.
+
+**Older text that names an old skill.** A migration before 0036, a decision, a finished release and a recorded result keep the name they were written with. The migrations' README says which skill does it now. Anywhere else `tests/old-skill-names.test.mjs` fails on an old name, and it lists the places where one may stay:
+- the sub-agent `.claude/agents/ultimate-assistant.md`, which a user starts by that name, and `agent:ultimate-assistant/…`, the source written in proposals that exist;
+- `.brain-workflow.json` and the lock `brain-workflow.lock`, which are files;
+- this section, §8.4, surface.md §2 and the code's one list, `RETIRED_SKILLS`.
+
+**If a chat app can't use a page in Skills** (trial 4 of [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md)), 14 skills are shipped, by one separate change:
+1. `brain-query`'s `references/grilling.md` and `references/research.md` go back to `brain/brain-grilling/SKILL.md` and `brain/brain-research/SKILL.md` with the frontmatter they had; their phrases leave `brain-query`'s description, and their two rows come back to the Operations table.
+2. `references/questions.md` stays in `brain-query`, as 0195 §1 says.
+3. The three pages leave `notion/brain-assistant.md` and its Spanish copy.
+4. The two lines of surface.md §2 and of `RETIRED_SKILLS` for them go, and the lists of names in the tests.
+
+Nothing else changes: not `brain-tasks`, `brain-connect-notion`, the schedule or the linked folders.
 
 ## 10. The fork: sentina-pcs-skills (CC-101)
 
@@ -1047,7 +1113,7 @@ Two skills have one name when a skill that isn't your version of the other (§13
 | Job | Its skills |
 |---|---|
 | `catch-up` | brain-catch-up, brain-ingest, brain-sync, brain-apply, brain-query |
-| `weekly-review` | brain-weekly-review, brain-sync, brain-reflect, brain-query, ultimate-assistant |
+| `weekly-review` | brain-weekly-review, brain-sync, brain-reflect, brain-query, brain-tasks (ultimate-assistant before 0.26.0) |
 
 - One is your version without `unattended: "yes"` → the run is `not-run`, reason `skill-not-allowed`, with the key `skill`. `status` says it (cli.md §5.2, `run-problem:<job>`): `The catch-up at <when> didn't run: your version of <skill> isn't allowed in scheduled runs yet; say "let my <skill> run on schedule".`
 - One has a second definition in the two trees (§13.4) → `not-run`, reason `skill-duplicate`, with the key `skill`: `The catch-up at <when> didn't run: two skills are named <skill>; say "check my skills".`

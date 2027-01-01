@@ -107,6 +107,13 @@ export const needsTexts = texts({
   retired: (skill: string | null, files: string) => `  You changed ${skill}, which this release no longer ships (${files}).`,
   retired_own: (skill: string | null) => `    Keep it, yours alone: brain skills own ${skill}`,
   retired_product: (skill: string | null) => `    Let it go, as the product's did: brain skills product ${skill}`,
+  replaced: (now: string | null) => now === null ? "The product's rules do that now." : `The product does that in ${now} now.`,
+  yours_replaced: (name: string, now: string | null): string => `Your ${name} stays. ${now === null ? "The product's rules do that now." : `The product does that in ${now} now.`}`,
+  old_name: (owner: "skill" | "factory" | "repo" | "brain", where: string, old: string, now: string | null, breaks: "path" | "schedule" | null, at: string) => {
+    const who = { skill: `Your skill ${where}`, factory: `Your Factory ${where}`, repo: `Your linked folder ${where}`, brain: "A file of yours in the brain" }[owner];
+    if (breaks === "path") return `${who} has the path of ${old} (${at}). This release takes that folder away, so what opens it there fails. ${now === null ? "No skill does that now, the brain's rules do: take the path out." : `${now} does that now, with other files: change the path.`}`;
+    return `${who} names ${old} (${at}). ${breaks === "schedule" ? "Its scheduled run finds no skill with that name, so it can't do that part. " : ""}${now === null ? "No skill does that now, the brain's rules do: take the name out." : `That is ${now} now: change the name there.`}`;
+  },
   taken: (skill: string | null, files: string) => `  This release ships a skill named ${skill}, and you have one with that name (${files}).`,
   taken_own: (skill: string | null) => `    Yours stands in for the product's: brain skills own ${skill}`,
   taken_both: "    Keep both, under two names: rename your folder in both trees, and the name in its SKILL.md",
@@ -139,6 +146,13 @@ export const needsTexts = texts({
   retired: (skill, files) => `  Cambiaste ${skill}, que esta versión ya no trae (${files}).`,
   retired_own: (skill) => `    Consérvala, ya solo tuya: brain skills own ${skill}`,
   retired_product: (skill) => `    Deja que se vaya, como la del producto: brain skills product ${skill}`,
+  replaced: (now) => now === null ? "Ahora lo hacen las reglas del producto." : `Ahora el producto lo hace en ${now}.`,
+  yours_replaced: (name, now) => `Tu ${name} se queda. ${now === null ? "Ahora lo hacen las reglas del producto." : `Ahora el producto lo hace en ${now}.`}`,
+  old_name: (owner, where, old, now, breaks, at) => {
+    const who = { skill: `Tu skill ${where}`, factory: `Tu fábrica ${where}`, repo: `Tu carpeta enlazada ${where}`, brain: "Un archivo tuyo del cerebro" }[owner];
+    if (breaks === "path") return `${who} tiene la ruta de ${old} (${at}). Esta versión quita esa carpeta, así que lo que la abra ahí va a fallar. ${now === null ? "Ya no lo hace una skill, sino las reglas del cerebro: quita la ruta." : `Ahora lo hace ${now}, con otros archivos: cambia la ruta.`}`;
+    return `${who} nombra ${old} (${at}). ${breaks === "schedule" ? "Su ejecución programada no encuentra ninguna skill con ese nombre, así que no puede hacer esa parte. " : ""}${now === null ? "Ya no lo hace una skill, sino las reglas del cerebro: quita el nombre." : `Ahora es ${now}: cambia el nombre ahí.`}`;
+  },
   taken: (skill, files) => `  Esta versión trae una skill llamada ${skill}, y tú tienes una con ese nombre (${files}).`,
   taken_own: (skill) => `    La tuya ocupa el lugar de la del producto: brain skills own ${skill}`,
   taken_both: "    Conserva las dos, con dos nombres: cambia el nombre de tu carpeta en las dos carpetas de skills, y el nombre en su SKILL.md",
@@ -151,6 +165,34 @@ export const needsTexts = texts({
   surface_do: (step) => `    ${step} O sigue como está: brain upgrade --anyway`,
   yours_stays: (name, baseline, changed) => `Tu ${name} se queda. La del producto cambió desde la versión ${baseline} (${changed}): di «${PHRASES.show_what_changed_in(name).es}».`,
   unchecked: (folders) => `Ningún skills.lock.json anterior dice qué contenían estas skills, así que un cambio tuyo en ellas no se distingue de una versión más antigua. La actualización reemplazó archivos en ${folders}; Git tiene los anteriores.`,
+});
+
+export const scheduleTexts = texts({
+  run_going: "A scheduled run is going on. Nothing was written: run brain upgrade again when it ends.",
+  upgrade_going: "Another upgrade is going on. Nothing was written: run brain upgrade again when it ends.",
+  not_ready: (job: string, why: string) => `Your ${job} can't run as it is: ${why} Its schedule stays as it was.`,
+  why: {
+    "skill-missing": "its skill isn't in the brain.",
+    "skill-duplicate": "one of its skills is defined twice.",
+    "skill-not-allowed": "one of its skills is your own version, without your yes for scheduled runs.",
+    "agent-not-found": "the agent wasn't found on this computer.",
+    "secret-store": "the saved sign-in couldn't be read on this computer.",
+    "notion-token": "a scheduled run in Codex needs a Notion token, and none works on this computer.",
+    "recovery-needed": "a write was interrupted; say \"recover\".",
+  },
+}, {
+  run_going: "Hay una ejecución programada en marcha. No se escribió nada: ejecuta brain upgrade otra vez cuando termine.",
+  upgrade_going: "Hay otra actualización en marcha. No se escribió nada: ejecuta brain upgrade otra vez cuando termine.",
+  not_ready: (job, why) => `${job} no puede ejecutarse tal como está: ${why} Su horario se queda como estaba.`,
+  why: {
+    "skill-missing": "su skill no está en el cerebro.",
+    "skill-duplicate": "una de sus skills está definida dos veces.",
+    "skill-not-allowed": "una de sus skills es tu propia versión, sin tu sí para las ejecuciones programadas.",
+    "agent-not-found": "no se encontró el agente en tu equipo.",
+    "secret-store": "no se pudo leer en tu equipo el inicio de sesión guardado.",
+    "notion-token": "una ejecución programada en Codex necesita un token de Notion, y ninguno funciona en tu equipo.",
+    "recovery-needed": `se interrumpió una escritura; di «${PHRASES.recover.es}».`,
+  },
 });
 
 const VERBS = { created: "creates", updated: "replaces", removed: "removes", moved: "moves" } as const;

@@ -82,7 +82,7 @@ test("the menu is optional: one question, a no writes nothing and still ends at 
 interface Named { key: string; labels: { en: string; es: string } }
 
 test("the menu has the manifest's names in both languages, and the same sections, order and descriptions in the migration, the prompt, the guide and the Spanish list", async () => {
-  const [migration, prompt, guide, spanish, menu] = await Promise.all([MIGRATION, "notion/prompts/08-navigation.md", "notion/views-guide.md", "notion/es/template.md", "brain/brain-notion-change/references/menu.md"].map(read));
+  const [migration, prompt, guide, spanish, menu] = await Promise.all([MIGRATION, "notion/prompts/08-navigation.md", "notion/views-guide.md", "notion/es/template.md", "brain/brain-connect-notion/references/menu.md"].map(read));
   const manifest = JSON.parse(await read("notion/manifest.json")) as { databases: (Named & { optional?: true; properties: (Named & { options?: Named[] })[] })[]; pages: (Named & { kind: string; views: (Named & { optional?: true })[] })[] };
   const spaces = manifest.databases.find(({ key }) => key === "spaces")!;
   assert.equal(spaces.optional, true);

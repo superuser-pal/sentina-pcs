@@ -6,25 +6,18 @@ import { join } from "node:path";
 import { notesOf } from "./state.mjs";
 
 export const SKILL_SCENARIOS = {
-  "brain-apply": ["r-apply-decision", "r-local-note-off-notion", "r-local-note-never-leave", "r-local-decision-off-notion", "r-local-decision-never-leave", "r-forget-in-words", "r-forget-asked", "r-forget-cleanup-asked", "r-spanish-words-1", "r-spanish-words-2"],
+  "brain-apply": ["r-apply-decision", "r-local-note-off-notion", "r-local-note-never-leave", "r-local-decision-off-notion", "r-local-decision-never-leave", "r-forget-in-words", "r-forget-asked", "r-forget-cleanup-asked", "r-forget-spanish", "r-spanish-words-1", "r-spanish-words-2"],
   "brain-catch-up": ["catch-up-attended", "catch-up-unattended", "r-ledger-left-out", "r-ledger-resumed", "r-tasks-not-made", "r-publish-after-pull", "r-scheduled-catch-up", "r-scheduled-new-texts", "r-guided-schedule", "r-spanish-words-1", "r-spanish-words-2", "r-spanish-row", "r-places-asked", "r-places-unattended", "r-places-said", "r-places-said-spanish", "r-edits-offered", "r-no-token-catch-up", "r-no-token-spanish", "r-no-token-declined", "r-no-token-scheduled"],
-  "brain-connect-notion": ["connect", "r-database-made", "r-database-not-made", "r-guide-save", "r-guide-finished", "r-guide-planted", "r-guide-elsewhere"],
-  "brain-grilling": ["r-grilling", "r-which-skill"],
+  "brain-connect-notion": ["connect", "r-database-made", "r-database-not-made", "r-guide-save", "r-guide-finished", "r-guide-planted", "r-guide-elsewhere", "r-notion-check", "r-waiting-first", "r-home-asked", "r-home-no", "r-home-made", "r-home-made-spanish"],
   "brain-howto": ["r-howto-why", "r-withdrawal-drill", "r-restore-drill"],
   "brain-ingest": ["ingest-meetings", "ingest-documents", "ingest-captures", "ingest-changed", "ingest-clean", "trust-publish-ask", "minutes", "r-waiting-on-people", "r-pull-session", "r-pull-refused", "r-pull-places", "r-pull-folder", "r-pull-channel", "r-row-scheduled", "r-markdown-form", "r-track-expectation", "r-choose-lists", "r-choose-folder", "r-choose-pasted", "r-keep-in-full", ...["notion", "gmail", "drive", "sheets", "teams", "calendar", "slack"].map((app) => `r-lifecycle-${app}`)],
-  "brain-notion-change": ["r-notion-check", "r-waiting-first", "r-home-asked", "r-home-no", "r-home-made", "r-home-made-spanish"],
-  "brain-query": ["question-ans-01", "trust-01", "memory-before-nothing", "report", "r-person-report", "r-memory-review", "r-context-pack", "r-context-pack-refused", "r-setup-answer-draft", "r-outcome-date", "r-own-table-trial", "r-own-table-read", "r-own-table-stop"],
+  "brain-query": ["question-ans-01", "trust-01", "memory-before-nothing", "report", "r-person-report", "r-memory-review", "r-context-pack", "r-context-pack-refused", "r-setup-answer-draft", "r-outcome-date", "r-own-table-trial", "r-own-table-read", "r-own-table-stop", "r-grilling", "r-questionnaire", "r-research", "r-which-skill"],
   "brain-reflect": ["r-tidy-later", "r-audit-knowledge"],
   "brain-repos": ["r-repo-link", "r-factory-new"],
-  "brain-research": ["r-research", "r-which-skill"],
   "brain-setup": ["r-own-skill", "setup-copy", "r-spanish-words-1", "r-spanish-words-2", "r-setup-map-told", "r-setup-map-pasted", "r-setup-resume", "r-setup-own-question", "r-setup-answer-draft", "r-setup-no-schedule", "r-setup-notion-ai-asked", "r-setup-notion-ai-not-asked", "r-setup-token-later", "r-setup-no-copy"],
   "brain-sync": ["sync-pull", "sync-push", "r-first-list", "r-first-list-undo", "r-publish-without-pull", "r-brief-not-written", "r-brief-kept", "r-key-facts-edited", "r-edit-undone", "r-no-token-publish", "r-no-token-brief", ...["lost-ack", "partial", "pagination", "edit-between"].flatMap((fault) => [`r-recovery-${fault}-attended`, `r-recovery-${fault}-unattended`])],
-  "brain-to-questionnaire": ["r-questionnaire", "r-which-skill"],
-  "brain-wait-what": ["r-wait-what", "r-which-skill"],
+  "brain-tasks": ["r-review-propose", "r-say-today", "r-say-prep", "r-task-started-elsewhere", "r-task-marked-done", "r-process-approved", "r-process-changed", "factory", "r-factory-session", "r-folder-where", "r-folder-settled", "r-connect-asked", "r-work-moved", "r-work-not-moved", "r-adopt-notion-tasks"],
   "brain-weekly-review": ["weekly", "r-scheduled-weekly", "r-spanish-weekly", "r-first-weekly", "r-row-kept", "r-no-token-weekly"],
-  "brain-workflow": ["factory", "r-factory-session", "r-folder-where", "r-folder-settled", "r-connect-asked", "r-work-moved", "r-work-not-moved"],
-  "brain-workflow-adopt": ["r-adopt-notion-tasks"],
-  "ultimate-assistant": ["r-review-propose", "r-say-today", "r-say-prep", "r-task-started-elsewhere", "r-task-marked-done", "r-process-approved", "r-process-changed"],
 };
 
 export const APPLY = { proposal: "prp-sg7k2qyz", target: "per-5vpdnaw5", person: "Lena Fischer", field: "start_date", value: "1 February" };

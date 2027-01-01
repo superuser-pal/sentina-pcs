@@ -101,7 +101,7 @@ test("the product's own lines on tasks leave a guide whose space goes without th
   assert.ok(at(line) < at("Did you write this?") && at("Did you write this?") < at("**Give it whole"));
   assert.match(SPANISH, /«Tu guía todavía tiene las líneas del producto sobre tareas[^\n]*Voy a quitar estas líneas y nada más\. ¿De acuerdo\?»/);
   assert.match(ENGLISH, /\*\*Tasks turned on or off, or mapped to their own database, after the text was given:\*\* do steps 1 and 2 again\./);
-  assert.match(read(`${FOLDER}/SKILL.md`), /or Tasks changed once a guide exists: \[references\/apps\.md\]/);
+  assert.match(read(`${FOLDER}/SKILL.md`), /or Tasks changed once a guide exists \| \[apps\.md\]\(references\/apps\.md\)/);
 });
 
 test("the text has one copy in each language, and the Spanish page follows the English one", () => {

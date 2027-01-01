@@ -380,9 +380,9 @@ Each line has a number and a reason in a few words. Answer with the numbers: "br
 
 ## The daily phrases
 
-**Three phrases work in any AI you already use:** "Today", "prep my meeting" and "write the minutes". In your brain's folder, Claude Code or Codex needs nothing more. A Claude or ChatGPT app connected to your Notion follows three pages of your **Skills** database: **Today**, **Prep** and **Write minutes**. The first time, name the page: "Today: follow the page Today in Skills, in my Notion."
+**Six phrases work in any AI you already use:** "Today", "prep my meeting", "write the minutes", "test my plan", "what do I need to ask Marta?" and "research this". In your brain's folder, Claude Code or Codex needs nothing more. A Claude or ChatGPT app connected to your Notion follows six pages of your **Skills** database: **Today**, **Prep**, **Write minutes**, **Test my plan**, **Questions for someone** and **Research**. The first time, name the page: "Today: follow the page Today in Skills, in my Notion."
 
-What each one does, and six more that only your agent does, is in the [Everyday Guide](everyday-guide.md), under **What to say each day**. Today and Prep change nothing. A connected app has all your permissions in Notion, so read what it says it will write before your yes.
+What each one does, and six more that only your agent does, is in the [Everyday Guide](everyday-guide.md), under **What to say each day**. Only Write minutes changes something, after your yes. A connected app has all your permissions in Notion, so read what it says it will write before your yes.
 
 Your agent also sets your own fields when you say so ("move Draft the plan to Friday"): it names the change with its value and waits for your yes. To get something *into* the brain, use the phrases below.
 
@@ -657,7 +657,7 @@ Your work often lives outside the brain: a software repo, or a folder of documen
 - its plan files, which a Factory's overview reads;
 - its Area, and the Projects it serves, in that Area or another.
 
-You see the whole file before it is written, and the agent writes it only after your yes, again for every later change. The kit is the only file the brain writes in a linked repo, besides the link back when you accept it and, once its work is connected, `.brain-workflow.json`; you commit them there yourself. The link back lets the repo read the brain: it adds `.brain`, a block in AGENTS.md, and the brain-query, brain-workflow and brain-workflow-adopt skills there. It comes with connecting the work (the message in "Factories"); with Factories declined, the agent asks it once on its own. Ask for it alone any time: "let acme-api read the brain too".
+You see the whole file before it is written, and the agent writes it only after your yes, again for every later change. The kit is the only file the brain writes in a linked repo, besides the link back when you accept it and, once its work is connected, `.brain-workflow.json`; you commit them there yourself. The link back lets the repo read the brain: it adds `.brain`, a block in AGENTS.md, and the brain-query and brain-tasks skills there. It comes with connecting the work (the message in "Factories"); with Factories declined, the agent asks it once on its own. Ask for it alone any time: "let acme-api read the brain too".
 
 With Factories off, and the tasks kept in the repo, the Project or Area page gets a toggle **Repo tasks · acme-api**: a read-only count of done, open and waiting tasks, with the open ones listed. It changes nothing in the repo. "check my linked repos" finds a repo that moved, a kit that changed, a pattern that matches nothing or a rollup that is out of date, with the fix for each. "unlink acme-api" stops reading it; what the brain already learnt from it stays. "start a new repo for <project>" creates one from a simple starter (README, AGENTS.md, decisions/, docs/, `TASKS.md`), with its kit, after your yes.
 
@@ -1149,7 +1149,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Stop hearing what waits, in the first reply and under the prompt | "turn off the status line"; "remove it" |
 | Deal with a warning | "show my brain's warnings", "I know", "fix my backup", "save my changes", "that change is mine" |
 | Report a fault in Sentina PCS | "report this problem" |
-| Change the Notion structure (a property, an option, a view) | "add a property to Projects …". Structure is changed in the product first, then in Notion |
+| Change the Notion structure (a property, an option, a view) | "add a property to Projects …". What you add is yours. The product's own structure changes with a release |
 | Check your Notion space | "check my Notion space" |
 | Change your menu | "hide Plan from my menu", "put Projects first in the menu" |
 | Have a page of your own for one part of your work | "make me a Space for my courses"; "undo the Space Courses" |

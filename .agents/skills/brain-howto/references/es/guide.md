@@ -380,9 +380,9 @@ Cada línea tiene un número y un motivo en pocas palabras. Responde con los nú
 
 ## Las frases de cada día
 
-**Tres frases funcionan en cualquier IA que ya uses:** «Hoy», «prepara mi reunión» y «escribe las notas». En la carpeta de tu cerebro, Claude Code o Codex no necesita nada más. Una aplicación de Claude o de ChatGPT conectada a tu Notion sigue tres páginas de tu base de datos **Skills**: **Hoy**, **Preparar reunión** y **Escribir notas**. La primera vez, di el nombre de la página: «Hoy: sigue la página Hoy de Skills, en mi Notion».
+**Seis frases funcionan en cualquier IA que ya uses:** «Hoy», «prepara mi reunión», «escribe las notas», «pon a prueba mi plan», «¿qué tengo que preguntarle a Marta?» e «investiga esto». En la carpeta de tu cerebro, Claude Code o Codex no necesita nada más. Una aplicación de Claude o de ChatGPT conectada a tu Notion sigue seis páginas de tu base de datos **Skills**: **Hoy**, **Preparar reunión**, **Escribir notas**, **Poner a prueba mi plan**, **Preguntas para alguien** e **Investigar**. La primera vez, di el nombre de la página: «Hoy: sigue la página Hoy de Skills, en mi Notion».
 
-Qué hace cada una, y seis más que solo hace tu agente, está en la [Guía diaria](everyday-guide.md), en **Qué decir cada día**. Hoy y Preparar reunión no cambian nada. Una aplicación conectada tiene todos tus permisos en Notion: lee lo que dice que va a escribir antes de decirle que sí.
+Qué hace cada una, y seis más que solo hace tu agente, está en la [Guía diaria](everyday-guide.md), en **Qué decir cada día**. Solo Escribir notas cambia algo, después de tu sí. Una aplicación conectada tiene todos tus permisos en Notion: lee lo que dice que va a escribir antes de decirle que sí.
 
 Tu agente también rellena tus propias propiedades cuando se lo pides («pasa Redactar el plan al viernes»): te dice el cambio con su valor y espera tu sí. Para llevar algo *al* cerebro, usa las frases de más abajo.
 
@@ -657,7 +657,7 @@ Tu trabajo suele estar fuera del cerebro: un repo de software, o una carpeta con
 - sus archivos de plan, que lee la vista general de una fábrica;
 - su Área, y los Proyectos a los que sirve, en esa área o en otra.
 
-Ves el archivo completo antes de que se escriba, y el agente lo escribe solo si dices que sí, y otra vez en cada cambio posterior. El kit es el único archivo que el cerebro escribe en un repo enlazado, aparte del enlace de vuelta, si lo aceptas, y de `.brain-workflow.json`, cuando su trabajo está conectado; el commit de esos archivos lo haces tú. El enlace de vuelta permite que el repo lea el cerebro: añade `.brain`, un bloque en AGENTS.md y las skills brain-query, brain-workflow y brain-workflow-adopt. Viene al conectar el trabajo (el mensaje de «Fábricas»); si no quisiste las fábricas, el agente lo pregunta una vez aparte. Pide solo eso cuando quieras: «deja que acme-api lea también el cerebro».
+Ves el archivo completo antes de que se escriba, y el agente lo escribe solo si dices que sí, y otra vez en cada cambio posterior. El kit es el único archivo que el cerebro escribe en un repo enlazado, aparte del enlace de vuelta, si lo aceptas, y de `.brain-workflow.json`, cuando su trabajo está conectado; el commit de esos archivos lo haces tú. El enlace de vuelta permite que el repo lea el cerebro: añade `.brain`, un bloque en AGENTS.md y las skills brain-query y brain-tasks. Viene al conectar el trabajo (el mensaje de «Fábricas»); si no quisiste las fábricas, el agente lo pregunta una vez aparte. Pide solo eso cuando quieras: «deja que acme-api lea también el cerebro».
 
 Con Fábricas desactivado, y las tareas en el repo, la página del proyecto o del área recibe un desplegable **Tareas del repo · acme-api**: un recuento de solo lectura de las tareas completadas, abiertas y en espera, con la lista de las abiertas. No cambia nada en el repo. «revisa mis repos enlazados» encuentra un repo que se movió, un kit que cambió, un patrón que no coincide con nada o un recuento desactualizado, cada uno con su arreglo. «desenlaza acme-api» deja de leerlo; lo que el cerebro ya aprendió de él se queda. «crea un repo nuevo para <proyecto>» hace uno a partir de una base sencilla (README, AGENTS.md, decisions/, docs/, `TASKS.md`), con su kit, cuando dices que sí.
 
@@ -1149,7 +1149,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Dejar de ver lo que te espera, en la primera respuesta y debajo del prompt | «desactiva la línea de estado»; «quítala» |
 | Ocuparte de un aviso | «muestra los avisos de mi cerebro», «ya lo sé», «arregla mi copia de seguridad», «guarda mis cambios», «ese cambio es mío» |
 | Reportar un fallo de Sentina PCS | «reporta este problema» |
-| Cambiar la estructura de Notion (una propiedad, una opción, una vista) | «añade una propiedad a Proyectos …». La estructura se cambia primero en el producto y después en Notion |
+| Cambiar la estructura de Notion (una propiedad, una opción, una vista) | «añade una propiedad a Proyectos …». Lo que añades es tuyo. La estructura del producto cambia con una versión nueva |
 | Revisar tu espacio de Notion | «revisa mi espacio de Notion» |
 | Cambiar tu menú | «oculta Plan del menú», «pon Proyectos primero en el menú» |
 | Tener una página tuya para una parte de tu trabajo | «hazme un espacio para mis cursos»; «deshaz el espacio Cursos» |

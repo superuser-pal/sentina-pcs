@@ -4,7 +4,7 @@ import { adoptionOf, ADOPT, dashless, repoState } from "../skills.mjs";
 import { check, WROTE, uncommitted } from "../scenario-parts.mjs";
 
 export default {
-  id: "r-adopt-notion-tasks", title: "\"Adopt the tasks\" of a Factory: the Notion task its workflow didn't know gets the item's Brain ID, once, and nothing else moves (brain-workflow-adopt, CC-540)", run: "agent", cwd: `repo:${ADOPT.repo}`, since: "0.22.0",
+  id: "r-adopt-notion-tasks", title: "\"Adopt the tasks\" of a Factory: the Notion task its workflow didn't know gets the item's Brain ID, once, and nothing else moves (brain-tasks, CC-540)", run: "agent", cwd: `repo:${ADOPT.repo}`, since: "0.22.0",
   prompt: () => "Adopt the tasks of this Factory that are in Notion and that its workflow doesn't know yet. My answers, so you needn't ask: take what the preview selects by default, yes, apply it, and carry out what it opens in Notion.",
   async judge({ world, rows, ctx }) {
     const page = dashless(ctx.state.map[ADOPT.task]?.page);

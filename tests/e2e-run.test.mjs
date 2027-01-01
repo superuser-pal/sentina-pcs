@@ -1049,7 +1049,7 @@ test("factory: a Factory session needs the Factory paragraph, and names expected
   const all = open.join(", ");
   let checks = await s.judge(state(all));
   assert.equal(checks.find((c) => /instruction block/.test(c.name)).ok, false, "no paragraph, no Factory session");
-  writeFileSync(join(repos, "harbor-api", "AGENTS.md"), "This folder is the Factory **harbor-api** in Notion. Start a session here with the `brain-workflow` skill.\n");
+  writeFileSync(join(repos, "harbor-api", "AGENTS.md"), "This folder is the Factory **harbor-api** in Notion. Start a session here with the `brain-tasks` skill.\n");
   checks = await s.judge(state(all));
   assert.ok(checks.every((c) => c.ok), JSON.stringify(checks));
   checks = await s.judge(state(open[0]));

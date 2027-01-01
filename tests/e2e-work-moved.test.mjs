@@ -54,11 +54,11 @@ async function prepared(t) {
   return { brain, dir, git, cli, made };
 }
 
-test("the three scenarios of CC-781 run from 0.26.0 in both agents, and brain-workflow names them", () => {
+test("the three scenarios of CC-781 run from 0.26.0 in both agents, and brain-tasks names them", () => {
   for (const [id, cwd] of [["r-connect-asked", "brain"], ["r-work-moved", `repo:${MOVE.repo}`], ["r-work-not-moved", `repo:${MOVE.repo}`]]) {
     const one = scenarios({}).find((each) => each.id === id);
     assert.deepEqual([one.run, one.cwd, one.since, one.agents], ["agent", cwd, "0.26.0", undefined], id);
-    assert.ok(SKILL_SCENARIOS["brain-workflow"].includes(id), id);
+    assert.ok(SKILL_SCENARIOS["brain-tasks"].includes(id), id);
   }
   const prompt = (id) => scenarios({}).find((each) => each.id === id).prompt({});
   assert.doesNotMatch(prompt("r-connect-asked"), /factory|project|area|yes/i);

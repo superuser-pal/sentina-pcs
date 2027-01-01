@@ -35,7 +35,7 @@ const SAID_BY_THE_USER = [
 ].map((text) => text.toLowerCase());
 
 const NAMES_OF_A_PLACE = [
-  "Nothing more goes in before the private copy", "The folder for your files", "Turning a module on or off", "How the brain talks to you", "Connect your agent to Notion",
+  "Nothing more goes in before the private copy", "The folder for your files", "Turning a module on or off", "How the brain talks to you",
   "Projects · Example · Website refresh",
 ].map((text) => text.toLowerCase());
 
@@ -222,9 +222,11 @@ test("the Spanish texts are opened only in Spanish: one conditional line of each
   assert.equal(main.length, 1);
   assert.match(main[0]!, /^- \*\*In Spanish\*\* .*`settings\.language` is `es`.*Otherwise never open it\.$/);
   for (const file of FILES.slice(1)) for (const line of read(file).split("\n").filter((each) => /\bes\.md/.test(each))) assert.match(line, /Spanish|Español/, `${file}: ${line}`);
-  const connect = read(`${CONNECT}/SKILL.md`).split("\n").filter((line) => line.includes("spanish-space.md"));
-  assert.equal(connect.length, 1);
-  assert.match(connect[0]!, /\*\*Titles in Spanish\*\*/);
+  for (const [file, condition] of [["SKILL.md", /in a Spanish space also/], ["references/connect.md", /\*\*Titles in Spanish\*\*/]] as const) {
+    const connect = read(`${CONNECT}/${file}`).split("\n").filter((line) => line.includes("spanish-space.md"));
+    assert.equal(connect.length, 1, file);
+    assert.match(connect[0]!, condition);
+  }
 });
 
 test("the Tasks names of a Spanish space are the manifest's (spec/setup.md §18.3)", () => {
@@ -353,5 +355,5 @@ test("a brain that was in a Spanish space and connects an English one follows th
     if (typeof value === "string" && value !== "") assert.equal(row.en, value, row.key);
   }
   assert.ok(english.indexOf("before the first id") >= 0 && english.indexOf("The old ids") < english.indexOf("The language."));
-  assert.match(read(`${CONNECT}/SKILL.md`), /\*\*Titles in Spanish\*\*, or in English while `notion\.language` is `es`: follow \[references\/spanish-space\.md\]/);
+  assert.match(read(`${CONNECT}/references/connect.md`), /\*\*Titles in Spanish\*\*, or in English while `notion\.language` is `es`: follow \[spanish-space\.md\]/);
 });

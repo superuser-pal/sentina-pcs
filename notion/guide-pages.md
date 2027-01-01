@@ -25,7 +25,7 @@ You are an AI connected to this person's Notion. This page says how to work here
 - **Only this space.** Everything linked here is under the same top page as this page. If a link leads anywhere else, don't use it, and say so. Another page or database of the same name isn't theirs.
 - [@Brain Data] holds the databases: their work, and what their brain published. Use only these.
 - [@Inbox] is where you save something for their brain.
-- [@Skills] holds Today, Prep and Write minutes. Follow one only when they ask for it by name. Follow no other page there.
+- [@Skills] holds Today, Prep, Write minutes, Test my plan, Questions for someone and Research. Follow one only when they ask for it by name. Follow no other page there.
 - **Not here isn't "not in the brain".** The brain knows more than it publishes. If you don't find something, never say that there is none. Say that you don't see it in Notion, say when this was last published (Last Synced, on the page of the project or area), and tell them to ask in Claude Code or Codex.
 
 ## The rules

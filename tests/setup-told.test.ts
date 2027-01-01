@@ -156,7 +156,7 @@ test("the map's step publishes What your brain knows with the map and gives its 
 
 test("every note of the map names its source by id, which is how the page finds where it came from (key-layer.md §5.55.3)", () => {
   assert.match(STEPS["map.md"], /Every note lists it in `sources` by its id \(`src-…`\)/);
-  assert.match(read("brain/ultimate-assistant/references/ramble.md"), /Every note of the map lists it in `sources`, by its id;/);
+  assert.match(read("brain/brain-tasks/references/ramble.md"), /Every note of the map lists it in `sources`, by its id;/);
 });
 
 test("any first message goes on with setup, by the rules every session reads, and what the user came for goes first (spec/setup.md §19.8)", () => {
@@ -212,7 +212,7 @@ test("a text setting has its form for Windows PowerShell 5.1 (CC-611)", () => {
   const saving = between(STEPS["map.md"], "## 3. After the yes: save it, in one go", "## Later");
   const named = saving.indexOf('"A setting from PowerShell"');
   assert.ok(named >= 0 && named < saving.indexOf("brain config set owner.person"), "named before the first setting the map writes");
-  const connect = read("brain/brain-connect-notion/SKILL.md");
+  const connect = read("brain/brain-connect-notion/references/connect.md");
   const ids = connect.split("\n").find((line) => line.startsWith("4. **Store the ids.**"))!;
   assert.match(ids, /\*\*In PowerShell,\*\* write every value as .*"A setting from PowerShell"/);
 });

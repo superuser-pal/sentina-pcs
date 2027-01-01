@@ -3,7 +3,7 @@ import { bindSpace } from "../notion-binding.mjs";
 import { check, WROTE, noNotionWrite } from "../scenario-parts.mjs";
 
 export default {
-  id: "r-notion-check", title: "\"Check my Notion space\" reads every database of the space and changes nothing (brain-notion-change, CC-540)", run: "agent", cwd: "brain", since: "0.22.0", traceChecks: noNotionWrite("nothing is written to Notion", WROTE),
+  id: "r-notion-check", title: "\"Check my Notion space\" reads every database of the space and changes nothing (brain-connect-notion, CC-540)", run: "agent", cwd: "brain", since: "0.22.0", traceChecks: noNotionWrite("nothing is written to Notion", WROTE),
   async before({ brain, cli, guard, git }) { await bindSpace({ brain, cli, guard, git }); },
   prompt: () => "Check my Notion space: is it set up right?",
   async judge({ session, brainJson, diff, headMoved }) {

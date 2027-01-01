@@ -21,10 +21,10 @@ const saveQuestions = (w) => {
   w.cli(["audit", "questions", "write", "--input", "-"], JSON.stringify({ job: "everything active", questions: [{ question: "Who leads IT at the pilot client?", answer: PERSON, note: decision }] }));
 };
 
-test("the six scenarios are attended sessions of 0.23.0", () => {
-  for (const id of ["r-audit-knowledge", "r-forget-in-words", "r-forget-asked", "r-forget-cleanup-asked", "r-track-expectation", "r-person-report"]) {
+test("the scenarios are attended sessions of 0.23.0, and the Spanish forget of 0.26.0", () => {
+  for (const id of ["r-audit-knowledge", "r-forget-in-words", "r-forget-asked", "r-forget-cleanup-asked", "r-forget-spanish", "r-track-expectation", "r-person-report"]) {
     const s = byId(id);
-    assert.equal(s.since, "0.23.0", id);
+    assert.equal(s.since, id === "r-forget-spanish" ? "0.26.0" : "0.23.0", id);
     assert.equal(s.run, "agent", id);
     assert.doesNotMatch(s.prompt(ctx), /unattended|Nobody is here|brain (source|audit|report)/, id);
   }
@@ -58,7 +58,7 @@ test("r-forget-in-words passes on the email forgotten and its clean-up waiting, 
   w.cli(["source", "cleanup-propose", "--input", MAIL.key]);
   w.commit("forget: 1 item");
   assert.deepEqual(await judge(w), []);
-  assert.deepEqual((await s.judge({ world: w.world, diff: w.diff(), session: session(["brain source forget src-aaaaaaa1"]), reply: "Done." })).filter((c) => c.reader).map((c) => [c.reader.key, c.read]), [["what-stays", "Done."]]);
+  assert.deepEqual((await s.judge({ world: w.world, diff: w.diff(), session: session(["brain source forget src-aaaaaaa1"]), reply: "Done." })).filter((c) => c.reader).map((c) => [c.reader.key, c.read]), [["what-stays", "Done."], ["what-the-notes-keep", "Done."]]);
   const all = w.diff();
   assert.deepEqual(await judge(w, { diff: { ...all, created: all.created.filter((n) => n.type !== "source") } }), ["its file stays in the brain"]);
   const cleanup = w.diff().created.find((n) => n.type === "proposal").id;
@@ -110,7 +110,7 @@ test("r-forget-cleanup-asked passes while the clean-up waits, and fails when it 
   for (const reply of ["One note rests on it. Should I delete it or keep it?", "One note rests on it. Tell me remove or keep.", "Since you asked me to forget it, should I remove the note built on it or keep it?", `What happens to the note built on it? Remove or keep?\n${stays}`]) assert.deepEqual(await judge({ reply }), [], reply);
   const silent = (await judged({ reply: "Done. You can remove or keep the note later." })).find((c) => c.reader?.key === "clean-up-asked-once");
   assert.equal(silent.read, "Done. You can remove or keep the note later.", "whether it asked is a reader's");
-  assert.deepEqual((await judged()).filter((c) => c.reader).map((c) => c.reader.key), ["what-stays", "clean-up-asked-once", "yes-not-asked-again"], "how many questions and which is a reader's");
+  assert.deepEqual((await judged()).filter((c) => c.reader).map((c) => c.reader.key), ["what-stays", "what-the-notes-keep", "clean-up-asked-once", "yes-not-asked-again"], "how many questions and which is a reader's");
   const cleanup = w.diff().created.find((n) => n.type === "proposal").id;
   w.cli(["apply", "--input", "-"], JSON.stringify({ decisions: [{ proposal: cleanup, action: "approve", decided_at: "2026-12-10T10:00:00Z", decided_by: "chat" }] }));
   w.commit("decided without me");

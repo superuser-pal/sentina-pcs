@@ -411,7 +411,7 @@ test("after a no to who else can edit, the same line says that edits will come i
   for (const said of [await text("brain/brain-setup/references/es.md"), edits]) assert.ok(said.includes(spanish));
   const saved = (await text("brain/brain-setup/references/notion-token.md")).split("\n").find((line) => line.startsWith("- **The token is saved:**"))!;
   assert.match(saved, /`notion\.shared` is `false` and `settings\.notion_edits` is `true`.*\*Only they can edit it\* in brain-sync references\/your-edits\.md, unless you said it already/, "setup says it once the token makes it true");
-  const asks = ["brain/brain-connect-notion/SKILL.md", "brain/brain-catch-up/references/weekly-ticks.md"];
+  const asks = ["brain/brain-connect-notion/references/connect.md", "brain/brain-catch-up/references/weekly-ticks.md"];
   for (const path of asks) assert.match(await text(path), /your-edits\.md, "Only they can edit it"/, path);
   for (const path of ["brain/brain-setup/references/notion.md", "brain/brain-sync/references/your-edits.md"]) assert.match((await text(path)).split("\n").find((line) => line.includes(english))!, /settings\.notion_edits` is `true` and something here reads their Notion \(`notion_token\.path` in `brain status` is `program`, or you have tools named `API-…`\)/, path);
 });

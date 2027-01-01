@@ -15,6 +15,7 @@ import { packageHash } from "../e2e/lib/verdict.mjs";
 import { agentGate, buildReferenceWorld, keepAwake } from "../e2e/run.mjs";
 import { splitShell, unwrapShell } from "../memory-0.12/native/lib/classify.mjs";
 import { codexRollout, sessionEnv } from "../memory-0.12/native/lib/agents.mjs";
+import { RETIRED_SKILLS } from "../../src/lib/own-skills.ts";
 import { codexRolloutModel, parseClaude, parseCodex } from "../memory-0.12/native/lib/trace.mjs";
 import { brainCli, copyWorld, installPackage } from "../memory-0.12/native/lib/world.mjs";
 import { addHomeProject, briefsOf, briefsRead } from "./briefs.mjs";
@@ -34,6 +35,9 @@ export function phrasesOf({ skills, said_before: before }) {
     prompt: one.after ? afterAnswer(language, before[language], one.say) : one.say,
   }))));
 }
+
+export const inPackage = (phrases, known) => phrases.map((phrase) => ({ ...phrase, now: known.includes(phrase.starts) || !RETIRED_SKILLS.has(phrase.starts) ? phrase.starts : RETIRED_SKILLS.get(phrase.starts) }));
+const nowStarts = ({ starts, now = starts }) => now;
 
 export function placePhrasesOf({ places }) {
   return Object.entries(places).flatMap(([name, one]) => ["en", "es"].map((language) => ({
@@ -134,11 +138,11 @@ export function placeResultOf({ phrase, agent, n, ran, models, briefs }) {
 }
 
 export function resultOf({ phrase, agent, n, ran, models }) {
-  const result = { id: phrase.id, agent, run: n, starts: phrase.starts, opened: ran.opened, models, ms: ran.ms };
-  if (ran.opened.length) return { ...result, ended: "skill", right: ran.opened.includes(phrase.starts) };
+  const result = { id: phrase.id, agent, run: n, starts: phrase.starts, now: nowStarts(phrase), opened: ran.opened, models, ms: ran.ms };
+  if (ran.opened.length) return { ...result, ended: "skill", right: ran.opened.includes(result.now) };
   if (ran.timedOut) return { ...result, ended: "timeout", right: false };
   const { unavailable } = replyOf(agent, ran);
-  return unavailable ? { ...result, ended: "not run", why: unavailable } : { ...result, ended: "reply", right: false };
+  return unavailable ? { ...result, ended: "not run", why: unavailable } : { ...result, ended: "reply", right: result.now === null };
 }
 
 export function agentCommand({ agent, bin, dir, cwd, brain, tmp, conditions = null }) {
@@ -175,7 +179,7 @@ export async function askAll({ out, phrases, agents, runs, jobs, login, bins, kn
       for (let job = waiting.shift(); job; job = waiting.shift()) {
         const { phrase, n } = job;
         const why = gate.skip(agent);
-        const notRun = (reason) => ({ id: phrase.id, ...(phrase.group ? { group: phrase.group } : { starts: phrase.starts }), agent, run: n, opened: [], models: [], ms: 0, ended: "not run", why: reason });
+        const notRun = (reason) => ({ id: phrase.id, ...(phrase.group ? { group: phrase.group } : { starts: phrase.starts, now: nowStarts(phrase) }), agent, run: n, opened: [], models: [], ms: 0, ended: "not run", why: reason });
         let result;
         try { result = why ? notRun(why) : await askOnce({ out, phrase, agent, n, login: login[agent], bin: bins[agent], known, timeoutMs, conditions, commandFor }); }
         catch (e) { result = notRun(String(e.message).slice(0, 300)); }
@@ -214,10 +218,11 @@ export function render({ identity, results, phrases }) {
   const of = (agent, keep) => results.filter((one) => one.agent === agent && keep(one));
   const language = new Map(phrases.map((phrase) => [phrase.id, phrase.language]));
   const columns = agents.flatMap((agent) => ["en", "es"].map((lang) => ({ agent, lang })));
-  const rows = [...new Set(phrases.map(({ starts }) => starts))].map((skill) => `| \`${skill}\` | ${columns.map(({ agent, lang }) => cell(of(agent, ({ id, starts }) => starts === skill && language.get(id) === lang))).join(" | ")} |`);
+  const expected = (phrase) => (nowStarts(phrase) === phrase.starts ? `\`${phrase.starts}\`` : `\`${phrase.starts}\`, now ${nowStarts(phrase) === null ? "a reply with no skill" : `\`${nowStarts(phrase)}\``}`);
+  const rows = [...new Map(phrases.map((phrase) => [phrase.starts, phrase]))].map(([skill, phrase]) => `| ${expected(phrase)} | ${columns.map(({ agent, lang }) => cell(of(agent, ({ id, starts }) => starts === skill && language.get(id) === lang))).join(" | ")} |`);
   const missed = phrases.flatMap((phrase) => agents.flatMap((agent) => {
     const wrong = of(agent, ({ id, right }) => id === phrase.id && right === false);
-    return wrong.length ? [`| ${oneLine(phrase.say)} | \`${phrase.starts}\` | ${agent} | ${wrong.map(({ opened, ended }) => opened.join(" + ") || `none (${ended})`).join("; ")} |`] : [];
+    return wrong.length ? [`| ${oneLine(phrase.say)} | ${expected(phrase)} | ${agent} | ${wrong.map(({ opened, ended }) => opened.join(" + ") || `none (${ended})`).join("; ")} |`] : [];
   }));
   return [
     "# Which skill each phrase starts", "",
@@ -263,15 +268,16 @@ export async function main(argv) {
   const earlier = a.after ? JSON.parse(readFileSync(join(resolve(a.after), "results.json"), "utf8")) : null;
   const text = readFileSync(PHRASES, "utf8");
   const listed = JSON.parse(text);
-  const phrases = a.groups.includes("skills") ? phrasesOf(listed).filter(({ starts }) => !a.skills || a.skills.includes(starts)) : [];
+  const asked = a.groups.includes("skills") ? phrasesOf(listed).filter(({ starts }) => !a.skills || a.skills.includes(starts)) : [];
   const places = a.groups.includes("places") ? placePhrasesOf(listed) : [];
-  if (!phrases.length && !places.length) throw new Error(`no phrase starts ${a.skills.join(", ")}`);
+  if (!asked.length && !places.length) throw new Error(`no phrase starts ${a.skills.join(", ")}`);
   mkdirSync(out, { recursive: true });
   const say = (line) => { console.error(line); appendFileSync(join(out, "run.log"), `${new Date().toISOString()} ${line}\n`); };
   keepAwake();
   const started = new Date();
   const pkg = installPackage(out, a.package);
   const known = readdirSync(join(pkg.installed, ".agents", "skills"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name);
+  const phrases = inPackage(asked, known);
   buildReferenceWorld({ out, pkg, anchor: a.anchor, writeViews: true, say, change: ({ home }) => finishSetup((args) => brainCli(out, home, args)) });
   const checked = await checkLogins({ agents: a.agents, folders: a.folders, out, conditions: a.conditions });
   if (!checked.ok) throw new Error(checked.message);

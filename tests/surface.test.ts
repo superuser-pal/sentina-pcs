@@ -6,7 +6,7 @@ import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
 import { comparePrecedence } from "../src/lib/skills-range.ts";
-import { changesBetween, setSurfaceChangesForTests, SURFACE_CHANGES, SURFACE_FIELDS, SURFACE_FRONTMATTER, SURFACE_PROPERTIES, surfaceLine, type SurfaceChange } from "../src/lib/surface.ts";
+import { changesBetween, setSurfaceChangesForTests, SURFACE_CHANGES, SURFACE_FIELDS, SURFACE_FRONTMATTER, SURFACE_PROPERTIES, SURFACE_SKILLS, surfaceLine, type SurfaceChange } from "../src/lib/surface.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { brain, withPassages } from "./helpers.ts";
 import { git, initBrain, productRoot, run, SNAPSHOTS, temp } from "./skills-fixtures.ts";
@@ -17,7 +17,7 @@ const NOW = "2026-12-10T09:00:00Z";
 const AREA = "area-2m7c4h8n";
 const PROJECT = "prj-9x4t1b7e";
 
-interface Surface { fields: Record<string, string[]>; frontmatter: Record<string, string[]>; properties: Record<string, string[]>; changes: SurfaceChange[] }
+interface Surface { fields: Record<string, string[]>; frontmatter: Record<string, string[]>; properties: Record<string, string[]>; skills: string[]; changes: SurfaceChange[] }
 
 const section = (text: string, heading: string) => {
   const from = text.indexOf(`\n${heading}`);
@@ -52,6 +52,7 @@ function readSurface(text: string): Surface {
     fields: Object.fromEntries(rows(section(text, "### 1.2")).map(([command, fields]) => [ticked(command!)[0]!, fieldNames(fields!)])),
     frontmatter,
     properties: Object.fromEntries(rows(section(text, "### 1.4")).map(([database, names]) => [database!, names!.split(", ")])),
+    skills: text.includes("\n### 1.5") ? ticked(section(text, "### 1.5").split("\n\n")[1]!) : [],
     changes: rows(section(text, "## 2.")).map(([release, kind, where, old, now, what]) => ({ release: release!, kind: kind as SurfaceChange["kind"], where: where!, old: old!, new: now!, do: what! })),
   };
 }
@@ -62,6 +63,7 @@ test("the code's lists equal surface.md's (§4.1)", () => {
   assert.deepEqual(SURFACE_FIELDS, spec.fields);
   assert.deepEqual(SURFACE_FRONTMATTER, spec.frontmatter);
   assert.deepEqual(SURFACE_PROPERTIES, spec.properties);
+  assert.deepEqual(SURFACE_SKILLS, spec.skills);
   assert.deepEqual(SURFACE_CHANGES, spec.changes);
 });
 
@@ -154,6 +156,7 @@ const listed = (surface: Surface) => new Set([
   ...Object.entries(surface.fields).flatMap(([command, names]) => names.map((name) => `field|${command}|${name}`)),
   ...Object.entries(surface.frontmatter).flatMap(([type, names]) => names.map((name) => `frontmatter|${type}|${name}`)),
   ...Object.entries(surface.properties).flatMap(([database, names]) => names.map((name) => `property|${database}|${name}`)),
+  ...surface.skills.map((name) => `skill|-|${name}`),
 ]);
 
 function broken(before: Surface, after: Surface): string[] {
@@ -168,7 +171,7 @@ test("the table only grows since the last released tag, and a name that went has
   const one: SurfaceChange = { release: "9.9.0", kind: "field", where: "status", old: "owner", new: "person", do: "Read person." };
   const without = { ...spec, fields: { ...spec.fields, status: spec.fields.status!.filter((name) => name !== "owner") } };
   assert.deepEqual(broken(spec, without), ["field|status|owner"]);
-  assert.deepEqual(broken(spec, { ...without, changes: [one] }), []);
+  assert.deepEqual(broken(spec, { ...without, changes: [...spec.changes, one] }), []);
   assert.deepEqual(broken({ ...spec, changes: [one] }, spec), [JSON.stringify(one)]);
   const tags = (await exec("git", ["tag", "--list", "v*", "--merged", "HEAD"], { cwd: REPO })).stdout.split("\n").filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag)).sort((a, b) => comparePrecedence(a.slice(1), b.slice(1)));
   if (tags.length === 0) { context.skip("no released tag is fetched here; CI fetches them"); return; }
@@ -178,6 +181,7 @@ test("the table only grows since the last released tag, and a name that went has
 });
 
 const FIELD: SurfaceChange = { release: "0.9.1", kind: "field", where: "proposal list --waiting", old: "counts.waiting", new: "counts.open", do: "Read counts.open; it also counts held decisions." };
+const SKILL: SurfaceChange = { release: "0.26.0", kind: "skill", where: "-", old: "brain-workflow", new: "brain-tasks", do: "Name brain-tasks instead." };
 const COMMAND: SurfaceChange = { release: "0.9.1", kind: "command", where: "-", old: "old thing", new: "none", do: "Take it out." };
 
 test("a name is found as §3 says, at its first line, and the lines that apply are the releases between", () => {
@@ -192,6 +196,11 @@ test("a name is found as §3 says, at its first line, and the lines that apply a
     [{ kind: "option", where: "query", old: "--deep", new: "none" }, "brain query x --deeper\n", null],
     [{ kind: "frontmatter", where: "-", old: "summary", new: "gist" }, "brain note new --input x\nsummary: y\n", 2],
     [{ kind: "frontmatter", where: "-", old: "summary", new: "gist" }, "summary: y\n", null],
+    [SKILL, "Open\n`brain-workflow`.\n", 2],
+    [SKILL, "See .claude/skills/brain-workflow/SKILL.md\n", 1],
+    [SKILL, "Open brain-workflow-adopt.\n", null],
+    [SKILL, "See .brain-workflow.json.\n", null],
+    [{ ...SKILL, old: "ultimate-assistant" }, "claude --agent ultimate-assistant\n.claude/agents/ultimate-assistant.md\nagent:ultimate-assistant/2026-12-28\n", null],
     [{ kind: "property", where: "Projects", old: "Key Facts", new: "Facts" }, "In Projects,\nread Key Facts.\n", 2],
     [{ kind: "property", where: "Projects", old: "Key Facts", new: "Facts" }, "In Projects, read key facts.\n", null],
   ];

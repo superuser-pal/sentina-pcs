@@ -277,6 +277,6 @@ test("the menu of the Spanish template is the manifest's Espacios: its view in e
   const boxes = menus.length + 1;
   assert.equal(boxes, 10);
   assert.match(section("A13"), new RegExp(`each of the ten views is named ${spanish(menus[0]!)}, shows the database ${spanish(spaces)}`));
-  assert.match(section("Part A"), /is empty but two: Espacios, whose eight rows are the Spaces themselves [^\n]*, and Skills, with its three pages/);
+  assert.match(section("Part A"), /is empty but two: Espacios, whose eight rows are the Spaces themselves [^\n]*, and Skills, with its six pages/);
   assert.doesNotMatch(LIST, /Tier \d nav|Navegación \d/);
 });

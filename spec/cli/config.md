@@ -19,7 +19,7 @@ brain config set notion.databases.projects '"2c4e6a80-1b3d-4f50-9a7c-8e6d4b2a0f1
 { "data": { "path": "notion.databases.projects", "previous": "", "value": "2c4e6a80-1b3d-4f50-9a7c-8e6d4b2a0f13" } }
 ```
 
-**`notion.template_version`** (0078, from 0.14.0): the four-digit number of the last Notion migration the user's space includes, as a string (`'"0024"'`; schema §12, [setup.md](../setup.md) §9). Written by brain-connect-notion from the Template version line in the System callout on the space's top page (decision 0085), and by brain-notion-change after it applies a newer migration. Anything but four digits fails the schema (`INPUT_INVALID`).
+**`notion.template_version`** (0078, from 0.14.0): the four-digit number of the last Notion migration the user's space includes, as a string (`'"0024"'`; schema §12, [setup.md](../setup.md) §9). Written by brain-connect-notion from the Template version line in the System callout on the space's top page (decision 0085), and by brain-connect-notion after it applies a newer migration. Anything but four digits fails the schema (`INPUT_INVALID`).
 
 **`settings.weekly.max_usd`** (0.24.0, CC-716), the weekly review's spending limit: a `set` of exactly this path records the amount and changes nothing else, and warns `LIMIT_BELOW_COST` when it is under what a run is known to cost (schedule.md §5.21.13).
 

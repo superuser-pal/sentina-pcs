@@ -10,7 +10,7 @@ import { codexKeptOut, conditionsIn, conditionsRecorded, conditionsRefused, read
 import { foldersFor, neutralFolder } from "../eval/e2e/lib/neutral-folders.mjs";
 import { countRun, wholeNotesOpened, whereTheMaybeWent } from "../eval/rules-baseline-0.25/count.mjs";
 import { briefsOf, briefsRead } from "../eval/skills-0.26/briefs.mjs";
-import { agentCommand, askAll, joined, leftBy, parseArgs, PHRASES, phrasesOf, placePhrasesOf, render, renderPlaces, skillsOpened } from "../eval/skills-0.26/run.mjs";
+import { agentCommand, askAll, inPackage, joined, leftBy, parseArgs, PHRASES, phrasesOf, placePhrasesOf, render, renderPlaces, skillsOpened } from "../eval/skills-0.26/run.mjs";
 import { madeUpServers } from "../eval/skills-0.26/tools.mjs";
 
 const SKILLS_OF_0_25_0 = ["brain-apply", "brain-catch-up", "brain-connect-notion", "brain-grilling", "brain-howto", "brain-ingest", "brain-notion-change", "brain-query", "brain-reflect", "brain-repos",
@@ -57,9 +57,9 @@ function madeUpRun(t) {
   writeFileSync(standIn, STAND_IN);
   const asked = [];
   const commandFor = ({ agent, cwd }) => { asked.push(cwd); return { bin: process.execPath, args: [standIn, agent, survived] }; };
-  const ask = (said, { agents = ["claude", "codex"], jobs = 2, timeoutMs = 20_000 } = {}) => askAll({
-    out, phrases: said.map(([starts, prompt, place = "brain"], at) => ({ id: `p-${at + 1}`, starts, prompt, say: prompt, place, language: "en" })),
-    agents, runs: 1, jobs, login: { claude: out, codex: out }, bins: {}, known: SKILLS_OF_0_25_0, timeoutMs, commandFor,
+  const ask = (said, { agents = ["claude", "codex"], jobs = 2, timeoutMs = 20_000, known = SKILLS_OF_0_25_0 } = {}) => askAll({
+    out, phrases: inPackage(said.map(([starts, prompt, place = "brain"], at) => ({ id: `p-${at + 1}`, starts, prompt, say: prompt, place, language: "en" })), known),
+    agents, runs: 1, jobs, login: { claude: out, codex: out }, bins: {}, known, timeoutMs, commandFor,
   });
   const askPlace = (prompt) => askAll({ out, phrases: [{ id: "place", group: "places", briefs: [BRIEF], prompt, say: prompt, place: "brain", language: "en" }], agents: ["claude", "codex"], runs: 1, jobs: 1, login: { claude: out, codex: out }, bins: {}, known: SKILLS_OF_0_25_0, timeoutMs: 20_000, commandFor });
   return { ask, askPlace, asked, survived };
@@ -108,6 +108,21 @@ test("a session stops at the first skill, and right, wrong and no skill are told
   assert.equal(asked.filter((cwd) => cwd.endsWith("harbor-api")).length, 2);
   assert.ok(asked.length && asked.every((cwd) => !/[/\\]p-\d+[/\\]/.test(cwd)), "the working folder gives the phrase away");
   assert.equal(existsSync(survived), false);
+});
+
+test("in a package without an old skill, what replaced it is right, and for \"wait, what?\" a reply that opens none", async (t) => {
+  const twelve = ["brain-query", "brain-sync", "brain-tasks", "brain-connect-notion"];
+  const now = (known) => new Map(inPackage(phrases, known).map(({ starts, now: one }) => [starts, one]));
+  assert.ok([...now(SKILLS_OF_0_25_0)].every(([starts, one]) => starts === one));
+  assert.deepEqual([...now(twelve)].filter(([starts, one]) => starts !== one).sort(), [["brain-grilling", "brain-query"], ["brain-notion-change", "brain-connect-notion"], ["brain-research", "brain-query"],
+    ["brain-to-questionnaire", "brain-query"], ["brain-wait-what", null], ["brain-workflow", "brain-tasks"], ["brain-workflow-adopt", "brain-tasks"], ["ultimate-assistant", "brain-tasks"]]);
+  const said = [["brain-workflow", "brain-tasks"], ["brain-workflow", "brain-sync"], ["brain-wait-what", "plain"], ["brain-wait-what", "brain-query"]];
+  const results = await madeUpRun(t).ask(said, { agents: ["claude"], known: twelve });
+  assert.deepEqual(results.map(({ right, now: one }) => [right, one]), [[true, "brain-tasks"], [false, "brain-tasks"], [true, null], [false, null]]);
+  const text = render({ identity: { package: { name: "x", version: "1", hash: "h" }, snapshot: { version: "1" }, agents: { claude: { version: "1", models: [] } }, phrases_sha256: "0123456789abcdef", runs: 1, started: "d", minutes: 1 },
+    results, phrases: inPackage(said.map(([starts, say], at) => ({ id: `p-${at + 1}`, starts, say, language: "en" })), twelve) });
+  assert.match(text, /\| `brain-workflow`, now `brain-tasks` \| 1 of 2 \|/);
+  assert.match(text, /\| `brain-wait-what`, now a reply with no skill \| 1 of 2 \|/);
 });
 
 test("a session with no skill by the time limit is wrong, not left out", async (t) => {

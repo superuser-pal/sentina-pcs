@@ -84,13 +84,16 @@ Some buttons depend on their module being enabled. **Only keep** limits the docu
 
 ## What to say each day
 
-**Three phrases work in any AI you already use,** with no paid Notion plan. In your brain's folder, Claude Code or Codex needs only the phrase. In the Claude or ChatGPT app, connected to your Notion, name the page the first time: **“Today: follow the page Today in Skills, in my Notion.”** The three pages are in your **Skills** database.
+**Six phrases work in any AI you already use,** with no paid Notion plan. In your brain's folder, Claude Code or Codex needs only the phrase. In the Claude or ChatGPT app, connected to your Notion, name the page the first time: **“Today: follow the page Today in Skills, in my Notion.”** The six pages are in your **Skills** database.
 
 | Say | The page in Skills | What it does |
 |---|---|---|
 | **“Today.”** | **Today** | Shows due tasks, today's meetings and what waits for you. It changes nothing. |
 | **“Prep my meeting.”** | **Prep** | Gathers relevant meetings, questions, tasks and decisions before the meeting. It changes nothing. |
 | **“Write the minutes.”** | **Write minutes** | Writes the minutes on the meeting's page, below its transcript, for you to check. The meeting stays **New**. |
+| **“Test my plan.”** | **Test my plan** | Says what your notes already settle, then asks one question at a time, each with a suggested answer. It changes nothing. |
+| **“What do I need to ask Marta?”** | **Questions for someone** | Writes the questions for you to send, from what your notes leave open. It sends and changes nothing. |
+| **“Research this.”** | **Research** | Looks on the web, and gives each finding with its source. In your brain's folder it can also leave them in your Inbox. |
 
 **Your agent does more,** in Claude Code or Codex. Say which page you mean. It shows you the change first, and writes it after your yes.
 
@@ -151,7 +154,7 @@ The weekly review itself is written by your agent ("weekly review", or every Mon
 | Bring an existing plan into connected work | **“Adopt this project.”** |
 | Work on a connected project | **“Let's work on the next task.”** / **“Which tasks are open here?”** / **“Publish the plan.”** / **“Keep this one local.”** |
 | Let the brain learn from a repository | **“Link the repo at …”** / **“Check my linked repos.”** / **“Unlink …”** |
-| Check or change the Notion structure | **“Check my Notion space.”** / **“Add a property to Projects …”** The agent follows the product's design process. |
+| Check or change the Notion structure | **“Check my Notion space.”** / **“Add a property to Projects …”** What you add is yours; the product's own structure changes with a release. |
 | Have a page of your own for one part of your work | **“Make me a Space for my courses.”** It shows you what it would make and waits for your yes. / **“Undo the Space Courses.”** |
 | Update your brain's program and skills | **“Upgrade my brain.”** |
 | See what the last scheduled run changed | **“What did the last run change?”** It lists the notes, the Notion pages, the questions it left, what it didn't take in, and how to undo each change. |
@@ -204,4 +207,4 @@ For more detail, open **How it works** in Notion, read the [full guide](guide.md
 
 ## Skill names, if you need them
 
-You can use the phrases above without naming a skill. For reference: **brain-catch-up** processes waiting work; **brain-ingest** takes in inputs; **brain-apply** asks what needs your decision and applies your answers; **brain-sync** synchronises with Notion; **brain-query** answers questions, writes reports, handles memory and your rules, and makes context packs; **ultimate-assistant** reviews work; **brain-reflect** tidies knowledge; **brain-weekly-review** writes the weekly review; **brain-grilling** tests a plan with you; **brain-to-questionnaire** writes the questions for someone else; **brain-research** looks on the web; **brain-wait-what** explains the last answer again; **brain-setup** sets up your brain and changes its settings; **brain-howto** explains the system and reports a problem; **brain-connect-notion** connects Notion and manages modules; **brain-repos** connects repositories; **brain-workflow** tracks work; **brain-workflow-adopt** imports existing plans; **brain-notion-change** checks or changes the Notion structure.
+You can use the phrases above without naming a skill. For reference: **brain-catch-up** processes waiting work; **brain-ingest** takes in inputs; **brain-apply** asks what needs your decision and applies your answers; **brain-sync** synchronises with Notion; **brain-query** answers questions, writes reports, handles memory and your rules, makes context packs, tests a plan with you, writes the questions for someone else and looks on the web; **brain-tasks** reviews your work, puts what you say in its place, and runs a folder's work, taking in the plans it has; **brain-reflect** tidies knowledge; **brain-weekly-review** writes the weekly review; **brain-setup** sets up your brain and changes its settings; **brain-howto** explains the system and reports a problem; **brain-connect-notion** connects Notion, manages modules, and checks or changes the Notion structure; **brain-repos** connects repositories.

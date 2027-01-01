@@ -132,7 +132,7 @@ test("query reads the .brain that brain link writes: plain (no context), --proje
 });
 
 test("the shared marker validation accepts what link writes and rejects the rest", () => {
-  const skills = { name: "ultimate-brain-skills", version: "1.1.0", integrity: "sha256-abc", names: ["brain-query", "brain-workflow"] };
+  const skills = { name: "ultimate-brain-skills", version: "1.1.0", integrity: "sha256-abc", names: ["brain-query", "brain-tasks"] };
   assert.equal(isMarker({ repo: "acme-api", project: "prj-9x4t1b7e", area: "area-2m7c4h8n", stacks: ["nextjs"], skills }), true);
   assert.equal(isMarker({ repo: "acme-api", skills }), true);
   assert.equal(isMarker({}), true);

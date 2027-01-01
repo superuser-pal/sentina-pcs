@@ -9,7 +9,7 @@ brain migration show [<NNNN>]
 
 **Language** ([language.md](../language.md)): the lines for a person are in the brain's language. The record, its steps and an `INPUT_INVALID` stay as they were written, or English.
 
-The agent applies a Notion migration through its own connection (§1: the CLI calls nothing), and Git's recovery point doesn't reach Notion. So each write in Notion has a record in the brain: what was to change, what was there before, whether it was done, and how to undo it. CC-456 built the two commands and `brain status`'s reading of the record (§5.2); the skill's words are brain-notion-change's (CC-527).
+The agent applies a Notion migration through its own connection (§1: the CLI calls nothing), and Git's recovery point doesn't reach Notion. So each write in Notion has a record in the brain: what was to change, what was there before, whether it was done, and how to undo it. CC-456 built the two commands and `brain status`'s reading of the record (§5.2); the skill's words are brain-connect-notion's (CC-527).
 
 **The file** is `_migrations/<NNNN>.json`, committed, one per migration, written only by `record`:
 
@@ -38,14 +38,14 @@ The agent applies a Notion migration through its own connection (§1: the CLI ca
 
 It stamps `at`, `started` and `ended`. A file that exists and can't be read is `MIGRATION_RECORD_INVALID` (5): nothing is written over it. `data` is the file, and `show` prints it (`INPUT_INVALID` when that migration has no record), or with no number `{ "migrations": [ { "migration", "outcome", "done", "steps" } ] }`.
 
-**The order of a write:** the step is recorded `planned`, with `before`, and committed, **then** the agent writes in Notion, reads it back, and records `done` or `failed`. The order is 0146's for a publication: intent first, so a session that dies between the two leaves a step to check and never an unrecorded write. A step you do by hand is `planned` when you get its prompt and `done` when its check passes.
+**The order of a write:** the step is recorded `planned`, with `before`, and committed, **then** the agent writes in Notion, reads it back, and records `done` or `failed`. The order is 0146's for a publication: intent first, so a session that dies between the two leaves a step to check and never an unrecorded write. A step you do by hand is `planned` when you get its prompt and `done` when its check passes. **One you leave as it is** (0.26.0), where the migration says that nothing waits for it, is `done` too: the same input gives it an `undo` that says there is nothing to undo. Nothing is written in Notion, and an undo of the migration records it `undone` without a write.
 
 **Going back to 0.25.0** (0.26.0; skills-delivery §8.4) records first, before it changes anything, a step whose `what` is "Go back to 0.25.0", with no undo, already `done`. An open record with that step was going back: the next session goes on with the **Back to 0.25.0** lines, never with the migration's own order. To go forward instead, the way back is ended first, and the migration starts a new record.
 
 **A migration that stopped halfway** has a record with `outcome` `null`. `status` names it (§5.2), and the next session, before anything else on Notion's structure:
 1. reads in Notion the target of each `planned` or `failed` step, and settles it: the change is there → `done`; `before` is there → still to do, so it stays `planned` to continue, and takes `failed` to undo; anything else → asks you, with both values;
 2. asks one question: **continue**, or **undo**.
-   - **Continue:** the steps left, in order, as the migration says. Then `outcome` `applied` and the template version (brain-notion-change, Migrate step 5).
+   - **Continue:** the steps left, in order, as the migration says. Then `outcome` `applied` and the template version (brain-connect-notion references/migrate.md, step 5).
    - **Undo:** the steps done, from the last to the first, each with your yes, as any write in Notion's structure. Each is read first: a target that no longer holds what the migration wrote was changed since, so it is shown and asked, never written over. Then `undone` for the step; at the end `outcome` `undone`, and `notion.template_version` back to `from` when the migration had set it. A step with no undo is named in the report as what stays.
 
 An applied migration is undone the same way ("undo Notion migration 0034"), the newest first. While a record is open, no other migration starts, and `brain upgrade` goes on: it writes nothing in Notion.

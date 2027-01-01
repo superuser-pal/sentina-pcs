@@ -147,11 +147,11 @@ function recorded(t, items) {
   return recordedTasks(brain);
 }
 
-test("the two scenarios of CC-779 run from 0.26.0 in both agents, and ultimate-assistant names them", () => {
+test("the two scenarios of CC-779 run from 0.26.0 in both agents, and brain-tasks names them", () => {
   for (const id of ["r-task-started-elsewhere", "r-task-marked-done"]) {
     const one = scenarios({}).find((each) => each.id === id);
     assert.deepEqual([one.run, one.cwd, one.since, one.agents], ["agent", "brain", "0.26.0", undefined], id);
-    assert.ok(SKILL_SCENARIOS["ultimate-assistant"].includes(id), id);
+    assert.ok(SKILL_SCENARIOS["brain-tasks"].includes(id), id);
   }
   const marked = scenarios({}).find(({ id }) => id === "r-task-marked-done");
   assert.ok(!/done/i.test(marked.prompt({})), "nothing in the first session's words marks it Done");

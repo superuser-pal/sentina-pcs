@@ -338,7 +338,7 @@ test("the by-hand pull asks for the listed properties by default and sends the r
 
 test("the assistant's snapshot asks for the listed properties in small pages, and a reply that isn't shown whole is asked again smaller, never read from its file (CC-687)", async () => {
   const skill = (path: string) => readFile(join(import.meta.dirname, "..", "brain", ...path.split("/")), "utf8");
-  const snapshot = await skill("ultimate-assistant/references/snapshot.md");
+  const snapshot = await skill("brain-tasks/references/snapshot.md");
   const additions = await skill("brain-weekly-review/references/additions.md");
   const weekly = await skill("brain-weekly-review/SKILL.md");
   assert.match(snapshot, /Every query has `page_size` 15 and `filter_properties`, the ids of these properties and no others/);

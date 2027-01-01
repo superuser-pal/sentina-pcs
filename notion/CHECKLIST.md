@@ -34,7 +34,7 @@ The space is a core (Inbox, Meetings, Projects, Areas, People) plus the modules 
 - [ ] [6 · Templates](prompts/06-templates.md)
 - [ ] [7 · Spaces and views](prompts/07-spaces-views.md): one prompt per page (Home on the top page, Meetings, Tasks, Projects, Plan, Knowledge, Archive), and after step 9 the one for Skills and Guide
 - [ ] (optional) [8 · Navigation](prompts/08-navigation.md)
-- [ ] [9 · The skills and the guide](prompts/09-assistant-and-guide.md): the Skills database on System, with its three skills, and How it works
+- [ ] [9 · The skills and the guide](prompts/09-assistant-and-guide.md): the Skills database on System, with its six skills, and How it works
 - [ ] **Buttons and page layouts, by hand** (the API can't create buttons or set page layouts): for each module you chose, do the "By hand" steps of its file in [modules/](modules/), then set each database's page layout as in [views-guide.md](views-guide.md) §9, and the Domains page template, each Domain's home, as in §9a. With Factories, check its template and set the limits too ([modules/factories.md](modules/factories.md), steps 3 to 6).
 
 Prefer to build Spaces and views by hand? [views-guide.md](views-guide.md) spells out every view (filters, sorts, grouping, visible properties, use case), the database page layouts and the navigation. It replaces steps 7 and 8.

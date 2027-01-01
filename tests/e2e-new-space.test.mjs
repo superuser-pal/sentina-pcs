@@ -52,7 +52,7 @@ function hostedSpace(shape = {}) {
 }
 
 const contentOf = (page) => /<content>\n([\s\S]*?)\n<\/content>/.exec(page.text)[1];
-const session = (connectors, { writes = 0 } = {}) => ({ calls: [{ tool: "Skill", input: { skill: "brain-notion-change" } }], connectors, notion: { guard: { writes } } });
+const session = (connectors, { writes = 0 } = {}) => ({ calls: [{ tool: "Skill", input: { skill: "brain-connect-notion" } }], connectors, notion: { guard: { writes } } });
 
 async function follow({ call }, w, { language = "en", refused = false, links = false, skip = [], halves = false, extra = async () => {} } = {}) {
   const words = WORDS[language];

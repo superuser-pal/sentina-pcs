@@ -19,7 +19,7 @@ const skillsOf = (folder: string, section = (text: string): string => text): Ski
 const ENGLISH = [...skillsOf(""), ...skillsOf("", inSession)];
 const SPANISH = [...skillsOf("es"), ...skillsOf("es", inSession)];
 const NAMES: Readonly<Record<string, string>> = {
-  Today: "Hoy", Prep: "Preparar reunión", "Write minutes": "Escribir notas", "Check minutes": "Revisar notas", "Plan check": "Revisar plan",
+  Today: "Hoy", Prep: "Preparar reunión", "Write minutes": "Escribir notas", "Test my plan": "Poner a prueba mi plan", "Questions for someone": "Preguntas para alguien", Research: "Investigar", "Check minutes": "Revisar notas", "Plan check": "Revisar plan",
   "Tidy capture": "Refinar captura", "Voice summary": "Resumen de voz", "Clean email": "Limpiar correo", "Write up": "Redactar",
 };
 const PAGES: Readonly<Record<string, string>> = { "Brain Data": "Datos del cerebro", "How it works": "Cómo funciona" };
@@ -70,7 +70,7 @@ const LONGER = ["Notion Brain Assistant", "Notion AI", "Sentina PCS", ...Object.
   ...[SELECTION, MINUTES, SCOPE, REPORT].flatMap((group) => Object.values(group as Record<string, Word>).map((word) => word.en)).filter((name) => name.includes(" "))];
 const NO_NAME = [
   "Other databases", "Draft the plan", "Keep answers", "Keep every", "Keep the sender", "Name the Space", "Report differences", "Ask me", "Ask first",
-  "Open questions", "Open tasks", "Write a meeting", "Write only", "Write every", "Write the", "Write \"", "Write it", "Start each", "Start the text",
+  "Open questions", "Open tasks", "Write a meeting", "Write only", "Write every", "Write the", "Write \"", "Write it", "Start each", "Start with", "Write one short", "Write in the", "Keep apart", "Start the text",
   "There is no Decisions or Questions database", "There is no Decisions database", "\"What changed\"", "summarise What changed", "Task analysis", "Mark Reviewed to confirm", "\"My actions\" instead of Quick follow-ups and Tasks",
   "(on the Inbox with Kind Report before 0.9.1)",
 ];
@@ -164,7 +164,7 @@ const KNOWN = [
   ...[SELECTION, MINUTES, MINUTES_PREFIXES, SCOPE, WEEKLY, REPORT, NOTION_TEXT].flatMap((group) => Object.values(group as Record<string, Word>).map((word) => word.es)),
   "Notion Brain Assistant", "Sentina PCS", "Claude Code", "Codex", "Notion AI", "Notion", "Qué decirle a tu agente", "Atrasado", "Aceptar",
   "Propósito", "Contenido principal", "Preguntas abiertas", "Texto anterior", "Compromisos", "Ideas por explorar", "Nota de voz",
-  "Tomás Vidal", "Lucía Fernández", "Quarry", "9 Nov 2026", "Redactar el plan", "Documento", "Teams", "Zoom", "Meet", "Cc", "De/Enviado/Para/Asunto", "AAAA-MM-DD", "UNA", "UN", "REPETICIÓN", "PRIMERA",
+  "Tomás Vidal", "Marta", "Lucía Fernández", "Quarry", "9 Nov 2026", "Redactar el plan", "Documento", "Teams", "Zoom", "Meet", "Cc", "De/Enviado/Para/Asunto", "AAAA-MM-DD", "UNA", "UN", "REPETICIÓN", "PRIMERA",
 ].sort((a, b) => b.length - a.length);
 
 test("the Spanish texts name nothing with a capital letter that isn't a known name", () => {
@@ -224,7 +224,7 @@ test("a skill's line fits one Notion text item, and the prompt that builds the s
 });
 
 test("each Spanish skill name finds its skill from the session, as its English name does (spec/assistant.md §13)", () => {
-  const session = readFileSync(join(NOTION, "..", "brain", "ultimate-assistant", "references", "brain-assistant-skills.md"), "utf8");
+  const session = readFileSync(join(NOTION, "..", "brain", "brain-tasks", "references", "brain-assistant-skills.md"), "utf8");
   const pairsRead = [...session.matchAll(/^\| (?!English)([^|]+) \| ([^|-][^|]*) \|$/gm)].map(([, en, es]) => [en, es]);
   assert.deepEqual(pairsRead, ENGLISH.map((skill, index) => [skill.name, SPANISH[index]!.name]));
   assert.match(session, /`<product\.path>\/notion\/es\/brain-assistant\.md`, sections \*\*Skills\*\* and \*\*En una sesión\*\*, with `\*\*Descripción:\*\*`/);

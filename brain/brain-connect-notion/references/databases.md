@@ -17,14 +17,14 @@ Before you make anything new, look for the smallest thing that already carries t
 | A "space" for something | an Area, a Domain, a Project or a module. Never a page at the top of the space |
 
 - **Nothing is built for a thing done once.** Do the work, and say a structure can follow if it repeats.
-- Work tracked in a folder is brain-workflow's, as before.
+- Work tracked in a folder is brain-tasks', as before.
 - When the Notion MCP can't make a view or a template, name the step for the user to do.
 
 ## Make a database
 
 1. **Its Area or Project.** When the user named none, ask, and create nothing until there is one. Never make a database or a page at the top of the space.
 2. **Register it first:**
-   `brain database add reading-list --title "Reading list" --app notion --area <area id> --purpose "Books and articles to read" --write no --offered`
+   `brain database add reading-list --title 'Reading list' --app notion --area <area id> --purpose 'Books and articles to read' --write no --offered`
    (`--project <id>` in place of `--area`). `--write` says whether the brain may change its rows: `no` unless the user says yes. `--offered` records the offer you make in step 6: `brain database known` doesn't.
    - `PARENT_NOT_PUBLISHED`: the Area or Project has no page yet. Publish it (brain-sync references/publishing.md), then run the command again.
    - `DATABASE_EXISTS`: it is registered already. Use that entry (`brain database show <name>`).
