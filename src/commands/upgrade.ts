@@ -10,6 +10,7 @@ import type { Command, CommandContext, CommandResult, Warning } from "../lib/com
 import { planConceptConversion } from "../lib/concept-upgrade.ts";
 import { BrainError, type ErrorCode } from "../lib/errors.ts";
 import { installLine } from "../lib/install-line.ts";
+import { noCopyReason } from "../lib/private-copy.ts";
 import { ownNames } from "../lib/own-skills.ts";
 import { rulesBlock } from "../lib/product-files.ts";
 import { KEPT_SETTINGS, keptSettings, keptSettingsText, putSettingsBack } from "../lib/added-settings.ts";
@@ -45,6 +46,7 @@ import { backUp, clearFailedPush, recordFailedPush } from "../lib/backup.ts";
 import { hookLine, hookWarnings, installSecretScanHook, scanStoppedMessage } from "../lib/secret-scan.ts";
 import { staysEnglish } from "../text/language.ts";
 import { IDENTITY_COMMANDS } from "./init.ts";
+import { attentionTexts } from "../text/status.ts";
 import { backTexts, identityTexts, projectTexts, recoveryTexts, upgradeTexts } from "../text/upgrade.ts";
 
 const exec = promisify(execFile);
@@ -439,7 +441,7 @@ export const upgradeCommand: Command = {
         try {
           await exec("git", ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], { cwd: root });
         } catch {
-          warnings.push({ code: "PUSH_SKIPPED", message: say.no_upstream });
+          warnings.push({ code: "PUSH_SKIPPED", message: await noCopy(root) ?? say.no_upstream });
         }
         if (!warnings.some((warning) => warning.code === "PUSH_SKIPPED")) {
           try {
@@ -500,6 +502,11 @@ export const upgradeCommand: Command = {
     };
   },
 };
+
+async function noCopy(root: string): Promise<string | null> {
+  const reason = await noCopyReason(root);
+  return reason === null ? null : attentionTexts().push_failed(reason);
+}
 
 async function goBack({ args, brain, now, environment }: CommandContext): Promise<CommandResult> {
   const say = backTexts();

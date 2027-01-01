@@ -14,7 +14,7 @@ import { scheduledBrains } from "./schedule.ts";
 import { expandPath, workTreeTop } from "./repos.ts";
 import type { LogRead } from "./runs.ts";
 import { commitsScanned } from "./secret-scan.ts";
-import { broughtOf, broughtSources, loadingOf, mapParts, readingsOf, stepsOf, type Brought, type FirstValueReading, type Loading, type MapPart, type SetupChecks, type SetupStep, type StepName } from "./setup-steps.ts";
+import { broughtOf, broughtSources, loadingOf, mapParts, withoutCopyByChoice, readingsOf, stepsOf, type Brought, type FirstValueReading, type Loading, type MapPart, type SetupChecks, type SetupStep, type StepName } from "./setup-steps.ts";
 import { ADDRESSES } from "../text/words.ts";
 import { setupTexts } from "../text/setup.ts";
 
@@ -101,7 +101,8 @@ export async function setupStatus({ root, config, notes, log, backup, home, env,
     return [step, line.pairs.result === "done" || line.pairs.result === "declined" ? line.timestamp : null];
   })) as SetupStatus["recorded"];
   const readings = readingsOf(lines, (pairs) => firstValueReading(pairs, tasksOff));
-  const steps = stepsOf(checks, readings);
+  const noCopy = withoutCopyByChoice(checks, lines);
+  const steps = stepsOf(checks, readings, noCopy);
   const finished = setupFinished(config, log, notes);
   const sources = finished ? [] : broughtSources(log.lines, notes);
 
@@ -115,7 +116,7 @@ export async function setupStatus({ root, config, notes, log, backup, home, env,
     required: { done: steps.filter(({ done }) => done).length, total: steps.length },
     next: finished ? null : steps.find(({ done }) => !done)?.step ?? null,
     finished,
-    loading: loadingOf(finished, steps, checks, readings, backup),
+    loading: loadingOf(finished, steps, checks, readings, backup, noCopy),
     map: readings.get("map")?.done === true ? mapParts(notes, ownerPerson(config, notes), await readMyRules(root)) : [],
     brought: sources.length === 0 ? [] : broughtOf(sources, await pathsSent(root, backup?.upstream ?? null), log.afterUnreadable),
     report: reportAnswer(setupLines(log.lines).filter((line) => line.pairs.step === "finished").at(-1)?.pairs.report),
@@ -129,7 +130,7 @@ export function setupFinished(config: Record<string, unknown>, log: LogRead, not
   const lines = setupLines(log.lines);
   if (lines.some((line) => line.pairs.step === "finished")) return true;
   if (log.unreadable.length > 0 || !databasesConnected(config)) return false;
-  return usedBeforeSetup(log.lines) || (lines.length === 0 && ownerPerson(config, notes) !== null);
+  return usedBeforeSetup(log.lines) || (lines.every(({ pairs }) => pairs.step === "backup") && ownerPerson(config, notes) !== null);
 }
 
 export function mapUnderWay(config: Record<string, unknown>, log: LogRead, notes: readonly Note[]): boolean {

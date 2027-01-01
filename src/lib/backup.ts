@@ -8,6 +8,7 @@ import { branchCheck, type BranchStatus } from "./branch.ts";
 import { atomicWriteFile, ensureDirectory } from "./fs-safe.ts";
 import { isRecord } from "./input.ts";
 import { isNotePath } from "./notes.ts";
+import { noCopyReason } from "./private-copy.ts";
 import { RUNS_DIR } from "./run-log.ts";
 import { formatTimestamp, normalizeTimestamp } from "./time.ts";
 import { readStatus } from "./upgrade-git.ts";
@@ -103,7 +104,7 @@ export async function backUp(root: string, push: "auto" | "remind", now: Date): 
   const { branch } = await branchCheck(root);
   if (branch !== null && !branch.on_working) return failed(RECORDED.off_branch);
   if (await gitOut(root, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"]) === null) {
-    return failed(await gitOut(root, ["remote", "get-url", "origin"]) === null ? RECORDED.no_backup : RECORDED.unknown);
+    return { state: "failed", reason: await noCopyReason(root) ?? saidPushReason(RECORDED.unknown) };
   }
   try {
     await exec("git", ["push"], { cwd: root });

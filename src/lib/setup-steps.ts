@@ -3,6 +3,7 @@ import { isRecord } from "./input.ts";
 import type { ParsedLogLine } from "./log.ts";
 import { compareCodePoints, type Note } from "./notes.ts";
 import { PAGE_READ } from "./page-read.ts";
+import { lastBackupLine } from "./private-copy.ts";
 import { live } from "./structure.ts";
 import { belongsToArea, belongsToProject } from "./views.ts";
 import { ADDRESSES } from "../text/words.ts";
@@ -63,24 +64,27 @@ export function readingsOf(lines: readonly ParsedLogLine[], firstValue: (pairs: 
 
 const isCheck = (item: StepItem): item is keyof SetupChecks => (CHECKS as readonly string[]).includes(item);
 
-export function stepsOf(checks: SetupChecks, readings: Readings): SetupStep[] {
+export const withoutCopyByChoice = (checks: SetupChecks, lines: readonly ParsedLogLine[]): boolean => !checks.remote && lastBackupLine(lines)?.pairs.result === "declined";
+
+export function stepsOf(checks: SetupChecks, readings: Readings, noCopy: boolean): SetupStep[] {
   return (Object.keys(STEPS) as StepName[]).map((step) => {
     const items: readonly StepItem[] = STEPS[step];
-    const open = items.filter((item) => isCheck(item) ? !checks[item] : readings.get(item)?.done !== true);
+    const open = step === "private-copy" && noCopy ? [] : items.filter((item) => isCheck(item) ? !checks[item] : readings.get(item)?.done !== true);
     if (open.length > 0) return { step, done: false, at: null, earlier: false, open };
     const counted = items.flatMap((item) => (isCheck(item) ? [] : [readings.get(item)!]));
     return { step, done: true, at: counted.map(({ at }) => at).sort().at(-1)!, earlier: counted.some(({ earlier }) => earlier), open };
   });
 }
 
-export function loadingOf(finished: boolean, steps: readonly SetupStep[], checks: SetupChecks, readings: Readings, backup: BackupFacts | null): Loading {
-  const why = finished ? null : whyHeld(steps, checks, readings, backup);
+export function loadingOf(finished: boolean, steps: readonly SetupStep[], checks: SetupChecks, readings: Readings, backup: BackupFacts | null, noCopy: boolean): Loading {
+  const why = finished ? null : whyHeld(steps, checks, readings, backup, noCopy);
   return { held: why !== null, why };
 }
 
-function whyHeld(steps: readonly SetupStep[], checks: SetupChecks, readings: Readings, backup: BackupFacts | null): HeldWhy | null {
+function whyHeld(steps: readonly SetupStep[], checks: SetupChecks, readings: Readings, backup: BackupFacts | null, noCopy: boolean): HeldWhy | null {
   const sent = readings.get("backup");
   if (steps.some(({ step, done }) => step === "map" && !done)) return "no-map";
+  if (noCopy) return null;
   if (!checks.remote || sent?.done === false) return "no-private-copy";
   if (sent === undefined) return "not-checked";
   return backup !== null && backup.push_failed !== null ? "not-sent" : null;
@@ -112,11 +116,9 @@ export function broughtSources(log: readonly ParsedLogLine[], notes: readonly No
 }
 
 export function broughtOf(sources: readonly Note[], sent: ReadonlySet<string>, log: readonly ParsedLogLine[]): Brought[] {
-  const anyoneCanOpenIt = lastBackup(log)?.pairs.reason === "remote-public";
+  const anyoneCanOpenIt = lastBackupLine(log)?.pairs.reason === "remote-public";
   return sources.map((note) => ({ id: note.id, notion_read: notionRead(note, log), in_private_copy: anyoneCanOpenIt ? null : sent.has(note.path) }));
 }
-
-const lastBackup = (log: readonly ParsedLogLine[]): ParsedLogLine | undefined => log.filter(({ op, pairs }) => op === "setup" && pairs.step === "backup").at(-1);
 
 function notionRead({ id, attributes }: Note, log: readonly ParsedLogLine[]): string | null {
   if (typeof attributes.notion !== "string") return null;

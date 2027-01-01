@@ -153,7 +153,7 @@ export const statusCommand: Command = {
       old_text_in_notion: input.oldTextInNotion ?? [],
       new_texts: loaded.problems.length > 0 ? [] : await newTextsOf(brain!.root, brain!.config, notes, now),
       notion_token: input.notionToken,
-      backup: input.backup === null ? null : { ...input.backup, worst: worstBackup(attention.warnings) },
+      backup: input.backup === null ? null : { ...input.backup, copy: input.copy ?? null, worst: worstBackup(attention.warnings) },
       attention,
     };
     const said = statusTexts();

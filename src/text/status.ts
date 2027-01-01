@@ -102,6 +102,7 @@ export const attentionTexts = texts({
   until_day: (day: string) => `until ${day}`,
   paused: (until: string) => `Scheduled runs: paused by you ${until}.`,
   github_cli: "The GitHub CLI: off by your choice.",
+  private_copy: "A private copy: off by your choice. Your brain is only on this computer.",
   markitdown: "MarkItDown: off by your choice.",
 }, {
   jobs: { "catch-up": "Ponte al día", "weekly-review": "La revisión semanal" },
@@ -198,6 +199,7 @@ export const attentionTexts = texts({
   until_day: (day) => `hasta el ${day}`,
   paused: (until) => `Ejecuciones programadas: en pausa, como elegiste, ${until}.`,
   github_cli: "La CLI de GitHub: sin activar, como elegiste.",
+  private_copy: "Copia privada: sin activar, como elegiste. Tu cerebro está solo en este equipo.",
   markitdown: "MarkItDown: sin activar, como elegiste.",
 });
 
@@ -208,6 +210,9 @@ export function signInStep(agent: string | null): string {
 export const backupTexts = texts({
   reasons: {
     no_backup: "no backup is set up",
+    by_choice: "your brain is only on this computer, as you chose",
+    anyone_opens_it: "anyone can open your copy on GitHub right now",
+    not_github: "only a private copy on GitHub counts, and I can't tell that yours is one",
     off_branch: "the brain is not on its working branch",
     unknown: "the push failed",
     behind: "your backup has changes this copy doesn't have",
@@ -217,6 +222,9 @@ export const backupTexts = texts({
 }, {
   reasons: {
     no_backup: "no hay ninguna copia de seguridad configurada",
+    by_choice: "tu cerebro está solo en este equipo, como elegiste",
+    anyone_opens_it: "ahora mismo cualquiera puede abrir tu copia en GitHub",
+    not_github: "solo cuenta una copia privada en GitHub, y no puedo saber si la tuya lo es",
     off_branch: "el cerebro no está en su rama de trabajo",
     unknown: "no se pudo enviar la copia",
     behind: "tu copia de seguridad tiene cambios que no están en tu equipo",
