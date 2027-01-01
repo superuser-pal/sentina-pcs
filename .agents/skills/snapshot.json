@@ -63,8 +63,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "17bcbb17f080ad3319dac1ce65618c88d40dfc685e6c8dd560ed64bc479232da",
-          "bytes": 29131
+          "sha256": "aa0736ddba3abdc70005c10785467464068211807c162448dcd728c460e670eb",
+          "bytes": 29265
         },
         {
           "path": "references/closed-tasks.md",
@@ -612,8 +612,8 @@
         },
         {
           "path": "references/your-edits.md",
-          "sha256": "2d3c667cce768aa085d5f206ded4137cee587a279d8620cee42df9b1cd60ce61",
-          "bytes": 3421
+          "sha256": "d82c6c662147dd06806e85959d383d5b3a86099f5994a8ca25872f35ddabaf96",
+          "bytes": 4713
         }
       ]
     },
