@@ -44,6 +44,8 @@ La configuración son seis pasos cortos, en el chat con tu agente. No hay ningun
 - **La copia privada la decides tú.** Hasta que funcione, o hasta que digas «sigue sin ella», no entra nada nuevo en tu cerebro. Tu agente pregunta una vez y después continúa. Sin copia: «Tu cerebro está solo en este equipo. Si pierdes el equipo, lo pierdes.» Solo una copia privada en GitHub cuenta como copia de seguridad: una carpeta en iCloud, OneDrive o Dropbox, o un disco, no. Para hacerla más tarde, di «haz mi copia privada».
 - **Tu agente usa los ajustes habituales** y no se detiene a preguntarte. Di «muestra mis ajustes» para verlos y cambiar alguno.
 - **Después del paso 6, la configuración está terminada.** Entonces tu agente te ofrece tres cosas, de una en una y una sola vez cada una: un reporte corto de cómo fue la configuración, el horario y el texto para Claude o ChatGPT. Puedes decir que no a cualquiera.
+- **Tu mapa sigue donde se quedó.** Si la configuración se cortó mientras ponía tu mapa en Notion, sigue desde ahí, con token o sin él.
+- **¿Ya había trabajo en tu Notion?** Cuando tu cerebro puede leerlo, te muestra una sola lista de lo que encuentra. Un sí lo hace entrar, y un solo deshacer lo saca.
 - **Tus otras áreas y proyectos esperan** como «sin empezar». No falta nada.
 - **¿Empezaste con una versión anterior?** Lo que terminaste sigue terminado.
 
@@ -230,7 +232,7 @@ Primero, un vistazo a lo que el cerebro ya tiene sobre el tema; después, lo que
 
 «Más» pasa a la siguiente ronda; «basta» para, y el resto sigue esperando.
 
-**Tus cambios en Notion** a un valor que publica tu cerebro, como un Resumen, un Rol o un dato clave, pueden entrar sin preguntarte. Entran hasta cinco a la vez, y tu agente los enumera en la misma respuesta: «Entró desde tu Notion: Atlas · Presupuesto: 80.000 → 95.000. Para volver a lo de antes: deshaz 3.» Di «deshaz 3», o «deshaz 3b» para uno solo de varios. Al deshacer, el valor vuelve a tu cerebro y a Notion; lo que ya se envió o se hizo con él se queda como está.
+**Tus cambios en Notion** a un valor que publica tu cerebro, como un Resumen, un Rol o un dato clave, pueden entrar sin preguntarte. Entran hasta cinco a la vez, y tu agente los enumera en la misma respuesta: «Entró desde tu Notion: Atlas · Presupuesto: 80.000 → 95.000. Para volver a lo de antes: deshaz 3.» Di «deshaz 3», o «deshaz 3b» para uno solo de varios. Al deshacer, el valor vuelve a tu cerebro y a Notion; lo que ya se envió o se hizo con él se queda como está. El valor vuelve con su fuente, así que, si excluyes esa fuente más tarde, el valor también sale.
 - **Te sigue preguntando antes** cuando cambiaron más de cinco valores; cuando se quitó algo (un dato borrado, un texto o un enlace vacío, una persona que sale de una lista); cuando tu cerebro también cambió ese valor; cuando cambiaste el texto de un resumen del cerebro; cuando otras personas pueden editar tu espacio, o no has dicho si pueden; y mientras tu copia privada en GitHub no funcione o no tengas una.
 - **Una ejecución programada no toma ninguno:** esperan a tu próxima sesión.
 - **Datos clave.** Una línea que añades con un nombre, dos puntos y un valor es un dato nuevo. Si tu agente no puede leer una línea, la nombra y no la toca. Por un dato que borras te pregunta aparte, y su valor anterior se queda en el historial.
@@ -369,7 +371,7 @@ Las reuniones tienen «revisa mis notas», y las capturas, «refina esa captura�
 - Cualquier IA que conectes a Notion puede cambiar una tarea ahí, y el cerebro no puede distinguir su cambio del tuyo.
 
 **Un proceso que apruebas una sola vez.** Escribe cómo se hace un tipo de trabajo en una página de Skills, y enlaza esa página en el campo **Proceso** de la tarea. La primera vez, tu agente te enseña el texto y te pregunta. Cuando dices que sí, la próxima tarea que lo nombre empieza sin acordar un plan.
-- **Cuando cambia su texto, vuelve a preguntar** y te enseña lo que cambió: una palabra, un número, el orden o un enlace. La negrita, los colores, los encabezados y las líneas vacías no cuentan.
+- **Cuando cambia su texto, vuelve a preguntar** y te enseña lo que cambió: una palabra, un número, el orden o un enlace. La negrita, los colores, los encabezados y las líneas vacías no cuentan. Si vuelves a las palabras que aprobaste, no hace falta otro sí.
 - **Solo tu sí en una sesión lo aprueba.** Una casilla, un campo o la palabra «aprobado» en Notion no hacen nada. Lo que hay dentro de una página enlazada, una imagen o un archivo no queda aprobado con él.
 - **Un proceso aprobado sigue preguntando** antes de enviar algo, borrar algo o activar algo.
 - **Para retirarlo,** di «ya no apruebo Informe mensual».

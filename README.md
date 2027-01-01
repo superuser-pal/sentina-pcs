@@ -59,7 +59,7 @@ Then tell me: "I can't undo this for you. To take something out later, you delet
 - **It is an instruction, not a lock.** The app can get one wrong, and once connected it can reach everything you can in that Notion. What you tell it goes to the company that makes it, as in any other chat.
 - **This way is new, and nobody has tried it in the apps yet.** If yours can't do it, go on to the install below: your agent asks about your work there.
 
-**Installing comes later, when you want your brain to keep this.** Leave your Notion as it is and use the same copy of the template. If you give your brain a Notion token during setup, it shows you one list of what it finds there, and what you say yes to goes in. You don't type it again. Until then, what you have is a Notion page like any other: your brain keeps no history of it and can't undo a change.
+**Installing comes later, when you want your brain to keep this.** Leave your Notion as it is and use the same copy of the template. If you give your brain a key to your Notion during setup, a Notion token, it shows you one list of what it finds there, and what you say yes to goes in. You don't type it again. Until then, what you have is a Notion page like any other: your brain keeps no history of it and can't undo a change.
 
 ## What you need
 

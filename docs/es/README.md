@@ -59,7 +59,7 @@ Después dime: «Yo no puedo deshacer esto. Si luego quieres quitar algo, lo bor
 - **Es una instrucción, no un candado.** La aplicación puede equivocarse, y una vez conectada llega a todo lo que tú puedes ver y cambiar en ese Notion. Lo que le cuentas llega a la empresa que la hace, como en cualquier otro chat.
 - **Esta forma es nueva, y nadie la ha probado todavía en las aplicaciones.** Si la tuya no puede, pasa a la instalación, más abajo: ahí tu agente te pregunta por tu trabajo.
 
-**Instalar viene después, cuando quieras que tu cerebro guarde esto.** Deja tu Notion como está y usa la misma copia de la plantilla. Si le das a tu cerebro un token de Notion durante la configuración, te muestra una sola lista de lo que encuentra ahí, y entra lo que apruebes. No tienes que escribirlo otra vez. Hasta entonces, lo que tienes es una página de Notion como cualquier otra: tu cerebro no guarda su historial ni puede deshacer un cambio.
+**Instalar viene después, cuando quieras que tu cerebro guarde esto.** Deja tu Notion como está y usa la misma copia de la plantilla. Si durante la configuración le das a tu cerebro una llave de tu Notion, un token, te muestra una sola lista de lo que encuentra ahí, y entra lo que apruebes. No tienes que escribirlo otra vez. Hasta entonces, lo que tienes es una página de Notion como cualquier otra: tu cerebro no guarda su historial ni puede deshacer un cambio.
 
 ## Qué necesitas
 

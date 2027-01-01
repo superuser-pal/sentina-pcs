@@ -44,6 +44,8 @@ Setup is six short steps, in the chat with your agent. There is no phrase to rem
 - **The private copy is your choice.** Until it works, or until you say "go on without it", nothing new goes into your brain. Your agent asks once and then goes on. Without one: "Your brain is only on this computer. If you lose the computer, you lose it." Only a private copy on GitHub counts as your backup: a folder in iCloud, OneDrive or Dropbox, or a disk, doesn't. For one later, say "make my private copy".
 - **Your agent uses the usual settings** and doesn't stop to ask. Say "show my settings" to see them and change one.
 - **After step 6, setup is finished.** Then your agent offers three things, one at a time, each once: a short report on how setup went, the schedule, and the text for Claude or ChatGPT. You can say no to any of them.
+- **Your map goes on where it stopped.** If setup was cut while it put your map in Notion, it goes on from there, with or without a token.
+- **Was there already work in your Notion?** Once your brain can read it, it shows you one list of what it finds. One yes takes it in, and one undo takes it out.
 - **Your other Areas and Projects wait** as "not started". Nothing is missing.
 - **Did you begin on an earlier version?** What you finished stays finished.
 
@@ -230,7 +232,7 @@ First a short view of what the brain already has on the subject, then what is ad
 
 "More" asks the next round; "enough" stops, and the rest keeps waiting.
 
-**Your edits in Notion** to a value your brain publishes, such as a Summary, a Role or a Key Fact, can come in without a question. Up to five at once go in, and your agent lists them in the same reply: "Taken in from your Notion: Atlas · Budget: 80,000 → 95,000. To put it back: undo 3." Say "undo 3", or "undo 3b" for one of several. An undo puts the value back in your brain and in Notion; what was already sent or done with it stays as it is.
+**Your edits in Notion** to a value your brain publishes, such as a Summary, a Role or a Key Fact, can come in without a question. Up to five at once go in, and your agent lists them in the same reply: "Taken in from your Notion: Atlas · Budget: 80,000 → 95,000. To put it back: undo 3." Say "undo 3", or "undo 3b" for one of several. An undo puts the value back in your brain and in Notion; what was already sent or done with it stays as it is. The value comes back with its source, so if you exclude that source later, the value goes too.
 - **It still asks first** when more than five values changed; when something was taken away (a deleted fact, an emptied text or link, a person taken out of a list); when your brain changed the same value too; when you changed the text inside a brief; when other people can edit your space, or you haven't said; and while your private copy on GitHub doesn't work or you have none.
 - **A scheduled run takes none in:** they wait for your next session.
 - **Key Facts.** A line you add with a name, a colon and a value is a new fact. A line your agent can't read is named and left alone. A fact you delete is asked about on its own, and its old value stays in the history.
@@ -369,7 +371,7 @@ Meetings have "check my minutes" and captures have "tidy that capture". A docume
 - Any AI you connect to Notion can change a task there, and the brain can't tell its change from yours.
 
 **A process you approve once.** Write how a kind of work is done on a page in Skills, and link that page in the task's **Process**. The first time, your agent shows you the text and asks. After your yes, the next task that names it starts with no plan to agree.
-- **When its text changes, it asks again** and shows you what changed: a word, a number, the order or a link. Bold, colors, headings and empty lines don't count.
+- **When its text changes, it asks again** and shows you what changed: a word, a number, the order or a link. Bold, colors, headings and empty lines don't count. Going back to the words you approved needs no new yes.
 - **Only your yes in a session approves it.** A tick, a field or the word "approved" in Notion does nothing. What a linked page, an image or a file holds isn't approved with it.
 - **An approved process still asks** before it sends something, deletes something or turns something on.
 - **To take it back,** say "I no longer approve Monthly report".
