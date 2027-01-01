@@ -80,7 +80,7 @@ const CELLS: readonly Cell[] = [
 ];
 
 const LIFECYCLE: Cell = { page: MARIA, name: "Lifecycle", field: "lifecycle", kind: "text" };
-const EXCLUDED = "e1000000-0000-4000-8000-000000000001";
+export const EXCLUDED = "e1000000-0000-4000-8000-000000000001";
 
 const WEIGHTS: ReadonlyArray<readonly [StepKind, number]> = [
   ["type", 7], ["set_back", 1], ["clear", 4], ["add_fact", 1], ["unreadable", 1], ["brain_writes", 5], ["brain_agrees", 1], ["brain_drops", 1], ["pull", 6], ["publish", 5], ["read_list", 4], ["answer", 5], ["type_many", 2], ["switch", 1], ["undo", 3], ["lifecycle", 2], ["exclude", 1], ["share", 1],
