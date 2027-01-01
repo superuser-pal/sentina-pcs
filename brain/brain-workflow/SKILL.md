@@ -39,7 +39,7 @@ Follow the folder's instructions (AGENTS.md, `CLAUDE.md`, `CONTRIBUTING`). "The 
 **A `TASKS.md` in task sections** (the factory starter's, headed ``### FT-1 · title · `status` ``): keep it as [references/task-sections.md](references/task-sections.md) says.
 
 The steps by work type:
-- **Software:** clarify, plan, implement with tests, run the checks (tests, lint, CI), open the PR. Ready for review once the checks pass and a PR is open; done once it is merged and the acceptance criteria are met.
+- **Software:** clarify, plan, implement with tests, run the checks (tests, lint, CI), open the PR. Ready for review once the checks pass and a PR is open, and still once it is merged. Done only when the user says so; a merged PR doesn't (ask in the report).
 - **General:** clarify, plan, execute, verify against the acceptance criteria, then ask the user to approve. Done only when the user accepts the result.
 
 At the end of the work, offer what was settled in one question (references/where-things-go.md), then report in the short form of section 6, without the Notion parts.
@@ -62,15 +62,15 @@ Progress lines, item titles, scopes and acceptance criteria are read in Notion: 
 3. **Publish.** Run each operation in `ops`, in order (references/notion.md, "Operations"). Skip this while `paused`.
 
 **Before an item**
-4. **Pick the item** with the user. Claim it: `brain workflow item claim <wf> <wi> --by "<agent> <run start, YYYY-MM-DDTHH:MMZ>"`, the same label for the whole run. On `CLAIMED`, name the holder and ask whether to take over (`--take`); a stale claim is taken by the CLI, and that is fine. Release it (`item claim <wf> <wi> --by <the same label> --release`) as soon as the item is `done` or `dropped`, and at the end of the run for an item you stop working on, so no finished item stays claimed.
+4. **Pick the item** with the user. Claim it: `brain workflow item claim <wf> <wi> --by "<agent> <run start, YYYY-MM-DDTHH:MMZ>"`, the same label for the whole run. On `CLAIMED`, name the holder and ask whether to take over (`--take`); a stale claim is taken by the CLI, and that is fine. Claim it again, same label, before you record that it is finished: `CLAIMED` then means that another session took it over, so stop and say who has it. Release it (`item claim <wf> <wi> --by <the same label> --release`) as soon as the item is `done` or `dropped`, and at the end of the run for an item you stop working on, so no finished item stays claimed.
 5. **Approve its scope** when `approved_at` is null (new item, or its scope or criteria changed): show the scope and every acceptance criterion, ask, and on yes `item put` with `"approve": true`. New work the user agrees on becomes an item the same way (`item put` without `id`, with `title`, `scope`, `acceptance`, `"approve": true`). Every criterion counts; there are no optional ones. **The yes covers exactly what you showed:** if you change anything after it (a word, a heading, a criterion), show the changed version and ask again before you record it. A yes that asks for a change ("approved, but start at 09:30") is a request, not the approval: make the change, show it, and ask.
 
 **While working**
 6. **Record as it happens**, each with the revision you last read (`--rev`; on `STALE_RECORD` read again with `show` and retry):
    - progress: `{ "id", "progress_add": ["Limiter and tests in; PR open."] }`, one line per meaningful step, never edited later;
    - a criterion met: the item's `acceptance` list with `met_at` and `evidence` (a test name, a command and its output, or a link) filled in for it;
-   - status: `in_progress` when you start, `waiting` when blocked on someone; software `review` once the checks pass and the PR is open (`links: { branch, pr }`); general `review` once every criterion is met;
-   - **done:** software, when the PR is merged (`gh pr view <pr> --json state,mergedAt`) and every criterion is met, or the user accepted it; general, only on the user's acceptance, recorded as `"accepted": { "statement": "<their words>" }` with `"status": "done"`. A Notion status the user set wins, and Done there counts as their acceptance; reconcile brings it in.
+   - status: `in_progress` when you start, `waiting` when blocked on someone; software `review` once the checks pass and the PR is open (`links: { branch, pr }`), and it stays there when the PR is merged; general `review` once every criterion is met;
+   - **done:** only the user's, whatever the work, recorded in one call as `"status": "done"` with `"accepted": { "statement": "<their words>" }`. Your own finished work, a merged PR (`gh pr view <pr> --json state,mergedAt`) and every criterion met are `review`: say that it is merged and ask once whether it is done. A Notion status the user set wins, and Done there counts as their acceptance; reconcile brings it in.
 7. **Artifacts.** When the work produces a brief, plan, specification, decision, final deliverable, or a draft or log (`temporary`), record it with `artifact put` (`item`, `category`, `title`, `format`, `location`). When the user approves one, `artifact put` with `"approve": true` and the `sha256` of the file exactly as they saw it; an edit after their yes, even to a header, means showing it again and asking before you hash it. "Publish this one" or "keep this one local" is `"override": "include"` or `"exclude"`. The CLI decides what is published from the level; tell the user the result ("the plan stays local: excluded by level").
 
 **Input shapes** (spec/connected-workflows.md §7, §12), so you never guess:

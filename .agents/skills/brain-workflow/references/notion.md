@@ -32,7 +32,7 @@ The reply: `routine` (changes it made: list them in the report in one line, "Not
 ## Operations
 
 For each id in `ops`, read it (`brain workflow show <wf>`, `ops[]`), then:
-1. `brain workflow op state <wf> <op> --state in_flight`, **before** the Notion call.
+1. `brain workflow op state <wf> <op> --state in_flight`, **before** the Notion call. For an `update_task`, then read the page: when its status or title isn't the one in the item's `notion` (an empty status is `""`), someone changed it after the snapshot. Write nothing, `--state pending`, and reconcile again with a new snapshot: theirs wins.
 2. The call, by `kind` (below). After a write, read the page back; a value that isn't there isn't written again: the next reconcile handles it.
 3. The outcome:
    - success: `op state … --state done --page <page id>` (the page for `create_task` and `publish_artifact`; give it for every kind);
