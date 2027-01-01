@@ -15,17 +15,17 @@ Each operation has a skill; follow it end to end:
 | The user wants to… | Skill |
 |---|---|
 | set up the brain, or go on with it ("set up my brain"), and its settings | `brain-setup` |
-| connect the brain to Notion, check or change the space, turn a module on or off | `brain-connect-notion`; the product's own structure is changed in its repository, never directly in Notion; what the user adds is theirs |
+| connect the brain to Notion, check or change the space (databases, properties, views), turn a module on or off | `brain-connect-notion`; the product's own structure is changed in its repository, never directly in Notion; what the user adds is theirs |
 | catch up: do everything that's waiting (decided reviews, reviewed meetings, the Inbox and its attachments, the ticks of a weekly row set Ready, the drop folder, linked repos, reports asked for), or undo a clean-up item ("undo clean-up U2") | `brain-catch-up` |
 | ingest one input: reviewed minutes, a document, a web page, a pasted email or note, the Inbox, the drop folder, a linked repo | `brain-ingest` |
 | turn open questions that are really to-dos into tasks, or drop them (once, after a yes for each) | `brain-ingest` |
 | decide what the brain is waiting for (proposals, questions), in the session, and apply the answers | `brain-apply` |
 | pull Notion edits and new rows, republish notes | `brain-sync` |
 | answer a question from the brain, write a report on a subject; "make my context pack" gets only the guide for any AI | `brain-query` |
-| test a plan ("grill me on…"), write questions for someone ("what do I need to ask…"), "research this" | `brain-query`, not a general skill |
+| test a plan ("grill me on…"), write questions for someone ("what do I need to ask…"), research on the web ("research this") | `brain-query`, not a general skill |
 | link a repo with its kit, show, change or unlink a link, check its health, show its tasks, start a new repo | `brain-repos` |
 | track and run the work in a folder, standard or connected to Notion as a Factory: set it up, run a session, pause or end it, take in its plans, issues or Notion tasks | `brain-tasks` |
-| put what they ask for or settle where it goes (below), one or several; list and do their tasks for the brain | `brain-tasks`, in this session |
+| put what they ask for or settle where it goes (below): a to-do, a project, a goal, an idea, a plan to save, several at once; list and do their tasks for the brain | `brain-tasks`, in this session |
 | review the structure of your work: what's overdue, stalled, missing a next step or misplaced | `brain-tasks` (delegated to the sub-agent: say `report only`) |
 | tidy the brain: contradictions, duplicates, stale facts and recurring themes in your notes | `brain-reflect` |
 | review the week: at most five actions and the clean-up, ticked in the week's Inbox row ("weekly review"); the rest that waited, the notes that still say a corrected value, or its schedule | `brain-weekly-review` |
