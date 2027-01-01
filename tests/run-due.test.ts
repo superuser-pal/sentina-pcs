@@ -14,7 +14,7 @@ import { codexRunPrompt, limitsFor, runPrompt, TOKEN_UNREADABLE } from "../src/l
 import type { SecureStore } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { outsideWriteList, takeBaseline } from "../src/lib/write-list.ts";
-import { fixtureCopy, testPackageRoot } from "./helpers.ts";
+import { fixtureCopy, recordVersion, testPackageRoot } from "./helpers.ts";
 import { FAKE } from "./secret-fixtures.ts";
 
 const exec = promisify(execFile);
@@ -1347,6 +1347,11 @@ test("no file of src/ but the agent-start module builds an agent's command line"
 async function pinned(context: TestContext): Promise<World> {
   const w = await world(context);
   for (const [key, value] of [["user.name", "Test"], ["user.email", "test@example.invalid"], ["commit.gpgsign", "false"]]) await git(w.dir, "config", key!, value!);
+  await recordVersion(w.dir);
+  await git(w.dir, "add", "skills.lock.json");
+  await git(w.dir, "commit", "-q", "-m", "the version", "--", "skills.lock.json");
+  await git(w.dir, "rm", "-q", "skills.lock.json");
+  await git(w.dir, "commit", "-q", "-m", "the record lost", "--", "skills.lock.json");
   const upgrade = await cli(w, ["upgrade"]);
   assert.ok(upgrade.json.data?.commit, JSON.stringify(upgrade.json));
   await rm(join(w.dir, ".git", "hooks", "pre-commit"), { force: true });

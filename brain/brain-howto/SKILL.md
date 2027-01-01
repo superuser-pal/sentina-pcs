@@ -27,7 +27,7 @@ Answer how-to questions about the system from the user guide, the single source 
 3. **Answer** in the guide's terms:
    - Lead with the answer in one or two sentences. Then give the steps, naming the Space, tab and property exactly as the guide does ("Meetings → Calendar", "set Brain Status to Ready").
    - When the answer involves the agent, quote the phrase from "What to say to your agent", and offer to run that skill now.
-   - When you checked the live state, say what you found ("your meeting 'Acme weekly' is still New"). A meeting that shows Not Reviewed, Reviewed or Ingested is in a space that never had Notion migration 0029: the brain reads none of those names (decision 0194), so offer "apply the Notion migrations", which renames them New, Ready and Done.
+   - When you checked the live state, say what you found ("your meeting 'Acme weekly' is still New"). A space not yet migrated to 0.16.2 still shows a meeting as Not Reviewed, Reviewed or Ingested: read them as New, Ready and Done (decision 0109), use the new names in the answer, and say once that `brain upgrade` names the migration that renames them.
 
 4. **If the guide doesn't cover it,** say so, and answer from the product docs only if you can cite them: the space design and the Notion files install with the CLI, under the folder `brain status` reports as `product.path` (`<product.path>/docs/notion-space-design.md`, `<product.path>/notion/`); the decisions are in the product repo. Name the full path. Flag the gap so the guide can be extended.
 

@@ -158,7 +158,7 @@ Failure:
 | `BRAIN_IS_PRODUCT_REPO` | 3 | the resolved path itself contains `spec/cli.md` and `src/cli.ts` |
 | `BRAIN_CONFIG_INVALID` | 3 | the global config, or `brain.json` where a command needs it (§4), fails its schema |
 | `SCHEMA_VERSION_UNSUPPORTED` | 3 | `brain.json` `schema_version` ≠ 1 |
-| `BRAIN_VERSION_UNSUPPORTED` | 3 | the brain records an installed PCS version before 0.25.0 |
+| `BRAIN_VERSION_UNSUPPORTED` | 3 | the brain records an installed PCS version before 0.25.0, or `brain upgrade` can't know it: the record is missing or damaged and the Git history gives none (§4) |
 | `DESKTOP_CAPTURES_PENDING` | 3 | the upgrade cannot clear the retired extension’s capture queue |
 | `UNRELEASED_BUILD` | 3 | `upgrade` run from a source checkout of the CLI, not a published package (0038) |
 | `INPUT_UNREADABLE` | 4 | input file missing or not JSON |
@@ -394,7 +394,7 @@ The first one present wins; later ones are not consulted even if the first is in
 - path missing, not a directory, or no `brain.json` → `BRAIN_NOT_FOUND`
 - the path itself contains both `spec/cli.md` and `src/cli.ts` → `BRAIN_IS_PRODUCT_REPO`. Only the path itself is checked, so a test fixture brain inside the product repo (`tests/fixtures/brain-acme/`) resolves normally
 - `brain.json` is not a JSON object → `BRAIN_CONFIG_INVALID`; `schema_version` ≠ 1 → `SCHEMA_VERSION_UNSUPPORTED`
-- From 0.26.0, a valid `skills.lock.json` whose `installed_by` precedes 0.25.0 → `BRAIN_VERSION_UNSUPPORTED` before any writes, even for an upgrade or a dry run. The message in the brain’s language says to upgrade the brain with 0.25.0 first, then install 0.26.0 and run the upgrade again. An absent or invalid lock does not itself record a version and follows the existing pin checks and repair path.
+- From 0.26.0, a valid `skills.lock.json` whose `installed_by` precedes 0.25.0 → `BRAIN_VERSION_UNSUPPORTED` before any writes, even for an upgrade or a dry run. The message in the brain’s language says to upgrade the brain with 0.25.0 first, then install 0.26.0 and run the upgrade again. When the lock is absent or invalid, the version is read from the brain's Git history: the newest commit that added or changed `skills.lock.json` and holds a valid one gives its `installed_by`. The brain's creation, every upgrade and every step back commit that file, and a `git revert` of an upgrade brings the earlier one back, so the newest is the version the brain is on. No commit message is read, since a person can write one. 0.25.0 or later → the command goes on, to the existing pin checks and repair path. An earlier version → `BRAIN_VERSION_UNSUPPORTED` for every command that opens a brain, with the same two steps and nothing written. When no version is found (no such commit, no Git, or a history that can't be read), `brain upgrade` refuses the same way, with `installed_by: null` in the error's details, so an old brain is never marked as a new one; the other commands go on to the existing pin checks, which say that the brain isn't pinned or that its lock is damaged. Git is read only when the lock is absent or invalid.
 
 Resolution does not run the full [brain.schema.json](schemas/brain.schema.json) check, so `lint` can still report a bad `brain.json` (rule `brain-config`). Commands that use a section of it (`config set`, `sync …`, `status` for `notion`) validate the whole file first and fail with `BRAIN_CONFIG_INVALID`.
 

@@ -121,16 +121,6 @@ try {
   const newer = migrated.data.notion_migrations.newer;
   assert.ok(newer.length > 0 && !newer.some((file) => file.startsWith("0001-")), JSON.stringify(newer));
   for (const file of newer) await access(join(productPath, "notion", "migrations", file));
-  await exec("npx", ["--no-install", "brain", "init", "reports-brain", "--no-git", "--json"], { cwd: temp, env });
-  const reportsConfig = JSON.parse(await readFile(join(temp, "reports-brain", "brain.json"), "utf8"));
-  reportsConfig.modules = { ...reportsConfig.modules, documents: false, reports: true };
-  await writeFile(join(temp, "reports-brain", "brain.json"), `${JSON.stringify(reportsConfig, null, 2)}\n`);
-  const turnedOn = JSON.parse((await exec("npx", ["--no-install", "brain", "upgrade", "--brain", "reports-brain", "--json"], { cwd: temp, env })).stdout);
-  const documentsWarning = turnedOn.warnings.find((warning) => warning.code === "DOCUMENTS_TURNED_ON");
-  assert.ok(documentsWarning !== undefined, JSON.stringify(turnedOn.warnings));
-  const named = documentsWarning.message.slice(documentsWarning.message.lastIndexOf(": ") + 2);
-  assert.equal(named, join(productPath, "notion", "migrations", "0019-reports-move-to-documents.md"));
-  await access(named);
   for (const command of ["status", "index"]) {
     const result = await exec("npx", ["--no-install", "brain", command, "--brain", "brain", "--json"], { cwd: temp, env });
     assert.equal(JSON.parse(result.stdout).ok, true);

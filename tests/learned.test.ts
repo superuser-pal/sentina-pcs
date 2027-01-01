@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 import { parseFrontmatter, serializeNewFile } from "../src/lib/frontmatter.ts";
 import { bodyHash } from "../src/lib/proposals.ts";
-import { fixtureCopy } from "./helpers.ts";
+import { fixtureCopy, recordVersion } from "./helpers.ts";
 import { brain } from "./pull-fixture.ts";
 
 const NOW = "2026-12-10T09:00:00Z";
@@ -51,6 +51,7 @@ test("Promote is on decisions only: note new refuses a promoted Document from a 
 
 test("a Document promoted from a concept before 0.9.1 still lints clean once the concept is learned", async (context) => {
   const dir = await fixtureCopy(context);
+  await recordVersion(dir);
   await writeFile(join(dir, "knowledge/references/deployment-model.md"), `---
 id: con-2a3b4c5d
 type: reference

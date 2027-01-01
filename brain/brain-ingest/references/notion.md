@@ -6,7 +6,7 @@ With a saved token the program reads Notion, writes its properties, and makes th
 
 ## Fetch (SKILL.md step 2)
 
-1. Query the `meetings` database for pages where **Brain Status = Ready**, sorted by Date ascending. A meeting still named **Reviewed** is never read (decision 0194): its space never had migration 0029, so offer "apply the Notion migrations". `brain.json` holds database ids; Notion queries take the **data source id**: retrieve the database first and query its `data_sources[0].id`.
+1. Query the `meetings` database for pages where **Brain Status = Ready**, sorted by Date ascending. In a space not yet migrated to 0.16.2 (migration 0029) the option is still named **Reviewed**: take those too (decision 0109). `brain.json` holds database ids; Notion queries take the **data source id**: retrieve the database first and query its `data_sources[0].id`.
 2. For each page, read:
    - **page id:** becomes `notion:<id>` as the source key, and the meeting note's `notion`;
    - **`last_edited_time`:** becomes the source's `origin_edited`;
@@ -18,13 +18,13 @@ With a saved token the program reads Notion, writes its properties, and makes th
 
 ### Which meetings (SKILL.md step 2)
 
-2. **Fetch** *(Notion)*. Query the Meetings database for pages with Brain Status = **Ready**, oldest Date first, through its data source ([references/notion.md](references/notion.md)). Process them one at a time. Never take New or Skipped meetings (decision 0012), nor a meeting whose Name starts with `Example · ` (the Notion template's invented rows, decision 0084: nothing in the brain is made from one; name how many you skipped once in the report, "1 example meeting skipped: delete it in Notion"). For each page, read its properties (Name, Date, Attendees, Project, Area) and the minutes: which parts of the page count as minutes is in references/notion.md. A New meeting is never ingested, but one with a transcript and no minutes may get its minutes written for the user's review ([minutes.md](minutes.md)): that write sets no property and takes nothing in.
+2. **Fetch** *(Notion)*. Query the Meetings database for pages with Brain Status = **Ready** (or **Reviewed**, its name before 0.16.2, decision 0109), oldest Date first, through its data source ([references/notion.md](references/notion.md)). Process them one at a time. Never take New or Skipped meetings (decision 0012; New was Not Reviewed before 0.16.2), nor a meeting whose Name starts with `Example · ` (the Notion template's invented rows, decision 0084: nothing in the brain is made from one; name how many you skipped once in the report, "1 example meeting skipped: delete it in Notion"). For each page, read its properties (Name, Date, Attendees, Project, Area) and the minutes: which parts of the page count as minutes is in references/notion.md. A New meeting is never ingested, but one with a transcript and no minutes may get its minutes written for the user's review ([minutes.md](minutes.md)): that write sets no property and takes nothing in.
 
 ### What counts as minutes
 
 Make the page's Markdown the v1 text first, by the brain-sync skill's references/notion-markdown.md. The minutes are the page body **without the template parts**. Leave out:
 - the "Minutes format" callout (it holds the prompt, not minutes);
-- the "Before setting Ready" checklist;
+- the "Before setting Ready" checklist ("Before marking Reviewed" in a space made before 0.16.2);
 - the linked or inline Tasks views, and, in a space made before 0.16.0, the Decisions and Questions views.
 
 **The For the brain toggle** (lean minutes, decision 0079; **Para el cerebro** in Spanish minutes, read the same) is not minutes text to store: it holds the selection and the quotes, for the ingest. A summary that holds one is in the lean shape and is read by [selection.md](selection.md) (§2 step 1), which gives `extract-plan` the summary with the toggle kept whole: its `<details>` and `<summary>For the brain</summary>` tags, its lines and their indentation. The CLI finds the toggle by those tags; without them its Selection lines and quotes are controls in the wrong place (`SELECTION_UNREADABLE`). Such a summary is never a legacy summary, so the source body below never holds it, and its rule 3 never applies to it. If you find one while building a source body, stop and follow selection.md instead.
@@ -82,7 +82,7 @@ Do these in order, after the ingest commit: pages first, so every task's project
 - publish the new and changed notes (`brain sync render --changed --plan <plan.json>`, written as "Publish" step 1 says: with a token `brain sync publish --render`, which makes each new page, else the MCP and `brain sync record`): a reference (a Document) gets its page once it is `reviewed` (accepted in its part), and no proposal is ever published;
 - then *(Tasks)* the meeting's own action items as tasks (kept, then made as "Tasks" step 2 says), and each question its minutes track with `Track: Waiting On —` ([references/track.md](references/track.md));
 - this sets the meeting's relations, Brain Status = Done and Ingested At, and never touches its title or body (decision 0007);
-- **after a re-read**, or when an earlier publish already sent them, render has no Brain Status left to send (it goes out once): set the meeting's Brain Status back to **Done** through the MCP yourself, and nothing else on the page. Otherwise it stays Ready and the next run reads it again.
+- **after a re-read**, or when an earlier publish already sent them, render has no Brain Status left to send (it goes out once): set the meeting's Brain Status back to **Done** through the MCP yourself (never Ingested, its name before 0.16.2), and nothing else on the page. Otherwise it stays Ready and the next run reads it again.
 
 ### Inbox bodies (decision 0043)
 

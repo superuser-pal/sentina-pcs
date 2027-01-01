@@ -102,6 +102,14 @@ export async function commitSubjects(root: string): Promise<string[]> {
   return (await gitAnswer(root, ["log", "--format=%s"])).toString("utf8").split("\n");
 }
 
+export async function lockCommits(root: string): Promise<string[]> {
+  return (await gitAnswer(root, ["log", "--format=%H", "--diff-filter=AM", "--", "skills.lock.json"])).toString("utf8").split("\n").filter(Boolean);
+}
+
+export function committedFile(root: string, commit: string, path: string): Promise<Buffer | null> {
+  return git(root, ["cat-file", "blob", `${commit}:./${path}`]).then((run) => run.stdout, () => null);
+}
+
 export async function lastUpgradeVersion(root: string, context: GitContext | null, running: string): Promise<string | null> {
   if (context === null || context.head === null) return null;
   for (const subject of await commitSubjects(root)) {

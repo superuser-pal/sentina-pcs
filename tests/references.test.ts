@@ -84,9 +84,9 @@ test("a reference validates, is listed under its project and renders to Document
   const inboxOnly = await run(dir, ["sync", "render", "--ids", document.id]);
   assert.equal(inboxOnly.json.data.items[0].properties.Documents, undefined, "an Inbox without the Documents property gets none");
 
-  await configure(dir, "documents", "a1000000-0000-4000-8000-00000000000c");
+  await configure(dir, "references", "a1000000-0000-4000-8000-00000000000c");
   const [item] = (await run(dir, ["sync", "render", "--ids", reference.id])).json.data.items;
-  assert.equal(item.database, "documents");
+  assert.equal(item.database, "documents", "a references key is read as documents (0049)");
   assert.equal(item.action, "create");
   assert.deepEqual(item.properties.Project, { type: "relation", value: ["2b3c4d5e-6f7a-4b9c-8d1e-2f3a4b5c6d7e"] });
   assert.deepEqual(item.properties.Area, { type: "relation", value: ["1a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d"] });

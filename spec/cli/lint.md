@@ -92,7 +92,7 @@ The skill rules (`product-file` for skills, `skills-*`, `skill-*`) have `line` 1
 |---|---|---|
 | `unmatched-edit` | warning | a field of a reviewed note differs from its last agreed value, and no weekly row has named it yet: `<field> changed without your yes: say "that change is mine" if it is` |
 | `agreed-state` | error | `_agreed/state.json` isn't readable JSON, fails `spec/schemas/agreed.schema.json`, or repeats a note id. One issue, at that path, line 1; `unmatched-edit` then reports nothing |
-| `agreed-state` | warning | the file is missing, and `skills.lock.json`'s `installed_by` is 0.20.0 or later (its release candidates included). One issue, at that path, line 1: `missing, so no change to a reviewed note is checked: put it back from Git, or run brain upgrade, which takes today's notes as agreed` |
+| `agreed-state` | warning | the file is missing, and the brain has a valid `skills.lock.json`. One issue, at that path, line 1: `missing, so no change to a reviewed note is checked: put it back from Git, or run brain upgrade, which takes today's notes as agreed` |
 
 **What is compared.** The note as it is in the working tree against its last agreed state, which `_agreed/state.json` keeps. Lint reads no commit, so:
 - an edit reads the same committed or not;

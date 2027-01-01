@@ -111,12 +111,17 @@ test("no shipped text outside earlier migrations, history and read-before-0.16.2
   }
 });
 
-test("the skills take in a meeting that is Ready, never one with an old name, and write Done (0194 §4)", async () => {
-  const notion = await read(".agents/skills/brain-ingest/references/notion.md");
-  assert.match(notion, /pages with Brain Status = \*\*Ready\*\*, oldest Date first/);
-  assert.match(notion, /set the meeting's Brain Status back to \*\*Done\*\* through the MCP yourself/);
-  assert.match(notion, /still named \*\*Reviewed\*\* is never read \(decision 0194\)[^\n]*"apply the Notion migrations"/);
-  for (const path of ["brain-ingest/references/selection.md", "brain-ingest/references/minutes.md", "brain-catch-up/SKILL.md"]) assert.doesNotMatch(await read(`.agents/skills/${path}`), /Reviewed/, path);
+test("the vendored skills read a meeting's Reviewed as Ready and write Done, never Ingested", async () => {
+  const ingest = await read(".agents/skills/brain-ingest/SKILL.md");
+  assert.match(ingest, /\*\*Fetch\*\* \*\(Notion\)\*\. Read \[references\/notion\.md\]\(references\/notion\.md\), "Fetch", before it/);
+  const query = await read(".agents/skills/brain-ingest/references/notion.md");
+  assert.match(query, /pages with Brain Status = \*\*Ready\*\* \(or \*\*Reviewed\*\*, its name before 0\.16\.2, decision 0109\)/);
+  assert.match(query, /set the meeting's Brain Status back to \*\*Done\*\* through the MCP yourself \(never Ingested/);
+  assert.match(query, /\*\*Brain Status = Ready\*\*[^\n]*still named \*\*Reviewed\*\*: take those too/);
+  const selection = await read(".agents/skills/brain-ingest/references/selection.md");
+  assert.match(selection, /a meeting's \*\*Reviewed\*\*, its name before 0\.16\.2, counts as Ready/);
+  const catchUp = await read(".agents/skills/brain-catch-up/SKILL.md");
+  assert.match(catchUp, /a meeting is Ready \(Reviewed, its name before 0\.16\.2, counts as Ready: decision 0109\)/);
   const formats = await read(".agents/skills/brain-sync/references/formats.md");
   assert.match(formats, /A record written before holds `Ingested`: `sync render` reads it as `Done`/);
 });

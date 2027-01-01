@@ -17,7 +17,7 @@ Never ingest the whole transcript because a selection failed.
 
 ## 1. Confirmed? (both modes)
 
-- The input counts only when its Brain Status is **Ready**, on a meeting as on an Inbox row (decision 0109). Ready confirms the selections the page shows when the first run that sees it reads them, and nothing else. A New input is unconfirmed: never read, never ingested, and **never set to Ready by you** (an unattended run in particular).
+- The input counts only when its Brain Status is **Ready**, on a meeting as on an Inbox row (decision 0109; a meeting's **Reviewed**, its name before 0.16.2, counts as Ready). Ready confirms the selections the page shows when the first run that sees it reads them, and nothing else. A New input (a meeting's Not Reviewed before 0.16.2) is unconfirmed: never read, never ingested, and **never set to Ready by you** (an unattended run in particular).
 - An **unattended** run takes a confirmed input only when the page's `last_edited_time` is at least **2 minutes** older than the run; otherwise it waits (`TOO_FRESH`) and is named under Needs you. Its report says that an edit made in the confirming minute cannot be detected.
 
 ## 2. Read and plan

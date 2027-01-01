@@ -98,8 +98,6 @@ const FRESHNESS_WORDS = /\b(currently|now|at the moment|this week|recently|soon)
 const HAS_DATE = /\b\d{4}-\d{2}(-\d{2})?\b/;
 const MEMORY_REACH: Readonly<Record<string, string | null>> = { general: null, area: "areas", project: "projects", stack: "stacks" };
 
-const FIRST_WITH_AGREED = "0.20.0-0";
-
 export const AGENTS_MD_WARN_BYTES = 28 * 1024;
 
 export function lintBrain(input: LintInput): Issue[] {
@@ -443,8 +441,7 @@ function lintAgreed(input: LintInput, add: Add): void {
   const file = readAgreed(input.root);
   if (file.kind === "unreadable") add("error", "agreed-state", AGREED_PATH, 1, null, `${file.reason}: finish the merge that left it so, or remove it and run brain upgrade`);
   if (file.kind === "missing") {
-    const lock = readLock(input.root);
-    if (lock.kind === "valid" && comparePrecedence(lock.lock.installed_by, FIRST_WITH_AGREED) >= 0) {
+    if (readLock(input.root).kind === "valid") {
       add("warning", "agreed-state", AGREED_PATH, 1, null, "missing, so no change to a reviewed note is checked: put it back from Git, or run brain upgrade, which takes today's notes as agreed");
     }
   }

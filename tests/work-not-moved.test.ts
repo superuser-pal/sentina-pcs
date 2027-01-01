@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 import { WORKFLOW_COMMANDS } from "../src/commands/workflow.ts";
 import { asBefore026 } from "./earlier-work.ts";
 import { committedFixture } from "./fixture-templates.ts";
-import { brain } from "./helpers.ts";
+import { brain, recordVersion } from "./helpers.ts";
 import { STATUS_MAP } from "./task-desk.ts";
 
 const exec = promisify(execFile);
@@ -203,6 +203,9 @@ test("no folder is connected to a Project or an Area, with Factories on, off or 
 
 test("brain upgrade names each piece of work that isn't moved, what it is tied to and its words, in the brain's language, and ends nothing", async (context) => {
   const c = await held(context);
+  await recordVersion(c.dir);
+  await c.git("add", "skills.lock.json");
+  await c.git("commit", "-qm", "The version");
   const dry = await c.ok(["upgrade", "--dry-run"]);
   assert.deepEqual(dry.work_to_move, [{ workflow: c.wf, folder: "workshop-kit", state: "connected", destination: { id: PROJECT, title: "Acme website" }, say: "move workshop-kit's work to its Factory" }]);
   assert.ok(dry.next.some((line: string) => line.includes("workshop-kit (Acme website): say \"move workshop-kit's work to its Factory\"")), "an agent that gives `next` says it too");

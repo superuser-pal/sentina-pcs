@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 
 import { countDeliveries } from "../src/lib/answers.ts";
 import { AREA, answersWorld, EXCLUDED_LINE, INPUT, MEMORY, PROJECT, put } from "./answers-world.ts";
-import { brain, initCopy } from "./helpers.ts";
+import { brain, initCopy, recordVersion } from "./helpers.ts";
 
 const exec = promisify(execFile);
 const CLI = join(import.meta.dirname, "..", "src", "cli.ts");
@@ -148,6 +148,7 @@ test("processes that count at the same moment each answer, and leave one whole f
 
 test("Git ignores the count in a new brain, and in an older one once brain upgrade has run", async (context) => {
   const { dir, repo } = await answersWorld(context);
+  await recordVersion(dir);
   const fresh = join(dirname(dir), "fresh");
   assert.equal((await initCopy(fresh, { now: `${DAY}T10:00:00Z` })).code, 0);
   const ignored = (root: string) => exec("git", ["-C", root, "check-ignore", "_runs/memory-deliveries.json"]).then(({ stdout }) => stdout.trim());

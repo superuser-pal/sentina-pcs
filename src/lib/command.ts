@@ -126,7 +126,7 @@ export async function runCommand(
       env: environment.env,
       homeDirectory: environment.homeDirectory,
     };
-    const brain = command.needsBrain ? await openBrain(resolution, command.allowInvalidBrainConfig) : null;
+    const brain = command.needsBrain ? await openBrain(resolution, command.allowInvalidBrainConfig, command.name === "upgrade") : null;
     brainRoot = brain?.root ?? null;
     return await inLanguage(languageOf(brain?.config ?? {}), () => runOpened(brain));
 

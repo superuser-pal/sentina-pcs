@@ -7,7 +7,7 @@ import { test, type TestContext } from "node:test";
 import { runCli } from "../src/cli.ts";
 import { expandHomePath } from "../src/commands/init.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
-import { brain, fixtureCopy, testPackageRoot } from "./helpers.ts";
+import { brain, fixtureCopy, recordVersion, testPackageRoot } from "./helpers.ts";
 
 async function scratch(context: TestContext): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "brain-init-"));
@@ -241,6 +241,7 @@ test("init writes .gitattributes, so Git keeps every text file LF in the working
 
 test("upgrade gives an older brain the LF line in .gitattributes once, first, so the user's own lines still win", async (context) => {
   const dir = await fixtureCopy(context);
+  await recordVersion(dir);
   const attributes = join(dir, ".gitattributes");
   await rm(attributes, { force: true });
   const created = await brain(["upgrade", "--brain", dir, "--json"]);

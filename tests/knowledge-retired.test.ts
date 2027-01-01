@@ -3,7 +3,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { test, type TestContext } from "node:test";
 
-import { approveNote, brain as cli, fixtureCopy } from "./helpers.ts";
+import { approveNote, brain as cli, fixtureCopy, recordVersion } from "./helpers.ts";
 import { brain } from "./pull-fixture.ts";
 
 const NOW = "2026-12-12T09:00:00Z";
@@ -200,6 +200,7 @@ test("CC-347: a brain that still has its Review or Questions database is refused
   const snapshot = { as_of: NOW, rows: [] };
   for (const keys of [["review"], ["questions"], ["review", "questions"]] as const) {
     const dir = await fixtureCopy(context);
+    await recordVersion(dir);
     await editJson(dir, (config) => { for (const key of keys) config.notion.databases[key] = OLD_DATABASES[key]; });
     const before = await everyFile(dir);
     for (const args of [["upgrade"], ["upgrade", "--dry-run"], ["sync", "plan"]]) {

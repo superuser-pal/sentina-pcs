@@ -595,6 +595,7 @@ export const openTexts = texts({
   not_a_brain: (path: string) => `Not a brain: ${path} has no brain.json`,
   schema_version: (version: string) => `brain.json schema_version is ${version}; this CLI supports 1`,
   old_brain: (version: string) => `This brain was last installed or upgraded with ${version}. First install ${PACKAGE}@0.25.0 and run brain upgrade. Then install ${PACKAGE}@0.26.0 and run brain upgrade again. Nothing was written.`,
+  unknown_brain: `The record of this brain's version, skills.lock.json, is missing or damaged, and no good copy of it can be read from the brain's Git history. First install ${PACKAGE}@0.25.0 and run brain upgrade. Then install ${PACKAGE}@0.26.0 and run brain upgrade again. Nothing was written.`,
   wrong_brain: (command: string, brain: string, inside: string) => `Nothing was written: brain ${command} would use the brain at ${brain}, but you are inside another brain, ${inside}. Run it again with --brain and the folder of the one you mean.`,
   other_brain: (brain: string, inside: string) => `note: this is about the brain at ${brain}; you are inside another brain, ${inside}. Pass --brain to choose.\n`,
 }, {
@@ -605,6 +606,7 @@ export const openTexts = texts({
   not_a_brain: (path) => `No es un cerebro: ${path} no tiene brain.json`,
   schema_version: (version) => `El schema_version de brain.json es ${version}; esta versión admite el 1`,
   old_brain: (version) => `La última versión que instaló o actualizó este cerebro fue la ${version}. Primero instala ${PACKAGE}@0.25.0 y ejecuta brain upgrade. Después instala ${PACKAGE}@0.26.0 y vuelve a ejecutar brain upgrade. No se escribió nada.`,
+  unknown_brain: `El registro de la versión de este cerebro, skills.lock.json, falta o está dañado, y no se puede leer una copia buena en su historial de Git. Primero instala ${PACKAGE}@0.25.0 y ejecuta brain upgrade. Después instala ${PACKAGE}@0.26.0 y vuelve a ejecutar brain upgrade. No se escribió nada.`,
   wrong_brain: (command, brain, inside) => `No se escribió nada: brain ${command} usaría el cerebro de ${brain}, pero estás dentro de otro cerebro, ${inside}. Ejecútalo otra vez con --brain y la carpeta del que quieres usar.`,
   other_brain: (brain, inside) => `nota: esto es sobre el cerebro de ${brain}; estás dentro de otro cerebro, ${inside}. Usa --brain para elegir.\n`,
 });

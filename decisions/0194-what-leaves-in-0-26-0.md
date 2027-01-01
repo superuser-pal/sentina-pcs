@@ -28,6 +28,8 @@ Nothing else uses the server, so its commands go too. **What it saved and nobody
 ### 4. Versions before 0.25.0 leave
 - **0.26.0 opens a brain on 0.25.0 or later.** An older one is refused and left unchanged, with the way: 0.25.0 first, then 0.26.0.
 - The conversions, old names and old states read only for them go from the program and the skills.
+- **Added on 2027-01-01, by the author: a brain whose version record is missing or damaged.** The record is `skills.lock.json`. The version then comes from the newest good copy of it in the brain's Git history, which the brain's creation, each upgrade and each step back leave. 0.25.0 or later goes on. For an older one, none, or a history that can't be read, `brain upgrade` changes nothing and gives the same two steps. Commit messages aren't read, since a person can write one. Every other command refuses an older version in the same way; when no version is found it goes on as before, and only the upgrade, which would mark the brain as new, stops.
+- **Clarified on 2027-01-01:** "read only for them" keeps what a 0.25.0 brain, or a Notion space with migrations still to do, can hold. So Meetings' old status names, and the `references` and `concepts` keys that migrations 0009 and 0005 store, are still read.
 
 ### 5. What leaves is hidden first
 Nothing the user wrote is deleted. Fields and pages go for good only in the clean-up ([0190](0190-work-in-notion-with-any-ai-in-0-26-0.md) §5).
