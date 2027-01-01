@@ -166,8 +166,8 @@
         },
         {
           "path": "references/migrate.md",
-          "sha256": "028818e89c704862d863adf3bd93982509f85547e15a11ea53ebefc85e32bf0e",
-          "bytes": 6074
+          "sha256": "d7641a7873666098a045d167a96bf6eae8b8b26e7c6f3f7b272c837298c3ed09",
+          "bytes": 6141
         },
         {
           "path": "references/migration-record.md",
