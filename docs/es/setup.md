@@ -1064,6 +1064,18 @@ con la carpeta de tu cerebro en lugar de la última parte. **¿Instalado con npm
 
 `brain upgrade` no cambia lo que dicen tus notas, y guarda tu cerebro y lo envía a tu copia privada, si tienes una. También nombra los cambios de Notion que una versión nueva añade a tu espacio, y tu agente los aplica cuando se lo pides.
 
+### El mismo cerebro en más de un equipo
+
+Sáltate esto si tu cerebro está en un solo equipo. Con el mismo cerebro en dos o más, que lo comparten por tu copia privada, actualiza primero un equipo. Después, en cada uno de los demás, ejecuta esta línea en la carpeta de tu cerebro antes de decir «actualiza mi cerebro» o de ejecutar las líneas de arriba. Es la misma en la Terminal de un Mac y en PowerShell de Windows:
+
+```sh
+git pull --ff-only
+```
+
+Trae lo que ya cambió tu otro equipo, incluida su actualización, así que este equipo no hace los mismos cambios por segunda vez.
+
+**Si Git no lo acepta,** los dos equipos tienen cambios propios, o aquí hay un archivo sin guardar. No ha cambiado nada. Para ahí, no actualices todavía este equipo, y enséñale el mensaje a tu agente en la carpeta de tu cerebro, en este equipo.
+
 ### El nombre nuevo
 
 Sentina PCS (antes Ultimate Brain) tiene este nombre desde la versión 0.25.0. Tu cerebro, sus ajustes, su horario y tus inicios de sesión guardados se quedan como están, y le sigues diciendo lo mismo a tu agente. Tu espacio de Notion cambia de nombre solo cuando dices que sí.
@@ -1077,7 +1089,7 @@ brain upgrade --brain .
 ```
 
 - **Entre la primera línea y la segunda no hay comando `brain`.** En ese rato, una ejecución programada falla y un guardado en tu cerebro se detiene. La segunda línea lo trae de vuelta.
-- **Cada equipo que tiene tu cerebro necesita sus propias tres líneas.** Son las mismas líneas, con `@0.25.0`, y después cada equipo [se actualiza como siempre](#actualizar-más-adelante). Quita `@0.25.0` de la segunda línea solo cuando un mensaje dice que las skills de este cerebro necesitan la 0.26.0 o una versión posterior: otro equipo ya llevó el cerebro hasta ahí, así que este necesita la versión más nueva.
+- **Cada equipo que tiene tu cerebro necesita sus propias tres líneas.** Cambia primero un equipo. En cada uno de los demás, ejecuta `git pull --ff-only` en la carpeta de tu cerebro antes de las tres líneas: trae lo que ya cambió tu otro equipo ([más](#el-mismo-cerebro-en-más-de-un-equipo)). Son las mismas líneas, con `@0.25.0`, y después cada equipo [se actualiza como siempre](#actualizar-más-adelante). Quita `@0.25.0` de la segunda línea solo cuando un mensaje dice que las skills de este cerebro necesitan la 0.26.0 o una versión posterior: otro equipo ya llevó el cerebro hasta ahí, así que este necesita la versión más nueva.
 
 **Las mismas tres líneas arreglan cada una de estas cosas,** que puedes ver en un equipo que todavía no ha cambiado:
 

@@ -126,6 +126,8 @@ brain upgrade --brain .
 
 **After a candidate,** the second line names it: `npm install -g {package}@0.25.0-rc.1`. Without a version, npm gives `latest`, which a candidate isn't published as. Nothing the program does can change this: 0.24.0 writes its own message, from the version the brain records, and that has to be the real one, since going back and the later upgrades read it. Only the author's computers run candidates ([releasing.md](../docs/releasing.md#each-release)), so the release steps say it.
 
+**Before the lines, on a computer that shares the brain with another: `git pull --ff-only` in the brain's folder.** An upgrade commits, and a program before 0.26.0 takes nothing from the private copy by itself. So a computer that upgrades before it has the other's upgrade makes a second commit of its own, and its push is refused. The same step goes before the move from 0.25.0 to 0.26.0, and the rule is [cli/upgrade.md](cli/upgrade.md) §5.15, "A brain on more than one computer".
+
 `brain upgrade` changes no file in a brain that is already on that version; it brings this computer's hook up to date. `npm install -g {package}` alone stops with `EEXIST` while the old package is there, so the hook's own "Fix it" line isn't enough on such a computer.
 
 Because of the `ETARGET` row, the lines are also where that person looks next: the notice npm shows for the old package, [the setup page](../docs/setup.md#the-new-name), which names SKILLS_INCOMPATIBLE and `ETARGET`, and each release's page from 0.25.0 to 1.0.0.

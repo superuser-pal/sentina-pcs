@@ -1064,6 +1064,18 @@ with your brain's folder in place of the last part. **Installed with npm?** Then
 
 `brain upgrade` doesn't change what your notes say, and it saves your brain and sends it to your private copy, if you have one. It also names any Notion changes a new release adds to your space, and your agent applies them when you ask.
 
+### The same brain on more than one computer
+
+Skip this if your brain is on one computer. With the same brain on two or more, which share it through your private copy, upgrade one computer first. Then, on each of the others, run this line in your brain's folder before you say "upgrade my brain" or run the lines above. It is the same in a Mac's Terminal and in Windows PowerShell:
+
+```sh
+git pull --ff-only
+```
+
+It brings what your other computer already changed, its upgrade included, so this computer doesn't make the same changes a second time.
+
+**If Git refuses,** both computers have changes of their own, or a file here isn't saved yet. Nothing has changed. Stop there, don't upgrade this computer yet, and show the message to your agent in your brain's folder on this computer.
+
 ### The new name
 
 Sentina PCS (formerly Ultimate Brain) has this name from 0.25.0. Your brain, its settings, its schedule and your saved sign-ins stay as they are, and you go on saying the same things to your agent. Your Notion space changes its name only after your yes.
@@ -1077,7 +1089,7 @@ brain upgrade --brain .
 ```
 
 - **Between the first line and the second there is no `brain` command.** A scheduled run fails then, and a save in your brain is stopped. The second line brings it back.
-- **Every computer that has your brain needs its own three lines.** They are the same lines, with `@0.25.0`, and after them each computer [updates as usual](#updating-later). Leave `@0.25.0` out of the second line only when a message says that this brain's skills need 0.26.0 or later: another computer already took the brain there, so this one needs the newest version.
+- **Every computer that has your brain needs its own three lines.** Move one computer first. On each of the others, run `git pull --ff-only` in your brain's folder before the three lines: it brings what your other computer already changed ([more](#the-same-brain-on-more-than-one-computer)). They are the same lines, with `@0.25.0`, and after them each computer [updates as usual](#updating-later). Leave `@0.25.0` out of the second line only when a message says that this brain's skills need 0.26.0 or later: another computer already took the brain there, so this one needs the newest version.
 
 **The same three lines repair each of these,** which you may see on a computer that hasn't moved yet:
 

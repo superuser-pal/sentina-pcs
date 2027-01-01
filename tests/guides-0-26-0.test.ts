@@ -108,3 +108,18 @@ test("every computer moves with 0.25.0 first, and leaves it out only for a brain
   assert.match(await read("docs/setup.md"), /Leave `@0\.25\.0` out of the second line only when a message says that this brain's skills need 0\.26\.0 or later/);
   assert.match(await read("docs/es/setup.md"), /Quita `@0\.25\.0` de la segunda línea solo cuando un mensaje dice que las skills de este cerebro necesitan la 0\.26\.0 o una versión posterior/);
 });
+
+test("with the brain on more than one computer, the pull comes before both upgrades, and a refusal stops there without a promise", async () => {
+  for (const [path, one, skip, move, refuses] of [
+    ["docs/setup.md", "### The same brain on more than one computer", /^Skip this if your brain is on one computer\./m, /run `git pull --ff-only` in your brain's folder before the three lines/, /^\*\*If Git refuses,\*\*.*Stop there, don't upgrade this computer yet/m],
+    ["docs/es/setup.md", "### El mismo cerebro en más de un equipo", /^Sáltate esto si tu cerebro está en un solo equipo\./m, /ejecuta `git pull --ff-only` en la carpeta de tu cerebro antes de las tres líneas/, /^\*\*Si Git no lo acepta,\*\*.*Para ahí, no actualices todavía este equipo/m],
+  ] as const) {
+    const text = await read(path);
+    const part = (text.split(`${one}\n`)[1] ?? "").split("\n### ")[0]!;
+    assert.match(part, skip, path);
+    assert.match(part, /```sh\ngit pull --ff-only\n```/, path);
+    assert.match(part, refuses, path);
+    assert.doesNotMatch(part, /fix my backup|arregla mi copia/i, path);
+    assert.match(text, move, path);
+  }
+});
