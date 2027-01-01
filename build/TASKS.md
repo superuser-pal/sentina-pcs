@@ -251,6 +251,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-815 | Migration 0036 says who does each step, and what to do when something is missing | `notion/migrations/{0036-…,README}.md`, `spec/cli/migration.md`, tests | after CC-781; before the migration is applied anywhere |
 | CC-818 | A Factory's progress in Notion, and excluded values stay hidden | [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md), `spec/connected-workflows.md` §8.4, §9.1 and §11, `spec/eligibility.md` §9.5, `spec/cli/{factory,sync-edits}.md`, `src/commands/{factory,factory-overview,workflow}.ts`, `src/lib/{apply,taken-edits,fact-history}.ts`, `brain/brain-tasks/`, tests | after CC-786; before CC-790 and the first candidate |
 | CC-819 | What you type in a Factory's Overview stays | [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md) §6, `spec/connected-workflows.md` §9.1, `spec/cli/factory.md`, `spec/skills-delivery.md` §8.4, `src/commands/{factory,factory-overview,sync-brief}.ts`, `src/lib/factory-overview.ts`, `brain/{brain-tasks,brain-catch-up}/`, tests | after CC-818 and CC-801; before the first candidate |
+| CC-820 | Migration 0036, corrected by its first live run | `notion/migrations/0036-*.md` and its README, `spec/cli/migration.md` §5.53, `spec/capture-and-review.md` §9.4, `spec/setup.md` §6.2.5, `brain/brain-connect-notion/`, tests | after CC-819; before the first candidate |
 | U-68 | One or two of the first people who start from nothing, for the trials | reached by you | once CC-763's agents have tried the text; before the last candidate |
 | U-69 | Your yes to the new Home | below, under Your tasks | **done** on 2026-12-31 |
 | U-70 | Nothing left waiting in your brain before the upgrade | your brain | before U-74 |
@@ -1156,6 +1157,25 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] Before a step back, a Factory whose Overview may hold typed lines is named with what to do, in English and Spanish; with none, nothing is said.
 - [ ] With no token, an agent makes the same edits by hand, and the published 0.25.0 reads a Factory with the new fields.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-820 · Migration 0036, corrected by its first live run · `done` (#998)
+**Release:** 0.26.0
+**Changelog:** After the Notion migration, a new task still starts as To Do. What you have to do by hand comes as one list, with the needed steps first and each step once.
+**Output:** the first live run of 0036, on the test space on 2027-01-01, in English. Changed: `notion/migrations/0036-*.md` (A1, A2, B1, part D's rule, E3, H2, H3, H5, L1, L2, the one list of steps by hand), the README's notes, `spec/cli/migration.md` §5.53, `spec/capture-and-review.md` §9.4 (T8), `spec/setup.md` §6.2.5 and brain-connect-notion. Closes #951, items 58 to 61 and 68: 60 (D7's drag and D8 by hand may be left) and 61 (an undo looks in Notion at each step that was left) by the coordinator's answer of 2027-01-01. The skills check ignores capitals in titles. The package ships no `spec/cli/` (1.6 MB), so the migration points to the command's help and the skill's own files.
+**Live-only:** on a space at 0035, the description of Who does it is written with every option kept, and the default of Status reads To Do after the step by hand.
+**Live-only:** to be looked at, since no page of Notion's help was found for them: the clicks that make To Do the default of Status (the author did it on the test space on 2027-01-01 and it held, by their word; the labels weren't noted), that write a field's description, and that delete a tab.
+**Live-only:** the same steps on a space in Spanish, which the first run didn't try.
+**Acceptance:**
+- [ ] The migration isn't closed while new tasks start in a status that Today doesn't show, whatever ran before, unless the user says in words that they want that. The step by hand is recorded before A2's write, says what goes wrong without it, and is read back.
+- [ ] Tasks with no status are named in A1 and get To Do with the user's yes before A2 writes, with an undo that says what Notion doesn't allow.
+- [ ] B1 renames with the name alone, then writes the description beside every option, and names the step by hand if Notion refuses it.
+- [ ] The steps by hand are one list made from the record, the needed first, each once, with a link, the clicks, what you see and why; New Home's buttons are in the record.
+- [ ] A write that failed and passed to a step by hand doesn't hold the record open, and its undo writes nothing.
+- [ ] The line on Everyday guide is replaced wherever the top page or Home has it.
+- [ ] D7's drag and D8 by hand may be left, and an undo looks in Notion at each step that was left.
+- [ ] A page of Skills with the product's whole text is known whatever the capitals of its title, and one whose text changed stays the user's.
+- [ ] The migration links to no file of `spec/cli/`, which the package leaves out.
+- [ ] Each changed step keeps its undo and its "Back to 0.25.0".
 
 ## 0.26.x — The clean-up
 

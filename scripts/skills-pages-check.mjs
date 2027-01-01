@@ -6,7 +6,7 @@ const USAGE = `Usage: node scripts/skills-pages-check.mjs <pages.json>
 
 <pages.json> is what an agent read from one Skills database, one entry per page, and is never committed:
   [{"name": "Today", "description": "Goal: ...", "body": ""}, ...]
-name is the page's title, whatever its property is called (Skill name in the template, Name in a space built by
+name is the page's title, its capitals not compared, whatever its property is called (Skill name in the template, Name in a space built by
 Prompt 9); description is the Description property; body is the page's text. description and body are the plain_text
 of their rich text, joined: an empty one is "". In a body, each block is a line with its Markdown marker, and a code
 block is its text. A block that isn't text (an image, a table, an embed) is a line "[<its type>]", never left out.
@@ -75,7 +75,7 @@ export function fingerprint(text) {
 }
 
 export function whoseText(everyText, page) {
-  const known = Object.hasOwn(everyText, normal(page.name)) ? everyText[normal(page.name)] : undefined;
+  const known = Object.entries(everyText).find(([name]) => titled(name) === titled(page.name))?.[1];
   if (known === undefined) return "yours";
   const described = fingerprint(page.description);
   const noBody = comparable(page.body).length === 0;
@@ -95,10 +95,12 @@ function firstDifference(product, page) {
 }
 
 const normal = (name) => name.normalize("NFC").replace(/\s+/g, " ").trim();
+const titled = (name) => normal(name).toLowerCase();
+const pageOf = (pages, name) => pages.find((page) => normal(page.name) === name) ?? pages.find((page) => titled(page.name) === titled(name));
 
 export function setOf(sets, pages) {
-  const names = new Set(pages.map((page) => normal(page.name)));
-  const held = (set) => set.skills.filter((skill) => names.has(skill.name)).length;
+  const names = new Set(pages.map((page) => titled(page.name)));
+  const held = (set) => set.skills.filter((skill) => names.has(titled(skill.name))).length;
   return sets.reduce((best, set) => held(set) > held(best) ? set : best);
 }
 
@@ -106,9 +108,10 @@ export function pagesToChange(skills, everyText, pages, file, inUse = skills.map
   const named = pages.map((page) => normal(page.name));
   return comparePages(skills, pages, file).map((result) => {
     if (result.status === "same" || result.status === "missing") return result;
-    const page = result.status === "extra" ? pages[result.at] : pages.find((candidate) => normal(candidate.name) === result.name);
-    const twice = named.filter((name) => name === result.name).length > 1;
-    const otherLanguage = result.status === "extra" && inUse.includes(result.name);
+    const page = result.status === "extra" ? pages[result.at] : pageOf(pages, result.name);
+    const exact = normal(page.name) === result.name;
+    const twice = named.filter((name) => exact ? name === result.name : titled(name) === titled(result.name)).length > 1;
+    const otherLanguage = result.status === "extra" && inUse.some((name) => titled(name) === titled(result.name));
     if (twice || otherLanguage || whoseText(everyText, page) === "yours") return { ...result, status: "yours", was: result.status };
     return { ...result, status: result.status === "extra" ? "retired" : "earlier" };
   });
@@ -117,7 +120,7 @@ export function pagesToChange(skills, everyText, pages, file, inUse = skills.map
 export function comparePages(skills, pages, file = ENGLISH.file) {
   const left = new Set(pages);
   const results = skills.map((skill) => {
-    const page = pages.find((candidate) => normal(candidate.name) === skill.name);
+    const page = pageOf(pages, skill.name);
     if (page === undefined) return { name: skill.name, status: "missing" };
     left.delete(page);
     const noBody = comparable(page.body).length === 0;
@@ -136,7 +139,7 @@ export function comparePages(skills, pages, file = ENGLISH.file) {
     return { name: skill.name, status: "same", layout };
   });
   for (const page of left) {
-    const again = skills.some((skill) => skill.name === normal(page.name));
+    const again = skills.some((skill) => titled(skill.name) === titled(page.name));
     results.push({ name: normal(page.name) || "(no name)", status: "extra", at: pages.indexOf(page), why: again ? "a second page of this name" : `no skill of ${file}` });
   }
   return results;
