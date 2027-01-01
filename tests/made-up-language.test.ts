@@ -31,7 +31,7 @@ const RUNS = [
 
 const REFUSALS = {
   "schedule pause": "SCHEDULE_NOT_SET", "schedule resume": "SCHEDULE_NOT_SET", "schedule test": "SCHEDULE_NOT_SET", "schedule sign-in": "SCHEDULE_NOT_SET", "schedule install catch-up --at 07:30 --agent claude --model claude-sonnet-5-5": "AGENT_NOT_FOUND",
-  "switch check claude-desktop": "SWITCH_OFF",
+  "switch check drive": "SWITCH_OFF",
 };
 
 const STAYS: ReadonlyArray<{ of: RegExp; line: RegExp; why: string }> = [

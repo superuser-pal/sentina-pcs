@@ -9,7 +9,6 @@ export const FIXED_SWITCHES = [
   { name: "slack", label: "Slack" },
   { name: "teams", label: staysEnglish("Microsoft Teams") },
   { name: "calendar", label: staysEnglish("Google Calendar") },
-  { name: "claude-desktop", label: staysEnglish("Claude Desktop") },
 ] as const;
 
 const DATABASE = /^database:([a-z0-9][a-z0-9-]*)$/;

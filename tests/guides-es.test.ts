@@ -293,14 +293,13 @@ test("both guides say how to change the language, that a space keeps its own, ho
   assert.match(es, /\*\*Una casilla marcada merece confianza, pero no es una prueba\.\*\*/);
 });
 
-test("updating, uninstalling with npm and the extension's file each say what differs before 0.25.0, in both guides", async () => {
-  for (const [file, update, uninstall, extension] of [
-    ["guide.md", "**To update,**", "`npm uninstall -g sentina-pcs`", "the file has the product's old name"],
-    ["es/guide.md", "**Para actualizar,**", "`npm uninstall -g sentina-pcs`", "el archivo lleva el nombre antiguo del producto"],
+test("updating and uninstalling with npm say what differs before 0.25.0, in both guides", async () => {
+  for (const [file, update, uninstall] of [
+    ["guide.md", "**To update,**", "`npm uninstall -g sentina-pcs`"],
+    ["es/guide.md", "**Para actualizar,**", "`npm uninstall -g sentina-pcs`"],
   ] as const) {
     const line = async (text: string) => (await read(`${GUIDES}/${file}`)).split("\n").find((each) => each.includes(text)) ?? "";
     for (const start of [update, uninstall]) assert.ok((await line(start)).includes(file === "guide.md" ? "docs/setup.md#the-new-name)" : "docs/es/setup.md#el-nombre-nuevo)"), `${file}: ${start}`);
-    assert.ok((await line("`sentina-pcs-<version>.mcpb`")).includes(extension), file);
   }
 });
 
