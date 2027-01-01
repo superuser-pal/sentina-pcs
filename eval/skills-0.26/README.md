@@ -56,5 +56,5 @@ For the piece of 0.26.0 that opens a place's brief when the user names it. On 0.
 ## Compare two packages
 
 - Same `phrases.json` (its hash is in the results), same `--runs`, the same models by name (CC-786: `claude-opus-5-6` and `gpt-6.3-astra`, as this run had), the same number of closed folders, and the agents' versions named beside any difference.
-- A renamed or merged skill is matched to its old name when the counts are read; the phrases stay as they are.
+- The phrases stay as they are, under 0.25.0's 19 names. When the package has no skill of that name, the one expected is what replaced it (`RETIRED_SKILLS` in `src/lib/own-skills.ts`), and the table names both. `brain-wait-what` has none: a reply that opens no skill is right, and any skill is wrong.
 - One session for each phrase is a small sample. For a skill whose count drops, run both packages again with `--runs 3 --skills <name>`: 0.25.0 stays published, so it can always be measured again. The package under test writes the brain's views itself, so an older one runs on today's reference brain; that brain has changed since this run, so name the runner's commits too.
