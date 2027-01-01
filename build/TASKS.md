@@ -1142,7 +1142,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A fact put back by an undo is hidden when its source is excluded afterwards. One the user had typed still shows.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-819 · What you type in a Factory's Overview stays · `in progress`
+### CC-819 · What you type in a Factory's Overview stays · `done` (#994)
 **Release:** 0.26.0
 **Changelog:** What you type inside a connected folder's Overview in Notion stays: the brain changes only the lines it wrote. If you delete the Overview, it is written again.
 **Output:** the author's choice of 2027-01-01, spec first. **Plans:** [0203](../decisions/0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md) §6 and `spec/connected-workflows.md` §9.1, "What you type stays". The Overview is written with the steps of a week's row, which know the program's lines by block on one computer and by hash on another. An agent with no token makes the edits that `factory overview --written <sha256> --page <folder>` gives. Closes #951, items 66 (a deleted toggle whose text is unchanged is read and written again, with its recorded date) and 67 (the PR's compatibility line for `--publish` and `--page`).
