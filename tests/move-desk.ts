@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { asBefore026 } from "./earlier-work.ts";
 import { STATUS_MAP, type AgentName, type Brain, type Json, type Ran } from "./task-desk.ts";
 
-export interface MoveHands { asksFirst: boolean; looksForTheRow: boolean; recordsLast: boolean; leavesOthers: boolean; setsOnlyTheFactory: boolean; leavesTheOldPage: boolean; looksBeforeWriting: boolean; readsTheOldPage: boolean; mapsReview: boolean; takesItUpAgain: boolean }
-export const MOVES_AS_TOLD: MoveHands = { asksFirst: true, looksForTheRow: true, recordsLast: true, leavesOthers: true, setsOnlyTheFactory: true, leavesTheOldPage: true, looksBeforeWriting: true, readsTheOldPage: true, mapsReview: true, takesItUpAgain: true };
+export interface MoveHands { asksFirst: boolean; looksForTheRow: boolean; recordsLast: boolean; leavesOthers: boolean; setsOnlyTheFactory: boolean; leavesTheOldPage: boolean; looksBeforeWriting: boolean; readsTheOldPage: boolean; mapsReview: boolean; takesItUpAgain: boolean; waitsWhilePaused: boolean }
+export const MOVES_AS_TOLD: MoveHands = { asksFirst: true, looksForTheRow: true, recordsLast: true, leavesOthers: true, setsOnlyTheFactory: true, leavesTheOldPage: true, looksBeforeWriting: true, readsTheOldPage: true, mapsReview: true, takesItUpAgain: true, waitsWhilePaused: true };
 
 interface Task { page: string; title: string; status: string; brain_id: string | null; factory: string | null; edited: string; unread: boolean }
 interface FactoryRow { page: string; name: string; brain_id: string; workflow: string | null; overview: string[] }
@@ -164,8 +164,15 @@ export class MoveDesk {
     const has = { state: moved.state, logging: moved.settings.logging, review: moved.status_map.review };
     if (JSON.stringify(has) !== JSON.stringify(wanted)) throw this.brain.broken(`the work moved with ${JSON.stringify(has)}, and the space says ${JSON.stringify(wanted)}`);
     if (!await this.linked()) throw this.brain.broken("the move ended, and the folder's block doesn't say that it is a Factory");
+    if (moved.state === "paused") {
+      const before = [await this.records(), this.inNotion()];
+      await this.asked("Codex", "yes", null, null);
+      if (this.factories[0]!.overview.length > 0 || JSON.stringify(before) !== JSON.stringify([await this.records(), this.inNotion()])) throw this.brain.broken("the work stays paused, and a session published from it");
+      this.factories[0]!.workflow = "Connected";
+      this.said.push("the person resumes the work on the Factory's row");
+      await this.asked("Claude Code", "yes", null, null);
+    }
     if (this.factories[0]!.overview.length !== 1) throw this.brain.broken(`the Factory has ${this.factories[0]!.overview.length} overviews`);
-    if (moved.state === "paused") { this.factories[0]!.workflow = "Connected"; this.said.push("the person resumes the work on the Factory's row"); }
     await this.send();
     await this.send();
     await this.holds();
@@ -200,6 +207,7 @@ export class MoveDesk {
     else if (!this.hands.takesItUpAgain) return;
     const id = (await this.show()).workflow.destination.factory as string;
     if (!await this.linked()) await this.ok(["link", this.folder, "--area", AREA]);
+    if (this.factories[0]!.workflow !== "Connected" && this.hands.waitsWhilePaused) return;
     await this.send(meanwhile);
     await this.firstOverview(id);
   }

@@ -223,6 +223,7 @@ for (const [name, seed, hand, says] of [
   ["an agent doesn't read what the person set on the old page", 4, "readsTheOldPage", /"logging":"full".*the space says .*"logging":"tasks_only"/],
   ["an agent leaves finished work on Doing in a space with To review", 1, "mapsReview", /"review":"Doing"}, and the space says .*"review":"To review"/],
   ["an agent takes a move cut after the record for a finished one", 6, "takesItUpAgain", /has 0 overviews|doesn't say that it is a Factory/],
+  ["an agent publishes from work that stays paused", 2, "waitsWhilePaused", /stays paused, and a session published from it/],
 ] as Array<[string, number, keyof MoveHands, RegExp]>) test(`a planted fault is caught in a move: ${name}`, async () => {
   const failed = await play(movesOf(seed), { skill: "as_told", moves: { ...MOVES_AS_TOLD, [hand]: false } });
   assert.match(failed?.message ?? "nothing was caught", says);

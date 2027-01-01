@@ -97,14 +97,14 @@ On the yes, in this order; before each step look at what is there, so a move tha
 4. **The old page:** remove its **Workflow** toggle (`Flujo de trabajo` when `brain.json` has `notion.language: "es"`), heading and children. Leave its Workflow, Work type, Logging level and Log artifacts as they are.
 5. **On the row,** `Workflow` = what the old page says: Connected, or Standard, and then it stays paused.
 6. **The record, last:** `echo '{ "destination": { "factory": "<fac id>" }, "state": "connected", "settings": { "work_type": "software", "logging": "tasks_only", "custom": [] } }' | brain workflow set <wf> --rev <n> --input -`, with the `state` and `settings` you read. When its `status_map` has `review` on the option of `in_progress`, on the default Tasks database, and Status has To review (`Por revisar`), send `status_map` too, as it is but for `review`; with no such option, leave the map out. Items, progress, approvals, claims, artifacts and operations keep their ids, so an AI that holds a task goes on with it.
-7. **What is missing of these:** `brain link` (step 5 of "Connect a folder"), when this folder's `AGENTS.md` has no paragraph "This folder is the Factory …"; reconcile (notion.md) and run its `ops`, which takes in what the user changed in Notion meanwhile; the first overview, when `factory list` gives the Factory none.
+7. **What is missing of these:** `brain link` (step 5 of "Connect a folder"), when this folder's `AGENTS.md` has no paragraph "This folder is the Factory …". **Work that stays paused ends here:** no reconcile and no overview until the user resumes it. Connected: reconcile (notion.md) and run its `ops`, which takes in what the user changed in Notion meanwhile; then the first overview, when `factory list` gives the Factory none.
 
-**Cut after step 6,** the record already names the Factory: a session that finds it so, with the paragraph or the first overview missing, goes on at step 7 before anything else, with no new question. Never run step 6 twice.
+**Cut after step 6,** the record already names the Factory: a session that finds it so, with the paragraph missing, or the first overview while the row says Connected, goes on at step 7 before anything else, with no new question. A paused Factory with no overview lacks nothing. Never run step 6 twice.
 
 `INPUT_INVALID` at `/destination`: the folder isn't this Factory's; a move runs in a session on the computer that has the folder. Work connected in the brain's own folder is ended, not moved. Nothing moves back.
 
 ## Change a setting, pause, end
 
 - **Work type and level:** the user says so in a session ("log the plans too"). Show the change, then `workflow set` with `{ "settings": { "logging": "full" } }`. Future work only.
-- **Pause or resume:** the user's, with Workflow on the row.
+- **Pause or resume:** the user's, with Workflow on the row. The first session after they resume it reconciles, and writes the first overview when there is none.
 - **End** (SKILL.md section 5's steps and yes): the row's `Workflow` is set to Standard. A linked repo's row stays, because its folder is still linked. A plain folder's row is archived by the same command: publish it behind a current pull, as above (`brain sync render --ids <fac> --plan <plan.json>`, MCP, `brain sync record`), and say that its tasks and last overview stay. The folder's paragraph goes with `brain link <folder>` run again, when the user wants it.
