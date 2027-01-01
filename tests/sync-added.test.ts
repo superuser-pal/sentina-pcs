@@ -315,6 +315,56 @@ test("a run cut at any write leaves the text and its mark, or neither", async (c
   assert.ok(cuts > 2, `${cuts} cuts`);
 });
 
+test("a source made of added text whose parts were never asked is named until it is taken in (#951 item 55)", async (context) => {
+  const lib = await library(context);
+  await lib.make(1, "Atlas brief", "promoted");
+  await lib.make(2, "Kiln notes", "whole");
+  lib.type(1, "Mine one.", "The kiln is shared.", minute(10));
+  lib.type(2, "Mine two.", "The kiln is shared.", minute(10));
+  const input = await lib.snapshot(minute(15));
+  const look = ["sync", "added", "--input", input];
+  const shown = await lib.world.ok(look, minute(15));
+  assert.deepEqual(shown.to_take_in, []);
+  lib.world.commit("asked");
+  const answer = async (given: Json): Promise<string[]> => [...look, "--answers", await lib.world.file(given)];
+  const args = await answer({ list: shown.list, take: ["a", "b"] });
+  const seen = { done: 0, said_no: 0 };
+  for (let writes = 1; writes < 40; writes += 1) {
+    const world = await lib.world.clone();
+    if (!world.kill(args, writes, minute(15))) break;
+    const source = Object.entries(await world.files()).find(([path, content]) => path.startsWith("sources/") && content.includes("Mine two."));
+    const id = source === undefined ? null : /^id: (\S+)$/m.exec(source[1])![1]!;
+    const next = await world.ok(look, minute(16));
+    const asked = next.items.some((item: Json) => item.note === ID(2));
+    const expected = id === null || asked ? [] : [{ source: id, title: "Added to Kiln notes" }];
+    assert.deepEqual(next.to_take_in, expected, `cut after ${writes} writes`);
+    if (id !== null && asked) {
+      const { letter } = next.items.find((item: Json) => item.note === ID(2));
+      const left = await world.ok([...look, "--answers", await world.file({ list: next.list, leave: [letter] })], minute(17));
+      assert.deepEqual(left.to_take_in, []);
+      assert.deepEqual((await world.ok(look, minute(18))).to_take_in, [], "a no to lines whose source an earlier yes had made ends it");
+      seen.said_no += 1;
+    }
+    if (expected.length === 0) continue;
+    const again = await world.run(args, minute(17));
+    assert.deepEqual([again.code, again.json.data.other_list, again.json.data.to_take_in], [1, true, expected], "the same answer again names it too");
+    await world.ok(["log", "ingest", id!, "created=0", "proposals=0", "tasks=0"], minute(18));
+    assert.deepEqual((await world.ok(look, minute(19))).to_take_in, []);
+    seen.done += 1;
+  }
+  assert.ok(seen.done > 0 && seen.said_no > 0, JSON.stringify(seen));
+  const whole = await lib.world.ok(args, minute(20));
+  assert.equal(whole.taken[1].source === null, false);
+  assert.deepEqual(whole.to_take_in, [], "what this answer took in is in taken");
+  const { source } = whole.taken[1];
+  assert.deepEqual((await lib.world.ok(look, minute(21))).to_take_in.map((item: Json) => item.source), [source]);
+  const job: string[] = [];
+  await runCli([...look, "--brain", lib.world.dir, "--now", minute(21), "--json"], { io: { stdout: { write: (text) => job.push(String(text)) }, stderr: { write: () => true } }, env: { UB_RUN_JOB: "catch-up" }, homeDirectory: lib.world.parent });
+  assert.deepEqual(JSON.parse(job.join("")).data.to_take_in, [], "nobody is there to be asked");
+  await lib.world.note({ type: "decision", title: "Two doors", frontmatter: { area: lib.area, date: "2027-01-01", assessment: "accepted", summary: "Two doors", sources: [source] }, body: "Two doors.\n" });
+  assert.deepEqual((await lib.world.ok(look, minute(22))).to_take_in, [], "a note made from it cites it");
+});
+
 test("before a page is replaced: nobody's lines, the user's lines, a table, a colour, a tick, a toggle and a comment", async (context) => {
   const lib = await library(context);
   const task = "The kiln is shared.\n\n- [ ] Book it\n\nThe end.\n";
