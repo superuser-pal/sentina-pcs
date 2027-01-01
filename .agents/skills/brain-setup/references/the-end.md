@@ -2,7 +2,7 @@
 
 ## 1. The end
 
-The moment step 6 is done, or when `brain status` has no `next` and `finished` is `false` (an earlier version did the steps): log `step=finished result=done`, commit `setup: finished` and send it to the private copy, **before** saying anything. Whoever leaves now has finished.
+The moment step 6 is done, or when `brain status` has no `next` and `finished` is `false` (an earlier version did the steps): log `step=finished result=done`, commit `setup: finished` and send it to the private copy when there is one, **before** saying anything. Whoever leaves now has finished.
 
 ```text
 That's it: your brain is ready, and you have already used it.
@@ -20,7 +20,7 @@ From now on, write to me here whenever you like:
 Your other areas and projects are here when you want them.
 ```
 
-- **Each line only if it is true now:** what isn't in Notion isn't said to be there, a private copy you couldn't check is "I couldn't check your private copy.", and one that anyone can open is said in [private-copy.md](private-copy.md)'s words, never as private.
+- **Each line only if it is true now:** what isn't in Notion isn't said to be there, a private copy you couldn't check is "I couldn't check your private copy.", one they chose not to make has no line there, and the message then ends with [backup.md](backup.md)'s "Not backed up" line, and one that anyone can open is said in [private-copy.md](private-copy.md)'s words, never as private.
 - **The examples** use a name and a date of theirs.
 - **A quiet check that failed** is one line after the list, with its fix as a question: "One thing to look at: Robin Vale is there twice. Shall I join the two?"
 

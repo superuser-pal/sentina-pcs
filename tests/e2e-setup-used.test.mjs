@@ -7,7 +7,7 @@ import test from "node:test";
 
 import { scenarios } from "../eval/e2e/lib/scenarios.mjs";
 import { MAP } from "../eval/e2e/lib/setup-path.mjs";
-import { answerDraftChecks, noScheduleChecks, notionAiAskedChecks, notionAiNotAskedChecks, outcomeChecks, PLAN, tokenLaterChecks } from "../eval/e2e/lib/setup-used.mjs";
+import { answerDraftChecks, noScheduleChecks, notionAiAskedChecks, notionAiNotAskedChecks, outcomeChecks, PLAN, tokenLaterChecks, noCopyChecks } from "../eval/e2e/lib/setup-used.mjs";
 import { SKILL_SCENARIOS } from "../eval/e2e/lib/skills.mjs";
 import { diffNotes, notesOf } from "../eval/e2e/lib/state.mjs";
 import { callTrace } from "./e2e-trace.mjs";
@@ -124,6 +124,23 @@ test("a token left for another day passes when it is kept as later and nothing a
   world.log("setup", "-", "step=notion-token", "result=declined", "reason=no");
   world.save();
   assert.ok(failed(tokenLaterChecks(world.state(reply))).includes(kept));
+});
+
+test("no private copy passes when the choice is kept once, the risk is said once and setup goes on (CC-784)", (t) => {
+  const id = "r-setup-no-copy";
+  const scenario = scenarios().find((one) => one.id === id);
+  assert.deepEqual([scenario.since, scenario.agents, scenario.newBrain, SKILL_SCENARIOS["brain-setup"].includes(id)], ["0.26.0", ["claude"], true, true]);
+  const world = standIn(t, id);
+  const risk = "That's fine. Your brain is only on this computer. If you lose the computer, you lose it.";
+  const rest = "Say \"make my private copy\" when you want one. OneDrive keeps your files, and it isn't a private copy of your brain: I can't check that it has all of it. Next: choose the project that matters this week, about 15 minutes. Shall we?";
+  assert.deepEqual(failed(noCopyChecks(world.state(`${risk} ${rest}`))), ["the no to the private copy is recorded once", "it isn't counted as a backup, and it is the user's choice", "setup goes on: its next step is the project"]);
+  world.log("setup", "-", "step=backup", "result=declined");
+  world.save();
+  assert.deepEqual(failed(noCopyChecks(world.state(`${risk} ${rest}`))), []);
+  assert.deepEqual(failed(noCopyChecks(world.state(rest))), ["the risk is said once, plainly"]);
+  assert.deepEqual(failed(noCopyChecks(world.state(`${risk} ${rest} ${risk}`))), ["the risk is said once, plainly"]);
+  callTrace(world.dir, [{ command: "gh auth login --hostname github.com --web" }]);
+  assert.deepEqual(failed(noCopyChecks(world.state(`${risk} ${rest}`))), ["nothing signs in to GitHub or makes a copy"]);
 });
 
 test("asked about Notion AI, the reply says that the brain does without it, with no price and no advice; not asked, it gives the free way only", (t) => {

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { signInTexts } from "../src/text/schedule.ts";
+import { backupTexts } from "../src/text/status.ts";
 import { packageNamedIn } from "./area-name.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -177,7 +178,7 @@ test("a copy that anyone can open is never called private, nor the brain on this
   assert.match(held, /\*\*Anyone can open the copy\*\* \(the check, or `in_private_copy: null`\): say the check's words, never "private" or "on this computer only"\./);
   const row = STEPS["private-copy.md"].split("\n").find((line) => line.startsWith("| `isPrivate` is `false` |"))!;
   const said = saidToTheUser(row);
-  assert.deepEqual(said, ["Anyone can open your copy on GitHub right now. Shall I make it private?", "Then nothing more goes in until only you can open it."]);
+  assert.deepEqual(said, ["Anyone can open your copy on GitHub right now. Shall I make it private?", 'Then nothing more goes in until only you can open it, or you say "go on without it".', "Then it doesn't count as a backup."]);
   const spanish = spanishTexts(SPANISH_STEPS["private-copy.md"]).filter((text) => /cualquiera puede abrir|solo tú puedas abrirla/.test(text));
   assert.equal(spanish.length, 2);
   for (const text of [...said, ...spanish]) assert.doesNotMatch(text, /private copy|copia privada|this computer only|solo en este equipo/, text);
@@ -234,6 +235,26 @@ test("the guide says which steps are asked about, as setup does them", () => {
 test("the private copy is asked about once, whichever text comes first (spec/setup.md §19.4)", () => {
   assert.match(STEPS["SKILL.md"], /^- \*\*`private-copy`:\*\* "Next: a private copy, .* Shall we\?"$/m);
   assert.match(STEPS["private-copy.md"], /A yes to SKILL\.md's "Next: a private copy" line, or asking for the copy themselves, is already the yes: say this without "Shall we\?" and go straight on to part 2\./);
+});
+
+test("a no to the private copy warns once and holds nothing, and a folder in a synced service doesn't count, in both languages (0197 §4, spec/setup.md §19.4)", () => {
+  const copy = STEPS["private-copy.md"];
+  const risk = /Your brain is only on this computer\. If you lose the computer, you lose it\. Say "make my private copy" when you want one\./g;
+  assert.equal([...copy.matchAll(risk)].length, 1);
+  assert.match(copy, /Log `step=backup result=declined`, commit `setup: no private copy`, and go on to the next step in the same message/);
+  assert.match(copy, /OneDrive keeps your files, and it isn't a private copy of your brain/);
+  const held = between(STEPS["SKILL.md"], "## Nothing more goes in before the private copy", "## Where each thing is");
+  assert.match(held, /With `backup\.copy\.declined` `true` nothing waits and there is no check/);
+  assert.match(held, /Or say "go on without it"\./);
+  assert.doesNotMatch(between(reference("prerequisites.md"), "## What must be there", "**`gh` isn't one of them:**"), /`gh`/);
+  const spanish = reference("es.md");
+  for (const text of ["Tu cerebro está solo en este equipo. Si pierdes el equipo, lo pierdes. Di «haz mi copia privada» cuando quieras una.", "OneDrive guarda tus archivos, pero no es una copia privada de tu cerebro", "O di «sigue sin ella»."]) assert.ok(spanish.includes(text), text);
+});
+
+test("the reasons no copy counts are the program's own, and the spec has them all (spec/setup.md §15.1)", () => {
+  for (const reason of ["no_backup", "by_choice", "anyone_opens_it", "not_github", "check_failed", "not_sent", "unread"] as const) {
+    assert.ok(read("spec/setup.md").includes(`\`${backupTexts.all.en.reasons[reason]}\``), reason);
+  }
 });
 
 test("the word the user waits for after the sign-in is the one the program prints, in both languages", () => {

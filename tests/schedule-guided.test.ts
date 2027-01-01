@@ -168,6 +168,22 @@ test("the test run starts the agent the schedule's way, read-only, and writes no
   assert.deepEqual([wrote.passed, wrote.wrote], [false, ["left-by-the-test.md"]], "a write is named, and the test doesn't pass");
 });
 
+test("with no private copy by choice there is no backup to reach: the test passes and says nothing of it (cli/schedule.md §5.21.12)", async (context) => {
+  const w = await world(context);
+  await scheduled(w);
+  const answer = { stdout: "Check tools: passed. Fine.\nCheck notion: passed. Fine.\nCheck backup: failed. There is no origin.\n" };
+  const run = async () => (await cli(w, ["schedule", "test"], { agent: fakeAgent(answer).process })).json.data;
+  const log = (line: string) => appendFile(join(w.dir, "log", "2026-12.md"), `- 2026-12-31T23:59:59Z setup - "" step=backup ${line}\n`);
+  await mkdir(join(w.dir, "log"), { recursive: true });
+  await log("result=declined");
+  const chosen = await run();
+  assert.deepEqual([chosen.passed, chosen.checks.backup], [true, { result: "passed", why: "not-set", says: null }]);
+  assert.deepEqual(testLines(chosen), ["Signed in: yes.", "Tools allowed: yes.", "Notion reachable: yes.", "Changed nothing."]);
+  await log("result=failed reason=gh-signed-out");
+  const failed = await run();
+  assert.deepEqual([failed.passed, failed.checks.backup.result], [false, "failed"]);
+});
+
 test("the test names a sign-in refused, a tool not allowed, Notion or the backup not reachable, and a check that couldn't be made, never as passed (CC-600)", async (context) => {
   const w = await world(context);
   await scheduled(w);

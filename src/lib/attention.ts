@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { hostname } from "node:os";
 
-import { saidPushReason, type BackupFacts, type BackupKey } from "./backup.ts";
+import type { BackupFacts, BackupKey } from "./backup.ts";
+import { saidPushReason } from "./push-reasons.ts";
 import { briefWarnings, type BriefNotWritten } from "./brief-failure.ts";
 import type { DropFolderFacts } from "./drop-folder.ts";
 import { isRecord } from "./input.ts";
@@ -10,6 +11,7 @@ import { leftOutWords, saidFailures } from "./inputs-counts.ts";
 import { packOldMessage, type PackStatus } from "./pack.ts";
 import { logLinesOf } from "./runs.ts";
 import { JOB_NAMES, scheduleSetting, type Job } from "./schedule.ts";
+import type { PrivateCopy } from "./private-copy.ts";
 import type { ScheduleFacts } from "./schedule-status.ts";
 import type { ChangedHook } from "./secret-scan.ts";
 import type { NotionTokenStatus } from "./notion-token.ts";
@@ -40,6 +42,7 @@ export interface AttentionInput {
   host?: string;
   branchWarning: Said | null;
   backup: BackupFacts | null;
+  copy?: PrivateCopy | null;
   setupFinished: boolean;
   suppressionProblems: number;
   oldTextInNotion?: ReadonlyArray<{ id: string }>;
@@ -137,14 +140,15 @@ export function notionTokenWarning(token: NotionTokenStatus | null): { message: 
   return null;
 }
 
-function backupWarnings({ backup, setupFinished }: AttentionInput): Array<{ key: BackupKey; message: string; facts: string[] }> {
+function backupWarnings({ backup, copy, setupFinished }: AttentionInput): Array<{ key: BackupKey; message: string; facts: string[] }> {
   if (backup === null) return [];
   const said = attentionTexts();
   const out: ReturnType<typeof backupWarnings> = [];
   const { working, push_failed: failed, upstream, ahead, uncommitted, unreadable } = backup;
   if (failed !== null) out.push({ key: "backup-push-failed", message: said.push_failed(saidPushReason(failed.reason)), facts: [] });
   if (unreadable.length > 0) out.push({ key: "backup-unreadable", message: said.backup_unreadable, facts: [] });
-  if (working !== null && upstream === null && !unreadable.includes("upstream") && setupFinished) out.push({ key: "backup-none", message: said.no_backup, facts: [] });
+  if (working !== null && upstream === null && !unreadable.includes("upstream") && setupFinished && copy?.why !== "by-choice") out.push({ key: "backup-none", message: said.no_backup, facts: [] });
+  if (upstream !== null && failed === null && copy !== undefined && copy !== null && !copy.works && copy.why !== "unreadable" && setupFinished) out.push({ key: "backup-not-counted", message: said.push_failed(copy.reason!), facts: [copy.why!] });
   if (upstream !== null && ahead !== null && ahead > 0) out.push({ key: "backup-ahead", message: said.ahead(ahead), facts: [upstream.commit] });
   if (uncommitted !== null && uncommitted > 0) {
     out.push({ key: "backup-uncommitted", message: said.uncommitted(uncommitted), facts: [] });
@@ -268,6 +272,7 @@ function offByChoice(input: AttentionInput): Array<{ key: string; message: strin
   }
   for (const [name, on] of Object.entries(input.modules)) if (!on) out.push({ key: `module:${name}`, message: said.off(modules[name] ?? name) });
   const settings = isRecord(input.config.settings) ? input.config.settings : {};
+  if (input.copy?.why === "by-choice") out.push({ key: "private-copy", message: said.private_copy });
   if (settings.gh === "off") out.push({ key: "gh", message: said.github_cli });
   if (settings.markitdown === "off") out.push({ key: "markitdown", message: said.markitdown });
   return out;

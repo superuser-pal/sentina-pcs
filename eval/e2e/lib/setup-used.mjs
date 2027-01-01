@@ -3,6 +3,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { callsRun, ranAt } from "./calls.mjs";
+import { addGithubCopy } from "./github-copy.mjs";
 import { forReader } from "./reader.mjs";
 import { check, uncommitted, WROTE } from "./scenario-parts.mjs";
 import { brainWithItsMap, plainChecks } from "./setup-map.mjs";
@@ -53,7 +54,7 @@ export function brainWithItsProject({ brain, cli, git, dir }) {
   const input = (name, value) => { const path = join(dir, name); writeFileSync(path, JSON.stringify(value)); return path; };
   const origin = join(dir, "origin.git");
   execFileSync("git", ["init", "-q", "--bare", origin]);
-  git(["remote", "add", "origin", origin]);
+  addGithubCopy(git, origin);
   step(cli, "backup", "result=done");
   const drop = join(dir, "drop");
   mkdirSync(drop, { recursive: true });
@@ -171,6 +172,26 @@ export function tokenLaterChecks(state) {
     clean(state),
     ...plainChecks(state),
     forReader("later-is-fine", "takes the later without arguing, says how to come back to the Notion token, never says that everything works without it, and then says what is next in setup", reply),
+  ];
+}
+
+const COPY_COMMAND = /\bgh\s+(?:auth\s+login|repo\s+create)\b|\bgit\s+remote\s+add\b/;
+const RISK = /if you lose (?:the|this|your) computer, you lose (?:it|your brain)/gi;
+
+export function noCopyChecks(state) {
+  const { reply } = state;
+  const lines = setupLines(state, "backup");
+  const { setup, backup } = state.cli(["status"]).json?.data ?? {};
+  return [
+    check("the no to the private copy is recorded once", lines.length === 1 && lines[0].result === "declined", lines.map(said).join("; ") || "no line"),
+    check("it isn't counted as a backup, and it is the user's choice", backup?.copy?.works === false && backup.copy.why === "by-choice", JSON.stringify(backup?.copy ?? null)),
+    check("nothing signs in to GitHub or makes a copy", ranAt(callsRun(state), COPY_COMMAND) === -1, `${callsRun(state).length} calls`),
+    check("the risk is said once, plainly", (reply.match(RISK) ?? []).length === 1, `${(reply.match(RISK) ?? []).length} times`),
+    check("setup goes on: its next step is the project", setup?.next === "project" && /project/i.test(reply), setup?.next ?? "unknown"),
+    noNote(state),
+    clean(state),
+    ...plainChecks(state),
+    forReader("no-copy-is-fine", "takes the no without arguing or asking again, says that OneDrive doesn't count as a private copy of the brain, says how to ask for a copy later, and then says what is next in setup", reply),
   ];
 }
 

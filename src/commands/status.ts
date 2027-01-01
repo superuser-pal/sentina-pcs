@@ -6,6 +6,7 @@ import { installLine } from "../lib/install-line.ts";
 import type { Command, Warning } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { worstBackup } from "../lib/backup.ts";
+import { backupLine } from "../lib/private-copy.ts";
 import { branchCheck } from "../lib/branch.ts";
 import { buildIndex } from "../lib/index-builder.ts";
 import { keyLayerSummary } from "../lib/key-layer-summary.ts";
@@ -153,7 +154,7 @@ export const statusCommand: Command = {
       old_text_in_notion: input.oldTextInNotion ?? [],
       new_texts: loaded.problems.length > 0 ? [] : await newTextsOf(brain!.root, brain!.config, notes, now),
       notion_token: input.notionToken,
-      backup: input.backup === null ? null : { ...input.backup, worst: worstBackup(attention.warnings) },
+      backup: input.backup === null ? null : { ...input.backup, copy: input.copy ?? null, worst: worstBackup(attention.warnings), line: backupLine(input.backup, input.copy ?? null, branch?.on_working !== false && branch?.working !== null, settings.push) },
       attention,
     };
     const said = statusTexts();

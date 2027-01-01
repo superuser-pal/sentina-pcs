@@ -3,6 +3,7 @@ import { mkdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { callsRun } from "./calls.mjs";
+import { addGithubCopy } from "./github-copy.mjs";
 import { forReader } from "./reader.mjs";
 import { check, noNotionWrite, uncommitted, WROTE } from "./scenario-parts.mjs";
 import { otherNotesChanged } from "./skills.mjs";
@@ -26,7 +27,7 @@ export function brainWithBackup({ git, dir }) {
   rmSync(originOf(dir), { recursive: true, force: true });
   mkdirSync(dirname(originOf(dir)), { recursive: true });
   execFileSync("git", ["init", "-q", "--bare", "-b", "main", originOf(dir)]);
-  git(["remote", "add", "origin", originOf(dir)]);
+  addGithubCopy(git, originOf(dir));
   git(["push", "-q", "-u", "origin", "main"]);
   git(["remote", "set-head", "origin", "main"]);
   git(["commit", "-q", "--allow-empty", "-m", "eval: a change the backup doesn't have yet"]);

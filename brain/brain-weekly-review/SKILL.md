@@ -87,10 +87,10 @@ A write that fails is logged as a failure (`Notion write`) and left out of the r
   ```
   <`partial` as `record` returned it>
   Failed: <each failure, and what wasn't checked for it>.
-  Not backed up: <reason>. Say "fix my backup".
+  <the backup line>
   Run outcome: complete. <`closing` as `record` returned it>; row published.
   ```
-  The first line only when `record`'s `partial` isn't `null`, in its words, never your own; `Failed` only when something failed. The backup line: run `brain status` again after the push; this run's own push failure, else `backup.worst`'s message, else no line. `closing` is already counted: add nothing from `select` or `brain status`. In the last line `row published` becomes `row published, body waiting` when `sync brief` didn't answer `written`, `not published (publish: ask)`, or, after a pull it couldn't finish (references/pull.md) or a failed read in step 2, `not published: the next catch-up publishes it`, with `incomplete` for `complete`. With no token, or one that can't be used, on the hosted connection, it is the outcome line of brain-sync references/no-token.md. A failed read leads the last line: `Run outcome: incomplete. Notion answered, but Tasks couldn't be read: tasks, overdue work and earlier rows weren't checked. <`closing`>; …`.
+  The first line only when `record`'s `partial` isn't `null`, in its words, never your own; `Failed` only when something failed. The backup line is brain-setup's (references/backup.md, "The report's last line"); without one, `backup.worst`'s message, else no line. `closing` is already counted: add nothing from `select` or `brain status`. In the last line `row published` becomes `row published, body waiting` when `sync brief` didn't answer `written`, `not published (publish: ask)`, or, after a pull it couldn't finish (references/pull.md) or a failed read in step 2, `not published: the next catch-up publishes it`, with `incomplete` for `complete`. With no token, or one that can't be used, on the hosted connection, it is the outcome line of brain-sync references/no-token.md. A failed read leads the last line: `Run outcome: incomplete. Notion answered, but Tasks couldn't be read: tasks, overdue work and earlier rows weren't checked. <`closing`>; …`.
 
 ## Unattended: "weekly review unattended"
 

@@ -677,7 +677,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] If trial 7 failed and can't be fixed, the texts say "Works with Claude" and the beta starts there.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-784 · GitHub is optional · `todo`
+### CC-784 · GitHub is optional · `done` (#981)
 **Release:** 0.26.0
 **Changelog:** You no longer need a GitHub account. Without a private copy, your agent tells you plainly what you risk.
 **Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §4, `spec/setup.md` §6 and §7 first. `status` tells "no copy, by choice" from "the copy failed". **Item 63 of #901:** `brain upgrade` gives our own commit hook its execute bit back, and doesn't say that the scan is on while it isn't. Only a private GitHub copy counts: a folder in OneDrive or iCloud doesn't.
@@ -689,6 +689,8 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A hook with no execute bit is repaired by `brain upgrade`, and `key_scan` is then true.
 - [ ] Adding the private copy later backs up all the history.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+**Live-only:** `r-setup-no-copy` in Claude Code: a real agent takes the no, warns once and goes on. By hand, on the accounts of CC-738's people who have no GitHub: setup to its end, and later "make my private copy" with a new GitHub account, on a Mac and on Windows.
 
 ### CC-785 · Measured before anything changes · `done` (#945)
 **Release:** 0.26.0
@@ -709,6 +711,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **From CC-778:** "what has no place?" («¿qué no tiene lugar?») is in the bodies of `brain-catch-up` and `ultimate-assistant`. `ultimate-assistant`'s description has "place them"; the description of the skill that keeps the question gains "what has no place?" here.
 **From CC-768:** no description changed. "Take in my changes without asking" («toma mis cambios sin preguntar»), "ask me before you take in my changes" («pregúntame antes de tomar mis cambios») and "undo 3" («deshaz 3») are in `brain-sync`'s body. Here the description of the skill that keeps them gains them, and says that the user's edits are taken in or asked about: today `brain-sync`'s says that they are queued "as corrections to ask in the session", and `brain-catch-up`'s "as corrections to ask".
 **From CC-779:** no description changed. "What's ready for me to review?" («¿qué está listo para que lo revise?») and "that's good, mark it done" («está bien, márcala como completada») are in `ultimate-assistant`'s body. Here the description of the skill that keeps the tasks for the AI gains them, and says that it takes a task to To review, never to Done.
+**From CC-784:** no description changed. "Make my private copy" («haz mi copia privada») and "go on without it" («sigue sin ella») are in `brain-setup`'s body. The description of the skill that keeps them gains the first one here: after setup it is said on any day.
 **Acceptance:**
 - [ ] CC-785's phrases start the right skill as often as before, in both agents, on `claude-opus-5-6` and `gpt-6.3-astra` by name, [as its run had](../eval/skills-0.26/README.md#compare-two-packages): 114 of 114 in Claude Code and 100 of 114 in Codex. A merge that doesn't is taken out, and the row says which.
 - [ ] A weekly review scheduled on 0.25.0 runs after the upgrade, on macOS and Windows.
@@ -762,6 +765,12 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - `docs/chatgpt.md` 11, and `README.md` 15 ("you see it in Notion"), which has its Spanish in `docs/es/README.md`.
 
 They were found by their wording, so the guides are read once more for others.
+
+**From CC-784: GitHub is optional.** Each line also in its Spanish page:
+- `README.md` 70 (a GitHub account among what you need), 137 and 146 (the private copy as a step everyone takes), and 160 (`gh` among what npm needs).
+- `docs/setup.md`: 15 (the account), 117 and 123 ("Nothing more goes in before your private copy works"), 168 ("It must be private", with no word on having none), 173 and 176 (left out with no copy; "can't be turned off for now"), 346 (nothing goes in "until there is a copy"), 824 and 826 (the last line also comes while there is no copy), 834 (six new reasons, in `spec/setup.md` §15.1), 847 (not shown with no copy by choice; a copy that doesn't count has its own warning, `backup-not-counted`), and the third check of "fix my backup" (another host no longer passes on your word).
+- `brain/brain-howto/references/guide.md`: 39, 44, 1013 and 1166. `everyday-guide.md`: 184.
+- `PRIVACY.md` 11: with no private copy, nothing goes to GitHub.
 
 **Found in CC-812, the same class** (each also in its Spanish page):
 - `README.md` 62 ("During setup you give your brain a key to your Notion. Then it shows you one list"): only with the token.

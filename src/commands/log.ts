@@ -6,6 +6,7 @@ import { findLogLines } from "../lib/log-find.ts";
 import { withRunSlot } from "../lib/run-slot.ts";
 import { scanNotes } from "../lib/notes.ts";
 import { waitingProposals } from "../lib/proposals.ts";
+import { checkedAddress } from "../lib/private-copy.ts";
 import { Workspace } from "../lib/workspace.ts";
 
 const OP = /^[a-z][a-z0-9-]*$/;
@@ -54,6 +55,10 @@ export const logCommand: Command = {
       const { waiting } = waitingProposals(await Workspace.open(brain!), undefined).counts;
       pairs.splice(0, pairs.length, ...unattendedPairs(pairs, ledger, waiting));
       if (ledger === undefined) warnings.push(LEDGER_MISSING);
+    }
+
+    if (op === "setup" && pairs.some(([key, value]) => key === "step" && value === "backup") && pairs.some(([key, value]) => key === "result" && value === "done")) {
+      pairs.splice(0, pairs.length, ...pairs.filter(([key]) => key !== "address"), ...await checkedAddress(brain!.root));
     }
 
     const entry = { op, id, title: title ?? "", pairs: withRunSlot(op, pairs, env) };

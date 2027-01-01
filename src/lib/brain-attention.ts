@@ -12,6 +12,7 @@ import { modulesOf } from "./modules.ts";
 import { scanNotes, type Note } from "./notes.ts";
 import { notionTokenStatus, storeOfBothTokens } from "./notion-token.ts";
 import { packsOf } from "./pack.ts";
+import { privateCopy } from "./private-copy.ts";
 import { expandPath, linkedRepos, workTreeTop } from "./repos.ts";
 import { readLog, unattendedRuns, type LogRead } from "./runs.ts";
 import { scheduleFacts, type ScheduleFacts } from "./schedule-status.ts";
@@ -97,6 +98,7 @@ export async function collectAttention(context: AttentionContext): Promise<Colle
     ...(context.host === undefined ? {} : { host: context.host }),
     branchWarning: branch.warning,
     backup,
+    copy: await privateCopy(root, backup, log),
     setupFinished: setupFinished(config, log, notes),
     suppressionProblems,
     oldTextInNotion: suppressionProblems > 0 ? [] : oldTextInNotion(Workspace.of({ root, config }, notes)),

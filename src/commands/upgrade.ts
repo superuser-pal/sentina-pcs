@@ -41,10 +41,11 @@ import { listFiles, pruneEmpty, readOptionalBuffer, writeChanges, type Change } 
 import { needsError, needsLines, uncheckedWarning, upgradeNeeds, yourVersionLines, yourVersions, type Needs } from "../lib/upgrade-needs.ts";
 import { waitForIndex } from "../lib/workflow-store.ts";
 import { RUNS_IGNORE } from "../lib/run-log.ts";
-import { backUp, clearFailedPush, recordFailedPush } from "../lib/backup.ts";
+import { backUp, clearFailedPush, copyNow, recordFailedPush } from "../lib/backup.ts";
 import { hookLine, hookWarnings, installSecretScanHook, scanStoppedMessage } from "../lib/secret-scan.ts";
 import { staysEnglish } from "../text/language.ts";
 import { IDENTITY_COMMANDS } from "./init.ts";
+import { attentionTexts } from "../text/status.ts";
 import { backTexts, identityTexts, projectTexts, recoveryTexts, upgradeTexts } from "../text/upgrade.ts";
 
 const exec = promisify(execFile);
@@ -436,16 +437,19 @@ export const upgradeCommand: Command = {
       }
       commit = (await exec("git", ["rev-parse", "--short", "HEAD"], { cwd: root })).stdout.trim();
       if (commit !== null) {
-        try {
-          await exec("git", ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], { cwd: root });
-        } catch {
-          warnings.push({ code: "PUSH_SKIPPED", message: say.no_upstream });
-        }
+        const notCounted = async (): Promise<string | null> => {
+          const reason = (await copyNow(root))?.reason ?? null;
+          return reason === null ? null : attentionTexts().push_failed(reason);
+        };
+        const upstream = await exec("git", ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], { cwd: root }).then(() => true, () => false);
+        if (!upstream || (await copyNow(root))?.send === false) warnings.push({ code: "PUSH_SKIPPED", message: await notCounted() ?? say.no_upstream });
         if (!warnings.some((warning) => warning.code === "PUSH_SKIPPED")) {
           try {
             await exec("git", ["push"], { cwd: root });
             pushed = true;
             await clearFailedPush(root).catch(() => undefined);
+            const message = await notCounted();
+            if (message !== null) warnings.push({ code: "BACKUP_NOT_COUNTED", message });
           } catch (error) {
             warnings.push({ code: "PUSH_FAILED", message: String(error) });
             await recordFailedPush(root, now, error).catch(() => undefined);

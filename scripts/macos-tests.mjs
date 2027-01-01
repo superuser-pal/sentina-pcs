@@ -7,6 +7,7 @@ import { readList, tryCommand } from "./common.mjs";
 export const MACOS_FILES = [
   ".github/workflows/ci.yml",
   "eval/e2e/lib/conditions.mjs",
+  "eval/e2e/lib/github-copy.mjs",
   "eval/e2e/lib/guided-schedule.mjs",
   "eval/e2e/lib/login.mjs",
   "eval/e2e/lib/program-pull.mjs",
@@ -134,6 +135,7 @@ export const MACOS_FILES = [
   "tests/key-context-page.test.ts",
   "tests/made-up-language.test.ts",
   "tests/newer-changes.test.ts",
+  "tests/no-copy.test.ts",
   "tests/no-token.test.ts",
   "tests/notion-save.test.mjs",
   "tests/notion-token.test.ts",
