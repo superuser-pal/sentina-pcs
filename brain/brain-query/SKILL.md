@@ -5,7 +5,7 @@ description: Answer from the user's brain, with sources, and keep their memory. 
 
 # Answer from the brain
 
-Find the notes that answer, read them through the CLI, and answer briefly, citing them. **Read-only,** except a report in report mode, the log line each answer or report adds (below), the memories and the lines of "My rules" the user approves ([references/memory.md](references/memory.md)), a context pack ([references/pack.md](references/pack.md)), a change the user brings back ([references/use.md](references/use.md)), and a test or questions saved as a Document, or research in the Inbox, as their references say. An answer saved as knowledge is a separate step, only when they ask.
+Find the notes that answer, read them through the CLI, and answer briefly, citing them. **Read-only,** except a report in report mode, the log line each answer or report adds (below), the memories and the lines of "My rules" the user approves ([references/memory.md](references/memory.md)), a change the user brings back ([references/use.md](references/use.md)), and a test or questions saved as a Document, or research in the Inbox, as their references say. An answer saved as knowledge is a separate step, only when they ask.
 
 ## Where the brain is
 
@@ -80,7 +80,7 @@ Only with the user present:
 
 When the repo's block (above) has the recall paragraph, load `brain recall --pack --json` at the start of work and read it silently. When the user says "remember this", or "wrap up" at the end, run the closing review: record where unfinished work stopped, show at most five lessons with their reach, and save only those the user approves. A rule about how the brain works goes to "My rules" instead. Follow [references/memory.md](references/memory.md) for every step, "forget that rule", "what do you use about me here?" and **"review my memories"**.
 
-**"Make my context pack for ChatGPT"** (or Claude): [references/pack.md](references/pack.md). **"Show my key context"**, «muestra lo esencial»: [references/key-layer.md](references/key-layer.md).
+**"Make my context pack"**: make no file; offer [the guide](https://github.com/superuser-pal/sentina-pcs/blob/main/docs/chatgpt.md), so the app reads Notion. **"Show my key context"**, «muestra lo esencial»: [references/key-layer.md](references/key-layer.md).
 
 ## Report mode (decision 0043)
 

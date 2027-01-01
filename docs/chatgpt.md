@@ -4,7 +4,6 @@ Claude Code or Codex runs your brain. You can also use your brain from the Claud
 
 **Haven't installed anything yet?** This page isn't for you: [start from a chat](../README.md#start-from-a-chat-before-you-install-anything), with a text you paste once in an ordinary chat. The text on this page is another one: it is for a brain that is already installed, and it stays in the app's instructions.
 
-**Only want the app to know the background of your work?** You don't need this page's connection: say "make my context pack for ChatGPT" (or "for Claude") to your agent and upload the file it makes ([A context pack for ChatGPT or Claude](setup.md#a-context-pack-for-chatgpt-or-claude)). Claude Desktop can also read your brain directly, [through an extension](setup.md#your-brain-in-claude-desktop).
 
 Every claim here about an app comes from the page it links, read on **2026-12-27**. Nobody has tried these steps in the apps yet.
 
@@ -53,7 +52,7 @@ Sign in to the workspace that holds your brain.
 
 **Keep the guide as it is, or make it yours.** The app follows what the page says, so whoever can edit that page can change what the app may do. Your agent reads it before it gives you the text, and shows you any line that isn't the product's. If you don't use Tasks, or your tasks are in a database of your own, it offers to take the guide's lines on tasks out first, and gives you the text once they are out.
 
-**It is under 1,500 characters,** the most that ChatGPT's custom instructions hold [on Free and Go](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions). If you also keep the short context pack there, both may not fit: make a project in the app and paste this text in the project's instructions. It then works in that project's chats only.
+**It is under 1,500 characters,** the most that ChatGPT's custom instructions hold [on Free and Go](https://help.openai.com/en/articles/8096356-chatgpt-custom-instructions). If you keep other instructions there, both may not fit: make a project in the app and paste this text in the project's instructions. It then works in that project's chats only.
 
 **It leaves your agents alone.** ChatGPT keeps your personal instructions [in Codex's global `AGENTS.md` too](https://learn.chatgpt.com/docs/personalize). Whether Claude Code reads Claude's isn't documented. So the text tells an agent working in a folder with your brain's rules to follow those.
 

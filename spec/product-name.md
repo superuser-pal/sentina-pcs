@@ -21,7 +21,6 @@ The contract for the new name: what changes, what stays, and how an installed pr
 |---|---|
 | The first line people read (README, guides, npm) | `{product} is your personal context system. It keeps what you know in your brain.` |
 | `description` in `package.json` | The same line |
-| The local server's `title`, and the extension's `display_name` | `{product}` |
 | What the package gives | The `brain` command only. The old package also gives a command with its own name; the new one doesn't |
 | Said once, in `docs/setup.md` and in the release page's opening (`docs/github-page.md`), for people who already have a brain | `{product} (formerly Ultimate Brain)` |
 
@@ -33,7 +32,7 @@ The list, with the reason and the code that reads each one, is `STAYS` in [scrip
 
 - **In a brain:** the `ultimate-brain:` markers, the hook's `ultimate_brain_hook` line and its log, the set of skills' name in `skills.lock.json`, and the subject of an upgrade's commit (`upgrade: ultimate brain <version>`), from which going back reads the version before.
 - **On a computer:** `~/.config/ultimate-brain/`, `~/.ultimate-brain/`, the log folders (on Windows `logs` and `tasks` in `%LOCALAPPDATA%\ultimate-brain`, and nothing else in it: the program the install script puts on the computer is in another folder, §4), the `eu.ultimate-brain.` names of jobs and tokens, the mark in a job's entry, the title of a saved token, and the folder a scheduled run works in.
-- **For programs:** the local server's `name`, the extension's `name` (§7), the schemas' ids and the retired plugin's ids.
+- **For programs:** the schemas' ids and the retired plugin's ids.
 - **The past:** decisions, `build/`, the published changelog, research, released migrations and dated results.
 - **Names of other things:** Ultimate Brain for Notion is another author's template.
 
@@ -147,14 +146,9 @@ Because of the `ETARGET` row, the lines are also where that person looks next: t
 
 So `release.mjs`, which runs `test:package` before it sets the version, meets both before it publishes either.
 
-## 7. The Claude Desktop extension
+## 7. The Claude Desktop extension (retired)
 
-Claude Desktop builds an extension's id from the manifest's `author.name` and `name`. The same id replaces the old one and keeps its settings. Another id adds a second extension, which asks for the brain's folder and isn't turned on. This was read in the app's code (20.3155.1); Claude's documentation doesn't say it, and nobody has tried it. The author, the only one with the old extension, sees it when updating to 0.25.0 (U-66), and no merge waits for that (the author's decision of 2026-12-29). If the app asks for the brain's folder again, the person chooses it again.
-
-- `name` is `ultimate-brain`, fixed in `scripts/build-extension.mjs` as `EXTENSION_NAME`, and no longer comes from `package.json`.
-- `author.name` stays as it is.
-- `display_name`, the description and the file's name change.
-- The old extension on an upgraded brain says which version to install and links the release.
+From 0.26.0 there is no extension ([0194](../decisions/0194-what-leaves-in-0-26-0.md) §3). Up to 0.25.0 its `name` stayed `ultimate-brain`, so Claude Desktop replaced the old one instead of adding a second.
 
 ## 8. The check
 

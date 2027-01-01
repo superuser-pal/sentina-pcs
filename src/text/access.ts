@@ -1,4 +1,3 @@
-import { dayMonth } from "./dates.ts";
 import { OLD_PRODUCT, PRODUCT } from "../lib/product-name.ts";
 import { texts } from "./language.ts";
 import { PHRASES } from "./words.ts";
@@ -6,9 +5,6 @@ import { PHRASES } from "./words.ts";
 const capitalised = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 type Switched = "on" | "off";
-type PackForm = "full" | "short";
-type PackUnit = "tokens" | "characters";
-type EditReason = "edited" | "no-record";
 
 const activado = (state: Switched): string => (state === "on" ? "activado" : "desactivado");
 
@@ -246,160 +242,6 @@ export const switchTexts = texts({
   already: (label, state) => `El acceso a ${label} ya está ${activado(state)}\n`,
   now: (label, state) => `Acceso a ${label}: ${activado(state)}\n`,
   isOn: (label) => `El acceso a ${label} está activado\n`,
-});
-
-export const packTexts = texts({
-  title: "# My context",
-  opening: (day: string) => `From my brain on ${day}. This is a copy: my brain may have changed since.`,
-  shortOpening: (day: string) => `My work in short, from my brain on ${day}.`,
-  leftOut: "Some of my context was left out of this file for its size.",
-  full: {
-    rules: "## My rules",
-    memories: "## What I asked my brain to remember",
-    areas: "## Areas",
-    projects: "## Active projects",
-    people: "## People I work with now",
-  },
-  short: {
-    projects: "Active projects:",
-    areas: "Areas with no active project:",
-    memories: "Remember:",
-    rules: "My rules:",
-    people: "People I work with now:",
-  },
-  decision: "- Decision ",
-  openQuestion: "- Open question: ",
-  openRisk: "- Open risk: ",
-  area: "- Area: ",
-  goal: "- Goal: ",
-  ends: "- Ends: ",
-  unsure: { inferred: "inferred", unverified: "unverified" },
-  status: (status: string) => `Status: ${status}`,
-  priority: (priority: string) => `Priority: ${priority}`,
-  old: (app: string, made: string | null) => `Your context pack for ${app}${made === null ? "" : `, made on ${dayMonth(made)},`} is older than what your brain holds now: say "make my context pack for ${app}".`,
-}, {
-  title: "# Mi contexto",
-  opening: (day) => `Sacado de mi cerebro el ${day}. Esto es una copia: mi cerebro puede haber cambiado desde entonces.`,
-  shortOpening: (day) => `Mi trabajo en pocas palabras, sacado de mi cerebro el ${day}.`,
-  leftOut: "Parte de mi contexto quedó fuera de este archivo por su tamaño.",
-  full: {
-    rules: "## Mis reglas",
-    memories: "## Lo que le pedí a mi cerebro que recuerde",
-    areas: "## Áreas",
-    projects: "## Proyectos activos",
-    people: "## Personas con las que trabajo ahora",
-  },
-  short: {
-    projects: "Proyectos activos:",
-    areas: "Áreas sin proyecto activo:",
-    memories: "Recuerda:",
-    rules: "Mis reglas:",
-    people: "Personas con las que trabajo ahora:",
-  },
-  decision: "- Decisión ",
-  openQuestion: "- Pregunta abierta: ",
-  openRisk: "- Riesgo abierto: ",
-  area: "- Área: ",
-  goal: "- Objetivo: ",
-  ends: "- Termina: ",
-  unsure: { inferred: "inferida", unverified: "sin verificar" },
-  status: (status) => `Estado: ${status}`,
-  priority: (priority) => `Prioridad: ${priority}`,
-  old: (app, made) => `Tu paquete de contexto para ${app}${made === null ? "" : `, hecho el ${dayMonth(made)},`} es anterior a lo que tu cerebro sabe ahora: di «${PHRASES.make_my_context_pack(app).es}».`,
-});
-
-export const packCommandTexts = texts({
-  identityFirst: "Git doesn't know your name and email yet, and the pack is committed with them. Run these two lines, with your own name and email:",
-  identityThen: "Then run brain pack again. Nothing was written.",
-  notSafe: (items: string) => `The pack would hold something private, so nothing was written: ${items}. Correct it, then make the pack again`,
-  nothing: "Nothing to put in a pack yet.",
-  file: (written: boolean, path: string, size: number, limit: number, unit: PackUnit) => `${written ? "Wrote" : "Already up to date:"} ${path}: ${size} of ${limit} ${unit}.`,
-  leftOut: (form: PackForm, item: string) => `Left out of the ${form} form for its size: ${item}.`,
-  withheld: (count: number) => `${count} note${count === 1 ? "" : "s"} withheld.`,
-  noGit: "Your brain isn't in Git, so the pack has no saved history and no backup.",
-  alreadySaved: "Already saved in your brain's history.",
-  saved: (commit: string) => `Saved in your brain's history (${commit}).`,
-  backedUp: "Backed up.",
-  remind: "Not backed up yet (Back up after each run: remind me).",
-  notBackedUp: (reason: string | null) => `Not backed up: ${reason}. Say "fix my backup".`,
-  rule: (number: number) => `rule ${number}`,
-  unsafeRule: (number: number, kind: string) => `rule ${number} (${kind})`,
-  memory: (id: string) => `memory ${id}`,
-  titled: (item: string, title: string, id: string) => `${item} ${title} (${id})`,
-  unsafe: (item: string, id: string, path: string, kind: string) => `${item} ${id} in ${path} (${kind})`,
-  items: { memory: "memory", area: "area", project: "project", person: "person", decision: "decision", question: "question", goal: "goal" },
-  kinds: { key: "key", email: "email", "home-path": "home-path", path: "path", id: "id", name: "name" },
-}, {
-  identityFirst: "Git todavía no sabe tu nombre ni tu correo, y el paquete se guarda en un commit con ellos. Ejecuta estas dos líneas con tu nombre y tu correo:",
-  identityThen: "Luego ejecuta brain pack otra vez. No se escribió nada.",
-  notSafe: (items) => `El paquete contendría algo privado, así que no se escribió nada: ${items}. Corrígelo y vuelve a hacer el paquete`,
-  nothing: "Todavía no hay nada que poner en un paquete.",
-  file: (written, path, size, limit, unit) => `${written ? "Escrito:" : "Ya está al día:"} ${path}: ${size} de ${limit} ${unit === "tokens" ? "tokens" : "caracteres"}.`,
-  leftOut: (form, item) => `No cabe en la versión ${form === "full" ? "completa" : "corta"} por su tamaño: ${item}.`,
-  withheld: (count) => (count === 1 ? "1 nota oculta." : `${count} notas ocultas.`),
-  noGit: "Tu cerebro no está en Git, así que el paquete no tiene historial guardado ni copia de seguridad.",
-  alreadySaved: "Ya estaba guardado en el historial de tu cerebro.",
-  saved: (commit) => `Guardado en el historial de tu cerebro (${commit}).`,
-  backedUp: "Copia de seguridad hecha.",
-  remind: "Aún sin copia de seguridad (copia de seguridad tras cada ejecución: recuérdamelo).",
-  notBackedUp: (reason) => `Sin copia de seguridad: ${reason}. Di «${PHRASES.fix_my_backup.es}».`,
-  rule: (number) => `regla ${number}`,
-  unsafeRule: (number, kind) => `regla ${number} (${kind})`,
-  memory: (id) => `memoria ${id}`,
-  titled: (item, title, id) => `${item} ${title} (${id})`,
-  unsafe: (item, id, path, kind) => `${item} ${id} en ${path} (${kind})`,
-  items: { memory: "memoria", area: "área", project: "proyecto", person: "persona", decision: "decisión", question: "pregunta", goal: "objetivo" },
-  kinds: { key: "clave", email: "correo", "home-path": "ruta de tu carpeta personal", path: "ruta", id: "id", name: "nombre" },
-});
-
-export const packSaveTexts = texts({
-  putBack: (message: string) => `${message} The pack's files are as they were. Fix the cause, then run brain pack again.`,
-  ignored: "Your .gitignore ignores this file, so the pack can't be committed. Remove the rule that ignores it.",
-  nothingWritten: (paths: string, resolution: string) => `Nothing was written. ${paths}: ${resolution}`,
-  movedOn: "The version that was answered for isn't the one there now. ",
-  file: (path: string, reason: EditReason, saved: boolean) => `${path} ${reason === "edited" ? "was changed by hand" : "may hold changes of yours: the brain has no record of writing it"}${saved ? "" : ", and that version isn't in the last commit"}`,
-  edited: (again: string, files: string, replace: string) => `Nothing was written. ${again}${files}. Ask before replacing it, then run the command again with --replace ${replace}`,
-  changed: (path: string) => `${path} changed after the private-content scan, so nothing was committed: run brain pack again, which scans again`,
-  headMoved: "HEAD moved since the pack was checked",
-  historyUnread: "Git's history can't be read",
-  noCommit: "Git made no commit",
-  stagingArea: "the staging area",
-  notCommitted: (reason: string) => `The pack wasn't committed (${reason}).`,
-  undone: "The commit was undone.",
-  notUndone: (commit: string | null) => `Commit ${commit} couldn't be undone. It wasn't pushed: look at it before the next push.`,
-  unknown: "Whether a commit was made isn't known, since Git's history can't be read. Nothing was pushed.",
-  stagedChanged: (paths: string, next: string) => `What Git has staged isn't as it was: ${paths}. ${next}.`,
-  lookAtStatus: "Look at `git status`",
-  otherCommit: "another commit was made at the same time, or a hook changed this one",
-  filesChanged: (paths: string) => `something changed the files while they were committed, a Git hook for example: ${paths}`,
-}, {
-  putBack: (message) => `${message} Los archivos del paquete están como estaban. Arregla la causa y ejecuta brain pack otra vez.`,
-  ignored: "Tu .gitignore ignora este archivo, así que el paquete no se puede guardar en un commit. Quita la regla que lo ignora.",
-  nothingWritten: (paths, resolution) => `No se escribió nada. ${paths}: ${resolution}`,
-  movedOn: "La versión sobre la que respondiste ya no es la que hay ahora. ",
-  file: (path, reason, saved) => `${path} ${reason === "edited" ? "se cambió a mano" : "puede tener cambios tuyos: el cerebro no tiene registro de haberlo escrito"}${saved ? "" : ", y esa versión no está en el último commit"}`,
-  edited: (again, files, replace) => `No se escribió nada. ${again}${files}. Pregunta antes de reemplazarlo y luego ejecuta el comando otra vez con --replace ${replace}`,
-  changed: (path) => `${path} cambió después de la revisión de contenido privado, así que no se hizo ningún commit: ejecuta brain pack otra vez, que vuelve a revisarlo`,
-  headMoved: "HEAD se movió desde que se revisó el paquete",
-  historyUnread: "no se puede leer el historial de Git",
-  noCommit: "Git no hizo ningún commit",
-  stagingArea: "el área de preparación de Git",
-  notCommitted: (reason) => `No se hizo el commit del paquete (${reason}).`,
-  undone: "El commit se deshizo.",
-  notUndone: (commit) => `No se pudo deshacer el commit ${commit}. No se envió al remoto: revísalo antes del próximo envío.`,
-  unknown: "No se sabe si se hizo un commit, porque no se puede leer el historial de Git. No se envió nada al remoto.",
-  stagedChanged: (paths, next) => `Lo que Git tiene preparado no está como estaba: ${paths}. ${next}.`,
-  lookAtStatus: "Mira `git status`",
-  otherCommit: "se hizo otro commit al mismo tiempo, o un hook cambió este",
-  filesChanged: (paths) => `algo cambió los archivos mientras se guardaban en el commit, por ejemplo un hook de Git: ${paths}`,
-});
-
-export const captureTexts = texts({
-  noFolder: "The brain has no drop folder on this computer",
-  insideBrain: "The drop folder is inside the brain",
-}, {
-  noFolder: "El cerebro no tiene una carpeta para tus archivos en tu equipo",
-  insideBrain: "La carpeta para tus archivos está dentro del cerebro",
 });
 
 export const pullTexts = texts({

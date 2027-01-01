@@ -19,11 +19,12 @@ import { brain, fixtureCopy } from "./helpers.ts";
 import { emptyReplies, ignoreRuns } from "./pull-fixture.ts";
 import { MoveDesk, type MoveHands } from "./move-desk.ts";
 import { EDITS, ProcessDesk, type ProcessHands } from "./process-desk.ts";
+import { ownCopy, Trip, tripTemplate, type TripHands } from "./step-back-trip.ts";
 import { AS_TOLD, TaskDesk, type AgentName, type Brain, type Ran, type TaskHands } from "./task-desk.ts";
 
 type Json = Record<string, any>;
 
-export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo" | "lifecycle" | "exclude" | "share" | "task" | "process" | "move" | DocumentStep;
+export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo" | "lifecycle" | "exclude" | "share" | "task" | "process" | "move" | "trip" | DocumentStep;
 export interface Step { id: number; kind: StepKind; cell: number; pick: number }
 export type Answer = "all" | "none" | "some" | "fix" | "part";
 
@@ -37,6 +38,7 @@ export interface Hands {
   tasks?: TaskHands;
   processes?: ProcessHands;
   moves?: MoveHands;
+  trip?: TripHands;
 }
 
 export class Broken extends Error {}
@@ -78,7 +80,7 @@ const CELLS: readonly Cell[] = [
 ];
 
 const LIFECYCLE: Cell = { page: MARIA, name: "Lifecycle", field: "lifecycle", kind: "text" };
-const EXCLUDED = "e1000000-0000-4000-8000-000000000001";
+export const EXCLUDED = "e1000000-0000-4000-8000-000000000001";
 
 const WEIGHTS: ReadonlyArray<readonly [StepKind, number]> = [
   ["type", 7], ["set_back", 1], ["clear", 4], ["add_fact", 1], ["unreadable", 1], ["brain_writes", 5], ["brain_agrees", 1], ["brain_drops", 1], ["pull", 6], ["publish", 5], ["read_list", 4], ["answer", 5], ["type_many", 2], ["switch", 1], ["undo", 3], ["lifecycle", 2], ["exclude", 1], ["share", 1],
@@ -207,6 +209,7 @@ export class World {
   readonly folder: string;
   readonly hands: Hands;
   readonly documents: Documents;
+  readonly trip: Trip | null;
 
   private constructor(dir: string, folder: string, hands: Hands) {
     this.dir = dir;
@@ -216,6 +219,11 @@ export class World {
     this.desk = new TaskDesk(session, hands.tasks ?? AS_TOLD, this.said);
     this.processes = new ProcessDesk(session, this.desk, hands.processes);
     this.moves = new MoveDesk(session, folder, this.said, () => { note("a move was cut at Notion"); throw new SessionCut(); }, hands.moves);
+    this.trip = hands.trip === undefined ? null : new Trip({
+      dir, folder, said: this.said, note, now: () => this.now(), passes: (minutes) => { this.minute += minutes; }, commit: () => this.commit(), file: (value) => this.file(value), broken: (message) => new Broken(message),
+      step: (kind, cell, pick) => this.change({ id: this.at, kind, cell, pick }), stillIn: () => this.entries.map(({ n, values }) => ({ n, values: values.filter(({ back }) => !back).map(({ cell, came }) => ({ property: cell.name, came })) })).filter(({ values }) => values.length > 0),
+      asksAgain: () => { this.plan = null; this.shown = null; if (this.on) for (const typed of this.typed.values()) if (!typed.settled) typed.early = true; },
+    }, hands.trip);
     this.documents = new Documents({
       dir, said: this.said, note, now: () => this.now(), passes: (minutes) => { this.minute += minutes; }, ok: (args) => this.ok(args), inAJob: (args) => this.inAJob(args), file: (value) => this.file(value),
       cut: (args, writes) => this.cutRun(args, writes), run: (args) => this.run(args), broken: (message) => new Broken(message), page: (id) => this.pages.get(id)!, replaces: hands.replaces,
@@ -233,19 +241,20 @@ export class World {
   private deskNow(): string { return new Date(START + this.deskMinute * 60_000).toISOString().replace(".000Z", "Z"); }
 
   private async commit(): Promise<void> {
-    await exec("git", ["add", "-A"], { cwd: this.dir });
-    await exec("git", ["commit", "-q", "--allow-empty", "-m", "The session's own"], { cwd: this.dir });
+    const env = this.trip === null ? process.env : this.trip.env();
+    await exec("git", ["add", "-A"], { cwd: this.dir, env });
+    await exec("git", ["commit", "-q", "--allow-empty", "-m", "The session's own"], { cwd: this.dir, env });
   }
 
   private async deskRun(args: readonly string[]): Promise<Ran> {
     const all = [...args, "--brain", this.dir, "--now", this.deskNow(), "--json"];
     if (this.cutsNext !== null && !["find", "show", "read", "list", "render", undefined].includes(args[1]) && (this.commandsBeforeTheCut -= 1) < 0) {
-      const run = cutAfter(all, this.cutsNext);
+      const run = cutAfter(all, this.cutsNext, "notes", this.trip?.cli(), this.trip?.env());
       this.cutsNext = null;
       if (run.cut) { note(`a ${args[0]} command was cut`); note("a task's command was cut"); this.said.push(`"${args.slice(0, 3).join(" ")}" is cut`); throw new SessionCut(); }
       return { code: run.status ?? 0, json: JSON.parse(run.stdout), stdout: run.stdout };
     }
-    return brain(all);
+    return this.trip === null ? brain(all) : this.trip.run(all.slice(0, -1), () => brain(all, this.folder, this.trip!.newer.folder));
   }
 
   private async task(step: Step): Promise<void> {
@@ -350,7 +359,8 @@ export class World {
     ready ??= template();
     const folder = await mkdtemp(join(tmpdir(), "edits-world-"));
     const dir = join(folder, "brain");
-    await cp(await ready, dir, { recursive: true });
+    await cp(hands.trip === undefined ? await ready : await tripTemplate(await ready, hands.trip.language, (remove) => { removals.push(remove); }), dir, { recursive: true });
+    if (hands.trip !== undefined) await ownCopy(dir, join(folder, "copy"));
     const world = new World(dir, folder, hands);
     await world.publishEverything();
     return world;
@@ -361,13 +371,14 @@ export class World {
   now(more = 0): string { return new Date(START + (this.minute + more) * 60_000).toISOString().replace(".000Z", "Z"); }
 
   async run(args: readonly string[]): Promise<{ code: number; json: Json; stdout: string }> {
-    const result = await brain([...args, "--brain", this.dir, "--now", this.now(), "--json"]);
+    const given = [...args, "--brain", this.dir, "--now", this.now()];
+    const result = this.trip === null ? await brain([...given, "--json"]) : await this.trip.run(given, () => brain([...given, "--json"], this.folder, this.trip!.newer.folder));
     for (const { code, message } of (result.json?.warnings ?? []) as Json[]) if (code === "TAKEN_IN_FINISHED") this.told.push(message);
     return result;
   }
 
   private async cut(args: readonly string[], step: Step): Promise<{ code: number; json: Json } | null> {
-    if (step.pick % 7 !== 3) return this.run(args);
+    if (step.pick % 7 !== 3 || this.trip !== null) return this.run(args);
     const run = cutAfter([...args, "--brain", this.dir, "--now", this.now(), "--json"], 1 + ((step.pick >> 3) % 14));
     if (!run.cut || run.stdout !== "") return { code: run.status ?? 0, json: JSON.parse(run.stdout) };
     note("a command was cut");
@@ -385,7 +396,7 @@ export class World {
 
   kill(args: readonly string[], writes: number): boolean { return this.cutRun(args, writes).cut; }
 
-  cutRun(args: readonly string[], writes: number): ReturnType<typeof cutAfter> { return cutAfter([...args, "--brain", this.dir, "--now", this.now(), "--json"], writes); }
+  cutRun(args: readonly string[], writes: number): ReturnType<typeof cutAfter> { return cutAfter([...args, "--brain", this.dir, "--now", this.now(), "--json"], writes, "notes", this.trip?.cli(), this.trip?.env()); }
 
   async file(value: unknown): Promise<string> {
     const path = join(this.folder, `file-${this.files += 1}.json`);
@@ -497,6 +508,12 @@ export class World {
     if (step.kind === "task") return this.task(step);
     if (step.kind === "process") return this.process(step);
     if (step.kind === "move") return this.move(step);
+    if (step.kind === "trip") {
+      const tasks = await this.desk.records();
+      await this.trip!.goes(step.pick);
+      if (await this.desk.records() !== tasks) throw new Broken("the way back and forward changed the record of a task");
+      return;
+    }
     const tasks = await this.desk.records();
     await this.change(step);
     if (await this.desk.records() !== tasks) throw new Broken(`${step.kind} changed the record of a task`);
@@ -557,7 +574,7 @@ export class World {
       case "switch": await this.turns(!this.on); return [];
       case "share": await this.shares(!this.shared); return [];
       case "undo": return this.undo(step);
-      case "task": case "process": case "move": return [];
+      case "task": case "process": case "move": case "trip": return [];
       case "read_list": await this.read(); return [];
       case "answer": return this.answer(step.pick % 11 === 9 ? "part" : (["all", "all", "none", "some", "fix"] as const)[step.pick % 5]!, step);
     }
@@ -761,12 +778,12 @@ export class World {
       .map(([page_id, page]) => ({ database: page.database, page_id, last_edited: page.edited, properties: { ...page.values, ...(page.facts === null ? {} : { [KEY_FACTS]: factsText(page) }) } }));
     this.atPull = new Map([...this.pages].flatMap(([id, page]) => [...Object.keys(page.values), KEY_FACTS].filter((name) => name !== KEY_FACTS || page.facts !== null).map((name): [string, unknown] => [`${id} ${name}`, this.valueOf(id, name)])));
     const options = whole ? [] : ["--since", await this.file({ since })];
-    const { input, shown } = await this.documents.look(await this.snapshot(rows, options), attended, (pages) => this.snapshot([...rows.filter(({ page_id }) => !pages.has(page_id)), ...[...pages].map(([id, read]) => read(this.pages.get(id)!.values))], options));
+    const { input, shown } = this.trip?.isBack === true ? { input: await this.snapshot(rows, options), shown: null } : await this.documents.look(await this.snapshot(rows, options), attended, (pages) => this.snapshot([...rows.filter(({ page_id }) => !pages.has(page_id)), ...[...pages].map(([id, read]) => read(this.pages.get(id)!.values))], options));
     const file = await this.file(await this.ok(["sync", "plan", "--input", input]));
     this.plan = { file, minute: this.minute };
     if (!applied) { this.said.push("a run reads Notion and plans, and applies nothing"); return []; }
-    this.takes = attended && this.on;
-    const command = ["sync", "apply", "--input", file, attended ? "--take-edits" : "--skip-conflicted"];
+    this.takes = attended && this.on && this.trip?.isBack !== true;
+    const command = ["sync", "apply", "--input", file, ...(attended && this.trip?.isBack !== true ? ["--take-edits"] : attended ? [] : ["--skip-conflicted"])];
     const run = await this.cut(command, step) ?? await this.run(command);
     if (run.code !== 0 && run.json.error?.code !== "PLAN_APPLIED") throw new Broken(`brain ${command.join(" ")} ended with ${run.code}: ${JSON.stringify(run.json)}`);
     if (run.json.error !== undefined) await this.ok(["proposal", "list", "--waiting"]);
@@ -774,10 +791,11 @@ export class World {
     this.lastApply = this.at;
     this.reply = edits ?? null;
     this.said.push(`${attended ? "a session" : "a scheduled run"} reads ${whole ? "all of Notion" : "what changed in Notion"} and applies the plan`);
-    if (attended || !this.on) await this.nowAsked();
+    if (attended || !this.on || this.trip?.isBack === true) await this.nowAsked();
     const { queued = [] } = JSON.parse(await readFile(join(this.dir, "_assistant", "taken-in.json"), "utf8").catch(() => "{}")) as { queued?: string[] };
     if (attended && queued.length > 0) throw new Broken("a session leaves edits queued");
     if (!attended) { if (queued.length > 0) await this.nowQueued(queued); return []; }
+    if (this.trip?.isBack === true) return [];
     await this.documents.answer(input, shown, step.pick >> 2);
     return [...await this.listed(edits, true), ...await this.finishedOnes(true)].map(({ cell, came }) => ({ cell: cellKey(cell.page, cell.name), value: came }));
   }
@@ -832,7 +850,7 @@ export class World {
       const untouched = this.lastApply > this.lastBrainWrite && at > this.lastApply;
       if (!done && untouched) throw new Broken(`the person answered the question on ${item.property} as it stands, and it can't be answered: ${outcome.reason}`);
     }
-    if (this.on && taken.some(({ cell, value }) => !same(this.before.get(cell) ?? null, value)) && (result.json.data.edits ?? null) === null) throw new Broken("what came in with a yes has no undo");
+    if (this.on && this.trip?.isBack !== true && taken.some(({ cell, value }) => !same(this.before.get(cell) ?? null, value)) && (result.json.data.edits ?? null) === null) throw new Broken("what came in with a yes has no undo");
     await this.listed(result.json.data.edits ?? null, false);
     return taken;
   }
@@ -841,6 +859,7 @@ export class World {
     const found = this.pages.get(page)!;
     const names = name === KEY_FACTS ? [...new Set([...Object.keys(found.facts!), ...Object.keys(factsOf(String(value ?? "")))])].map((key) => `${KEY_FACTS}/${key}`) : [name];
     const next = name === KEY_FACTS ? factsOf(String(value ?? "")) : null;
+    if (name === KEY_FACTS && found.loose !== null && this.trip?.isBack === true) { found.loose = null; note("0.25.0 dropped a line of Key Facts that the agent had told of"); }
     if (name === KEY_FACTS && found.loose !== null) throw new Broken(`${who} wrote over the line "${found.loose}" in Key Facts`);
     for (const one of names) {
       const sent = next === null ? value : next[one.slice(KEY_FACTS.length + 1)] ?? null;
@@ -859,14 +878,14 @@ export class World {
     if (rendered.json.error?.code === "PULL_REQUIRED") return;
     if (rendered.code !== 0) throw new Broken(`the render was refused: ${rendered.stdout}`);
     this.sendsNothingRead(rendered.json.data.items);
-    await this.namesWhatItHolds(rendered.json.data);
+    if (this.trip?.isBack !== true) await this.namesWhatItHolds(rendered.json.data);
     const data = { ...rendered.json.data, items: this.hands.render?.(rendered.json.data.items, this) ?? rendered.json.data.items };
     const meanwhile = step !== null && step.pick % 3 === 0 ? () => { this.minute += 1; this.types(cell.page, cell.name, this.fresh(cell, { ...step, pick: step.pick + 1 }, "typed")); } : null;
     const marks = await this.marksOfDocuments(data.items);
     const records = (who === "hand" ? this.byHand(data.items, meanwhile) : await this.byProgram(data, meanwhile)).map((record) => marks.has(record.id) ? { ...record, published: withoutText({ ...record.published, ...marks.get(record.id) }) } : record);
     if (records.length > 0) await this.ok(["sync", "record", "--input", await this.file({ records: this.hands.record?.(records) ?? records })]);
     for (const item of data.items as Json[]) {
-      if (!this.documents.has(item.page_id) || item.body === null) continue;
+      if (!this.documents.has(item.page_id) || item.body === null || this.trip?.isBack === true) continue;
       const published = await this.documents.write(item, step !== null && step.pick % 3 === 1 ? () => this.documents.step("line", step.id, step.pick) : null);
       if ("@content" in published) await this.ok(["sync", "record", "--input", await this.file({ records: [{ id: item.id, notion: item.page_id, synced_at: this.now(), published }] })]);
     }

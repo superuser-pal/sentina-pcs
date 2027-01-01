@@ -632,6 +632,29 @@ test("an undo leaves the brain as it is when the value before it may repeat some
   assert.equal((await attributes(PROJECT_PATH)).title, title);
 });
 
+const factsRead = async (w: World, id: string): Promise<string> => JSON.stringify(await w.ok(["query", "--read", id]));
+
+test("a value an undo put back is hidden when its source is excluded afterwards, and one the person typed still shows (#951 item 53, eligibility §9.5)", async (context) => {
+  const { w, session, attributes, edit, undo } = await bench(context);
+  await edit(PROJECT_PATH, (a) => { a.timeline = a.timeline.map((entry: Json) => entry.field === "budget" ? { ...entry, source: `notion:${EXCLUDED}`, expires: "2027-03-31", stance: "fact" } : entry); });
+  await edit(MARIA_PATH, (a) => { a.facts.role = "Head of sales"; a.timeline = [{ field: "role", value: "Head of sales", from: "2026-12-01", learned: "2026-12-01", source: "notion-edit", assessment: "accepted" }]; });
+  await session();
+  const [project, maria] = [(await attributes(PROJECT_PATH)).id, (await attributes(MARIA_PATH)).id];
+  w.types(PROJECT, BUDGET!, "95000 EUR");
+  w.types(MARIA, "Role", "Lead");
+  await session();
+  await undo("1");
+  const back = (await attributes(PROJECT_PATH)).timeline.filter((entry: Json) => entry.field === "budget");
+  assert.deepEqual(back.map(({ value, assessment }: Json) => [value, assessment]), [["80000 EUR", "superseded"], ["95000 EUR", "superseded"], ["80000 EUR", "accepted"]]);
+  const { source, expires, stance, until } = back.at(-1);
+  assert.deepEqual({ source, expires, stance, until }, { source: `notion:${EXCLUDED}`, expires: "2027-03-31", stance: "fact", until: undefined }, "it comes back with where it came from");
+  assert.match(await factsRead(w, project), /80000 EUR/, "nothing is hidden before the exclusion");
+  await exclude(w.dir);
+  assert.doesNotMatch(await factsRead(w, project), /80000 EUR/);
+  assert.match(await factsRead(w, maria), /Head of sales/, "the person's own value rests on no excluded source");
+  assert.doesNotMatch((await undo("1", "--check")).text, /80000 EUR/);
+});
+
 for (const [language, hidden, asked, checked] of [
   ["en", "a value you excluded", "Role has changed since: it is \"a value you excluded\" now.", "Role has changed in your brain since I put it back: it is \"a value you excluded\" now."],
   ["es", "un valor que excluiste", "Role cambió después: ahora es «un valor que excluiste».", "Role cambió en tu cerebro después de que lo puse de vuelta: ahora es «un valor que excluiste»."],

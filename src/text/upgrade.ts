@@ -26,13 +26,12 @@ export const identityTexts = texts({
 });
 
 export const upgradeTexts = texts({
+  captures_pending: (unreadable: boolean) => `${unreadable ? "The Claude Desktop capture folder could not be read." : "Claude Desktop captures are still waiting."} Quit the extension and settle the waiting captures with ${PACKAGE}@0.25.0, then try the upgrade again. Nothing was written.`,
   unreleased: `brain upgrade requires a published ${PACKAGE} package`,
   structure_markers: "AGENTS.md's structure markers are missing, out of order or duplicated; the structure block was left as it is.",
   no_rules_block: `AGENTS.md has no single block of ${PRODUCT} rules; left unchanged.`,
   style_markers: "AGENTS.md's style markers are missing, out of order or duplicated; left unchanged.",
-  documents_on: (migration: string) => `Reports now live in Documents, so the Documents module is on. Apply Notion migration 0019 before the next publish: ${migration}`,
   config_unparseable: "brain.json is not valid JSON; left unchanged.",
-  concept_links: (path: string, links: readonly string[]) => `${path}: ${links.join(", ")} ${links.length === 1 ? "points" : "point"} at a concept note that no longer exists, and no learned Document has its file name. Fix ${links.length === 1 ? "it" : "them"} by hand.`,
   lock_replaced: (lock: string, reason: string) => `${lock} was invalid (${reason}) and was replaced.`,
   downgrade: (name: string, pinned: string, shipped: string, install: string) => `This brain pins ${name} ${pinned}; this CLI ships the older ${shipped}. Install the version that pinned them: ${install}, or roll back as docs/releasing.md says.`,
   stopped: (reason: string) => `Upgrade stopped before writing anything: ${reason}`,
@@ -42,6 +41,7 @@ export const upgradeTexts = texts({
   competing: (count: number) => `${count} competing skill copies; see data.skills.competing and remove them.`,
   run_again: (problem: string) => `${problem}; run brain upgrade again.`,
   files: (written: number, dryRun: boolean, unchanged: number) => `${written} files ${dryRun ? "would change" : "changed"}, ${unchanged} unchanged`,
+  finished: (count: number, dryRun: boolean) => `${dryRun ? "Would also go" : "Also"} in the commit: ${plural(count, "file", "files")} that already held this version's text, as an upgrade cut short leaves them.`,
   would_stop: (reason: string) => `The upgrade would stop before writing: ${reason}`,
   claude_memory: {
     question: "Claude Code also keeps a memory of its own in this folder, beside your brain. Should it be turned off here? What it already noted isn't deleted.",
@@ -55,15 +55,12 @@ export const upgradeTexts = texts({
     files_back: (refused: string, state: string, paths: string, unstage: string) => `${refused}. Every file is back as it was, but ${state}. ${paths}. ${unstage === "" ? "Look at `git status`" : unstage}, fix the cause, then run brain upgrade again.`,
   },
 }, {
+  captures_pending: (unreadable) => `${unreadable ? "No se pudo leer la carpeta de capturas de Claude Desktop." : "Hay capturas de Claude Desktop pendientes."} Cierra la extensión y revisa las capturas pendientes con ${PACKAGE}@0.25.0. Después vuelve a intentar la actualización. No se escribió nada.`,
   unreleased: `brain upgrade necesita un paquete publicado de ${PACKAGE}`,
   structure_markers: "En AGENTS.md, las marcas del bloque de estructura faltan, están desordenadas o se repiten; ese bloque se dejó como estaba.",
   no_rules_block: `AGENTS.md no tiene un único bloque de reglas de ${PRODUCT}; se dejó sin cambios.`,
   style_markers: "En AGENTS.md, las marcas del bloque de estilo faltan, están desordenadas o se repiten; el archivo se dejó sin cambios.",
-  documents_on: (migration) => `Los reportes ahora están en Documentos, así que el módulo Documentos está activado. Aplica la actualización de Notion 0019 antes de volver a publicar: ${migration}`,
   config_unparseable: "brain.json no es JSON válido; se dejó sin cambios.",
-  concept_links: (path, links) => (links.length === 1
-    ? `${path}: ${links[0]} apunta a una nota de concepto que ya no existe, y ningún documento aprendido tiene ese nombre de archivo. Corrige el enlace a mano.`
-    : `${path}: ${links.join(", ")} apuntan a notas de concepto que ya no existen, y ningún documento aprendido tiene esos nombres de archivo. Corrige los enlaces a mano.`),
   lock_replaced: (lock, reason) => `${lock} no era válido (${LOCK_REASONS(reason)}) y se reemplazó.`,
   downgrade: (name, pinned, shipped, install) => `Este cerebro usa ${name} ${pinned}, y la versión instalada trae una anterior, ${shipped}. Instala la versión con la que se fijaron: ${install}, o vuelve atrás como explica docs/releasing.md.`,
   stopped: (reason) => `La actualización se detuvo antes de escribir nada: ${reason}`,
@@ -73,6 +70,7 @@ export const upgradeTexts = texts({
   competing: (count) => `${plural(count, "copia de skills compite", "copias de skills compiten")} con las del cerebro; mira data.skills.competing y quita ${count === 1 ? "esa copia" : "esas copias"}.`,
   run_again: (problem) => `${problem}; ejecuta brain upgrade otra vez.`,
   files: (written, dryRun, unchanged) => `${plural(written, `archivo ${dryRun ? "cambiaría" : "cambiado"}`, `archivos ${dryRun ? "cambiarían" : "cambiados"}`)}, ${unchanged} sin cambios`,
+  finished: (count, dryRun) => `${dryRun ? "También entraría en el commit" : "También en el commit"}: ${plural(count, "archivo", "archivos")} con el texto de esta versión ya escrito, como los deja una actualización interrumpida.`,
   would_stop: (reason) => `La actualización se detendría antes de escribir: ${reason}`,
   claude_memory: {
     question: "Claude Code también guarda una memoria propia en esta carpeta, además de tu cerebro. ¿La desactivamos aquí? Lo que ya anotó no se borra.",
@@ -195,8 +193,8 @@ export const scheduleTexts = texts({
   },
 });
 
-const VERBS = { created: "creates", updated: "replaces", removed: "removes", moved: "moves" } as const;
-const VERBS_ES = { created: "crea", updated: "reemplaza", removed: "quita", moved: "mueve" } as const;
+const VERBS = { created: "creates", updated: "replaces", removed: "removes" } as const;
+const VERBS_ES = { created: "crea", updated: "reemplaza", removed: "quita" } as const;
 
 export const gitTexts = texts({
   command_failed: (command: string) => `git ${command} failed`,
@@ -397,8 +395,10 @@ export const backTexts = texts({
   notion_migration: (migration: string) => `Your Notion space still has 0.26.0's changes (migration ${migration}).`,
   notion_migration_do: (folder: string, migration: string) => `Your agent takes back what 0.25.0 can't work with, from the last step to the first: the line "Back to 0.25.0" of each step in ${folder}, file ${migration}.`,
   notion_no_record_do: (folder: string, migration: string) => `This space has no record of that change, so it was made or connected with 0.26.0. Your agent still takes it back: it runs the line "Back to 0.25.0" of each step in ${folder}, file ${migration}, on what the space has now, records what it does, and sets the template version to 0035.`,
-  fact_deletion: (title: string) => `You deleted a key fact in Notion, and the brain still asks what to do with it: ${title}. 0.25.0 would keep an empty fact instead of removing it.`,
-  fact_deletion_do: "Answer it now: remove the fact from the brain too, or put it back in Notion.",
+  fact_deletion: (title: string) => `You deleted a key fact in Notion, and the brain still asks what to do with it: ${title}. 0.25.0 can't take that yes: it refuses it and leaves the fact in the brain.`,
+  fact_deletion_do: "Answer it now: yes, remove the fact from the brain too; or no, keep it, and your Notion gets it back at the next publish. Typing it again in Notion is enough only after you catch up.",
+  fact_deletion_agreed: (title: string) => `You agreed to remove a key fact you deleted in Notion, and it isn't done yet: ${title}. 0.25.0 would refuse it and leave the fact in the brain.`,
+  fact_deletion_agreed_do: "Apply what you agreed to now: brain apply --brain .",
   kept_settings: (path: string) => `${path} can't be read, so the settings an earlier trip to 0.25.0 put aside stay in it.`,
   kept_settings_do: "Bring the file back from Git, or move it out of the brain if you don't want those settings.",
   old_name: (name: string, files: string) => `0.25.0 has a skill named ${name}, and you have one with that name (${files}).`,
@@ -412,6 +412,11 @@ export const backTexts = texts({
   files: (dryRun: boolean, count: number, from: string, to: string) => `${count} ${count === 1 ? "file" : "files"} ${dryRun ? "would go" : "went"} back from ${from} to ${to}. Your notes stay as they are.`,
   settings: (paths: string) => `Taken out, because 0.25.0 refuses them: ${paths}. The next upgrade puts them back.`,
   your_lines: (titles: string) => `You wrote in the brief of these pages: ${titles}. 0.25.0 writes a brief whole. Before you catch up with it, copy those lines somewhere else if you want to keep them.`,
+  edits_in: (list: string) => `These came in from your Notion and stay. 0.25.0 can't put them back, so undo now any you don't want:\n${list}`,
+  held_link: (title: string, property: string, waits: string) => `  ${title} · ${property}: when it makes the page of ${waits}`,
+  held_links: (list: string) => `These fields link, in Notion, to a page your brain doesn't have. 0.25.0 writes the field again when it makes a page that is missing now, and that link goes. Note it down if you want to keep it:\n${list}`,
+  unsure_pages: (titles: string) => `It isn't known whether Notion made the page of: ${titles}. Catch up before you go back, or 0.25.0 may make it a second time.`,
+  overviews: (names: string) => `The Overview of these Factories in Notion may have lines of yours: ${names}. Your brain can't tell. 0.25.0 writes the Overview whole, so look before you go back, and copy yours somewhere else.`,
   weekly_rows: (titles: string) => `0.25.0 can write the page of these weekly reviews whole: ${titles}. It does so when you run that week again, when its open items move to the next week, or at the first publish when the page still waits for a text. An item that moves or leaves the review then goes from the page with its tick and its note, and none of that reaches the next week. Every line you typed goes too. Only the ticks and notes of the items that stay are kept. Before you use 0.25.0, copy everything of yours on those pages somewhere else: ticks not yet sent, notes and lines.`,
   already: (to: string) => `This brain is already back on ${to}.`,
   not_sent: (reason: string) => `The change isn't in your backup yet: ${reason}.`,
@@ -429,8 +434,10 @@ export const backTexts = texts({
   notion_migration: (migration) => `Tu espacio de Notion todavía tiene los cambios de la 0.26.0 (actualización ${migration}).`,
   notion_migration_do: (folder, migration) => `Tu agente deshace lo que la 0.25.0 no sabe usar, del último paso al primero: la línea «Back to 0.25.0» de cada paso, en ${folder}, archivo ${migration}.`,
   notion_no_record_do: (folder, migration) => `Este espacio no tiene registro de ese cambio: se creó o se conectó con la 0.26.0. Tu agente lo deshace igual: sigue la línea «Back to 0.25.0» de cada paso, en ${folder}, archivo ${migration}, sobre lo que el espacio tiene ahora, anota lo que hace y deja la versión de la plantilla en 0035.`,
-  fact_deletion: (title) => `Borraste un dato clave en Notion y el cerebro todavía pregunta qué hacer con él: ${title}. La 0.25.0 dejaría un dato vacío en vez de quitarlo.`,
-  fact_deletion_do: "Respóndelo ahora: quita el dato también del cerebro, o vuelve a ponerlo en Notion.",
+  fact_deletion: (title) => `Borraste un dato clave en Notion y el cerebro todavía pregunta qué hacer con él: ${title}. La 0.25.0 no acepta ese sí: lo rechaza y deja el dato en el cerebro.`,
+  fact_deletion_do: "Respóndelo ahora: sí, quita el dato también del cerebro; o no, se queda, y vuelve a tu Notion la próxima vez que publiques. Escribirlo otra vez en Notion solo basta después de ponerte al día.",
+  fact_deletion_agreed: (title) => `Aceptaste quitar un dato clave que borraste en Notion y todavía no se ha hecho: ${title}. La 0.25.0 lo rechazaría y dejaría el dato en el cerebro.`,
+  fact_deletion_agreed_do: "Aplica ahora lo que aceptaste: brain apply --brain .",
   kept_settings: (path) => `${path} no se puede leer, así que los ajustes que apartó una vuelta anterior a la 0.25.0 siguen ahí.`,
   kept_settings_do: "Recupera el archivo desde Git, o sácalo del cerebro si no quieres esos ajustes.",
   old_name: (name, files) => `La 0.25.0 tiene una skill llamada ${name}, y tú tienes una con ese nombre (${files}).`,
@@ -444,6 +451,11 @@ export const backTexts = texts({
   files: (dryRun, count, from, to) => `${plural(count, "archivo", "archivos")} ${dryRun ? (count === 1 ? "volvería" : "volverían") : (count === 1 ? "volvió" : "volvieron")} de la ${from} a la ${to}. Tus notas se quedan como están.`,
   settings: (paths) => `Ajustes que se quitaron porque la 0.25.0 los rechaza: ${paths}. La próxima actualización los vuelve a poner.`,
   your_lines: (titles) => `Escribiste en el resumen de estas páginas: ${titles}. La 0.25.0 escribe el resumen entero. Antes de ponerte al día con ella, copia esas líneas en otro sitio si quieres conservarlas.`,
+  edits_in: (list) => `Esto entró desde tu Notion y se queda. La 0.25.0 no puede devolverlo a como estaba, así que deshaz ahora lo que no quieras:\n${list}`,
+  held_link: (title, property, waits) => `  ${title} · ${property}: cuando cree la página de ${waits}`,
+  held_links: (list) => `Estos campos enlazan, en Notion, a una página que tu cerebro no tiene. La 0.25.0 vuelve a escribir el campo cuando crea una página que ahora falta, y ese enlace se pierde. Apúntalo si quieres conservarlo:\n${list}`,
+  unsure_pages: (titles) => `No se sabe si Notion creó la página de: ${titles}. Ponte al día antes de volver, o la 0.25.0 puede crearla otra vez.`,
+  overviews: (names) => `En la Vista general de estas fábricas en Notion puede haber líneas tuyas: ${names}. Tu cerebro no puede saberlo. La 0.25.0 escribe la Vista general entera, así que mírala antes de volver y copia las tuyas en otro sitio.`,
   weekly_rows: (titles) => `La 0.25.0 puede escribir entera la página de estas revisiones semanales: ${titles}. Lo hace si repites esa semana, si sus puntos abiertos pasan a la semana siguiente, o en la primera publicación si la página todavía espera un texto. Un punto que pasa a la semana siguiente o sale de la revisión se va entonces de la página con su marca y su nota, y nada de eso llega a la otra semana. También se va cada línea que hayas escrito. Solo se quedan las marcas y las notas de los puntos que siguen ahí. Antes de usar la 0.25.0, copia en otro sitio todo lo tuyo de esas páginas: las marcas sin enviar, las notas y las líneas.`,
   already: (to) => `Este cerebro ya volvió a la ${to}.`,
   not_sent: (reason) => `El cambio todavía no está en tu copia de seguridad: ${reason}.`,
@@ -586,6 +598,8 @@ export const openTexts = texts({
   product_repo: (path: string) => `Refusing to use the ${PRODUCT} product repository as a brain: ${path}`,
   not_a_brain: (path: string) => `Not a brain: ${path} has no brain.json`,
   schema_version: (version: string) => `brain.json schema_version is ${version}; this CLI supports 1`,
+  old_brain: (version: string) => `This brain was last installed or upgraded with ${version}. First install ${PACKAGE}@0.25.0 and run brain upgrade. Then install ${PACKAGE}@0.26.0 and run brain upgrade again. Nothing was written.`,
+  unknown_brain: `The record of this brain's version, skills.lock.json, is missing or damaged, and no good copy of it can be read from the brain's Git history. First install ${PACKAGE}@0.25.0 and run brain upgrade. Then install ${PACKAGE}@0.26.0 and run brain upgrade again. Nothing was written.`,
   wrong_brain: (command: string, brain: string, inside: string) => `Nothing was written: brain ${command} would use the brain at ${brain}, but you are inside another brain, ${inside}. Run it again with --brain and the folder of the one you mean.`,
   other_brain: (brain: string, inside: string) => `note: this is about the brain at ${brain}; you are inside another brain, ${inside}. Pass --brain to choose.\n`,
 }, {
@@ -595,6 +609,8 @@ export const openTexts = texts({
   product_repo: (path) => `El repositorio del producto ${PRODUCT} no se puede usar como cerebro: ${path}`,
   not_a_brain: (path) => `No es un cerebro: ${path} no tiene brain.json`,
   schema_version: (version) => `El schema_version de brain.json es ${version}; esta versión admite el 1`,
+  old_brain: (version) => `La última versión que instaló o actualizó este cerebro fue la ${version}. Primero instala ${PACKAGE}@0.25.0 y ejecuta brain upgrade. Después instala ${PACKAGE}@0.26.0 y vuelve a ejecutar brain upgrade. No se escribió nada.`,
+  unknown_brain: `El registro de la versión de este cerebro, skills.lock.json, falta o está dañado, y no se puede leer una copia buena en su historial de Git. Primero instala ${PACKAGE}@0.25.0 y ejecuta brain upgrade. Después instala ${PACKAGE}@0.26.0 y vuelve a ejecutar brain upgrade. No se escribió nada.`,
   wrong_brain: (command, brain, inside) => `No se escribió nada: brain ${command} usaría el cerebro de ${brain}, pero estás dentro de otro cerebro, ${inside}. Ejecútalo otra vez con --brain y la carpeta del que quieres usar.`,
   other_brain: (brain, inside) => `nota: esto es sobre el cerebro de ${brain}; estás dentro de otro cerebro, ${inside}. Usa --brain para elegir.\n`,
 });

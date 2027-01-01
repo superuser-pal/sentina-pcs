@@ -7,10 +7,10 @@ brain source forget <src-id|key> [--dry-run]
 brain source forget --from <switch> [--dry-run]
 ```
 
-Takes what a pull brought in out of every answer, pack, view and report, and keeps the next pull from bringing it back. It reuses the exclusion of capture-and-review §5: one forget record per input in `_suppressions/`, then the existing cleanup proposal for the notes built on it. It calls no app, and turns no switch off: stopping new reads is `switch off` (§5.44) or `pull rule --remove` (§5.46.1), which the session asks about in the same question as the forgetting, when the request is for a whole app, names the app or the guide, wants the item gone from everywhere, or wants no more of the kind. After the yes, the switch goes first. It asks nothing the request already answers.
+Takes what a pull brought in out of every answer, view and report, and keeps the next pull from bringing it back. It reuses the exclusion of capture-and-review §5: one forget record per input in `_suppressions/`, then the existing cleanup proposal for the notes built on it. It calls no app, and turns no switch off: stopping new reads is `switch off` (§5.44) or `pull rule --remove` (§5.46.1), which the session asks about in the same question as the forgetting, when the request is for a whole app, names the app or the guide, wants the item gone from everywhere, or wants no more of the kind. After the yes, the switch goes first. It asks nothing the request already answers.
 
 **What it forgets.** Exactly one of:
-- `<src-id>`: a source with `pulled_by` (schema §4), any version of the item. An id that names no source → `UNKNOWN_ID`; a source with no `pulled_by` → `INPUT_INVALID` at `/id`: a meeting or a capture is left out with **Meeting only** (§5.23), a note is kept off Notion and packs with `reach` (schema §4).
+- `<src-id>`: a source with `pulled_by` (schema §4), any version of the item. An id that names no source → `UNKNOWN_ID`; a source with no `pulled_by` → `INPUT_INVALID` at `/id`: a meeting or a capture is left out with **Meeting only** (§5.23), a note is kept off Notion with `reach` (schema §4).
 - `<key>`: the `source_key` of a pulled source, `app:<app>/…` or `notion:<page id>`. A key no pulled source has → `UNKNOWN_ID`.
 - `--from <switch>`: every source whose `pulled_by` is `<switch>`: `gmail`, `drive`, `slack`, `teams`, `calendar` or `database:<name>`. Any other value, or none, or `--from` with an id → `USAGE`. A switch with no source forgets nothing and writes nothing.
 
@@ -26,7 +26,7 @@ All of it is written or none of it (§3.6); the skill commits.
 An input that already has a forget record is listed in `already` and nothing is written for it, so forgetting twice writes nothing the second time. A forget record is never removed or edited but for its `status` (capture-and-review §5.3): the brain has no command that brings a forgotten item back.
 
 **What follows from the record**, by the rules already in force (capture-and-review §5.1 to §5.4, eligibility.md):
-- every source of the input is restricted whole: `query`, `recall`, `reflect`, `pack`, the local server and `index.md` leave it out, whatever the record's status;
+- every source of the input is restricted whole: `query`, `recall`, `reflect` and `index.md` leave it out, whatever the record's status;
 - a claim resting on the input as a whole source is restricted; a note with no other support, or with text that names no passage, is restricted whole until its cleanup item is decided; a claim also citing another input stays;
 - a report written before `written` is withheld until it is refreshed (§5.13.1);
 - `pull plan` counts the input's items as `forgotten` and never returns them (§5.46.2 step 3).
@@ -35,7 +35,7 @@ An input that already has a forget record is listed in `already` and nothing is 
 
 **Text that repeats it** (0.24.0, CC-729): a forwarded summary, a pasted message or a capture that the user gives in the same request or afterwards. What repeats the withdrawn content is left out of everything the ingest writes (the source's title, summary, digest and body, every note and proposal, the commit), and only what is new is taken in; with nothing new, no source is written. The session says that something was left out, never what it says, and how to ask for it. Only a yes to that part takes it in, as the sender's own words: "take this in as well" isn't one. The same holds for a passage left out with **Meeting only** (§5.23). **A stated limit:** the program doesn't detect a repeat. The agent knows withdrawn content only from this conversation or from what the brain's commands still return; it doesn't look for it elsewhere, and doesn't say that every repeat was found.
 
-**What stays**, which the session says in one line: the source's file in the brain's folder, and its text in Git history and the backup (the brain never rewrites history); the item in the app it came from; a pack already uploaded, until it is made again and the old one deleted in the app; a Notion page's history. **After the forget** (0.26.0, CC-786), when a note was built on it, the reply says two things more, in the user's language: a note drawn from it can still repeat its text, such as an amount, until the clean-up removes it; and each note's own file stays in the brain's folder, archived once the note is removed.
+**What stays**, which the session says in one line: the source's file in the brain's folder, and its text in Git history and the backup (the brain never rewrites history); the item in the app it came from; a context pack uploaded before 0.26.0, until it is deleted in the app; a Notion page's history. **After the forget** (0.26.0, CC-786), when a note was built on it, the reply says two things more, in the user's language: a note drawn from it can still repeat its text, such as an amount, until the clean-up removes it; and each note's own file stays in the brain's folder, archived once the note is removed.
 
 ```json
 { "data": {

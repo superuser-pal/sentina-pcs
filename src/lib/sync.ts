@@ -936,7 +936,7 @@ function heldBefore(database: string, properties: Record<string, unknown>, sent:
   return { was: Object.fromEntries(compared.map(([name]) => [name, renamedValue(database, name, sent[name]) ?? null])) };
 }
 
-const REVIEWED_PAGE_TYPES = new Set(["concept", "reference"]);
+const REVIEWED_PAGE_TYPES = new Set(["reference"]);
 function awaitsReview(note: Note | undefined): boolean {
   return note !== undefined && REVIEWED_PAGE_TYPES.has(note.type) && typeof note.attributes.notion !== "string" && note.attributes.lifecycle !== "reviewed" && note.attributes.lifecycle !== "disputed";
 }
@@ -980,6 +980,14 @@ export function partlySent(item: RenderItem): RenderItem {
 }
 
 const heldLinks = (note: Note | undefined): string[] => { const published = note?.attributes.notion_published; return isRecord(published) ? Object.keys(published).filter((name) => isHeldLink(published, name)) : []; };
+
+export function heldWithNoPage(workspace: Workspace, note: Note): Array<{ property: string; id: string }> {
+  const held = heldLinks(note);
+  const { local } = outbound(workspace);
+  return held.length === 0 ? [] : comparedProperties(DATABASE_FOR_TYPE[note.type]!).filter(([name]) => held.includes(name))
+    .flatMap(([property, field]) => [note.attributes[field]].flat().map(String).filter((id) => { const linked = workspace.get(id); return linked !== undefined && typeof linked.attributes.notion !== "string" && !local.has(id); }).map((id) => ({ property, id })));
+}
+
 export const HOLDING_IGNORED = new Set(["NOT_CORRECTABLE", "UNKNOWN_OPTION", "FACT_NOT_READ", "FACT_TWICE", LINK_NOT_IN_BRAIN]);
 
 export interface PlanHolds { properties: Map<string, Set<string>>; links: Set<string>; reasons: Map<string, string> }

@@ -67,7 +67,7 @@ async function world(context: TestContext) {
   return { dir, settle, run, ok, note, pulled, switchOn, decision, candidates, read };
 }
 
-test("a forgotten email leaves answers, packs and reports, its notes wait for their cleanup item, and the record is written once", async (context) => {
+test("a forgotten email leaves answers and reports, its notes wait for their cleanup item, and the record is written once", async (context) => {
   const w = await world(context);
   const email = await w.pulled(KEY, "gmail", "email", "Zephyrquote approved at 48,000 by the client.\n", "Zephyrquote approval (email)");
   const only = await w.decision("Zephyrquote accepted", [email.id], "We accepted the Zephyrquote at 48,000.\n");
@@ -77,8 +77,6 @@ test("a forgotten email leaves answers, packs and reports, its notes wait for th
   const report = await w.ok(w.run(["report", "new"], { title: "Zephyrquote: where we stand", question: "Where does it stand?", body }));
   assert.deepEqual((await w.candidates("Zephyrquote")).sort(), [email.id, only.id].sort());
   assert.equal((await w.read(report.id)).status, "ok");
-  await w.ok(w.run(["pack", "chatgpt"]));
-  assert.match(await readFile(join(w.dir, "packs/chatgpt.md"), "utf8"), /Zephyrquote/, "before, the pack holds the decision");
   w.settle();
 
   const dry = await w.ok(w.run(["source", "forget", email.id, "--dry-run"], undefined, LATER));
@@ -101,8 +99,6 @@ test("a forgotten email leaves answers, packs and reports, its notes wait for th
   const refreshed = await w.read(report.id);
   assert.equal(refreshed.status, "ok", "a refresh written after the forget is read again");
   assert.doesNotMatch(JSON.stringify(refreshed), /Zephyrquote accepted\]/);
-  await w.ok(w.run(["pack", "claude"], undefined, LATER));
-  assert.doesNotMatch(await readFile(join(w.dir, "packs/claude.md"), "utf8"), /Zephyrquote|48,000/, "a new pack leaves it out");
   assert.doesNotMatch(JSON.stringify(await w.ok(w.run(["recall", "--pack"], undefined, LATER))), /Zephyrquote|48,000/);
   w.settle();
 

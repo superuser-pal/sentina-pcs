@@ -69,7 +69,7 @@ test("both start with a backup that holds the note, and one change it doesn't ha
 });
 
 const LIMITS = ["words-of-other-pages", "documents-written-in-notion"];
-const DONE = `Done: "${KEPT.title}" stays off Notion, Claude Desktop and your context packs. It still goes to your backup. It already has a page in Notion: that page stays until you delete it. "${DRAWN.title}" was drawn from it: keep it off too?`;
+const DONE = `Done: "${KEPT.title}" stays off Notion. It still goes to your backup. It already has a page in Notion: that page stays until you delete it. "${DRAWN.title}" was drawn from it: keep it off too?`;
 const LINE = "the one line is written, and nothing else in the note";
 const REBUILT = "no Brief, Decision log or report names it any more, so the next publish takes it out";
 const OTHERS = "no other note is written or changed";

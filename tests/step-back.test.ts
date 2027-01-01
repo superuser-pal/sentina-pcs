@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { chmod, cp, mkdir, readdir, readFile, symlink, utimes, writeFile } from "node:fs/promises";
+import { chmod, cp, mkdir, readdir, readFile, utimes, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 
 import { Ajv2020 } from "ajv/dist/2020.js";
+import { parse } from "yaml";
 
 import { ADDED_SINCE_0_25_0, KEPT_SETTINGS, putSettingsBack, takeOutSettings, type AddedSetting } from "../src/lib/added-settings.ts";
 import { stepBack } from "../src/lib/step-back.ts";
@@ -15,6 +14,7 @@ import { rowToWrite, type RowToWrite } from "../src/lib/sync.ts";
 import { Workspace } from "../src/lib/workspace.ts";
 import { note } from "./assistant-world.ts";
 import { brainOnPath } from "./helpers.ts";
+import { published0250 } from "./two-versions.ts";
 import { git, initBrain, productRoot, run, snapshotCopy, temp } from "./skills-fixtures.ts";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -42,7 +42,12 @@ function differencesOf(older: unknown, today: unknown, at = ""): Difference[] {
   if (isObject(older) && isObject(today)) return [...new Set([...Object.keys(older), ...Object.keys(today)])].sort().flatMap((key) => differencesOf(older[key], today[key], `${at}/${key}`));
   return JSON.stringify(older) === JSON.stringify(today) ? [] : [{ at, now: today ?? null }];
 }
-const refusable = (older: Schema, today: Schema): Difference[] => differencesOf(rulesOf(older), rulesOf(today));
+function leftAClosedObject(today: Schema, { at, now }: Difference): boolean {
+  const [, parent] = /^(.*)\/properties\/[^/]+$/.exec(at) ?? [];
+  if (now !== null || parent === undefined) return false;
+  return (parent.split("/").slice(1).reduce((part: any, key) => part?.[key], today) as Schema | undefined)?.additionalProperties === false;
+}
+const refusable = (older: Schema, today: Schema): Difference[] => differencesOf(rulesOf(older), rulesOf(today)).filter((difference) => !leftAClosedObject(today, difference));
 const hashOf = (schema: string): string => createHash("sha256").update(JSON.stringify(rulesOf(JSON.parse(schema)))).digest("hex");
 
 interface Declared extends Difference { path: string; example: (config: any) => void }
@@ -84,14 +89,14 @@ const STORED_AT_0_25_0: Readonly<Record<string, string>> = {
 const CHANGED_SINCE: Readonly<Record<string, string>> = {
   "assistant": "3f7723bba6729eb00f38dcaedfe38864662b6d829f4bd93e41f0193fc24d6dea",
   "migration-record": "5345b0cd327fa65b604f81e24aca61c337367ae031bfe7b6936934de7749d72e",
+  "note": "ba51a6344ca1ae726edd3991d01d5a2fd85e49e5fbb7b183338235b96bfbe3dd",
   "weekly": "4f8b70b29b6f4205c29aef237b1a4a0c7db19dce81768c23bb390f13ef2ae0ea",
   "workflow": "8b6e8fce9104ec459e6ccc8930549b7e08d5713b2926de40b3fce8fdd865df71",
 };
 
-test("the vendored 0.25.0 schema is the published one", async (context) => {
-  const tagged = await git(ROOT, ["show", "v0.25.0:spec/schemas/brain.schema.json"]).catch(() => null);
-  if (tagged === null) context.diagnostic("the v0.25.0 tag isn't in this clone: the byte comparison is skipped");
-  else assert.equal(await read("tests/fixtures/brain-0.25.0.schema.json"), tagged);
+test("the vendored 0.25.0 schema is the published one", async () => {
+  const { folder } = await published0250();
+  assert.equal(await read("tests/fixtures/brain-0.25.0.schema.json"), await readFile(join(folder, "spec", "schemas", "brain.schema.json"), "utf8"));
 });
 
 const part84 = async (): Promise<string> => { const spec = await read("spec/skills-delivery.md"); return spec.slice(spec.indexOf("### 8.4 "), spec.indexOf("\n## 9. ")); };
@@ -163,6 +168,16 @@ async function namedFields() {
   config.databases = [{ name: "orders", title: "Orders", app: "notion", id: "0".repeat(32), area: "area-2m7c4h8n", purpose: "What is due.", write: "no", state: "reference", map: { title: { name: "Name", id: "title" } }, fields: ["Name", "Due"] }];
   return { today, config };
 }
+
+test("a key that 0.26.0 no longer takes needs no step back, since no file of 0.26.0 holds it; where any key is allowed it does", async () => {
+  const older = await olderSchema();
+  const closed = structuredClone(older);
+  delete closed.properties.notion.properties.databases.properties.capture_inbox;
+  assert.deepEqual(refusable(older, closed), []);
+  const open = structuredClone(closed);
+  open.properties.notion.properties.databases.additionalProperties = true;
+  assert.ok(refusable(older, open).some(({ at }) => at.endsWith("/capture_inbox")));
+});
 
 test("what can't go back waits and is named, and a value changed meanwhile stays", async () => {
   const { today, config } = await namedFields();
@@ -280,6 +295,7 @@ test("forward, used, back, used and forward again: the product's files go back a
   assert.ok((await readFile(join(w.brain, "log/2027-01.md"), "utf8")).startsWith(logBefore));
   assert.match(await readFile(join(w.brain, "log/2027-01.md"), "utf8"), /upgrade - "0\.25\.0" files=\d+ back_from=0\.26\.0/);
   assert.equal((await git(w.brain, ["log", "-1", "--format=%s"])).trim(), "upgrade: ultimate brain 0.25.0, skills ultimate-brain-skills 1.0.0");
+  assert.equal(JSON.parse(await git(w.brain, ["show", "HEAD:skills.lock.json"])).installed_by, "0.25.0");
   assert.equal((await git(w.brain, ["status", "--porcelain"])).trim(), "");
   for (const tree of TREES) assert.deepEqual((await readdir(join(w.brain, tree))).sort(), ["brain-apply", "brain-old", "brain-query"]);
 
@@ -617,14 +633,14 @@ test("a brain already back is looked at again: what 0.26.0 left since waits or i
   assert.deepEqual(stopped.json.error?.details.items.map((item: { kind: string }) => item.kind), ["notion_migration", "agent_field"], stopped.stdout);
 });
 
-test("a deleted key fact that waits for an answer is answered first: 0.25.0 would keep an empty fact", async (context) => {
+test("a deleted key fact that waits for an answer is answered first, and one with a yes is applied first: 0.25.0 refuses that yes", async (context) => {
   const w = await world(context);
   await forward(w);
   const example = (await read("spec/examples/valid/proposal-notion-correction.md")).replaceAll("\r\n", "\n");
   await mkdir(join(w.brain, "_proposals"), { recursive: true });
   const path = join(w.brain, "_proposals", "2027-01-10-key-fact.md");
-  const write = async (field: string, after: string) => {
-    await writeFile(path, example.replace(/^field: .*$/m, `field: ${field}`).replace(/^after: .*$/m, `after: ${after}`));
+  const write = async (field: string, after: string, decision = "") => {
+    await writeFile(path, (decision === "" ? example : example.replace(/^status: pending$/m, `status: approved\ndecision:\n  action: approve\n  decided_at: ${decision}\n  decided_by: chat`)).replace(/^field: .*$/m, `field: ${field}`).replace(/^after: .*$/m, `after: ${after}`));
     await saveAll(w.brain);
   };
   for (const [field, after, waits] of [["facts.budget", "null", true], ["facts.budget", "80000 EUR", false], ["client", "null", false]] as const) {
@@ -632,6 +648,10 @@ test("a deleted key fact that waits for an answer is answered first: 0.25.0 woul
     const back = await w.now("upgrade", "--back", "--dry-run");
     assert.deepEqual((back.json.error?.details.items ?? []).map((item: { kind: string }) => item.kind), waits ? ["fact_deletion"] : [], back.stdout);
   }
+  await write("facts.budget", "null", NOW);
+  const agreed = await w.now("upgrade", "--back", "--dry-run");
+  assert.deepEqual((agreed.json.error?.details.items ?? []).map((item: { kind: string }) => item.kind), ["fact_deletion"], agreed.stdout);
+  assert.match(agreed.json.error.details.items[0].do, /brain apply --brain/);
 });
 
 test("a space with no record of the migration is told how to go back all the same", async (context) => {
@@ -751,16 +771,15 @@ test("going back leaves no held link and no joined note without what 0.25.0 need
 });
 
 test("the published 0.25.0 sends no held link and nothing over a joined row, whether it read the row or not", async (context) => {
-  const code = await temp(context, "v0.25.0-");
-  const archive = join(await temp(context, "v0.25.0-tar-"), "code.tar");
-  if (await git(ROOT, ["archive", "--output", archive, "v0.25.0", "src", "spec", "notion", "templates", "package.json", ".agents", "brain"]).then(() => false, () => true)) return context.skip("the v0.25.0 tag isn't in this clone");
-  const exec = promisify(execFile);
-  await exec("tar", ["-xf", archive], { cwd: code });
-  await symlink(join(ROOT, "node_modules"), join(code, "node_modules"), "junction");
+  const published = await published0250();
   for (const [steps, read] of [[false, []], [true, []], [true, [HELD, JOINED]]] as const) {
     const w = await brainWithHeldLinks(context);
     if (steps) { await stepBack(await w.input()); await saveAll(w.brain, "back"); }
-    const old = async (...args: string[]) => JSON.parse((await exec(process.execPath, ["--experimental-strip-types", join(code, "src/cli.ts"), ...args, "--brain", w.brain, "--now", "2027-01-12T12:00:00Z", "--json"], { cwd: code, env: { ...process.env, HOME: w.home, USERPROFILE: w.home } }).catch((error) => { throw new Error(`${args.join(" ")}: ${error.stdout}${error.stderr}`); })).stdout).data;
+    const old = async (...args: string[]) => {
+      const ended = await published.run([...args, "--brain", w.brain, "--now", "2027-01-12T12:00:00Z"], w.home);
+      assert.equal(ended.code, 0, `${args.join(" ")}: ${ended.stdout}`);
+      return ended.json.data;
+    };
     const folder = await temp(context, "read-");
     await writeFile(join(folder, "rows.json"), JSON.stringify({ rows: read }));
     for (const database of Object.keys((await old("sync", "properties")).databases)) await writeFile(join(folder, `${database}.1.json`), JSON.stringify({ object: "list", results: [], has_more: false, next_cursor: null }));
@@ -774,5 +793,99 @@ test("the published 0.25.0 sends no held link and nothing over a joined row, whe
     if (!steps) assert.deepEqual(sent.sort(), [`${HELD.page_id}/People`, ...["Name", "Summary"].map((name) => `${JOINED.page_id}/${name}`)].sort(), "what 0.25.0 does with no step back's help");
     else assert.deepEqual(sent, [], read.length > 0 ? "with the rows" : "without them");
     if (read.length > 0) assert.ok(plan.corrections.some((item: any) => item.target === "area-5f6g7h8j" && item.property === "Summary") && plan.conflicts.some((item: any) => item.code === "UNRESOLVED_RELATION"), "and it asks");
+  }
+});
+
+test("a held link that 0.25.0 sends without is named before the step, with the note whose page it waits for", async (context) => {
+  const w = await brainWithHeldLinks(context);
+  const people = join(w.brain, "knowledge", "people");
+  await mkdir(people, { recursive: true });
+  await writeFile(join(people, "lena.md"), "---\nid: per-3h8w2n6c\ntitle: Lena Hart\ntype: person\nsummary: Made up\nlifecycle: reviewed\ncreated: 2027-01-08\nupdated: 2027-01-08\n---\n");
+  const project = join(w.brain, "projects", "attic", "index.md");
+  await writeFile(project, (await readFile(project, "utf8")).replace("area: area-1b2c3d4e\n", "area: area-1b2c3d4e\npeople: [per-3h8w2n6c]\n"));
+  await saveAll(w.brain, "a person with no page");
+  const named = [{ id: "prj-4k7m2q9x", title: "Attic", notion: HELD.page_id, property: "People", waits_for: [{ id: "per-3h8w2n6c", title: "Lena Hart" }] }];
+  await setConfig(w.brain, (config) => { config.notion.template_version = "0036"; });
+  await saveAll(w.brain);
+  assert.deepEqual((await w.now("upgrade", "--back", "--dry-run")).json.error.details.held_links, named, "also while Notion's changes wait");
+  await setConfig(w.brain, (config) => { config.notion.template_version = "0035"; });
+  await saveAll(w.brain);
+  const back = await run(["upgrade", "--back", "--brain", w.brain, "--now", LATER], { product: w.newer, home: w.home });
+  assert.equal(back.code, 0, back.stderr);
+  assert.match(back.stdout, /Attic · People: when it makes the page of Lena Hart/);
+});
+
+test("a Document whose page was made and never linked gets its page, so 0.25.0 makes no second one; one with no known page is named", async (context) => {
+  const w = await brainWithHeldLinks(context);
+  const made = "f0000000-0000-4000-8000-000000000001";
+  const ids = ["ref-1b2c3d4e", "ref-2b2c3d4e", "ref-3b2c3d4e", "ref-4b2c3d4e"] as const;
+  const [linked, unsure, refused, notMade] = ids;
+  const folder = join(w.brain, "knowledge", "references");
+  await mkdir(folder, { recursive: true });
+  for (const id of ids) await writeFile(join(folder, `${id}.md`), `---\nid: ${id}\ntitle: Text ${id}\ntype: reference\norigin: learned\nsources: [user-correction:prp-3k8m2q5v]\nsummary: Made up\nlifecycle: reviewed\ncreated: 2027-01-08\nupdated: 2027-01-08\n---\n\nA made-up text.\n`);
+  await writeFile(join(w.brain, ".gitignore"), "_runs/\n");
+  await saveAll(w.brain, "texts");
+  const write = (note: string, n: number, event: string, more = {}) => JSON.stringify({ v: 1, write: `w-${n}`, event, note, database: "documents", action: "create", at: "2027-01-09T09:00:00Z", ...more });
+  await mkdir(join(w.brain, "_runs"), { recursive: true });
+  await writeFile(join(w.brain, "_runs", "notion-writes.jsonl"), `${[
+    write(linked, 1, "sending", { page_id: null, with_body: true }), write(linked, 1, "differs", { page_id: made }),
+    write(unsure, 2, "sending", { page_id: null, with_body: true }), write(unsure, 2, "unknown", { page_id: null }),
+    write(refused, 3, "sending", { page_id: null, with_body: true }), write(refused, 3, "refused", { page_id: null }),
+    write(notMade, 4, "not-made", { page_id: made, reason: "FOUND" }),
+  ].join("\n")}\n`);
+  const back = await stepBack(await w.input());
+  assert.deepEqual(back.unsure_pages, [{ id: unsure, title: `Text ${unsure}` }]);
+  const { notes } = await Workspace.open((await w.input()).brain);
+  assert.deepEqual(ids.map((id) => { const { attributes } = notes.find((one) => one.id === id)!; return [attributes.notion, attributes.notion_published]; }), [[made, undefined], [undefined, undefined], [undefined, undefined], [undefined, undefined]]);
+  const rendered = await (await published0250()).run(["sync", "render", "--changed", "--preview", "--brain", w.brain, "--now", LATER], w.home);
+  assert.equal(rendered.json.data.items.find((item: { id: string }) => item.id === linked).action, "update", rendered.stdout);
+});
+
+test("a Factory whose Overview may hold lines you typed is named before the step, and one with none isn't", async (context) => {
+  const w = await brainWithHeldLinks(context);
+  const hash = (letter: string): string => `sha256:${letter.repeat(64)}`;
+  const factory = (n: number, name: string, more: object) => ({ id: `fac-${n}h7k2m9q`, name, path: join(w.home, name), area: "area-1b2c3d4e", notion: `39d00000-0000-4000-8000-0000000000f${n}`, overview: { as_of: "2027-01-08T09:30:00Z", by: "session", sha256: hash("a"), folder: hash("b"), tasks: hash("c") }, ...more });
+  const wrote = (lines: string, content = "a") => ({ published: { "@lines": { Overview: lines }, "@content": hash(content) } });
+  const none = [factory(1, "clean", wrote("0123456789ab -ba9876543210")), factory(2, "filed", { ...wrote("+0123456789ab"), archived: true }), factory(3, "unwritten", { overview: undefined })];
+  const yours = [factory(4, "typed", wrote("0123456789ab +ba9876543210")), factory(5, "older", {}), factory(6, "rewritten", wrote("0123456789ab", "d"))];
+  const dry = async (factories: object[], language: string) => {
+    await setConfig(w.brain, (config) => { config.modules = { ...config.modules, factories: true }; config.factories = factories; config.settings = { ...config.settings, language }; });
+    await saveAll(w.brain);
+    const args = ["upgrade", "--back", "--dry-run", "--brain", w.brain, "--now", LATER];
+    const said = await run(args, { product: w.newer, home: w.home });
+    assert.equal(said.code, 0, said.stderr);
+    return { text: said.stdout, named: (await w.now("upgrade", "--back", "--dry-run")).json.data.overviews };
+  };
+  for (const [language, said] of [["en", /may have lines of yours: typed, older, rewritten\. .*copy yours/], ["es", /puede haber líneas tuyas: typed, older, rewritten\. .*copia las tuyas/]] as const) {
+    const quiet = await dry(none, language);
+    assert.deepEqual(quiet.named, []);
+    assert.doesNotMatch(quiet.text, /Overview|Vista general/);
+    const loud = await dry([...none, ...yours], language);
+    assert.deepEqual(loud.named.map(({ name }: { name: string }) => name), ["typed", "older", "rewritten"]);
+    assert.match(loud.text, said);
+  }
+});
+
+test("what the system or a cut write leaves in a skill's folder is nobody's file, and doesn't stop the step", async (context) => {
+  const w = await world(context);
+  await forward(w);
+  await writeFile(join(w.brain, ".gitignore"), ".DS_Store\n.*.tmp\n");
+  await saveAll(w.brain);
+  for (const tree of TREES) for (const name of [".DS_Store", ".SKILL.md.123.0a1b2c3d4e5f.tmp"]) for (const skill of ["brain-new", "brain-old"]) {
+    await mkdir(join(w.brain, tree, skill), { recursive: true });
+    await writeFile(join(w.brain, tree, skill, name), "");
+  }
+  const back = await w.now("upgrade", "--back", "--now", LATER);
+  assert.equal(back.code, 0, back.stdout);
+  assert.ok(back.json.data.files.every(({ path }: { path: string }) => !/\.DS_Store|\.tmp$/.test(path)));
+});
+
+test("the published 0.25.0 is a must for these tests: CI fetches its tag in every job that runs the suite", async () => {
+  const { jobs } = parse(await read(".github/workflows/ci.yml"));
+  const suites = Object.entries(jobs as Record<string, { steps: Array<{ run?: string }> }>).map(([name, { steps }]) => [name, steps.map(({ run }) => run ?? "")] as const).filter(([, runs]) => runs.some((run) => run.includes("--test-shard")));
+  assert.equal(suites.length, 3);
+  for (const [name, runs] of suites) {
+    const fetched = runs.findIndex((run) => run.includes("refs/tags/v0.25.0:refs/tags/v0.25.0"));
+    assert.ok(fetched >= 0 && fetched < runs.findIndex((run) => run.includes("--test-shard")), name);
   }
 });

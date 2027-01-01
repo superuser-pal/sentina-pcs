@@ -400,6 +400,17 @@ test("approved changes are steps whatever their dates; a renewal is none, also a
   assert.deepEqual(await run([["contradiction", D, "2026-11"], ["contradiction", "Owner", "2026-11", chosen], ["update_fact", "Owner", "2026-11"]]), [[D, "Owner"]], "a claim chosen in place was current");
 });
 
+test("a value typed in Notion and undone the same day is no change, and one undone later is (#951 item 53)", async (context) => {
+  const held = { field: "role", value: "Lead", from: "2026-01-01", learned: "2026-01-01", source: CHECK_IN };
+  const undone = "2026-11-09";
+  for (const [day, changes] of [[undone, []], ["2026-11-08", [["Owner", "Lead"]]]] as const) {
+    const root = await base(context, [meeting(CHECK_IN, "Acme check-in", "2026-11-08"), lead({ timeline: [
+      { ...held, until: day, assessment: "superseded" }, { field: "role", value: "Owner", from: day, learned: day, source: "notion-edit", until: undone, assessment: "superseded" }, { ...held, from: undone, learned: undone, assessment: "accepted" },
+    ] })]);
+    assert.deepEqual(await roleChanges(root), changes, day);
+  }
+});
+
 test("a fix on a folded dated fact keeps the source's end date off your value", async (context) => {
   for (const [value, expires] of [["900 EUR", "2026-11-14"], ["950 EUR", undefined]] as const) {
     const root = await base(context, [meeting(CHECK_IN, "Acme check-in", "2026-11-08")]);

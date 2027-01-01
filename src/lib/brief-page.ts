@@ -193,7 +193,7 @@ export const forgetSaved = (root: string, path: string): Promise<void> => rm(joi
 export type Prints = Record<string, string[]>;
 export interface Unsure { block: string; lines: string[]; there: string[] }
 export interface AnswerInHand { question: string; words: Prints }
-export interface PageRecord { at: string; turn: number; lines: string; names: Names; sections: Record<string, SectionRecord>; answer: AnswerInHand | null; unsure?: Unsure & { at: string } }
+export interface PageRecord { at: string; turn: number; lines: string; names: Names; sections: Record<string, SectionRecord>; answer: AnswerInHand | null; unsure?: Unsure & { at: string }; kept_earlier?: true }
 export const blocksOnRecord = (record: Pick<PageRecord, "sections">): string[] => {
   const all = Object.values(record.sections).flatMap(({ mine, others, handed }) => [...mine.map(([id]) => id), ...others, ...Object.keys(handed.into)].filter((id) => !handed.deleted.includes(id)));
   return [...new Set(all)];

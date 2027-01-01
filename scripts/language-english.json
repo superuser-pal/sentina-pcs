@@ -47,12 +47,5 @@
   {"file": "src/lib/surface.ts", "why": "names of commands"},
   {"file": "src/lib/sync-pull.ts", "why": "errors about a plan or a snapshot, for the agent"},
   {"file": "src/lib/weekly-snapshot.ts", "why": "why a read of Notion failed or was left out, as names the weekly review's skill words itself"},
-  {"file": "src/lib/weekly-state.ts", "why": "what is wrong with the weekly state file, for the agent"},
-  {"file": "src/mcp/calls.ts", "why": "what the tools of Claude Desktop say to the agent"},
-  {"file": "src/mcp/capture.ts", "why": "what the tools of Claude Desktop say to the agent"},
-  {"file": "src/mcp/protocol.ts", "why": "errors of the protocol of the local server"},
-  {"file": "src/mcp/reads.ts", "why": "what the tools of Claude Desktop say to the agent"},
-  {"file": "src/mcp/refusals.ts", "why": "what the tools of Claude Desktop say to the agent"},
-  {"file": "src/mcp/server.ts", "why": "the local server's own log and start error"},
-  {"file": "src/mcp/tools.ts", "why": "what the tools of Claude Desktop say to the agent; their titles are in src/text/desktop.ts"}
+  {"file": "src/lib/weekly-state.ts", "why": "what is wrong with the weekly state file, for the agent"}
 ]

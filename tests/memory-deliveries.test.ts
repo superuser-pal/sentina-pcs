@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 
 import { countDeliveries } from "../src/lib/answers.ts";
 import { AREA, answersWorld, EXCLUDED_LINE, INPUT, MEMORY, PROJECT, put } from "./answers-world.ts";
-import { brain, initCopy } from "./helpers.ts";
+import { brain, initCopy, recordVersion } from "./helpers.ts";
 
 const exec = promisify(execFile);
 const CLI = join(import.meta.dirname, "..", "src", "cli.ts");
@@ -67,12 +67,12 @@ test("counts add up over calls and days, and the file holds ids, counts and date
   for (const word of ["staging", "zebra", "acme", PROJECT, AREA, repo]) assert.equal(text.includes(word), false, word);
 });
 
-test("what wasn't delivered isn't counted: out of reach, over the budget, a bare id, a list, a pack file and a status", async (context) => {
+test("what wasn't delivered isn't counted: out of reach, over the budget, a bare id, a list and a status", async (context) => {
   const { dir, repo } = await countingWorld(context);
   await ask(dir, repo, ["query", "--read", [MEMORY.otherProject, MEMORY.draft, MEMORY.superseded, "mem-zzzzzzzz"].join(",")]);
   await ask(dir, dir, ["recall", "--search", "wombat"]);
   await ask(dir, repo, ["recall", "--list"]);
-  for (const args of [["status"], ["pack", "claude"], ["status"], ["reflect", "--candidates"]]) assert.equal((await brain([...args, "--brain", dir, "--json", ...NOW])).code, 0, args.join(" "));
+  for (const args of [["status"], ["reflect", "--candidates"]]) assert.equal((await brain([...args, "--brain", dir, "--json", ...NOW])).code, 0, args.join(" "));
   assert.equal(existsSync(join(dir, FILE)), false);
 
   for (const id of ["mem-bbbb0002", "mem-bbbb0003", "mem-bbbb0004"]) await put(dir, `memories/2026/12/2026-12-02-${id}.md`, {
@@ -148,6 +148,7 @@ test("processes that count at the same moment each answer, and leave one whole f
 
 test("Git ignores the count in a new brain, and in an older one once brain upgrade has run", async (context) => {
   const { dir, repo } = await answersWorld(context);
+  await recordVersion(dir);
   const fresh = join(dirname(dir), "fresh");
   assert.equal((await initCopy(fresh, { now: `${DAY}T10:00:00Z` })).code, 0);
   const ignored = (root: string) => exec("git", ["-C", root, "check-ignore", "_runs/memory-deliveries.json"]).then(({ stdout }) => stdout.trim());

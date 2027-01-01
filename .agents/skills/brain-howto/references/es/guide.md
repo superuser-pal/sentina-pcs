@@ -835,11 +835,11 @@ Si la conexión de tu agente con Notion no puede crearla, lo dice y te da los pa
 
 ## Sacar algo de tu cerebro
 
-**Un correo, un archivo, un mensaje, un evento o una fila de una base de datos:** «saca de mi cerebro el correo del presupuesto de Acme», o «saca de mi cerebro todo lo de Slack». Tu agente nombra lo que encontró y pregunta una vez, porque no se puede deshacer. Ninguna respuesta, reporte o paquete nuevo lo usa otra vez, y no vuelve la próxima vez que traes cosas. Después pregunta, en una sola pregunta, qué hacer con las notas que se apoyan en ello.
+**Un correo, un archivo, un mensaje, un evento o una fila de una base de datos:** «saca de mi cerebro el correo del presupuesto de Acme», o «saca de mi cerebro todo lo de Slack». Tu agente nombra lo que encontró y pregunta una vez, porque no se puede deshacer. Ninguna respuesta ni reporte lo usa otra vez, y no vuelve la próxima vez que traes cosas. Después pregunta, en una sola pregunta, qué hacer con las notas que se apoyan en ello.
 
 **Una parte de una reunión o de una captura:** márcala como **Solo la reunión** en Notion y vuelve a poner la fila en Listo.
 
-**Lo que se queda:** el archivo en la carpeta de tu cerebro, su historial de Git y tu copia de seguridad; el original en su aplicación; un paquete que ya subiste, hasta que lo reemplaces; y el historial de una página de Notion. Para sacarlo de todas partes, haz esto en orden: deja de traer cosas de la aplicación («deja de traer Slack»), saca el elemento, responde a la pregunta sobre sus notas, actualiza los reportes que lo usaron, y después haz otra vez tus paquetes y borra los archivos anteriores en la aplicación.
+**Lo que se queda:** el archivo en la carpeta de tu cerebro, su historial de Git y tu copia de seguridad; el original en su aplicación; un paquete de contexto que subiste antes de la 0.26.0, hasta que lo borres en la aplicación; y el historial de una página de Notion. Para sacarlo de todas partes, haz esto en orden: deja de traer cosas de la aplicación («deja de traer Slack»), saca el elemento, responde a la pregunta sobre sus notas, actualiza los reportes que lo usaron, y después borra en la aplicación cualquier paquete de contexto que hayas subido.
 
 ---
 
@@ -884,27 +884,6 @@ Si algo lo detiene, no busques otra forma ni pidas un permiso permanente. Dime l
 
 ---
 
-## Un paquete de contexto para ChatGPT o Claude
-
-Un paquete de contexto es un archivo con lo que importa ahora en tu trabajo: tus reglas, lo que pediste al cerebro que recuerde en todas partes, tus áreas, tus proyectos activos y las personas que están en ellos. Lo subes tú, para que ChatGPT o Claude conozcan el contexto. El cerebro no envía nada a la aplicación.
-
-**Hazlo:** «haz mi paquete de contexto para ChatGPT» o «haz mi paquete de contexto para Claude». Tu agente dice qué archivos hizo y qué no cupo.
-
-Tu agente guarda con él los archivos del paquete, y nada más de lo que tengas en `packs/`. Su copia de seguridad se hace según tu ajuste. Si cambiaste un paquete a mano, pregunta antes de reemplazarlo. Para que algo esté en todos los paquetes, ponlo en una nota o en tus reglas.
-
-**Para ChatGPT:**
-1. En tu proyecto de ChatGPT, borra el `chatgpt.md` anterior, si lo hay: un archivo nuevo no lo reemplaza.
-2. Añade a los archivos del proyecto `packs/chatgpt.md`, que está en la carpeta de tu cerebro.
-3. Abre `packs/chatgpt-short.md`, copia su texto y pégalo en las instrucciones personalizadas de ChatGPT.
-
-**Para Claude:** quita el `claude.md` anterior de tu proyecto de claude.ai y añade `packs/claude.md` a sus archivos. Si Claude rechaza el archivo, sube una copia llamada `claude.txt`.
-
-**Lo que se queda fuera:** las tareas, las reuniones, los borradores que no revisaste y todo lo que excluiste del cerebro. Lleva nombres de personas, así que súbelo solo donde te parezca bien que estén. Si el paquete fuera a contener una dirección de correo, una clave, la ruta de una carpeta de tu equipo o un id de Notion, no se hace: tu agente nombra la nota y se ofrece a corregirla.
-
-**Es una copia.** Cuando tu trabajo cambia, tu agente te dice que el paquete es antiguo; hazlo y súbelo otra vez. Claude Desktop también puede leer tu cerebro directamente, con una extensión (más abajo).
-
----
-
 ## El texto para Claude o ChatGPT
 
 También puedes usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, en un chat normal o en el teléfono (0.25.0). Conectas la aplicación con Notion y pegas un texto en sus instrucciones, una sola vez. No es necesario: tu cerebro funciona igual sin esto.
@@ -919,44 +898,27 @@ También puedes usar tu cerebro en Notion desde la aplicación de Claude o de Ch
 - **Para guardar algo desde ahí,** di «guarda esto para mi cerebro: …». Va a tu Bandeja de entrada, y tu próximo «ponte al día» lo procesa.
 - **Sin probar todavía:** nadie ha hecho estos pasos en las dos aplicaciones, así que algún menú puede tener otro nombre.
 
-Un paquete de contexto (más arriba) le da a la aplicación el contexto de tu trabajo, en un archivo que subes otra vez cuando cambia. Este texto le permite mirar tu Notion cada vez.
-
 ---
 
-## Tu cerebro en Claude Desktop
+## La extensión y los paquetes de versiones anteriores
 
-Desde la versión 0.21.0, en un Mac y en Windows. Claude Desktop puede responder con lo que sabe tu cerebro y guardar cosas para él, mediante una extensión. Solo funciona con Claude Desktop, no con ChatGPT.
+Desde la 0.26.0, Claude y ChatGPT leen tu Notion con tu guía: está en «El texto para Claude o ChatGPT», más arriba.
 
-**Instálala:**
-1. Descarga `sentina-pcs-<version>.mcpb` de [la página de versiones](https://github.com/superuser-pal/sentina-pcs/releases), en la versión que tienes (`brain --version`). En una versión anterior a la 0.25.0, el archivo lleva el nombre antiguo del producto; también termina en `.mcpb`.
-2. En Claude Desktop: **Settings** (la configuración), **Desktop app**, **Manage**, junto a Extensions, **Install Extension…**, y elige el archivo.
-3. Cuando pida **Your brain folder**, elige la carpeta de tu cerebro.
-4. En la sesión con tu agente (Claude Code o Codex), di «activa Claude Desktop». Hasta entonces no lee nada.
-
-En Windows, nadie ha instalado todavía la extensión a mano.
-
-**Qué puedes pedirle:** «¿Qué decidimos sobre el lanzamiento de Acme?», «¿En qué punto está Web de Acme?», «Guarda esto para mi cerebro: …».
-
-- **Lee, y guarda capturas. Nada más.** No puede cambiar una nota, una tarea ni Notion.
-- **Lo que lee llega a Claude,** como todo lo que escribes ahí. Lo que excluiste del cerebro se queda fuera, y también una nota que contenga una dirección de correo, una clave, la ruta de una carpeta o un id de Notion: te lo dice, y puedes preguntarlo en la sesión con tu agente.
-- **Una captura te espera.** Se guarda en la carpeta para tus archivos, en `claude-desktop`, y todavía no está en tu cerebro. Tu próxima sesión dice cuántas esperan: di «muestra mis capturas», y después cuáles procesar. Una ejecución programada nunca procesa una.
-- **Se actualiza a mano:** cuando tu agente o Claude Desktop digan que la extensión es demasiado antigua, descarga el archivo nuevo e instálalo igual.
-- **Para dejar de usarla:** di «desactiva Claude Desktop» en la sesión con tu agente.
-
-**De dónde parte:** de lo esencial, que son tus reglas, las memorias que valen en todas partes, tus áreas, tus proyectos actuales y las personas que están en ellos. Di «muestra lo esencial» para leerlo entero y ver qué parece desactualizado. Nada entra ahí sin que digas que sí.
+- **La extensión:** antes de actualizar, di «muestra mis capturas» con la 0.25.0 y decide qué hacer con lo que guardó. Después quítala en Claude Desktop, en Ajustes → Extensiones. Mientras una captura espere en la carpeta `claude-desktop/`, la actualización se detiene y no cambia nada.
+- **Los paquetes de contexto:** el cerebro ya no los hace. Un paquete que subiste sigue en la aplicación, como estaba ese día, hasta que lo borres ahí. Los archivos de la carpeta `packs/` de tu cerebro también se quedan: bórralos si no los quieres.
 
 ---
 
 ## Una nota que se queda en tu equipo
 
-Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como una revisión de sueldos, y tu agente la marca. A partir de ahí no sale a Notion, ni a las respuestas de Claude Desktop, ni a tus paquetes de contexto. Tu agente sí la lee cuando preguntas en una sesión. Nadie lo activa por ti, y tu agente nunca lo sugiere.
+Desde la versión 0.21.0. Di «deja esta nota en mi equipo» de una nota, como una revisión de sueldos, y tu agente la marca. A partir de ahí se queda fuera de Notion. Tu agente sí la lee cuando preguntas en una sesión. Nadie lo activa por ti, y tu agente nunca lo sugiere.
 
 **Tres límites,** y tu agente te los dice cada vez:
 - **Sigue yendo a tu copia de seguridad,** como todas las notas de tu cerebro, y la copia conserva sus versiones anteriores.
 - **Una página que ya está en Notion se queda ahí hasta que la borres tú.** El cerebro deja de actualizar la página propia de la nota, y nunca la borra ni la vacía. Un resumen, un Registro de decisiones o un reporte que nombra la nota la conserva hasta la próxima vez que se publique. Tu agente nombra esas páginas y después publica o te pregunta antes, según lo que elegiste en tus ajustes.
 - **Otra nota puede seguir nombrando el tema con sus propias palabras.** Si dejas aquí «Cerrar la oficina de Lisboa» y las notas de una reunión dicen «Lisboa cierra en mayo», esas notas de reunión se siguen compartiendo. Tu agente no puede encontrarlas, ni una tarea hecha a partir de la nota, ni saber qué dice un Documento que escribes en Notion, y te lo dice. Déjalas aquí también, si quieres.
 
-**«Que esto nunca salga de mi equipo»** es otra petición, y tu cerebro no puede prometer eso. Antes de escribir algo o de hacer la copia de seguridad, tu agente te lo dice y nombra las copias que existen: tu copia de seguridad y su historial, las páginas de Notion que la muestran, las notas que salieron de ella, un paquete que la incluyó y el propio chat, que pasó por la empresa de tu agente. Después te pregunta qué quieres hacer. La página propia de la nota y un paquete que subiste los puedes borrar tú; la copia de seguridad conserva su historial. Tu cerebro no hace ninguna copia de un archivo que está fuera de su carpeta y de la carpeta para tus archivos, siempre que no se lo muestres a tu agente. Un servicio como iCloud u OneDrive sí puede copiar ese archivo.
+**«Que esto nunca salga de mi equipo»** es otra petición, y tu cerebro no puede prometer eso. Antes de escribir algo o de hacer la copia de seguridad, tu agente te lo dice y nombra las copias que existen: tu copia de seguridad y su historial, las páginas de Notion que la muestran, las notas que salieron de ella, un paquete de contexto que la incluyó y el propio chat, que pasó por la empresa de tu agente. Después te pregunta qué quieres hacer. La página propia de la nota y un paquete que subiste los puedes borrar tú; la copia de seguridad conserva su historial. Tu cerebro no hace ninguna copia de un archivo que está fuera de su carpeta y de la carpeta para tus archivos, siempre que no se lo muestres a tu agente. Un servicio como iCloud u OneDrive sí puede copiar ese archivo.
 
 - **Lo que va con ella:** una reunión y su transcripción, las otras versiones de un documento y sus archivos adjuntos. Las notas que tu agente sacó de ella no van: te lo pregunta una vez.
 - **Los resúmenes y la revisión semanal** la dejan fuera. Un reporte que se apoya en ella no sale a Notion, y tu agente te ofrece uno sin ella.
@@ -1097,8 +1059,7 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Procesar un archivo, una página web, un correo o un chat | «procesa este PDF: <ruta>», «procesa esta página: <url>», «procesa este correo» (y pégalo) |
 | Traer el correo que etiquetaste en Gmail | «empieza a traer mis correos con la etiqueta Para el cerebro» (una vez), y después «trae mi correo etiquetado» o «ponte al día»; «deja de traer Gmail» |
 | Traer una carpeta de Drive, un canal de Slack o de Teams, o un calendario de Google | «empieza a traer mi carpeta de Drive Para el cerebro» (una vez), y después «trae mi carpeta de Drive»; «trae mi canal de Slack», «trae mi canal de Teams», «trae mi calendario» |
-| Usar tu cerebro desde Claude Desktop | «activa Claude Desktop» (con la extensión ya instalada), «muestra mis capturas», «desactiva Claude Desktop» |
-| Que una nota no salga a Notion, a Claude Desktop ni a tus paquetes de contexto | «deja esta nota en mi equipo»; «vuelve a compartir esta nota». Tu copia de seguridad la sigue guardando |
+| Que una nota no salga a Notion | «deja esta nota en mi equipo»; «vuelve a compartir esta nota». Tu copia de seguridad la sigue guardando |
 | Sacar de tu cerebro para siempre un correo, un archivo, un mensaje, un evento o una fila | «saca de mi cerebro el correo del presupuesto de Acme»; «saca de mi cerebro todo lo de Slack» |
 | Que el cerebro lea una base de datos tuya de Notion | «conecta mi base de datos Lista de lecturas» |
 | Procesar las capturas rápidas | «procesa mi bandeja de entrada» |
@@ -1142,9 +1103,8 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | Que el cerebro haga siempre algo a tu manera | «a partir de ahora, que las notas de reunión no pasen de una página»; «olvida esa regla» |
 | Ver qué usa el cerebro sobre ti | «¿qué usas sobre mí aquí?» |
 | Retirar memorias que ya no necesitas | «revisa mis memorias»; «revisa esta memoria el 1 de marzo» |
-| Llevar tu contexto a ChatGPT o Claude | «haz mi paquete de contexto para ChatGPT», «haz mi paquete de contexto para Claude» |
 | Usar tu cerebro en Notion desde la aplicación de Claude o de ChatGPT, también en el teléfono | «dame el texto para ChatGPT», «dame el texto para Claude» |
-| Ver de dónde parten tu paquete de contexto y Claude Desktop | «muestra lo esencial» |
+| Ver lo esencial | «muestra lo esencial» |
 | Ver debajo del prompt lo que te espera, en Claude Code | «muestra mi cerebro en la línea de estado» |
 | Dejar de ver lo que te espera, en la primera respuesta y debajo del prompt | «desactiva la línea de estado»; «quítala» |
 | Ocuparte de un aviso | «muestra los avisos de mi cerebro», «ya lo sé», «arregla mi copia de seguridad», «guarda mis cambios», «ese cambio es mío» |
@@ -1174,14 +1134,11 @@ Dilo en Claude Code o Codex, desde la carpeta de tu cerebro.
 | La línea de estado está vacía | No hay nada pendiente, estás en otra carpeta o aún no confiaste en la carpeta del cerebro | Abre Claude Code en la carpeta de tu cerebro y acepta su pregunta de confianza |
 | Se detuvo un guardado (un commit) | La revisión de claves encontró una, o no se pudo ejecutar | «Cuando el cerebro te necesita», arriba |
 | No entró un correo etiquetado | Ninguna sesión lo ha traído: una ejecución programada nunca lee el correo. O Gmail no está conectado en tu agente | «trae mi correo etiquetado» |
-| Claude Desktop dice que el cerebro está desactivado | La extensión está instalada, pero no la activaste | «activa Claude Desktop», en la sesión con tu agente |
-| Algo que guardaste en Claude Desktop no está en el cerebro | Una captura espera a que digas que sí | «muestra mis capturas» |
 | Se rechazó todo lo que venía de una aplicación | En la lista había algo de fuera de la carpeta, el canal o el calendario que nombraste | No se tomó nada. Vuelve a decir de dónde traerlo, u «olvida la regla de Slack» |
 | Se detuvo un guardado porque cambia una skill | Las skills son del producto, y una actualización te preguntaría por ese cambio | Consérvalo como tu propia versión o descártalo: tu agente pregunta |
 | Una ejecución programada no empezó por tu versión de una skill | No has dicho que pueda ejecutarse sin ti | «deja que mi brain-catch-up se ejecute solo» |
 | Una nota que dejaste en tu equipo sigue en Notion | Su página estaba ahí de antes, y el cerebro nunca la borra; o un resumen la nombra hasta la próxima vez que se publique | Borra tú la página en Notion; para lo demás, «publica el cerebro» |
 | Pone que el título se oculta hasta que se limpie («title withheld: awaiting cleanup») junto a una nota | Excluiste algo que esa nota puede conservar todavía, o el cerebro no sabe de qué parte de tu entrada salió, así que no muestra el nombre | «qué tengo que decidir», y responde qué quitar |
-| ChatGPT o Claude usan datos antiguos | El paquete que subiste es una copia | Haz el paquete otra vez, borra allí el archivo anterior y sube el nuevo |
 | Una reunión que creaste para la semana que viene está solo en Calendario | Las reuniones futuras no entran en la cola de revisión | Nada; aparece en Reuniones → Por revisar desde su fecha |
 | Desapareció lo que escribiste en el Resumen del proyecto | Antes de la versión 0.26.0, el cerebro reescribía el Resumen del proyecto y el Registro de decisiones en cada sincronización; ahora cambia solo sus propias líneas | Actualiza el cerebro. Tus notas se encuentran mejor en la página, fuera de esos desplegables (en una página anterior a la versión 0.19.0, en **Mis notas**) |
 | Una tarea no está en la página de su dominio | No tiene área, o su área no tiene dominio; o está en En espera o Algún día y no vence | Ponle un proyecto o una fábrica y «ponte al día»; o ponle el área |

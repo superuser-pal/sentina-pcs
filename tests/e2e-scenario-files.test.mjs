@@ -18,8 +18,8 @@ r-upgrade-names-0032 r-sync-wording r-waiting-on-people r-pull-session r-pull-re
 r-pull-folder r-pull-channel r-pull-folder-channel-refused r-row-scheduled r-database-made r-database-not-made r-database-refused-left
 r-database-refused-by-hand r-database-made-late r-lifecycle-notion r-lifecycle-gmail r-lifecycle-drive r-lifecycle-sheets r-lifecycle-teams
 r-lifecycle-calendar r-lifecycle-slack r-pull-reader-out r-pull-label-removed r-pull-retry r-failed-run-speaks r-publish-after-pull
-r-publish-without-pull r-context-pack r-context-pack-refused r-own-skill r-ledger-left-out r-ledger-resumed r-tasks-not-made r-desktop-read
-r-desktop-capture r-desktop-refused r-local-note r-weekly-tick r-memory-review-cli r-memory-review r-notion-drift r-apply-decision r-orphan-keep
+r-publish-without-pull r-own-skill r-ledger-left-out r-ledger-resumed r-tasks-not-made
+r-local-note r-weekly-tick r-memory-review-cli r-memory-review r-notion-drift r-apply-decision r-orphan-keep
 r-brief-not-written r-howto-why r-notion-check r-tidy-later r-review-propose r-repo-link r-adopt-notion-tasks r-markdown-form r-body-markdown
 r-factory-starter r-factory-new r-factory-session r-rollback-notion-settings r-forget-pulled r-where-task r-where-keep r-where-save r-where-offer
 r-where-later r-where-nothing r-where-maybe r-where-mixed r-folder-where r-folder-settled r-brain-tasks r-brain-tasks-timing r-brain-tasks-timing-off
@@ -29,7 +29,7 @@ trial-agent-pull trial-agent-publish
 
 test("the scenarios that were in one file keep their ids and their order (CC-673)", () => {
   const known = new Set(AT_THE_SPLIT);
-  assert.equal(AT_THE_SPLIT.length, 137);
+  assert.equal(AT_THE_SPLIT.length, 132);
   assert.deepEqual(scenarios().map(({ id }) => id).filter((id) => known.has(id)), AT_THE_SPLIT);
 });
 

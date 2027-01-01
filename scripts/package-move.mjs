@@ -4,7 +4,6 @@ import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, re
 import { delimiter, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { buildExtension } from "./build-extension.mjs";
 import { buildOldPackage } from "./old-package/build.mjs";
 import { LAST_OLD_VERSION, LAST_VERSION, NAMES, OLD_PACKAGE } from "./product-name.mjs";
 
@@ -28,7 +27,7 @@ function call(file, args, { cwd, env, shell = false }) {
   });
 }
 
-function toolsIn(folder) {
+export function toolsIn(folder) {
   mkdirSync(folder);
   if (!windows) symlinkSync(process.execPath, join(folder, "node"));
   writeFileSync(join(folder, windows ? "codex.cmd" : "codex"), windows ? "@exit /b 0\r\n" : "#!/bin/sh\nexit 0\n");
@@ -36,7 +35,7 @@ function toolsIn(folder) {
   return folder;
 }
 
-function computerIn(folder, { tools, cache }) {
+export function computerIn(folder, { tools, cache }) {
   const npmCli = npmProgram();
   const home = join(folder, "home");
   const prefix = join(folder, "prefix");
@@ -63,13 +62,13 @@ function computerIn(folder, { tools, cache }) {
   };
 }
 
-async function npmOk(on, ...args) {
+export async function npmOk(on, ...args) {
   const result = await on.npm(...args);
   assert.equal(result.code, 0, `npm ${args.join(" ")}: ${result.stderr}${result.stdout}`);
   return result;
 }
 
-async function packed(on, folder, out) {
+export async function packed(on, folder, out) {
   const { stdout } = await npmOk(on, "pack", folder, "--json", "--ignore-scripts", "--pack-destination", out);
   return join(out, JSON.parse(stdout.slice(stdout.indexOf("[")))[0].filename);
 }
@@ -77,7 +76,7 @@ async function packed(on, folder, out) {
 const candidate = `${LAST_VERSION}-rc.1`;
 export const MOVES = [{ version: candidate, takesOldSkills: true }, { version: LAST_VERSION, takesOldSkills: false }];
 
-async function asReleased(installed, folder, version) {
+export async function asReleased(installed, folder, version) {
   cpSync(installed, folder, { recursive: true });
   const { computeIntegrity } = await import(pathToFileURL(join(installed, "dist", "lib", "skills-snapshot.js")).href);
   const change = (path, edit) => writeFileSync(join(folder, path), `${JSON.stringify(edit(JSON.parse(readFileSync(join(folder, path), "utf8"))), null, 2)}\n`);
@@ -86,8 +85,6 @@ async function asReleased(installed, folder, version) {
   change(".agents/skills/snapshot.json", (manifest) => ({ ...manifest, version: MADE_UP_SKILLS, cli: `>=${major}.${minor}.0-0 <${major}.${minor + 1}.0`, integrity: computeIntegrity(manifest.skills) }));
 }
 
-const slug = (text) => text.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-_.]/g, "").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
-const extensionId = ({ author, name }) => `local.mcpb.${slug(typeof author === "string" ? author : author.name)}.${slug(name)}`;
 const MOVE_LINES = [`npm uninstall -g ${OLD_PACKAGE}`, `npm install -g ${NEW}`, "brain upgrade --brain ."].join("\n");
 
 export async function checkMove(installed, folder, { version, takesOldSkills }) {
@@ -149,7 +146,7 @@ export async function checkMove(installed, folder, { version, takesOldSkills }) 
     const items = [(await built("secure-store.js")).tokenItem(brain), (await built("notion-access.js")).notionTokenItem(brain)];
     return items.map(({ service, account, target, label }) => ({ service, account, target, label }));
   };
-  const before = { entry: entry(), tokens: await tokensOf(OLD_PACKAGE), settings: JSON.parse(read(join(brain, "brain.json"))).settings, extension: extensionId(JSON.parse(read(join(mine.modules, OLD_PACKAGE, "package.json")))) };
+  const before = { entry: entry(), tokens: await tokensOf(OLD_PACKAGE), settings: JSON.parse(read(join(brain, "brain.json"))).settings };
 
   const over = await mine.npm("install", "-g", next);
   assert.notEqual(over.code, 0);
@@ -204,15 +201,6 @@ export async function checkMove(installed, folder, { version, takesOldSkills }) 
   assert.deepEqual((await mine.json("upgrade", "--brain", brain)).data.files, []);
   assert.deepEqual([await head(), entry(), read(hookOf(brain))], once);
   lines.push("The move done twice changes nothing.");
-
-  const extension = await buildExtension(join(folder, "extension"), join(mine.modules, NEW));
-  const unpacked = join(folder, "extension", "unpacked");
-  mkdirSync(unpacked);
-  const opened = windows ? await call(join(process.env.SystemRoot, "System32", "tar.exe"), ["-xf", extension, "-C", unpacked], { env: process.env }) : await call("unzip", ["-q", extension, "-d", unpacked], { env: process.env });
-  assert.equal(opened.code, 0, opened.stderr);
-  const manifest = JSON.parse(read(join(unpacked, "manifest.json")));
-  assert.deepEqual([extensionId(manifest), manifest.display_name], [before.extension, NAMES.product]);
-  lines.push("The Claude Desktop extension keeps the old one's id and has the new name.");
 
   const other = computerIn(join(folder, "other"), shared);
   await npmOk(other, "install", "-g", old);

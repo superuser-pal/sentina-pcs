@@ -196,7 +196,7 @@ The baseline below is CC-165's, on the 77 cases at the commit that added this RE
 
 ```text
 adapter: query-candidates (retrieval level)
-runs: brain query --candidates <question> --limit 10 --types area,goal,project,person,org,meeting,decision,question,concept,reference,source,memory --repo <caller folder>
+runs: brain query --candidates <question> --limit 10 --types area,goal,project,person,org,meeting,decision,question,reference,source,memory --repo <caller folder>
 cases: 77
 
 | gate (0074 §6) | required | result | met |

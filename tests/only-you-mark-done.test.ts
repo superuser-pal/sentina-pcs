@@ -148,7 +148,7 @@ function statusWrites(file: string, text: string): string[] {
 test("one function of the program writes a task's done, and any other write is caught (connected-workflows.md §5.2)", async () => {
   const found: string[] = [];
   const calls: string[] = [];
-  for (const folder of ["src/commands", "src/lib", "src/mcp"]) for (const name of await readdir(join(ROOT, folder))) {
+  for (const folder of ["src/commands", "src/lib"]) for (const name of await readdir(join(ROOT, folder))) {
     if (!name.endsWith(".ts")) continue;
     const text = await readFile(join(ROOT, folder, name), "utf8");
     found.push(...statusWrites(`${folder}/${name}`, text));

@@ -1,6 +1,6 @@
 # Documents, emails, chat, notes and captures
 
-The procedure for every input that isn't a meeting (decision 0032). **What the user tags in an app** (Gmail, Drive, Slack, Teams, Google Calendar) and the marked rows of a connected database start at [pull.md](pull.md); **a capture from Claude Desktop** at [desktop.md](desktop.md). Follow the steps below in order; each says when to run a SKILL.md step as it is. There is no meeting note: the **source note** is what every new note cites.
+The procedure for every input that isn't a meeting (decision 0032). **What the user tags in an app** (Gmail, Drive, Slack, Teams, Google Calendar) and the marked rows of a connected database start at [pull.md](pull.md). Follow the steps below in order; each says when to run a SKILL.md step as it is. There is no meeting note: the **source note** is what every new note cites.
 
 **In a Spanish space** (`notion.language` is `es`), the names here are the English ones: every query and write takes the space's own, from `names` in `brain sync properties` (for Tasks, the mapped ones).
 
@@ -8,7 +8,7 @@ The procedure for every input that isn't a meeting (decision 0032). **What the u
 
 ## The drop folder: "process my drop folder" (decision 0037)
 
-The user's drop folder is where they put documents for the brain, outside both repos. Its top level is the queue; `processed/` and `skipped/` hold what's done. Its `claude-desktop/` subfolder holds captures from Claude Desktop, never listed here ([desktop.md](desktop.md)). From 0.17.0 its `meetings/` subfolder holds meeting transcripts: a file there, or a `.vtt` or `.srt` file at the top level, is a **meeting file**, which becomes a Meetings row rather than a document ([minutes.md](minutes.md) §5).
+The user's drop folder is where they put documents for the brain, outside both repos. Its top level is the queue; `processed/` and `skipped/` hold what's done. From 0.17.0 its `meetings/` subfolder holds meeting transcripts: a file there, or a `.vtt` or `.srt` file at the top level, is a **meeting file**, which becomes a Meetings row rather than a document ([minutes.md](minutes.md) §5).
 
 1. **Find the folder.** Look for a line `Drop folder: <path>` in the brain's AGENTS.md, under "My rules". If there is none, ask the user for the path once, and offer to add that line to "My rules" (write it only after a yes; that section is the user's). Commit it on its own: `rules: drop folder`.
 2. **List the queue** (with `brain inputs list --only drop-folder`, [ledger.md](ledger.md)): the files at the top level, never a subfolder's or hidden ones. It leaves out the meeting files: find those yourself, by name, at the top level of `meetings/` and, for `.vtt` and `.srt`, of the folder; they have no `id` or `key` there. The reply gives each file's `key` (`file:sha256:…`), the `source_key` of its source: never hash a file yourself. A file the brain already has is in `closed` as `duplicate`, and `files` names every file with the same bytes. Then ask **one** question that lists every file with its type and size (and its pages or slides when the conversion shows them), all selected by default:

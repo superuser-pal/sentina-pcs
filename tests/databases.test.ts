@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { Socket } from "node:net";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { test, type TestContext } from "node:test";
 
 import { brain, fixtureCopy, type CliRun } from "./helpers.ts";
@@ -359,9 +359,7 @@ test("the registry's commands open no connection, and no file of src/ imports a 
     }
     return [...seen].map((file) => relative(root, file));
   };
-  const offline = [...files.filter((file) => file.startsWith(`mcp${sep}`)), join("commands", "run-due.ts")];
-  assert.ok(offline.length > 1);
-  for (const start of offline) assert.deepEqual((await reaches(start)).filter((file) => callers.includes(file)), [], start);
+  assert.deepEqual((await reaches(join("commands", "run-due.ts"))).filter((file) => callers.includes(file)), []);
 });
 
 const PERSONAL = "area-7k2m9q4x";

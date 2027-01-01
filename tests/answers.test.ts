@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, rm, symlink, writeFile } from "node:fs/promis
 import { dirname, join, relative, sep } from "node:path";
 import { test } from "node:test";
 
-import { findCandidates, findMemories, keyLayer, listReach, openingPack, readInFull, type AnswerCaller } from "../src/lib/answers.ts";
+import { findCandidates, findMemories, checkedKeyLayer, listReach, openingPack, readInFull, type AnswerCaller } from "../src/lib/answers.ts";
 import { openBrain, type Brain } from "../src/lib/brain.ts";
 import { queryTypes, type QueryType } from "../src/lib/query.ts";
 import { ANSWERS, answersWorld, EXCLUDED_LINE, EXCLUDED_WORD, INPUT, LIVE_LINE, MEMORY, PARTLY_WITHHELD, PROPOSAL, put, recordedAnswer } from "./answers-world.ts";
@@ -91,7 +91,7 @@ test("query doesn't search proposals: --types proposal is USAGE, alone or in a l
     const run = await brain(["query", "--candidates", "supabase auth", "--types", types, "--brain", dir, "--json"]);
     assert.equal(run.code, 2, run.stdout);
     assert.equal(run.json.error.code, "USAGE");
-    assert.equal(run.json.error.message, "--types must contain only: area, goal, project, person, org, meeting, decision, question, concept, reference, source, view, memory");
+    assert.equal(run.json.error.message, "--types must contain only: area, goal, project, person, org, meeting, decision, question, reference, source, view, memory");
   }
 });
 
@@ -101,7 +101,7 @@ const everyAnswer = (brainOpened: Brain, caller: AnswerCaller): (() => Promise<u
   () => openingPack(brainOpened, caller, { budget: 4000 }),
   () => findMemories(brainOpened, caller, { query: "database wombat", limit: 50, includeSuperseded: false }),
   () => listReach(brainOpened, caller),
-  () => keyLayer(brainOpened, caller),
+  () => checkedKeyLayer(brainOpened, "2026-12-10", { toCarry: true }),
 ];
 
 function keysOf(value: unknown): string[] {

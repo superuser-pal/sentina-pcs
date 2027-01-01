@@ -12,7 +12,7 @@ The ledger lists what a run was given and records what became of each input. `br
 |---|---|
 | Meetings or the Inbox in Notion | brain-sync's Pull first, its apply included. With a token, `brain sync pull --output <snapshot.json> --ready` also reads the Ready meetings and Inbox rows. With no token and none of your tools named `API-…`, nothing in Notion can be read: list nothing, and say the line of brain-sync's references/no-token.md; a file the user names still goes in. With no token and `API-…` tools, follow the brain-sync skill's references/by-hand.md, "Pull", and before its `sync snapshot` also save two queries in the pull's folder as that section saves a reply, each read to its last page, empty ones included: `meetings.ready.<n>.json` (Brain Status Ready, or Reviewed) and `inbox.ready.<n>.json` (Brain Status Ready). They come on top of the pull's own Inbox queries, never in their place: with `inbox.ready` alone, the Inbox wasn't read (`SNAPSHOT_INCOMPLETE`). Then `brain inputs list --only notion --snapshot <snapshot.json>` |
 | The drop folder | `brain inputs list --only drop-folder` |
-| One file the user names, a capture from Claude Desktop included | `brain inputs list --file '<path>'`, by "A path in a command" below |
+| One file the user names | `brain inputs list --file '<path>'`, by "A path in a command" below |
 | A linked repo | `brain inputs list --only repo:<name>` |
 | What the user tags in an app ([pull.md](pull.md)) | `brain inputs list --only pull:<app> --pull <plan.json>`, `<app>` as in its rule (`gmail`, `drive`, `slack`, `teams`, `calendar`) |
 

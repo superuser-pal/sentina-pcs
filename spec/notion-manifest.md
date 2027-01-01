@@ -160,7 +160,7 @@ They are honoured, not stopped, because what you wrote is clear; only two column
 
 **Going out** (a filter, a write, a render, a plan, a message's property name): the English label becomes the name the space's schema has or, where no schema is at hand, the label. `Key Facts/<key>` changes only before the slash. A template's section that the brain writes takes its label too.
 
-**A stored value shown to you** outside a note (a context pack, a page of the space) is said with `optionShown`, in the language of the **space**, not of the replies: an English space keeps `Active` in a Spanish sentence (0181 §7). What is stored doesn't change.
+**A stored value shown to you** outside a note (a page of the space) is said with `optionShown`, in the language of the **space**, not of the replies: an English space keeps `Active` in a Spanish sentence (0181 §7). What is stored doesn't change.
 
 **What stops when a name is missing or matches twice:** only what needs it. A property is `ABSENT` in `sync publish` and the rest of the page is written; a missing option holds its property (`NO_OPTION`, spec/cli/sync-publish.md), where Notion would otherwise add an English option; a property the pull asks for is absent from the snapshot and isn't compared.
 

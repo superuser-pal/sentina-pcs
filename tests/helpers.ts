@@ -7,8 +7,9 @@ import type { TestContext } from "node:test";
 import { runCli, type CliIo } from "../src/cli.ts";
 import { AGREED_PATH, baselineNotes, serializeAgreed } from "../src/lib/agreed.ts";
 import { scanNotes } from "../src/lib/notes.ts";
+import { LOCK, serializeLock } from "../src/lib/skills-pin.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
-import { computeIntegrity, serializeManifest, type Manifest } from "../src/lib/skills-snapshot.ts";
+import { computeIntegrity, serializeManifest, validateSnapshot, type Manifest } from "../src/lib/skills-snapshot.ts";
 import { planStructure } from "../src/lib/structure.ts";
 import { indexNotes, loadSuppressions } from "../src/lib/suppressions.ts";
 import { disableGitAutoMaintenance } from "./git-env.ts";
@@ -86,6 +87,11 @@ export async function fixtureCopy(context: TestContext): Promise<string> {
   const brain = join(parent, "brain-acme");
   cpSync(prepared, brain, { recursive: true });
   return brain;
+}
+
+export async function recordVersion(root: string): Promise<void> {
+  const { version } = JSON.parse(await readFile(join(REPO, "package.json"), "utf8")) as { version: string };
+  await writeFile(join(root, LOCK), serializeLock(version, validateSnapshot(join(REPO, ".agents", "skills")).manifest!));
 }
 
 export async function agreeAllNotes(root: string): Promise<void> {

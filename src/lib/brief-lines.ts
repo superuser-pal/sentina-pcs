@@ -10,7 +10,7 @@ export interface Line { type: string; key: string; rich: RichText[]; links: stri
 export interface Block { id: string; type: string; hasText: boolean; key: string; parts: Says[]; links: string[]; raw: Record<string, unknown>; children: Block[] }
 
 export type Edit =
-  | { do: "append"; block: string; after: string | null; children: Array<Record<string, unknown>> }
+  | { do: "append"; block: string; after: string | null; first?: true; children: Array<Record<string, unknown>> }
   | { do: "update"; block: string; type: string; rich_text: RichText[]; holds_blocks: boolean }
   | { do: "delete"; block: string };
 

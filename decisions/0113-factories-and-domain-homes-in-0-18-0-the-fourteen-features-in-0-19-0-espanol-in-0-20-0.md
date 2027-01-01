@@ -9,6 +9,7 @@
 **Amended by:** [0119](0119-notion-changes-and-the-test-setup-in-0-19-0-the-planned-features-one-version-up.md) (2026-11-30): §C's fourteen features ship in 0.20.0 and Español in 0.22.0
 **Amended by:** [0120](0120-every-open-row-has-an-area-and-domain-homes-in-the-author-s-layout.md) (2026-11-30; 0.19.0): §8's Domain home becomes the author's layout, an Areas gallery and one tab block; the filters and the rollup are unchanged.
 **Amended by:** [0192](0192-one-way-to-do-a-task-processes-and-factories.md) (2026-12-30; 0.26.0): §3 and §4: an agent leaves a finished task in To review, and a Factory is the only place a folder connects to
+**Amended by:** [0203](0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md) (2027-01-01; 0.26.0): §6: with the Notion token, the program writes the overview, and what a person types inside it stays
 **Keeps:** Markdown and Git canonical, Notion as the human interface, no unrestricted two-way sync; [0003](0003-proposal-review-flow.md) as amended; [0014](0014-product-repo-vs-brain-repo.md); [0015](0015-notion-access-via-mcp.md) (the brain's program never reads Notion); [0022](0022-architecture-changes-repo-first.md); [0042](0042-repos-and-notion-attachments-as-sources.md) and 0066's hub (one brain, the only store and the only writer to Notion; the brain writes one file in a linked repo, its kit); 0059's rules that nothing connects by itself and that your status in Notion wins; [0048](0048-modules-and-simpler-rows.md) (modules decide what a space shows); [0055](0055-domains-capture-and-review.md) (Domain follows the Area); [0104](0104-product-design-principles.md); 0106 §6 to §8 (the release-candidate bar and the soft launch); every rule of 0112 §1 to §15
 
 ## Context
@@ -83,7 +84,7 @@ Rules that hold for both parts:
 
 #### 6. The overview on the Factory's page
 
-- Each Factory page opens with a brain-owned **overview** of what its sessions are building. Nobody edits it in Notion, and the brain never reads it back.
+- Each Factory page opens with a brain-owned **overview** of what its sessions are building. Nobody edits it in Notion, and the brain never reads it back. *(2027-01-01, [0203](0203-a-factory-s-plan-shows-in-its-overview-and-never-becomes-tasks.md) §6: what a person types inside it stays; the brain replaces only its own lines.)*
 - **What it says,** in this order, with a line left out when it has nothing:
 
   ```

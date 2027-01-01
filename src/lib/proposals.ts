@@ -31,7 +31,7 @@ export const PROPOSAL_STATUSES = ["pending", "approved", "rejected", "edited", "
 
 const INPUT_KEYS = ["title", "kind", "target", "field", "notes", "answer", "answer_note", "before", "after", "from", "expires", "content", "note", "supersedes", "merge_into", "why", "source", "database", "page", "page_title", "property", "value_before", "value_after", "area", "finding", "fingerprint", "evidence", "passages", "note_passages", "note_flags", "unsure", "repeat", "line_before", "line_after", "correction", "needs_clarification", "subject", "section", "tidy", "task_title", "hub_body", "split_into"];
 const ID = /^[a-z]{2,4}-[0-9a-hjkmnp-tv-z]{8}$/;
-const KNOWLEDGE_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "concept", "reference", "memory"]);
+const KNOWLEDGE_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "reference", "memory"]);
 const ADD_LINK_FIELDS = new Set(["aliases", "tags", "projects", "people", "attendees", "deciders"]);
 export const CHANGE_KINDS = ["update_fact", "update_body", "add_to_note", "replace_line"];
 const DEDUPE_KEYS = ["kind", "target", "field", "after", "expires", "content", "note", "supersedes", "merge_into", "answer", "answer_note", "line_before", "line_after"];

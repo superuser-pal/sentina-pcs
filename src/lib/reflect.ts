@@ -8,7 +8,7 @@ import { answerNote, citeLabel, contextFor, titleWithheld, type Loaded } from ".
 import { isSessionDocument } from "./session-document.ts";
 import { formatDate, formatTimestamp } from "./time.ts";
 
-export const KNOWLEDGE_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "concept", "reference", "memory"]);
+export const KNOWLEDGE_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "reference", "memory"]);
 export const SIGNALS = ["shared_ground", "overtaken", "near_duplicate", "recurring_term"] as const;
 type Signal = typeof SIGNALS[number];
 const NOT_DUPLICATES = new Set(["meeting", "domain", "area", "goal", "project"]);

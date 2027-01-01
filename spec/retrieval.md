@@ -159,7 +159,7 @@ The answer-level gates are met by the native runs of CC-186, on the final packag
 
 **The limit on a large brain (0.24.0, CC-708; decision [0181](../decisions/0181-espanol-in-0-24-0-what-is-translated-and-what-waits.md) §11):** one search of a brain with 10,000 notes answers within **3 seconds**.
 
-- **What it covers:** `brain query --candidates`, `brain recall --search` and `brain recall --pack`, each with an English and, where it takes a question, a Spanish one. `status` and the gateway in Claude Desktop (cli/mcp.md) are outside it: their numbers are recorded and promise nothing.
+- **What it covers:** `brain query --candidates`, `brain recall --search` and `brain recall --pack`, each with an English and, where it takes a question, a Spanish one. `status` is outside it: its numbers are recorded and promise nothing.
 - **How it is measured:** on the made-up brain of `eval/speed/`, the wall time of a new process, from its start to its end, as the 95th percentile (nearest rank) of at least 10 runs of each question on a quiet computer. The first search after the computer restarts is slower, because its disk cache is empty, and isn't measured.
 - **Who reads the clock:** a person, once per release. The numbers are kept in `eval/speed/RESULTS.md` with the machine, the load and the Node version. A miss goes back to the author; the limit isn't changed without a decision.
 - **What CI holds is the work, never the time** (0143 §4): a search opens each note's file once, hands the YAML library only frontmatter that isn't plain, loads no other command's code, compiles only the schemas it uses, and `query --candidates` looks for snippets in at most 50 notes, however many match.
@@ -202,14 +202,14 @@ The 80 cases join CC-186's final acceptance: **one complete native run in Claude
 
 ## 10. The registry of searchable kinds (0.21.0, decision [0123](../decisions/0123-the-access-layer-and-connected-sources-join-0-20-0.md) §4)
 
-**One list says what can be searched.** Each kind of note has one entry, which names the check that applies before a word of it is searched. `brain query` and the local server (cli.md §5.54) read the same list, and everything searched together is ranked one way (cli.md §5.13). A kind with no entry is never searched, so a new one is left out until someone decides its check.
+**One list says what can be searched.** Each kind of note has one entry, which names the check that applies before a word of it is searched. `brain query` reads this list, and everything searched together is ranked one way (cli.md §5.13). A kind with no entry is never searched, so a new one is left out until someone decides its check.
 
 | Kind | Its check (eligibility.md) | `query` searches it | The server offers it |
 |---|---|---|---|
 | `area`, `goal`, `project`, `person`, `org`, `meeting`, `decision`, `question`, `reference`, `concept` | exclusion (§2 item 3) | by default | yes |
 | `source` | exclusion, with older versions and full copies of a changed input left out | by default | yes |
 | `memory` | approval, reach and exclusion (§2) | only when `--types` names it | yes: the `general` ones |
-| `view` | what it rests on (§8) | only when `--types` names it | no; from 0.23.0 a report is read by its id in `read_note`, never searched (cli.md §5.54.3, CC-666) |
+| `view` | what it rests on (§8) | only when `--types` names it | no; from 0.23.0 a report is read by its id with `--read`, never searched (CC-666) |
 | `proposal` | never evidence (§2 item 1) | never | no |
 | `domain` | exclusion | never, as before | no |
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 
@@ -70,12 +70,6 @@ async function world(context: TestContext): Promise<{ dir: string; report: strin
   return { dir, report: report.json.data.id as string };
 }
 
-async function pack(dir: string, now = NOW): Promise<{ text: string; withheld: number }> {
-  const made = await run(dir, ["pack", "chatgpt"], undefined, now);
-  assert.equal(made.code, 0, made.stdout);
-  return { text: await readFile(join(dir, "packs", "chatgpt.md"), "utf8") + await readFile(join(dir, "packs", "chatgpt-short.md"), "utf8"), withheld: made.json.data.withheld as number };
-}
-
 const said = async (dir: string, now = NOW) => {
   const candidates = await run(dir, ["query", "--candidates", "quokka budget 40k launch"], undefined, now);
   const read = await run(dir, ["query", "--read", PROJECT], undefined, now);
@@ -83,15 +77,11 @@ const said = async (dir: string, now = NOW) => {
   return JSON.stringify([candidates.json.data.candidates, read.json.data.notes, recall.json.data.results]);
 };
 
-test("withdrawal drill: the withdrawn text leaves answers, a refreshed report and a new pack, a forwarded summary can't bring it back, and the old copies and Git history are what remain (AR-19)", async (context) => {
+test("withdrawal drill: the withdrawn text leaves answers, and a refreshed report, a forwarded summary can't bring it back, and the old copies and Git history are what remain (AR-19)", async (context) => {
   const { dir, report } = await world(context);
   assert.match(await said(dir), WORD, "before the withdrawal the brain answers with it");
   const uploaded = join(dir, "..", "uploaded-chatgpt.md");
-  const before = await pack(dir);
-  assert.match(before.text, WORD, "and the pack holds it");
-  await copyFile(join(dir, "packs", "chatgpt.md"), uploaded);
-  save(dir, "pack: chatgpt");
-
+  await writeFile(uploaded, WITHDRAWN + "\n");
   assert.equal((await run(dir, ["switch", "off", "slack"])).code, 0);
   const stopped = await run(dir, ["switch", "check", "slack"]);
   assert.equal(stopped.code, 4);
@@ -122,10 +112,6 @@ test("withdrawal drill: the withdrawn text leaves answers, a refreshed report an
   const fresh = (await run(dir, ["query", "--read", report], undefined, LATER)).json.data.notes[0];
   assert.equal(fresh.status, "ok", "the refreshed report is read again");
   assert.doesNotMatch(JSON.stringify(fresh), WORD);
-
-  const after = await pack(dir, LATER);
-  assert.doesNotMatch(after.text, WORD, "4. a new pack leaves it out");
-  assert.ok(after.withheld >= 1, "and only counts what it left out");
 
   assert.equal(await readFile(join(dir, PROJECT_FILE), "utf8"), accepted, "5. the accepted note is unchanged without your yes");
   save(dir, "the withdrawal, before your yes");

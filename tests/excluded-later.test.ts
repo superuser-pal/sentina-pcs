@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
@@ -12,7 +11,6 @@ import { Workspace } from "../src/lib/workspace.ts";
 import { snapshot } from "./assistant-world.ts";
 import { excludableDecision } from "./exclusion-fixture.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
-import { ask, turnSwitch } from "./mcp-world.ts";
 import { configure, runWeek } from "./weekly-world.ts";
 
 const NOW = "2026-12-10T09:00:00Z";
@@ -25,10 +23,6 @@ const HIDDEN = /95[ ,.]?000|Launch extract v1/i;
 const withoutFileNames = (text: string) => text.replace(/_proposals\/[a-z0-9-]+\.md/g, "");
 const GONE = "a value you excluded";
 const CITE = `project ${PROJECT}, title withheld: awaiting cleanup`;
-
-function saveInGit(dir: string): void {
-  for (const args of [["init", "-q", "-b", "main"], ["config", "user.name", "Test Owner"], ["config", "user.email", "owner@example.com"], ["config", "commit.gpgsign", "false"], ["add", "-A"], ["commit", "-qm", "the brain"]]) execFileSync("git", args, { cwd: dir, stdio: "ignore" });
-}
 
 type Held = { value: string; source: string; assessment: "accepted" | "contested" };
 const FIRST: Held = { value: "12800 EUR", source: KICKOFF, assessment: "contested" };
@@ -369,41 +363,4 @@ test("the problem report and the whole of brain status hold no text of a proposa
   const { last_log, ...rest } = status.json.data;
   assert.match(last_log, /title withheld/);
   assert.doesNotMatch(JSON.stringify(rest), /14500|quote_total|title withheld/);
-});
-
-test("what you excluded after a proposal comes back through no read of the local server, no context pack and no waiting proposal", async (context) => {
-  const { dir, exclude } = await world(context, [{ ...SECRET, assessment: "accepted" }]);
-  const [own] = await propose(dir, quote);
-  await turnSwitch(dir, "on");
-  saveInGit(dir);
-  const server = async () => {
-    const replies: unknown[] = [await ask(dir, "list_current_work")];
-    for (const question of ["95000 EUR", "Launch extract v1", "quote total 14500 EUR"]) replies.push(await ask(dir, "search_brain", { question }));
-    for (const id of [PROJECT, EXCLUDED, own!.id]) {
-      for (const name of ["read_note", "get_current_state"]) replies.push(await ask(dir, name, { note_id: id }).catch((error: Error) => error.message));
-    }
-    return JSON.stringify(replies);
-  };
-  const packs = async () => {
-    let said = "";
-    for (const destination of ["claude", "chatgpt"]) {
-      const result = await brain(["pack", destination, "--brain", dir, "--now", NOW, "--json"]);
-      assert.equal(result.code, 0, result.stdout);
-      said += result.stdout;
-    }
-    for (const entry of await readdir(join(dir, "packs"), { recursive: true, withFileTypes: true })) if (entry.isFile()) said += await readFile(join(entry.parentPath, entry.name), "utf8");
-    return said;
-  };
-  const before = await server();
-  assert.match(before, /95000 EUR/, "the value is read before you exclude it");
-  assert.ok(!before.includes(quote.title) && !before.includes("14500 EUR"), "a proposal is never read");
-  const packed = await packs();
-  assert.match(packed, /95000 EUR/, "a pack made before you exclude it holds the value");
-  assert.doesNotMatch(packed, /14500 EUR/);
-  await exclude();
-  assert.doesNotMatch(await server(), HIDDEN);
-  assert.doesNotMatch(await packs(), HIDDEN);
-  const { all, item } = await listed(dir, own!.id);
-  assert.doesNotMatch(all, HIDDEN);
-  assert.deepEqual([item.before, item.after], [GONE, "14500 EUR"]);
 });

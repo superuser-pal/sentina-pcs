@@ -14,7 +14,7 @@ The product speaks English (`en`) and Spanish (`es`). English is the default, an
 | Absent | English | English |
 | Changed | any time | never while the space is connected |
 | Written by | brain-setup, or a session, with `brain config set` | brain-connect-notion, before the database ids |
-| Read by | every command, the local server and the line for the agent (§6) | what reads and writes the space's names (notion-manifest.md) |
+| Read by | every command and the line for the agent (§6) | what reads and writes the space's names (notion-manifest.md) |
 
 - **The `Language:` line in the brain's `AGENTS.md` is a third thing:** the language your notes are written in, any language, in your own words. No program text depends on it.
 - **`brain init` and `brain upgrade` write neither key.** Setup writes one only for Spanish: a new English brain or space gets neither.
@@ -35,7 +35,7 @@ The product speaks English (`en`) and Spanish (`es`). English is the default, an
 | `texts(en, es)` | makes a catalog (§3) |
 | `staysEnglish(text)` | returns `text`: marks a text in a converted file that is English on purpose (§7) |
 
-- `runCommand` reads the setting once, when the brain is open, and runs the rest of the command inside `inLanguage`. A command that opens its own brain (`status-line`, the local server, and `repo kit check` for its two guards) does the same as soon as it has it.
+- `runCommand` reads the setting once, when the brain is open, and runs the rest of the command inside `inLanguage`. A command that opens its own brain (`status-line`, and `repo kit check` for its two guards) does the same as soon as it has it.
 - **Nothing passes a language as a parameter.** A text is made where it was made before, and asks for its language there.
 - **An error before the brain is open is English:** the setting can't be known yet.
 - **A text that must be English whatever the setting** is made inside `inLanguage("en", …)`. The fingerprint of a warning (cli.md §5.41) is one: it is made from the English message, so a warning you silenced stays silent in the other language and today's fingerprints still match.
@@ -167,7 +167,7 @@ The skills hold one text, in English (0181 §6). In a Spanish brain `styleLines(
 
 With `Español` chosen at setup, the first six rows are all Spanish. The line of §6 says this to the agent in short, and brain-query's `references/writing.md` says it to every skill that writes for people.
 
-**The errors a person meets,** so their text is in a catalog: `ALREADY_A_BRAIN`, `ALREADY_UNDONE`, `AGENT_NOT_FOUND`, `BACK_NOT_POSSIBLE`, `BRAIN_BUSY`, `BRAIN_CHANGED`, `BRAIN_CLI_NOT_FOUND`, `BRAIN_DIRTY`, `BRAIN_IS_PRODUCT_REPO`, `BRAIN_NOT_CONFIGURED`, `BRAIN_NOT_FOUND`, `BRAIN_NOT_GIT`, `CLEANUP_OFF`, `DIRTY_TREE`, `DROP_FOLDER_NOT_SET`, `FOLDER_NO_ANSWER`, `FOLDER_PROTECTED`, `GIT_IDENTITY_MISSING`, `GIT_OPERATION_IN_PROGRESS`, `MEMORY_CHANGED`, `MIGRATION_0027_FIRST`, `MODULE_OFF`, `NOT_A_TERMINAL`, `NOT_ACKNOWLEDGEABLE`, `NOTION_READ_INCOMPLETE`, `NOTION_TOKEN_NOT_IN_USE`, `NOTION_TOKEN_REFUSED`, `NOTION_UNREACHABLE`, `PACK_EDITED`, `PACK_NOT_COMMITTED`, `PACK_NOT_SAFE`, `RECOVERY_NEEDED`, `REPORT_NOT_SAFE`, `SCHEDULE_NOT_INSTALLED`, `SCHEDULE_NOT_SET`, `SCHEMA_VERSION_UNSUPPORTED`, `SECRET_FOUND`, `SECRET_STORE_UNAVAILABLE`, `SIGN_IN_NOT_FINISHED`, `SKILL_EDITED`, `SKILL_NOT_COMMITTED`, `SKILL_NOT_FOUND`, `SKILL_TREES_DIFFER`, `SKILL_VERSION_MOVED`, `SKILLS_DOWNGRADE`, `SKILLS_INCOMPATIBLE`, `SKILLS_PIN_INVALID`, `SKILLS_SNAPSHOT_MISSING`, `SWITCH_OFF`, `TARGET_NOT_EMPTY`, `UNDO_STALE`, `UNRELEASED_BUILD`, `UPGRADE_NEEDS_YOU`, `UPGRADE_NOT_COMMITTED`, `WINDOW_NOT_OPENED`, `WRITE_CONFLICT`, `WRONG_BRAIN`. `scripts/language-check.mjs` reads the list from this paragraph.
+**The errors a person meets,** so their text is in a catalog: `ALREADY_A_BRAIN`, `ALREADY_UNDONE`, `AGENT_NOT_FOUND`, `BACK_NOT_POSSIBLE`, `BRAIN_BUSY`, `BRAIN_CHANGED`, `BRAIN_CLI_NOT_FOUND`, `BRAIN_DIRTY`, `BRAIN_IS_PRODUCT_REPO`, `BRAIN_NOT_CONFIGURED`, `BRAIN_NOT_FOUND`, `BRAIN_NOT_GIT`, `BRAIN_VERSION_UNSUPPORTED`, `CLEANUP_OFF`, `DESKTOP_CAPTURES_PENDING`, `DIRTY_TREE`, `FOLDER_NO_ANSWER`, `FOLDER_PROTECTED`, `GIT_IDENTITY_MISSING`, `GIT_OPERATION_IN_PROGRESS`, `MEMORY_CHANGED`, `MIGRATION_0027_FIRST`, `MODULE_OFF`, `NOT_A_TERMINAL`, `NOT_ACKNOWLEDGEABLE`, `NOTION_READ_INCOMPLETE`, `NOTION_TOKEN_NOT_IN_USE`, `NOTION_TOKEN_REFUSED`, `NOTION_UNREACHABLE`, `RECOVERY_NEEDED`, `REPORT_NOT_SAFE`, `SCHEDULE_NOT_INSTALLED`, `SCHEDULE_NOT_SET`, `SCHEMA_VERSION_UNSUPPORTED`, `SECRET_FOUND`, `SECRET_STORE_UNAVAILABLE`, `SIGN_IN_NOT_FINISHED`, `SKILL_EDITED`, `SKILL_NOT_COMMITTED`, `SKILL_NOT_FOUND`, `SKILL_TREES_DIFFER`, `SKILL_VERSION_MOVED`, `SKILLS_DOWNGRADE`, `SKILLS_INCOMPATIBLE`, `SKILLS_PIN_INVALID`, `SKILLS_SNAPSHOT_MISSING`, `SWITCH_OFF`, `TARGET_NOT_EMPTY`, `UNDO_STALE`, `UNRELEASED_BUILD`, `UPGRADE_NEEDS_YOU`, `UPGRADE_NOT_COMMITTED`, `WINDOW_NOT_OPENED`, `WRITE_CONFLICT`, `WRONG_BRAIN`. `scripts/language-check.mjs` reads the list from this paragraph.
 
 ## 8. The checks
 

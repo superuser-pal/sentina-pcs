@@ -48,7 +48,7 @@ The program, not the agent, lists what a run has to take in, and each input is c
 | `notion` | the snapshot's `inputs` (§5.14.10) | `meeting`: a Ready meeting | `notion:<page id>` | its Date, else its created time |
 | | | `row`: a Ready Inbox row, a checked row included, with its attachments | `notion:<page id>` | its created time |
 | | | `request`: a Ready row with Document asked ticked, Only keep filled and no source in the brain, whose part waits for your check (capture-and-review §12.3). It is accounted for and never counted | `notion:<page id>` | its created time |
-| `drop-folder` | the folder of the `Drop folder:` line, found as `status` finds it (setup.md §4) | `file`: each file at its top level that isn't hidden and isn't a transcript file (capture-and-review §3.4.3). A file in a subfolder is never an input of this place, `meetings/`, `processed/`, `skipped/` and `claude-desktop/` (§5.54.6) included | `file:sha256:<hash of its bytes>` | its modified time |
+| `drop-folder` | the folder of the `Drop folder:` line, found as `status` finds it (setup.md §4) | `file`: each file at its top level that isn't hidden and isn't a transcript file (capture-and-review §3.4.3). A file in a subfolder is never an input of this place, `meetings/`, `processed/`, `skipped/` and `claude-desktop/` included | `file:sha256:<hash of its bytes>` | its modified time |
 | `repo:<name>` | `repo changes` (§5.16) of each entry of `repos` | `repo-file`: each file of `files` | `file:sha256:<sha256>` | `committed_at` |
 | `pull:<rule>` | the `data` of `pull plan` (§5.46.2), given with `--pull` | `pulled`: each item of its batches | the item's `key` | its `changed`, else the listing's time |
 | `named` | `--file`, attended only | `file`: a file you named, wherever it is | as a drop-folder file | its modified time |
@@ -189,23 +189,22 @@ Errors: `USAGE`, `INPUT_UNREADABLE`, `INPUT_INVALID`, `SNAPSHOT_NOT_CURRENT`, `S
 
 #### 5.50.8 `inputs move`: a file leaves the queue (0.21.0)
 
-Moves **one file** of the drop folder to the folder's `processed/`, once the brain has taken it in, and does nothing else. With `--skipped` it goes to `skipped/` instead, because you said no to it in the session. One command closes a file you dropped, a transcript file and a capture from Claude Desktop, which waits in `claude-desktop/`. It stands in for `mkdir -p` and `mv -n`, which a scheduled run isn't allowed (decision [0153](../../decisions/0153-sign-in-files-denied-in-the-brain-and-a-scheduled-claude-code-run-limited-on-its-command.md) §2): a rule that lets a run use `mv` lets it move any file. It is a writing command (cli.md §4.1), allowed while a job runs (cli.md §4.2), and the same on macOS and Windows.
+Moves **one file** of the drop folder to the folder's `processed/`, once the brain has taken it in, and does nothing else. With `--skipped` it goes to `skipped/` instead, because you said no to it in the session. One command closes a file you dropped and a transcript file. It stands in for `mkdir -p` and `mv -n`, which a scheduled run isn't allowed (decision [0153](../../decisions/0153-sign-in-files-denied-in-the-brain-and-a-scheduled-claude-code-run-limited-on-its-command.md) §2): a rule that lets a run use `mv` lets it move any file. It is a writing command (cli.md §4.1), allowed while a job runs (cli.md §4.2), and the same on macOS and Windows.
 
 **It is not an option of `close`,** because a file can leave the queue with no `close`: a transcript file is no input (§5.50.2), and `list` itself closes a file the brain has.
 
-**The file.** The input id that `inputs list` or `inputs look` gave it (0.25.0, CC-746): the program finds the file by its bytes, at the top level of the drop folder, then in `meetings/`, then in `claude-desktop/`, so its name, which someone else may have chosen, never reaches a shell command. Copies with the same bytes share an id, and each call moves one of them. An id that no file there has → `UNKNOWN_ID`: nothing waits under it any more, or it never did. The program doesn't look for it in `processed/`. Every check below is then made on the file it found. Or a path: absolute, starting with `~/`, or relative to the drop folder (`invoice.pdf`, `meetings/call.vtt`, `claude-desktop/capture-0f3a….md`). The drop folder is the one of the `Drop folder:` line, found as `status` finds it (setup.md §4); it may itself be reached through a link. The checks, in this order; each refusal leaves every file where it was:
+**The file.** The input id that `inputs list` or `inputs look` gave it (0.25.0, CC-746): the program finds the file by its bytes, at the top level of the drop folder, then in `meetings/`, so its name, which someone else may have chosen, never reaches a shell command. Copies with the same bytes share an id, and each call moves one of them. An id that no file there has → `UNKNOWN_ID`: nothing waits under it any more, or it never did. The program doesn't look for it in `processed/`. Every check below is then made on the file it found. Or a path: absolute, starting with `~/`, or relative to the drop folder (`invoice.pdf`, `meetings/call.vtt`). The drop folder is the one of the `Drop folder:` line, found as `status` finds it (setup.md §4); it may itself be reached through a link. The checks, in this order; each refusal leaves every file where it was:
 
 | Refused when | Code |
 |---|---|
 | there is no `Drop folder:` line, or its folder isn't there | `INPUT_UNREADABLE` |
 | the folder, or the file, doesn't answer in time (§5.50.2; 0.24.0) | `FOLDER_NO_ANSWER` |
-| the file isn't at the top level of the drop folder, of its `meetings/` or of its `claude-desktop/`, with links resolved: a path outside the folder, or another subfolder, which the brain never reads | `OUTSIDE_ROOT` |
-| a scheduled job runs, and the file is in `claude-desktop/` or `--skipped` is given: both follow your answer, and nobody is there | `NOT_IN_A_JOB`, `details` `{ "command", "job" }` |
+| the file isn't at the top level of the drop folder or of its `meetings/`, with links resolved: a path outside the folder, or another subfolder, which the brain never reads | `OUTSIDE_ROOT` |
+| a scheduled job runs, and `--skipped` is given: it follows your answer, and nobody is there | `NOT_IN_A_JOB`, `details` `{ "command", "job" }` |
 | it isn't there, and the place it would go to has no file of its name | `INPUT_UNREADABLE` |
 | it is a link, wherever it leads, or the folder it would go to is one | `OUTSIDE_ROOT` |
 | it is a folder, or a file stands where the folder it would go to belongs | `INPUT_INVALID` |
 | the brain hasn't taken it in (below); not asked with `--skipped` | `INPUT_NOT_SETTLED`, `details` `{ "id", "missing" }`, the id of §5.50.2 |
-| it is a capture, and its name is taken where it would go (below) | `DESTINATION_TAKEN` |
 | another program holds it open, or the system refuses the move | `WRITE_CONFLICT`; on Windows the move is tried again for a moment first |
 
 **Taken in** is read from the file's bytes at that moment, never from its name, so a file replaced since the ingest stays in the queue:
@@ -213,8 +212,6 @@ Moves **one file** of the drop folder to the folder's `processed/`, once the bra
 - **no ledger lists it:** a source has its key, or a `meeting-file` log line has its hash.
 
 **Its place.** `processed/`, or `skipped/`, is made when it is missing. A name already there is never replaced: the file becomes `invoice-2.pdf`, then `invoice-3.pdf`, the number before the last extension. Names that differ only in capitals, or in how an accent is written, are the same name, on every system. The name is claimed with an empty file, made only if none is there, and the file is then renamed onto it, so its bytes and its modified time stay and two commands at once never take one name. A command stopped between the two leaves the file in the queue and that empty file beside the moved ones.
-
-**A capture keeps its name.** The file of `claude-desktop/` is never given a number: the server finds a key that was used by the file's name, also in `processed/` and `skipped/`. A name already taken there refuses the move, and the capture stays. One case is let through: an empty file of that name, more than a minute old, is what a stopped move left, since a capture is never empty, and the capture is renamed onto it.
 
 **Run again.** A file that isn't in the queue, with one of its name in the place it would go to, gives `moved: false` and changes nothing. So does a path in that place itself. It says only that the name is there: after a move to `invoice-2.pdf`, a second run names `invoice.pdf`.
 
@@ -278,7 +275,7 @@ Records the files you left out, by the `id` that `look` gave, after your yes to 
 Converts one file with MarkItDown on this computer and saves all its text in a new file, for the source's body. A scheduled run is refused `markitdown` itself (`tests/fixtures/run-refusals.json`) and may call `brain`, since `Bash(brain:*)` is in the offered list (weekly-review.md §11); a session uses the same command, so both give the same text, converter and key. It is a reading command (cli.md §4.1): it opens no ledger and changes nothing in the brain, the drop folder or the file.
 
 - **The file.** The input id of a file at the top level of the drop folder, as `inputs list` gives it. A transcript file, in `meetings/` or not, is in no list (§5.50.2), so it is given by its path; an id made from its key the same way finds it in `meetings/` too. With an id, the program finds the file by its bytes, so the skill never puts its name, which someone else may have chosen, in a command. An id no file there has → `UNKNOWN_ID`. Or a path: it is absolute, starts with `~/`, or is relative to the drop folder, as `inputs list` names a file. With links resolved:
-  - **in a scheduled run:** a file in the run's own folder (`UB_RUN_FOLDER`), or one at the top level of the drop folder or of its `meetings/`. Any other place, `claude-desktop/` and a link in the drop folder included → `OUTSIDE_ROOT`, and nothing is read;
+  - **in a scheduled run:** a file in the run's own folder (`UB_RUN_FOLDER`), or one at the top level of the drop folder or of its `meetings/`. Any other place, a link in the drop folder included → `OUTSIDE_ROOT`, and nothing is read;
   - **in a session:** anywhere outside the brain; inside it → `OUTSIDE_ROOT`.
 - **The kinds:** `.pdf`, `.docx`, `.pptx`, `.xlsx`, `.xls`, `.html`, `.htm`, `.msg`, `.epub` and `.csv`. Another kind → `INPUT_INVALID`: a text file is read as it is.
 - **`--output`** is an absolute path of a new file outside the brain (§5.14.2), and in a scheduled run in the run's own folder (else `OUTSIDE_ROOT`). Only this user can read it.

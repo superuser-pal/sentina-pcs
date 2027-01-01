@@ -11,7 +11,6 @@ import { orphanedTasks } from "./kept-orphans.ts";
 import { modulesOf } from "./modules.ts";
 import { scanNotes, type Note } from "./notes.ts";
 import { notionTokenStatus, storeOfBothTokens } from "./notion-token.ts";
-import { packsOf } from "./pack.ts";
 import { privateCopy } from "./private-copy.ts";
 import { expandPath, linkedRepos, workTreeTop } from "./repos.ts";
 import { readLog, unattendedRuns, type LogRead } from "./runs.ts";
@@ -111,8 +110,6 @@ export async function collectAttention(context: AttentionContext): Promise<Colle
     changedHook: await changedSecretScanHook(root),
     repos,
     tasksStatusNote: context.tasksStatusNote ?? null,
-    packs: await packsOf({ root, config }, now),
-    captures: dropFolder === null ? [] : dropFolder.captures,
     dropFolder,
     orphanedTasks: modulesOf(config).tasks ? await orphanedTasks(root, async (id) => noteIds.has(id), now) : [],
     modules: modulesOf(config) as unknown as Record<string, boolean>,

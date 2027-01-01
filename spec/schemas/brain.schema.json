@@ -512,11 +512,6 @@
             "review": {
               "$ref": "#/$defs/dbId"
             },
-            "capture_inbox": {
-              "$ref": "#/$defs/dbId",
-              "deprecated": true,
-              "description": "Old name of inbox; read as inbox when inbox is absent. brain upgrade renames it."
-            },
             "inbox": {
               "$ref": "#/$defs/dbId"
             },

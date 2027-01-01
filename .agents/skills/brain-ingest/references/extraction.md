@@ -68,7 +68,7 @@ Minutes follow the table above. For other sources (references/sources.md) there 
 
 ### Learned Documents (decision 0071)
 
-What the brain learned from an input, an idea, a method or a definition, is a **learned Document**: a `reference` note with `origin: learned` (there is no `concept` type since 0.9.1; `note new` refuses it).
+What the brain learned from an input, an idea, a method or a definition, is a **learned Document**: a `reference` note with `origin: learned`.
 - `title`: the idea's name ("Blue-green deploys"); `frontmatter`: `origin: learned`, `summary` (one line: what it is), `sources: [<the input's source or meeting id>]`, and `area`, `projects` or `tags` from what it is about;
 - body: the explanation in your own words, short, every name as stated and every figure with its stated value; `^[inferred]` on what the input implies but doesn't say;
 - it is a draft like any new note: it goes in its part's `review_notes`. It is written whether or not the Documents module is on: with it off, it stays in Git and in `brain query`, unpublished;

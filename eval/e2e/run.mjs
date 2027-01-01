@@ -12,7 +12,7 @@ import { brainCli, brainCliWaiting, copyWorld, indexBrain, installPackage, propo
 import { build } from "../reference-brain/build.mjs";
 import { planCounts } from "../reference-brain/link.mjs";
 import { prepInterruptedRun, prepLastRun, prepTasksNotMade, runRecords } from "./lib/ledger.mjs";
-import { pinSkills } from "./lib/own-skill.mjs";
+import { leaveVersionInHistory, pinSkills } from "./lib/own-skill.mjs";
 import { finishSetup } from "./lib/reply-lines.mjs";
 import { PLANTED_KEY, scenarios } from "./lib/scenarios.mjs";
 import { carryForward, laterCandidate, parseTouched, readPrevious } from "./lib/candidates.mjs";
@@ -407,6 +407,7 @@ export function buildReferenceWorld({ out, pkg, anchor, args = [], change = () =
   cpSync(join(pkg.installed, ".agents", "skills"), join(world.brain, ".agents", "skills"), { recursive: true });
   change(world);
   git(world.brain, ["init", "-q", "-b", "main"]);
+  leaveVersionInHistory({ brain: world.brain, skills: join(pkg.installed, ".agents", "skills"), git });
   say(`the reference brain: ${prepareReferenceBrain({ brain: world.brain, gitignore: join(pkg.installed, "templates", "brain", "gitignore"), writeViews, cli: (args) => brainCli(out, home, args) }).map((c) => `brain ${c}`).join(" and ")} run before its commit`);
   git(world.brain, ["add", "-A"]);
   git(world.brain, ["commit", "-q", "-m", "reference brain (eval/reference-brain)"]);
@@ -621,7 +622,7 @@ export async function stages({ a, out, token, say, identity, pkg, tarball, lates
       };
       let checks;
       const brainJson = JSON.parse(readFileSync(join(w.brain, "brain.json"), "utf8"));
-      try { checks = await s.judge({ cli, ctx, rows, pull, planCounts, guard, brainJson, world: w, server: join(pkg.installed, "dist", "mcp", "main.js"), dir, newGuard, reset, copy, git: (args) => git(w.brain, args) }); } catch (e) { checks = [{ name: SCENARIO_RUNS, ok: false, read: e.message.slice(0, 300) }]; }
+      try { checks = await s.judge({ cli, ctx, rows, pull, planCounts, guard, brainJson, world: w, dir, newGuard, reset, copy, git: (args) => git(w.brain, args) }); } catch (e) { checks = [{ name: SCENARIO_RUNS, ok: false, read: e.message.slice(0, 300) }]; }
       record(s, "none", { round, ok: runOk({ checks }), checks });
       say(`${s.id} round ${round}: ${runOk({ checks }) ? "pass" : "fail"}`);
       if (!a.keepWorld) rmSync(w.home, { recursive: true, force: true });

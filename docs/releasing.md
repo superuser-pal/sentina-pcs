@@ -357,17 +357,7 @@ Then it sets the version, writes the CHANGELOG section from the task rows (`- <i
 
 **The notice at the top of both READMEs** (CC-747). While `main` describes a version that isn't published, `README.md` and `docs/es/README.md` say so under the language line, and link the page of the latest published version. `release.mjs` takes the line out in the release commit of the version it names, so npm's page, the tag and `main` lose it together. A candidate keeps it: it is still true. A test fails when only one README has it, or when `package.json` already holds that version. **A patch of the version before it,** such as 0.24.1, changes the version and the link in both lines by hand.
 
-**The Claude Desktop extension** (from 0.21.0, [cli/mcp.md](../spec/cli/mcp.md) §5.54.7). After each publish, a candidate's included, attach the extension to the version's GitHub release: the server's own messages send a user to that page. Still in the main checkout, on the version's tag, on macOS or Windows:
-
-```sh
-npm run build
-node scripts/build-extension.mjs        # prints sentina-pcs-<version>.mcpb; Git ignores the file
-gh release create v0.25.0 sentina-pcs-0.25.0.mcpb --verify-tag --title 0.25.0 --notes "See CHANGELOG.md."
-```
-
-From 0.25.0 a finished version's page opens with the text in [docs/github-page.md](github-page.md#the-release-pages-opening), in place of that `--notes`: save it in a file and give it with `--notes-file`.
-
-For a candidate, add `--prerelease`. `npm run test:package`, which `release.mjs` and CI run on Ubuntu and Windows, has already built the same file, unpacked it and started it with no `brain` on PATH.
+**The GitHub release.** From 0.26.0, attach the install scripts to the release. Create the page for the product tag with `gh release create <tag> --verify-tag --title <version> --notes-file <release-notes>`. For a finished version, use the opening in [docs/github-page.md](github-page.md#the-release-pages-opening). For a candidate, add `--prerelease`. The previous extension assets stay on their original releases (0194 §3).
 
 **The install scripts** (from 0.25.0, [spec/install.md](../spec/install.md) §1). After each publish, a candidate's included, attach both to the same GitHub release: the prompt a new user pastes downloads them from there, and until then its address answers nothing. Still on the version's tag, once npm serves the version:
 

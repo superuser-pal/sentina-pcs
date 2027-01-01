@@ -44,7 +44,7 @@ Reach follows 0009, default deny:
 
 **A place named in the brain's folder (0.26.0, 0198 §5).** When the user names an Area or a project there, `--place <id>` (cli.md §5.33, §5.13.1) makes it the caller's place for that one call, and the table applies to it as it does to a folder linked to it: a project brings its own lessons and those of its Area, an Area its own. No other place's come, and `stack` memories stay out. A Domain keeps no lessons: its Areas do, each by its id. In a linked folder, `--place` changes nothing. Only the brain's own folder has it, not a folder inside it.
 
-A caller never widens the reach the writer declared. The brain itself, run with `--repo` naming the brain or with no `.brain`, is a caller with no project, area or stacks: only `general` memories reach it. (One exception: the retirement review in the brain's own session, and Weekly's count of it, cover every memory whatever its reach, §6.5.) So is Claude Desktop, through the local server (0.21.0, cli.md §5.54.1): it starts in no folder of yours, and no tool lets it name one.
+A caller never widens the reach the writer declared. The brain itself, run with `--repo` naming the brain or with no `.brain`, is a caller with no project, area or stacks: only `general` memories reach it. (One exception: the retirement review in the brain's own session, and Weekly's count of it, cover every memory whatever its reach, §6.5.)
 
 ### 2.2 Labels
 
@@ -316,14 +316,12 @@ The program counts, on this computer, how often it delivered each memory, so tha
 | `brain recall --search`: the memories in `results` | a **search** |
 | `brain query --candidates`: the memories among `candidates` | a **search** |
 | `brain query --read`: the memories returned `ok` | a **search**: the agent asked for that memory |
-| the local server's `search_brain`: the memories among the page's `notes` (cli.md §5.54) | a **search** |
-| the local server's `read_note`: the memory it returned | a **search** |
 
-- **Once per memory per call**, however often the call names it. A search and then a read of the same memory are two calls, and so are two parts of one long memory.
+- **Once per memory per call**, however often the call names it. A search and then a read of the same memory are two calls.
 - **A search's results are counted as returned.** In a linked repo the context boost (§6.1) puts that project's and Area's memories among the results even when no word of the search matches them, so their number of searches also says how often that repo searched.
-- **Only what was delivered.** Not counted: a memory that is withheld, that the local server leaves out because it stays on this computer (`reach: local`, eligibility.md §18; a session that recalls it here is counted), out of the caller's reach, left out for the budget or the limit, stopped by the local server's private-content scan (cli.md §5.54.5), or returned as an id with no content (an awaiting-cleanup form with no title, text, summary or snippet). A replaced memory that a historical read returned is counted, since it was delivered.
+- **Only what was delivered.** Not counted: a memory that is withheld, out of the caller's reach, left out for the budget or the limit, or returned as an id with no content (an awaiting-cleanup form with no title, text, summary or snippet). A replaced memory that a historical read returned is counted, since it was delivered.
 - **The caller makes no difference:** the brain's own folder, a linked repo, a Factory, any other folder and a scheduled run count alike, and nothing says which it was.
-- **Not counted:** `brain recall --list` and, from 0.23.0, `brain memory review` (you are looking at what the brain holds; a review that counted would reset the very inactivity it shows), `brain reflect`, `brain pack` and `brain status` (neither delivers a memory to a session), and "My rules", which every session in the brain reads whole.
+- **Not counted:** `brain recall --list` and, from 0.23.0, `brain memory review` (you are looking at what the brain holds; a review that counted would reset the very inactivity it shows), `brain reflect` and `brain status` (neither delivers a memory to a session), and "My rules", which every session in the brain reads whole.
 
 ### 9.2 The file
 
@@ -351,4 +349,4 @@ The count never fails or changes an answer, and never makes one wait for another
 - **A brain whose `.gitignore` has no `_runs/` line** gets no count, so the file can never be committed by accident. `brain init` writes the line and `brain upgrade` adds it (cli.md §5.15 step 1c); reading never edits `.gitignore`.
 - **You can delete the file** at any time: the count starts again.
 
-**One place.** The answer module counts (`countDeliveries` in `src/lib/answers.ts`), and whoever delivers the answer calls it once with the items it delivered: the four modes above, and the local server, after its private-content scan, so a memory the scan kept back isn't counted.
+**One place.** The answer module counts (`countDeliveries` in `src/lib/answers.ts`), and whoever delivers the answer calls it once with the items it delivered: the four modes above.

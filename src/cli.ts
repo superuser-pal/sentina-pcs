@@ -23,7 +23,6 @@ import { SCHEDULE_COMMANDS } from "./commands/schedule.ts";
 import { runDueCommand } from "./commands/run-due.ts";
 import { runReplyCommand } from "./commands/run-reply.ts";
 import { ackCommand } from "./commands/ack.ts";
-import { packCommand } from "./commands/pack.ts";
 import { problemReportCommand } from "./commands/problem-report.ts";
 import { STATUS_LINE_COMMANDS } from "./commands/status-line.ts";
 import { repoAddCommand, repoChangesCommand, repoHealthCommand, repoKitCheckCommand, repoKitWriteCommand, repoNewCommand, repoRecordCommand, repoRefreshCommand, repoShowCommand, repoTasksCommand, repoUnlinkCommand } from "./commands/repo.ts";
@@ -162,7 +161,6 @@ export const COMMANDS: readonly Command[] = [
   ackCommand,
   ...STATUS_LINE_COMMANDS,
   problemReportCommand,
-  packCommand,
   ...WEEKLY_COMMANDS,
   ...CLEANUP_COMMANDS,
   ...WORKFLOW_COMMANDS,

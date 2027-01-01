@@ -161,7 +161,7 @@ for (const file of PAGES) {
   test(`each phrase of words.ts that ${file} tells you to say has its fixed Spanish`, async () => {
     const { en, es } = await lines(file);
     const phrases = Object.values(words.PHRASES).filter((phrase) => typeof phrase !== "function");
-    const made = [words.PHRASES.make_my_context_pack("ChatGPT"), words.PHRASES.make_my_context_pack("Claude"), words.PHRASES.undo_clean_up("U1"), words.PHRASES.switch_on("Claude Desktop"),
+    const made = [words.PHRASES.undo_clean_up("U1"),
       words.PHRASES.show_what_changed_in("brain-catch-up"), words.PHRASES.let_skill_run("brain-catch-up"), words.PHRASES.continue_notion_migration("0034"), words.PHRASES.undo_notion_migration("0034"),
       words.PHRASES.do_from_my_weekly_review("A1"), words.PHRASES.change_weekly_limit("4"), words.PHRASES.what_to_ask("Marta"),
       { en: words.PHRASES.grill_me_on("the Atlas launch").en, es: words.PHRASES.grill_me_on("el lanzamiento de Atlas").es }];
@@ -293,14 +293,13 @@ test("both guides say how to change the language, that a space keeps its own, ho
   assert.match(es, /\*\*Una casilla marcada merece confianza, pero no es una prueba\.\*\*/);
 });
 
-test("updating, uninstalling with npm and the extension's file each say what differs before 0.25.0, in both guides", async () => {
-  for (const [file, update, uninstall, extension] of [
-    ["guide.md", "**To update,**", "`npm uninstall -g sentina-pcs`", "the file has the product's old name"],
-    ["es/guide.md", "**Para actualizar,**", "`npm uninstall -g sentina-pcs`", "el archivo lleva el nombre antiguo del producto"],
+test("updating and uninstalling with npm say what differs before 0.25.0, in both guides", async () => {
+  for (const [file, update, uninstall] of [
+    ["guide.md", "**To update,**", "`npm uninstall -g sentina-pcs`"],
+    ["es/guide.md", "**Para actualizar,**", "`npm uninstall -g sentina-pcs`"],
   ] as const) {
     const line = async (text: string) => (await read(`${GUIDES}/${file}`)).split("\n").find((each) => each.includes(text)) ?? "";
     for (const start of [update, uninstall]) assert.ok((await line(start)).includes(file === "guide.md" ? "docs/setup.md#the-new-name)" : "docs/es/setup.md#el-nombre-nuevo)"), `${file}: ${start}`);
-    assert.ok((await line("`sentina-pcs-<version>.mcpb`")).includes(extension), file);
   }
 });
 

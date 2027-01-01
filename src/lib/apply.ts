@@ -92,7 +92,7 @@ const ORPHAN_FIXES = ["archive", "publish_again", "trash"];
 const isOrphanFix = (entry: unknown): boolean => isRecord(entry) && Object.keys(entry).length === 1 && ORPHAN_FIXES.some((key) => entry[key] === true);
 const isTrackedFix = (entry: unknown): boolean => isRecord(entry) && ((typeof entry.answer === "string" && Object.keys(entry).length === 1) || (entry.drop === true && Object.keys(entry).length === 1));
 const PAIR_FIELDS = new Set(["decisions", "questions", "decided_in", "raised_in"]);
-const KNOWLEDGE_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "concept", "reference", "memory"]);
+const KNOWLEDGE_TYPES = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "reference", "memory"]);
 const REFERENCE_FIELDS = [
   "domain", "area", "areas", "goal", "client", "org", "projects", "people", "attendees", "deciders", "source", "sources",
   "answer", "project", "generated_from", "facts",
@@ -1066,6 +1066,25 @@ function setFact(a: Record<string, unknown>, field: string, value: unknown, from
     timelineEntry(field, value, from, learned, source, "accepted", expires),
   ];
   a.facts = { ...record(a.facts), [field]: value };
+}
+
+export function putFactBack(a: Record<string, unknown>, key: string, { was, came, proposal, today }: { was: unknown; came: unknown; proposal: string; today: string }): boolean {
+  const all = list(a.timeline);
+  const own = all.filter((entry): entry is Record<string, unknown> => isRecord(entry) && entry.field === key);
+  const lastOf = (entries: ReadonlyArray<Record<string, unknown>>, is: (entry: Record<string, unknown>, at: number) => boolean): number => entries.reduce((found, entry, at) => is(entry, at) ? at : found, -1);
+  const cameAt = lastOf(own, (entry) => isDeepStrictEqual(entry.value, came) && (entry.source === "notion-edit" || entry.source === `user-correction:${proposal}`));
+  const before = cameAt < 0 ? own : own.slice(0, cameAt);
+  const held = (entry: Record<string, unknown>): boolean => entry.assessment === "superseded" && isDeepStrictEqual(entry.value, was);
+  const last = lastOf(before, held);
+  if (last < 0) return false;
+  const first = lastOf(before, (entry, at) => at < last && !(held(entry) && entry.until === before[last]!.until)) + 1;
+  a.timeline = [
+    ...all.map((entry) => isRecord(entry) && entry.field === key && entry.assessment === "accepted" ? entryWith(entry, { until: today, assessment: "superseded" }) : entry),
+    ...before.slice(first, last + 1).map(({ until: _until, ...entry }) => entryWith(entry, { from: today, learned: today, assessment: "accepted" })),
+  ];
+  a.facts = { ...record(a.facts), [key]: was };
+  a.updated = today;
+  return true;
 }
 
 function removeFact(a: Record<string, unknown>, field: string, date: string): void {

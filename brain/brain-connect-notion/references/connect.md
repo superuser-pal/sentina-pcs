@@ -33,7 +33,7 @@ Find the user's Notion databases and record their ids in `brain.json` (decision 
    | People | `people` |
    | Domains | `domains` |
    | Orgs | `orgs` |
-   | Inbox (called Capture Inbox before 0.3.0) | `inbox` |
+   | Inbox | `inbox` |
    | Documents (called References before migration 0010) | `documents` |
    | Tasks | `notion.tasks.database` (below) |
    | Factories | `factories`, only with the Factories module on; with it off, leave the database alone without a word (linking a repo offers it) |

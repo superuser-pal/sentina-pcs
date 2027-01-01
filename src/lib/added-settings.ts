@@ -94,14 +94,17 @@ export function putSettingsBack(before: Readonly<Record<string, unknown>>, setti
     const without = placed.map((left) => placed.filter((setting) => setting !== left)).find(fits);
     chosen = without ?? placed.reduce<SettingTakenOut[]>((kept, setting) => (fits([...kept, setting]) ? [...kept, setting] : kept), []);
   }
-  return { config: withSettings(config, chosen), waiting: open.filter((setting) => !chosen.includes(setting)), newer: [...newer.map(({ path }) => path), ...chosen.flatMap(({ also = [] }) => also.filter((one) => changedSince(config, one)).map(({ path }) => path))] };
+  return { config: withSettings(config, chosen), waiting: open.filter((setting) => !chosen.includes(setting)), newer: [...newer.filter(({ path, value }) => { const place = placesOf(config, path)[0]!; return !same(place.holder[place.key], value); }).map(({ path }) => path), ...chosen.flatMap(({ also = [] }) => also.filter((one) => changedSince(config, one)).map(({ path }) => path))] };
 }
 
 export function keptSettings(root: string): SettingTakenOut[] | null {
-  const bytes = readFileIfRegular(join(root, KEPT_SETTINGS));
-  if (bytes === null) return null;
+  return keptSettingsIn(readFileIfRegular(join(root, KEPT_SETTINGS))?.toString("utf8") ?? null);
+}
+
+export function keptSettingsIn(text: string | null): SettingTakenOut[] | null {
+  if (text === null) return null;
   try {
-    const kept = JSON.parse(bytes.toString("utf8")) as unknown;
+    const kept = JSON.parse(text) as unknown;
     if (!isRecord(kept) || kept.format !== 1 || !Array.isArray(kept.settings)) return null;
     const readable = (entry: unknown): boolean => isRecord(entry) && typeof entry.path === "string" && "value" in entry
       && (entry.also === undefined || (Array.isArray(entry.also) && entry.also.every((neighbour) => isRecord(neighbour) && typeof neighbour.path === "string")));

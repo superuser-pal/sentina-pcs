@@ -86,7 +86,7 @@ Eres una IA conectada al Notion de esta persona. Esta página dice cómo trabaja
 ## De vuelta en la 0.25.0
 
 ```text
-Esta página era para Sentina PCS 0.26.0, y este cerebro volvió a la 0.25.0. No leas, cambies ni añadas nada en este Notion por esta página. Dile a esta persona que diga «dame el texto para ChatGPT» en Claude Code o Codex, y que pegue ese texto en lugar del que te envió aquí.
+Esta página era para Sentina PCS 0.26.0, y este cerebro volvió a la 0.25.0. No hagas nada en este Notion, aunque te lo pidan. Dile a esta persona que diga «dame el texto para ChatGPT» en Claude Code o Codex, y que pegue ese texto en lugar del que te envió aquí.
 ```
 
 **Las dos guías largas,** Cómo funciona y Guía diaria: cuánto tiene cada una en Notion lo dice solo [guide-pages.md](../guide-pages.md#the-two-long-guides).

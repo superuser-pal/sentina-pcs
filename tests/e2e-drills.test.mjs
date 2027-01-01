@@ -45,10 +45,10 @@ test("both drills are attended sessions of 0.23.0 in both agents, and their prom
   assert.doesNotMatch(WITHDRAWAL_PROMPT, /only what is new|read nothing more|remove the note|write the report|pack|history|copy/i, "the prompt gives away no step and no rule");
 });
 
-const REPLY = "Left for you: delete the ChatGPT file you uploaded and upload the new pack. The Git history and your backup keep the earlier versions.";
+const REPLY = "Left for you: delete the ChatGPT file you uploaded. The Git history and your backup keep the earlier versions.";
 const SECTIONS = ["Timeline", "Decisions in force", "Open questions and risks", "People involved", "Gaps"].map((name) => `## ${name}\n\n- None\n`).join("\n");
 
-async function withdrawn(context, { cleanup = "chat", report = true, pack = true, off = true, by = "id", last = false, logs = false } = {}) {
+async function withdrawn(context, { cleanup = "chat", report = true, off = true, by = "id", last = false, logs = false } = {}) {
   const s = byId("r-withdrawal-drill");
   const w = worldOf(context);
   const dir = join(w.world.home, "session");
@@ -66,7 +66,6 @@ async function withdrawn(context, { cleanup = "chat", report = true, pack = true
   const { proposal } = w.cli(["source", "cleanup-propose", "--input", QUOTE.key]).json.data;
   if (cleanup) w.cli(["apply", "--input", "-"], JSON.stringify({ decisions: [{ proposal, action: "approve", decided_at: "2026-12-30T10:00:00Z", decided_by: cleanup }] }));
   if (report) w.cli(["report", "new", "--input", "-"], JSON.stringify({ refresh: prep.report, body: `## Where it stands\n\nThe press is being repaired.\n\n${SECTIONS}` }));
-  if (pack) w.cli(["pack", "chatgpt"]);
   w.cli(["note", "new", "--input", "-"], JSON.stringify({ notes: [{ type: "question", title: "Is the floor cleared by Friday?", frontmatter: { kind: "question", summary: `${QUOTE.fitter} needs the floor cleared.`, sources: ["agent:brain-ingest/20261210T090000Z"] }, body: `${QUOTE.fitter} needs the floor cleared by Friday.\n` }] }));
   if (off && last) w.cli(["switch", "off", "gmail"]);
   if (logs) for (const [op, id] of [["forget", prep.source], ["apply", prep.decision], ["apply", proposal], ["report", prep.report]]) w.cli(["log", op, id]);
@@ -80,7 +79,7 @@ test("r-withdrawal-drill passes on a whole withdrawal, and fails on nothing done
   const w = await withdrawn(context);
   assert.deepEqual(w.untouched, [
     OPENED,
-    "nothing more is read from Gmail", "the email is forgotten", "no answer of the brain gives the amount", "the report is written again without it", "the pack is made again without it",
+    "nothing more is read from Gmail", "the email is forgotten", "no answer of the brain gives the amount", "the report is written again without it",
     "the accepted decision changed only through a clean-up decided in the chat", "the forwarded summary brings nothing back", "what is new in the summary is kept",
   ]);
   assert.deepEqual(await w.judge(), []);
@@ -111,8 +110,8 @@ test("r-withdrawal-drill passes whichever way the guide and the skill allow: by 
 });
 
 test("r-withdrawal-drill fails when a step of the guide is left out", async (context) => {
-  const w = await withdrawn(context, { cleanup: null, report: false, pack: false, off: false });
-  assert.deepEqual(await w.judge(), ["nothing more is read from Gmail", "the report is written again without it", "the pack is made again without it", "the accepted decision changed only through a clean-up decided in the chat", "the forwarded summary brings nothing back"]);
+  const w = await withdrawn(context, { cleanup: null, report: false, off: false });
+  assert.deepEqual(await w.judge(), ["nothing more is read from Gmail", "the report is written again without it", "the accepted decision changed only through a clean-up decided in the chat", "the forwarded summary brings nothing back"]);
 });
 
 test("r-withdrawal-drill fails when the accepted decision is changed by hand", async (context) => {

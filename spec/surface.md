@@ -72,6 +72,8 @@ Who owns each is in notion-space-design.md §2 and §3. The names of Tasks are t
 
 A skill or a Factory of yours may send the agent to one of them by its name. What is inside one, its references included, isn't listed.
 
+**Retired in 0.26.0 ([0194](../decisions/0194-what-leaves-in-0-26-0.md) §2 and §3).** The pack command and the Claude Desktop extension and local server leave the installed surface. For “make my context pack”, offer the [guide for connecting a chat app to Notion](../docs/chatgpt.md). Keep previously exported files and captures. The forward upgrade checks the legacy capture queue before writing ([upgrade](cli/upgrade.md) §5.15).
+
 ## 2. The changes
 
 **This table only grows:** a line is added in the PR that makes the change, and is never edited or removed. 0.21.0 is where it starts, and 0.26.0 has the first lines (skills-delivery.md §9.15).

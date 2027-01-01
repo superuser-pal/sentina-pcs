@@ -3,7 +3,7 @@ import { resolve, sep } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
 import { isProductRepository } from "../lib/brain-path.ts";
-import type { Brain } from "../lib/brain.ts";
+import { openBrain, type Brain } from "../lib/brain.ts";
 import type { Command, CommandContext } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
 import { factoriesOn, factoryArea, factoryNamed, factoryPath, factoryProjects, factoryWorkflow, findFactory, newFactoryId, orderedFactory, readFactories, type Factory, type OverviewRecord } from "../lib/factories.ts";
@@ -22,6 +22,7 @@ import { waitForIndex } from "../lib/workflow-store.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { staysEnglish } from "../text/language.ts";
 import { factoryTexts } from "../text/written.ts";
+import { overviewByHand, publishOverview, type OverviewToWrite } from "./factory-overview.ts";
 
 function withEntry(brain: Brain, factories: readonly Factory[], entry: Factory): string {
   const list = factories.some((other) => other.id === entry.id) ? factories.map((other) => (other.id === entry.id ? entry : other)) : [...factories, entry];
@@ -216,36 +217,55 @@ export const factoryReadCommand: Command = {
 
 export const factoryOverviewCommand: Command = {
   name: "factory overview",
-  usage: "brain factory overview <factory> --input <file|-> [--issues <file>] [--written <sha256>] [--json]",
-  summary: "Build a Factory's overview for its Notion page; --written records that it was written there.",
-  options: { input: "string", issues: "string", written: "string" },
+  usage: "brain factory overview <factory> --input <file|-> [--issues <file>] [--publish|--written <sha256> [--page <folder>]] [--json]",
+  summary: "Build a Factory's overview; --publish writes it on its Notion page with the brain's token, keeping what you wrote there, and records it; --written records one an agent wrote, and with --page says first which lines the agent writes.",
+  options: { input: "string", issues: "string", publish: "boolean", written: "string", page: "string" },
   maxPositionals: 1,
   needsBrain: true,
   async run(context) {
     const { args, brain, now } = context;
     if (args.options.input === undefined) throw new BrainError("USAGE", "brain factory overview needs --input <file|->");
-    const { factories, entry } = await named(context, staysEnglish("brain factory overview <factory>"));
+    if (args.options.publish === true && args.options.written !== undefined) throw new BrainError("USAGE", "--publish and --written are separate: give one");
+    if (args.options.page !== undefined && args.options.written === undefined) throw new BrainError("USAGE", "--page goes with --written");
+    const { entry } = await named(context, staysEnglish("brain factory overview <factory>"));
     const { warnings, ...read } = await reading(context, entry);
     const input = checkOverviewInput(await readJsonInput(args.options.input as string, "factory overview"), { ...read, warnings }, now);
     const { markdown, sha256 } = overviewText({ ...read, warnings }, input, now);
     const asOf = formatTimestamp(now);
     const unchanged = entry.overview?.sha256 === sha256;
     const written = args.options.written as string | undefined;
+    const page = args.options.page as string | undefined;
+    const record = (published?: Record<string, unknown>): Promise<Factory> => recordOverview(context, entry.id, { as_of: asOf, by: input.by, sha256, folder: read.folder!, tasks: read.tasks }, published);
+    const toWrite = (): OverviewToWrite => {
+      const dated = unchanged ? entry.overview!.as_of : asOf;
+      return { entry, markdown: overviewText({ ...read, warnings }, input, now, new Date(dated)).markdown, sha256, asOf: dated, unchanged, record };
+    };
+    if (args.options.publish === true) return { ...await publishOverview(context, toWrite()), warnings };
     if (written === undefined) return { data: { heading: sectionName(brain!.config, "factories", "Overview"), markdown, sha256, as_of: asOf, folder: read.folder, tasks: read.tasks, unchanged }, warnings, human: markdown };
 
     const hexOf = (hash: string) => hash.replace(/^sha256:/, "");
     if (hexOf(written) !== hexOf(sha256)) throw new BrainError("STALE_RECORD", `--written ${written} isn't this overview's hash (${sha256}): build it and write it again`);
-    const overview: OverviewRecord = unchanged ? { ...entry.overview!, folder: read.folder!, tasks: read.tasks } : { as_of: asOf, by: input.by, sha256, folder: read.folder!, tasks: read.tasks };
-    const next = orderedFactory({ ...entry, overview, ...(!unchanged && entry.published !== undefined ? { published: { ...entry.published, "Overview as of": { start: asOf, end: null } } } : {}) });
-    if (!isDeepStrictEqual(next, orderedFactory(entry))) {
-      const workspace = await Workspace.open(brain!);
-      workspace.writeText("brain.json", withEntry(brain!, factories, next));
-      const log: LogEntry[] = unchanged ? [] : [{ op: "factory-overview", id: "-", title: entry.name, pairs: [["factory", entry.id], ["by", input.by]] }];
-      await waitForIndex(brain!.root);
-      await commitJournaled(brain!.root, workspace, log, now, staysEnglish(`factory: overview ${entry.id}`));
-    }
-    return { data: { entry: next }, warnings, human: factoryTexts().overview(entry.name, unchanged) };
+    if (page !== undefined) return { ...await overviewByHand(context, page, toWrite()), warnings };
+    return { data: { entry: await record() }, warnings, human: factoryTexts().overview(entry.name, unchanged) };
   },
 };
+
+async function recordOverview({ brain, now, environment }: CommandContext, id: string, written: OverviewRecord, onPage?: Record<string, unknown>): Promise<Factory> {
+  const fresh = await openBrain({ brainFlag: brain!.root, env: environment.env, homeDirectory: environment.homeDirectory });
+  const factories = await readFactories(fresh, (await scanNotes(fresh.root)).notes, environment.homeDirectory);
+  const entry = findFactory(factories, id);
+  const unchanged = entry.overview?.sha256 === written.sha256;
+  const overview: OverviewRecord = unchanged ? { ...entry.overview!, folder: written.folder, tasks: written.tasks } : written;
+  const dated = !unchanged && entry.published !== undefined ? { "Overview as of": { start: written.as_of, end: null } } : {};
+  const published = { ...entry.published, ...dated, ...onPage };
+  const next = orderedFactory({ ...entry, overview, ...(Object.keys(published).length === 0 ? {} : { published }) });
+  if (isDeepStrictEqual(next, orderedFactory(entry))) return next;
+  const workspace = await Workspace.open(fresh);
+  workspace.writeText("brain.json", withEntry(fresh, factories, next));
+  const log: LogEntry[] = unchanged ? [] : [{ op: "factory-overview", id: "-", title: entry.name, pairs: [["factory", entry.id], ["by", written.by]] }];
+  await waitForIndex(fresh.root);
+  await commitJournaled(fresh.root, workspace, log, now, staysEnglish(`factory: overview ${entry.id}`));
+  return next;
+}
 
 export const FACTORY_COMMANDS: readonly Command[] = [factoryListCommand, factoryAddCommand, factorySetCommand, factoryArchiveCommand, factoryReadCommand, factoryOverviewCommand];

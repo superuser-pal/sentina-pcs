@@ -79,7 +79,7 @@ Do these in order, after the ingest commit: pages first, so every task's project
 
 ### What step 12 publishes (SKILL.md step 12)
 
-- publish the new and changed notes (`brain sync render --changed --plan <plan.json>`, written as "Publish" step 1 says: with a token `brain sync publish --render`, which makes each new page, else the MCP and `brain sync record`): a concept or reference (a Document) gets its page once it is `reviewed` (accepted in its part), and no proposal is ever published;
+- publish the new and changed notes (`brain sync render --changed --plan <plan.json>`, written as "Publish" step 1 says: with a token `brain sync publish --render`, which makes each new page, else the MCP and `brain sync record`): a reference (a Document) gets its page once it is `reviewed` (accepted in its part), and no proposal is ever published;
 - then *(Tasks)* the meeting's own action items as tasks (kept, then made as "Tasks" step 2 says), and each question its minutes track with `Track: Waiting On —` ([references/track.md](references/track.md));
 - this sets the meeting's relations, Brain Status = Done and Ingested At, and never touches its title or body (decision 0007);
 - **after a re-read**, or when an earlier publish already sent them, render has no Brain Status left to send (it goes out once): set the meeting's Brain Status back to **Done** through the MCP yourself (never Ingested, its name before 0.16.2), and nothing else on the page. Otherwise it stays Ready and the next run reads it again.

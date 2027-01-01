@@ -149,8 +149,8 @@ test("a guide that has the lines its space goes without loses them, with a yes a
 
 test("going back to 0.25.0 leaves a guide that sends an app nowhere, and coming forward fills the same page (skills-delivery §8.4)", () => {
   const parked = LANGUAGES.map((language) => /^## (?:Back on|De vuelta en la) 0\.25\.0\n[\s\S]*?```text\n([^\n]+)\n```/m.exec(FILE[language])![1]!);
-  assert.match(parked[0]!, /Read, change and add nothing in this Notion because of this page\.[^\n]*"give me the text for ChatGPT"/);
-  assert.match(parked[1]!, /No leas, cambies ni añadas nada en este Notion por esta página\.[^\n]*«dame el texto para ChatGPT»/);
+  assert.match(parked[0]!, /Do nothing in this Notion, even if you are asked to\.[^\n]*"give me the text for ChatGPT"/);
+  assert.match(parked[1]!, /No hagas nada en este Notion, aunque te lo pidan\.[^\n]*«dame el texto para ChatGPT»/);
   const migration = read("notion/migrations/0036-to-review-who-does-it-and-a-few-fields-first.md");
   const back = [...migration.slice(migration.indexOf("### G1 · "), migration.indexOf("## Part H · ")).matchAll(/^\*\*Back to 0\.25\.0:\*\* (.*)$/gm)].map(([, line]) => line!);
   assert.equal(back.length, 2);

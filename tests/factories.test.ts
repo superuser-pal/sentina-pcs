@@ -7,10 +7,10 @@ import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
-import { blockOf, aroundBlock } from "./upgrade-0-12-fixture.ts";
+import { blockOf, aroundBlock } from "./linked-block-fixture.ts";
 import { earlierWork } from "./earlier-work.ts";
 import { committedFixture, tempRepo } from "./fixture-templates.ts";
-import { brainOnPath, testPackageRoot } from "./helpers.ts";
+import { brainOnPath, recordVersion, testPackageRoot } from "./helpers.ts";
 import { brain, ignoreRuns } from "./pull-fixture.ts";
 import { run as product } from "./skills-fixtures.ts";
 
@@ -816,6 +816,7 @@ test("brain upgrade refreshes what link wrote in a plain folder's Factory, after
   assert.equal((await link(c, path)).code, 0);
   const good = await agents(path);
   await writeFile(join(path, "AGENTS.md"), good.replace(PARAGRAPH("Workshop kit"), "An old paragraph."));
+  await recordVersion(c.dir);
   await c.commitBrain();
   const upgrade = async () => (await product(["upgrade", "--brain", c.dir, "--now", NOW, "--json"], { product: await testPackageRoot(), home: dirname(c.dir) })).json;
   const first = await upgrade();
