@@ -80,11 +80,12 @@ export function thisAs0260(): Version {
   const folder = emptyFolder("this-as-0.26.0-");
   for (const part of PARTS) cpSync(join(ROOT, part), join(folder, part === "src" ? "dist" : part), { recursive: true });
   symlinkSync(join(ROOT, "node_modules"), join(folder, "node_modules"), "junction");
+  const version = "0.26.0";
   const write = (path: string, text: string): void => writeFileSync(join(folder, path), text);
-  write("package.json", `${JSON.stringify({ ...JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")), version: "0.26.0" }, null, 2)}\n`);
+  write("package.json", `${JSON.stringify({ ...JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")), version }, null, 2)}\n`);
   const snapshot = join(".agents", "skills", "snapshot.json");
   const manifest = JSON.parse(readFileSync(join(ROOT, snapshot), "utf8")) as Manifest;
-  write(snapshot, serializeManifest({ ...manifest, version: "1.999.0", cli: ">=0.26.0-0 <0.27.0", integrity: computeIntegrity(manifest.skills) }));
+  write(snapshot, serializeManifest({ ...manifest, version, cli: ">=0.26.0-0 <0.27.0", integrity: computeIntegrity(manifest.skills) }));
   asReleased = versionIn(folder);
   return asReleased;
 }
