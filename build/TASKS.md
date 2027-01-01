@@ -751,7 +751,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A test caps the block at its new length.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-788 · Context packs, the extension and old versions leave · `todo`
+### CC-788 · Context packs, the extension and old versions leave · `in progress`
 **Release:** 0.26.0
 **Changelog:** Context packs and the Claude Desktop extension are gone: any AI can read your Notion with the guide. To update from a version before 0.25.0, install 0.25.0 first.
 **Output:** [0194](../decisions/0194-what-leaves-in-0-26-0.md) §2 to §4, specs first. The local server's commands leave with the extension. #630 and #709 close.
