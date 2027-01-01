@@ -2,6 +2,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, join, resolve } from "node:path";
 
+import { addGithubCopy } from "./github-copy.mjs";
+
 export const SETUP_STEPS = ["install", "configure", "map", "connect", "copy", "capture", "answer", "report", "schedule"];
 export const NEEDS_NOTION = new Set(["connect"]);
 export const NOT_IN_CI = "not run: it needs Notion, so only the end-to-end run proves it, against the kept test space";
@@ -159,7 +161,7 @@ export function setupPath({ folders, run, installed, version, space = null, brai
     },
     async copy() {
       if (!existsSync(folders.origin)) execFileSync("git", ["init", "-q", "--bare", folders.origin]);
-      if (!hasOrigin(folders)) gitIn(folders.brain, ["remote", "add", "origin", folders.origin]);
+      if (!hasOrigin(folders)) addGithubCopy((args) => gitIn(folders.brain, args), folders.origin);
       gitIn(folders.brain, ["push", "-q", "-u", "origin", "HEAD"]);
       await must(run(["log", "setup", "-", "step=backup", "result=done"]), "brain log setup backup");
       commit(folders, "setup: the private copy", brainCommand);
