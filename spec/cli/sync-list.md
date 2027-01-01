@@ -8,7 +8,7 @@ Part of the [CLI contract](../cli.md), which holds the general rules (§1 to §4
 brain sync list --input <snapshot|-> [--all]
 brain sync list-again
 brain sync take --input <snapshot> --answers <file|->
-brain sync undo <n> [--only <letter>[,<letter>…]] [--changed-too <id>[,<id>…]]
+brain sync undo <n> [--only <letter>[,<letter>…]] [--changed-too <id>[,<id>…] | --check]
 ```
 
 ChatGPT or Claude can fill a person's Notion before the brain is installed. Those rows come in as one list: what is new, what is there twice, what may be the same, what lacks something. One yes takes the list in and one undo takes it out. **Notion is never written by these four commands.** What a person typed and what a chat typed look the same in Notion, so the list says that it can't tell.
@@ -130,7 +130,7 @@ A relation of a row can point at a row that waits or that stays in Notion, a rep
 
 ##### `sync undo <n>`
 
-Takes out what entry `n` took in. **An entry of the user's edits** (`edits`) is put back value by value, by [sync-edits.md](sync-edits.md), "The undo"; `--only` is for it alone (`USAGE` here). The rest of this section is for an entry of rows. One rule holds for both: every value that isn't what it was before the entry is named.
+Takes out what entry `n` took in. **An entry of the user's edits** (`edits`) is put back value by value, by [sync-edits.md](sync-edits.md), "The undo"; `--only` and `--check` are for it alone (`USAGE` here). The rest of this section is for an entry of rows. One rule holds for both: every value that isn't what it was before the entry is named.
 - **The user first says yes to what they would lose.** When a note it takes out has changed since, nothing is written: `data` is `{ n, asks: true, changed: [{ id, title }], text }`, and `text` names those notes and asks. With `--changed-too` and the ids of all of them it goes on. An id missing there, as when another note changed meanwhile, asks again. When such a change isn't committed yet, it then stops with `DIRTY_TREE` before it writes, so what the notes held stays in the brain's history.
 - **The notes are deleted,** with their briefs and the proposals about them, and linked notes lose the link. A linked note whose row the brain has written in since stays linked and is named in `joined`: without the link, the next publish would make a second row. Planning goes off again when the entry turned it on and no goal is left.
 - **A note that something added later rests on stays,** with what it needs itself, and is named in `kept`: a project the user made since keeps its Area. "Rests on" is naming its id or linking to it, in a note or in `brain.json`. A report or "What your brain knows" doesn't count: its link becomes plain text.
@@ -141,10 +141,11 @@ Takes out what entry `n` took in. **An entry of the user's edits** (`edits`) is 
 
 ##### A take or an undo that was cut
 
-Before the first change, `take` and `undo` write **`_assistant/taken-in-unfinished.json`**: every file they will write or delete, with its text before (a hash) and after, the log's lines and what they will say. The last thing they do is delete it. A write that fails with an error is put back at once, and the file goes too: nothing was done.
+Before the first change, `take` and `undo` write **`_assistant/taken-in-unfinished.json`**: every file they will write or delete, with its text before (a hash) and after, the log's lines and what they will say. A take-in of the user's edits writes it too ([sync-edits.md](sync-edits.md)). A write that fails with an error is put back at once, and the file goes too: nothing was done.
 
 **When the file is there, the next brain command finishes the work first,** whichever it is, the same one run again and `sync plan` included, also in a scheduled run, since the user already said yes. So a cut take never leaves rows that look new, and a cut undo is never lost.
-- The same command run again returns what the finished one did: `take` with the same `list`, `undo` with the same `n`. Any other command does its own work after it, and warns `TAKEN_IN_FINISHED` with that text.
+- The same command run again returns what the finished one did: `take` with the same `list`, `undo` with the same `n`. Any other command does its own work after it, and warns `TAKEN_IN_FINISHED` with that text, also when it ends in an error.
+- **Said until it was.** When the work is done the file stays, with no files and no log lines left in it, until a reply has held its text: the command's own, or the next one's. Then it is deleted. So a cut between the last write and the reply isn't silent, and a text may be said twice but never not at all. A reply that already holds the text has no warning. In a scheduled run, where nobody reads it, the work is finished, nothing is said and the file stays for the next session; work done meanwhile keeps the earlier text in `earlier`.
 - Each file goes from its text before to its text after. One that already has it is left alone. **One that someone changed in between is never overwritten:** a note joined with a row, and `brain.json`, get only that one change on top; any other stays as it is and is named.
 - The log's lines are written once.
 - Exempt are the commands that also run beside an interrupted write (`recover`, `run-due`, `status-line`, `secrets scan`, `skills check`), and what reads the brain for another app.

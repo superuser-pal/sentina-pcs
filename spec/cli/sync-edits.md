@@ -10,12 +10,13 @@ brain sync edits on [--only-me]
 brain sync edits off
 brain sync apply --input <plan> --take-edits [its other options]
 brain sync undo <n> [--only <letter>[,<letter>…]] [--changed-too <id>[,<id>…]]
+brain sync undo <n> --check [--only <letter>[,<letter>…]]
 ```
 
 In a session, what the user changed in Notion comes in and is shown in the same reply, with an undo. **Six rules hold everything below:**
 1. **Doubt asks.** An edit comes in by itself only when every condition holds. Otherwise it is a question, and Notion keeps what the user typed until the answer. Setting it back is an answer too.
 2. **Told or asked.** No value a person typed leaves Notion, and no value of the brain changes because of Notion, without a line the user was shown. Lifecycle, as in 0.25.0, is the one exception, and only where nobody is there or the switch is off.
-3. **A question stays a question** until it is answered, or nothing differs any more. An edit the user was asked about never comes in by itself later.
+3. **A question stays a question** until it is answered, or nothing differs any more. An edit the user was asked about, by any command, never comes in by itself later.
 4. **The yes** is for the list that was shown, and for no other.
 5. **One undo.** The numbers, the file and the unfinished-work file are those of [sync-list.md](sync-list.md) §5.14.23. There is no second set.
 6. **The undo writes the brain; the publication writes Notion,** by the rules it already has, so it never writes over something typed since.
@@ -32,11 +33,17 @@ In a session, what the user changed in Notion comes in and is shown in the same 
 
 **With no token on the hosted connection** nothing reads Notion, so there is no plan: no edit is noticed, `sync edits on` answers `PULL_FIRST`, and a catch-up says that Notion wasn't read ([0199](../../decisions/0199-the-notion-token-is-a-setup-step-and-the-program-writes-what-the-agent-retypes.md) §4), never that nothing changed. With the local connection's tools the agent reads by hand, and every rule here is the same, since plan and apply are.
 
-**`sync edits on`** needs a pull of this computer from the last 3 hours whose plan was applied to its end (`PULL_FIRST` otherwise). By then every edit made before it is already a question, so by rule 3 none of them comes in by itself (0191 §5). `--only-me` also writes `notion.shared: false`. When a condition is missing, the answer is kept and `text` says what it waits for. **`off`** also empties `queued` (below). In a scheduled run both are `NOT_IN_A_JOB`. `data`: `{ "on", "why", "text" }`.
+**`sync edits on`** needs a pull of this computer from the last 3 hours whose plan was applied to its end (`PULL_FIRST` otherwise). Edits made before it never come in by themselves (0191 §5): "The first plan asks", below. `--only-me` also writes `notion.shared: false`. When a condition is missing, the answer is kept and `text` says what it waits for. **`off`** also empties `queued` and takes `edits_from` out (both below). In a scheduled run both are `NOT_IN_A_JOB`. `data`: `{ "on", "why", "text" }`.
+
+**The first plan asks.** The first plan made from a read that began after the switch was turned on asks about every edit it finds, whoever made it and whenever. Only edits found by later plans come in by themselves.
+- `_assistant/taken-in.json` keeps it, so it holds on every computer: `edits_from`, `{ "on": "<when it was turned on>", "asked"?: true, "unread"?: [ "<note id> <property>" ] }`. `on` is written by `sync edits on` whenever the switch wasn't on. `asked` is written by the apply of that first plan, attended or not, once it reached its end. **Without `asked` nothing is fresh,** so a switch written by hand asks first too. The plan that can settle it has `"first": true` in its `edits`.
+- **What that plan couldn't compare,** or its apply didn't write, is in `unread`: a property it names in `conflicts` or `ignored`, or a correction of a row that was skipped. Its edit is asked about when a later plan reads it, and the property leaves the list then.
+- **When a condition stops holding,** the next apply takes `edits_from` out, so the first plan after it holds again asks about everything too.
+- **Lifecycle** has no question (below), so it comes in, listed, from the first one on.
 
 ##### Which edits come in
 
-An **edit** is a `corrections` item of `sync plan` (§5.14.2): one value, a property or one key fact. With the switch on it is **`fresh`** when nobody was asked about it yet: no question about it waits, or the one that waits is in `queued`. A fresh one has `"takes": true` when all of these hold too:
+An **edit** is a `corrections` item of `sync plan` (§5.14.2): one value, a property or one key fact. With the switch on it is **`fresh`** when nobody was asked about it yet: no question about it waits, or the one that waits is in `queued`; and the first plan is behind ("The first plan asks"). A fresh one has `"takes": true` when all of these hold too:
 
 | Condition | Otherwise |
 |---|---|
@@ -59,21 +66,28 @@ An **edit** is a `corrections` item of `sync plan` (§5.14.2): one value, a prop
 
 The items with `takes` run before the rest of step 3 (§5.14.3), as one operation:
 - **Each is a decided proposal.** It is written as a `notion_correction` (schema §11) with `status: applied` and the decision `approve`, `decided_by: notion`, and applied by §5.7's table, S included. So the old value, the new one and the row are in the history as for a yes, and 0.25.0 reads the file. A queued one is that proposal, decided.
+- **Looked at again when it is applied:** an item whose question was asked after the plan was made, or whose switch was turned on again since, isn't taken in.
 - **The same edit gives the same files on every computer:** the proposal's id comes from the page, the property, the value and the row's last edit, and its dates from that last edit, not from the day of the run.
 - **One entry in `_assistant/taken-in.json`,** with the next number after the highest one. `edits` holds the proposals' ids in the order shown, so `a` is the first. The file holds no value typed as text: those are in the proposals.
-- **Together, and finished if cut:** written through `taken-in-unfinished.json` (§5.14.23). A cut one is finished by the next brain command, which shows its list, and the same apply run again gives each item `already` and the same `edits`.
+- **Together, and finished if cut:** written through `taken-in-unfinished.json` (§5.14.23). A cut one is finished by the next brain command, and the same apply run again gives each item `already` and the same `edits`, those of a Lifecycle alone included.
+- **Listed, wherever it was cut:** the file stays until a reply has said its `text` (§5.14.23, "Said until it was"). So what came in and was never shown is in the next reply.
 - **An edit that would make the note invalid** isn't taken in: it is written as a waiting question, and the others go on.
 - The log has one line, `edits-in - n=<n> count=<k>`. The step back to 0.25.0 lists them from it ([skills-delivery.md](../skills-delivery.md) §8.4).
 
 `sync apply`'s reply has `edits`: `{ "n", "items": [ { "letter", "id", "target", "property" } ], "text" }`, or `null`. **The skill says `text` as it is, in the reply of the same run,** also in a flow that pulled only to publish.
 
-**With nobody there** every edit is written as a waiting question, as before, and each fresh one's proposal id goes in the file's `queued`. **At the next session** what is in `queued` is fresh: with the edits of that plan, five or fewer come in and are listed; six or more are asked. `sync plan` makes those items from the proposals themselves, since the row may not be read again. Without this, a brain with a daily catch-up would ask about almost every edit. **An apply with `--take-edits` empties `queued`:** what it didn't take is asked in that session, and by rule 3 stays a question.
+**With nobody there** every edit is written as a waiting question, as before, and each fresh one's proposal id goes in the file's `queued`. **At the next session** what is in `queued` is fresh: with the edits of that plan, five or fewer come in and are listed; six or more are asked. `sync plan` makes those items from the proposals themselves, since the row may not be read again. It makes none whose property the plan can't compare now, or whose page is gone: the user replaced the value since, so it waits for their answer. Without this, a brain with a daily catch-up would ask about almost every edit. **Whatever asks about one takes it out of `queued`,** so by rule 3 it stays a question:
+- an apply with `--take-edits` empties it: what it didn't take is asked in that session;
+- `sync edits`, outside a scheduled run, takes out every one its question is about, the lines not shown included;
+- `brain apply` takes out those it decides, and with `other_list` all that its `text` asks about.
+
+`proposal list` leaves it as it is: a catch-up counts with it, and the question is always `sync edits`'. A run with nobody there never puts one back that was asked about.
 
 **A yes gives an undo too:** with the switch on, what `brain apply` accepts from the question is one entry of `taken`, and its reply has the same `edits`. A corrected value (`fix`) is listed with the value that came in. The value it replaced is the one the brain had when it was applied, and that is what the undo puts back.
 
 ##### The question
 
-`sync edits` with nothing after it reads the pending `notion_correction` proposals and gives the question about them, in words. It writes nothing and doesn't read Notion.
+`sync edits` with nothing after it reads the pending `notion_correction` proposals and gives the question about them, in words. It doesn't read Notion, and writes one thing: what it asks about leaves `queued` (above).
 
 `data`: `{ "on", "why", "list", "text", "items": [ { "letter", "proposal", "target", "property", "both", "emptied" } ], "deleted": { "text", "items" } }`. `deleted` has the key facts deleted in Notion, a question of their own ([capture-and-review.md](../capture-and-review.md) §7.5); `items` all the others. Each has its own letters, in the order of `proposal list --waiting`. `text` is `""` when that question has none. At most 10 lines of each are shown, then "and N more"; `--all` shows them all. `items` has every line, also those not shown.
 
@@ -102,15 +116,27 @@ Up to 0.25.0 a yes closed such a question, and the next publication could write 
 | the old one | nothing to do |
 | another | nothing at all is written yet: `asks`, naming it. The same command with `--changed-too <ids>` goes on |
 | its note is gone, the old value names a note that is, or the note would break a rule of the brain with it | left as it is, and named |
+| any, and the old value may repeat something the user excluded or had forgotten since | left as it is, and named, with no word of the value |
 
 - **The history keeps both.** A fact's timeline gets the entry that came in as `superseded` and the old value as accepted again, `source: user-correction:<proposal>`. A fact that was new leaves `facts` and its entry stays. The proposal holds both values of any other.
+- **Excluded or forgotten since** (§5.23, §5.59): the undo never brings it back. For a fact, when no entry of its timeline that is still allowed holds the old value. For a Name, a Summary or a Why, whose source isn't known by itself, when anything its note rests on is excluded, or was cleaned out of it. A link names a note, so it goes back.
 - **S stays at what Notion showed,** so the next publication sends the old value, and it is written only while Notion still holds the one that came in. If the user typed something else there meanwhile, that stays and is asked about.
-- **In the same reply the skill publishes the notes it changed** (`publish`, their ids), behind a current pull ([sync-render.md](sync-render.md)), also with `settings.publish: ask`: the undo is the user's yes to that write (0191 §6). Then it says `text_published`, or `text` when a page wasn't written.
+- **In the same reply the skill publishes the notes it changed** (`publish`, their ids), behind a current pull ([sync-render.md](sync-render.md)), also with `settings.publish: ask`: the undo is the user's yes to that write (0191 §6). Then it runs `sync undo <n> --check`, with the same `--only`, and says its `text`: **what Notion has is said only from what was read back after the write** (S, which `sync record` takes from that read).
 - **Not taken in again:** N = S, so no later pull reads the undone value as an edit, published or not. For this the take-in records Lifecycle's S too, which 0.25.0 left to the next pull.
 - **Undone twice** changes nothing. What was put back is in the entry's `back`; with all of it there, `undone: true`.
 - **Lifecycle** goes back with its entry, from the entry's `lifecycle` (`id`, `was`, `now`), by the table above. Its letters follow the others', and its id is the note's.
 
-`data`: `{ "n", "asks"?, "undone", "changed", "stuck", "publish", "text", "text_published" }`. The log line is `edits-undo - n=<n> count=<k>`.
+`data`: `{ "n", "asks"?, "undone", "changed", "stuck", "publish", "text" }`. The log line is `edits-undo - n=<n> count=<k>`.
+
+**`--check`** writes nothing. `data`: `{ "n", "items": [ { "letter", "id", "in_notion", "because" } ], "stuck", "text" }`, an item for each value that was put back. With `--changed-too`, or for an entry of a list, `USAGE`. `because` is `null` when Notion has the value, and otherwise:
+
+| `because` | When | `text` says that the brain is back, and |
+|---|---|---|
+| `ASKED` | the user typed another value there since, and it waits | what Notion has, why, and "what needs my decision" |
+| `SAME_FIELD_ASKED` | another key fact of the same project or person waits, and Key Facts is held whole | that Notion has the other value, which fact waits, and "what needs my decision" |
+| `NOT_WRITTEN` | nothing read back says that it is there: not published yet, kept because something was typed since, or the write failed | that Notion doesn't show it yet, and what happens if they changed it there |
+
+The `text` of the undo itself says it in the same words, before the publication.
 
 **One rule for both undos (#951, item 42).** After an undo, every value that isn't what it was before that entry is named. The undo of a first list compares each joined person's Lifecycle now with the entry's `was`, and nothing else, however the difference came about.
 
@@ -123,7 +149,7 @@ Up to 0.25.0 a yes closed such a question, and the next publication could write 
 
 ##### What a person sees
 
-The program writes these texts, in `settings.language`, in `src/text/`. Only the line of a scheduled run's report is the skill's (brain-catch-up references/unattended.md).
+The program writes these texts, in `settings.language`, in `src/text/`. A value that ends in a full stop gets no second one. Only the line of a scheduled run's report is the skill's (brain-catch-up references/unattended.md).
 
 | When | English | Spanish |
 |---|---|---|
@@ -135,17 +161,21 @@ The program writes these texts, in `settings.language`, in `src/text/`. Only the
 | No backup | `2 values changed in your Notion. Your brain has no working backup, so I ask first:` | «Cambiaron 2 valores en tu Notion. Tu cerebro no tiene una copia de seguridad que funcione, así que primero te pregunto:» |
 | The last line of these four, for one value | `Take it in? With "no", your Notion goes back to what your brain has.` | «¿Lo tomo? Con «no», tu Notion vuelve a lo que tiene tu cerebro.» |
 | The same, for several | `Take them all in, all except some, or none? With "none", your Notion goes back to what your brain has.` | «¿Los tomo todos, todos menos alguno o ninguno? Con «ninguno», tu Notion vuelve a lo que tiene tu cerebro.» |
-| After `on` | `Done: what you change in Notion comes in, and I show you each change. To go back to being asked, say "ask me before you take in my changes".` | «Listo: lo que cambies en Notion entra, y te muestro cada cambio. Para que vuelva a preguntarte, di «pregúntame antes de tomar mis cambios».» |
+| After `on` | `Done. The next time I read your Notion I still ask about what I find. After that, what you change there comes in, and I show you each change. To go back to being asked, say "ask me before you take in my changes".` | «Listo. La próxima vez que lea tu Notion todavía te pregunto por lo que encuentre. Después, lo que cambies ahí entra, y te muestro cada cambio. Para que vuelva a preguntarte, di «pregúntame antes de tomar mis cambios».» |
 | After `off` | `All right, I'll ask first. If you change your mind, say "take in my changes without asking".` | «De acuerdo, primero te pregunto. Si cambias de idea, di «toma mis cambios sin preguntar».» |
 | `on` before any read (`PULL_FIRST`) | `First I have to read your Notion once, so that nothing you changed until now comes in without asking. Say "sync with Notion".` | «Primero tengo que leer tu Notion una vez, para que nada de lo que cambiaste hasta ahora entre sin preguntar. Di «sincroniza con Notion».» |
 | `on` with no backup | `Noted. It starts once your brain has a working backup: say "fix my backup".` | «Anotado. Empieza cuando tu cerebro tenga una copia de seguridad que funcione: di «arregla mi copia de seguridad».» |
 | `on` in a shared space, or one nobody described | `Noted, but others can edit your Notion, so I'll keep asking. If that changes, say "only I can edit it now".` / `Noted, but I don't know if others can edit your Notion, so I'll keep asking. If nobody else can, say "only I can edit it".` | «Anotado, pero otras personas pueden editar tu Notion, así que te seguiré preguntando. Si eso cambia, di «ahora solo yo puedo editarlo».» / «Anotado, pero no sé si otras personas pueden editar tu Notion, así que te seguiré preguntando. Si nadie más puede, di «solo yo puedo editarlo».» |
-| Undone, in the brain | `Atlas · Budget is "80,000" again in your brain. Your Notion doesn't show it yet: I'll write it there the next time I publish. The history keeps both values. Anything already sent or done with "95,000" stays as it is.` | «Atlas · Presupuesto vuelve a ser «80,000» en tu cerebro. Tu Notion todavía no lo muestra: lo escribiré ahí la próxima vez que publique. El historial guarda los dos valores. Lo que ya se envió o se hizo con «95,000» se queda como está.» |
-| Undone, in both (`text_published`) | `Atlas · Budget is "80,000" again, in your brain and in your Notion.` and the same end | «Atlas · Presupuesto vuelve a ser «80,000», en tu cerebro y en tu Notion.» and the same end |
-| Undone, several: above and below their lines | `These are back to what they were, in your brain and in your Notion:` … `The history keeps both values. Anything already sent or done with the others stays as it is.` | «Estos vuelven a ser lo que eran, en tu cerebro y en tu Notion:» … «El historial guarda los dos valores. Lo que ya se envió o se hizo con los otros se queda como está.» |
+| Undone, in both | `Atlas · Budget is "80,000" again, in your brain and in your Notion. The history keeps both values. Anything already sent or done with "95,000" stays as it is.` | «Atlas · Presupuesto vuelve a ser «80,000», en tu cerebro y en tu Notion. El historial guarda los dos valores. Lo que ya se envió o se hizo con «95,000» se queda como está.» |
+| Undone in the brain, and not in Notion: the same, with one of the next three after "in your brain." | `Atlas · Budget is "80,000" again in your brain.` … | «Atlas · Presupuesto vuelve a ser «80,000» en tu cerebro.» … |
+| `NOT_WRITTEN` | `Your Notion doesn't show it yet. I write it there when I publish. If you changed it there since, yours stays and I ask you about it: say "sync with Notion".` | «Tu Notion todavía no lo muestra. Lo escribo ahí cuando publique. Si lo cambiaste ahí después, lo tuyo se queda y te pregunto: di «sincroniza con Notion».» |
+| `ASKED` | `Your Notion still has "99,000": you changed it there, and that waits for your answer. Say "what needs my decision".`; emptied there: `In your Notion it is still empty: …` | «Tu Notion todavía tiene «99,000»: lo cambiaste ahí, y eso espera tu respuesta. Di «qué tengo que decidir».»; «En tu Notion sigue vacío: …» |
+| `SAME_FIELD_ASKED` | `Your Notion still has the other value: Launch date, in the same field, waits for your answer first. Say "what needs my decision", and then I write this one too.` | «Tu Notion todavía tiene el otro valor: Fecha de lanzamiento, en el mismo campo, espera primero tu respuesta. Di «qué tengo que decidir», y después escribo también este.» |
+| Undone, several: above and below their lettered lines | `These are back to what they were, in your brain and in your Notion:` or `… in your brain:`, … then, when Notion lacks some, `In your Notion too: b.` and `a: ` with one of the three above, … `The history keeps both values. Anything already sent or done with the others stays as it is.` | «Estos vuelven a ser lo que eran, en tu cerebro y en tu Notion:» o «… en tu cerebro:», … «También en tu Notion: b.» … «El historial guarda los dos valores. Lo que ya se envió o se hizo con los otros se queda como está.» |
 | Changed since | `Atlas · Budget has changed since: it is "90,000" now. Put "80,000" back anyway? (yes / no)` | «Atlas · Presupuesto cambió después: ahora es «90,000». ¿Vuelvo a poner «80,000» de todos modos? (sí / no)» |
 | Can't go back | `I couldn't put back Atlas · Client: "Globex" isn't in your brain any more.` With the note itself gone: `I couldn't put back Budget: its note isn't in your brain any more.` | «No pude volver a poner Atlas · Cliente: «Globex» ya no está en tu cerebro.» / «No pude volver a poner Presupuesto: su nota ya no está en tu cerebro.» |
 | The old value breaks a rule of the brain by now | `I couldn't put back Atlas · Budget: with the old value the note would break a rule of your brain.` | «No pude volver a poner Atlas · Presupuesto: con el valor de antes la nota rompería una regla de tu cerebro.» |
+| The old value may repeat something excluded | `I left Atlas · Budget as it is: the value before it may repeat something you excluded.` | «Dejé Atlas · Presupuesto como está: el valor de antes puede repetir algo que excluiste.» |
 | `--only` with a letter the list doesn't have (`USAGE`) | `Undo 3 has no line f.` | «Deshacer 3 no tiene la línea f.» |
 | `on`, `off` or `--take-edits` in a scheduled run (`NOT_IN_A_JOB`) | `Nothing was changed: this needs you, and a scheduled run has nobody to ask.` | «No se cambió nada: esto te necesita a ti, y en una tarea programada no hay a quién preguntar.» |
 | A scheduled run's report, Needs you | `2 changes in your Notion wait for our next session.` | «2 cambios en tu Notion esperan nuestra próxima sesión.» |
@@ -231,9 +261,9 @@ And by who is there and how the brain reaches Notion:
 
 **`tests/edits-world.ts`** plays a person, the brain and Notion against each other from a seed. It is written before the code it checks, and found items 10 and 11 of #951.
 - **The world:** rows and properties in memory behind Notion's API, and a real brain in a temporary folder, run by the program's own commands.
-- **Steps, picked at random:** the person types, sets back, deletes, adds a fact, types a line that can't be read; the brain writes, drops, or arrives at the same value; a run reads all or what changed, attended or not, and applies or only plans; the program or an agent publishes, and the person may type meanwhile; the switch goes on and off; one entry is undone, whole or by a letter, at once or after a later change; the person reads the question, and answers all, some, none or with another value, at once or late.
+- **Steps, picked at random:** the person types, sets back, deletes, adds a fact, types a line that can't be read; the brain writes, drops, or arrives at the same value; a run reads all or what changed, attended or not, and applies or only plans; the program or an agent publishes, and the person may type meanwhile; the switch goes on and off, also after an edit no run has read; an apply or an answer is cut after any of its writes; a source is excluded; one entry is undone, whole or by a letter, at once or after a later change; the person reads the question, and answers all, some, none or with another value, at once or late.
 - **Every typed value is unique,** but for links, which are followed by when they were typed. A link typed back to what was published is an edit set back, whichever way the person got there.
-- **After each step:** no typed value leaves Notion, and none enters the brain, but by a list or an answer that showed it; never more than five came in at once, none that takes something away, none with nobody there or the switch off, and none twice; an undo puts back what was there before the entry, and nothing over a later value; the question shows every value that waits; a question answered as it stands is answered; and no answer, a no included, holds for a value of the brain that the person hadn't seen.
+- **After each step:** every entry of `taken-in.json` was listed by a reply; what an undo says about Notion is what Notion has; a render names what it keeps back; nothing asked about, and nothing typed before the switch, came in by itself; no typed value leaves Notion, and none enters the brain, but by a list or an answer that showed it; never more than five came in at once, none that takes something away, none with nobody there or the switch off, and none twice; an undo puts back what was there before the entry, and nothing over a later value; the question shows every value that waits; a question answered as it stands is answered; and no answer, a no included, holds for a value of the brain that the person hadn't seen.
 - **At the end:** everything answered and published, Notion and the brain agree, the plan is empty and `lint` finds nothing.
 - **A render never sends** another value over one that a run had read and nobody answered for.
 - **It must be able to fail:** the test plants faults in the hands that use the program, and each is caught. Faults planted in the program itself, by hand before the review, are caught too: an undo that writes over a later value, an edit taken in and not listed, an edit applied twice.

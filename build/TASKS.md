@@ -403,11 +403,13 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Acceptance:**
 - [ ] Off: nothing differs from 0.25.0 but CC-765's list, both-changed and an emptied Name, Summary or Why as waiting questions (CC-808), and the question on added text (CC-809).
 - [ ] With no token on the hosted connection, a catch-up says that Notion wasn't read, and doesn't say that nothing changed.
-- [ ] Turned on by asking for it, it takes edits in only while both conditions hold, and never one made before.
+- [ ] Turned on by asking for it, it takes edits in only while both conditions hold, and never one made before: the first plan after it asks about everything it finds.
+- [ ] What was asked about, by any command, never comes in by itself.
+- [ ] What came in is listed also when the run was cut at any write, a Lifecycle alone included.
 - [ ] On, five changed values are taken in and listed; six are one question and nothing is applied before the answer.
 - [ ] It asks for a change inside a brief, in a shared space, in a space nobody described, and with no backup.
 - [ ] With nobody there, every edit is queued.
-- [ ] The undo puts the value back in the brain and in Notion, of all or of one, and the history keeps both. It asks before it writes over a later value.
+- [ ] The undo puts the value back in the brain and in Notion, of all or of one, and the history keeps both. It asks before it writes over a later value. It says what Notion has from what was read back, and never brings back a value whose source was excluded.
 - [ ] `tests/edits-world.test.ts` plays all of this, and catches an undo that writes over a later value, an edit taken in and not listed, and an edit applied twice.
 - [ ] Two runs at once apply an edit once.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
@@ -968,10 +970,12 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 **Release:** 0.26.0
 **Changelog:** A new brain takes in what you change in Notion as soon as it has a backup and only you edit your space. A brain from an earlier version asks you once.
 **Split from CC-768 on 2026-12-31:** the switch, the take-in and the undo are there; this row decides who has it on.
-**Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §7 and the author's answers of 2026-12-31: `brain init` writes `settings.notion_edits: true`, and both conditions of `spec/cli/sync-edits.md` decide when it starts. A brain from 0.25.0 is asked at the end of the first attended catch-up that has just asked about edits in Notion, while the key is absent, there is a working backup and `notion.shared` isn't `true`; a no writes `false`, and an answer that is neither writes nothing. The question's words, in both languages, are on CC-768's branch at `81040ece7` (`spec/cli/sync-edits.md`, "The offer").
+**Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §7 and the author's answers of 2026-12-31: `brain init` writes `settings.notion_edits: true`, and both conditions of `spec/cli/sync-edits.md` decide when it starts. A brain from 0.25.0 is asked at the end of the first attended catch-up that has just asked about edits in Notion, while the key is absent, there is a working backup and `notion.shared` isn't `true`; a no writes `false`, and an answer that is neither writes nothing. **The author's own brain** stays off until the last step of its upgrade (0191 §7): its upgrade writes no `true`, and it is turned on there, by asking for it. The question's words, in both languages, are on CC-768's branch at `81040ece7` (`spec/cli/sync-edits.md`, "The offer").
 **Acceptance:**
 - [ ] A new brain turns it on only when both conditions hold; a brain from 0.25.0 is asked once, and a no isn't asked again.
 - [ ] What waited from before the upgrade is asked about, and never taken in by the yes.
+- [ ] A new brain starts as `brain sync edits on` leaves one: its first plan asks (`spec/cli/sync-edits.md`, "The first plan asks").
+- [ ] The author's brain is off until the last step of its upgrade.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 ### CC-811 · A date with a time comes in, and a link you took out of a brief stays out · `todo`

@@ -129,7 +129,7 @@ Failure:
 - `ok` is `true` when the command **completed**, even if it found problems (lint errors, a drifted `--check`, some apply items failed). Findings are in `data` and the exit code is 1.
 - `command` is the command path joined by a space (`"sync plan"`).
 - `brain` is the absolute resolved brain path, or `null` when not resolved (e.g. `init`, resolution failed).
-- `warnings` is always present (may be empty). Each has `code`, `message`, optional `path` and `id`. Commands that write notes (`note new`, `proposal new`, `apply`, `sync apply`) also list every lint warning in the files they wrote, including warnings those files already had, so the agent sees each written file's full state. From 0.26.0 any command can also list `TAKEN_IN_FINISHED`: a `sync take` or `sync undo` had been cut, and the command finished it before its own work; the message says what it did (§5.14.23).
+- `warnings` is always present (may be empty). Each has `code`, `message`, optional `path` and `id`. Commands that write notes (`note new`, `proposal new`, `apply`, `sync apply`) also list every lint warning in the files they wrote, including warnings those files already had, so the agent sees each written file's full state. From 0.26.0 any command can also list `TAKEN_IN_FINISHED`, in an error's reply too: something came in from Notion or was undone, and no reply had said it yet, since the command that did it was cut. The command finished what was missing before its own work, and the message says what was done (§5.14.23).
 - Paths inside `data` are **relative to the brain root** with forward slashes, unless named `*_abs`.
 - Diagnostics for humans go to stderr; nothing but the JSON document goes to stdout.
 
@@ -494,6 +494,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `sync apply`
   - `sync brief`
   - `sync closed-record`
+  - `sync edits`
   - `sync edits off`
   - `sync edits on`
   - `sync list-again`
@@ -581,7 +582,6 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `switch check`
   - `sync closed`
   - `sync closed-question`
-  - `sync edits`
   - `sync list`
   - `sync places`
   - `sync places-question`
