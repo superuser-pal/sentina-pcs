@@ -171,6 +171,14 @@ const forward = {
       try {
         let config = JSON.parse(brainText) as Record<string, unknown>;
         let changed = false;
+        const notion = config.notion;
+        if (isRecord(notion) && isRecord(notion.databases)) {
+          const databases = withoutRetiredKeys(notion.databases);
+          if (databases !== notion.databases) {
+            config = { ...config, notion: { ...notion, databases } };
+            changed = true;
+          }
+        }
         const setAside = keptSettings(root);
         if (setAside !== null) {
           const back = putSettingsBack(config, setAside);
@@ -585,4 +593,13 @@ function refusalText(code: ErrorCode, operation: string | null, uncommitted: Unc
   if (code === "BRAIN_DIRTY" && uncommitted !== null) return conflictLines(uncommitted).join("\n");
   if (code === "GIT_IDENTITY_MISSING") return identityMessage();
   return gitOperationMessage(operation ?? "conflicts");
+}
+
+function withoutRetiredKeys(databases: Record<string, unknown>): Record<string, unknown> {
+  if (!("references" in databases) && !("concepts" in databases)) return databases;
+  const documents = typeof databases.documents === "string" && databases.documents !== "" ? databases.documents : databases.references;
+  return Object.fromEntries(Object.entries(databases).flatMap(([key, value]) => {
+    if (key === "concepts" || (key === "documents" && "references" in databases)) return [];
+    return [key === "references" ? ["documents", documents] : [key, value]];
+  }));
 }

@@ -135,6 +135,22 @@ test("captures of the extension that still wait stop the upgrade in the brain's 
   assert.doesNotMatch(await readFile(agents, "utf8"), /rules:start v0/);
 });
 
+test("the keys that Notion migrations 0005 and 0009 store become today's: references is documents, and concepts goes (0049, 0071)", async (context) => {
+  const { root, target } = await freshBrain(context);
+  const configPath = join(target, "brain.json");
+  const upgradedFrom = async (databases: Record<string, string>) => {
+    const config = JSON.parse(await readFile(configPath, "utf8"));
+    await writeFile(configPath, `${JSON.stringify({ ...config, notion: { ...config.notion, databases } }, null, 2)}\n`);
+    const run = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
+    assert.equal(run.code, 0, run.stdout);
+    return { now: JSON.parse(await readFile(configPath, "utf8")).notion.databases, written: run.json.data.files.some((file: { path: string }) => file.path === "brain.json") };
+  };
+  assert.deepEqual(await upgradedFrom({ projects: "projects-id", references: "refs-id", concepts: "concepts-id", inbox: "inbox-id" }), { now: { projects: "projects-id", documents: "refs-id", inbox: "inbox-id" }, written: true });
+  assert.deepEqual(await upgradedFrom({ documents: "", references: "refs-id" }), { now: { documents: "refs-id" }, written: true });
+  assert.deepEqual(await upgradedFrom({ documents: "docs-id", references: "refs-id" }), { now: { documents: "docs-id" }, written: true });
+  assert.deepEqual(await upgradedFrom({ documents: "docs-id" }), { now: { documents: "docs-id" }, written: false });
+});
+
 test("upgrade restores product-owned files and keeps everything the user wrote", async (context) => {
   const { root, target } = await freshBrain(context);
   const agentsPath = join(target, "AGENTS.md");

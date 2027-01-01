@@ -77,8 +77,8 @@ function space(): Record<string, Table> {
         page(DB.tasks, 3, { Name: title("Done, no area"), Status: status("st", "Done"), Project: relation("prj", pageId("x-99", 9)), Area: relation("ara"), "Document asked": checkbox("dask", false), Due: { id: "due", type: "date", date: null } }),
         page(DB.tasks, 4, { Name: title("Tracked"), Status: status("st", "Done"), Project: relation("prj"), Area: relation("ara", pageId("x-98", 8)), "Document asked": checkbox("dask", false), Due: { id: "due", type: "date", date: null } }),
       ] },
-    meetings: { source: "", schema: schemaOf({ Name: { id: "title", type: "title" }, "Brain Status": { id: "bst", type: "select", extra: options("New", "Ready", "Done") }, Date: { id: "dt", type: "date" } }),
-      pages: [page(DB.meetings, 1, { Name: title("Kick-off"), "Brain Status": select("bst", "Ready"), Date: { id: "dt", type: "date", date: { start: "2026-12-09", end: null } } })] },
+    meetings: { source: "", schema: schemaOf({ Name: { id: "title", type: "title" }, "Brain Status": { id: "bst", type: "select", extra: options("New", "Ready", "Reviewed", "Done") }, Date: { id: "dt", type: "date" } }),
+      pages: [page(DB.meetings, 1, { Name: title("Kick-off"), "Brain Status": select("bst", "Reviewed"), Date: { id: "dt", type: "date", date: { start: "2026-12-09", end: null } } })] },
   };
   for (const [key, table] of Object.entries(tables)) table.source = `f${DB[key as keyof typeof DB].slice(1)}`;
   return tables;

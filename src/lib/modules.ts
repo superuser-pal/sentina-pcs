@@ -74,7 +74,7 @@ export function typeIsOn(config: Record<string, unknown>, type: string): boolean
 export function databaseId(config: Record<string, unknown>, key: string): string {
   const notion = config.notion;
   const databases = isRecord(notion) && isRecord(notion.databases) ? notion.databases : {};
-  const value = databases[key];
+  const value = key === "documents" && databases.documents === undefined ? databases.references : databases[key];
   return typeof value === "string" ? value : "";
 }
 

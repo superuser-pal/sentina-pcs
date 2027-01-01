@@ -103,14 +103,12 @@ async function brains(dir: string) {
   };
 }
 
-const KEYS_RETIRED_IN_0_26_0 = /^brain config set notion\.databases\.(?:concepts|references) /;
-
 function guides(): string[] {
   const inFolder = (folder: string) => readdirSync(join(root, folder), { recursive: true, encoding: "utf8" }).filter((path) => path.endsWith(".md")).map((path) => join(folder, path));
   return ["README.md", ...["docs", "brain", "templates", "notion"].flatMap(inFolder)];
 }
 
-test("the program accepts every brain config command the guides and the skills print, except in two released migrations whose keys left in 0.26.0 (CC-721, 0194 §4)", async (context) => {
+test("the program accepts every brain config command the guides and the skills print (CC-721)", async (context) => {
   const problemOf = await brains(await fixtureCopy(context));
   const problems: string[] = [];
   let checked = 0;
@@ -120,7 +118,6 @@ test("the program accepts every brain config command the guides and the skills p
     assert.equal(printed.length, [...markdown.matchAll(/\bbrain config (?:get|set|unset)\b/g)].length, `${file}: write each brain config command as code, so this test can read it`);
     for (const one of printed) {
       checked += 1;
-      if (/^notion\/migrations\/(?:0005|0009)-/.test(file.replaceAll("\\", "/")) && KEYS_RETIRED_IN_0_26_0.test(one.text)) continue;
       const problem = await problemOf(one);
       if (problem !== undefined) problems.push(`${file}:${one.line}: ${one.text}: ${problem}`);
     }

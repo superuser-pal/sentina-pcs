@@ -25,6 +25,7 @@ const NOW_IN = {
 };
 const SPANISH_IN_THE_BODY = ["ponme a prueba con", "pon a prueba mi plan", "cuestiona esta decisión", "pensemos esto a fondo", "investiga esto", "búscalo en internet", "¿qué tengo que preguntarle a Marta?", "preguntas para la imprenta", "haz un cuestionario para…"];
 const SAID_INSIDE_A_SESSION = ["more", "go", "undo", "propose 5", "report only"];
+const RETIRED_IN_0_26_0 = ["show my captures", "switch on Claude Desktop"];
 const ANOTHER_SKILLS = ["what did Marta say about…", "Talk to me more simply", "what does … mean"];
 
 test("the 12 skills are the folders of brain/, the surface's list, and no others; a linked folder gets two of them", () => {
@@ -41,6 +42,10 @@ test("each phrase of 0.25.0's 19 descriptions is in exactly one description, its
   for (const [old, phrases] of Object.entries(BEFORE.phrases)) {
     const now = old in NOW_IN ? NOW_IN[old] : old;
     for (const phrase of phrases) {
+      if (RETIRED_IN_0_26_0.includes(phrase)) {
+        assert.deepEqual(claims(phrase), [], phrase);
+        continue;
+      }
       if (SAID_INSIDE_A_SESSION.includes(phrase) || ANOTHER_SKILLS.includes(phrase) || SPANISH_IN_THE_BODY.some((one) => phrase.startsWith(one))) continue;
       checked++;
       const found = claims(phrase);
