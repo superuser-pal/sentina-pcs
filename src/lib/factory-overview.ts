@@ -280,6 +280,14 @@ export function overviewText(reading: FactoryReading, input: OverviewInput, now:
 
 const hashOfBody = (body: string): string => `sha256:${createHash("sha256").update(body, "utf8").digest("hex")}`;
 
+export const OVERVIEW = "Overview";
+export const WRITTEN_AS = "@content";
+
+export function overviewLines({ overview, published }: Factory): Record<string, string> {
+  const lines = published?.["@lines"];
+  return overview !== undefined && published?.[WRITTEN_AS] === overview.sha256 && isRecord(lines) && typeof lines[OVERVIEW] === "string" ? { [OVERVIEW]: lines[OVERVIEW] } : {};
+}
+
 export function saysTheOverview(lines: readonly string[], { as_of, sha256 }: OverviewRecord): boolean {
   const text = `${lines.join("\n")}\n`;
   return LANGUAGES.some((language) => {

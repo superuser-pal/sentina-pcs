@@ -1,10 +1,10 @@
 import type { Brain } from "../lib/brain.ts";
-import { flatBlocks, flatLines, knownFrom, linesOf, nothingHanded, planSection, printOf, saysOf, type Block, type Known, type SectionPlan } from "../lib/brief-lines.ts";
+import { flatBlocks, flatLines, knownFrom, linesOf, nothingHanded, planSection, printOf, richOf, saysOf, type Block, type Known, type SectionPlan } from "../lib/brief-lines.ts";
 import { blocksOnRecord, childrenFromReplies, readPage, readPageRecord, readSince, writePageRecord, type Children, type PageRecord } from "../lib/brief-page.ts";
 import { writeByProgram, type StoppedBecause } from "../lib/brief-write.ts";
 import type { CommandContext, CommandResult } from "../lib/command.ts";
 import { BrainError } from "../lib/errors.ts";
-import { saysTheOverview } from "../lib/factory-overview.ts";
+import { OVERVIEW, overviewLines, saysTheOverview, WRITTEN_AS } from "../lib/factory-overview.ts";
 import type { Factory } from "../lib/factories.ts";
 import { isRecord } from "../lib/input.ts";
 import { inAJob } from "../lib/inputs-key.ts";
@@ -17,11 +17,10 @@ import { inSpaceLanguage, propertyName, sectionName, spaceLanguage } from "../li
 import { staysEnglish } from "../text/language.ts";
 import { spaceTexts } from "../text/space.ts";
 import { factoryTexts } from "../text/written.ts";
-import { handOut, inSafeOrder, LINES, linesBySection, recordNow, recordSteps, sameLines, toggleHeading, toWrite } from "./sync-brief.ts";
+import { handOut, inSafeOrder, LINES, recordNow, recordSteps, sameLines, toggleHeading, toWrite } from "./sync-brief.ts";
 import { programAccess } from "./sync.ts";
 
-const SECTION = "Overview";
-const WRITTEN_AS = "@content";
+const SECTION = OVERVIEW;
 
 export interface OverviewToWrite { entry: Factory; markdown: string; sha256: string; asOf: string; unchanged: boolean; record: (published: Record<string, unknown>) => Promise<Factory> }
 interface Settled { onPage: PageRecord["sections"][string]; lines: string; keptEarlier: boolean; before: Omit<PageRecord, "at"> }
@@ -38,7 +37,7 @@ class OverviewPage {
   constructor(brain: Brain, now: Date, given: OverviewToWrite) {
     const { entry } = given;
     this.#brain = brain; this.#now = now; this.#given = given; this.#page = entry.notion!;
-    this.#recorded = entry.overview !== undefined && entry.published?.[WRITTEN_AS] === entry.overview.sha256 ? linesBySection(entry.published[LINES]) : {};
+    this.#recorded = overviewLines(entry);
   }
 
   get #head() { return { id: this.#given.entry.id, page_id: this.#page }; }
@@ -61,7 +60,7 @@ class OverviewPage {
       await handOut({ brain: this.#brain, brief: { page: this.#page }, record, recorded: this.#recorded, now: this.#now }, { [SECTION]: plan }, null);
       return this.#write(edits);
     }
-    this.#settled = { ...stillSaid(plan, target), keptEarlier: this.#keptEarlier, before: record };
+    this.#settled = { ...stillSaid(plan, target, blocks), keptEarlier: this.#keptEarlier, before: record };
     return { data: { ...this.#head, state: "written" }, human: "" };
   }
 
@@ -102,12 +101,15 @@ class OverviewPage {
   }
 }
 
-function stillSaid(plan: SectionPlan, target: ReadonlySet<string>): Pick<Settled, "onPage" | "lines"> {
+function stillSaid(plan: SectionPlan, target: ReadonlySet<string>, blocks: readonly Block[]): Pick<Settled, "onPage" | "lines"> {
   const there = new Set(plan.mine.map(([id]) => id));
   const onPage = new Set(plan.mine.map(([, print]) => printed(print)));
   const awaited = (print: string): boolean => target.has(print) && !onPage.has(print);
+  const typed = new Set(plan.others);
+  const words = flatBlocks(blocks).flatMap((block) => there.has(block.id) ? [saysOf(block)] : typed.has(block.id) || richOf(block.raw) === null ? [`+${saysOf(block)}`] : []);
+  const out = plan.lines.split(" ").filter((word) => word.startsWith("-") && awaited(word.slice(1)));
   return {
-    lines: plan.lines.split(" ").filter((word) => word !== "" && (!word.startsWith("-") || awaited(word.slice(1)))).join(" "),
+    lines: [...words, ...out].join(" "),
     onPage: { mine: plan.record.mine.filter(([id, print]) => there.has(id) || awaited(printed(print))), others: plan.others, handed: nothingHanded() },
   };
 }

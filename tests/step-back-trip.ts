@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { promisify } from "node:util";
 
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
@@ -85,12 +85,13 @@ export async function notesIn(dir: string): Promise<Map<string, string>> {
   for (const part of NOTES) for (const entry of await readdir(join(dir, part), { recursive: true, withFileTypes: true }).catch(() => [])) {
     if (!entry.isFile()) continue;
     const path = join(entry.parentPath, entry.name);
+    const named = path.slice(dir.length + 1).split(sep).join("/");
     const text = await readFile(path, "utf8");
-    if (!entry.name.endsWith(".md")) { out.set(path.slice(dir.length + 1), text); continue; }
+    if (!entry.name.endsWith(".md")) { out.set(named, text); continue; }
     const { attributes, body } = parseFrontmatter(text);
     const { notion_published: published, ...held } = attributes as Json;
     const sent = Object.fromEntries(Object.entries(published ?? {}).filter(([name, value]) => name !== "@lines" && value !== null));
-    out.set(path.slice(dir.length + 1), JSON.stringify({ held, sent, body }));
+    out.set(named, JSON.stringify({ held, sent, body }));
   }
   return out;
 }

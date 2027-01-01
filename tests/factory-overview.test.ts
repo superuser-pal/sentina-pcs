@@ -49,13 +49,17 @@ async function world(context: TestContext, { language = "en", publish = "auto", 
   let minute = 0;
   const input = join(folder, "..", `${folder.split(/[\\/]/).at(-1)}.json`);
   context.after(() => rm(input, { force: true }));
-  const run = async (args: string[], env: NodeJS.ProcessEnv): Promise<{ code: number; json: Json }> => {
+  const print = async (args: string[], env: NodeJS.ProcessEnv): Promise<{ code: number; text: string }> => {
     setInstalledProductRootForTests(await testPackageRoot());
     const out: string[] = [];
     const now = new Date(Date.parse("2026-12-10T09:00:00Z") + minute * 60_000).toISOString().replace(".000Z", "Z");
-    const code = await runCli([...args, "--brain", dir, ...(args.includes("--now") ? [] : ["--now", now]), "--json"], { io: { stdout: { write: (text) => out.push(String(text)) }, stderr: { write: () => true } }, env: { PATH: process.env.PATH, ...env }, homeDirectory: folder, secureStore: noStore, notionPace: { sleep: async () => {}, clock: () => 0, interval: 0, timeout: 5000, backoff: [], patience: 60_000 } });
+    const code = await runCli([...args, "--brain", dir, ...(args.includes("--now") ? [] : ["--now", now])], { io: { stdout: { write: (text) => out.push(String(text)) }, stderr: { write: () => true } }, env: { PATH: process.env.PATH, ...env }, homeDirectory: folder, secureStore: noStore, notionPace: { sleep: async () => {}, clock: () => 0, interval: 0, timeout: 5000, backoff: [], patience: 60_000 } });
     assert.deepEqual(web.wrong, []);
-    return { code, json: JSON.parse(out.join("")) };
+    return { code, text: out.join("") };
+  };
+  const run = async (args: string[], env: NodeJS.ProcessEnv): Promise<{ code: number; json: Json }> => {
+    const { code, text } = await print([...args, "--json"], env);
+    return { code, json: JSON.parse(text) };
   };
   return {
     dir, notion, web, plan, run, git,
@@ -68,6 +72,7 @@ async function world(context: TestContext, { language = "en", publish = "auto", 
       await writeFile(input, JSON.stringify({ by: "session", plan: sentence }));
       return (await run(["factory", "overview", FACTORY, "--input", input], {})).json.data;
     },
+    says: async (): Promise<string> => (await print(["factory", "overview", FACTORY, "--input", input, "--publish"], { UB_TEST_NOTION_API: web.base })).text,
     written: async ({ as_of, sha256 }: Json, ...more: string[]) => (await run(["factory", "overview", FACTORY, "--input", input, "--written", sha256, ...more, "--now", as_of], {})).json,
     replies: (): Promise<string> => mkdtemp(join(folder, "replies-")),
     overview: (): string => notion.inside.get(PAGE)!.find((id) => notion.blocks.get(id)!.type === "heading_2")!,
@@ -249,6 +254,7 @@ test("an Overview the agent or 0.25.0 wrote is replaced when it is whole, and ke
     w.later(60);
     const { json } = await w.publish();
     assert.equal(json.data.kept_earlier, typed);
+    assert.deepEqual((await w.entry()).published["@lines"].Overview.split(" ").some((word: string) => word.startsWith("+")), typed);
     const lines = w.notion.text(w.overview());
     assert.equal(lines.filter((line) => line.startsWith("As of")).length, typed ? 2 : 1);
     if (typed) for (const line of [...old, "Ask the printer first."]) assert.ok(lines.includes(line), line);
@@ -282,6 +288,21 @@ test("an agent with no token makes the same edits by hand, and what was typed st
   assert.equal(w.web.rows.size, 0);
   const misused = await w.run(["factory", "overview", FACTORY, "--input", "-", "--page", "x"], {});
   assert.equal(misused.json.error.code, "USAGE");
+});
+
+test("what it says of older lines it can't tell from yours is in the brain's language", async (context) => {
+  for (const [language, heading, said] of [["en", "Overview", /older lines I can't tell from yours, so I left them\. Delete in Notion/], ["es", "Vista general", /líneas anteriores que no distingo de las tuyas, así que las dejé\. Borra en Notion/]] as const) {
+    const w = await world(context, { language });
+    const before = await w.render();
+    w.notion.toggle(PAGE, heading, [...before.markdown.trim().split("\n"), "Mine."]);
+    await w.written(before);
+    await w.plan(PLANS[1]!);
+    w.later(60);
+    assert.match(await w.says(), said);
+    await w.plan(PLANS[2]!);
+    w.later(60);
+    assert.doesNotMatch(await w.says(), said);
+  }
 });
 
 async function story(context: TestContext, seed: number, planted = false): Promise<string[]> {

@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { ADDED_SINCE_0_25_0, KEPT_SETTINGS, keptSettings, keptSettingsText, takeOutSettings, type AddedSetting, type SettingTakenOut } from "./added-settings.ts";
 import type { Brain } from "./brain.ts";
 import { BrainError } from "./errors.ts";
+import { factoriesOf, factoriesOn } from "./factories.ts";
+import { OVERVIEW, overviewLines } from "./factory-overview.ts";
 import { isRecord } from "./input.ts";
 import { commitJournaled } from "./journal.ts";
 import { readMigration } from "./migration-record.ts";
@@ -43,6 +45,7 @@ export interface Named {
   edits_in: EditsReply[];
   held_links: Array<{ id: string; title: string; notion: string | null; property: string; waits_for: Array<{ id: string; title: string }> }>;
   unsure_pages: Array<{ id: string; title: string }>;
+  overviews: Array<{ id: string; name: string; notion: string; typed: "yes" | "maybe" }>;
 }
 export interface StepBack extends Named {
   from: string;
@@ -134,12 +137,15 @@ async function underOldNames(root: string, earlier: Earlier, current: Lock): Pro
   return waits;
 }
 
-export function namedLines({ weekly_rows: rows, edits_in: edits, held_links: held, unsure_pages: unsure }: Named): string[] {
+export function namedLines({ weekly_rows: rows, edits_in: edits, held_links: held, unsure_pages: unsure, overviews }: Named): string[] {
   const say = backTexts();
+  const named = (typed: "yes" | "maybe"): string => overviews.filter((one) => one.typed === typed).map(({ name }) => name).join(", ");
   return [
     ...(edits.length === 0 ? [] : [say.edits_in(edits.map(({ text }) => text).join("\n"))]),
     ...(held.length === 0 ? [] : [say.held_links(held.map(({ title, property, waits_for }) => say.held_link(title, property, waits_for.map((one) => one.title).join(", "))).join("\n"))]),
     ...(unsure.length === 0 ? [] : [say.unsure_pages(unsure.map(({ title }) => title).join(", "))]),
+    ...(named("yes") === "" ? [] : [say.overviews(named("yes"))]),
+    ...(named("maybe") === "" ? [] : [say.overviews_maybe(named("maybe"))]),
     ...(rows.length === 0 ? [] : [say.weekly_rows(rows.map(({ title }) => title).join(", "))]),
   ];
 }
@@ -258,6 +264,16 @@ function forgetLines(workspace: Workspace): StepBack["your_lines"] {
   return yours;
 }
 
+function overviewsWithYours(config: Record<string, unknown>): Named["overviews"] {
+  if (!factoriesOn(config)) return [];
+  return factoriesOf(config).flatMap((entry): Named["overviews"] => {
+    if (entry.archived === true || entry.notion === undefined || entry.overview === undefined) return [];
+    const lines = overviewLines(entry)[OVERVIEW];
+    if (lines !== undefined && !lines.split(" ").some((word) => word.startsWith("+"))) return [];
+    return [{ id: entry.id, name: entry.name, notion: entry.notion, typed: lines === undefined ? "maybe" : "yes" }];
+  });
+}
+
 function rowsWrittenWhole(workspace: Workspace, now: Date): StepBack["weekly_rows"] {
   const current = isoWeek(localDate(now));
   const excluded = new Set(oldTextInNotion(workspace).map(({ id }) => id));
@@ -297,7 +313,7 @@ export async function stepBack({ brain, product, home, now, dryRun, added = ADDE
   const needs = wasBack ? null : await upgradeNeeds({ root, config, old: current, pinned: true, manifest: current.snapshot, folder: pkg.folder, templates: join(product.root, "templates/brain"), running: current.installed_by, home });
   if (!wasBack) waits.push(...await underOldNames(root, earlier, current));
   const unlinked = await unlinkedTexts(workspace, now);
-  const named: Named = { weekly_rows: rowsWrittenWhole(workspace, now), edits_in: editsStillIn(workspace), held_links: linksHeldWithNoPage(workspace), unsure_pages: unlinked.filter(stillOut).map(({ note }) => ({ id: note.id, title: titlesIn(workspace)(note) })) };
+  const named: Named = { weekly_rows: rowsWrittenWhole(workspace, now), edits_in: editsStillIn(workspace), held_links: linksHeldWithNoPage(workspace), unsure_pages: unlinked.filter(stillOut).map(({ note }) => ({ id: note.id, title: titlesIn(workspace)(note) })), overviews: overviewsWithYours(config) };
   refuseWaiting(waits, needs?.items ?? [], needs === null ? [] : needsLines(needs), named);
 
   linkMadePages(workspace, unlinked);
