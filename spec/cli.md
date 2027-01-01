@@ -649,6 +649,8 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `notion token remove`
   - `notion token set`
   - `pack`
+  - `process approve`
+  - `process withdraw`
   - `pull rule`
   - `repo add`
   - `repo new`
@@ -697,8 +699,6 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `link`
   - `log`
   - `note new`
-  - `process approve`
-  - `process withdraw`
   - `proposal backlog`
   - `proposal new`
   - `proposal settle`
