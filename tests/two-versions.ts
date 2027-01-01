@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 
-import { releaseSkillsVersion } from "../scripts/skills-release.mjs";
 import { computeIntegrity, serializeManifest, type Manifest } from "../src/lib/skills-snapshot.ts";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -86,7 +85,7 @@ export function thisAs0260(): Version {
   write("package.json", `${JSON.stringify({ ...JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")), version }, null, 2)}\n`);
   const snapshot = join(".agents", "skills", "snapshot.json");
   const manifest = JSON.parse(readFileSync(join(ROOT, snapshot), "utf8")) as Manifest;
-  write(snapshot, serializeManifest({ ...manifest, version: releaseSkillsVersion(version), cli: ">=0.26.0-0 <0.27.0", integrity: computeIntegrity(manifest.skills) }));
+  write(snapshot, serializeManifest({ ...manifest, version: "1.26.0", cli: ">=0.26.0-0 <0.27.0", integrity: computeIntegrity(manifest.skills) }));
   asReleased = versionIn(folder);
   return asReleased;
 }
