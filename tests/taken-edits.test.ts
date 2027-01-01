@@ -316,8 +316,8 @@ test("two applies of one plan at the same moment take an edit in once (#688)", {
   const winner = done.findIndex((said) => said.code === 0);
   assert.notEqual(winner, -1);
   const other = done[1 - winner]!.json?.error;
-  const again = (await w.run(apply.slice(4))).json?.error;
-  for (const said of other?.code === "WRITE_CONFLICT" ? [again] : [other, again]) assert.deepEqual([said?.code, said?.details?.reason], ["PLAN_STALE", "OTHER_APPLY"], "it may give up on the lock, and its run again says the same");
+  assert.ok(other?.code === "WRITE_CONFLICT" || (other?.code === "PLAN_STALE" && other.details?.reason === "OTHER_APPLY"), JSON.stringify(other));
+  assert.equal((await w.run(apply.slice(4))).json?.error?.code, "PLAN_APPLIED", "run again, as both refusals say, it finds the plan applied");
   assert.deepEqual([(await state()).taken.length, (await attributes(PROJECT_PATH)).timeline.filter((entry: Json) => entry.value === "95000 EUR").length], [1, 1]);
 });
 

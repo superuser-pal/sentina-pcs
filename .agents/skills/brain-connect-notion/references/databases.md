@@ -73,7 +73,7 @@ Both take its switch away too. Commit `brain.json` and run `brain index`. An ent
 
 ## Correct or remove one
 
-**"Move my Clients database to Personal", "rename it", "the brain may write to it":** after the user's yes, `brain database change clients --area <area id>` (or `--project <id>`, `--title '<title>'`, `--purpose "<text>"`, `--write yes|no`). The mapping, the tag check and the switch stay, and nothing in Notion changes: a new title is the brain's name for it. Commit `brain.json` (`databases: change Clients`), run `brain index`, and commit what it changed. The next pull files its rows under the new Area.
+**"Move my Clients database to Personal", "rename it", "the brain may write to it":** after the user's yes, `brain database change clients --area <area id>` (or `--project <id>`, `--title '<title>'`, `--purpose '<text>'`, `--write yes|no`). The mapping, the tag check and the switch stay, and nothing in Notion changes: a new title is the brain's name for it. Commit `brain.json` (`databases: change Clients`), run `brain index`, and commit what it changed. The next pull files its rows under the new Area.
 
 **"Take my Clients database off the list":** after the yes, `brain database remove clients`. Its switch goes with it. The captures, sources and notes it brought in stay, and nothing in Notion changes. Commit `brain.json` (`databases: remove Clients`), run `brain index`, and commit what it changed. A removed database may be offered again when you next meet it; when the user never wants it offered, use `brain database ignore` instead.
 
