@@ -253,6 +253,7 @@ test("a skill or a Factory of yours that names an old skill is listed with the n
 
 test("a linked folder holds the new skills and none of the old, also after a step back to 0.25.0 and the upgrade again", async (context) => {
   const w = await world(context);
+  await git(w.root, ["config", "core.hooksPath", join(w.home, "no-hooks-so-the-commit-needs-no-installed-brain")]);
   const repo = await temp(context, "twelve-repo-");
   for (const tree of TREES) {
     await mkdir(join(repo, tree, "mine"), { recursive: true });
