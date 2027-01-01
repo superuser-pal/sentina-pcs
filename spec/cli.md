@@ -161,6 +161,8 @@ Failure:
 | `BRAIN_IS_PRODUCT_REPO` | 3 | the resolved path itself contains `spec/cli.md` and `src/cli.ts` |
 | `BRAIN_CONFIG_INVALID` | 3 | the global config, or `brain.json` where a command needs it (§4), fails its schema |
 | `SCHEMA_VERSION_UNSUPPORTED` | 3 | `brain.json` `schema_version` ≠ 1 |
+| `BRAIN_VERSION_UNSUPPORTED` | 3 | the brain records an installed PCS version before 0.25.0 |
+| `DESKTOP_CAPTURES_PENDING` | 3 | the upgrade cannot clear the retired extension’s capture queue |
 | `UNRELEASED_BUILD` | 3 | `upgrade` run from a source checkout of the CLI, not a published package (0038) |
 | `INPUT_UNREADABLE` | 4 | input file missing or not JSON |
 | `INPUT_INVALID` | 4 | input fails its shape or the note/proposal schema; `details` lists `{pointer, message}` (JSON Pointer into the input). Also `schedule token set` when what was pasted isn't a sign-in token: `details` `{ reason }`, never the value (§5.21.8; 0.21.0); and `notion token set` when the pasted value isn't a Notion token or Notion refuses it: `details` `{ reason }`, with `unreached` for `top-page-not-shared` (§5.57.2; 0.22.0) |
@@ -406,6 +408,7 @@ The first one present wins; later ones are not consulted even if the first is in
 - path missing, not a directory, or no `brain.json` → `BRAIN_NOT_FOUND`
 - the path itself contains both `spec/cli.md` and `src/cli.ts` → `BRAIN_IS_PRODUCT_REPO`. Only the path itself is checked, so a test fixture brain inside the product repo (`tests/fixtures/brain-acme/`) resolves normally
 - `brain.json` is not a JSON object → `BRAIN_CONFIG_INVALID`; `schema_version` ≠ 1 → `SCHEMA_VERSION_UNSUPPORTED`
+- A valid `skills.lock.json` whose `installed_by` precedes 0.25.0 → `BRAIN_VERSION_UNSUPPORTED` before any writes, even for an upgrade or a dry run. The message in the brain’s language says to upgrade the brain with 0.25.0 first, then install 0.26.0 and run the upgrade again. An absent or invalid lock does not itself record a version and follows the existing pin checks and repair path.
 
 Resolution does not run the full [brain.schema.json](schemas/brain.schema.json) check, so `lint` can still report a bad `brain.json` (rule `brain-config`). Commands that use a section of it (`config set`, `sync …`, `status` for `notion`) validate the whole file first and fail with `BRAIN_CONFIG_INVALID`.
 
@@ -881,11 +884,6 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.46.2 | `pull plan` | [pull.md](cli/pull.md) |
 | 5.46.3 | `pull record` | [pull.md](cli/pull.md) |
 | 5.47 | `brain database` | [database.md](cli/database.md) |
-| 5.48 | `brain pack` | [pack.md](cli/pack.md) |
-| 5.48.1 | The key layer, as a pack reads it | [pack.md](cli/pack.md) |
-| 5.48.2 | The text | [pack.md](cli/pack.md) |
-| 5.48.3 | The destinations | [pack.md](cli/pack.md) |
-| 5.48.4 | Replacing, saving and backing up a pack | [pack.md](cli/pack.md) |
 | 5.49 | `brain mine` | [mine.md](cli/mine.md) |
 | 5.50 | `brain inputs`: the run ledger | [inputs.md](cli/inputs.md) |
 | 5.50.1 | The ledger file | [inputs.md](cli/inputs.md) |
@@ -906,16 +904,6 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.52.1 | What the agent does with them | [skills.md](cli/skills.md) |
 | 5.52.2 | `skills check`: the commit hook's second check | [skills.md](cli/skills.md) |
 | 5.53 | `brain migration`: the record of a Notion migration | [migration.md](cli/migration.md) |
-| 5.54 | The local server for Claude Desktop | [mcp.md](cli/mcp.md) |
-| 5.54.1 | On every call | [mcp.md](cli/mcp.md) |
-| 5.54.2 | The tools | [mcp.md](cli/mcp.md) |
-| 5.54.3 | What an answer carries | [mcp.md](cli/mcp.md) |
-| 5.54.4 | Bounded reads and pages | [mcp.md](cli/mcp.md) |
-| 5.54.5 | What the scan stops | [mcp.md](cli/mcp.md) |
-| 5.54.6 | Capture | [mcp.md](cli/mcp.md) |
-| 5.54.7 | The extension, and the version | [mcp.md](cli/mcp.md) |
-| 5.54.8 | Errors | [mcp.md](cli/mcp.md) |
-| 5.54.9 | Where later work hooks in | [mcp.md](cli/mcp.md) |
 | 5.55 | The key layer, shown and checked | [key-layer.md](cli/key-layer.md) |
 | 5.55.1 | Where the user sees it | [key-layer.md](cli/key-layer.md) |
 | 5.55.2 | Maintain's checks | [key-layer.md](cli/key-layer.md) |

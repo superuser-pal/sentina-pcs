@@ -469,7 +469,8 @@ Then 0.25.0 is installed, and its own `brain upgrade` and `brain index` put back
 |---|---|
 | CC-614 | the setting that names the fields, as in the example |
 | CC-784 | "no copy, by choice", when it is a setting; the hook, when its text changes |
-| CC-787, CC-788, CC-799 | nothing: rules and skills go back with the lock, and 0.25.0 makes its packs and briefs again |
+| CC-787, CC-799 | nothing: rules and skills go back with the lock, and 0.25.0 makes its briefs again |
+| CC-788 | no new stored state. Existing pack files and extension captures remain where they are. 0.25.0 restores its own pack and extension commands when installed. |
 
 **Coming forward again** is `brain upgrade` with 0.26.0: it installs the files, puts the kept settings back and deletes `_back/settings.json`. **Nothing is dropped in silence** (warning `SETTINGS_NOT_PUT_BACK`): a setting that can't go back, since its table is gone or the schema refuses it, stays in the file and is named at each upgrade; one you changed meanwhile keeps your newer value, and is named once. Then migration 0036 again: what stayed counts as done, and the tasks that moved to Doing go back to To review, only those still in Doing.
 
