@@ -1178,7 +1178,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] The migration links to no file of `spec/cli/`, which the package leaves out.
 - [ ] Each changed step keeps its undo and its "Back to 0.25.0".
 
-### CC-821 · The reviews' small findings, before the first candidate · `in progress`
+### CC-821 · The reviews' small findings, before the first candidate · `done` (#999)
 **Release:** 0.26.0
 **Changelog:** Before you go back to 0.25.0, the list of what came in from Notion leaves out an edit your brain has replaced since. A table of yours in Notion says how many values a rollup lists, and no longer calls them linked rows.
 **Output:** #951. Fixed: items 24, 25, 31, 35, 36, 37, 45, 48, 51, 64, 69, 70, 71 and 72, and the sentence of 47. Settled before this task: 18, 27, 50, 55, 62 and 63. What stays open, each with its reason, is in the PR. From #995's review: `place.md` is shorter, and §9.15 says what a request that names a place reads beyond 0.25.0.
