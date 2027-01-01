@@ -535,8 +535,12 @@ test("a Lifecycle alone that came in is listed by the next reply, wherever the r
     const run = w.cutRun(command, writes);
     if (!run.cut) break;
     cuts += 1;
+    const said = JSON.stringify(edits.text).slice(1, -1);
+    const other = await w.run(["status"]);
+    const cameIn = (await attributes(MARIA_PATH)).lifecycle !== lifecycle;
+    assert.equal(`${run.stdout}${other.stdout}`.includes(said), cameIn, `cut after ${writes} writes, then another command: ${other.stdout}`);
     const next = await w.run(command);
-    assert.ok(`${run.stdout}${next.stdout}`.includes(JSON.stringify(edits.text).slice(1, -1)), `cut after ${writes} writes: ${next.stdout}`);
+    assert.ok(`${run.stdout}${other.stdout}${next.stdout}`.includes(said), `cut after ${writes} writes: ${next.stdout}`);
   }
   assert.ok(cuts >= 5, `${cuts} cuts`);
 });
