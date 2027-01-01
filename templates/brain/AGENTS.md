@@ -24,7 +24,7 @@ Each operation has a skill; follow it end to end:
 | answer a question from the brain, write a report on a subject, or "make my context pack" | `brain-query` |
 | test a plan ("grill me on…"), write questions for someone ("what do I need to ask…"), "research this" | `brain-query`, not a general skill |
 | link a repo with its kit, show, change or unlink a link, check its health, show its tasks, start a new repo | `brain-repos` |
-| track and run the work in a folder, standard or connected to a Notion Project or Area: set it up, run a session, pause or end it | `brain-workflow` |
+| track and run the work in a folder, standard or connected to Notion as a Factory: set it up, run a session, pause or end it | `brain-workflow` |
 | take an existing project's plans and tasks (a Markdown plan, issues, Notion tasks) into a connected workflow | `brain-workflow-adopt` |
 | put what they ask for or settle where it goes (below): a to-do, a project, a goal, an idea, a plan to save, several at once; list and do their tasks for the brain | `ultimate-assistant`, in this session |
 | review the structure of your work: what's overdue, stalled, missing a next step or misplaced | `ultimate-assistant` (delegated to the sub-agent: say `report only`) |

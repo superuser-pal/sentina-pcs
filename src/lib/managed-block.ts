@@ -183,7 +183,7 @@ export function instructionBlock(project: Note | undefined, area: Note | undefin
   if (session) lines.push("", factoryParagraph(factory));
   if (workflow) {
     const adopt = linked.includes("brain-workflow-adopt") ? "; to take over its existing plans and tasks, use `brain-workflow-adopt`." : ".";
-    lines.push("", `To track this repo's work, the standard way or connected to a Notion Project or Area, use the \`brain-workflow\` skill${adopt}`, "", WHERE_PARAGRAPH);
+    lines.push("", `To track this repo's work, the standard way or connected to Notion as a Factory, use the \`brain-workflow\` skill${adopt}`, "", WHERE_PARAGRAPH);
   }
   if (style.length > 0) lines.push("", styleParagraph(style));
   lines.push(

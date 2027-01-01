@@ -45,7 +45,7 @@ async function prepared(t) {
   git(["config", "user.email", "test@example.com"]);
   const made = [];
   const guard = { async call(method, path, body) {
-    if (method === "GET") return { data_sources: [{ id: "ds-tasks" }] };
+    if (method === "GET") return path.startsWith("/pages/") ? { properties: { Workflow: { type: "select", select: null } } } : { data_sources: [{ id: "ds-tasks" }] };
     made.push(body);
     return { id: PAGE };
   } };
@@ -70,6 +70,7 @@ test("the prep leaves work tied to a Project that the program reads, and that th
   assert.equal(git(["status", "--porcelain"]), "");
   assert.deepEqual(made[0].properties.Project, { relation: [{ id: PROJECT_PAGE }] });
   assert.equal(made[0].properties.Factory, undefined);
+  assert.deepEqual(made[1], { properties: { Workflow: { select: { name: "Connected" } } } });
   assert.deepEqual(readWorkPrep(dir), { page: bare(PAGE), project: PROJECT, factory: FACTORY });
   const shown = cli(["workflow", "show", MOVE.workflow]);
   assert.equal(shown.workflow.destination.project, PROJECT);

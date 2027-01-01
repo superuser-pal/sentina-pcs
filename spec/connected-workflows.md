@@ -193,32 +193,36 @@ An open workflow whose `destination` is a Project or an Area was connected befor
 | Done | By |
 |---|---|
 | Read: `find`, `show`, `render`, `summary`, `publish-history` | anyone |
-| Move it: `workflow set` with `destination` alone | the skill, on the user's yes |
+| Move it: `workflow set` with `destination`, and with it only what the move finds: `state` (`connected` or `paused`), `settings`, and a `status_map` that changes nothing but `review` | the skill, on the user's yes |
 | End it: `workflow set` with `state: ended` alone. Its open operations stay in the record, and none is run | the skill, on the user's yes |
 | A lost pointer: `workflow set --pointer` | the skill |
 | **Bring back what an AI already finished on it,** so that nothing done is lost: `item put` on an item it has, with only `progress_add`, `acceptance` (the same texts, `met_at` and `evidence` filled in), `links`, and `status` `review`, or `done` with the user's words in `accepted`; `artifact put` for a file made for one of its items, and the approval of an artifact it has; `item claim --release` | the session that did it |
 
-Adoption (§11) isn't part of this table: on work not moved it does what it did. Everything else is refused, `WORK_NOT_MOVED`, and writes nothing: a new item, a changed scope or title, a claim, an answer, an operation, a setting and `reconcile`. So no task of it is created or changed in Notion until it moves, and what was brought back reaches Notion with the first reconcile after the move.
+Everything else is refused, `WORK_NOT_MOVED`, and writes nothing: adoption (§11), its preview included, whatever its items come from (§8.4 says what a Factory adopts once the work is there); a new item, a changed scope or title, a claim, an answer, an operation, a setting and `reconcile`. So no task of it is created or changed in Notion until it moves, and what was brought back reaches Notion with the first reconcile after the move.
 
 **The user is told why, once.** The first time a session in that folder meets it, and not again in that session: that connected folders are Factories now, that this work is as they left it, and the words that move it. `brain upgrade` tells it too, at each upgrade: each piece of work by its folder, what it is tied to, and its words, "move acme-api's work to its Factory" (cli.md §5.15). Nothing records that it was told. Until it moves, a session there works in the folder's own tracker (§2).
 
-**The move,** on the user's yes to that one piece of work, which names the Factory, its Area and, with the module off, that it turns Factories on. In this order, and each step first looks at what is there, so a move cut anywhere is run again from the top and doubles nothing:
+**Before the question, the old page is read once more:** up to 0.25.0 its four settings (§4) were the user's, and one they changed since the last reconcile is in no record. This is the one read of them that is left. `Workflow` Connected is `state` `connected`; Standard, or empty, is `paused`. A `Work type`, `Logging level` and `Log artifacts` that are set go to `settings`. What isn't there (a field the user removed, a page that can't be read) stays as the record has it.
+
+**The question** is one, for that one piece of work. It names the Factory, its Area, the level, that it stays paused when it does, what is written in the folder (`.brain`, a block in `AGENTS.md` and the brain skills) and, with the module off, that it turns Factories on.
+
+**The move,** on the user's yes. In this order, and each step first looks at what is there, so a move cut anywhere is run again from the top and doubles nothing. **Cut after step 6,** the record is already on the Factory: the next session there, asked or not, goes on at step 7:
 1. The module, when it is off, as §3.5.
 2. The entry: the folder's own in `factory list`, or `brain factory add` with the Area the work is tied to (a Project's own Area; asked when it has none) and, for a Project, `--project`. Its row, published as §3.5's step 2.
 3. **Each item's task page,** read just before: its Factory relation is set to the row when it is empty. Title, status, Project, Area and everything else stay as they are. One that names another Factory is the user's and is left, and said. An item with no page, and a page in the trash, are passed over.
 4. The **Workflow** toggle (§9) is removed from the old page. It is the brain's own text, and `workflow summary` still gives it.
-5. On the row, `Workflow` = Connected, unless the work was `paused`: then the row stays as it is, and the work stays paused.
-6. **The record, last of the writes that can be lost:** `workflow set` with `destination: { factory }` (§12). One commit: items with their progress, approvals and claims, artifacts, operations, questions and adoption entries keep their ids and revisions. So an AI that held a task goes on with it, and a cut before this step leaves the work where it was, readable.
-7. `reconcile`, which takes in what the user changed in Notion meanwhile and opens what was waiting; the first overview (§9.1); and `brain link`, for the paragraph.
+5. On the row, `Workflow` is what the old page says: Connected, or Standard, and then the work stays paused.
+6. **The record, last of the writes that can be lost:** `workflow set` with `destination: { factory }`, the `state` and `settings` the old page gave, and, when `review` shares the option of `in_progress` on the default Tasks database and Status has **To review** (migration 0036), the map with `review` on it. With no such option the map stays as it is (§12). One commit: items with their progress, approvals and claims, artifacts, operations, questions and adoption entries keep their ids and revisions. So an AI that held a task goes on with it, and a cut before this step leaves the work where it was, readable.
+7. What is missing of: `brain link`, when the folder's block has no Factory paragraph; `reconcile`, which takes in what the user changed in Notion meanwhile and opens what was waiting; and the first overview (§9.1), when the Factory has none.
 
-- **The Project's or the Area's own fields stay as they are,** `Workflow` included: nothing reads them (§4).
+- **The Project's or the Area's own fields stay as they are,** `Workflow` included: after the move nothing reads them (§4).
 - **The folder has to be here.** The move runs in a session on the computer that has the folder, since the Factory is known by it (`workflow set` checks the pointer, or the linked repo's name: `INPUT_INVALID`, pointer `/destination`).
 - **Nothing moves back,** and nothing moves to a Project or an Area (`INPUT_INVALID`, pointer `/destination`).
 - **The brain's own folder is never a Factory,** so work connected there is ended, not moved.
 
 ## 4. Workflow settings
 
-**On Projects and Areas they are retired (0.26.0, 0192 §3).** Workflow, Work type, Logging level and Log artifacts, four on each database, were added by migration 0015. Nothing reads them and nothing writes them: no command, no skill, no prompt. In a space that has them they keep their values and their options, hidden with migration 0036 and not deleted (0190 §5). A new space gets none of the eight. A Factory keeps its own Workflow.
+**On Projects and Areas they are retired (0.26.0, 0192 §3).** Workflow, Work type, Logging level and Log artifacts, four on each database, were added by migration 0015. Nothing writes them, and nothing reads them but the move of work tied to that page, once (§3.6): no command, no other skill, no prompt. In a space that has them they keep their values and their options, hidden with migration 0036 and not deleted (0190 §5). A new space gets none of the eight. A Factory keeps its own Workflow.
 
 ### 4.1 On a Factory (0.18.0, 0113 §4)
 
@@ -861,7 +865,7 @@ brain workflow publish-history <wf>
 - **`find`:** read-only. `data` = `{ workflows: [{ id, state, folder, destination }] }`, every state, ordered by id. `--destination` takes a `prj-`, `area-` or `fac-` id, or `brain` (§8.5).
 - **`show`:** read-only. `data` = `{ workflow, items, artifacts, ops, counts: { todo, in_progress, waiting, review, done, dropped, open, percent, ops_open, ops_failed, ops_uncertain, needs_you } }`. `open` counts the items that are neither `done` nor `dropped`, `ops_open` every operation file (an op file exists only while it is open), and `needs_you` the entries of `needs_you`. On the brain's own workflow also `pages`, the task pages the next snapshot needs (§8.5).
 - **`set`:**
-  - Patches `state` (connected ↔ paused, any → ended), `settings`, `status_map`, `status_read`, `relations`, `modules_offered` and `outside`. From 0.18.0 also `destination`, only from a Project or an Area to `{ factory }` with the folder's own Factory, under `new`'s checks for it (§3.6).
+  - Patches `state` (connected ↔ paused, any → ended), `settings`, `status_map`, `status_read`, `relations`, `modules_offered` and `outside`. From 0.18.0 also `destination`, only from a Project or an Area to `{ factory }` with the folder's own Factory, under `new`'s checks for it (§3.6). From 0.26.0, on work not moved, a `status_map` beside it may change only `review` (`INPUT_INVALID`, pointer `/status_map`).
   - `state: ended` on a plain folder's Factory also sets `archived: true` on its `brain.json` entry, in the same commit (§3.5).
   - `--pointer <folder_path>` instead of `--input` rewrites the pointer for a lost one; it needs no `--rev`.
   - `settings` is merged key by key into the saved one, and sets `settings.read_at` to `--now`.

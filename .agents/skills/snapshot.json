@@ -166,8 +166,8 @@
         },
         {
           "path": "references/migrate.md",
-          "sha256": "62a3a6cecd36cf16c0a06e2f2c4fe7c387a24ee2d46954a74a9ba00feed939ea",
-          "bytes": 5691
+          "sha256": "ea3eb4a8a352d06f680f23a23a5dddd1dd8bdc5f13ef0e2dd31b2ed1bb89a919",
+          "bytes": 5915
         },
         {
           "path": "references/migration-record.md",
@@ -685,8 +685,8 @@
         },
         {
           "path": "references/factory.md",
-          "sha256": "dee98595c464e32ae2615ca36191cbe7fa728489de5c9eb0fcbe8ad671616ad5",
-          "bytes": 15789
+          "sha256": "12570c2408133f1b7de23e42b9782c01113c474a656aa167d55632645471240e",
+          "bytes": 17578
         },
         {
           "path": "references/notion.md",
@@ -724,8 +724,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "93dd06d1d9b782f15feeb8a42b57ec757aff16389c3edbed0661900c12533cb7",
-          "bytes": 6903
+          "sha256": "f2431c6da4cf8353f56d2edd3ad3bf3904c10163c165d8c42d9eaccd261b2264",
+          "bytes": 6960
         },
         {
           "path": "references/input.md",

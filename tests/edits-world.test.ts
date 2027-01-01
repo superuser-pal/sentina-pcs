@@ -208,18 +208,21 @@ for (const [name, seed, hand, says] of [
 test("work tied to an Area moves to its folder's Factory: cut anywhere, with an AI at work and a person who types, nothing is lost or doubled", async () => {
   const failure = await firstFailure(Array.from({ length: Number(process.env.UB_SEEDS ?? 5) }, (_, index) => index + 1), AS_TOLD, movesOf);
   assert.equal(failure, null, failure === null ? "" : report(failure));
-  const expected = ["work was moved", "work was left", "a move was cut", "a move was cut at Notion", "an AI brought its work back", "a write on work that wasn't moved was refused", "the person changed a task during a move"];
+  const expected = ["work was moved", "work was left", "a move was cut", "a move was cut at Notion", "an AI brought its work back", "a write on work that wasn't moved was refused", "the person changed a task during a move", "the person changed the old page's settings"];
   assert.deepEqual(expected.filter((what) => !happened.has(what)), [], JSON.stringify([...happened]));
 });
 
 for (const [name, seed, hand, says] of [
   ["an agent moves work after a no", 7, "asksFirst", /the person never said yes/],
   ["an agent makes the Factory's row without looking for the one it made before the cut", 9, "looksForTheRow", /is 2 Factories/],
-  ["an agent moves the record before the tasks, and is cut", 12, "recordsLast", /isn't connected, or the old page still says/],
+  ["an agent moves the record before the tasks, and is cut", 2, "recordsLast", /isn't connected, or the old page still says/],
   ["an agent takes a task out of another Factory", 1, "leavesOthers", /was in another Factory, and the move took it/],
   ["an agent writes the Factory without looking again", 1, "looksBeforeWriting", /was in another Factory, and the move took it/],
   ["an agent sends the whole task and not only its Factory", 2, "setsOnlyTheFactory", /was written over with/],
   ["an agent sets the Area's Workflow to Standard", 1, "leavesTheOldPage", /the Area's own settings are/],
+  ["an agent doesn't read what the person set on the old page", 4, "readsTheOldPage", /"logging":"full".*the space says .*"logging":"tasks_only"/],
+  ["an agent leaves finished work on Doing in a space with To review", 1, "mapsReview", /"review":"Doing"}, and the space says .*"review":"To review"/],
+  ["an agent takes a move cut after the record for a finished one", 6, "takesItUpAgain", /has 0 overviews|doesn't say that it is a Factory/],
 ] as Array<[string, number, keyof MoveHands, RegExp]>) test(`a planted fault is caught in a move: ${name}`, async () => {
   const failed = await play(movesOf(seed), { skill: "as_told", moves: { ...MOVES_AS_TOLD, [hand]: false } });
   assert.match(failed?.message ?? "nothing was caught", says);

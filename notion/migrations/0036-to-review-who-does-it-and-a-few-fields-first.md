@@ -7,7 +7,7 @@
 - **Agent becomes Who does it, and its option Brain becomes AI.** They are renamed in place, so every task keeps its value.
 - **Two new fields, empty:** Process on Tasks, and Date on the Inbox.
 - **Each page shows a few fields first,** and folds the rest in a group you can open.
-- **Four fields leave the pages of your areas and projects:** Workflow, Work type, Logging level and Log artifacts. Connected folders are Factories now, so nothing reads them. They keep their values.
+- **Four fields leave the pages of your areas and projects:** Workflow, Work type, Logging level and Log artifacts. Connected folders are Factories now, so nothing reads them but the move of work that is still tied to one of those pages. They keep their values.
 - **Fewer tabs, and no page to sort things in:** seven pages, with 17 tabs between them. Sort leaves the menu; it isn't deleted.
 - **"Today", "prep my meeting" and "write the minutes" work with the AI you already use,** from pages in Skills. Notion Brain Assistant, its buttons and the Accept step are no longer part of Sentina PCS. **A document that waits on Accept is settled first,** and nothing else runs until it is.
 - **Two pages say how an AI works with your brain:** Guide for any AI, which the AI reads, and Guide, which is for you. They can't make an AI follow them, and they say so.
@@ -166,16 +166,16 @@ The tab **Tasks** of an area and a project page has the views Open, Waiting On a
 
 ### A5 · Folders you connected (agent; with a brain)
 
-Only after A2 to A4. **Already done?** No connected folder's `status_map` has `review` on Doing. Then change nothing.
+Only after A2 to A4. **Already done?** No connected folder's `status_map` has `review` on Doing, apart from work that isn't moved (1). Then change nothing.
 
-1. Each folder of `_workflows/` in the brain is a workflow (`wf-…`). For each connected or paused one whose `status_map.review` is the same option as its `in_progress`, on the default Tasks database, read it just before the write (`brain workflow show <wf>`), and send its whole `status_map`, each value as read, with `review` as To review: `brain workflow set <wf> --rev <its rev> --input -` ([spec/connected-workflows.md](../../spec/connected-workflows.md) §12).
+1. Each folder of `_workflows/` in the brain is a workflow (`wf-…`). **Pass over one whose `destination` is a Project or an Area:** its work isn't moved yet, and the command refuses it (`WORK_NOT_MOVED`). Name its folder, and say that its tasks say To review once it moves, with the words that `brain upgrade` gives ("move acme-api's work to its Factory"). The move sets its map. For each other connected or paused one whose `status_map.review` is the same option as its `in_progress`, on the default Tasks database, read it just before the write (`brain workflow show <wf>`), and send its whole `status_map`, each value as read, with `review` as To review: `brain workflow set <wf> --rev <its rev> --input -` ([spec/connected-workflows.md](../../spec/connected-workflows.md) §12).
 2. An item in review now has its task moved from Doing to To review at the next catch-up or session there. A map whose `review` you chose yourself, on another option, stays.
 
-**Undo:** the same, reading the map again first, with `review` on the option it had.
+**Undo:** the same, reading the map again first, with `review` on the option it had. A folder whose work moved since has its map from the move: give it back too, with `review` on the option of `in_progress`. Work that isn't moved had nothing changed here.
 
-**Back to 0.25.0:** undone, before the tasks of A2 move: 0.25.0 would set To review on a task of a connected folder.
+**Back to 0.25.0:** undone, before the tasks of A2 move: 0.25.0 would set To review on a task of a connected folder. The same for a map that a move set; work that isn't moved still has its own.
 
-**Read back:** each workflow named shows `review` on To review, and the rest of its map as it was.
+**Read back:** each workflow changed shows `review` on To review, and the rest of its map as it was. Each one passed over shows its map as it was, and was named.
 
 ## Part B · The fields
 
@@ -291,13 +291,15 @@ An agent that writes layouts reads the layout first and sends back every group, 
 2. The same on a page of **Projects**.
 3. **Factories keeps its Workflow,** pinned as it is: it pauses a folder's work.
 
-**Hide, never delete.** Nothing reads them any more, and every value stays. An agent reads, before and after, how many areas and projects have each of the four filled in: the counts are the same.
+**Hide, never delete.** Nothing reads them any more but the move of work still tied to that page, and every value stays. An agent reads, before and after, which of the four each database has, by id, and how many areas and projects have each one filled in: both are the same.
+
+**One you renamed** is hidden under your name for it, if you no longer use it; kept in sight if you do. **One you removed** stays removed: add none.
 
 **Undo:** **Customize layout** again: show them.
 
 **Back to 0.25.0:** undone: 0.25.0 reads from them how work connected to a project or an area is kept.
 
-**Read back** (agent where it reads layouts; otherwise you): one page of each shows none of the four. *(API)* Areas and Projects still have the four, with the values they had.
+**Read back** (agent where it reads layouts; otherwise you): one page of each shows none of the four. *(API)* Areas and Projects still have those of the four they had before this step, by id, with the values they had.
 
 ## Part D · Seven pages, 17 tabs
 

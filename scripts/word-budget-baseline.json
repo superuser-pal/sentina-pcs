@@ -1,5 +1,5 @@
 {
-  "block": 2849,
+  "block": 2848,
   "operations": [
     {
       "operation": "set up the brain, or go on with it (\"set up my brain\"), and its settings",
@@ -52,14 +52,14 @@
       "words": 2613
     },
     {
-      "operation": "track and run the work in a folder, standard or connected to a Notion Project or Area: set it up, run a session, pause or end it",
+      "operation": "track and run the work in a folder, standard or connected to Notion as a Factory: set it up, run a session, pause or end it",
       "skill": "brain-workflow",
       "words": 2365
     },
     {
       "operation": "take an existing project's plans and tasks (a Markdown plan, issues, Notion tasks) into a connected workflow",
       "skill": "brain-workflow-adopt",
-      "words": 1090
+      "words": 1098
     },
     {
       "operation": "put what they ask for or settle where it goes (below): a to-do, a project, a goal, an idea, a plan to save, several at once; list and do their tasks for the brain",

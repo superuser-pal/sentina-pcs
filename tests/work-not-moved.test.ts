@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
+import { WORKFLOW_COMMANDS } from "../src/commands/workflow.ts";
 import { asBefore026 } from "./earlier-work.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { brain } from "./helpers.ts";
@@ -69,27 +70,40 @@ async function held(context: TestContext, destination: { project: string } | { a
 
 const code = (result: { json: any }) => result.json?.error?.code;
 
+const WRITES_NOTHING_THERE = ["workflow new", "workflow find", "workflow show", "workflow render", "workflow summary", "workflow publish-history"];
+const adopted = (kind: "markdown" | "notion") => ({
+  sources: [{ kind, ref: "PLAN.md" }], unsupported: [], conventions: [], selected: null, treatments: {}, status_read: {},
+  items: [{ origin: { kind, ref: "PLAN.md", key: kind === "notion" ? "6f1e2d3c-4b5a-4987-8a6b-5c4d3e2f1a77" : "line:5e1a0c9b2d47" }, title: "Print the labels", body: "", raw_status: "To Do", meaning: "todo", depends_on: [], url: null, brain_id: null }],
+});
+
 test("work not moved refuses every other write, says why and the words that move it, and changes no file", async (context) => {
   const c = await held(context);
   const before = await c.head();
   const { workflow, artifacts, ops } = await c.show();
   const { rev, acceptance } = await c.item(c.mine);
   const attempts: Record<string, () => Promise<{ code: number; json: any; stdout: string }>> = {
-    "a new item": () => c.put("item", { title: "New", scope: "", acceptance: [], approve: true }),
-    "a title": () => c.put("item", { id: c.mine, title: "Another" }, rev),
-    "a scope beside its progress": () => c.put("item", { id: c.mine, scope: "More", progress_add: ["Done"] }, rev),
-    "a changed criterion": () => c.put("item", { id: c.mine, acceptance: [{ ...acceptance[0], text: "Something else" }] }, rev),
-    "a status that starts work": () => c.put("item", { id: c.mine, status: "in_progress" }, rev),
-    "a claim": () => c.call(["workflow", "item", "claim", c.wf, c.other, "--by", "Codex 1"]),
-    "a document of no item": () => c.put("artifact", { item: null, category: "final", title: "New", format: "text", location: { path: "new.md" } }),
-    "what is published": () => c.put("artifact", { id: artifacts[0].id, override: "exclude" }, artifacts[0].rev),
-    "a setting": () => c.set({ settings: { logging: "tasks_only" } }),
-    "a pause": () => c.set({ state: "paused" }),
-    "a move with a setting": () => c.set({ destination: { factory: FACTORY }, settings: { logging: "tasks_only" } }),
-    "an operation": () => c.call(["workflow", "op", "state", c.wf, ops[0].id, "--state", "in_flight"]),
-    "an answer": async () => c.call(["workflow", "resolve", c.wf, "--rev", String(workflow.rev), "--input", await c.file({ answers: [] })]),
-    "a reconcile": () => c.reconcile(),
+    "item put: a new item": () => c.put("item", { title: "New", scope: "", acceptance: [], approve: true }),
+    "item put: a title": () => c.put("item", { id: c.mine, title: "Another" }, rev),
+    "item put: a scope beside its progress": () => c.put("item", { id: c.mine, scope: "More", progress_add: ["Done"] }, rev),
+    "item put: a changed criterion": () => c.put("item", { id: c.mine, acceptance: [{ ...acceptance[0], text: "Something else" }] }, rev),
+    "item put: a status that starts work": () => c.put("item", { id: c.mine, status: "in_progress" }, rev),
+    "item claim: a claim": () => c.call(["workflow", "item", "claim", c.wf, c.other, "--by", "Codex 1"]),
+    "artifact put: a document of no item": () => c.put("artifact", { item: null, category: "final", title: "New", format: "text", location: { path: "new.md" } }),
+    "artifact put: what is published": () => c.put("artifact", { id: artifacts[0].id, override: "exclude" }, artifacts[0].rev),
+    "set: a setting": () => c.set({ settings: { logging: "tasks_only" } }),
+    "set: a pause": () => c.set({ state: "paused" }),
+    "adopt preview: a plan's line": async () => c.call(["workflow", "adopt", "preview", c.wf, "--input", await c.file(adopted("markdown"))]),
+    "adopt preview: a task in Notion": async () => c.call(["workflow", "adopt", "preview", c.wf, "--input", await c.file(adopted("notion"))]),
+    "adopt apply: a plan's line": async () => c.call(["workflow", "adopt", "apply", c.wf, "--rev", "0", "--input", await c.file(adopted("markdown"))]),
+    "adopt apply: a task in Notion": async () => c.call(["workflow", "adopt", "apply", c.wf, "--rev", "0", "--input", await c.file(adopted("notion"))]),
+    "set: a move that ends it": () => c.set({ destination: { factory: FACTORY }, state: "ended" }),
+    "set: a move with another Project": () => c.set({ destination: { factory: FACTORY }, relations: {} }),
+    "op state: an operation": () => c.call(["workflow", "op", "state", c.wf, ops[0].id, "--state", "in_flight"]),
+    "resolve: an answer": async () => c.call(["workflow", "resolve", c.wf, "--rev", String(workflow.rev), "--input", await c.file({ answers: [] })]),
+    "reconcile: a reconcile": () => c.reconcile(),
   };
+  const covered = new Set(Object.keys(attempts).map((what) => `workflow ${what.split(":")[0]}`));
+  assert.deepEqual(WORKFLOW_COMMANDS.map(({ name }) => name).filter((name) => !covered.has(name) && !WRITES_NOTHING_THERE.includes(name)), [], "each workflow command says here what it does on work not moved");
   for (const [what, attempt] of Object.entries(attempts)) {
     const result = await attempt();
     assert.deepEqual([result.code, code(result)], [4, "WORK_NOT_MOVED"], `${what}: ${result.stdout}`);
@@ -159,6 +173,22 @@ test("a move keeps every record: items, progress, approvals, the claim, document
   }
 });
 
+test("a move takes what the old page says now, and the map's review once the space has To review", async (context) => {
+  const c = await held(context);
+  const old = { ...STATUS_MAP, review: "Doing" };
+  await asBefore026(c.dir, c.wf, { destination: { project: PROJECT }, status_map: old });
+  const destination = { factory: FACTORY };
+  const refused = await c.set({ destination, status_map: { ...old, review: "To review", todo: "Someday" } });
+  assert.deepEqual([code(refused), refused.json.error.details[0].pointer], ["INPUT_INVALID", "/status_map"]);
+  assert.equal((await c.set({ destination, state: "paused", settings: { logging: "tasks_only" }, status_map: { ...old, review: "To review" } })).code, 0);
+  const { workflow } = await c.show();
+  assert.deepEqual([workflow.destination, workflow.state, workflow.settings.logging, workflow.settings.work_type, workflow.status_map], [destination, "paused", "tasks_only", "software", { ...old, review: "To review" }]);
+  const again = await held(context);
+  await asBefore026(again.dir, again.wf, { destination: { project: PROJECT }, status_map: old });
+  assert.equal((await again.set({ destination })).code, 0);
+  assert.equal((await again.show()).workflow.status_map.review, "Doing", "a space with no To review keeps the map");
+});
+
 test("no folder is connected to a Project or an Area, with Factories on, off or never asked about, and the refusal writes nothing", async (context) => {
   for (const factories of [true, false, undefined]) {
     const c = await setup(context, (config) => { if (factories === undefined) delete config.modules.factories; else config.modules.factories = factories; });
@@ -175,6 +205,7 @@ test("brain upgrade names each piece of work that isn't moved, what it is tied t
   const c = await held(context);
   const dry = await c.ok(["upgrade", "--dry-run"]);
   assert.deepEqual(dry.work_to_move, [{ workflow: c.wf, folder: "workshop-kit", state: "connected", destination: { id: PROJECT, title: "Acme website" }, say: "move workshop-kit's work to its Factory" }]);
+  assert.ok(dry.next.some((line: string) => line.includes("workshop-kit (Acme website): say \"move workshop-kit's work to its Factory\"")), "an agent that gives `next` says it too");
   const human = async () => (await brain(["upgrade", "--dry-run", "--brain", c.dir, "--now", NOW])).stdout;
   assert.match(await human(), /1 piece of work is still tied to a project or an area\..*\n {2}workshop-kit \(Acme website\): say "move workshop-kit's work to its Factory"/);
   await c.config((config) => { config.settings = { ...config.settings, language: "es" }; });

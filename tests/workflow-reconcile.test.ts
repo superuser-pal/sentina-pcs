@@ -7,6 +7,8 @@ import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
+import { adoptApply, adoptPreview, assertAdoptionRev, checkAdoptionInput } from "../src/lib/workflow-adopt.ts";
+import { Records } from "../src/lib/workflow-store.ts";
 import { asBefore026 } from "./earlier-work.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { brain } from "./helpers.ts";
@@ -130,16 +132,23 @@ async function setup(context: TestContext) {
   const adoptionInput = (items: unknown[], extra: Record<string, unknown> = {}) => ({
     sources: [{ kind: "markdown", ref: "PLAN.md" }], items, unsupported: [], conventions: [], selected: null, treatments: {}, status_read: {}, ...extra,
   });
-  const preview = async (input: unknown) => call(["workflow", "adopt", "preview", wf, "--input", await file(input)]);
-  const apply = async (input: unknown, rev: number) => call(["workflow", "adopt", "apply", wf, "--rev", String(rev), "--input", await file(input)]);
+  const engine = async (run: () => unknown) => {
+    try { const data = await run(); return { code: 0, stdout: "", json: { data } as any }; } catch (error: any) { return { code: 4, stdout: String(error), json: { error: { code: error.code, message: error.message, details: error.details } } as any }; }
+  };
+  const preview = (input: unknown) => engine(() => adoptPreview(Records.load(dir, wf), checkAdoptionInput(input)));
+  const apply = (input: unknown, rev: number, now = NOW) => engine(async () => {
+    const records = Records.load(dir, wf);
+    const checked = checkAdoptionInput(input);
+    assertAdoptionRev(records, rev);
+    const result = adoptApply(records, checked, new Date(now));
+    await records.commit(new Date(now), "adopt apply");
+    return { ...result, adoption: records.adoption };
+  });
   const adoptionRev = async () => JSON.parse(await readFile(adoptionPath, "utf8")).rev as number;
   const adoption = async () => JSON.parse(await readFile(adoptionPath, "utf8"));
   const status = async () => (await git("status", "--porcelain")).stdout.trim();
 
-  const tied = () => asBefore026(dir, wf, { destination: { project: PROJECT } });
-  const move = async () => ok(["workflow", "set", wf, "--rev", String((await show()).workflow.rev), "--input", await file({ destination: { factory: FACTORY } })]);
-
-  return { tied, move, dir, folder, wf, git, file, call, ok, show, item, ops, openOps, addItem, patchItem, reconcile, reconcileOk, opState, publish, published, addArtifact, artifact, patchArtifact, resolve, bothChanged, adoptionPath, adoptionInput, preview, apply, adoptionRev, adoption, status };
+  return { dir, folder, wf, git, file, call, ok, show, item, ops, openOps, addItem, patchItem, reconcile, reconcileOk, opState, publish, published, addArtifact, artifact, patchArtifact, resolve, bothChanged, adoptionPath, adoptionInput, preview, apply, adoptionRev, adoption, status };
 }
 
 const md = (key: string, title: string, meaning: string, extra: Record<string, unknown> = {}) =>
@@ -429,10 +438,8 @@ test("data.ops is ordered create_task, update_task, publish_artifact, mark_origi
   const c = await setup(context);
   const existing = await c.published("Existing task", page(1));
   await c.patchItem(existing.id, { title: "Existing task renamed" });
-  await c.tied();
   const applied = await c.apply(c.adoptionInput([gh("Imported issue", "todo")], { selected: [GH], treatments: { [GH]: "mark_transferred" }, conventions: [CONVENTION] }), 0);
   assert.equal(applied.code, 0, applied.stdout);
-  await c.move();
   const imported = (await c.show()).items.find((entry: any) => entry.title === "Imported issue");
   const ghOp = (await c.openOps(imported.id, "create_task"))[0];
   await c.opState(ghOp.id, "in_flight");
@@ -610,7 +617,6 @@ const planItems = () => [
 
 test("adopt preview lists create with option and default selection, and writes nothing", async (context) => {
   const c = await setup(context);
-  await c.tied();
   const before = await c.status();
   const result = await c.preview(c.adoptionInput(planItems()));
   assert.equal(result.code, 0, result.stdout);
@@ -629,7 +635,6 @@ test("adopt preview lists create with option and default selection, and writes n
 
 test("adopt preview: selected replaces the default selection", async (context) => {
   const c = await setup(context);
-  await c.tied();
   const result = await c.preview(c.adoptionInput(planItems(), { selected: [K3] }));
   const create = result.json.data.create as any[];
   assert.deepEqual(create.filter((entry) => entry.selected).map((entry) => entry.key), [K3]);
@@ -637,7 +642,6 @@ test("adopt preview: selected replaces the default selection", async (context) =
 
 test("adopt preview drops a dependency on a done item and warns about an unselected open one", async (context) => {
   const c = await setup(context);
-  await c.tied();
   const result = await c.preview(c.adoptionInput(planItems()));
   const dependencies = result.json.data.dependencies as any[];
   const runbook = dependencies.find((entry) => entry.key === K5);
@@ -652,7 +656,6 @@ test("adopt preview drops a dependency on a done item and warns about an unselec
 
 test("adopt preview offers the originals' choices per §11.5", async (context) => {
   const c = await setup(context);
-  await c.tied();
   const pageKey = page(40);
   const result = await c.preview(c.adoptionInput([...planItems(), notionItem(pageKey, "Existing task", "Doing", "in_progress")]));
   const originals = result.json.data.originals as any[];
@@ -679,7 +682,6 @@ test("adopt preview refuses duplicate keys", async (context) => {
 
 test("adopt preview after an apply: update for a changed title or body (never status), untouched, missing", async (context) => {
   const c = await setup(context);
-  await c.tied();
   const items = [md(K1, "Set up the limiter", "todo"), md(K2, "Wire it into the gateway", "in_progress"), gh("Rate limit the public API", "review")];
   const input = c.adoptionInput(items, { conventions: [CONVENTION] });
   assert.equal((await c.apply(input, 0)).code, 0);
@@ -702,7 +704,6 @@ const applyInput = (c: Awaited<ReturnType<typeof setup>>, extra: Record<string, 
 
 test("adopt apply creates items with the adopted meaning, history and resolved dependencies, one create_task each, and records the map, runs and conventions", async (context) => {
   const c = await setup(context);
-  await c.tied();
   const result = await c.apply(applyInput(c), 0);
   assert.equal(result.code, 0, result.stdout);
   const items = (await c.show()).items as any[];
@@ -772,14 +773,11 @@ test("adopt apply needs a status_read meaning for an unknown Notion option, and 
 
 test("adopt apply with changes updates title and scope, sets approval, and never touches the status", async (context) => {
   const c = await setup(context);
-  await c.tied();
   assert.equal((await c.apply(c.adoptionInput([md(K1, "Set up the limiter", "todo")], { conventions: [CONVENTION] }), 0)).code, 0);
   const id = (await c.show()).items[0].id;
-  await c.move();
   assert.equal((await c.patchItem(id, { status: "in_progress" })).code, 0);
-  await c.tied();
   const later = "2026-12-11T09:00:00Z";
-  const second = await c.call(["workflow", "adopt", "apply", c.wf, "--rev", String(await c.adoptionRev()), "--input", await c.file(c.adoptionInput([md(K1, "Set up the rate limiter", "done", { body: "Per IP." })], { conventions: [CONVENTION] }))], later);
+  const second = await c.apply(c.adoptionInput([md(K1, "Set up the rate limiter", "done", { body: "Per IP." })], { conventions: [CONVENTION] }), await c.adoptionRev(), later);
   assert.equal(second.code, 0, second.stdout);
   const record = await c.item(id);
   assert.deepEqual([record.title, record.scope, record.status, record.approved_at], ["Set up the rate limiter", "Per IP.", "in_progress", later]);
@@ -789,7 +787,6 @@ test("adopt apply with changes updates title and scope, sets approval, and never
 
 test("an adoption rerun with the same input creates nothing, and a stale --rev is refused", async (context) => {
   const c = await setup(context);
-  await c.tied();
   const input = applyInput(c);
   assert.equal((await c.apply(input, 0)).code, 0);
   const items = (await c.show()).items.length;
@@ -806,11 +803,9 @@ test("an adoption rerun with the same input creates nothing, and a stale --rev i
 
 test("reconcile opens mark_original only once the item has a page; a marked op resolves done and marks the map entry", async (context) => {
   const c = await setup(context);
-  await c.tied();
   assert.equal((await c.apply(c.adoptionInput([gh("Rate limit the public API", "todo")], { treatments: { [GH]: "mark_transferred" }, conventions: [CONVENTION] }), 0)).code, 0);
   const id = (await c.show()).items[0].id;
 
-  await c.move();
   await c.reconcileOk([]);
   assert.deepEqual(await c.openOps(id, "mark_original"), [], "no page yet");
   const create = (await c.openOps(id, "create_task"))[0];
@@ -842,11 +837,11 @@ test("a failed operation is retried at the next run while the summary says Work 
   await c.opState(op.id, "in_flight");
   await c.opState(op.id, "failed", ["--error", JSON.stringify({ code: "permission", message: "no access", lasting: true })]);
 
-  await c.tied();
+  await asBefore026(c.dir, c.wf, { destination: { project: "prj-9x4t1b7e" } });
   const summary = await c.ok(["workflow", "summary", c.wf]);
   assert.ok(summary.markdown.includes("Work complete, 1 not yet in Notion."), summary.markdown);
 
-  await c.move();
+  await c.ok(["workflow", "set", c.wf, "--rev", String((await c.show()).workflow.rev), "--input", await c.file({ destination: { factory: FACTORY } })]);
   const next = await c.reconcileOk([], { start: true });
   assert.equal((await c.openOps(id, "create_task"))[0].state, "pending");
   assert.ok(next.ops.includes(op.id));

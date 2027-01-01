@@ -29,10 +29,10 @@ test("a new space gets none of the eight, and one that has them hides them and k
   for (const part of ["**Already done?**", "**Hide, never delete.**", "**Undo:**", "**Back to 0.25.0:** undone", "**Read back**"]) assert.ok(step.includes(part), part);
 });
 
-test("no file of the program or of the skills reads the eight", async () => {
+test("no file of the program or of the skills reads the eight, but the move of work tied to that page", async () => {
   const names = /logging_level|log_artifacts|Logging level|Log artifacts|Nivel de registro|Qué registrar/;
   const found: string[] = [];
   for (const file of [...await files("src"), ...await files("brain")]) for (const line of (await read(file)).split("\n")) if (names.test(line)) found.push(`${file}: ${line.trim().slice(0, 60)}`);
-  const allowed = [/^brain\/brain-connect-notion\/SKILL\.md: - \*\*Retired fields:\*\*/, /^brain\/brain-workflow\/references\/factory\.md: 4\. \*\*The old page:\*\*/, /^brain\/brain-howto\/references\//];
+  const allowed = [/^brain\/brain-connect-notion\/SKILL\.md: - \*\*Retired fields:\*\*/, /^brain\/brain-workflow\/references\/factory\.md: (?:4\. \*\*The old page:\*\*|\*\*First read the old page's four settings\*\*)/, /^brain\/brain-howto\/references\//];
   assert.deepEqual(found.filter((line) => !allowed.some((one) => one.test(line))), []);
 });

@@ -322,12 +322,12 @@ export class World {
     const pick = (from: number, of: number): number => Math.floor(step.pick / from) % of;
     this.deskMinute += 5;
     await this.commit();
-    if (!moves.begun) await moves.begin([undefined, false, true][pick(1, 3)]);
+    if (!moves.begun) await moves.begin([undefined, false, true][pick(1, 3)], pick(24, 3) > 0);
     const agent = (["Claude Code", "Codex"] as const)[pick(3, 2)]!;
     const types = (page: string | null): void => { moves.personTypes(pick(6, 500), page); note("the person changed a task during a move"); };
     try {
       switch (pick(6, 8)) {
-        case 0: moves.personTypes(pick(48, 500)); break;
+        case 0: if (pick(48, 2) === 0) moves.personTypes(pick(96, 500)); else { await moves.personTypesOnTheOldPage(pick(96, 2)); note("the person changed the old page's settings"); } break;
         case 1: await moves.agentBringsBack(step.id, pick(48, 3) === 0); note("an AI brought its work back"); break;
         case 2: if (await moves.triesToWrite(pick(48, 4))) note("a write on work that wasn't moved was refused"); break;
         case 3: note(`work was ${await moves.asked(agent, pick(48, 2) === 0 ? "no" : "nothing", null, null)}`); break;

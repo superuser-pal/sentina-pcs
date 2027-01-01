@@ -11,7 +11,7 @@ Everything in SKILL.md section 4 holds in a Factory, with these differences. The
 ## A session
 
 **Start**
-1. Read the row first: its **Workflow** decides between this and step 4. Connected: read the Factory's tasks through the MCP, and run `brain workflow reconcile <wf> --input <snapshot> --start` (notion.md). Ask the Needs you batch and run `ops`, as in any run. `open_tasks` in the reply is the list to choose from, in its order: Doing first, then To Do. A plain task, one nobody has taken, is the user's: change nothing on it.
+1. **A move or a connection that was cut** (this folder's `AGENTS.md` has no paragraph "This folder is the Factory …"): do step 7 of "The move", below, first. Then read the row: its **Workflow** decides between this and step 4. Connected: read the Factory's tasks through the MCP, and run `brain workflow reconcile <wf> --input <snapshot> --start` (notion.md). Ask the Needs you batch and run `ops`, as in any run. `open_tasks` in the reply is the list to choose from, in its order: Doing first, then To Do. A plain task, one nobody has taken, is the user's: change nothing on it.
 2. **No request from the user:** list `open_tasks` by title, each with who has it when it is claimed or `elsewhere` ("taken from another clone of the brain"), and ask which one, **before you plan anything**. With none open, say so and ask what to do.
 3. **A direct request** ("make the login faster"): compare it with `open_tasks`, and stop only if one might be it: "This looks like your task *Speed up login*. Is it that one?" Name several in the one question. A yes: that task. A no, or no match: do the request.
 4. **Paused** (Workflow is Standard or empty on the row, or the row is archived): say once that this Factory is paused and how to resume (**Workflow: Connected** on its row). When the record still says `connected`, `echo '{ "state": "paused" }' | brain workflow set <wf> --rev <n> --input -`. Read and change no task, reconcile nothing, write no overview, and work from the user's request.
@@ -79,19 +79,27 @@ Work connected before 0.26.0 to a Project or an Area (`destination.project` or `
 
 **Say why, once in this session and not again,** the first time you meet it here: "Connected folders are Factories now, and this one's work is still tied to the Project Acme website. It is as you left it. To go on with it in Notion, say \"move acme-api's work to its Factory\"." Say no more about it: work in the folder's own tracker (SKILL.md section 2).
 
-**What you may do with it,** and no other write (`WORK_NOT_MOVED`, which writes nothing):
+**What you may do with it,** and no other write, adoption included (`WORK_NOT_MOVED`, which writes nothing):
 - **Read it:** `show`, `find`, `render`, `summary`, `publish-history`.
 - **Bring back what an AI already finished on it,** so nothing done is lost: on an item it has, `item put` with `progress_add`, `acceptance` (every `text` unchanged, `met_at` and `evidence` filled in), `links`, and `status` `review`, or `done` with the user's words; `artifact put` for a file made for one of its items, or the user's approval of one it has; `item claim … --release`. It reaches Notion after the move.
 - **Move it, or end it** (SKILL.md section 5), on the user's yes.
 
-**The move.** When the user says the words, or wants to go on with this work in Notion, ask: "Move acme-api's work to its Factory, in the Area Clients? Its tasks, their progress and its documents stay as they are, and each task also shows under the Factory." With Factories off, add that this turns it on, as in "Connect a folder". A no, or no answer: change nothing. On the yes, in this order; before each step look at what is there, so a move that was cut is run again from the top and doubles nothing. Commit what each step writes in the brain before the next one.
+**The move.** When the user says the words, or wants to go on with this work in Notion:
+
+**First read the old page's four settings** (Workflow, Work type, Logging level, Log artifacts; `Flujo de trabajo`, `Tipo de trabajo`, `Nivel de registro`, `Qué registrar`; a hidden field is still read): what the user set there since the last session is in no record. Workflow Connected is `connected`; Standard or empty, `paused`. Levels: Tasks only `tasks_only`, Tasks + final outputs `tasks_and_finals`, Full durable record `full`, Custom `custom`, with Log artifacts as `custom`: `brief`, `plan`, `specification`, `decision`, `final`. Work type: `software` or `general`. A field that is empty (but Workflow), removed or unreadable: what the record has. Nothing else ever reads them.
+
+**Then ask, in one question:** "Move acme-api's work to its Factory, in the Area Clients? Its tasks, their progress and its documents stay as they are, and each task also shows under the Factory. Level: Tasks only. It writes .brain, a block in AGENTS.md and the brain skills in the folder. (yes / no)" When the page says Standard, add "It stays paused." With Factories off, add that this turns it on, as in "Connect a folder". A no, or no answer: change nothing.
+
+On the yes, in this order; before each step look at what is there, so a move that was cut is run again from the top and doubles nothing. Commit what each step writes in the brain before the next one.
 1. **The module,** when it is off ("It needs", above).
 2. **The Factory and its row:** steps 1 and 2 of "Connect a folder", with the Area the work is tied to (a Project's own Area; ask when it has none) and, for a Project, `--project <id>`. An entry and a row that are there already are used.
 3. **Each item's task page** (`item.notion.page` in `brain workflow show <wf>`): read it just before, and set its Factory relation to the row only while it is empty. Change nothing else on it. One that names another Factory is the user's: leave it and say so. Pass over an item with no page and a page in the trash.
 4. **The old page:** remove its **Workflow** toggle (`Flujo de trabajo` when `brain.json` has `notion.language: "es"`), heading and children. Leave its Workflow, Work type, Logging level and Log artifacts as they are.
-5. **On the row,** `Workflow` = Connected, unless the work is `paused`: then leave the row, and it stays paused.
-6. **The record, last:** `echo '{ "destination": { "factory": "<fac id>" } }' | brain workflow set <wf> --rev <n> --input -`. Items, progress, approvals, claims, artifacts and operations keep their ids, so an AI that holds a task goes on with it.
-7. Reconcile (notion.md) and run its `ops`, which takes in what the user changed in Notion meanwhile; then the first overview, and `brain link` (step 5 of "Connect a folder").
+5. **On the row,** `Workflow` = what the old page says: Connected, or Standard, and then it stays paused.
+6. **The record, last:** `echo '{ "destination": { "factory": "<fac id>" }, "state": "connected", "settings": { "work_type": "software", "logging": "tasks_only", "custom": [] } }' | brain workflow set <wf> --rev <n> --input -`, with the `state` and `settings` you read. When its `status_map` has `review` on the option of `in_progress`, on the default Tasks database, and Status has To review (`Por revisar`), send `status_map` too, as it is but for `review`; with no such option, leave the map out. Items, progress, approvals, claims, artifacts and operations keep their ids, so an AI that holds a task goes on with it.
+7. **What is missing of these:** `brain link` (step 5 of "Connect a folder"), when this folder's `AGENTS.md` has no paragraph "This folder is the Factory …"; reconcile (notion.md) and run its `ops`, which takes in what the user changed in Notion meanwhile; the first overview, when `factory list` gives the Factory none.
+
+**Cut after step 6,** the record already names the Factory: a session that finds it so, with the paragraph or the first overview missing, goes on at step 7 before anything else, with no new question. Never run step 6 twice.
 
 `INPUT_INVALID` at `/destination`: the folder isn't this Factory's; a move runs in a session on the computer that has the folder. Work connected in the brain's own folder is ended, not moved. Nothing moves back.
 
