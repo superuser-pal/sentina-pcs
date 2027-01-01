@@ -2,7 +2,7 @@ import { join } from "node:path";
 
 import type { Warning } from "./command.ts";
 import { BrainError } from "./errors.ts";
-import { changedSince, foldersNamed, NO_BASELINE, ownNames, ownSkills, readBaseline, SKILL_FILE, skillIn } from "./own-skills.ts";
+import { changedSince, foldersNamed, NO_BASELINE, ownNames, ownSkills, readBaseline, RETIRED_SKILLS, SKILL_FILE, skillIn } from "./own-skills.ts";
 import { holds } from "./own-skills-write.ts";
 import { isReleasedProductFile } from "./product-files.ts";
 import type { Lock } from "./skills-pin.ts";
@@ -29,7 +29,8 @@ export interface NeedsInput {
   home?: string;
 }
 
-export interface Needs { items: NeedItem[]; owners: ReadonlyMap<NeedItem, SurfaceFind["owner"]>; warnings: Warning[] }
+export interface OldName { where: string; owner: SurfaceFind["owner"]; path: string; line: number; old: string; new: string }
+export interface Needs { items: NeedItem[]; oldNames: OldName[]; owners: ReadonlyMap<NeedItem, SurfaceFind["owner"]>; warnings: Warning[] }
 
 export async function upgradeNeeds(input: NeedsInput): Promise<Needs> {
   const { root, old, manifest } = input;
@@ -55,13 +56,15 @@ export async function upgradeNeeds(input: NeedsInput): Promise<Needs> {
   }
   const { finds, notChecked } = await checkSurface({ root, config: input.config, old: old?.snapshot ?? null, shipped: manifest, recorded: old?.installed_by ?? null, running: input.running, home: input.home });
   const owners = new Map<NeedItem, SurfaceFind["owner"]>();
+  const oldNames: OldName[] = finds.filter(({ kind }) => kind === "skill").map(({ where, owner, path, line, old: name, new: now }) => ({ where, owner, path, line, old: name, new: now }));
   for (const { owner, kind, ...find } of finds) {
+    if (kind === "skill") continue;
     const item: NeedItem = { kind: "surface", skill: null, paths: [find.path], answers: [find.do, staysEnglish("brain upgrade --anyway")], ...find, name_kind: kind, not_checked: notChecked };
     items.push(item);
     owners.set(item, owner);
   }
   items.sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || byteOrder(a.skill ?? a.where ?? "", b.skill ?? b.where ?? "") || byteOrder(a.paths[0]!, b.paths[0]!));
-  return { items, owners, warnings: notChecked.map((name) => ({ code: "SURFACE_NOT_CHECKED", message: say.not_checked(name) })) };
+  return { items, oldNames, owners, warnings: notChecked.map((name) => ({ code: "SURFACE_NOT_CHECKED", message: say.not_checked(name) })) };
 }
 
 const ownCommand = (name: string): string => staysEnglish(`brain skills own ${name}`);
@@ -131,7 +134,7 @@ export function needsLines({ items, owners }: Needs): string[] {
     switch (item.kind) {
       case "edited": return [say.edited(skill, files), say.own(skill), say.product(skill)];
       case "added_file": return [say.added(paths.length, skill, files), say.own(skill), say.product(skill), say.added_move(paths.length)];
-      case "retired_edited": return [say.retired(skill, files), say.retired_own(skill), say.retired_product(skill)];
+      case "retired_edited": return [say.retired(skill, files), ...(RETIRED_SKILLS.has(skill!) ? [`  ${say.replaced(RETIRED_SKILLS.get(skill!)!)}`] : []), say.retired_own(skill), say.retired_product(skill)];
       case "name_taken": return [say.taken(skill, files), say.taken_own(skill), say.taken_both, say.product(skill)];
       case "sub_agent_edited": return [say.sub_agent(paths[0]!), say.sub_agent_keep, say.file_product];
       case "rules_file_edited": return [say.rules(paths[0]!), say.rules_keep, say.file_product];
@@ -140,18 +143,27 @@ export function needsLines({ items, owners }: Needs): string[] {
   });
 }
 
-export interface YourVersion { name: string; baseline: string; to: string | null; changed: string[] | null }
+export function oldNameLines(names: readonly OldName[]): string[] {
+  const groups = new Map<string, OldName[]>();
+  for (const name of names) {
+    const key = JSON.stringify([name.owner, name.where, name.old]);
+    groups.set(key, [...groups.get(key) ?? [], name]);
+  }
+  return [...groups.values()].map((found) => needsTexts().old_name(found[0]!.owner === "factory", found[0]!.where, found[0]!.old, found[0]!.new === "none" ? null : found[0]!.new, found.map(({ path, line }) => `${path}:${line}`).join(", ")));
+}
+
+export interface YourVersion { name: string; baseline: string; to: string | null; changed: string[] | null; replaced_by: string | null }
 
 export function yourVersions(root: string, manifest: Manifest): YourVersion[] {
   return ownSkills(root).map(({ name, baseline }) => {
     const skill = skillIn(manifest, name);
     const record = baseline === NO_BASELINE ? null : readBaseline(root, name, baseline);
-    return { name, baseline, to: skill === undefined ? null : manifest.version, changed: record === null || skill === undefined ? null : changedSince(record, skill) };
+    return { name, baseline, to: skill === undefined ? null : manifest.version, changed: record === null || skill === undefined ? null : changedSince(record, skill), replaced_by: (skill === undefined ? RETIRED_SKILLS.get(name) : null) ?? null };
   });
 }
 
 export function yourVersionLines(versions: readonly YourVersion[]): string[] {
-  return versions.flatMap(({ name, baseline, changed }) => (changed === null || changed.length === 0 ? [] : [needsTexts().yours_stays(name, baseline, changed.join(", "))]));
+  return versions.flatMap(({ name, baseline, to, changed, replaced_by: now }) => (to === null && RETIRED_SKILLS.has(name) ? [needsTexts().yours_replaced(name, now)] : changed === null || changed.length === 0 ? [] : [needsTexts().yours_stays(name, baseline, changed.join(", "))]));
 }
 
 export const uncheckedWarning = (folders: readonly string[]): Warning[] => (folders.length === 0 ? [] : [{

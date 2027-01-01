@@ -782,17 +782,17 @@ Two more become true again. `brain-repos` says that a repo's Factory and its con
 **What the upgrade does with the old names:**
 1. **The brain's trees and each linked folder:** as §6.2 and §6.3 already say. A skill the new snapshot lacks is retired: its folder goes, and a name in `.brain`'s `skills.names` too.
 2. **A skill you made your own stays,** whatever became of the product's. The upgrade names it and says what does its work now: `Your ultimate-assistant stays. The product does that in brain-tasks now.` `data.skills.yours` has it in `replaced_by`, `null` for a skill that is still the product's and for `brain-wait-what`, whose line says that the rules do it. The same line follows a `retired_edited` item. The list is `RETIRED_SKILLS` (`src/lib/own-skills.ts`).
-3. **Your own skills and Factories that name an old one** are found before anything is written: a skill's name is part of the surface from 0.26.0 ([surface.md](surface.md) §1.5).
+3. **Your own skills and Factories that name an old one** are listed with the new name, and the upgrade goes on (upgrade.md §5.15.1). A skill's name is part of the surface from 0.26.0 ([surface.md](surface.md) §1.5).
 4. **The schedule is paused, changed, tried and started again:**
    - **Paused.** From before its first write until its end, the upgrade holds the lock of the scheduled runs, `_runs/lock`, so a run that comes due waits for the next quarter of an hour and loses nothing (run-due.md §5.21.3). When a scheduled run is going on, the upgrade writes nothing and stops: `BRAIN_BUSY` (exit 5). `brain upgrade --back` does the same.
    - **Changed.** The computer's entry names no skill: it calls `brain run-due`. Which skills a job needs is the installed version's list (§13.5), so nothing on the computer is rewritten, on macOS or Windows.
-   - **Tried.** After the commit, each job with a time is checked as a run checks itself before it starts (run-due.md §5.21.3 step 6): its skills are there, each is defined once, yours may run, the agent is found. No agent is started, so it costs nothing. `data.schedule` has one `{ "job", "ready", "reason", "skill" }` for each, `[]` with no schedule, and one line says what a job lacks. "Test my schedule" still makes a real test.
+   - **Tried.** After the commit, each job with a time is checked as a run checks itself before it starts (run-due.md §5.21.3 step 6): its skill is there, each skill it uses is defined once, yours may run, the agent is found. No agent is started, so it costs nothing. `data.schedule` has one `{ "job", "ready", "reason", "skill" }` for each, `[]` with no schedule. When a check fails, one line says so plainly, and the schedule stays as it was found. "Test my schedule" still makes a real test.
    - **Started again.** The lock goes. The next pass runs the latest time that was missed, if any.
 
 **Older text that names an old skill.** A migration before 0036, a decision, a finished release and a recorded result keep the name they were written with. The migrations' README says which skill does it now. Anywhere else `tests/old-skill-names.test.mjs` fails on an old name, and it lists the places where one may stay:
 - the sub-agent `.claude/agents/ultimate-assistant.md`, which a user starts by that name, and `agent:ultimate-assistant/…`, the source written in proposals that exist;
 - `.brain-workflow.json` and the lock `brain-workflow.lock`, which are files;
-- this section, §8.4, surface.md §2 and the code's two lists.
+- this section, §8.4, surface.md §2 and the code's one list, `RETIRED_SKILLS`.
 
 **If a chat app can't use a page in Skills** (trial 4 of [0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md)), 14 skills are shipped, by one separate change:
 1. `brain-query`'s `references/grilling.md` and `references/research.md` go back to `brain/brain-grilling/SKILL.md` and `brain/brain-research/SKILL.md` with the frontmatter they had; their phrases leave `brain-query`'s description, and their two rows come back to the Operations table.

@@ -95,7 +95,7 @@ An example, in a release that doesn't exist: `| 9.9.0 | field | proposal list --
 
 ## 3. The check before an upgrade
 
-`brain upgrade`, dry run included, reads your skills and Factories for the old names of §2 before it writes anything. What it does with a find is cli.md §5.15.1.
+`brain upgrade`, dry run included, reads your skills and Factories for the old names of §2 before it writes anything. What it does with a find is cli.md §5.15.1: a skill's old name is listed and the upgrade goes on, any other stops it.
 
 **The lines that apply** are those whose release is later than the brain's recorded version (cli.md §5.15.1) and no later than the running one; with no recorded version, every line up to the running one. A candidate counts as its release when it runs (0.22.0-rc.1 reads 0.22.0's lines). With none, nothing is read.
 
@@ -109,7 +109,7 @@ An example, in a release that doesn't exist: `| 9.9.0 | field | proposal list --
 - `field`: the last part of the old name as a whole word, and `brain <its command>`, whose options may stand anywhere in the file;
 - `frontmatter`: the old name as a whole word, and `brain query`, `brain note new` or `brain proposal new`;
 - `property`: the old name, exactly, and the database's name;
-- `skill`: the old name as a whole word, but not as the name of the file `.claude/agents/ultimate-assistant.md`, of the sub-agent after `--agent`, or of `.brain-workflow.json`, which keep theirs. A skill of yours that has the old name isn't a find in its own folder.
+- `skill`: the old name as a whole word, but not as the name of the file `.claude/agents/ultimate-assistant.md`, of the sub-agent after `--agent`, of the source `agent:ultimate-assistant/…`, or of the files `.brain-workflow.json` and `brain-workflow.lock`, which keep theirs. A skill of yours that has the old name isn't a find in its own folder.
 
 Each find is `{ "where": "<your skill's name, or the Factory's>", "path", "line", "release", "kind", "old", "new", "do" }`, one per file and changed name, at its first line. `path` is relative to the brain or to the Factory's folder.
 

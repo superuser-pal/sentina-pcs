@@ -42,7 +42,7 @@ test("upgrade A→B writes changed files, retires brain-old in both trees, moves
   assert.deepEqual(dry.json.data.files, upgrade.json.data.files);
   assert.deepEqual(upgrade.json.data.skills, {
     from: { name: "ultimate-brain-skills", version: "1.0.0" }, to: { name: "ultimate-brain-skills", version: "1.1.0" },
-    retired: ["brain-old"], previous_cli: "0.9.0", competing: [], yours: [],
+    retired: ["brain-old"], previous_cli: "0.9.0", competing: [], yours: [], old_names: [],
   });
   assert.deepEqual(upgrade.json.data.needs_you, []);
   assert.deepEqual(upgrade.json.data.lint, { errors: 0, warnings: 0 });

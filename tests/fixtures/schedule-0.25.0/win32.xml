@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>ultimate-brain:{&quot;brain&quot;:&quot;{brain}&quot;,&quot;job&quot;:&quot;run-due&quot;,&quot;every&quot;:15,&quot;agent&quot;:&quot;claude&quot;}</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <TimeTrigger>
+      <StartBoundary>2026-12-28T11:15:00</StartBoundary>
+      <Enabled>true</Enabled>
+      <Repetition>
+        <Interval>PT15M</Interval>
+      </Repetition>
+    </TimeTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>sam</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <Enabled>true</Enabled>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT2H30M</ExecutionTimeLimit>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>%SystemRoot%\System32\cmd.exe</Command>
+      <Arguments>/d /s /c &quot;set &quot;PATH={home}/bin;{node};%PATH%&quot; &amp;&amp; &quot;{home}/bin/brain.cmd&quot; &quot;run-due&quot; &quot;--brain&quot; &quot;{brain}&quot; &gt;&gt; &quot;{home}/AppData/Local/ultimate-brain/logs/{label}.log&quot; 2&gt;&amp;1&quot;</Arguments>
+      <WorkingDirectory>{brain}</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>

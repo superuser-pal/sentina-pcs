@@ -7,7 +7,7 @@ import { factoriesOf, factoryPath } from "./factories.ts";
 import { isRecord } from "./input.ts";
 import { KIT_FILE, matchesAny } from "./link-kit.ts";
 import { blockRange } from "./managed-block.ts";
-import { ownNames, textOf } from "./own-skills.ts";
+import { ownNames, RETIRED_SKILLS, textOf } from "./own-skills.ts";
 import { expandPath, linkedRepos } from "./repos.ts";
 import { comparePrecedence, parseVersion } from "./skills-range.ts";
 import { byteOrder, sha256, TREES, type Manifest } from "./skills-snapshot.ts";
@@ -65,10 +65,14 @@ export const SURFACE_FRONTMATTER: Readonly<Record<string, readonly string[]>> = 
   "an entry of timeline": ["field", "value", "from", "until", "learned", "source", "assessment"],
 };
 
-export type SurfaceKind = "command" | "option" | "field" | "frontmatter" | "property";
+export type SurfaceKind = "command" | "option" | "field" | "frontmatter" | "property" | "skill";
 export interface SurfaceChange { release: string; kind: SurfaceKind; where: string; old: string; new: string; do: string }
 
-export const SURFACE_CHANGES: readonly SurfaceChange[] = [];
+export const SURFACE_SKILLS: readonly string[] = ["brain-apply", "brain-catch-up", "brain-connect-notion", "brain-howto", "brain-ingest", "brain-query", "brain-reflect", "brain-repos", "brain-setup", "brain-sync", "brain-tasks", "brain-weekly-review"];
+
+export const SURFACE_CHANGES: readonly SurfaceChange[] = [...RETIRED_SKILLS].map(([old, now]) => ({
+  release: "0.26.0", kind: "skill", where: "-", old, new: now ?? "none", do: now === null ? "Take the name out: the brain's rules do this without a skill." : `Name ${now} instead.`,
+}));
 
 let changesForTests: readonly SurfaceChange[] | undefined;
 export function setSurfaceChangesForTests(changes: readonly SurfaceChange[] | undefined): void {
@@ -91,6 +95,8 @@ export function changesBetween(recorded: string | null, running: string): Surfac
 const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const wholeWord = (word: string): RegExp => new RegExp(`(?<![\\w-])${escape(word)}(?![\\w-])`);
 
+const skillName = (name: string): RegExp => new RegExp(`(?<!\\.claude/agents/|--agent[ =]|agent:)(?<![\\w-])${escape(name)}(?![\\w-]|\\.json|\\.lock)`);
+
 function calls(text: string, command: string): boolean {
   const words = command.split(" ");
   const firstOption = words.findIndex((word) => word.startsWith("--"));
@@ -100,8 +106,8 @@ function calls(text: string, command: string): boolean {
 
 export function surfaceLine(text: string, change: SurfaceChange): number | null {
   const { kind, where, old } = change;
-  const name = kind === "command" ? wholeWord(`brain ${old}`) : kind === "property" ? new RegExp(escape(old)) : wholeWord(kind === "field" ? old.split(".").at(-1)!.replace(/\[\]$/, "") : old);
-  const used = kind === "command"
+  const name = kind === "skill" ? skillName(old) : kind === "command" ? wholeWord(`brain ${old}`) : kind === "property" ? new RegExp(escape(old)) : wholeWord(kind === "field" ? old.split(".").at(-1)!.replace(/\[\]$/, "") : old);
+  const used = kind === "command" || kind === "skill"
     || (kind === "property" ? text.includes(where) : kind === "frontmatter" ? ["query", "note new", "proposal new"].some((command) => calls(text, command)) : calls(text, where));
   const at = used ? text.search(name) : -1;
   return at === -1 ? null : text.slice(0, at).split("\n").length;
@@ -191,7 +197,7 @@ export async function checkSurface(input: { root: string; config: Record<string,
   if (lines.length === 0) return { finds: [], notChecked: [] };
   const finds: SurfaceFind[] = [];
   const notChecked: string[] = [];
-  for (const { name, paths } of await yourSkillFolders(input.root, input.old, input.shipped)) finds.push(...await read({ root: input.root, where: name, owner: "skill", paths }, lines));
+  for (const { name, paths } of await yourSkillFolders(input.root, input.old, input.shipped)) finds.push(...await read({ root: input.root, where: name, owner: "skill", paths }, lines.filter(({ kind, old }) => kind !== "skill" || old !== name)));
   for (const factory of factoriesOf(input.config)) {
     if (factory.archived === true) continue;
     const stored = factoryPath(input.config, factory);

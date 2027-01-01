@@ -38,16 +38,19 @@ import {
   type UncommittedReport,
 } from "../lib/upgrade-git.ts";
 import { listFiles, pruneEmpty, readOptionalBuffer, writeChanges, type Change } from "../lib/tree-files.ts";
-import { needsError, needsLines, uncheckedWarning, upgradeNeeds, yourVersionLines, yourVersions, type Needs } from "../lib/upgrade-needs.ts";
+import { needsError, needsLines, oldNameLines, uncheckedWarning, upgradeNeeds, yourVersionLines, yourVersions, type Needs } from "../lib/upgrade-needs.ts";
 import { waitForIndex } from "../lib/workflow-store.ts";
 import { workToMove, workToMoveLines } from "../lib/work-to-move.ts";
 import { RUNS_IGNORE } from "../lib/run-log.ts";
 import { backUp, clearFailedPush, copyNow, recordFailedPush } from "../lib/backup.ts";
 import { hookLine, hookWarnings, installSecretScanHook, scanStoppedMessage } from "../lib/secret-scan.ts";
 import { staysEnglish } from "../text/language.ts";
+import { openBrain } from "../lib/brain.ts";
+import { runGoing, whileRunsWait } from "../lib/runs-wait.ts";
 import { IDENTITY_COMMANDS } from "./init.ts";
+import { jobsReady, type JobReady } from "./run-due.ts";
 import { attentionTexts } from "../text/status.ts";
-import { backTexts, identityTexts, projectTexts, recoveryTexts, upgradeTexts } from "../text/upgrade.ts";
+import { backTexts, identityTexts, projectTexts, recoveryTexts, scheduleTexts, upgradeTexts } from "../text/upgrade.ts";
 
 const exec = promisify(execFile);
 
@@ -74,7 +77,13 @@ export const upgradeCommand: Command = {
   needsBrain: true,
   allowInvalidBrainConfig: true,
   async run(called) {
-    if (called.args.options.back === true) return goBack(called);
+    const work = () => (called.args.options.back === true ? goBack(called) : forward.run(called));
+    return called.args.options["dry-run"] === true ? work() : whileRunsWait(called, work);
+  },
+};
+
+const forward = {
+  async run(called: CommandContext): Promise<CommandResult> {
     const { args, brain, now, environment } = called;
     const root = brain!.root;
     const say = upgradeTexts();
@@ -101,6 +110,8 @@ export const upgradeCommand: Command = {
         wouldRefuse = "GIT_OPERATION_IN_PROGRESS";
       }
     }
+    const going = dryRun ? await runGoing(called) : null;
+    if (going !== null) wouldRefuse ??= "BRAIN_BUSY";
     const plannedFrom = context !== null && !dryRun ? await fingerprint(root, [KEPT_SETTINGS]) : null;
 
     const template = await readFile(join(product.root, "templates/brain/AGENTS.md"), "utf8");
@@ -262,7 +273,7 @@ export const upgradeCommand: Command = {
     let lock: Lock | undefined;
     let previousCli: string | null = null;
     let own = new Set<string>();
-    let needs: Needs = { items: [], owners: new Map(), warnings: [] };
+    let needs: Needs = { items: [], oldNames: [], owners: new Map(), warnings: [] };
     const problem = packageProblem(pkg);
     if (problem !== null) refusal = snapshotInvalid(problem, product.version);
     else {
@@ -483,6 +494,7 @@ export const upgradeCommand: Command = {
     const asks = memoryOpen && memory === undefined ? [{ kind: "claude-memory", question: say.claude_memory.question, answers: say.claude_memory.answers }] : [];
     const asked = asks.map(({ question, answers }) => [question, ...answers].join(" "));
     const yours = yourVersions(root, manifest!);
+    const schedule = dryRun ? [] : await jobsReady({ ...called, brain: await openBrain({ brainFlag: root }).catch(() => brain!) });
     const work = workToMove(root, notes);
     const wouldAsk = wouldRefuse === "UPGRADE_NEEDS_YOU";
     warnings.push(...projectWarnings(reports));
@@ -490,15 +502,17 @@ export const upgradeCommand: Command = {
       warnings,
       exitCode: definitionsDiffer || reports.some((report) => report.state === "unfinished") || wouldRefuse !== null ? 1 : 0,
       data: { dry_run: dryRun, dirty: dryRun ? status !== null && status.entries.length > 0 : undefined, version, files: changes.map(({ path, action }) => ({ path, action })), unchanged, converted: concepts.converted,
-        skills: { from, to: { name: manifest!.name, version: manifest!.version }, retired, previous_cli: previousCli, competing, yours }, needs_you: needs.items,
+        skills: { from, to: { name: manifest!.name, version: manifest!.version }, retired, previous_cli: previousCli, competing, yours, old_names: needs.oldNames }, schedule, needs_you: needs.items,
         lint: { errors: lint.filter((x) => x.severity === "error").length, warnings: lint.filter((x) => x.severity === "warning").length }, notion_migrations: migrations, commit, pushed, secret_scan: secretScan,
         uncommitted, would_refuse: dryRun ? wouldRefuse : undefined,
         projects: reports, work_to_move: work, asks, next: [...asked, ...nextLines(reports)] },
       human: [
         say.files(written.length, dryRun, unchanged),
-        ...(wouldRefuse !== null ? [say.would_stop(wouldAsk ? needsError(needs).human! : refusalText(wouldRefuse, operation, uncommitted, agreedRefusal))] : []),
+        ...(wouldRefuse !== null ? [say.would_stop(wouldAsk ? needsError(needs).human! : refusalText(wouldRefuse, operation, uncommitted, agreedRefusal, going))] : []),
         ...(wouldAsk || needs.items.length === 0 ? [] : needsLines(needs)),
         ...yourVersionLines(yours),
+        ...oldNameLines(needs.oldNames),
+        ...notReadyLines(schedule),
         ...(wouldRefuse === null && uncommitted !== null && uncommitted.unrelated.length > 0 ? [leftAsTheyWere(uncommitted.unrelated.length)] : []),
         ...(hookLine(secretScan) === null ? [] : [hookLine(secretScan)!]),
         ...workToMoveLines(work),
@@ -507,6 +521,11 @@ export const upgradeCommand: Command = {
     };
   },
 };
+
+function notReadyLines(jobs: readonly JobReady[]): string[] {
+  const say = scheduleTexts();
+  return jobs.filter(({ ready }) => !ready).map(({ job, reason }) => say.not_ready(attentionTexts().jobs[job], say.why[reason as keyof typeof say.why]));
+}
 
 async function goBack({ args, brain, now, environment }: CommandContext): Promise<CommandResult> {
   const say = backTexts();
@@ -626,8 +645,9 @@ function firstStatusChange(before: StatusRead, after: StatusRead): string | null
   return paths.find((path) => before.raw.get(path) !== after.raw.get(path)) ?? null;
 }
 
-function refusalText(code: ErrorCode, operation: string | null, uncommitted: UncommittedReport | null, agreed: BrainError | null): string {
+function refusalText(code: ErrorCode, operation: string | null, uncommitted: UncommittedReport | null, agreed: BrainError | null, going: BrainError | null): string {
   if (code === "AGREED_UNREADABLE" && agreed !== null) return agreed.message;
+  if (code === "BRAIN_BUSY" && going !== null) return going.message;
   if (code === "BRAIN_DIRTY" && uncommitted !== null) return conflictLines(uncommitted).join("\n");
   if (code === "GIT_IDENTITY_MISSING") return identityMessage();
   return gitOperationMessage(operation ?? "conflicts");
