@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { access, chmod, constants, lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -10,7 +10,7 @@ import type { Warning } from "./command.ts";
 import { BrainError } from "./errors.ts";
 import { isRecord } from "./input.ts";
 import { SCAN_CALL } from "./scan-call.ts";
-import { findSecrets, secretFingerprint } from "./secret-rules.ts";
+import { secretFingerprint, secretsAt } from "./secret-rules.ts";
 
 const exec = promisify(execFile);
 const HASH = /^sha256:[0-9a-f]{64}$/;
@@ -93,48 +93,97 @@ export async function isGitWorkTree(root: string): Promise<boolean> {
   }
 }
 
-export const stagedAddedLines = (root: string): Promise<AddedLine[]> => addedLines(root, ["diff", "--cached"]);
-export const historyAddedLines = (root: string): Promise<AddedLine[]> => addedLines(root, ["log", "--patch", "--root", "--diff-merges=separate", "--format="]);
+type Allowed = ReadonlySet<string>;
 
-async function addedLines(root: string, from: readonly string[]): Promise<AddedLine[]> {
-  const { stdout } = await exec("git", [
+export const scanStaged = (root: string, allowed: Allowed): Promise<ScanResult> => scanGit(root, ["diff", "--cached"], allowed);
+export const scanHistory = (root: string, allowed: Allowed): Promise<ScanResult> => scanGit(root, ["log", "--patch", "--root", "--diff-merges=separate", "--format="], allowed);
+
+async function scanGit(root: string, from: readonly string[], allowed: Allowed): Promise<ScanResult> {
+  const child = spawn("git", [
     "--no-replace-objects", "-c", "core.quotePath=false", "-c", "core.attributesFile=", "-c", "core.bigFileThreshold=512m", ...from, "--relative", "-M", "-U0", "--inter-hunk-context=0", "--no-color", "--no-ext-diff", "--no-textconv", "--text",
     "--src-prefix=a/", "--dst-prefix=b/",
-  ], { cwd: root, maxBuffer: 1024 * 1024 * 1024, encoding: "utf8" });
-  return parseAddedLines(stdout);
+  ], { cwd: root, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+  let said = "";
+  child.stderr.setEncoding("utf8").on("data", (text: string) => { said = `${said}${text}`.slice(0, 4096); });
+  const ended = new Promise<number | null>((resolveCode, reject) => { child.on("error", reject); child.on("close", resolveCode); });
+  const [result, code] = await Promise.all([scanDiff(child.stdout.setEncoding("utf8"), allowed), ended]);
+  if (code !== 0) throw new Error(`git ${from[0]} ended with ${code}: ${said.trim()}`);
+  return result;
 }
 
-export function parseAddedLines(diff: string): AddedLine[] {
-  const added: AddedLine[] = [];
+const LONGEST_PIECE = 1024 * 1024;
+const LONGEST_KEY = 4096;
+
+export async function scanDiff(chunks: AsyncIterable<string> | Iterable<string>, allowed: Allowed, longest = LONGEST_PIECE): Promise<ScanResult> {
+  const found = tally(allowed);
+  const place = diffPlaces();
+  let added: Place | null = null;
+  let goesOn = false;
+  const read = (piece: string, last: boolean): void => {
+    if (!goesOn) added = place(piece);
+    if (added !== null) {
+      const text = goesOn ? piece : piece.slice(1);
+      found.look(added, text, { from: goesOn ? 1 : 0, to: last ? text.length : text.length - LONGEST_KEY });
+    }
+    goesOn = !last;
+  };
+  const cut = (text: string): string => {
+    let left = text;
+    while (left.length > longest) {
+      read(left.slice(0, longest), false);
+      left = left.slice(longest - LONGEST_KEY - 1);
+    }
+    return left;
+  };
+  let held = "";
+  for await (const chunk of chunks) {
+    held += chunk;
+    let start = 0;
+    for (let end = held.indexOf("\n"); end !== -1; end = held.indexOf("\n", start)) {
+      read(cut(held.slice(start, end)), true);
+      start = end + 1;
+    }
+    held = cut(held.slice(start));
+  }
+  if (held !== "") read(held, true);
+  return found.result();
+}
+
+interface Place { path: string; line: number }
+
+function diffPlaces(): (raw: string) => Place | null {
   let path: string | null = null;
   let header = false;
   let line = 0;
-  for (const raw of diff.split("\n")) {
+  return (raw) => {
     if (raw.startsWith(staysEnglish("diff --git "))) {
       path = null;
       header = true;
-      continue;
+      return null;
     }
     if (header) {
       if (raw.startsWith("+++ ")) {
         const target = raw.slice(4).replace(/\t$/, "");
         path = target === "/dev/null" ? null : withoutPrefix(unquote(target));
-        continue;
+        return null;
       }
-      if (!raw.startsWith("@@")) continue;
+      if (!raw.startsWith("@@")) return null;
       header = false;
     }
     if (raw.startsWith("@@")) {
       const hunk = /^@@ -\S+ \+(\d+)(?:,\d+)? @@/.exec(raw);
       line = hunk === null ? 0 : Number(hunk[1]);
-      continue;
+      return null;
     }
-    if (raw.startsWith("+") && path !== null) {
-      added.push({ path, line, text: raw.slice(1) });
-      line += 1;
-    }
-  }
-  return added;
+    if (!raw.startsWith("+") || path === null) return null;
+    line += 1;
+    return { path, line: line - 1 };
+  };
+}
+
+export function parseAddedLines(diff: string): AddedLine[] {
+  const place = diffPlaces();
+  return diff.split("\n").flatMap((raw) => { const added = place(raw); return added === null ? [] : [{ ...added, text: raw.slice(1) }]; });
 }
 
 function withoutPrefix(target: string): string {
@@ -171,18 +220,28 @@ export function allowedFingerprints(config: Record<string, unknown>): Set<string
   return fingerprints.includes(null) ? new Set() : new Set(fingerprints as string[]);
 }
 
-export function scanAddedLines(lines: readonly AddedLine[], allowed: ReadonlySet<string>): ScanResult {
+function tally(allowed: Allowed): { look(place: Place, text: string, part?: { from: number; to: number }): void; result(): ScanResult } {
   const findings: SecretFinding[] = [];
+  const files = new Set<string>();
   let passed = 0;
-  for (const { path, line, text } of lines) {
-    for (const { rule, value } of findSecrets(text)) {
-      const fingerprint = secretFingerprint(rule, path, value);
-      if (allowed.has(fingerprint)) passed += 1;
-      else findings.push({ path, line, rule, fingerprint });
-    }
-  }
-  findings.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : a.line - b.line));
-  return { files: new Set(lines.map((entry) => entry.path)).size, findings, allowed: passed };
+  return {
+    look({ path, line }, text, { from, to } = { from: 0, to: text.length }) {
+      files.add(path);
+      for (const { rule, value, at } of secretsAt(text)) {
+        if (at < from || at >= to) continue;
+        const fingerprint = secretFingerprint(rule, path, value);
+        if (allowed.has(fingerprint)) passed += 1;
+        else findings.push({ path, line, rule, fingerprint });
+      }
+    },
+    result: () => ({ files: files.size, findings: findings.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : a.line - b.line)), allowed: passed }),
+  };
+}
+
+export function scanAddedLines(lines: readonly AddedLine[], allowed: Allowed): ScanResult {
+  const found = tally(allowed);
+  for (const line of lines) found.look(line, line.text);
+  return found.result();
 }
 
 export const onceEach = (findings: readonly SecretFinding[]): SecretFinding[] => [...new Map(findings.map((finding) => [finding.fingerprint, finding])).values()];
