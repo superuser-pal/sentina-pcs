@@ -10,7 +10,7 @@ import { appendLog } from "../lib/log.ts";
 import { withRecordsLock } from "../lib/records-lock.ts";
 import { requireMigration0027 } from "../lib/notion-migrations.ts";
 import { readTakenIn, serializeTakenIn, TAKEN_IN_PATH } from "../lib/taken-in.ts";
-import { undoEdits } from "../lib/taken-edits.ts";
+import { checkUndone, undoEdits } from "../lib/taken-edits.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { firstListTexts } from "../text/first-list.ts";
 
@@ -74,7 +74,7 @@ export const syncTakeCommand: Command = {
     const input = inputOf(args.options.input, "sync take");
     if (typeof args.options.answers !== "string") throw new BrainError("USAGE", "brain sync take needs --answers <file> with what the user said");
     const answers = await readJsonInput(args.options.answers, "sync take");
-    if (finished?.command === "take" && finished.list === parseAnswers(answers).list) return { data: finished.data, human: finished.data.text, saysFinished: true };
+    if (finished?.command === "take" && finished.list === parseAnswers(answers).list) return { data: finished.data, human: finished.data.text };
     const data = await withRecordsLock(brain!.root, TAKEN_IN_PATH, async () => {
       const { workspace, snapshot } = await current(brain!, input, "sync take");
       return takeIn(workspace, snapshot, answers, now);
@@ -85,21 +85,26 @@ export const syncTakeCommand: Command = {
 
 export const syncUndoCommand: Command = {
   name: "sync undo",
-  usage: "brain sync undo <n> [--only <letter>[,<letter>…]] [--changed-too <id>[,<id>…]] [--json]",
-  summary: "Put the brain back as it was before one entry of what came in from Notion: the rows of a list, or your edits. Notion isn't touched.",
-  options: { only: "string", "changed-too": "string" },
+  usage: "brain sync undo <n> [--only <letter>[,<letter>…]] [--changed-too <id>[,<id>…] | --check] [--json]",
+  summary: "Put the brain back as it was before one entry of what came in from Notion: the rows of a list, or your edits. Notion isn't touched. With --check, only say what Notion shows of an undo of your edits.",
+  options: { only: "string", "changed-too": "string", check: "boolean" },
   maxPositionals: 1,
   needsBrain: true,
   async run({ args, brain, now, finished }) {
     const [given] = args.positionals;
     if (given === undefined || !/^[1-9]\d*$/.test(given)) throw new BrainError("USAGE", "brain sync undo needs the number of the undo, as in: brain sync undo 1");
     const only = args.options.only === undefined ? null : String(args.options.only).split(",").map((letter) => letter.trim().toLowerCase());
-    if (finished?.command === "undo" && finished.n === Number(given) && finished.list === only?.join(",")) return { data: finished.data, human: finished.data.text, saysFinished: true };
+    const check = args.options.check === true;
+    if (check && args.options["changed-too"] !== undefined) throw new BrainError("USAGE", "--check writes nothing: it doesn't go with --changed-too");
+    if (!check && finished?.command === "undo" && finished.n === Number(given) && finished.list === only?.join(",")) return { data: finished.data, human: finished.data.text };
     const agreed = new Set(String(args.options["changed-too"] ?? "").split(",").map((id) => id.trim()));
     const data: Record<string, unknown> = await withRecordsLock(brain!.root, TAKEN_IN_PATH, async () => {
       const workspace = await Workspace.open(brain!);
       const entry = readTakenIn(brain!.root)?.taken.find(({ n }) => n === Number(given));
-      if (entry?.edits !== undefined || entry?.lifecycle !== undefined) return undoEdits(workspace, entry, { only, agreed, now });
+      const ofEdits = entry?.edits !== undefined || entry?.lifecycle !== undefined;
+      if (check && !ofEdits) throw new BrainError("USAGE", "--check takes an entry of your edits");
+      if (check) return checkUndone(workspace, entry!, { only, now });
+      if (ofEdits) return undoEdits(workspace, entry!, { only, agreed, now });
       if (only !== null) throw new BrainError("USAGE", "--only takes letters of an entry of your edits: a list's entry is undone whole");
       const plan = planUndo(workspace, Number(given));
       const asks = askedFirst(workspace, plan, agreed);

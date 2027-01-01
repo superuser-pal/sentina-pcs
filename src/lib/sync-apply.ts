@@ -11,10 +11,9 @@ import { writeCorrections, type PlannedCorrection } from "./notion-corrections.t
 import { compareCodePoints, type Note } from "./notes.ts";
 import { hasReportShape, reportLinks } from "./report-body.ts";
 import type { EditsSwitch } from "./edits-switch.ts";
-import { atomicWriteFile, ensureDirectory } from "./fs-safe.ts";
 import { withRecordsLock } from "./records-lock.ts";
-import { readTakenIn, TAKEN_IN_PATH } from "./taken-in.ts";
-import { takeEdits, withQueue, type EditsReply } from "./taken-edits.ts";
+import { TAKEN_IN_PATH } from "./taken-in.ts";
+import { notCompared, saveEdits, takeEdits, type EditsReply } from "./taken-edits.ts";
 import type { Outcome, PlanRun, SavePlanRun } from "./sync-pull.ts";
 import { isReport, publishedContentHash, wordingDocument, type SyncPlan } from "./sync.ts";
 import { formatDate, formatTimestamp, normalizeTimestamp } from "./time.ts";
@@ -64,6 +63,8 @@ export function parseVerified(input: unknown): Verified[] {
 export interface ApplyRequest {
   plan: SyncPlan;
   id: string;
+  readFrom: string;
+  compared: readonly string[];
   now: Date;
   recordOnly: boolean;
   skipConflicted: boolean;
@@ -135,7 +136,7 @@ export async function applyBoundPlan(workspace: Workspace, request: ApplyRequest
   let edits: EditsReply | null = null;
   const changedPaths = new Set<string>();
   if (request.takeEdits && request.edits.on && plan.edits?.on === true) {
-    const took = await withRecordsLock(workspace.root, TAKEN_IN_PATH, () => takeEdits(workspace, { plan, now, dryRun, update: (item) => applyUpdate(workspace, item).result === "applied" }));
+    const took = await withRecordsLock(workspace.root, TAKEN_IN_PATH, () => takeEdits(workspace, { plan, now, dryRun, resumed: request.resumed !== undefined, update: (item) => applyUpdate(workspace, item).result === "applied" }));
     edits = took.edits;
     for (const path of took.written) changedPaths.add(path);
     if (!dryRun) recordHashes(workspace, run, took.written, undefined);
@@ -159,21 +160,28 @@ export async function applyBoundPlan(workspace: Workspace, request: ApplyRequest
     results[step.list].set(step.key, { ...step.head, ...shown });
     await save();
   }
-  if (!dryRun && (request.edits.on || request.takeEdits)) await keepQueue(workspace.root, request, run);
+  if (!dryRun) await keepQueue(workspace, request, run);
   run.finished = formatTimestamp(now);
   await save();
   const { data, failed } = reply(workspace, request, results, conflicts);
   return { data: { ...data, ...(request.takeEdits ? { edits } : {}) }, failed, changed: [...changedPaths] };
 }
 
-function keepQueue(root: string, { plan, takeEdits: attended }: ApplyRequest, run: PlanRun): Promise<void> {
-  return withRecordsLock(root, TAKEN_IN_PATH, async () => {
-    const before = readTakenIn(root);
-    const asked = plan.corrections.filter(({ fresh }) => fresh === true).flatMap((item) => run.items[`corrections/${item.target}/${item.field}`]?.proposal ?? []);
-    const content = withQueue(before, attended ? [] : [...(before?.queued ?? []), ...asked]);
-    if (content === null) return;
-    await ensureDirectory(root, "_assistant");
-    await atomicWriteFile(root, TAKEN_IN_PATH, content);
+function keepQueue({ root }: Workspace, request: ApplyRequest, run: PlanRun): Promise<void> {
+  const { plan, takeEdits: attended, edits } = request;
+  const outcomeOf = ({ target, field }: PlannedCorrection): Outcome | undefined => run.items[`corrections/${target}/${field}`];
+  return saveEdits(root, ({ queued, edits_from: from }) => {
+    if (!edits.on) return { queued: attended ? [] : queued, from: undefined };
+    const left = notCompared(plan);
+    if (plan.edits?.first === true && from?.asked !== true && (from?.on === undefined || Date.parse(request.readFrom) > Date.parse(from.on))) {
+      const unread = [...left, ...plan.corrections.filter((item) => outcomeOf(item)?.proposal === undefined).map(({ target, property }) => `${target} ${property}`)];
+      return { queued: [], from: { ...(from?.on === undefined ? {} : { on: from.on }), asked: true, ...(unread.length === 0 ? {} : { unread }) } };
+    }
+    const compared = new Set(request.compared);
+    const unread = (from?.unread ?? []).filter((one) => left.includes(one) || !compared.has(one.slice(0, one.indexOf(" "))));
+    const kept = from === undefined ? undefined : { ...(from.on === undefined ? {} : { on: from.on }), ...(from.asked === undefined ? {} : { asked: from.asked }), ...(unread.length === 0 ? {} : { unread }) };
+    const waits = plan.corrections.filter((item) => item.fresh === true && from?.asked === true && (item.proposal === undefined || queued.includes(item.proposal))).flatMap((item) => outcomeOf(item)?.proposal ?? []);
+    return { queued: attended ? [] : [...queued, ...waits], from: kept };
   });
 }
 

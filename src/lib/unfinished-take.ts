@@ -21,11 +21,30 @@ export const LINK_KEYS = ["notion", "notion_fields", "notion_published"] as cons
 type Told = Record<string, unknown> & { text: string };
 interface Step { path: string; was: string | null; after: string | null; joins?: string | null; planning?: boolean }
 type Cut = "take" | "undo" | "edits";
-interface Unfinished { version: 1; command: Cut; n: number | null; list?: string; at: string; steps: Step[]; log: LogEntry[]; data: Told }
-export interface Finished { command: Cut; n: number | null; list?: string; data: Told }
+interface Unfinished { version: 1; command: Cut; n: number | null; list?: string; at: string; steps: Step[]; log: LogEntry[]; data: Told; earlier?: string[] }
+export interface Finished { command: Cut; n: number | null; list?: string; data: Told; earlier?: string[] }
 export interface Work { command: Cut; n: number | null; list?: string; joins: ReadonlyMap<string, string | null>; planning: boolean | undefined; log: readonly LogEntry[]; data: Told }
 
-export const finishedWarning = ({ data }: Finished): { code: string; message: string } => ({ code: "TAKEN_IN_FINISHED", message: `${firstListTexts().finished}\n${data.text}` });
+const textsOf = ({ data, earlier = [] }: Finished): string[] => [...earlier, data.text];
+const says = (output: string, text: string): boolean => output.includes(text) || output.includes(JSON.stringify(text).slice(1, -1));
+
+export function finishedWarnings(finished: Finished | null, said: string): Array<{ code: string; message: string }> {
+  const untold = finished === null ? [] : textsOf(finished).filter((text) => !says(said, text));
+  return untold.length === 0 ? [] : [{ code: "TAKEN_IN_FINISHED", message: `${firstListTexts().finished}\n${untold.join("\n")}` }];
+}
+
+export async function forgetOnceTold(root: string, said: string, written: () => Promise<void>): Promise<void> {
+  const text = await textOf(root, UNFINISHED_PATH);
+  if (text === null) return;
+  const unfinished = parseUnfinished(text);
+  if (unfinished.steps.length + unfinished.log.length > 0 || !textsOf(unfinished).every((one) => says(said, one))) return;
+  await written();
+  await rm(join(root, UNFINISHED_PATH), { force: true });
+}
+
+async function waitsToBeTold(root: string, unfinished: Unfinished): Promise<void> {
+  await atomicWriteFile(root, UNFINISHED_PATH, `${JSON.stringify({ ...unfinished, steps: [], log: [] }, null, 2)}\n`);
+}
 
 const markOf = (text: string): string => `sha256:${createHash("sha256").update(text).digest("hex")}`;
 
@@ -43,16 +62,18 @@ export async function commitOrFinish(workspace: Workspace, { command, n, list, j
     steps.push({ path, was: before === null ? null : markOf(before), after: content, ...(joins.has(path) ? { joins: joins.get(path)! } : {}), ...(path === "brain.json" && planning !== undefined ? { planning } : {}) });
   }
   for (const path of remove) { const before = await textOf(root, path); if (before !== null) steps.push({ path, was: markOf(before), after: null }); }
-  const unfinished: Unfinished = { version: 1, command, n, ...(list === undefined ? {} : { list }), at: now.toISOString(), steps, log: [...log], data };
+  const before = await textOf(root, UNFINISHED_PATH);
+  const earlier = before === null ? [] : textsOf(parseUnfinished(before));
+  const unfinished: Unfinished = { version: 1, command, n, ...(list === undefined ? {} : { list }), at: now.toISOString(), steps, log: [...log], data, ...(earlier.length === 0 ? {} : { earlier }) };
   await ensureDirectory(root, "_assistant");
   await atomicWriteFile(root, UNFINISHED_PATH, `${JSON.stringify(unfinished, null, 2)}\n`);
   try {
     await workspace.commit(log, now, { remove });
   } catch (error) {
-    if (nothingWritten(error)) await rm(join(root, UNFINISHED_PATH), { force: true });
+    if (nothingWritten(error)) await (before === null ? rm(join(root, UNFINISHED_PATH), { force: true }) : atomicWriteFile(root, UNFINISHED_PATH, before));
     throw error;
   }
-  await rm(join(root, UNFINISHED_PATH), { force: true });
+  await waitsToBeTold(root, unfinished);
 }
 
 const nothingWritten = (error: unknown): boolean => !(error instanceof BrainError && isRecord(error.details) && ["unknown", "not-restored"].includes(String(error.details.outcome)));
@@ -62,7 +83,7 @@ const isStep = (value: unknown): value is Step => isRecord(value) && typeof valu
 function parseUnfinished(text: string): Unfinished {
   let value: unknown;
   try { value = JSON.parse(text); } catch { value = null; }
-  if (!isRecord(value) || value.version !== 1 || !["take", "undo", "edits"].includes(String(value.command)) || !Array.isArray(value.steps) || !value.steps.every(isStep) || !Array.isArray(value.log) || !isRecord(value.data) || typeof value.data.text !== "string" || Number.isNaN(Date.parse(String(value.at)))) {
+  if (!isRecord(value) || value.version !== 1 || !["take", "undo", "edits"].includes(String(value.command)) || !Array.isArray(value.steps) || !value.steps.every(isStep) || !Array.isArray(value.log) || !isRecord(value.data) || typeof value.data.text !== "string" || Number.isNaN(Date.parse(String(value.at))) || (value.earlier !== undefined && !(Array.isArray(value.earlier) && value.earlier.every((one) => typeof one === "string")))) {
     throw new BrainError("TAKEN_IN_UNREADABLE", firstListTexts().unreadable(UNFINISHED_PATH, staysEnglish("isn't readable")));
   }
   return value as unknown as Unfinished;
@@ -73,13 +94,15 @@ export async function finishTakenIn(root: string): Promise<Finished | null> {
   return withRecordsLock(root, UNFINISHED_PATH, async () => {
     const text = await textOf(root, UNFINISHED_PATH);
     if (text === null) return null;
-    const { command, n, list, at, steps, log, data } = parseUnfinished(text);
+    const unfinished = parseUnfinished(text);
+    const { command, n, list, at, steps, log, earlier } = unfinished;
     const kept: string[] = [];
     for (const step of steps) if (!(await finishStep(root, step))) kept.push(step.path);
     const then = new Date(at);
     if (log.length > 0 && !((await textOf(root, logPath(then))) ?? "").includes(linesOf(then, log))) await appendLog(root, then, log);
-    await rm(join(root, UNFINISHED_PATH), { force: true });
-    return { command, n, ...(list === undefined ? {} : { list }), data: kept.length === 0 ? data : { ...data, text: `${data.text}${firstListTexts().kept_as_changed(kept.join(", "))}\n` } };
+    const data = kept.length === 0 ? unfinished.data : { ...unfinished.data, text: `${unfinished.data.text}${firstListTexts().kept_as_changed(kept.join(", "))}\n` };
+    if (steps.length + log.length > 0) await waitsToBeTold(root, { ...unfinished, data });
+    return { command, n, ...(list === undefined ? {} : { list }), data, ...(earlier === undefined ? {} : { earlier }) };
   });
 }
 

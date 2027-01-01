@@ -4,17 +4,21 @@ import { isDeepStrictEqual } from "node:util";
 import { applyNotionCorrection, putFieldValue } from "./apply.ts";
 import type { EditsSwitch } from "./edits-switch.ts";
 import { BrainError } from "./errors.ts";
+import { atomicWriteFile, ensureDirectory } from "./fs-safe.ts";
 import { generateId } from "./ids.ts";
 import { isRecord } from "./input.ts";
+import { KEY_FACTS } from "./key-facts.ts";
 import type { LogEntry } from "./log.ts";
 import type { Note } from "./notes.ts";
 import { brainFieldValue, correctionFields, pendingCorrections, settlePublished, type PlannedCorrection } from "./notion-corrections.ts";
 import { letterOf, shownEdit, shownLifecycle, TAKEN_AT_MOST, type Shown } from "./notion-edits.ts";
-import { shownProposal } from "./proposal-read.ts";
+import { shownProposal, valueShown } from "./proposal-read.ts";
 import { writeProposal } from "./proposals.ts";
-import { contextFor, requireSuppressions } from "./suppressions.ts";
+import type { Context } from "./eligibility.ts";
+import { contextFor, requireSuppressions, restrictionOf } from "./suppressions.ts";
 import { brainChangedToo, labelOf, sortPlan, type SyncPlan } from "./sync.ts";
-import { neverCompared, nextNumber, noneTakenIn, readTakenIn, serializeTakenIn, TAKEN_IN_PATH, type TakenEntry, type TakenIn, type TakenLifecycle } from "./taken-in.ts";
+import { neverCompared, nextNumber, noneTakenIn, readTakenIn, serializeTakenIn, TAKEN_IN_PATH, type TakenEntry, withEdits, type EditsFrom, type TakenIn, type TakenLifecycle } from "./taken-in.ts";
+import { withRecordsLock } from "./records-lock.ts";
 import { formatDate } from "./time.ts";
 import { commitOrFinish } from "./unfinished-take.ts";
 import type { Workspace } from "./workspace.ts";
@@ -35,15 +39,30 @@ function fromProposal(workspace: Workspace, { id, attributes: a }: Note): Planne
   };
 }
 
-export function markEdits(workspace: Workspace, plan: SyncPlan, edits: EditsSwitch): void {
-  plan.edits = edits;
-  if (!edits.on) return;
-  const queued = new Set(readTakenIn(workspace.root)?.queued ?? []);
+const uncompared = (id: unknown, property: unknown): string => `${String(id)} ${String(property)}`;
+const covers = (held: string, one: string): boolean => held === one || one.startsWith(`${held}/`);
+
+export function notCompared(plan: SyncPlan): string[] {
+  return [...plan.conflicts, ...plan.ignored].flatMap(({ brain_id: id, property }) => (typeof id === "string" && typeof property === "string" ? [uncompared(id, property)] : []));
+}
+
+export function markEdits(workspace: Workspace, plan: SyncPlan, edits: EditsSwitch, readFrom: string): void {
+  const takenIn = readTakenIn(workspace.root);
+  const from = takenIn?.edits_from;
+  const asksAll = edits.on && from?.asked !== true;
+  plan.edits = { ...edits, ...(asksAll && (from?.on === undefined || Date.parse(readFrom) > Date.parse(from.on)) ? { first: true as const } : {}) };
+  if (!edits.on || asksAll) return;
+  const queued = new Set(takenIn?.queued ?? []);
+  const unread = from?.unread ?? [];
+  const now = notCompared(plan);
+  const gone = new Set<unknown>(plan.orphans.map(({ page_id }) => page_id));
+  const canSay = ({ target, property, page_id }: PlannedCorrection): boolean => !gone.has(page_id) && !now.some((held) => covers(held, uncompared(target, property)));
+  const readBefore = ({ target, property }: PlannedCorrection): boolean => !unread.some((held) => covers(held, uncompared(target, property)));
   const planned = new Set<unknown>([...plan.corrections, ...plan.withdrawn].map(({ proposal }) => proposal));
-  const waited = [...pendingCorrections(workspace).values()].filter((note) => queued.has(note.id) && !planned.has(note.id) && workspace.get(String(note.attributes.target)) !== undefined).map((note) => fromProposal(workspace, note));
+  const waited = [...pendingCorrections(workspace).values()].filter((note) => queued.has(note.id) && !planned.has(note.id) && workspace.get(String(note.attributes.target)) !== undefined).map((note) => fromProposal(workspace, note)).filter(canSay);
   const justJoined = (item: PlannedCorrection): boolean => { const note = workspace.get(item.target); return note === undefined || neverCompared(note); };
   const askedBefore = (item: PlannedCorrection): boolean => workspace.notes.some(({ type, attributes: a }) => type === "proposal" && a.kind === "notion_correction" && a.closed_reason === "withdrawn" && a.target === item.target && a.field === item.field && isDeepStrictEqual(a.after ?? null, item.value ?? null));
-  const fresh = [...plan.corrections.filter((item) => (item.proposal === undefined ? !justJoined(item) && !askedBefore(item) : queued.has(item.proposal))), ...waited];
+  const fresh = [...plan.corrections.filter((item) => (item.proposal === undefined ? readBefore(item) && !justJoined(item) && !askedBefore(item) : queued.has(item.proposal))), ...waited];
   for (const item of fresh) {
     item.fresh = true;
     if (fresh.length <= TAKEN_AT_MOST && item.both !== true && !takesAway(item)) item.takes = true;
@@ -92,13 +111,17 @@ export interface TakeRequest {
   plan: SyncPlan;
   now: Date;
   dryRun: boolean;
+  resumed: boolean;
   update(item: Record<string, unknown>): boolean;
 }
 
-export async function takeEdits(workspace: Workspace, { plan, now, dryRun, update }: TakeRequest): Promise<{ outcomes: Map<string, Taken>; edits: EditsReply | null; written: string[] }> {
+export async function takeEdits(workspace: Workspace, { plan, now, dryRun, resumed, update }: TakeRequest): Promise<{ outcomes: Map<string, Taken>; edits: EditsReply | null; written: string[] }> {
   const outcomes = new Map<string, Taken>();
   const lifecycle: TakenLifecycle[] = [];
-  for (const item of plan.corrections) if (item.takes === true) {
+  const before = readTakenIn(workspace.root);
+  const queued = new Set(before?.queued ?? []);
+  const stillFresh = ({ proposal }: PlannedCorrection): boolean => before?.edits_from?.asked === true && (proposal === undefined || queued.has(proposal) || appliedFromNotion(workspace.get(proposal)));
+  for (const item of plan.corrections) if (item.takes === true && stillFresh(item)) {
     const taken = takeOne(workspace, item);
     if (taken !== null) outcomes.set(`corrections/${item.target}/${item.field}`, taken);
   }
@@ -113,7 +136,9 @@ export async function takeEdits(workspace: Workspace, { plan, now, dryRun, updat
   const fresh = [...outcomes.values()].filter(({ result }) => result === "taken").map(({ proposal }) => proposal!);
   const written = workspace.changedPaths;
   if (fresh.length + lifecycle.length > 0) return { outcomes, edits: await writeEntry(workspace, { edits: fresh, lifecycle }, { now, dryRun, log: [] }), written };
-  const entry = (readTakenIn(workspace.root)?.taken ?? []).find(({ edits }) => edits?.some((id) => proposals.includes(id)));
+  const options = resumed ? plan.updates.filter((item) => Object.hasOwn(item, "lifecycle")) : [];
+  const cameBefore = ({ id, now: came }: TakenLifecycle): boolean => options.some((item) => item.id === id && item.lifecycle === came);
+  const entry = (before?.taken ?? []).filter((one) => one.edits?.some((id) => proposals.includes(id)) === true || one.lifecycle?.some(cameBefore) === true).at(-1);
   return { outcomes, edits: entry === undefined ? null : replyOf(workspace, entry), written: [] };
 }
 
@@ -135,10 +160,20 @@ export async function writeEntry(workspace: Workspace, { edits, lifecycle }: { e
   return reply;
 }
 
-export function withQueue(takenIn: TakenIn | null, queued: readonly string[]): string | null {
-  const before = takenIn ?? noneTakenIn();
-  const next = { ...before, queued: [...queued] };
-  return serializeTakenIn(before) === serializeTakenIn(next) ? null : serializeTakenIn(next);
+export async function saveEdits(root: string, change: (before: TakenIn) => { queued: readonly string[]; from: EditsFrom | undefined }): Promise<void> {
+  await withRecordsLock(root, TAKEN_IN_PATH, async () => {
+    const before = readTakenIn(root);
+    const { queued, from } = change(before ?? noneTakenIn());
+    const content = withEdits(before, queued, from);
+    if (content === null) return;
+    await ensureDirectory(root, "_assistant");
+    await atomicWriteFile(root, TAKEN_IN_PATH, content);
+  });
+}
+
+export async function wereAsked(root: string, proposals: readonly string[]): Promise<void> {
+  if (!(readTakenIn(root)?.queued ?? []).some((id) => proposals.includes(id))) return;
+  await saveEdits(root, ({ queued, edits_from: from }) => ({ queued: queued.filter((id) => !proposals.includes(id)), from }));
 }
 
 interface One { letter: string; id: string; target: string; field: string; property: string; proposal?: Note; was: unknown; came: unknown; shown: Shown }
@@ -181,47 +216,125 @@ function replyOf(workspace: Workspace, entry: TakenEntry): EditsReply {
 const NOTE_ID = /^[a-z]{2,4}-[0-9a-hjkmnp-tv-z]{8}$/;
 const goneFrom = (workspace: Workspace, value: unknown): string | undefined => (Array.isArray(value) ? value : [value]).find((one): one is string => typeof one === "string" && NOTE_ID.test(one) && workspace.get(one) === undefined);
 
-export async function undoEdits(workspace: Workspace, entry: TakenEntry, { only, agreed, now }: { only: readonly string[] | null; agreed: ReadonlySet<string>; now: Date }): Promise<Record<string, unknown>> {
-  const say = notionEditsTexts();
+type Left = { id: string; text: string };
+type Because = "ASKED" | "SAME_FIELD_ASKED" | "NOT_WRITTEN";
+interface ThereNow { letter: string; id: string; in_notion: boolean; because: Because | null; text: string }
+
+const holds = (workspace: Workspace, one: One): unknown => brainFieldValue(workspace.get(one.target)!, one.field);
+const same = (a: unknown, b: unknown): boolean => isDeepStrictEqual(a ?? null, b ?? null);
+
+function chosenOf(workspace: Workspace, entry: TakenEntry, only: readonly string[] | null): { all: ReturnType<typeof valuesOf>; chosen: ReturnType<typeof valuesOf> } {
   const all = valuesOf(workspace, entry);
   const unknown = only?.find((letter) => !all.some((one) => one.letter === letter));
-  if (unknown !== undefined) throw new BrainError("USAGE", say.no_letter(entry.n, unknown));
-  const back = new Set(entry.back ?? []);
-  const chosen = all.filter(({ letter, id }) => (only === null || only.includes(letter)) && !back.has(id));
-  const holds = (one: One): unknown => brainFieldValue(workspace.get(one.target)!, one.field);
-  const same = (a: unknown, b: unknown): boolean => isDeepStrictEqual(a ?? null, b ?? null);
-  const possible = chosen.filter(stands).filter((one) => same(holds(one), one.was) || goneFrom(workspace, one.was) === undefined);
-  const changed = possible.filter((one) => !same(holds(one), one.came) && !same(holds(one), one.was));
+  if (unknown !== undefined) throw new BrainError("USAGE", notionEditsTexts().no_letter(entry.n, unknown));
+  return { all, chosen: all.filter(({ letter }) => only === null || only.includes(letter)) };
+}
+
+function mayRepeatExcluded({ target, field, was }: One, workspace: Workspace, context: Context): boolean {
+  if (field === "lifecycle" || context.suppressions.length === 0) return false;
+  const note = workspace.get(target)!;
+  if (field.startsWith("facts.") || valueShown(note, field, was, context)) return !valueShown(note, field, was, context);
+  const { whole, summary } = restrictionOf(note, context);
+  const cleared = listed(note.attributes.lineage_cleared);
+  return whole || summary || context.suppressions.some(({ input }) => cleared.includes(input));
+}
+
+function cantGoBack(workspace: Workspace, one: One | { id: string; property: string | null }, context: Context): string | null {
+  const say = notionEditsTexts();
+  if (!("target" in one)) return say.stuck_note(one.property);
+  if (same(holds(workspace, one), one.was)) return null;
+  const { title, property, quoted } = one.shown;
+  if (goneFrom(workspace, one.was) !== undefined) return say.stuck(title, property, quoted.brain);
+  return mayRepeatExcluded(one, workspace, context) ? say.stuck_excluded(title, property) : null;
+}
+
+function putBack(workspace: Workspace, one: One, now: Date): boolean {
+  const start = workspace.checkpoint();
+  const note = workspace.get(one.target)!;
+  const document = workspace.edit(note);
+  const today = formatDate(now);
+  putFieldValue(document.attributes, note, one.field, one.was, { date: today, today, source: `user-correction:${one.id}` });
+  workspace.save(note.path, document, [one.field]);
+  if (workspace.newErrors().length === 0) return true;
+  workspace.restore(start);
+  return false;
+}
+
+function inNotion(workspace: Workspace, one: One, context: Context): ThereNow {
+  const say = notionEditsTexts();
+  const { letter, id, target, field, property } = one;
+  const note = workspace.get(target)!;
+  const waiting = [...pendingCorrections(workspace).values()].filter(({ attributes: a }) => a.target === target);
+  const not = (because: Because, text: string): ThereNow => ({ letter, id, in_notion: false, because, text });
+  const own = waiting.find(({ attributes: a }) => a.field === field);
+  if (own !== undefined) return not("ASKED", say.still_asked(shownEdit(workspace, shownProposal(own, workspace, context).attributes, context).quoted.notion));
+  const published = note.attributes.notion_published;
+  const differs = field === "lifecycle" ? !isRecord(published) || published.Lifecycle !== labelOf(note.attributes.lifecycle) : brainChangedToo(workspace, note, property);
+  if (!differs) return { letter, id, in_notion: true, because: null, text: "" };
+  const beside = field.startsWith("facts.") ? waiting.find(({ attributes: a }) => String(a.property).startsWith(`${KEY_FACTS}/`)) : undefined;
+  return beside === undefined ? not("NOT_WRITTEN", say.not_there_yet) : not("SAME_FIELD_ASKED", say.waits_beside(shownEdit(workspace, shownProposal(beside, workspace, context).attributes, context).property));
+}
+
+function saysUndone(entry: TakenEntry, undone: readonly One[], there: readonly ThereNow[], stuck: readonly Left[]): string {
+  const say = notionEditsTexts();
+  const missing = there.filter((one) => !one.in_notion);
+  const everywhere = missing.length === 0;
+  const lines: string[] = [];
+  if (undone.length === 1) lines.push(say.undone_one({ ...undone[0]!.shown, ...undone[0]!.shown.quoted }, everywhere ? null : missing[0]!.text));
+  if (undone.length > 1) {
+    const changed = undone.map(({ letter, shown }) => say.lettered(letter, say.changed(shown.title, shown.property, shown.notion, shown.fresh ? say.empty : shown.brain)));
+    const letters = (some: readonly ThereNow[]): string => some.map(({ letter }) => letter).join(", ");
+    const why = [...new Set(missing.map(({ text }) => text))].map((text) => { const some = missing.filter((one) => one.text === text); return some.length === undone.length ? text : `${letters(some)}: ${text}`; });
+    const back = there.filter((one) => one.in_notion);
+    lines.push(say.undone(changed.join("\n"), everywhere, [...(everywhere || back.length === 0 ? [] : [say.there_too(letters(back))]), ...why].join("\n")));
+  }
+  return `${[...lines, ...stuck.map(({ text }) => text)].join("\n") || firstListTexts().already_undone(entry.n)}\n`;
+}
+
+export function checkUndone(workspace: Workspace, entry: TakenEntry, { only, now }: { only: readonly string[] | null; now: Date }): Record<string, unknown> {
   const context = contextFor(workspace.notes, requireSuppressions(workspace.root));
+  const back = new Set(entry.back ?? []);
+  const { chosen } = chosenOf(workspace, entry, only);
+  const undone = chosen.filter(stands).filter(({ id }) => back.has(id));
+  const there = undone.map((one) => inNotion(workspace, one, context));
+  const start = workspace.checkpoint();
+  const stuck = chosen.filter(({ id }) => !back.has(id)).flatMap((one): Left[] => {
+    const text = cantGoBack(workspace, one, context) ?? (stands(one) && !same(holds(workspace, one), one.was) && !putBack(workspace, one, now) ? notionEditsTexts().stuck_rule(one.shown.title, one.shown.property) : null);
+    return text === null ? [] : [{ id: one.id, text }];
+  });
+  workspace.restore(start);
+  return { n: entry.n, items: there.map(({ text: _text, ...one }) => one), stuck: stuck.map(({ id }) => ({ id })), text: saysUndone(entry, undone, there, stuck) };
+}
+
+export async function undoEdits(workspace: Workspace, entry: TakenEntry, { only, agreed, now }: { only: readonly string[] | null; agreed: ReadonlySet<string>; now: Date }): Promise<Record<string, unknown>> {
+  const say = notionEditsTexts();
+  const back = new Set(entry.back ?? []);
+  const { all, chosen: asked } = chosenOf(workspace, entry, only);
+  const chosen = asked.filter(({ id }) => !back.has(id));
+  const context = contextFor(workspace.notes, requireSuppressions(workspace.root));
+  const stuck = chosen.flatMap((one): Left[] => { const text = cantGoBack(workspace, one, context); return text === null ? [] : [{ id: one.id, text }]; });
+  const possible = chosen.filter(stands).filter(({ id }) => !stuck.some((one) => one.id === id));
+  const changed = possible.filter((one) => !same(holds(workspace, one), one.came) && !same(holds(workspace, one), one.was));
   const named = ({ id, target, property }: One) => ({ id, target, property });
   if (changed.some(({ id }) => !agreed.has(id))) {
     const lines = changed.filter(({ id }) => !agreed.has(id)).map((one) => {
       const { title, property, quoted: { brain: was } } = one.shown;
-      const current = one.proposal === undefined ? shownLifecycle(workspace, workspace.get(one.target)!, String(holds(one)), one.came as string, context).quoted.brain : shownEdit(workspace, { ...shownProposal(one.proposal, workspace, context).attributes, before: holds(one) ?? null }, context).quoted.brain;
+      const held = holds(workspace, one);
+      const current = one.proposal === undefined ? shownLifecycle(workspace, workspace.get(one.target)!, String(held), one.came as string, context).quoted.brain : shownEdit(workspace, { ...shownProposal(one.proposal, workspace, context).attributes, before: held ?? null }, context).quoted.brain;
       return say.changed_since(title, property, current, was);
     });
     return { n: entry.n, asks: true, undone: [], changed: changed.map(named), stuck: [], publish: [], text: `${lines.join("\n")}\n` };
   }
-  const stuck = chosen.filter((one) => !stands(one) || !possible.includes(one)).map((one) => ({ one, text: stands(one) ? say.stuck(one.shown.title, one.shown.property, one.shown.quoted.brain) : say.stuck_note(one.property) }));
   const undone: One[] = [];
   const moved = new Set<string>();
   for (const one of possible) {
-    if (same(holds(one), one.was)) { undone.push(one); continue; }
-    const start = workspace.checkpoint();
-    const note = workspace.get(one.target)!;
-    const document = workspace.edit(note);
-    const today = formatDate(now);
-    putFieldValue(document.attributes, note, one.field, one.was, { date: today, today, source: `user-correction:${one.id}` });
-    workspace.save(note.path, document, [one.field]);
-    if (workspace.newErrors().length > 0) { workspace.restore(start); stuck.push({ one, text: say.stuck_rule(one.shown.title, one.shown.property) }); continue; }
+    const there = same(holds(workspace, one), one.was);
+    if (!there && !putBack(workspace, one, now)) { stuck.push({ id: one.id, text: say.stuck_rule(one.shown.title, one.shown.property) }); continue; }
     undone.push(one);
-    moved.add(note.id);
+    if (!there) moved.add(one.target);
   }
-  const text = (published: boolean): string => {
-    const lines = undone.length === 0 ? [] : undone.length === 1 ? [say.undone_one({ ...undone[0]!.shown, ...undone[0]!.shown.quoted }, published)] : [say.undone(undone.map(({ letter, shown }) => say.lettered(letter, say.changed(shown.title, shown.property, shown.notion, shown.fresh ? say.empty : shown.brain))).join("\n"), published)];
-    return `${[...lines, ...stuck.map((one) => one.text)].join("\n") || firstListTexts().already_undone(entry.n)}\n`;
-  };
-  const data = { n: entry.n, undone: undone.map(named), changed: [], stuck: stuck.map(({ one }) => ({ id: one.id })), publish: [...moved], text: text(false), text_published: text(true) };
+  const text = saysUndone(entry, undone, undone.map((one) => inNotion(workspace, one, context)), stuck);
+  const data = { n: entry.n, undone: undone.map(named), changed: [], stuck: stuck.map(({ id }) => ({ id })), publish: [...moved], text };
   if (undone.length === 0) return data;
   const takenIn = readTakenIn(workspace.root) ?? noneTakenIn();
   for (const { id } of undone) back.add(id);

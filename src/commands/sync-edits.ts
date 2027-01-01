@@ -4,24 +4,25 @@ import { editsSwitch } from "../lib/edits-switch.ts";
 import { BrainError } from "../lib/errors.ts";
 import { atomicWriteFile } from "../lib/fs-safe.ts";
 import { isRecord } from "../lib/input.ts";
-import { editsQuestion, questionText } from "../lib/notion-edits.ts";
-import { withRecordsLock } from "../lib/records-lock.ts";
+import { asksAbout, editsQuestion, questionText } from "../lib/notion-edits.ts";
+import { inAJob } from "../lib/inputs-key.ts";
 import { PULL_LIMIT_MS, readPull } from "../lib/sync-pull.ts";
-import { withQueue } from "../lib/taken-edits.ts";
-import { readTakenIn, TAKEN_IN_PATH } from "../lib/taken-in.ts";
+import { saveEdits, wereAsked } from "../lib/taken-edits.ts";
+import { formatTimestamp } from "../lib/time.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { notionEditsTexts } from "../text/notion-edits.ts";
 
 export const syncEditsCommand: Command = {
   name: "sync edits",
   usage: "brain sync edits [--all] [--json]",
-  summary: "Show the question about what you changed in Notion and the brain hasn't taken in. Writes nothing.",
+  summary: "Show the question about what you changed in Notion and the brain hasn't taken in. From then on it waits for your answer.",
   options: { all: "boolean" },
   maxPositionals: 0,
   needsBrain: true,
-  async run({ args, brain }) {
+  async run({ args, brain, environment }) {
     const edits = await editsSwitch(brain!);
     const question = editsQuestion(await Workspace.open(brain!), args.options.all === true, edits);
+    if (!inAJob(environment.env ?? process.env)) await wereAsked(brain!.root, asksAbout(question));
     return { data: { ...edits, ...question }, human: `${questionText(question) || notionEditsTexts().nothing}\n` };
   },
 };
@@ -52,7 +53,10 @@ export const syncEditsOnCommand: Command = {
   maxPositionals: 0,
   needsBrain: true,
   async run({ args, brain, now }) {
-    if (!(await editsSwitch(brain!)).on && !(await everyEditIsAQuestion(brain!.root, now))) throw new BrainError("PULL_FIRST", notionEditsTexts().pull_first);
+    if (!(await editsSwitch(brain!)).on) {
+      if (!(await everyEditIsAQuestion(brain!.root, now))) throw new BrainError("PULL_FIRST", notionEditsTexts().pull_first);
+      await saveEdits(brain!.root, () => ({ queued: [], from: { on: formatTimestamp(now) } }));
+    }
     return answered(brain!, { edits: true, ...(args.options["only-me"] === true ? { onlyMe: true } : {}) });
   },
 };
@@ -66,10 +70,7 @@ export const syncEditsOffCommand: Command = {
   needsBrain: true,
   async run({ brain }) {
     const { root } = brain!;
-    await withRecordsLock(root, TAKEN_IN_PATH, async () => {
-      const content = withQueue(readTakenIn(root), []);
-      if (content !== null) await atomicWriteFile(root, TAKEN_IN_PATH, content);
-    });
+    await saveEdits(root, () => ({ queued: [], from: undefined }));
     return answered(brain!, { edits: false });
   },
 };

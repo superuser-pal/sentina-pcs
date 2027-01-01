@@ -101,6 +101,8 @@ export function editsQuestion(workspace: Workspace, all = false, edits: EditsSwi
   };
 }
 
+export const asksAbout = ({ items, deleted }: EditsQuestion): string[] => [...items, ...deleted.items].map(({ proposal }) => proposal);
+
 export const questionText = ({ text, deleted }: EditsQuestion): string => [text, deleted.text].filter((part) => part !== "").join("\n\n");
 
 export function changedMeanwhile(workspace: Workspace, proposal: Note): string {

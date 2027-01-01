@@ -68,7 +68,7 @@ export interface ListedPage { database: string; page_id: string }
 export interface SyncPlan {
   binding?: Binding;
   as_of: string;
-  edits?: EditsSwitch;
+  edits?: EditsSwitch & { first?: true };
   create: Array<NoteInput & { lifecycle?: string }>;
   first_list: ListedPage[];
   updates: Array<Record<string, unknown>>;
@@ -946,36 +946,45 @@ const HOLDING_CONFLICTS = new Set(["BOTH_CHANGED", "UNRESOLVED_RELATION", "REQUI
 const heldLinks = (note: Note | undefined): string[] => { const published = note?.attributes.notion_published; return isRecord(published) ? Object.keys(published).filter((name) => isHeldLink(published, name)) : []; };
 export const HOLDING_IGNORED = new Set(["NOT_CORRECTABLE", "UNKNOWN_OPTION", "FACT_NOT_READ", "FACT_TWICE", LINK_NOT_IN_BRAIN]);
 
-export interface PlanHolds { properties: Map<string, Set<string>>; links: Set<string> }
+export interface PlanHolds { properties: Map<string, Set<string>>; links: Set<string>; reasons: Map<string, string> }
+export interface HeldBack { id: string; database: string; property: string; reason: string }
 
 export function planHolds(plan: SyncPlan | undefined, outcomes: Readonly<Record<string, Outcome>>): PlanHolds {
-  const holds: PlanHolds = { properties: new Map(), links: new Set() };
+  const holds: PlanHolds = { properties: new Map(), links: new Set(), reasons: new Map() };
   if (plan === undefined) return holds;
-  const hold = (id: unknown, name: unknown) => { if (typeof id === "string" && typeof name === "string") holds.properties.set(id, (holds.properties.get(id) ?? new Set<string>()).add(name)); };
+  const hold = (id: unknown, name: unknown, reason: unknown) => { if (typeof id !== "string" || typeof name !== "string") return; holds.reasons.set(`${id} ${name}`, String(reason)); holds.properties.set(id, (holds.properties.get(id) ?? new Set<string>()).add(name)); };
   const settled = (key: string): boolean => {
     const outcome = outcomes[key];
     return outcome !== undefined && outcome.result !== "failed" && !(outcome.result === "skipped" && ["ROW_CONFLICTED", "BASELINE_CHANGED"].includes(outcome.reason ?? ""));
   };
-  for (const item of plan.conflicts) if (HOLDING_CONFLICTS.has(String(item.code))) hold(item.brain_id, item.property);
-  for (const item of plan.ignored) if (HOLDING_IGNORED.has(String(item.reason))) hold(item.brain_id, item.property);
-  for (const item of plan.corrections) if (!settled(`corrections/${item.target}/${item.field}`)) hold(item.target, item.property);
+  for (const item of plan.conflicts) if (HOLDING_CONFLICTS.has(String(item.code))) hold(item.brain_id, item.property, item.code);
+  for (const item of plan.ignored) if (HOLDING_IGNORED.has(String(item.reason))) hold(item.brain_id, item.property, item.reason);
+  for (const item of plan.corrections) if (!settled(`corrections/${item.target}/${item.field}`)) hold(item.target, item.property, "NOT_APPLIED");
   for (const item of plan.updates) {
-    if (Object.hasOwn(item, "lifecycle") && !settled(`updates/${String(item.id)}`)) hold(item.id, "Lifecycle");
+    if (Object.hasOwn(item, "lifecycle") && !settled(`updates/${String(item.id)}`)) hold(item.id, "Lifecycle", "NOT_APPLIED");
     if (Object.hasOwn(item, "notion")) holds.links.add(String(item.id));
   }
   return holds;
+}
+
+const inField = (name: string, field: string): boolean => name === field || name.startsWith(`${field}/`);
+
+function whyHeld(note: Note, field: string, correcting: ReadonlyMap<string, ReadonlySet<string>>, holds: PlanHolds | undefined): string {
+  if ([...(correcting.get(note.id) ?? [])].some((name) => inField(name, field))) return "ASKED";
+  const named = [...(holds?.properties.get(note.id) ?? [])].find((name) => inField(name, field));
+  return named === undefined ? LINK_NOT_IN_BRAIN : holds!.reasons.get(`${note.id} ${named}`)!;
 }
 
 export type RowStates = ReadonlyMap<string, ReadonlyMap<string, { ticked: boolean; note: string }>>;
 
 export type Asked = Pick<SyncPlan, "refresh_requests" | "report_fixes">;
 
-export function render(workspace: Workspace, now: Date, ids?: readonly string[], holds?: PlanHolds, rowStates?: RowStates, rewrite?: Asked): { items: RenderItem[]; errors: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string; id?: string }>; skipped: Array<{ id: string; reason: string; withheld?: true }> } {
+export function render(workspace: Workspace, now: Date, ids?: readonly string[], holds?: PlanHolds, rowStates?: RowStates, rewrite?: Asked): { items: RenderItem[]; errors: Array<Record<string, unknown>>; warnings: Array<{ code: string; message: string; id?: string }>; skipped: Array<{ id: string; reason: string; withheld?: true }>; held: HeldBack[] } {
   const selected = ids === undefined
     ? workspace.notes.filter((note) => (PUBLISHED_TYPES.has(note.type) && !(note.type === "source" && note.attributes.kind === undefined)) || isReport(note) || isKeyContextPage(note) || isWeekly(note))
     : ids.map((id) => workspace.get(id)!).filter(Boolean);
   const items: RenderItem[] = []; const errors: Array<Record<string, unknown>> = []; const warnings: Array<{ code: string; message: string; id?: string }> = []; const skipped: Array<{ id: string; reason: string; withheld?: true }> = [];
-  const waiting: RenderItem[] = [];
+  const waiting: RenderItem[] = []; const heldBack: HeldBack[] = [];
   const modules = modulesOf(workspace.config);
   const correcting = heldByCorrections(workspace);
   const { workspace: shared, local, resting } = outbound(workspace);
@@ -1009,7 +1018,10 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     const isCreate = note.attributes.notion === undefined && capturePage === undefined;
     const moved = isReport(note) && !isCreate && !Object.hasOwn(published, "Origin");
     for (const [name, value] of Object.entries(rendered)) { if (name === "@content" || heldProperties.has(name) || (capturePage !== undefined && name === "Name")) continue; const encoded = notionProperty(name, value, shared.get(note.id)!, shared, pending); if (encoded !== undefined && (isCreate || moved || !Object.hasOwn(published, name) || !sameValue(value, renamedValue(database, name, published[name])))) properties[name] = isCreate ? encoded : heldToRow(note, name, encoded, published); }
-    for (const name of heldProperties) delete rendered[name];
+    for (const name of heldProperties) {
+      if (!isCreate && Object.hasOwn(rendered, name) && !(capturePage !== undefined && name === "Name") && !sameValue(rendered[name], renamedValue(database, name, published[name]))) heldBack.push({ id: note.id, database, property: name, reason: whyHeld(note, name, correcting, holds) });
+      delete rendered[name];
+    }
     const day = isCreate && note.type === "source" ? ownDay(note) : undefined;
     if (day !== undefined) properties.Date = { type: "date", value: dateOutput(day) };
     const content = renderedContent(form, shared); if (content.hash !== undefined) rendered["@content"] = content.hash;
@@ -1069,7 +1081,7 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
     const item = renderFactory(workspace, entry, factoriesId, now);
     if (item.action === "create" || Object.keys(item.properties).length > 0 || item.pending_relations.some((relation) => (relation.ids as string[]).some((id) => creates.has(id)))) items.push(item);
   }
-  return { items, errors, warnings, skipped };
+  return { items, errors, warnings, skipped, held: heldBack };
 }
 
 export const LINKS_WAITING = "LINKS_WAITING";
@@ -1085,8 +1097,8 @@ export function parseEarlierRender(input: unknown): EarlierRender {
   return input as unknown as EarlierRender;
 }
 
-export function renderPending(workspace: Workspace, now: Date, earlier: EarlierRender, holds: PlanHolds): { items: RenderItem[]; errors: Array<Record<string, unknown>>; skipped: Array<{ id: string; reason: string }> } {
-  const items: RenderItem[] = []; const errors: Array<Record<string, unknown>> = []; const skipped: Array<{ id: string; reason: string }> = [];
+export function renderPending(workspace: Workspace, now: Date, earlier: EarlierRender, holds: PlanHolds): { items: RenderItem[]; errors: Array<Record<string, unknown>>; skipped: Array<{ id: string; reason: string }>; held: HeldBack[] } {
+  const items: RenderItem[] = []; const heldBack: HeldBack[] = []; const errors: Array<Record<string, unknown>> = []; const skipped: Array<{ id: string; reason: string }> = [];
   const correcting = heldByCorrections(workspace);
   const { local } = outbound(workspace);
   for (const { id, pending_relations: named } of earlier.items) {
@@ -1099,6 +1111,7 @@ export function renderPending(workspace: Workspace, now: Date, earlier: EarlierR
     const full = factory !== undefined ? renderFactory(workspace, factory, databaseIdFor(workspace, "factories"), now) : pendingNote(workspace, note!);
     const held = heldNames([...(holds.properties.get(id) ?? []), ...(correcting.get(id) ?? []), ...heldLinks(note)]);
     const names = new Set(named.map((entry) => entry.property).filter((name) => !held.has(name)));
+    for (const property of new Set(named.map((entry) => entry.property))) if (note !== undefined && held.has(property)) heldBack.push({ id, database: full.database, property, reason: whyHeld(note, property, correcting, holds) });
     const arrived = new Set(named.filter((entry) => entry.ids.some((target) => typeof workspace.get(target)?.attributes.notion === "string")).map((entry) => entry.property));
     const sent = Object.keys(full.properties).filter((name) => names.has(name) && arrived.has(name));
     const pending = full.pending_relations.filter((entry) => names.has(String(entry.property)));
@@ -1110,9 +1123,9 @@ export function renderPending(workspace: Workspace, now: Date, earlier: EarlierR
   const waited = (Array.isArray(earlier.skipped) ? earlier.skipped : []).filter(isRecord).filter((entry) => entry.reason === LINKS_WAITING).map((entry) => String(entry.id));
   if (waited.length > 0) {
     const page = render(workspace, now, waited, holds);
-    items.push(...page.items); errors.push(...page.errors); skipped.push(...page.skipped);
+    items.push(...page.items); errors.push(...page.errors); skipped.push(...page.skipped); heldBack.push(...page.held);
   }
-  return { items, errors, skipped };
+  return { items, errors, skipped, held: heldBack };
 }
 
 function pendingNote(workspace: Workspace, note: Note): RenderItem {

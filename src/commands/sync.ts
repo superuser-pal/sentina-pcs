@@ -401,7 +401,7 @@ export const syncPlanCommand: Command = {
 async function planOfPull(workspace: Workspace, raw: unknown, edits: EditsSwitch): Promise<SyncPlan & { binding: Binding }> {
   const { digest, snapshot, pull, bound, matched } = await requireCurrentSnapshot(workspace, raw);
   const plan = buildPlan(workspace, snapshot, { read_from: bound.read_from, reads: bound.reads, cutOff: pull.cut_off });
-  markEdits(workspace, plan, edits);
+  markEdits(workspace, plan, edits, bound.read_from);
   const compared = [...new Set([...matched.map((note) => note.id), ...plan.updates.map((item) => String(item.id))])].sort(compareCodePoints);
   const cut_off = nextCutOff(workspace.config, pull.cut_off, bound, askingRows(plan, snapshot));
   return bindPlan(plan, { brain: bound.brain, snapshot: digest, read_from: bound.read_from, compared, baseline: baselineOf(workspace, compared, pull.plans), options: {}, cut_off });
@@ -436,7 +436,7 @@ export const syncApplyCommand: Command = {
     const pulled = await readPull(brain!.root);
     const resumed = requireApplicable(binding, pulled, { record_only: recordOnly, skip_conflicted: skipConflicted, ...(takesEdits ? { take_edits: true } : {}) }, workspace);
     if (!dryRun) await holdRowsOfTheList(brain!.root, workspace, plan);
-    const { data, changed } = await applyBoundPlan(workspace, { plan, id: binding.id, now, recordOnly, skipConflicted, takeEdits: takesEdits, edits: await editsSwitch(brain!), dryRun, verified, hold, resumed, save: planRunSaver(brain!.root, binding.snapshot!, pulled, binding.id, binding.cut_off) });
+    const { data, changed } = await applyBoundPlan(workspace, { plan, id: binding.id, readFrom: binding.read_from!, compared: binding.compared, now, recordOnly, skipConflicted, takeEdits: takesEdits, edits: await editsSwitch(brain!), dryRun, verified, hold, resumed, save: planRunSaver(brain!.root, binding.snapshot!, pulled, binding.id, binding.cut_off) });
     return applied(planForSpace(spaceLanguage(brain!.config), { dry_run: dryRun, ...data }), lintWarnings(workspace.warnings(changed)));
   },
 };
@@ -453,7 +453,8 @@ async function holdRowsOfTheList(root: string, workspace: Workspace, plan: SyncP
 
 function applied(data: Record<string, unknown>, warnings: CommandResult["warnings"]): CommandResult {
   const failed = Number((data.summary as Record<string, unknown>).failed ?? 0);
-  return { data, warnings, exitCode: failed > 0 ? 1 : 0, human: spaceTexts().failed_items(failed) };
+  const came = isRecord(data.edits) ? `${String(data.edits.text)}\n` : "";
+  return { data, warnings, exitCode: failed > 0 ? 1 : 0, human: `${came}${spaceTexts().failed_items(failed)}` };
 }
 
 function parseRowStates(value: unknown): RowStates {
@@ -554,7 +555,7 @@ export const syncRenderCommand: Command = {
     const workspace = await Workspace.open(brain!);
     if (trash) {
       const items = unpublishDrafts(workspace, now);
-      return { data: await savedOrShown(output, { ...head, items, errors: [], skipped: [] }), human: spaceTexts().to_trash(items.length) };
+      return { data: await savedOrShown(output, { ...head, items, errors: [], skipped: [], held: [] }), human: spaceTexts().to_trash(items.length) };
     }
     const ids = (options.ids as string | undefined)?.split(",").map((id) => id.trim()).filter(Boolean);
     for (const id of ids ?? []) if (workspace.get(id) === undefined && factoryById(brain!.config, id) === undefined) throw new BrainError("UNKNOWN_ID", `No note with id ${id}`);
@@ -571,7 +572,9 @@ export const syncRenderCommand: Command = {
     const skipped = [...held.skipped, ...[...linked].map((id) => ({ id, reason: staysEnglish("ALREADY_IN_NOTION") }))];
     const named = toSend.map((item) => renderForSpace(spaceLanguage(brain!.config), item));
     const items = mode === "preview" ? named.map(({ published: _published, ...item }) => item) : named;
-    return { data: await savedOrShown(output, { ...head, items, errors: data.errors, skipped }, ["errors", "skipped"]), warnings: data.warnings, exitCode: data.errors.length > 0 ? 1 : 0, human: spaceTexts().payloads(items.length) };
+    const heldBack = data.held.map(({ id, database, property, reason }) => ({ id, property: propertyName(spaceLanguage(brain!.config), database, property), reason }));
+    const human = `${spaceTexts().payloads(items.length)}${heldBack.map((item) => `${spaceTexts().held_back(item.id, item.property, item.reason)}\n`).join("")}`;
+    return { data: await savedOrShown(output, { ...head, items, errors: data.errors, skipped, held: heldBack }, ["errors", "skipped", "held"]), warnings: data.warnings, exitCode: data.errors.length > 0 ? 1 : 0, human };
   },
 };
 

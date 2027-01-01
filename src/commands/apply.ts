@@ -3,12 +3,12 @@ import { isDeepStrictEqual } from "node:util";
 import { applyAll, parseApplyInput } from "../lib/apply.ts";
 import type { Command } from "../lib/command.ts";
 import { readJsonInput } from "../lib/input.ts";
-import { editsQuestion, questionText } from "../lib/notion-edits.ts";
+import { asksAbout, editsQuestion, questionText } from "../lib/notion-edits.ts";
 import { readPull } from "../lib/sync-pull.ts";
 import { brainFieldValue } from "../lib/notion-corrections.ts";
 import { editsSwitch } from "../lib/edits-switch.ts";
 import { withRecordsLock } from "../lib/records-lock.ts";
-import { writeEntry } from "../lib/taken-edits.ts";
+import { wereAsked, writeEntry } from "../lib/taken-edits.ts";
 import { TAKEN_IN_PATH } from "../lib/taken-in.ts";
 import { Workspace } from "../lib/workspace.ts";
 import { lintWarnings } from "../lib/warnings.ts";
@@ -36,11 +36,13 @@ export const applyCommand: Command = {
     const edits = await editsSwitch(brain!);
     if (input.list !== undefined) {
       const question = editsQuestion(workspace, false, edits);
+      if (!dryRun) await wereAsked(brain!.root, asksAbout(question));
       if (question.list !== input.list) {
         const text = notionEditsTexts().other_list(questionText(question));
         return { data: { other_list: true, list: question.list, text }, exitCode: 1, human: `${text}\n` };
       }
     }
+    if (!dryRun) await wereAsked(brain!.root, (input.decisions ?? []).map(({ proposal }) => proposal));
     const pulled = await readPull(brain!.root);
     const latestReadApplied = pulled.state === "read" && pulled.pull.plans.some((run) => run.finished !== null);
     const corrections = edits.on ? (input.decisions ?? []).flatMap(({ proposal }) => correctedValue(workspace, proposal)) : [];
