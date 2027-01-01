@@ -42,7 +42,7 @@ It stamps `at`, `started` and `ended`. A file that exists and can't be read is `
 
 **A write that failed and passed to a step by hand** (0.26.0) doesn't stay in the way: `applied` needs every step `done`, and the failed one changed nothing. Once the step by hand is in the record, the failed step is recorded `done` with an `undo` that says there is nothing to undo and names that step's number. The step by hand is then the one that counts, and an undo records the failed one `undone` without a write. A failed write that no step took over stays `failed`, and the migration stays open.
 
-**The steps by hand are given from the record** (0.26.0): each is there once, `who` `you`, and the list a person gets is those still `planned`, the ones the migration calls needed first. A step that the migration calls needed is `done` only when its check passes.
+**The steps by hand are given from the record** (0.26.0): each is there once, `who` `you`, and the list a person gets is those still `planned`, the ones the migration calls needed first. A step that the migration calls needed is `done` only when its check passes. A needed step that a write may cause is recorded before that write, so a cut after it can't hide the step.
 
 **Going back to 0.25.0** (0.26.0; skills-delivery §8.4) records first, before it changes anything, a step whose `what` is "Go back to 0.25.0", with no undo, already `done`. An open record with that step was going back: the next session goes on with the **Back to 0.25.0** lines, never with the migration's own order. To go forward instead, the way back is ended first, and the migration starts a new record.
 

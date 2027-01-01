@@ -55,7 +55,7 @@ test("the status step sends every option with its id and group, takes the group'
   assert.match(step, /\*\*An option left out of the list is deleted,\*\*/);
   assert.match(step, /The group's name is the one the database gives for Doing's group, never one you type/);
   assert.match(step, /\{ "name": "To review", "color": "yellow", "group": "<Doing's group>" \}/);
-  assert.match(step, /`default_option` is the status a new task must get, or is still `null` if it was `null`/);
+  assert.match(step, /`default_option` is a status that Today shows, or the one you said you want, or is still `null` if it was `null`/);
   const byHand = between(step, "**By hand:**", "**What is known:**");
   for (const name of [...names(property("tasks", "status").options!.find((option) => option.key === "to_review")!), "En curso"]) assert.ok(byHand.includes(`**${name}**`), name);
 });
@@ -462,8 +462,8 @@ test("the default of Status is compared with what the API gave before, none incl
   const migration = await read(MIGRATION);
   assert.match(between(migration, "### A1 · ", "### A2 · "), /`default_option` is `null`/);
   const verify = migration.slice(migration.indexOf("## Verify"));
-  assert.match(verify, /the default the API gives is the one it gave before, `null` included, or the one A1 says a new task must get, never another/);
-  assert.match(verify, /\*\(you\)\* A new task in Tasks gets the status A1 kept: the API's default, or your answer where the API gave none/);
+  assert.match(verify, /the default the API gives is the one it gave before, `null` included, or another that Today shows, or one you said in words that you want/);
+  assert.match(verify, /\*\(you\)\* A new task in Tasks gets a status that Today shows, To Do as in a space as we ship it, or the one you said in words that you want/);
   assert.match(between(migration, "### A1 · ", "### A2 · "), /asks you, before A2 writes: "Open \*\*Tasks\*\* in Brain Data and press \*\*New\*\*\. Which status does the new task get\?.*keeps your answer in this step's record, or "not known"/);
   assert.doesNotMatch(migration, /the default is To Do/);
 });
@@ -474,13 +474,26 @@ test("a default that the write moved is a needed step by hand, read back before 
   assert.ok(a2.indexOf("**First, the tasks with no status**") < a2.indexOf("Send a data source update on Tasks"));
   assert.match(a2, /Shall I set them to To Do before I add To review\?.*`before` being their ids.*\*\*You say no:\*\* give each a status yourself, and A2 waits/);
   assert.match(a2, /\*\*a needed step by hand,\*\*.*it isn't in Today, not even when it is due today/);
-  assert.match(a2, /\*\*Only when it reads the right status is the step done, and until then the migration can't be closed\.\*\*/);
+  assert.match(a2, /\*\*Only when it reads a status that Today shows is the step done, and until then the migration can't be closed\.\*\*/);
   assert.match(a2, /default_option` read-only\]\(https:\/\/developers\.notion\.com\/reference\/property-object\)/);
   assert.doesNotMatch(a2, /with every id, the default and every row kept/);
   assert.match(a2, /\*\*Undo:\*\*[^\n]*\*\*The default:\*\*[^\n]*\*\*The tasks that got To Do:\*\*/);
   assert.match(a2, /\*\*Back to 0\.25\.0:\*\* instead:[^\n]*The default you set and the tasks that got To Do stay/);
   assert.match(between(migration, "### A1 · ", "### A2 · "), /with "not known", To Do[^]*\*\*Tasks with no status:\*\* name each one/);
-  assert.match(between(migration, "### L2 · ", "## What this migration doesn't do"), /no needed step by hand still planned/);
+  assert.match(between(migration, "### L2 · ", "## What this migration doesn't do"), /no needed step by hand still planned and L1's look at the default passed/);
+});
+
+test("the migration isn't closed while new tasks start where Today doesn't show them, whatever ran before, and a cut hides neither the default nor the description", async () => {
+  const migration = await read(MIGRATION);
+  const [a1, a2, b1, l1] = [["### A1 · ", "### A2 · "], ["### A2 · ", "### A3 · "], ["### B1 · ", "### B2 · "], ["### L1 · ", "### L2 · "]].map(([from, to]) => between(migration, from!, to!)) as [string, string, string, string];
+  assert.match(a1, /\*\*the migration isn't closed while new tasks start in a status that Today doesn't show,\*\*.*unless you say in words that you want that\. Your answer above says what happens now; it isn't that wish/);
+  assert.match(l1, /whatever the record says, also after a cut or an earlier run: the agent reads `default_option`.*the migration stays open until it is read as right/);
+  const recorded = a2.indexOf("**Then record the step by hand for the default**");
+  assert.ok(recorded > 0 && recorded < a2.indexOf("Send a data source update on Tasks"));
+  assert.match(a2, /\*\*Already done\?\*\*[^\n]*but do 3,[^\n]*then 5: the tasks with no status and the default are looked at all the same/);
+  assert.match(a2, /\*\*The default:\*\* that write can move it too[^\n]*gives you the same step by hand as in the list, back to the one A1 read, or to To Do/);
+  assert.match(b1, /It still does \(a run was cut before that write\): the description of 3, then 5/);
+  assert.match(await read("brain/brain-connect-notion/references/migration-record.md"), /recorded \*\*before\*\* that write; after a cut, check it too, and again before `applied`/);
 });
 
 test("the steps by hand are one list, made from the record: the needed first, each once, with its clicks, what you see and why it is you", async () => {

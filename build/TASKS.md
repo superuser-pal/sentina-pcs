@@ -1166,7 +1166,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 **Live-only:** to be looked at, since no page of Notion's help was found for them: the clicks that make To Do the default of Status (the author did it on the test space on 2027-01-01 and it held, by their word; the labels weren't noted), that write a field's description, and that delete a tab.
 **Live-only:** the same steps on a space in Spanish, which the first run didn't try.
 **Acceptance:**
-- [ ] A default of Status that the write moved is a needed step by hand, with what goes wrong without it, and the migration doesn't close before the agent reads it back.
+- [ ] The migration isn't closed while new tasks start in a status that Today doesn't show, whatever ran before, unless the user says in words that they want that. The step by hand is recorded before A2's write, says what goes wrong without it, and is read back.
 - [ ] Tasks with no status are named in A1 and get To Do with the user's yes before A2 writes, with an undo that says what Notion doesn't allow.
 - [ ] B1 renames with the name alone, then writes the description beside every option, and names the step by hand if Notion refuses it.
 - [ ] The steps by hand are one list made from the record, the needed first, each once, with a link, the clicks, what you see and why; New Home's buttons are in the record.
