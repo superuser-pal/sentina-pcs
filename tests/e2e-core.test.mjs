@@ -390,10 +390,10 @@ test("the rehearsal prepares sessions on a made-up Notion, with no token and no 
   t.after(() => { if (token !== undefined) process.env.NOTION_TOKEN = token; });
   const { out, pkg } = sourcePackage(t);
   const said = [];
-  const results = await rehearse({ out, pkg, sessions: sessionsIn("r-six-edits/claude,r-brain-tasks/claude,r-pull-session/claude,r-spanish-words-1/claude,r-spanish-words-2/claude,r-spanish-row/claude,r-scheduled-catch-up/claude,r-setup-map-told/claude"), say: (line) => said.push(line) });
-  assert.deepEqual(results.map((r) => r.error), Array(8).fill(null));
-  assert.ok(results[0].calls > 0 && results[1].calls > 0, "its rows are written to the made-up Notion");
-  assert.match(said[1], /^ok {4}r-brain-tasks\/claude: ready in \d+ s, \d+ calls to the made-up Notion$/);
+  const results = await rehearse({ out, pkg, sessions: sessionsIn("r-six-edits/claude,r-brief-kept/claude,r-process-changed/claude,r-brain-tasks/claude,r-pull-session/claude,r-spanish-words-1/claude,r-spanish-words-2/claude,r-spanish-row/claude,r-scheduled-catch-up/claude,r-setup-map-told/claude"), say: (line) => said.push(line) });
+  assert.deepEqual(results.map((r) => r.error), Array(10).fill(null));
+  assert.ok(results[0].calls > 0 && results[3].calls > 0, "its rows are written to the made-up Notion");
+  assert.match(said[3], /^ok {4}r-brain-tasks\/claude: ready in \d+ s, \d+ calls to the made-up Notion$/);
   const broken = await rehearseSession({ s: { id: "broken" }, agent: "claude", out, ctx: { state: { databases: {}, root: "0".repeat(32) } }, records: { rows: [] }, prepare: async () => { throw new Error("no Agent select"); } });
   assert.equal(broken.error, "no Agent select");
 });
