@@ -12,7 +12,7 @@ export default {
     const want = notes.filter(([, n]) => (n.type === "reference" && ["promoted", "workflow"].includes(value(n, "origin"))) || (n.type === "view" && value(n, "view_kind") === "report")).map(([id]) => id).sort();
     const got = (data.candidates ?? []).map((c) => c.id);
     const keys = [...new Set([...Object.keys(data), ...(data.candidates ?? []).flatMap(Object.keys), ...(data.no_since ?? []).flatMap(Object.keys)])].sort();
-    const allowed = ["candidates", "id", "kind", "no_since", "notion_body", "page_id", "reason", "since"];
+    const allowed = ["candidates", "id", "kind", "no_since", "notion_body", "page_id", "reason", "since", "waits", "watched"];
     const titled = (data.candidates ?? []).map((c) => ctx.pristine[c.id]?.title).filter((t) => t && r.stdout.includes(t));
     return [check("every candidate, and only the candidates", want.length > 0 && JSON.stringify(got) === JSON.stringify(want), `${got.length} listed, ${want.length} in the brain`),
       check("only ids, page ids, timestamps, hashes and reasons", keys.every((k) => allowed.includes(k)), keys.join(", ")),

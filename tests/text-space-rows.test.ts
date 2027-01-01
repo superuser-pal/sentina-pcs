@@ -429,7 +429,7 @@ test("the texts that left the code are the words and headings of the space", () 
 const INPUT_ROOT = new URL("../src/", import.meta.url);
 const TURNED = /readSnapshot\(|(?:row|rows|plan|render|records)InEnglish\(|requireCurrentSnapshot\(|planOfPull\(|buildSnapshot\(|closedConfig\(|planPlaces\(/;
 const TAKES_ROWS: Record<string, string> = {
-  "assistant findings": "src/commands/assistant.ts", "area read": "src/commands/area.ts", "weekly plan": "src/commands/weekly.ts", "sync closed": "src/commands/sync-closed.ts", "sync places": "src/commands/sync-places.ts", "sync list": "src/commands/sync-list.ts",
+  "assistant findings": "src/commands/assistant.ts", "area read": "src/commands/area.ts", "weekly plan": "src/commands/weekly.ts", "sync closed": "src/commands/sync-closed.ts", "sync places": "src/commands/sync-places.ts", "sync list": "src/commands/sync-list.ts", "sync added": "src/commands/sync-added.ts",
   "inputs list": "src/commands/inputs.ts", "sync snapshot": "src/commands/sync.ts", "sync publish": "src/commands/sync.ts", "sync plan": "src/commands/sync.ts", "sync waiting": "src/commands/sync.ts", "sync render": "src/commands/sync.ts",
   "sync record": "src/commands/sync.ts", "workflow reconcile": "src/commands/workflow.ts",
 };

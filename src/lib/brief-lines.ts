@@ -63,7 +63,7 @@ export const keyOf = (text: string): string => wordsKept(text).normalize("NFC").
 const labelOf = (key: string): string | null => /^([^:]{1,60}):\s/.exec(key)?.[1]!.toLocaleLowerCase("en") ?? null;
 export const printOf = (key: string): string => createHash("sha256").update(key).digest("hex").slice(0, 12);
 
-function linkOf(url: string): string {
+export function linkOf(url: string): string {
   const page = /^(?:https:\/\/(?:www\.|app\.)?notion\.(?:so|com)\/|\/)/i.test(url) ? PAGE_ID.exec(url.replaceAll("-", ""))?.[1] : undefined;
   return page === undefined ? (URL.parse(url)?.href ?? url).replace(/\/$/, "") : page.toLowerCase();
 }
@@ -152,7 +152,7 @@ function linkIn(part: RichText): string[] {
 }
 
 const wordsIn = (part: RichText): string => typeof part.plain_text === "string" ? part.plain_text : isRecord(part.text) && typeof part.text.content === "string" ? part.text.content : "";
-const ownAddress = (words: string, link: string): boolean => ["", "https://", "http://", "mailto:"].some((start) => linkOf(`${start}${words.trim()}`) === link);
+export const ownAddress = (words: string, link: string): boolean => ["", "https://", "http://", "mailto:"].some((start) => linkOf(`${start}${words.trim()}`) === link);
 const linksSaid = (rich: readonly RichText[]): string[] => [...new Set(rich.flatMap((part) => isRecord(part.mention) ? linkIn(part) : linkIn(part).filter((link) => !ownAddress(wordsIn(part), link))))];
 const LINKS_AFTER = ".";
 const printSaid = ({ key, links }: Says): string => links.length === 0 ? printOf(key) : `${printOf(key)}${LINKS_AFTER}${printOf(links.join("\n"))}`;

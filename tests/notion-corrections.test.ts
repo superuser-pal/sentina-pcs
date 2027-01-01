@@ -133,7 +133,7 @@ test("an unattended run leaves both corrections pending: written, never applied,
   assert.deepEqual((await waiting(dir)).filter((entry) => entry.kind === "notion_correction").map((entry) => entry.status), ["pending", "pending"]);
 });
 
-test("a waiting correction is updated when edited again, and withdrawn when set back or when the brain's value moves (cli §5.14.2)", async (context) => {
+test("a waiting correction is updated when edited again or when the brain's value moves, and withdrawn when set back or when both sides agree (cli §5.14.2)", async (context) => {
   const dir = await fixtureCopy(context);
   await edit(dir, "knowledge/people/maria-lopez.md", (a) => { a.notion_published = { Name: "Maria López", Summary: a.summary, Role: "Product Manager", "Brain ID": MARIA }; });
   const row = (role: string) => ({ database: "people", page_id: MARIA_PAGE, last_edited: EDITED, properties: { "Brain ID": MARIA, Role: role } });
@@ -160,12 +160,14 @@ test("a waiting correction is updated when edited again, and withdrawn when set 
   const second = (await waiting(dir))[0]!;
   await edit(dir, "knowledge/people/maria-lopez.md", (a) => { a.facts = { role: "Chief product officer" }; });
   const moved = await plan(dir, [row("Product lead")]);
-  assert.deepEqual(moved.withdrawn, [{ proposal: second.id, reason: "BRAIN_CHANGED" }]);
-  assert.deepEqual(moved.conflicts.map((item: Record<string, unknown>) => [item.code, item.property]), [["BOTH_CHANGED", "Role"]]);
-  assert.deepEqual(moved.corrections, []);
+  assert.deepEqual([moved.withdrawn, moved.conflicts], [[], []]);
+  assert.deepEqual(moved.corrections.map((item: Record<string, unknown>) => [item.proposal, item.before, item.value, item.both]), [[second.id, "Chief product officer", "Product lead", true]]);
+  await edit(dir, "knowledge/people/maria-lopez.md", (a) => { a.facts = { role: "Product lead" }; });
+  const agreed = await plan(dir, [row("Product lead")]);
+  assert.deepEqual([agreed.withdrawn, agreed.corrections], [[{ proposal: second.id, reason: "BRAIN_CHANGED" }], []]);
 });
 
-test("a fixed correction applies your value with user-correction provenance; a stale one is closed; a reference correction sets the id (cli §5.7)", async (context) => {
+test("a fixed correction applies your value with user-correction provenance; one whose value the brain changed since stays a question; a reference correction sets the id (cli §5.7)", async (context) => {
   const dir = await fixtureCopy(context);
   await edit(dir, "knowledge/people/maria-lopez.md", (a) => { a.notion_published = { Role: "Product Manager", "Brain ID": MARIA }; });
   await syncApply(dir, await plan(dir, [{ database: "people", page_id: MARIA_PAGE, last_edited: EDITED, properties: { "Brain ID": MARIA, Role: "Product lead" } }]));
@@ -183,7 +185,8 @@ test("a fixed correction applies your value with user-correction provenance; a s
   const stale = (await waiting(dir)).find((entry) => entry.field === "summary")!;
   await edit(dir, PROJECT_PATH, (a) => { a.summary = "Changed by an ingest."; });
   const closed = await decide(dir, [{ proposal: stale.id, action: "approve", note: "accept all", decided_at: NOW, decided_by: "chat" }]);
-  assert.deepEqual([closed.json.data.decisions[0].result, closed.json.data.decisions[0].reason], ["closed", "STALE_PROPOSAL"]);
+  assert.deepEqual([closed.code, closed.json.data.decisions[0].result, closed.json.data.decisions[0].reason], [1, "failed", "VALUE_CHANGED"]);
+  assert.deepEqual((await waiting(dir)).filter((entry) => entry.id === stale.id).map((entry) => [entry.status, entry.before, entry.after]), [["pending", "Changed by an ingest.", "Edited in Notion."]]);
   assert.equal((await attributes(dir, PROJECT_PATH)).summary, "Changed by an ingest.");
 });
 
@@ -243,4 +246,188 @@ test("a pending correction on one key holds Key Facts whole: a brain change to a
   assert.equal((await decide(dir, [{ proposal: correction.id, action: "approve", note: "a", decided_at: NOW, decided_by: "chat" }])).json.data.decisions[0].result, "applied");
   const sent = await renderProject(dir);
   assert.equal(sent!.properties["Key Facts"]!.value, "Budget: 95000 EUR · Launch date: 2027-03");
+});
+
+const question = async (dir: string, ...flags: string[]) => (await brain(["sync", "edits", "--brain", dir, ...flags, "--json"])).json.data;
+const answered = async (dir: string, list: string, decisions: unknown[]) => brain(["apply", "--brain", dir, "--now", NOW, "--input", await file(dir, { list, decisions }), "--json"]);
+const speaks = async (dir: string, settings: string, notion?: string) => {
+  const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
+  await writeFile(join(dir, "brain.json"), JSON.stringify({ ...config, settings: { ...config.settings, language: settings }, notion: { ...config.notion, ...(notion === undefined ? {} : { language: notion }) } }));
+};
+const summaryAndFacts = projectRow({ Summary: "Edited in\nNotion.", "Key Facts": "Budget: 95000 EUR · VAT rate: 21%" });
+
+test("sync edits shows what waits in the user's language, with both values when both sides changed, and writes nothing (cli §5.14.24)", async (context) => {
+  const dir = await fixtureCopy(context);
+  await published(dir);
+  assert.deepEqual(await question(dir), { list: "", text: "", items: [], deleted: { text: "", items: [] } });
+  assert.equal((await brain(["sync", "edits", "--brain", dir])).stdout, "Nothing you changed in Notion waits.\n");
+  await edit(dir, PROJECT_PATH, (a) => { a.facts = { ...(a.facts as Record<string, unknown>), budget: "90000 EUR" }; });
+  await syncApply(dir, await plan(dir, [summaryAndFacts]));
+  const before = await readFile(join(dir, PROJECT_PATH), "utf8");
+  const asked = await question(dir);
+  assert.match(asked.list, /^[0-9a-f]{16}$/);
+  const lines = (text: string) => text.split("\n").slice(1, -1).map((line: string) => line.replace(/^ {2}[a-z]\) /, "")).sort();
+  assert.deepEqual(lines(asked.text), [
+    'Acme website · Budget: "90000 EUR" in your brain, "95000 EUR" in your Notion (both changed)',
+    `Acme website · Summary: ${SUMMARY} → Edited in Notion.`,
+    "Acme website · Vat rate: (new) → 21%",
+  ]);
+  assert.match(asked.text, /^3 corrections from Notion \(the brain can't tell who made them\):\n {2}a\) /);
+  assert.match(asked.text, /\nAccept all, all except some, or reject\? What you accept goes into your brain; what you reject goes back, in your Notion, to what your brain has\.$/);
+  assert.equal(asked.deleted.text, "Deleted in Notion:\n  a) Acme website · Launch date: 2027-02\nRemove it from the brain too, or put it back in Notion?");
+  assert.deepEqual(asked.items.map((item: any) => [item.letter, item.target]), [["a", PROJECT], ["b", PROJECT], ["c", PROJECT]]);
+  assert.deepEqual(asked.items.filter((item: any) => item.both).map((item: any) => item.property), ["Key Facts/budget"]);
+
+  await speaks(dir, "es");
+  const spanish = await question(dir);
+  assert.equal(spanish.list, asked.list, "the same list in either language");
+  assert.deepEqual(lines(spanish.text), [
+    "Acme website · Budget: «90000 EUR» en tu cerebro, «95000 EUR» en tu Notion (cambiaron los dos)",
+    `Acme website · Summary: ${SUMMARY} → Edited in Notion.`,
+    "Acme website · Vat rate: (nuevo) → 21%",
+  ]);
+  assert.match(spanish.text, /^3 correcciones desde Notion .*\n[^]*\n¿Las aceptas todas, todas menos alguna, o las rechazas\? Lo que aceptes entra en tu cerebro; lo que rechaces vuelve, en tu Notion, a lo que tiene tu cerebro\.$/);
+  assert.equal(spanish.deleted.text, "Borrado en Notion:\n  a) Acme website · Launch date: 2027-02\n¿Lo quito también del cerebro o lo devuelvo a Notion?");
+  assert.equal(await readFile(join(dir, PROJECT_PATH), "utf8"), before);
+});
+
+test("more than ten edits show ten lines, and --all shows them all (cli §5.14.24)", async (context) => {
+  const dir = await fixtureCopy(context);
+  await published(dir);
+  const typed = Array.from({ length: 12 }, (_, n) => `Item ${n + 1}: ${n + 1}`).join(" · ");
+  await syncApply(dir, await plan(dir, [projectRow({ "Key Facts": `${KEY_FACTS} · ${typed}` })]));
+  const [short, whole] = [await question(dir), await question(dir, "--all")];
+  assert.equal(short.text.split("\n").length, 13);
+  assert.match(short.text, /\n {2}j\) .*\n {2}And 2 more: say "show me all"\.\nAccept all/);
+  assert.match(whole.text, /\n {2}l\) .*\nAccept all/);
+  assert.deepEqual([short.list, short.items.length], [whole.list, 12]);
+});
+
+test("a yes for a list that is no longer the one shown applies nothing and gives the new list (cli §5.7)", async (context) => {
+  const dir = await fixtureCopy(context);
+  await published(dir);
+  await syncApply(dir, await plan(dir, [projectRow({ Summary: "The first." })]));
+  const { list, items } = await question(dir);
+  await syncApply(dir, await plan(dir, [{ ...projectRow({ Summary: "The second." }), last_edited: "2026-12-10T08:30:00Z" }]));
+  const yes = [{ proposal: items[0].proposal, action: "approve", decided_at: NOW, decided_by: "chat" }];
+  const late = await answered(dir, list, yes);
+  const now = await question(dir);
+  assert.notEqual(now.list, list);
+  assert.deepEqual([late.code, late.json.data], [1, { other_list: true, list: now.list, text: `What changed in your Notion isn't what you saw any more, so I did nothing. This is what waits now:\n\n${now.text}` }]);
+  assert.equal((await attributes(dir, PROJECT_PATH)).summary, SUMMARY);
+  await speaks(dir, "es");
+  assert.match((await answered(dir, list, yes)).json.data.text, /^Lo que cambió en tu Notion ya no es lo que viste, así que no hice nada\. Esto es lo que espera ahora:\n\n1 corrección/);
+  const taken = await answered(dir, now.list, yes);
+  assert.deepEqual([taken.code, (await attributes(dir, PROJECT_PATH)).summary], [0, "The second."]);
+  assert.equal((await answered(dir, now.list, yes)).json.data.text, "Lo que cambió en tu Notion ya no es lo que viste, así que no hice nada. Ahora no espera nada.");
+  assert.equal((await brain(["apply", "--brain", dir, "--input", await file(dir, { list: 3, decisions: yes }), "--json"])).json.error.code, "INPUT_INVALID");
+});
+
+test("an answer about a value the brain changed since changes nothing, whatever the answer, and gives both values to ask again (cli §5.7)", async (context) => {
+  const dir = await fixtureCopy(context);
+  await published(dir);
+  await syncApply(dir, await plan(dir, [projectRow({ Summary: "Edited in Notion.", "Key Facts": "Launch date: 2027-02" })]));
+  const [summary, budget] = await Promise.all(["summary", "facts.budget"].map(async (field) => (await waiting(dir)).find((entry) => entry.field === field)!.id));
+  const says = async (proposal: unknown, action: string, more: object = {}) => {
+    const run = await decide(dir, [{ proposal, action, ...more, decided_at: NOW, decided_by: "chat" }]);
+    assert.deepEqual([run.code, run.json.data.decisions[0].result, run.json.data.decisions[0].reason], [1, "failed", "VALUE_CHANGED"], run.stdout);
+    const kept = (await waiting(dir)).find((entry) => entry.id === proposal)!;
+    assert.deepEqual([kept.status, kept.decision], ["pending", undefined]);
+    return run.json.data.decisions[0].message;
+  };
+  const brainSays = (n: number) => edit(dir, PROJECT_PATH, (a) => { a.summary = `The brain's ${n}.`; });
+  const sent = async () => { const item = await renderProject(dir); return item !== undefined && ("Summary" in item.properties || "Summary" in item.published); };
+  await brainSays(1);
+  assert.equal(await says(summary, "approve"), `Your brain changed this after I asked you, so I haven't touched it: Acme website · Summary is "The brain's 1." in your brain and "Edited in Notion." in your Notion. Which one stays: the one in your Notion, or the one in your brain?`);
+  assert.equal(await sent(), false);
+  await brainSays(2);
+  await says(summary, "reject");
+  assert.equal(await sent(), false);
+  await brainSays(3);
+  await says(summary, "fix", { note: "neither", fixes: [{ value: "Mine." }] });
+  await brainSays(4);
+  await speaks(dir, "es");
+  assert.equal(await says(summary, "approve"), "Tu cerebro cambió esto después de que te pregunté, así que no toqué nada: Acme website · Summary es «The brain's 4.» en tu cerebro y «Edited in Notion.» en tu Notion. ¿Cuál se queda: el de tu Notion o el de tu cerebro?");
+  assert.equal((await attributes(dir, PROJECT_PATH)).summary, "The brain's 4.");
+  await edit(dir, PROJECT_PATH, (a) => { a.facts = { ...(a.facts as Record<string, unknown>), budget: "90000 EUR" }; });
+  assert.equal(await says(budget, "approve"), "Tu cerebro cambió esto después de que te pregunté, así que no toqué nada: Acme website · Budget es «90000 EUR» en tu cerebro, y en Notion lo borraste. ¿Lo quito también del cerebro o lo devuelvo a Notion?");
+  await speaks(dir, "en");
+  await edit(dir, PROJECT_PATH, (a) => { a.facts = { ...(a.facts as Record<string, unknown>), budget: "91000 EUR" }; });
+  assert.equal(await says(budget, "approve"), `Your brain changed this after I asked you, so I haven't touched it: Acme website · Budget is "91000 EUR" in your brain, and you deleted it in Notion. Remove it from the brain too, or put it back?`);
+  const again = await decide(dir, [summary, budget].map((proposal) => ({ proposal, action: "approve", decided_at: NOW, decided_by: "chat" })));
+  assert.deepEqual(again.json.data.decisions.map((item: any) => item.result), ["applied", "applied"], "asked again, the same yes is taken");
+  assert.equal((await attributes(dir, PROJECT_PATH)).summary, "Edited in Notion.");
+});
+
+test("a value both sides changed waits as a question in a scheduled run too, and the rest of its row goes on (cli §5.14.2, §6.1)", async (context) => {
+  const dir = await fixtureCopy(context);
+  await published(dir);
+  await edit(dir, PROJECT_PATH, (a) => { a.summary = "The brain's."; });
+  const data = await plan(dir, [projectRow({ Summary: "Edited in Notion.", Status: "On Hold" })]);
+  assert.deepEqual(data.conflicts, []);
+  const applied = await syncApply(dir, data, ["--skip-conflicted"]);
+  assert.deepEqual([applied.corrections.map((item: any) => item.result), applied.updates.map((item: any) => item.result)], [["written"], ["applied"]]);
+  assert.equal(((await attributes(dir, PROJECT_PATH)).notion_fields as Record<string, unknown>).status, "On Hold");
+  assert.deepEqual((await question(dir)).items.map((item: any) => [item.property, item.both]), [["Summary", true]]);
+});
+
+test("an update says what Notion held for each property it sends, by the space's own names (cli §5.14.4)", async (context) => {
+  const dir = await fixtureCopy(context);
+  await published(dir);
+  await edit(dir, PROJECT_PATH, (a) => { a.summary = "The brain's."; });
+  const item = await renderProject(dir) as Record<string, any>;
+  assert.deepEqual(item.was, { Summary: SUMMARY });
+  assert.ok(Object.keys(item.properties).some((name) => name !== "Last Synced" && !Object.hasOwn(item.was, name)), "one that was never recorded isn't in it");
+  await speaks(dir, "en", "es");
+  const spanish = await renderProject(dir) as Record<string, any>;
+  assert.deepEqual(Object.values(spanish.was), [SUMMARY]);
+  assert.ok(Object.keys(spanish.was).every((name) => name !== "Summary" && Object.hasOwn(spanish.properties, name)), JSON.stringify(spanish.was));
+});
+
+const closing = (text: string) => text.split("\n").at(-1);
+
+test("one value alone: the question says what each answer keeps, never a bare yes or no (cli §5.14.24)", async (context) => {
+  const dir = await fixtureCopy(context);
+  await published(dir);
+  await syncApply(dir, await plan(dir, [projectRow({ Summary: "Edited in Notion." })]));
+  assert.equal(closing((await question(dir)).text), "Accept it, and your brain takes what is in your Notion, or reject it, and your Notion goes back to what your brain has?");
+  await edit(dir, PROJECT_PATH, (a) => { a.summary = "The brain's."; });
+  assert.equal(closing((await question(dir)).text), "Which one stays: the one in your Notion, or the one in your brain?");
+  await speaks(dir, "es");
+  assert.equal(closing((await question(dir)).text), "¿Cuál se queda: el de tu Notion o el de tu cerebro?");
+  await edit(dir, PROJECT_PATH, (a) => { a.summary = SUMMARY; });
+  assert.equal(closing((await question(dir)).text), "¿La aceptas, y tu cerebro toma lo que hay en tu Notion, o la rechazas, y tu Notion vuelve a lo que tiene tu cerebro?");
+});
+
+test("a Name, a Summary or a Why emptied in Notion is asked about, stays empty there until the answer, and never empties the brain (0191, cli §5.14.24)", async (context) => {
+  const dir = await fixtureCopy(context);
+  const GOAL = "goals/grow-consulting-to-10k-eur-per-month.md";
+  const goal = await attributes(dir, GOAL);
+  await edit(dir, GOAL, (a) => { a.notion_published = { Name: a.title, Why: a.why }; });
+  await published(dir);
+  const emptied = { database: "goals", page_id: goal.notion, last_edited: EDITED, properties: { "Brain ID": goal.id, Name: goal.title, Why: null } };
+  const data = await plan(dir, [emptied, projectRow({ Name: "", Summary: null })]);
+  assert.deepEqual([data.conflicts, data.ignored], [[], []]);
+  await syncApply(dir, data, ["--skip-conflicted"]);
+  const asked = await question(dir);
+  assert.deepEqual(asked.items.map((item: any) => item.property).sort(), ["Name", "Summary", "Why"]);
+  assert.ok(asked.text.includes(`Acme website · Summary: "${SUMMARY}" in your brain, empty in your Notion (it can't stay empty, so I put it back unless you give me another)`), asked.text);
+  await edit(dir, GOAL, (a) => { a.why = "The brain's why."; });
+  const sent = async (id: unknown) => (await brain(["sync", "render", "--brain", dir, "--now", NOW, "--ids", String(id), "--json"])).json.data.items.flatMap((item: any) => Object.keys(item.properties));
+  assert.deepEqual([(await sent(goal.id)).includes("Why"), (await sent(PROJECT)).some((name: string) => name === "Name" || name === "Summary")], [false, false]);
+
+  const [why, name, summary] = ["why", "title", "summary"].map((field) => async () => (await waiting(dir)).find((entry) => entry.field === field)!.id);
+  const answer = async (proposal: unknown, action: string, more: object = {}) => (await decide(dir, [{ proposal, action, ...more, decided_at: NOW, decided_by: "chat" }])).json.data.decisions[0];
+  assert.deepEqual([(await answer(await why!(), "reject")).message], [`Your brain changed this after I asked you, so I haven't touched it: ${String(goal.title)} · Why is "The brain's why." in your brain, and you emptied it in Notion. It can't stay empty: put it back, or give me another?`]);
+  const yes = await answer(await why!(), "approve");
+  assert.deepEqual([yes.result, yes.reason, yes.message], ["failed", "CANT_STAY_EMPTY", `${String(goal.title)} · Why can't stay empty, so I haven't touched it. Put "The brain's why." back in your Notion, or give me another?`]);
+  assert.equal((await answer(await why!(), "reject")).result, "closed");
+  assert.ok((await sent(goal.id)).includes("Why"), "a no puts it back at the next publication");
+  assert.equal((await answer(await name!(), "fix", { note: "another", fixes: [{ value: "Acme site" }] })).result, "applied");
+  assert.equal(closing((await question(dir)).text), "Put it back in your Notion, or give me another?");
+  await speaks(dir, "es");
+  const spanish = await question(dir);
+  assert.deepEqual([spanish.text.includes("(no puede quedarse vacío, así que lo devuelvo, a no ser que me des otro)"), closing(spanish.text)], [true, "¿Lo devuelvo a tu Notion, o me das otro?"]);
+  assert.match((await answer(await summary!(), "approve")).message, /^Acme site · Summary no puede quedarse vacío, así que no toqué nada\. ¿Devuelvo «Rebuild .*» a tu Notion, o me das otro\?$/);
+  assert.deepEqual([(await attributes(dir, PROJECT_PATH)).title, (await attributes(dir, PROJECT_PATH)).summary], ["Acme site", SUMMARY]);
 });

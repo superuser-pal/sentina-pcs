@@ -416,6 +416,14 @@ test("a value with expect is written only over exactly those pages, also on a pa
   }
 });
 
+test("a row that already holds what an expect item sends counts as written, and is recorded (#951, item 22)", async (context) => {
+  const notion = await standIn(context);
+  const { dir, home, run } = await brainCopy(context);
+  const item = { id: "mtg-8c4n2p7w", type: "meeting", database: "meetings", database_id: MEETINGS, page_id: MEETING, action: "update", body: null, sections: null, pending_relations: [], properties: { Project: { type: "relation", value: [OTHER], expect: [ACME] } }, published: { Project: [OTHER] } };
+  const { json } = await cli(dir, home, ["sync", "publish", "--render", await renderFile(run, [item])], { UB_TEST_NOTION_API: notion.base });
+  assert.deepEqual([json.data.items[0].result, json.data.items[0].how, json.data.items[0].kept, writes(notion).length], ["written", "held", [], 0]);
+});
+
 test("with no token, or the render's pull no longer in force, nothing is called and nothing written", async (context) => {
   const notion = await standIn(context);
   const { dir, home, run } = await brainCopy(context);

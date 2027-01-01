@@ -17,6 +17,7 @@ export interface PlannedCorrection {
   field: string;
   value: unknown;
   before?: unknown;
+  both?: true;
   observed_at: string;
   database: string;
   page_id: string;
@@ -52,6 +53,9 @@ export function planCorrection(out: { corrections: PlannedCorrection[]; withdraw
   }
   if (outcome.state !== "none" && waiting !== undefined) out.withdrawn.push({ proposal: waiting.id, reason: outcome.state });
 }
+
+const NEVER_EMPTY = new Set(["title", "summary", "why"]);
+export const emptiedText = (field: unknown, after: unknown): boolean => NEVER_EMPTY.has(String(field)) && (after === null || after === undefined || after === "");
 
 export function brainFieldValue(note: Note, field: string): unknown {
   if (field.startsWith("facts.")) return isRecord(note.attributes.facts) ? note.attributes.facts[field.slice(6)] : undefined;
