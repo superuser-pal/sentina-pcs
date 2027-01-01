@@ -57,8 +57,8 @@ let counter = 0;
 const KILLED_ON_WINDOWS = 1;
 export function killed(args: readonly string[], writes: number): boolean { return cutAfter(args, writes).cut; }
 
-export function cutAfter(args: readonly string[], writes: number): { cut: boolean; status: number | null; stdout: string } {
-  const run = spawnSync(process.execPath, ["--experimental-strip-types", "--import", KILL_AFTER, CLI, ...args], { encoding: "utf8", env: { ...process.env, KILL_AFTER_WRITES: String(writes) } });
+export function cutAfter(args: readonly string[], writes: number, counts: "notes" | "every-file" = "notes"): { cut: boolean; status: number | null; stdout: string } {
+  const run = spawnSync(process.execPath, ["--experimental-strip-types", "--import", KILL_AFTER, CLI, ...args], { encoding: "utf8", env: { ...process.env, KILL_AFTER_WRITES: String(writes), KILL_COUNTS: counts } });
   const cut = run.signal === "SIGKILL" || run.status === KILLED_ON_WINDOWS;
   assert.ok(cut || run.stdout !== "", `${run.status} ${run.stderr}`);
   return { cut, status: run.status, stdout: run.stdout };

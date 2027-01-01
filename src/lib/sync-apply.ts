@@ -13,7 +13,7 @@ import { hasReportShape, reportLinks } from "./report-body.ts";
 import type { EditsSwitch } from "./edits-switch.ts";
 import { withRecordsLock } from "./records-lock.ts";
 import { TAKEN_IN_PATH } from "./taken-in.ts";
-import { notCompared, saveEdits, takeEdits, type EditsReply } from "./taken-edits.ts";
+import { heldOnlyByTheNote, notCompared, saveEdits, takeEdits, withTheNotesValue, type EditsReply } from "./taken-edits.ts";
 import type { Outcome, PlanRun, SavePlanRun } from "./sync-pull.ts";
 import { isReport, publishedContentHash, wordingDocument, type SyncPlan } from "./sync.ts";
 import { formatDate, formatTimestamp, normalizeTimestamp } from "./time.ts";
@@ -136,7 +136,8 @@ export async function applyBoundPlan(workspace: Workspace, request: ApplyRequest
   let edits: EditsReply | null = null;
   const changedPaths = new Set<string>();
   if (request.takeEdits && request.edits.on && plan.edits?.on === true) {
-    const took = await withRecordsLock(workspace.root, TAKEN_IN_PATH, () => takeEdits(workspace, { plan, now, dryRun, resumed: request.resumed !== undefined, update: (item) => applyUpdate(workspace, item).result === "applied" }));
+    const withValues = { ...plan, corrections: plan.corrections.map((item) => withheldValue(workspace, item, run.notes) ?? item) };
+    const took = await withRecordsLock(workspace.root, TAKEN_IN_PATH, () => takeEdits(workspace, { plan: withValues, now, dryRun, resumed: request.resumed !== undefined, update: (item) => applyUpdate(workspace, item).result === "applied" }));
     edits = took.edits;
     for (const path of took.written) changedPaths.add(path);
     if (!dryRun) recordHashes(workspace, run, took.written, undefined);
@@ -165,6 +166,12 @@ export async function applyBoundPlan(workspace: Workspace, request: ApplyRequest
   await save();
   const { data, failed } = reply(workspace, request, results, conflicts);
   return { data: { ...data, ...(request.takeEdits ? { edits } : {}) }, failed, changed: [...changedPaths] };
+}
+
+function withheldValue(workspace: Workspace, item: PlannedCorrection, hashes: Readonly<Record<string, string>>): PlannedCorrection | undefined {
+  if (!heldOnlyByTheNote(item)) return item;
+  const note = workspace.get(item.target);
+  return note === undefined || bytesOnDisk(workspace, note) !== hashes[note.id] ? undefined : withTheNotesValue(workspace, item);
 }
 
 function keepQueue({ root }: Workspace, request: ApplyRequest, run: PlanRun): Promise<void> {
@@ -248,7 +255,12 @@ function stepsOf(workspace: Workspace, request: ApplyRequest, run: PlanRun, conf
     ...plan.corrections.map((item): Step => ({
       key: `corrections/${item.target}/${item.field}`, list: "corrections", head: { target: item.target, field: item.field }, ...row(conflicts.ids.has(item.target)),
       already: () => waitingProposal(workspace, (a) => correctionHeld(a, item)),
-      run: () => { const out = writeCorrections(workspace, [item], [], request.now); return { ...(out.corrections[0] as Ran), log: out.log }; },
+      run: () => {
+        const known = withheldValue(workspace, item, run.notes);
+        if (known === undefined) return { result: "skipped", reason: "BASELINE_CHANGED", changed: [] };
+        const out = writeCorrections(workspace, [known], [], request.now);
+        return { ...(out.corrections[0] as Ran), log: out.log };
+      },
     })),
     ...plan.withdrawn.map((item): Step => ({
       key: `withdrawn/${item.proposal}`, list: "withdrawn", head: { proposal: item.proposal, reason: item.reason },
@@ -336,7 +348,7 @@ function waitingProposal(workspace: Workspace, holds: (attributes: Item) => bool
 
 function correctionHeld(a: Item, item: PlannedCorrection): boolean {
   return a.kind === "notion_correction" && a.target === item.target && a.field === item.field && a.observed_at === item.observed_at
-    && isDeepStrictEqual(a.before, item.before) && isDeepStrictEqual(a.after ?? null, item.value ?? null) && isDeepStrictEqual(a.notion_value ?? null, item.notion_value ?? null);
+    && (heldOnlyByTheNote(item) || isDeepStrictEqual(a.before, item.before)) && isDeepStrictEqual(a.after ?? null, item.value ?? null) && isDeepStrictEqual(a.notion_value ?? null, item.notion_value ?? null);
 }
 
 function trackedTaskHeld(a: Item, item: PlannedTrackedTask): boolean {

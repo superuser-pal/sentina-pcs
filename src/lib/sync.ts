@@ -829,8 +829,9 @@ function waitingQuestionProblems(p: Record<string, unknown>): InputProblem[] {
   (Array.isArray(p.corrections) ? p.corrections : []).forEach((item, index) => {
     const at = `/corrections/${index}`;
     if (!isRecord(item)) { problems.push({ pointer: at, message: "must be an object" }); return; }
-    problems.push(...unknownKeys(item, ["target", "field", "value", "before", "observed_at", "database", "page_id", "property", "notion_value", "proposal", "both", "fresh", "takes"], at));
-    for (const key of ["both", "fresh", "takes"]) if (item[key] !== undefined && item[key] !== true) problems.push({ pointer: `${at}/${key}`, message: "must be true, or absent" });
+    problems.push(...unknownKeys(item, ["target", "field", "value", "before", "before_withheld", "observed_at", "database", "page_id", "property", "notion_value", "proposal", "both", "fresh", "takes"], at));
+    if (item.before_withheld === true && item.before !== undefined) problems.push({ pointer: `${at}/before`, message: "is withheld, so it is absent" });
+    for (const key of ["before_withheld", "both", "fresh", "takes"]) if (item[key] !== undefined && item[key] !== true) problems.push({ pointer: `${at}/${key}`, message: "must be true, or absent" });
     for (const key of ["target", "field", "database", "page_id", "property"]) if (!text(item[key])) problems.push({ pointer: `${at}/${key}`, message: "must be a non-empty string" });
     for (const key of ["value", "notion_value"]) if (!Object.hasOwn(item, key)) problems.push({ pointer: `${at}/${key}`, message: "is required (null removes a reference)" });
     if (!isTimestamp(item.observed_at)) problems.push({ pointer: `${at}/observed_at`, message: "must be an ISO 8601 UTC timestamp" });

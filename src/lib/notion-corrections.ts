@@ -17,6 +17,7 @@ export interface PlannedCorrection {
   field: string;
   value: unknown;
   before?: unknown;
+  before_withheld?: true;
   both?: true;
   fresh?: true;
   takes?: true;

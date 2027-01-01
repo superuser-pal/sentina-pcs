@@ -2,13 +2,13 @@ import { assertNoProblems, isRecord, readJsonInput, type InputProblem } from "..
 import { buildPlan, HOLDING_IGNORED, LINKS_WAITING, pullProperties, parseEarlierRender, goingOn, partlySent, parsePlan, planHolds, record, render, renderPending, renderQuestionTask, renderTasks, unpublishDrafts } from "../lib/sync.ts";
 import type { RenderItem, RowStates, Snapshot, SyncPlan } from "../lib/sync.ts";
 import { applyBoundPlan, parseVerified } from "../lib/sync-apply.ts";
-import { baselineOf, bindPlan, cutOffs, expectedDatabases, nextCutOff, outcomesOf, planRunSaver, pullRequired, readPull, recordPublication, recordSnapshot, requireApplicable, requireOwnPlan, requirePublishable, requireSamePull, type Binding } from "../lib/sync-pull.ts";
+import { baselineOf, bindPlan, cutOffs, expectedDatabases, nextCutOff, notesTheApplyReads, outcomesOf, planRunSaver, pullRequired, readPull, recordPublication, recordSnapshot, requireApplicable, requireOwnPlan, requirePublishable, requireSamePull, type Binding } from "../lib/sync-pull.ts";
 import { requireNewOutput, savedOrShown } from "../lib/plan-file.ts";
 import { requireCurrentSnapshot } from "../lib/current-snapshot.ts";
 import { holdListed } from "../lib/first-list.ts";
 import { editsSwitch, type EditsSwitch } from "../lib/edits-switch.ts";
 import { inAJob } from "../lib/inputs-key.ts";
-import { markEdits } from "../lib/taken-edits.ts";
+import { markEdits, withholdExcluded } from "../lib/taken-edits.ts";
 import { notionEditsTexts } from "../text/notion-edits.ts";
 import { configToRead, neverCompared, onlyJoined, readsWhole, TAKEN_IN_PATH } from "../lib/taken-in.ts";
 import type { Command, CommandResult } from "../lib/command.ts";
@@ -406,7 +406,8 @@ async function planOfPull(workspace: Workspace, raw: unknown, edits: EditsSwitch
   markEdits(workspace, plan, edits, bound.read_from);
   const compared = [...new Set([...matched.map((note) => note.id), ...plan.updates.map((item) => String(item.id))])].sort(compareCodePoints);
   const cut_off = nextCutOff(workspace.config, pull.cut_off, bound, askingRows(plan, snapshot));
-  return bindPlan(plan, { brain: bound.brain, snapshot: digest, read_from: bound.read_from, compared, baseline: baselineOf(workspace, compared, pull.plans), options: {}, cut_off });
+  withholdExcluded(workspace, plan);
+  return bindPlan(plan, { brain: bound.brain, snapshot: digest, read_from: bound.read_from, compared, baseline: baselineOf(workspace, notesTheApplyReads(plan, compared), pull.plans), options: {}, cut_off });
 }
 
 function askingRows(plan: SyncPlan, snapshot: Snapshot): Array<string | null> {
@@ -436,7 +437,7 @@ export const syncApplyCommand: Command = {
     const verified = verifiedPath === undefined ? [] : parseVerified(await readJsonInput(verifiedPath, "sync apply"));
     const hold = [...new Set((args.options.hold as string[] | undefined) ?? [])];
     const pulled = await readPull(brain!.root);
-    const resumed = requireApplicable(binding, pulled, { record_only: recordOnly, skip_conflicted: skipConflicted, ...(takesEdits ? { take_edits: true } : {}) }, workspace);
+    const resumed = requireApplicable(binding, pulled, { record_only: recordOnly, skip_conflicted: skipConflicted, ...(takesEdits ? { take_edits: true } : {}) }, workspace, notesTheApplyReads(plan, binding.compared));
     if (!dryRun) await holdRowsOfTheList(brain!.root, workspace, plan);
     const { data, changed } = await applyBoundPlan(workspace, { plan, id: binding.id, readFrom: binding.read_from!, compared: binding.compared, now, recordOnly, skipConflicted, takeEdits: takesEdits, edits: await editsSwitch(brain!), dryRun, verified, hold, resumed, save: planRunSaver(brain!.root, binding.snapshot!, pulled, binding.id, binding.cut_off) });
     return applied(planForSpace(spaceLanguage(brain!.config), { dry_run: dryRun, ...data }), lintWarnings(workspace.warnings(changed)));

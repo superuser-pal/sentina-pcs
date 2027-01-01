@@ -557,8 +557,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "ab8c75dc51fe24329aa8b8e78037bbc7579d8d9ce23d44ec6e5141699bad6518",
-          "bytes": 18496
+          "sha256": "48fef279e65051550f03ca48d25940031e4ec486abf421b0bfcc09c72641441f",
+          "bytes": 18634
         },
         {
           "path": "references/accepted-wording.md",
