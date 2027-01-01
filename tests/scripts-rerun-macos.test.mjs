@@ -98,6 +98,12 @@ test("the script asks GitHub once to rerun the run's cancelled jobs, and never w
     assert.match(byHand.stdout, /^Not rerun: someone cancelled it by hand/);
   }
   assert.notEqual(rerun({ "repos/owner/repo/check-runs/7/annotations?per_page=100": JSON.stringify([[{ message: REPLACED }]]) }).asked, "");
+  const secondByHand = rerun({
+    "repos/owner/repo/actions/runs/5/jobs?per_page=100": JSON.stringify([{ jobs: [passed, macos, { ...macos, id: 17, name: "test-windows" }] }]),
+    "repos/owner/repo/check-runs/17/annotations?per_page=100": JSON.stringify([[{ message: REPLACED }, { message: BY_HAND[1] }]]),
+  });
+  assert.deepEqual([secondByHand.status, secondByHand.asked], [0, ""], "the cancel by hand is a later job's");
+  assert.match(secondByHand.stdout, /^Not rerun: someone cancelled it by hand/);
   const newer = rerun({ "repos/owner/repo/commits/abc/pulls": JSON.stringify([[{ state: "open", head: { sha: "def" } }]]) });
   assert.deepEqual([newer.status, newer.asked], [0, ""]);
   const push = { "repos/owner/repo/actions/runs/5": JSON.stringify({ ...run, event: "push" }) };

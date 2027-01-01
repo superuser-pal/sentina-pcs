@@ -20,7 +20,7 @@ Before it restarts a run, `rerun-macos` reads the annotations of the run's cance
 The top PR may be merged alone once every PR below it has the reviewer's pass on a head that the top PR holds. It takes `main` as its base, its own head has the reviewer's pass, and CI's required jobs pass there. That is one merge and one CI run for the stack. Bottom-up stays possible.
 
 ## Consequences
-- A run cancelled by hand on `main` stays cancelled too, and `release.mjs` refuses until someone reruns it.
+- A run cancelled by hand on `main` stays cancelled too, and `release.mjs` refuses until someone reruns it, with a message of its own that gives the command.
 - A cancel by hand counts for the whole run, also when other jobs of it were cancelled for another reason.
 - If GitHub changes its words, a run cancelled by hand starts again, as before this decision.
 
