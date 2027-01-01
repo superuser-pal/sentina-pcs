@@ -221,7 +221,7 @@ A command killed between the write and the commit leaves the new files uncommitt
 |---|---|
 | `done` | `settings.push` is `auto` and the push worked |
 | `remind` | `settings.push` is `remind`: the command never pushes |
-| `failed` | not backed up. `reason` is setup.md §15.1's words: the push failed, the brain is off its working branch (no push is tried), or there is no backup to push to |
+| `failed` | not backed up. `reason` is setup.md §15.1's words: the push failed, the brain is off its working branch (no push is tried), or there is no backup to push to (from 0.26.0 with the reason that tells a choice from a copy never made) |
 
 A failed backup leaves the pack made and committed, with exit code 0. A push that failed is recorded for `brain status`, and one that works ends that record, as for `upgrade` (§5.15 step 8). With `auto` the push is made even when nothing changed, so that making the pack again also tries its backup again.
 
