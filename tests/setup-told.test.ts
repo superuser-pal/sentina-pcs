@@ -143,8 +143,8 @@ test("the map's step publishes What your brain knows with the map and gives its 
   assert.ok(order.every((at, index) => at > (order[index - 1] ?? -1)), order.join(", "));
   assert.match(step, /\*\*Only What your brain knows fails:\*\* go on\. It never holds the map back, and nothing is logged as failed\./);
   for (const [texts, map, name, failed] of [
-    [saidToTheUser(step), "Your map is in Notion: <link>.", '"What your brain knows"', "Nothing is lost, and I'll try again"],
-    [spanishTexts(SPANISH_STEPS["notion.md"]), "Tu mapa está en Notion: <link>.", "«Lo que sabe tu cerebro»", "No se ha perdido nada, y lo intentaré otra vez"],
+    [saidToTheUser(step), "Your map is in Notion: <link>.", '"What your brain knows"', "Nothing is lost: what it shows is in your brain"],
+    [spanishTexts(SPANISH_STEPS["notion.md"]), "Tu mapa está en Notion: <link>.", "«Lo que sabe tu cerebro»", "No se ha perdido nada: lo que muestra está en tu cerebro"],
   ] as const) {
     const shown = texts.filter((text) => text.startsWith(map));
     assert.equal(shown.length, 2);

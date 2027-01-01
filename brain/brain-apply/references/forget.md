@@ -3,7 +3,7 @@
 For an email, a file, a message, a calendar event or a database row that a pull brought in, and for everything one app brought in. It leaves every answer, view, report and pack, and the next pull doesn't bring it back. **There is no way back,** so it needs one clear yes. The contract is spec/cli/source-forget.md. A scheduled run never does it.
 
 **Something else was meant?**
-- A meeting or a capture: tick **Meeting only** on it in Notion; the next catch-up proposes the clean-up.
+- A meeting or a capture: tick **Meeting only** on it in Notion; the next catch-up that reads Notion proposes the clean-up (with no Notion token and none of your tools named `API-…`, none does: brain-sync references/no-token.md).
 - A note that should stay in the brain but off Notion and out of packs: [local-note.md](local-note.md).
 - A memory or a rule: brain-query references/memory.md.
 

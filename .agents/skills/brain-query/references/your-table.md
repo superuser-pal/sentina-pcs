@@ -6,7 +6,7 @@ For "I check my clients table in Notion every Monday", "can you answer from my l
 
 **After a recorded no to the Notion token** (`setup.recorded["notion-token"]` in `brain status` is `declined`), leave *set up my Notion token* out of every sentence below: say what can't be read live, and that they can paste the rows.
 
-One table at a time, and never propose a second. When the user names one of the brain's own databases or their Tasks, answer as SKILL.md says: the brain has those already.
+One table at a time, and never propose a second. When the user names one of the brain's own databases or their Tasks, answer as SKILL.md says, never through this page. With no Notion token and none of your tools named `API-…`, what the user typed in those isn't in the brain: say so with the line of brain-sync's references/no-token.md.
 
 ## 1. The trial: nothing is connected
 
@@ -32,7 +32,7 @@ Then one question. It names every field, the row's name included:
 Add before "(yes / no)" each of these that is true, and only those:
 - a field of type `formula`: "Score is worked out from other fields, maybe also of another table."
 - one of type `relation` or `rollup`: "Projects comes from another table: I give its numbers and dates, never its texts."
-- `in_saved_copy`: "A saved copy of your Notion (`brain notion save`) holds this table whole, the other fields too." Say it here, once, and never again.
+- `in_saved_copy`: "If you save a copy of your Notion (`brain notion save`, which needs the token), it holds this table whole, the other fields too." Say it here, once, and never again.
 - and who reads:
 
 | `path` | Your Notion tools | Add |
@@ -44,7 +44,7 @@ Add before "(yes / no)" each of these that is true, and only those:
 A field they add or take out changes the question: ask it again. A no: "Nothing was connected."
 
 **On the yes,** in this order. Stopped at any point, the table isn't read:
-1. `brain database list --brain . --json`: the table may be there already. If not, `brain database add clients --title "Clients" --app notion --id <id in the link> --area <area id> --purpose "<their question>" --write no --offered --brain . --json`. Ask which Area only when it isn't clear. One that is in state `source` brings in marked rows: say that this would end that, and that what came in stays, before you go on.
+1. `brain database list --brain . --json`: the table may be there already. If not, `brain database add clients --title "Clients" --app notion --id <id in the link> --area <area id> --purpose "<their question>" --write no --offered --brain . --json`. Ask which Area only when it isn't clear. One that is in state `source` was connected to bring in marked rows: say that this ends that connection, and that what came in stays, before you go on.
 2. **With the token:** `brain database connect clients --mode reference --field "Client" --field "Stage" --field "Next call" --brain . --json`. Its `fields` must be the ones they said yes to.
    **With `API-…` tools:** `brain database connect clients --mode reference --input <file>` with `{ "map": { "title": { "name": "Client", "id": "title" } }, "fields": [ { "name": "Stage", "id": "<id>" } ] }`, the ids from `API-retrieve-a-data-source`. Query no row for it.
 3. `brain switch on database:clients --brain . --json`.

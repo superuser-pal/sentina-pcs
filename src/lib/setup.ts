@@ -132,6 +132,11 @@ export function setupFinished(config: Record<string, unknown>, log: LogRead, not
   return usedBeforeSetup(log.lines) || (lines.length === 0 && ownerPerson(config, notes) !== null);
 }
 
+export function mapUnderWay(config: Record<string, unknown>, log: LogRead, notes: readonly Note[]): boolean {
+  const readings = readingsOf(setupLines(log.lines), () => "unresolved");
+  return log.unreadable.length === 0 && readings.get("map")?.done === true && readings.get("map-shown")?.done !== true && !setupFinished(config, log, notes);
+}
+
 function usedBeforeSetup(lines: readonly ParsedLogLine[]): boolean {
   const first = lines.find(({ op }) => op === "setup" || TAKES_IN.has(op));
   return first !== undefined && first.op !== "setup";

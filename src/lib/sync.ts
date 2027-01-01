@@ -945,6 +945,29 @@ export function unpublishDrafts(workspace: Workspace, now: Date): RenderItem[] {
 }
 
 const HOLDING_CONFLICTS = new Set(["BOTH_CHANGED", "UNRESOLVED_RELATION", "REQUIRED_EMPTY", "AMBIGUOUS_PERSON", "MULTIPLE_DOMAINS"]);
+const baselineOfNote = (note: Note | undefined): Record<string, unknown> => isRecord(note?.attributes.notion_published) ? note.attributes.notion_published : {};
+const pagesSent = (note: Note | undefined, property: string): string[] => { const sent = baselineOfNote(note)[property]; return Array.isArray(sent) ? sent.map(String) : []; };
+const onlyWhile = (property: Record<string, unknown>, pages: readonly string[]): Record<string, unknown> => { const { mode: _mode, ...rest } = property; return { ...rest, expect: [...pages] }; };
+
+export function goingOn(workspace: Workspace, item: RenderItem): RenderItem | null {
+  const note = workspace.get(item.id);
+  const added = Object.entries(item.properties).flatMap(([name, property]): Array<[string, Record<string, unknown>]> => {
+    if (!isRecord(property) || property.type !== "relation" || !Array.isArray(property.value)) return [];
+    const sent = pagesSent(note, name);
+    const adds = property.value.length > sent.length && sent.every((page) => (property.value as unknown[]).includes(page));
+    return adds ? [[name, onlyWhile(property, sent)]] : [];
+  });
+  const pending = item.pending_relations.map((entry) => ({ ...entry, expect: true }));
+  if (added.length === 0 && pending.length === 0) return null;
+  const synced = item.properties["Last Synced"];
+  return { ...item, properties: { ...Object.fromEntries(added), ...(added.length === 0 || synced === undefined ? {} : { "Last Synced": synced }) }, body: null, sections: null, pending_relations: pending, published: Object.fromEntries(added.map(([name]) => [name, item.published[name]])), was: {} };
+}
+
+export function partlySent(item: RenderItem): RenderItem {
+  const sends = (name: unknown): boolean => { const property = item.properties[String(name)]; return isRecord(property) && Array.isArray(property.value) && property.value.length > 0; };
+  return { ...item, pending_relations: item.pending_relations.map((entry) => sends(entry.property) ? { ...entry, expect: true } : entry) };
+}
+
 const heldLinks = (note: Note | undefined): string[] => { const published = note?.attributes.notion_published; return isRecord(published) ? Object.keys(published).filter((name) => isHeldLink(published, name)) : []; };
 export const HOLDING_IGNORED = new Set(["NOT_CORRECTABLE", "UNKNOWN_OPTION", "FACT_NOT_READ", "FACT_TWICE", LINK_NOT_IN_BRAIN]);
 
@@ -1089,7 +1112,7 @@ export function render(workspace: Workspace, now: Date, ids?: readonly string[],
 export const LINKS_WAITING = "LINKS_WAITING";
 const namesAny = (page: Note, ids: ReadonlySet<string>): boolean => Array.isArray(page.attributes.generated_from) && page.attributes.generated_from.some((id) => ids.has(String(id)));
 
-export interface EarlierRender { rendered_at: string; snapshot: string | null; items: Array<{ id: string; pending_relations: Array<{ property: string; ids: string[] }> }>; skipped?: unknown }
+export interface EarlierRender { rendered_at: string; snapshot: string | null; items: Array<{ id: string; pending_relations: Array<{ property: string; ids: string[]; expect?: true }> }>; skipped?: unknown }
 
 export function parseEarlierRender(input: unknown): EarlierRender {
   const texts = (value: unknown): boolean => Array.isArray(value) && value.every((id) => typeof id === "string");
@@ -1116,9 +1139,10 @@ export function renderPending(workspace: Workspace, now: Date, earlier: EarlierR
     for (const property of new Set(named.map((entry) => entry.property))) if (note !== undefined && held.has(property)) heldBack.push({ id, database: full.database, property, reason: whyHeld(note, property, correcting, holds) });
     const arrived = new Set(named.filter((entry) => entry.ids.some((target) => typeof workspace.get(target)?.attributes.notion === "string")).map((entry) => entry.property));
     const sent = Object.keys(full.properties).filter((name) => names.has(name) && arrived.has(name));
-    const pending = full.pending_relations.filter((entry) => names.has(String(entry.property)));
+    const expecting = new Set(named.filter((entry) => entry.expect === true).map((entry) => entry.property));
+    const pending = full.pending_relations.filter((entry) => names.has(String(entry.property))).map((entry) => expecting.has(String(entry.property)) ? { ...entry, expect: true } : entry);
     if (sent.length === 0 && pending.length === 0) continue;
-    const properties = Object.fromEntries(sent.map((name) => [name, full.properties[name]]));
+    const properties = Object.fromEntries(sent.map((name) => { const property = full.properties[name]; return [name, expecting.has(name) && isRecord(property) ? onlyWhile(property, pagesSent(note, name)) : property]; }));
     if (sent.length > 0 && full.type !== "meeting") properties["Last Synced"] = { type: "date", value: { start: formatTimestamp(now), end: null } };
     items.push({ id, type: full.type, database: full.database, database_id: full.database_id, page_id: full.page_id, action: "update", properties, body: null, sections: null, pending_relations: pending, published: Object.fromEntries(sent.map((name) => [name, full.published[name]])), ...heldBefore(full.database, properties, factory?.published ?? publishedOf(note!)) });
   }

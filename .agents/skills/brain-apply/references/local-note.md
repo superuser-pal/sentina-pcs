@@ -38,6 +38,7 @@
 8. **Tell the user,** all three limits every time, in plain words:
    - **The backup:** "It still goes to your backup, as every note does", with the name found above. With none: "Your brain has no backup yet. Once it has one, this note goes there too." Never say that a note is only on this computer.
    - **Notion:** each page that shows it. Another note's page: "keeps it until the next publish", or, once published, "no longer shows it; its page history in Notion still does". Its own page: "That page stays there, as it is, until you delete it yourself." Never remove, archive or empty a page.
+   - **With no Notion token and none of your tools named `API-…`,** no page can lose it: skip step 7, and say that line of brain-sync's references/no-token.md in place of "the next publish", here and in the question below.
    - **Other pages:** "Another page can still name its subject in its own words, and so can a task made from it: I can't find those. Tell me if one should stay off too."
 
 ```

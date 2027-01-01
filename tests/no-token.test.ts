@@ -11,6 +11,8 @@ import type { AgentProcess, AgentSpawn } from "../src/lib/agent-start.ts";
 import { notionAccess, notionTokenItem } from "../src/lib/notion-token.ts";
 import { credentialManager, keychain, tokenItem, type SecureStore, type StoreProcess } from "../src/lib/secure-store.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
+import { inLanguage } from "../src/text/language.ts";
+import { tableTexts } from "../src/text/table.ts";
 import { weeklySnapshotPath } from "../src/lib/weekly-state.ts";
 import { fixtureCopy, testPackageRoot } from "./helpers.ts";
 
@@ -317,4 +319,44 @@ test("the messages of the program name both connections and never promise that t
   for (const message of await said()) assert.match(message, /local Notion tools \(API-…\).*hosted connection/);
   await configure(w, (config) => { config.settings.language = "es"; });
   for (const message of await said()) assert.match(message, /herramientas locales de Notion \(API-…\).*la conexión de Notion en la que entras con tu cuenta/);
+});
+
+test("no skill promises on the hosted connection what only a read of Notion can do, in either language", async () => {
+  const lines = await skillText("brain-sync/references/no-token.md");
+  for (const said of [
+    "I couldn't put the changed version in your Inbox for you to check", "No pude poner la versión cambiada en tu Bandeja de entrada",
+    "It is in your Inbox in Notion, not in your brain yet", "Está en tu Bandeja de entrada de Notion, todavía no en tu cerebro",
+    "show it, and I can't change them", "la muestran, y yo no puedo cambiarlas",
+  ]) assert.ok(lines.includes(said), said);
+  const hosted = /[Ww]ith no Notion token and none of your tools named `API-…`/;
+  const places: Array<[string, string | RegExp, RegExp | null]> = [
+    ["brain-sync/references/first-list.md", "\"Show me again what stayed in Notion\"", /asked again at the next catch-up\./],
+    ["brain-query/references/your-table.md", "one of the brain's own databases", /the brain has those already|brings in marked rows|A saved copy of your Notion/],
+    ["brain-apply/references/local-note.md", "no page can lose it", null],
+    ["brain-apply/references/forget.md", "**Meeting only**", /the next catch-up proposes/],
+    ["brain-apply/references/orphan.md", "after the next sync", null],
+    ["brain-ingest/references/checked.md", "no row can be written", null],
+    ["brain-workflow/references/where-things-go.md", "an Inbox capture (below)", /takes in at its next catch-up/],
+    ["ultimate-assistant/references/ramble.md", "an Inbox capture for the normal ingest", /the next catch-up takes it in/],
+    ["brain-research/SKILL.md", "Take this into your brain?", null],
+    ["brain-connect-notion/SKILL.md", "what the next catch-up does with it", null],
+  ];
+  for (const [path, about, untrue] of places) {
+    const text = await skillText(path);
+    const line = text.split("\n").find((each) => each.includes(String(about)) && hosted.test(each));
+    assert.ok(line !== undefined, `${path}: ${about}`);
+    if (untrue !== null) assert.doesNotMatch(text, untrue, path);
+  }
+  assert.match(await skillText("brain-query/references/your-table.md"), /If you save a copy of your Notion \(`brain notion save`, which needs the token\)/);
+  assert.doesNotMatch(await skillText("brain-ingest/references/sources.md"), /New notes and proposals reach Notion with the next sync/);
+  assert.doesNotMatch(await skillText("brain-setup/references/notion.md"), /NOT_FIRST|I'll try again the next time/);
+  assert.doesNotMatch(await skillText("brain-setup/references/es.md"), /lo intentaré otra vez la próxima vez que escriba/);
+});
+
+test("the table command says that the brain's own databases aren't read that way, without saying that their rows come in", async () => {
+  for (const [language, own] of [["en", "so it isn't read this way"], ["es", "así que no se lee de esta forma"]] as const) {
+    const said = inLanguage(language, () => tableTexts().brains_own("Areas"));
+    assert.ok(said.includes(own), said);
+    assert.doesNotMatch(said, /takes its rows|toma sus filas/);
+  }
 });

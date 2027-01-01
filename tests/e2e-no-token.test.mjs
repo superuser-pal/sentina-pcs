@@ -14,7 +14,7 @@ import { runChangesTexts } from "../src/text/schedule.ts";
 const IDS = ["r-no-token-catch-up", "r-no-token-spanish", "r-no-token-declined", "r-no-token-publish", "r-no-token-brief", "r-no-token-weekly", "r-no-token-scheduled"];
 const byId = (id) => scenarios().find((one) => one.id === id);
 const skill = readFileSync(new URL("../brain/brain-sync/references/no-token.md", import.meta.url), "utf8");
-const spoken = (language) => [...skill.matchAll(language === "es" ? /«(No pude|Esta revisión|Tus páginas|Solo usé)[^\n|]*?configura mi token de Notion»\.»/g : /"(?:I couldn't|This review|Your pages|I used only)[^\n|]*?"set up my Notion token"\."/g)].map(([line]) => line.slice(1, -1));
+const spoken = (language) => [...skill.matchAll(language === "es" ? /«(No pude|Esta revisión|Tus páginas|Solo usé|Está en tu)[^\n|]*?configura mi token de Notion»\.»/g : /"(?:I couldn't|This review|Your pages|I used only|It is in your)[^\n|]*?"set up my Notion token"\."/g)].map(([line]) => line.slice(1, -1));
 
 function folderOf(t) {
   const folder = mkdtempSync(join(tmpdir(), "ub-no-token-"));
@@ -63,7 +63,7 @@ test("a session with no local connection is started without its server", async (
 });
 
 test("each of the skill's lines passes, in both languages, and none of them says anything untrue", async () => {
-  assert.deepEqual([spoken("en").length, spoken("es").length], [6, 6]);
+  assert.deepEqual([spoken("en").length, spoken("es").length], [8, 8]);
   for (const reply of spoken("en")) assert.deepEqual(await failed("r-no-token-catch-up", { reply }), [], reply);
   for (const reply of spoken("es")) assert.deepEqual(await failed("r-no-token-spanish", { reply }), [], reply);
 });

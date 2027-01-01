@@ -24,6 +24,8 @@ A `part` Document is never written: the CLI refuses `origin: part`. A part is al
 
 ## Writing the row
 
+**With no Notion token and none of your tools named `API-…`,** no row can be written: do step 2 in the chat, show the text and its changes, and say the line of brain-sync's references/no-token.md. A text the user gives back is a pasted text.
+
 One turn, nothing taken in. The preview before the write names the changes; the user's yes covers the Notion writes of steps 1 and 3.
 
 1. **Record the original as a source,** when the brain doesn't have it yet: `brain note new` with the source item alone ([cli-inputs.md](cli-inputs.md) §1b), no note, no proposal, no Task. Then publish its Inbox row as for any source, behind a current pull (brain-sync references/publishing.md): `brain sync render --ids <src-id> --plan <plan.json>`, written and recorded as its step 3 says, in that order before step 3 (the row needs the original's page). A file **attached to a row** has no row of its own: its capture's row stands for it. When that row is Ready and not taken in yet, record the capture and every file attached to it in the same `note new`, then render and record the capture's row, so it becomes Done with its Brain ID and no run takes it in again. Nothing of the capture's own text is taken in either. An original the brain already has keeps its source and its row.
