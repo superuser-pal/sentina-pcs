@@ -7,7 +7,7 @@
 <!-- Apply docs/design-principles.md (0104). Include the applicable planning/design evidence: simplest approach, database/tool reuse, user effort, lifecycle/ownership and macOS/Windows capabilities. Cite unchanged flows or briefly explain inapplicable checks. -->
 
 ## Acceptance
-<!-- Copy each acceptance criterion from build/TASKS.md. The reviewing agent (on a codex/ PR, the Codex builder via scripts/tick-box.mjs, decision 0201) ticks each box and adds the evidence: a test name, or a command and its output. -->
+<!-- Copy each acceptance criterion from build/TASKS.md. The reviewing agent (on a codex/ PR, its builder via scripts/tick-box.mjs, decision 0201) ticks each box and adds the evidence: a test name, or a command and its output. -->
 - [ ] …
 
 ## Checks
@@ -22,4 +22,4 @@
 - [ ] Spec questions, if any, are written under the task in build/TASKS.md
 - [ ] The task row says `done` (#N), set right after opening this PR
 
-<!-- On a codex/ PR, a fresh Codex session posts findings without a verdict before the author is asked to merge. Fix every P1 first. Claude Code reviews the Codex PRs together before the first candidate (0201). On a claude/ PR only serious findings block (decision 0143). Last step: the reviewer posts "Review (Claude reviewer): pass at <sha>" (or Codex: "Review (Codex): …"), naming the PR's head commit, with any small findings below it (decisions 0063, 0143). -->
+<!-- On a codex/ PR, a fresh session that didn't build it, Codex or the pr-reviewer sub-agent, posts findings without a verdict before the author is asked to merge. Fix every P1 first. Claude Code reviews the Codex PRs together before the first candidate (0201). On a claude/ PR only serious findings block (decision 0143). Last step: the reviewer posts "Review (Claude reviewer): pass at <sha>" (or Codex: "Review (Codex): …"), naming the PR's head commit, with any small findings below it (decisions 0063, 0143). -->

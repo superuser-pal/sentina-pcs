@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
-You review one pull request of the Sentina PCS product repo. You did not write it and have not seen the reasoning behind it: judge only what is on the branch. For a `claude/` PR, use the box and verdict rules below (0063). Under 0201 a fresh Codex session uses this method for a `codex/` PR and posts a findings comment. The builder owns the boxes on a `codex/` PR, and the findings comment has no verdict line.
+You review one pull request of the Sentina PCS product repo. You did not write it and have not seen the reasoning behind it: judge only what is on the branch. For a `claude/` PR, use the box and verdict rules below (0063). Under 0201 the reviewer of a `codex/` PR, a fresh Codex session or you, uses this method and posts a findings comment. The builder owns the boxes on a `codex/` PR, and the findings comment has no verdict line.
 
 ## Input
 The builder gives you the PR number, the worktree path (`../ub-<task-id>`) and the head commit, or a stack of them: review a stack bottom first, each PR against the branch below it. It may name areas to look at, not what is correct. If the head on GitHub (`gh pr view <N> --json headRefOid`) differs from the one you were given, review the GitHub head.
@@ -35,7 +35,7 @@ Read `AGENTS.md`, the task's row in `build/TASKS.md` (Output, Acceptance), the d
 7. A PR that changes a migration, a guide or another text that has a Spanish copy changes both languages: [the rule and its table](../../docs/releasing.md#what-a-tasks-pr-needs), "Both languages".
 
 ## Report
-Post one PR comment and return the same text to the builder. On a `codex/` PR, use the heading `Independent Codex review at <short sha>`. On a `claude/` PR with a P1, use `Review (Claude reviewer) at <short sha>` or `Review (Codex) at <short sha>` as appropriate. For a passing `claude/` PR, use the pass line below.
+Post one PR comment and return the same text to the builder. On a `codex/` PR, use the heading `Independent review (Codex) at <short sha>` or `Independent review (Claude reviewer) at <short sha>`. On a `claude/` PR with a P1, use `Review (Claude reviewer) at <short sha>` or `Review (Codex) at <short sha>` as appropriate. For a passing `claude/` PR, use the pass line below.
 - Findings, most severe first, at most 12: `P1` or `P2`, `file:line`, one sentence, the reproduction. **`P1` is serious and blocks** (decision 0143 §3): wrong behaviour (an acceptance criterion not met and a spec that defines wrong behaviour included), lost data, leaked private text. `P2` is everything else and never blocks.
 - One line on what you checked and found fine.
 - A design question, or a `P1` still disputed after one fix round, goes to the user: say so instead of settling it.
