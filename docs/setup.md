@@ -1068,7 +1068,7 @@ with your brain's folder in place of the last part. **Installed with npm?** Then
 
 Skip this if your brain is on one computer. With the same brain on two or more, which share it through your private copy, upgrade one computer at a time, in this order:
 
-1. **On the computer you last worked on,** say "fix my backup" to your agent. It sends what your private copy doesn't have yet.
+1. **On the computer you last worked on,** say "fix my backup" to your agent. It sends what your private copy doesn't have yet. Go on only when it ends with "Backup fixed" or "nothing to fix".
 2. **On the computer you upgrade first,** run this line in your brain's folder, and then upgrade it. It is the same in a Mac's Terminal and in Windows PowerShell:
 
    ```sh
@@ -1149,7 +1149,7 @@ brain upgrade --brain .
 
 **From 0.26.0 back to 0.25.0,** your agent does it with you:
 
-1. Say "catch up" on each computer where you use your brain. With more than one, first say "fix my backup" on the one you last worked on. Then go one at a time, run `git pull --ff-only` in your brain's folder before each catch-up, and finish with the one where you'll do step 2. If a catch-up ends with "Not backed up", say "fix my backup" there before you go on.
+1. Say "catch up" on each computer where you use your brain. With more than one, first say "fix my backup" on the one you last worked on. Then go one at a time, run `git pull --ff-only` in your brain's folder before each catch-up, and finish with the one where you'll do step 2. After each catch-up, say "fix my backup" there before you go on. Each time, go on only when it ends with "Backup fixed" or "nothing to fix".
 2. With 0.26.0 still installed, say "take my brain back to 0.25.0". Your agent shows what would change in your brain and in your Notion, and asks before each part. What you added since stays. It names what 0.25.0 can't read or would write over, so that you can copy it first.
 3. Run the lines it gives you at the end, in their order. They install 0.25.0, then run `brain upgrade --brain .` and `brain index --brain .`, and `brain link` again in any other folder you linked. Then start a new session.
 4. **On each of your other computers,** one at a time, once the first has finished its lines and its change is in your private copy: run `git pull --ff-only` in your brain's folder first, which brings the step back, and then the same lines. If Git shows an error, stop there and show it to your agent.

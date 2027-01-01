@@ -1068,7 +1068,7 @@ con la carpeta de tu cerebro en lugar de la última parte. **¿Instalado con npm
 
 Sáltate esto si tu cerebro está en un solo equipo. Con el mismo cerebro en dos o más, que lo comparten por tu copia privada, actualiza los equipos de uno en uno, en este orden:
 
-1. **En el equipo donde trabajaste por última vez,** di «arregla mi copia de seguridad» a tu agente. Envía lo que tu copia privada todavía no tiene.
+1. **En el equipo donde trabajaste por última vez,** di «arregla mi copia de seguridad» a tu agente. Envía lo que tu copia privada todavía no tiene. Sigue solo cuando termine con «Copia de seguridad arreglada» o «no hay nada que arreglar».
 2. **En el equipo que actualizas primero,** ejecuta esta línea en la carpeta de tu cerebro, y después actualízalo. Es la misma en la Terminal de un Mac y en PowerShell de Windows:
 
    ```sh
@@ -1149,7 +1149,7 @@ brain upgrade --brain .
 
 **De la 0.26.0 a la 0.25.0,** tu agente lo hace contigo:
 
-1. Di «ponte al día» en cada equipo donde uses tu cerebro. Con más de uno, di primero «arregla mi copia de seguridad» en el equipo donde trabajaste por última vez. Después ve de uno en uno, ejecuta `git pull --ff-only` en la carpeta de tu cerebro antes de cada Ponte al día, y termina en el que harás el paso 2. Si un Ponte al día termina con «Sin copia de seguridad», di ahí «arregla mi copia de seguridad» antes de seguir.
+1. Di «ponte al día» en cada equipo donde uses tu cerebro. Con más de uno, di primero «arregla mi copia de seguridad» en el equipo donde trabajaste por última vez. Después ve de uno en uno, ejecuta `git pull --ff-only` en la carpeta de tu cerebro antes de cada Ponte al día, y termina en el que harás el paso 2. Después de cada Ponte al día, di ahí «arregla mi copia de seguridad» antes de seguir. Cada vez, sigue solo cuando termine con «Copia de seguridad arreglada» o «no hay nada que arreglar».
 2. Con la 0.26.0 todavía instalada, di «lleva mi cerebro de vuelta a la 0.25.0». Tu agente te enseña lo que cambiaría en tu cerebro y en tu Notion, y pregunta antes de cada parte. Lo que añadiste desde entonces se queda. Nombra lo que la 0.25.0 no puede leer o escribiría encima, para que lo copies antes.
 3. Ejecuta las líneas que te da al final, en su orden. Instalan la 0.25.0 y después ejecutan `brain upgrade --brain .` y `brain index --brain .`, y otra vez `brain link` en cualquier otra carpeta que enlazaste. Después empieza una sesión nueva.
 4. **En cada uno de tus otros equipos,** de uno en uno, cuando el primero haya terminado sus líneas y su cambio esté en tu copia privada: ejecuta antes `git pull --ff-only` en la carpeta de tu cerebro, que trae la vuelta atrás, y después las mismas líneas. Si Git muestra un error, para ahí y enséñaselo a tu agente.
