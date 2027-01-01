@@ -139,7 +139,7 @@ test("the question about closed tasks is asked in both languages", () => {
 
 function connected(): Records {
   const item = { id: "wi-1", title: "Choose the tiles", scope: "Pick one", acceptance: [{ text: "One is chosen", met_at: null, evidence: null }], status: "in_progress", approved_at: STAMP, accepted: null, claim: null, depends_on: [], progress: [{ at: STAMP, text: "Two samples ordered" }], declined: null, notion: { page: projectPage(9), title: "Choose the tiles", status: "Doing", read_at: STAMP }, publication: { state: "published", at: STAMP, error: null } };
-  const workflow = { id: "wf-1", state: "connected", folder: { name: "house" }, settings: { work_type: "general", logging: "tasks_only" }, status_map: { todo: "To Do", in_progress: "Doing", waiting: "Waiting On", review: "Doing", done: "Done", dropped: "Won't Do" }, status_read: {}, outside: [], needs_you: [] };
+  const workflow = { id: "wf-1", state: "connected", folder: { name: "house" }, destination: { project: "prj-1a2b3c4d" }, settings: { work_type: "general", logging: "tasks_only" }, status_map: { todo: "To Do", in_progress: "Doing", waiting: "Waiting On", review: "Doing", done: "Done", dropped: "Won't Do" }, status_read: {}, outside: [], needs_you: [] };
   return { id: "wf-1", workflow, items: new Map([[item.id, item]]), artifacts: new Map(), ops: new Map(), adoption: null } as unknown as Records;
 }
 
@@ -158,6 +158,9 @@ test("a workflow asks, sums up and records its work in both languages", () => {
   assert.deepEqual(told[0]!.summary, ["1 open (1 in progress) · 0%", `Needs you: 1: ${told[0]!.question}`, ""]);
   assert.deepEqual(told[1]!.summary, ["1 abierta (1 en curso) · 0%", `Te necesita: 1: ${told[1]!.question}`, ""]);
   assert.equal(told[0]!.record, "Scope: Pick one\nAcceptance:\n- [ ] One is chosen\nProgress:\n- 9 Nov: Two samples ordered\n");
+  const withPull = connected();
+  withPull.items.get("wi-1")!.links = { pr: "https://github.com/acme/app/pull/7" };
+  assert.deepEqual(both(() => workRecord(withPull, withPull.items.get("wi-1")!, new Map()).split("\n").includes("Pull request: https://github.com/acme/app/pull/7")), [true, true], "a finished pull request is on the task that waits in To review");
   assert.equal(told[1]!.record, `Alcance: Pick one\nCriterios de aceptación:\n- [ ] One is chosen\nAvance:\n- ${told[1]!.day}: Two samples ordered\n`);
 });
 

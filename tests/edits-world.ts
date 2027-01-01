@@ -11,10 +11,11 @@ import { notionValue, parsePublishRender, publishItems, readValue, sameField, ty
 import { cutAfter } from "./first-list-world.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
 import { emptyReplies, ignoreRuns } from "./pull-fixture.ts";
+import { AS_TOLD, TaskDesk, type AgentName, type Ran, type TaskHands } from "./task-desk.ts";
 
 type Json = Record<string, any>;
 
-export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo" | "lifecycle" | "exclude";
+export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo" | "lifecycle" | "exclude" | "task";
 export interface Step { id: number; kind: StepKind; cell: number; pick: number }
 export type Answer = "all" | "none" | "some" | "fix" | "part";
 
@@ -24,9 +25,11 @@ export interface Hands {
   answer?: (input: Json) => Json;
   record?: (records: Json[]) => Json[];
   reply?: (edits: Json | null) => Json | null;
+  tasks?: TaskHands;
 }
 
 export class Broken extends Error {}
+class SessionCut extends Error {}
 
 export const happened = new Map<string, number>();
 const note = (what: string): void => { happened.set(what, (happened.get(what) ?? 0) + 1); };
@@ -101,7 +104,12 @@ export function sequence(seed: number, length = 20): Step[] {
     const cell = roll() < 0.85 ? favourite : Math.floor(roll() * CELLS.length);
     return { id, kind, cell, pick: Math.floor(roll() * 1000) };
   });
-  return seed % 3 === 0 ? steps : [...TURNED_ON, ...steps];
+  return withTasks(seed, seed % 3 === 0 ? steps : [...TURNED_ON, ...steps]);
+}
+
+function withTasks(seed: number, steps: readonly Step[]): Step[] {
+  const roll = dice(seed + 1_000_000);
+  return steps.flatMap((step, index) => roll() < 0.15 ? [step, { id: 500 + index, kind: "task" as const, cell: 0, pick: Math.floor(roll() * 200_000) }] : [step]);
 }
 
 export const inWords = (steps: readonly Step[]): string => steps.map((step) => `${step.id}:${step.kind}(${CELLS[step.cell]!.name}, ${step.pick})`).join("\n  ");
@@ -120,6 +128,7 @@ async function template(): Promise<string> {
   const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
   config.notion.databases = Object.fromEntries(["areas", "goals", "key_results", "projects", "people", "orgs"].map((name) => [name, config.notion.databases[name]]));
   config.notion.tasks.database = "";
+  config.notion.tasks.properties.agent = "Who does it";
   config.notion.shared = false;
   await writeFile(join(dir, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
   const project = join(dir, PATHS[PROJECT]!);
@@ -140,6 +149,8 @@ async function backedUp(dir: string): Promise<void> {
   await rm(join(dir, ".git"), { recursive: true, force: true });
   await exec("git", ["init", "--bare", "--initial-branch=main", copy]);
   await git("init", "--initial-branch=main");
+  await git("config", "user.name", "Test");
+  await git("config", "user.email", "test@example.com");
   await git("add", "-A");
   await git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "The start");
   await git("remote", "add", "origin", copy);
@@ -166,11 +177,73 @@ export class World {
   over = false;
   on = false;
   reply: Json | null = null;
+  private deskMinute = 0;
+  private cutsNext: number | null = null;
+  readonly desk: TaskDesk;
   readonly dir: string;
   readonly folder: string;
   readonly hands: Hands;
 
-  private constructor(dir: string, folder: string, hands: Hands) { this.dir = dir; this.folder = folder; this.hands = hands; }
+  private constructor(dir: string, folder: string, hands: Hands) {
+    this.dir = dir;
+    this.folder = folder;
+    this.hands = hands;
+    this.desk = new TaskDesk({ dir, run: (args) => this.deskRun(args), file: (value) => this.file(value), commit: () => this.commit(), now: () => this.deskNow(), broken: (message) => new Broken(message) }, hands.tasks ?? AS_TOLD, this.said);
+  }
+
+  private deskNow(): string { return new Date(START + this.deskMinute * 60_000).toISOString().replace(".000Z", "Z"); }
+
+  private async commit(): Promise<void> {
+    await exec("git", ["add", "-A"], { cwd: this.dir });
+    await exec("git", ["commit", "-q", "--allow-empty", "-m", "The session's own"], { cwd: this.dir });
+  }
+
+  private async deskRun(args: readonly string[]): Promise<Ran> {
+    const all = [...args, "--brain", this.dir, "--now", this.deskNow(), "--json"];
+    if (this.cutsNext !== null && !["find", "show"].includes(args[1]!)) {
+      const run = cutAfter(all, this.cutsNext);
+      this.cutsNext = null;
+      if (run.cut) { note("a task's command was cut"); this.said.push(`"${args.slice(0, 3).join(" ")}" is cut`); throw new SessionCut(); }
+      return { code: run.status ?? 0, json: JSON.parse(run.stdout), stdout: run.stdout };
+    }
+    return brain(all);
+  }
+
+  private async task(step: Step): Promise<void> {
+    const unfinished = [...await readdir(join(this.dir, "_journal")).catch(() => []), ...await readFile(join(this.dir, "_assistant", "taken-in-unfinished.json"), "utf8").then(() => ["taken"], () => [])];
+    if (unfinished.length > 0) return;
+    const { desk } = this;
+    const pick = (from: number, of: number): number => Math.floor(step.pick / from) % of;
+    this.deskMinute += pick(1, 5) === 0 ? 125 : 5;
+    const rows = [...desk.rows.values()];
+    const row = rows.length === 0 || (rows.length < 3 && pick(5, 4) === 0) ? desk.give(`Task ${step.id}`) : rows[pick(20, rows.length)]!;
+    const agent = (["Claude Code", "Codex"] as const)[pick(60, 2)]!;
+    const workers = desk.workers(row);
+    const holder: AgentName = workers[pick(5, 7) % Math.max(workers.length, 1)] ?? agent;
+    const other = (["To Do", "Done", "Waiting On", "Doing", "Won't Do"] as const)[pick(1440, 5)]!;
+    const types = (): void => { if (pick(7200, 3) === 0) desk.personRenames(row, `Task typed ${step.id}`); else desk.personSets(row, other); note("the person changed a task while it was written"); };
+    const meanwhile = pick(21_600, 2) === 0 ? types : null;
+    this.cutsNext = pick(43_200, 4) === 0 ? 1 + pick(5, 3) : null;
+    await this.commit();
+    try {
+      switch (pick(120, 12)) {
+        case 0: case 1: case 2: note(`a task was ${await desk.take(agent, row, pick(1440, 4) === 0)}`); break;
+        case 3: case 4: case 5: if (workers.length > 0) { await desk.finish(holder, row, meanwhile); note("a task was finished"); } else await desk.take(agent, row); break;
+        case 6: await desk.personSaysDone(agent, row, meanwhile); break;
+        case 7: case 8: desk.personSets(row, other); break;
+        case 9: if (desk.chatAppTakes(row)) note("a chat app took a task"); break;
+        case 10: desk.stops(holder); break;
+        default: await desk.sync(agent, meanwhile);
+      }
+    } catch (error) {
+      if (!(error instanceof SessionCut)) throw error;
+      desk.stops(holder);
+      if (holder !== agent) desk.stops(agent);
+      if ((await desk.run(["find", "--destination", "brain"])).code !== 0) throw new Broken("after a cut, the tasks can't be read");
+    } finally {
+      this.cutsNext = null;
+    }
+  }
 
   static async make(hands: Hands): Promise<World> {
     ready ??= template();
@@ -319,6 +392,13 @@ export class World {
 
   async take(step: Step): Promise<void> {
     if (this.over) return;
+    if (step.kind === "task") return this.task(step);
+    const tasks = await this.desk.records();
+    await this.change(step);
+    if (await this.desk.records() !== tasks) throw new Broken(`${step.kind} changed the record of a task`);
+  }
+
+  private async change(step: Step): Promise<void> {
     this.takes = false;
     this.at += 1;
     this.minute += 2 + (step.pick % 7);
@@ -370,6 +450,7 @@ export class World {
       case "type_many": for (let more = 0; more < 4 + (step.pick % 4); more += 1) { const one = CELLS[(step.cell + more) % CELLS.length]!; this.types(one.page, one.name, this.fresh(one, { ...step, id: step.id * 100 + more, pick: step.pick | 1 }, "typed")); } return [];
       case "switch": await this.turns(!this.on); return [];
       case "undo": return this.undo(step);
+      case "task": return [];
       case "read_list": await this.read(); return [];
       case "answer": return this.answer(step.pick % 11 === 9 ? "part" : (["all", "all", "none", "some", "fix"] as const)[step.pick % 5]!, step);
     }
@@ -742,6 +823,8 @@ export class World {
       const [there, here] = [this.valueOf(cell.page, cell.name), await this.held(cell)];
       if (!same(there, here)) throw new Broken(`with everything answered and published, ${cell.name} is ${words(there)} in Notion and ${words(here)} in the brain`);
     }
+    await this.commit();
+    await this.desk.settle();
     const lint = await this.run(["lint"]);
     const errors = (lint.json.data.issues as Json[]).filter((issue) => issue.severity === "error" && issue.rule !== "product-file");
     if (errors.length > 0) throw new Broken(`the brain doesn't pass its own check: ${JSON.stringify(errors).slice(0, 600)}`);
@@ -796,9 +879,14 @@ export async function shortest(steps: readonly Step[], hands: Hands, message: st
   return left;
 }
 
-export async function firstFailure(seeds: Iterable<number>, hands: Hands): Promise<Failure | null> {
+export function tasksOf(seed: number): Step[] {
+  const roll = dice(seed + 2_000_000);
+  return Array.from({ length: 20 }, (_, id): Step => ({ id, kind: "task", cell: 0, pick: Math.floor(roll() * 200_000) }));
+}
+
+export async function firstFailure(seeds: Iterable<number>, hands: Hands, stepsOf: (seed: number) => Step[] = sequence): Promise<Failure | null> {
   for (const seed of seeds) {
-    const steps = sequence(seed);
+    const steps = stepsOf(seed);
     const failed = await play(steps, hands);
     if (failed === null) continue;
     const few = await shortest(steps, hands, failed.message);

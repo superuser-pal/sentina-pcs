@@ -150,7 +150,7 @@ function richText(segments: unknown): string {
 
 interface Entry { owner: "yours" | "agents"; heading: number; list: boolean; lines: string[] }
 
-export function pageTexts(pageId: string, children: ReadonlyMap<string, unknown[]>, problems: InputProblem[]): ClosedText {
+export function pageTexts(pageId: string, children: ReadonlyMap<string, unknown[]>, problems: InputProblem[], writtenBy: "agents" | null = null): ClosedText {
   let unconverted = 0;
   const walk = (parent: string, depth: number, inherited: "agents" | null): Entry[] => {
     const entries: Entry[] = [];
@@ -180,7 +180,7 @@ export function pageTexts(pageId: string, children: ReadonlyMap<string, unknown[
     }
     return entries;
   };
-  const entries = walk(pageId, 0, null);
+  const entries = walk(pageId, 0, writtenBy);
   const textOf = (owner: "yours" | "agents"): string => {
     const kept = entries.filter((entry, index) => {
       if (entry.owner !== owner) return false;
@@ -309,7 +309,7 @@ export function planClosed(inputs: readonly ClosedInput[], context: { config: Cl
   const ordered = [...firstOffers.filter((item) => item.offer === "accepted"), ...firstOffers.filter((item) => item.offer === "waiting"), ...candidates];
   const read = ordered.slice(0, READ_CAP);
   for (const item of read) dealt.add(compactId(item.page_id));
-  for (const item of read) if (children.has(compactId(item.page_id))) item.text = pageTexts(item.page_id, children, problems);
+  for (const item of read) if (children.has(compactId(item.page_id))) item.text = pageTexts(item.page_id, children, problems, item.agent ? "agents" : null);
   assertNoProblems(problems);
 
   const asOf = formatTimestamp(now);

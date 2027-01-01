@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 
-import { firstFailure, happened, play, removeTemplate, report, type Hands, type Step, type StepKind } from "./edits-world.ts";
+import { firstFailure, happened, play, removeTemplate, report, tasksOf, type Hands, type Step, type StepKind } from "./edits-world.ts";
+import { AS_TOLD as TASKS_AS_TOLD, type TaskHands } from "./task-desk.ts";
 
 const AS_TOLD: Hands = { skill: "as_told" };
 const [BUDGET, SUMMARY, LAUNCH, ROLE, WHY, NAME] = [1, 0, 2, 5, 8, 10];
@@ -111,6 +112,23 @@ test("a person, the brain and Notion against each other: nothing typed is lost, 
   assert.equal(failure, null, failure === null ? "" : report(failure));
   if (process.env.UB_SEEDS === undefined) return;
   assert.deepEqual(["came in by itself", "came in with a yes", "an undo of all", "a scheduled run queued an edit"].filter((what) => !happened.has(what)), [], "enough seeds play every way in and back");
+});
+
+test("the tasks given to an AI, among the edits: two agents, a chat app, a cut, and a person who changes a status while it is written", async () => {
+  happened.clear();
+  const failure = await firstFailure(Array.from({ length: Number(process.env.UB_SEEDS ?? 4) }, (_, index) => index + 1), AS_TOLD, tasksOf);
+  assert.equal(failure, null, failure === null ? "" : report(failure));
+  const expected = ["a task was taken", "a task was left", "a task was finished", "a chat app took a task", "the person changed a task while it was written", "a task's command was cut"];
+  assert.deepEqual(expected.filter((what) => !happened.has(what)), [], JSON.stringify([...happened]));
+});
+
+for (const [name, seed, tasks, says] of [
+  ["an agent writes a status without looking", 11, { ...TASKS_AS_TOLD, looksFirst: false }, /which the person had just changed/],
+  ["an agent closes its own work", 5, { ...TASKS_AS_TOLD, finishesIn: "done" }, /the person never said so/],
+  ["an agent takes what is in Doing", 5, { ...TASKS_AS_TOLD, leavesDoing: false }, /nobody said to/],
+] as Array<[string, number, TaskHands, RegExp]>) test(`a planted fault is caught in a task: ${name}`, async () => {
+  const failed = await play(tasksOf(seed), { skill: "as_told", tasks });
+  assert.match(failed?.message ?? "nothing was caught", says);
 });
 
 const LATE = STORIES["a second value typed and read after the question was shown"]!;

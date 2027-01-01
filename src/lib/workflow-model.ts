@@ -57,14 +57,31 @@ export function decidePublication(records: Records, artifact: Json, config: Reco
   else if (!(artifact.publication?.state === "published" && artifact.published_sha256 === artifact.sha256)) artifact.publication = { state: "pending", at: ts(now), error: null };
 }
 
-export function assertDoneAllowed(records: Records, item: Json): void {
-  if (item.status !== "done") return;
-  const software = records.workflow.settings.work_type === "software";
-  const met = (item.acceptance as Json[]).every((criterion) => criterion.met_at !== null);
-  if (item.accepted !== null || (software && item.links?.pr !== undefined && met)) return;
-  const message = staysEnglish(software ? "done needs the user's acceptance, or a PR with every criterion met" : "done needs the user's acceptance");
-  throw new BrainError("INPUT_INVALID", `1 problem in input: /status ${message}`, [{ pointer: "/status", message }]);
+export function assertDoneAllowed(status: Meaning, was: Meaning | undefined, acceptedNow: boolean): void {
+  if (acceptedNow ? status === "done" : status !== "done" || was === "done") return;
+  const [pointer, message] = acceptedNow ? ["/accepted", staysEnglish("goes only with status done")] : ["/status", staysEnglish("done needs the user's acceptance, in the same call")];
+  throw new BrainError("INPUT_INVALID", `1 problem in input: ${pointer} ${message}`, [{ pointer, message }]);
 }
+
+const foldOption = (option: unknown): string => String(option).toLowerCase();
+
+export function sharedDoneProblems(map: unknown): InputProblem[] {
+  const options = (map ?? {}) as Json;
+  return MEANINGS.filter((meaning) => meaning !== "done" && meaning !== "dropped" && options[meaning] !== undefined && foldOption(options[meaning]) === foldOption(options.done))
+    .map((meaning) => ({ pointer: `/status_map/${meaning}`, message: staysEnglish("is the option of done, which only the user sets") }));
+}
+
+export function sentOption(workflow: Json, item: Json): string {
+  const option = workflow.status_map[item.status] as string;
+  if (foldOption(option) !== foldOption(workflow.status_map.done) || (item.status === "done" && item.accepted !== null)) return option;
+  return item.notion?.status ?? workflow.status_map.todo;
+}
+
+export const unsettledPages = ({ workflow, items, ops }: Pick<Records, "workflow" | "items" | "ops">): string[] => [...items.values()]
+  .filter((item) => item.notion !== null && (!["done", "dropped"].includes(item.status) || item.notion.status !== sentOption(workflow, item) || [...ops.values()].some((op) => op.target === item.id)))
+  .map((item) => item.notion.page as string);
+
+export const isFree = (workflow: Json, status: string | null): boolean => status === null || status === "" || ["todo", "waiting", null].includes(readOption(workflow, status));
 
 export function readOption(workflow: Json, option: string | null, current?: Meaning): Meaning | null {
   if (option === null) return null;
@@ -81,6 +98,7 @@ export function progress(item: Json, now: Date, text: string): void {
 
 export function setStatus(item: Json, status: Meaning): void {
   item.status = status;
+  if (status !== "done") item.accepted = null;
   if (status === "done" || status === "dropped") item.claim = null;
 }
 
@@ -96,7 +114,7 @@ export function openOp(records: Records, kind: string, target: string, payload: 
   const [existing] = openOps(records, target, kind);
   const record = target.startsWith("wi-") ? records.items.get(target) : records.artifacts.get(target);
   if (existing !== undefined) {
-    if (existing.state === "pending" && JSON.stringify(existing.payload) !== JSON.stringify(payload)) { existing.payload = payload; existing.updated_at = ts(now); }
+    if ((existing.state === "pending" || existing.state === "failed") && JSON.stringify(existing.payload) !== JSON.stringify(payload)) { existing.payload = payload; existing.updated_at = ts(now); }
     if (existing.state === "in_flight") busy?.add(existing.id);
     return existing;
   }
@@ -106,7 +124,7 @@ export function openOp(records: Records, kind: string, target: string, payload: 
   return op;
 }
 
-export const taskPayload = (records: Records, item: Json): Json => ({ title: item.title, status: records.workflow.status_map[item.status] });
+export const taskPayload = (records: Records, item: Json): Json => ({ title: item.title, status: sentOption(records.workflow, item) });
 
 const MOVES: Record<string, readonly string[]> = {
   pending: ["in_flight", "dropped"],
@@ -227,6 +245,7 @@ export function workRecord(records: Records, item: Json, notes: ReadonlyMap<stri
   if (deps.length > 0) lines.push(said.depends_on(deps.map((dep) => linked(dep.title, dep.notion?.page)).join(", ")));
   const documents = [...records.artifacts.values()].filter((artifact) => artifact.item === item.id && artifact.note !== null && artifact.publish?.decision === "include");
   if (documents.length > 0) lines.push(said.documents(documents.map((artifact) => linked(artifact.title, notes.get(artifact.note)?.attributes.notion)).join(", ")));
+  if (item.links?.pr !== undefined) lines.push(said.pull_request(item.links.pr));
   const entries = (item.progress as Json[]).slice(-5);
   if (entries.length > 0) {
     lines.push(said.progress);
@@ -269,23 +288,27 @@ function destinationSettings(destination: Json, settings: Json, unknown: Unknown
   return { work_type: settingRead("work_type", destination.work_type, unknown) ?? settings.work_type, logging, custom: logging === "custom" ? artifacts : settings.custom };
 }
 
-export function openTasks(workflow: Json, snapshot: Json, holderOf: (page: string, brainId: string | null) => TaskHolder | null): Json[] {
+export const ownsItsTasks = (workflow: Json): boolean => workflow.destination.factory !== undefined || workflow.destination.brain === true;
+
+export function openTasks({ workflow, items }: Pick<Records, "workflow" | "items">, snapshot: Json, holderOf: (page: string, brainId: string | null) => TaskHolder | null): Json[] {
   const fold = (option: string) => option.toLowerCase();
   const meaningOf = (status: string | null): Meaning | null => {
     if (status === null || status === "") return "todo";
     if (fold(status) === fold(String(workflow.status_map.in_progress))) return "in_progress";
     return fold(status) === fold(String(workflow.status_map.todo)) ? "todo" : null;
   };
-  const open = (snapshot.tasks as Json[]).filter((task) => task.factory === true && !task.archived && !task.in_trash).flatMap((task) => {
+  const given = (task: Json): boolean => workflow.destination.brain === true ? task.ai === true && task.factory !== true : task.factory === true;
+  const open = (snapshot.tasks as Json[]).filter((task) => given(task) && !task.archived && !task.in_trash).flatMap((task) => {
     const meaning = meaningOf(task.status);
     if (meaning === null) return [];
     const held = holderOf(task.page, task.brain_id);
+    if (held?.item != null && items.get(held.item)?.status === "review" && foldOption(workflow.status_map.review) === foldOption(task.status)) return [];
     return [{ page: task.page, title: task.title, meaning, item: held?.item ?? null, claim: held?.holder ?? null, elsewhere: held !== null && held.item === null }];
   });
   return [...open.filter((task) => task.meaning === "in_progress"), ...open.filter((task) => task.meaning === "todo")];
 }
 
-export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<string, Note>, now: Date, start: boolean, config: Record<string, unknown>, factory?: { archived: boolean }): { routine: Routine[]; busy: string[]; ops: string[]; unknown: UnknownOption[] } {
+export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<string, Note>, now: Date, start: boolean, config: Record<string, unknown>, own?: { archived: boolean }): { routine: Routine[]; busy: string[]; ops: string[]; unknown: UnknownOption[] } {
   const workflow = records.workflow;
   const asked = findingsTexts().question;
   const routine: Routine[] = [];
@@ -293,11 +316,11 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
   const readAt = new Date(snapshot.read_at);
 
   const destination = snapshot.destination as Json;
-  const state = destination.workflow !== null && destination.workflow.toLowerCase() === "connected" && factory?.archived !== true ? "connected" : "paused";
+  const state = destination.workflow !== null && destination.workflow.toLowerCase() === "connected" && own?.archived !== true ? "connected" : "paused";
   if (state !== workflow.state) { routine.push({ kind: "state_changed", target: workflow.id, from: workflow.state, to: state }); workflow.state = state; }
   const settings = workflow.settings as Json;
   const unknown: UnknownOption[] = [];
-  const next: Json = factory !== undefined ? { ...settings } : destinationSettings(destination, settings, unknown);
+  const next: Json = own !== undefined ? { ...settings } : destinationSettings(destination, settings, unknown);
   for (const key of ["work_type", "logging", "custom"]) {
     if (JSON.stringify(next[key]) !== JSON.stringify(settings[key])) { routine.push({ kind: "settings_changed", target: workflow.id, from: { [key]: settings[key] }, to: { [key]: next[key] } }); settings[key] = next[key]; settings.read_at = snapshot.read_at; }
   }
@@ -348,6 +371,10 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
 
   for (const item of records.items.values()) {
     const task = item.notion !== null ? taskOf(item) : undefined;
+    if (item.status === "done" && item.accepted === null && foldOption(item.notion?.status) !== foldOption(workflow.status_map.done)) {
+      setStatus(item, "review");
+      routine.push({ kind: "back_to_review", target: item.id, from: "done", to: "review" });
+    }
     if (item.notion === null) {
       if (item.publication.state === "local" || item.approved_at === null || item.status === "dropped") continue;
       const create = openOps(records, item.id, "create_task")[0];
@@ -359,7 +386,7 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
       continue;
     }
     if (task === undefined) {
-      if (openOps(records, item.id, "create_task").length === 0 && item.status !== "dropped") raise(needsYou("TASK_DELETED", item.id, asked.deleted(item.title), CHOICES.TASK_DELETED!));
+      if (openOps(records, item.id, "create_task").length === 0 && item.status !== "dropped" && !(workflow.destination.brain === true && item.status === "done")) raise(needsYou("TASK_DELETED", item.id, asked.deleted(item.title), CHOICES.TASK_DELETED!));
       continue;
     }
     if (task.archived || task.in_trash) {
@@ -367,7 +394,7 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
       continue;
     }
     const base = item.notion as Json;
-    const local = workflow.status_map[item.status];
+    const local = sentOption(workflow, item);
     const notionChanged = (task.status ?? "") !== base.status;
     const localChanged = local !== base.status;
     let wantUpdate = false;
@@ -397,6 +424,9 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
       if (item.declined?.kind === "update_task" && JSON.stringify(item.declined.payload) === JSON.stringify(payload)) continue;
       if (item.declined?.kind === "update_task") item.declined = null;
       openOp(records, "update_task", item.id, payload, now, busy);
+    } else if (!wantUpdate && !emptyBrainId) for (const op of openOps(records, item.id, "update_task")) if (op.state !== "in_flight") {
+      records.deleteOp(op.id);
+      item.publication = { state: "published", at: ts(now), error: null };
     }
   }
 
@@ -405,7 +435,7 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
   const adopted = new Set(((records.adoption?.map as Json[] | undefined) ?? []).filter((entry) => entry.origin.kind === "notion").map((entry) => String(entry.origin.key).replaceAll("-", "")));
   for (const task of tasks) {
     const page = task.page.replaceAll("-", "");
-    if (factory !== undefined || task.factory === true) continue;
+    if (own !== undefined || task.factory === true) continue;
     if (task.archived || task.in_trash || pages.has(page) || outside.has(page) || adopted.has(page) || (task.brain_id !== null && wiIds.has(task.brain_id))) continue;
     const hint = typeof task.brain_id === "string" && /^(mtg|src)-/.test(task.brain_id) ? asked.action_item : "";
     raise(needsYou("UNKNOWN_TASK", task.page, asked.unknown_task(task.title, hint), CHOICES.UNKNOWN_TASK!));
@@ -444,7 +474,7 @@ export function reconcile(records: Records, snapshot: Json, notes: ReadonlyMap<s
   for (const entry of raised.values()) kept.push({ ...entry, since: snapshot.read_at });
   workflow.needs_you = kept;
 
-  const runnable = connected ? sortOps([...records.ops.values()].filter((op) => op.state === "pending")).map((op) => op.id) : [];
+  const runnable = connected ? sortOps([...records.ops.values()].filter((op) => op.state === "pending" && !(op.kind === "update_task" && held(op.target)))).map((op) => op.id) : [];
   return { routine, busy: [...busy].sort(), ops: runnable, unknown };
 }
 

@@ -11,16 +11,19 @@ import { isRecord, type InputProblem } from "./input.ts";
 import { assertCleanTree, logEntry, writeJournaled, type JournalEntry } from "./journal.ts";
 import { sha } from "./restoration.ts";
 import { appendLog, type LogEntry } from "./log.ts";
+import { withWorkflowLock } from "./records-lock.ts";
 import { loadSchemas } from "./schemas.ts";
 import { isMissing, reasonOf } from "./unreadable.ts";
 import { findingsTexts } from "../text/findings.ts";
 import { staysEnglish } from "../text/language.ts";
 
 export const WORKFLOWS_DIR = "_workflows";
+export const BRAIN_TASKS_DIR = "_tasks";
+const RECORD_DIRS = [WORKFLOWS_DIR, BRAIN_TASKS_DIR] as const;
 
 export type Json = Record<string, any>;
 
-export interface WorkflowSummary { id: string; state: string; folder: { name: string; repo?: string }; destination: { project?: string; area?: string; factory?: string } }
+export interface WorkflowSummary { id: string; state: string; folder: { name: string; repo?: string }; destination: { project?: string; area?: string; factory?: string; brain?: true } }
 
 function unreadable(path: string, reason: string): BrainError {
   return new BrainError("WORKFLOW_UNREADABLE", `${path} can't be read (${reason}), so what it records is unknown; run brain lint to see it`, { path, reason });
@@ -50,17 +53,21 @@ function readIdentified(root: string, path: string): Json | undefined {
   return record;
 }
 
-function folderNames(root: string): string[] {
-  try {
-    return readdirSync(join(root, WORKFLOWS_DIR));
-  } catch (error) {
-    if (isMissing(error)) return [];
-    throw unreadable(WORKFLOWS_DIR, reasonOf(error));
-  }
+function recordFolders(root: string): string[] {
+  return RECORD_DIRS.flatMap((dir) => {
+    try {
+      return readdirSync(join(root, dir)).map((name) => `${dir}/${name}`);
+    } catch (error) {
+      if (isMissing(error)) return [];
+      throw unreadable(dir, reasonOf(error));
+    }
+  });
 }
 
-const summariesIn = (root: string, read: (path: string) => Json | undefined): WorkflowSummary[] => folderNames(root)
-  .flatMap((name) => read(`${WORKFLOWS_DIR}/${name}/workflow.json`) ?? [])
+const recordDir = (root: string, id: string): string => `${existsSync(join(root, BRAIN_TASKS_DIR, id)) ? BRAIN_TASKS_DIR : WORKFLOWS_DIR}/${id}`;
+
+const summariesIn = (root: string, read: (path: string) => Json | undefined): WorkflowSummary[] => recordFolders(root)
+  .flatMap((folder) => read(`${folder}/workflow.json`) ?? [])
   .map((value) => value as unknown as WorkflowSummary)
   .sort((a, b) => compare(a.id, b.id));
 
@@ -84,12 +91,10 @@ export function openWorkflowForRepo(root: string, repo: string, factory?: string
 
 export function recordIds(root: string): Set<string> {
   const ids = new Set<string>();
-  const dir = join(root, WORKFLOWS_DIR);
-  if (!existsSync(dir)) return ids;
-  for (const wf of readdirSync(dir)) {
-    ids.add(wf);
+  for (const path of recordFolders(root)) {
+    ids.add(posix.basename(path));
     for (const sub of ["items", "artifacts", "ops"]) {
-      const folder = join(dir, wf, sub);
+      const folder = join(root, path, sub);
       if (existsSync(folder)) for (const file of readdirSync(folder)) ids.add(file.replace(/\.json$/, ""));
     }
   }
@@ -103,7 +108,7 @@ export function taskHolder(root: string, page: string, brainId: string | null): 
   const bare = (id: string) => id.replaceAll("-", "");
   let byId: TaskHolder | null = null;
   for (const workflow of listWorkflows(root)) {
-    const items = `${WORKFLOWS_DIR}/${workflow.id}/items`;
+    const items = `${recordDir(root, workflow.id)}/items`;
     const folder = join(root, items);
     if (!existsSync(folder)) continue;
     for (const file of readdirSync(folder).filter((name) => name.endsWith(".json")).sort()) {
@@ -120,6 +125,7 @@ export function taskHolder(root: string, page: string, brainId: string | null): 
 export class Records {
   readonly root: string;
   readonly id: string;
+  readonly dir: string;
   workflow: Json;
   items = new Map<string, Json>();
   artifacts = new Map<string, Json>();
@@ -134,11 +140,12 @@ export class Records {
     this.root = root;
     this.id = id;
     this.workflow = workflow;
+    this.dir = `${workflow.destination?.brain === true ? BRAIN_TASKS_DIR : WORKFLOWS_DIR}/${id}`;
     this.ids = recordIds(root);
   }
 
   static load(root: string, id: string): Records {
-    const dir = `${WORKFLOWS_DIR}/${id}`;
+    const dir = recordDir(root, id);
     const workflow = /^wf-[0-9a-z]{8}$/.test(id) ? readIdentified(root, `${dir}/workflow.json`) : undefined;
     if (workflow === undefined) throw new BrainError("WORKFLOW_NOT_FOUND", `No workflow ${id} in the brain`);
     const records = new Records(root, id, workflow);
@@ -150,7 +157,7 @@ export class Records {
         const value = readIdentified(root, `${dir}/${sub}/${file}`);
         if (value === undefined) continue;
         map.set(value.id as string, value);
-        records.original.set(`${WORKFLOWS_DIR}/${id}/${sub}/${file}`, JSON.stringify(value));
+        records.original.set(`${dir}/${sub}/${file}`, JSON.stringify(value));
       }
     }
     const adoption = readRecord(root, `${dir}/adoption.json`);
@@ -162,9 +169,9 @@ export class Records {
     return new Records(root, workflow.id as string, workflow);
   }
 
-  get workflowPath(): string { return `${WORKFLOWS_DIR}/${this.id}/workflow.json`; }
-  get adoptionPath(): string { return `${WORKFLOWS_DIR}/${this.id}/adoption.json`; }
-  pathOf(kind: "items" | "artifacts" | "ops", id: string): string { return `${WORKFLOWS_DIR}/${this.id}/${kind}/${id}.json`; }
+  get workflowPath(): string { return `${this.dir}/workflow.json`; }
+  get adoptionPath(): string { return `${this.dir}/adoption.json`; }
+  pathOf(kind: "items" | "artifacts" | "ops", id: string): string { return `${this.dir}/${kind}/${id}.json`; }
 
   newId(prefix: IdPrefix): string {
     const id = generateId(prefix, this.ids);
@@ -215,6 +222,12 @@ export class Records {
       if (!validate(record)) for (const error of validate.errors ?? []) if (!["if", "anyOf", "allOf", "oneOf"].includes(error.keyword)) problems.push({ pointer: `/${posix.basename(path)}${error.instancePath}`, message: error.message ?? error.keyword });
     }
     if (problems.length > 0) throw new BrainError("INPUT_INVALID", `The ${command} would write an invalid record: ${problems[0]!.pointer} ${problems[0]!.message}`, problems);
+    const git = await gitPath(this.root, ".");
+    const write = () => this.write(changes, now, command, guard);
+    return git === null ? write() : withWorkflowLock(git, write);
+  }
+
+  private async write(changes: Array<[string, Json | null]>, now: Date, command: string, guard?: () => void): Promise<string> {
     for (const [path] of changes) {
       const onDisk = readRecord(this.root, path);
       const expected = this.original.get(path);
@@ -250,10 +263,18 @@ export const serialize = (record: Json): string => `${JSON.stringify(record, nul
 const exec = promisify(execFile);
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function gitPath(root: string, name: string): Promise<string | null> {
+  try {
+    const found = (await exec("git", ["rev-parse", "--git-path", name], { cwd: root })).stdout.trim();
+    return isAbsolute(found) ? found : join(root, found);
+  } catch {
+    return null;
+  }
+}
+
 export async function waitForIndex(root: string): Promise<void> {
-  let lock: string;
-  try { lock = (await exec("git", ["rev-parse", "--git-path", "index.lock"], { cwd: root })).stdout.trim(); } catch { return; }
-  const path = isAbsolute(lock) ? lock : join(root, lock);
+  const path = await gitPath(root, "index.lock");
+  if (path === null) return;
   for (let waited = 0; existsSync(path); waited += 200) {
     if (waited >= 10_000) throw new BrainError("BRAIN_BUSY", findingsTexts().files.index_locked);
     await sleep(200);
@@ -263,8 +284,6 @@ export async function waitForIndex(root: string): Promise<void> {
 export interface RecordProblem { path: string; message: string }
 
 export function workflowRecordProblems(root: string): RecordProblem[] {
-  const dir = join(root, WORKFLOWS_DIR);
-  if (!existsSync(dir)) return [];
   const problems: RecordProblem[] = [];
   const schemas = loadSchemas();
   const check = (path: string, def: string): Json | null => {
@@ -278,10 +297,10 @@ export function workflowRecordProblems(root: string): RecordProblem[] {
     }
     return value as Json;
   };
-  for (const wf of readdirSync(dir).sort()) {
-    const base = `${WORKFLOWS_DIR}/${wf}`;
+  for (const base of recordFolders(root).sort()) {
     if (!existsSync(join(root, base, "workflow.json"))) { problems.push({ path: base, message: staysEnglish("has no workflow.json") }); continue; }
-    check(`${base}/workflow.json`, "workflow");
+    const workflow = check(`${base}/workflow.json`, "workflow");
+    if (workflow !== null && (workflow.destination.brain === true) !== base.startsWith(`${BRAIN_TASKS_DIR}/`)) problems.push({ path: `${base}/workflow.json`, message: staysEnglish("is in the folder of another kind of workflow") });
     const records: Record<string, Map<string, Json>> = { items: new Map(), artifacts: new Map(), ops: new Map() };
     const defs: Record<string, string> = { items: "item", artifacts: "artifact", ops: "op" };
     for (const sub of Object.keys(records)) {

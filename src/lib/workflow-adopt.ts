@@ -1,7 +1,7 @@
 import { BrainError } from "./errors.ts";
 import { assertNoProblems, type InputProblem } from "./input.ts";
 import { loadSchemas } from "./schemas.ts";
-import { openOp, progress, ts } from "./workflow-model.ts";
+import { openOp, progress, taskPayload, ts } from "./workflow-model.ts";
 import type { Json, Records } from "./workflow-store.ts";
 import { staysEnglish } from "../text/language.ts";
 import { noteTexts } from "../text/remaining.ts";
@@ -124,7 +124,7 @@ export function adoptApply(records: Records, input: Json, now: Date): { created:
       item.notion = { page: source.origin.key, title: source.title, status: source.raw_status, read_at: ts(now) };
       if ((source.brain_id === null || source.brain_id === "") && connected) { const op = openOp(records, "update_task", id, { title: source.title, status: source.raw_status, brain_id: id }, now); if (op !== null) ops.push(op.id); }
       else if (source.brain_id !== null && source.brain_id !== "") item.publication = { state: "published", at: ts(now), error: null };
-    } else if (connected) { const op = openOp(records, "create_task", id, { title: source.title, status: workflow.status_map[source.meaning], brain_id: id }, now); if (op !== null) ops.push(op.id); }
+    } else if (connected) { const op = openOp(records, "create_task", id, { ...taskPayload(records, item), brain_id: id }, now); if (op !== null) ops.push(op.id); }
     const treatment = (treatments[key] as string | undefined) ?? "keep";
     (adoption.map as Json[]).push({ origin: source.origin, item: id, treatment, marked: treatment === "keep" });
     created.push(id);
