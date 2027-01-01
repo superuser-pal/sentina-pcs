@@ -28,8 +28,12 @@ test("each check names a script or test file that exists, and how to repair it",
   }
 });
 
-test("the checks that failed builders again and again are in the list (CC-720, CC-804)", () => {
-  for (const file of ["tests/scripts-macos-tests.test.mjs", "tests/scripts-word-budget.test.mjs", "tests/skills-commands.test.ts"]) assert.ok(CHECKS.some(({ run }) => run.includes(file)), file);
+test("the checks that failed builders again and again are in the list (CC-720, CC-804, CC-807)", () => {
+  const files = [
+    "tests/scripts-macos-tests.test.mjs", "tests/scripts-word-budget.test.mjs", "tests/skills-commands.test.ts", "tests/installer.test.mjs", "tests/product-name.test.ts",
+    "tests/made-up-language.test.ts", "tests/text-space-rows.test.ts", "tests/rollback-before-0-22-0.test.ts", "tests/setup-spanish.test.ts", "tests/setup-used.test.ts",
+  ];
+  for (const file of files) assert.ok(CHECKS.some(({ run }) => run.includes(file)), file);
 });
 
 test("every check runs to its end, and a failure gives its repair, its output and a failed result", async () => {
