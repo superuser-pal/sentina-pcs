@@ -512,23 +512,8 @@
             "review": {
               "$ref": "#/$defs/dbId"
             },
-            "capture_inbox": {
-              "$ref": "#/$defs/dbId",
-              "deprecated": true,
-              "description": "Old name of inbox; read as inbox when inbox is absent. brain upgrade renames it."
-            },
             "inbox": {
               "$ref": "#/$defs/dbId"
-            },
-            "concepts": {
-              "$ref": "#/$defs/dbId",
-              "deprecated": true,
-              "description": "Retired in 0.9.1 (decision 0071): concepts are learned Documents. Accepted and never read; brain upgrade removes it."
-            },
-            "references": {
-              "$ref": "#/$defs/dbId",
-              "deprecated": true,
-              "description": "Old name of documents (decision 0049); read as documents when documents is absent. brain upgrade renames it."
             },
             "documents": {
               "$ref": "#/$defs/dbId"

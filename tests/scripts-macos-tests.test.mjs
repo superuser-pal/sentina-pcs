@@ -26,7 +26,7 @@ test("every file that uses launchd, the keychain, the scheduler or real paths is
 
 test("what the package test imports is on the list with it (decision 0179)", () => {
   const imports = (file) => [...readFileSync(join(source, file), "utf8").matchAll(/^import .* from "(\.[^"]+)";$/gm)].map(([, path]) => join(dirname(file), path));
-  const reached = new Set(["scripts/test-package.mjs", "scripts/test-extension.mjs"]);
+  const reached = new Set(["scripts/test-package.mjs"]);
   for (const file of reached) for (const next of imports(file)) if (next.startsWith("scripts") || next.startsWith("eval")) reached.add(next);
   assert.ok(reached.has("scripts/package-setup-path.mjs") && reached.has("eval/e2e/lib/setup-path.mjs"));
   assert.deepEqual([...reached].filter((file) => !MACOS_FILES.includes(file)), []);

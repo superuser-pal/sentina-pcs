@@ -79,9 +79,12 @@ export function setSurfaceChangesForTests(changes: readonly SurfaceChange[] | un
   changesForTests = changes;
 }
 
-export interface SurfaceFind { where: string; owner: "skill" | "factory"; path: string; line: number; release: string; kind: SurfaceKind; old: string; new: string; do: string }
+export interface SurfaceFind { where: string; owner: "skill" | "factory" | "repo" | "brain"; folderGone: boolean; path: string; line: number; release: string; kind: SurfaceKind; old: string; new: string; do: string }
 
 const MAX_BYTES = 1024 * 1024;
+const YOUR_INSTRUCTIONS = /^(?:AGENTS\.md|CLAUDE\.md|\.claude\/(?:agents|commands)\/.+\.md)$/;
+const PRODUCT_SUB_AGENTS: ReadonlySet<string> = new Set([".claude/agents/brain-reader.md", ".claude/agents/ultimate-assistant.md"]);
+const RULES_END = "<!-- ultimate-brain:rules:end -->";
 
 const releaseOf = (version: string): string => {
   const { major, minor, patch } = parseVersion(version)!;
@@ -96,6 +99,13 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\
 const wholeWord = (word: string): RegExp => new RegExp(`(?<![\\w-])${escape(word)}(?![\\w-])`);
 
 const skillName = (name: string): RegExp => new RegExp(`(?<!\\.claude/agents/|--agent[ =]|agent:)(?<![\\w-])${escape(name)}(?![\\w-]|\\.json|\\.lock)`);
+
+const skillFolder = (name: string): RegExp => new RegExp(`(?<![\\w-])skills[\\\\/]+${escape(name)}(?![\\w-])`);
+
+export function folderLine(text: string, old: string): number | null {
+  const at = text.search(skillFolder(old));
+  return at === -1 ? null : text.slice(0, at).split("\n").length;
+}
 
 function calls(text: string, command: string): boolean {
   const words = command.split(" ");
@@ -124,17 +134,18 @@ async function textIfSmall(path: string): Promise<string | null> {
   }
 }
 
-interface Reading { root: string; where: string; owner: SurfaceFind["owner"]; paths: readonly string[]; text?: (path: string, text: string) => string }
+interface Reading { root: string; where: string; owner: SurfaceFind["owner"]; paths: readonly string[]; stays: (skill: string) => boolean; foldersOnly?: boolean; text?: (path: string, text: string) => string }
 
-async function read({ root, where, owner, paths, text: change = (_, text) => text }: Reading, lines: readonly SurfaceChange[]): Promise<SurfaceFind[]> {
+async function read({ root, where, owner, paths, stays, foldersOnly = false, text: change = (_, text) => text }: Reading, lines: readonly SurfaceChange[]): Promise<SurfaceFind[]> {
   const finds: SurfaceFind[] = [];
   for (const path of [...paths].sort(byteOrder)) {
     const raw = await textIfSmall(join(root, path));
     if (raw === null) continue;
     const text = change(path, raw);
     for (const line of lines) {
-      const at = surfaceLine(text, line);
-      if (at !== null) finds.push({ where, owner, path, line: at, release: line.release, kind: line.kind, old: line.old, new: line.new, do: line.do });
+      const folder = line.kind === "skill" && !stays(line.old) ? folderLine(text, line.old) : null;
+      const at = folder ?? (foldersOnly ? null : surfaceLine(text, line));
+      if (at !== null) finds.push({ where, owner, folderGone: folder !== null, path, line: at, release: line.release, kind: line.kind, old: line.old, new: line.new, do: line.do });
     }
   }
   return finds;
@@ -172,6 +183,11 @@ function withoutBlock(path: string, text: string): string {
   }
 }
 
+function afterTheRules(path: string, text: string): string {
+  const end = path === "AGENTS.md" ? text.lastIndexOf(RULES_END) : -1;
+  return end === -1 ? text : `${text.slice(0, end).replace(/[^\n]/g, "")}${text.slice(end)}`;
+}
+
 async function jsonIn(path: string): Promise<{ value: unknown } | null | "unreadable"> {
   let text: string;
   try { text = await readFile(path, "utf8"); } catch (error) { return (error as NodeJS.ErrnoException).code === "ENOENT" ? null : "unreadable"; }
@@ -197,7 +213,8 @@ export async function checkSurface(input: { root: string; config: Record<string,
   if (lines.length === 0) return { finds: [], notChecked: [] };
   const finds: SurfaceFind[] = [];
   const notChecked: string[] = [];
-  for (const { name, paths } of await yourSkillFolders(input.root, input.old, input.shipped)) finds.push(...await read({ root: input.root, where: name, owner: "skill", paths }, lines.filter(({ kind, old }) => kind !== "skill" || old !== name)));
+  const own = ownNames(input.root);
+  for (const { name, paths } of await yourSkillFolders(input.root, input.old, input.shipped)) finds.push(...await read({ root: input.root, where: name, owner: "skill", paths, stays: (skill) => own.has(skill) }, lines.filter(({ kind, old }) => kind !== "skill" || old !== name)));
   for (const factory of factoriesOf(input.config)) {
     if (factory.archived === true) continue;
     const stored = factoryPath(input.config, factory);
@@ -206,15 +223,38 @@ export async function checkSurface(input: { root: string; config: Record<string,
     if (folder === undefined || kit === "unreadable") { notChecked.push(factory.name); continue; }
     const entry = factory.repo === undefined ? undefined : linkedRepos(input.config).find((repo) => repo.name === factory.repo);
     const neverRead = [...strings(isRecord(kit?.value) ? kit.value.never_read : undefined), ...strings(entry?.never_read)];
-    const marker = await jsonIn(join(folder, ".brain"));
-    const skills = marker !== null && marker !== "unreadable" && isRecord(marker.value) && isRecord(marker.value.skills) ? strings(marker.value.skills.names) : [];
-    const linked = skills.flatMap((name) => TREES.map((tree) => `${tree}/${name}/`));
+    const { linked, stays } = await linkedSkills(folder);
     const listed = await filesOf(folder);
     if (listed === null) { notChecked.push(factory.name); continue; }
     const paths = listed.filter((path) => !isNoise(path) && !matchesAny(neverRead, path) && !linked.some((prefix) => path.startsWith(prefix)));
-    finds.push(...await read({ root: folder, where: factory.name, owner: "factory", paths, text: withoutBlock }, lines));
+    finds.push(...await read({ root: folder, where: factory.name, owner: "factory", paths, stays, text: withoutBlock }, lines));
   }
+  const gone = lines.filter(({ kind }) => kind === "skill");
+  if (gone.length === 0) return { finds, notChecked: notChecked.sort(byteOrder) };
+  for (const repo of linkedRepos(input.config)) {
+    const folder = expandPath(repo.path, input.home);
+    if (factoriesOf(input.config).some((factory) => factory.archived !== true && factory.repo === repo.name) || !await isReadableFolder(folder)) continue;
+    const kit = await jsonIn(join(folder, KIT_FILE));
+    const listed = kit === "unreadable" ? null : await filesOf(folder);
+    if (listed === null || kit === "unreadable") continue;
+    const neverRead = [...strings(isRecord(kit?.value) ? kit.value.never_read : undefined), ...strings(repo.never_read)];
+    const { linked, stays } = await linkedSkills(folder);
+    const paths = listed.filter((path) => matchesAny(repo.patterns, path) && !isNoise(path) && !matchesAny(neverRead, path) && !linked.some((prefix) => path.startsWith(prefix)));
+    finds.push(...await read({ root: folder, where: repo.name, owner: "repo", paths, stays, foldersOnly: true, text: withoutBlock }, gone));
+  }
+  const listed = (await filesOf(input.root) ?? []).filter((path) => !isNoise(path) && !TREES.some((tree) => path.startsWith(`${tree}/`)));
+  const yours = { root: input.root, where: "", owner: "brain" as const, stays: (skill: string) => own.has(skill) };
+  const instructions = listed.filter((path) => YOUR_INSTRUCTIONS.test(path) && !PRODUCT_SUB_AGENTS.has(path));
+  finds.push(...await read({ ...yours, paths: instructions, text: afterTheRules }, gone.filter(({ old }) => !own.has(old))));
+  finds.push(...await read({ ...yours, paths: listed.filter((path) => !/\.(?:md|jsonl?)$/i.test(path)), foldersOnly: true }, gone));
   return { finds, notChecked: notChecked.sort(byteOrder) };
+}
+
+async function linkedSkills(folder: string): Promise<{ linked: string[]; stays: (skill: string) => boolean }> {
+  const marker = await jsonIn(join(folder, ".brain"));
+  const names = marker !== null && marker !== "unreadable" && isRecord(marker.value) && isRecord(marker.value.skills) ? strings(marker.value.skills.names) : [];
+  const theirs = new Set(TREES.flatMap((tree) => folderNames(join(folder, tree))).filter((name) => !names.includes(name)));
+  return { linked: names.flatMap((name) => TREES.map((tree) => `${tree}/${name}/`)), stays: (skill) => theirs.has(skill) };
 }
 
 async function isReadableFolder(path: string): Promise<boolean> {

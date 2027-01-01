@@ -26,13 +26,12 @@ export const identityTexts = texts({
 });
 
 export const upgradeTexts = texts({
+  captures_pending: (unreadable: boolean) => `${unreadable ? "The Claude Desktop capture folder could not be read." : "Claude Desktop captures are still waiting."} Quit the extension and settle the waiting captures with ${PACKAGE}@0.25.0, then try the upgrade again. Nothing was written.`,
   unreleased: `brain upgrade requires a published ${PACKAGE} package`,
   structure_markers: "AGENTS.md's structure markers are missing, out of order or duplicated; the structure block was left as it is.",
   no_rules_block: `AGENTS.md has no single block of ${PRODUCT} rules; left unchanged.`,
   style_markers: "AGENTS.md's style markers are missing, out of order or duplicated; left unchanged.",
-  documents_on: (migration: string) => `Reports now live in Documents, so the Documents module is on. Apply Notion migration 0019 before the next publish: ${migration}`,
   config_unparseable: "brain.json is not valid JSON; left unchanged.",
-  concept_links: (path: string, links: readonly string[]) => `${path}: ${links.join(", ")} ${links.length === 1 ? "points" : "point"} at a concept note that no longer exists, and no learned Document has its file name. Fix ${links.length === 1 ? "it" : "them"} by hand.`,
   lock_replaced: (lock: string, reason: string) => `${lock} was invalid (${reason}) and was replaced.`,
   downgrade: (name: string, pinned: string, shipped: string, install: string) => `This brain pins ${name} ${pinned}; this CLI ships the older ${shipped}. Install the version that pinned them: ${install}, or roll back as docs/releasing.md says.`,
   stopped: (reason: string) => `Upgrade stopped before writing anything: ${reason}`,
@@ -55,15 +54,12 @@ export const upgradeTexts = texts({
     files_back: (refused: string, state: string, paths: string, unstage: string) => `${refused}. Every file is back as it was, but ${state}. ${paths}. ${unstage === "" ? "Look at `git status`" : unstage}, fix the cause, then run brain upgrade again.`,
   },
 }, {
+  captures_pending: (unreadable) => `${unreadable ? "No se pudo leer la carpeta de capturas de Claude Desktop." : "Hay capturas de Claude Desktop pendientes."} Cierra la extensión y revisa las capturas pendientes con ${PACKAGE}@0.25.0. Después vuelve a intentar la actualización. No se escribió nada.`,
   unreleased: `brain upgrade necesita un paquete publicado de ${PACKAGE}`,
   structure_markers: "En AGENTS.md, las marcas del bloque de estructura faltan, están desordenadas o se repiten; ese bloque se dejó como estaba.",
   no_rules_block: `AGENTS.md no tiene un único bloque de reglas de ${PRODUCT}; se dejó sin cambios.`,
   style_markers: "En AGENTS.md, las marcas del bloque de estilo faltan, están desordenadas o se repiten; el archivo se dejó sin cambios.",
-  documents_on: (migration) => `Los reportes ahora están en Documentos, así que el módulo Documentos está activado. Aplica la actualización de Notion 0019 antes de volver a publicar: ${migration}`,
   config_unparseable: "brain.json no es JSON válido; se dejó sin cambios.",
-  concept_links: (path, links) => (links.length === 1
-    ? `${path}: ${links[0]} apunta a una nota de concepto que ya no existe, y ningún documento aprendido tiene ese nombre de archivo. Corrige el enlace a mano.`
-    : `${path}: ${links.join(", ")} apuntan a notas de concepto que ya no existen, y ningún documento aprendido tiene esos nombres de archivo. Corrige los enlaces a mano.`),
   lock_replaced: (lock, reason) => `${lock} no era válido (${LOCK_REASONS(reason)}) y se reemplazó.`,
   downgrade: (name, pinned, shipped, install) => `Este cerebro usa ${name} ${pinned}, y la versión instalada trae una anterior, ${shipped}. Instala la versión con la que se fijaron: ${install}, o vuelve atrás como explica docs/releasing.md.`,
   stopped: (reason) => `La actualización se detuvo antes de escribir nada: ${reason}`,
@@ -109,7 +105,11 @@ export const needsTexts = texts({
   retired_product: (skill: string | null) => `    Let it go, as the product's did: brain skills product ${skill}`,
   replaced: (now: string | null) => now === null ? "The product's rules do that now." : `The product does that in ${now} now.`,
   yours_replaced: (name: string, now: string | null): string => `Your ${name} stays. ${now === null ? "The product's rules do that now." : `The product does that in ${now} now.`}`,
-  old_name: (factory: boolean, where: string, old: string, now: string | null, at: string) => `Your ${factory ? "Factory" : "skill"} ${where} names ${old} (${at}). ${now === null ? "No skill does that now, the brain's rules do: take the name out." : `That is ${now} now: change the name there.`}`,
+  old_name: (owner: "skill" | "factory" | "repo" | "brain", where: string, old: string, now: string | null, breaks: "path" | "schedule" | null, at: string) => {
+    const who = { skill: `Your skill ${where}`, factory: `Your Factory ${where}`, repo: `Your linked folder ${where}`, brain: "A file of yours in the brain" }[owner];
+    if (breaks === "path") return `${who} has the path of ${old} (${at}). This release takes that folder away, so what opens it there fails. ${now === null ? "No skill does that now, the brain's rules do: take the path out." : `${now} does that now, with other files: change the path.`}`;
+    return `${who} names ${old} (${at}). ${breaks === "schedule" ? "Its scheduled run finds no skill with that name, so it can't do that part. " : ""}${now === null ? "No skill does that now, the brain's rules do: take the name out." : `That is ${now} now: change the name there.`}`;
+  },
   taken: (skill: string | null, files: string) => `  This release ships a skill named ${skill}, and you have one with that name (${files}).`,
   taken_own: (skill: string | null) => `    Yours stands in for the product's: brain skills own ${skill}`,
   taken_both: "    Keep both, under two names: rename your folder in both trees, and the name in its SKILL.md",
@@ -144,7 +144,11 @@ export const needsTexts = texts({
   retired_product: (skill) => `    Deja que se vaya, como la del producto: brain skills product ${skill}`,
   replaced: (now) => now === null ? "Ahora lo hacen las reglas del producto." : `Ahora el producto lo hace en ${now}.`,
   yours_replaced: (name, now) => `Tu ${name} se queda. ${now === null ? "Ahora lo hacen las reglas del producto." : `Ahora el producto lo hace en ${now}.`}`,
-  old_name: (factory, where, old, now, at) => `Tu ${factory ? "fábrica" : "skill"} ${where} nombra ${old} (${at}). ${now === null ? "Ya no lo hace una skill, sino las reglas del cerebro: quita el nombre." : `Ahora es ${now}: cambia el nombre ahí.`}`,
+  old_name: (owner, where, old, now, breaks, at) => {
+    const who = { skill: `Tu skill ${where}`, factory: `Tu fábrica ${where}`, repo: `Tu carpeta enlazada ${where}`, brain: "Un archivo tuyo del cerebro" }[owner];
+    if (breaks === "path") return `${who} tiene la ruta de ${old} (${at}). Esta versión quita esa carpeta, así que lo que la abra ahí va a fallar. ${now === null ? "Ya no lo hace una skill, sino las reglas del cerebro: quita la ruta." : `Ahora lo hace ${now}, con otros archivos: cambia la ruta.`}`;
+    return `${who} nombra ${old} (${at}). ${breaks === "schedule" ? "Su ejecución programada no encuentra ninguna skill con ese nombre, así que no puede hacer esa parte. " : ""}${now === null ? "Ya no lo hace una skill, sino las reglas del cerebro: quita el nombre." : `Ahora es ${now}: cambia el nombre ahí.`}`;
+  },
   taken: (skill, files) => `  Esta versión trae una skill llamada ${skill}, y tú tienes una con ese nombre (${files}).`,
   taken_own: (skill) => `    La tuya ocupa el lugar de la del producto: brain skills own ${skill}`,
   taken_both: "    Conserva las dos, con dos nombres: cambia el nombre de tu carpeta en las dos carpetas de skills, y el nombre en su SKILL.md",
@@ -187,8 +191,8 @@ export const scheduleTexts = texts({
   },
 });
 
-const VERBS = { created: "creates", updated: "replaces", removed: "removes", moved: "moves" } as const;
-const VERBS_ES = { created: "crea", updated: "reemplaza", removed: "quita", moved: "mueve" } as const;
+const VERBS = { created: "creates", updated: "replaces", removed: "removes" } as const;
+const VERBS_ES = { created: "crea", updated: "reemplaza", removed: "quita" } as const;
 
 export const gitTexts = texts({
   command_failed: (command: string) => `git ${command} failed`,
@@ -578,6 +582,7 @@ export const openTexts = texts({
   product_repo: (path: string) => `Refusing to use the ${PRODUCT} product repository as a brain: ${path}`,
   not_a_brain: (path: string) => `Not a brain: ${path} has no brain.json`,
   schema_version: (version: string) => `brain.json schema_version is ${version}; this CLI supports 1`,
+  old_brain: (version: string) => `This brain was last installed or upgraded with ${version}. First install ${PACKAGE}@0.25.0 and run brain upgrade. Then install ${PACKAGE}@0.26.0 and run brain upgrade again. Nothing was written.`,
   wrong_brain: (command: string, brain: string, inside: string) => `Nothing was written: brain ${command} would use the brain at ${brain}, but you are inside another brain, ${inside}. Run it again with --brain and the folder of the one you mean.`,
   other_brain: (brain: string, inside: string) => `note: this is about the brain at ${brain}; you are inside another brain, ${inside}. Pass --brain to choose.\n`,
 }, {
@@ -587,6 +592,7 @@ export const openTexts = texts({
   product_repo: (path) => `El repositorio del producto ${PRODUCT} no se puede usar como cerebro: ${path}`,
   not_a_brain: (path) => `No es un cerebro: ${path} no tiene brain.json`,
   schema_version: (version) => `El schema_version de brain.json es ${version}; esta versión admite el 1`,
+  old_brain: (version) => `La última versión que instaló o actualizó este cerebro fue la ${version}. Primero instala ${PACKAGE}@0.25.0 y ejecuta brain upgrade. Después instala ${PACKAGE}@0.26.0 y vuelve a ejecutar brain upgrade. No se escribió nada.`,
   wrong_brain: (command, brain, inside) => `No se escribió nada: brain ${command} usaría el cerebro de ${brain}, pero estás dentro de otro cerebro, ${inside}. Ejecútalo otra vez con --brain y la carpeta del que quieres usar.`,
   other_brain: (brain, inside) => `nota: esto es sobre el cerebro de ${brain}; estás dentro de otro cerebro, ${inside}. Usa --brain para elegir.\n`,
 });

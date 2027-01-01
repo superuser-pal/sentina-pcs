@@ -8,10 +8,8 @@ Your notes are Markdown files in a Git repository on your computer. They leave y
 |---|---|---|
 | Your AI agent's provider (Anthropic for Claude Code, OpenAI for Codex) | Everything the agent reads while it works: meeting minutes, documents, notes, Notion pages, the emails you label for your brain, and what you put in the Drive folder, Slack or Teams channel or Google Calendar you named | Every session, and every scheduled run if you set one up |
 | Notion | What your brain publishes. Some of it goes with its full text, such as a document you keep whole: see [What Notion gets](#what-notion-gets) | When you say yes to a publish or to one change, or without asking if you set publishing to auto. If you connect a folder you work in, its tasks, overview and approved documents go as you work there. A catch-up that publishes also updates the overview when the folder or its tasks changed, and so does a scheduled one if publishing is set to auto |
-| GitHub, or the Git host that holds your backup | A private copy of your whole brain and its history: every note, the full text of what you took in, what you excluded later, and your context packs. Each change carries your Git name and email | Each time your brain is pushed: after each run, or when you do it yourself, as your push setting says. `brain upgrade` pushes its own change whatever that setting says |
-| The Claude or ChatGPT app (Anthropic or OpenAI) | A context pack, if you make one | Only when you upload or paste it yourself |
-| The Claude Desktop app (Anthropic), if you install the extension | What the app reads in your brain to answer you: notes, your rules and memories, your areas and projects. Not what you excluded, nor a note you keep on your computer | When you ask it something there, once you have switched it on |
-| ChatGPT, if you connect it to Notion | What it reads in your Notion space | When you use it there |
+| GitHub, or the Git host that holds your backup | A private copy of your whole brain and its history: every note, the full text of what you took in, what you excluded later, and any packs from earlier versions that you kept. Each change carries your Git name and email | Each time your brain is pushed: after each run, or when you do it yourself, as your push setting says. `brain upgrade` pushes its own change whatever that setting says |
+| Claude or ChatGPT, if you connect it to Notion | What it reads in your Notion space | When you use it there |
 
 Each of these processes your content under your own account and plan with that company. Read their terms before you put client material in your brain.
 
@@ -41,16 +39,9 @@ A meeting or note you wrote in Notion is already there. Your brain adds links an
 - **Keys in an email.** A key or token in a format the brain knows is taken out before the email is saved. Your agent and its provider have already read it by then. An ordinary password isn't recognised, so don't label an email that has one.
 - **Your own Notion databases.** Your brain keeps a list of the ones you and your agent have talked about: the name, where it belongs and what it is for. Your agent's instructions are to read one only after you connect it, and then only the columns you chose. You can have the rows you mark taken into your brain, and a scheduled run may read those too. Your agent's instructions are to change a row only if you allowed it for that database, and only after your yes to that change.
 
-## Context packs
+## Copies uploaded before 0.26.0
 
-A context pack is a file about what matters to you now, for a project in the Claude or ChatGPT app. For ChatGPT there is also a short text to paste. A pack holds your rules, your general memories, your areas and active projects with their decisions and open questions, and the names and roles of the people you work with.
-
-- The `brain` command only writes the pack in your brain folder. It sends nothing to either app.
-- Notes you excluded, even in part, are left out, and the pack doesn't name them. If you wrote about one in another note, those words can still be in the pack.
-- The pack is refused if it would hold an email address, a file path on your computer, a Notion id, or a key in a format the brain knows.
-- **Names are allowed, and so is anything else you wrote**: a client's name, a price, a health detail. Read the pack before you upload it.
-- An uploaded pack is a copy. Your brain can't change it or delete it: do that in the app.
-- The `brain` command refuses to make a pack during a scheduled run.
+A context pack you uploaded to an app is a separate copy. Delete it in the app that holds it. Existing local files and their Git history are kept during the upgrade.
 
 ## What stays private
 

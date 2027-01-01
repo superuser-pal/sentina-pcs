@@ -66,7 +66,6 @@ export const TYPE_PREFIX: Readonly<Record<string, IdPrefix>> = {
   meeting: "mtg",
   decision: "dec",
   question: "que",
-  concept: "con",
   reference: "ref",
   source: "src",
   memory: "mem",

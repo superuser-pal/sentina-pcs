@@ -265,53 +265,6 @@ test("a file the brain has from an unnamed Inbox row moves, listed or not, and o
   await assertRefused(world, "broken.pdf", "INPUT_NOT_SETTLED");
 });
 
-const CAPTURE = "capture-0123456789abcdef.md";
-
-async function newCapture(context: TestContext, text: string): Promise<World> {
-  const world = await newWorld(context);
-  await mkdir(join(world.drop, "claude-desktop"));
-  await writeFile(join(world.drop, "claude-desktop", CAPTURE), text);
-  return world;
-}
-
-test("a capture from Claude Desktop is closed by the same command, taken in or skipped, and keeps its name", async (context) => {
-  const taken = await newCapture(context, "launch moved");
-  const file = `claude-desktop/${CAPTURE}`;
-  await assertRefused(taken, file, "INPUT_NOT_SETTLED");
-  const { run, open } = await ok(taken, ["inputs", "list", "--file", join(taken.drop, "claude-desktop", CAPTURE)]);
-  await writeSource(taken, "launch moved");
-  await ok(taken, ["inputs", "close", open[0].id, "--run", run, "--taken", "--no-notes"]);
-  assert.deepEqual(await move(taken, file), { moved: true, to: `processed/${CAPTURE}` });
-  assert.deepEqual(await move(taken, file), { moved: false, to: `processed/${CAPTURE}` });
-  assert.deepEqual(await filesUnder(taken.drop), [`processed/${CAPTURE}=launch moved`]);
-
-  const skipped = await newCapture(context, "never mind");
-  assert.deepEqual(await move(skipped, file, "--skipped"), { moved: true, to: `skipped/${CAPTURE}` });
-  assert.deepEqual(await move(skipped, file, "--skipped"), { moved: false, to: `skipped/${CAPTURE}` });
-  assert.deepEqual(await filesUnder(skipped.drop), [`skipped/${CAPTURE}=never mind`]);
-});
-
-test("a capture never takes another name: a taken one leaves it waiting, and only what a stopped move left is let through", async (context) => {
-  const world = await newCapture(context, "launch moved");
-  const file = `claude-desktop/${CAPTURE}`;
-  const place = join(world.drop, "skipped", CAPTURE);
-  await mkdir(join(world.drop, "skipped"));
-  await writeFile(place, "an earlier one");
-  await assertRefused(world, file, "DESTINATION_TAKEN", "--skipped");
-  await writeFile(place, "");
-  await assertRefused(world, file, "DESTINATION_TAKEN", "--skipped");
-  const before = new Date(Date.now() - 120_000);
-  await utimes(place, before, before);
-  assert.deepEqual(await move(world, file, "--skipped"), { moved: true, to: `skipped/${CAPTURE}` });
-  assert.deepEqual(await filesUnder(world.drop), [`skipped/${CAPTURE}=launch moved`]);
-});
-
-test("two commands on one capture at the same moment never lose it", async (context) => {
-  const world = await newCapture(context, "launch moved");
-  await Promise.all([1, 2, 3].map(() => cli(world, ["inputs", "move", `claude-desktop/${CAPTURE}`, "--skipped"])));
-  assert.deepEqual(await filesUnder(world.drop), [`skipped/${CAPTURE}=launch moved`]);
-});
-
 test("--skipped moves a file nobody took in, both of one name kept, with the same refusals", async (context) => {
   const world = await newWorld(context);
   for (const to of ["photos.zip", "photos-2.zip"]) {
@@ -323,17 +276,18 @@ test("--skipped moves a file nobody took in, both of one name kept, with the sam
   await assertRefused(world, "processed/done.pdf", "OUTSIDE_ROOT", "--skipped");
   await assertRefused(world, join(world.dir, "AGENTS.md"), "OUTSIDE_ROOT", "--skipped");
   await assertRefused(world, "meetings", "INPUT_INVALID", "--skipped");
+  await mkdir(join(world.drop, "claude-desktop"));
+  await writeFile(join(world.drop, "claude-desktop", "capture-1.md"), "saved earlier");
+  await assertRefused(world, "claude-desktop/capture-1.md", "OUTSIDE_ROOT", "--skipped");
 });
 
-test("a scheduled job moves no capture and skips no file, also one the brain has", async (context) => {
-  const world = await newCapture(context, "known");
+test("a scheduled job skips no file, also one the brain has", async (context) => {
+  const world = await newWorld(context);
   await writeSource(world, "known");
   await writeFile(join(world.drop, "invoice.pdf"), "known");
   world.env = { UB_RUN_JOB: "catch-up" };
-  const error = await assertRefused(world, `claude-desktop/${CAPTURE}`, "NOT_IN_A_JOB");
+  const error = await assertRefused(world, "invoice.pdf", "NOT_IN_A_JOB", "--skipped");
   assert.deepEqual(error.details, { command: "inputs move", job: "catch-up" });
-  await assertRefused(world, `claude-desktop/${CAPTURE}`, "NOT_IN_A_JOB", "--skipped");
-  await assertRefused(world, "invoice.pdf", "NOT_IN_A_JOB", "--skipped");
   assert.equal((await move(world, "invoice.pdf")).moved, true);
 });
 
@@ -356,26 +310,17 @@ test("a file moves by its input id, so its name is never typed in a command, and
   assert.deepEqual(await filesUnder(world.drop), ["processed/copy.pdf=one", `processed/${name}=one`, "skipped/other.pdf=two"]);
 });
 
-test("a capture's id finds it, and a scheduled job still moves none (CC-746)", async (context) => {
-  const world = await newCapture(context, "launch moved");
-  const { open } = await ok(world, ["inputs", "list", "--file", join(world.drop, "claude-desktop", CAPTURE)]);
-  world.env = { UB_RUN_JOB: "catch-up" };
-  await assertRefused(world, open[0].id, "NOT_IN_A_JOB");
-  world.env = {};
-  assert.deepEqual(await move(world, open[0].id, "--skipped"), { moved: true, to: `skipped/${CAPTURE}` });
-});
-
 test("the skills move a listed file by its id, and quote every path that goes in a command by one rule (CC-746)", async () => {
   const skill = (name: string) => readFile(join(import.meta.dirname, "..", "brain/brain-ingest/references", name), "utf8");
   const rule = /^\*\*A path in a command\.\*\*[\s\S]*?\n\n`brain` reads/m.exec((await skill("ledger.md")).replaceAll("\r\n", "\n"))![0];
   for (const part of ["single quotes, when it holds no apostrophe", "holds no `$`, backtick, backslash, `!` or double quote", "in no command"]) assert.ok(rule.includes(part), part);
   assert.match(await skill("sources.md"), /`brain inputs move <input id> --json`/);
-  for (const name of ["sources.md", "choosing.md", "desktop.md", "minutes.md", "ledger.md"]) {
+  for (const name of ["sources.md", "choosing.md", "minutes.md", "ledger.md"]) {
     for (const [command] of (await skill(name)).matchAll(/`brain (?:inputs (?:move|look|list)|minutes row) [^`]+`/g)) {
       assert.doesNotMatch(command, /"[^"]*<|(?:--file|--first|move|look) <(?:path|file|folder|name)/, `${name}: ${command}`);
     }
   }
-  for (const name of ["choosing.md", "desktop.md", "minutes.md", "sources.md"]) assert.ok((await skill(name)).includes('[ledger.md](ledger.md), "A path in a command"'), name);
+  for (const name of ["choosing.md", "minutes.md", "sources.md"]) assert.ok((await skill(name)).includes('[ledger.md](ledger.md), "A path in a command"'), name);
 });
 
 test("a name the skill lets into a command reaches brain whole through PowerShell 5.1 and cmd.exe, and each sign it refuses would not (CC-747)", async () => {

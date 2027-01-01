@@ -42,7 +42,12 @@ function differencesOf(older: unknown, today: unknown, at = ""): Difference[] {
   if (isObject(older) && isObject(today)) return [...new Set([...Object.keys(older), ...Object.keys(today)])].sort().flatMap((key) => differencesOf(older[key], today[key], `${at}/${key}`));
   return JSON.stringify(older) === JSON.stringify(today) ? [] : [{ at, now: today ?? null }];
 }
-const refusable = (older: Schema, today: Schema): Difference[] => differencesOf(rulesOf(older), rulesOf(today));
+function leftAClosedObject(today: Schema, { at, now }: Difference): boolean {
+  const [, parent] = /^(.*)\/properties\/[^/]+$/.exec(at) ?? [];
+  if (now !== null || parent === undefined) return false;
+  return (parent.split("/").slice(1).reduce((part: any, key) => part?.[key], today) as Schema | undefined)?.additionalProperties === false;
+}
+const refusable = (older: Schema, today: Schema): Difference[] => differencesOf(rulesOf(older), rulesOf(today)).filter((difference) => !leftAClosedObject(today, difference));
 const hashOf = (schema: string): string => createHash("sha256").update(JSON.stringify(rulesOf(JSON.parse(schema)))).digest("hex");
 
 interface Declared extends Difference { path: string; example: (config: any) => void }
@@ -84,6 +89,7 @@ const STORED_AT_0_25_0: Readonly<Record<string, string>> = {
 const CHANGED_SINCE: Readonly<Record<string, string>> = {
   "assistant": "3f7723bba6729eb00f38dcaedfe38864662b6d829f4bd93e41f0193fc24d6dea",
   "migration-record": "5345b0cd327fa65b604f81e24aca61c337367ae031bfe7b6936934de7749d72e",
+  "note": "ba51a6344ca1ae726edd3991d01d5a2fd85e49e5fbb7b183338235b96bfbe3dd",
   "weekly": "4f8b70b29b6f4205c29aef237b1a4a0c7db19dce81768c23bb390f13ef2ae0ea",
   "workflow": "8b6e8fce9104ec459e6ccc8930549b7e08d5713b2926de40b3fce8fdd865df71",
 };
@@ -163,6 +169,16 @@ async function namedFields() {
   config.databases = [{ name: "orders", title: "Orders", app: "notion", id: "0".repeat(32), area: "area-2m7c4h8n", purpose: "What is due.", write: "no", state: "reference", map: { title: { name: "Name", id: "title" } }, fields: ["Name", "Due"] }];
   return { today, config };
 }
+
+test("a key that 0.26.0 no longer takes needs no step back, since no file of 0.26.0 holds it; where any key is allowed it does", async () => {
+  const older = await olderSchema();
+  const closed = structuredClone(older);
+  delete closed.properties.notion.properties.databases.properties.capture_inbox;
+  assert.deepEqual(refusable(older, closed), []);
+  const open = structuredClone(closed);
+  open.properties.notion.properties.databases.additionalProperties = true;
+  assert.ok(refusable(older, open).some(({ at }) => at.endsWith("/capture_inbox")));
+});
 
 test("what can't go back waits and is named, and a value changed meanwhile stays", async () => {
   const { today, config } = await namedFields();

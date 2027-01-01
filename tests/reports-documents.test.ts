@@ -203,21 +203,3 @@ test("modules: Reports on with Documents off (a hand-edited brain.json) counts a
   const named = await run(dir, ["sync", "render", "--ids", report.id]);
   assert.deepEqual(named.json.data.errors, [{ id: report.id, reason: "MODULE_OFF" }]);
 });
-
-test("upgrade turns Documents on in a brain that has Reports on, and warns DOCUMENTS_TURNED_ON (0071)", async (context) => {
-  const root = await mkdtemp(join(tmpdir(), "brain-upgrade-"));
-  context.after(() => rm(root, { recursive: true, force: true }));
-  const target = join(root, "brain");
-  assert.equal((await initCopy(target, { now: NOW })).code, 0);
-  const configPath = join(target, "brain.json");
-  const config = JSON.parse(await readFile(configPath, "utf8"));
-  config.modules = { ...config.modules, documents: false, reports: true };
-  await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`);
-  const upgraded = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(upgraded.code, 0, upgraded.stdout);
-  assert.ok(upgraded.json.warnings.some((warning: { code: string }) => warning.code === "DOCUMENTS_TURNED_ON"), JSON.stringify(upgraded.json.warnings));
-  const modules = JSON.parse(await readFile(configPath, "utf8")).modules;
-  assert.deepEqual([modules.documents, modules.reports], [true, true]);
-  const again = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root);
-  assert.equal(again.json.warnings.some((warning: { code: string }) => warning.code === "DOCUMENTS_TURNED_ON"), false);
-});

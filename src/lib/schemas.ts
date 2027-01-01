@@ -26,7 +26,7 @@ export interface SchemaSet {
 }
 
 export const KNOWLEDGE_TYPES: ReadonlySet<string> = new Set([
-  "domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "concept", "reference", "memory",
+  "domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "reference", "memory",
 ]);
 
 let cached: SchemaSet | undefined;

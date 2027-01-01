@@ -21,7 +21,7 @@ Answer their question from the pasted rows alone. Then: "I used Client, Stage an
 ## 2. The yes
 
 It helped: ask for the table's link. Read `notion_token` in `brain status --brain . --json`, and look at the table's fields before you ask. This reads no row and saves nothing:
-- **`path` is `program`:** `brain database look "<link>" --field "Client" --field "Stage" --field "Next call" --brain . --json`. It gives each field's `type`, and `in_saved_copy`.
+- **`path` is `program`:** `brain database look '<link>' --field 'Client' --field 'Stage' --field 'Next call' --brain . --json`. It gives each field's `type`, and `in_saved_copy`.
 - **`agent`, with tools named `API-…`:** the types from `API-retrieve-a-data-source`. `in_saved_copy` is true when a page above the table, going up its parents, is also above the brain's databases (`notion.databases` in `brain.json`), or when the Tasks database (`notion.tasks.database`) is above it.
 - **`agent`, with the hosted connection or none:** no look and no question (the last line of the table below).
 
@@ -44,7 +44,7 @@ Add before "(yes / no)" each of these that is true, and only those:
 A field they add or take out changes the question: ask it again. A no: "Nothing was connected."
 
 **On the yes,** in this order. Stopped at any point, the table isn't read:
-1. `brain database list --brain . --json`: the table may be there already. If not, `brain database add clients --title "Clients" --app notion --id <id in the link> --area <area id> --purpose "<their question>" --write no --offered --brain . --json`. Ask which Area only when it isn't clear. One that is in state `source` was connected to bring in marked rows: say that this ends that connection, and that what came in stays, before you go on.
+1. `brain database list --brain . --json`: the table may be there already. If not, `brain database add clients --title 'Clients' --app notion --id <id in the link> --area <area id> --purpose '<their question>' --write no --offered --brain . --json`. Ask which Area only when it isn't clear. One that is in state `source` was connected to bring in marked rows: say that this ends that connection, and that what came in stays, before you go on.
 2. **With the token:** `brain database connect clients --mode reference --field "Client" --field "Stage" --field "Next call" --brain . --json`. Its `fields` must be the ones they said yes to.
    **With `API-…` tools:** `brain database connect clients --mode reference --input <file>` with `{ "map": { "title": { "name": "Client", "id": "title" } }, "fields": [ { "name": "Stage", "id": "<id>" } ] }`, the ids from `API-retrieve-a-data-source`. Query no row for it.
 3. `brain switch on database:clients --brain . --json`.

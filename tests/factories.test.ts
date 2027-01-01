@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { promisify } from "node:util";
 
-import { blockOf, aroundBlock } from "./upgrade-0-12-fixture.ts";
+import { blockOf, aroundBlock } from "./linked-block-fixture.ts";
 import { earlierWork } from "./earlier-work.ts";
 import { committedFixture, tempRepo } from "./fixture-templates.ts";
 import { brainOnPath, testPackageRoot } from "./helpers.ts";

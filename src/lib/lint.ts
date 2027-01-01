@@ -86,15 +86,14 @@ const FOLDERS: Readonly<Record<string, RegExp>> = {
   meeting: /^knowledge\/meetings\/\d{4}-\d{2}-\d{2}-[^/]+\.md$/,
   decision: /^knowledge\/decisions\/\d{4}-\d{2}-\d{2}-[^/]+\.md$/,
   question: /^knowledge\/questions\/[^/]+\.md$/,
-  concept: /^knowledge\/concepts\/[^/]+\.md$/,
   reference: /^knowledge\/references\/[^/]+\.md$/,
   source: /^sources\/(notion|files|text|apps)\/\d{4}-\d{2}-\d{2}-[^/]+\.md$/,
   memory: /^memories\/\d{4}\/\d{2}\/\d{4}-\d{2}-\d{2}-[^/]+\.md$/,
   proposal: /^_proposals\/[^/]+\.md$/,
 };
 
-const KNOWLEDGE = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "concept", "reference", "memory"]);
-const UNDATED = new Set(["domain", "area", "goal", "project", "person", "org", "question", "concept", "reference"]);
+const KNOWLEDGE = new Set(["domain", "area", "goal", "project", "person", "org", "meeting", "decision", "question", "reference", "memory"]);
+const UNDATED = new Set(["domain", "area", "goal", "project", "person", "org", "question", "reference"]);
 const FRESHNESS_WORDS = /\b(currently|now|at the moment|this week|recently|soon)\b/i;
 const HAS_DATE = /\b\d{4}-\d{2}(-\d{2})?\b/;
 const MEMORY_REACH: Readonly<Record<string, string | null>> = { general: null, area: "areas", project: "projects", stack: "stacks" };
@@ -223,7 +222,6 @@ function issuesOf(input: LintInput, asWritten: <T>(derive: () => T) => T): Issue
       }
     }
 
-    if (note.type === "concept") err("concept-retired", lineOfKey(note, "type"), "concepts are learned Documents since 0.9.1; run brain upgrade (0071)");
     if (note.type === "source") {
       const hash = `sha256:${createHash("sha256").update(note.body, "utf8").digest("hex")}`;
       if (a.content_hash !== hash) err("source-hash", lineOfKey(note, "content_hash"), "the body no longer matches content_hash; sources are immutable");
@@ -355,7 +353,7 @@ function issuesOf(input: LintInput, asWritten: <T>(derive: () => T) => T): Issue
     }
     if (note.type === "reference" && typeof a.promoted_from === "string") {
       const from = byId.get(a.promoted_from);
-      const formerConcept = from !== undefined && from.id.startsWith("con-") && (from.type === "concept" || (from.type === "reference" && from.attributes.origin === "learned"));
+      const formerConcept = from !== undefined && from.id.startsWith("con-") && from.type === "reference" && from.attributes.origin === "learned";
       if (from !== undefined && from.type !== "decision" && !formerConcept) err("promoted-from", lineOfKey(note, "promoted_from"), `promoted_from names ${a.promoted_from}, a ${from.type}, not a decision (0049, 0071)`);
     }
     if (note.type === "source" && typeof a.replaces === "string") {

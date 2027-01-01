@@ -45,7 +45,7 @@ const WHO_SAID_SO: Record<string, Array<[sentence: string, who: string]>> = {
   "brain/brain-ingest/references/sources.md": [["the parent is still ingested and still becomes Done", NOT_A_TASK]],
   "brain/brain-ingest/references/track.md": [["Record the answer and set its task Done?", ON_THEIR_YES], ["The brain sets the task Done once, on that yes.", ON_THEIR_YES]],
   "brain/brain-sync/SKILL.md": [["1 tracked question's task is Done", THEIR_OWN], ["an approved `notion_change`, such as setting a tracked question's task Done", ON_THEIR_YES]],
-  "brain/brain-tasks/SKILL.md": [["\"that's good, mark it done\"", THEIR_WORDS], ["or asked), \"mark it done\"", THEIR_WORDS]],
+  "brain/brain-tasks/SKILL.md": [["\"that's good, mark it done\"", THEIR_WORDS], ["or asked), \"mark it done\"", THEIR_WORDS], ["\"add a task\" and \"mark it done\" included", THEIR_WORDS]],
   "brain/brain-tasks/references/folder-work.md": [["Done only when the user says so", THEIR_WORDS], ["Done only when the user accepts the result", THEIR_WORDS], ["only the user's, whatever the work", THEIR_WORDS]],
   "brain/brain-tasks/references/factory.md": [["when the user accepts it as done", THEIR_WORDS]],
   "brain/brain-tasks/references/task-sections.md": [["the file's status: a Notion task of the same work stays in `review` until the user's words", "the agent, in the folder's own file and never in Notion"]],
@@ -148,7 +148,7 @@ function statusWrites(file: string, text: string): string[] {
 test("one function of the program writes a task's done, and any other write is caught (connected-workflows.md §5.2)", async () => {
   const found: string[] = [];
   const calls: string[] = [];
-  for (const folder of ["src/commands", "src/lib", "src/mcp"]) for (const name of await readdir(join(ROOT, folder))) {
+  for (const folder of ["src/commands", "src/lib"]) for (const name of await readdir(join(ROOT, folder))) {
     if (!name.endsWith(".ts")) continue;
     const text = await readFile(join(ROOT, folder, name), "utf8");
     found.push(...statusWrites(`${folder}/${name}`, text));

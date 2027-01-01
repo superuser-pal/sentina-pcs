@@ -48,7 +48,7 @@
     "prepack": "npm run build && node scripts/shrinkwrap.mjs write",
     "postpack": "node scripts/shrinkwrap.mjs remove",
     "skills": "node --experimental-strip-types scripts/skills-snapshot.mjs build",
-    "test:package": "node scripts/test-package.mjs && node scripts/test-extension.mjs",
+    "test:package": "node scripts/test-package.mjs",
     "test:scripts": "node --test tests/scripts-*.test.mjs",
     "pretest": "node --experimental-strip-types scripts/skills-snapshot.mjs check && node scripts/skills-style.mjs && node --experimental-strip-types scripts/words-list.mjs check && node --experimental-strip-types scripts/language-check.mjs hardcoded",
     "test": "node --experimental-strip-types --test tests/*.test.ts tests/*.test.mjs",

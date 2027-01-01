@@ -835,11 +835,11 @@ If your agent's Notion connection can't make it, it says so and gives you the st
 
 ## Taking something out of your brain
 
-**An email, a file, a message, an event or a database row:** "take the Acme quote email out of my brain", or "take everything from Slack out of my brain". Your agent names what it found and asks once, because it can't be undone. No answer, report or new pack uses it again, and the next pull doesn't bring it back. Then it asks, in one question, what to do with the notes built on it.
+**An email, a file, a message, an event or a database row:** "take the Acme quote email out of my brain", or "take everything from Slack out of my brain". Your agent names what it found and asks once, because it can't be undone. No answer or report uses it again, and the next pull doesn't bring it back. Then it asks, in one question, what to do with the notes built on it.
 
 **Part of a meeting or a capture:** mark it **Meeting only** in Notion and set the row back to Ready.
 
-**What stays:** the file in your brain's folder, its Git history and your backup; the original in its app; a pack you already uploaded, until you replace it; and a Notion page's history. To take it out everywhere, follow these in order: stop the app ("stop pulling Slack"), take the item out, answer the question about its notes, refresh the reports that used it, then make your packs again and delete the old files in the app.
+**What stays:** the file in your brain's folder, its Git history and your backup; the original in its app; a context pack you uploaded before 0.26.0, until you delete it in the app; and a Notion page's history. To take it out everywhere, follow these in order: stop the app ("stop pulling Slack"), take the item out, answer the question about its notes, refresh the reports that used it, then delete in the app any context pack you uploaded.
 
 ---
 
@@ -884,27 +884,6 @@ If something stops it, don't look for another way and don't ask for a permanent 
 
 ---
 
-## A context pack for ChatGPT or Claude
-
-A context pack is a file with what matters in your work now: your rules, what you asked the brain to remember everywhere, your Areas, your active projects and the people on them. You upload it yourself, so ChatGPT or Claude knows the background. The brain sends nothing to the app.
-
-**Make it:** "make my context pack for ChatGPT" or "make my context pack for Claude". Your agent says which files it made and what didn't fit.
-
-Your agent saves the pack's files with it, and nothing else you keep in `packs/`. They are backed up as your backup setting says. If you changed a pack by hand, it asks before replacing it. To have something in every pack, put it in a note or in your rules.
-
-**For ChatGPT:**
-1. In your ChatGPT project, delete the old `chatgpt.md` if there is one: a new file doesn't replace it.
-2. Add `packs/chatgpt.md` from your brain folder to the project's files.
-3. Open `packs/chatgpt-short.md`, copy its text and paste it into ChatGPT's custom instructions.
-
-**For Claude:** remove the old `claude.md` from your claude.ai project, then add `packs/claude.md` to its files. If Claude refuses the file, upload a copy named `claude.txt`.
-
-**What stays out:** tasks, meetings, drafts you haven't reviewed, and anything you excluded from the brain. People's names are in it, so upload it only where you are happy to have them. If the pack would hold an email address, a key, a folder path of your computer or a Notion id, it isn't made: your agent names the note and offers to correct it.
-
-**It is a copy.** When your work changes, your agent tells you the pack is out of date; make it and upload it again. Claude Desktop can also read your brain directly, with an extension (below).
-
----
-
 ## The text for Claude or ChatGPT
 
 You can also use your brain in Notion from the Claude or ChatGPT app, in an ordinary chat or on your phone (0.25.0). You connect the app to Notion and paste one text in its instructions, once. You don't need this: your brain works the same without it.
@@ -919,44 +898,27 @@ You can also use your brain in Notion from the Claude or ChatGPT app, in an ordi
 - **To save something from there,** say "save this for my brain: …". It goes to your Inbox, and your next "catch up" takes it in.
 - **Not tried yet:** nobody has gone through these steps in the two apps, so a menu may have another name.
 
-A context pack (above) gives the app the background of your work, as a file you upload again when it changes. This text lets it look at your Notion each time.
-
 ---
 
-## Your brain in Claude Desktop
+## The extension and packs from earlier versions
 
-From 0.21.0, on a Mac and on Windows. Claude Desktop can answer from your brain and save things for it, through an extension. It works with Claude Desktop only, not with ChatGPT.
+From 0.26.0, Claude and ChatGPT read your Notion with your guide: see "The text for Claude or ChatGPT" above.
 
-**Install it:**
-1. Download `sentina-pcs-<version>.mcpb` from [the releases page](https://github.com/superuser-pal/sentina-pcs/releases), in the release of the version you have (`brain --version`). In a release before 0.25.0 the file has the product's old name; it also ends in `.mcpb`.
-2. In Claude Desktop: **Settings**, **Desktop app**, **Manage** beside Extensions, **Install Extension…**, and choose the file.
-3. When it asks for **Your brain folder**, pick the folder of your brain.
-4. In your agent session (Claude Code or Codex), say "switch on Claude Desktop". Until then it reads nothing.
-
-On Windows, nobody has installed the extension by hand yet.
-
-**What you can ask it:** "What did we decide about the Acme launch?", "Where does Acme website stand?", "Save this for my brain: …".
-
-- **It reads, and it saves captures. Nothing else.** It can't change a note, a task or Notion.
-- **What it reads goes to Claude,** as anything you type there does. What you excluded from the brain stays out, and so does a note holding an email address, a key, a folder path or a Notion id: it says so, and you can ask in your agent session.
-- **A capture waits for you.** It is saved in your drop folder, in `claude-desktop`, and isn't in your brain yet. Your next session says how many wait: say "show my captures", then which to take in. A scheduled run never takes one in.
-- **Updating it is by hand:** when your agent or Claude Desktop says the extension is too old, download the new file and install it the same way.
-- **To stop:** say "switch off Claude Desktop" in your agent session.
-
-**What it starts from** is your key context: your rules, the memories that hold everywhere, your Areas, your current projects and the people on them. Say "show my key context" to read it all and see what looks out of date. Nothing enters it without your yes.
+- **The extension:** before you upgrade, say "show my captures" with 0.25.0 and settle what it saved. Then remove it in Claude Desktop, under Settings → Extensions. While a capture waits in the `claude-desktop/` folder, the upgrade stops and changes nothing.
+- **Context packs:** the brain makes no new ones. A pack you uploaded stays in the app, as it was that day, until you delete it there. The files in your brain's `packs/` folder stay too: delete them if you don't want them.
 
 ---
 
 ## A note that stays on your computer
 
-From 0.21.0. Say "keep this one on my computer" about a note, such as a salary review, and your agent marks it. It then stays off Notion, out of Claude Desktop's answers and out of your context packs. Your agent still reads it when you ask in a session. Nobody sets this for you, and your agent never suggests it.
+From 0.21.0. Say "keep this one on my computer" about a note, such as a salary review, and your agent marks it. It then stays off Notion. Your agent still reads it when you ask in a session. Nobody sets this for you, and your agent never suggests it.
 
 **Three limits,** and your agent says them each time:
 - **It still goes to your backup,** like every note in your brain, and the backup keeps its earlier versions.
 - **A page already in Notion stays there until you delete it yourself.** The brain stops updating the note's own page, and never deletes or empties it. A brief, a Decision log or a report that names the note keeps it until the next publish. Your agent names these pages, then publishes or asks you first, as you chose in your settings.
 - **Another note can still name its subject in its own words.** If you keep "Close the Lisbon office" here and the minutes of a meeting say "Lisbon closes in May", the minutes are still shared. Your agent can't find those, nor a task made from the note, nor tell what a Document you write in Notion says, and it tells you so. Keep those here too if you want.
 
-**"This must never leave my computer"** is another request, and your brain can't promise it. Before it writes or backs up anything, your agent says so and names the copies that exist: your backup and its history, the pages in Notion that show it, the notes drawn from it, a pack that held it, and the chat itself, which went to the company behind your agent. Then it asks what you want. You can delete the note's own page and a pack you uploaded yourself; the backup keeps its history. Your brain makes no copy of a file outside its folder and your drop folder, as long as you don't show it to your agent. A service such as iCloud or OneDrive may still copy that file.
+**"This must never leave my computer"** is another request, and your brain can't promise it. Before it writes or backs up anything, your agent says so and names the copies that exist: your backup and its history, the pages in Notion that show it, the notes drawn from it, a context pack that held it, and the chat itself, which went to the company behind your agent. Then it asks what you want. You can delete the note's own page and a pack you uploaded yourself; the backup keeps its history. Your brain makes no copy of a file outside its folder and your drop folder, as long as you don't show it to your agent. A service such as iCloud or OneDrive may still copy that file.
 
 - **What goes with it:** a meeting and its transcript, the other versions of a document and its attachments. The notes your agent drew from it don't: it asks you once.
 - **Briefs and the weekly review** leave it out. A report that rests on it stays off Notion, and your agent offers one without it.
@@ -1097,8 +1059,7 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Ingest a file, web page, email or chat | "ingest this PDF: <path>", "ingest this page: <url>", "ingest this email" (then paste it) |
 | Bring in mail you labelled in Gmail | "bring in my emails labelled For the brain" (once), then "pull my tagged mail" or "catch up"; "stop pulling Gmail" |
 | Bring in a Drive folder, a Slack or Teams channel, or a Google Calendar | "bring in my Drive folder For the brain" (once), then "pull my Drive folder"; "pull my Slack channel", "pull my Teams channel", "pull my calendar" |
-| Use your brain from Claude Desktop | "switch on Claude Desktop" (once the extension is in), "show my captures", "switch off Claude Desktop" |
-| Keep a note off Notion, Claude Desktop and your context packs | "keep this one on my computer"; "share this note again". Your backup still keeps it |
+| Keep a note off Notion | "keep this one on my computer"; "share this note again". Your backup still keeps it |
 | Take an email, a file, a message, an event or a row out of your brain for good | "take the Acme quote email out of my brain"; "take everything from Slack out of my brain" |
 | Let the brain read a Notion database of yours | "connect my Reading list database" |
 | Process quick captures | "process my inbox" |
@@ -1142,9 +1103,8 @@ Run these in Claude Code or Codex, from your brain's folder.
 | Make the brain always do something your way | "from now on, keep minutes under one page"; "forget that rule" |
 | See what the brain uses about you | "what do you use about me here?" |
 | Drop memories you no longer need | "review my memories"; "review this memory on 1 March" |
-| Take your context to ChatGPT or Claude | "make my context pack for ChatGPT", "make my context pack for Claude" |
 | Use your brain in Notion from the Claude or ChatGPT app, also on your phone | "give me the text for ChatGPT", "give me the text for Claude" |
-| See what your context pack and Claude Desktop start from | "show my key context" |
+| See your key context | "show my key context" |
 | See what waits for you under the prompt, in Claude Code | "show my brain in the status line" |
 | Stop hearing what waits, in the first reply and under the prompt | "turn off the status line"; "remove it" |
 | Deal with a warning | "show my brain's warnings", "I know", "fix my backup", "save my changes", "that change is mine" |
@@ -1174,14 +1134,11 @@ Run these in Claude Code or Codex, from your brain's folder.
 | The status line is blank | Nothing waits, you're in another folder, or the brain folder isn't trusted yet | Open Claude Code in your brain folder and accept its trust question |
 | A save (commit) was stopped | The check for keys found one, or couldn't run | "When the brain needs you", above |
 | A labelled email didn't come in | No session has pulled it: a scheduled run never reads mail. Or Gmail isn't connected in your agent | "pull my tagged mail" |
-| Claude Desktop says the brain is switched off | The extension is in, and you haven't switched it on | "switch on Claude Desktop", in your agent session |
-| Something you saved in Claude Desktop isn't in the brain | A capture waits for your yes | "show my captures" |
 | A whole pull from an app was refused | The list held something from outside the folder, channel or calendar you named | Nothing was taken. Name the place again, or "forget the Slack rule" |
 | A save was stopped because it changes a skill | Skills are the product's, and an upgrade would ask you about the edit | Keep it as your own version, or drop it: your agent asks |
 | A scheduled run didn't start because of your version of a skill | You haven't said it may run without you | "let my brain-catch-up run on schedule" |
 | A note you keep on your computer is still in Notion | Its page was there before, and the brain never deletes it; or a brief names it until the next publish | Delete the page in Notion yourself; for the rest, "publish the brain" |
 | "title withheld: awaiting cleanup" beside a note | You excluded something that note may still hold, or the brain can't tell which part of your input the note came from, so it doesn't show the name | "what needs my decision", then answer what to remove |
-| ChatGPT or Claude uses old facts | The pack you uploaded is a copy | Make the pack again, delete the old file there, upload the new one |
 | A meeting you created for next week is only in Calendar | Future meetings stay out of the review queue | Nothing; it shows in Meetings → To check from its date |
 | Text you typed in a project's Project brief disappeared | Before 0.26.0 the brain rewrote the Project brief and Decision log on every sync; now it changes only its own lines | Update the brain. Your own notes are easier to find on the page outside those toggles (in a page from before 0.19.0, in **My notes**) |
 | A task isn't on its Domain's home | It has no Area, or its Area has no Domain; or it is Waiting On or Someday and not due | Give it a Project or a Factory, then "catch up"; or set its Area |

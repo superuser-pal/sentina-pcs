@@ -92,7 +92,6 @@ export const attentionTexts = texts({
   skills_drift: (count: number) => `${count} skill file${count === 1 ? " differs" : "s differ"} from the pinned snapshot: run brain upgrade to restore ${count === 1 ? "it" : "them"}.`,
   skills_competing: (count: number) => `${count} competing skill copies; see data.skills.competing and remove them.`,
   backlog: "Backlog growing: run more often or raise the budget.",
-  captures: (waiting: number) => `${waiting} capture${waiting === 1 ? "" : "s"} from Claude Desktop ${waiting === 1 ? "waits" : "wait"} for you: say "show my captures".`,
   no_title: "(no title)",
   quoted: (title: string) => `"${title}"`,
   and_more: (more: number) => ` and ${more} more`,
@@ -189,7 +188,6 @@ export const attentionTexts = texts({
   skills_drift: (count) => `${counted(count, "archivo de skills es distinto", "archivos de skills son distintos")} de la versión fijada: ejecuta brain upgrade para ${count === 1 ? "restaurarlo" : "restaurarlos"}.`,
   skills_competing: (count) => `${counted(count, "copia de skills compite con las del cerebro; mira data.skills.competing y quítala", "copias de skills compiten con las del cerebro; mira data.skills.competing y quítalas")}.`,
   backlog: "Se acumulan entradas sin procesar: ejecuta Ponte al día más a menudo o sube el límite por ejecución.",
-  captures: (waiting) => `${counted(waiting, "captura de Claude Desktop te espera", "capturas de Claude Desktop te esperan")}: di «${PHRASES.show_my_captures.es}».`,
   no_title: "(sin título)",
   quoted: (title) => `«${title}»`,
   and_more: (more) => ` y ${more} más`,
@@ -479,7 +477,7 @@ export const freshnessTexts = texts({
   unknown: "Can't tell; refresh to track.",
   types: {
     domain: "domain", area: "area", project: "project", person: "person", org: "org", meeting: "meeting", decision: "decision",
-    question: "question", source: "source", goal: "goal", reference: "reference", concept: "concept",
+    question: "question", source: "source", goal: "goal", reference: "reference",
   },
   groups: { facts: "has changed facts", timeline: "has a changed timeline", version: "has a newer source version or other cited passages" },
   changed_supersession: "has a changed supersession",
@@ -490,7 +488,7 @@ export const freshnessTexts = texts({
   unknown: "No se sabe si está al día; actualiza el reporte para saberlo.",
   types: {
     domain: "dominio", area: "área", project: "proyecto", person: "persona", org: "organización", meeting: "reunión", decision: "decisión",
-    question: "pregunta", source: "fuente", goal: "objetivo", reference: "documento", concept: "concepto",
+    question: "pregunta", source: "fuente", goal: "objetivo", reference: "documento",
   },
   groups: { facts: "tiene cambios en sus datos", timeline: "tiene cambios en su cronología", version: "tiene una versión más nueva u otros pasajes citados" },
   changed_supersession: "tiene cambios en lo que la reemplaza",
@@ -501,7 +499,6 @@ export const freshnessTexts = texts({
 
 export const statusTexts = texts({
   sends_unreadable: "The list of tasks kept for Notion (_runs/sends.json) can't be read, so whether one waits for a note that was never saved isn't known.",
-  captures_unreadable: "The folder of your captures from Claude Desktop can't be read, so how many wait isn't known.",
   log_unreadable: (path: string) => `${path} can't be read, so what it recorded isn't known, and no setup step recorded up to then counts as done.`,
   more: (more: number) => `${more} more: say "show my brain's warnings".`,
   report: (title: string, id: string, message: string) => `Report ${title} (${id}): ${message}\n`,
@@ -509,7 +506,6 @@ export const statusTexts = texts({
   tasks_status: (option: string, asOf: string) => `Tasks status option "${option}" was absent in the Notion schema snapshot as of ${asOf}.`,
 }, {
   sends_unreadable: "La lista de tareas guardadas para Notion (_runs/sends.json) no se puede leer, así que no se sabe si alguna espera una nota que nunca se guardó.",
-  captures_unreadable: "La carpeta de tus capturas de Claude Desktop no se puede leer, así que no se sabe cuántas te esperan.",
   log_unreadable: (path) => `${path} no se puede leer, así que no se sabe qué quedó anotado, y ningún paso de la configuración anotado hasta entonces cuenta como hecho.`,
   more: (more) => `${more} más: di «${PHRASES.show_warnings.es}».`,
   report: (title, id, message) => `Reporte ${title} (${id}): ${message}\n`,

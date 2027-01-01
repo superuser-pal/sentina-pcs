@@ -8,7 +8,6 @@ import type { DropFolderFacts } from "./drop-folder.ts";
 import { isRecord } from "./input.ts";
 import type { Orphan } from "./kept-orphans.ts";
 import { leftOutWords, saidFailures } from "./inputs-counts.ts";
-import { packOldMessage, type PackStatus } from "./pack.ts";
 import { logLinesOf } from "./runs.ts";
 import { JOB_NAMES, scheduleSetting, type Job } from "./schedule.ts";
 import type { PrivateCopy } from "./private-copy.ts";
@@ -55,8 +54,6 @@ export interface AttentionInput {
   changedHook: ChangedHook | null;
   repos: ReadonlyArray<{ name: string; path: string; found: boolean }>;
   tasksStatusNote: string | null;
-  packs: readonly PackStatus[];
-  captures: readonly string[] | null;
   dropFolder?: Pick<DropFolderFacts, "real" | "protected"> | null;
   orphanedTasks?: readonly Orphan[] | null;
   briefs?: readonly BriefNotWritten[];
@@ -213,9 +210,6 @@ export function currentWarnings(input: AttentionInput): Array<{ key: string; mes
   if (input.skills.competing.length > 0) add("skills-competing", said.skills_competing(input.skills.competing.length), [String(input.skills.competing.length)]);
   if (input.backlog) add("backlog", said.backlog);
   if (input.tasksStatusNote !== null) add("tasks-status", input.tasksStatusNote);
-  for (const pack of input.packs) if (pack.old === true) add(`pack-old:${pack.destination}`, packOldMessage(pack), [pack.destination, pack.made ?? ""]);
-  const waiting = input.captures?.length ?? 0;
-  if (waiting > 0) add("captures-waiting", said.captures(waiting), [...input.captures!]);
   const orphans = input.orphanedTasks ?? [];
   if (orphans.length > 0) {
     const titles = orphans.slice(0, 3).map((orphan) => said.quoted(orphan.title ?? said.no_title)).join(", ") + (orphans.length > 3 ? said.and_more(orphans.length - 3) : "");

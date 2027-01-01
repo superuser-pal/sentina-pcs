@@ -14,7 +14,6 @@ import { brain } from "./pull-fixture.ts";
 import { configure, plan, withDatabases } from "./weekly-world.ts";
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
 import { ReadyRows } from "../src/lib/ready-inputs.ts";
-import { buildForms } from "../src/lib/pack.ts";
 import { memoryLine, type PackMemory } from "../src/lib/recall.ts";
 import { pageTexts } from "../src/lib/closed-tasks.ts";
 import { rowInEnglish, sectionName } from "../src/lib/space-names.ts";
@@ -397,7 +396,7 @@ test("a factory and a workflow name the space's headings, and a workflow reads t
   assert.deepEqual([await state("Estándar"), await state("Conectado")], ["paused", "connected"]);
 });
 
-test("a brief and a context pack of a Spanish space show its words, whatever language you are spoken to in", async (context) => {
+test("a brief of a Spanish space shows its words, whatever language you are spoken to in", async (context) => {
   const dir = await fixtureCopy(context);
   await spanishSpace(dir);
   const BRIEF = "projects/acme-website/brief.md";
@@ -414,11 +413,6 @@ test("a brief and a context pack of a Spanish space show its words, whatever lan
   assert.match(areaBrief!, /^- \[Acme website\]\([^)]+\) — Activo$/m);
   assert.match((await written("en"))[0]!, /^- Status: Activo · Priority: Alta \(/m);
 
-  await configure(dir, (config) => { config.settings.language = "es"; });
-  const made = await brain(["pack", "claude", "--brain", dir, "--now", LATER, "--json"]);
-  const packed = await readFile(join(dir, "packs/claude.md"), "utf8").catch(() => assert.fail(made.stdout));
-  assert.match(packed, /^- Estado: Activo · Prioridad: Alta$/m);
-  assert.doesNotMatch(packed, /\((?:accepted|provisional|contested)\)/);
 });
 
 test("the texts that left the code are the words and headings of the space", () => {
@@ -447,16 +441,8 @@ const NO_ROWS = new Set(["apply", "area brief", "assistant dismiss", "audit ques
 const CALL = /\b(?:readJsonInput|inputObject)\((?!path: |args: )/g;
 const NAMED_BY_THE_CALLER = ["commands/sync-closed.ts", "commands/sync-list.ts", "commands/sync-places.ts", "commands/sync.ts", "commands/workflow.ts"];
 
-test("a memory you aren't sure of is labelled in a pack's language, and in English for the agent", () => {
+test("a memory you aren't sure of is labelled in English for the agent", () => {
   const memory = (confidence: string): PackMemory => ({ id: "mem-aaaa0001", text: "Viaja en tren", scope: "general", confidence, updated: "2026-12-01", path: null });
-  const packed = (reply: "en" | "es", confidence: string) => inLanguage(reply, () => {
-    const layer = { areas: [], projects: [], people: [] } as never;
-    return buildForms("chatgpt", { rules: [], memories: [memory(confidence)], layer, warnings: [] }, "2026-12-24").map((form) => form.text.split("\n").find((line) => line.startsWith("- Viaja")));
-  });
-  assert.deepEqual(packed("es", "inferred"), ["- Viaja en tren (inferida)", "- Viaja en tren (inferida)"]);
-  assert.deepEqual(packed("es", "unverified"), ["- Viaja en tren (sin verificar)", "- Viaja en tren (sin verificar)"]);
-  assert.deepEqual(packed("es", "verified"), ["- Viaja en tren", "- Viaja en tren"]);
-  assert.deepEqual(packed("en", "inferred"), ["- Viaja en tren (inferred)", "- Viaja en tren (inferred)"]);
   assert.equal(inLanguage("es", () => memoryLine(memory("inferred"))), "- Viaja en tren (inferred)");
 });
 

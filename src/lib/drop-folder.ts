@@ -3,10 +3,14 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { answerWait, NoAnswer, runBounded } from "./bounded.ts";
-import { CAPTURE_FILE, CAPTURES_FOLDER } from "./captures.ts";
+import { BrainError } from "./errors.ts";
 import { rawPlatform } from "./schedule.ts";
 import { dropFolder } from "./setup.ts";
+import { upgradeTexts } from "../text/upgrade.ts";
 import { staysEnglish } from "../text/language.ts";
+
+const CAPTURES_FOLDER = "claude-desktop";
+const CAPTURE_FILE = /^capture-.+\.md$/;
 
 export type Unread = "no-answer" | "not-allowed" | "missing" | "unreadable";
 export type ProtectedPlace = "documents" | "desktop" | "downloads" | "icloud" | "cloud-storage" | "other-disk";
@@ -19,7 +23,6 @@ export interface DropFolderFacts {
   directory: boolean;
   protected: ProtectedPlace | null;
   read: "yes" | "not-tried" | Unread;
-  captures: string[] | null;
 }
 
 export class FolderUnread extends Error {
@@ -103,14 +106,11 @@ export async function dropFolderFacts(root: string, home: string, env: NodeJS.Pr
   const lines: Line[] = [];
   let read: DropFolderFacts["read"] = scheduled ? "yes" : "not-tried";
   try {
-    await ask(["look", folder, scheduled ? "read" : "", CAPTURES_FOLDER], answerWait(env), env, lines);
+    await ask(["look", folder, scheduled ? "read" : "", ""], answerWait(env), env, lines);
   } catch (error) {
     read = (error as FolderUnread).why;
   }
   const seen = lines.find((line) => typeof line.real === "string");
-  const inside = lines.find((line) => line.names !== undefined);
-  const names = inside?.names as string[] | null | undefined;
-  if (read === "not-tried" && inside?.unread !== undefined) read = whyOf(String(inside.unread)) === "not-allowed" ? "not-allowed" : "unreadable";
   const real = seen === undefined ? resolve(folder) : String(seen.real);
   const realHome = await realpath(home).catch(() => home);
   return {
@@ -119,6 +119,21 @@ export async function dropFolderFacts(root: string, home: string, env: NodeJS.Pr
     directory: seen?.directory === true,
     protected: protectedPlace(real, realHome, rawPlatform(env)) ?? protectedPlace(real, home, rawPlatform(env)),
     read,
-    captures: read === "missing" ? [] : names?.filter((name) => CAPTURE_FILE.test(name)).sort() ?? null,
   };
+}
+
+export async function requireEmptyCaptureQueue(root: string, home: string, env: NodeJS.ProcessEnv): Promise<void> {
+  const folder = await dropFolder(root, home);
+  if (folder === null) return;
+  let lines: Line[];
+  try {
+    lines = await ask(["look", folder, "", CAPTURES_FOLDER], answerWait(env), env);
+  } catch (error) {
+    if ((error as FolderUnread).why === "missing") return;
+    throw new BrainError("DESKTOP_CAPTURES_PENDING", upgradeTexts().captures_pending(true));
+  }
+  const names = lines.find((line) => Array.isArray(line.names))?.names as string[] | undefined;
+  if (names?.some((name) => CAPTURE_FILE.test(name)) ?? true) {
+    throw new BrainError("DESKTOP_CAPTURES_PENDING", upgradeTexts().captures_pending(names === undefined));
+  }
 }

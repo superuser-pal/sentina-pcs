@@ -239,8 +239,6 @@ export const PHRASES = {
   what_has_no_place: word("what has no place?", "¿qué no tiene lugar?"),
   review_my_memories: word("review my memories", `revisa mis ${MEMORIES}`),
   show_my_key_context: word("show my key context", `muestra ${KEY_CONTEXT}`, ["show my key layer", "muestra mi capa clave"]),
-  show_my_captures: word("show my captures", "muestra mis capturas"),
-  make_my_context_pack: (app: string) => word(`make my context pack for ${app}`, `haz mi paquete de contexto para ${app}`),
   write_the_brief_again: word("write the brief again", `escribe el ${BRIEF} otra vez`),
   grill_me_on: (plan: string) => word(`grill me on ${plan}`, `ponme a prueba con ${plan}`),
   what_to_ask: (person: string) => word(`what do I need to ask ${person}?`, `¿qué tengo que preguntarle a ${person}?`),

@@ -8,7 +8,7 @@ How step 7 carries out an answer to a numbered finding. Each finding from `brain
 - **Two letters of one finding** in one answer ("yes 1a, 1b"): ask which, and apply nothing for that finding until you know.
 - **A finding with no recommendation** (its line says "no change I can make here"): "yes N" applies nothing; say so.
 - **A value is needed** when the recommendation's `value` is `null` (a new due date, an Area, a Domain) and for every `add_task` (its value names only the project, so the next step's words are always asked). "yes 1" on it makes you ask for that value, and nothing is applied until the user gives it. "yes to all" asks first for every value it needs, one finding at a time in number order, then applies everything.
-- **A value the user states** ("1: due Friday", "4: put it in Acme website") goes into the proposal you write (`value_after` for a `notion_change`, `after` for a `set_field`), which is then approved. A relative date counts from the machine's local date when the user answers and becomes `YYYY-MM-DD`; names become ids by title and alias (`brain query --candidates "<name>" --types project,area`); when it is ambiguous (two notes match, "next week"), ask and apply nothing for that finding.
+- **A value the user states** ("1: due Friday", "4: put it in Acme website") goes into the proposal you write (`value_after` for a `notion_change`, `after` for a `set_field`), which is then approved. A relative date counts from the machine's local date when the user answers and becomes `YYYY-MM-DD`; names become ids by title and alias (`brain query --candidates '<name>' --types project,area`); when it is ambiguous (two notes match, "next week"), ask and apply nothing for that finding.
 - **A status offer picked directly** ("3: mark it Waiting On") is that `set_task_status` or `set_project_status`.
 - **A change that isn't offered** ("3: rename it Acme site") is applied when the actions table below has an action for it. Otherwise say you can't do that here and name what can: a rename is the user's own edit in Notion, or a correction through brain-sync.
 - **"propose N"** (or "propose it", "later" on a finding) writes recommendation `a` as a pending proposal instead, for a later session; **"propose Nb"** its `b`. A `null` value is asked first, as for a yes. An `add_task` can't be left for later: say so and offer an Inbox capture instead (ramble.md).
@@ -78,7 +78,7 @@ A `no_area` finding is an open task, meeting, Document or source that has no Are
 
 The user asks for it ("move the pricing notes to Go-to-market", often right after an ingest and a new Area); no finding recommends it (decision 0092).
 
-1. **Find the notes and the Area.** `brain query --candidates "<the words>" --types decision,question,reference,source` for the notes, `--types area` for the Area, as for any value. "The notes from the pricing memo" are the decisions, questions and Documents whose `sources` name that source, and the source itself. None or several matches for a name: ask, as for any value.
+1. **Find the notes and the Area.** `brain query --candidates '<the words>' --types decision,question,reference,source` for the notes, `--types area` for the Area, as for any value. "The notes from the pricing memo" are the decisions, questions and Documents whose `sources` name that source, and the source itself. None or several matches for a name: ask, as for any value.
 2. **Show one preview of every move,** numbered after the last number shown, one line each, then ask once:
 
    ```text

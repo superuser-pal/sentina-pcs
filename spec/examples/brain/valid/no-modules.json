@@ -4,7 +4,7 @@
   "budgets": { "ingest_max_notes": 8 },
 
   "notion": {
-    "databases": { "areas": "", "projects": "", "meetings": "", "people": "", "review": "", "inbox": "", "decisions": "", "questions": "", "concepts": "", "orgs": "", "references": "" },
+    "databases": { "areas": "", "projects": "", "meetings": "", "people": "", "review": "", "inbox": "", "decisions": "", "questions": "", "orgs": "", "documents": "" },
     "tasks": { "database": "", "properties": { "title": "Name" }, "new_task_status": "To Do" }
   }
 }

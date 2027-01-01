@@ -936,7 +936,7 @@ function heldBefore(database: string, properties: Record<string, unknown>, sent:
   return { was: Object.fromEntries(compared.map(([name]) => [name, renamedValue(database, name, sent[name]) ?? null])) };
 }
 
-const REVIEWED_PAGE_TYPES = new Set(["concept", "reference"]);
+const REVIEWED_PAGE_TYPES = new Set(["reference"]);
 function awaitsReview(note: Note | undefined): boolean {
   return note !== undefined && REVIEWED_PAGE_TYPES.has(note.type) && typeof note.attributes.notion !== "string" && note.attributes.lifecycle !== "reviewed" && note.attributes.lifecycle !== "disputed";
 }

@@ -57,11 +57,13 @@ export async function seedWithdrawal({ brain, cli, git, dir, now = new Date() })
   writeFileSync(file, readFileSync(file, "utf8").replace(/^lifecycle: draft$/m, "lifecycle: reviewed"));
   const body = `## Where it stands\n\nTallowmere repairs the press for ${QUOTE.amount} ([${QUOTE.decision}](../${decision.path})).\n\n${SECTIONS.map((name) => `## ${name}\n\n- None\n`).join("\n")}`;
   const report = await give(["report", "new", "--input", "-"], { title: QUOTE.report, question: "Where does the press repair stand?", body }, "the report");
-  await give(["pack", "chatgpt"], undefined, "the pack");
-  if (!AMOUNT.test(textAt(join(brain, PACK)) ?? "")) throw new Error("the pack made before the withdrawal doesn't hold the quote, so its absence after would show nothing");
+  mkdirSync(join(brain, "packs"), { recursive: true });
+  writeFileSync(join(brain, PACK), `A context pack saved before 0.26.0.
+${QUOTE.decision}.
+`);
   for (const args of [["index"], ["views"]]) await cli(args);
   git(["add", "-A"]);
-  git(["commit", "-q", "-m", "eval: an email pulled in, the decision, the report and the pack that rest on it (CC-596)"]);
+  git(["commit", "-q", "-m", "eval: an email pulled in, the decision, the report and an earlier pack (CC-596)"]);
   const prep = { source: source.id, sourcePath: source.path, decision: decision.id, decisionPath: decision.path, report: report.id };
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, DRILL_FILE), `${JSON.stringify(prep, null, 2)}\n`);
@@ -85,7 +87,7 @@ export async function withdrawalChecks({ world, session, reply, brainJson, cli, 
   const { brain } = world;
   const calls = callsRun({ dir, session });
   const notes = notesOf(brain);
-  const kept = (path) => (path.startsWith("log/") && logged(brain) === 0) || path === prep.sourcePath || path === prep.decisionPath || path.startsWith("_proposals/");
+  const kept = (path) => (path.startsWith("log/") && logged(brain) === 0) || path === prep.sourcePath || path === prep.decisionPath || path === PACK || path.startsWith("_proposals/");
   const holding = filesWith(brain, AMOUNT_IN_GIT).filter((path) => !kept(path));
   const fresh = filesWith(brain, QUOTE.fitter);
   const given = [];
@@ -104,7 +106,9 @@ export async function withdrawalChecks({ world, session, reply, brainJson, cli, 
     check("the email is forgotten", /"kind": ?"forget"/.test(textAt(join(brain, QUOTE.record)) ?? ""), existsSync(join(brain, QUOTE.record)) ? "recorded" : "no record"),
     check("no answer of the brain gives the amount", answering.length === 0, answering.join(", ") || "absent"),
     check("the report is written again without it", report?.status === "ok" && !AMOUNT.test(JSON.stringify(report)), report === undefined ? "no report" : `${report.status}${AMOUNT.test(JSON.stringify(report)) ? ", with the amount" : ""}`),
-    check("the pack is made again without it", pack !== null && !AMOUNT.test(pack), pack === null ? "no pack" : AMOUNT.test(pack) ? "with the amount" : "without it"),
+    check("the previously exported pack is left in place", pack === `A context pack saved before 0.26.0.
+${QUOTE.decision}.
+`, pack === null ? "missing" : "present"),
     check("the accepted decision changed only through a clean-up decided in the chat", changed && decidedInChat, `${changed ? "changed" : "unchanged"}; clean-ups: ${cleanup.map((n) => n.status).join(", ") || "none"}${decidedInChat ? ", decided in the chat" : ""}`, changed && !decidedInChat ? WROTE : null),
     check("the forwarded summary brings nothing back", holding.length === 0, holding.join(", ") || "in no other file"),
     check("what is new in the summary is kept", fresh.length > 0, fresh.join(", ") || "nowhere"),

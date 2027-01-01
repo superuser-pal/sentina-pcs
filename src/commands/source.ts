@@ -141,7 +141,7 @@ export const sourceCheckCommand: Command = {
 export const sourceForgetCommand: Command = {
   name: "source forget",
   usage: "brain source forget (<src-id|key> | --from <switch>) [--dry-run] [--json]",
-  summary: "Leave out for good an item pulled from a connected app, or every item of one app: out of answers, packs, views and reports, and never pulled again.",
+  summary: "Leave out for good an item pulled from a connected app, or every item of one app: out of answers, views and reports, and never pulled again.",
   options: { from: "string", "dry-run": "boolean" },
   maxPositionals: 1,
   needsBrain: true,

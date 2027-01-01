@@ -17,7 +17,8 @@ import { AREA, PROJECT, put } from "./answers-world.ts";
 import { excludableDecision, SECRET } from "./exclusion-fixture.ts";
 import { committedFixture } from "./fixture-templates.ts";
 import { brain, fixtureCopy, withPassages } from "./helpers.ts";
-import { ask, desktopWorld, refused } from "./mcp-world.ts";
+import { checkedKeyLayer } from "../src/lib/answers.ts";
+import { openBrain } from "../src/lib/brain.ts";
 import { speedNotes } from "./speed-notes.ts";
 
 const NOW = "2026-12-10T09:00:00Z";
@@ -174,21 +175,22 @@ test("a supersession applies on the very next call", async (context) => {
   assert.deepEqual(await remembered(), ["mem-eeee0002"]);
 });
 
-test("a change of reach applies on the very next call, however the mark is written", async (context) => {
-  const { dir } = await desktopWorld(context);
+test("a change of reach applies on the very next read, however the mark is written", async (context) => {
+  const dir = await fixtureCopy(context);
+  const opened = await openBrain({ brainFlag: dir });
+  const leaves = async () => JSON.stringify((await checkedKeyLayer(opened, "2026-12-10", { toCarry: true })).data).includes("axolotl");
   const path = join(dir, "knowledge/decisions/axolotl.md");
   await put(dir, "knowledge/decisions/axolotl.md", { id: "dec-eeee0003", type: "decision", title: "The axolotl price", summary: "The axolotl price is 90k.", lifecycle: "reviewed", assessment: "accepted", date: "2026-12-04", area: AREA, projects: [PROJECT], ...dates }, "## Decision\nThe axolotl price is 90k.\n");
   const shared = await readFile(path, "utf8");
   for (const mark of ["reach: local", "reach: \"local\"", "reach: 'local'", "reach: local # only here", "reach: >-\n  local", "\"reach\": local"]) {
-    assert.match(JSON.stringify(await ask(dir, "read_note", { note_id: "dec-eeee0003" })), /90k/, `before ${mark}`);
+    assert.equal(await leaves(), true, `before ${mark}`);
     await writeFile(path, shared.replace("lifecycle:", `${mark}\nlifecycle:`));
-    assert.match(JSON.stringify(await refused(dir, "read_note", { note_id: "dec-eeee0003" })), /NOTE_WITHHELD/, mark);
-    assert.doesNotMatch(JSON.stringify(await ask(dir, "search_brain", { question: "axolotl price" })), /90k|eeee0003/, mark);
+    assert.equal(await leaves(), false, mark);
     await writeFile(path, shared);
   }
   const marked = shared.replace("lifecycle:", "reach: local\nlifecycle:");
   await writeFile(path, `\ufeff${marked.replaceAll("\n", "\r\n")}`);
-  assert.match(JSON.stringify(await refused(dir, "read_note", { note_id: "dec-eeee0003" })), /NOTE_WITHHELD/, "Windows line endings and a byte order mark");
+  assert.equal(await leaves(), false, "Windows line endings and a byte order mark");
 });
 
 const waitingChange = (id: string, more: Record<string, unknown> = {}) => ({ id, type: "proposal", title: `Change ${id}`, kind: "update_fact", target: PROJECT, field: "budget", after: "95000 EUR", why: "Raised.", source: "mtg-8c4n2p7w", status: "pending", ...dates, ...more });

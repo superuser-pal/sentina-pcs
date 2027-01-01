@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFile, copyFile, mkdir, readdir, readFile, stat, symlink, writeFile } from "node:fs/promises";
+import { appendFile, copyFile, mkdir, readdir, readFile, realpath, stat, symlink, writeFile } from "node:fs/promises";
 import { basename, delimiter, join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { pathToFileURL } from "node:url";
+import { promisify } from "node:util";
 
 import { runCli } from "../src/cli.ts";
 import { saveTextOf } from "../src/lib/file-text.ts";
@@ -11,7 +13,7 @@ import { markitdownPlaces } from "../src/lib/markitdown.ts";
 import { makeRunFolder, removeRunFolder } from "../src/lib/run-folder.ts";
 import { setInstalledProductRootForTests } from "../src/lib/skills.ts";
 import { fixtureCopy, testPackageRoot } from "./helpers.ts";
-import { git } from "./skills-fixtures.ts";
+import { git, temp } from "./skills-fixtures.ts";
 
 type Json = Record<string, any>;
 
@@ -52,29 +54,83 @@ async function scheduledWorld(context: TestContext): Promise<World> {
 
 const inSession = (world: World): World => ({ ...world, env: { PATH: world.env.PATH, NODE_OPTIONS: world.env.NODE_OPTIONS } });
 
-test("the skill's two forms for a Word file: one the user names anywhere, and one in a linked repo, saved at its commit (#901, item 74)", async (context) => {
+test("the skill's two forms for a Word file: one the user names anywhere, and one in a linked repo, saved by its input id with the bytes of its commit (#901, item 74)", async (context) => {
   const world = inSession(await scheduledWorld(context));
   await markitdownIn(join(world.home, ".local", "bin"));
   const outside = join(world.home, "My documents");
   const repo = join(world.home, "atlas");
   for (const folder of [outside, join(repo, "docs")]) await mkdir(folder, { recursive: true });
   const named = join(outside, "Launch plan.docx");
-  const inRepo = join(repo, "docs", "Scope é.docx");
-  for (const path of [named, inRepo]) await writeFile(path, "It says 12 lamps.\n");
+  await writeFile(named, "It says 12 lamps.\n");
+  const names = ["Scope é.docx", "it's ready.docx", "cost $(touch x).docx", "a `touch y`.docx", "-rf.docx", ...(WINDOWS ? [] : ["say \"hi\".docx", "two\nlines.docx"])];
+  const bytesOf = (name: string) => name === names[0] ? Buffer.from("It says 12 lamps.\n") : Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x00, 0xff, 0xfe, 0x0d, 0x0a, 0x0a]), Buffer.from(`${name} says 12 lamps.`)]);
+  for (const name of names) await writeFile(join(repo, "docs", name), bytesOf(name));
+  await writeFile(join(repo, "private.docx"), "Not for the brain");
   await git(repo, ["init", "-q"]);
   await git(repo, ["add", "."]);
   await git(repo, ["-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "Add the scope"]);
-  const commit = (await git(repo, ["rev-parse", "HEAD"])).trim();
-  await writeFile(inRepo, "A later edit nobody committed.\n");
+  for (const name of names) await writeFile(join(repo, "docs", name), "A later edit nobody committed.\n");
+  const config = JSON.parse(await readFile(join(world.dir, "brain.json"), "utf8"));
+  await writeFile(join(world.dir, "brain.json"), JSON.stringify({ ...config, repos: [{ name: "atlas", path: repo, area: "area-2m7c4h8n", patterns: ["docs/**"], commit: "" }] }));
 
-  const saved = join(outside, "file.docx");
-  await writeFile(saved, await git(repo, ["show", `${commit}:docs/Scope é.docx`]));
-  for (const path of [named, saved]) {
+  const idOf = (bytes: Buffer | string) => `inp-${createHash("sha256").update(`file:sha256:${createHash("sha256").update(bytes).digest("hex")}`).digest("hex").slice(0, 12)}`;
+  const listed = (await cli(world, "inputs", "list", "--only", "repo:atlas")).data;
+  assert.deepEqual(listed.open.map(({ id }: Json) => id).sort(), names.map((name) => idOf(bytesOf(name))).sort());
+  for (const [index, name] of names.entries()) {
+    const output = join(outside, `saved-${index}.docx`);
+    const { data, error } = await cli(world, "inputs", "fetch", idOf(bytesOf(name)), "--output", output);
+    assert.equal(error, undefined, JSON.stringify(error));
+    assert.deepEqual([data.name, data.bytes, data.output], [name, bytesOf(name).length, output]);
+    assert.ok((await readFile(output)).equals(bytesOf(name)), name);
+  }
+  assert.deepEqual((await readdir(outside)).filter((name) => /^[xy]$/.test(name)), []);
+  const refused = async (...args: string[]) => (await cli(world, "inputs", "fetch", ...args, "--output", join(outside, "no.docx"))).error.code;
+  assert.equal(await refused(idOf("Not for the brain")), "UNKNOWN_ID", "a file the link's patterns leave out");
+  assert.equal(await refused(idOf(bytesOf(names[0]!)), "--file", "x"), "USAGE");
+  assert.equal((await cli(world, "inputs", "fetch", idOf(bytesOf(names[0]!)), "--output", join(world.dir, "no.docx"))).error.code, "USAGE");
+  const sourceAlias = join(outside, "source-alias");
+  await symlink(repo, sourceAlias, "junction");
+  for (const folder of [repo, sourceAlias]) {
+    const { error } = await cli(world, "inputs", "fetch", idOf(bytesOf(names[0]!)), "--output", join(folder, "no.docx"));
+    assert.equal(error?.code, "OUTSIDE_ROOT", folder);
+  }
+  assert.ok(!(await readdir(repo)).includes("no.docx"));
+
+  for (const path of [named, join(outside, "saved-0.docx")]) {
     const { data, error } = await cli(world, "inputs", "text", path, "--output", join(outside, `${basename(path)}.txt`));
     assert.equal(error, undefined, JSON.stringify(error));
-    assert.deepEqual([data.converter, data.words], [CONVERTER, 6], path);
-    assert.equal(await readFile(data.output, "utf8"), "# Harbour quote\n\nIt says 12 lamps.\n");
+    assert.equal(data.converter, CONVERTER, path);
+    assert.match(await readFile(data.output, "utf8"), /says 12 lamps\./);
   }
+});
+
+function pathInACommand(path: string, windows: boolean): string | null {
+  if (/[\r\n]/.test(path) || (windows && /[&^%]/.test(path))) return null;
+  const given = path.startsWith("-") ? `./${path}` : path;
+  if (!/['‘’‚‛]/.test(given)) return `'${given}'`;
+  return /[$`\\!"“”„]/.test(given) ? null : `"${given}"`;
+}
+
+test("a name quoted by ledger.md's rule reaches the program as it is, in sh and in both PowerShells, and one that can't goes in no command", async (context) => {
+  const folder = await realpath(await temp(context));
+  const names = ["Launch plan.docx", "it's ready.docx", "it’s ready.docx", "cost $(touch x).docx", "a `touch y`.docx", "say \"hi\".docx", "-rf.docx", "R&D ^ 100%.docx", "hey!.docx", "a; touch x.docx"];
+  const never = ["two\nlines.docx", "it's $(touch x).docx", "it's `touch y`.docx", "it's a \"b\".docx", "it's on!.docx"];
+  for (const windows of [true, false]) for (const name of never) assert.equal(pathInACommand(name, windows), null, name);
+  const passed = names.filter((name) => pathInACommand(name, WINDOWS) !== null && !(WINDOWS && name.includes("\"")));
+  const script = join(folder, "say.mjs");
+  await writeFile(script, "import { writeFileSync } from \"node:fs\";\nwriteFileSync(process.argv[2], JSON.stringify(process.argv.slice(3)));\n");
+  const quoted = passed.map((name) => pathInACommand(name, WINDOWS)).join(" ");
+  const expected = passed.map((name) => (name.startsWith("-") ? `./${name}` : name));
+  for (const shell of WINDOWS ? ["powershell.exe", "pwsh.exe"] : ["/bin/sh"]) {
+    const output = join(folder, "said.json");
+    const file = join(folder, WINDOWS ? "run.ps1" : "run.sh");
+    await writeFile(file, `${WINDOWS ? "\uFEFF& " : ""}'${process.execPath}' '${script}' '${output}' ${quoted}\n`);
+    await promisify(execFile)(shell, WINDOWS ? ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", file] : [file], { cwd: folder });
+    assert.deepEqual(JSON.parse(await readFile(output, "utf8")), expected, shell);
+  }
+  assert.deepEqual((await readdir(folder)).filter((name) => /^[xy]$/.test(name)), []);
+  const ledger = await readFile(join(import.meta.dirname, "..", "brain", "brain-ingest", "references", "ledger.md"), "utf8");
+  for (const line of ["on Windows, with `&`, `^` or `%` in it: in no command", "in single quotes, when it holds no apostrophe (`'` `‘` `’` `‚` `‛`)", "when it holds no `$`, backtick, backslash, `!` or double quote (`\"` `“` `”` `„`)", "with a `-` first: with `./` before it", "with a line break in it, in no command"]) assert.ok(ledger.includes(line), line);
 });
 
 test("a scheduled run gets a Word file's whole text, converter and key as a session does (CC-743)", async (context) => {
