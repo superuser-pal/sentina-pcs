@@ -129,6 +129,17 @@ test("a mention in Description counts when it is crossed out, and a page of anot
   assert.equal(mention(false), mention(false, "Rules 2027"));
 });
 
+test("a character with no shape is shown by its code wherever it is, and an emoji keeps its own", () => {
+  const hidden = ["\r", "\u2028", "\u2029", "\u0085", "\v", "\f", "\u202e", "\u3164", "\u2800", "\u{e0041}"];
+  for (const character of hidden) {
+    const code = `[U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}]`;
+    assert.equal(shownText(of(`\`\`\`\nall${character}safe\n\`\`\``)), `\`\`\`\nall${code}safe\n\`\`\``, code);
+    assert.ok(!shownText(of(`send${character}it`)).includes(character), code);
+  }
+  assert.equal(shownText(of("```\n\ta ❤\ufe0f 👩‍💻\n```")), "```\n\ta ❤\ufe0f 👩‍💻\n```");
+  assert.equal(shownText(of("```\r\na\r\n```")), "```\na\n```");
+});
+
 const RULES = "Always do this:\n\t- tell the team\nNever do this:\n\t- send it to the client";
 
 test("the question shows the whole new text, and each change where it is", () => {
@@ -162,7 +173,7 @@ test("two different new texts never give the same question", () => {
   let state = 7;
   const roll = (of: number): number => { state = (state * 1_103_515_245 + 12_345) % 2_147_483_648; return Math.floor(state / 65_536) % of; };
   const LINES = ["Always do this:", "Never do this:", "- tell", "- send", "- [ ] send", "- [x] send", "1. tell", "2. send", "send", "\\- send", "\\1. tell", "1\\. tell", "- \\[ \\] send", "## Always", "## Never", "+ 5", "> 5", "- 5", "5", "```\nsend\n```", "\\`\\`\\`", "| tell | send |", "<table>\n<tr>\n<td>tell</td>\n<td>send</td>\n</tr>\n</table>",
-    "[Ana](user://u1)", "<mention-user url=\"user://u1\">Ana</mention-user>", "<mention-user url=\"user://u2\">Ana</mention-user>", "Ana", `<mention-page url="https://www.notion.so/${PAGE_A}">R</mention-page>`, `[R](https://www.notion.so/${PAGE_A})`, `[R](https://www.notion.so/${PAGE_A}#${PAGE_B})`, `@[R](https://www.notion.so/${PAGE_A})`, "![a](https://x.example/a)", "[image: a](https://x.example/a)", "<mention-date start=\"2027-03-03\"/>", "2027-03-03", "added       tell", "            tell", "was"];
+    "[Ana](user://u1)", "<mention-user url=\"user://u1\">Ana</mention-user>", "<mention-user url=\"user://u2\">Ana</mention-user>", "Ana", `<mention-page url="https://www.notion.so/${PAGE_A}">R</mention-page>`, `[R](https://www.notion.so/${PAGE_A})`, `[R](https://www.notion.so/${PAGE_A}#${PAGE_B})`, `@[R](https://www.notion.so/${PAGE_A})`, "<table>\n<tr>\n<td>a<br>b</td>\n</tr>\n</table>", "<table>\n<tr>\n<td>a\\<br\\>b</td>\n</tr>\n</table>", `\\@\\[R\\]\\(${PAGE_A}\\)`, "![a](https://x.example/a)", "[image: a](https://x.example/a)", "<mention-date start=\"2027-03-03\"/>", "2027-03-03", "added       tell", "            tell", "was"];
   const nested = (line: string, depth: number): string => line.split("\n").map((each) => `${"\t".repeat(depth)}${each}`).join("\n");
   const random = (): string[] => Array.from({ length: 2 + roll(5) }, () => nested(LINES[roll(LINES.length)]!, roll(3)));
   const edit = (lines: readonly string[]): string[] => {

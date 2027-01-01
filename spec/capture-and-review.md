@@ -1576,13 +1576,15 @@ The page's name, its Description and its body, whole: the product's own skill pa
 
 **What can't be read whole can't be approved or followed:** a page cut short, one with a block Notion doesn't give or a form this list doesn't know, one in the trash, one that can't be opened, a Description with 25 mentions or more. The AI says so and agrees the plan, as for a task with no process. With Notion out of reach it is the same: the copy alone doesn't say that the page is still as it was.
 
+**A page the person excluded isn't a process** (§5). It isn't read or shown, its approved copy isn't followed while it is excluded, and a task that names it says so in one plain sentence, without the page's name, and its plan is agreed as for any task.
+
 ### 21.3 What counts as changed
 Two texts are the same when what they say is the same, line by line and in order. The same list holds in both languages.
 
 | Left out of the comparison: layout | Compared: anything else, such as |
 |---|---|
 | bold, italic, underline, code marks, colour, highlight | every letter, digit, sign and emoji, with upper and lower case |
-| the size of a heading, or a line being a heading, a bullet, a numbered step or an open check box | the order of the lines, and what a line is under; a quote; a `+` or `>` at the start of a line, and a `-` before a number |
+| the size of a heading, or a line being a heading, a bullet, a numbered step or an open check box | the order of the lines, and what a line is under; a quote; a `+` or `>` at the start of a line, and a `-` before a number, so `2 pages` turned into a bullet asks too |
 | a step's number, when it is the next one | a number that isn't the next one |
 | empty lines, dividers, columns, a callout's box, a table of contents | a callout's emoji; a table's cells, each in its row and column |
 | the widths, colours and header of a table; the language of a code block | the text of a code block, with its spaces |
@@ -1591,7 +1593,7 @@ Two texts are the same when what they say is the same, line by line and in order
 
 **When in doubt it asks again.** So a few changes that are only of form ask too: a line moved into a toggle, a line split in two, a straight quote made curly. Going back to the approved words needs no new yes.
 
-Any character that could hide something (one with no shape of its own, or that turns the direction of the text) is shown by its code.
+Any character that could hide something (one with no shape of its own, one that breaks or returns a line by itself, or one that turns the direction of the text) is shown by its code.
 
 ### 21.4 When it changed
 The AI uses nothing of the new text, says so, and shows **the whole new text, with each change marked at the left, where it is**:
@@ -1611,7 +1613,7 @@ Do you approve it as it is now? (yes / no)
 
 - **Each line is under the lines it belongs to,** and no line is left out, in a long process too: a yes is to all of it. A line with no mark is as it was.
 - **The marks:** `added`; `taken out`, shown where it was; `was` and `now`, for lines reworded in place; `moved away` and `moved here`. A line that kept its place while the line or heading over it became another one of the process is marked as moved: it means something else now. Each line of a code block has the mark.
-- **Two different new texts never give the same question.** A literal sign that would read as a bullet, a step, a heading, a box or a table has a `\` before it. A page or a person mentioned, an image and a file have an `@` before their name, and a link has none. With a Description, its lines are under `Description:` and the page's under `Text:`. A new name is under `Name:`.
+- **Two different new texts never give the same question.** A literal sign that would read as a bullet, a step, a heading, a box or a table has a `\` before it, and so has typed text that would read as a mention or as a break in a cell. A page or a person mentioned, an image and a file have an `@` before their name, and a link has none. With a Description, its lines are under `Description:` and the page's under `Text:`. A new name is under `Name:`.
 - What isn't part of it (§21.2) is named here too, as in the first question.
 
 - **Yes** approves the whole text as it is now.

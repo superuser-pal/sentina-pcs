@@ -4,7 +4,7 @@ import { isRecord, readJsonInput } from "../lib/input.ts";
 import { plainId } from "../lib/notion-file.ts";
 import { NOTION_PACE, Reader } from "../lib/notion-read.ts";
 import { notionAccess, notionCall } from "../lib/notion-token.ts";
-import { approve, readByProgram, readingOf, stateOf, withdraw, type Reading } from "../lib/processes.ts";
+import { approve, EXCLUDED, excludedPage, readByProgram, readingOf, stateOf, withdraw, type Reading } from "../lib/processes.ts";
 import { idIn } from "../lib/space-read.ts";
 import { processTexts } from "../text/processes.ts";
 
@@ -25,6 +25,7 @@ async function given(input: string, page: string): Promise<Reading> {
 
 async function readNow(context: CommandContext, page: string): Promise<Reading> {
   const { args, brain, environment } = context;
+  if (excludedPage(brain!.root, page)) return EXCLUDED;
   const input = args.options.input as string | undefined;
   const access = await notionAccess(brain!.root, brain!.config, environment.secureStore, environment.env ?? process.env);
   if (access.path === "program") {

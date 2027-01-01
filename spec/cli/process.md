@@ -26,11 +26,13 @@ The program's half of capture-and-review §21, which says what is compared. `<pa
 | `new` | never approved, or withdrawn | `null` | the whole text, to show |
 | `approved` | the page says what was approved | the approved copy's text: what the AI does | `null` |
 | `changed` | it says something else | `null` | `null`: nothing of it is given to follow. `says` has the whole new text with its marks, to show; `changes` has each marked line, `added`, `taken_out`, `was`, `now`, `moved_away` or `moved_here` |
-| `not_read` | it couldn't be read whole; `why` is `not_opened`, `no_answer`, `trash`, `not_whole` or `no_reading` (no token and no `--input`) | `null` | `null` |
+| `not_read` | it couldn't be read whole; `why` is `not_opened`, `no_answer`, `trash`, `not_whole` `no_reading` (no token and no `--input`) or `excluded` | `null` | `null` |
 
 - `beside`: what the text names and isn't approved (`image`, `file`, `page`, `database`, `link`), each `{ kind, name, address }`.
 - `seen`: the print of what was compared, or `null` when it wasn't read.
 - `says`: the words for the person, in their language, with the question when there is one.
+
+**A page the person excluded** (any record for it in `_suppressions/`, capture-and-review §5) isn't read, and `--input` isn't looked at: `not_read` with `why` `excluded`, an empty `title`, and `says` in one sentence. `process approve` and `workflow item put` with `process` refuse it (`NOT_APPROVED`), also when it was approved before. `process withdraw` still removes the copy. One function holds the check, before anything is read.
 
 **`process approve`** reads the page again. Another print is `STALE_RECORD`, a page not read whole `NOT_APPROVED`, an empty `--statement` or an empty page `INPUT_INVALID`; nothing is written. It writes the copy, and a log line `process-approved` whose title is the page's name:
 

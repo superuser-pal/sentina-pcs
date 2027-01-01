@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -59,6 +59,10 @@ async function setUp(context, { language = "en", server = null, settings = {} } 
   const take = (wf, more) => run(["workflow", "item", "put", wf, "--input", input({ title: "March report", scope: "As the process says", acceptance: [], status: "in_progress", task: { page: "7a000000-0000-4000-8000-000000000001", title: "March report", status: "To Do", brain_id: null }, ...more })]);
   return { dir, home, run, input, read, approve, approved, commit, workflow, take, copy: join(dir, COPY) };
 }
+const exclude = (dir, page) => {
+  mkdirSync(join(dir, "_suppressions"), { recursive: true });
+  writeFileSync(join(dir, "_suppressions", `${page}.json`), JSON.stringify({ input: page, records: [{ kind: "forget", version: 0, passages: [], full_copies: ["src-3k7m2p9q"], written: NOW, status: "active" }] }));
+};
 const errorOf = (result) => result.json.error?.code;
 
 test("a process is asked about once, followed as approved, and asked about again when a word changed (capture-and-review §21)", async (context) => {
@@ -245,6 +249,11 @@ test("the program reads the page itself, sends nothing, and takes no text from t
     assert.deepEqual([data.state, data.why, data.follow], ["not_read", why, null]);
   }
   assert.deepEqual([...new Set(server.calls.map(({ method }) => method))], ["GET"]);
+  server.change = undefined;
+  exclude(it.dir, page.id);
+  const calls = server.calls.length;
+  assert.equal((await read()).why, "excluded");
+  assert.equal(server.calls.length, calls, "an excluded page isn't asked for");
 });
 
 test("in a Spanish brain the question, the change and the refusal are in Spanish", async (context) => {
@@ -271,4 +280,28 @@ test("the pull reads no Skills page, so a process's text is never an edit that c
   assert.deepEqual([changed.state, changed.follow, changed.text], ["changed", null, null]);
   assert.equal(readFileSync(it.copy, "utf8"), kept);
   assert.equal(git(it.dir, "status", "--porcelain"), "", "nothing came in, and nothing waits");
+});
+
+test("a process page the person excluded is never read, shown or followed, and the task's plan is agreed (capture-and-review §21.2)", async (context) => {
+  for (const [language, sentence] of [["en", /^This task names a process on a page you excluded, so I don't read it or follow it\. We agree the plan for this task\.$/], ["es", /^Esta tarea nombra un proceso de una página que excluiste, así que ni la leo ni la sigo\. Acordamos el plan de esta tarea\.$/]]) {
+    const it = await setUp(context, { language });
+    const seen = await it.approved();
+    const wf = await it.workflow();
+    it.commit();
+    exclude(it.dir, PAGE);
+    it.commit();
+    const read = await it.read();
+    assert.deepEqual([read.state, read.why, read.title, read.follow, read.text, read.seen, read.changes], ["not_read", "excluded", "", null, null, null, []]);
+    assert.match(read.says, sentence);
+    assert.doesNotMatch(JSON.stringify(read), /Monthly report|last month/);
+    assert.equal((await it.run(["process", "read", PAGE])).json.data.why, "excluded", "the agent isn't sent to read the page for the program");
+    for (const refused of [await it.approve(seen), await it.take(wf, { process: { page: PAGE, seen } })]) {
+      assert.equal(errorOf(refused), "NOT_APPROVED", refused.text);
+      assert.match(refused.json.error.message, sentence);
+      assert.doesNotMatch(refused.text, /Monthly report|last month/);
+    }
+    assert.equal((await it.take(wf, { approve: true })).code, 0, "the plan can be agreed");
+    it.commit();
+    assert.equal((await it.run(["process", "withdraw", PAGE])).json.data.withdrawn, true);
+  }
 });

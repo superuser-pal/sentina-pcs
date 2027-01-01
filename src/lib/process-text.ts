@@ -31,7 +31,9 @@ const SIGN = /^(?:(-)\s+(?:\[([ xX])\]\s+)?|(\d+)\.\s+|#{1,6}\s+)/;
 const READS_AS_A_SIGN = /^\\*(?:[-*]\s|#{1,6}\s|\d+\.\s|\||`{3}|\[[ xX]\]\s)/;
 const FILES = new Set(["file", "pdf", "audio", "video", "embed", "image"]);
 const PLACES = new Set(["page", "database"]);
-const NO_SHAPE = /\p{Cf}/gu;
+const NO_SHAPE = /((?<=\p{Emoji})[\ufe0e\ufe0f]|[\n\t])|[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{DI}\u2800]/gu;
+const READS_AS_A_MENTION = /\\*@(?=\[[^\]]*\]\()/g;
+const READS_AS_A_BREAK = /\\*<br>/g;
 const JOINS_AN_EMOJI = /(?<=[\p{Extended_Pictographic}\p{Emoji_Modifier}])\u200d(?=\p{Extended_Pictographic})/gu;
 const NOTHING_TO_SEE = /[\u200b\u2060\ufeff\u00ad\ufe0e\ufe0f]/g;
 const HOST_OF_NOTION = /(?:^|\.)(?:notionusercontent\.com|file\.notion\.(?:so|com)|notion-static\.com)$|^prod-files-secure\.s3[.a-z0-9-]*\.amazonaws\.com$/;
@@ -57,7 +59,7 @@ function addressOf(url: string): string {
 
 export function visible(text: string): string {
   const kept = text.replace(JOINS_AN_EMOJI, "\u0001");
-  return kept.replace(NO_SHAPE, (character) => `[U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}]`).replaceAll("\u0001", "\u200d");
+  return kept.replace(NO_SHAPE, (character, stays?: string) => stays ?? (character === "\u0001" ? "\u200d" : `[U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}]`));
 }
 
 interface Piece { says: string; shown: string; struck: boolean; link: string }
@@ -105,7 +107,7 @@ function saidOf(source: string, beside: Beside[]): Array<{ says: string; shown: 
       const { marks, text } = tokens[at]!;
       const [, , , s = "", kind = "", link = ""] = MARKS.exec(marks) ?? [];
       const struck = s !== "";
-      let [says, shown] = [clean(text), clean(text)];
+      let [says, shown] = [clean(text), clean(text).replace(READS_AS_A_MENTION, "\\$&").replace(READS_AS_A_BREAK, "\\$&")];
       let address = link;
       if (kind === "tag") {
         const name = nameOf(text);
@@ -149,7 +151,7 @@ function saidOf(source: string, beside: Beside[]): Array<{ says: string; shown: 
 }
 
 function rowsOf(source: string, part: Row["part"], beside: Beside[]): Row[] {
-  const lines = source.replace(/[\u0001-\u0003]/g, "\ufffd").split("\n");
+  const lines = source.replace(/[\u0001-\u0003]/g, "\ufffd").replaceAll("\r\n", "\n").split("\n");
   const rows: Row[] = [];
   let open: number[] = [];
   let icon = "";

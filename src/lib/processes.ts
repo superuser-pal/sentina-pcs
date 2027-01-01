@@ -8,8 +8,9 @@ import { isRecord } from "./input.ts";
 import { appendLog } from "./log.ts";
 import { plainId } from "./notion-file.ts";
 import { ok, type NotionAnswer, type Reader } from "./notion-read.ts";
-import { changesOf, markedRows, markedText, NotWhole, pageOf, printOf, processText, saysNothing, shownText, type Beside, type Change, type ProcessPage, type ProcessText } from "./process-text.ts";
+import { changesOf, markedRows, markedText, NotWhole, pageOf, printOf, processText, saysNothing, shownText, visible, type Beside, type Change, type ProcessPage, type ProcessText } from "./process-text.ts";
 import { withRecordsLock } from "./records-lock.ts";
+import { requireSuppressions } from "./suppressions.ts";
 import { formatTimestamp, normalizeTimestamp } from "./time.ts";
 import { staysEnglish } from "../text/language.ts";
 import { processTexts } from "../text/processes.ts";
@@ -17,11 +18,14 @@ import { processTexts } from "../text/processes.ts";
 export const PROCESSES_DIR = "_assistant/processes";
 const PAGE = /^[0-9a-f]{32}$/;
 
-export type Why = "not_opened" | "no_answer" | "trash" | "not_whole" | "no_reading";
+export type Why = "not_opened" | "no_answer" | "trash" | "not_whole" | "no_reading" | "excluded";
 export type State = "new" | "approved" | "changed" | "not_read";
 export interface Approved extends ProcessPage { version: 1; page: string; approved: { at: string; statement: string } }
 export type Reading = { title: string; why: Why } | { title: string; why: null; page: ProcessPage; text: ProcessText };
 export interface ProcessRead { page: string; title: string; state: State; why: Why | null; approved_at: string | null; follow: string | null; text: string | null; changes: Change[]; beside: Beside[]; seen: string | null; says: string }
+
+export const EXCLUDED: Reading = { title: "", why: "excluded" };
+export const excludedPage = (root: string, page: string): boolean => requireSuppressions(root).suppressions.some(({ input }) => plainId(input) === page);
 
 const pathOf = (page: string): string => `${PROCESSES_DIR}/${page}.json`;
 
@@ -65,12 +69,14 @@ export async function readByProgram(reader: Reader, page: string): Promise<Readi
   return ok(content) || named.why === "trash" ? named : { title: named.title, why: unread(content) };
 }
 
+const reasonOf = (title: string, why: Why): string => (why === "excluded" ? processTexts().excluded : processTexts().not_read(title, processTexts().why[why]));
+
 export function stateOf(root: string, page: string, reading: Reading): ProcessRead {
   const copy = approvedCopy(root, page);
   const say = processTexts();
-  const title = reading.title || copy?.title || say.untitled;
+  const title = reading.why === "excluded" ? "" : visible(reading.title || copy?.title || say.untitled);
   const base = { page, title, why: reading.why, approved_at: copy?.approved.at ?? null, follow: null, text: null, changes: [], beside: [], seen: null };
-  if (reading.why !== null) return { ...base, state: "not_read", says: say.not_read(title, say.why[reading.why]) };
+  if (reading.why !== null) return { ...base, state: "not_read", says: reasonOf(title, reading.why) };
   const { text } = reading;
   const read = { ...base, beside: text.beside, seen: printOf(text) };
   const kinds = text.beside.map(({ kind }) => kind);
@@ -85,7 +91,7 @@ export function stateOf(root: string, page: string, reading: Reading): ProcessRe
 
 export async function approve(root: string, page: string, reading: Reading, seen: string, statement: string, now: Date): Promise<Approved> {
   const say = processTexts();
-  if (reading.why !== null) throw new BrainError("NOT_APPROVED", say.not_read(reading.title || say.untitled, say.why[reading.why]), { why: reading.why });
+  if (reading.why !== null) throw new BrainError("NOT_APPROVED", reasonOf(reading.title || say.untitled, reading.why), { why: reading.why });
   if (statement.trim() === "") throw new BrainError("INPUT_INVALID", "--statement holds the user's own words, and is empty", [{ pointer: "/statement", message: "must be the user's words" }]);
   if (saysNothing(reading.text)) throw new BrainError("INPUT_INVALID", say.empty(reading.title || say.untitled), [{ pointer: "/markdown", message: "has no text to approve" }]);
   if (printOf(reading.text) !== seen) throw new BrainError("STALE_RECORD", say.moved_on(reading.title), { seen: printOf(reading.text) });
@@ -112,6 +118,7 @@ export async function withdraw(root: string, page: string, now: Date): Promise<A
 
 export function approvalFor(root: string, process: { page: string; seen: string }): { at: string; title: string } {
   const page = plainId(process.page);
+  if (excludedPage(root, page)) throw new BrainError("NOT_APPROVED", processTexts().excluded, { page, why: "excluded" });
   const copy = approvedCopy(root, page);
   if (copy === null || printOf(textOf(copy)) !== process.seen) throw new BrainError("NOT_APPROVED", staysEnglish(copy === null ? "The user approved no process on that page: show its text and ask, or agree the plan" : "The process isn't what the user approved: show what changed and ask, or agree the plan"), { page, approved_at: copy?.approved.at ?? null });
   return { at: copy.approved.at, title: copy.title };
