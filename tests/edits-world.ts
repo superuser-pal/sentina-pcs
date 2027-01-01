@@ -9,6 +9,7 @@ import { parseFrontmatter, serializeFrontmatter, serializeNewFile } from "../src
 import type { NotionAnswer } from "../src/lib/notion-read.ts";
 import { notionValue, parsePublishRender, publishItems, readValue, sameField, type PublishResult } from "../src/lib/notion-write.ts";
 import { cutAfter } from "./first-list-world.ts";
+import { addGithubCopy } from "./github-copy.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
 import { emptyReplies, ignoreRuns } from "./pull-fixture.ts";
 
@@ -138,11 +139,10 @@ async function backedUp(dir: string): Promise<void> {
   const copy = await mkdtemp(join(tmpdir(), "edits-world-copy-"));
   removals.push(() => rm(copy, { recursive: true, force: true, maxRetries: 5 }));
   await rm(join(dir, ".git"), { recursive: true, force: true });
-  await exec("git", ["init", "--bare", "--initial-branch=main", copy]);
   await git("init", "--initial-branch=main");
   await git("add", "-A");
   await git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "The start");
-  await git("remote", "add", "origin", copy);
+  await addGithubCopy(dir, copy);
   await git("push", "-qu", "origin", "main");
 }
 

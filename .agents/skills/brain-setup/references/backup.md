@@ -10,7 +10,7 @@ Every skill that writes to the brain ends its report with this line, by what hap
 
 | What happened | Last line |
 |---|---|
-| no private copy counts: `brain status`'s `backup.copy.reason` isn't `null` | `Not backed up: <that reason>. Say "fix my backup".`, whatever `settings.push` says, in place of any other line here, at the end of every run while it lasts, also after "I know". With no `origin`, try no push |
+| no private copy counts: `brain status`'s `backup.copy.reason` isn't `null` | `Not backed up: <reason>. Say "fix my backup".` with that reason, whatever `settings.push` says, in place of any other line here, at the end of every run while it lasts, also after "I know". With no `origin`, try no push |
 | `settings.push` `auto`, and the push succeeded | none about the backup |
 | `settings.push` `remind` | `<n> changes not backed up yet (Back up after each run: remind me).` |
 | a push that failed, or wasn't made because the brain is off its working branch | `Not backed up: <reason>. Say "fix my backup".` |
