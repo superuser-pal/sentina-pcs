@@ -157,3 +157,24 @@ test("a settings command that fails is found, in a sentence, a table and a block
     "`brain config set settings.style '<value>' && brain config get settings --brain . --json`",
   ]) assert.deepEqual(await problems(markdown), [], markdown);
 });
+
+test("what gives a database's id says how to get to its rows, and the ids stay as they are (#951 item 73)", async (context) => {
+  const dir = await fixtureCopy(context);
+  const path = join(dir, "brain.json");
+  const config = JSON.parse(readFileSync(path, "utf8")) as Schema;
+  const database = "a1000000-0000-4000-8000-00000000000b";
+  const data = async (...words: string[]) => (await brain([...words, "--brain", dir, "--json"])).json.data;
+  config.notion.tasks.database = database;
+  await writeFile(path, JSON.stringify(config));
+  const told = (await data("status")).notion.how_to_read;
+  for (const words of ["API-retrieve-a-database", "notion-fetch", "404", "data source"]) assert.ok(told.includes(words), words);
+  for (const at of ["notion", "notion.databases", "notion.databases.projects", "notion.tasks", "notion.tasks.database"]) assert.equal((await data("config", "get", at)).how_to_read, told, at);
+  assert.deepEqual(await data("config", "get", "notion.tasks.database"), { path: "notion.tasks.database", value: database, how_to_read: told });
+  assert.deepEqual(await data("config", "get"), config);
+  for (const at of ["notion.tasks.properties", "owner"]) assert.ok(!("how_to_read" in await data("config", "get", at)), at);
+  config.notion.tasks.database = "";
+  config.notion.databases = {};
+  await writeFile(path, JSON.stringify(config));
+  assert.equal((await data("status")).notion.how_to_read, null);
+  assert.deepEqual(await data("config", "get", "notion.tasks.database"), { path: "notion.tasks.database", value: "" });
+});

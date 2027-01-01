@@ -158,9 +158,10 @@ A Document is a `reference` note with an `origin` (references/extraction.md, "Do
 **A meeting's or Document's Area follows its projects** (decision 0105 §2; spec/schema.md §4 meeting and reference). When the meeting note, or a Document this run writes, has `projects` and no `area` (the user set no Area on the row, and the source has none), set its `area` from those projects' `area`:
 - every project has the same `area`: that Area;
 - the projects have different `area`s: no `area`, and one line in the report (with the input's lines in an unattended run, under Check in an attended one): `<meeting or Document title>: its projects are in different Areas (<Area>, <Area>), so no Area was set.`;
+- that Area is archived: no `area` (`brain note new` refuses it: "is archived");
 - a project written in this batch counts by its own `area`.
 
-An `area` the user set (on the row, or already in the note) stays, whatever its projects' Areas. A meeting, Document or source still with no `area` after this is asked in the same reply, before the publish: the brain-catch-up skill's [references/places.md](../../brain-catch-up/references/places.md), "After the inputs, before the publish" (0.26.0, decision 0193 §1; not in an unattended run). The catch-up places an older one by the same rule. The Area is what Notion's read-only Domain rollup reads, so a meeting or Document with no Area shows no Domain.
+An `area` the user set (on the row, or already in the note) stays, whatever its projects' Areas; an archived one is left out of a new note, its source included. A meeting, Document or source still with no `area` after this is asked in the same reply, before the publish: the brain-catch-up skill's [references/places.md](../../brain-catch-up/references/places.md), "After the inputs, before the publish" (0.26.0, decision 0193 §1; not in an unattended run). The catch-up places an older one by the same rule. The Area is what Notion's read-only Domain rollup reads, so a meeting or Document with no Area shows no Domain.
 
 ## 3. The proposals batch
 

@@ -22,10 +22,18 @@ export interface TaskAreaUnset {
 
 const distinct = (areas: ReadonlyArray<unknown>): string[] => [...new Set(areas.filter((area): area is string => typeof area === "string"))];
 
-export function newTaskArea(workspace: Workspace, projects: readonly string[], own?: unknown, factories: readonly Factory[] = []): { area?: string; differ: boolean } {
+export interface NewTaskArea { area?: string; unset?: "DIFFERENT_AREAS" | "ARCHIVED_AREA" }
+
+export function areaInUse(workspace: Workspace, area: string): NewTaskArea {
+  const note = workspace.get(area);
+  return note !== undefined && archivedInBrain(note, undefined) ? { unset: "ARCHIVED_AREA" } : { area };
+}
+
+export function newTaskArea(workspace: Workspace, projects: readonly string[], own?: unknown, factories: readonly Factory[] = []): NewTaskArea {
   const areas = projects.length > 0 ? distinct(projects.map((id) => workspace.get(id)?.attributes.area))
     : typeof own === "string" ? [own] : distinct(factories.map((factory) => factoryArea(workspace.config, factory)));
-  return { ...(areas.length === 1 ? { area: areas[0]! } : {}), differ: projects.length > 0 && areas.length > 1 };
+  if (areas.length === 1) return areaInUse(workspace, areas[0]!);
+  return projects.length > 0 && areas.length > 1 ? { unset: "DIFFERENT_AREAS" } : {};
 }
 
 export interface PlannedCreate { type: string; id?: string; title?: string; frontmatter: Record<string, unknown> }

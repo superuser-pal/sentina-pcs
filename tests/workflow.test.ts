@@ -1165,6 +1165,10 @@ test("render --item gives the payload and the Work record toggle", async (contex
   assert.ok(flat.includes(item.id), "the Brain ID is the item's id");
   assert.ok(flat.includes("Doing"), "status is status_map[in_progress]");
   assert.deepEqual([payload.properties.Project, payload.properties.Area], [undefined, { type: "relation", value: ["1a2b3c4d-5e6f-4a8b-9c0d-1e2f3a4b5c6d"] }]);
+  const clients = join(env.dir, "areas/clients.md");
+  await writeFile(clients, (await readFile(clients, "utf8")).replace("  archived: false", "  archived: true"));
+  const away = await run(env.dir, ["workflow", "render", record.id, "--item", item.id]);
+  assert.equal(away.json.data.payload.properties.Area, undefined, "an archived Area is sent to no task (#951 item 21)");
 });
 
 test("render leaves out lines with nothing to show and works for an item with no page", async (context) => {

@@ -8,6 +8,7 @@ import { atomicWriteFile } from "../lib/fs-safe.ts";
 import { describeErrors, loadSchemas } from "../lib/schemas.ts";
 import { sharedOf } from "../lib/edits-switch.ts";
 import { firstPlanAsksAgain } from "../lib/taken-edits.ts";
+import { hasDatabaseId, READ_A_DATABASE } from "../lib/database-ids.ts";
 import { assertPlainPath } from "../lib/skills.ts";
 import { styleLines, withStyleBlock } from "../lib/style.ts";
 import { storedSwitches } from "../lib/switches.ts";
@@ -26,9 +27,15 @@ export const configGetCommand: Command = {
   async run({ args, brain }) {
     const [path] = args.positionals;
     const value = path === undefined ? brain!.config : readPath(brain!.config, path);
-    return { data: path === undefined ? value : { path, value }, human: `${JSON.stringify(value, null, 2)}\n` };
+    const ids = path !== undefined && holdsDatabaseIds(path, value) ? { how_to_read: READ_A_DATABASE } : {};
+    return { data: path === undefined ? value : { path, value, ...ids }, human: `${JSON.stringify(value, null, 2)}\n` };
   },
 };
+
+function holdsDatabaseIds(path: string, value: unknown): boolean {
+  if (!/^notion(?:\.databases(?:\.[^.]+)?|\.tasks(?:\.database)?)?$/.test(path)) return false;
+  return hasDatabaseId(path === "notion" ? value : path.startsWith("notion.databases") ? { databases: isRecord(value) ? value : { one: value } } : { tasks: isRecord(value) ? value : { database: value } });
+}
 
 export const configSetCommand: Command = {
   name: "config set",

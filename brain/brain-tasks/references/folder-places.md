@@ -34,7 +34,7 @@ Through the MCP, a row in the Inbox database, whose id is `brain config get noti
 ## When
 
 - **A clear request is the yes.** Write it at once and confirm it in one line naming where: `Added to Tasks: Add a health check · Factory harbor-api · Harbor booking platform`, `Added to the Inbox: A blog post on booking latency`. Several in one message: one numbered list, each with where it goes, and one yes ("yes to all", "yes 1, 3", "2: due Friday").
-- **Ask first** only when the place is unclear (this folder's work or not, two candidate Projects, no Project or Area for a to-do) or the request reads two ways (a task, or an idea for the Inbox), in one question with the choices.
+- **Ask first** only when the place is unclear (this folder's work or not, two candidate Projects, no Project or Area for a to-do, or an archived Area) or the request reads two ways (a task, or an idea for the Inbox), in one question with the choices.
 - **What is settled without being asked for** (the user decides something in passing: "we'll move the booking endpoint to v2 next sprint") is not offered when it comes up. It waits for the one question at the close, each item with where it would go: a Factory's close (factory.md step 10), a connected run's end, or the end of the work in a standard folder. Offer an item once; never repeat a no. Brainstorming, maybes and your own suggestions are not settled.
 - **Notion unreachable:** write nothing, and name each item under Needs you in the report, so the user can say it again later.
 - **Never in a run with nobody there.**

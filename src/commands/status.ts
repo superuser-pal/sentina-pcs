@@ -12,6 +12,7 @@ import { buildIndex } from "../lib/index-builder.ts";
 import { keyLayerSummary } from "../lib/key-layer-summary.ts";
 import { lintBrain } from "../lib/lint.ts";
 import { compareCodePoints, scanNotes, type Note } from "../lib/notes.ts";
+import { hasDatabaseId, READ_A_DATABASE } from "../lib/database-ids.ts";
 import { openWriteRecord } from "../lib/notion-write.ts";
 import { publishAgainAnswered } from "../lib/orphans.ts";
 import { shownLogLine } from "../lib/proposal-read.ts";
@@ -174,7 +175,7 @@ async function goBack(root: string, { state, installed_by: recorded, running }: 
   return version === null ? null : installLine(version);
 }
 
-function readNotion(config: Record<string, unknown>): { configured: string[]; missing: string[]; tasks_database: boolean } {
+function readNotion(config: Record<string, unknown>): { configured: string[]; missing: string[]; tasks_database: boolean; how_to_read: string | null } {
   const notion = config.notion as Record<string, unknown>;
   const configured: string[] = [];
   const missing: string[] = [];
@@ -182,7 +183,7 @@ function readNotion(config: Record<string, unknown>): { configured: string[]; mi
     (databaseId(config, key) !== "" ? configured : missing).push(key);
   }
   const tasks = notion.tasks as Record<string, unknown>;
-  return { configured, missing, tasks_database: typeof tasks.database === "string" && tasks.database !== "" };
+  return { configured, missing, tasks_database: typeof tasks.database === "string" && tasks.database !== "", how_to_read: hasDatabaseId(notion) ? READ_A_DATABASE : null };
 }
 
 async function weeklyOf(root: string, now: Date) {
