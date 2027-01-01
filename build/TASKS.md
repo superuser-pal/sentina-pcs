@@ -949,7 +949,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] When the package's check and its clean-up both fail, both errors are shown, the first one whole, and the check fails.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-813 · Cancelled checks stay cancelled, and the last wave's lessons · `in progress`
+### CC-813 · Cancelled checks stay cancelled, and the last wave's lessons · `done` (#980)
 **Release:** 0.26.0
 **Changelog:** Internal: a test run that someone cancels by hand stays cancelled, the quick tests of a fix start from the last push, and a stack of changes may land with one merge.
 **Output:** what a look back at PRs #972 and #975 to #979 found, in one PR; nothing changes in the product. (1) `rerun-macos` leaves a run alone when GitHub says that someone cancelled it by hand; a lost runner and a run replaced by a newer one are treated as before ([0200](../decisions/0200-a-run-you-cancel-stays-cancelled-and-a-stack-may-land-through-its-top-pr.md) §1). (2) The builder puts the new steps of a change that writes to Notion or reads back from it in `tests/edits-world.ts` first, a file that comes with CC-768 (#978). (3) `npm run touched` without a base starts from the head the branch last pushed, or from `main` before the first push, and says which. After a merge of `main` it also counts what `main` brought; `-- main` gives the branch's own changes. (4) The reviewer compares each step of a test that plays the agent with the skill's sentence. (5) A stack may land through its top PR (0200 §2).
