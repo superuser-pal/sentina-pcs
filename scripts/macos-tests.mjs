@@ -89,6 +89,7 @@ export const MACOS_FILES = [
   "src/lib/notion-access.ts",
   "src/lib/plan-file.ts",
   "src/lib/problem-report.ts",
+  "src/lib/repo-file.ts",
   "src/lib/repos.ts",
   "src/lib/run-folder.ts",
   "src/lib/run-slot.ts",
