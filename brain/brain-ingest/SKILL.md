@@ -37,7 +37,7 @@ What `--read` returns is all there is. A note with `status: "withheld"` is not l
 ## What goes straight in (0196 §2)
 
 - **The owner stated it here and asks to keep it.** Keep eligible new notes with `brain note new --user-stated`. Record the owner's words as source as usual and batch these notes separately from tool copies and other material.
-- **An exact new copy from the tool that owns it.** Write the eligible new note as `draft` with its exact source and queue its `review_notes`; show it as filed and awaiting review. When there is also a preview for the rest of the input, leave that copy out of the approval list. A quoted statement forwarded by another source does not qualify as a copy from its owning tool.
+- **An exact new copy from the tool that owns it.** Write the eligible new note as `draft` with its exact source and queue its `review_notes`; show it as filed and awaiting review. Keep it out of the approval list for the rest of the input, using the item-level defer rules in [references/parts.md](references/parts.md). A quoted statement forwarded by another source does not qualify as a copy from its owning tool.
 - **The brain already holds a value.** The copy is a change if it disagrees. Ask once for the group of changed values, each with its subject, the old value and the proposed one. Apply only the answers given, with the usual proposals. Queue all of them while unattended.
 - **Other new material.** Follow the existing preview and per-subject approval, or keep it as draft with its pending review while unattended.
 
@@ -147,7 +147,7 @@ A meeting's Tasks are created once, by its ingest, from the meeting's own items 
 
    Check the batch with `brain proposal new --dry-run`; what each skip means is in that same section. Never reword a change to get past the check.
 
-9. **The parts** *(attended)*. Ask them as [references/parts.md](references/parts.md) says: per subject, the short view, what is added, the questions, then "accept the rest of this part?". Hold the answers; write nothing yet. "Stop" ends here with nothing written. Unattended: skip this step (parts.md, "Unattended").
+9. **The parts** *(attended)*. Ask them as [references/parts.md](references/parts.md) says: the grouped question for changed values first, then per subject the short view, new items that need review, other questions and the answer for the part. Hold the answers; write nothing yet. "Stop" ends here with nothing written. Unattended: skip this step (parts.md, "Unattended").
 
 10. **Write.** Only now, after the last part (or "enough"), as parts.md "What is written, and when" says:
     1. the source and the new notes: `brain note new` for real (the source with the batch, or `brain source extract` for a selected input);

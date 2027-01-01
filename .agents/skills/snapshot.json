@@ -237,8 +237,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7c4585ee69761761b70bb59eaf511b8739b6daf22e8b03a332c60421b62a9f91",
-          "bytes": 29552
+          "sha256": "9dee9421c70b9c03edd4694fe0f8cc37507e0744a6444c5456ee11581d0ca1bf",
+          "bytes": 29650
         },
         {
           "path": "references/checked.md",
@@ -282,8 +282,8 @@
         },
         {
           "path": "references/parts.md",
-          "sha256": "e1e723f666b0ad079325902fe49431ceba99fbbb79087217661ce5fcaf78d1c4",
-          "bytes": 10552
+          "sha256": "891116dc5a3af65c012b5efb1a8860c1f4be9e92af42fe58ecf941c3d5ab549d",
+          "bytes": 12230
         },
         {
           "path": "references/pull.md",
