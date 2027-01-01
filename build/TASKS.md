@@ -913,7 +913,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A note that `--read` returns says how many changes wait for a yes, one that would replace it included (#950).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-798 · The agent opens the brief first, and says what it doesn't know · `in progress`
+### CC-798 · The agent opens the brief first, and says what it doesn't know · `done` (#995)
 **Release:** 0.26.0
 **Changelog:** When your agent finds nothing, it tells you when it last read Notion, and it asks when two projects have similar names.
 **Output:** [0198](../decisions/0198-name-a-place-and-the-agent-opens-its-brief-first-and-says-what-it-lacks.md) §1, §2, §4 and the words of §5, `spec/cli/index.md` first: the line that closes "Your structure" (`LOOKUP` in `src/lib/structure.ts`) and brain-query's steps: the place; the question when `unresolved` lists two projects; "Notion last read on…" with a "nothing" or a "latest" answer; the changes that wait; tasks and statuses read again in this session too. brain-catch-up gets one line for CC-800's check of the backup. The rules block isn't touched: CC-787 gets its words in the PR, under "For the rules block".
