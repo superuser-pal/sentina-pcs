@@ -30,6 +30,7 @@ import { repoAddCommand, repoChangesCommand, repoHealthCommand, repoKitCheckComm
 import { recoverCommand, sourceExtractCommand } from "./commands/extract.ts";
 import { sourceCheckCommand, sourceCleanupPlanCommand, sourceCleanupProposeCommand, sourceDiffCommand, sourceExtractPlanCommand, sourceForgetCommand, sourceFullTextCommand } from "./commands/source.ts";
 import { minutesCheckCommand, minutesRowCommand } from "./commands/minutes.ts";
+import { processCommands } from "./commands/process.ts";
 import { queryCommand } from "./commands/query.ts";
 import { reflectCommand } from "./commands/reflect.ts";
 import { recallCommand } from "./commands/recall.ts";
@@ -133,6 +134,7 @@ export const COMMANDS: readonly Command[] = [
   syncClosedCommand,
   syncClosedQuestionCommand,
   syncClosedRecordCommand,
+  ...processCommands,
   syncAddedCommand,
   syncListCommand,
   syncEditsCommand,

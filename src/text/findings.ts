@@ -382,6 +382,7 @@ export const findingsTexts = texts({
     changed: (title: string) => `"${title}" changed since you approved it: approve the new version, or ignore it?`,
   },
   workflow: {
+    follows: (process: string) => `Process: ${process}, as you approved it`,
     connected: (folder: string, destination: string, id: string) => `connected ${folder} to ${destination} as ${id}\n`,
     none: "no workflow\n",
     counts: (id: string, state: string, done: number, open: number, waiting: number) => `${id} ${state}: ${done} done, ${open} open, ${waiting} not yet in Notion\n`,
@@ -592,6 +593,7 @@ export const findingsTexts = texts({
     changed: (title) => `«${title}» cambió desde que lo aprobaste: ¿apruebas la versión nueva o la ignoro?`,
   },
   workflow: {
+    follows: (process) => `Proceso: ${process}, como lo aprobaste`,
     connected: (folder, destination, id) => `${folder} conectado con ${destination} como ${id}\n`,
     none: "ningún flujo de trabajo\n",
     counts: (id, state, done, open, waiting) => `${id} ${state}: ${count(done, "completada")}, ${count(open, "abierta")}, ${waiting} aún sin pasar a Notion\n`,

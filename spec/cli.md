@@ -47,6 +47,7 @@ Decision 0024 lists user-facing commands. Some are skills that call the CLI; som
 | "check my Notion space", and before a migration deletes a view or a tab (0.22.0, 0167 §1, §3) | skill `brain-notion-change` (the skill's words are CC-638's) | `notion check` (§5.56), then `config set notion.properties` when its binding changed |
 | "set up my brain", once the map was seen in Notion; "set up my Notion token" (0.22.0, 0169; 0.26.0, 0199) | skill `brain-setup` ([setup.md](setup.md) §17) | `notion token set --window`, where the user pastes the token in a password window, or the user runs `notion token set` in a terminal of their own; the skill reads `status`'s `notion_token` and writes the `setup` line `step=notion-token` |
 | run work as standard or connected (0059) | skill `brain-workflow` (CC-104) | `workflow new`, `find`, `show`, `set`, `resolve`, `item put`, `item claim`, `artifact put`, `render`, `op state`, `reconcile`, `summary`, `publish-history`; `note new`, `proposal new`, `sync render`, `sync record` for artifacts (connected-workflows.md §6.3); from 0.18.0, in a Factory: `modules`, `factory add`, `factory set`, `factory read`, `factory overview`, `sync render`, `sync record` for its row, `sync tasks --direct` and `link` (connected-workflows.md §3.5, §15) |
+| a task that names a process you approved; "I no longer approve …" (0.26.0, 0192 §2) | skills `ultimate-assistant` and `brain-workflow` (capture-and-review §21) | `process read`, `process approve`, `process withdraw` (§5.62) |
 | adopt an existing project (0059) | skill `brain-workflow-adopt` (CC-104) | `workflow adopt preview`, `workflow adopt apply`, `repo tasks` (its parsing rules), `workflow reconcile` |
 | tidy the brain: contradictions, duplicates, stale facts, themes (0052, 0076) | skill `brain-reflect` (CC-67, §6.2; also loaded by the Ultimate Assistant sub-agent) | `status`, `reflect --candidates`, `proposal list`, `proposal new`, `apply`, `id new`, `note new`, `index`, `views`, `lint`, `sync render`, `sync record`, `log` |
 | review the structure of your work (0064, 0072) | skill `ultimate-assistant` (CC-109, [assistant.md](assistant.md)) | `status`, `repo tasks`, `assistant findings`, `assistant dismiss`, `proposal list`, `proposal new`, `apply`, `proposal settle`, `note new`, `sync tasks --direct`, `index`, `views`, `lint`, `sync render`, `sync record`, `log` |
@@ -195,7 +196,7 @@ Failure:
 | `MEMORY_CHANGED` | 4 | `memory retire`, `keep` or `review-on`: the memory file's hash isn't the `--hash` the user answered about; `details` `{ id, version }` names the current one; nothing is written (§5.58; 0.23.0) |
 | `STALE_RECORD` | 4 | a workflow record changed since the caller read it (`--rev`, or a change between the command's read and write); nothing is written (connected-workflows.md §10.1) |
 | `CLAIMED` | 4 | `workflow item claim` on an item another session holds; `details` `{ holder }` (§10.1) |
-| `NOT_APPROVED` | 4 | `workflow item claim` on an item whose scope and criteria aren't approved (§7) |
+| `NOT_APPROVED` | 4 | `workflow item claim` on an item whose scope and criteria aren't approved (§7); `workflow item put` with a `process` that isn't approved as it is now, and `process approve` of a page not read whole (§5.62; 0.26.0) |
 | `DESTINATION_TAKEN` | 4 | `workflow new` for a destination, or a linked repo, that an open workflow already has (§3.1); from 0.18.0 `workflow set` with a Factory that has one (§3.5); from 0.21.0 `inputs move` for a capture whose name is taken where it would go (§5.50.8) |
 | `TASK_TAKEN` | 4 | `workflow item put` with `task`: another work item, or another clone's, holds that task; `details` `{ workflow, item, holder }`, each `null` when unknown here (connected-workflows.md §8.4; 0.18.0) |
 | `FACTORY_NOT_FOUND` | 4 | a `factory` command's id or name is no entry of `brain.json` `factories` (§5.39; 0.18.0) |
@@ -236,6 +237,7 @@ Failure:
 | `SKILLS_DOWNGRADE` | 5 | `upgrade` would lower the pin's version under the same snapshot name (§5.28) |
 | `RECOVERY_NEEDED` | 5 | an interrupted multi-file write left `_journal/<op>.json`, or `_journal/` can't be read: every command except `recover` refuses until `brain recover` ran; from `recover` itself, what stopped it, with `details` `{ op, outcome, paths }`; from a write that failed and couldn't put every file back, the same with `cause`, the first error (§5.24.1; 0.21.0) (§5.24, capture-and-review §7.11) |
 | `CLOSED_TASKS_UNREADABLE` | 5 | `_assistant/closed-tasks.json` cannot be read or isn't of its shape and version: `sync closed`, `sync closed-question` and `sync closed-record` refuse rather than offer a task again or replace the file (§5.14.18; 0.23.0) |
+| `PROCESS_UNREADABLE` | 5 | a file of `_assistant/processes/` cannot be read, isn't of its shape and version, or is another page's: `process read`, `approve` and `withdraw`, and `workflow item put` with `process`, refuse rather than take it for an approval or replace it (§5.62; 0.26.0) |
 | `PLACES_UNREADABLE` | 5 | `_assistant/places.json` cannot be read or isn't of its shape and version: the `sync places` commands and `assistant findings` refuse rather than ask again about what the user left without a place, or replace the file (§5.14.22; 0.26.0) |
 | `TAKEN_IN_UNREADABLE` | 5 | `_assistant/taken-in.json`, or the `taken-in-unfinished.json` beside it, cannot be read or isn't of its shape and version: every command that reads Notion's new rows refuses, rather than take a row in twice or ask again about one the user left in Notion (§5.14.23; 0.26.0) |
 | `DISMISSALS_UNREADABLE` | 5 | `_assistant/dismissals.json` cannot be read or fails its schema: `assistant findings`, `assistant dismiss` and `area read`/`area brief` (§5.40) refuse rather than show skipped findings again or replace the file (`lint` flags it; [assistant.md](assistant.md) §8) |
@@ -454,6 +456,8 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `notion token remove`
   - `notion token set`
   - `pack`
+  - `process approve`
+  - `process withdraw`
   - `proposal backlog`
   - `proposal new`
   - `proposal settle`
@@ -556,6 +560,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
   - `notion check`
   - `notion compare`
   - `problem-report`
+  - `process read`
   - `proposal list`
   - `proposal revise`
   - `pull plan`
@@ -616,7 +621,7 @@ Every command is in exactly one of two lists. A **writing command** can change a
 
 ### 4.2 What an unattended run may not change (0.20.0, decision [0142](../decisions/0142-0-20-0-re-cut-as-trusted-runs-with-an-access-slice-and-the-releases-to-1-0.md) §3.5)
 
-A **governing command** is a writing command (§4.1) that can change what governs the brain: `brain.json` (its settings, switches, modules, allowed secrets, acknowledged warnings, linked repos, Factories and the databases you keep), the sources' rules, the schedule with its entry and its token, your Notion token (0.22.0), the installed version, or which brain is the default; or one that makes a copy of the brain meant to leave it, or of your whole Notion (`notion save`, 0.26.0), or that records what only the user can say: that a change is theirs (`mine`), or their answers about the tasks they closed (`sync closed-record`, 0.23.0), about what has no place (`sync places-record`, 0.26.0) and about what a Notion filled before the brain holds (`sync take`, `sync undo`, `sync list-again`, 0.26.0). Those are a person's to change, to ask for or to say. Every writing command is in exactly one of these lists, by its name, whatever its options; a new one gets its line here, and in `GOVERNING_COMMANDS` in `src/lib/command-lists.ts` when it governs, and a test fails while it has no line.
+A **governing command** is a writing command (§4.1) that can change what governs the brain: `brain.json` (its settings, switches, modules, allowed secrets, acknowledged warnings, linked repos, Factories and the databases you keep), the sources' rules, the schedule with its entry and its token, your Notion token (0.22.0), the installed version, or which brain is the default; or one that makes a copy of the brain meant to leave it, or of your whole Notion (`notion save`, 0.26.0), or that records what only the user can say: that a change is theirs (`mine`), or their answers about the tasks they closed (`sync closed-record`, 0.23.0), about what has no place (`sync places-record`, 0.26.0), which processes they approve (`process approve`, `process withdraw`, 0.26.0) and about what a Notion filled before the brain holds (`sync take`, `sync undo`, `sync list-again`, 0.26.0). Those are a person's to change, to ask for or to say. Every writing command is in exactly one of these lists, by its name, whatever its options; a new one gets its line here, and in `GOVERNING_COMMANDS` in `src/lib/command-lists.ts` when it governs, and a test fails while it has no line.
 
 - **Refused while a job runs:**
   - `ack`
@@ -644,6 +649,8 @@ A **governing command** is a writing command (§4.1) that can change what govern
   - `notion token remove`
   - `notion token set`
   - `pack`
+  - `process approve`
+  - `process withdraw`
   - `pull rule`
   - `repo add`
   - `repo new`
@@ -943,6 +950,7 @@ Each command lists: synopsis, behavior, `data` shape, an example, and errors bey
 | 5.61.4 | `notion compare` | [notion-save.md](cli/notion-save.md) |
 | 5.61.5 | Restoring from the file | [notion-save.md](cli/notion-save.md) |
 | 5.61.6 | Tests | [notion-save.md](cli/notion-save.md) |
+| 5.62 | `brain process`: the processes you approve | [process.md](cli/process.md) |
 
 ## 6. Standard sequences (for skills)
 

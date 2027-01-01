@@ -17,11 +17,12 @@ import { cutAfter } from "./first-list-world.ts";
 import { addGithubCopy } from "./github-copy.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
 import { emptyReplies, ignoreRuns } from "./pull-fixture.ts";
-import { AS_TOLD, TaskDesk, type AgentName, type Ran, type TaskHands } from "./task-desk.ts";
+import { EDITS, ProcessDesk, type ProcessHands } from "./process-desk.ts";
+import { AS_TOLD, TaskDesk, type AgentName, type Brain, type Ran, type TaskHands } from "./task-desk.ts";
 
 type Json = Record<string, any>;
 
-export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo" | "lifecycle" | "exclude" | "share" | "task" | DocumentStep;
+export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo" | "lifecycle" | "exclude" | "share" | "task" | "process" | DocumentStep;
 export interface Step { id: number; kind: StepKind; cell: number; pick: number }
 export type Answer = "all" | "none" | "some" | "fix" | "part";
 
@@ -33,6 +34,7 @@ export interface Hands {
   reply?: (edits: Json | null) => Json | null;
   replaces?: (reply: Json) => Json;
   tasks?: TaskHands;
+  processes?: ProcessHands;
 }
 
 export class Broken extends Error {}
@@ -196,6 +198,7 @@ export class World {
   private deskMinute = 0;
   private cutsNext: number | null = null;
   readonly desk: TaskDesk;
+  readonly processes: ProcessDesk;
   readonly dir: string;
   readonly folder: string;
   readonly hands: Hands;
@@ -205,7 +208,9 @@ export class World {
     this.dir = dir;
     this.folder = folder;
     this.hands = hands;
-    this.desk = new TaskDesk({ dir, run: (args) => this.deskRun(args), file: (value) => this.file(value), commit: () => this.commit(), now: () => this.deskNow(), broken: (message) => new Broken(message) }, hands.tasks ?? AS_TOLD, this.said);
+    const session: Brain = { dir, run: (args) => this.deskRun(args), file: (value) => this.file(value), commit: () => this.commit(), now: () => this.deskNow(), broken: (message) => new Broken(message) };
+    this.desk = new TaskDesk(session, hands.tasks ?? AS_TOLD, this.said);
+    this.processes = new ProcessDesk(session, this.desk, hands.processes);
     this.documents = new Documents({
       dir, said: this.said, note, now: () => this.now(), passes: (minutes) => { this.minute += minutes; }, ok: (args) => this.ok(args), inAJob: (args) => this.inAJob(args), file: (value) => this.file(value),
       cut: (args, writes) => this.cutRun(args, writes), run: (args) => this.run(args), broken: (message) => new Broken(message), page: (id) => this.pages.get(id)!, replaces: hands.replaces,
@@ -229,7 +234,7 @@ export class World {
 
   private async deskRun(args: readonly string[]): Promise<Ran> {
     const all = [...args, "--brain", this.dir, "--now", this.deskNow(), "--json"];
-    if (this.cutsNext !== null && !["find", "show"].includes(args[1]!)) {
+    if (this.cutsNext !== null && !["find", "show", "read"].includes(args[1]!)) {
       const run = cutAfter(all, this.cutsNext);
       this.cutsNext = null;
       if (run.cut) { note("a task's command was cut"); this.said.push(`"${args.slice(0, 3).join(" ")}" is cut`); throw new SessionCut(); }
@@ -271,6 +276,37 @@ export class World {
       desk.stops(holder);
       if (holder !== agent) desk.stops(agent);
       if ((await desk.run(["find", "--destination", "brain"])).code !== 0) throw new Broken("after a cut, the tasks can't be read");
+    } finally {
+      this.cutsNext = null;
+    }
+  }
+
+  private async process(step: Step): Promise<void> {
+    const { desk, processes } = this;
+    const pick = (from: number, of: number): number => Math.floor(step.pick / from) % of;
+    this.deskMinute += 5;
+    const process = processes.processes[pick(1, 2)]!;
+    const edit = EDITS[pick(2, EDITS.length)]!;
+    desk.down = pick(16, 9) === 0;
+    await this.commit();
+    try {
+      switch (pick(144, 8)) {
+        case 0: processes.personEdits(process, edit); break;
+        case 1: processes.personRestyles(process); note("a process changed only how it looks"); break;
+        case 2: if (pick(1152, 2) === 0) { await processes.withdraw(process); note("an approval was taken away"); } break;
+        default: {
+          const row = [...desk.rows.values()].find(({ status }) => status === "To Do") ?? desk.give(`Task ${step.id}`);
+          const meanwhile = pick(2304, 4) === 0 ? () => { processes.personEdits(process, edit); note("a process changed while it was shown"); } : null;
+          this.cutsNext = pick(9216, 5) === 0 ? 1 + pick(46_080, 4) : null;
+          const how = await processes.start("Claude Code", row, process, pick(1152, 4) > 0, meanwhile);
+          note(desk.down ? "Notion couldn't be reached for a process" : `a process was ${how}`);
+        }
+      }
+    } catch (error) {
+      if (!(error instanceof SessionCut)) throw error;
+      desk.stops("Claude Code");
+      await desk.run(["find", "--destination", "brain"]);
+      note("a process's session was cut");
     } finally {
       this.cutsNext = null;
     }
@@ -425,6 +461,7 @@ export class World {
   async take(step: Step): Promise<void> {
     if (this.over) return;
     if (step.kind === "task") return this.task(step);
+    if (step.kind === "process") return this.process(step);
     const tasks = await this.desk.records();
     await this.change(step);
     if (await this.desk.records() !== tasks) throw new Broken(`${step.kind} changed the record of a task`);
@@ -485,7 +522,7 @@ export class World {
       case "switch": await this.turns(!this.on); return [];
       case "share": await this.shares(!this.shared); return [];
       case "undo": return this.undo(step);
-      case "task": return [];
+      case "task": case "process": return [];
       case "read_list": await this.read(); return [];
       case "answer": return this.answer(step.pick % 11 === 9 ? "part" : (["all", "all", "none", "some", "fix"] as const)[step.pick % 5]!, step);
     }
@@ -896,6 +933,7 @@ export class World {
     this.documents.everyLineWasToldOf();
     await this.commit();
     await this.desk.settle();
+    await this.processes.settle();
     const lint = await this.run(["lint"]);
     const errors = (lint.json.data.issues as Json[]).filter((issue) => issue.severity === "error" && issue.rule !== "product-file");
     if (errors.length > 0) throw new Broken(`the brain doesn't pass its own check: ${JSON.stringify(errors).slice(0, 600)}`);
@@ -955,6 +993,11 @@ export async function shortest(steps: readonly Step[], hands: Hands, message: st
 export function tasksOf(seed: number): Step[] {
   const roll = dice(seed + 2_000_000);
   return Array.from({ length: 20 }, (_, id): Step => ({ id, kind: "task", cell: 0, pick: Math.floor(roll() * 200_000) }));
+}
+
+export function processesOf(seed: number): Step[] {
+  const roll = dice(seed + 3_000_000);
+  return Array.from({ length: 16 }, (_, id): Step => ({ id, kind: roll() < 0.8 ? "process" : "task", cell: 0, pick: Math.floor(roll() * 400_000) }));
 }
 
 export async function firstFailure(seeds: Iterable<number>, hands: Hands, of: (seed: number) => Step[] = sequence): Promise<Failure | null> {
