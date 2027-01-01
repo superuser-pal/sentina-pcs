@@ -114,7 +114,7 @@ Future implementation tasks are decomposed by Claude Code after their opening sc
 
 ## Why this split
 
-**Now (decisions 0044, 2026-10-21, and 0063, 2026-11-03):** Claude Code builds every task: the contracts, skills, prompts and Notion design, and the TypeScript CLI with its tests and fixtures. The `pr-reviewer` sub-agent reviews every PR against its acceptance, its decisions and `spec/`, and builds nothing; Codex reviews when the user asks. Contracts still come first.
+**Building and reviewing:** [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md) assigns the rest of 0.26.0 to Codex, with a fresh Codex review of each PR. Elsewhere, Claude Code builds and the `pr-reviewer` sub-agent reviews (0044, 0063, 0182). Contracts come first.
 
 **Waves 1–4 and 0.2–0.3 (history):**
 - **Claude Code** had the full design context from the research and grilling sessions, so it owned the things that encode judgment: the schema and CLI contracts, the agent skills and prompts (ingest, apply, sync, query), the Notion design, and the evaluation of meeting extraction.
@@ -1095,6 +1095,12 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A source made from text the user added, whose run was cut before its parts were asked, is named by the next `brain sync added` until a note cites it or its taking in is logged.
 - [ ] After a no to "can anyone else edit your Notion", the person reads that changes can come in without asking only when something on that computer reads Notion, and reads that the first read, more than five at once and anything taken away are still asked about, in English and Spanish.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
+
+### CC-816 · Codex builds the rest of 0.26.0 · `in progress`
+**Release:** 0.26.0
+**Changelog:**
+**Output:**
+**Acceptance:**
 
 ## 0.26.x — The clean-up
 
