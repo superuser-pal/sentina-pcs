@@ -30,7 +30,7 @@ A step the user does is recorded when you give it, and `done` when its check pas
 
 ## Back to 0.25.0
 
-"Take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0») isn't the undo of migration 0036, which takes out more. With 0.26.0 still installed:
+"Take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0») isn't the undo of migration 0036, which takes out more. **First ask them to catch up on each of their computers:** "Before we go back, say 'catch up' on each computer where you use your brain" («Antes de volver, di "ponte al día" en cada equipo donde uses tu cerebro»). With 0.26.0 still installed:
 1. `brain upgrade --back --dry-run --brain .` names what waits. **What came in from the user's edits in Notion stays,** and 0.25.0 can't undo it: show each `text` of `edits_in`, and ask which to undo now (brain-sync references/your-edits.md, "Undo"). Show `held_links` too, with the link each field has in Notion, and catch up once when there are `unsure_pages`. Nothing of Notion: go to 4.
 2. **Notion:** first record and commit `{ "step": { "what": "Go back to 0.25.0", "who": "agent", "target": "the space", "before": null, "undo": null } }`, then its state `done`. Each step of 0036 has a line **Back to 0.25.0**. Run them from the last step to the first, with the user's yes, each read first and recorded. `stays`: leave the step `done`. `instead`: record what it says as a new step.
 3. `{ "outcome": "undone", "stays": [<each step still done>] }`, then the template version back to the record's `from` (`0035` when `from` is `0036`, or unknown): `brain config set notion.template_version '"0035"'`. Commit.

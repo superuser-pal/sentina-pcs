@@ -249,7 +249,7 @@ export class World {
   private async deskRun(args: readonly string[]): Promise<Ran> {
     const all = [...args, "--brain", this.dir, "--now", this.deskNow(), "--json"];
     if (this.cutsNext !== null && !["find", "show", "read", "list", "render", undefined].includes(args[1]) && (this.commandsBeforeTheCut -= 1) < 0) {
-      const run = cutAfter(all, this.cutsNext);
+      const run = cutAfter(all, this.cutsNext, "notes", this.trip?.cli(), this.trip?.env());
       this.cutsNext = null;
       if (run.cut) { note(`a ${args[0]} command was cut`); note("a task's command was cut"); this.said.push(`"${args.slice(0, 3).join(" ")}" is cut`); throw new SessionCut(); }
       return { code: run.status ?? 0, json: JSON.parse(run.stdout), stdout: run.stdout };
@@ -396,7 +396,7 @@ export class World {
 
   kill(args: readonly string[], writes: number): boolean { return this.cutRun(args, writes).cut; }
 
-  cutRun(args: readonly string[], writes: number): ReturnType<typeof cutAfter> { return cutAfter([...args, "--brain", this.dir, "--now", this.now(), "--json"], writes, "notes", this.trip?.newer.cli, this.trip?.env()); }
+  cutRun(args: readonly string[], writes: number): ReturnType<typeof cutAfter> { return cutAfter([...args, "--brain", this.dir, "--now", this.now(), "--json"], writes, "notes", this.trip?.cli(), this.trip?.env()); }
 
   async file(value: unknown): Promise<string> {
     const path = join(this.folder, `file-${this.files += 1}.json`);
@@ -508,7 +508,12 @@ export class World {
     if (step.kind === "task") return this.task(step);
     if (step.kind === "process") return this.process(step);
     if (step.kind === "move") return this.move(step);
-    if (step.kind === "trip") return this.trip!.goes(step.pick);
+    if (step.kind === "trip") {
+      const tasks = await this.desk.records();
+      await this.trip!.goes(step.pick);
+      if (await this.desk.records() !== tasks) throw new Broken("the way back and forward changed the record of a task");
+      return;
+    }
     const tasks = await this.desk.records();
     await this.change(step);
     if (await this.desk.records() !== tasks) throw new Broken(`${step.kind} changed the record of a task`);

@@ -31,13 +31,13 @@ export async function goneBack(world: World): Promise<void> {
   await exec("git", ["commit", "-q", "--allow-empty", "-m", "On 0.25.0"], { cwd: world.dir, env: { ...process.env, PATH: older.path } });
 }
 
-const tree = async (dir: string): Promise<string[]> => {
-  const git = async (...args: string[]): Promise<string> => (await exec("git", args, { cwd: dir })).stdout;
-  await git("add", "-A");
-  return (await git("ls-files", "--stage")).split("\n").filter((line) => !/\tlog\//.test(line));
-};
+const inGit = async (dir: string, ...args: string[]): Promise<string[]> => (await exec("git", args, { cwd: dir })).stdout.split("\n").filter(Boolean);
+const tree = async (dir: string): Promise<string[]> => (await inGit(dir, "ls-tree", "-r", "HEAD")).filter((line) => !/\tlog\//.test(line));
 
-export async function cutAtEachPoint(world: World, version: Version, command: readonly string[], points: number): Promise<number> {
+export const spread = (points: number) => (writes: number): number[] => [1, ...Array.from({ length: points }, (_, index) => Math.round((writes * (index + 1)) / (points + 1))), writes];
+export const last = (count: number) => (writes: number): number[] => Array.from({ length: count }, (_, index) => writes - index);
+
+export async function cutAtEachPoint(world: World, version: Version, command: readonly string[], points: (writes: number) => number[]): Promise<number> {
   const args = (dir: string): string[] => [...command, "--brain", dir, "--now", world.now()];
   const home = join(world.folder, "cuts");
   await mkdir(home);
@@ -51,7 +51,7 @@ export async function cutAtEachPoint(world: World, version: Version, command: re
   const writes = await version.writesOf(args(whole), home, whole);
   const wanted = await tree(whole);
   const upgrades = (await readFile(join(whole, "log", LOG), "utf8")).split("\n").filter((line) => line.includes(" upgrade - ")).length;
-  const at = [...new Set([1, ...Array.from({ length: points }, (_, index) => Math.round((writes * (index + 1)) / (points + 1))), writes - 1, writes])];
+  const at = [...new Set(points(writes))];
   let cuts = 0;
   for (const write of at) {
     const dir = await fresh(`cut-${write}`);
@@ -67,6 +67,7 @@ export async function cutAtEachPoint(world: World, version: Version, command: re
     const now = await tree(dir);
     assert.deepEqual([now.filter((line) => !wanted.includes(line)), wanted.filter((line) => !now.includes(line))], [[], []], `after a cut at write ${write} of ${writes}, the brain isn't what an uncut run leaves`);
     assert.equal((await readFile(join(dir, "log", LOG), "utf8")).split("\n").filter((line) => line.includes(" upgrade - ")).length, upgrades, `the log tells of the same upgrades after a cut at write ${write} of ${writes}`);
+    assert.deepEqual(await inGit(dir, "status", "--porcelain"), [], `after a cut at write ${write} of ${writes}, the run again left files of its own uncommitted`);
     await rm(join(home, `cut-${write}`), { recursive: true, force: true, maxRetries: 5 });
   }
   return cuts;

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
+import { comparableLock } from "../src/lib/own-skills-write.ts";
 import { moveGithubCopy } from "./github-copy.ts";
 import { published0250, thisAs0260, type Version } from "./two-versions.ts";
 
@@ -103,7 +104,11 @@ export class Trip {
 
   constructor(shared: Shared, hands: TripHands) { this.shared = shared; this.hands = hands; }
 
-  env(): NodeJS.ProcessEnv { return { ...process.env, PATH: (this.isBack ? this.older! : this.newer).path }; }
+  private installed(): Version { return this.isBack ? this.older! : this.newer; }
+
+  cli(): string { return this.installed().cli; }
+
+  env(): NodeJS.ProcessEnv { return { ...process.env, PATH: this.installed().path }; }
 
   async run(args: readonly string[], here: () => Promise<Went>): Promise<Went> {
     if (this.isBack) return this.older!.run(args, this.shared.folder);
@@ -123,6 +128,17 @@ export class Trip {
   }
 
   private async config(): Promise<Json> { return JSON.parse(await readFile(join(this.shared.dir, "brain.json"), "utf8")); }
+
+  private async recordSays(installedBy: string): Promise<void> {
+    const pin = join(this.shared.dir, "skills.lock.json");
+    const bytes = await readFile(pin);
+    for (const how of [() => rm(pin), () => writeFile(pin, "{ \"installed_by\"")]) {
+      await how();
+      const found = (await comparableLock(this.shared.dir))?.installed_by;
+      await writeFile(pin, bytes);
+      if (found !== installedBy) throw this.shared.broken(`with its version record lost, the brain reads as ${found}, and it is ${installedBy}`);
+    }
+  }
 
   private async same(before: ReadonlyMap<string, string>, when: string): Promise<void> {
     const after = await notesIn(this.shared.dir);
@@ -180,6 +196,7 @@ export class Trip {
     const { back, sends } = await this.stepBack();
     const before = await notesIn(dir);
     said.push(`the brain goes back to 0.25.0: ${back.settings.map(({ path }: Json) => path).join(", ") || "no setting"} taken out`);
+    await this.recordSays("0.25.0");
     this.isBack = true;
     if (this.hands.breaks?.after === "back") { await this.hands.breaks.how(dir); await this.shared.commit(); }
     await this.ok(this.older, "upgrade");
@@ -194,6 +211,7 @@ export class Trip {
 
     for (const [kind, cell, which] of this.hands.uses ?? USES) await this.shared.step(kind, cell, which);
     await this.opensClean(this.older, "0.25.0, after it was used,");
+    await this.recordSays("0.25.0");
 
     await this.shared.commit();
     const used = await notesIn(dir);
@@ -204,6 +222,7 @@ export class Trip {
     await this.ok(this.newer, "index");
     await this.ok(this.newer, "link", linked);
     await this.same(used, "coming forward again");
+    await this.recordSays("0.26.0");
     await this.opensClean(this.newer, "0.26.0");
     const again = await this.config();
     if (JSON.stringify(sorted(again)) !== JSON.stringify(sorted(settings))) throw this.shared.broken(`the settings came back as ${JSON.stringify(again)}, and they were ${JSON.stringify(settings)}`);

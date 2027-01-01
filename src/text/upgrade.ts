@@ -41,6 +41,7 @@ export const upgradeTexts = texts({
   competing: (count: number) => `${count} competing skill copies; see data.skills.competing and remove them.`,
   run_again: (problem: string) => `${problem}; run brain upgrade again.`,
   files: (written: number, dryRun: boolean, unchanged: number) => `${written} files ${dryRun ? "would change" : "changed"}, ${unchanged} unchanged`,
+  finished: (count: number, dryRun: boolean) => `${dryRun ? "Would also go" : "Also"} in the commit: ${plural(count, "file", "files")} that already held this version's text, as an upgrade cut short leaves them.`,
   would_stop: (reason: string) => `The upgrade would stop before writing: ${reason}`,
   claude_memory: {
     question: "Claude Code also keeps a memory of its own in this folder, beside your brain. Should it be turned off here? What it already noted isn't deleted.",
@@ -69,6 +70,7 @@ export const upgradeTexts = texts({
   competing: (count) => `${plural(count, "copia de skills compite", "copias de skills compiten")} con las del cerebro; mira data.skills.competing y quita ${count === 1 ? "esa copia" : "esas copias"}.`,
   run_again: (problem) => `${problem}; ejecuta brain upgrade otra vez.`,
   files: (written, dryRun, unchanged) => `${plural(written, `archivo ${dryRun ? "cambiaría" : "cambiado"}`, `archivos ${dryRun ? "cambiarían" : "cambiados"}`)}, ${unchanged} sin cambios`,
+  finished: (count, dryRun) => `${dryRun ? "También entraría en el commit" : "También en el commit"}: ${plural(count, "archivo", "archivos")} con el texto de esta versión ya escrito, como los deja una actualización interrumpida.`,
   would_stop: (reason) => `La actualización se detendría antes de escribir: ${reason}`,
   claude_memory: {
     question: "Claude Code también guarda una memoria propia en esta carpeta, además de tu cerebro. ¿La desactivamos aquí? Lo que ya anotó no se borra.",

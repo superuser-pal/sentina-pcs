@@ -404,7 +404,9 @@ Nothing in the notes is lost or changed by this, but the brain and the space dri
 
 ### 8.4 One step back from 0.26.0 to 0.25.0 (CC-772, CC-801, #787, #650)
 
-"Take my brain back to 0.25.0" keeps everything added since. It has two parts, in this order, both with 0.26.0 installed:
+"Take my brain back to 0.25.0" keeps everything added since. **Before it, the agent asks the user to catch up on each of their computers:** what one computer hasn't sent yet, and its own record of what it wrote to Notion, can't be seen from another.
+
+It has two parts, in this order, both with 0.26.0 installed:
 
 1. **Notion, by the agent** (brain-connect-notion): the **Back to 0.25.0** line of each step of migration 0036, from the last step to the first, each with the user's yes and recorded (cli.md §5.53), then the outcome `undone` with the steps that stay.
 2. **The brain, by the program:** `brain upgrade --back` (cli.md §5.15.2), one commit. It refuses, and names what is left, while part 1 isn't done.
