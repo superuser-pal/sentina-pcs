@@ -75,7 +75,7 @@ Every database that mirrors a brain note has three kinds of properties. Each pro
 | **You** | Operational fields | Status, Priority, Progress, Lifecycle, Archived, Brain status | Notion → brain as pointers; the brain never writes them |
 | **System** | Bridge plumbing | Brain ID, Last synced, Created time, Last edited time | Brain → Notion only (the two timestamps are filled by Notion itself). Never edit |
 
-**Workflow settings (0059)** on Projects and Areas are retired (0.26.0, [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §3): nothing reads or writes them (§3.19). A Factory's Workflow is yours like Status, with one exception: the brain sets it when you connect the folder and when you end that connection, each time after your yes (spec/connected-workflows.md §3.4, §3.5).
+**Workflow settings (0059)** on Projects and Areas are retired (0.26.0, [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §3): nothing writes them, and only the move of work tied to that page reads them (§3.19). A Factory's Workflow is yours like Status, with one exception: the brain sets it when you connect the folder and when you end that connection, each time after your yes (spec/connected-workflows.md §3.4, §3.5).
 
 **A task's Area (0.18.0, 0113 §9, 0114)** is yours, with one exception: the brain fills it when it is empty, from the task's Project or Factory, and never changes one that is set (spec/capture-and-review.md §6.5).
 
@@ -490,7 +490,7 @@ The contract is [spec/capture-and-review.md](../spec/capture-and-review.md). For
 
 Up to 0.25.0 a Project or an Area could be the destination of a connected workflow, and four properties on each of the two databases said how: **Workflow** (Standard, Connected), **Work type** (Software, General), **Logging level** (Tasks only, Tasks + final outputs, Full durable record, Custom) and **Log artifacts** (Briefs, Plans, Specifications, Decisions, Final deliverables), added by migration [0015](../notion/migrations/0015-workflow-settings-on-projects-and-areas.md). Every connected folder is a Factory now ([spec/connected-workflows.md](../spec/connected-workflows.md) §3.5), and its work type and level are in its record.
 
-- **Nothing reads or writes the eight:** no command, skill or prompt.
+- **Nothing writes the eight,** and nothing reads them but the move of work still tied to that page, once (spec/connected-workflows.md §3.6).
 - **A new space has none of them.** A space that has them keeps them, with their values and options: migration 0036's step C2 hides them from the page, and deletes none (0190 §5).
 - **Work tied to a Project or an Area** stays readable, and moves to its folder's Factory when you say so (spec/connected-workflows.md §3.6). The move removes the brain's **Workflow** toggle from the old page, and changes none of the four values there.
 - **What a connected workflow writes on pages:** the **Work record** toggle on each of its Task pages (§2), and on a Factory's page the **Overview**. A connected workflow needs the Tasks module with the Brain ID property mapped, and the Documents module for any level above Tasks only; setup offers what is missing once and never turns a module on silently. It adds no Tasks property.

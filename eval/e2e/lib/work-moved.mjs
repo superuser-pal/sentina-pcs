@@ -18,6 +18,8 @@ export async function prepareWorkNotMoved({ guard, ctx, brain, dir, git }) {
   const source = (await guard.call("GET", `/databases/${ctx.state.databases.tasks}`, undefined, "the Tasks data source")).data_sources[0].id;
   const project = ctx.state.map[MOVE.projectKey];
   const page = await guard.call("POST", "/pages", { parent: { type: "data_source_id", data_source_id: source }, properties: { Name: { title: text(MOVE.title) }, Status: { status: { name: "Doing" } }, Project: { relation: [{ id: project.page }] }, "Brain ID": { rich_text: text(MOVE.item) } } }, "a task of work connected before 0.26.0");
+  const old = await guard.call("GET", `/pages/${project.page}`, undefined, "the work's Project");
+  if (old.properties?.Workflow?.type === "select") await guard.call("PATCH", `/pages/${project.page}`, { properties: { Workflow: { select: { name: "Connected" } } } }, "the Project's Workflow, as before 0.26.0");
   const folder = join(brain, "_workflows", MOVE.workflow);
   const { factory } = recordOf(brain).destination;
   writeFileSync(join(folder, "workflow.json"), json({ ...recordOf(brain), destination: { project: project.brain_id } }));

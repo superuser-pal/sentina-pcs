@@ -46,7 +46,7 @@ The brain is read-only from this repo. Never edit its files from here.
 **The `How:` paragraph names `brain recall`** (CC-444, from 0.19.0; [memory.md](../memory.md) §7). `brain query --candidates` leaves memories out by default (§5.13 step 2), so an agent that follows the two commands without the `brain-query` skill also runs `brain recall --search` before it says the brain has nothing. **It sends the agent to the skill first, and its commands are the skill's own steps** (CC-448, from 0.19.0). Claude Code may answer from this paragraph without loading the skill, so the paragraph carries what the skill's steps 1 and 2 would have made it do: search with the question in the user's words, since a paraphrase can rank the note that holds the answer below `--limit` (§5.13 step 5), and read a fact where it lives, in the `facts` and `timeline` of the project, person or org it belongs to, where a disputed value is marked `contested`. In the brain itself, the rules block's "Reading notes" says the same of a fact (`templates/brain/AGENTS.md`, which `brain upgrade` writes, §5.15 step 1). A block an earlier release wrote differs only in this paragraph; `brain link`, and `brain upgrade` for a registered linked project (§5.15 step 9), writes the new one. Where this section says a block is "exactly as" in an earlier release, it means everything but this paragraph.
 
 **Workflow lines** (skills-delivery §9.7). When the linked skills include `brain-workflow`:
-- a paragraph goes between the `How:` paragraph and the read-only line, with one blank line before and after it: ``To track this repo's work, the standard way or connected to a Notion Project or Area, use the `brain-workflow` skill.`` When the linked skills also include `brain-workflow-adopt`, its final `.` is replaced by ``; to take over its existing plans and tasks, use `brain-workflow-adopt`.``
+- a paragraph goes between the `How:` paragraph and the read-only line, with one blank line before and after it: ``To track this repo's work, the standard way or connected to Notion as a Factory, use the `brain-workflow` skill.`` When the linked skills also include `brain-workflow-adopt`, its final `.` is replaced by ``; to take over its existing plans and tasks, use `brain-workflow-adopt`.``
 - the read-only line gains, after one space, ``A connected workflow's records change only through `brain workflow` commands.``
 - **Where things go** (0.23.0, CC-475; [connected-workflows.md §16](../connected-workflows.md#16-where-things-go-in-a-connected-folder-or-a-factory-0230-0133-9-cc-475)): a paragraph goes right after the workflow paragraph, with one blank line before it:
 
@@ -59,7 +59,7 @@ The brain is read-only from this repo. Never edit its files from here.
 With all three skills linked, the end of the block reads:
 
 ```markdown
-To track this repo's work, the standard way or connected to a Notion Project or Area, use the `brain-workflow` skill; to take over its existing plans and tasks, use `brain-workflow-adopt`.
+To track this repo's work, the standard way or connected to Notion as a Factory, use the `brain-workflow` skill; to take over its existing plans and tasks, use `brain-workflow-adopt`.
 
 Where things go: this folder's work is tracked as the `brain-workflow` skill says, on its Factory when it has one. Any other to-do or commitment goes to Notion's Tasks; anything else for the brain becomes an Inbox row. Plans stay here. Write a clear request at once; offer what was settled in one question at the close, as that skill's where-things-go reference says.
 

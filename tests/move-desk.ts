@@ -4,21 +4,26 @@ import { join } from "node:path";
 import { asBefore026 } from "./earlier-work.ts";
 import { STATUS_MAP, type AgentName, type Brain, type Json, type Ran } from "./task-desk.ts";
 
-export interface MoveHands { asksFirst: boolean; looksForTheRow: boolean; recordsLast: boolean; leavesOthers: boolean; setsOnlyTheFactory: boolean; leavesTheOldPage: boolean; looksBeforeWriting: boolean }
-export const MOVES_AS_TOLD: MoveHands = { asksFirst: true, looksForTheRow: true, recordsLast: true, leavesOthers: true, setsOnlyTheFactory: true, leavesTheOldPage: true, looksBeforeWriting: true };
+export interface MoveHands { asksFirst: boolean; looksForTheRow: boolean; recordsLast: boolean; leavesOthers: boolean; setsOnlyTheFactory: boolean; leavesTheOldPage: boolean; looksBeforeWriting: boolean; readsTheOldPage: boolean; mapsReview: boolean; takesItUpAgain: boolean }
+export const MOVES_AS_TOLD: MoveHands = { asksFirst: true, looksForTheRow: true, recordsLast: true, leavesOthers: true, setsOnlyTheFactory: true, leavesTheOldPage: true, looksBeforeWriting: true, readsTheOldPage: true, mapsReview: true, takesItUpAgain: true };
 
 interface Task { page: string; title: string; status: string; brain_id: string | null; factory: string | null; edited: string; unread: boolean }
-interface FactoryRow { page: string; name: string; brain_id: string; workflow: string | null }
+interface FactoryRow { page: string; name: string; brain_id: string; workflow: string | null; overview: string[] }
 export type Meanwhile = ((page: string | null) => void) | null;
 
 const AREA = "area-2m7c4h8n";
 const ANOTHER = "7f000000-0000-4000-8000-0000000000ff";
-const SETTINGS = { workflow: "Connected", work_type: "Software", logging_level: "Full durable record", log_artifacts: ["Plans"] };
+const SETTINGS = { workflow: "Connected", work_type: "Software", logging_level: "Full durable record", log_artifacts: ["Plans"] } as { workflow: string; work_type: string; logging_level: keyof typeof LEVELS; log_artifacts: string[] };
+const OLD_MAP = { ...STATUS_MAP, review: "Doing" };
+const LEVELS = { "Full durable record": "full", "Tasks only": "tasks_only" } as const;
 const STATUS_TYPED = ["To Do", "Done", "Waiting On", "Won't Do"] as const;
 
 export class MoveDesk {
   readonly tasks = new Map<string, Task>();
   private readonly factories: FactoryRow[] = [];
+  private typed = { ...SETTINGS };
+  private atTheMove: typeof SETTINGS | null = null;
+  private toReview = false;
   private old = { ...SETTINGS, toggle: "Updated 10 Dec 2026 · 1 completed · 3 open" as string | null };
   private wf = "";
   private kept = "";
@@ -39,7 +44,8 @@ export class MoveDesk {
 
   get begun(): boolean { return this.wf !== ""; }
 
-  async begin(module: boolean | undefined): Promise<void> {
+  async begin(module: boolean | undefined, toReview = true): Promise<void> {
+    this.toReview = toReview;
     await mkdir(this.folder);
     await this.config((config) => {
       config.notion.databases.factories = "a1000000-0000-4000-8000-0000000000fa";
@@ -48,7 +54,7 @@ export class MoveDesk {
     });
     const { id } = await this.ok(["factory", "add", "--path", this.folder, "--name", "Before", "--area", AREA]);
     await this.brain.commit?.();
-    const wf = (await this.ok(["workflow", "new", "--input", await this.brain.file({ folder_path: this.folder, opted_in: { statement: "Connect it" }, destination: { factory: id }, settings: { work_type: "software", logging: "full", custom: [] }, status_map: STATUS_MAP })])).id as string;
+    const wf = (await this.ok(["workflow", "new", "--input", await this.brain.file({ folder_path: this.folder, opted_in: { statement: "Connect it" }, destination: { factory: id }, settings: { work_type: "software", logging: "full", custom: [] }, status_map: OLD_MAP })])).id as string;
     for (const title of ["Price the kits", "Write the guide", "Choose a name"]) await this.put(wf, { title, scope: `${title}, as agreed`, acceptance: [{ text: "It is there", met_at: null, evidence: null }], approve: true });
     this.wf = wf;
     await this.send();
@@ -68,7 +74,7 @@ export class MoveDesk {
     for (const task of this.tasks.values()) task.factory = null;
     for (const { id: item, progress } of (await this.show()).items as Json[]) this.done.set(item, progress.map((entry: Json) => entry.text));
     this.kept = await this.unchanging();
-    this.said.push(`a folder is connected to an Area since before 0.26.0, with Factories ${module === undefined ? "never asked about" : module ? "on" : "off"}`);
+    this.said.push(`a folder is connected to an Area since before 0.26.0, ${toReview ? "in a space with To review" : "in a space with no To review"}, with Factories ${module === undefined ? "never asked about" : module ? "on" : "off"}`);
   }
 
   personTypes(pick: number, page: string | null = null): void {
@@ -79,6 +85,14 @@ export class MoveDesk {
     else if (task.factory === null) task.factory = ANOTHER;
     Object.assign(task, { edited: this.brain.now(), unread: true });
     this.said.push(`the person leaves "${task.title}" in ${task.status}, ${task.factory === ANOTHER ? "with another Factory" : "with no other Factory"}`);
+  }
+
+  async personTypesOnTheOldPage(pick: number): Promise<void> {
+    if (await this.moved()) return;
+    if (pick % 2 === 0) this.typed.workflow = this.typed.workflow === "Connected" ? "Standard" : "Connected";
+    else this.typed.logging_level = this.typed.logging_level === "Tasks only" ? "Full durable record" : "Tasks only";
+    Object.assign(this.old, this.typed);
+    this.said.push(`the person leaves the Area in ${this.typed.workflow}, ${this.typed.logging_level}`);
   }
 
   async agentBringsBack(step: number, finishes: boolean): Promise<void> {
@@ -133,7 +147,7 @@ export class MoveDesk {
     if ((artifacts as Json[]).length !== 1) throw this.brain.broken(`the work has ${artifacts.length} documents, and had 1`);
     if (await this.unchanging() !== this.kept) throw this.brain.broken("the approvals, the links or the documents of the work changed");
     const { toggle: _toggle, ...settings } = this.old;
-    if (JSON.stringify(settings) !== JSON.stringify(SETTINGS)) throw this.brain.broken(`the Area's own settings are ${JSON.stringify(settings)}`);
+    if (JSON.stringify(settings) !== JSON.stringify(this.typed)) throw this.brain.broken(`the Area's own settings are ${JSON.stringify(settings)}`);
     if (await this.moved() && !this.saidYes) throw this.brain.broken("the work moved, and the person never said yes");
     const ids = [...this.tasks.values()].flatMap(({ brain_id }) => brain_id ?? []);
     if (new Set(ids).size !== ids.length) throw this.brain.broken("a task is in Notion twice");
@@ -144,6 +158,15 @@ export class MoveDesk {
   async settle(): Promise<void> {
     if (!this.begun) return;
     await this.asked("Claude Code", "yes", null, null);
+    await this.holds();
+    const moved = (await this.show()).workflow;
+    const wanted = { state: this.atTheMove!.workflow === "Connected" ? "connected" : "paused", logging: LEVELS[this.atTheMove!.logging_level], review: this.toReview ? "To review" : "Doing" };
+    const has = { state: moved.state, logging: moved.settings.logging, review: moved.status_map.review };
+    if (JSON.stringify(has) !== JSON.stringify(wanted)) throw this.brain.broken(`the work moved with ${JSON.stringify(has)}, and the space says ${JSON.stringify(wanted)}`);
+    if (!await this.linked()) throw this.brain.broken("the move ended, and the folder's block doesn't say that it is a Factory");
+    if (this.factories[0]!.overview.length !== 1) throw this.brain.broken(`the Factory has ${this.factories[0]!.overview.length} overviews`);
+    if (moved.state === "paused") { this.factories[0]!.workflow = "Connected"; this.said.push("the person resumes the work on the Factory's row"); }
+    await this.send();
     await this.send();
     await this.holds();
     const { workflow, items, ops } = await this.show();
@@ -154,7 +177,7 @@ export class MoveDesk {
     for (const item of items as Json[]) {
       const task = this.tasks.get(item.notion.page)!;
       if (task.factory !== row.page && task.factory !== ANOTHER) throw this.brain.broken(`"${task.title}" moved, and no Factory shows it`);
-      if (task.title !== item.title || (STATUS_MAP as Json)[item.status] !== task.status) throw this.brain.broken(`"${task.title}" is ${task.status} in Notion, and the record has "${item.title}" in ${item.status}`);
+      if (task.title !== item.title || workflow.status_map[item.status] !== task.status) throw this.brain.broken(`"${task.title}" is ${task.status} in Notion, and the record has "${item.title}" in ${item.status}`);
     }
   }
 
@@ -170,15 +193,39 @@ export class MoveDesk {
       for (const { notion, title } of items as Json[]) if (notion !== null) this.relate(this.tasks.get(notion.page)!, title, row, meanwhile);
       if (this.old.toggle !== null) this.write("the old page's toggle is removed", () => { this.old.toggle = null; });
       if (!this.hands.leavesTheOldPage) this.write("the Area's Workflow is set to Standard", () => { this.old.workflow = "Standard"; });
-      if (workflow.state !== "paused" && row.workflow !== "Connected") this.write("the row is Connected", () => { row.workflow = "Connected"; });
+      const wanted = (this.hands.readsTheOldPage ? this.old.workflow === "Connected" : workflow.state !== "paused") ? "Connected" : "Standard";
+      if (row.workflow !== wanted) this.write(`the row is ${wanted}`, () => { row.workflow = wanted; });
       if (this.hands.recordsLast) await this.toFactory(entry!.id);
     }
+    else if (!this.hands.takesItUpAgain) return;
+    const id = (await this.show()).workflow.destination.factory as string;
+    if (!await this.linked()) await this.ok(["link", this.folder, "--area", AREA]);
     await this.send(meanwhile);
+    await this.firstOverview(id);
+  }
+
+  private async linked(): Promise<boolean> {
+    return (await readFile(join(this.folder, "AGENTS.md"), "utf8").catch(() => "")).includes("This folder is the Factory **Workshop kit** in Notion.");
+  }
+
+  private async firstOverview(id: string): Promise<void> {
+    await this.brain.commit?.();
+    const row = this.factories.find(({ brain_id }) => brain_id === id)!;
+    const recorded = ((await this.ok(["factory", "list"])).factories as Json[]).find((entry) => entry.id === id)!.overview;
+    if (recorded !== null && recorded !== undefined) return;
+    const by = (await this.show()).workflow.state === "connected" ? "session" : "catch-up";
+    const input = await this.brain.file({ by, plan: null });
+    const { markdown, sha256 } = await this.ok(["factory", "overview", id, "--input", input]);
+    this.write("the first overview is written", () => { row.overview = [markdown]; });
+    await this.ok(["factory", "overview", id, "--input", input, "--written", sha256]);
   }
 
   private async toFactory(factory: string): Promise<void> {
     const { workflow } = await this.show();
-    await this.ok(["workflow", "set", this.wf, "--rev", String(workflow.rev), "--input", await this.brain.file({ destination: { factory } })]);
+    this.atTheMove = { ...this.typed };
+    const read = this.hands.readsTheOldPage ? { state: this.old.workflow === "Connected" ? "connected" : "paused", settings: { logging: LEVELS[this.old.logging_level] } } : {};
+    const review = this.toReview && this.hands.mapsReview ? { status_map: { ...workflow.status_map, review: "To review" } } : {};
+    await this.ok(["workflow", "set", this.wf, "--rev", String(workflow.rev), "--input", await this.brain.file({ destination: { factory }, ...read, ...review })]);
   }
 
   private async publishRow(id: string): Promise<void> {
@@ -187,7 +234,7 @@ export class MoveDesk {
     let row = this.hands.looksForTheRow ? this.factories.find(({ brain_id }) => brain_id === id) : undefined;
     const [item] = (await this.ok(["sync", "render", "--ids", id, "--preview"])).items as Json[];
     if (row === undefined) {
-      row = { page: `7e000000-0000-4000-8000-00000000000${this.factories.length + 1}`, name: item!.properties.Name.value, brain_id: id, workflow: null };
+      row = { page: `7e000000-0000-4000-8000-00000000000${this.factories.length + 1}`, name: item!.properties.Name.value, brain_id: id, workflow: null, overview: [] };
       this.write("the Factory's row is made", () => { this.factories.push(row!); });
     }
     await this.ok(["sync", "record", "--input", await this.brain.file({ records: [{ id, notion: row.page, synced_at: this.brain.now(), published: item!.published }] })]);
@@ -263,7 +310,7 @@ export class MoveDesk {
   private async reconcile(): Promise<Json> {
     for (const task of this.tasks.values()) task.unread = false;
     const tasks = [...this.tasks.values()].map(({ page, title, status, brain_id, edited, factory }) => ({ page, title, status, brain_id, edited, archived: false, in_trash: false, ...(factory === this.page() ? { factory: true } : {}) }));
-    return this.ok(["workflow", "reconcile", this.wf, "--input", await this.brain.file({ read_at: this.brain.now(), destination: { page: this.page(), workflow: this.factories[0]?.workflow ?? "Connected" }, tasks }), "--start"]);
+    return this.ok(["workflow", "reconcile", this.wf, "--input", await this.brain.file({ read_at: this.brain.now(), destination: { page: this.page(), workflow: this.factories.length === 0 ? "Connected" : this.factories[0]!.workflow }, tasks }), "--start"]);
   }
 
   private page(): string { return this.factories[0]?.page ?? "7e000000-0000-4000-8000-000000000001"; }

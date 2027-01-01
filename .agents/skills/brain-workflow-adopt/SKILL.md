@@ -17,7 +17,7 @@ Titles and descriptions taken from the source stay as the source wrote them. Any
 
 1. **The workflow.** Read `.brain-workflow.json` in the folder.
    - None, or an ended one: this is new connected work. First **inspect** (step 2), so you can say what you found; then run the brain-workflow skill's setup (its references/factory.md, "Connect a folder"). Connecting is its own yes; nothing is adopted yet. The folder becomes a Factory, so say with it what "In a Factory" above says.
-   - Connected or paused: use it (`brain workflow show <wf>`). Work on a Project or an Area isn't moved yet: say it once as brain-workflow's references/factory.md, "Work not moved yet", says. What is adopted there is kept in its record, and reaches Notion when it moves.
+   - Connected or paused: use it (`brain workflow show <wf>`). Work on a Project or an Area isn't moved yet, and nothing is adopted there, from a plan, an issue or Notion (`WORK_NOT_MOVED`): say why as brain-workflow's references/factory.md, "Work not moved yet", says, and offer the move. After it, "In a Factory" above holds.
 2. **Inspect, writing nothing.** Read:
    - the instructions and methodology: AGENTS.md, `CLAUDE.md`, `CONTRIBUTING`, and a linked repo's `brain-kit.json` (its `methodology` and `tasks`);
    - the plans and tasks, with their statuses, dependencies and completion rules: Markdown plans and checklists, the repo's issues (`gh` or `glab`), and the Notion tasks the Factory has;

@@ -493,7 +493,7 @@ export const upgradeCommand: Command = {
         skills: { from, to: { name: manifest!.name, version: manifest!.version }, retired, previous_cli: previousCli, competing, yours }, needs_you: needs.items,
         lint: { errors: lint.filter((x) => x.severity === "error").length, warnings: lint.filter((x) => x.severity === "warning").length }, notion_migrations: migrations, commit, pushed, secret_scan: secretScan,
         uncommitted, would_refuse: dryRun ? wouldRefuse : undefined,
-        projects: reports, work_to_move: work, asks, next: [...asked, ...nextLines(reports)] },
+        projects: reports, work_to_move: work, asks, next: [...asked, ...workToMoveLines(work).map((line) => line.trim()), ...nextLines(reports)] },
       human: [
         say.files(written.length, dryRun, unchanged),
         ...(wouldRefuse !== null ? [say.would_stop(wouldAsk ? needsError(needs).human! : refusalText(wouldRefuse, operation, uncommitted, agreedRefusal))] : []),

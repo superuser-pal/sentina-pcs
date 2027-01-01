@@ -56,6 +56,9 @@ function assertMoved({ id, workflow }: Records): void {
 
 const only = (input: Json, keys: readonly string[]): boolean => Object.keys(input).every((key) => keys.includes(key));
 
+const movesOrEnds = (input: Json): boolean =>
+  input.destination === undefined ? only(input, ["id", "state"]) && input.state === "ended" : only(input, ["id", "destination", "state", "settings", "status_map"]) && input.state !== "ended";
+
 function bringsBackWork({ items }: Records, input: Json): boolean {
   const item = items.get(input.id);
   if (item === undefined || !only(input, ["id", "progress_add", "acceptance", "links", "status", "accepted"])) return false;
@@ -271,8 +274,8 @@ export const workflowSetCommand: Command = {
     if (isRecord(input.settings) && Object.hasOwn(input.settings, "read_at")) problems.push({ pointer: "/settings/read_at", message: "is managed by the command" });
     problems.push(...sharedDoneProblems(input.status_map));
     assertNoProblems(problems);
-    const asked = Object.keys(input).filter((key) => key !== "id").join();
-    if (asked !== "destination" && (asked !== "state" || input.state !== "ended")) assertMoved(records);
+    if (isNotMoved(workflow) && !movesOrEnds(input)) assertMoved(records);
+    if (isNotMoved(workflow) && isRecord(input.status_map) && Object.keys({ ...workflow.status_map, ...input.status_map }).some((meaning) => meaning !== "review" && input.status_map[meaning] !== workflow.status_map[meaning])) throw invalid("/status_map", staysEnglish("may change only review when the work moves"));
     assertRev(workflow, rev, records.id);
     if (input.destination !== undefined) await moveToFactory(brain!, records, input.destination, environment.homeDirectory);
     if (input.state !== undefined) workflow.state = input.state;
@@ -694,7 +697,7 @@ export const workflowAdoptPreviewCommand: Command = {
   options: { input: "string" },
   maxPositionals: 1,
   async run({ args, brain }) {
-    const records = open(brain!, args.positionals[0], ADOPT_PREVIEW, { notMoved: true });
+    const records = open(brain!, args.positionals[0], ADOPT_PREVIEW);
     const preview = adoptPreview(records, adoptable(records, checkAdoptionInput(await readJsonInput(args.options.input as string | undefined, "workflow adopt preview"))));
     return { data: preview, human: findingsTexts().workflow.preview((preview.create as Json[]).filter((entry) => entry.selected).length, (preview.update as Json[]).length, (preview.missing as Json[]).length) };
   },
@@ -708,7 +711,7 @@ export const workflowAdoptApplyCommand: Command = {
   options: { rev: "string", input: "string" },
   maxPositionals: 1,
   async run({ args, brain, now }) {
-    const records = open(brain!, args.positionals[0], ADOPT_APPLY, { notMoved: true });
+    const records = open(brain!, args.positionals[0], ADOPT_APPLY);
     const rev = revOf(args, ADOPT_APPLY);
     const input = adoptable(records, checkAdoptionInput(await readJsonInput(args.options.input as string | undefined, "workflow adopt apply")));
     assertAdoptionRev(records, rev);

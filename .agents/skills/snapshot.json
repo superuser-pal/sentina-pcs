@@ -318,8 +318,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "73fd84743363dab81b676b9ab51510296f7c005b3fe5a7c5bcf3990ebb6b5b41",
-          "bytes": 13350
+          "sha256": "4524956e52f002b26c54637d573dd31f4c5121f1ab9dde2c283b742066e70681",
+          "bytes": 13574
         },
         {
           "path": "references/menu.md",
@@ -715,8 +715,8 @@
         },
         {
           "path": "references/factory.md",
-          "sha256": "dee98595c464e32ae2615ca36191cbe7fa728489de5c9eb0fcbe8ad671616ad5",
-          "bytes": 15789
+          "sha256": "12570c2408133f1b7de23e42b9782c01113c474a656aa167d55632645471240e",
+          "bytes": 17578
         },
         {
           "path": "references/notion.md",
@@ -754,8 +754,8 @@
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "93dd06d1d9b782f15feeb8a42b57ec757aff16389c3edbed0661900c12533cb7",
-          "bytes": 6903
+          "sha256": "f2431c6da4cf8353f56d2edd3ad3bf3904c10163c165d8c42d9eaccd261b2264",
+          "bytes": 6960
         },
         {
           "path": "references/input.md",
