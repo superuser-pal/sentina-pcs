@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+
+import { LOCK, serializeLock } from "../../../src/lib/skills-pin.ts";
+import { validateSnapshot } from "../../../src/lib/skills-snapshot.ts";
 
 export const OWN_SKILL = "brain-catch-up";
 export const OWN_LINE = "Kettle on.";
@@ -11,6 +14,13 @@ const textOf = (path) => { try { return readFileSync(path, "utf8").replaceAll("\
 const frontOf = (text) => /^---\n([\s\S]*?)\n---/.exec(text ?? "")?.[1] ?? "";
 const valueOf = (front, key) => new RegExp(`^ *${key}: *["']?([^"'\\n]*)["']?$`, "m").exec(front)?.[1] ?? null;
 const check = (name, ok, read) => ({ name, ok: Boolean(ok), read });
+
+export function leaveVersionInHistory({ brain, skills, git }) {
+  writeFileSync(join(brain, LOCK), serializeLock("0.25.0", validateSnapshot(skills).manifest));
+  git(brain, ["add", "--", LOCK]);
+  git(brain, ["commit", "-q", "-m", "the version the reference brain is on"]);
+  rmSync(join(brain, LOCK));
+}
 
 export function pinSkills(cli) {
   const r = cli(["upgrade"]);

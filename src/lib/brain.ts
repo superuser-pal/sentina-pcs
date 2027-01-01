@@ -15,7 +15,7 @@ export interface Brain {
   config: Record<string, unknown>;
 }
 
-export async function openBrain(options: ResolveBrainDirectoryOptions = {}, allowInvalidConfig = false): Promise<Brain> {
+export async function openBrain(options: ResolveBrainDirectoryOptions = {}, allowInvalidConfig = false, needsKnownVersion = false): Promise<Brain> {
   const root = await resolveBrainDirectory(options);
   const configPath = join(root, "brain.json");
 
@@ -31,7 +31,7 @@ export async function openBrain(options: ResolveBrainDirectoryOptions = {}, allo
     config = JSON.parse(raw);
   } catch (error) {
     if (allowInvalidConfig) {
-      await requireSupportedVersion(root, {});
+      await requireSupportedVersion(root, {}, needsKnownVersion);
       return { root, config: {} };
     }
     const detail = error instanceof Error ? error.message : String(error);
@@ -50,15 +50,15 @@ export async function openBrain(options: ResolveBrainDirectoryOptions = {}, allo
   }
 
   const record = config as Record<string, unknown>;
-  await requireSupportedVersion(root, record);
+  await requireSupportedVersion(root, record, needsKnownVersion);
 
   return { root, config: record };
 }
 
-async function requireSupportedVersion(root: string, config: Record<string, unknown>): Promise<void> {
+async function requireSupportedVersion(root: string, config: Record<string, unknown>, needsKnownVersion: boolean): Promise<void> {
   if (comparePrecedence(installedProduct().version, "0.26.0-0") < 0) return;
   const installed = await recordedVersion(root);
-  if (installed !== null && comparePrecedence(installed, "0.25.0") >= 0) return;
+  if (installed === null ? !needsKnownVersion : comparePrecedence(installed, "0.25.0") >= 0) return;
   const message = inLanguage(languageOf(config), () => installed === null ? openTexts().unknown_brain : openTexts().old_brain(installed));
   throw new BrainError("BRAIN_VERSION_UNSUPPORTED", message, { installed_by: installed, first_supported: "0.25.0" });
 }

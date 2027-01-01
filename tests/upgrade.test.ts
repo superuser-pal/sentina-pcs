@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -85,6 +85,9 @@ for (const how of ["missing", "damaged"] as const) {
       const good = await readFile(join(target, "skills.lock.json"));
       await loseRecord(target, how);
       await refusedUnchanged(target, pkg, null);
+      await refusedUnchanged(target, pkg, null, ["upgrade", "--dry-run"]);
+      const status = await brain(["status", "--brain", target, "--json"], root, pkg);
+      assert.deepEqual([status.code, status.json.data?.skills.state], [0, how === "missing" ? "unpinned" : "invalid"], status.stdout);
       await git(target, ["init"]);
       await git(target, ["config", "user.name", "Test"]);
       await git(target, ["config", "user.email", "test@example.test"]);
@@ -112,6 +115,22 @@ for (const how of ["missing", "damaged"] as const) {
     assert.equal(JSON.parse(await readFile(join(target, "skills.lock.json"), "utf8")).installed_by, "0.26.0");
   });
 }
+
+test("the end-to-end check's reference brain has its version in its history, so 0.26.0 upgrades it", async (context) => {
+  const { root, target } = await freshBrain(context);
+  const pkg = await package026(root);
+  await rm(join(target, "skills.lock.json"));
+  await git(target, ["init"]);
+  await git(target, ["config", "user.name", "Test"]);
+  await git(target, ["config", "user.email", "test@example.test"]);
+  const { leaveVersionInHistory } = await import(new URL("../eval/e2e/lib/own-skill.mjs", import.meta.url).href) as { leaveVersionInHistory: (world: object) => void };
+  leaveVersionInHistory({ brain: target, skills: join(pkg, ".agents", "skills"), git: (cwd: string, args: string[]) => execFileSync("git", args, { cwd }) });
+  await commit(target, "reference brain");
+  assert.equal(existsSync(join(target, "skills.lock.json")), false);
+  const upgraded = await brain(["upgrade", "--brain", target, "--now", NOW, "--json"], root, pkg);
+  assert.equal(upgraded.code, 0, upgraded.stdout + upgraded.stderr);
+  assert.equal(JSON.parse(await readFile(join(target, "skills.lock.json"), "utf8")).installed_by, "0.26.0");
+});
 
 test("a lost version record gives the version a reverted upgrade went back to, and a history Git can't read is refused", async (context) => {
   const { root, target } = await freshBrain(context);
