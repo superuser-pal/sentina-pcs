@@ -104,8 +104,7 @@ test("a commit Git refuses leaves what the cut upgrade had written as it was, an
   await writeFile(at(SKILL), "Mine now.\n");
   const stopped = await upgrade();
   assert.equal(stopped.json.error?.code, "UPGRADE_NEEDS_YOU", stopped.stdout);
-  assert.equal(await readFile(at(SKILL), "utf8"), "Mine now.
-");
+  assert.equal(await readFile(at(SKILL), "utf8"), "Mine now.\n");
   await git("reset", "-q", "--", SKILL);
   await rm(at(SKILL));
   const ended = await upgrade();
