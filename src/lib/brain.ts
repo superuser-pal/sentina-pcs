@@ -3,6 +3,9 @@ import { join } from "node:path";
 
 import { resolveBrainDirectory, type ResolveBrainDirectoryOptions } from "./brain-path.ts";
 import { BrainError } from "./errors.ts";
+import { readLock } from "./skills-pin.ts";
+import { comparePrecedence, parseVersion } from "./skills-range.ts";
+import { inLanguage, languageOf } from "../text/language.ts";
 import { openTexts } from "../text/upgrade.ts";
 
 export interface Brain {
@@ -41,5 +44,15 @@ export async function openBrain(options: ResolveBrainDirectoryOptions = {}, allo
     );
   }
 
-  return { root, config: config as Record<string, unknown> };
+  const record = config as Record<string, unknown>;
+  const pin = readLock(root);
+  if (pin.kind === "valid") {
+    const installed = pin.lock.installed_by;
+    if (parseVersion(installed) !== undefined && comparePrecedence(installed, "0.25.0") < 0) {
+      const message = inLanguage(languageOf(record), () => openTexts().old_brain(installed));
+      throw new BrainError("BRAIN_VERSION_UNSUPPORTED", message, { installed_by: installed, first_supported: "0.25.0" });
+    }
+  }
+
+  return { root, config: record };
 }
