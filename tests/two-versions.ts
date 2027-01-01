@@ -28,19 +28,21 @@ function emptyFolder(name: string): string {
 }
 
 const KILL_AFTER = new URL("./kill-after-writes.mjs", import.meta.url).href;
+const NO_DISK_FLUSH = new URL("./no-disk-flush.mjs", import.meta.url).href;
 const KILLED_ON_WINDOWS = 1;
 
 function versionIn(folder: string): Version {
   const cli = join(folder, "dist", "cli.ts");
   const programs = join(folder, "programs");
+  const compiled = emptyFolder("compiled-");
   mkdirSync(programs);
   const shell = (path: string): string => path.replaceAll("\\", "/");
   writeFileSync(join(programs, "brain"), `#!/bin/sh\nexec "${shell(process.execPath)}" --experimental-strip-types --no-warnings "${shell(cli)}" "$@"\n`, { mode: 0o755 });
   const path = `${programs}${delimiter}${process.env.PATH ?? ""}`;
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^PATH$/i.test(name)));
   const start = async (args: readonly string[], home: string, options: readonly string[], more: NodeJS.ProcessEnv): Promise<Ended & { stderr: string }> => {
-    const env = { ...inherited, PATH: path, HOME: home, USERPROFILE: home, UB_LAUNCH_AGENTS_DIR: join(home, "launch-agents"), UB_WINDOWS_TASKS_DIR: join(home, "windows-tasks"), ...more };
-    return exec(process.execPath, ["--experimental-strip-types", "--no-warnings", ...options, cli, ...args, "--json"], { cwd: home, env, maxBuffer: 1 << 26 }).then(({ stdout, stderr }) => ({ code: 0, stdout, stderr, cut: false, json: undefined }), (error) => ({
+    const env = { ...inherited, NODE_COMPILE_CACHE: compiled, PATH: path, HOME: home, USERPROFILE: home, UB_LAUNCH_AGENTS_DIR: join(home, "launch-agents"), UB_WINDOWS_TASKS_DIR: join(home, "windows-tasks"), ...more };
+    return exec(process.execPath, ["--experimental-strip-types", "--no-warnings", "--import", NO_DISK_FLUSH, ...options, cli, ...args, "--json"], { cwd: home, env, maxBuffer: 1 << 26 }).then(({ stdout, stderr }) => ({ code: 0, stdout, stderr, cut: false, json: undefined }), (error) => ({
       code: typeof error.code === "number" ? error.code : 1, stdout: String(error.stdout), stderr: String(error.stderr), cut: String(error.stdout) === "" && (error.signal === "SIGKILL" || (process.platform === "win32" && error.code === KILLED_ON_WINDOWS)), json: undefined,
     }));
   };
