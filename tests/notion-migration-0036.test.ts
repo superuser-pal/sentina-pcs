@@ -439,9 +439,16 @@ test("a step you leave as it is closes with the input the migration gives, and n
   const input = JSON.parse(/```json\n([\s\S]+?)\n```/.exec(text)![1]!);
   assert.deepEqual([Object.keys(input.step), input.step.state], [["n", "state", "undo"], "done"]);
   const [may, mayNot] = text.split("**These can't be left so,**");
-  for (const step of ["D2 to D4", "C1, C2, E2", "D6, H3, H5", "E4"]) assert.ok(may!.includes(step), step);
+  for (const step of ["D2 to D4", "C1, C2, E2", "D6, H3, H5", "E4", "the drag of D7", "the menu when D8 is by hand"]) assert.ok(may!.includes(step), step);
   for (const step of ["A2 to A4", "the default of Status (A2)", "B1", "D2, D3 and D5"]) assert.ok(mayNot!.includes(step), step);
+  assert.match(text, /In an undo, and on the way back to 0\.25\.0, the agent first looks in Notion at each step left this way.*\*\*Done:\*\* it runs that step's own line.*\*\*Not done:\*\* it records the step `undone`, with no write/);
+  assert.match(await read("spec/cli/migration.md"), /first look in Notion at each step left so/);
+  assert.match(await read("brain/brain-connect-notion/references/migration-record.md"), /first read in Notion whether each step left so is done/);
   assert.match(migration.slice(migration.indexOf("## Verify")), /a step you left as it was, holds when the agent named it/);
+});
+
+test("the migration links to no command's contract, which the package leaves out", async () => {
+  assert.doesNotMatch(await read(MIGRATION), /\]\([^)]*spec\/cli\//);
 });
 
 test("the list of parts says that G and H need a yes of their own, and the migration is whole without them", async () => {

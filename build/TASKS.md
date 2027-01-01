@@ -1161,8 +1161,9 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 ### CC-820 · Migration 0036, corrected by its first live run · `done` (#998)
 **Release:** 0.26.0
 **Changelog:** After the Notion migration, a new task still starts as To Do. What you have to do by hand comes as one list, with the needed steps first and each step once.
-**Output:** the first live run of 0036, on the test space on 2027-01-01, in English. Changed: `notion/migrations/0036-*.md` (A1, A2, B1, part D's rule, E3, H2, H3, H5, L1, L2, the one list of steps by hand), the README's notes, `spec/cli/migration.md` §5.53, `spec/capture-and-review.md` §9.4 (T8), `spec/setup.md` §6.2.5 and brain-connect-notion. Closes #951, items 58, 59 and 68. Items 60 and 61 stay open: the run had neither case.
+**Output:** the first live run of 0036, on the test space on 2027-01-01, in English. Changed: `notion/migrations/0036-*.md` (A1, A2, B1, part D's rule, E3, H2, H3, H5, L1, L2, the one list of steps by hand), the README's notes, `spec/cli/migration.md` §5.53, `spec/capture-and-review.md` §9.4 (T8), `spec/setup.md` §6.2.5 and brain-connect-notion. Closes #951, items 58 to 61 and 68: 60 (D7's drag and D8 by hand may be left) and 61 (an undo looks in Notion at each step that was left) by the coordinator's answer of 2027-01-01. The skills check ignores capitals in titles. The package ships no `spec/cli/` (1.6 MB), so the migration points to the command's help and the skill's own files.
 **Live-only:** on a space at 0035, the description of Who does it is written with every option kept, and the default of Status reads To Do after the step by hand.
+**Live-only:** to be looked at, since no page of Notion's help was found for them: the clicks that make To Do the default of Status, that write a field's description, and that delete a tab.
 **Live-only:** the same steps on a space in Spanish, which the first run didn't try.
 **Acceptance:**
 - [ ] A default of Status that the write moved is a needed step by hand, with what goes wrong without it, and the migration doesn't close before the agent reads it back.
@@ -1171,6 +1172,9 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] The steps by hand are one list made from the record, the needed first, each once, with a link, the clicks, what you see and why; New Home's buttons are in the record.
 - [ ] A write that failed and passed to a step by hand doesn't hold the record open, and its undo writes nothing.
 - [ ] The line on Everyday guide is replaced wherever the top page or Home has it.
+- [ ] D7's drag and D8 by hand may be left, and an undo looks in Notion at each step that was left.
+- [ ] A page of Skills with the product's whole text is known whatever the capitals of its title, and one whose text changed stays the user's.
+- [ ] The migration links to no file of `spec/cli/`, which the package leaves out.
 - [ ] Each changed step keeps its undo and its "Back to 0.25.0".
 
 ## 0.26.x — The clean-up

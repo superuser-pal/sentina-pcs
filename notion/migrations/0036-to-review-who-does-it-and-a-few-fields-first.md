@@ -50,7 +50,7 @@ Run it after `brain upgrade` has put 0.26.0 in place, in an attended session (ne
 **Why the status comes before the view here.** Decision 0193 §5 changes views before a status, so that no task drops out of sight. A Notion filter can't name an option that doesn't exist yet. So A2 adds To review with no task in it, A3 and A4 make Today and the tab Open of your area and project pages show it, and only then does A5 let anything set it. At no point is a task in a status that Today doesn't show. Part D changes no status and no option, so it can come after.
 
 Who does each step:
-- **agent:** the `brain-connect-notion` skill, through your Notion connection, with your yes. Notion's API can answer 200 and still ignore a write, so the agent reads every write back. Before it writes, it reads [the agent notes](README.md#notes-for-the-agent-every-migration) in the README, and records each step with its undo (`brain migration record`, [spec/cli/migration.md](../../spec/cli/migration.md)) before it writes.
+- **agent:** the `brain-connect-notion` skill, through your Notion connection, with your yes. Notion's API can answer 200 and still ignore a write, so the agent reads every write back. Before it writes, it reads [the agent notes](README.md#notes-for-the-agent-every-migration) in the README, and records each step with its undo (`brain migration record`, as the skill's [migration-record.md](../../.agents/skills/brain-connect-notion/references/migration-record.md) says) before it writes.
 - **by hand:** you, in Notion. An agent whose Notion connection can write views and layouts (Notion's hosted one) may do A3, A4, part C, E2 and, but for the deletions, D2 to D5 instead, with your yes, and reads them back.
 - **always you,** whatever the connection: deleting a tab or a view (D2 to D4, and the undo of a step that added one), renaming the option Brain (B1), every button (D6, H3, H5), and your own assistant (E4). Notion answers an agent that takes a tab out with "would delete … database(s)", and the agent never confirms that call. It gives you these in the one list below.
 
@@ -62,18 +62,19 @@ Who does each step:
 | Step | Needed | What you do | What you see | Why it is you |
 |---|---|---|---|---|
 | B1 · the option | yes, if you want the new names | Open the link to **Tasks**. At the top right of the table, **•••** → **Edit properties** → **Agent** → click the option **Brain** → type **AI** over it → Enter. Never delete it, and never add a second one | one option, **AI**, in the same purple | Notion's API can't rename an option |
-| A2 · the default | yes, when A2's read back says so | Open the link to **Tasks**. **•••** → **Edit properties** → **Status** → click the option **To Do** → **Set as default** (or, where your Notion shows a line **Default** under Status, choose **To Do** there). Then press **New** in the table | the new task has **To Do**. Delete it | Notion's API only reads the default |
+| A2 · the default | yes, when A2's read back says so | Open the link to **Tasks**. **•••** → **Edit properties** → **Status** → find what makes **To Do** the default: the option's own menu (click **To Do**, then **Set as default** or words like it), or a line **Default** among the settings of Status. Then press **New** in the table | the new task has **To Do**. Delete it | Notion's API only reads the default |
 | A2 · To review, A3, A4 | yes, when the agent's connection can't, or Notion refused | the by-hand text of that step | its read back | the step says it |
 | C1 · More | optional | Open the link to one page of **Domains** → **•••** → **Customize layout** → the group **More** → set it closed → **Apply to all pages**. The same for each database of C1's table | a few fields, then **More**, closed | the connection that writes layouts can't close a group |
-| D2 to D4 · the old tabs | optional | Open the link to each page, and delete the tabs the list names there: right-click the tab, or its **•••** → **Delete** | its rows in the new place, which the list names | an agent never deletes a tab |
+| D2 to D4 · the old tabs | optional | Open the link to each page, and delete the tabs the list names there: the tab's own menu (right-click it, or its **•••**), then the choice that deletes or removes the tab, never the database | its rows in the new place, which the list names | an agent never deletes a tab |
 | D6 · Home on Skills and Guide | optional | Open the link to **Skills**. At the top of the left column type `/button`, Enter. Name it **Home** → **Add action** → **Open page** → your top page → **Done**. The same on **Guide** | a click opens your top page | no program can make a button |
+| D7 · the drag, D8 · the menu by hand | optional, only when the agent's connection leaves them to you | the by-hand text of that step | its read back | that connection can't write above the first block, or in the menu |
 | E4 · your assistant | optional, only if you made one | E4's steps | **Agents** without it | no connected AI can see it |
 | H3 · three buttons | optional, after a yes in H1 | Open the link to **New Home**, and H3's steps, with its table | three buttons in one row, each making its row | no program can make a button |
 | H5 · Home opens New Home | optional, after a yes in H1 | H5's steps | a click opens New Home | no program can change a button |
-| a step of D, E or G that the agent's connection can't do | as that step says | the by-hand text of that step | its read back | the step says it |
+| any other step of D, E or G that the agent's connection can't do | as that step says | the by-hand text of that step | its read back | the step says it |
 | a write Notion refused | optional, but for A2 to A4 | the place, the words there now and the words to type | the new words | the record's step says what Notion answered |
 
-In a space in Spanish, each name is the one of the table above: **Tareas** → **Agente** → **Cerebro** → **IA**, and **Tareas** → **Estado** → **Por hacer**. Notion's help page on statuses gave no steps for the default when it was read on 2027-01-01, so the words of that menu may differ in your Notion.
+In a space in Spanish, each name is the one of the table above: **Tareas** → **Agente** → **Cerebro** → **IA**, and **Tareas** → **Estado** → **Por hacer**. **The words of a menu may differ a little in your Notion:** look for the choice that does the same, and trust what you see at the end, not the label. Notion's help page on statuses gave no steps for the default when it was read on 2027-01-01. You don't find it: tell the agent what the menu shows, and change nothing else.
 
 **A write that failed** and changed nothing doesn't hold the record open once you have its matter as a step by hand. The agent adds that step, or finds it there, and closes the failed one: `done`, with the undo "Nothing to undo: Notion refused this write and nothing changed; step <n> does it by hand". The step by hand then counts. A failed write that nobody took over stays `failed`, and the migration stays open.
 
@@ -88,13 +89,13 @@ In a space in Spanish, each name is the one of the table above: **Tareas** → *
 | E | a page, a text, a button or a field | nothing to change there: says so |
 | G, H | the page Guide, Knowledge, the menu | G1, G2, H2 and H4 say where things go without them |
 
-**A step you leave as it is.** What only you can do is a step of its own in the record: one for each tab to delete, each button, each layout. It is `planned` until the agent reads that it is done, and the migration stays open while one is planned. Nothing waits for these, so you may say "I keep it" or "not now" to any of them: a tab to delete (D2 to D4), a layout (C1, C2, E2), a button (D6, H3, H5), your assistant (E4). The agent then closes the step, with nothing undone and nothing written in Notion:
+**A step you leave as it is.** What only you can do is a step of its own in the record: one for each tab to delete, each button, each layout. It is `planned` until the agent reads that it is done, and the migration stays open while one is planned. Nothing waits for these, so you may say "I keep it" or "not now" to any of them: a tab to delete (D2 to D4), a layout (C1, C2, E2), a button (D6, H3, H5), your assistant (E4), the drag of D7, the menu when D8 is by hand. The agent then closes the step, with nothing undone and nothing written in Notion:
 
 ```json
 { "step": { "n": 12, "state": "done", "undo": { "by": "you", "how": "Nothing to undo: you left the tab No date as it was" } } }
 ```
 
-Just before L1 it names, in one question, those still planned: done by now, or left as they are? With no answer the record stays open, and the next session asks again. You may still do a step you left, any day, and need not say so: what an undo would need is in D1's record. In an undo, a step left this way is recorded `undone` with no write. **These can't be left so,** because a later step or your next task needs them: To review where people look (A2 to A4), the default of Status (A2), the option AI (B1, which has its own no), and the new places of D2, D3 and D5, which D1's answer settles.
+Just before L1 it names, in one question, those still planned: done by now, or left as they are? With no answer the record stays open, and the next session asks again. You may still do a step you left, any day, and need not say so: what an undo would need is in D1's record. In an undo, and on the way back to 0.25.0, the agent first looks in Notion at each step left this way, since you may have done it later. **Done:** it runs that step's own line, Undo or Back to 0.25.0, from what is there. **Not done:** it records the step `undone`, with no write. **These can't be left so,** because a later step or your next task needs them: To review where people look (A2 to A4), the default of Status (A2), the option AI (B1, which has its own no), and the new places of D2, D3 and D5, which D1's answer settles.
 
 **Nothing of yours is deleted.** No row, field, option, page or text goes, and no value you set changes. Part D takes away eight tabs of ours, each a view of rows you also see elsewhere, after your yes to its list. Fields, options, views, tabs and pages you added stay as they are. Part E writes only where the page still says the product's own words. A skill page you changed is named and left.
 
@@ -111,7 +112,7 @@ Until 0.25.0 you clicked **Accept** on a Document or a report, and the next catc
 1. **No brain, or Documents is off:** skip this step and say so. No text waits for a brain that doesn't read it.
 2. `brain sync wording --json` lists every Document and report whose text may differ. **None:** settled. Go to A1.
 3. **Read the page of every one of them,** not only those edited lately, into a fresh snapshot with its text: brain-sync's Pull, and its [accepted-wording.md](../../.agents/skills/brain-sync/references/accepted-wording.md) steps 1 to 3.
-4. `brain sync waiting --input <snapshot> --json` ([spec/cli/sync-waiting.md](../../spec/cli/sync-waiting.md)). **It ends with 0 and `settled` is true:** go to A1. **Otherwise** it names each page that waits, and you go on here.
+4. `brain sync waiting --input <snapshot> --json` (`--help` gives its usage). **It ends with 0 and `settled` is true:** go to A1. **Otherwise** it names each page that waits, and you go on here.
 5. **Show each one,** with its title, its link and the whole difference between the page and the brain, and ask:
    > **<title>** has text in Notion that your brain doesn't have. Take it in, or leave it only in Notion?
    - **Take it in:** accepted-wording.md step 8. Where `can_take_in` is false, say why, and what would let it in: a Proposed revision or refresh still on the page (move what you want into the text, then delete the toggle); a block that can't be converted (turn the table or the image into text); an empty page; a report that lost a heading or a link.
@@ -257,7 +258,7 @@ Only after A2 to A4. **Already done?** No connected folder's `status_map` has `r
                                 { "id": "…", "name": "…every other option, yours included…", "color": "…" } ] },
        "description": "Owner: you. AI means a task for your AI: the next session in the brain lists it and does it with you. The brain sets it only on a task it makes for itself after your yes." } }
    ```
-   Read back: the same options with the same ids, as many tasks with AI, and the new words. This second write follows Notion's reference and hasn't been run on a space yet. **Notion refuses it:** it is an optional step by hand, **Tasks** → **•••** → **Edit properties** → **Who does it** → the **ⓘ** or **Edit description** → paste the text. The old words, "Brain means a task for the brain", never stay without being named.
+   Read back: the same options with the same ids, as many tasks with AI, and the new words. This second write follows Notion's reference and hasn't been run on a space yet. **Notion refuses it:** it is an optional step by hand, **Tasks** → **•••** → **Edit properties** → **Who does it** → the place for its description (an **ⓘ** beside the name, or a line that says description) → paste the text. The old words, "Brain means a task for the brain", never stay without being named.
 
    In Spanish the name is `Quién la hace` and the description `Dueño: tú. IA marca una tarea para tu IA: la próxima sesión en el cerebro la muestra en su lista y la hace contigo. El cerebro lo pone solo en una tarea que crea para sí mismo después de tu sí.`
 4. **The view and the template that use it** follow by id: the tab **For the brain** (**For AI** once D2 has run) and the template **For the brain** (its name stays). A view can keep an option's old name in its filter: 28 of 111 did on 2026-12-27. So the agent, or you, looks at the tab: its filter reads **Who does it is AI**, and it shows the rows A1 counted. It reads Brain, or it is empty: set the filter's value to AI again. **There is no such tab or template:** nothing to look at. Neither is made here; D1 offers the tab.
@@ -587,7 +588,7 @@ Three phrases stay, and work in any AI you already use: "Today", "prep my meetin
    ```sh
    node "<product.path>/scripts/skills-pages-check.mjs" <pages.json>
    ```
-   It knows every text any version shipped, in English and in Spanish, and says one word for each page:
+   It knows every text any version shipped, in English and in Spanish. Capitals in a title don't count, and a changed text is yours whatever its title. It says one word for each page:
 
 | It says | The page | Then |
 |---|---|---|
@@ -598,7 +599,7 @@ Three phrases stay, and work in any AI you already use: "Today", "prep my meetin
 | `missing` | one of the six isn't there: the three new ones, in a space from before 0.26.0 | The agent offers to make them, with one yes for all, from [brain-assistant.md](../brain-assistant.md) (or [es/brain-assistant.md](../es/brain-assistant.md)) |
 
 3. **Before each write** the agent keeps the page's whole earlier text in this step's record, reads the page again, and runs the check on it again. It says anything but `earlier` now: write nothing, and name it.
-4. **The retired ones** leave the view **Which skills do I have?** (¿Qué skills tengo?) of the page Skills: its filter gains **Name is not <that name>**, for each page the check called `retired` and no other. A page you changed is never filtered out. The pages stay in the database, and a later release offers to delete them. "Tidy that capture" and the others still work in Claude Code and Codex. You make a skill of your own with one of those names later: take its line out of the filter.
+4. **The retired ones** leave the view **Which skills do I have?** (¿Qué skills tengo?) of the page Skills: its filter gains **Name is not <the page's own title, its capitals included>**, for each page the check called `retired` and no other. A page you changed is never filtered out. The pages stay in the database, and a later release offers to delete them. "Tidy that capture" and the others still work in Claude Code and Codex. You make a skill of your own with one of those names later: take its line out of the filter.
 5. **Say what stays yours,** by name: "I left these as they are, since you changed them: …". One of the six that you changed goes on working in your words. To take the product's text, say so for that page.
 
 **Undo:** the agent puts back each earlier text from the record, where the page still holds the one it wrote, and takes the lines out of the filter. A page it made goes to the trash, if you didn't change it since.
@@ -956,6 +957,6 @@ Part H:
 The last steps:
 - [ ] *(with a brain)* Each step by hand is in the record once, and you were given each once in the whole list, the needed ones first.
 - [ ] *(API)* The rows of each view, counted in A1 and in L1, are the same.
-- [ ] *(API)* `brain notion check` on a fresh snapshot finds no difference that wasn't there before, in English and in Spanish, with New Home as `home`, or no `home` after a no ([spec/cli/notion-check.md](../../spec/cli/notion-check.md)).
+- [ ] *(API)* `brain notion check` on a fresh snapshot finds no difference that wasn't there before, in English and in Spanish, with New Home as `home`, or no `home` after a no (the skill's [check.md](../../.agents/skills/brain-connect-notion/references/check.md)).
 - [ ] *(API)* The top page's text holds `Template version: 0036`, read through its callouts and columns.
 - [ ] *(with a brain)* `brain config get notion.template_version` reads `"0036"`, and `brain upgrade` names no Notion migration.

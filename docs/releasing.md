@@ -559,7 +559,7 @@ The reasons behind `scripts/` and the launcher that their code alone doesn't sho
 - `bin/brain.js` is a committed launcher that imports `dist/cli.js`, or `dist/searches.js` for `query` and `recall`. npm checks the `bin` paths before `prepack` builds `dist/`, and drops a command whose file isn't there. `npm run test:package` deletes `dist/` before it packs, so it fails if that comes back.
 - `scripts/blind-brain.mjs` copies the skills, the brain's AGENTS.md, both sub-agents and `.agents/write-path.md` into its brain: they are product files, so `brain lint` expects them in every brain.
 
-**Comparing skill pages** (`scripts/skills-pages-check.mjs`): white space, empty lines and a code fence around the whole text don't count. A page is read as holding its text in Description when its body is empty. A text counts as the product's only when it is one that a version shipped (`notion/skill-texts.json`, SHA-256 of each); a body that holds anything else, a picture included, makes the page `yours`.
+**Comparing skill pages** (`scripts/skills-pages-check.mjs`): white space, empty lines and a code fence around the whole text don't count, and neither do capitals in a title: with two titles that differ only in capitals, the exact one is ours. The text alone says whose the page is. A page is read as holding its text in Description when its body is empty. A text counts as the product's only when it is one that a version shipped (`notion/skill-texts.json`, SHA-256 of each); a body that holds anything else, a picture included, makes the page `yours`.
 
 **Running them in tests:** `UB_ROOT` points a script at a temporary repository and `UB_GITHUB_API` at a mock server; `UB_CI_POLL_MS`, `UB_CI_POLLS` and `UB_MERGEABLE_POLL_MS` shorten the waits.
 
