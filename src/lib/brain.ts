@@ -29,7 +29,10 @@ export async function openBrain(options: ResolveBrainDirectoryOptions = {}, allo
   try {
     config = JSON.parse(raw);
   } catch (error) {
-    if (allowInvalidConfig) return { root, config: {} };
+    if (allowInvalidConfig) {
+      requireSupportedVersion(root, {});
+      return { root, config: {} };
+    }
     const detail = error instanceof Error ? error.message : String(error);
     throw new BrainError("BRAIN_CONFIG_INVALID", `brain.json is not valid JSON: ${detail}`);
   }
@@ -46,14 +49,19 @@ export async function openBrain(options: ResolveBrainDirectoryOptions = {}, allo
   }
 
   const record = config as Record<string, unknown>;
+  requireSupportedVersion(root, record);
+
+  return { root, config: record };
+}
+
+function requireSupportedVersion(root: string, config: Record<string, unknown>): void {
   const pin = readLock(root);
   if (pin.kind === "valid") {
     const installed = pin.lock.installed_by;
     if (parseVersion(installed) !== undefined && comparePrecedence(installed, "0.25.0") < 0 && comparePrecedence(installedProduct().version, "0.26.0-0") >= 0) {
-      const message = inLanguage(languageOf(record), () => openTexts().old_brain(installed));
+      const message = inLanguage(languageOf(config), () => openTexts().old_brain(installed));
       throw new BrainError("BRAIN_VERSION_UNSUPPORTED", message, { installed_by: installed, first_supported: "0.25.0" });
     }
   }
 
-  return { root, config: record };
 }

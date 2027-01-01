@@ -60,6 +60,10 @@ test("a brain last installed before 0.25.0 refuses opening and upgrading in its 
     assert.deepEqual(await Promise.all(paths.map((path) => readFile(path))), before);
     assert.equal(await git(target, ["status", "--short", "--untracked-files=all"]), " M brain.json\n M skills.lock.json\n");
   }
+  await writeFile(config, "{");
+  const damaged = await brain(["upgrade", "--brain", target, "--json"], root, pkg);
+  assert.equal(damaged.json.error?.code, "BRAIN_VERSION_UNSUPPORTED", damaged.stdout);
+  assert.equal(await readFile(config, "utf8"), "{");
   await writeFile(pin, JSON.stringify({ ...lock, installed_by: "0.25.0" }));
   await writeFile(config, original);
   const opened = await brain(["status", "--brain", target, "--json"], root, pkg);
