@@ -446,11 +446,13 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **Changelog:** A new brain takes in what you change in Notion as soon as it has a backup and only you edit your space. A brain from an earlier version asks you once.
 **Split from CC-768 on 2026-12-31:** the switch, the take-in and the undo are there; this row decides who has it on.
 **Output:** [0191](../decisions/0191-your-edits-in-notion-count-with-an-undo.md) §7 and the author's answers of 2026-12-31: `brain init` writes `settings.notion_edits: true`, and both conditions of `spec/cli/sync-edits.md` decide when it starts. A brain from 0.25.0 is asked at the end of the first attended catch-up that has just asked about edits in Notion, while the key is absent, there is a working backup and `notion.shared` isn't `true`; a no writes `false`, and an answer that is neither writes nothing. **The author's own brain** stays off until the last step of its upgrade (0191 §7): its upgrade writes no `true`, and it is turned on there, by asking for it. The question's words, in both languages, are on CC-768's branch at `81040ece7` (`spec/cli/sync-edits.md`, "The offer").
+**From the review of #981:** a line `*.md -diff` in the clone's `.git/info/attributes` made `brain secrets scan`, with and without `--history`, answer that all is clean over real keys. Both now read every file as text, whatever an attribute says.
 **Acceptance:**
 - [ ] A new brain turns it on only when both conditions hold; a brain from 0.25.0 is asked once, and a no isn't asked again.
 - [ ] What waited from before the upgrade is asked about, and never taken in by the yes.
 - [ ] A new brain starts as `brain sync edits on` leaves one: its first plan asks (`spec/cli/sync-edits.md`, "The first plan asks").
 - [ ] The author's brain is off until the last step of its upgrade.
+- [ ] No Git attribute hides a key from either secret scan (`spec/cli/secrets.md` §5.45.2).
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 **Live-only:** `r-edits-offered` in Claude Code: a real agent asks what waited, makes the offer once at the end of a catch-up, and keeps the yes. By hand, on the author's own brain: after its upgrade `brain sync edits` still says `NOT_ANSWERED`, and it is turned on in the upgrade's last step, by asking for it.

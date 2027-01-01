@@ -98,7 +98,7 @@ export const historyAddedLines = (root: string): Promise<AddedLine[]> => addedLi
 
 async function addedLines(root: string, from: readonly string[]): Promise<AddedLine[]> {
   const { stdout } = await exec("git", [
-    "--no-replace-objects", "-c", "core.quotePath=false", "-c", "core.attributesFile=", "-c", "core.bigFileThreshold=512m", ...from, "--relative", "-M", "-U0", "--inter-hunk-context=0", "--no-color", "--no-ext-diff", "--no-textconv",
+    "--no-replace-objects", "-c", "core.quotePath=false", "-c", "core.attributesFile=", "-c", "core.bigFileThreshold=512m", ...from, "--relative", "-M", "-U0", "--inter-hunk-context=0", "--no-color", "--no-ext-diff", "--no-textconv", "--text",
     "--src-prefix=a/", "--dst-prefix=b/",
   ], { cwd: root, maxBuffer: 1024 * 1024 * 1024, encoding: "utf8" });
   return parseAddedLines(stdout);

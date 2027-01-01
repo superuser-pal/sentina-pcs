@@ -354,3 +354,33 @@ test("no Git setting of the person's hides a commit from the scan, nor changes w
   await git(target, "replace", first, clean);
   assert.ok((await found("--history")).includes("first ñ.md:2"), "a commit put in the place of another");
 });
+
+test("no attribute hides a file from either scan, a binary mark and a filter included (cli/secrets.md §5.45.2)", async (context) => {
+  const { home, target } = await newBrain(context);
+  const keyOf = (mark: string) => ["sk", "ant", "api03", mark.repeat(24)].join("-");
+  const found = async (...more: string[]) => {
+    const { json } = await brain(["secrets", "scan", ...more, "--brain", target, "--json"], home);
+    return json.error?.code === "SECRET_FOUND" ? json.error.details.map(({ path, line }: { path: string; line: number }) => `${path}:${line}`).sort() : json;
+  };
+  await git(target, "config", "filter.own.clean", "git stripspace");
+  await git(target, "config", "diff.own.binary", "true");
+  await git(target, "config", "diff.own.textconv", "true");
+  const expected: string[] = [];
+  for (const [n, file] of [".git/info/attributes", ".gitattributes"].entries()) {
+    for (const [m, attribute] of ["-diff", "binary", "-text -diff", "filter=own diff=own"].entries()) {
+      const name = `kept-${n}-${m}.md`;
+      await mkdir(join(target, ".git", "info"), { recursive: true });
+      await writeFile(join(target, file), `*.md ${attribute}\n`);
+      await writeFile(join(target, name), `One.\n${keyOf(`Q${n}x${m}`)}\n`);
+      await git(target, "add", "-A");
+      assert.deepEqual(await found(), [`${name}:2`], `staged, ${file}: ${attribute}`);
+      await save(target, name);
+      expected.push(`${name}:2`);
+      assert.deepEqual(await found("--history"), expected, `${file}: ${attribute}`);
+    }
+    await rm(join(target, file));
+  }
+  await writeFile(join(target, "picture.bin"), Buffer.concat([Buffer.from([0, 255, 10, 0]), Buffer.from(keyOf("B7nR")), Buffer.from([0, 10])]));
+  await git(target, "add", "-A");
+  assert.deepEqual(await found(), ["picture.bin:2"], "a file with bytes that are no text");
+});
