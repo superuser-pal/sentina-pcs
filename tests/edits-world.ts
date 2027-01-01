@@ -19,7 +19,7 @@ import { brain, fixtureCopy } from "./helpers.ts";
 import { emptyReplies, ignoreRuns } from "./pull-fixture.ts";
 import { MoveDesk, type MoveHands } from "./move-desk.ts";
 import { EDITS, ProcessDesk, type ProcessHands } from "./process-desk.ts";
-import { Trip, tripTemplate, type TripHands } from "./step-back-trip.ts";
+import { ownCopy, Trip, tripTemplate, type TripHands } from "./step-back-trip.ts";
 import { AS_TOLD, TaskDesk, type AgentName, type Brain, type Ran, type TaskHands } from "./task-desk.ts";
 
 type Json = Record<string, any>;
@@ -360,6 +360,7 @@ export class World {
     const folder = await mkdtemp(join(tmpdir(), "edits-world-"));
     const dir = join(folder, "brain");
     await cp(hands.trip === undefined ? await ready : await tripTemplate(await ready, hands.trip.language, (remove) => { removals.push(remove); }), dir, { recursive: true });
+    if (hands.trip !== undefined) await ownCopy(dir, join(folder, "copy"));
     const world = new World(dir, folder, hands);
     await world.publishEverything();
     return world;
@@ -395,7 +396,7 @@ export class World {
 
   kill(args: readonly string[], writes: number): boolean { return this.cutRun(args, writes).cut; }
 
-  cutRun(args: readonly string[], writes: number): ReturnType<typeof cutAfter> { return cutAfter([...args, "--brain", this.dir, "--now", this.now(), "--json"], writes); }
+  cutRun(args: readonly string[], writes: number): ReturnType<typeof cutAfter> { return cutAfter([...args, "--brain", this.dir, "--now", this.now(), "--json"], writes, "notes", this.trip?.newer.cli, this.trip?.env()); }
 
   async file(value: unknown): Promise<string> {
     const path = join(this.folder, `file-${this.files += 1}.json`);
@@ -853,6 +854,7 @@ export class World {
     const found = this.pages.get(page)!;
     const names = name === KEY_FACTS ? [...new Set([...Object.keys(found.facts!), ...Object.keys(factsOf(String(value ?? "")))])].map((key) => `${KEY_FACTS}/${key}`) : [name];
     const next = name === KEY_FACTS ? factsOf(String(value ?? "")) : null;
+    if (name === KEY_FACTS && found.loose !== null && this.trip?.isBack === true) { found.loose = null; note("0.25.0 dropped a line of Key Facts that the agent had told of"); }
     if (name === KEY_FACTS && found.loose !== null) throw new Broken(`${who} wrote over the line "${found.loose}" in Key Facts`);
     for (const one of names) {
       const sent = next === null ? value : next[one.slice(KEY_FACTS.length + 1)] ?? null;
@@ -877,9 +879,8 @@ export class World {
     const marks = await this.marksOfDocuments(data.items);
     const records = (who === "hand" ? this.byHand(data.items, meanwhile) : await this.byProgram(data, meanwhile)).map((record) => marks.has(record.id) ? { ...record, published: withoutText({ ...record.published, ...marks.get(record.id) }) } : record);
     if (records.length > 0) await this.ok(["sync", "record", "--input", await this.file({ records: this.hands.record?.(records) ?? records })]);
-    if (this.trip?.isBack === true && this.documents.all.some(({ page }) => (data.items as Json[]).some((item) => item.page_id === page && item.body !== null))) throw new Broken("0.25.0 writes a document's page whole, and its text didn't change");
     for (const item of data.items as Json[]) {
-      if (!this.documents.has(item.page_id) || item.body === null) continue;
+      if (!this.documents.has(item.page_id) || item.body === null || this.trip?.isBack === true) continue;
       const published = await this.documents.write(item, step !== null && step.pick % 3 === 1 ? () => this.documents.step("line", step.id, step.pick) : null);
       if ("@content" in published) await this.ok(["sync", "record", "--input", await this.file({ records: [{ id: item.id, notion: item.page_id, synced_at: this.now(), published }] })]);
     }

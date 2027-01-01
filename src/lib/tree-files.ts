@@ -13,7 +13,9 @@ export interface Change { path: string; action: Action; content?: string | Buffe
 
 const NOISE = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
 
-export const isNoise = (path: string): boolean => NOISE.has(path.slice(path.lastIndexOf("/") + 1));
+const LEFT_BY_A_CUT_WRITE = /^\..+\.\d+\.[0-9a-f]{12}\.tmp$/;
+
+export const isNoise = (path: string): boolean => { const name = path.slice(path.lastIndexOf("/") + 1); return NOISE.has(name) || LEFT_BY_A_CUT_WRITE.test(name); };
 
 export function unixLines(bytes: Buffer): Buffer {
   return bytes.includes("\r\n") ? Buffer.from(bytes.toString("latin1").replaceAll("\r\n", "\n"), "latin1") : bytes;

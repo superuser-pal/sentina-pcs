@@ -202,7 +202,7 @@ async function restoreProductFiles(workspace: Workspace, earlier: Earlier, curre
     if (own.has(name)) continue;
     for (const tree of TREES) {
       await assertPlainPath(root, `${tree}/${name}`, "folder");
-      for (const file of await listFiles(join(root, tree, name))) if (!kept.has(`${tree}/${name}/${file}`)) removed.push(`${tree}/${name}/${file}`);
+      for (const file of await listFiles(join(root, tree, name))) if (!isNoise(file) && !kept.has(`${tree}/${name}/${file}`)) removed.push(`${tree}/${name}/${file}`);
     }
   }
   return removed.sort();

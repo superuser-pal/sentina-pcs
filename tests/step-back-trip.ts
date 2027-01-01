@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 
 import { parseFrontmatter } from "../src/lib/frontmatter.ts";
-import { published0250, thisAs0260, type Ended, type Version } from "./two-versions.ts";
+import { moveGithubCopy } from "./github-copy.ts";
+import { published0250, thisAs0260, type Version } from "./two-versions.ts";
 
 type Json = Record<string, any>;
 type Went = { code: number; json: Json; stdout: string };
@@ -15,7 +16,6 @@ export interface TripHands {
   language: "en" | "es";
   uses?: ReadonlyArray<readonly [kind: TripStep, cell: number, pick: number]>;
   breaks?: { after: "back" | "forward"; how: (dir: string) => Promise<void> };
-  takesOut?: (settings: Json) => Json;
 }
 
 interface Shared {
@@ -47,6 +47,12 @@ async function must(version: Version, args: readonly string[], home: string): Pr
   return ended.json.data;
 }
 
+export async function ownCopy(dir: string, copy: string): Promise<void> {
+  const { stdout } = await exec("git", ["config", "--get-regexp", "^url\\..*\\.insteadof$"], { cwd: dir });
+  await cp(/^url\.(.*)\.insteadof /i.exec(stdout.trim())![1]!, copy, { recursive: true });
+  await moveGithubCopy(dir, copy);
+}
+
 const templates = new Map<string, Promise<string>>();
 export function tripTemplate(made: string, language: "en" | "es", removes: (remove: () => Promise<void>) => void): Promise<string> {
   const known = templates.get(`${made} ${language}`);
@@ -56,10 +62,12 @@ export function tripTemplate(made: string, language: "en" | "es", removes: (remo
     removes(() => rm(folder, { recursive: true, force: true, maxRetries: 5 }));
     const dir = join(folder, "brain");
     await cp(made, dir, { recursive: true });
+    await ownCopy(dir, join(folder, "copy"));
     const config = JSON.parse(await readFile(join(dir, "brain.json"), "utf8"));
     config.settings = { ...config.settings, language };
     config.notion.tasks.properties.agent = "Agent";
     await writeFile(join(dir, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
+    await cp(join(import.meta.dirname, "..", "templates", "brain", "gitignore"), join(dir, ".gitignore"));
     await exec("git", ["add", "-A"], { cwd: dir });
     await exec("git", ["commit", "-qm", "The language"], { cwd: dir, env: { ...process.env, PATH: (await published0250()).path } });
     await must(await published0250(), ["upgrade", "--brain", dir, "--now", START], folder);
@@ -104,6 +112,8 @@ export class Trip {
     try { return await here(); } finally { process.env.PATH = saved; }
   }
 
+  saves(): Promise<void> { return this.shared.commit(); }
+
   private at(...args: string[]): string[] { return [...args, "--brain", this.shared.dir, "--now", this.shared.now()]; }
 
   private async ok(version: Version, ...args: string[]): Promise<Json> {
@@ -126,13 +136,18 @@ export class Trip {
     if ((await version.run(this.at("status"), this.shared.folder)).code !== 0) throw this.shared.broken(`${name} doesn't open the brain`);
   }
 
-  private async stepBack(): Promise<Json> {
+  private async wouldSend(version: Version): Promise<Set<string>> {
+    const { items } = await this.ok(version, "sync", "render", "--changed", "--preview");
+    return new Set((items as Json[]).flatMap((item) => [...Object.keys(item.properties).filter((name) => !["Last Synced", "Brain ID"].includes(name)).map((name) => `${item.id} ${name}`), ...(item.body === null ? [] : [`${item.id} its text`])]));
+  }
+
+  private async stepBack(): Promise<{ back: Json; sends: ReadonlySet<string> }> {
     for (let asked = 0; asked < 3; asked += 1) {
       await this.shared.commit();
       const dry = await this.newer.run(this.at("upgrade", "--back", "--dry-run"), this.shared.folder);
       const named = dry.code === 0 ? dry.json.data : dry.json.error.details;
       this.namesWhatCameIn(named.edits_in);
-      if (dry.code === 0) return this.ok(this.newer, "upgrade", "--back");
+      if (dry.code === 0) { const sends = await this.wouldSend(this.newer); return { sends, back: await this.ok(this.newer, "upgrade", "--back") }; }
       const kinds = (named.items as Json[]).map(({ kind }) => kind);
       if (kinds.some((kind) => kind !== "fact_deletion")) throw this.shared.broken(told("brain upgrade --back", dry));
       this.shared.note("a deleted fact was answered before going back");
@@ -162,7 +177,7 @@ export class Trip {
 
     await this.shared.commit();
     const settings = await this.config();
-    const back = await this.stepBack();
+    const { back, sends } = await this.stepBack();
     const before = await notesIn(dir);
     said.push(`the brain goes back to 0.25.0: ${back.settings.map(({ path }: Json) => path).join(", ") || "no setting"} taken out`);
     this.isBack = true;
@@ -173,6 +188,8 @@ export class Trip {
     await this.shared.commit();
     await this.same(before, "going back");
     await this.opensClean(this.older, "0.25.0");
+    const more = [...await this.wouldSend(this.older)].filter((one) => !sends.has(one));
+    if (more.length > 0) throw this.shared.broken(`0.25.0 would send what 0.26.0 wouldn't: ${more.join(", ")}`);
     const block = await readFile(join(linked, "AGENTS.md"), "utf8");
 
     for (const [kind, cell, which] of this.hands.uses ?? USES) await this.shared.step(kind, cell, which);
@@ -203,5 +220,3 @@ function sorted(value: unknown): unknown {
   if (typeof value !== "object" || value === null) return value;
   return Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)).map(([key, part]) => [key, sorted(part)]));
 }
-
-export type { Ended };

@@ -15,6 +15,7 @@ export interface Ended { code: number; json: any; stdout: string; cut: boolean }
 export interface Version {
   folder: string;
   path: string;
+  cli: string;
   run(args: readonly string[], home: string, more?: NodeJS.ProcessEnv): Promise<Ended>;
   cutAfter(writes: number, args: readonly string[], home: string, brain: string): Promise<Ended>;
   writesOf(args: readonly string[], home: string, brain: string): Promise<number>;
@@ -48,7 +49,7 @@ function versionIn(folder: string): Version {
     try { return { ...ended, json: JSON.parse(ended.stdout) }; } catch { throw new Error(`brain ${args.join(" ")} gave no JSON: ${ended.stdout}${ended.stderr}`); }
   };
   return {
-    folder, path,
+    folder, path, cli,
     run: async (args, home, more = {}) => read(args, await start(args, home, [], more)),
     cutAfter: async (writes, args, home, brain) => read(args, await start(args, home, ["--import", KILL_AFTER], { KILL_AFTER_WRITES: String(writes), KILL_COUNTS: "the-whole-brain", KILL_IN: realpathSync(brain) })),
     async writesOf(args, home, brain) {
