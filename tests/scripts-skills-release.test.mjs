@@ -23,7 +23,7 @@ test("a candidate dry run passes with only the product repository reachable (ski
   const head = headOf(fixture);
   const result = await release(fixture, [VERSION, "--dry-run"]);
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /\n\nSkills: ultimate-brain-skills 0\.26\.0-rc\.1 \(sha256-[0-9a-f]{64}\)\n/);
+  assert.match(result.stdout, /\n\nSkills: ultimate-brain-skills 1\.26\.0-rc\.1 \(sha256-[0-9a-f]{64}\)\n/);
   assert.equal(headOf(fixture), head);
   assert.equal(command(fixture.root, ["status", "--porcelain"]), "");
   assert.equal(command(fixture.root, ["tag"]), "");
@@ -37,12 +37,12 @@ test("rehearsed publication ships the tag's skills, version, provenance and lice
   assert.equal(result.status, 0, result.stderr);
   const tagged = command(fixture.root, ["show", `v${VERSION}:${snapshot}`]);
   const manifest = JSON.parse(tagged);
-  assert.deepEqual([manifest.version, manifest.cli, manifest.source], [VERSION, ">=0.26.0-0 <0.27.0", { repository: "https://github.com/example/ultimate-brain", commit: source }]);
+  assert.deepEqual([manifest.version, manifest.cli, manifest.source], ["1.26.0-rc.1", ">=0.26.0-0 <0.27.0", { repository: "https://github.com/example/ultimate-brain", commit: source }]);
   assert.deepEqual(manifest.upstream, { repository: "https://github.com/example/skills", commit: HEX("a") });
   assert.equal(command(fixture.root, ["rev-parse", "HEAD^"]).trim(), source);
   assert.equal(command(fixture.root, ["rev-parse", "HEAD"]).trim(), execFileSync("git", ["--git-dir", fixture.origin, "rev-parse", `v${VERSION}^{commit}`], { encoding: "utf8" }).trim());
   assert.equal(checkCopy(fixture.root, { commit: "HEAD" }).reason, null);
-  assert.ok(readFileSync(join(fixture.root, "CHANGELOG.md"), "utf8").includes(`Skills: ${manifest.name} ${VERSION} (${manifest.integrity})`));
+  assert.ok(readFileSync(join(fixture.root, "CHANGELOG.md"), "utf8").includes(`Skills: ${manifest.name} ${manifest.version} (${manifest.integrity})`));
   const [packed] = JSON.parse(execFileSync("npm", ["pack", "--ignore-scripts", "--json"], { cwd: fixture.root, encoding: "utf8" }));
   const files = command(fixture.root, ["ls-tree", "-r", "--name-only", "HEAD", ".agents/skills"]).trim().split("\n");
   for (const path of files) {
@@ -70,9 +70,9 @@ test("the release refuses a hand-edited copy or an incompatible CLI range before
   }
 });
 
-test("the stable release snapshot uses the stable product version", (t) => {
+test("the stable release snapshot uses a stable version above the last fork snapshot", (t) => {
   const fixture = skillsRelease(t);
   const prepared = prepareSkills({ root: fixture.root, productVersion: "0.26.0", head: headOf(fixture) });
   assert.deepEqual(prepared.problems, []);
-  assert.equal(JSON.parse(prepared.files.get("snapshot.json")).version, "0.26.0");
+  assert.equal(JSON.parse(prepared.files.get("snapshot.json")).version, "1.26.0");
 });

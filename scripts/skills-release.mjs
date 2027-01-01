@@ -6,6 +6,10 @@ import { satisfies } from "../src/lib/skills-range.ts";
 import { validateSnapshot } from "../src/lib/skills-snapshot.ts";
 import { buildSnapshot, checkCopy, readSource, releaseMeta, Refusal, writeFolder } from "./skills-snapshot.mjs";
 
+export function releaseSkillsVersion(productVersion) {
+  return productVersion.replace(/^\d+/, (major) => String(Number(major) + 1));
+}
+
 export function prepareSkills({ root, productVersion, head }) {
   const copy = checkCopy(root, { commit: head });
   if (copy.reason !== null) return { problems: [`skills copy: ${copy.reason}`] };
@@ -16,7 +20,7 @@ export function prepareSkills({ root, productVersion, head }) {
 
   let built;
   try {
-    built = buildSnapshot(source, releaseMeta(source, { version: productVersion, commit: head }));
+    built = buildSnapshot(source, releaseMeta(source, { version: releaseSkillsVersion(productVersion), commit: head }));
   } catch (error) {
     if (error instanceof Refusal) return { problems: [error.message] };
     throw error;

@@ -774,7 +774,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] "Make my context pack" answers with the guide. No code, text or test is left for what went.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-789 · A release is made without the skills repository · `in progress`
+### CC-789 · A release is made without the skills repository · `done` (#996)
 **Release:** 0.26.0
 **Changelog:** development only: the version of the skills is kept in this repository, and a release no longer needs the other one.
 **Output:** [0195](../decisions/0195-twelve-skills-in-one-repository.md) §4, `spec/skills-delivery.md` §9 and §10 first, then the scripts and `docs/releasing.md` (release rule 7, `--publish-skills`, "The skills").

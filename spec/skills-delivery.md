@@ -697,7 +697,7 @@ The changes it carries, from `git log --format='%h %s' 458a94e..<P> -- skills/` 
 | Use | Snapshot inputs and manifest |
 |---|---|
 | Development and ordinary CI | Use `ultimate-brain-skills 0.0.0-local` for newly generated development copies. Its `cli` accepts the checkout's `package.json` version; do not move the declared release range or the npm version just to run tests. Use the recorded fork import repository and commit as the stable development `source`, identifying the import baseline. The current paths and bytes are identified by the generated file list, with each file's hash. The staged or checked-out source and generated copy must agree. Neither the output commit's eventual hash nor the local Git remote is an input. An unchanged copy from a product release can stay committed when it agrees byte for byte with the release build and the current source. |
-| An approved product candidate or stable release | Build from the exact source commit that passed the product's release preflight on `main`. The manifest's `source` names the canonical product repository and that already existing commit. From 0.26.0 use the product version as the snapshot version, including any prerelease suffix (§9.16), and use the declared `snapshot.config.json` CLI range. The range must accept the requested product version, including a candidate under §2.1. Commit the generated copy with the product release metadata. The product tag identifies this release commit, whose parent supplies the source. |
+| An approved product candidate or stable release | Build from the exact source commit that passed the product's release preflight on `main`. The manifest's `source` names the canonical product repository and that already existing commit. From 0.26.0 derive the snapshot version from the product version (§9.16), and use the declared `snapshot.config.json` CLI range. The range must accept the requested product version, including a candidate under §2.1. Commit the generated copy with the product release metadata. The product tag identifies this release commit, whose parent supplies the source. |
 
 Development copies are for source checkouts and tests. They cannot be released or installed over an existing published pin under §6.3. Test that upgrade path with a release-shaped fixture or a published candidate. At the move, preserve the original config for the import proof, then ensure the chosen range admits 0.23.0 and its candidates before CC-642 merges. A stable product release must ship a stable skills version.
 
@@ -722,7 +722,7 @@ After the import, and in a separate commit, `snapshot.config.json`'s `cli` moves
 
 | Field | Development copy | Release copy (§9.16) |
 |---|---|---|
-| `version` | `0.0.0-local` | the product version from 0.26.0 |
+| `version` | `0.0.0-local` | derived from the product version (§9.16) |
 | `cli` | phase A's rule on `package.json`'s version from the same input: `>=<v> <<major>.<minor + 1>.0` | `snapshot.config.json`'s `cli` |
 | `integrity` | absent (§2.2) | §2.2 |
 | `source` | `import.json` | `https://github.com/<owner>/<name>` from `package.json`'s `repository`, and the commit built |
@@ -814,7 +814,7 @@ Nothing else changes: not `brain-tasks`, `brain-connect-notion`, the schedule or
 
 ### 9.16 Releases use the product repository alone (CC-789, 0.26.0)
 
-The release builds the managed skills from the product commit that passed preflight. It checks that the committed copy agrees with the source, that the declared CLI range includes the requested version and that the release manifest and files are valid. The snapshot takes the product version, including its candidate suffix, and identifies the commit of `brain/` in its `source`. The shipped archive keeps the installed snapshot name, format, integrity calculation, original credits and licences. The fork's previous version numbers are historical. The installed CLI reads the bundled copy and its range and integrity as before.
+The release builds the managed skills from the product commit that passed preflight. It checks that the committed copy agrees with the source, that the declared CLI range includes the requested version and that the release manifest and files are valid. The snapshot version uses the product version with one added to its major number, so `0.26.0-rc.1` ships `1.26.0-rc.1` and `0.26.0` ships `1.26.0`. That keeps the version above the last shipped fork snapshot, `1.21.0`, and preserves version order for future releases. The manifest identifies the commit of `brain/` in its `source`. The shipped archive keeps the installed snapshot name, format, integrity calculation, original credits and licences. The fork's previous version numbers are historical. The installed CLI reads the bundled copy and its range and integrity as before.
 
 A dry run prints the `Skills:` changelog line for the snapshot it built. A release commits the same bytes with the version and publishes them in npm. The product tag and npm package supply the released snapshot. There is no separate publication or asset to retry, and the product release does not read or write the fork. The archived fork and its already published releases remain available. Upgrading from 0.25.0 and stepping back use the two product packages and the saved record (§8).
 
