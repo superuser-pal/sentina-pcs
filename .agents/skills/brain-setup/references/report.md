@@ -49,7 +49,7 @@ The `reason=` of a `result=failed` line:
 | `markitdown-missing` | `markitdown --version` fails (step 1; decision 0097) |
 | `schedule-unsupported` | the schedule on Windows, on a `result=declined` line, written from 0.15.2 to 0.16.x only (decision 0097); from 0.17.0 Windows is offered the schedule |
 | `schedule-not-loaded` | the schedule: the scheduler refused the entry (`SCHEDULE_NOT_LOADED`; 0.17.0) |
-| `gh-missing` | `gh` is not installed: `gh --version` fails (step 1) |
+| `gh-missing` | `gh` is not installed: `gh --version` fails (step 4; step 1 before 0.26.0) |
 | `gh-signed-out` | `gh` is not signed in to github.com: `gh auth status --hostname github.com` fails (step 4) |
 | `notion-ai-missing`, `shape-wrong`, `transcript-missing`, `assistant-reads-outside`, `assistant-missing`, `mentions-outside`, `button-unbound`, `samples-left` | before 0.26.0 only: a check of the Notion plan (until 0.16.x), of the minutes prompt or of Notion Brain Assistant didn't pass. Setup has none of them now, so no new line has one |
 | `notion-unreachable` | no Notion tools in the session, or the MCP call failed |

@@ -110,7 +110,7 @@ Then do the read-only pass (step 1), but never interpret a What to fix: in step 
 9. **The log line,** after the row, also when nothing was published: `brain log catch-up - mode=unattended report=<yes|no> notes_read=<n> seconds=<s>`. `report` is **yes when step 8 made the row**, no when it didn't; `notes_read` the notes read with `brain query --read`; `seconds` the time now less the time noted at the start. `brain log` writes every count and the failures itself, from the ledger: give it none. On its warning `LEDGER_NOT_CLOSED` or `LEDGER_MISSING` the line is written: never log the run again. Commit it on its own: `log: catch up (unattended)`.
 10. **Push** per `settings.push`, as SKILL.md step 4.4. Step 4.7 is not run. Then `brain status` once more, and the output:
     1. the report of step 7;
-    2. the backup line, when there is one: `Not backed up: <reason>. Say "fix my backup".` when this run's push failed, else the message of `backup.worst`;
+    2. the backup line, when there is one: `Not backed up: <reason>. Say "fix my backup".` with `backup.copy.reason` when it isn't `null` (no private copy counts: with no `origin`, no push was tried), or with the failure's reason when this run's push failed; else the message of `backup.worst`;
     3. **the outcome, as the last line,** with nothing after it:
        - `Run outcome: complete. <the report's first sentence>` when the run did its work. Decisions waiting for a session, skipped inputs and a failed step don't change that;
        - `Run outcome: waiting. <the question>` when the run can't go on without the user's answer.

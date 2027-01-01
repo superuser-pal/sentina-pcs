@@ -10,17 +10,18 @@ Every skill that writes to the brain ends its report with this line, by what hap
 
 | What happened | Last line |
 |---|---|
+| no private copy counts: `brain status`'s `backup.copy.reason` isn't `null` | `Not backed up: <that reason>. Say "fix my backup".`, whatever `settings.push` says, in place of any other line here, at the end of every run while it lasts, also after "I know". With no `origin`, try no push |
 | `settings.push` `auto`, and the push succeeded | none about the backup |
 | `settings.push` `remind` | `<n> changes not backed up yet (Back up after each run: remind me).` |
 | a push that failed, or wasn't made because the brain is off its working branch | `Not backed up: <reason>. Say "fix my backup".` |
-| an unattended run that did its work (brain-catch-up, brain-weekly-review) | run `brain status` again after the push: `Not backed up: …` when this run's push failed, else the message of `backup.worst`, else none. The `Run outcome:` line comes after it |
+| an unattended run that did its work (brain-catch-up, brain-weekly-review) | run `brain status` again after the push: the first row's line when it holds, `Not backed up: …` when this run's push failed, else the message of `backup.worst`, else none. The `Run outcome:` line comes after it |
 | an unattended run that stopped off the working branch (brain-catch-up, "Unattended") | `Not run: off-working-branch. The brain is not on its working branch; say "fix my backup" in a session in the brain.` |
 
 `<n>` is `git rev-list --count @{u}..HEAD`, or every commit (`git rev-list --count HEAD`) when the branch has no upstream. `<reason>` is the **first** row that matches, in these words:
 
 | The failure | `<reason>` |
 |---|---|
-| no `origin` (`git remote get-url origin` fails) | `no backup is set up` |
+| `backup.copy.reason` isn't `null` | that reason, as it is: `no backup is set up`; `your brain is only on this computer, as you chose`; `anyone can open your copy on GitHub right now`; or `only a private copy on GitHub counts, and I can't tell that yours is one` |
 | the user or the app refused the permission to send it ([permission.md](permission.md)) | `the permission was refused; what I saved stays on this computer` |
 | `HEAD` not on the working branch (`brain status`'s warning `BRAIN_OFF_WORKING_BRANCH` with `branch.on_working` `false`, or `branch.working` `null`) | `the brain is not on its working branch` |
 | Git refuses the push because the backup has commits this copy lacks (`rejected`, `non-fast-forward` or `fetch first` in its message) | `your backup has changes this copy doesn't have` |
@@ -41,11 +42,13 @@ Every skill that writes to the brain runs `brain status` first. When it has the 
 
 The user says **"fix my backup"** (or accepts it when offered, after the warning or a failed push), in a session in the brain. Asked in a linked repository, say: "Say "fix my backup" in a session in your brain." Run the checks **in this order**. A check that passes goes on to the next. A check that fails is fixed on the user's yes when you can fix it, then checked again; when only the user can fix it, or the user says no, give the one step the user must take and **stop there**, with nothing after it run. Nothing is done through a pull request or on GitHub's website.
 
+**With no private copy by the user's choice** (`backup.copy.why` `by-choice`), ask first: "You chose to go on without a private copy. Shall I make one now? It goes to GitHub, in an account that only you can open, and takes about 5 minutes." On the yes, [private-copy.md](private-copy.md), parts 2 and 3, in place of the checks. On a no, say nothing more of it, and write nothing.
+
 | # | Check | Passes when | On a yes, fix it by | Or the one step for the user |
 |---|---|---|---|---|
 | 1 | `gh` signed in | `gh --version` and `gh auth status --hostname github.com` succeed | (only the user can) | the sign-in of [private-copy.md](private-copy.md), part 2, then the next check at once; when it gives the line for the Terminal, end with: then say "fix my backup" again. `gh` missing: [prerequisites.md](prerequisites.md), "One piece is missing" |
 | 2 | The backup is set up | `git remote get-url origin` has a URL | `gh repo create <brain folder name> --private --source <brain folder> --remote origin`, **without `--push`**: the push waits for check 5, so nothing is pushed before check 4 | when it fails (`remote-failed`): the reason (the name is taken, no network), and another name to try |
-| 3 | The backup is private | `gh repo view --json isPrivate` says `true` | `gh repo edit --visibility private --accept-visibility-change-consequences` | when `gh` can't read it (another host, no access): "Your backup isn't a GitHub repository I can check: make sure it is private." Go on only once the user says it is |
+| 3 | The backup is private | `gh repo view --json isPrivate` says `true` | `gh repo edit --visibility private --accept-visibility-change-consequences` | when `gh` can't read it (a folder, another host, no access): "Your copy isn't a private copy on GitHub that I can check, so it doesn't count as a backup yet. Shall I make one there? The copy you have stays where it is." On the yes, `git remote remove origin`, then check 2. On a no, stop. A public copy and a no: log `step=backup result=failed reason=remote-public` when that isn't its latest line, and commit |
 | 4 | The brain is on its working branch | `brain status`'s `branch` is non-null, with `working` non-null, `on_working` `true` and `unmerged` empty (no warning `BRAIN_OFF_WORKING_BRANCH`) | bringing the work back, below | below |
 | 5 | A push | `git push` (`git push -u origin <working>` when the branch has no upstream) succeeds, or there is nothing to push | (any failure is named, below) | below |
 
@@ -72,7 +75,7 @@ Ask **one yes for the whole of it**, naming what will happen: "Your work on add-
 
 One line: `Backup fixed: <n> changes backed up.` (`<n>` the commits the push sent), or `Backup checked: nothing to fix.` when every check passed at once. Give the details (the branches merged, the commands run) only when asked.
 
-"Fix my backup" writes **no log line and no `setup` line**: it is not a setup step, and Git's history holds what it did.
+**When checks 3 and 5 passed and the latest `backup` line isn't `done`,** before that line: `brain log setup - step=backup result=done`, commit `setup: private copy`, and push that commit too. It is how `brain status` knows that the copy counts. Otherwise write nothing: Git's history holds what was done.
 
 ## The brain's warnings, and "I know"
 
@@ -96,7 +99,7 @@ The backup's five lines:
 |---|---|---|
 | `backup-push-failed` | the last push by `brain upgrade` failed | no: "fix my backup" |
 | `backup-unreadable` | the brain's history couldn't be read, so nobody can tell | no: "fix my backup" |
-| `backup-none` | this computer's brain has no backup | yes |
+| `backup-none` | this computer's brain has no backup, and nobody chose that. By choice it is no warning | yes |
 | `backup-ahead` | saved changes the backup doesn't have yet | yes, until the backup moves |
 | `backup-uncommitted` | changed notes that aren't saved in the brain's history | yes |
 

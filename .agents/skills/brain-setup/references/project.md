@@ -47,7 +47,7 @@ One file at a time, by brain-ingest, with its questions about that file and noth
 - **Notion doesn't answer:** go on. It is "saved in your brain" and "not in Notion yet" (SKILL.md, "Where each thing is").
 - **The folder for their files,** when there is none yet: make it now ([settings.md](settings.md), "The folder for your files"). It is said below, never asked.
 
-Log `step=project result=done taken=<n> left_out=<n> unsure=<n>`, commit `setup: first project`, send it to the private copy, then say:
+Log `step=project result=done taken=<n> left_out=<n> unsure=<n>`, commit `setup: first project`, send it to the private copy when there is one, then say:
 
 > Done: what you chose for <project> is saved in your brain, and you can see it in Notion: <link>. Your files are where they were. From now on, put files for your brain in <folder>.
 
