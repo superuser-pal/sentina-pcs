@@ -486,6 +486,21 @@ test("what you left without a place is declared, and stays as it is through a st
   assert.equal(await readFile(file, "utf8"), kept);
 });
 
+test("the step takes out what an edit in Notion needs to come in, so after the next upgrade the first plan asks again", async (context) => {
+  const w = await world(context);
+  await forward(w);
+  await setConfig(w.brain, (config) => { config.settings.notion_edits = true; });
+  const file = join(w.brain, "_assistant", "taken-in.json");
+  const kept = { version: 1, waiting: [], left: [], taken: [{ n: 1, notes: [], linked: [], edits: ["prp-2a3b4c5d"] }] };
+  await mkdir(join(w.brain, "_assistant"), { recursive: true });
+  await writeFile(file, `${JSON.stringify({ ...kept, queued: ["prp-3a3b4c5d"], edits_from: { on: "2027-01-10T09:00:00Z", asked: true } }, null, 2)}\n`);
+  await saveAll(w.brain);
+  await stepBack(await w.input());
+  assert.deepEqual(JSON.parse(await readFile(file, "utf8")), kept);
+  await forward(w);
+  assert.equal((await readJson(w.brain, "brain.json")).settings.notion_edits, true);
+});
+
 test("a declared setting is taken out, 0.25.0's schema accepts the file, and the next upgrade puts it back", async (context) => {
   const w = await world(context);
   await forward(w);

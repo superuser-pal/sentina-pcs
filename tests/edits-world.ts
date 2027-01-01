@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, rm, utimes, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TestContext } from "node:test";
@@ -8,15 +8,15 @@ import { promisify } from "node:util";
 import { parseFrontmatter, serializeFrontmatter, serializeNewFile } from "../src/lib/frontmatter.ts";
 import type { NotionAnswer } from "../src/lib/notion-read.ts";
 import { notionValue, parsePublishRender, publishItems, readValue, sameField, type PublishResult } from "../src/lib/notion-write.ts";
-import { killed } from "./first-list-world.ts";
+import { cutAfter } from "./first-list-world.ts";
 import { brain, fixtureCopy } from "./helpers.ts";
 import { emptyReplies, ignoreRuns } from "./pull-fixture.ts";
 
 type Json = Record<string, any>;
 
-export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo";
+export type StepKind = "type" | "set_back" | "clear" | "add_fact" | "unreadable" | "brain_writes" | "brain_agrees" | "brain_drops" | "pull" | "publish" | "read_list" | "answer" | "type_many" | "switch" | "undo" | "lifecycle" | "exclude";
 export interface Step { id: number; kind: StepKind; cell: number; pick: number }
-export type Answer = "all" | "none" | "some" | "fix";
+export type Answer = "all" | "none" | "some" | "fix" | "part";
 
 export interface Hands {
   skill: "as_told" | "blind" | "knows_the_pull";
@@ -33,9 +33,9 @@ const note = (what: string): void => { happened.set(what, (happened.get(what) ??
 
 interface Cell { page: string; name: string; field: string; kind: "text" | "date" | "page" | "pages" }
 interface Page { note: string; database: string; database_id: string; path: string; type: string; edited: string; types: Record<string, string>; values: Record<string, unknown>; facts: Record<string, string> | null; loose: string | null }
-interface Typed { cell: string; value: unknown; settled: boolean; answered?: true; asked?: true; taken?: true; queued?: true }
+interface Typed { cell: string; value: unknown; settled: boolean; answered?: true; asked?: true; taken?: true; queued?: true; early?: true }
 interface Came { letter: string; id: string; cell: Cell; was: unknown; came: unknown; back: boolean }
-interface Entry { n: number; values: Came[] }
+interface Entry { n: number; at: number; values: Came[] }
 interface Shown { items: Json[]; list: string | null; at: number }
 
 const START = Date.parse("2026-12-10T09:00:00Z");
@@ -63,12 +63,15 @@ const CELLS: readonly Cell[] = [
   { page: PROJECT, name: "Name", field: "title", kind: "text" },
 ];
 
+const LIFECYCLE: Cell = { page: MARIA, name: "Lifecycle", field: "lifecycle", kind: "text" };
+const EXCLUDED = "e1000000-0000-4000-8000-000000000001";
+
 const WEIGHTS: ReadonlyArray<readonly [StepKind, number]> = [
-  ["type", 7], ["set_back", 1], ["clear", 4], ["add_fact", 1], ["unreadable", 1], ["brain_writes", 5], ["brain_agrees", 1], ["brain_drops", 1], ["pull", 6], ["publish", 5], ["read_list", 4], ["answer", 5], ["type_many", 2], ["switch", 1], ["undo", 3],
+  ["type", 7], ["set_back", 1], ["clear", 4], ["add_fact", 1], ["unreadable", 1], ["brain_writes", 5], ["brain_agrees", 1], ["brain_drops", 1], ["pull", 6], ["publish", 5], ["read_list", 4], ["answer", 5], ["type_many", 2], ["switch", 1], ["undo", 3], ["lifecycle", 2], ["exclude", 1],
 ];
 
 const USUAL_NEXT: Partial<Record<StepKind, readonly StepKind[]>> = {
-  type: ["pull"], type_many: ["pull"], switch: ["type", "type_many", "clear"], undo: ["publish", "pull", "undo"], clear: ["pull"], add_fact: ["pull"], pull: ["read_list", "read_list", "undo", "undo", "brain_writes", "unreadable"], unreadable: ["pull", "brain_writes", "brain_writes"],
+  type: ["pull"], type_many: ["pull"], switch: ["type", "type_many", "clear"], undo: ["publish", "pull", "undo"], lifecycle: ["pull"], clear: ["pull"], add_fact: ["pull"], pull: ["read_list", "read_list", "undo", "undo", "brain_writes", "unreadable"], unreadable: ["pull", "brain_writes", "brain_writes"],
   read_list: ["answer", "brain_writes"], brain_writes: ["answer", "pull", "pull", "publish", "undo"], answer: ["publish"], publish: ["pull"],
 };
 
@@ -82,7 +85,7 @@ export function dice(seed: number): () => number {
   };
 }
 
-const TURNED_ON: readonly Step[] = [{ id: 100, kind: "pull", cell: 0, pick: 4 }, { id: 101, kind: "switch", cell: 0, pick: 0 }];
+const TURNED_ON: readonly Step[] = [{ id: 100, kind: "pull", cell: 0, pick: 4 }, { id: 101, kind: "switch", cell: 0, pick: 0 }, { id: 102, kind: "pull", cell: 0, pick: 4 }];
 
 export function sequence(seed: number, length = 20): Step[] {
   const roll = dice(seed);
@@ -119,6 +122,8 @@ async function template(): Promise<string> {
   config.notion.tasks.database = "";
   config.notion.shared = false;
   await writeFile(join(dir, "brain.json"), `${JSON.stringify(config, null, 2)}\n`);
+  const project = join(dir, PATHS[PROJECT]!);
+  await writeFile(project, (await readFile(project, "utf8")).replace("value: 80000 EUR\n    from: 2026-10-01\n    learned: 2026-10-01\n    source: mtg-5r2k8v3a", `value: 80000 EUR\n    from: 2026-10-01\n    learned: 2026-10-01\n    source: "notion:${EXCLUDED}"`));
   await rm(join(dir, "_proposals"), { recursive: true, force: true });
   await mkdir(join(dir, "_proposals"));
   for (const org of ORGS) await writeFile(join(dir, `knowledge/orgs/client-${org.title.at(-1)}.md`), serializeNewFile({ id: org.id, type: "org", title: org.title, summary: `${org.title}, made up.`, lifecycle: "reviewed", sources: ["mtg-5r2k8v3a"], notion: org.page, created: "2026-12-01", updated: "2026-12-01" }, "\nMade up.\n"));
@@ -156,6 +161,9 @@ export class World {
   private before = new Map<string, unknown>();
   private published = new Map<string, unknown>();
   private entries: Entry[] = [];
+  private told: string[] = [];
+  private takes = false;
+  over = false;
   on = false;
   reply: Json | null = null;
   readonly dir: string;
@@ -178,7 +186,20 @@ export class World {
 
   now(more = 0): string { return new Date(START + (this.minute + more) * 60_000).toISOString().replace(".000Z", "Z"); }
 
-  async run(args: readonly string[]): Promise<{ code: number; json: Json; stdout: string }> { return brain([...args, "--brain", this.dir, "--now", this.now(), "--json"]); }
+  async run(args: readonly string[]): Promise<{ code: number; json: Json; stdout: string }> {
+    const result = await brain([...args, "--brain", this.dir, "--now", this.now(), "--json"]);
+    for (const { code, message } of (result.json?.warnings ?? []) as Json[]) if (code === "TAKEN_IN_FINISHED") this.told.push(message);
+    return result;
+  }
+
+  private async cut(args: readonly string[], step: Step): Promise<{ code: number; json: Json } | null> {
+    if (step.pick % 7 !== 3) return this.run(args);
+    const run = cutAfter([...args, "--brain", this.dir, "--now", this.now(), "--json"], 1 + ((step.pick >> 3) % 14));
+    if (!run.cut || run.stdout !== "") return { code: run.status ?? 0, json: JSON.parse(run.stdout) };
+    note("a command was cut");
+    this.said.push(`"${args.slice(0, 2).join(" ")}" is cut after ${1 + ((step.pick >> 3) % 14)} writes`);
+    return null;
+  }
 
   async ok(args: readonly string[]): Promise<Json> {
     const result = await this.run(args);
@@ -188,7 +209,9 @@ export class World {
 
   planFile(): string { return this.plan!.file; }
 
-  kill(args: readonly string[], writes: number): boolean { return killed([...args, "--brain", this.dir, "--now", this.now(), "--json"], writes); }
+  kill(args: readonly string[], writes: number): boolean { return this.cutRun(args, writes).cut; }
+
+  cutRun(args: readonly string[], writes: number): ReturnType<typeof cutAfter> { return cutAfter([...args, "--brain", this.dir, "--now", this.now(), "--json"], writes); }
 
   async file(value: unknown): Promise<string> {
     const path = join(this.folder, `file-${this.files += 1}.json`);
@@ -295,13 +318,24 @@ export class World {
   }
 
   async take(step: Step): Promise<void> {
+    if (this.over) return;
+    this.takes = false;
     this.at += 1;
     this.minute += 2 + (step.pick % 7);
     const cell = CELLS[step.cell]!;
     const before = this.before = new Map<string, unknown>();
     for (const one of this.cells()) before.set(cellKey(one.page, one.name), await this.held(one));
     for (const one of this.cells()) this.published.set(cellKey(one.page, one.name), await this.lastPublished(one));
+    const was = await this.held(LIFECYCLE);
+    before.set(cellKey(MARIA, "Lifecycle"), was);
+    this.published.set(cellKey(MARIA, "Lifecycle"), await this.lastPublished(LIFECYCLE));
     const allowed = await this.act(step, cell);
+    if (this.over) return;
+    await this.everythingWasTold();
+    const lifecycle = await this.held(LIFECYCLE);
+    const typedOne = this.typed.get(cellKey(MARIA, "Lifecycle"));
+    if (typedOne !== undefined && same(lifecycle, typedOne.value)) typedOne.settled = true;
+    if (!same(was, lifecycle) && this.takes && !this.entries.some(({ at, values }) => at === this.at && values.some((value) => value.cell.name === "Lifecycle"))) throw new Broken(`Lifecycle went from ${words(was)} to ${words(lifecycle)}, and no reply lists it`);
     for (const one of this.cells()) {
       const key = cellKey(one.page, one.name);
       const now = await this.held(one);
@@ -329,13 +363,15 @@ export class World {
       case "brain_writes": await this.brainWrites(cell, this.fresh(cell, step, "brain")); return "brain";
       case "brain_agrees": { const value = this.valueOf(cell.page, cell.name); if (words(value) !== "nothing") await this.brainWrites(cell, value); return "brain"; }
       case "brain_drops": if (!NEVER_EMPTY.has(cell.name)) await this.brainWrites(cell, cell.kind.startsWith("page") ? [] : null); return "brain";
-      case "pull": return this.pull(step.pick % 4 === 0, step.pick % 5 !== 0, step.pick % 9 !== 0);
+      case "lifecycle": this.types(MARIA, "Lifecycle", (["Draft", "Reviewed", "Disputed"] as const)[step.pick % 3]); return [];
+      case "exclude": await this.exclude(); return [];
+      case "pull": return this.pull(step.pick % 4 === 0, step.pick % 5 !== 0, step.pick % 9 !== 0, step);
       case "publish": await this.publish(step.pick % 2 === 0 ? "hand" : "program", cell, step); return [];
       case "type_many": for (let more = 0; more < 4 + (step.pick % 4); more += 1) { const one = CELLS[(step.cell + more) % CELLS.length]!; this.types(one.page, one.name, this.fresh(one, { ...step, id: step.id * 100 + more, pick: step.pick | 1 }, "typed")); } return [];
       case "switch": await this.turns(!this.on); return [];
       case "undo": return this.undo(step);
       case "read_list": await this.read(); return [];
-      case "answer": return this.answer((["all", "all", "none", "some", "fix"] as const)[step.pick % 5]!, step);
+      case "answer": return this.answer(step.pick % 11 === 9 ? "part" : (["all", "all", "none", "some", "fix"] as const)[step.pick % 5]!, step);
     }
   }
 
@@ -343,6 +379,7 @@ export class World {
     const result = await this.run(["sync", "edits", on ? "on" : "off"]);
     const refused = result.json.error?.code === "PULL_FIRST";
     if (result.code !== 0 && !refused) throw new Broken(`the switch was refused: ${result.stdout}`);
+    if (!refused && on && !this.on) for (const typed of this.typed.values()) if (!typed.settled) typed.early = true;
     if (!refused) this.on = on;
     if (!refused && result.json.data.on !== on) throw new Broken(`the switch doesn't go ${on ? "on" : "off"}: ${result.stdout}`);
     if (!refused && !on) await this.nowAsked();
@@ -355,7 +392,7 @@ export class World {
 
   private async listed(given: Json | null, byItself: boolean): Promise<Came[]> {
     const edits = this.hands.reply === undefined ? given : this.hands.reply(given);
-    if (edits === null || edits === undefined) return [];
+    if (edits === null || edits === undefined || (this.entries.some((entry) => entry.n === edits.n) && this.told.some((text) => text.includes(edits.text)))) return [];
     const values: Came[] = [];
     for (const { letter, id, target, property } of edits.items as Json[]) {
       const cell = this.cellOf([...this.pages].find(([, page]) => page.note === target)![0], property);
@@ -367,7 +404,7 @@ export class World {
       values.push({ letter, id, cell, was, came, back: false });
     }
     if (this.entries.some((entry) => entry.n === edits.n)) throw new Broken(`two entries have the number ${edits.n}`);
-    this.entries.push({ n: edits.n, values });
+    this.entries.push({ n: edits.n, at: this.at, values });
     this.said.push(`the reply lists: ${edits.text.replaceAll("\n", " ")}`);
     return values;
   }
@@ -380,6 +417,7 @@ export class World {
     if (words(came) === "nothing" || (cell.kind === "pages" && (was as unknown[]).some((one) => !(came as unknown[]).includes(one)))) throw new Broken(`${words(was)} was taken out of ${cell.name} with no question`);
     if (typed?.taken === true) throw new Broken(`${at} came in twice`);
     if (typed?.asked === true) throw new Broken(`${at} was asked about, and then came in by itself`);
+    if (typed?.early === true) throw new Broken(`${at} was typed before the switch went on, and came in by itself`);
     if (typed !== undefined && same(typed.value, came)) { typed.taken = true; if (typed.queued === true) note("a queued edit came in"); }
   }
 
@@ -408,7 +446,89 @@ export class World {
       value.back = true;
     }
     this.lastBrainWrite = this.at;
+    await this.saysWhatNotionHas(entry, goes, chosen.length === entry.values.length ? null : chosen, step);
     return goes.map((value) => ({ cell: cellKey(value.cell.page, value.cell.name), value: value.was }));
+  }
+
+  private async saysWhatNotionHas(entry: Entry, goes: readonly Came[], only: readonly Came[] | null, step: Step): Promise<void> {
+    if (step.pick % 5 !== 3) await this.publish("program", goes[0]?.cell ?? CELLS[0]!, null);
+    const { items, text } = await this.ok(["sync", "undo", String(entry.n), "--check", ...(only === null ? [] : ["--only", only.map(({ letter }) => letter).join(",")])]);
+    this.said.push(`after publishing, the reply says: ${text.replaceAll("\n", " ")}`);
+    for (const { cell, letter, was } of goes) {
+      const there = this.valueOf(cell.page, cell.name);
+      const says = (items as Json[]).find((item) => item.letter === letter)?.in_notion;
+      if (says === true && !same(there, was)) throw new Broken(`the undo says that ${cell.name} is ${words(was)} again in Notion, and Notion has ${words(there)}`);
+      if (says !== true && /in your brain and in your Notion/.test(text) && goes.length === 1) throw new Broken(`the undo says "in your Notion" about ${cell.name}, and its own list says no`);
+      const typed = this.typed.get(cellKey(cell.page, cell.name));
+      if (says === false && same(there, was) && typed === undefined) throw new Broken(`the undo says that ${cell.name} isn't back in Notion, and it is`);
+    }
+  }
+
+  private async everythingWasTold(): Promise<void> {
+    const { taken = [] } = JSON.parse(await readFile(join(this.dir, "_assistant", "taken-in.json"), "utf8").catch(() => "{}")) as { taken?: Json[] };
+    for (const { n } of taken) if (!this.entries.some((entry) => entry.n === n)) throw new Broken(`undo ${n} holds what came in, and no reply listed it`);
+  }
+
+  private async finishedOnes(byItself: boolean): Promise<Came[]> {
+    const { taken = [] } = JSON.parse(await readFile(join(this.dir, "_assistant", "taken-in.json"), "utf8").catch(() => "{}")) as { taken?: Json[] };
+    const came: Came[] = [];
+    for (const { n, edits = [], lifecycle = [] } of taken) {
+      const text = this.told.find((one) => one.includes(`undo ${n}.`));
+      if (text === undefined || this.entries.some((entry) => entry.n === n)) continue;
+      const facts = await Promise.all((edits as string[]).map(async (id) => { const { target, property } = (await this.proposal(id)); return { id, target, property }; }));
+      const items = [...facts, ...(lifecycle as Json[]).map(({ id }) => ({ id, target: id, property: "Lifecycle" }))].map((item, index) => ({ ...item, letter: String.fromCharCode(97 + index) }));
+      note("a cut one was told by the next reply");
+      came.push(...await this.listed({ n, items, text }, byItself));
+    }
+    return came;
+  }
+
+  private async proposal(id: string): Promise<Json> {
+    const folder = join(this.dir, "_proposals");
+    for (const name of await readdir(folder)) { const { attributes } = parseFrontmatter(await readFile(join(folder, name), "utf8")); if (attributes.id === id) return attributes as Json; }
+    throw new Broken(`the entry names ${id}, and no proposal has it`);
+  }
+
+  private async exclude(): Promise<void> {
+    await mkdir(join(this.dir, "_suppressions"), { recursive: true });
+    await writeFile(join(this.dir, "_suppressions", `${EXCLUDED}.json`), JSON.stringify({ input: EXCLUDED, records: [{ version: 2, passages: [{ extract_of: EXCLUDED, transcript_hash: "a".repeat(64), n: 2 }], full_copies: [], status: "active" }] }));
+    this.said.push("the person excludes what the first budget came from");
+    this.over = true;
+    for (const entry of [...this.entries].reverse()) {
+      const goes = entry.values.filter(({ back }) => !back);
+      if (goes.length === 0) continue;
+      const before = new Map(await Promise.all(goes.map(async (value) => [value, await this.held(value.cell)] as const)));
+      let data = await this.ok(["sync", "undo", String(entry.n)]);
+      if (data.asks === true) data = await this.ok(["sync", "undo", String(entry.n), "--changed-too", (data.changed as Json[]).map(({ id }) => id).join(",")]);
+      for (const value of goes) {
+        const now = await this.held(value.cell);
+        if (value.cell.page !== PROJECT) { if (!same(now, value.was)) throw new Broken(`after the exclusion, undo ${entry.n} left ${value.cell.name} as ${words(now)}`); continue; }
+        if (value.was !== "80000 EUR" || same(before.get(value), value.was)) continue;
+        note("an undo met an excluded value");
+        if (same(now, value.was) || !same(now, before.get(value))) throw new Broken(`undo ${entry.n} brought back ${words(value.was)}, which the person had excluded: ${data.text}`);
+        if (!(data.stuck as Json[]).some(({ id }) => id === value.id)) throw new Broken(`undo ${entry.n} left an excluded value out and doesn't name it: ${data.text}`);
+      }
+    }
+  }
+
+  private async afterACutAnswer(chosen: ReadonlyArray<{ item: Json; action: string }>, step: Step): Promise<Array<{ cell: string; value: unknown }>> {
+    const list = ["proposal", "list", "--waiting"];
+    if ((await this.run(list)).code !== 0) await this.ok(["recover"]);
+    const waits = new Set(((await this.ok(list)).waiting as Json[]).map(({ id }) => id));
+    const came = await this.finishedOnes(false);
+    const taken: Array<{ cell: string; value: unknown }> = [];
+    for (const { item, action } of chosen) {
+      if (waits.has(item.id)) continue;
+      const cell = this.cellOf(item.page, item.property);
+      const key = cellKey(cell.page, cell.name);
+      const typed = this.typed.get(key);
+      if (typed !== undefined && same(typed.value, item.notion_value)) Object.assign(typed, { settled: true, answered: true });
+      if (action === "reject") continue;
+      const value = action === "fix" ? `fixed ${step.id}` : this.inNotionForm(cell, item.after);
+      taken.push({ cell: key, value });
+      if (this.on && !same(this.before.get(key) ?? null, value) && !came.some((one) => cellKey(one.cell.page, one.cell.name) === key)) throw new Broken(`${words(value)} came in with a yes that was cut, and no reply listed it`);
+    }
+    return taken;
   }
 
   private async nowQueued(queued: readonly string[]): Promise<void> {
@@ -421,7 +541,7 @@ export class World {
     for (const item of waiting as Json[]) { const typed = item.kind === "notion_correction" ? this.typed.get(cellKey(item.page, item.property)) : undefined; if (typed !== undefined && same(typed.value, item.notion_value)) typed.asked = true; }
   }
 
-  async pull(whole: boolean, attended: boolean, applied: boolean): Promise<Array<{ cell: string; value: unknown }>> {
+  async pull(whole: boolean, attended: boolean, applied: boolean, step: Step = { id: 0, kind: "pull", cell: 0, pick: 0 }): Promise<Array<{ cell: string; value: unknown }>> {
     const since = (await this.ok(["sync", "properties"])).since as Record<string, string | null>;
     const cut = whole ? {} : since;
     const rows = [...this.pages].filter(([, page]) => (cut[page.database] ?? null) === null || page.edited >= cut[page.database]!)
@@ -436,7 +556,12 @@ export class World {
     const file = await this.file(await this.ok(["sync", "plan", "--input", output]));
     this.plan = { file, minute: this.minute };
     if (!applied) { this.said.push("a run reads Notion and plans, and applies nothing"); return []; }
-    const { edits } = await this.ok(["sync", "apply", "--input", file, attended ? "--take-edits" : "--skip-conflicted"]);
+    this.takes = attended && this.on;
+    const command = ["sync", "apply", "--input", file, attended ? "--take-edits" : "--skip-conflicted"];
+    const run = await this.cut(command, step) ?? await this.run(command);
+    if (run.code !== 0 && run.json.error?.code !== "PLAN_APPLIED") throw new Broken(`brain ${command.join(" ")} ended with ${run.code}: ${JSON.stringify(run.json)}`);
+    if (run.json.error !== undefined) await this.ok(["proposal", "list", "--waiting"]);
+    const edits = run.json.data?.edits;
     this.lastApply = this.at;
     this.reply = edits ?? null;
     this.said.push(`${attended ? "a session" : "a scheduled run"} reads ${whole ? "all of Notion" : "what changed in Notion"} and applies the plan`);
@@ -444,7 +569,7 @@ export class World {
     const { queued = [] } = JSON.parse(await readFile(join(this.dir, "_assistant", "taken-in.json"), "utf8").catch(() => "{}")) as { queued?: string[] };
     if (attended && queued.length > 0) throw new Broken("a session leaves edits queued");
     if (!attended) { if (queued.length > 0) await this.nowQueued(queued); return []; }
-    return (await this.listed(edits, true)).map(({ cell, came }) => ({ cell: cellKey(cell.page, cell.name), value: came }));
+    return [...await this.listed(edits, true), ...await this.finishedOnes(true)].map(({ cell, came }) => ({ cell: cellKey(cell.page, cell.name), value: came }));
   }
 
   private async read(): Promise<void> {
@@ -464,6 +589,7 @@ export class World {
       const named = new Map((asked.json.data.items as Json[]).map((item) => [item.proposal, item.emptied]));
       for (const item of items) if (named.has(item.id) && named.get(item.id) !== (NEVER_EMPTY.has(item.property) && item.after === null)) throw new Broken(`the question says ${named.get(item.id)} for "${item.property} was emptied"`);
     }
+    for (const item of items) { const typed = this.typed.get(cellKey(item.page, item.property)); if (typed !== undefined && same(typed.value, item.notion_value)) typed.asked = true; }
     this.shown = { items, list, at: this.at };
     this.said.push(`the person reads the question: ${items.map((item) => `${item.property}: ${words(item.before)} → ${words(item.after)}`).join("; ") || "nothing waits"}`);
   }
@@ -474,9 +600,11 @@ export class World {
     this.shown = null;
     const fixable = (item: Json): boolean => typeof item.after === "string" && /^typed /.test(item.after);
     const emptied = (item: Json): boolean => NEVER_EMPTY.has(item.property) && item.after === null;
-    const chosen = items.map((item, index) => ({ item, action: emptied(item) ? (how === "fix" ? "fix" : "reject") : how === "none" ? "reject" : how === "some" ? (((step.pick >> index) & 1) === 1 ? "approve" : "reject") : how === "fix" && fixable(item) ? "fix" : "approve" }));
+    const chosen = (how === "part" ? items.slice(0, 1) : items).map((item, index) => ({ item, action: emptied(item) ? (how === "fix" ? "fix" : "reject") : how === "none" ? "reject" : how === "some" ? (((step.pick >> index) & 1) === 1 ? "approve" : "reject") : how === "fix" && fixable(item) ? "fix" : "approve" }));
     const input = { decisions: chosen.map(({ item, action }) => ({ proposal: item.id, action, note: "the answer", ...(action === "fix" ? { fixes: [{ value: `fixed ${step.id}` }] } : {}), decided_at: this.now(), decided_by: "chat" })), ...(list === null ? {} : { list }) };
-    const result = await this.run(["apply", "--input", await this.file(this.hands.answer?.(input) ?? input)]);
+    const cut = await this.cut(["apply", "--input", await this.file(this.hands.answer?.(input) ?? input)], step);
+    if (cut === null) return this.afterACutAnswer(chosen, step);
+    const result = { ...cut, stdout: JSON.stringify(cut.json) };
     this.said.push(`the person answers "${how}"${at === this.at - 1 ? "" : ", late"}: ${result.json.data?.other_list === true ? "the list is another" : (result.json.data?.decisions ?? []).map((item: Json) => item.reason ?? item.result).join(", ")}`);
     if (result.json.data === undefined) throw new Broken(`the answer was refused: ${result.stdout}`);
     if (result.json.data.other_list === true) return [];
@@ -521,10 +649,19 @@ export class World {
     if (rendered.json.error?.code === "PULL_REQUIRED") return;
     if (rendered.code !== 0) throw new Broken(`the render was refused: ${rendered.stdout}`);
     this.sendsNothingRead(rendered.json.data.items);
+    await this.namesWhatItHolds(rendered.json.data);
     const data = { ...rendered.json.data, items: this.hands.render?.(rendered.json.data.items, this) ?? rendered.json.data.items };
     const meanwhile = step !== null && step.pick % 3 === 0 ? () => { this.minute += 1; this.types(cell.page, cell.name, this.fresh(cell, { ...step, pick: step.pick + 1 }, "typed")); } : null;
     const records = who === "hand" ? this.byHand(data.items, meanwhile) : await this.byProgram(data, meanwhile);
     if (records.length > 0) await this.ok(["sync", "record", "--input", await this.file({ records: this.hands.record?.(records) ?? records })]);
+  }
+
+  private async namesWhatItHolds({ items, held = [] }: Json): Promise<void> {
+    const { waiting } = await this.ok(["proposal", "list", "--waiting"]);
+    for (const { page, property } of waiting as Json[]) {
+      const cells = property === undefined ? [] : this.cells().filter((cell) => cell.page === page && (cell.name === property || (cell.name.startsWith(KEY_FACTS) && String(property).startsWith(KEY_FACTS))));
+      for (const cell of cells) if (!same(await this.held(cell), await this.lastPublished(cell)) && !(held as Json[]).some((one) => one.id === this.pages.get(page)!.note && (one.property === cell.name || cell.name.startsWith(`${one.property}/`)))) throw new Broken(`the render keeps ${cell.name} back and doesn't say so: ${JSON.stringify(held)}, ${items.length} items`);
+    }
   }
 
   private sendsNothingRead(items: readonly Json[]): void {
@@ -591,6 +728,7 @@ export class World {
   }
 
   async settle(): Promise<void> {
+    if (this.over) return;
     const project = this.pages.get(PROJECT)!;
     if (project.loose !== null) { project.loose = null; project.edited = this.now(); }
     for (let round = 0; round < 3; round += 1) {
@@ -598,7 +736,7 @@ export class World {
     }
     await this.take({ id: 1100, kind: "pull", cell: 0, pick: 4 });
     const plan = JSON.parse(await readFile(this.plan!.file, "utf8")) as Json;
-    const left = [...plan.corrections, ...plan.withdrawn, ...plan.conflicts].map((item: Json) => `${item.property ?? item.proposal}: ${item.code ?? item.reason ?? "asked"}`);
+    const left = [...plan.corrections, ...plan.withdrawn, ...(plan.conflicts as Json[]).filter(({ property }) => property !== "Lifecycle")].map((item: Json) => `${item.property ?? item.proposal}: ${item.code ?? item.reason ?? "asked"}`);
     if (left.length > 0) throw new Broken(`with everything answered and published, the plan still has ${left.join(", ")}`);
     for (const cell of this.cells()) {
       const [there, here] = [this.valueOf(cell.page, cell.name), await this.held(cell)];

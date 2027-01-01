@@ -4,12 +4,13 @@ import { after, test } from "node:test";
 import { firstFailure, happened, play, removeTemplate, report, type Hands, type Step, type StepKind } from "./edits-world.ts";
 
 const AS_TOLD: Hands = { skill: "as_told" };
-const [BUDGET, SUMMARY, LAUNCH, WHY, NAME] = [1, 0, 2, 8, 10];
+const [BUDGET, SUMMARY, LAUNCH, ROLE, WHY, NAME] = [1, 0, 2, 5, 8, 10];
 const [READ, READ_ALL] = [1, 4];
-const NOBODY_THERE = 5;
+const [NOBODY_THERE, CUT_LATE, CUT_EARLY] = [5, 38, 17];
 const [ALL_OF_IT, ONE_OF_IT, ALL_ANYWAY] = [2, 3, 1];
 const [FOUR_MORE, SEVEN] = [4, 7];
-const [YES, NO, ANOTHER] = [0, 2, 4];
+const [YES, NO, ANOTHER, ONLY_ONE] = [0, 2, 4, 9];
+const REVIEWED_NOW = 2;
 const [PROGRAM, PROGRAM_WAITS, BY_HAND, TYPED_BEFORE_HAND] = [1, 3, 2, 6];
 
 type Told = readonly [kind: StepKind, cell: number, pick?: number];
@@ -40,7 +41,7 @@ const STORIES: Readonly<Record<string, Step[]>> = {
     steps(["pull", LAUNCH, READ_ALL], ["brain_drops", LAUNCH], ["publish", LAUNCH, PROGRAM], ["brain_writes", LAUNCH], ["type", LAUNCH], ["clear", LAUNCH], ["pull", LAUNCH, READ], ["publish", LAUNCH, PROGRAM]),
 };
 
-const ON: readonly Told[] = [["pull", SUMMARY, READ_ALL], ["switch", SUMMARY]];
+const ON: readonly Told[] = [["pull", SUMMARY, READ_ALL], ["switch", SUMMARY], ["pull", SUMMARY, READ_ALL]];
 const TAKEN_IN: Readonly<Record<string, Step[]>> = {
   "five come in by themselves, and one undo puts them all back":
     steps(...ON, ["type", BUDGET], ["type_many", LAUNCH, FOUR_MORE], ["pull", BUDGET, READ], ["undo", BUDGET, ALL_OF_IT], ["publish", BUDGET, PROGRAM]),
@@ -55,9 +56,25 @@ const TAKEN_IN: Readonly<Record<string, Step[]>> = {
   "an edit a scheduled run found comes in at the next session":
     steps(...ON, ["type", SUMMARY], ["pull", SUMMARY, NOBODY_THERE], ["pull", SUMMARY, READ]),
   "the switch goes on in the middle: what was asked stays asked, and the next edit comes in":
-    steps(["type", SUMMARY], ["pull", SUMMARY, READ_ALL], ["switch", SUMMARY], ["type", BUDGET], ["pull", SUMMARY, READ], ["read_list", SUMMARY], ["answer", SUMMARY, YES]),
+    steps(["type", SUMMARY], ["pull", SUMMARY, READ_ALL], ["switch", SUMMARY], ["pull", SUMMARY, READ], ["type", BUDGET], ["pull", SUMMARY, READ], ["read_list", SUMMARY], ["answer", SUMMARY, YES]),
   "the brain arrives at the typed value, the answer is another one, and the undo gives back what the brain had by then":
     steps(...ON, ["type", WHY], ["pull", WHY, NOBODY_THERE], ["brain_agrees", WHY], ["read_list", WHY], ["answer", WHY, ANOTHER], ["undo", WHY, ALL_OF_IT]),
+  "an undo beside a question about another fact of the same project says what Notion still has":
+    steps(...ON, ["type", BUDGET], ["clear", LAUNCH], ["pull", BUDGET, READ], ["undo", BUDGET, ALL_OF_IT]),
+  "an undo after a newer value was typed there and read says what Notion still has":
+    steps(...ON, ["type", SUMMARY], ["pull", SUMMARY, READ], ["type", SUMMARY], ["pull", SUMMARY, NOBODY_THERE], ["undo", SUMMARY, ALL_ANYWAY]),
+  "of what a scheduled run found one is answered, and the other waits for its own answer":
+    steps(...ON, ["type", SUMMARY], ["type", BUDGET], ["pull", SUMMARY, NOBODY_THERE], ["read_list", SUMMARY], ["answer", SUMMARY, ONLY_ONE], ["pull", SUMMARY, READ]),
+  "seven a scheduled run found are asked, and none comes in later by itself":
+    steps(...ON, ["type_many", SUMMARY, SEVEN], ["pull", SUMMARY, NOBODY_THERE], ["pull", SUMMARY, READ], ["read_list", SUMMARY], ["answer", SUMMARY, ONLY_ONE], ["pull", SUMMARY, READ], ["pull", SUMMARY, READ_ALL]),
+  "what was typed before the switch is asked, also when no run had read it":
+    steps(["pull", SUMMARY, READ_ALL], ["type", SUMMARY], ["switch", SUMMARY], ["type", BUDGET], ["pull", SUMMARY, READ], ["type", BUDGET], ["pull", SUMMARY, READ]),
+  "a Lifecycle alone comes in, the run is cut, and the next reply lists it":
+    steps(...ON, ["lifecycle", SUMMARY, REVIEWED_NOW], ["pull", SUMMARY, CUT_LATE], ["undo", SUMMARY, ALL_OF_IT]),
+  "a run is cut before it has written much, and the same command lists what came in":
+    steps(...ON, ["type", SUMMARY], ["pull", SUMMARY, CUT_EARLY], ["undo", SUMMARY, ALL_OF_IT]),
+  "a value whose source was excluded since doesn't come back":
+    steps(...ON, ["type", BUDGET], ["type", ROLE], ["pull", BUDGET, READ], ["exclude", BUDGET]),
   "what takes something away is asked":
     steps(...ON, ["clear", LAUNCH], ["clear", WHY], ["pull", LAUNCH, READ], ["read_list", LAUNCH], ["answer", LAUNCH, YES], ["undo", LAUNCH, ALL_OF_IT]),
   "a question whose text couldn't be read for a while is asked again, and doesn't come in by itself":
@@ -71,6 +88,8 @@ const HAPPENS: Readonly<Record<string, readonly string[]>> = {
   "an edit a scheduled run found comes in at the next session": ["a scheduled run queued an edit", "a queued edit came in"],
   "the switch goes on in the middle: what was asked stays asked, and the next edit comes in": ["came in by itself", "came in with a yes"],
   "what takes something away is asked": ["came in with a yes"],
+  "a Lifecycle alone comes in, the run is cut, and the next reply lists it": ["a command was cut", "an undo of all"],
+  "a value whose source was excluded since doesn't come back": ["an undo met an excluded value"],
 };
 
 after(removeTemplate);
@@ -98,7 +117,7 @@ const LATE = STORIES["a second value typed and read after the question was shown
 
 const FAULTS: ReadonlyArray<readonly [name: string, hands: Hands, told: Step[], says: RegExp]> = [
   ["an agent writes by hand without looking", { skill: "blind" }, STORIES["a value typed after the pull, before an agent writes by hand"]!, /by hand, wrote brain 0 over typed 2/],
-  ["what came in isn't said", { skill: "as_told", reply: () => null }, TAKEN_IN["an edit a scheduled run found comes in at the next session"]!, /went from .* to typed 2, which nobody was shown/],
+  ["what came in isn't said", { skill: "as_told", reply: () => null }, TAKEN_IN["an edit a scheduled run found comes in at the next session"]!, /undo 1 holds what came in, and no reply listed it/],
   ["a yes doesn't say which list it is for", { skill: "as_told", answer: ({ list: _list, ...input }) => input }, LATE, /went from .* to typed 3, which nobody was shown/],
   ["a render sends a value whose question waits", { skill: "blind", render: (items) => items.map((item) => item.type === "project" ? { ...item, properties: { ...item.properties, Summary: { type: "rich_text", value: "brain 2" } } } : item) }, steps(["type", SUMMARY], ["pull", SUMMARY, READ], ["brain_writes", SUMMARY], ["brain_writes", BUDGET], ["publish", SUMMARY, BY_HAND]), /wrote brain 2 over typed 0/],
   ["a publication records a value it left in Notion as if it had written it", { skill: "as_told", record: (records) => records.map((record) => ({ ...record, published: { ...record.published, Summary: "typed 2" } })) }, steps(["brain_writes", SUMMARY], ["pull", SUMMARY, READ], ["publish", SUMMARY, TYPED_BEFORE_HAND], ["pull", SUMMARY, READ], ["publish", SUMMARY, BY_HAND]), /sends brain 0 for Summary, where a run had read typed 2/],

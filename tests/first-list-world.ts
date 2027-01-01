@@ -55,11 +55,13 @@ const gitIn = (dir: string) => (...args: string[]): string => execFileSync("git"
 let counter = 0;
 
 const KILLED_ON_WINDOWS = 1;
-export function killed(args: readonly string[], writes: number): boolean {
+export function killed(args: readonly string[], writes: number): boolean { return cutAfter(args, writes).cut; }
+
+export function cutAfter(args: readonly string[], writes: number): { cut: boolean; status: number | null; stdout: string } {
   const run = spawnSync(process.execPath, ["--experimental-strip-types", "--import", KILL_AFTER, CLI, ...args], { encoding: "utf8", env: { ...process.env, KILL_AFTER_WRITES: String(writes) } });
-  if (run.status === 0) return false;
-  assert.ok(run.signal === "SIGKILL" || run.status === KILLED_ON_WINDOWS, `${run.status} ${run.stdout}${run.stderr}`);
-  return true;
+  const cut = run.signal === "SIGKILL" || run.status === KILLED_ON_WINDOWS;
+  assert.ok(cut || run.stdout !== "", `${run.status} ${run.stderr}`);
+  return { cut, status: run.status, stdout: run.stdout };
 }
 export type FirstListWorld = ReturnType<typeof worldAt>;
 

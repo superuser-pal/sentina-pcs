@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import { cp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { after, test, type TestContext } from "node:test";
 
+import { runCli } from "../src/cli.ts";
 import { parseFrontmatter, serializeFrontmatter } from "../src/lib/frontmatter.ts";
 import { World, removeTemplate } from "./edits-world.ts";
 import { firstListWorld, person } from "./first-list-world.ts";
@@ -16,6 +17,8 @@ const MARIA_PATH = "knowledge/people/maria-lopez.md";
 const NEW_ORG = "d1000000-0000-4000-8000-000000000001";
 const [BUDGET, LAUNCH] = ["Key Facts/budget", "Key Facts/launch_date"];
 type Json = Record<string, any>;
+const NOT_THERE_YET = "Your Notion doesn't show it yet. I write it there when I publish. If you changed it there since, yours stays and I ask you about it: say \"sync with Notion\".";
+const EXCLUDED = "e1000000-0000-4000-8000-000000000001";
 
 after(removeTemplate);
 
@@ -72,7 +75,7 @@ test("turned on only after a read whose plan was applied to its end, and it says
   await session();
   await configure(({ notion }) => { delete notion.shared; });
   assert.deepEqual(await w.ok(["sync", "edits", "on"]), { on: false, why: "SHARING_UNKNOWN", text: "Noted, but I don't know if others can edit your Notion, so I'll keep asking. If nobody else can, say \"only I can edit it\"." });
-  assert.deepEqual(await w.ok(["sync", "edits", "on", "--only-me"]), { on: true, why: null, text: 'Done: what you change in Notion comes in, and I show you each change. To go back to being asked, say "ask me before you take in my changes".' });
+  assert.deepEqual(await w.ok(["sync", "edits", "on", "--only-me"]), { on: true, why: null, text: 'Done. The next time I read your Notion I still ask about what I find. After that, what you change there comes in, and I show you each change. To go back to being asked, say "ask me before you take in my changes".' });
   assert.equal(JSON.parse(await readFile(join(w.dir, "brain.json"), "utf8")).notion.shared, false);
   assert.equal(await session(), null, "an edit made before the switch stays a question");
   assert.deepEqual((await w.ok(["sync", "edits"])).items.map((item: Json) => item.property), ["Summary"]);
@@ -80,7 +83,7 @@ test("turned on only after a read whose plan was applied to its end, and it says
   assert.match((await w.ok(["sync", "edits", "on"])).text, /^Noted, but others can edit your Notion/);
   await configure(({ notion, settings }) => { notion.shared = false; settings.language = "es"; });
   assert.equal((await w.ok(["sync", "edits", "off"])).text, "De acuerdo, primero te pregunto. Si cambias de idea, di «toma mis cambios sin preguntar».");
-  assert.match((await w.ok(["sync", "edits", "on"])).text, /^Listo: lo que cambies en Notion entra, y te muestro cada cambio\./);
+  assert.match((await w.ok(["sync", "edits", "on"])).text, /^Listo\. La próxima vez que lea tu Notion todavía te pregunto por lo que encuentre\. Después, lo que cambies ahí entra, y te muestro cada cambio\./);
   await writeFile(join(w.dir, ".git", "config"), "[core]\n\trepositoryformatversion = 0\n");
   assert.equal((await w.ok(["sync", "edits", "on"])).text, "Anotado. Empieza cuando tu cerebro tenga una copia de seguridad que funcione: di «arregla mi copia de seguridad».");
 });
@@ -103,9 +106,9 @@ test("one value comes in with its line, its history and its undo, and is publish
 
   const back = await undo("1");
   const end = "The history keeps both values. Anything already sent or done with \"95000 EUR\" stays as it is.\n";
-  assert.deepEqual([back.text, back.text_published, back.publish], [
-    `${title} · Budget is "${was}" again in your brain. Your Notion doesn't show it yet: I'll write it there the next time I publish. ${end}`,
-    `${title} · Budget is "${was}" again, in your brain and in your Notion. ${end}`, [project.id]]);
+  const notYet = `${title} · Budget is "${was}" again in your brain. ${NOT_THERE_YET} ${end}`;
+  assert.deepEqual([back.text, back.publish], [notYet, [project.id]]);
+  assert.equal((await undo("1", "--check")).text, notYet);
   const undone = await attributes(PROJECT_PATH);
   assert.equal(undone.facts.budget, was);
   assert.deepEqual(undone.timeline.filter((entry: Json) => entry.field === "budget").slice(-2).map((entry: Json) => [entry.value, entry.assessment]), [["95000 EUR", "superseded"], [was, "accepted"]]);
@@ -113,6 +116,7 @@ test("one value comes in with its line, its history and its undo, and is publish
   w.typed.clear();
   await w.publish("program", { page: PROJECT, name: BUDGET!, field: "facts.budget", kind: "text" }, null);
   assert.equal(w.valueOf(PROJECT, BUDGET!), was);
+  assert.deepEqual(await undo("1", "--check"), { n: 1, items: [{ letter: "a", id: proposal.id, in_notion: true, because: null }], stuck: [], text: `${title} · Budget is "${was}" again, in your brain and in your Notion. ${end}` });
   assert.deepEqual([(await undo("1")).publish, (await state()).taken[0].undone], [[], true], "a second undo changes nothing");
 });
 
@@ -129,13 +133,13 @@ test("several come in with letters, Lifecycle after them; one goes back alone, a
   const typed = (await attributes(MARIA_PATH)).lifecycle;
   assert.notEqual(typed, before.lifecycle);
   assert.equal((await w.run(["sync", "undo", "1", "--only", "f"])).json.error.message, "Deshacer 1 no tiene la línea f.");
-  assert.match((await undo("1", "--only", "c")).text, /vuelve a ser «.+» en tu cerebro\. Tu Notion todavía no lo muestra: .* El historial guarda los dos valores\./);
+  assert.match((await undo("1", "--only", "c")).text, /vuelve a ser «.+» en tu cerebro\. Tu Notion todavía no lo muestra\. .* El historial guarda los dos valores\./);
   assert.equal((await attributes(MARIA_PATH)).lifecycle, before.lifecycle);
   assert.equal((await attributes(PROJECT_PATH)).summary, "Escrito a mano.");
   assert.equal(await session(), null);
   assert.equal((await attributes(MARIA_PATH)).lifecycle, before.lifecycle);
   const rest = await undo("1");
-  assert.deepEqual([rest.undone.length, rest.text.split("\n")[0]], [2, "Estos vuelven a ser lo que eran en tu cerebro. Tu Notion todavía no lo muestra: lo escribiré ahí la próxima vez que publique."]);
+  assert.deepEqual([rest.undone.length, rest.text.split("\n")[0]], [2, "Estos vuelven a ser lo que eran en tu cerebro:"]);
 });
 
 test("six are one question and nothing is applied; so is one in a space others can edit, in one nobody described, and with no backup (0191 §2)", async (context) => {
@@ -292,6 +296,251 @@ test("two applies of one plan at the same moment take an edit in once (#688)", {
   assert.deepEqual([(await state()).taken.length, (await attributes(PROJECT_PATH)).timeline.filter((entry: Json) => entry.value === "95000 EUR").length], [1, 1]);
 });
 
+const properties = async (w: World): Promise<string[]> => (await w.ok(["sync", "edits"])).items.map((item: Json) => item.property).sort();
+
+test("the first plan after the switch asks about everything, what it couldn't read then included, and only later edits come in (cli §5.14.24)", async (context) => {
+  const { w, session, state } = await bench(context, { on: false });
+  await session();
+  w.pages.get(PROJECT)!.loose = "call legal";
+  w.types(PROJECT, BUDGET!, "typed before");
+  w.types(PROJECT, "Client", ["f0000000-0000-4000-8000-000000000009"]);
+  w.minute += 1;
+  await w.ok(["sync", "edits", "on"]);
+  w.on = true;
+  assert.deepEqual((await state()).edits_from, { on: w.now() });
+  w.types(MARIA, "Role", "typed after");
+  assert.equal(await session(), null, "all it finds is asked");
+  assert.deepEqual(await properties(w), [BUDGET, "Role"]);
+  assert.deepEqual((await state()).edits_from.unread?.map((one: string) => one.slice(13)), ["Client", "Key Facts"]);
+  w.pages.get(PROJECT)!.loose = null;
+  w.types(PROJECT, LAUNCH!, "typed late");
+  w.types(PROJECT, "Client", [NEW_ORG]);
+  w.types(MARIA, "Summary", "This comes in");
+  assert.deepEqual((await session())!.items.map((item: Json) => item.property), ["Summary"]);
+  assert.deepEqual(await properties(w), ["Client", BUDGET, LAUNCH, "Role"].sort());
+  assert.equal((await state()).edits_from.unread, undefined, "compared by now");
+  w.types(PROJECT, "People", []);
+  w.types(PROJECT, "Summary", "This too");
+  assert.deepEqual((await session())!.items.map((item: Json) => item.property), ["Summary"]);
+});
+
+test("a pull from before the switch is no first plan, and conditions that come back by themselves start with a question again (cli §5.14.24)", async (context) => {
+  const { w, session, configure, state } = await bench(context, { on: false });
+  await session();
+  w.types(PROJECT, "Summary", "Typed between the read and the switch");
+  await w.ok(["sync", "edits", "on"]);
+  w.on = true;
+  assert.equal(await session(), null);
+  assert.deepEqual(await properties(w), ["Summary"]);
+  w.types(MARIA, "Role", "One");
+  assert.equal((await session())!.items.length, 1);
+  await configure(({ notion }) => { notion.shared = true; });
+  await session();
+  assert.equal((await state()).edits_from, undefined);
+  w.types(MARIA, "Role", "While others could edit");
+  await configure(({ notion }) => { notion.shared = false; });
+  assert.equal(await session(), null, "the first plan after they hold again asks");
+  w.types(MARIA, "Summary", "After");
+  assert.equal((await session())!.items.length, 1);
+});
+
+test("what was asked about by any command leaves the queue, and never comes in by itself (cli §5.14.24)", async (context) => {
+  const { w, session, scheduled, state } = await bench(context);
+  await session();
+  w.types(PROJECT, "Summary", "One");
+  w.types(MARIA, "Role", "Two");
+  await scheduled();
+  assert.equal((await state()).queued.length, 2);
+  w.minute += 5;
+  await w.pull(false, true, false);
+  const planned = w.planFile();
+  const question = await w.ok(["sync", "edits"]);
+  assert.equal((await state()).queued, undefined, "the question was shown");
+  const applied = await w.ok(["sync", "apply", "--input", planned, "--take-edits"]);
+  assert.equal(applied.edits, null, "a plan from before the question takes nothing in");
+  await scheduled();
+  assert.equal((await state()).queued, undefined);
+  assert.equal(await session(), null);
+  assert.equal((await w.ok(["sync", "edits"])).list, question.list);
+
+  w.types(GOAL, "Why", "Three");
+  w.types(MARIA, "Summary", "Four");
+  await scheduled();
+  assert.equal((await state()).queued.length, 2);
+  const { items } = (await w.ok(["proposal", "list", "--waiting"])).waiting.reduce((all: Json, one: Json) => ({ items: [...all.items, one] }), { items: [] });
+  const four = items.find((item: Json) => item.after === "Four");
+  await w.run(["apply", "--input", await w.file({ decisions: [{ proposal: four.id, action: "reject", decided_at: w.now(), decided_by: "chat" }] })]);
+  assert.equal((await state()).queued.length, 1, "an answer to one leaves the other queued");
+  await w.run(["apply", "--input", await w.file({ list: "0000000000000000", decisions: [{ proposal: four.id, action: "reject", decided_at: w.now(), decided_by: "chat" }] })]);
+  assert.equal((await state()).queued, undefined, "the reply that shows another list asks about all of it");
+});
+
+test("a queued value that the person made unreadable since isn't taken in, and is asked about (cli §5.14.24)", async (context) => {
+  const { w, session, scheduled, attributes } = await bench(context);
+  await session();
+  const { facts: { budget } } = await attributes(PROJECT_PATH);
+  w.types(PROJECT, BUDGET!, "95000 EUR");
+  await scheduled();
+  w.pages.get(PROJECT)!.loose = "Budget: 99000 EUR";
+  w.types(PROJECT, "Summary", "Typed.");
+  assert.deepEqual((await session())!.items.map((item: Json) => item.property), ["Summary"]);
+  assert.equal((await attributes(PROJECT_PATH)).facts.budget, budget);
+  assert.deepEqual(await properties(w), [BUDGET]);
+});
+
+test("a queued value whose page is gone isn't taken in (cli §5.14.24)", async (context) => {
+  const { w, session, scheduled, attributes } = await bench(context);
+  await session();
+  const { why } = await attributes("goals/grow-consulting-to-10k-eur-per-month.md");
+  w.types(GOAL, "Why", "Typed.");
+  await scheduled();
+  w.pages.delete(GOAL);
+  w.minute += 5;
+  await w.pull(true, true, true).catch(() => undefined);
+  assert.equal((await attributes("goals/grow-consulting-to-10k-eur-per-month.md")).why, why);
+});
+
+test("four typed and two taken away are six, so all are asked (cli §5.14.24)", async (context) => {
+  const { w, session } = await bench(context);
+  await session();
+  for (const [page, name, value] of [[PROJECT, "Summary", "1"], [PROJECT, BUDGET, "2"], [MARIA, "Role", "3"], [GOAL, "Why", "4"], [PROJECT, LAUNCH, null], [PROJECT, "Client", []]] as const) w.types(page, name!, value);
+  assert.equal(await session(), null);
+  const { items, deleted } = await w.ok(["sync", "edits"]);
+  assert.equal(items.length + deleted.items.length, 6);
+});
+
+test("a session leaves nothing queued, also when it took nothing in (cli §5.14.24)", async (context) => {
+  const { w, session, scheduled, state } = await bench(context);
+  await session();
+  for (const [page, name] of [[PROJECT, "Summary"], [PROJECT, BUDGET], [PROJECT, LAUNCH], [MARIA, "Role"], [MARIA, "Summary"], [GOAL, "Why"]] as const) w.types(page, name!, `typed ${name}`);
+  await scheduled();
+  assert.equal((await state()).queued.length, 6);
+  assert.equal(await session(), null);
+  assert.equal((await state()).queued, undefined);
+});
+
+for (const [language, line] of [["en", /: .* → Typed as a sentence\. To put it back: undo 1\.$/], ["es", /: .* → Typed as a sentence\. Para volver a lo de antes: deshaz 1\.$/]] as const) test(`a value that ends in a full stop gets no second one (${language})`, async (context) => {
+  const { w, session } = await bench(context, { language });
+  await session();
+  w.types(PROJECT, "Summary", "Typed as a sentence.");
+  assert.match((await session())!.text, line);
+});
+
+test("after an undo, the reply says what Notion has: another fact that waits, a newer value, and of several which ones (cli §5.14.24)", async (context) => {
+  const { w, session, attributes, undo } = await bench(context);
+  await session();
+  const { title } = await attributes(PROJECT_PATH);
+  const publish = (): Promise<void> => { w.typed.clear(); return w.publish("program", { page: PROJECT, name: BUDGET!, field: "facts.budget", kind: "text" }, null); };
+  w.types(PROJECT, BUDGET!, "95000 EUR");
+  w.types(MARIA, "Role", "Lead");
+  w.types(PROJECT, LAUNCH!, null);
+  await session();
+  await undo("1");
+  await publish();
+  const several = await undo("1", "--check");
+  assert.deepEqual(several.items.map(({ letter, in_notion, because }: Json) => [letter, in_notion, because]), [["a", false, "SAME_FIELD_ASKED"], ["b", true, null]]);
+  assert.match(several.text, /^These are back to what they were in your brain:\n.*\n.*\nIn your Notion too: b\.\na: Your Notion still has the other value: Launch date, in the same field, waits for your answer first\. Say "what needs my decision", and then I write this one too\.\nThe history/);
+  w.types(MARIA, "Role", "Chief");
+  await session();
+  w.types(MARIA, "Role", "Advisor");
+  await w.pull(true, false, true);
+  await undo("2");
+  await publish();
+  assert.match((await undo("2", "--check")).text, /again in your brain\. Your Notion still has "Advisor": you changed it there, and that waits for your answer\. Say "what needs my decision"\. The history/);
+  assert.match((await undo("1", "--check", "--only", "a")).text, new RegExp(`^${title} · Budget is .* again in your brain\\. Your Notion still has the other value`));
+  assert.equal((await w.run(["sync", "undo", "1", "--check", "--changed-too", "prp-00000000"])).json.error.code, "USAGE");
+});
+
+test("a render names every value it keeps back, and why, in its reply and beside a saved file (cli §5.14.4)", async (context) => {
+  const { w, session, edit } = await bench(context, { on: false });
+  await session();
+  w.types(PROJECT, LAUNCH!, null);
+  w.types(PROJECT, "Client", ["f0000000-0000-4000-8000-000000000009"]);
+  await session();
+  await edit(PROJECT_PATH, (a) => { a.facts.budget = "1 EUR"; a.client = "org-aaaa0002"; a.timeline.push({ field: "budget", value: "1 EUR", from: "2026-12-10", learned: "2026-12-10", source: "mtg-5r2k8v3a", assessment: "accepted" }); });
+  const project = w.pages.get(PROJECT)!.note;
+  const command = ["sync", "render", "--ids", project, "--plan", w.planFile()];
+  const held = [{ id: project, property: "Client", reason: "UNRESOLVED_RELATION" }, { id: project, property: "Key Facts", reason: "ASKED" }];
+  const byName = (list: Json[]): Json[] => [...list].sort((a, b) => a.property.localeCompare(b.property));
+  assert.deepEqual(byName((await w.ok(command)).held), held);
+  const saved = await w.ok([...command, "--output", join(w.folder, "render.json")]);
+  assert.deepEqual([byName(saved.held), saved.counts.held], [held, 2]);
+});
+
+test("an undo leaves the brain as it is when the value before it may repeat something excluded, and says so (cli §5.14.24)", async (context) => {
+  const { w, session, attributes, edit, undo } = await bench(context);
+  await edit(PROJECT_PATH, (a) => { a.sources = [...(a.sources ?? []), `notion:${EXCLUDED}`]; });
+  await session();
+  const { title } = await attributes(PROJECT_PATH);
+  w.types(PROJECT, BUDGET!, "95000 EUR");
+  w.types(PROJECT, "Summary", "Typed.");
+  w.types(PROJECT, "Client", [NEW_ORG]);
+  w.types(MARIA, "Summary", "Typed too.");
+  await session();
+  await mkdir(join(w.dir, "_suppressions"), { recursive: true });
+  const file = join(w.dir, "_suppressions", `${EXCLUDED}.json`);
+  const record = (status: string) => writeFile(file, JSON.stringify({ input: EXCLUDED, records: [{ version: 2, passages: [{ extract_of: EXCLUDED, transcript_hash: "a".repeat(64), n: 2 }], full_copies: [], status }] }));
+  await record("active");
+  const back = await undo("1");
+  const { facts, summary, client } = await attributes(PROJECT_PATH);
+  assert.deepEqual([facts.budget, summary, client !== "org-aaaa0001", (await attributes(MARIA_PATH)).summary !== "Typed too."], ["95000 EUR", "Typed.", true, true]);
+  assert.equal(back.stuck.length, 2);
+  assert.match(back.text, /I left .* · Budget as it is: the value before it may repeat something you excluded\./);
+  assert.doesNotMatch(JSON.stringify(back), /80000/);
+  assert.match((await undo("1", "--check")).text, /I left .* · Summary as it is: the value before it may repeat something you excluded\.\n/);
+  await record("reconciled");
+  await edit(PROJECT_PATH, (a) => { a.lineage_cleared = [EXCLUDED]; a.timeline = a.timeline.filter((entry: Json) => entry.value !== "80000 EUR"); });
+  assert.equal((await undo("1")).stuck.length, 2, "cleaned since, the proposal still holds the old text");
+  assert.equal((await attributes(PROJECT_PATH)).title, title);
+});
+
+test("what came in is said until it was: by an error too, once, and a scheduled run keeps it for a session (cli §5.14.23)", async (context) => {
+  const { w, session } = await bench(context);
+  await session();
+  w.types(MARIA, "Role", "Lead");
+  w.minute += 5;
+  await w.pull(false, true, false);
+  const command = ["sync", "apply", "--input", w.planFile(), "--take-edits"];
+  const text = (await w.ok(command)).edits.text as string;
+  const path = join(w.dir, "_assistant", "taken-in-unfinished.json");
+  await assert.rejects(readFile(path), "it was said, so nothing is kept");
+  const kept = { version: 1, command: "edits", n: 1, at: w.now(), steps: [], log: [], data: { n: 1, items: [], text }, earlier: ["Said by nobody yet."] };
+  await writeFile(path, JSON.stringify(kept));
+  let job = "";
+  await runCli(["sync", "edits", "--brain", w.dir, "--now", w.now(), "--json"], { io: { stdout: { write: (value) => { job += value; } }, stderr: { write: () => {} } }, env: { UB_RUN_JOB: "catch-up" }, homeDirectory: w.folder });
+  assert.ok(job.startsWith('{"ok":true') && !job.includes("TAKEN_IN_FINISHED"), job);
+  assert.deepEqual(JSON.parse(await readFile(path, "utf8")), kept);
+  const refused = await w.run(command);
+  assert.equal(refused.json.error.code, "PLAN_APPLIED");
+  assert.deepEqual(refused.json.warnings.map(({ code, message }: Json) => [code, message.includes(text), message.includes("Said by nobody yet.")]), [["TAKEN_IN_FINISHED", true, true]]);
+  assert.deepEqual((await w.run(["status"])).json.warnings.filter(({ code }: Json) => code === "TAKEN_IN_FINISHED"), []);
+});
+
+test("a Lifecycle alone that came in is listed by the next reply, wherever the run was cut (cli §5.14.24)", async (context) => {
+  const { w, session, attributes } = await bench(context);
+  await withoutTheOrgsNotionLacks(w.dir);
+  await session();
+  const { lifecycle } = await attributes(MARIA_PATH);
+  w.types(MARIA, "Lifecycle", lifecycle === "draft" ? "Reviewed" : "Draft");
+  w.minute += 5;
+  await w.pull(false, true, false);
+  const start = join(w.folder, "start");
+  await cp(w.dir, start, { recursive: true });
+  const command = ["sync", "apply", "--input", w.planFile(), "--take-edits"];
+  const { edits } = await w.ok(command);
+  let cuts = 0;
+  for (let writes = 1; ; writes += 1) {
+    await rm(w.dir, { recursive: true, force: true, maxRetries: 5 });
+    await cp(start, w.dir, { recursive: true });
+    const run = w.cutRun(command, writes);
+    if (!run.cut) break;
+    cuts += 1;
+    const next = await w.run(command);
+    assert.ok(`${run.stdout}${next.stdout}`.includes(JSON.stringify(edits.text).slice(1, -1)), `cut after ${writes} writes: ${next.stdout}`);
+  }
+  assert.ok(cuts >= 5, `${cuts} cuts`);
+});
+
 test("a take-in killed between any two writes is finished by the next command, once, and the same apply gives the same list", async (context) => {
   const { w, session, attributes } = await bench(context);
   await withoutTheOrgsNotionLacks(w.dir);
@@ -306,18 +555,19 @@ test("a take-in killed between any two writes is finished by the next command, o
   const command = ["sync", "apply", "--input", w.planFile(), "--take-edits"];
   const plain = await w.ok(command);
   const end = await everything(w.dir);
-  let cuts = 0; let finished = 0;
+  const said = JSON.stringify(plain.edits.text).slice(1, -1);
+  let cuts = 0; let toldByTheError = 0;
   for (let writes = 1; ; writes += 1) {
     await again(start);
-    if (!w.kill(command, writes)) break;
+    const run = w.cutRun(command, writes);
+    if (!run.cut) break;
     cuts += 1;
     const next = await w.run(command);
-    if (next.code !== 0 && next.json.error.code === "PLAN_APPLIED") { assert.deepEqual(await everything(w.dir), end); continue; }
+    if (next.code !== 0 && next.json.error.code === "PLAN_APPLIED") { assert.deepEqual(await everything(w.dir), end); assert.ok(`${run.stdout}${next.stdout}`.includes(said)); toldByTheError += 1; continue; }
     assert.equal(next.code, 0, next.stdout);
-    if ((next.json.warnings as Json[]).some(({ code }) => code === "TAKEN_IN_FINISHED")) finished += 1;
     assert.deepEqual(next.json.data.edits, plain.edits, `cut after ${writes} writes`);
     assert.deepEqual(await everything(w.dir), end, `cut after ${writes} writes`);
   }
-  assert.ok(cuts >= 6 && finished >= 3, `${cuts} cuts, ${finished} finished`);
+  assert.ok(cuts >= 7 && toldByTheError >= 1, `${cuts} cuts, ${toldByTheError} told by an error`);
   assert.equal((await attributes(MARIA_PATH)).facts.role, "Lead");
 });

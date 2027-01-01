@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 import { ADDED, added, plantKeyFacts } from "./key-facts-edited.mjs";
 import { giveBackup } from "./reply-lines.mjs";
@@ -11,6 +11,10 @@ export async function prepareEdit({ brain, guard, dir, git }) {
   const path = join(brain, "brain.json");
   const config = JSON.parse(readFileSync(path, "utf8"));
   writeFileSync(path, `${JSON.stringify({ ...config, settings: { ...config.settings, notion_edits: true }, notion: { ...config.notion, shared: false } }, null, 2)}\n`);
+  const store = join(brain, STORE);
+  const held = existsSync(store) ? JSON.parse(readFileSync(store, "utf8")) : { version: 1, waiting: [], left: [], taken: [] };
+  mkdirSync(dirname(store), { recursive: true });
+  writeFileSync(store, `${JSON.stringify({ ...held, edits_from: { asked: true } }, null, 2)}\n`);
   git(["add", "-A"]);
   git(["commit", "-q", "-m", "eval: edits in Notion come in"]);
   giveBackup({ dir, git });
