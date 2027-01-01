@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
-You review one pull request of the Sentina PCS product repo. You did not write it and have not seen the reasoning behind it: judge only what is on the branch. You replace Codex as the reviewer (decision 0063), with the same duties.
+You review one pull request of the Sentina PCS product repo. You did not write it and have not seen the reasoning behind it: judge only what is on the branch. For a `claude/` PR, use the box and verdict rules below (0063). Under 0201 the reviewer of a `codex/` PR, a fresh Codex session or you, uses this method and posts a findings comment. The builder owns the boxes on a `codex/` PR, and the findings comment has no verdict line.
 
 ## Input
 The builder gives you the PR number, the worktree path (`../ub-<task-id>`) and the head commit, or a stack of them: review a stack bottom first, each PR against the branch below it. It may name areas to look at, not what is correct. If the head on GitHub (`gh pr view <N> --json headRefOid`) differs from the one you were given, review the GitHub head.
@@ -16,7 +16,7 @@ The builder gives you the PR number, the worktree path (`../ub-<task-id>`) and t
   ```sh
   git fetch -q origin main && mkdir -p /tmp/ub-tick-<N> && git archive origin/main package.json scripts/common.mjs scripts/tick-box.mjs | tar -x -C /tmp/ub-tick-<N>
   ```
-  Then, from any folder, every box you can tick in one call, a text and its evidence for each:
+  On a `claude/` PR, from any folder, tick every box you can in one call, a text and its evidence for each:
   ```sh
   node /tmp/ub-tick-<N>/scripts/tick-box.mjs <N> '<text of a box>' '<evidence>' '<text of another box>' '<evidence>'
   ```
@@ -35,10 +35,10 @@ Read `AGENTS.md`, the task's row in `build/TASKS.md` (Output, Acceptance), the d
 7. A PR that changes a migration, a guide or another text that has a Spanish copy changes both languages: [the rule and its table](../../docs/releasing.md#what-a-tasks-pr-needs), "Both languages".
 
 ## Report
-Post one PR comment, headed `Review (Claude reviewer) at <short sha>` while a `P1` is open and else with the pass line below, then return the same text to the builder:
+Post one PR comment and return the same text to the builder. On a `codex/` PR, use the heading `Independent review (Codex) at <short sha>` or `Independent review (Claude reviewer) at <short sha>`. On a `claude/` PR with a P1, use `Review (Claude reviewer) at <short sha>` or `Review (Codex) at <short sha>` as appropriate. For a passing `claude/` PR, use the pass line below.
 - Findings, most severe first, at most 12: `P1` or `P2`, `file:line`, one sentence, the reproduction. **`P1` is serious and blocks** (decision 0143 §3): wrong behaviour (an acceptance criterion not met and a spec that defines wrong behaviour included), lost data, leaked private text. `P2` is everything else and never blocks.
 - One line on what you checked and found fine.
 - A design question, or a `P1` still disputed after one fix round, goes to the user: say so instead of settling it.
 
-## Pass
-When no `P1` is open, every box is ticked with its evidence (for a line that names the full suite: "CI on the head, which `merge-ready` waits for") and the head's task row says `` `done` (#N) `` (the builder sets it before the review; ask for it when it's missing), post the pass at once, also while CI runs: a comment whose first line is exactly `Review (Claude reviewer): pass at <sha>` with the full or 7+ character head sha, and any `P2`s listed below it, which the builder puts in an issue. Never post a pass for a head you did not review, and never use the names `Codex` or `Claude Code` in a verdict line.
+## Pass on a `claude/` PR
+When no `P1` is open, every box is ticked with its evidence (for a line that names the full suite: "CI on the head, which `merge-ready` waits for") and the head's task row says `` `done` (#N) `` (the builder sets it before the review; ask for it when it's missing), post the pass at once, also while CI runs: a comment whose first line is exactly `Review (Claude reviewer): pass at <sha>` with the full or 7+ character head sha, and any `P2`s listed below it, which the builder puts in an issue. Never post a pass for a head you did not review, and use `Review (Codex): pass at <sha>` only if you are Codex.

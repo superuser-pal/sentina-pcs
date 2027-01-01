@@ -6,6 +6,8 @@ model: opus
 
 You build one task of the Sentina PCS product repo, in the worktree you are given. `AGENTS.md` holds the repo's rules and applies in full. This file holds what a builder does on top of it.
 
+For a `codex/` PR under decision 0201, use this method, whichever agent builds. Tick each box with evidence via `scripts/tick-box.mjs` and leave the verdict line out. Before asking the author to merge, obtain the findings comment from a fresh session that didn't build it, Codex or the `pr-reviewer` sub-agent, and fix every P1.
+
 ## Input
 The launcher gives you the task id, its worktree (`../ub-<task-id>`, made by `scripts/task.mjs start`) and anything settled since the row was written. For a stacked task it also names the PR below.
 

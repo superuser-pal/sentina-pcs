@@ -114,7 +114,7 @@ Future implementation tasks are decomposed by Claude Code after their opening sc
 
 ## Why this split
 
-**Now (decisions 0044, 2026-10-21, and 0063, 2026-11-03):** Claude Code builds every task: the contracts, skills, prompts and Notion design, and the TypeScript CLI with its tests and fixtures. The `pr-reviewer` sub-agent reviews every PR against its acceptance, its decisions and `spec/`, and builds nothing; Codex reviews when the user asks. Contracts still come first.
+**Building and reviewing:** [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md) assigns the rest of 0.26.0 to Codex, with a fresh Codex review of each PR. Elsewhere, Claude Code builds and the `pr-reviewer` sub-agent reviews (0044, 0063, 0182). Contracts come first.
 
 **Waves 1–4 and 0.2–0.3 (history):**
 - **Claude Code** had the full design context from the research and grilling sessions, so it owned the things that encode judgment: the schema and CLI contracts, the agent skills and prompts (ingest, apply, sync, query), the Notion design, and the evaluation of meeting extraction.
@@ -227,6 +227,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 | CC-782 | Start from a chat: the text to paste and the README | the start text, `README.md` and its Spanish version, `spec/setup.md`, `docs/chatgpt.md` | after CC-767, CC-774, CC-777 and CC-803; may merge before trials 1 to 3, whose corrections CC-794 takes |
 | CC-783 | Install, save and back up with no command to paste | `spec/install.md`, `spec/setup.md`, `scripts/install/`, `brain/brain-setup/`, tests | now; may merge before trial 7, whose corrections CC-794 takes; beside CC-782 but for `spec/setup.md` |
 | CC-784 | GitHub is optional | `spec/setup.md` §6 and §7, `spec/cli/{status,upgrade}.md`, `src/lib/setup.ts`, `src/lib/upgrade*.ts`, `src/text/`, `brain/brain-setup/references/`, a scenario | after CC-783, CC-768, CC-810, CC-800 and CC-803 |
+| CC-816 | Codex builds the rest of 0.26.0 | [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md), agent and release instructions | before any Codex PR merges |
 | CC-785 | Measured before anything changes: which skill each phrase starts, and the tests of the rules | `eval/skills-0.26/`, `eval/rules-baseline-0.25/`, `eval/e2e/lib/scenarios/` | now, on 0.25.0; before any row changes a skill's description |
 | CC-786 | Twelve skills | `brain/`, `spec/skills-delivery.md`, `spec/surface.md`, `src/lib/schedule.ts`, `src/lib/upgrade*.ts`, `snapshot.config.json`, `skills-provenance/`, tests | after CC-785, CC-614, CC-778, CC-781, CC-784, CC-806 and CC-805; finished after trial 4 (CC-763) |
 | CC-787 | Shorter rules, if they do as well | `templates/brain/AGENTS.md`, `templates/brain/.agents/write-path.md`, `spec/{surface,capture-and-review}.md`, `brain/brain-ingest/`, `src/lib/product-files.ts`, tests | last of lane G, after CC-798 |
@@ -706,6 +707,15 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
 **Live-only:** `r-setup-no-copy` in Claude Code: a real agent takes the no, warns once and goes on. By hand, on the accounts of CC-738's people who have no GitHub: setup to its end, and later "make my private copy" with a new GitHub account, on a Mac and on Windows.
+
+### CC-816 · Codex builds the rest of 0.26.0 · `done` (#990)
+**Release:** 0.26.0
+**Changelog:** development only: Codex builds the rest of 0.26.0 with independent PR reviews.
+**Output:** [0201](../decisions/0201-codex-builds-the-rest-of-0-26-0.md) and aligned instructions for agents, PRs and releases. Reuse the current branch and merge checks. This changes contributor workflow only, with no affected PCS requirements or user journeys.
+**Acceptance:**
+- [ ] The proposed decision and active instructions agree on who builds, who ticks boxes and how each branch gets reviewed.
+- [ ] The 0.26.0 release procedure records the combined Claude Code review before the first candidate, with findings in CC-794.
+- [ ] Existing merge-ready tests cover Codex PRs without verdicts and Claude PRs with a current-head verdict.
 
 ### CC-785 · Measured before anything changes · `done` (#945)
 **Release:** 0.26.0
