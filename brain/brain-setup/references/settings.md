@@ -11,10 +11,10 @@ Fill it with what `brain status`, `brain config get settings` and `brain modules
 **Line 3 needs a look now,** since `brain status` doesn't know who can open the copy: with an `origin`, `gh repo view --json isPrivate` in the brain folder, which changes nothing and logs nothing.
 
 - **`true`:** as below, "up to date" only when `backup.ahead` and `backup.uncommitted` are 0 and `push_failed` is `null`; else "not everything has been sent yet".
+- **No `origin`:** nothing to look at. With `backup.copy.why` `by-choice`, line 3 is "Private copy: none, by your choice", with "Your brain is only on this computer. Say "make my private copy" when you want one." under it; else "No private copy yet". Leave lines 8 and 11 out, and keep the other numbers.
 - **`false`:** "Your copy on GitHub: anyone can open it right now", with nothing under it, then [private-copy.md](private-copy.md)'s question.
 - **You couldn't look:** "Copy on GitHub: I couldn't check that only you can open it", with nothing under it.
-- **No `origin`:** nothing to look at. With `backup.copy.why` `by-choice`, line 3 is "Private copy: none, by your choice", with "Your brain is only on this computer. Say "make my private copy" when you want one." under it; else "No private copy yet". Leave lines 8 and 11 out, and keep the other numbers.
-- **With a copy anyone can open, or one you couldn't look at, no other line calls it private:** line 8 is "Keeping the copy on GitHub up to date: on" and line 11 "Your copy's connection to GitHub: on". Asked to turn 11 off: "Your brain needs it for now: it keeps your copy on GitHub working."
+- **In these last two, no other line calls it private:** line 8 is "Keeping the copy on GitHub up to date: on" and line 11 "Your copy's connection to GitHub: on". Asked to turn 11 off: "Your brain needs it for now: it keeps your copy on GitHub working."
 
 ```text
 Your brain's settings. To change one, say it: "keep files in ~/Inbox/brain", "copy: remind me".
