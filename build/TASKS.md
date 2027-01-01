@@ -677,7 +677,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] If trial 7 failed and can't be fixed, the texts say "Works with Claude" and the beta starts there.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-784 · GitHub is optional · `in progress`
+### CC-784 · GitHub is optional · `done` (#981)
 **Release:** 0.26.0
 **Changelog:** You no longer need a GitHub account. Without a private copy, your agent tells you plainly what you risk.
 **Output:** [0197](../decisions/0197-start-from-a-chat-and-github-optional.md) §4, `spec/setup.md` §6 and §7 first. `status` tells "no copy, by choice" from "the copy failed". **Item 63 of #901:** `brain upgrade` gives our own commit hook its execute bit back, and doesn't say that the scan is on while it isn't. Only a private GitHub copy counts: a folder in OneDrive or iCloud doesn't.
