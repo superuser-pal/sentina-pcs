@@ -23,8 +23,6 @@ jobs:
         part: [1, 2]
     steps:
       - uses: actions/checkout@v4
-      - name: The published 0.25.0, which the tests of going back run
-        run: git fetch --quiet --depth=1 origin refs/tags/v0.25.0:refs/tags/v0.25.0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -38,6 +36,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: npm ci
         if: steps.suite.outputs.passed == ''
+      - name: The published 0.25.0, which the tests of going back run
+        if: steps.suite.outputs.passed == ''
+        run: git fetch --quiet --depth=1 origin refs/tags/v0.25.0:refs/tags/v0.25.0
       - name: The suite runs without the two files, so no test can come to depend on them
         if: steps.suite.outputs.passed == ''
         run: git rm --quiet build/TASKS.md build/HISTORY.md
@@ -108,8 +109,6 @@ jobs:
           "TMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
-      - name: The published 0.25.0, which the tests of going back run
-        run: git fetch --quiet --depth=1 origin refs/tags/v0.25.0:refs/tags/v0.25.0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -123,6 +122,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: npm ci
         if: steps.suite.outputs.passed == ''
+      - name: The published 0.25.0, which the tests of going back run
+        if: steps.suite.outputs.passed == ''
+        run: git fetch --quiet --depth=1 origin refs/tags/v0.25.0:refs/tags/v0.25.0
       - name: The suite runs without the two files, so no test can come to depend on them
         if: steps.suite.outputs.passed == ''
         run: git rm --quiet build/TASKS.md build/HISTORY.md
@@ -216,8 +218,6 @@ jobs:
         part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
-      - name: The published 0.25.0, which the tests of going back run
-        run: git fetch --quiet --depth=1 origin refs/tags/v0.25.0:refs/tags/v0.25.0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -231,6 +231,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: npm ci
         if: steps.suite.outputs.passed == ''
+      - name: The published 0.25.0, which the tests of going back run
+        if: steps.suite.outputs.passed == ''
+        run: git fetch --quiet --depth=1 origin refs/tags/v0.25.0:refs/tags/v0.25.0
       - name: The suite runs without the two files, so no test can come to depend on them
         if: steps.suite.outputs.passed == ''
         run: git rm --quiet build/TASKS.md build/HISTORY.md

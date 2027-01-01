@@ -87,7 +87,9 @@ You are an AI connected to this person's Notion. This page says how to work here
 [@Archive]: what is finished.
 ```
 
-**The rule behind each line,** by its number in [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md), in the order of the lines above: 1 · 2 · 3, 6 · 1, 7 · 11 · 1, 2 · 2 · 4 · 5. A line typed on the weekly review's page stays, with one exception: a row written again to take out what the user excluded ([weekly-review.md](../spec/weekly-review.md) §15.7).
+**The rule behind each line,** by its number in [0196](../decisions/0196-eleven-rules-a-guide-for-any-ai-and-a-shorter-block.md), in the order of the lines above: 1 · 2 · 3, 6 · 1, 7 · 11 · 1, 2 · 2 · 4 · 5.
+
+**A line typed on the weekly review's page** stays, with one exception: a row written again to take out what the user excluded ([weekly-review.md](../spec/weekly-review.md) §15.7).
 
 ## Back on 0.25.0
 
