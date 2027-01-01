@@ -1346,6 +1346,7 @@ function contentOf(note: Note, workspace: Workspace): Rendered {
     return { body, sections: null, hash: hash(body), before: hash(text + tail) };
   }
   if (note.type === "reference") { const body = notionMarkdown(note.body, note, workspace); return { body, sections: null, hash: hash(body) }; } if (note.type === "project") { const brief = workspace.notes.find((x) => x.path === `${note.path.slice(0, note.path.lastIndexOf("/"))}/brief.md`); const log = workspace.notes.find((x) => x.path === `${note.path.slice(0, note.path.lastIndexOf("/"))}/decision-log.md`); const sections = { "Project brief": section(brief, note), "Decision log": section(log, note) }; return { body: null, sections, hash: hash(JSON.stringify(sections)) }; } return { body: null, sections: null }; }
+export const briefSectionSent = (view: Note, workspace: Workspace): string => notionMarkdown(view.attributes.view_kind === "area_read" ? readMarkdown(view) : generatedBlock(view.body), view, workspace, { draftsUnlinked: true });
 function generatedBlock(body: string): string { const start = body.indexOf("<!-- @generated:start -->"); const end = body.indexOf("<!-- @generated:end -->"); return start >= 0 && end > start ? body.slice(start + "<!-- @generated:start -->".length, end).trim() : body.trim(); }
 const REVIEWED_ONLY_TYPES = new Set(["reference"]);
 const NOTION_PAGE_URL = /^https:\/\/www\.notion\.so\/[0-9a-f]{32}$/i;
