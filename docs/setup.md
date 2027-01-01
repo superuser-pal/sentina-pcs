@@ -114,13 +114,13 @@ In the new chat your agent takes you from your work to an answer you use. The in
 | 1. Ready | [Start here](#start-here), above | What your brain needs, on your computer |
 | 2. Your map | Say what you do, paste what another AI knows about your work, or bring a document. You see one numbered list. Correct it by its numbers ("5 is called Portfolio", "take out 3") and say yes, once | Your Areas (what you look after all the time), your Projects (what has an end) and the people in them. What you bring later has its place from the start |
 | 3. Your map in Notion | Duplicate the template with the link your agent gives you, and let your agent into your Notion. Say whether anyone else can edit it | You see your map in Notion, on a page called **What your brain knows** ([more](#what-your-brain-knows)) |
-| 4. Your private copy | Sign in to GitHub in your browser, with a code your agent gives you | A copy that only you can open, so nothing is lost if the computer is. It comes before your files do |
+| 4. Your private copy | If you want a private backup, sign in to GitHub with the code your agent gives you | A private copy you can recover on another computer. Say no to use the brain on this computer alone |
 | 5. One project | Choose the project that matters this week and say where its material is: a folder, a file, a pasted text, or in your head. From a folder, [you choose what goes in](#choosing-what-to-bring-from-a-folder) | What you said yes to, in your brain and in Notion. Your files stay where they are |
 | 6. An answer you use | Ask something you really need to know about it | An answer that says where it comes from. Then use it: your agent writes the message or the email with you in the chat and never sends it, or you tell it that you used it yourself |
 
 - **Stop whenever you like.** What you agreed is saved. Come back any day, open a chat in the same folder and write anything: your agent says what it has just checked, and offers one next step.
 - **If you came for something else, that goes first.** Setup goes on after it. "Set up my brain" and "where am I in setup?" work too.
-- **Nothing more goes in before your private copy works.** Until then your brain is on this computer only. You can still correct your map and ask about it.
+- **You can work without a backup.** Your notes stay on this computer. Operations that require a working backup wait until you have one.
 - **"I couldn't check Notion"** means only that. It doesn't mean that something failed.
 - **Your agent uses the usual settings** and doesn't stop to ask. "Show my settings" shows them ([The settings](#the-settings)).
 - **The rest of your Areas and Projects wait** as "not started". Nothing is missing.
@@ -140,12 +140,11 @@ While setup lasts, your agent says where each thing is, always with the same wor
 
 ### After the six steps
 
-Setup is finished. Your agent then offers four things, one at a time and each once. You can say no to any of them:
+Setup is finished. Your agent then offers three things, one at a time and each once. You can say no to any of them:
 
 1. **A short report on how setup went,** which helps make it better for the next person. You read all of it first. It holds counts and codes, no names and nothing you wrote, and it is sent only after your yes. It becomes a public page on GitHub, under your GitHub name.
 2. **The schedule:** a catch-up every day and the weekly review every Monday, on their own ([the settings](#the-settings), item 12). It needs Claude Code. A scheduled run in Codex isn't ready yet: from 0.22.0 it reads Notion with your saved [Notion token](#your-notion-token-for-the-workspaces-owner), and without one it doesn't run and says why.
-3. **[Your Notion token](#your-notion-token-for-the-workspaces-owner),** only after a yes to the schedule, and only for the owner of the Notion workspace.
-4. **[The text for Claude or ChatGPT](#the-text-for-claude-or-chatgpt),** to use your brain from your phone or in an ordinary chat.
+3. **[The text for Claude or ChatGPT](#the-text-for-claude-or-chatgpt),** to use your brain from your phone or in an ordinary chat.
 
 **Your first weekly review** comes with something in it even after a quiet week: where your work stands and what is still open. After that, a week with nothing new writes nothing.
 
@@ -210,39 +209,17 @@ Setup uses the usual settings and doesn't stop to ask about them. Say "show my s
 
 ## Your Notion token, for the workspace's owner
 
-From 0.22.0. After you say yes to the schedule, your agent asks one question: "Do you own your Notion workspace?" Say "set up my Notion token" to be asked at any other time.
+The setup offers a Notion token after you see your map in Notion. You can finish setup without it. To add or replace one later, say "set up my Notion token".
 
-**What it gives you.** The brain's own program reads your Notion databases and updates the properties of its pages itself, with a token of yours. A catch-up's read is faster, and nothing is copied through your agent. Before it changes a field, it reads the page, and an edit you made in Notion since the last read is kept and named, never overwritten. A change of formatting alone, such as bold text, isn't seen as an edit: if the brain changes that field, its value replaces yours. From 0.24.0 a scheduled weekly review also puts the week's new row in your Inbox with its report, in the same run. Your agent keeps its own Notion connection for everything else: all other page text, templates, and every question it asks you. A page whose text waits for your agent is written in your next session; a scheduled run says how many wait.
+**What it gives you.** The brain's program reads Notion and publishes the changes you allow. It can write complete new Documents and reports and update the generated text of briefs and the weekly row. It reads back what it published. If you edited the brief's text, it leaves your words in place and asks. Your agent still makes decisions with you and handles pages that need a template or a new version of an existing Document.
 
-**Who can do it.** Only the owner of the Notion workspace can make the integration the token comes from. If that isn't you, or you'd rather not, say no: your agent keeps reading and writing Notion for the brain, as it did before 0.22.0, and nothing else is asked or shown. Two things need the token. A scheduled run in Codex does (the settings, item 12). And from 0.25.0, if your agent uses Notion's hosted connection, scheduled runs need it to read files attached to your Notion pages: without it, a row or meeting with an attached file waits, and the report says why.
+**Without a token.** On Notion's hosted connection the brain can't catch up on Notion or publish these changes. Your notes stay on this computer and anything you wrote in Notion stays there. The run says what it couldn't do. When the local Notion tools are already configured, your agent can do supported steps by hand. Scheduled runs in Codex need the token.
 
-**What it costs.** About five minutes, once, in Notion and in a terminal. On each other computer that runs your brain, you paste the token once more.
+**Who can set it up.** If the workspace is yours, follow the agent's steps to make an internal connection in Notion and add it to your brain's top page. If it belongs to someone else, ask the agent about a personal access token. When your plan and workspace allow it, that token can reach everything you can see there and lasts at most a year.
 
-**The steps,** the same on a Mac and on Windows:
+**Enter the token in the password window.** Your agent starts the program and tells you where to paste it. On Windows, it tries to open the password window. If none appears, use the terminal fallback the agent gives you, or say "later". Use the token from Notion. The program checks it first and saves it in Keychain on a Mac or Credential Manager on Windows. Keep it out of the chat.
 
-1. **Make the integration.** In Notion, open [your integrations](https://www.notion.so/profile/integrations) and make a new **internal** integration for this workspace. Name it for your brain, such as "My brain". Give it **Read content**, **Update content** and **Insert content**.
-2. **Share your brain's top page with it.** Open the page Brain Data is in ("Sentina PCS" in a fresh duplicate, or "Ultimate Brain" in one from before 0.25.0, "Segundo Cerebro" if its template was the Spanish one), choose **•••** › **Connections**, and add your integration. Every page under it is shared, and nothing else.
-3. **Paste the token once.** On the integration's page in Notion, copy its **Internal Integration Secret**. It starts with `ntn_`. Then open a terminal of your own, not the chat with your agent (on Windows, PowerShell), and run:
-
-   ```sh
-   brain notion token set --brain ~/Brain
-   ```
-
-   with your brain's folder in place of `~/Brain`. Paste the token when it asks. A Mac calls it a password and asks for it twice; Windows asks once. Nothing shows while you paste on a Mac, and only asterisks on Windows. It is the token, not your computer's password.
-
-It checks the token with Notion before it saves it, so a wrong one never replaces a token that works:
-
-- **"Saved."** Tell your agent "done". It is kept in your computer's own password store: the Keychain on a Mac, the Credential Manager on Windows. It is never in a file, in your brain, in a chat or in a log.
-- **"That token can't open your brain's top page"** means step 2 isn't done: add the integration to that page, then run the command again.
-- **"That isn't a token the brain can use"** says why. Copy the Internal Integration Secret again; your computer's password isn't what is asked for.
-- **"Notion couldn't be reached"**: nothing was saved. Run it again in a moment.
-
-**If your agent already uses Notion with a token.** Some people connected their agent through Notion's local connection with an integration token of their own. Setup offers once to give the brain that same token: run the command above and paste it. It then suggests Notion's hosted connection for your agent's own work, since Notion no longer supports the local one. Switching is up to you. To switch in Claude Code, `claude mcp list` shows the local connection's name, and `claude mcp remove` with that name removes it. In Codex, delete its `[mcp_servers.…]` lines from `~/.codex/config.toml`. Then add the hosted one as [Your agent can't reach Notion](#your-agent-cant-reach-notion-notion-unreachable) says.
-
-**Later.**
-- **A token that stopped working:** your agent says "Notion stopped accepting the brain's token". Until you fix it, the brain reads and writes Notion through your agent and says so, and the refused token isn't sent again. In Notion, make a new secret for your integration, then run `brain notion token set` again in your brain's folder and paste it.
-- **Another computer:** "Your Notion token isn't saved on this computer" means the brain expects one there. Run `brain notion token set` on that computer, in your brain's folder. Until then, your agent does the work there.
-- **To take it away:** `brain notion token remove`, in your brain's folder. Your agent then reads and writes Notion for the brain again, on every computer. A table of yours that the brain read when you asked is turned off: ask about it, and your agent asks you again first. To stop the integration too, remove it from your brain's top page in Notion.
+**Another computer or a token that stopped working.** Ask to set up the token again on the computer that needs it. Keep working locally while the token is unavailable. To remove it from this computer, ask the agent to remove it. To revoke the internal connection too, remove it from your brain's top page in Notion.
 
 ## When something goes wrong
 

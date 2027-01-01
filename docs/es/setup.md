@@ -114,13 +114,13 @@ En el chat nuevo, tu agente te lleva desde tu trabajo hasta una respuesta que us
 | 1. Preparado | [Empieza aquí](#empieza-aquí), arriba | Lo que necesita tu cerebro, en tu equipo |
 | 2. Tu mapa | Cuenta a qué te dedicas, pega lo que otra IA sabe de tu trabajo o trae un documento. Ves una sola lista numerada. Corrígela por sus números («el 5 se llama Portafolio», «quita el 3») y di que sí, una sola vez | Tus áreas (lo que cuidas todo el tiempo), tus proyectos (lo que tiene un final) y las personas que participan en ellos. Lo que traigas después tiene su lugar desde el principio |
 | 3. Tu mapa en Notion | Duplica la plantilla con el enlace que te da tu agente y dale acceso a tu Notion. Di si alguien más puede editarlo | Ves tu mapa en Notion, en una página llamada **Lo que sabe tu cerebro** ([más](#lo-que-sabe-tu-cerebro)) |
-| 4. Tu copia privada | Inicia sesión en GitHub en tu navegador, con un código que te da tu agente | Una copia que solo tú puedes abrir, para no perder nada si pierdes el equipo. Va antes que tus archivos |
+| 4. Tu copia privada | Si quieres una copia privada, inicia sesión en GitHub con el código que te da tu agente | Una copia privada que puedes recuperar en otro equipo. Di que no si prefieres usar tu cerebro solo en este equipo |
 | 5. Un proyecto | Elige el proyecto que importa esta semana y di dónde está su material: una carpeta, un archivo, un texto pegado o en tu cabeza. De una carpeta, [tú eliges qué entra](#elegir-qué-traer-de-una-carpeta) | Lo que aprobaste, en tu cerebro y en Notion. Tus archivos se quedan donde están |
 | 6. Una respuesta que usas | Pregunta algo del proyecto que de verdad necesites saber | Una respuesta que dice de dónde sale. Después la usas: tu agente escribe contigo el mensaje o el correo en el chat y nunca lo envía, o le cuentas que la usaste tú |
 
 - **Para cuando quieras.** Lo que acordaste está guardado. Vuelve cualquier día, abre un chat en la misma carpeta y escribe lo que sea: tu agente dice lo que acaba de comprobar y te ofrece un solo paso siguiente.
 - **Si venías a otra cosa, esa va primero.** La configuración sigue después. «Configura mi cerebro» y «¿en qué paso de la configuración voy?» también funcionan.
-- **No entra nada más hasta que funcione tu copia privada.** Mientras tanto, tu cerebro está solo en este equipo. Tu mapa sí lo puedes corregir y consultar.
+- **Puedes trabajar sin copia.** Tus notas se quedan en este equipo. Las operaciones que requieren una copia de seguridad esperan a que tengas una.
 - **«No pude comprobar Notion»** significa solo eso. No quiere decir que algo haya fallado.
 - **Tu agente usa los ajustes habituales** y no se detiene a preguntarte. «Muestra mis ajustes» te los enseña ([Los ajustes](#los-ajustes)).
 - **Tus otras áreas y proyectos esperan** como «sin empezar». No falta nada.
@@ -140,12 +140,11 @@ Mientras dura la configuración, tu agente dice dónde está cada cosa, siempre 
 
 ### Después de los seis pasos
 
-La configuración está terminada. Entonces tu agente te ofrece cuatro cosas, de una en una y una sola vez cada una. Puedes decir que no a cualquiera:
+La configuración está terminada. Entonces tu agente te ofrece tres cosas, de una en una y una sola vez cada una. Puedes decir que no a cualquiera:
 
 1. **Un reporte corto de cómo fue la configuración,** que ayuda a mejorarla para la próxima persona. Primero lo lees entero. Lleva recuentos y códigos, sin nombres y sin nada de lo que escribiste, y se envía solo cuando dices que sí. Se convierte en una página pública de GitHub, con tu nombre de GitHub.
 2. **El horario:** un Ponte al día cada día y la revisión semanal todos los lunes, solos ([los ajustes](#los-ajustes), punto 12). Necesita Claude Code. Una ejecución programada en Codex todavía no está lista: desde la versión 0.22.0 lee Notion con tu [token de Notion](#tu-token-de-notion-si-el-espacio-de-trabajo-es-tuyo) guardado, y sin él no se ejecuta y dice por qué.
-3. **[Tu token de Notion](#tu-token-de-notion-si-el-espacio-de-trabajo-es-tuyo),** solo si dijiste que sí al horario, y solo si el espacio de trabajo de Notion es tuyo.
-4. **[El texto para Claude o ChatGPT](#el-texto-para-claude-o-chatgpt),** para usar tu cerebro desde el teléfono o en un chat normal.
+3. **[El texto para Claude o ChatGPT](#el-texto-para-claude-o-chatgpt),** para usar tu cerebro desde el teléfono o en un chat normal.
 
 **Tu primera revisión semanal** trae algo incluso después de una semana tranquila: en qué punto está tu trabajo y qué sigue abierto. A partir de ahí, una semana sin nada nuevo no escribe nada.
 
@@ -210,39 +209,17 @@ La configuración usa los ajustes habituales y no se detiene a preguntarte por e
 
 ## Tu token de Notion, si el espacio de trabajo es tuyo
 
-Desde la versión 0.22.0. Cuando dices que sí al horario, tu agente te hace una pregunta: «¿El espacio de trabajo de Notion es tuyo?» Di «configura mi token de Notion» para que te lo pregunte en cualquier otro momento.
+La configuración te ofrece un token de Notion después de que veas tu mapa en Notion. Puedes terminar sin él. Para añadirlo o cambiarlo después, di «configura mi token de Notion».
 
-**Qué te da.** El propio programa del cerebro lee tus bases de datos de Notion y actualiza las propiedades de sus páginas, con un token tuyo. La lectura de un Ponte al día es más rápida, y no se copia nada a través de tu agente. Antes de cambiar una propiedad, lee la página, y un cambio que hiciste en Notion desde la última lectura se conserva y se nombra, nunca se sobrescribe. Un cambio que es solo de formato, como poner un texto en negrita, no se ve como un cambio: si el cerebro cambia esa propiedad, su valor reemplaza al tuyo. Desde la versión 0.24.0, una revisión semanal programada también pone en tu bandeja de entrada la fila nueva de la semana con su reporte, en la misma ejecución. Tu agente conserva su propia conexión con Notion para todo lo demás: el resto del texto de las páginas, las plantillas y todas las preguntas que te hace. Una página cuyo texto espera a tu agente se escribe en tu próxima sesión; una ejecución programada dice cuántas esperan.
+**Qué te da.** El programa del cerebro lee Notion y publica los cambios que permitas. Puede publicar el texto íntegro de Documentos y reportes nuevos y actualizar el texto generado de los resúmenes y de la fila semanal. Después comprueba lo que publicó. Si editaste el texto de un resumen, conserva tus palabras y te pregunta. Tu agente sigue tomando las decisiones contigo y se ocupa de las páginas que necesitan una plantilla o una versión nueva de un Documento existente.
 
-**Quién puede hacerlo.** Solo el propietario del espacio de trabajo de Notion puede crear la integración de la que sale el token. Si no lo eres, o prefieres no hacerlo, di que no: tu agente sigue leyendo y escribiendo en Notion para el cerebro, como hacía antes de la 0.22.0, y no se pregunta ni se muestra nada más. Dos cosas necesitan el token. Una es una ejecución programada en Codex (los ajustes, punto 12). La otra, desde la versión 0.25.0 y si tu agente usa la conexión alojada de Notion, es que las ejecuciones programadas lean los archivos adjuntos a tus páginas de Notion: sin él, una fila o una reunión con un archivo adjunto se queda en espera, y el reporte dice por qué.
+**Sin token.** Con la conexión alojada de Notion, el cerebro no puede ponerse al día con Notion ni publicar estos cambios. Tus notas se quedan en este equipo y lo que escribiste en Notion se queda allí. La ejecución te dice qué no pudo hacer. Si ya tienes configuradas las herramientas locales de Notion, tu agente puede hacer a mano los pasos que esas herramientas admiten. Las ejecuciones programadas de Codex necesitan el token.
 
-**Qué cuesta.** Unos cinco minutos, una sola vez, en Notion y en una terminal. En cada uno de los otros equipos que usan tu cerebro, pegas el token una vez más.
+**Quién puede configurarlo.** Si el espacio de trabajo es tuyo, sigue los pasos del agente para crear una conexión interna en Notion y añadirla a la página principal de tu cerebro. Si es de otra persona, pregunta por un token de acceso personal. Cuando tu plan y tu espacio lo permiten, ese token puede acceder a todo lo que puedes ver allí y dura como máximo un año.
 
-**Los pasos,** iguales en un Mac y en Windows:
+**Introduce el token en la ventana de contraseña.** Tu agente inicia el programa y te dice dónde pegarlo. En Windows, el programa intenta abrir la ventana. Si no aparece, usa la opción de terminal que te indique el agente o di «más adelante». Usa el token de Notion. El programa lo comprueba antes de guardarlo en el Llavero en Mac o en el Administrador de credenciales en Windows. No lo pegues en el chat.
 
-1. **Crea la integración.** En Notion, abre [tus integraciones](https://www.notion.so/profile/integrations) y crea una integración **interna** nueva para este espacio de trabajo. Ponle un nombre que te recuerde a tu cerebro, como «Mi cerebro». Dale **Read content**, **Update content** e **Insert content** (leer, actualizar e insertar contenido).
-2. **Comparte con ella la página principal de tu cerebro.** Abre la página en la que está Datos del cerebro («Sentina PCS» en un duplicado recién hecho, o «Ultimate Brain» en uno anterior a la 0.25.0, «Segundo Cerebro» si su plantilla era la española), elige **•••** › **Conexiones** y añade tu integración. Se comparten todas las páginas que están dentro de ella, y nada más.
-3. **Pega el token una vez.** En la página de la integración en Notion, copia su secreto interno (**Internal Integration Secret**). Empieza por `ntn_`. Después abre una terminal tuya, no el chat con tu agente (en Windows, PowerShell), y ejecuta:
-
-   ```sh
-   brain notion token set --brain ~/Brain
-   ```
-
-   con la carpeta de tu cerebro en lugar de `~/Brain`. Pega el token cuando te lo pida. Un Mac lo llama contraseña y lo pide dos veces; Windows lo pide una. Mientras pegas, en un Mac no se ve nada, y en Windows solo asteriscos. Es el token, no la contraseña de tu equipo.
-
-El comando comprueba el token con Notion antes de guardarlo, así que uno equivocado nunca reemplaza a uno que funciona:
-
-- **«Guardado.»** Dile a tu agente «hecho». Queda en el almacén de contraseñas de tu equipo: el Llavero en un Mac, el Administrador de credenciales en Windows. Nunca está en un archivo, en tu cerebro, en un chat ni en un registro.
-- **«Ese token no puede abrir la página principal de tu cerebro»** significa que falta el paso 2: añade la integración a esa página y ejecuta el comando otra vez.
-- **«El cerebro no puede usar ese token»** dice por qué. Copia otra vez el Internal Integration Secret; no se te pide la contraseña de tu equipo.
-- **«No se pudo conectar con Notion»**: no se guardó nada. Ejecútalo otra vez dentro de un momento.
-
-**Si tu agente ya usa Notion con un token.** Algunas personas conectaron su agente mediante la conexión local de Notion, con el token de una integración propia. La configuración te ofrece una vez darle al cerebro ese mismo token: ejecuta el comando de arriba y pégalo. Después te sugiere la conexión alojada de Notion para el trabajo de tu agente, porque Notion ya no da soporte a la local. Cambiar es decisión tuya. Para cambiar en Claude Code, `claude mcp list` muestra el nombre de la conexión local, y `claude mcp remove` con ese nombre la quita. En Codex, borra sus líneas `[mcp_servers.…]` de `~/.codex/config.toml`. Después añade la alojada como dice [Tu agente no puede conectar con Notion](#tu-agente-no-puede-conectar-con-notion-notion-unreachable).
-
-**Más adelante.**
-- **Un token que dejó de funcionar:** tu agente dice «Notion ya no acepta el token del cerebro». Hasta que lo arregles, el cerebro lee y escribe en Notion a través de tu agente y lo dice, y el token rechazado no se vuelve a enviar. En Notion, crea un secreto nuevo para tu integración, y después ejecuta otra vez `brain notion token set` en la carpeta de tu cerebro y pégalo.
-- **Otro equipo:** «Tu token de Notion no está guardado en tu equipo» significa que el cerebro espera uno ahí. Ejecuta `brain notion token set` en ese equipo, en la carpeta de tu cerebro. Hasta entonces, ahí lo hace tu agente.
-- **Para quitarlo:** `brain notion token remove`, en la carpeta de tu cerebro. A partir de ahí tu agente vuelve a leer y escribir en Notion para el cerebro, en todos los equipos. Una tabla tuya que el cerebro leía cuando preguntabas queda desactivada: pregunta por ella y tu agente te pedirá permiso otra vez antes de leerla. Para detener también la integración, quítala de la página principal de tu cerebro en Notion.
+**Otro equipo o un token que dejó de funcionar.** Pide que se configure de nuevo en el equipo que lo necesita. Puedes seguir trabajando en el equipo mientras el token no esté disponible. Para quitarlo de este equipo, pídeselo al agente. Para revocar también la conexión interna, quítala de la página principal de tu cerebro en Notion.
 
 ## Cuando algo sale mal
 

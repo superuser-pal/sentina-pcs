@@ -204,23 +204,23 @@
         },
         {
           "path": "references/es/everyday-guide.md",
-          "sha256": "56b0f733f35944e8e7fac23d29d42b78b2c1eb98f9115ae32bd04b9c53e47fa8",
-          "bytes": 32153
+          "sha256": "f6b1586a2bd40b7ba80b0fe0fa93f647bd4d90ad1c87280eda12a94bfc6c67a6",
+          "bytes": 33041
         },
         {
           "path": "references/es/guide.md",
-          "sha256": "f576f8007a9092dbff3c128b98e0427562dde2c1c720feee836463ce0a262a82",
-          "bytes": 165800
+          "sha256": "849d88a199c4e94474c6bb1020c98ba9ecd6552ce1aaeb6d08c0f9e3c9f47787",
+          "bytes": 163939
         },
         {
           "path": "references/everyday-guide.md",
-          "sha256": "11fc315b5b03134fbd6e983fc7900f03c743e55c47b6257d4742a80e62d5233c",
-          "bytes": 28183
+          "sha256": "aa1de1af2ccc8b5a4fb62308479714188a3999ef9b652e66ec4edc515fa660f5",
+          "bytes": 28960
         },
         {
           "path": "references/guide.md",
-          "sha256": "2cbdd90d456937d65d3939aa07a7fe9b80478a8065cd35e46c74b92225f53253",
-          "bytes": 143096
+          "sha256": "c98c789990808538bb1c32331978de44ff7856c8b7d186beab6955e8a4a81e19",
+          "bytes": 141560
         },
         {
           "path": "references/problem-report.md",

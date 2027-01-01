@@ -27,6 +27,13 @@ Decisions and open questions are in every brain: they show in each project's and
 
 ---
 
+**When the brain can reach Notion.** On the hosted connection, Notion catch-up and publishing that needs a token wait while the token is missing. Your local notes stay here and your Notion pages stay where they are. Ask “set up my Notion token” when you want to connect it. An agent with the local Notion tools already configured can do supported steps by hand.
+
+**Find your place.** Name an Area or Project and the agent opens its brief first. When you name a Domain it opens the briefs of its Areas. If several places match it asks which. The date on that line is the last time this computer read Notion. It reads tasks again each time you ask for their status.
+
+**Work from two computers.** At the start of an attended session or catch-up in the brain folder, the brain checks your backup. It takes newer saves when it can keep unsaved work and avoid a merge. It tells you if it sees newer saves it could not take. Claude Code’s separate memory is off in a new brain folder. On an upgrade the brain asks once; your earlier notes are kept.
+
+
 ## Setting up your brain
 
 Setup is six short steps, in the chat with your agent. There is no phrase to remember: until it is finished, any first message in your brain's folder goes on with it. "Set up my brain" works too. If you came for something else, that goes first.
@@ -36,12 +43,12 @@ Setup is six short steps, in the chat with your agent. There is no phrase to rem
 | 1. Ready | Make an empty folder named `Brain` in your home folder, open it in the Claude or ChatGPT app and paste one text | What your brain needs, on your computer |
 | 2. Your map | Say what you do, paste what another AI knows about your work, or bring a document. Correct one numbered list and say yes, once | Your Areas, your Projects and the people in them |
 | 3. Your map in Notion | Duplicate the template and let your agent into your Notion | Your map, seen in Notion |
-| 4. Your private copy | Sign in to GitHub with a code your agent gives you | A copy that only you can open, so nothing is lost if the computer is |
+| 4. Your private copy | If you want one, sign in to GitHub with the code your agent gives you | A private backup. Say no to use the brain on this computer alone |
 | 5. One project | Pick the project that matters this week, and say where its material is | What you said yes to, in your brain and in Notion |
 | 6. An answer you use | Ask something you really need to know | An answer with its source, used in something real: a message your agent writes in the chat, never sent by it, or a use you tell it about |
 
 - **Stop whenever you like.** What you agreed is saved. Come back any day and write anything: your agent says what it has just checked and offers one next step. "I couldn't check Notion" means only that. It doesn't mean that something failed.
-- **Nothing more goes in before your private copy works.** Until then your brain is on this computer only. You can still correct your map and ask about it.
+- **You can work without a backup.** Your notes stay on this computer. When the brain needs a working backup for an operation, it tells you.
 - **Your agent uses the usual settings** and doesn't stop to ask. Say "show my settings" to see them and change one.
 - **After step 6, setup is finished.** Then your agent offers four things, one at a time, each once: a short report on how setup went, the schedule, your Notion token (only after a yes to the schedule), and the text for Claude or ChatGPT. You can say no to any of them.
 - **Your other Areas and Projects wait** as "not started". Nothing is missing.
@@ -224,15 +231,15 @@ Part 1 of 2: Pilot rollout
 First a short view of what the brain already has on the subject, then what is added (`+` lines), then the questions about anything it would replace or isn't sure of, each with lettered options and the one it recommends, then the part's yes. Answer with letters ("1a") or in your own words ("11, but say depots, not sites"). For the part: **yes**, **"all except …"**, **no**, or **later**. **"Enough"** leaves the rest waiting; **"stop"** writes nothing, and the input stays as it is in Notion for the next run. Nothing is written until you have answered.
 
 **What waits.** What you leave for later, what a scheduled run brought in while you were away, and what the weekly review, "tidy the brain" or Ultimate Assistant left for later all wait for you. Say **"what needs my decision"** (a catch-up also ends with it): the agent asks at most **five questions a round**, the most important first:
-1. changes to what the brain holds: **your edits in Notion** to a value the brain owns come first, all in one question ("3 corrections from Notion: accept all, all except …, or reject?"), then changed facts, a decision replacing another, a moved note;
+1. Changes to values the brain already holds. Eligible Notion edits come in with an undo. The agent groups any remaining corrections that need your answer.
 2. merges, answers to your open questions, possible duplicates, a question whose task you finished;
 3. a source's new notes and additions, one question per source, listing its subjects.
 
 "More" asks the next round; "enough" stops, and the rest keeps waiting.
 
-**Your edits in Notion** to a Summary, a Role, a Key Fact or another value the brain owns are asked before they go in, because the brain can't tell your edit from one made by another tool. Turning one down puts the brain's value back in Notion at the next publish; until you answer, your edit stays as it is in Notion. A key fact you **add** there is asked about the same way. One you **delete** gets a question of its own, remove it from the brain too or put it back, and its old value stays in the history. Write each as a name, a colon and its value; the brain tells you about a line it can't read, and leaves it there.
+**Your edits in Notion** to a Summary, a Role or a Key Fact can come in with an undo if you told the brain only you can edit the space. The agent lists them after it brings them in. It asks about edits inside a brief, deleted facts, conflicts and changes that need a backup or your approval.
 
-**To have them come in without a question,** say "take in my changes without asking". It works while only you can edit your Notion and your brain has a working backup. Then up to five changes at once come in, and the same reply lists them: "Taken in from your Notion: Atlas · Budget: 80,000 → 95,000. To put it back: undo 3." Say "undo 3", or "undo 3b" for one of several, and the old value is back in your brain and in your Notion; what was already sent with the other one stays sent. It still asks when more than five changed, when something was taken away (a deleted fact, an emptied text or link, a person out of a list), and when the brain changed the same value. A scheduled run takes nothing in: your changes wait for the next session. An edit by an AI you connected to Notion counts as yours. To go back: "ask me before you take in my changes".
+**In a new brain,** this is on from setup. After upgrading from 0.25.0, your agent offers it once. To change it later, say "take in my changes without asking" or "ask before taking in my Notion changes".
 
 **A question you follow up as a task.** When its task is **Done**, the agent asks: a) the question is answered (say the answer), b) drop the question, c) keep it open. The same for a task set to **Won't Do**, one moved to Notion's trash (keeping it open unlinks the task, so you can track it again), or one the brain can't see any more (deleted, or no longer shared with the brain). When a meeting or document answers a question that has a task, the agent asks whether to record the answer and set the task Done.
 
@@ -601,27 +608,26 @@ From 0.22.0, a scheduled run in Codex doesn't start unless the brain has your No
 
 A **Factory** is a working folder where agents build: a repo you linked, or any other folder you connected. With the **Factories** module on, each one is a row in Notion with its Area, the Projects it serves, the tasks you want done there and an overview of what is being built. The module is off until you link your first repo or connect your first folder, which offers it once. Later, say "turn on factories": each repo already linked gets its row.
 
-**Link a repo.** "link the repo at ~/code/acme-api". Under the kit's whole content the agent asks one message, and you answer part by part:
+**Link a repo.** Say "link the repo at ~/code/acme-api". Your agent shows the kit and offers two parts:
 
 ```text
 1. Link acme-api: the brain reads the files named above and writes brain-kit.json there.
-2. Show it in Notion: turn on Factories. Each linked folder gets a row with your tasks for it and an overview of what is being built.
-3. Connect its work: sessions in acme-api start from the tasks you write for it. Level: Tasks only. Work type: Software. Statuses: To Do, Doing, Waiting On, Done, Won't Do. It also writes .brain, a block in AGENTS.md and the brain skills there.
-Answer: all / 1 / 1, 2 / no
+2. Connect the folder as a Factory: turn on Factories if needed and show its tasks and Overview in Notion.
+Say yes to connect it, ask to link only, or say no.
 ```
 
-Part 2 is asked only the first time, and part 3 needs it. A repo you already linked can be connected later: say "connect acme-api" in your brain's folder. Connecting needs the Tasks module, with a Factory property on your tasks (the agent offers to add it to a Tasks database of your own).
+You can connect a repo you already linked later: say "connect acme-api" in the brain’s folder. Connecting needs the Tasks module and its Factory relation.
 
-**Connect any other folder.** In a session in that folder, "connect this work to Notion". The agent asks for its Area, the Projects it serves and its plan files, and connects it after your yes. Nothing connects by itself, and the brain's own folder is never a Factory.
+**Connect any other folder.** In that folder say "connect this work to Notion". The agent gives you one proposal and asks yes or no. The brain folder itself cannot be a Factory.
 
 **The row.** You change its name, Area and Projects by changing the link in a session ("change what the brain reads in acme-api"); an edit on the row is never read, and a row you make by hand is never taken in. A Factory has one Area and any number of Projects, and a Project may have several Factories. **Workflow** is yours: Standard pauses its sessions' work with Notion, Connected resumes it. The work type and the logging level are kept in the session: "log the plans too". "show my factories" lists them.
 
-**What you want next.** Add a **Task** and set its **Factory**, with a Project too if you like: *Speed up login*, Factory *acme-api*. Keep them few and coarse. Someday and To Do are the backlog, then Doing, then Done, and the board on the Factory's page shows them. It is on your Today lists only when you give it a due date. **The detailed plan stays in the folder:** its items are never copied into Notion, and no status of theirs is synced.
+**What you want next.** Add a Task and choose its Factory. Add a Project or due date when it helps. An agreed plan can become separate tasks under the Factory. The source plan stays in its folder. A finished task waits in To review until you mark it Done.
 
 **How a session starts.** Open Claude Code or Codex in the folder of a connected Factory:
 - **With no request,** the agent lists the Factory's tasks in Doing and To Do and asks which one you mean, before it plans anything.
 - **With a request,** it stops only if one of those tasks might be it: "This looks like your task *Speed up login*. Is it that one?" Otherwise it does what you asked.
-- **A task:** it proposes how it would do it and builds after your yes. What you agreed is saved, so a later session goes on from it, and two sessions can't take the same task. The task shows Doing, then Done when you accept it, or when its PR is merged and every agreed point is met. A status you set in Notion wins.
+- **A task:** it agrees a plan with you, then takes it as **Doing**. The saved plan lets a later session continue. Finished work, including a merged PR, waits in **To review** with a link to what it made. You mark the task **Done**.
 - **Work with no task:** it is done, and at the close the agent offers a task for it, so the Factory shows it. Follow-up work it found is offered too, and added only after your yes.
 - **Notion out of reach:** it says so and works from your request; the next session brings Notion up to date.
 
@@ -662,15 +668,15 @@ You see the whole file before it is written, and the agent writes it only after 
 With Factories off, and the tasks kept in the repo, the Project or Area page gets a toggle **Repo tasks · acme-api**: a read-only count of done, open and waiting tasks, with the open ones listed. It changes nothing in the repo. "check my linked repos" finds a repo that moved, a kit that changed, a pattern that matches nothing or a rollup that is out of date, with the fix for each. "unlink acme-api" stops reading it; what the brain already learnt from it stays. "start a new repo for <project>" creates one from a simple starter (README, AGENTS.md, decisions/, docs/, `TASKS.md`), with its kit, after your yes.
 
 **Connected work** puts a folder's tasks in Notion. Nothing connects by itself: tracking stays **standard** (the folder's own issues or checklist, with no brain and no Notion needed) until you say "connect this work to Notion" in that folder. The agent asks for the gaps only:
-- the folder's **Factory**, offered first ("Factories" above), or with Factories off, after a no, or when you ask for one, the existing **Project or Area** the work belongs to;
-- the **work type**: Software (ready for review when the checks pass and a PR is open; done when it is merged and its criteria are met) or General (ready for approval when its criteria are met; done when you accept it);
-- the **logging level**, which says what besides the tasks reaches Notion: **Tasks only**, **Tasks + final outputs** (the suggestion: final deliverables once you approve them), **Full durable record** (also briefs, plans, specifications and decisions), or **Custom**. Drafts and logs stay local unless you say "publish this one"; "keep this one local" holds back a single item.
+- the folder’s **Factory**. Connecting the folder creates or reuses its Factory and turns the module on when needed;
+- the **work type**. Say in the session whether this is Software or General work. For Software, the checks and open PR are ready for review; a merged PR still goes to **To review**;
+- the **logging level**. The initial suggestion is **Tasks only**. You can ask for **Tasks + final outputs** or **Full log** in the session;
 
-These settings are the **Workflow**, **Work type**, **Logging level** and **Log artifacts** properties on the Project or Area: change them there at any time, and they apply to future work. On a Factory's row there is only Workflow; say the others in a session. Setting **Workflow** to Standard pauses the connection; Connected resumes it.
+The agent records the work type and logging level when you agree. Projects and Areas no longer have these workflow fields. An older connected Project or Area can be read as left; say “move this work to its Factory” to keep working on its tasks and documents from the Factory.
 
 A project that already has a plan, issues or Notion tasks is **adopted**: say "adopt this project". The agent shows one preview (what it will create, what stays where it is, how each status maps, what happens to the originals, and any of the project's rules that clash) and applies it only after your yes. Done work stays in the plan unless you ask for it. The plan file is never edited, issues are kept unless you choose to mark them transferred, and running adoption again creates nothing twice. In a Factory only Notion tasks are adopted: its plan and its issues stay in its folder.
 
-While you work, Notion owns each task's status: what you set there wins. Each task page has a **Work record** toggle (scope, acceptance criteria, recent progress), and the Project or Area page a **Workflow** toggle with a dated summary: done, open and waiting, what isn't in Notion yet, and what needs you (a Factory has its overview instead, and its session's report says the rest). If Notion is down or a write fails, the work is kept and retried in the next session without creating a second task; until then the summary says "not yet in Notion". "end the workflow" stops it for good; the history stays in the brain.
+Notion owns each task’s status and the Factory’s Overview shows its progress. Lines you write yourself in the Overview stay there. If a change could not be published, the report names what waits. “End the workflow” stops new work from that folder; the history stays in the brain.
 
 ---
 

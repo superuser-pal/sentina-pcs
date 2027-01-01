@@ -29,7 +29,7 @@ Ready makes an input available for processing. Processing happens when an agent 
 | I want to… | Say… |
 |---|---|
 | Go on setting up your brain | Anything: until setup is finished, your first message goes on with it. Or **“Set up my brain.”** |
-| Process everything waiting | **“Catch up.”** It asks what blocks first, then each input's subjects, then what is waiting. |
+| Process everything the brain can reach | **“Catch up.”** On the hosted Notion connection it needs a token to read Notion. The report names what waits. |
 | Ask about existing knowledge | **“What did we decide about …, and why?”** Answers include sources. |
 | Process reviewed meetings | **“Ingest my reviewed meetings.”** |
 | Get minutes for a meeting that has only a transcript | **“Catch up.”** It offers to write them; or **“Write the minutes for …”** with the meeting's name. Check them before you set the meeting **Ready**. |
@@ -40,9 +40,9 @@ Ready makes an input available for processing. Processing happens when an agent 
 | Bring in mail from Gmail | Once: **“Bring in my emails labelled For the brain.”** Then label a message in Gmail and say **“Pull my tagged mail”** or **“Catch up.”** |
 | Bring in files, messages or events from an app | Once: **“Bring in my Drive folder For the brain.”** (or my Slack channel, my Teams channel, my Google Calendar, each by its name). Then **“Pull my Drive folder”** or **“Catch up.”** |
 | Keep a note off Notion | **“Keep this one on my computer.”** Your backup still keeps it. Its own page in Notion stays until you delete it, and a brief that names it keeps it until the next publish. |
-| Decide what the brain is waiting for | **“What needs my decision?”** Your edits in Notion to the brain's values come first, as one question. |
+| Decide what the brain is waiting for | **“What needs my decision?”** It shows questions and changes that need your answer. |
 | Follow up an open question | **“Track the … question.”** It becomes a task with Kind Question, on the Tasks page. |
-| Bring Notion edits into the brain and publish changes | **“Sync with Notion.”** Your edits to the brain's values are asked before they go in. |
+| Bring Notion edits into the brain and publish changes | **“Sync with Notion.”** Eligible edits may come in with an undo. It asks about anything that needs a decision. |
 | Get or update a report | **“Report on …”** / **“Refresh the … report.”** |
 | Keep a readable document | **“Keep this as a document.”** / **“Only keep the budget section as a document.”** / **“Promote the decision on … to a document.”** A part comes back to your Inbox to check first. |
 | Change a document before it goes in | **“Take in this PDF, but keep only the pilot section.”** It writes the changed version to your Inbox, Brain Status New. Check or edit it there, then say **“Go”**, or set it **Ready**. |
@@ -120,7 +120,7 @@ The weekly review itself is written by your agent ("weekly review", or every Mon
 
 **Deciding** happens in your agent's chat, not in Notion, except the weekly row's ticks (above). When you **Catch up**, each input is shown one subject at a time: a short view of what the brain has, what is added (`+` lines), the questions (each with options and a recommendation), then **“accept?”**. Answer **yes**, **“all except …”**, **no**, **later**, **“enough”** (the rest waits) or **“stop”** (nothing written; the input stays as it is). What you leave for later, and what a scheduled run brought in, waits for **“What needs my decision?”**: at most five questions a round, your edits in Notion to the brain's values first, as one question.
 
-**Your edits in Notion** to a value the brain owns (a Summary, a Role, a Key Fact) are asked before they go in, because the brain can't tell your edit from one made by another tool. Until you answer, the brain leaves your edit as it is in Notion.
+**Your edits in Notion** can come in with an undo if you told the brain only you can edit the space. This is on from setup in a new brain. When you upgrade from 0.25.0 the agent offers it once. It still asks about edits to text inside a brief, deleted facts and edits that need an answer because there is no working backup.
 
 **A question you follow up as a task:** when its task is **Done**, **Won't Do** or deleted, the brain asks whether the question is answered: say the answer, drop the question, or keep it open.
 
@@ -156,9 +156,15 @@ The weekly review itself is written by your agent ("weekly review", or every Mon
 | Update your brain's program and skills | **“Upgrade my brain.”** |
 | See what the last scheduled run changed | **“What did the last run change?”** It lists the notes, the Notion pages, the questions it left, what it didn't take in, and how to undo each change. |
 | Correct a database you keep, or take it off the list | **“Move my Reading list database to the Learning area.”** / **“Remove my Reading list database from the brain.”** Nothing in Notion is touched. |
-| Let the brain read and update Notion itself (the workspace's owner only) | **“Set up my Notion token.”** About five minutes, once. Anyone else keeps today's way; a scheduled run may then leave a page with an attached file waiting, and its report says why. |
+| Let the brain read and update Notion itself | **“Set up my Notion token.”** Paste it in the password window the agent opens, or use its terminal fallback if given. Without it, the hosted connection leaves catch-up reads and publishing that needs a token waiting. |
 
 Your computer runs the schedule while you're logged in; a run missed while it was asleep or off runs within about 15 minutes of when you're back. Use Claude Code for the schedule: a scheduled run in Codex isn't ready yet. A scheduled run in Codex reads Notion with your saved Notion token; without one it doesn't run and says why. A run cut short is tried once more about an hour later. To keep it signed in for a year, run `brain schedule sign-in` in a terminal of your own, in your brain's folder: approve in your browser, and there is nothing to copy; never paste the token in a chat. Say "test my schedule" to see that it works: signed in, its tools, Notion and the backup, then the next run's day and time. A scheduled run never reads your mail, and can't change your settings, your rules or the schedule. A scheduled catch-up applies what you ticked in a Ready weekly row and decides nothing else: it leaves its questions, the items you wrote a note on, a changed fact if others can edit your space or you haven't said whether they can, and your edits from Notion for your next attended session.
+
+**Name a place.** “Let's work on Studio” opens its Areas' briefs first. If two places match, the agent asks which you mean. The date tells you when this computer last read Notion. It reads tasks again whenever it gives you their status.
+
+**Two computers.** At the start of a session in the brain folder or an attended catch-up, the brain checks your backup. It takes newer saves if it can do so without merging or touching unsaved work. If it finds newer saves it can't take, it tells you.
+
+**A process you approved.** Write the process in Skills and link it in the task's Process. Your AI shows the text the first time, and asks again if the text changes. You can say “I no longer approve that process.” A chat app connected to Notion shows its plan each time.
 
 ## Your folders and your Domains
 
@@ -181,7 +187,7 @@ Your computer runs the schedule while you're logged in; a run missed while it wa
 | A folder's session doesn't list your task | Check its **Factory** and that it is **To Do** or **Doing**; check that the Factory's **Workflow** is **Connected**. |
 | A Factory's Overview is old | Say **“Catch up”** on the computer that has the folder. |
 | A scheduled run was missed | It runs within about 15 minutes of when you're back and logged in. Or say **“Catch up,”** **“Weekly review”** or **“Skip it.”** |
-| Your agent won't take anything in, because your brain is on this computer only | Say **“Make my private copy.”** Until setup is finished, nothing goes in before that copy works. |
+| Your brain is on this computer only | You can keep working locally. To add a backup, say **“Make my private copy.”** |
 | Your agent says it couldn't check something | It isn't done and it hasn't failed: nobody knows yet. Look at your connection, then say **“Try again.”** |
 | It says your brain isn't backed up | Say **“Fix my backup.”** |
 | It says notes aren't saved in the brain's history yet | Say **“Save my changes.”** |
@@ -194,7 +200,7 @@ Your computer runs the schedule while you're logged in; a run missed while it wa
 | A button request is still waiting | Say **“Catch up”**; check whether its module is enabled. |
 | A changed version sits as **New** | It waits for your check: say **“Go,”** or set it **Ready**. |
 | "The brief on … wasn't written" | Name a toggle on that page **Project brief** (or **Area brain brief**), then say **“Write the brief again.”** |
-| "Notion stopped accepting the brain's token" | In Notion, make a new secret for your integration, then run `brain notion token set` in a terminal of your own, in your brain's folder. Until then your agent does the work. |
+| "Notion stopped accepting the brain’s token" | Say **“Set up my Notion token”** to replace it. The report names what could not be done while it was unavailable. |
 | Your agent couldn't make a database in Notion | Follow the steps it gives: type `/database` on the page it names, give it the name, send the link back. Or say you'll leave it. |
 | A scheduled run "didn't start: your changes couldn't be saved safely" | Fix what it names (a merge in progress, a key in a file), then say **“Catch up.”** |
 

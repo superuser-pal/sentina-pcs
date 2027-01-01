@@ -787,7 +787,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] A brain on 0.25.0 upgrades, and goes back, without it.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-790 · The guides, the setup page and the privacy text · `todo`
+### CC-790 · The guides, the setup page and the privacy text · `in progress`
 **Release:** 0.26.0
 **Changelog:** The guides say how to work with any AI in Notion, in English and Spanish.
 **Output:** every line the PRs list under "For the guides". The privacy text says what a connected app can see, and what isn't kept without a backup. From CC-797 to CC-800: naming a place, what the date means, two computers, and Claude Code's own memory.

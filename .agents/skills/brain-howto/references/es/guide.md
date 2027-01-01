@@ -27,6 +27,13 @@ Las decisiones y las preguntas abiertas están en todos los cerebros: aparecen e
 
 ---
 
+**Cuándo puede acceder el cerebro a Notion.** Con la conexión alojada, Ponte al día con Notion y los cambios que requieren un token para publicarse quedan en espera mientras falte el token. Tus notas se quedan aquí y tus páginas de Notion siguen donde están. Di «configura mi token de Notion» cuando quieras conectarlo. Si el agente ya tiene configuradas las herramientas locales de Notion, puede hacer a mano los pasos que admitan.
+
+**Encuentra tu lugar.** Nombra un área o proyecto y el agente abre primero su resumen. Si nombras un dominio, abre los resúmenes de sus áreas. Si coinciden varios lugares, te pregunta cuál. La fecha indica cuándo leyó Notion por última vez en este equipo. Vuelve a leer las tareas cada vez que le preguntas por su estado.
+
+**Trabaja desde dos equipos.** Al empezar una sesión con el usuario o un Ponte al día en la carpeta del cerebro, el cerebro consulta tu copia de seguridad. Toma los cambios más recientes si puede conservar el trabajo sin guardar y evitar una fusión. Te avisa si encuentra cambios que no pudo tomar. En una carpeta de cerebro nueva, la memoria propia de Claude Code viene desactivada. Al actualizar, el cerebro pregunta una vez y conserva tus notas anteriores.
+
+
 ## Configurar tu cerebro
 
 La configuración son seis pasos cortos, en el chat con tu agente. No hay ninguna frase que recordar: hasta que termina, cualquier primer mensaje en la carpeta de tu cerebro la continúa. «Configura mi cerebro» también funciona. Si venías a otra cosa, esa va primero.
@@ -36,12 +43,12 @@ La configuración son seis pasos cortos, en el chat con tu agente. No hay ningun
 | 1. Preparado | Crea una carpeta vacía llamada `Brain` en tu carpeta personal, ábrela en la aplicación de Claude o de ChatGPT y pega un texto | Lo que necesita tu cerebro, en tu equipo |
 | 2. Tu mapa | Cuenta a qué te dedicas, pega lo que otra IA sabe de tu trabajo o trae un documento. Corrige una lista numerada y di que sí, una sola vez | Tus áreas, tus proyectos y las personas que participan en ellos |
 | 3. Tu mapa en Notion | Duplica la plantilla y da acceso a tu agente a tu Notion | Tu mapa, visto en Notion |
-| 4. Tu copia privada | Inicia sesión en GitHub con un código que te da tu agente | Una copia que solo tú puedes abrir, para no perder nada si pierdes el equipo |
+| 4. Tu copia privada | Si quieres una, inicia sesión en GitHub con el código que te da tu agente | Una copia privada. Di que no si prefieres usar tu cerebro solo en este equipo |
 | 5. Un proyecto | Elige el proyecto que importa esta semana y di dónde está su material | Lo que aprobaste, en tu cerebro y en Notion |
 | 6. Una respuesta que usas | Pregunta algo que de verdad necesites saber | Una respuesta con su fuente, usada en algo real: un mensaje que tu agente escribe en el chat y nunca envía, o un uso que tú le cuentas |
 
 - **Para cuando quieras.** Lo que acordaste está guardado. Vuelve cualquier día y escribe lo que sea: tu agente dice lo que acaba de comprobar y te ofrece un solo paso siguiente. «No pude comprobar Notion» significa solo eso. No quiere decir que algo haya fallado.
-- **No entra nada más hasta que funcione tu copia privada.** Mientras tanto, tu cerebro está solo en este equipo. Tu mapa sí lo puedes corregir y consultar.
+- **Puedes trabajar sin copia.** Tus notas se quedan en este equipo. Si una operación requiere una copia que funcione, el cerebro te lo dice.
 - **Tu agente usa los ajustes habituales** y no se detiene a preguntarte. Di «muestra mis ajustes» para verlos y cambiar alguno.
 - **Después del paso 6, la configuración está terminada.** Entonces tu agente te ofrece cuatro cosas, de una en una y una sola vez cada una: un reporte corto de cómo fue la configuración, el horario, tu token de Notion (solo si dijiste que sí al horario) y el texto para Claude o ChatGPT. Puedes decir que no a cualquiera.
 - **Tus otras áreas y proyectos esperan** como «sin empezar». No falta nada.
@@ -224,15 +231,15 @@ Parte 1 de 2: Despliegue del piloto
 Primero, un vistazo a lo que el cerebro ya tiene sobre el tema; después, lo que se añade (las líneas con `+`); luego, las preguntas sobre lo que reemplazaría o no tiene claro, cada una con opciones con letra y la que recomienda; y al final, si aceptas la parte. Responde con letras («1a») o con tus palabras («11, pero di almacenes, no sedes»). Para la parte: **sí**, **«todo menos …»**, **no** o **más tarde**. **«Basta»** deja esperando el resto; **«para»** no escribe nada, y la entrada se queda como está en Notion para la próxima ejecución. No se escribe nada hasta que has respondido.
 
 **Lo que espera.** Lo que dejas para más tarde, lo que trajo una ejecución programada mientras no estabas y lo que dejaron para después la revisión semanal, «ordena el cerebro» o Ultimate Assistant te está esperando. Di **«qué tengo que decidir»** (un Ponte al día también termina así): el agente hace como mucho **cinco preguntas por ronda**, primero las más importantes:
-1. cambios en lo que el cerebro tiene: primero **tus cambios en Notion** a valores que son del cerebro, todos en una pregunta («3 correcciones desde Notion: ¿las aceptas todas, todas menos … o las rechazas?»), y después los datos que cambian, una decisión que reemplaza a otra o una nota que se mueve;
+1. Cambios a valores que ya tiene el cerebro. Los cambios de Notion que cumplen las condiciones entran con opción de deshacerlos. El agente agrupa las demás correcciones que necesitan tu respuesta.
 2. fusiones, respuestas a tus preguntas abiertas, posibles duplicados y preguntas cuya tarea terminaste;
 3. las notas nuevas y los añadidos de una fuente, en una pregunta por fuente que enumera sus temas.
 
 «Más» pasa a la siguiente ronda; «basta» para, y el resto sigue esperando.
 
-**Tus cambios en Notion** a un Resumen, un Rol, un dato de Datos clave u otro valor que es del cerebro se te preguntan antes de entrar, porque el cerebro no puede distinguir un cambio tuyo de uno hecho por otra herramienta. Si rechazas uno, el valor del cerebro vuelve a Notion la próxima vez que se publique; hasta que respondas, tu cambio se queda en Notion como está. Un dato clave que **añades** allí se te pregunta igual. Uno que **borras** tiene su propia pregunta, quitarlo también del cerebro o devolverlo a Notion, y su valor anterior se queda en el historial. Escribe cada uno como un nombre, dos puntos y su valor; si el cerebro no puede leer una línea, te lo dice y la deja donde está.
+**Tus cambios en Notion** a un Resumen, un Rol o un dato de Datos clave pueden entrar con opción de deshacerlos si dijiste que solo tú puedes editar el espacio. El agente los enumera después. Te pregunta por cambios dentro del texto de un resumen, datos borrados, conflictos y cambios que necesitan una copia o tu aprobación.
 
-**Para que entren sin preguntarte,** di «toma mis cambios sin preguntar». Funciona mientras solo tú puedas editar tu Notion y tu cerebro tenga una copia de seguridad que funcione. Entonces entran hasta cinco cambios a la vez, y la misma respuesta te los muestra: «Entró desde tu Notion: Atlas · Presupuesto: 80,000 → 95,000. Para volver a lo de antes: deshaz 3.» Di «deshaz 3», o «deshaz 3b» para uno solo de varios, y el valor de antes vuelve a tu cerebro y a tu Notion; lo que ya se envió con el otro se queda enviado. Te sigue preguntando si cambiaron más de cinco, si se quitó algo (un dato borrado, un texto o un enlace vaciado, una persona fuera de una lista) y si el cerebro cambió el mismo valor. Una ejecución programada no toma nada: tus cambios esperan a la próxima sesión. Lo que cambie una IA que conectaste a Notion cuenta como tuyo. Para volver a lo de antes: «pregúntame antes de tomar mis cambios».
+**En un cerebro nuevo**, esta opción viene activada. Si actualizas desde la 0.25.0, el agente te la ofrece una vez. Para cambiarla después, di «toma mis cambios sin preguntar» o «pregunta antes de traer mis cambios de Notion».
 
 **Una pregunta a la que das seguimiento como tarea.** Cuando su tarea está en **Completado**, el agente pregunta: a) la pregunta ya tiene respuesta (di cuál), b) descartar la pregunta, c) dejarla abierta. Pregunta lo mismo con una tarea en **Descartada**, una que se movió a la papelera de Notion (dejar la pregunta abierta la separa de la tarea, así que puedes darle seguimiento otra vez) o una que el cerebro ya no puede ver (se borró o dejó de estar compartida con él). Cuando una reunión o un documento responde a una pregunta que tiene tarea, el agente pregunta si anota la respuesta y pone la tarea en Completado.
 
@@ -601,27 +608,26 @@ Desde la versión 0.22.0, una ejecución programada en Codex no empieza si el ce
 
 Una **fábrica** es una carpeta de trabajo donde los agentes construyen: un repo que enlazaste o cualquier otra carpeta que conectaste. Con el módulo **Fábricas** activado, cada una es una fila en Notion con su Área, los Proyectos a los que sirve, las tareas que quieres que se hagan ahí y una vista general de lo que se está construyendo. El módulo está desactivado hasta que enlazas tu primer repo o conectas tu primera carpeta, y entonces se ofrece una vez. Más tarde, di «activa las fábricas»: cada repo que ya estaba enlazado recibe su fila.
 
-**Enlazar un repo.** «enlaza el repo de ~/code/acme-api». Debajo del contenido completo del kit, el agente te hace una sola pregunta, y respondes por partes:
+**Enlazar un repo.** Di «enlaza el repo de ~/code/acme-api». El agente te muestra el kit y te ofrece dos pasos:
 
 ```text
 1. Enlazar acme-api: el cerebro lee los archivos nombrados arriba y escribe ahí brain-kit.json.
-2. Mostrarlo en Notion: activar Fábricas. Cada carpeta enlazada recibe una fila con tus tareas para ella y una vista general de lo que se está construyendo.
-3. Conectar su trabajo: las sesiones en acme-api empiezan por las tareas que escribes para él. Nivel: Solo tareas. Tipo de trabajo: Software. Estados: Por hacer, En curso, En espera, Completado, Descartada. También escribe ahí .brain, un bloque en AGENTS.md y las skills del cerebro.
-Responde: todo / 1 / 1, 2 / no
+2. Conectar la carpeta como fábrica: activar Fábricas si hace falta y mostrar sus tareas y su Vista general en Notion.
+Di que sí para conectarlo, pide solo enlazarlo o di que no.
 ```
 
-La parte 2 solo se pregunta la primera vez, y la parte 3 la necesita. Un repo que ya enlazaste se puede conectar más tarde: di «conecta acme-api» en la carpeta de tu cerebro. Para conectar hace falta el módulo Tareas, con una propiedad Fábrica en tus tareas (el agente se ofrece a añadirla si usas una base de datos de tareas propia).
+Puedes conectar después un repo ya enlazado: di «conecta acme-api» en la carpeta del cerebro. Hace falta el módulo Tareas y su relación con Fábricas.
 
-**Conectar cualquier otra carpeta.** En una sesión en esa carpeta, «conecta este trabajo con Notion». El agente pregunta por su Área, los Proyectos a los que sirve y sus archivos de plan, y la conecta cuando dices que sí. Nada se conecta solo, y la carpeta del propio cerebro nunca es una fábrica.
+**Conectar cualquier otra carpeta.** En esa carpeta, di «conecta este trabajo con Notion». El agente te hace una propuesta y pide un sí o un no. La carpeta del cerebro no puede ser una fábrica.
 
 **La fila.** Su nombre, su Área y sus Proyectos se cambian desde el enlace, en una sesión («cambia lo que el cerebro lee en acme-api»); lo que edites en la fila nunca se lee, y una fila que crees a mano nunca se procesa. Una fábrica tiene una sola Área y los Proyectos que hagan falta, y un proyecto puede tener varias fábricas. **Flujo de trabajo** es tuyo: Estándar pausa el trabajo de sus sesiones con Notion, y Conectado lo reanuda. El tipo de trabajo y el nivel de registro se eligen en la sesión: «registra también los planes». «muestra mis fábricas» las enumera.
 
-**Lo que quieres que se haga.** Añade una **Tarea** y elige su **Fábrica**, y también un Proyecto si quieres: *Acelerar el inicio de sesión*, Fábrica *acme-api*. Que sean pocas y generales. Algún día y Por hacer son lo pendiente; después vienen En curso y Completado, y todo se ve en el tablero de la página de la fábrica. Solo está en tus listas de Hoy si le pones fecha límite. **El plan detallado se queda en la carpeta:** sus puntos nunca se copian a Notion, y su estado no se sincroniza.
+**Lo que quieres que se haga.** Añade una tarea y elige su fábrica. Añade proyecto o fecha límite cuando ayude. Un plan acordado puede convertirse en varias tareas de la fábrica. El plan original se queda en su carpeta. Una tarea terminada espera en Por revisar hasta que la marques como Completado.
 
 **Cómo empieza una sesión.** Abre Claude Code o Codex en la carpeta de una fábrica conectada:
 - **Sin una petición,** el agente enumera las tareas de la fábrica que están en En curso y Por hacer y pregunta a cuál te refieres, antes de planificar nada.
 - **Con una petición,** solo se detiene si podría ser una de esas tareas: «Esto se parece a tu tarea *Acelerar el inicio de sesión*. ¿Es esa?» Si no, hace lo que pediste.
-- **Una tarea:** propone cómo la haría y la construye cuando dices que sí. Lo acordado se guarda, así que una sesión posterior sigue desde ahí, y dos sesiones no pueden tomar la misma tarea. La tarea aparece en En curso y después en Completado, cuando la aceptas o cuando su PR está fusionado y se cumple todo lo acordado. Si pones tú un estado en Notion, manda el tuyo.
+- **Una tarea:** acuerda un plan contigo y cambia la tarea a **En curso**. El plan guardado permite seguir en otra sesión. El trabajo terminado, incluido un PR fusionado, queda **Por revisar**, con un enlace a lo que hizo. Tú marcas la tarea como **Completado**.
 - **Trabajo sin tarea:** se hace, y al cerrar el agente te ofrece crear una tarea para que aparezca en la fábrica. También te ofrece el trabajo que descubrió por el camino, y solo lo añade si dices que sí.
 - **Sin conexión con Notion:** lo dice y trabaja con lo que pediste; la siguiente sesión pone Notion al día.
 
@@ -662,15 +668,15 @@ Ves el archivo completo antes de que se escriba, y el agente lo escribe solo si 
 Con Fábricas desactivado, y las tareas en el repo, la página del proyecto o del área recibe un desplegable **Tareas del repo · acme-api**: un recuento de solo lectura de las tareas completadas, abiertas y en espera, con la lista de las abiertas. No cambia nada en el repo. «revisa mis repos enlazados» encuentra un repo que se movió, un kit que cambió, un patrón que no coincide con nada o un recuento desactualizado, cada uno con su arreglo. «desenlaza acme-api» deja de leerlo; lo que el cerebro ya aprendió de él se queda. «crea un repo nuevo para <proyecto>» hace uno a partir de una base sencilla (README, AGENTS.md, decisions/, docs/, `TASKS.md`), con su kit, cuando dices que sí.
 
 **El trabajo conectado** lleva a Notion las tareas de una carpeta. Nada se conecta solo: el seguimiento es **estándar** (las incidencias o la lista de la propia carpeta, sin necesidad de cerebro ni de Notion) hasta que dices «conecta este trabajo con Notion» en esa carpeta. El agente pregunta solo lo que falta:
-- la **Fábrica** de la carpeta, que se ofrece primero («Fábricas», arriba), o, con Fábricas desactivado, si dices que no o si lo pides así, el **Proyecto o Área** que ya existe y al que pertenece el trabajo;
-- el **tipo de trabajo**: Software (está para revisar cuando pasan las comprobaciones y hay un PR abierto; está completado cuando se fusiona y se cumplen sus criterios) o General (está para aprobar cuando se cumplen sus criterios; está completado cuando lo aceptas);
-- el **nivel de registro**, que dice qué llega a Notion además de las tareas: **Solo tareas**, **Tareas + resultados finales** (lo que se sugiere: los resultados finales cuando los apruebas), **Registro completo** (también briefs, planes, especificaciones y decisiones) o **Personalizado**. Los borradores y los registros se quedan en tu equipo si no dices «publica esto»; «deja esto solo en mi equipo» retiene uno concreto.
+- la **fábrica** de la carpeta. Al conectarla, crea o reutiliza la fábrica y activa el módulo si hace falta;
+- el **tipo de trabajo**. Di en la sesión si es software o trabajo general. En software, las comprobaciones y el PR abierto quedan para revisión. Un PR fusionado también queda **Por revisar**;
+- el **nivel de registro**. La sugerencia inicial es **Solo tareas**. En la sesión puedes pedir **Tareas + resultados finales** o **Registro completo**;
 
-Estos ajustes son las propiedades **Flujo de trabajo**, **Tipo de trabajo**, **Nivel de registro** y **Qué registrar** del proyecto o del área: cámbialas ahí cuando quieras, y se aplican al trabajo que venga. En la fila de una fábrica solo está Flujo de trabajo; lo demás dilo en una sesión. Poner **Flujo de trabajo** en Estándar pausa la conexión; en Conectado la reanuda.
+El agente guarda el tipo de trabajo y el nivel de registro cuando os ponéis de acuerdo. Proyectos y Áreas ya no tienen esos campos de flujo de trabajo. Puedes consultar un proyecto o área conectado antes, tal como quedó. Di «mueve este trabajo a su fábrica» para seguir con sus tareas y documentos desde la fábrica.
 
 Un proyecto que ya tiene un plan, incidencias o tareas en Notion se **adopta**: di «adopta este proyecto». El agente te enseña una sola vista previa (qué va a crear, qué se queda donde está, a qué estado corresponde cada uno, qué pasa con los originales y qué reglas del proyecto chocan) y la aplica solo si dices que sí. El trabajo terminado se queda en el plan si no pides otra cosa. El archivo del plan nunca se edita, las incidencias se conservan salvo que elijas marcarlas como transferidas, y si vuelves a adoptar el proyecto, no se crea nada dos veces. En una fábrica solo se adoptan las tareas de Notion: su plan y sus incidencias se quedan en su carpeta.
 
-Mientras trabajas, el estado de cada tarea es el de Notion: manda lo que pongas ahí. Cada página de tarea tiene un desplegable **Registro de trabajo** (alcance, criterios de aceptación, avances recientes), y la página del proyecto o del área, un desplegable **Flujo de trabajo** con un resumen con fecha: lo completado, lo abierto y lo que espera, lo que aún no está en Notion y lo que te necesita (una fábrica tiene en su lugar la vista general, y el resto lo dice el reporte de su sesión). Si Notion no funciona o falla una escritura, el trabajo se conserva y se reintenta en la siguiente sesión sin crear otra tarea; hasta entonces, el resumen dice «aún sin pasar a Notion». «termina el flujo de trabajo» lo detiene para siempre; el historial se queda en el cerebro.
+El estado de cada tarea se mantiene en Notion y la Vista general de la fábrica muestra su avance. Las líneas que escribes tú en la Vista general se quedan allí. Si un cambio no se pudo publicar, el reporte dice qué espera. «Termina el flujo de trabajo» deja de tomar trabajo nuevo de esa carpeta. El historial se queda en el cerebro.
 
 ---
 

@@ -8,12 +8,16 @@ Your notes are Markdown files in a Git repository on your computer. They leave y
 |---|---|---|
 | Your AI agent's provider (Anthropic for Claude Code, OpenAI for Codex) | Everything the agent reads while it works: meeting minutes, documents, notes, Notion pages, the emails you label for your brain, and what you put in the Drive folder, Slack or Teams channel or Google Calendar you named | Every session, and every scheduled run if you set one up |
 | Notion | What your brain publishes. Some of it goes with its full text, such as a document you keep whole: see [What Notion gets](#what-notion-gets) | When you say yes to a publish or to one change, or without asking if you set publishing to auto. If you connect a folder you work in, its tasks, overview and approved documents go as you work there. A catch-up that publishes also updates the overview when the folder or its tasks changed, and so does a scheduled one if publishing is set to auto |
-| GitHub, or the Git host that holds your backup | A private copy of your whole brain and its history: every note, the full text of what you took in, what you excluded later, and any packs from earlier versions that you kept. Each change carries your Git name and email | Each time your brain is pushed: after each run, or when you do it yourself, as your push setting says. `brain upgrade` pushes its own change whatever that setting says |
+| GitHub, or another Git host if you set up a backup there | A private copy of your whole brain and its history: every note, the full text of what you took in, what you excluded later, and any packs from earlier versions that you kept. Each change carries your Git name and email | Each time your brain is pushed: after each run, or when you do it yourself, as your push setting says. `brain upgrade` pushes its own change whatever that setting says |
 | Claude or ChatGPT, if you connect it to Notion | What it reads in your Notion space | When you use it there |
 
 Each of these processes your content under your own account and plan with that company. Read their terms before you put client material in your brain.
 
+Without a backup, GitHub receives no copy of your brain. Your local history remains on this computer. Notion and your agent provider can still hold what was published or shared with them. Their copies do not restore the full brain or its Git history.
+
 ## What Notion gets
+
+An app you connect to Notion uses your Notion permissions. It can see all pages those permissions allow, including material outside your brain’s pages. It reads your Notion copy and has no access to the brain folder through that connection. With the hosted connection and no Notion token, the brain does not catch up on Notion or publish the changes that need the token.
 
 **The full text:**
 - A document, email or note you ask to keep as a document, and a task page you keep as one.

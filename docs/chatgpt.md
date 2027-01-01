@@ -8,9 +8,9 @@ Claude Code or Codex runs your brain. You can also use your brain from the Claud
 Every claim here about an app comes from the page it links, read on **2026-12-27**. Nobody has tried these steps in the apps yet.
 
 **What the app can and can't do here:**
-- It sees **your Notion space**, not your brain folder: it answers from what the brain has published to Notion, which can lag your brain until the next publish.
-- It **writes only in Notion**. What you save for your brain lands in your Inbox, and your brain takes it in at the next catch-up, as it does with your own captures.
-- If it changes a value the brain owns (a Brief, a key fact), the brain doesn't take that as your correction: your next session asks you about it (decision 0101 §4).
+- It answers from **what is in Notion**. It can read what you write there and what the brain has already published. Its answer can lag what the brain has saved locally.
+- It **writes only in Notion**. What you save for your brain lands in your Inbox, and stays there until a catch-up can read it. On the hosted connection the brain needs a Notion token for that read.
+- If the app changes a value in Notion, the brain can't tell the app from you. An eligible edit may come in with an undo if you told the brain only you can edit the space. Changes inside a brief's text and deleted key facts are asked about.
 
 ## What you need
 
