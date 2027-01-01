@@ -142,3 +142,18 @@ test("a step by hand that the user leaves as it is closes as done, with an undo 
   assert.equal(input.step.state, "done");
   assert.match(input.step.undo.how, /^Nothing to undo/);
 });
+
+test("a place the user names has its steps in brain-query's place.md, which its SKILL.md names before any search (0198 §1, §2 and §5)", () => {
+  const main = body("brain-query");
+  assert.ok(main.indexOf("references/place.md") < main.indexOf("1. **Search.**"));
+  const place = read("brain/brain-query/references/place.md");
+  for (const said of ["brain query --place '<their words for the place>' --json", "stays one line", "once per place", "after the conversation was compacted", "**`matches`:** ask which", "Never make a place", "`place.line`", "when a project is finished", "In a scheduled run, say no line", "never evidence", "in this session too"]) assert.ok(place.includes(said), said);
+  for (const said of ["`unresolved` lists two or more projects", "`waiting` on a note you use", "Notion last read on 21 December: catch up?"]) assert.ok(main.includes(said), said);
+});
+
+test("a title or a rule with an apostrophe can't break the commit message or the command that holds it (#951, items 62 and 63)", () => {
+  const memory = read("brain/brain-query/references/memory.md");
+  assert.match(memory, /'memory: <title>'.*each other sign, an apostrophe too, becomes a space/);
+  assert.match(memory, /'rules: <the first words of the rule>' -- AGENTS\.md`, those words written as §3\.3 says/);
+  assert.match(read("brain/brain-connect-notion/references/databases.md"), /--title '<title>'`, quoted as "A path in a command"/);
+});

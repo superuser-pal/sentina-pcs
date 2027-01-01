@@ -3,7 +3,7 @@ import type { Brain } from "../lib/brain.ts";
 import { BRIEF_FAILURE_REASONS } from "../lib/brief-failure.ts";
 import { flatLines, holdsNoOneElses, knownFrom, linesOf, nothingHanded, planSection, printOf, takenIn, toPutBack, type Edit, type Known, type Line, type SectionPlan } from "../lib/brief-lines.ts";
 import { blocksOnRecord, childrenFromReplies, forgetSaved, lastSaved, notText, onceInGit, readPage, readPageRecord, readSince, saveText, setAside, toRestore, writePageRecord, type AnswerInHand, type Children, type PageNow, type PageRead, type PageRecord, type Prints, type Restored } from "../lib/brief-page.ts";
-import { writeByProgram } from "../lib/brief-write.ts";
+import { writeByProgram, type WriteSteps } from "../lib/brief-write.ts";
 import { BrainError } from "../lib/errors.ts";
 import { inAJob } from "../lib/inputs-key.ts";
 import { isRecord } from "../lib/input.ts";
@@ -26,7 +26,7 @@ export const LINES = "@lines";
 const ANSWERS = ["yours", "brain"] as const;
 const FAILED_BY_HAND = BRIEF_FAILURE_REASONS.filter((reason) => reason !== "SECTION_NOT_FOUND");
 type Sections = Record<string, SectionPlan>;
-export const SURE_AFTER_MS = 600_000;
+const SURE_AFTER_MS = 600_000;
 
 interface Asked { answer?: string; question?: string; back: boolean; failed?: string; code?: string }
 
@@ -67,16 +67,7 @@ export const syncBriefCommand: Command = {
       const at = (): Date => new Date(now.getTime() + performance.now() - began);
       return writeByProgram(new Reader(async (method, path, body) => notionCall(brain!.root, access, method, path, body), environment.notionPace ?? NOTION_PACE), {
         plan: (children) => plan(async () => children),
-        unsure: async (of) => { const since = (await readPageRecord(brain!.root, of))?.unsure; return since !== undefined && at().getTime() - Date.parse(since.at) < SURE_AFTER_MS ? since : null; },
-        noteUnsure: async (of, sent) => { const kept = await readPageRecord(brain!.root, of); if (kept !== null) await writePageRecord(brain!.root, of, now, { ...kept, unsure: { at: at().toISOString(), ...sent } }); },
-        noteMade: async (of, edit, made) => {
-          const kept = await readPageRecord(brain!.root, of);
-          const after = edit.do === "append" ? edit.after : null;
-          for (const [name, section] of Object.entries(kept?.sections ?? {})) {
-            const taken = takenIn(section, edit.block, after, made);
-            if (taken !== null) return writePageRecord(brain!.root, of, now, { ...kept!, sections: { ...kept!.sections, [name]: taken } });
-          }
-        },
+        ...recordSteps(brain!, now, at),
         refused: async (code) => {
           if (weekly) return null;
           const fresh = await Workspace.open(brain!);
@@ -95,6 +86,21 @@ function checkOptions({ answer, question, back, failed: reason, code }: Asked): 
   if ((answer === undefined) !== (question === undefined)) throw new BrainError("USAGE", "--answer goes with --question, the asked of the question it answers");
   if (reason !== undefined && !(FAILED_BY_HAND as readonly string[]).includes(reason)) throw new BrainError("USAGE", `--failed takes ${FAILED_BY_HAND.join(" or ")}`);
   if (code !== undefined && reason !== "WRITE_REFUSED") throw new BrainError("USAGE", "--code goes with --failed WRITE_REFUSED");
+}
+
+export function recordSteps({ root }: Pick<Brain, "root">, now: Date, at: () => Date): Pick<WriteSteps, "unsure" | "noteUnsure" | "noteMade"> {
+  return {
+    unsure: async (of) => { const since = (await readPageRecord(root, of))?.unsure; return since !== undefined && at().getTime() - Date.parse(since.at) < SURE_AFTER_MS ? since : null; },
+    noteUnsure: async (of, sent) => { const kept = await readPageRecord(root, of); if (kept !== null) await writePageRecord(root, of, now, { ...kept, unsure: { at: at().toISOString(), ...sent } }); },
+    noteMade: async (of, edit, made) => {
+      const kept = await readPageRecord(root, of);
+      const after = edit.do === "append" ? edit.after : null;
+      for (const [name, section] of Object.entries(kept?.sections ?? {})) {
+        const taken = takenIn(section, edit.block, after, made);
+        if (taken !== null) return writePageRecord(root, of, now, { ...kept!, sections: { ...kept!.sections, [name]: taken } });
+      }
+    },
+  };
 }
 
 export const publishedOf = (note: Note): Record<string, unknown> => isRecord(note.attributes.notion_published) ? note.attributes.notion_published : {};
@@ -180,19 +186,22 @@ async function write(brain: Brain, workspace: Workspace, note: Note, brief: Brie
 }
 
 export interface Run { settled?: Record<string, unknown>; brain: Brain; workspace: Workspace; note: Note; brief: BriefToWrite; page: PageRead; target: Record<string, Line[]>; record: Omit<PageRecord, "at">; recorded: Record<string, string>; now: Date }
+export type OnRecord = Pick<Run, "record" | "recorded" | "now"> & { brain: Pick<Brain, "root">; brief: Pick<BriefToWrite, "page"> };
 export const sameLines = (lines: Readonly<Record<string, string>>): string => JSON.stringify(Object.entries(lines).sort(([a], [b]) => (a < b ? -1 : 1)));
 
-export async function recordNow(brain: Brain, brief: Pick<BriefToWrite, "page">, recorded: Record<string, string>): Promise<Omit<PageRecord, "at">> {
+const stillOpen = (record: Pick<PageRecord, "unsure" | "kept_earlier"> | null): Pick<PageRecord, "unsure" | "kept_earlier"> => ({ ...(record?.unsure === undefined ? {} : { unsure: record.unsure }), ...(record?.kept_earlier === undefined ? {} : { kept_earlier: record.kept_earlier }) });
+
+export async function recordNow(brain: Pick<Brain, "root">, brief: Pick<BriefToWrite, "page">, recorded: Record<string, string>): Promise<Omit<PageRecord, "at">> {
   const kept = await readPageRecord(brain.root, brief.page);
   if (kept !== null && kept.lines === sameLines(recorded)) return kept;
-  return { turn: kept?.turn ?? 0, lines: sameLines(recorded), names: kept?.names ?? {}, sections: {}, answer: null, ...(kept?.unsure === undefined ? {} : { unsure: kept.unsure }) };
+  return { turn: kept?.turn ?? 0, lines: sameLines(recorded), names: kept?.names ?? {}, sections: {}, answer: null, ...stillOpen(kept) };
 }
 
 export const namesIn = (record: Omit<PageRecord, "at">, sections: Sections): PageRecord["names"] => Object.assign({}, record.names, ...Object.values(sections).map((section) => Object.fromEntries(Object.entries(section.names).filter(([id, name]) => record.names[id] !== name))));
 
-export async function handOut({ brain, brief, record, recorded, now }: Run, sections: Sections, answer: AnswerInHand | null): Promise<void> {
+export async function handOut({ brain, brief, record, recorded, now }: OnRecord, sections: Sections, answer: AnswerInHand | null): Promise<void> {
   await writePageRecord(brain.root, brief.page, now, {
-    turn: record.turn + 1, lines: sameLines(recorded), names: namesIn(record, sections), sections: { ...record.sections, ...each(sections, (section) => section.record) }, answer, ...(record.unsure === undefined ? {} : { unsure: record.unsure }),
+    turn: record.turn + 1, lines: sameLines(recorded), names: namesIn(record, sections), sections: { ...record.sections, ...each(sections, (section) => section.record) }, answer, ...stillOpen(record),
   });
 }
 

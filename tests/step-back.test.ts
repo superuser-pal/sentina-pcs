@@ -841,6 +841,31 @@ test("a Document whose page was made and never linked gets its page, so 0.25.0 m
   assert.equal(rendered.json.data.items.find((item: { id: string }) => item.id === linked).action, "update", rendered.stdout);
 });
 
+test("a Factory whose Overview may hold lines you typed is named before the step, and one with none isn't", async (context) => {
+  const w = await brainWithHeldLinks(context);
+  const hash = (letter: string): string => `sha256:${letter.repeat(64)}`;
+  const factory = (n: number, name: string, more: object) => ({ id: `fac-${n}h7k2m9q`, name, path: join(w.home, name), area: "area-1b2c3d4e", notion: `39d00000-0000-4000-8000-0000000000f${n}`, overview: { as_of: "2027-01-08T09:30:00Z", by: "session", sha256: hash("a"), folder: hash("b"), tasks: hash("c") }, ...more });
+  const wrote = (lines: string, content = "a") => ({ published: { "@lines": { Overview: lines }, "@content": hash(content) } });
+  const none = [factory(1, "clean", wrote("0123456789ab -ba9876543210")), factory(2, "filed", { ...wrote("+0123456789ab"), archived: true }), factory(3, "unwritten", { overview: undefined })];
+  const yours = [factory(4, "typed", wrote("0123456789ab +ba9876543210")), factory(5, "older", {}), factory(6, "rewritten", wrote("0123456789ab", "d"))];
+  const dry = async (factories: object[], language: string) => {
+    await setConfig(w.brain, (config) => { config.modules = { ...config.modules, factories: true }; config.factories = factories; config.settings = { ...config.settings, language }; });
+    await saveAll(w.brain);
+    const args = ["upgrade", "--back", "--dry-run", "--brain", w.brain, "--now", LATER];
+    const said = await run(args, { product: w.newer, home: w.home });
+    assert.equal(said.code, 0, said.stderr);
+    return { text: said.stdout, named: (await w.now("upgrade", "--back", "--dry-run")).json.data.overviews };
+  };
+  for (const [language, said] of [["en", /may have lines of yours: typed, older, rewritten\. .*copy yours/], ["es", /puede haber líneas tuyas: typed, older, rewritten\. .*copia las tuyas/]] as const) {
+    const quiet = await dry(none, language);
+    assert.deepEqual(quiet.named, []);
+    assert.doesNotMatch(quiet.text, /Overview|Vista general/);
+    const loud = await dry([...none, ...yours], language);
+    assert.deepEqual(loud.named.map(({ name }: { name: string }) => name), ["typed", "older", "rewritten"]);
+    assert.match(loud.text, said);
+  }
+});
+
 test("what the system or a cut write leaves in a skill's folder is nobody's file, and doesn't stop the step", async (context) => {
   const w = await world(context);
   await forward(w);

@@ -187,6 +187,7 @@ export const factoryTexts = texts({
   read: (name: string, found: { where: string; changed: boolean } | null) => `${name}: ${found === null ? "not on this machine" : `${found.where === "" ? "plan not found" : `plan in ${found.where}`} · ${found.changed ? "changed" : "unchanged"}`}\n`,
   no_row: (name: string) => `${name} has no page in Notion yet: publish its row first, then its overview.`,
   published: (name: string, unchanged: boolean) => `${name}: ${unchanged ? "the overview in Notion already says this" : "the overview in Notion is up to date"}\n`,
+  kept_earlier: "The Overview has older lines I can't tell from yours, so I left them. Delete in Notion the ones you don't need.\n",
   overview: (name: string, unchanged: boolean) => `${name}: overview ${unchanged ? "unchanged" : "recorded"}\n`,
 }, {
   moduleOff: "El módulo de fábricas está desactivado: brain modules on factories",
@@ -197,6 +198,7 @@ export const factoryTexts = texts({
   read: (name, found) => `${name}: ${found === null ? "no está en tu equipo" : `${found.where === "" ? "plan no encontrado" : `plan en ${found.where}`} · ${found.changed ? "con cambios" : "sin cambios"}`}\n`,
   no_row: (name) => `${name} todavía no tiene página en Notion: publica primero su fila y después su vista general.`,
   published: (name, unchanged) => `${name}: ${unchanged ? "la vista general de Notion ya dice esto" : "la vista general de Notion está al día"}\n`,
+  kept_earlier: "En la Vista general hay líneas anteriores que no distingo de las tuyas, así que las dejé. Borra en Notion las que no necesites.\n",
   overview: (name, unchanged) => `${name}: vista general ${unchanged ? "sin cambios" : "registrada"}\n`,
 });
 
