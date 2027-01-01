@@ -946,7 +946,7 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] A yes, a no and a second upgrade: the question comes once, and other settings in the file stay. 0.25.0 opens the brain after each.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-801 · One step back to 0.25.0, with everything 0.26.0 adds · `todo`
+### CC-801 · One step back to 0.25.0, with everything 0.26.0 adds · `in progress`
 **Release:** 0.26.0
 **Changelog:** You can go back to 0.25.0 in one step, with what you added since.
 **Live-only:** forward, used, back, used and forward again on the test space, with the counts of rows and the texts compared by CC-770's file before and after, in English and in Spanish.
