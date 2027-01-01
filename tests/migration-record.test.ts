@@ -76,6 +76,20 @@ test("an undo takes every step that can be undone, a planned step that never wro
   assert.deepEqual([reopened.outcome, reopened.ended], [null, null], "a step after an outcome opens the migration again");
 });
 
+test("a step by hand that you leave as it is closes as done with nothing to undo, and the migration applies; an undo records it undone", async (context) => {
+  const w = await world(context);
+  await w.ok({ step: step() });
+  await w.ok({ step: { n: 1, state: "done" } });
+  await w.ok({ step: step({ what: "Delete the tab No date", who: "you", target: "tab", before: "No date", undo: { by: "you", how: "Make the tab No date again" } }) });
+  await w.refused({ outcome: "applied" }, /left: 2 \(planned\)/);
+  const nothing = { by: "you", how: "Nothing to undo: you left the tab No date as it was" };
+  const left = await w.ok({ step: { n: 2, state: "done", undo: nothing } });
+  assert.deepEqual([left.steps[1].state, left.steps[1].undo, left.steps[1].what], ["done", nothing, "Delete the tab No date"]);
+  assert.equal((await w.ok({ outcome: "applied" })).outcome, "applied");
+  for (const n of [2, 1]) await w.ok({ step: { n, state: "undone" } });
+  assert.equal((await w.ok({ outcome: "undone" })).outcome, "undone");
+});
+
 test("an undo can leave named steps done, and the first step after it starts a new record", async (context) => {
   const w = await world(context);
   for (const n of [1, 2, 3]) {

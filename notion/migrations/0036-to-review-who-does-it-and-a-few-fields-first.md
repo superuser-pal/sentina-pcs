@@ -65,6 +65,14 @@ Who does each step:
 | E | a page, a text, a button or a field | nothing to change there: says so |
 | G, H | the page Guide, Knowledge, the menu | G1, G2, H2 and H4 say where things go without them |
 
+**A step you leave as it is.** What only you can do is a step of its own in the record: one for each tab to delete, each button, each layout. It is `planned` until the agent reads that it is done, and the migration stays open while one is planned. Nothing waits for these, so you may say "I keep it" or "not now" to any of them: a tab to delete (D2 to D4), a layout (C1, C2, E2), a button (D6, H3, H5), your assistant (E4). The agent then closes the step, with nothing undone and nothing written in Notion:
+
+```json
+{ "step": { "n": 12, "state": "done", "undo": { "by": "you", "how": "Nothing to undo: you left the tab No date as it was" } } }
+```
+
+Just before L1 it names, in one question, those still planned: done by now, or left as they are? With no answer the record stays open, and the next session asks again. You may still do a step you left, any day, and need not say so: what an undo would need is in D1's record. In an undo, a step left this way is recorded `undone` with no write. **These can't be left so,** because a later step needs them: To review where people look (A2 to A4), the option AI (B1, which has its own no), and the new places of D2, D3 and D5, which D1's answer settles.
+
 **Nothing of yours is deleted.** No row, field, option, page or text goes, and no value you set changes. Part D takes away eight tabs of ours, each a view of rows you also see elsewhere, after your yes to its list. Fields, options, views, tabs and pages you added stay as they are. Part E writes only where the page still says the product's own words. A skill page you changed is named and left.
 
 **Going back to 0.25.0** (spec/skills-delivery.md §8.4) isn't an undo of all this. Each step has a line **Back to 0.25.0**, and only these three can start it: **undone** (the step's undo, run), **stays** (0.25.0 works with it) or **instead** (something else is done). "take my brain back to 0.25.0" first records a done step "Go back to 0.25.0" with no undo, so that a run cut short is known for what it is. Then it runs them from the last step to the first, but L2, which ends it, with your yes, each recorded; then `brain migration record 0036` with `{ "outcome": "undone", "stays": [the numbers of the steps that stay] }`, and `brain upgrade --back`. **With no record of this migration** (a space made or connected with 0.26.0), the same lines are run on what the space holds: what a line calls undone is done as its step's Undo says, from what is there. No field, option, page or value goes. A field someone deleted isn't in it: it comes back only by hand in Notion, from the database's list of deleted properties, and the agent names it.
@@ -108,7 +116,7 @@ Until 0.25.0 you clicked **Accept** on a Document or a report, and the next catc
 1. **Tasks is off** (no `notion.tasks.database` in `brain.json`, or the Tasks module off): skip parts A and B1, B2 and say so.
 2. **Your own tasks database is mapped** (0018: `notion.tasks.database` is not the Tasks database under Brain Data): skip them too and say so. Nothing in your database changes here. `brain-connect-notion` offers you each change once, one yes at a time (spec/setup.md §6.2.5), and everything works on a no.
 3. **Otherwise,** count and keep in this step's record: the rows of Tasks per Status, the rows per Agent, and the rows each view of Tasks shows. Read the view where your connection reads views; where it doesn't, query Tasks with the filter the view has in [views-guide.md](../views-guide.md) (§1, §2, §7a and §9 to §9b) and name the views you changed yourself, which only you can count.
-4. Keep Status as it is, whole: each option's id, name, colour and group, their order, and the default, as the API gives it. **It may give none** (`default_option` is `null`), as on the test space: keep that, and don't take it for a fault.
+4. Keep Status as it is, whole: each option's id, name, colour and group, their order, and the default, as the API gives it. **It may give none** (`default_option` is `null`), as on the test space: keep that, and don't take it for a fault. Then the agent asks you, before A2 writes: "Open **Tasks** in Brain Data and press **New**. Which status does the new task get? Then delete it." It keeps your answer in this step's record, or "not known" when you don't say, and goes on.
 
 **Undo:** nothing to undo.
 
@@ -335,9 +343,12 @@ A tab of a module you left off isn't there: skip it. A tab you renamed, or whose
 - **A page isn't there:** skip its step.
 - **A tab of the table that stays or is renamed isn't there** (For the brain, if migration 0034's B3 was never done; Projects · Done, if 0033's A4 wasn't): the list offers to make it, with its new name and the view [views-guide.md](../views-guide.md) gives it. You say no: the page goes without it, and the step counts as done. A view of For AI filters on the field and option B1 left: Who does it is AI, or Agent is Brain. With neither field, it isn't offered.
 - **A tab that leaves isn't there:** nothing goes. If its view has a new place, the list offers the view there, as views-guide.md gives it.
-- **A tab that migration 0033 took away is still there** (Questions and Risks in Tasks, Factories in Projects, Inbox in Knowledge): a step by hand was never done, or you kept it. It is yours, so it stays, unless you say in the same answer that it goes. Its rows are in the other tabs, as 0033 says.
+- **A tab that migration 0033 took away is still there:** a step by hand was never done, or you kept it. It is yours, so it stays, unless you say in the same answer that it goes. No view replaces it. Its rows are in these places, and the agent reads them there before it gives you the tab to delete; a row that none of them shows is named, and the tab stays:
+  - Tasks · **Questions** and **Risks**: Today, Next and Waiting, by their status and date.
+  - Projects · **Factories**: the database Factories in Brain Data, and the tab Factories of each area's page.
+  - Knowledge · **Inbox**: Came in, once D5 has made it, for what the brain took in; the database Inbox in Brain Data for the rest.
 
-**The rule of every step: the new place first, then the old one goes.** A view that moves is made in its new tab, looked at, and only then does its old tab go. A run that stops halfway leaves a view in two places, never in none. A leaving tab or view is deleted only when all four hold: D1's list named it and you said yes to that list; it holds nothing of yours; the view that replaces it shows the rows D1 counted; and what is deleted is a linked view, never a database.
+**The rule of every step: the new place first, then the old one goes.** A view that moves is made in its new tab, looked at, and only then does its old tab go. A run that stops halfway leaves a view in two places, never in none. **Before it adds a tab or a view, the agent looks for it in that place,** by the id in the record, else by its name in either language: one that is there isn't added again. A leaving tab or view is deleted only when all four hold: D1's list named it and you said yes to that list; it holds nothing of yours; the rows D1 counted in it are in the view that replaces it, or, where none does, in the places this part names for them; and what is deleted is a linked view, never a database.
 
 **Who does it.**
 
@@ -348,9 +359,11 @@ A tab of a module you left off isn't there: skip it. A tab you renamed, or whose
 | D4 | looks, and puts the tabs in order | deletes By area, Gone quiet; Key results, Projects by goal |
 | D5 | all of it | nothing |
 | D6 | the two pages | their Home buttons |
-| D7, D8 | all of it, with any connection that writes | nothing |
+| A tab 0033 took away | reads its rows in their places | deletes it, if you said that it goes |
+| D7 | all of it. Any connection that writes a page's text can | nothing, or one drag |
+| D8 | all of it. Only Notion's hosted connection can (menu.md) | nothing |
 
-With no such connection, D2 to D5 are all by hand. **Where a step below says "delete", it is you:** the agent first reads back that the new place shows the rows, then gives you the tabs to delete, page by page, all in one list. You may do it later: until then a view is in two places, and nothing is lost. The step is recorded as done when the agent has read that the tab is gone.
+With no such connection, D2 to D5 and D8 are all by hand. **Where a step below says "delete", it is you:** the agent first reads back that the new place shows the rows, then gives you the tabs to delete, page by page, all in one list. You may do it later: until then a view is in two places, and nothing is lost. Each tab is a step of its own in the record, done when the agent has read that the tab is gone, or when you say that you keep it ("A step you leave as it is", above).
 
 The agent makes a view on the page, then moves its tag into the tab by rewriting the page's text, with every other tag it had ([menu.md](../../brain/brain-notion-change/references/menu.md), "Build the menu box on a page", moves one the same way). It never confirms a call that Notion answers with "would delete … child page(s), database(s)": it stops, reads the page again and gives you the step by hand. So it sends no text without a tab that is there, and keeps the tag of each one until you delete it. Moving a view into a tab this way hasn't been tried yet.
 
@@ -371,7 +384,7 @@ The agent makes a view on the page, then moves its tag into the tab by rewriting
 
 ### D2 · Tasks (by hand, or an agent that can write views)
 
-**Already done?** The tabs are Today, Next, Waiting, For AI, Done (less one you said no to in D1), and Next shows the rows of What's coming up?, What has no date? and What could I do someday?. Then change nothing. Some of it done: go on with what isn't.
+**Already done?** The tabs are Today, Next, Waiting, For AI, Done (less one you said no to in D1, and with any you kept), and Next shows the rows of What's coming up?, What has no date? and What could I do someday?. Then change nothing. Some of it done: go on with what isn't.
 
 1. Rename the tab **Upcoming** to **Next**. In Spanish its name stays, **Próximas**.
 2. In **Next**, below the view it has, add two linked views of **Tasks**, each with the settings D1 read, so your changes included: **What has no date?** (¿Qué no tiene fecha?), then **What could I do someday?** (¿Qué podría hacer algún día?). One linked view with the three as its own view tabs is as good.
@@ -379,7 +392,7 @@ The agent makes a view on the page, then moves its tag into the tab by rewriting
 4. Rename **Waiting On** to **Waiting** (**En espera** stays), and **For the brain** to **For AI** (**Para la IA**); its view, to **What have I given my AI?** (¿Qué le encargué a mi IA?) if it still has our name. **There is no tab For the brain:** with your yes in D1, add **For AI** with that view, a list of Tasks: Who does it is AI, and Status is To Do or Doing; sort Status, Doing first, then Due; show Name, Status, Project, Due (in Spanish: Quién la hace es IA; Estado es Por hacer o En curso). You said no: go on without it.
 5. Put the tabs in order: Today, Next, Waiting, For AI, Done. A tab of yours keeps its place among them. The Tasks template For the brain keeps its name.
 
-**Undo:** from D1's record: name the tabs as they were, and make No date and Someday again with their settings; you delete For AI if this step made it; or, in Notion, **•••** → **Version history** of the page.
+**Undo:** the old places first, from D1's record: make No date and Someday again, where you deleted them, with their settings. Look: each shows its rows. Then you take out what this step added, by the ids in its record, and only that: in Next, the views **What has no date?** and **What could I do someday?**, and the tab **For AI** if this step made it. One that was there before, or that holds something of yours now, stays and is named. Then name the tabs and the view of For the brain as they were, in their order. Or, in Notion, **•••** → **Version history** of the page, which also takes back what you changed on it since.
 
 **Back to 0.25.0:** stays: every task is in a tab, and 0.25.0's syncs read no tab. Its `brain notion check` lists the old tabs as missing, which changes nothing. You want the old tabs: undo it as above.
 
@@ -387,15 +400,15 @@ The agent makes a view on the page, then moves its tag into the tab by rewriting
 
 ### D3 · Meetings (by hand, or an agent that can write views)
 
-**Already done?** The tabs are Calendar, To check, Done, and To check shows the meetings set to Ready too. Then change nothing.
+**Already done?** The tabs are Calendar, To check, Done, and To check shows the meetings set to Ready too. Then change nothing. Some of it done, or Ready still there because you haven't deleted it or you keep it: go on with what isn't, and add nothing twice.
 
 1. Rename the tab **Review** to **To check** (**Por revisar** stays).
-2. In it, below the view it has, add a linked view of **Meetings** with the settings of the tab **Ready**'s, named **What's waiting for the catch-up?** (¿Qué entra en el próximo Ponte al día?).
+2. In it, below the view it has, add a linked view of **Meetings** with the settings of the tab **Ready**'s, named **What's waiting for the catch-up?** (¿Qué entra en el próximo Ponte al día?). It is in To check already: don't add it again.
 3. Look: it shows the rows the tab Ready shows. Then **you delete** the tab **Ready**, by D1's list.
 4. Look at **Calendar**: each meeting of the tab **Upcoming** is on its day there. A calendar you filtered may leave some out: then Upcoming stays, and the agent names them. Otherwise **you delete** **Upcoming**.
 5. Rename **Ingested** to **Done** (**Completadas**).
 
-**Undo:** as D2's.
+**Undo:** the old places first, from D1's record: make Ready and Upcoming again, where you deleted them, with their settings. Look: each shows its rows. Then you take out of To check the view **What's waiting for the catch-up?**, by the id in the record, only if this step added it and it holds nothing of yours. Then name the tabs as they were, in their order. Or the page's version history, as in D2.
 
 **Back to 0.25.0:** stays: as D2.
 
@@ -403,13 +416,13 @@ The agent makes a view on the page, then moves its tag into the tab by rewriting
 
 ### D4 · Projects and Plan (by hand, or an agent that can write views)
 
-**Already done?** Projects has Active, Deadlines, Done, and Plan has Areas, Goals. Then change nothing.
+**Already done?** Projects has Active, Deadlines, Done, and Plan has Areas, Goals, with any you kept. Then change nothing. Some of it done: go on with what isn't.
 
 1. **Projects.** Look: **Active** shows every project that **By area** and **Gone quiet** show, those with no area too. A filter of yours may leave some out: name them, and those tabs stay. Otherwise **you delete** the two tabs.
 2. **Plan.** Open one goal: its page lists its key results and its projects. It doesn't (you changed the Goals template or that page, or they never had them): **Key results** and **Projects by goal** stay, and the agent says so. A key result with no goal, which only the tab shows, is named: give it a goal first, or keep the tab. Otherwise **you delete** the two tabs. The projects with no goal are in Projects · Active.
 3. Put **Areas** first, then **Goals**. "Which areas have no domain?" stays in Areas.
 
-**Undo:** as D2's.
+**Undo:** from D1's record: make again the tabs you deleted, with their settings, and put the tabs in the order they had. This step added nothing, so nothing is taken out. Or the page's version history, as in D2.
 
 **Back to 0.25.0:** stays: as D2.
 
@@ -464,6 +477,8 @@ The Home you have keeps its own tabs Came in and Documents: this migration chang
 
 ### D7 · What the page Sort says now (agent; or by hand)
 
+**With any connection that writes a page's text.** One that can't write above the first block puts the lines at the end, and asks you to drag them to the top once. **With none:** you paste them there.
+
 **Skip it** when your space has no page **Sort** (**Por organizar**). **Already done?** It starts with the text below. Then change nothing.
 
 Write at its top, above its tabs, as plain text, and change nothing else on it:
@@ -493,6 +508,8 @@ Las tareas sin fecha están en Tareas, en la pestaña Próximas. Lo que ha llega
 ### D8 · The menu (agent; or by hand)
 
 Only after D6 and D7. Your menu has one of two forms. **With neither,** write nothing: the pages are in Notion's sidebar under your top page, and the agent says so. A page or a line that isn't there is left out.
+
+**Only with Notion's hosted connection,** as menu.md says. With another one, or none, the agent writes nothing in the menu and gives you this step by hand: open **Spaces** (**Espacios**), which is under your top page, and in the table below type each Order, give Skills and Guide the section Brain, and tick Hidden where it says; or, with a menu of links, change the lines in the box.
 
 **With the database Spaces** (**Espacios**), by menu.md. **Already done?** Skills and Guide are in the menu, and Sort and Archive aren't. Then change nothing.
 
@@ -849,7 +866,7 @@ Count again what A1 and D1 counted. **Every view shows the rows it showed,** Tod
 
 ## Verify
 
-Three kinds: *(API)* the agent reads it back; *(you)* only you can see it, and the agent never ticks it from what it read; *(with a brain)* it needs a connected brain.
+Three kinds: *(API)* the agent reads it back; *(you)* only you can see it, and the agent never ticks it from what it read; *(with a brain)* it needs a connected brain. An item about something your space doesn't have, or about a step you left as it was, holds when the agent named it and nothing there changed.
 
 First:
 - [ ] *(with a brain)* Before anything else ran, `brain sync waiting` ended with 0. Each page it had named is taken in or was left by your answer, and its text in Notion is what it was.
@@ -858,27 +875,27 @@ Part A:
 - [ ] *(API)* Tasks · Status holds To review in the same group as Doing, once.
 - [ ] *(API)* Every option Status had before keeps its id, name, colour and group, one added by hand included; the default the API gives is the one it gave before, `null` included; no task lost its status.
 - [ ] *(API)* On a Tasks table made from the published template, in English and in Spanish, the same two items hold, or the step by hand was needed: write down which, and the group's name as the database gives it.
-- [ ] *(you)* A new task in Tasks gets the status it got before, To Do in a space as we ship it.
+- [ ] *(you)* A new task in Tasks gets the status A1 kept: the API's default, or your answer where the API gave none. A1 has "not known": it gets To Do, as in a space as we ship it, or you say that the one it gets is yours.
 - [ ] *(you)* A task set to To review, with no Due, shows in Today, and in no other tab of Tasks. Set it back.
 - [ ] *(you)* The same task, placed in a project and its area, shows in the view Open of both pages, and so it does on a page made new from each template. One with no view Open was named in A4.
 - [ ] *(with a brain)* Each connected folder on the default Tasks has `review` on To review.
 
 Part B:
-- [ ] *(API)* Tasks · Who does it is a select whose option AI has the id Brain had; there is no Agent and no option Brain; the tasks with AI are the ones that had Brain.
-- [ ] *(API)* Tasks · Process is a one-way relation to Skills, and Inbox · Date is a date; both are empty.
-- [ ] *(you)* The tab For the brain (For AI after part D) shows the tasks it showed.
-- [ ] *(with a brain)* `brain config get notion.tasks.properties.agent` reads `"Who does it"`, or `"Quién la hace"`.
+- [ ] *(API)* Tasks · Who does it is a select whose option AI has the id Brain had; there is no Agent and no option Brain; the tasks with AI are the ones that had Brain. Or, by B1's table: the field was added, with AI and no task in it; your field of another name is as it was; or you didn't want the new names, and Agent and Brain are as they were.
+- [ ] *(API)* Tasks · Process is a one-way relation to Skills, and Inbox · Date is a date; both are empty, where this migration added them. With no Skills database, or one the connection can't see, there is no Process, and B2 named it.
+- [ ] *(you)* The tab For the brain (For AI after part D) shows the tasks it showed. There was none: For AI is there after a yes in D1, with the tasks whose Who does it is AI, or it isn't after a no.
+- [ ] *(with a brain)* `brain config get notion.tasks.properties.agent` reads `"Who does it"`, or `"Quién la hace"`; or the name of your own field, or Agent (Agente), where B1 left it.
 
 Part C:
 - [ ] *(you)* One page of each database shows the fields of C1's table first, and More closed below them. A field you added is still there.
 - [ ] *(you)* An area and a project show no Workflow, Work type, Logging level or Log artifacts, and a Factory shows its Workflow. *(API)* As many areas and projects have each of the four filled in as before.
 
 Part D:
-- [ ] *(API)* Tasks, Projects, Meetings, Plan and Knowledge have the tabs of part D's table, in that order, less the ones you said no to in D1, and any tab of yours; in English and in Spanish. The tabs that leave are gone once you deleted them.
+- [ ] *(API)* Tasks, Projects, Meetings, Plan and Knowledge have the tabs of part D's table, in that order, less the ones you said no to in D1, and any tab of yours; in English and in Spanish. The tabs that leave are gone once you deleted them, and one you kept is there, whole. No view is there twice: one What has no date?, one What could I do someday?, one What's waiting for the catch-up?.
 - [ ] *(API)* A tab, a view with another filter, and a page in the menu that were added before the run are there after it, unchanged.
 - [ ] *(you)* A task with no date and one set to Someday are in Next; a meeting set to Ready is in To check; a meeting of next week is in Calendar; a project with no area is in Active.
 - [ ] *(API)* Skills shows a row per skill, and the Skills database has the parent it had. Guide's links open First things first, How it works, Everyday guide, Brain Data and Archive, or those of them the space has.
-- [ ] *(API)* Sort is hidden, or out of the box of links, and not in the trash; it starts with D7's text, with its tabs below. A link to it opens it.
+- [ ] *(API)* Sort is hidden, or out of the box of links (or you have D8 by hand), and not in the trash; it starts with D7's text, with its tabs below. A link to it opens it.
 
 Part E:
 - [ ] *(API)* The skills check says `same` for the three pages, or names them as yours; each page it called `yours` or `retired` has the text it had, in English and in Spanish.
