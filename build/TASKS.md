@@ -597,7 +597,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 - [ ] "What has no place?" and «¿qué no tiene lugar?», said in a session, list every open row with no Area, in a space in English and in Spanish: tasks, meetings, documents, captures, projects and goals.
 - [ ] `npm test`, `npm run test:scripts`, the leak and PR format checks pass.
 
-### CC-779 · One way to do a task, with any AI · `todo`
+### CC-779 · One way to do a task, with any AI · `in progress`
 **Release:** 0.26.0
 **Changelog:** Give a task to any AI you connected: it agrees the plan, does it and leaves it in To review. Only you mark it Done.
 **Output:** [0192](../decisions/0192-one-way-to-do-a-task-processes-and-factories.md) §1, on the record of `spec/connected-workflows.md`, spec first. §5.1 gives `review` its own status, and §5.2 no longer lets a merged pull request close a task. The result is copied into the brain as an AI's work.
@@ -708,6 +708,7 @@ You work in Notion with any AI, and the brain keeps up. By explicit roadmap chan
 **From CC-772:** no skill's description says "take my brain back to 0.25.0" («lleva mi cerebro de vuelta a la 0.25.0»), since CC-785 is measuring them. It is in `brain-notion-change`'s body; the description of the skill that keeps it gains the phrase here.
 **From CC-778:** "what has no place?" («¿qué no tiene lugar?») is in the bodies of `brain-catch-up` and `ultimate-assistant`. `ultimate-assistant`'s description has "place them"; the description of the skill that keeps the question gains "what has no place?" here.
 **From CC-768:** no description changed. "Take in my changes without asking" («toma mis cambios sin preguntar»), "ask me before you take in my changes" («pregúntame antes de tomar mis cambios») and "undo 3" («deshaz 3») are in `brain-sync`'s body. Here the description of the skill that keeps them gains them, and says that the user's edits are taken in or asked about: today `brain-sync`'s says that they are queued "as corrections to ask in the session", and `brain-catch-up`'s "as corrections to ask".
+**From CC-779:** no description changed. "What's ready for me to review?" («¿qué está listo para que lo revise?») and "that's good, mark it done" («está bien, márcala como completada») are in `ultimate-assistant`'s body. Here the description of the skill that keeps the tasks for the AI gains them, and says that it takes a task to To review, never to Done.
 **Acceptance:**
 - [ ] CC-785's phrases start the right skill as often as before, in both agents, on `claude-opus-5-6` and `gpt-6.3-astra` by name, [as its run had](../eval/skills-0.26/README.md#compare-two-packages): 114 of 114 in Claude Code and 100 of 114 in Codex. A merge that doesn't is taken out, and the row says which.
 - [ ] A weekly review scheduled on 0.25.0 runs after the upgrade, on macOS and Windows.
@@ -768,6 +769,11 @@ They were found by their wording, so the guides are read once more for others.
 - `docs/setup.md`: 177 and 575 (Ready, and what the catch-up does); 744, 751 and 809 (the next publish); 883. `PRIVACY.md`: 81.
 - `docs/meetings-from-other-tools.md`: 66 and 74. `docs/chatgpt.md`: 12, 13 and 60.
 - New to tell: a map that stopped halfway in setup goes on where it was, also without a token.
+
+**From CC-779** (each also in its Spanish page, at the same line):
+- `brain/brain-howto/references/guide.md`: 624 (a task "shows Doing, then Done when you accept it, or when its PR is merged") and 666 (Software is "done when it is merged") are untrue: finished work, a merged PR's too, waits in To review, and only you mark it Done. `tests/only-you-mark-done.test.ts` lists line 624 as untrue, and its entry goes with the sentence.
+- New to tell: give a task to any AI you connected (Who does it: AI); it agrees the plan, takes it (Doing), does it and leaves it in To review with a line that links what it made; you mark it Done, in Notion or in words. What a chat app can't promise: two that take a task in the same moment can both start. Another app connected to your Notion can set Done too, and the brain can't tell it from you.
+
 **Acceptance:**
 - [ ] No guide names what left (a test over the names of [0194](../decisions/0194-what-leaves-in-0-26-0.md) and [0195](../decisions/0195-twelve-skills-in-one-repository.md)).
 - [ ] Each step in the guides was followed once on the candidate's package.

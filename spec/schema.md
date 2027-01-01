@@ -86,6 +86,7 @@ The prefix is fixed at creation even if `type` later changes; `type` is the trut
 ├── _assistant/places.json       what you said to leave without a place (JSON, not a note; cli.md §5.14.22, 0.26.0)
 ├── _assistant/taken-in.json     which rows of a Notion filled before the brain came in, stay or wait, which of your edits came in, and since when they do, with what each undo needs (JSON, not a note; cli.md §5.14.23, §5.14.24, 0.26.0)
 ├── _assistant/taken-in-unfinished.json     there only after a take-in or an undo was cut: the next brain command finishes it and says what it did (cli.md §5.14.23, 0.26.0)
+├── _tasks/<wf-id>/…            the tasks given to an AI with no Factory: who took each, the how you agreed and your words when you accept it (JSON, not notes; connected-workflows.md §8.5, 0.26.0)
 ├── _weekly/state.json          the weekly review's coverage, shown findings and correction cursor (JSON, not a note; weekly-review.md §9.5; 0.15.0). `_weekly/attempt.json` beside it is gitignored
 ├── _agreed/state.json          the last agreed state of each reviewed note, as hashes (JSON, not a note; cli.md §5.10.1; 0.20.0)
 ├── _skills/<name>.json         the product's text of the version your own version of a skill started from (JSON, not a note; skills-delivery §13.2; 0.21.0)
