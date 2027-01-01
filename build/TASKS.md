@@ -1177,6 +1177,12 @@ If the record needs a line in `src/lib/sync.ts`, it is a PR of its own, after CC
 - [ ] The migration links to no file of `spec/cli/`, which the package leaves out.
 - [ ] Each changed step keeps its undo and its "Back to 0.25.0".
 
+### CC-821 · The reviews' small findings, before the first candidate · `in progress`
+**Release:** 0.26.0
+**Changelog:**
+**Output:**
+**Acceptance:**
+
 ## 0.26.x — The clean-up
 
 At least 30 days after 0.26.0 is published ([0190](../decisions/0190-work-in-notion-with-any-ai-in-0-26-0.md) §5). It adds nothing. **After it there is no way back to 0.25.0.** Its number is set when it is planned.
